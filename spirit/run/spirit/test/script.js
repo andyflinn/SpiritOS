@@ -483,7 +483,7 @@ test.run('in node, spirit.requireScript of a path, a script.js or another file, 
   let o = null;
   try { o = JSON.parse(String(r.stdout || '')); } catch (e) { o = null; }
   return (!!o && o.leaf === true && JSON.stringify(o.gained) === JSON.stringify([LEAF]) && o.other === true && JSON.stringify(o.gained2) === JSON.stringify(['spirit/zzLoads/plain/deep/leaf/other.js'])) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it copies a scratch run root and starts node in it' });
 // spirit.appPath (goal/G49.20, box v31: "a new function spirit.appPath(elementPath) allows an app element to discover it's
 // app-ID"; it "first calls spirit.requireScript('spirit/fs/script.js') and waits for the file-cache to be ready", and "finds the
 // app path by moving in the elementPath toward the trunk, catching the app-mark on the fs-cache row"). In a process of its own
