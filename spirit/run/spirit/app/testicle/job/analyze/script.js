@@ -17,6 +17,8 @@
 // suspects, fixFirst, sameTestElsewhere, flaky, contradicts, world, unknown. Nothing red: { "red": null }, exit 0. A failure of
 // the tool itself goes to stderr, exit 1, so a broken tool never looks like a clean answer.
 
+// The spirit object first, as the global spirit (goal/G40.1), as every product script takes it.
+require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
