@@ -425,6 +425,8 @@ const SPARED_STRINGS = {
   // manifest's type file by its whole path; nothing else.
   isBranchPath: [],
   branchParts: ['/script.js', '/client/script.js'],
+  // nodeLoad's (cw, goal/G49.27): node's own path module, by its name; the one plain require of a tree file, by the run path handed.
+  nodeLoad: ['path'],
   isAppPath: ['', '/', '.json', '/manifest.json', 'spirit/type/object/manifest/script.js', 'function', 'object', '/script.js', '/server/script.js', '/client/script.js', '/element/script.js'],
 };
 test.run('the spared path functions hold no path of their own, only separators, prefix, refusals and a folder\'s parts', 0.4, function () {

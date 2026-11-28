@@ -61,7 +61,7 @@ if (!String(ARGS[0] || '')) {
   // requireOne's, and parentsFirst is its internal part, spared with it. The trunk test (spirit/test/script.js) holds each to its job.
   // ISBRANCHPATH AND ISAPPPATH TOO (goal/G49.27, Andy: "spirit.isFuckingBranchPath(path) and spirit.isFuckingAppPath(path) and all
   // exeptions are kept to one sincle script"; cw's 3afdcc87a): what a branch's or an app's folder holds is named in their bodies alone.
-  const PATH_FUNCTIONS = ['slashedPath', 'dottedPath', 'statePath', 'requireOne', 'parentsFirst', 'isBranchPath', 'isAppPath', 'branchParts'];
+  const PATH_FUNCTIONS = ['slashedPath', 'dottedPath', 'statePath', 'requireOne', 'parentsFirst', 'isBranchPath', 'isAppPath', 'branchParts', 'nodeLoad'];
   const withoutPathFunctions = function (t) {
     let out = t;
     PATH_FUNCTIONS.forEach(function (name) {

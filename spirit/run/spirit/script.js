@@ -434,8 +434,7 @@
       // one made from its name.
       var p = pathOf[fam];
       if (!p || !nodeFiles().statFile(p)) return Promise.reject(refusal('no-interface', 'no interface for the branch ' + fam));
-      var file = require('path').join(RUN_ROOT, p);
-      if (!Object.prototype.hasOwnProperty.call(nodeOnce, p)) { nodeOnce[p] = require(file); placeAt(required, p, nodeOnce[p]); }
+      if (!Object.prototype.hasOwnProperty.call(nodeOnce, p)) { nodeOnce[p] = nodeLoad(p); placeAt(required, p, nodeOnce[p]); }
       return Promise.resolve(nodeOnce[p]);
     }
     // ONE RUN (goal/G49.23; Andy: "don't you think the double run needs fixing now?", "agreed, then this gets done now"): a branch
@@ -455,7 +454,7 @@
   function nodeHalf(def) {
     if (!isNode() || !def || typeof def.node !== 'string') return null;
     var half = null;
-    try { half = require(require('path').join(RUN_ROOT, def.node)); } catch (e) { half = null; }
+    try { half = nodeLoad(def.node); } catch (e) { half = null; }
     return half && typeof half.answer === 'function' ? half : null;
   }
   function bindOn(ask, getFile, fam, own) {
@@ -618,7 +617,10 @@
   // "spirit.branchPath() must die."): no function makes a branch's path from its name; asked by its name, a page placed it at
   // a guessed place, and the app's own elements, asking by its path, found nothing there.
   // The fs branch's node processor, the one place in node that reads the disc for spirit.fs (goal/G49.2).
-  function nodeFiles() { return require(require('path').join(RUN_ROOT, 'spirit', 'fs', 'fileSystem', 'script.js')); }
+  // NODE'S OWN require, IN ONE PLACE (goal/G49.27; Andy: "all exeptions are kept to one sincle script"): the spirit object loads a
+  // file of the tree in node by its run path here and nowhere else; spirit.requireScript is the way for everybody else.
+  function nodeLoad(p) { return require(require('path').join(RUN_ROOT, p)); }
+  function nodeFiles() { return nodeLoad('spirit/fs/fileSystem/script.js'); }
   function interfaceName(p) {
     // An app's branch sits at the top of its folder, spirit/app/<name>/api.js (goal/G43.27), and is named by that folder's path
     // in dots, spirit.app.desk (goal/G49.19; Andy: "no 'desk' on the wire when it MUST be spirit.app.desk"). A trunk branch of the
@@ -730,7 +732,7 @@
     var name = branchNameOf(p);
     if (!name || !isNode() || !nodeFiles().statFile(p)) return '';
     if (!Object.prototype.hasOwnProperty.call(nodeOnce, p)) {
-      var mod = require(require('path').join(RUN_ROOT, p));
+      var mod = nodeLoad(p);
       if (!placeable(mod)) return '';
       nodeOnce[p] = markPath(mod, p);
       placeAt(required, p, mod);
@@ -830,8 +832,7 @@
     // spirit.required.spirit.<branch-path>.api is where it should land"): on the node it is the file as it is, loaded and
     // placed at once, before the branch is bound, so an app server checks its calls by it without asking a node.
     if (fam && isNode() && !Object.prototype.hasOwnProperty.call(nodeOnce, p)) {
-      var apiFile = require('path').join(RUN_ROOT, p);
-      if (nodeFiles().statFile(p)) { nodeOnce[p] = markPath(require(apiFile), p); placeAt(required, p, nodeOnce[p]); }
+      if (nodeFiles().statFile(p)) { nodeOnce[p] = markPath(nodeLoad(p), p); placeAt(required, p, nodeOnce[p]); }
     }
     if (fam && key) { pathOf[fam] = pathOf[fam] || p; return bindPeer(key, fam, how); }
     // On a page the api.js the node handed over stands at its place once its branch is bound.
@@ -851,7 +852,7 @@
       var file = require('path').join(RUN_ROOT, p);
       // A script that is not there refuses not-found, as it always has (spirit.js's own test); one that is answers at once.
       if (!require('fs').existsSync(file)) return Promise.reject(refusal('not-found', p + ' is not there'));
-      var mod = require(file);
+      var mod = nodeLoad(p);
       // A SCRIPT ANSWERS AN OBJECT OR A FUNCTION, OR FAILS (goal/G49.9; Andy: "of course spirit.requireScript must allways
       // return either an object or a function... or fail/throw."), so its folder's other scripts can stand under it.
       if (!placeable(mod)) return Promise.reject(refusal('not-placeable', p + ' exposes ' + typeof mod + ': a script exposes an object'));
@@ -946,9 +947,8 @@
         var release = fsData.watch(function () { if (fsData.ready()) { if (typeof release === 'function') release(); resolve(); } });
         if (fsData.ready()) { if (typeof release === 'function') release(); resolve(); }
       }).then(function () {
-        var parts = p.split('/');
-        for (var n = parts.length - 1; n > 0; n -= 1) {
-          var dir = parts.slice(0, n).join('/');
+        // Trunkward by cutting the path at each '/': each folder above it whole, never put together from parts.
+        for (var dir = p.slice(0, p.lastIndexOf('/')); dir; dir = dir.slice(0, Math.max(0, dir.lastIndexOf('/')))) {
           var row = fsData.file(dir);
           if (row && row.app === true) return dottedPath(dir);
         }
