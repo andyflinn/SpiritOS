@@ -150,6 +150,8 @@ const T = {
   titlesOf: db.prepare('SELECT test, MAX(tested) AS last FROM testicle WHERE script = ? AND suite = ? GROUP BY test'),
   rowsOf: db.prepare('SELECT * FROM testicle WHERE script = ? AND suite = ? AND test = ?'),
   erase: db.prepare('DELETE FROM testicle WHERE script = ? AND suite = ? AND test = ?'),
+  // Every title of one suite under every script but one, with when it was last tested (eraseUnreportedElsewhere).
+  titlesElsewhere: db.prepare('SELECT script, test, MAX(tested) AS last FROM testicle WHERE suite = ? AND script <> ? GROUP BY script, test'),
   // One suite's title, of every script (testicle.title): whether a title is there, its rows, and their rename.
   titleInSuite: db.prepare('SELECT 1 AS there FROM testicle WHERE suite = ? AND test = ? LIMIT 1'),
   ofTitle: db.prepare('SELECT * FROM testicle WHERE suite = ? AND test = ?'),
@@ -283,6 +285,20 @@ function onTheWay(rel) {
   return !DEBUG || !rel || DEBUG_SCOPE.indexOf(rel + '/') === 0 || String(rel).indexOf(DEBUG_SCOPE) === 0 || rel === CLASSIFY || CLASSIFY.indexOf(rel + '/') === 0;
 }
 if (DEBUG) console.error('testicle: debug mode, its scope ' + DEBUG_SCOPE);
+// THE WHOLE-TREE RUNS (goal/G49.27, box v8; the decision, Andy's "ok" to cw's line, Desk G49.27 20:45-20:46: "testicle runs
+// each runner once with nothing handed, whenever the tree changed and its queue is idle; the file runner takes 15 to 30
+// seconds, so it costs little, and that run's success is what erases the old reds"): a whole-tree check runs only when its
+// runner is handed nothing, and no flagged row ever hands nothing (a runner's own row hands its own path, its other rows a
+// list), so once the queue is empty each runner is run once with no argument, none, node, browser, the box's order. Once per
+// change of the tree: wholeAt keeps, per runner, the tree's change time (treeChangedAt) its last whole run started on, and a
+// runner is owed one only when the tree changed since; a server just started knows no last run, so each is owed one.
+// In debug mode the runners are stand-ins its own test plants, the same paths under spirit/app/testicle/temp/.
+const WHOLE_RUNNERS = ['none', 'node', 'browser'].map(function (r) { return (DEBUG ? DEBUG_SCOPE + 'temp/' : '') + 'spirit/testicle/run/' + r + '/script.js'; });
+const wholeAt = Object.create(null);
+function wholeOwed() {
+  for (const r of WHOLE_RUNNERS) if (wholeAt[r] !== treeChangedAt && there(r)) return { whole: true, script: r, suite: r, title: '' };
+  return null;
+}
 // A file change, a press or the start: the runner waits for one quiet second, a new event pushing it back.
 function soon() {
   if (quiet) clearTimeout(quiet);
@@ -370,7 +386,8 @@ function chooseJob() {
   // row never timed (ms 0) counting as quick, so new work is not held back; then by name, so the order is stable.
   const red = function (r) { return r.outcome === 'red' ? 1 : 0; };
   rows.sort(function (a, b) { return (isGeneral(b.suite) - isGeneral(a.suite)) || (runnerRank(a.suite) - runnerRank(b.suite)) || (red(b) - red(a)) || ((Number(a.ms) || 0) - (Number(b.ms) || 0)) || (a.suite < b.suite ? -1 : a.suite > b.suite ? 1 : 0) || (a.script < b.script ? -1 : a.script > b.script ? 1 : 0); });
-  if (!rows.length) return null;
+  // The queue empty: a runner owed a whole-tree run (wholeOwed).
+  if (!rows.length) return wholeOwed();
   // A GENERAL TEST IS HANDED A LIST (goal/G47.1, box v94, 2: "else it will process all scripts listed in the arguments that
   // fit"; Andy: "optimizing the testicle server so it gives the general tests a LIST instead of calling them one-by-one"):
   // every flagged script of that one suite, in one run, each with its hash as the run starts.
@@ -499,11 +516,13 @@ function nextJob() {
   const j = { script: n.script, suite: n.suite, title: n.title || '', scriptHash: (sr && sr.hash) || (many ? '' : hashOf(n.script)),
     suiteHash: (ur && ur.hash) || hashOf(n.suite), started: Date.now(), kid: null, timer: null, killed: false,
     classify: !!n.classify, batch: !!n.batch, scripts: n.scripts || [], hashes: n.hashes || null, done: 0, seen: Object.create(null),
-    reported: Object.create(null) };
+    reported: Object.create(null), whole: !!n.whole };
+  // A whole-tree run (wholeOwed): its runner given nothing, and owed none again until the tree changes.
+  if (j.whole) { wholeAt[j.suite] = treeChangedAt; logError('runner: ' + j.suite + ' over the whole tree', null); }
   // A classifying run and a general test's run are given their scripts; any other run its script, when it is a general
   // test, and the title asked.
   const args = [n.suite].concat(many ? j.scripts : []);
-  if (!many && n.suite !== ownTestOf(n.script)) args.push(n.script);
+  if (!many && !j.whole && n.suite !== ownTestOf(n.script)) args.push(n.script);
   if (j.title) args.push('--test', j.title);
   if (j.batch) j.scripts.forEach(function (s) { killed.delete(s + '|' + j.suite); });
   else if (!j.classify) killed.delete(j.script + '|' + j.suite);
@@ -727,10 +746,29 @@ function eraseUnreported(script, suite, started) {
     rows.forEach(function (r) { tell('testicle', testServed(r), 'deleted'); });
   });
 }
+// A WHOLE-TREE RUN'S SUCCESS ERASES THE OLD REDS (goal/G49.27, box v8: "when a whole-tree run's success comes, under the
+// suite's own script, testicle erases that suite's rows under every other script not reported since the run began, so a
+// file that turned green loses its old red. A run handed one file erases that file's rows only, never the other files'."):
+// every title of that suite under any script but the runner's own (eraseUnreported keeps that one) not tested since the run
+// began goes, every row of it, each told deleted.
+function eraseUnreportedElsewhere(suite, started) {
+  T.titlesElsewhere.all(suite, suite).filter(function (t) { return Number(t.last) < started; }).forEach(function (t) {
+    const rows = T.rowsOf.all(t.script, suite, t.test);
+    T.erase.run(t.script, suite, t.test);
+    rows.forEach(function (r) { tell('testicle', testServed(r), 'deleted'); });
+  });
+}
 function jobEnded(j) {
   // STOPPED FOR A TOP RED'S FIX (box v128): its results untouched, its rows left flagged, so it comes round again.
   if (j.stopped) return;
   if (j.classify) return classifyEnded(j);
+  // A WHOLE-TREE RUN THROUGH (eraseUnreportedElsewhere): only when its success under its own script came (suite.success notes
+  // it on a whole-tree run alone), none of them crashed or hung, and it was not killed. Done here, once its process has ended and every report of it has landed,
+  // not as the success comes: the reporter sends a script's success again each time that script's tests come back later in
+  // the run (testReport's since), so the runner's first success can come before the other files are through.
+  if (j.wholeSuccess && !j.wholeBroke && !j.killed) {
+    try { eraseUnreportedElsewhere(j.suite, j.started); } catch (e) { logError('eraseUnreportedElsewhere ' + j.suite, e); }
+  }
   // A general test's run of several scripts: each script's row judged as its own run's would be. Killed, only the script
   // it was on is judged (killJob): the ones through are judged already, the ones not started stay flagged for the new run.
   if (j.batch) {
@@ -969,7 +1007,9 @@ function stopJob(j, why) {
   if (j.kid) killTree(j, 'stopJob');
   // QUEUED AGAIN, BEHIND WHAT STOPPED IT (box v130), in interactive as in auto: a batch to be assembled fresh from its flags, a
   // single run as it was; a classifying run needs none, its scripts still owe their class.
-  if (j.batch) front.push({ resume: true, script: '', suite: j.suite, title: '' });
+  // A whole-tree run stopped is owed again (wholeOwed), never queued as a run handed its own path.
+  if (j.whole) delete wholeAt[j.suite];
+  else if (j.batch) front.push({ resume: true, script: '', suite: j.suite, title: '' });
   else if (!j.classify) front.push({ script: j.script, suite: j.suite, title: j.title || '' });
 }
 function press(script, suite, title) {
@@ -1521,6 +1561,10 @@ appServer.serve({
       // run of a script/suite combination, will be completely erased from the data base", "killed or crashed run of a
       // script/suite deletes no testicle rows"): the verdict of the run testicle started, not crashed or hung.
       if (ran && job && job.suite === suite && job.started && !job.killed && !broke && suite !== CLASSIFY) eraseUnreported(script, suite, job.started);
+      // A WHOLE-TREE RUN'S SUCCESS UNDER ITS RUNNER'S OWN SCRIPT (goal/G49.27, box v8): noted on the run, its erase under every
+      // other script made when the run ends (jobEnded). Only a run the server started with nothing handed (wholeOwed); a run
+      // handed files, or its own path, erases nothing under other scripts.
+      if (job && job.whole && job.suite === suite && script === suite) { if (broke) job.wholeBroke = true; else job.wholeSuccess = true; }
       // WHAT ITS OWN SUITE PULLED IN WHILE IT RAN (goal/G47.6, box point 3: a require made only later, inside a function; wsl:
       // "must count only for a script's own suite"): added to its rows; a general test's are never counted.
       if (suite === ownTestOf(script)) requiresOf(script, a.requires).forEach(function (r) { D.add.run(script, r); });

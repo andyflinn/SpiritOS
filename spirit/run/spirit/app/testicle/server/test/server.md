@@ -346,6 +346,20 @@ nothing. Rewritten to report "stale one" and then a test whose body throws, its 
 rows. Rewritten to report "stale one" alone, its run completes: "stale two" and "stale boom" have no row at all, and the
 suite shows green.
 
+## The whole-tree runs, and their success erasing old reds (goal/G49.27)
+
+The decision (Andy's "ok" to cw's line, Desk G49.27): *"testicle runs each runner once with nothing handed, whenever the tree
+changed and its queue is idle"*, *"that run's success is what erases the old reds"*; box v8: *"when a whole-tree run's success
+comes, under the suite's own script, testicle erases that suite's rows under every other script not reported since the run
+began, so a file that turned green loses its old red. A run handed one file erases that file's rows only, never the other
+files'."* In debug mode the runners are stand-ins its test plants at the same paths under `temp/`, each logging its start
+and what it was handed; the none stand-in's whole-tree check fails a file of `temp/zzWhole/` holding ZZBAD or with a
+`<name>.bad` beside it. Planted with a.js and b.js failing, the tree changed and the queue idle, the three run once each
+with no argument, none, node, browser; an unchanged tree starts none. Its run set a red under a.js and b.js. b.js fixed by
+taking `b.js.bad` away (b.js itself unchanged, so no run is handed it), the runners run again, and b.js has no row of that
+check left, a.js its red. A run of the none stand-in handed c.js alone (a flagged row made by a testicle.set) follows
+no whole-tree run, and a.js keeps the very same red row.
+
 ## testicle.title renames a test (goal/G47.4)
 
 The box: *"a new verb testicle.title will change a testicle title, the script, suite AND oldTitle arguments must match an

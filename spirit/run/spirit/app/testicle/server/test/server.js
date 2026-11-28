@@ -584,6 +584,120 @@ test.run('script.get of a production script that is not there answers the error 
   const nowhere = await call(N.base, 'spirit.app.testicle.script.get', { name: Z + 'nowhere.js' });
   return failed(nowhere, 'no such file') || false;
 }, test.limit.quick);
+// ── THE WHOLE-TREE RUNS (goal/G49.27, box v8; the decision, Andy's "ok" to cw's line, Desk G49.27 20:45-20:46: "testicle runs
+// each runner once with nothing handed, whenever the tree changed and its queue is idle; the file runner takes 15 to 30
+// seconds, so it costs little, and that run's success is what erases the old reds"; the box: "when a whole-tree run's success
+// comes, under the suite's own script, testicle erases that suite's rows under every other script not reported since the run
+// began, so a file that turned green loses its old red. A run handed one file erases that file's rows only, never the other
+// files'."). In debug mode the runners are stand-ins at the same paths under spirit/app/testicle/temp/: each logs its start and
+// what it was handed to runlog.txt, and reports one green under its own script; the none stand-in's whole-tree check, a
+// test.over over every script of spirit/app/testicle/temp/zzWhole/ (or over each file handed, for that file), fails a file
+// holding ZZBAD, or with a file <name>.bad beside it. a.js holds ZZBAD; b.js has b.js.bad beside it when planted, and is
+// fixed by taking that away, so b.js itself never changes and no run is ever handed it; c.js passes.
+const ZR = ['none', 'node', 'browser'].map(function (r) { return 'spirit/app/testicle/temp/spirit/testicle/run/' + r + '/script.js'; });
+const ZW = 'spirit/app/testicle/temp/zzWhole/';
+const ZWTITLE = 'zzWhole holds the whole rule';
+function WHOLE_RUNNER(name, over) {
+  return "'use strict';\n" +
+    "if (typeof require === 'function' && require.main === module) {\n" +
+    "  const fs = require('fs');\n  const path = require('path');\n" +
+    "  const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..', '..');\n" +
+    "  require(path.join(RUN, 'spirit', 'script.js'));\n" +
+    "  const test = require(path.join(RUN, 'spirit', 'testicle', 'testReport', 'script.js'));\n" +
+    "  const given = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; });\n" +
+    "  fs.appendFileSync(path.join(RUN, '..', '..', 'runlog.txt'), JSON.stringify({ suite: '" + name + "', ev: 'start', at: Date.now(), args: given }) + '\\n');\n" +
+    "  test.run('the stand-in " + name + " runs', 0.2, function () { return true; }, test.limit.quick);\n" +
+    (over ? "  const bad = function (f) { return /ZZBAD/.test(fs.readFileSync(path.join(RUN, f), 'utf8')) || fs.existsSync(path.join(RUN, f + '.bad')); };\n" +
+      "  const judge = function (f) { return !bad(f); };\n" +
+      "  if (given.length) given.forEach(function (f) { test.forScript(f, function () { test.over('" + ZWTITLE + "', 0.4, [f], judge, test.limit.quick); }); });\n" +
+      "  else test.over('" + ZWTITLE + "', 0.4, fs.readdirSync(path.join(RUN, '" + ZW + "')).filter(function (n) { return /\\.js$/.test(n); }).sort().map(function (n) { return '" + ZW + "' + n; }), judge, test.limit.quick);\n" : '') +
+    "}\n";
+}
+const wholeStarts = function () { return runlog().filter(function (l) { return l.ev === 'start' && /^zzWhole(None|Node|Browser)$/.test(String(l.suite)); }); };
+let wholeWorld = false, wholeFrom = 0;
+test.run('auto is set, then three stand-in runners and temp/zzWhole/ are planted, a.js and b.js failing the none stand-in\'s check', 0.2, async function () {
+  if (!up()) return false;
+  const auto = await call(N.base, 'spirit.app.testicle.preferences', { interactive: false });
+  if (!(auto.status === 200 && prefsOf(auto).interactive === false)) return false;
+  await idle(280000);
+  wholeFrom = wholeStarts().length;
+  put(ZW + 'a.js', '\'use strict\';\n// a, ZZBAD\n');
+  put(ZW + 'b.js', '\'use strict\';\n// b\n');
+  put(ZW + 'b.js.bad', 'b.js fails the none stand-in\'s check while this is here\n');
+  put(ZW + 'c.js', '\'use strict\';\n// c\n');
+  put(ZR[0], WHOLE_RUNNER('zzWholeNone', true));
+  put(ZR[1], WHOLE_RUNNER('zzWholeNode', false));
+  put(ZR[2], WHOLE_RUNNER('zzWholeBrowser', false));
+  const ok = await until(function () { return Promise.resolve(wholeStarts().length >= wholeFrom + 3); }, 280000);
+  await idle(280000);
+  wholeWorld = !!ok;
+  return wholeWorld || false;
+}, test.limit.long, { why: 'it waits for the planted world to be worked off and the runners to run' });
+test.run('a changed tree with an idle queue starts each runner once with no argument, none, then node, then browser', 0.4, function () {
+  if (!wholeWorld) return false;
+  const runs = wholeStarts().slice(wholeFrom);
+  return (runs.map(function (l) { return l.suite; }).join(' ') === 'zzWholeNone zzWholeNode zzWholeBrowser' && runs.every(function (l) { return Array.isArray(l.args) && l.args.length === 0; })) || false;
+}, test.limit.quick);
+test.run('an unchanged tree starts no runner again: with the queue idle, none starts in the next ten seconds', 0.4, async function () {
+  if (!wholeWorld) return false;
+  const n = wholeStarts().length;
+  await sleep(10000);
+  await idle(40000);
+  return wholeStarts().length === n || false;
+}, test.limit.slow, { why: 'it watches an idle testicle for ten seconds' });
+test.run('the none stand-in\'s whole-tree run set a current red under a.js and under b.js, the stand-in as their suite', 0.4, function () {
+  if (!wholeWorld) return false;
+  const t = tables(DB);
+  const red = function (f) { return currentOf(t, ZW + f, ZR[0], ZWTITLE).some(function (r) { return no(r.verified); }); };
+  return (red('a.js') && red('b.js')) || false;
+}, test.limit.quick);
+let wholeAgain = false;
+test.run('b.js is fixed by taking b.js.bad away, and that change of the tree runs the three runners over the whole tree again', 0.2, async function () {
+  if (!wholeWorld) return false;
+  const n = wholeStarts().length;
+  fs.rmSync(path.join(s.run, ZW + 'b.js.bad'), { force: true });
+  const whole = function () { return wholeStarts().slice(n).filter(function (l) { return l.args.length === 0; }); };
+  const ok = await until(function () { return Promise.resolve(whole().length >= 3); }, 280000);
+  await idle(280000);
+  // No run was handed b.js: its red can go by the whole-tree run's erase alone.
+  wholeAgain = (!!ok && whole().map(function (l) { return l.suite; }).join(' ') === 'zzWholeNone zzWholeNode zzWholeBrowser' && !wholeStarts().slice(n).some(function (l) { return l.args.indexOf(ZW + 'b.js') !== -1; }));
+  return wholeAgain || false;
+}, test.limit.long, { why: 'it waits for the runners to run again' });
+test.run('a whole-tree run\'s success erases its suite\'s stale red under another script: b.js has no row of that check left', 0.4, function () {
+  if (!wholeAgain) return false;
+  return testRows(tables(DB), ZW + 'b.js', ZR[0], ZWTITLE).length === 0 || false;
+}, test.limit.quick);
+test.run('a whole-tree run\'s success keeps the red it reported again: a.js\'s row of that check is still current and red', 0.4, function () {
+  if (!wholeAgain) return false;
+  return currentOf(tables(DB), ZW + 'a.js', ZR[0], ZWTITLE).some(function (r) { return no(r.verified); }) || false;
+}, test.limit.quick);
+let aWholeRow = 0, oneFile = false;
+test.run('a run of the none stand-in handed c.js alone runs, and no whole-tree run follows it, the tree unchanged', 0.2, async function () {
+  if (!wholeAgain) return false;
+  const a = currentOf(tables(DB), ZW + 'a.js', ZR[0], ZWTITLE)[0];
+  if (!a) return false;
+  aWholeRow = Number(a.id);
+  const n = wholeStarts().length;
+  // A result of c.js under the stand-in makes its suite row, flagged (testicle.set's own rule), so the runner runs it for c.js.
+  const r = await call(N.base, 'spirit.app.testicle.testicle.set', { script: ZW + 'c.js', suite: ZR[0], test: 'zzWhole c is seeded', verified: true, severity: 0.2 });
+  if (r.status !== 200) return false;
+  const ok = await until(function () { return Promise.resolve(wholeStarts().slice(n).some(function (l) { return l.suite === 'zzWholeNone' && l.args.length === 1 && l.args[0] === ZW + 'c.js'; })); }, 120000);
+  await idle(120000);
+  oneFile = (!!ok && wholeStarts().slice(n).every(function (l) { return l.args.length > 0; }));
+  return oneFile || false;
+}, test.limit.long, { why: 'it waits for the run handed c.js' });
+test.run('a one-file run\'s success erases nothing under another script: a.js keeps its red row of that check, the same row', 0.4, function () {
+  if (!oneFile) return false;
+  return testRows(tables(DB), ZW + 'a.js', ZR[0], ZWTITLE).some(function (r) { return Number(r.id) === aWholeRow && yes(r.current) && no(r.verified); }) || false;
+}, test.limit.quick);
+test.run('the stand-in runners and spirit/app/testicle/temp/zzWhole/ are taken away again, so no later check meets them', 0.2, async function () {
+  if (!up()) return false;
+  fs.rmSync(path.join(s.run, 'spirit/app/testicle/temp/spirit'), { recursive: true, force: true });
+  fs.rmSync(path.join(s.run, ZW), { recursive: true, force: true });
+  const ok = await idle(280000);
+  return (!!ok && !ZR.some(function (r) { return fs.existsSync(path.join(s.run, r)); })) || false;
+}, test.limit.long, { why: 'it waits for the runner to be idle' });
+
 // THE RUNNER HELD OFF FOR THE CHECKS OF ROWS AS THEY ARE MADE (goal/G49.8, Andy's 8 search reds): this file sets auto above, so
 // the runner runs every flagged suite by itself, and zeta's and theta's, planted at the start, had run before these checks
 // read them (zeta's suites no longer flagged, theta's search holding the rows its run wrote). From here to the suite
@@ -3289,3 +3403,4 @@ test.run('testicle\'s remote refuses every call with "no remote support", asked 
   const says = function (r) { return r.status >= 400 && /no remote support/.test(r.text); };
   return says(empty) && says(picked);
 }, test.limit.quick);
+
