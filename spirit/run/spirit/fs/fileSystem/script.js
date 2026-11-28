@@ -241,20 +241,22 @@ function deleteFile(filePath) {
 
 // Per-file annotation interface: one sidecar JSON file per annotated file, its one written part the face part (goal/G41.1).
 // THE NODE'S ONLY (goal/G43.20; Andy: "ANNOTATIONS WILL BE NODE ONLY."): no verb reads or writes one for a caller.
-// A NODE'S SIDECARS ARE ITS STATE (box v16 and v17; Andy: "because of desk we MUST run different configurations", "why
-// would we track app sidecars?"): the sidecar lives at the mirror of its file's path in the node's state, out of git,
-// this node's alone: spirit/state/<path>.sidecar.json. None beside the code counts.
-// A product file's sidecar follows the state formula (goal/G49.17): spirit/app/desk/desk.js's is
-// spirit/state/app/desk/desk.js.sidecar.json, by spirit.statePath. A file outside spirit/, the owner's own, keeps its
-// whole path under spirit/state/; where those belong is for later (goal/G49.17, Andy: "all oos for now").
+// A SIDECAR IS NO STATE, AND ONLY OUTSIDE spirit/ (goal/G49.27; Andy: "what the fuck do side cars have to do with state? they
+// should be valid anywhere outside run://spirit/ and nowhere inside of run://spirit/", "i don't think objects outside of
+// run:// spirit should have access to run://spirit/state/"): a file outside spirit/ has its sidecar beside it,
+// <path>.sidecar.json; a file inside spirit/ has none, read as {} and refused a write.
 function sidecarPathFor(filePath) {
   const p = canonicalPath(filePath) || String(filePath || '');
-  const product = p.indexOf('spirit/') === 0 && p.indexOf('spirit/state/') !== 0;
-  return (product ? spirit.statePath(p) : 'spirit/state/' + p) + SIDECAR_SUFFIX;
+  // Blind to case, as the gates are (goal/G41.30): Spirit/ is spirit/ on Windows and macOS.
+  const low = p.toLowerCase();
+  if (low === 'spirit' || low.indexOf('spirit/') === 0) return null;
+  return p + SIDECAR_SUFFIX;
 }
 
 function readSidecar(filePath) {
-  const resolved = fsPath(ROOT_DIR, sidecarPathFor(filePath));
+  const own = sidecarPathFor(filePath);
+  if (!own) return {};
+  const resolved = fsPath(ROOT_DIR, own);
   try {
     return JSON.parse(fs.readFileSync(resolved, 'utf8'));
   } catch (err) {
@@ -274,6 +276,7 @@ function writeBucket(bucket, filePath, payload) {
     // target doesn't exist — stat stays undefined, handled below
   }
   if (!stat || !stat.isFile()) return { ok: false, reason: 'file-not-found' };
+  if (!sidecarPathFor(filePath)) return { ok: false, reason: 'forbidden' };
   const sidecar = readSidecar(filePath);
   // INTRINSIC IS NO NODE'S TO WRITE: an app's own <name>.json says it (spirit/fs/coreFiles/script.js), so it is never kept in a sidecar.
   const part = Object.assign({}, payload || {});
