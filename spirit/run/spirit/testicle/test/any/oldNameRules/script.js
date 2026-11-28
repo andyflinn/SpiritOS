@@ -1,10 +1,10 @@
 'use strict';
-// spirit/run/spirit/testicle/general/any/oldNameRules/script.js
+// spirit/run/spirit/testicle/test/any/oldNameRules/script.js
 // A RULE MODULE OF THE GENERAL TEST: what is gone is named nowhere: fieldRules, buildStamp, the old packet, faceable's and
 // the verbs' old names, processJob as a member, a <verb>.warning.txt, a route under /api/, the deleted verifier.
 // goal/G49.27 (the box, Andy's Go: "the general file's seven parts ... each become such a module; generalRules is split
 // further by topic"; "a new standard is a new folder, not a longer file"): its checks came from the one general rules
-// module, spirit/testicle/general/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
+// module, spirit/testicle/test/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
 // Its runner is spirit/testicle/run/none/script.js. Its own test: ./test/script.js. A rule module hands out { appliesTo, resource, own, forbids, checks }:
 //   appliesTo(scriptPath)      whether a path handed may be one this module judges (the runner asks it before checks)
 //   resource                   'none' | 'node' | 'browser' | 'relay': what its checks stand on
@@ -27,7 +27,7 @@ const test = tools.test;
 // in its titles, its patterns and its comments. A name rule skips exactly the names a module hands out as forbids, and only
 // in that module's own files (its script.js and its test/): each such name is blanked, its length kept, before the file is
 // read; every other name in those files, and every other file, is judged as any product file. tools.forbids maps each
-// module's folder (spirit/testicle/general/<rule>) to its forbids; the runner hands it.
+// module's folder (spirit/testicle/test/<rule>) to its forbids; the runner hands it.
 const FORBIDS = tools.forbids || {};
 function unforbidden(rel, text) {
   const r = String(rel || '').replace(/^spirit\/run\//, '');
@@ -75,7 +75,7 @@ if (!String(ARGS[0] || '')) {
   test.over('no product script names faceable by its old name, contact.faceable, only spirit.contact.faceable', 0.2, products, function (f) { return !(/['"]contact\.faceable['"]/.test(unforbidden(f, codeText(f)))); }, test.limit.quick);
   test.over('no product script names the relabel verb or the auth peer verb', 0.2, products, function (f) { const c = unforbidden(f, codeText(f)); return !(/\brelabel\b/.test(c) || /['"]peer['"]\s*:\s*\{\s*request/.test(c)); }, test.limit.quick);
   // processJob "is required by its path, spirit/job/processJob/script.js, by every caller ... The spirit object keeps no copy
-  // and no member of it" (goal/G49.19); its callers' requires are spirit/testicle/general/any/movedFileRules/script.js's.
+  // and no member of it" (goal/G49.19); its callers' requires are spirit/testicle/test/any/movedFileRules/script.js's.
   test.over('no product script reaches processJob as a member: none names .processJob', 0.4, products, function (f) { return !(/\.processJob\b/.test(unforbidden(f, codeText(f)))); }, test.limit.quick);
   const fs = require('fs');
   const path = require('path');

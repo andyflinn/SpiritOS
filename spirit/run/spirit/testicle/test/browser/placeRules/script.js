@@ -1,11 +1,11 @@
 'use strict';
-// spirit/run/spirit/testicle/general/browser/placeRules/script.js
+// spirit/run/spirit/testicle/test/browser/placeRules/script.js
 // A RULE MODULE OF THE -browser GENERAL TEST (goal/G49.27, step 2b; box v5, Andy's Go: "spirit/testicle/ is the faceless test
 // system", the general rules become modules, one rule set one module). Its checks are the part "GIVEN NO FILE: THE TREE'S
 // RULES, THEN EVERY PAGE MODULE" of the old -browser runner of spirit/test/ (every()), moved here unchanged in what they check
 // and in their titles; its runner now, which loads this module and calls it, is spirit/testicle/run/browser/script.js, and the one this module runs again on each
 // page script, a run of its own each (tools.runner). Its own test: ./test/script.js. A rule module hands out { appliesTo,
-// resource, own, forbids, checks } (spirit/testicle/general/any/typeRules/script.js says each).
+// resource, own, forbids, checks } (spirit/testicle/test/any/typeRules/script.js says each).
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
@@ -141,7 +141,7 @@ function every(tools) {
     if (!onPage.length) return false;
     for (const f of onPage) {
       const out = await new Promise(function (resolve) {
-        const kid = spawn(process.execPath, [tools.runner, f], { cwd: RUN, env: Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: E.node.base, SPIRIT_RULE_MODULES: 'spirit/testicle/general/browser/pageRules' }), stdio: ['ignore', 'pipe', 'pipe'] });
+        const kid = spawn(process.execPath, [tools.runner, f], { cwd: RUN, env: Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: E.node.base, SPIRIT_RULE_MODULES: 'spirit/testicle/test/browser/pageRules' }), stdio: ['ignore', 'pipe', 'pipe'] });
         let text = '';
         kid.stdout.on('data', function (d) { text += d; });
         kid.stderr.on('data', function (d) { text += d; });

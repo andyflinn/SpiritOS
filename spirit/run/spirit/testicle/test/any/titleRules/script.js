@@ -1,5 +1,5 @@
 'use strict';
-// spirit/run/spirit/testicle/general/any/titleRules/script.js
+// spirit/run/spirit/testicle/test/any/titleRules/script.js
 // A RULE MODULE OF THE GENERAL TEST (goal/G49.27, step 2a; box v5, Andy's Go: "spirit/testicle/ is the faceless test system",
 // the general rules become modules, one rule set one module). Its checks are the part titleRules(ARGS) of
 // the old -general runner of spirit/test/, moved here unchanged in what they check and in their titles; its runner now,

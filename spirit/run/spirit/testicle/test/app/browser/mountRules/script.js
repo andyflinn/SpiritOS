@@ -1,10 +1,10 @@
 'use strict';
-// spirit/run/spirit/testicle/general/app/browser/mountRules/script.js
+// spirit/run/spirit/testicle/test/app/browser/mountRules/script.js
 // A RULE MODULE OF THE APP BROWSER TEST (goal/G49.27, step 2b; box v5, Andy's Go: "spirit/testicle/ is the faceless test system",
 // the general rules become modules, one rule set one module). Its checks are the whole of the old app -browser runner of spirit/test/ (one
 // world: the scripts' pages, then the apps phase on the same node and Chrome), moved here unchanged in what they check and in
 // their titles; its runner now, which loads this module and calls it, is spirit/testicle/run/browser/script.js. Its own test: ./test/script.js. A rule module
-// hands out { appliesTo, resource, own, forbids, checks } (spirit/testicle/general/any/typeRules/script.js says each).
+// hands out { appliesTo, resource, own, forbids, checks } (spirit/testicle/test/any/typeRules/script.js says each).
 //
 // As it stood in the file it came from (goal/G47.1, box v140-142: "every element under spirit/app/, mounted alone on a scratch
 // node with its app's server on, is red unless it loaded its own app's api.js and data.js"; its contract:

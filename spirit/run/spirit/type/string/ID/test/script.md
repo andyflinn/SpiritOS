@@ -5,7 +5,7 @@ The type spirit.type.string.ID: an ID, a public key (the box: "spirit/type/strin
 ## What it is
 
 An object of static functions; what every type file holds and keeps (defaultValue, isValid, ruleDescription) is judged by
-`spirit/testicle/general/any/typeRules/script.js`.
+`spirit/testicle/test/any/typeRules/script.js`.
 
 ## What its test judges
 

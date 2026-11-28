@@ -1,7 +1,7 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/general/any/branchRules/test/script.js
+// spirit/run/spirit/testicle/test/any/branchRules/test/script.js
 // THE BRANCH RULES MODULE ON A TREE OF ITS OWN (goal/G49.27, step 2a; spec: ./script.md). The box: "Each module has its own
 // test ... planting a tiny script breaking a rule and one keeping it, so a module that passes everything is red." Two app
 // branches are planted in a scratch run made a git tree (the module reads the tree from git), one whose manifest keeps the
@@ -13,10 +13,10 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const RULE = SPIRIT.requireScript('spirit/testicle/general/any/branchRules/script.js');
+const RULE = SPIRIT.requireScript('spirit/testicle/test/any/branchRules/script.js');
 // ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
-const ROUTE = 'spirit/testicle/general/branchRules/test/script';
+const ROUTE = 'spirit/testicle/test/branchRules/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
@@ -91,7 +91,7 @@ test.run('a planted app branch whose manifest names a kind is red', 0.4, async f
   }, test.limit.slow, { why: 'it starts a scratch node' });
   test.run('the rule is run on two scripts in two branches, handed that node as testicle hands one', 0.2, async function () {
     if (!H.base) return false;
-    const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/general/any/branchRules' });
+    const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
     H.out = await new Promise(function (resolve) {
       const kid = require('child_process').spawn(process.execPath, [RUNNER].concat(SCRIPTS), { cwd: RUN, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
       let out = '';

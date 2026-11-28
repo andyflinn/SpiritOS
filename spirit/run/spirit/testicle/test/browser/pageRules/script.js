@@ -1,10 +1,10 @@
 'use strict';
-// spirit/run/spirit/testicle/general/browser/pageRules/script.js
+// spirit/run/spirit/testicle/test/browser/pageRules/script.js
 // A RULE MODULE OF THE -browser GENERAL TEST (goal/G49.27, step 2b; box v5, Andy's Go: "spirit/testicle/ is the faceless test
 // system", the general rules become modules, one rule set one module). Its checks are the part "GIVEN A FILE: ITS CODE, THEN
 // ITS PAGE" of the old -browser runner of spirit/test/ (session, oneFile and what they stand on), moved here unchanged in what
 // they check and in their titles; its runner now, which loads this module and calls it, is spirit/testicle/run/browser/script.js. Its own test: ./test/script.js.
-// A rule module hands out { appliesTo, resource, own, forbids, checks } (spirit/testicle/general/any/typeRules/script.js says
+// A rule module hands out { appliesTo, resource, own, forbids, checks } (spirit/testicle/test/any/typeRules/script.js says
 // each); this one's checks(scriptPath, tools) answers a promise, settled once the script's page is drawn and its checks said.
 //
 // As it stood in the file it came from (its contract: ./test/script.md):

@@ -1,11 +1,11 @@
 'use strict';
-// spirit/run/spirit/testicle/general/any/runFolderRules/script.js
+// spirit/run/spirit/testicle/test/any/runFolderRules/script.js
 // A RULE MODULE OF THE GENERAL TEST: run:// holds only spirit/: run://process named nowhere (goal/G43.20, G43.30),
 // run://test/ moved into run://spirit/test/ and named nowhere, testModule.js listing no tool as a test, .gitignore covering
 // the rest (goal/G43.32).
 // goal/G49.27 (the box, Andy's Go: "the general file's seven parts ... each become such a module; generalRules is split
 // further by topic"; "a new standard is a new folder, not a longer file"): its checks came from the one general rules
-// module, spirit/testicle/general/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
+// module, spirit/testicle/test/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
 // Its runner is spirit/testicle/run/none/script.js. Its own test: ./test/script.js. A rule module hands out { appliesTo, resource, own, forbids, checks }:
 //   appliesTo(scriptPath)      whether a path handed may be one this module judges (the runner asks it before checks)
 //   resource                   'none' | 'node' | 'browser' | 'relay': what its checks stand on
@@ -28,7 +28,7 @@ const test = tools.test;
 // in its titles, its patterns and its comments. A name rule skips exactly the names a module hands out as forbids, and only
 // in that module's own files (its script.js and its test/): each such name is blanked, its length kept, before the file is
 // read; every other name in those files, and every other file, is judged as any product file. tools.forbids maps each
-// module's folder (spirit/testicle/general/<rule>) to its forbids; the runner hands it.
+// module's folder (spirit/testicle/test/<rule>) to its forbids; the runner hands it.
 const FORBIDS = tools.forbids || {};
 function unforbidden(rel, text) {
   const r = String(rel || '').replace(/^spirit\/run\//, '');

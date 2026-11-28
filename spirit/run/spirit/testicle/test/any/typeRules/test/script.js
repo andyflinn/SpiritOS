@@ -1,7 +1,7 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/general/any/typeRules/test/script.js
+// spirit/run/spirit/testicle/test/any/typeRules/test/script.js
 // THE TYPE RULES MODULE ON A TREE OF ITS OWN (goal/G49.27, step 2a; spec: ./script.md). The box: "Each module has its own
 // test ... planting a tiny script breaking a rule and one keeping it, so a module that passes everything is red." Two type
 // files are planted in a scratch run, one that keeps the rule and one that breaks it; ../script.js judges each, its tests
@@ -11,10 +11,10 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const RULE = SPIRIT.requireScript('spirit/testicle/general/any/typeRules/script.js');
+const RULE = SPIRIT.requireScript('spirit/testicle/test/any/typeRules/script.js');
 // ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
-const ROUTE = 'spirit/testicle/general/typeRules/test/script';
+const ROUTE = 'spirit/testicle/test/typeRules/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); }
@@ -55,7 +55,7 @@ test.run('a planted type file whose isValid answers false for null is red', 0.4,
 // that names the gone type, handed out as its forbids, keeps the name rule; the same name in another script is red. The
 // planted run is made a git tree, since the rule reads the tree from git.
 const NAME_TITLE = 'no script of the tree names spirit.type.string.line or spirit.type.string.lineSelect';
-const OWN = { dir: 'spirit/testicle/general/zzRule' };
+const OWN = { dir: 'spirit/testicle/test/zzRule' };
 const GIT = { made: false };
 try { require('child_process').execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
 test.run('the planted run is a git tree', 0.2, function () {

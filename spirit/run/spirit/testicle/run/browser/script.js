@@ -4,7 +4,7 @@
 // every module needing it, each pulled in by spirit.requireScript"; "all browser modules run in one runner: one Chrome, one
 // scratch node, a fresh page and a fresh spirit object per module, never a Chrome per file"). Its contract: ./test/script.md.
 //
-// The rule modules are found as the none runner finds them (../none/script.js found: every folder of spirit/testicle/general/
+// The rule modules are found as the none runner finds them (../none/script.js found: every folder of spirit/testicle/test/
 // holding script.js, no central list); this one runs those whose resource is 'browser'. ONE NODE AND ONE CHROME FOR THE WHOLE
 // RUN (goal/G47.1, box v144): booted side by side, before any module runs, as a step of their own (the box: "setup is its own
 // timed step with its own limit: a node or Chrome that does not come up is red as that, by name"), with every app server the

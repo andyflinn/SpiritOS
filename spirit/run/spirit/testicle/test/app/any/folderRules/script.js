@@ -1,10 +1,10 @@
 'use strict';
-// spirit/run/spirit/testicle/general/app/any/folderRules/script.js
+// spirit/run/spirit/testicle/test/app/any/folderRules/script.js
 // A RULE MODULE OF THE APP GENERAL TEST (goal/G49.27, step 2b; box v5, Andy's Go: "spirit/testicle/ is the faceless test system",
 // the general rules become modules, one rule set one module). Its checks are the part "1 TO 6, FOR EACH SUB-FOLDER" (appRules), with the checks of the sub-folders it is said on of the old app -general runner of spirit/test/,
 // moved here unchanged in what they check and in their titles; its runner now, which loads this module and calls it, is spirit/testicle/run/none/script.js.
 // Its own test: ./test/script.js. A rule module hands out { appliesTo, resource, own, forbids, checks }
-// (spirit/testicle/general/any/typeRules/script.js says each). 
+// (spirit/testicle/test/any/typeRules/script.js says each). 
 // Judged on disc, from the files and the code (comments left out): no node is started (goal/G43.32, the box: "rules for
 // sub-folders of run://spirit/app/"; spec: ./test/script.md).
 const SPIRIT = require('../../../../../script.js');
@@ -175,7 +175,7 @@ function appRules(all) {
     test.run('the app\'s data.js is there', 0.4, function () {
       return each(withApi, function (f) { return isFile(f.dir + '/data.js') ? true : false; });
     }, test.limit.quick);
-    // Each verb's <verb>.json: judged on every branch, both ways and with its arguments, by spirit/testicle/general/any/generalRules/script.js
+    // Each verb's <verb>.json: judged on every branch, both ways and with its arguments, by spirit/testicle/test/any/generalRules/script.js
     // (goal/G47.4, "api.js and <verb>.json files match precisely"), which replaced this one-way check of the apps.
   }
   // Rule 7 (goal/G48.5, the box: "an app's server-only files stand in spirit/app/<name>/server/; its server portion MUST be

@@ -1,10 +1,10 @@
 'use strict';
-// spirit/run/spirit/testicle/general/any/labRules/script.js
+// spirit/run/spirit/testicle/test/any/labRules/script.js
 // A RULE MODULE OF THE GENERAL TEST: the lab redrawn (goal/G47.3): labMaster and its tools in repo://lab/, repo://lab/node/
 // ignored, no test starting the node itself.
 // goal/G49.27 (the box, Andy's Go: "the general file's seven parts ... each become such a module; generalRules is split
 // further by topic"; "a new standard is a new folder, not a longer file"): its checks came from the one general rules
-// module, spirit/testicle/general/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
+// module, spirit/testicle/test/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
 // Its runner is spirit/testicle/run/none/script.js. Its own test: ./test/script.js. A rule module hands out { appliesTo, resource, own, forbids, checks }:
 //   appliesTo(scriptPath)      whether a path handed may be one this module judges (the runner asks it before checks)
 //   resource                   'none' | 'node' | 'browser' | 'relay': what its checks stand on

@@ -12,7 +12,7 @@ goal/G47.1, box v144, *"this cycle, first: the browser tests on one page"*; goal
 - The first element's result stands in testicle while the run still goes (box: *"every result reaches testicle the moment the page knows it"*).
 - The run takes at least 80% less than the time measured before, 3.7 s a script on Linux, 10 s on Windows (box: *"the target: at least 80% less test time"*).
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `browser`, own `false`.
-- No fixed sleep in the old -browser runner of spirit/test/ or its two rule modules, `spirit/testicle/general/browser/pageRules/script.js` and `placeRules/script.js` (box: *"no fixed sleeps in the checks: each wait ends the moment the page has settled"*).
+- No fixed sleep in the old -browser runner of spirit/test/ or its two rule modules, `spirit/testicle/test/browser/pageRules/script.js` and `placeRules/script.js` (box: *"no fixed sleeps in the checks: each wait ends the moment the page has settled"*).
 
 The processes are counted on Linux only.
 
@@ -34,9 +34,9 @@ checks of generalRules, every title kept: every product script required on a pag
 every element script's factory at spirit.required.<path>, every page module's own page green, and for a file its page:
 mounted by itself, nothing thrown, nothing missing, no console error, its box kept, its pictographs in the icon element,
 its fields stopping at their limits, its calls through spirit, its redraws, its writes, its searches, its destroy.
-The file-reading checks of generalRules are `spirit/testicle/general/any/generalRules/script.js's`, its node checks `spirit/testicle/general/node/placeRules/script.js's`.
+The file-reading checks of generalRules are `spirit/testicle/test/any/generalRules/script.js's`, its node checks `spirit/testicle/test/node/placeRules/script.js's`.
 
-**Its rule modules** (goal/G49.27, step 2b): this file is the runner of `spirit/testicle/general/browser/placeRules/script.js` (given no file: the tree's rules and every page module, each run again through this file) and `spirit/testicle/general/browser/pageRules/script.js` (given a file: its page), every title kept; handed several scripts, it boots the run's one node and one Chrome. Each module's own test is beside it, `test/script.js`.
+**Its rule modules** (goal/G49.27, step 2b): this file is the runner of `spirit/testicle/test/browser/placeRules/script.js` (given no file: the tree's rules and every page module, each run again through this file) and `spirit/testicle/test/browser/pageRules/script.js` (given a file: its page), every title kept; handed several scripts, it boots the run's one node and one Chrome. Each module's own test is beside it, `test/script.js`.
 
     node the old -browser runner of spirit/test/ [<script> ...]
 

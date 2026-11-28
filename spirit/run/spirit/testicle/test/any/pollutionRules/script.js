@@ -1,10 +1,10 @@
 'use strict';
-// spirit/run/spirit/testicle/general/any/pollutionRules/script.js
+// spirit/run/spirit/testicle/test/any/pollutionRules/script.js
 // A RULE MODULE OF THE GENERAL TEST: no pollution (goal/G47.1): loaded in a node, a script adds nothing to the global object
 // or to process but spirit; no script builds a temp path of its own.
 // goal/G49.27 (the box, Andy's Go: "the general file's seven parts ... each become such a module; generalRules is split
 // further by topic"; "a new standard is a new folder, not a longer file"): its checks came from the one general rules
-// module, spirit/testicle/general/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
+// module, spirit/testicle/test/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
 // Its runner is spirit/testicle/run/node/script.js. Its own test: ./test/script.js. A rule module hands out { appliesTo, resource, own, forbids, checks }:
 //   appliesTo(scriptPath)      whether a path handed may be one this module judges (the runner asks it before checks)
 //   resource                   'none' | 'node' | 'browser' | 'relay': what its checks stand on
@@ -20,8 +20,8 @@ function appliesTo(scriptPath) {
   return true;
 }
 
-// The module rules' code reader and their reading of a module (goal/G49.27: handed out by spirit/testicle/general/any/moduleRules/script.js).
-const MODULE = SPIRIT.requireScript('spirit/testicle/general/any/moduleRules/script.js');
+// The module rules' code reader and their reading of a module (goal/G49.27: handed out by spirit/testicle/test/any/moduleRules/script.js).
+const MODULE = SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js');
 const codeOf = MODULE.codeOf;
 
 function checks(scriptPath, tools) {
@@ -98,11 +98,11 @@ function nodeGlobalsIn(run, rel, full) {
 }
 
 function oneFile() {
-  // Page code is no node script (moduleRules, spirit/testicle/general/any/moduleRules/script.js, says which is page code).
+  // Page code is no node script (moduleRules, spirit/testicle/test/any/moduleRules/script.js, says which is page code).
   const mr = moduleRules(full);
   // NOTHING ON THE NODE'S GLOBAL OBJECT OR ON process BUT spirit (goal/G47.1; Andy: "the same rule MUST apply to both the
   // window object for isBrowser and what is it on node? the process object?", "no developer will want to use a system that
-  // pollutes global name-spaces.", "go on this"). The page's side is spirit/testicle/general/browser/pageRules/script.js's. In a node every file has
+  // pollutes global name-spaces.", "go on this"). The page's side is spirit/testicle/test/browser/pageRules/script.js's. In a node every file has
   // its own scope, so only an assignment onto globalThis (global) or process leaks: the script is loaded alone, in a node of
   // its own, in a scratch run (the one testicle hands, else one of lab's), and what the global object and process hold after
   // that they did not before spirit.js is the script's when its own code assigns that name; spirit is the one name allowed.

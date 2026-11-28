@@ -1,7 +1,7 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/general/any/searchRules/test/script.js
+// spirit/run/spirit/testicle/test/any/searchRules/test/script.js
 // THE SEARCH RULES MODULE ON A TREE OF ITS OWN (goal/G49.27, step 2a; spec: ./script.md). The box: "Each module has its own
 // test ... planting a tiny script breaking a rule and one keeping it, so a module that passes everything is red." Two
 // scripts are planted in a scratch run, one that hands its search the row and one that hands it fields picked by hand;
@@ -11,10 +11,10 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const RULE = SPIRIT.requireScript('spirit/testicle/general/any/searchRules/script.js');
+const RULE = SPIRIT.requireScript('spirit/testicle/test/any/searchRules/script.js');
 // ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
-const ROUTE = 'spirit/testicle/general/searchRules/test/script';
+const ROUTE = 'spirit/testicle/test/searchRules/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }

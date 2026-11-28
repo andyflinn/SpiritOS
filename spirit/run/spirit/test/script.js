@@ -978,8 +978,8 @@ test.run('in a process, requiring spirit.js gives spirit.client, the cache', 0.2
 }, test.limit.quick);
 
 // ── 8. A MODULE THAT DOES NOT LOAD spirit.js FIRST GOES RED ──────────
-// The module rules are in spirit/testicle/general/any/generalRules/script.js since goal/G47.1, box v94, 2; their own test,
-// a module whose first require is not spirit.js goes red, is that rule module's: spirit/testicle/general/any/generalRules/test/script.js.
+// The module rules are in spirit/testicle/test/any/generalRules/script.js since goal/G47.1, box v94, 2; their own test,
+// a module whose first require is not spirit.js goes red, is that rule module's: spirit/testicle/test/any/generalRules/test/script.js.
 
 // ── 9. NO API UP FRONT, ON A REAL PAGE (goal/G43.27) ──────────
 // Andy: "MAKE SURE spirit.js doesn't load every fucking api upfront!!!!!!!!!!!!!!", and (G41.3) "lazy-load, is a
@@ -1226,9 +1226,9 @@ test.run('after its node restarts on the same port, the page\'s stream comes bac
   return !!back || false;
 }, test.limit.slow, { why: 'it restarts the node and waits for the stream' });
 
-// The element move's checks (goal/G43.5) judge the tree, not spirit.js: they are the general tests' now, spirit/testicle/general/any/generalRules/script.js
+// The element move's checks (goal/G43.5) judge the tree, not spirit.js: they are the general tests' now, spirit/testicle/test/any/generalRules/script.js
 // (no file names the old shell folder of the elements, none reaches an element through spirit.elements, none through spirit.element for one spirit/element/
-// does not define) and spirit/testicle/general/browser/pageRules/script.js (every element module loads on a page, its factory at its path on the spirit object, goal/G49.23).
+// does not define) and spirit/testicle/test/browser/pageRules/script.js (every element module loads on a page, its factory at its path on the spirit object, goal/G49.23).
 // Andy, goal/G47.1: "1, 2 and 3 Belong in spirit/test/script.js", "the rest belong in motherfucking script-sibling-general/browser/node respectively".
 const { execSync } = require('child_process');
 const REPO = path.resolve(RUN, '../..');
@@ -1459,7 +1459,7 @@ test.run('spirit/app/contact/ is an app folder with no api.js', 0.2, function ()
   return (fs.existsSync(path.join(RUN, 'spirit', 'app', 'contact')) && !fs.existsSync(path.join(RUN, 'spirit', 'app', 'contact', 'api.js'))) || false;
 }, test.limit.quick);
 // That no branch's name has a second api.js in the tree is judged on each branch folder, as is an app's family found where
-// its api.js is (spirit/testicle/general/any/branchRules/script.js, goal/G43.32). Here, a duplicate planted on purpose is seen.
+// its api.js is (spirit/testicle/test/any/branchRules/script.js, goal/G43.32). Here, a duplicate planted on purpose is seen.
 
 // A scratch node, then folders planted into its copy that break each rule.
 test.run('a scratch node is up, on its own copy of the tree', 0.2, async function () {

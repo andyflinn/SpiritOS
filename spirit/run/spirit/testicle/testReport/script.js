@@ -119,7 +119,7 @@ let testicle = null;
 let reportsOut = 0;
 const reportsLanded = [];
 // EACH REPORT AT ONCE, NONE WAITING FOR THE ONE BEFORE (goal/G49.8; Andy: "make it smaller! make it faster! do it.", after the
-// timing of spirit/testicle/general/any/generalRules/script.js: 41 checks a script, each waiting its report's round trip): a test's report goes out the
+// timing of spirit/testicle/test/any/generalRules/script.js: 41 checks a script, each waiting its report's round trip): a test's report goes out the
 // moment the test ends, and the next test starts without waiting for it to land. IN ORDER WHERE IT COUNTS (goal/G47.1, box
 // v129: a general test's success for one script comes before any result of the next): a script's success is sent only once
 // every report of its tests has landed (testicle erases a title a completed run did not report), and the run waits for that
@@ -212,7 +212,7 @@ let started = false;
 function start() { if (!started) { started = true; ownImmediate(runAll); } }
 // THE TIME LIMITS, CENTRAL (Andy, 2026-11-11, after limits measured on one machine hung the tests on another: "cw, change
 // the limits, i hope you have those as relatively central constants, GO!!"). Every suite gives a test one of these, never
-// a number of its own (spirit/testicle/general/any/titleRules/script.js judges it): quick for a test that asks and answers, slow for one that
+// a number of its own (spirit/testicle/test/any/titleRules/script.js judges it): quick for a test that asks and answers, slow for one that
 // starts a scratch node, a desk or a Chrome page, long for one that runs a whole world end to end. A limit catches a hang,
 // not a slow machine, so each is wide; change one here and every suite follows.
 // A SECOND OR LESS, OR IT SAYS WHY (goal/G49.27, Q5, Andy: "good idea!" to "Does every test check get a one-second limit now, so

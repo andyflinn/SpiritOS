@@ -4,7 +4,7 @@ const SPIRIT = require('../../../../script.js');
 // spirit/run/spirit/testicle/run/none/test/script.js
 // THE RUNNER OF THE RESOURCE none, ON MODULES PLANTED FOR IT (goal/G49.27, step 3; spec: ./script.md). The box: "the runner of
 // a resource requires every module naming it, asks each appliesTo, and runs its checks"; no central list. Tiny rule modules
-// are planted in a tree of their own under spirit/testicle/general/: one of each resource, one that does not load, and one in
+// are planted in a tree of their own under spirit/testicle/test/: one of each resource, one that does not load, and one in
 // a test folder; the runner's found() walks that tree and its runModules() runs them on a reporter kept here, whose tests are
 // run here and not reported.
 
@@ -28,7 +28,7 @@ function rule(name, resource, own, applies) {
     "  tools.test.run('" + name + " said', 0.2, function () { return true; }, tools.test.limit.quick); }\n" +
     "module.exports = { appliesTo: appliesTo, resource: '" + resource + "', own: " + own + ", forbids: ['zz" + name + "'], checks: checks };\n";
 }
-const G = 'spirit/testicle/general/zz/';
+const G = 'spirit/testicle/test/zz/';
 plant(G + 'zzNone/script.js', rule('zzNone', 'none', false));
 plant(G + 'zzShared/script.js', rule('zzShared', 'node', false));
 plant(G + 'zzOwn/script.js', rule('zzOwn', 'node', true));
@@ -61,7 +61,7 @@ async function ran(resource, given) {
   return { kept: K.kept, calls: global.zzCalls };
 }
 
-test.run('it finds every planted rule module by walking spirit/testicle/general/, none in a test folder', 0.4, function () {
+test.run('it finds every planted rule module by walking spirit/testicle/test/, none in a test folder', 0.4, function () {
   W.list = NONE.found(PLANT, LOAD);
   const dirs = W.list.map(function (r) { return r.dir; });
   return dirs.join() === [G + 'zzBroken', G + 'zzFileOnly', G + 'zzNone', G + 'zzOwn', G + 'zzPage', G + 'zzShared'].join() || false;

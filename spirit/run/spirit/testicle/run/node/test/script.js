@@ -27,7 +27,7 @@ function rule(name, resource, own) {
     "  tools.test.run('" + name + " said', 0.2, function () { return true; }, tools.test.limit.quick); }\n" +
     "module.exports = { appliesTo: function () { return true; }, resource: '" + resource + "', own: " + own + ", forbids: [], checks: checks };\n";
 }
-const G = 'spirit/testicle/general/zz/';
+const G = 'spirit/testicle/test/zz/';
 plant(G + 'zzShared/script.js', rule('zzShared', 'node', false));
 plant(G + 'zzOwn/script.js', rule('zzOwn', 'node', true));
 plant(G + 'zzNone/script.js', rule('zzNone', 'none', false));

@@ -1,19 +1,19 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/general/any/pollutionRules/test/script.js
+// spirit/run/spirit/testicle/test/any/pollutionRules/test/script.js
 // THE POLLUTION RULES ON A TREE OF ITS OWN (goal/G49.27; spec: ./script.md). The box: "Each module has its own test ... planting a
 // tiny script breaking a rule and one keeping it, so a module that passes everything is red." ../script.js judges what
 // is planted, its tests kept here and not reported, and the verdict of the rule's title is read. Its checks came from the
-// one general rules module, spirit/testicle/general/any/generalRules/script.js, with the checks of its own test that judge them.
+// one general rules module, spirit/testicle/test/any/generalRules/script.js, with the checks of its own test that judge them.
 
 const fs = require('fs');
 const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const RULE = SPIRIT.requireScript('spirit/testicle/general/any/pollutionRules/script.js');
+const RULE = SPIRIT.requireScript('spirit/testicle/test/any/pollutionRules/script.js');
 // ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
-const ROUTE = 'spirit/testicle/general/pollutionRules/test/script';
+const ROUTE = 'spirit/testicle/test/pollutionRules/test/script';
 const ROOT = tempFolder(ROUTE);
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
 
@@ -29,7 +29,7 @@ test.run('it hands out appliesTo, its resource node, own false, its forbids and 
 const { execSync, execFileSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const REPO = path.resolve(RUN, '..', '..');
-const TREE_ROUTE = 'spirit/testicle/general/pollutionRules/test/tree';
+const TREE_ROUTE = 'spirit/testicle/test/pollutionRules/test/tree';
 test.after(function () { try { fs.rmSync(tempFolder.path(TREE_ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
 const TREE_PLANT = {};
 // NOTHING ON THE NODE'S GLOBAL OBJECT OR ON process BUT spirit (goal/G47.1; Andy: "no developer will want to use a system that
@@ -50,7 +50,7 @@ let root = null, run = null;
 // as its title and its mark, under its script's heading), { red, script }, or null when the check printed nothing.
 function lineOf(arg, check, env) {
   let out = '';
-  try { out = execFileSync(process.execPath, [path.join(run, 'spirit', 'testicle', 'run', 'node', 'script.js')].concat(arg ? [arg] : []), { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/general/any/pollutionRules' }, env || {}) }); } catch (e) { out = String((e && e.stdout) || ''); }
+  try { out = execFileSync(process.execPath, [path.join(run, 'spirit', 'testicle', 'run', 'node', 'script.js')].concat(arg ? [arg] : []), { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/pollutionRules' }, env || {}) }); } catch (e) { out = String((e && e.stdout) || ''); }
   let script = '';
   let found = null;
   out.split('\n').forEach(function (l) {

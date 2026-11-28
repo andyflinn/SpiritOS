@@ -4,9 +4,9 @@
 // every module needing it, each pulled in by spirit.requireScript"; "the runner of a resource requires every module naming it,
 // asks each appliesTo, and runs its checks"). Its contract: ./test/script.md.
 //
-// No central list: every rule module is found by walking spirit/testicle/general/, a folder holding script.js (its test/ left
+// No central list: every rule module is found by walking spirit/testicle/test/, a folder holding script.js (its test/ left
 // out), and each is pulled in by spirit.requireScript by its full path. A module hands out { appliesTo, resource, own,
-// forbids, checks } (spirit/testicle/general/any/typeRules/script.js says each); this runner runs those whose resource is
+// forbids, checks } (spirit/testicle/test/any/typeRules/script.js says each); this runner runs those whose resource is
 // 'none', the cheapest (the box: "cheapest first: modules needing nothing, then a node, then the browser"), and needs nothing
 // set up. The node and the browser runners (../node/script.js, ../browser/script.js) take what is shared from here.
 // "with no script-argument, they will process all applicable scripts. else it will process all scripts listed in the
@@ -17,7 +17,7 @@ const fs = require('fs');
 const path = require('path');
 
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const GENERAL = 'spirit/testicle/general';
+const GENERAL = 'spirit/testicle/test';
 // The reporter every module is handed (goal/G40.13: nothing of spirit/run/ reaches into the old test system).
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 
@@ -33,12 +33,12 @@ function givenOf(argv) {
   return argv.filter(function (a, i) { return a.indexOf('--') !== 0 && argv[i - 1] !== '--test'; }).map(runRel);
 }
 
-// EVERY RULE MODULE, FOUND BY WALKING spirit/testicle/general/ (goal/G49.27, the box: "No central list"): each folder holding
+// EVERY RULE MODULE, FOUND BY WALKING spirit/testicle/test/ (goal/G49.27, the box: "No central list"): each folder holding
 // script.js, outside a test/ folder, is one module, by its folder run-relative, in the order of their paths. root is the run
 // folder walked (this one by default); load(rel) pulls a module in (spirit.requireScript by default). A module that does not
 // load, or hands out no checks and no appliesTo, is found with module null: a part that throws (threw, below).
-// SPIRIT_RULE_MODULES, when set, is a folder under spirit/testicle/general/: only the modules in it run (a page script judged
-// in a run of its own by spirit/testicle/general/browser/placeRules/script.js runs the page rules alone, as it did before).
+// SPIRIT_RULE_MODULES, when set, is a folder under spirit/testicle/test/: only the modules in it run (a page script judged
+// in a run of its own by spirit/testicle/test/browser/placeRules/script.js runs the page rules alone, as it did before).
 function found(root, load) {
   const at = root || RUN;
   const pull = load || function (rel) { return SPIRIT.requireScript(rel); };
@@ -72,20 +72,20 @@ function forbidsOf(list) {
 // is said here, one fixed title a module (goal/G49.6: no title assembled at run time; the titles the old runners said).
 function threw(dir, t) {
   const fail = function () { return false; };
-  if (dir === 'spirit/testicle/general/any/generalRules') t.run('its general rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/general/any/branchRules') t.run('its branch rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/general/any/titleRules') t.run('its title rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/general/any/noFuckingGarbage') t.run('its garbage rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/general/any/searchRules') t.run('its search rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/general/any/testReachRules') t.run('its test reach rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/general/any/typeRules') t.run('its type rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/general/app/any/folderRules') t.run('its app folder rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/general/app/any/singularRules') t.run('its job and event singular rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/general/app/any/appAppRules') t.run('its app app rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/general/node/placeRules') t.run('its node place rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/general/browser/placeRules') t.run('its browser place rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/general/browser/pageRules') t.run('its page rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/general/app/browser/mountRules') t.run('its app mount rules make their tests without throwing', 0.2, fail, t.limit.quick);
+  if (dir === 'spirit/testicle/test/any/generalRules') t.run('its general rules make their tests without throwing', 0.2, fail, t.limit.quick);
+  else if (dir === 'spirit/testicle/test/any/branchRules') t.run('its branch rules make their tests without throwing', 0.2, fail, t.limit.quick);
+  else if (dir === 'spirit/testicle/test/any/titleRules') t.run('its title rules make their tests without throwing', 0.2, fail, t.limit.quick);
+  else if (dir === 'spirit/testicle/test/any/noFuckingGarbage') t.run('its garbage rules make their tests without throwing', 0.2, fail, t.limit.quick);
+  else if (dir === 'spirit/testicle/test/any/searchRules') t.run('its search rules make their tests without throwing', 0.2, fail, t.limit.quick);
+  else if (dir === 'spirit/testicle/test/any/testReachRules') t.run('its test reach rules make their tests without throwing', 0.2, fail, t.limit.quick);
+  else if (dir === 'spirit/testicle/test/any/typeRules') t.run('its type rules make their tests without throwing', 0.2, fail, t.limit.quick);
+  else if (dir === 'spirit/testicle/test/app/any/folderRules') t.run('its app folder rules make their tests without throwing', 0.2, fail, t.limit.quick);
+  else if (dir === 'spirit/testicle/test/app/any/singularRules') t.run('its job and event singular rules make their tests without throwing', 0.2, fail, t.limit.quick);
+  else if (dir === 'spirit/testicle/test/app/any/appAppRules') t.run('its app app rules make their tests without throwing', 0.2, fail, t.limit.quick);
+  else if (dir === 'spirit/testicle/test/node/placeRules') t.run('its node place rules make their tests without throwing', 0.2, fail, t.limit.quick);
+  else if (dir === 'spirit/testicle/test/browser/placeRules') t.run('its browser place rules make their tests without throwing', 0.2, fail, t.limit.quick);
+  else if (dir === 'spirit/testicle/test/browser/pageRules') t.run('its page rules make their tests without throwing', 0.2, fail, t.limit.quick);
+  else if (dir === 'spirit/testicle/test/app/browser/mountRules') t.run('its app mount rules make their tests without throwing', 0.2, fail, t.limit.quick);
   else t.run('a general part of it makes its tests without throwing', 0.2, fail, t.limit.quick);
 }
 

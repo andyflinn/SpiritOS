@@ -1,7 +1,7 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/general/any/noFuckingGarbage/test/script.js
+// spirit/run/spirit/testicle/test/any/noFuckingGarbage/test/script.js
 // THE GARBAGE RULES MODULE ON A TREE OF ITS OWN (goal/G49.27, step 2a; spec: ./script.md). The box: "Each module has its own
 // test ... planting a tiny script breaking a rule and one keeping it, so a module that passes everything is red." A module
 // with its test and spec, and a test named after no module, are planted in a scratch run; ../script.js judges each, its
@@ -11,10 +11,10 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const RULE = SPIRIT.requireScript('spirit/testicle/general/any/noFuckingGarbage/script.js');
+const RULE = SPIRIT.requireScript('spirit/testicle/test/any/noFuckingGarbage/script.js');
 // ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
-const ROUTE = 'spirit/testicle/general/noFuckingGarbage/test/script';
+const ROUTE = 'spirit/testicle/test/noFuckingGarbage/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
@@ -62,7 +62,7 @@ test.run('a planted test named after no module is red', 0.4, async function () {
 // there as its own process; with no environment.json, its reporter reports to no node.
 const { execSync, execFileSync } = require('child_process');
 const REPO = path.resolve(RUN, '..', '..');
-const TREE_ROUTE = 'spirit/testicle/general/noFuckingGarbage/test/tree';
+const TREE_ROUTE = 'spirit/testicle/test/noFuckingGarbage/test/tree';
 test.after(function () { try { fs.rmSync(tempFolder.path(TREE_ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
 const RULE_FILE = path.join(RUN, 'spirit', 'testicle', 'general', 'any', 'noFuckingGarbage', 'script.js');
 const CHECK = 'every production script has its own test';

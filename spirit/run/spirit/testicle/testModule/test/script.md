@@ -19,7 +19,7 @@ The box: *"the general rules judge no module: testModule.js looks for ./spirit.j
   `./test/<name>.js` runs with it and with the scripts below it, and no `./test/<name>-<what>.js` is read, on its own
   script or below it.
 - **The branch rules judge a script's branch from the script** (goal/G47.1, box v94, 2; their module
-  `spirit/testicle/general/any/branchRules/script.js`, run by the node runner): no entry of the whole list hands a general test a
+  `spirit/testicle/test/any/branchRules/script.js`, run by the node runner): no entry of the whole list hands a general test a
   branch folder (`branchesOf()` reads twenty or more); on `spirit/app/desk/desk.js`'s blast radius the node runner judges
   `desk.js` itself.
 - **The special general tests** (goal/G47.1, box v94, 1): `spirit/testicle/scriptClassify/script.js` is listed as no test and handed no

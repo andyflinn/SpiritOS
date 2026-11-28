@@ -17,10 +17,10 @@ sub-folder. Given several, each in turn, in one run, its results reported for th
 `test.forScript`; box v94, 2: *"else it will process all scripts listed in the arguments that fit"*). Judged on disc, from
 the files and their code with comments left out; no node is started.
 
-**Its rule modules** (goal/G49.27, step 2b): this file is the runner of `spirit/testicle/general/app/any/folderRules/script.js` (1 to 6), `singularRules/script.js` (0) and `appAppRules/script.js` (the app app, no app a shell), every title kept; the last two checks of the app app, which never ran here (they stood outside the function that defined the reporter), are said by `appAppRules`. Each module's own test is beside it, `test/script.js`.
+**Its rule modules** (goal/G49.27, step 2b): this file is the runner of `spirit/testicle/test/app/any/folderRules/script.js` (1 to 6), `singularRules/script.js` (0) and `appAppRules/script.js` (the app app, no app a shell), every title kept; the last two checks of the app app, which never ran here (they stood outside the function that defined the reporter), are said by `appAppRules`. Each module's own test is beside it, `test/script.js`.
 
 goal/G43.32. Andy, the box: *"rules for sub-folders of run://spirit/app/"*, rules 0 to 6, and of the name: *"if
-spirit/testicle/general/app/any/folderRules/script.js works that is my decision."*
+spirit/testicle/test/app/any/folderRules/script.js works that is my decision."*
 
 ### Requirements
 
@@ -59,7 +59,7 @@ every other sub-folder `spirit/app/<name>/`:
   app's folder holds none but `element.js`; a non-intrinsic app's others stand in its `element/`.
 - Rule 6: *"an app that serves verbs must also contain, in the spirit/app/[name]/ folder a valid api.js, a data.js and a
   json description file for each verb it serves."* An app with a server has an `api.js`. With one, it loads and declares
-  verbs and `data.js` is there. Each verb's `<verb>.json` is judged by `spirit/testicle/general/any/generalRules/script.js` on every branch, apps
+  verbs and `data.js` is there. Each verb's `<verb>.json` is judged by `spirit/testicle/test/any/generalRules/script.js` on every branch, apps
   and system alike, both ways and with its arguments (goal/G47.4).
 - Rule 8 (goal/G48.8; Andy: *"wsl, let the verb list be checked by a general test like app-child-general"*): what the
   console offers at `spirit.app.<name>`, asked of `spirit/console/command/script.js`'s `verbsAt`, is the app's `api.js` verbs,
@@ -75,5 +75,5 @@ every other sub-folder `spirit/app/<name>/`:
 - A verb served with no description file, or an app with a server and no `api.js`.
 - The console offering `remote` or `DEBUG` on an app with no server, or leaving out a verb of its `api.js`.
 
-What a placed element does on a page is judged by `spirit/testicle/general/browser/pageRules/script.js`; what an `api.js` serves, by
-`spirit/testicle/general/any/branchRules/script.js`.
+What a placed element does on a page is judged by `spirit/testicle/test/browser/pageRules/script.js`; what an `api.js` serves, by
+`spirit/testicle/test/any/branchRules/script.js`.

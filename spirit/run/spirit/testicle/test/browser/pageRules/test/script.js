@@ -1,9 +1,9 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/general/browser/pageRules/test/script.js
+// spirit/run/spirit/testicle/test/browser/pageRules/test/script.js
 // The test of the page rules module, ../script.js, run through its runner spirit/testicle/run/browser/script.js, on the
-// modules of spirit/testicle/general/browser/ alone (SPIRIT_RULE_MODULES; goal/G49.27,
+// modules of spirit/testicle/test/browser/ alone (SPIRIT_RULE_MODULES; goal/G49.27,
 // step 2b: the runner's test moved here with the module it now calls; spec: ./script.md): THE BROWSER TESTS ON ONE PAGE
 // (goal/G47.1, box v144, "this cycle, first: the browser tests on one page"). The general test is run as testicle runs it,
 // handed a list of scripts: six real elements and one planted script that never ends, a file of its own beside them for the
@@ -18,7 +18,7 @@ const SUBJECT = path.join(RUN, 'spirit', 'testicle', 'run', 'browser', 'script.j
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 
 // THE MODULE'S SHAPE (goal/G49.27, step 2b): { appliesTo, resource, own, forbids, checks }, as every rule module hands out.
-const RULE = SPIRIT.requireScript('spirit/testicle/general/browser/pageRules/script.js');
+const RULE = SPIRIT.requireScript('spirit/testicle/test/browser/pageRules/script.js');
 test.run('it hands out appliesTo, its resource browser, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'browser' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
@@ -78,14 +78,14 @@ test.after(function () { try { fs.rmSync(path.join(RUN, HANG), { force: true });
 
 test.run('a script that never ends is planted', 0.2, function () {
   const f = path.join(RUN, HANG);
-  fs.writeFileSync(f, '\'use strict\';\n// planted by spirit/testicle/general/browser/pageRules/test/script.js: it never ends\nfor (;;) { /* hang */ }\n');
+  fs.writeFileSync(f, '\'use strict\';\n// planted by spirit/testicle/test/browser/pageRules/test/script.js: it never ends\nfor (;;) { /* hang */ }\n');
   return fs.existsSync(f) || false;
 }, test.limit.quick);
 test.run('the general test runs on six elements with the hung script among them, watched from outside', 0.2, async function () {
   const list = ELEMENTS.slice(0, 2).concat([HANG]).concat(ELEMENTS.slice(2));
   const base = testicleBase();
   W.startAt = Date.now();
-  const kid = spawn(process.execPath, [SUBJECT].concat(list), { cwd: RUN, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/general/browser' }) });
+  const kid = spawn(process.execPath, [SUBJECT].concat(list), { cwd: RUN, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/test/browser' }) });
   kid.stdout.on('data', function (d) { W.out += d; });
   kid.stderr.on('data', function (d) { W.out += d; });
   let ended = false;
@@ -152,7 +152,7 @@ test.run('the run takes at least 80% less than the time measured before', 0.4, f
 test.run('the browser runner holds no fixed sleep, nor the page modules it runs', 0.4, function () {
   const bad = [];
   // The runner and the modules it runs (goal/G49.27, step 2b: its waits moved into the modules).
-  ['spirit/testicle/run/browser/script.js', 'spirit/testicle/run/none/script.js', 'spirit/testicle/general/browser/pageRules/script.js', 'spirit/testicle/general/browser/placeRules/script.js'].forEach(function (n) {
+  ['spirit/testicle/run/browser/script.js', 'spirit/testicle/run/none/script.js', 'spirit/testicle/test/browser/pageRules/script.js', 'spirit/testicle/test/browser/placeRules/script.js'].forEach(function (n) {
     const lines = fs.readFileSync(path.join(RUN, n), 'utf8').split('\n');
     lines.forEach(function (l, i) {
       const code = l.replace(/\/\/.*$/, '');
@@ -171,7 +171,7 @@ test.after(function () { try { fs.rmSync(path.join(RUN, FLAG), { force: true });
 test.run('a change written into a row of true or false fields alone redraws the element that draws it', 0.4, async function () {
   fs.writeFileSync(path.join(RUN, FLAG), [
     '\'use strict\';',
-    '// planted by spirit/testicle/general/browser/pageRules/test/script.js: it draws a row that holds one true or false field alone',
+    '// planted by spirit/testicle/test/browser/pageRules/test/script.js: it draws a row that holds one true or false field alone',
     '(function () {',
     '  var S = window.spirit;',
     '  function create(container) {',
@@ -209,7 +209,7 @@ function planted(top, wrapped) {
     '  function create(container) { var el = document.createElement(\'div\'); el.style.overflow = \'hidden\'; container.appendChild(el); return { destroy: function () { el.remove(); } }; }',
     // goal/G49.23: an element sets module.exports, and the loader places it at its path.
     '  module.exports = { create: create };'];
-  return ['\'use strict\';', '// planted by spirit/testicle/general/browser/pageRules/test/script.js: what it leaves on the window', top]
+  return ['\'use strict\';', '// planted by spirit/testicle/test/browser/pageRules/test/script.js: what it leaves on the window', top]
     .concat(wrapped ? ['(function () {'].concat(body, ['}());']) : ['(function () {'].concat(body, ['}());'])).concat(['']).join('\n');
 }
 async function judged(src) {

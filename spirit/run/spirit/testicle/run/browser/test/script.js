@@ -29,7 +29,7 @@ function rule(name, resource) {
     "  return new Promise(function (r) { setTimeout(function () { c.end = Date.now(); r(); }, 50); }); }\n" +
     "module.exports = { appliesTo: function () { return true; }, resource: '" + resource + "', own: false, forbids: [], checks: checks };\n";
 }
-const G = 'spirit/testicle/general/zz/';
+const G = 'spirit/testicle/test/zz/';
 plant(G + 'zzPage/script.js', rule('zzPage', 'browser'));
 plant(G + 'zzMount/script.js', rule('zzMount', 'browser'));
 plant(G + 'zzNone/script.js', rule('zzNone', 'none'));

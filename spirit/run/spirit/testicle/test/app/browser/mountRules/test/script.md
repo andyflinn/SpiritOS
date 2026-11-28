@@ -10,19 +10,19 @@ goal/G47.1, box v144, *"this cycle, first: the browser tests on one page"*; goal
 - Every element after the hung script is judged, its results standing in testicle from this run (box: *"only a hung page is reloaded"*).
 - The hung script is judged red.
 - The first element's result stands in testicle while the run still goes (box: *"every result reaches testicle the moment the page knows it"*).
-- The run takes at least 80% less than the time measured before, 3.7 s a script on Linux, 10 s on Windows, measured on spirit/testicle/general/browser/pageRules/script.js (box: *"the target: at least 80% less test time"*).
+- The run takes at least 80% less than the time measured before, 3.7 s a script on Linux, 10 s on Windows, measured on spirit/testicle/test/browser/pageRules/script.js (box: *"the target: at least 80% less test time"*).
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `browser`, own `true`.
-- No fixed sleep in the old app -browser runner of spirit/test/ or its rule module `spirit/testicle/general/app/browser/mountRules/script.js` (box: *"no fixed sleeps in the checks: each wait ends the moment the page has settled"*).
+- No fixed sleep in the old app -browser runner of spirit/test/ or its rule module `spirit/testicle/test/app/browser/mountRules/script.js` (box: *"no fixed sleeps in the checks: each wait ends the moment the page has settled"*).
 
 The processes are counted on Linux only.
 
 ## Its contract, as the old runner's spec said it (moved here, goal/G49.27, step 3: the runners of spirit/testicle/run/ have no part of their own)
 
 The -browser general test beside `spirit/app/manager/script.js` (goal/G47.1, box v140-142): it judges the scripts under `spirit/app/` and
-below in a page, the page twin of `spirit/testicle/general/app/any/folderRules/script.js`. What holds for every page script is
-`spirit/testicle/general/browser/pageRules/script.js`'s.
+below in a page, the page twin of `spirit/testicle/test/app/any/folderRules/script.js`. What holds for every page script is
+`spirit/testicle/test/browser/pageRules/script.js`'s.
 
-**Its rule module** (goal/G49.27, step 2b): this file is the runner of `spirit/testicle/general/app/browser/mountRules/script.js`, which holds all its checks in one world, every title kept. The module's own test, once this file's, is beside it, `test/script.js`.
+**Its rule module** (goal/G49.27, step 2b): this file is the runner of `spirit/testicle/test/app/browser/mountRules/script.js`, which holds all its checks in one world, every title kept. The module's own test, once this file's, is beside it, `test/script.js`.
 
     node the old app -browser runner of spirit/test/ [<script> ...]
 

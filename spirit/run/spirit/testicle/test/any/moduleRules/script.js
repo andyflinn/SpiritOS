@@ -1,11 +1,11 @@
 'use strict';
-// spirit/run/spirit/testicle/general/any/moduleRules/script.js
+// spirit/run/spirit/testicle/test/any/moduleRules/script.js
 // A RULE MODULE OF THE GENERAL TEST: the shape of a module (goal/G40.6, G43.32): use strict, spirit.js first, the tree only
 // through spirit.requireScript, every require path a child, a sibling or an ancestor's file, every written requireScript
 // path a file that exists.
 // goal/G49.27 (the box, Andy's Go: "the general file's seven parts ... each become such a module; generalRules is split
 // further by topic"; "a new standard is a new folder, not a longer file"): its checks came from the one general rules
-// module, spirit/testicle/general/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
+// module, spirit/testicle/test/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
 // Its runner is spirit/testicle/run/none/script.js. Its own test: ./test/script.js. A rule module hands out { appliesTo, resource, own, forbids, checks }:
 //   appliesTo(scriptPath)      whether a path handed may be one this module judges (the runner asks it before checks)
 //   resource                   'none' | 'node' | 'browser' | 'relay': what its checks stand on
@@ -83,7 +83,7 @@ function codeOf(src, bare, noRegex) {
 // subfolder of an ancestor; any other require path starts with <module>/, the module's own children. A sibling in the
 // module's own folder is legal." A package or a node built-in is not a path; a computed path cannot be read.
 // moduleRules(full) -> { early: false when it holds, true when it breaks; page: true for page code; bad: [require paths breaking the rule] }
-// moduleRulesAt(RUN, full): moduleRules(full) of the run RUN; the rule modules that ask it (spirit/testicle/general/any/pollutionRules/script.js) hand their run.
+// moduleRulesAt(RUN, full): moduleRules(full) of the run RUN; the rule modules that ask it (spirit/testicle/test/any/pollutionRules/script.js) hand their run.
 function moduleRulesAt(RUN, full) {
   // A REQUIRE WRITTEN INSIDE A STRING IS NONE (goal/G49.27: the rule modules' own tests plant scripts as strings, and their
   // require('fs') read as the test's own first require turned every such test red): the calls are found in the code with
@@ -220,7 +220,7 @@ function elementRuleFiles() {
   });
 }
 function every() {
-  // The files the element rules read (goal/G49.27: their reading, and its check, are spirit/testicle/general/any/elementHomeRules/script.js's),
+  // The files the element rules read (goal/G49.27: their reading, and its check, are spirit/testicle/test/any/elementHomeRules/script.js's),
   // read here once, when a check first asks for them.
   const E = {};
   let ELEMENT_FILES = null;

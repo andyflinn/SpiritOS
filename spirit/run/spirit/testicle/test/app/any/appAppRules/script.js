@@ -1,10 +1,10 @@
 'use strict';
-// spirit/run/spirit/testicle/general/app/any/appAppRules/script.js
+// spirit/run/spirit/testicle/test/app/any/appAppRules/script.js
 // A RULE MODULE OF THE APP GENERAL TEST (goal/G49.27, step 2b; box v5, Andy's Go: "spirit/testicle/ is the faceless test system",
 // the general rules become modules, one rule set one module). Its checks are the part "THE APP APP" (appApp), and the two checks "NO APP IS A SHELL ANY MORE" that stood after it at the file's top level of the old app -general runner of spirit/test/,
 // moved here unchanged in what they check and in their titles; its runner now, which loads this module and calls it, is spirit/testicle/run/none/script.js.
 // Its own test: ./test/script.js. A rule module hands out { appliesTo, resource, own, forbids, checks }
-// (spirit/testicle/general/any/typeRules/script.js says each). The two after it never ran there: they stood outside the function that defines test, so the file threw before saying them (goal/G49.27: said here).
+// (spirit/testicle/test/any/typeRules/script.js says each). The two after it never ran there: they stood outside the function that defines test, so the file threw before saying them (goal/G49.27: said here).
 // Judged on disc, from the files and the code (comments left out): no node is started (goal/G43.32, the box: "rules for
 // sub-folders of run://spirit/app/"; spec: ./test/script.md).
 const SPIRIT = require('../../../../../script.js');

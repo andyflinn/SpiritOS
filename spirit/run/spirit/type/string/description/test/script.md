@@ -5,7 +5,7 @@ The type spirit.type.string.description: a description, its limit DESCRIPTION_MA
 ## What it is
 
 An object of static functions; what every type file holds and keeps (defaultValue, isValid, ruleDescription) is judged by
-`spirit/testicle/general/any/typeRules/script.js`.
+`spirit/testicle/test/any/typeRules/script.js`.
 
 ## What its test judges
 

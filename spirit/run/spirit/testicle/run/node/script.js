@@ -4,7 +4,7 @@
 // every module needing it, each pulled in by spirit.requireScript"; "a module that changes its node (grants, files, contacts)
 // says so (own: true), and gets a node of its own; every other module shares one"). Its contract: ./test/script.md.
 //
-// The rule modules are found as the none runner finds them (../none/script.js found: every folder of spirit/testicle/general/
+// The rule modules are found as the none runner finds them (../none/script.js found: every folder of spirit/testicle/test/
 // holding script.js, no central list); this one runs those whose resource is 'node'. ONE SCRATCH NODE FOR THE WHOLE RUN (goal/
 // G47.1; Andy: "are the tests not ordered in the general test so that all tests requiring a scratch node can use the same
 // one?"): started once, before any module runs, as a step of its own (the box: "setup is its own timed step with its own

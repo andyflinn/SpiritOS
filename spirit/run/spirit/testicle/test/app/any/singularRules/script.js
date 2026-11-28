@@ -1,10 +1,10 @@
 'use strict';
-// spirit/run/spirit/testicle/general/app/any/singularRules/script.js
+// spirit/run/spirit/testicle/test/app/any/singularRules/script.js
 // A RULE MODULE OF THE APP GENERAL TEST (goal/G49.27, step 2b; box v5, Andy's Go: "spirit/testicle/ is the faceless test system",
 // the general rules become modules, one rule set one module). Its checks are the part "0. job AND event, SINGULAR" (rule0) of the old app -general runner of spirit/test/,
 // moved here unchanged in what they check and in their titles; its runner now, which loads this module and calls it, is spirit/testicle/run/none/script.js.
 // Its own test: ./test/script.js. A rule module hands out { appliesTo, resource, own, forbids, checks }
-// (spirit/testicle/general/any/typeRules/script.js says each). Its rule: Andy, the box: "\"jobs\" ... renamed, \"job\" (singular) and the same will happen for \"events\"".
+// (spirit/testicle/test/any/typeRules/script.js says each). Its rule: Andy, the box: "\"jobs\" ... renamed, \"job\" (singular) and the same will happen for \"events\"".
 // Judged on disc, from the files and the code (comments left out): no node is started (goal/G43.32, the box: "rules for
 // sub-folders of run://spirit/app/"; spec: ./test/script.md).
 const SPIRIT = require('../../../../../script.js');
@@ -26,7 +26,7 @@ const ARGS = scriptPath ? [scriptPath] : [];
 const test = tools.test;
 const RUN = tools.run;
 // A MODULE'S OWN FORBIDDEN NAMES ARE NOT ITS FAULT (goal/G49.27; Andy: "All, cw's way"; the same as
-// spirit/testicle/general/any/typeRules/script.js): a name rule skips exactly the names a module hands out as forbids, and only
+// spirit/testicle/test/any/typeRules/script.js): a name rule skips exactly the names a module hands out as forbids, and only
 // in that module's own files (its script.js and its test/), each blanked, its length kept, before the file is read. tools.forbids
 // maps each module's folder to its forbids; the runner hands it.
 const FORBIDS = tools.forbids || {};

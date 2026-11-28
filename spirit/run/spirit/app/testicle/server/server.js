@@ -20,7 +20,7 @@ require('../../../script.js');
 //   - a changed .js in a test/ folder is a suite, any other .js a product file; the node's state, .git and vendored
 //     code are never watched, and a file that is no script is let go;
 //   - the changes of one moment are taken together: testModule.js is run once, as its own process (a test file is run,
-//     never loaded: spirit/testicle/general/any/testReachRules/script.js), and the rows are written in one transaction.
+//     never loaded: spirit/testicle/test/any/testReachRules/script.js), and the rows are written in one transaction.
 
 const fs = require('fs');
 const path = require('path');

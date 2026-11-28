@@ -152,7 +152,7 @@ function testsFor(file, opts) {
     const g = generalOf(t, has);
     if (!g) return;
     // The branch rules judge a script's branch from the script itself since goal/G47.1, box v94, 2 (their module,
-    // spirit/testicle/general/any/branchRules/script.js): every general test is one entry per module, none per branch folder.
+    // spirit/testicle/test/any/branchRules/script.js): every general test is one entry per module, none per branch folder.
     judged.filter(g.judges).forEach(function (m) { add(t, m); });
   });
   tree.modules.filter(isRunner).forEach(function (r) { judged.forEach(function (m) { add(r, m); }); });

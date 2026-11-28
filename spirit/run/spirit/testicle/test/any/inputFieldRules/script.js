@@ -1,10 +1,10 @@
 'use strict';
-// spirit/run/spirit/testicle/general/any/inputFieldRules/script.js
+// spirit/run/spirit/testicle/test/any/inputFieldRules/script.js
 // A RULE MODULE OF THE GENERAL TEST: every input field validates by its type (goal/G48.4, G49.13): handed to
 // fieldInput.attach with its type file's full path, which its script requires itself.
 // goal/G49.27 (the box, Andy's Go: "the general file's seven parts ... each become such a module; generalRules is split
 // further by topic"; "a new standard is a new folder, not a longer file"): its checks came from the one general rules
-// module, spirit/testicle/general/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
+// module, spirit/testicle/test/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
 // Its runner is spirit/testicle/run/none/script.js. Its own test: ./test/script.js. A rule module hands out { appliesTo, resource, own, forbids, checks }:
 //   appliesTo(scriptPath)      whether a path handed may be one this module judges (the runner asks it before checks)
 //   resource                   'none' | 'node' | 'browser' | 'relay': what its checks stand on
@@ -20,8 +20,8 @@ function appliesTo(scriptPath) {
   return true;
 }
 
-// The code reader, as the module rules read code (goal/G49.27: one codeOf, handed out by spirit/testicle/general/any/moduleRules/script.js).
-const codeOf = SPIRIT.requireScript('spirit/testicle/general/any/moduleRules/script.js').codeOf;
+// The code reader, as the module rules read code (goal/G49.27: one codeOf, handed out by spirit/testicle/test/any/moduleRules/script.js).
+const codeOf = SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').codeOf;
 
 function checks(scriptPath, tools) {
 const ARGS = scriptPath ? [scriptPath] : [];

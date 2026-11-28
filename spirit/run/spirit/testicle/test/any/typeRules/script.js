@@ -1,5 +1,5 @@
 'use strict';
-// spirit/run/spirit/testicle/general/any/typeRules/script.js
+// spirit/run/spirit/testicle/test/any/typeRules/script.js
 // A RULE MODULE OF THE GENERAL TEST (goal/G49.27, step 2a; box v5, Andy's Go: "spirit/testicle/ is the faceless test system",
 // the general rules become modules, one rule set one module). Its checks are the part typeRules(ARGS) of
 // the old -general runner of spirit/test/, moved here unchanged in what they check and in their titles; its runner now,
@@ -25,7 +25,7 @@ const test = tools.test;
 // in its titles, its patterns and its comments. A name rule skips exactly the names a module hands out as forbids, and only
 // in that module's own files (its script.js and its test/): each such name is blanked, its length kept, before the file is
 // read; every other name in those files, and every other file, is judged as any product file. tools.forbids maps each
-// module's folder (spirit/testicle/general/<rule>) to its forbids; the runner hands it.
+// module's folder (spirit/testicle/test/<rule>) to its forbids; the runner hands it.
 const FORBIDS = tools.forbids || {};
 function unforbidden(rel, text) {
   const r = String(rel || '').replace(/^spirit\/run\//, '');

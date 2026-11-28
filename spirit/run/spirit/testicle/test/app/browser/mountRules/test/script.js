@@ -1,7 +1,7 @@
 'use strict';
 require('../../../../../../script.js');
 
-// spirit/run/spirit/testicle/general/app/browser/mountRules/test/script.js
+// spirit/run/spirit/testicle/test/app/browser/mountRules/test/script.js
 // The test of the app browser rule module, ../script.js, run through its runner spirit/testicle/run/browser/script.js, on this
 // module alone (SPIRIT_RULE_MODULES; goal/G49.27,
 // step 2b: the runner's test moved here with the module it now calls; spec: ./script.md): THE BROWSER TESTS ON ONE PAGE
@@ -20,7 +20,7 @@ const SUITE = 'spirit/testicle/run/browser/script.js';
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 
 // THE MODULE'S SHAPE (goal/G49.27, step 2b): { appliesTo, resource, own, forbids, checks }, as every rule module hands out.
-const RULE = S.requireScript('spirit/testicle/general/app/browser/mountRules/script.js');
+const RULE = S.requireScript('spirit/testicle/test/app/browser/mountRules/script.js');
 test.run('it hands out appliesTo, its resource browser, own true, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'browser' && RULE.own === true && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
@@ -31,7 +31,7 @@ const ELEMENTS = ['spirit/app/testicle/element/statusBox.js', 'spirit/app/testic
   'spirit/app/testicle/element/search/suite/list.js', 'spirit/app/testicle/element/search/suite/row.js', 'spirit/app/testicle/element/search/testicle/row.js'];
 const HANG = 'spirit/app/testicle/zzBrowserHang.js';
 // box v144: "measured before: script-sibling-browser.js ~10 s a script on cw's Windows ..., 3.7 s on wsl"; "the target: at
-// least 80% less test time" (the before measured on spirit/testicle/general/browser/pageRules/script.js, the same shape).
+// least 80% less test time" (the before measured on spirit/testicle/test/browser/pageRules/script.js, the same shape).
 const BEFORE_S = process.platform === 'win32' ? 10 : 3.7;
 
 // Every process descended from pid, with its command line (Linux: ps; elsewhere the counts are not judged). The run's own:
@@ -70,14 +70,14 @@ test.after(function () { try { fs.rmSync(path.join(RUN, HANG), { force: true });
 
 test.run('a script that never ends is planted', 0.2, function () {
   const f = path.join(RUN, HANG);
-  fs.writeFileSync(f, '\'use strict\';\n// planted by spirit/testicle/general/app/browser/mountRules/test/script.js: it never ends\nfor (;;) { /* hang */ }\n');
+  fs.writeFileSync(f, '\'use strict\';\n// planted by spirit/testicle/test/app/browser/mountRules/test/script.js: it never ends\nfor (;;) { /* hang */ }\n');
   return fs.existsSync(f) || false;
 }, test.limit.quick);
 test.run('the general test is run on six elements, the hang among them, and watched from outside', 0.2, async function () {
   const list = ELEMENTS.slice(0, 2).concat([HANG]).concat(ELEMENTS.slice(2));
   const base = testicleBase();
   W.startAt = Date.now();
-  const kid = spawn(process.execPath, [SUBJECT].concat(list), { cwd: RUN, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/general/app/browser/mountRules' }) });
+  const kid = spawn(process.execPath, [SUBJECT].concat(list), { cwd: RUN, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/test/app/browser/mountRules' }) });
   kid.stdout.on('data', function (d) { W.out += d; });
   kid.stderr.on('data', function (d) { W.out += d; });
   let ended = false;
@@ -146,7 +146,7 @@ test.run('the run takes at least 80% less than the time measured before', 0.4, f
 test.run('no fixed sleep in the browser runner or in the mount rules', 0.4, function () {
   const bad = [];
   // The runner and the module it runs (goal/G49.27, step 2b: its waits moved into the module).
-  ['spirit/testicle/run/browser/script.js', 'spirit/testicle/run/none/script.js', 'spirit/testicle/general/app/browser/mountRules/script.js'].forEach(function (n) {
+  ['spirit/testicle/run/browser/script.js', 'spirit/testicle/run/none/script.js', 'spirit/testicle/test/app/browser/mountRules/script.js'].forEach(function (n) {
     const lines = fs.readFileSync(path.join(RUN, n), 'utf8').split('\n');
     lines.forEach(function (l, i) {
       const code = l.replace(/\/\/.*$/, '');

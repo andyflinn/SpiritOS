@@ -1,19 +1,19 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/general/any/inputFieldRules/test/script.js
+// spirit/run/spirit/testicle/test/any/inputFieldRules/test/script.js
 // THE INPUT FIELD RULES MODULE ON A TREE OF ITS OWN (goal/G49.27; spec: ./script.md). The box: "Each module has its own test ... planting a
 // tiny script breaking a rule and one keeping it, so a module that passes everything is red." ../script.js judges what
 // is planted, its tests kept here and not reported, and the verdict of the rule's title is read. Its checks came from the
-// one general rules module, spirit/testicle/general/any/generalRules/script.js, with the checks of its own test that judge them.
+// one general rules module, spirit/testicle/test/any/generalRules/script.js, with the checks of its own test that judge them.
 
 const fs = require('fs');
 const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const RULE = SPIRIT.requireScript('spirit/testicle/general/any/inputFieldRules/script.js');
+const RULE = SPIRIT.requireScript('spirit/testicle/test/any/inputFieldRules/script.js');
 // ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
-const ROUTE = 'spirit/testicle/general/inputFieldRules/test/script';
+const ROUTE = 'spirit/testicle/test/inputFieldRules/test/script';
 const ROOT = tempFolder(ROUTE);
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
 
