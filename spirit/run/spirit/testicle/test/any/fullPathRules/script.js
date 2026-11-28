@@ -56,7 +56,10 @@ if (!String(ARGS[0] || '')) {
   // EXACTLY THOSE FUNCTIONS THAT ARE DOING THAT JOB FOR EVRYBODY"): in the spirit object, slashedPath, dottedPath and statePath,
   // and the loader's parentsFirst, which finds a script's parent folder's script.js. Their bodies, named here, are not judged;
   // everywhere else a path made from a name by hand is red, and the fix is to call one of them.
-  const PATH_FUNCTIONS = ['slashedPath', 'dottedPath', 'statePath', 'parentsFirst'];
+  // REQUIRESCRIPT IS ONE OF THEM (goal/G49.27, Andy accepted "slashedPath, dottedPath, statePath, requireScript" as the one place,
+  // "parentsFirst is an internal function"): spirit.requireScript is self.requireScript = requireOne, so the body spared is
+  // requireOne's, and parentsFirst is its internal part, spared with it. The trunk test (spirit/test/script.js) holds each to its job.
+  const PATH_FUNCTIONS = ['slashedPath', 'dottedPath', 'statePath', 'requireOne', 'parentsFirst'];
   const withoutPathFunctions = function (t) {
     let out = t;
     PATH_FUNCTIONS.forEach(function (name) {
@@ -74,6 +77,212 @@ if (!String(ARGS[0] || '')) {
     if (f === 'spirit/script.js') t = withoutPathFunctions(t);
     return t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
   };
+  // The arguments of a call whose '(' is at i, split at its top-level commas, each trimmed.
+  const argsAt = function (c, i) {
+    const out = [];
+    let depth = 0, q = '', cur = '';
+    for (let j = i + 1; j < c.length; j++) {
+      const ch = c[j];
+      if (q) { cur += ch; if (ch === '\\') { cur += c[++j] || ''; } else if (ch === q) q = ''; continue; }
+      if (ch === '"' || ch === "'" || ch === '`') { q = ch; cur += ch; continue; }
+      if (ch === '(' || ch === '[' || ch === '{') depth++;
+      if (ch === ')' || ch === ']' || ch === '}') { if (depth === 0) { out.push(cur.trim()); return out; } depth--; }
+      if (ch === ',' && depth === 0) { out.push(cur.trim()); cur = ''; continue; }
+      cur += ch;
+    }
+    return out;
+  };
+  // THE GLUE IN EVERY SPELLING (goal/G49.27, cw's find, agreed: the rules read one spelling of the glue): a path made from a
+  // prefix and a name by +, by String.concat, by a template literal (${...} right after the prefix), by an array of pieces
+  // joined with '/' (its leading strings making the prefix, a name after them), or by path.join or path.resolve of the prefix's
+  // words and a name. prefix is written with its trailing slash, 'spirit/app/'; each spelling is judged for that prefix exactly.
+  const isLiteral = function (a) { return /^(['"])[^'"]*\1$/.test(a) || /^`[^`$]*`$/.test(a); };
+  const unquote = function (a) { return a.slice(1, -1); };
+  const reEscape = function (s) { return s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); };
+  // Pieces in order, strings first: true when the strings starting at some piece make the prefix's words exactly and the next
+  // piece is a name, not a string.
+  const piecesMake = function (pieces, prefix) {
+    const words = prefix.replace(/\/$/, '');
+    for (let i = 0; i < pieces.length; i++) {
+      let made = '';
+      for (let j = i; j < pieces.length && isLiteral(pieces[j]); j++) {
+        made = made ? made + '/' + unquote(pieces[j]).replace(/^\/|\/$/g, '') : unquote(pieces[j]).replace(/\/$/, '');
+        if (made === words && j + 1 < pieces.length && pieces[j + 1] && !isLiteral(pieces[j + 1])) return true;
+      }
+    }
+    return false;
+  };
+  const gluedTo = function (c, prefix) {
+    const lit = reEscape(prefix);
+    const bare = reEscape(prefix.replace(/\/$/, ''));
+    if (new RegExp('[\'"`]' + lit + '[\'"`]?\\s*\\+').test(c)) return true;
+    if (new RegExp('[\'"`](?:' + lit + '|' + bare + ')[\'"`]\\s*\\.concat\\(').test(c)) return true;
+    if (new RegExp('`(?:[^`]*[^\\w/.`])?' + lit + '\\$\\{').test(c)) return true;
+    const arr = /\[([^\[\]]*)\]\s*\.(join\(\s*['"]\/['"]\s*\)|concat\()/g;
+    let m;
+    while ((m = arr.exec(c))) {
+      const items = m[1].split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (/^join/.test(m[2]) ? piecesMake(items, prefix) : (items.length && items.every(isLiteral) && items.map(unquote).join('/') === prefix.replace(/\/$/, ''))) return true;
+    }
+    const call = /\bpath\.(?:posix\.)?(?:join|resolve)\s*\(/g;
+    while ((m = call.exec(c))) { if (piecesMake(argsAt(c, m.index + m[0].length - 1), prefix)) return true; }
+    return false;
+  };
+  // script.js put on a path held in a name, in every spelling: + 'script.js', [..., 'script.js'].join('/') with a name in it,
+  // .concat('/script.js'), path.join or path.resolve ending in 'script.js', ${...} followed by script.js in a template.
+  const scriptGlued = function (c) {
+    if (/\+\s*['"]\/?script\.js['"]/.test(c) || /\$\{[^}]*\}\/?script\.js/.test(c)) return true;
+    if (/\.concat\(\s*['"]\/?script\.js['"]/.test(c)) return true;
+    if (/path\.(?:posix\.)?(?:join|resolve)\([^)]*,\s*['"]script\.js['"]\s*\)/.test(c)) return true;
+    const arr = /\[([^\[\]]*)\]\s*\.join\(\s*['"]\/['"]\s*\)/g;
+    let m;
+    while ((m = arr.exec(c))) {
+      const items = m[1].split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (items.length > 1 && /^['"]\/?script\.js['"]$/.test(items[items.length - 1]) && !items.every(isLiteral)) return true;
+    }
+    return false;
+  };
+  // An argument made of pieces, in any spelling: a string glued on by + or a template's ${...}, an array or a split joined
+  // with '/' (a split path joined again with '/', .split(x).join('/'), only changes its separators and is whole), a
+  // .concat(, or a path.join or path.resolve of two pieces or more (path.resolve(x) of one whole path only makes it absolute).
+  const joinsPieces = function (a) {
+    const re = /\bpath\.(?:posix\.)?(?:join|resolve)\s*\(/g;
+    let m;
+    while ((m = re.exec(a))) { if (argsAt(a, m.index + m[0].length - 1).filter(Boolean).length > 1) return true; }
+    return false;
+  };
+  const gluedArg = function (a) {
+    return /['"`]\s*\+|\+\s*['"`]|\$\{/.test(a) || /\.concat\(/.test(a) || joinsPieces(a) ||
+      /\.join\(\s*['"]\/['"]\s*\)/.test(a.replace(/\.split\((?:[^()]|\([^()]*\))*\)\.join\(\s*['"]\/['"]\s*\)/g, '')) ||
+      // A + at its top level, outside strings and calls: two names glued.
+      /\+/.test(a.replace(/(['"`])(?:\\.|(?!\1).)*\1/g, "''").replace(/(^|[(,=:[!&|?{};]\s*)\/(?:\\.|\[[^\]\n]*\]|[^\/\n\\])+\/[gimsuy]*/g, '$1RE').replace(/\((?:[^()]|\([^()]*\))*\)/g, '()'));
+  };
+  // AN ARGUMENT FOLLOWED THROUGH ITS FILE (goal/G49.27; Andy: "your tests make bloody well sure that paths are passed in whole
+  // into those functions (and your cheat by assembling the path in another function)"): whole is a string written out, a field
+  // taken whole (a row's path, o._spiritPath), or a call of an accepted function (its own argument judged where it is called).
+  // A name is whole only when every assignment of it in the file is, and, where it is a function's parameter, every call of that
+  // function in the file hands a whole one at its place; a call of a function of the file is whole only when each of its returns
+  // is. Pieces anywhere on that way (gluedArg) are red. Followed four steps deep; a name met again is not followed twice.
+  // One call of an accepted function and nothing after it: its closing parenthesis ends the argument.
+  const accepted = function (a) {
+    const m = /^(?:[A-Za-z_$][\w$]*\.)*(?:slashedPath|dottedPath|statePath|requireScript)\s*\(/.exec(a);
+    if (!m) return false;
+    let d = 0, q = '';
+    for (let i = m[0].length - 1; i < a.length; i++) {
+      const ch = a[i];
+      if (q) { if (ch === '\\') i++; else if (ch === q) q = ''; continue; }
+      if (ch === '"' || ch === "'" || ch === '`') { q = ch; continue; }
+      if (ch === '(') d++;
+      else if (ch === ')') { d--; if (!d) return i === a.length - 1; }
+    }
+    return false;
+  };
+  // THE FILE'S FUNCTIONS AND STRINGS, read once per text: each function's name (or ''), its parameters and its body's range;
+  // and where its strings lie, so a call written inside a string (code a script sends elsewhere) is not this file's call.
+  const SHAPES = new Map();
+  const shapeOf = function (c) {
+    if (SHAPES.has(c)) return SHAPES.get(c);
+    const inStr = new Uint8Array(c.length);
+    const opens = [];
+    const fns = [];
+    let q = '';
+    for (let i = 0; i < c.length; i++) {
+      const ch = c[i];
+      // A quote's string ends at its line's end too: the comments blanked before may have cut its close.
+      if (q) { if (ch === '\n' && q !== '`') { q = ''; continue; } inStr[i] = 1; if (ch === '\\') { inStr[i + 1] = 1; i++; } else if (ch === q) q = ''; continue; }
+      if (ch === '"' || ch === "'" || ch === '`') { q = ch; inStr[i] = 1; continue; }
+      // A regular expression literal, where one may stand, is passed over whole: its quotes open no string.
+      if (ch === '/' && /(?:^|[(,=:[!&|?{};+\-*%<>~^]|\breturn|\btypeof)\s*$/.test(c.slice(Math.max(0, i - 12), i))) {
+        let cls = false, j = i + 1;
+        for (; j < c.length && c[j] !== '\n'; j++) {
+          if (c[j] === '\\') { j++; continue; }
+          if (c[j] === '[') cls = true; else if (c[j] === ']') cls = false; else if (c[j] === '/' && !cls) break;
+        }
+        if (j < c.length && c[j] === '/') { i = j; continue; }
+      }
+      if (ch === '{') opens.push(i);
+      else if (ch === '}') {
+        const at = opens.pop();
+        if (at === undefined) continue;
+        const head = c.slice(Math.max(0, at - 300), at);
+        const fm = /function\s*([A-Za-z_$][\w$]*)?\s*\(([^()]*)\)\s*$/.exec(head) || /(?<![\w$])\(([^()]*)\)\s*=>\s*$/.exec(head);
+        if (!fm) continue;
+        const isFn = /function/.test(fm[0]);
+        let name = isFn ? (fm[1] || '') : '';
+        if (!name) { const held = /([A-Za-z_$][\w$]*)\s*[:=]\s*(?:async\s+)?$/.exec(head.slice(0, head.length - fm[0].length)); if (held) name = held[1]; }
+        const params = (isFn ? fm[2] : fm[1]).split(',').map(function (x) { return x.trim().replace(/\s*=[\s\S]*$/, ''); });
+        fns.push({ name: name, params: params, from: at, to: i });
+      }
+    }
+    const out = { inStr: inStr, fns: fns };
+    SHAPES.set(c, out);
+    return out;
+  };
+  // The text of a range with every function inside it blanked, so what is found is that scope's own.
+  const ownText = function (c, sh, from, to) {
+    let t = c.slice(from, to);
+    sh.fns.filter(function (g) { return g.from > from && g.to < to; }).forEach(function (g) {
+      t = t.slice(0, g.from - from) + ' '.repeat(g.to - g.from + 1) + t.slice(g.to - from + 1);
+    });
+    return t;
+  };
+  // AN ARGUMENT FOLLOWED THROUGH ITS FILE (goal/G49.27; Andy: "your tests make bloody well sure that paths are passed in whole
+  // into those functions (and your cheat by assembling the path in another function)"): whole is a string written out, a field
+  // taken whole (a row's path, o._spiritPath), or one call of an accepted function (its own argument judged where it is called).
+  // A name is followed to the scope that holds it, the innermost function around the place declaring it or taking it as a
+  // parameter, else the file's top: every assignment of it there is followed, and where it is a named function's parameter,
+  // every call of that function in the file at that place. A call of a function of the file is followed to each of its
+  // returns. Pieces anywhere on that way (gluedArg) are red. Four steps deep; a name met again is not followed twice.
+  const wholeArg = function (c, arg, pos, depth, seen) {
+    let a = String(arg || '').trim();
+    const wrapped = /^String\(\s*([\s\S]*)\)$/.exec(a);
+    if (wrapped && accepted('requireScript(' + wrapped[1] + ')')) a = wrapped[1].trim();
+    if (accepted(a)) return true;
+    if (gluedArg(a)) return false;
+    if (!a || isLiteral(a) || depth > 4) return true;
+    const sh = shapeOf(c);
+    const call = /^([A-Za-z_$][\w$]*)\s*\(/.exec(a);
+    if (call) {
+      if (seen['f:' + call[1]]) return true;
+      seen['f:' + call[1]] = true;
+      return sh.fns.filter(function (g) { return g.name === call[1]; }).every(function (g) {
+        const body = ownText(c, sh, g.from, g.to + 1);
+        const ret = /\breturn\s+([^;\n]+)/g;
+        let r;
+        while ((r = ret.exec(body))) { if (!wholeArg(c, r[1], g.from + r.index, depth + 1, seen)) return false; }
+        return true;
+      });
+    }
+    if (!/^[A-Za-z_$][\w$]*$/.test(a)) return true;
+    const name = reEscape(a);
+    const around = sh.fns.filter(function (g) { return g.from < pos && g.to > pos; }).sort(function (x, y) { return y.from - x.from; });
+    const declares = new RegExp('(?:const|let|var)\\s+(?:[^;=]*,\\s*)?' + name + '\\b');
+    let scope = null;
+    for (const g of around) {
+      if (g.params.indexOf(a) !== -1 || declares.test(ownText(c, sh, g.from, g.to + 1))) { scope = g; break; }
+    }
+    const key = 'n:' + a + '@' + (scope ? scope.from : -1);
+    if (seen[key]) return true;
+    seen[key] = true;
+    const from = scope ? scope.from : 0;
+    const text = ownText(c, sh, from, scope ? scope.to + 1 : c.length);
+    const set = new RegExp('(?:(?:const|let|var)\\s+|(?<![\\w$.]))' + name + '\\s*=(?![=>])\\s*([^;\\n]+)', 'g');
+    let s;
+    while ((s = set.exec(text))) { if (!wholeArg(c, s[1], from + s.index, depth + 1, seen)) return false; }
+    // a += x glues a piece on.
+    if (new RegExp('(?<![\\w$.])' + name + '\\s*\\+=').test(text)) return false;
+    // A named function's parameter: every call of it in the file, at that place.
+    if (scope && scope.name && scope.params.indexOf(a) !== -1) {
+      const at = scope.params.indexOf(a);
+      const calls = new RegExp('(?<![\\w$.])' + reEscape(scope.name) + '\\s*\\(', 'g');
+      let k;
+      while ((k = calls.exec(c))) {
+        if (sh.inStr[k.index] || /function\s+$/.test(c.slice(Math.max(0, k.index - 12), k.index))) continue;
+        if (!wholeArg(c, String(argsAt(c, k.index + k[0].length - 1)[at] || ''), k.index, depth + 1, seen)) return false;
+      }
+    }
+    return true;
+  };
   // EACH A WHOLE-TREE CHECK OVER THE PRODUCT CODE (goal/G49.27, testReport's test.over; Andy: "why cannot a "whole-tree-red" set
   // a testicle row for the failing script and itself as the suite?"): a red row under each file that breaks the rule; fewer
   // than 100 files is no list, a red under the runner, as the floor in each was.
@@ -82,9 +291,27 @@ if (!String(ARGS[0] || '')) {
     return files.length < 100 ? null : files;
   }, function (f) {
     const c = codeText(f);
-    const re = /requireScript\s*\(([^()]*(?:\([^()]*\))?[^()]*)\)/g;
+    const re = /requireScript\s*\(/g;
     let m;
-    while ((m = re.exec(c))) { if (/['"`]\s*\+|\+\s*['"`]|\$\{/.test(m[1])) return false; }
+    while ((m = re.exec(c))) { if (shapeOf(c).inStr[m.index]) continue; if (!wholeArg(c, String(argsAt(c, m.index + m[0].length - 1)[0] || ''), m.index, 0, {})) return false; }
+    return true;
+  }, test.limit.quick);
+  // HOLE 1 (goal/G49.27; Andy accepted slashedPath, dottedPath, statePath and requireScript as the one place a name becomes a
+  // path, then: "NOW EXPLAIN HOW YOU STILL WILL CHEAT!", and "your tests make bloody well sure that paths are passed in whole into
+  // those functions (and your cheat by assembling the path in another function)"): each is handed a name or path held whole,
+  // followed through the file as the requireScript argument is (wholeArg).
+  test.over('every call of spirit.slashedPath, dottedPath and statePath in product code takes one name or path held whole, never joined from pieces', 0.6, function () {
+    const files = productCode();
+    return files.length < 100 ? null : files;
+  }, function (f) {
+    const c = codeText(f);
+    const re = /(?<![\w$])(?:slashedPath|dottedPath|statePath)\s*\(/g;
+    let m;
+    while ((m = re.exec(c))) {
+      if (shapeOf(c).inStr[m.index] || /function\s+$/.test(c.slice(Math.max(0, m.index - 12), m.index))) continue;
+      const a = String(argsAt(c, m.index + m[0].length - 1)[0] || '');
+      if (!wholeArg(c, a, m.index, 0, {})) return false;
+    }
     return true;
   }, test.limit.quick);
   test.over('no server serves an address from another file: serveCommon has no PAGE_FILES and no pageFile, and nothing calls one', 0.6, function () {
@@ -103,21 +330,6 @@ if (!String(ARGS[0] || '')) {
     const re = new RegExp('(?<![\\w$.])' + fn + '\\s*\\(\\s*([^),]*)', 'g');
     let m;
     while ((m = re.exec(c))) out.push(m[1].trim());
-    return out;
-  };
-  // The arguments of a call whose '(' is at i, split at its top-level commas, each trimmed.
-  const argsAt = function (c, i) {
-    const out = [];
-    let depth = 0, q = '', cur = '';
-    for (let j = i + 1; j < c.length; j++) {
-      const ch = c[j];
-      if (q) { cur += ch; if (ch === '\\') { cur += c[++j] || ''; } else if (ch === q) q = ''; continue; }
-      if (ch === '"' || ch === "'" || ch === '`') { q = ch; cur += ch; continue; }
-      if (ch === '(' || ch === '[' || ch === '{') depth++;
-      if (ch === ')' || ch === ']' || ch === '}') { if (depth === 0) { out.push(cur.trim()); return out; } depth--; }
-      if (ch === ',' && depth === 0) { out.push(cur.trim()); cur = ''; continue; }
-      cur += ch;
-    }
     return out;
   };
   // Every item of a list written out: [ 'spirit/...', ... ], each a full path.
@@ -213,11 +425,11 @@ if (!String(ARGS[0] || '')) {
     return bad;
   };
   test.over('every spirit.requireScript in product code is handed a full path, \'spirit/<...>.js\', written out as one string or held whole in a name', 0.6, function () {
-    const files = productCode().filter(function (f) { return f !== 'spirit/script.js'; });
+    const files = productCode();
     return files.length < 100 ? null : files;
   }, function (f) { return !(unfull(f).length > 0); }, test.limit.quick);
   test.over('spirit.requireScript is the only way a product script requires a module of the tree: its one plain require is the spirit object, the rest are node\'s own', 0.6, function () {
-    const files = productCode().filter(function (f) { return f !== 'spirit/script.js'; });
+    const files = productCode();
     return files.length < 100 ? null : files;
   }, function (f) {
     const c = codeText(f);
@@ -240,7 +452,7 @@ if (!String(ARGS[0] || '')) {
   test.over('no product script makes a branch path from a single word: nothing joins spirit/ or spirit/app/ with a name', 0.6, function () {
     const files = productCode();
     return files.length < 100 ? null : files;
-  }, function (f) { return !(codeText(f).split('\n').some(function (l) { return WORD_TO_PATH.test(l); })); }, test.limit.quick);
+  }, function (f) { const c = codeText(f); return !(c.split('\n').some(function (l) { return WORD_TO_PATH.test(l); }) || gluedTo(c, 'spirit/') || gluedTo(c, 'spirit/app/')); }, test.limit.quick);
   // NO DOTTED NAME MADE INTO A PATH (goal/G49.13; Andy: "WHAT A FUCKING CHEAT, AND WHAT ABOUT THOSE DYNAMICALLY CREATED TYPE
   // SCRIPTS????????"): a type named spirit.type.string.label, or a branch named by dots, is never turned into a file path by
   // .split('.') and .join('/'); a file is always held by its full path.
@@ -256,7 +468,7 @@ if (!String(ARGS[0] || '')) {
     return !(/['"`]spirit\/type\/['"`]?\s*\+/.test(c) || /`[^`]*spirit\/type\/[^`]*\$\{/.test(c) ||
       /path\.join\([^)]*['"]type['"]\s*,/.test(c) ||
       /\+\s*['"]\/?script\.js['"]/.test(c) || /`[^`]*\$\{[^}]*\}\/script\.js`/.test(c) ||
-      /path\.join\([^)]*,\s*['"]script\.js['"]\s*\)/.test(c));
+      /path\.join\([^)]*,\s*['"]script\.js['"]\s*\)/.test(c) || gluedTo(c, 'spirit/type/') || scriptGlued(c));
   }, test.limit.quick);
   test.run('the face page loads the spirit object by its own path, /spirit/script.js', 0.6, function () {
     let t = '';
@@ -273,14 +485,14 @@ if (!String(ARGS[0] || '')) {
   // name, no path.join of 'spirit' and 'state' with one. A fixed file of the node's own (spirit/state/identity.json) is no
   // translation and stays written out.
   test.over('no product script but the spirit object makes a state path from a name: each asks spirit.statePath', 0.6, function () {
-    const files = productCode().filter(function (f) { return f !== 'spirit/script.js'; });
+    const files = productCode();
     return files.length < 100 ? null : files;
   }, function (f) {
     let c = codeText(f);
     // A file outside spirit/ keeps its whole path under spirit/state/ for its sidecar: where those belong is for later
     // (goal/G49.17, Andy: "all oos for now"). Only that one expression is let through.
     if (f === 'spirit/fs/fileSystem/script.js') c = c.replace(/spirit\.statePath\(p\) : 'spirit\/state\/' \+ p\)/, '');
-    return !(/['"`]spirit\/state\/['"`]?\s*\+/.test(c) || /path\.join\([^)]*['"]spirit['"]\s*,\s*['"]state['"]\s*,\s*(?!['"])[A-Za-z_$]/.test(c));
+    return !(/['"`]spirit\/state\/['"`]?\s*\+/.test(c) || /path\.join\([^)]*['"]spirit['"]\s*,\s*['"]state['"]\s*,\s*(?!['"])[A-Za-z_$]/.test(c) || gluedTo(c, 'spirit/state/'));
   }, test.limit.quick);
   // AN APP IS KNOWN BY ITS PATH, NEVER BUILT FROM A NAME (goal/G49.19, box v13: "An app's path comes from one source: the fs
   // cache's app rows ... Never \"spirit/app/\" + a name"; Andy: "all translation from name to path or back is NOT PERMITTED in
@@ -291,7 +503,7 @@ if (!String(ARGS[0] || '')) {
     return files.length < 100 ? null : files;
   }, function (f) {
     const c = codeText(f);
-    return !(/['"`]spirit\/app\/['"`]?\s*\+/.test(c) || /path\.join\([^)]*['"]app['"]\s*,\s*(?!['"])[A-Za-z_$]/.test(c));
+    return !(/['"`]spirit\/app\/['"`]?\s*\+/.test(c) || /path\.join\([^)]*['"]app['"]\s*,\s*(?!['"])[A-Za-z_$]/.test(c) || gluedTo(c, 'spirit/app/'));
   }, test.limit.quick);
 }
 }

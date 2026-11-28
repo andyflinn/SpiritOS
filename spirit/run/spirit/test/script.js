@@ -215,7 +215,9 @@ function observe(root, mode, port) {
 }
 
 // A page: spirit.js's own source run as face.html runs it. Its fetch answers as a node's door at the page's origin.
-function page() {
+// served, when handed, is the node's whole tree for this page, { <run path>: <text> }: a file is answered from it alone, and
+// spirit.fs.stat answers a size for a path in it and { ok: false } for any other (as the node does for a missing file).
+function page(served) {
   const fetched = [];
   const window = {
     fetch: function (url, init) {
@@ -231,8 +233,18 @@ function page() {
           const said = { ok: true, text: P.encode('api', reply).text, from: String(b.args.to || '') };
           return Promise.resolve({ status: 200, text: function () { return Promise.resolve(JSON.stringify(said)); } });
         }
+        if (served && isCall(b) && b.call === 'spirit.fs.stat') {
+          const has = Object.prototype.hasOwnProperty.call(served, String(b.args.path));
+          const said = has ? { ok: true, size: served[b.args.path].length } : { ok: false, code: 'not-found' };
+          return Promise.resolve({ status: 200, text: function () { return Promise.resolve(JSON.stringify(said)); } });
+        }
         const [status, out] = answer(b);
         return Promise.resolve({ status: status, text: function () { return Promise.resolve(typeof out === 'string' ? out : JSON.stringify(out)); } });
+      }
+      if (served) {
+        const rel = String(url).replace(/^\/+/, '');
+        const has = Object.prototype.hasOwnProperty.call(served, rel);
+        return Promise.resolve({ status: has ? 200 : 404, headers: { get: function () { return ''; } }, arrayBuffer: function () { return Promise.resolve(has ? new TextEncoder().encode(served[rel]).buffer : new ArrayBuffer(0)); } });
       }
       // The node's addresses, each its own run path (goal/G49.13: no page address map).
       const file = path.join(RUN, String(url).replace(/^\/+/, ''));
@@ -358,7 +370,9 @@ test.run('in node, spirit.dottedPath answers a slashed path in dots, spirit/app/
 test.run('on a page, spirit.dottedPath and spirit.slashedPath answer the same', 0.2, function () { return T.w && T.w.spirit ? pathsOf(T.w.spirit) || false : false; }, test.limit.quick);
 // THE FUNCTIONS THE PATH RULES SPARE DO NOT CHEAT (goal/G49.27; Andy: "the rules name EXACTLY THOSE FUNCTIONS THAT ARE DOING
 // THAT JOB FOR EVRYBODY", "AND WSL's TESTs will make sure that the tools named don't cheat!!!"): fullPathRules does not judge the
-// bodies of slashedPath, dottedPath, statePath and parentsFirst, so here they are held to their one job. Each keeps a path's
+// bodies of slashedPath, dottedPath, statePath, and requireScript's (requireOne, with parentsFirst its internal part; Andy accepted
+// "slashedPath, dottedPath, statePath, requireScript", "parentsFirst is an internal function"), so here they are held to their
+// one job. Each keeps a path's
 // tokens, the same ones in the same order, only its separators or its spirit/state/ prefix differing; and each body holds no
 // path of its own: no string but its separators, statePath's 'spirit' and 'state', parentsFirst's '/script.js' and its client
 // test.
@@ -400,13 +414,71 @@ const SPARED_STRINGS = {
   dottedPath: ['', '/', '.'],
   statePath: ['', '/', '.', '..', 'spirit', 'state', 'statePath: not a product path: '],
   parentsFirst: ['/', '/script.js'],
+  // requireOne's, each with its reason; no path among them, the spirit object's own path held by SPIRIT_PATH outside it:
+  //   ''                        the empty path or key it starts from, and the placeholder of a script that put nothing out
+  //   'path', 'fs'              node's own modules, required by their names to find and stat the file in node
+  //   'not-found', ' is not there', ' answered '                                    the refusal of a script not there, and its words
+  //   'not-placeable', ' exposes ', ': a script exposes an object'                  the refusal of a script exposing no object
+  requireOne: ['', 'path', 'fs', 'not-found', ' is not there', ' answered ', 'not-placeable', ' exposes ', ': a script exposes an object'],
 };
-test.run('the bodies of slashedPath, dottedPath, statePath and parentsFirst hold no path of their own, only their separators and prefix', 0.4, function () {
+test.run('the bodies of slashedPath, dottedPath, statePath, requireOne and parentsFirst hold no path of their own, only their separators, prefix and refusals', 0.4, function () {
   return Object.keys(SPARED_STRINGS).every(function (name) {
     const body = bodyOf(name);
     if (!body) return false;
     return stringsOf(body).every(function (v) { return SPARED_STRINGS[name].indexOf(v) !== -1; });
   }) || false;
+}, test.limit.quick);
+// REQUIRESCRIPT DOES ONLY ITS JOB (goal/G49.27; Andy accepted requireScript as one of the functions making a path for everybody,
+// "AND WSL's TESTs will make sure that the tools named don't cheat!!!"): handed a path, it loads exactly that file and, before it
+// on a page, each parent folder's script.js that is a branch (parentsFirst, by the fs mark: a client/script.js), and nothing else.
+// A tree of its own: spirit/zzLoads/ a branch, its plain/ none, plain/deep/ a branch again, and the leaf asked for below it.
+const LOADS = {
+  'spirit/zzLoads/script.js': 'module.exports = { top: true };\n',
+  'spirit/zzLoads/client/script.js': 'module.exports = { client: true };\n',
+  'spirit/zzLoads/plain/script.js': 'module.exports = { plain: true };\n',
+  'spirit/zzLoads/plain/deep/script.js': 'module.exports = { deep: true };\n',
+  'spirit/zzLoads/plain/deep/client/script.js': 'module.exports = { client: true };\n',
+  'spirit/zzLoads/plain/deep/leaf/script.js': 'module.exports = { leaf: true };\n',
+  'spirit/zzLoads/plain/deep/leaf/other.js': 'module.exports = { other: true };\n',
+};
+const LEAF = 'spirit/zzLoads/plain/deep/leaf/script.js';
+test.run('on a page, spirit.requireScript of a path fetches its branch parents\' script.js top down, then the file, and nothing else', 0.4, async function () {
+  const w = page(LOADS);
+  const before = w.fetched.length;
+  const got = await w.spirit.requireScript(LEAF);
+  const asked = w.fetched.slice(before);
+  const gets = asked.filter(function (f) { return f.url !== '/spirit'; }).map(function (f) { return String(f.url).replace(/^\/+/, ''); });
+  const posts = asked.filter(function (f) { return f.url === '/spirit'; }).map(function (f) { return JSON.parse(f.body); });
+  const stats = posts.filter(function (b) { return b.call === 'spirit.fs.stat'; }).map(function (b) { return b.args.path; });
+  return (!!got && got.leaf === true &&
+    JSON.stringify(gets) === JSON.stringify(['spirit/zzLoads/script.js', 'spirit/zzLoads/plain/deep/script.js', LEAF]) &&
+    posts.length === stats.length &&
+    stats.every(function (p) { return ['spirit/zzLoads/client/script.js', 'spirit/zzLoads/plain/client/script.js', 'spirit/zzLoads/plain/deep/client/script.js'].indexOf(p) !== -1; })) || false;
+}, test.limit.quick);
+// In node it is "just a path-translating wrapper" (Andy, at nodeOnce in spirit/script.js): the one file, by node's own require,
+// and no parent. Observed in a process of its own over a scratch run root holding that tree: what node's require cache gains.
+test.run('in node, spirit.requireScript of a path, a script.js or another file, loads that one file and nothing else', 0.4, function () {
+  const root = scratchRoot(0);
+  Object.keys(LOADS).forEach(function (p) { const f = path.join(root, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, LOADS[p]); });
+  fs.mkdirSync(path.join(root, 'spirit', 'zzWarm'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'spirit', 'zzWarm', 'script.js'), 'module.exports = { warm: true };\n');
+  // A first require warms what the loader itself needs (its file reader); the second, the leaf, is the one judged.
+  const src = [
+    "const s = require(process.argv[1] + '/spirit/script.js');",
+    "s.requireScript('spirit/zzWarm/script.js');",
+    "const had = new Set(Object.keys(require.cache));",
+    "const got = s.requireScript(" + JSON.stringify(LEAF) + ");",
+    "const gained = Object.keys(require.cache).filter(function (k) { return !had.has(k); }).map(function (k) { return require('path').relative(process.argv[1], k).split(require('path').sep).join('/'); });",
+    // A file not named script.js comes by the loader's other way (no branch name to look for): the same, that file alone.
+    "const had2 = new Set(Object.keys(require.cache));",
+    "const other = s.requireScript('spirit/zzLoads/plain/deep/leaf/other.js');",
+    "const gained2 = Object.keys(require.cache).filter(function (k) { return !had2.has(k); }).map(function (k) { return require('path').relative(process.argv[1], k).split(require('path').sep).join('/'); });",
+    "process.stdout.write(JSON.stringify({ leaf: !!got && got.leaf === true, gained: gained, other: !!other && other.other === true, gained2: gained2 }));",
+  ].join('\n');
+  const r = spawnSync(process.execPath, ['-e', src, root], { cwd: root, encoding: 'utf8', timeout: 20000 });
+  let o = null;
+  try { o = JSON.parse(String(r.stdout || '')); } catch (e) { o = null; }
+  return (!!o && o.leaf === true && JSON.stringify(o.gained) === JSON.stringify([LEAF]) && o.other === true && JSON.stringify(o.gained2) === JSON.stringify(['spirit/zzLoads/plain/deep/leaf/other.js'])) || false;
 }, test.limit.quick);
 // spirit.appPath (goal/G49.20, box v31: "a new function spirit.appPath(elementPath) allows an app element to discover it's
 // app-ID"; it "first calls spirit.requireScript('spirit/fs/script.js') and waits for the file-cache to be ready", and "finds the
