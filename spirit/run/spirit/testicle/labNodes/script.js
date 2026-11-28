@@ -1,6 +1,9 @@
 'use strict';
 
-// lab/labNodes.js
+// spirit/run/spirit/testicle/labNodes/script.js
+// Once repo://lab/labNodes.js (goal/G49.27; Andy: "are they product (and adhere to product rules) or are they tests?!", "so WE
+// wrote headLessChrome. Where does it live?"): a tool of the test system, in the tree, loaded by spirit.requireScript; its data,
+// lab's repo and its nodes, stays in repo://lab/ beside labMaster. Its own test: ./test/script.js.
 // THE LAB NODES (goal/G47.3, "Redraw the lab environment"): the nodes and relays tests run on, made once in the
 // git-ignored repo://lab/node/ instead of one copy of the tree per test run. The box:
 //   "repo://lab/node/ is .gitignored; labMaster maintains a set of clones just in there: two relays and three "personal" nodes."
@@ -18,12 +21,21 @@
 // before it is handed out. The lock is repo://lab/node/<name>.lock, holding the pid of the process it was handed to; a lock
 // whose holder has ended is free. The node a holder started is stopped when the holder ends, or by the next taker.
 
+require('../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const REPO = path.resolve(__dirname, '..');
-const LAB = __dirname;
+// WHERE THE LAB IS: repo://lab/ of the checkout this tree is the spirit/run of; or, run from inside a lab node
+// (repo://lab/node/<name>/spirit/run, a tree holding spirit/run alone), the lab that node belongs to, two folders up, the one
+// holding lab's repo. FOUND false when it is neither: nothing is handed out (headLessChrome says so).
+const HOME = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const AROUND = path.resolve(HOME, '..', '..');
+const NESTED = !fs.existsSync(path.join(HOME, 'lab')) && path.basename(path.dirname(HOME)) === 'node' && fs.existsSync(path.join(AROUND, 'repo'));
+const FOUND = NESTED || fs.existsSync(path.join(HOME, 'lab'));
+const LAB = NESTED ? AROUND : path.join(HOME, 'lab');
+const REPO = path.resolve(LAB, '..');
+function needLab() { if (!FOUND) throw new Error('no lab: neither ' + path.join(HOME, 'lab') + ' nor a lab around ' + HOME); }
 const LAB_REPO = path.join(LAB, 'repo');
 const NODES = path.join(LAB, 'node');
 const BRANCH = 'lab/snapshot';
@@ -208,6 +220,7 @@ async function reset(name, sha) {
 // A NODE THAT CANNOT BE RESET is left for this ask and the next free one taken (goal/G47.1: one broken node failed nearly every
 // test on Andy's node, it being always the first free); only when every node of the pool fails does the ask fail, with why.
 async function handOut(kind) {
+  needLab();
   const sha = await snapshot();
   const skip = [];
   let last = null;
@@ -232,6 +245,7 @@ function withLabLockSync(fn) {
   try { return fn(); } finally { try { fs.unlinkSync(at); } catch (e) { /* gone */ } }
 }
 function handOutSync(kind) {
+  needLab();
   const sha = withLabLockSync(snapshotUnlocked);
   if (!POOLS[kind]) throw new Error('no lab pool ' + kind);
   fs.mkdirSync(NODES, { recursive: true });
@@ -255,4 +269,4 @@ function handOutSync(kind) {
   }
 }
 
-module.exports = { handOut: handOut, handOutSync: handOutSync, snapshot: snapshot, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH };
+module.exports = { handOut: handOut, handOutSync: handOutSync, snapshot: snapshot, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };

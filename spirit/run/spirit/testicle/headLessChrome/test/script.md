@@ -41,7 +41,7 @@ with three helpers, so every node a test uses is one of lab's:
   resets it for the next test.
 
 `scratchNode(o)` also takes `o.before(run)` (plant before the node starts), `o.start: false` (no node yet), `o.port`, and
-answers `start()`, `stop()`, `restart()`, `release()`. Lab itself is `repo://lab/labNodes.js`: lab's repo `repo://lab/repo/`,
+answers `start()`, `stop()`, `restart()`, `release()`. Lab itself is `spirit/testicle/labNodes/script.js` (`repo://lab/labNodes.js` before goal/G49.27), its data in `repo://lab/`: lab's repo `repo://lab/repo/`,
 the nodes `repo://lab/node/<name>/`, their locks `<name>.lock` (the holder's pid), a node a holder started noted in
 `<name>.pid`; a reset removes even a file whose name passes Windows' old path limit.
 

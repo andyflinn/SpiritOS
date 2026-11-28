@@ -13,7 +13,7 @@
 //     packet of the same size)
 // And the relay's own memory at rest, which the members figure takes (agentReadme.summaryOf, the relay's own rule).
 // No raw numbers leave here: the medians and the worst only (the box: "no iteration of a measurement is published").
-// The lab is repo://lab/labNodes.js's (goal/G47.3); no production module loads a test file.
+// The lab is spirit/testicle/labNodes/script.js's (goal/G47.3; in the tree since goal/G49.27); no production module loads a test file.
 //
 //   measure(say) -> { nodeAtRestMB, relayAtRestRss, loop: {median, max}, relayed: {median, max, crypto} }
 //   rssOf(pid)   -> that process's resident memory in bytes, 0 when there is no such process
@@ -26,7 +26,6 @@ const net = require('net');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 
-const REPO = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const AT_REST_MS = 30000;
 const CALLS = 100;
 const CRYPTO_ROUNDS = 1000;
@@ -120,8 +119,8 @@ function cryptoShare(askText, answerText) {
 
 async function measure(say) {
   const tell = typeof say === 'function' ? say : function () {};
-  // The lab lies outside the run tree (repo://lab/), where spirit.requireScript does not reach.
-  const lab = require(path.join(REPO, 'lab', 'labNodes.js'));
+  // The lab's tool, by its path (goal/G49.27: once repo://lab/labNodes.js, outside the tree); its data stays in repo://lab/.
+  const lab = spirit.requireScript('spirit/testicle/labNodes/script.js');
   const held = [];
   try {
     const a = await labNode(lab); held.push(a);

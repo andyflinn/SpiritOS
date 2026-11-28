@@ -29,11 +29,39 @@
 //
 //   const test = require('<run>/spirit/testicle/testReport/script.js');
 
+// THE SPIRIT OBJECT, THE ONE DOOR, LOADED LATE (goal/G41.11; goal/G49.27, the product rules: spirit.js first, the tree only
+// through spirit.requireScript): this file's one plain require of the tree, loaded only when the reporter first needs the
+// tree, with the suite's own spirit and window hidden while it loads, and put back after (spirit.js writes itself onto the
+// global object it finds, and once wrote over the stand-in a suite runs on). asGlobal: a suite with no spirit of its own
+// keeps the real one as its global (goal/G47.2: a module requiring spirit.js after a report must find it); else the global
+// is left exactly as the suite had it. inside(real), when given, runs while the globals are still hidden, and its answer is
+// answered.
+function spiritObject(asGlobal, inside) {
+  const own = globalThis.spirit;
+  const ownWindow = globalThis.window;
+  globalThis.spirit = undefined;
+  globalThis.window = undefined;
+  let real = null;
+  let got;
+  try { real = require('../../script.js'); got = typeof inside === 'function' ? inside(real) : real; }
+  finally { globalThis.spirit = own !== undefined ? own : ((asGlobal && real) || undefined); globalThis.window = ownWindow; }
+  return got;
+}
 const path = require('path');
 // The rule a test's title keeps (goal/G47.4): product code, which a test may load.
-// The description's type since goal/G49.13, when the old rules file went: '' when it takes the title, else why.
-const TITLE_TYPE = require('../../type/string/description/script.js');
-function titleProblem(v) { try { TITLE_TYPE.isValid(v); return ''; } catch (e) { return (e && e.message) || 'not a valid title'; } }
+// The description's type since goal/G49.13, when the old rules file went: '' when it takes the title, else why. Loaded by its
+// path through the spirit object when the first title is judged, the suite's globals as they were (goal/G49.27), its loads the
+// reporter's own (reporterOwn, below).
+let TITLE_TYPE = null;
+function titleType() {
+  if (!TITLE_TYPE) {
+    const before = new Set(loadedNow());
+    TITLE_TYPE = spiritObject(false, function (real) { return real.requireScript('spirit/type/string/description/script.js'); });
+    loadedNow().forEach(function (k) { if (!before.has(k)) reporterOwn.add(k); });
+  }
+  return TITLE_TYPE;
+}
+function titleProblem(v) { try { titleType().isValid(v); return ''; } catch (e) { return (e && e.message) || 'not a valid title'; } }
 
 const STARS = '**************************************************************************';
 const LINE_LENGTH = STARS.length;
@@ -139,12 +167,7 @@ function loadedNow() { return Object.keys(require.cache); }
 function reportToTesticle(rec, verb, after) {
   const before = new Set(loadedNow());
   try {
-    const own = globalThis.spirit;
-    const ownWindow = globalThis.window;
-    globalThis.spirit = undefined;
-    globalThis.window = undefined;
-    let real = null;
-    try { real = require('../../script.js'); } finally { globalThis.spirit = own !== undefined ? own : (real || undefined); globalThis.window = ownWindow; }
+    const real = spiritObject(true);
     testicle = testicle || real.requireScript('spirit/app/testicle/api.js');
     // ITS FAILURE CAUGHT WHERE IT IS KEPT (the test review, fix 1: "testReport.js:137 stores the report promise with no handler, and
     // :209 charges the rejection to the running test"; with no node, three passing tests gave two greens and a red): a family
@@ -184,11 +207,7 @@ function vendored(rel) {
   if (!vendoredFolders) {
     // Loaded as the reporter loads the spirit object (reportToTesticle): the suite's own spirit and window kept.
     const before = new Set(loadedNow());
-    const own = globalThis.spirit, ownWindow = globalThis.window;
-    globalThis.spirit = undefined; globalThis.window = undefined;
-    let real = null;
-    try { real = require('../../script.js'); vendoredFolders = real.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS; }
-    finally { globalThis.spirit = own !== undefined ? own : (real || undefined); globalThis.window = ownWindow; }
+    vendoredFolders = spiritObject(true, function (real) { return real.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS; });
     loadedNow().forEach(function (k) { if (!before.has(k)) reporterOwn.add(k); });
   }
   return vendoredFolders.holds(path.join(RUN_ROOT, rel));

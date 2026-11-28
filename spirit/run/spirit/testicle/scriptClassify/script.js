@@ -58,22 +58,14 @@ const SCRIPTS = given.length ? given : productScripts();
 // as processes, 5.0 s as workers, every answer the same): a worker has its own module cache and its own globals, so each
 // script still loads alone with its whole chain recorded (goal/G47.6, box point 3), and its exit, a late throw or a hang
 // ends only that worker.
+// THE WORKER IS A FILE OF THE SCRATCH TREE (goal/G49.27; Andy: "are they product (and adhere to product rules) or are they
+// tests?!"): ./nodeLoad/script.js, that tree's own copy, loads the script through that tree's spirit object; this process loads
+// no module of another tree. Once code written into a string here.
+const NODE_LOAD = 'spirit/testicle/scriptClassify/nodeLoad/script.js';
 function loadOnNode(run, rel) {
   return new Promise(function (resolve) {
-    // The spirit object is spirit/script.js since goal/G49.12's flag day; this path is written in pieces the move tool cannot see.
-    const src = 'const { parentPort } = require("worker_threads"); const path = require("path");' +
-      'const run = ' + JSON.stringify(run) + '; const s = require(path.join(run, "spirit", "script.js"));' +
-      'const tell = function (o) { try { parentPort.postMessage(o); } catch (e) { /* gone */ } };' +
-      'process.on("uncaughtException", function (e) { tell({ err: String(e && e.message || e) }); process.exit(0); });' +
-      // WHAT ITS LOAD PULLED IN (goal/G47.6, box point 3: "the classifier loads each script alone in its own process and
-      // records everything that load pulled in, the whole chain"): the module cache's new entries, run paths of production
-      // scripts, the script itself and test folders left out; sent with its class (script.classify's requires).
-      'const before = new Set(Object.keys(require.cache));' +
-      'const pulled = function () { return Object.keys(require.cache).filter(function (k) { return !before.has(k); }).map(function (k) { return path.relative(run, k).split(path.sep).join("/"); })' +
-      '.filter(function (r) { return /\\.js$/.test(r) && r.indexOf("..") !== 0 && !path.isAbsolute(r) && !/(^|\\/)test\\//.test(r) && r !== ' + JSON.stringify(rel) + '; }); };' +
-      'try { s.requireScript(' + JSON.stringify(rel) + '); tell({ err: "", requires: pulled() }); } catch (e) { tell({ err: String(e && e.message || e) }); }';
     let w = null;
-    try { w = new Worker(src, { eval: true, stdout: true, stderr: true }); } catch (e) { return resolve({ err: String(e && e.message || e) }); }
+    try { w = new Worker(path.join(run, NODE_LOAD), { workerData: { rel: rel }, stdout: true, stderr: true }); } catch (e) { return resolve({ err: String(e && e.message || e) }); }
     // Its output is not read: only what it tells counts.
     w.stdout.resume(); w.stderr.resume();
     let told = null;
@@ -90,6 +82,29 @@ function loadOnNode(run, rel) {
     w.on('exit', function () { finish(told || { err: '' }); });
     const t = setTimeout(function () { finish(told || { err: true, hung: true }); }, LOAD_MS);
   });
+}
+
+// THE APPS WITH A SERVER, FOUND IN THE TREE BY THE APP FILTER (goal/G49.27, Q8; Andy: the tools find the apps themselves): each
+// folder of spirit/app/ the fs cache's app filter marks an app (spirit/fs/filter/app/script.js, either format), testicle's left
+// out (it would classify again inside this one), whose own manifest (manifest.json, or the old <its folder's name>.json, found
+// among its own files) says node mount. Answers their run paths, spirit/app/<name>, each as the walk found it.
+const IS_APP = SPIRIT.requireScript('spirit/fs/filter/app/script.js').app;
+function serverApps(run) {
+  const apps = path.join(run, 'spirit', 'app');
+  const has = function (rel) { return fs.existsSync(path.join(run, rel)); };
+  const read = function (rel) { try { return fs.readFileSync(path.join(run, rel), 'utf8'); } catch (e) { return null; } };
+  let found = [];
+  try { found = fs.readdirSync(apps, { withFileTypes: true }).filter(function (d) { return d.isDirectory() && d.name !== 'testicle'; }); } catch (e) { return []; }
+  return found.map(function (d) { return path.join(apps, d.name); }).filter(function (full) {
+    const rel = posix(path.relative(run, full));
+    if (!IS_APP(rel, has, read)) return false;
+    let own = [];
+    try { own = fs.readdirSync(full); } catch (e) { return false; }
+    const file = own.indexOf('manifest.json') !== -1 ? 'manifest.json' : own.filter(function (n) { return n === path.basename(full) + '.json'; })[0];
+    let manifest = null;
+    try { manifest = JSON.parse(fs.readFileSync(path.join(full, file), 'utf8')); } catch (e) { return false; }
+    return !!(manifest && manifest.node && manifest.node.mount === true);
+  }).map(function (full) { return posix(path.relative(run, full)); });
 }
 
 // THE PAGE SIDE: a fresh face page of the scratch node, the script required there; a thrown error or one the page reported
@@ -112,13 +127,9 @@ async function ownScratch() {
   // EVERY APP'S SERVER ON, testicle's left off (it would classify again inside this one): an app's data.js asks its family's
   // interface on a page, which a node answers only while that server is on; off, the page would fail for the scratch
   // node's sake, not the script's.
-  fs.readdirSync(path.join(run, 'spirit', 'app'), { withFileTypes: true }).forEach(function (d) {
-    if (!d.isDirectory() || d.name === 'testicle') return;
-    let manifest = null;
-    try { manifest = JSON.parse(fs.readFileSync(path.join(run, 'spirit', 'app', d.name, d.name + '.json'), 'utf8')); } catch (e) { return; }
-    if (!(manifest && manifest.node && manifest.node.mount === true)) return;
+  serverApps(run).forEach(function (app) {
     // The app's switch in its own state folder, spirit.statePath's place (goal/G49.17: spirit/state/app/<name>/).
-    const dir = path.join(run, ...SPIRIT.statePath('spirit/app/' + d.name).split('/'));
+    const dir = path.join(run, ...SPIRIT.statePath(app).split('/'));
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'node.json'), JSON.stringify({ active: true }));
   });
@@ -160,12 +171,7 @@ async function handedScratch() {
   };
   const up = await until(function () { return post('api').then(function (r) { return r.status === 200; }); }, 30000);
   if (!up) return { root: path.dirname(path.dirname(run)), base: base, child: null, up: false, handed: true };
-  const apps = fs.readdirSync(path.join(run, 'spirit', 'app'), { withFileTypes: true }).filter(function (d) {
-    if (!d.isDirectory() || d.name === 'testicle') return false;
-    let manifest = null;
-    try { manifest = JSON.parse(fs.readFileSync(path.join(run, 'spirit', 'app', d.name, d.name + '.json'), 'utf8')); } catch (e) { return false; }
-    return !!(manifest && manifest.node && manifest.node.mount === true);
-  }).map(function (d) { return d.name; });
+  const apps = serverApps(run).map(function (app) { return path.posix.basename(app); });
   await Promise.all(apps.map(async function (name) {
     await post('spirit.app.active', { key: name, active: true });
     await until(function () { return post('api', { branch: name }).then(function (r) { return !!(r.body && r.body.interface); }); }, 15000);
@@ -211,8 +217,10 @@ async function loadOnPage(rel) {
   await w.page.send('Page.navigate', { url: w.node.base + '/DEBUG/spirit/test/' + BARE });
   const ready = await until(function () { return w.page.evaluate('!!(window.spirit && typeof window.spirit.requireScript === "function")').then(Boolean); }, WAIT);
   if (!ready) return { err: true, tool: true };
+  // The script's path handed to the page as a value of its own, and the page's call written out whole (goal/G49.27).
+  await w.page.evaluate('window.scriptToClassify = ' + JSON.stringify(rel));
   const ask = w.page.evaluate('Promise.resolve(window.spirit.startPage()).then(function () { window.pageErrors = [];' +
-    ' return spirit.requireScript(' + JSON.stringify(rel) + '); }).then(function () { return JSON.stringify({ err: (window.pageErrors || []).join("; ") }); },' +
+    ' return spirit.requireScript(window.scriptToClassify); }).then(function () { return JSON.stringify({ err: (window.pageErrors || []).join("; ") }); },' +
     ' function (e) { return JSON.stringify({ err: String(e && e.message || e) }); })');
   const late = new Promise(function (r) { setTimeout(function () { r(null); }, LOAD_MS); });
   const got = await Promise.race([ask, late]);

@@ -26,15 +26,22 @@ const RUN = NONE.RUN;
 
 // The servers the scripts handed stand on, by their ids, an app's folder in dots (goal/G49.19): the agent's, and each app's
 // whose manifest mounts a server.
+// THE APP'S FOLDER IS TAKEN WHOLE FROM THE SCRIPT'S PATH (goal/G49.27: no app path made from a name): spirit/app/<name> as the path
+// handed holds it; its manifest and its server are found among that folder's own files, <its folder's name>.json and .js.
 function serversFor(given) {
-  const mounted = function (name) {
-    try { const m = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', name, name + '.json'), 'utf8')); return !!(m && m.node && m.node.mount === true) && fs.existsSync(path.join(RUN, 'spirit', 'app', name, name + '.js')); } catch (e) { return false; }
+  const mounted = function (dir) {
+    const base = path.posix.basename(dir);
+    let own = [];
+    try { own = fs.readdirSync(path.join(RUN, dir)); } catch (e) { return false; }
+    const manifest = own.filter(function (n) { return n === base + '.json'; })[0];
+    const server = own.filter(function (n) { return n === base + '.js'; })[0];
+    try { const m = JSON.parse(fs.readFileSync(path.join(RUN, dir, manifest), 'utf8')); return !!(m && m.node && m.node.mount === true) && !!server; } catch (e) { return false; }
   };
   const servers = ['spirit.app.agent'];
   given.forEach(function (one) {
-    const own = (/^spirit\/app\/([^/]+)\//.exec(one) || [])[1];
-    const id = own ? SPIRIT.dottedPath('spirit/app/' + own) : '';
-    if (own && mounted(own) && servers.indexOf(id) === -1) servers.push(id);
+    const dir = (/^spirit\/app\/[^/]+(?=\/)/.exec(one) || [])[0];
+    const id = dir ? SPIRIT.dottedPath(dir) : '';
+    if (dir && mounted(dir) && servers.indexOf(id) === -1) servers.push(id);
   });
   return servers;
 }

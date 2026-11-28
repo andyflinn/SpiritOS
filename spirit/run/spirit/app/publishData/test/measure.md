@@ -12,7 +12,7 @@ its test is `./measure.js`.
 
 ## measure(say)
 
-- Takes two lab nodes and one lab relay from `repo://lab/labNodes.js`, and frees all three when it is done, whether it
+- Takes two lab nodes and one lab relay from `spirit/testicle/labNodes/script.js`, and frees all three when it is done, whether it
   succeeds or throws.
 - Answers `{ nodeAtRestMB, relayAtRestRss, loop: { median, max }, relayed: { median, max, crypto } }`:
   - `nodeAtRestMB`: a lab node's memory 30 s after its start, in MB.

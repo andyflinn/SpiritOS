@@ -768,7 +768,7 @@ const cardAsk = function (relay) {
   return { A: A, who: who, body: { from: who.publicKey, text: text, sig: A.sign(who.privateKey, A.postMessage(who.publicKey, '', text)) } };
 };
 test.run('two scratch relays come up, and a signed card ask is posted to one as it is and to the other with hints beside it', 0.2, async function () {
-  // THE PARTS BEFORE LET THEIR RELAYS GO FIRST: the lab holds two relays (lab/labNodes.js), and the gate's and the bad-asks'
+  // THE PARTS BEFORE LET THEIR RELAYS GO FIRST: the lab holds two relays (spirit/testicle/labNodes/script.js), and the gate's and the bad-asks'
   // parts are done with theirs.
   if (G.relay && !G.released && typeof G.relay.release === 'function') { G.released = true; try { await G.relay.release(); } catch (e) { /* gone */ } }
   if (BA.R) { try { BA.R.stop(); } catch (e) { /* gone */ } BA.R = null; }

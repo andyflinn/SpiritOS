@@ -1278,7 +1278,7 @@ test.run('With 😏 taken off one, that relay is gone from the dropdown and the 
 // A RELAY THIS NODE IS NOT A MEMBER OF CANNOT BE STARRED (goal/G41.32; Andy: "a relay I'm not a member of can not be starred
 // (relays i own automatically give me membership)"). At the node's own door, so no screen can get round it.
 // only a relay this node is a member of or owns can be starred
-// THE LAB HOLDS TWO RELAYS (lab/labNodes.js, POOLS.relay): a relay whose checks are over is stopped and its lab relay freed
+// THE LAB HOLDS TWO RELAYS (spirit/testicle/labNodes/script.js, POOLS.relay): a relay whose checks are over is stopped and its lab relay freed
 // before the next is asked for, the first, S.R, kept for the whole file.
 const freeRelay = function (r) { if (!r) return; try { r.stop(); } catch (e) { /* gone */ } S.others = S.others.filter(function (o) { return o !== r; }); };
 test.run('a third relay comes up', 0.2, async function () {

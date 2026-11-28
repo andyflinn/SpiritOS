@@ -72,10 +72,12 @@ function ownTest(m) { return join(join(dirOf(m), 'test'), path.posix.basename(m)
 function branchesOf(root) {
   const at = root || RUN;
   const out = [];
-  const has = function (rel) { try { return fs.statSync(path.join(at, rel)).isFile(); } catch (e) { return false; } };
-  const dirs = function (rel) { try { return fs.readdirSync(path.join(at, rel), { withFileTypes: true }).filter(function (d) { return d.isDirectory() && SKIP.indexOf(d.name) === -1 && d.name !== 'test'; }).map(function (d) { return d.name; }); } catch (e) { return []; } };
-  dirs('spirit').forEach(function (n) { if (has('spirit/' + n + '/api.js') && has('spirit/' + n + '/data.js')) out.push({ dir: 'spirit/' + n, name: n, kind: 'system' }); });
-  dirs('spirit/app').forEach(function (n) { if (has('spirit/app/' + n + '/' + n + '.json')) out.push({ dir: 'spirit/app/' + n, name: n, kind: 'app' }); });
+  // Each folder found by the walk, by its path, and the files right in it by name (goal/G49.27: no branch path made from a word).
+  const entries = function (rel) { try { return fs.readdirSync(path.join(at, rel), { withFileTypes: true }); } catch (e) { return []; } };
+  const dirs = function (rel) { return entries(rel).filter(function (d) { return d.isDirectory() && SKIP.indexOf(d.name) === -1 && d.name !== 'test'; }).map(function (d) { return rel + '/' + d.name; }); };
+  const files = function (rel) { return entries(rel).filter(function (d) { return d.isFile(); }).map(function (d) { return d.name; }); };
+  dirs('spirit').forEach(function (dir) { const own = files(dir); if (own.indexOf('api.js') !== -1 && own.indexOf('data.js') !== -1) out.push({ dir: dir, name: path.posix.basename(dir), kind: 'system' }); });
+  dirs('spirit/app').forEach(function (dir) { const n = path.posix.basename(dir); if (files(dir).indexOf(n + '.json') !== -1) out.push({ dir: dir, name: n, kind: 'app' }); });
   return out.sort(function (x, y) { return x.dir < y.dir ? -1 : 1; });
 }
 function under(p, dir) { return dir === '' || p.indexOf(dir + '/') === 0; }
@@ -85,14 +87,16 @@ function under(p, dir) { return dir === '' || p.indexOf(dir + '/') === 0; }
 // spirit/script.js (goal/G43.32, box point 5: they "judge the same modules as today"): -sibling- judges spirit/ and
 // below; -child- of a module that is its folder's namesake, as spirit/script.js is, judges that folder too, so it
 // still judges spirit/script.js and spirit/ below.
-function generalOf(t, has) {
+function generalOf(t, has, modules) {
   const m = /^(.*?)-(child|sibling)-[^/]+\.js$/.exec(path.posix.basename(t));
   if (!m) return null;
   const folder = dirOf(dirOf(t));
   let module = join(folder, m[1] + '.js');
   // A -CHILD- TEST ALSO COUNTS BESIDE A FOLDER ./<name>/ HOLDING script.js (goal/G49.5, box v5; Andy: "why would general tests
   // move?", "b."): after the script.js move, ./<name>.js is ./<name>/script.js, and the general test stays where it stands.
-  if (!has(module) && m[2] === 'child' && has(join(folder, m[1] + '/script.js'))) module = join(folder, m[1] + '/script.js');
+  // Found among the modules by its folder and its name (goal/G49.27: no script.js path made from pieces).
+  const inFolder = (modules || []).filter(function (f) { return dirOf(f) === join(folder, m[1]) && path.posix.basename(f) === 'script.js'; })[0];
+  if (!has(module) && m[2] === 'child' && inFolder) module = inFolder;
   if (!has(module)) return null;
   const own = path.posix.basename(folder) === m[1] ? folder : join(folder, m[1]);
   const judges = m[2] === 'child'
@@ -134,12 +138,12 @@ function testsFor(file, opts) {
   let judged;
   if (!target) {
     judged = tree.modules;
-    tree.tests.forEach(function (t) { if (!generalOf(t, has)) add(t); });
+    tree.tests.forEach(function (t) { if (!generalOf(t, has, tree.modules)) add(t); });
   } else {
     const below = join(dirOf(target), path.posix.basename(target, '.js'));
     judged = tree.modules.filter(function (m) { return m === target || under(m, below); });
     if (isTest[ownTest(target)]) add(ownTest(target));
-    tree.tests.forEach(function (t) { if (under(t, below) && !generalOf(t, has)) add(t); });
+    tree.tests.forEach(function (t) { if (under(t, below) && !generalOf(t, has, tree.modules)) add(t); });
     // The line upward: each folder above the file is a module's components; that module's own test runs.
     let dir = dirOf(target);
     while (dir) {
@@ -149,7 +153,7 @@ function testsFor(file, opts) {
     }
   }
   tree.tests.forEach(function (t) {
-    const g = generalOf(t, has);
+    const g = generalOf(t, has, tree.modules);
     if (!g) return;
     // The branch rules judge a script's branch from the script itself since goal/G47.1, box v94, 2 (their module,
     // spirit/testicle/test/any/branchRules/script.js): every general test is one entry per module, none per branch folder.

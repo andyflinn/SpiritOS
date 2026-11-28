@@ -128,7 +128,7 @@ test.run('lab resets a node before each test: a file a test left in its spirit/s
 // classifies?" "YES."
 const PERSONAL = ['personal1', 'personal2', 'personal3', 'personal4', 'personal5', 'personal6'];
 test.run('lab holds six personal nodes, personal1 to personal6, and its two relays', 0.4, function () {
-  let P = null; try { P = require(path.join(REPO, 'lab', 'labNodes.js')).POOLS; } catch (e) { return false; }
+  let P = null; try { P = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').POOLS; } catch (e) { return false; }
   return (!!P && JSON.stringify(P.node) === JSON.stringify(PERSONAL) && JSON.stringify(P.relay) === JSON.stringify(['relay1', 'relay2'])) || false;
 }, test.limit.quick);
 // NO TEST OF WAITING FOR A LAB NODE (goal/G47.1; Andy: "this should fucking b cleaned up, this is exactly the kind of shit that
@@ -189,7 +189,7 @@ test.run('with a git lock left in lab\'s repo and no git running, lab still hand
   return (!!r && r !== 'waiting' && !r.error && !!r.name && gone) || false;
 }, test.limit.long, { why: 'a child process asks lab for a tree' });
 test.run('with a git lock left in every personal node\'s repo and no git running, lab still hands one out, and that node\'s lock is gone', 0.4, async function () {
-  const P = require(path.join(REPO, 'lab', 'labNodes.js')).POOLS;
+  const P = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').POOLS;
   const names = (P && P.node) || [];
   const mine = names.filter(function (n) { return plantLock(path.join(LAB_GIT, 'worktrees', n, 'index.lock')); });
   if (!mine.length || mine.length !== names.length) { unplant(); return false; }

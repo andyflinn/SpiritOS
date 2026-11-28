@@ -18,7 +18,6 @@ const PROFILES = 'spirit/test/headLessChrome';
 const { spawn, execSync } = require('child_process');
 
 const RUN = path.join(__dirname, '..', '..', '..');
-const REPO = path.join(RUN, '..', '..');
 const WAIT = 20000;
 
 const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
@@ -102,19 +101,17 @@ function findChrome() {
 
 // THE LAB NODES (goal/G47.3, the box: "the move: headLessChrome.js scratchNode hands out a reset lab node instead of a
 // fresh copy"): every node and relay a test uses is one of lab's, in the git-ignored repo://lab/node/, handed out by
-// lab/labNodes.js, holding the files under test, reset before it is handed out, one test on it at a time.
-// Found where it lives: repo://lab/ of the checkout, or, run from inside a lab node (repo://lab/node/<name>/), the lab that
-// node belongs to. Loaded when a node is first asked for, so a test using only the page helpers needs no lab.
+// spirit/testicle/labNodes/script.js (repo://lab/labNodes.js before goal/G49.27), holding the files under test, reset before it
+// is handed out, one test on it at a time. The lab it finds is repo://lab/ of the checkout, or, run from inside a lab node
+// (repo://lab/node/<name>/), the lab that node belongs to (its NESTED). Loaded when a node is first asked for, so a test using
+// only the page helpers needs no lab.
 let LAB_MODULE = null;
 const LAB = {
   get: function () {
     if (LAB_MODULE) return LAB_MODULE;
-    const own = path.join(REPO, 'lab', 'labNodes.js');
-    const outer = path.join(REPO, '..', '..', 'labNodes.js');
-    const at = fs.existsSync(own) ? own : (path.basename(path.dirname(REPO)) === 'node' && fs.existsSync(outer)) ? outer : '';
-    if (!at) throw new Error('no lab: neither ' + own + ' nor a lab around ' + REPO);
-    LAB.nested = at !== own;
-    LAB_MODULE = require(at);
+    const lab = SPIRIT.requireScript('spirit/testicle/labNodes/script.js');
+    LAB.nested = lab.NESTED === true;
+    LAB_MODULE = lab;
     return LAB_MODULE;
   },
   nested: false,
@@ -286,19 +283,20 @@ function freeTree(x) {
 // owner written as a relay is installed (o.owner, an identity of relayAuth's; one is made when none is given), its face
 // domain (o.faceDomain, spirit/state/face.json), and relayServer.js started on a free port with its spirit object's DEBUG
 // on when o.debug, until it answers. Never a live relay.
-// A file node loads before the one server (-r), written into the lab tree's own state folder, which lab resets: what a scratch
-// relay's child did before requiring the old relay server itself.
-function relayPreload(file, code) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, '\'use strict\';\n' + code + '\n');
-  return file;
-}
+// WHAT ITS PROCESS DOES BEFORE THE ONE SERVER (-r, goal/G49.25): the lab tree's own copy of ./relayPreload/script.js, asked in
+// SPIRIT_SCRATCH_RELAY (goal/G49.27: it loads that tree's modules through that tree's spirit object; this file loads none of
+// another tree's). relayAuth() is this tree's relayAuth: its writes take the tree they write to (nameIdentity, writeOwner), and
+// the lab tree holds these same files under test.
+const RELAY_PRELOAD = 'spirit/testicle/headLessChrome/relayPreload/script.js';
+function relayArgs(run, port) { return ['-r', path.join(run, RELAY_PRELOAD), 'spirit/server/script.js', '--relay', '--port', String(port)]; }
+function relayEnv(port, ask) { return Object.assign({}, process.env, { PORT: String(port), SPIRIT_SCRATCH_RELAY: JSON.stringify(ask) }); }
+function relayAuth() { return SPIRIT.requireScript('spirit/relayAuth/script.js'); }
 async function scratchRelay(o) {
   const opts = o || {};
   const lab = await LAB.handOut('relay');
   const root = lab.root;
   const run = lab.run;
-  const auth = require(path.join(run, 'spirit/relayAuth/script.js'));
+  const auth = relayAuth();
   auth.nameIdentity(run, 'relay');
   const owner = opts.owner || auth.generateIdentity('owner');
   auth.writeOwner(run, owner.publicKey);
@@ -307,9 +305,8 @@ async function scratchRelay(o) {
   const port = await freePort();
   // THE ONE SERVER, STARTED AS A RELAY (goal/G49.25, box v16: "spirit/server/script.js is THE server, for node and relay alike";
   // "spirit.server.relay goes."): node runs spirit/server/script.js --relay itself, since it starts a server only when it is the
-  // file node was started with; its DEBUG set first by a file node loads before it (-r), in the lab tree's state folder.
-  const pre = relayPreload(path.join(run, 'spirit/state/zzScratchRelay.js'), 'require(require("path").resolve("spirit/script.js")).debugLog(' + (opts.debug ? 'true' : 'false') + ');');
-  const child = spawn(process.execPath, ['-r', pre, 'spirit/server/script.js', '--relay', '--port', String(port)], { cwd: run, stdio: 'ignore', env: Object.assign({}, process.env, { PORT: String(port) }) });
+  // file node was started with; its DEBUG set first by the preload (-r), relayPreload's { debug }.
+  const child = spawn(process.execPath, relayArgs(run, port), { cwd: run, stdio: 'ignore', env: relayEnv(port, { debug: !!opts.debug }) });
   lab.started(child.pid);
   const base = 'http://127.0.0.1:' + port;
   const up = await until(function () { return fetch(base + '/').then(function (r) { return r.status > 0; }); }, 30000);
@@ -329,33 +326,17 @@ async function scratchFaceRelay(o) {
   const lab = await LAB.handOut('relay');
   const root = lab.root;
   const run = lab.run;
-  const auth = require(path.join(run, 'spirit/relayAuth/script.js'));
+  const auth = relayAuth();
   auth.nameIdentity(run, 'relay');
   // Its owner: o.ownerKey, a real node's key that this relay then calls its owner, or a stranger made here.
   auth.writeOwner(run, opts.ownerKey || auth.generateIdentity('owner').publicKey);
   fs.mkdirSync(path.join(run, 'spirit', 'state'), { recursive: true });
   fs.writeFileSync(path.join(run, 'spirit', 'state', 'face.json'), JSON.stringify({ domain: domain }));
   const port = await freePort();
-  // The child: relay.js's own createRelay, its mailer a stand-in that keeps the mail; then the real relayServer.js.
-  // Loaded before the one server starts as a relay (-r; goal/G49.25): the hook on createRelay, and once the server has made its
-  // relay, the seating below, a tick later.
-  const code = 'const path = require("path"); const R = require(path.resolve("spirit/relay/processor/script.js")); const made = R.createRelay; const mails = []; let box = null;' +
-    ' R.createRelay = function (root, deps) { box = made(root, Object.assign({}, deps, { sendMail: function (m) { mails.push(m); if (process.send) process.send({ mail: m }); return Promise.resolve({ ok: true }); } })); setImmediate(seat); return box; };' +
-    ' function seat() {' +
-    ' const auth = require(path.resolve("spirit/relayAuth/script.js")); const store = require(path.resolve("spirit/relay/store/script.js")).open(box.rootDir ? box.rootDir() : process.cwd());' +
-    ' const out = { relayKey: box.relayPublicKey(), members: {} };' +
-    ' ' + JSON.stringify(names) + '.forEach(function (name) { const id = auth.generateIdentity(name); const mail = name + "@example.org";' +
-    '  box.join(id.publicKey, mail, "http://127.0.0.1:1/face.html", ""); const code = /[?&]join=([A-Za-z0-9_-]+)/.exec(mails[mails.length - 1].text)[1]; box.joinConfirm(id.publicKey, code, "");' +
-    '  store.members.setFace(id.publicKey, name, mail);' +
-    '  const sink = { write: function (x) { process.send({ stream: name, line: String(x) }); return true; }, end: function () {}, on: function () {}, once: function () {}, writeHead: function () {}, setHeader: function () {}, flushHeaders: function () {}, socket: {} };' +
-    '  box.streamOpen(id.publicKey, auth.sign(id.privateKey, auth.streamMessage(id.publicKey, box.relayPublicKey())), sink);' +
-    '  box.faceLogin(name, mail); const token = mails[mails.length - 1].text.split(/\\r?\\n/).map(function (l) { return l.trim(); }).filter(function (l) { return /^[A-Za-z0-9_-]{16,}$/.test(l); })[0];' +
-    '  out.members[name] = { publicKey: id.publicKey, privateKey: id.privateKey, sid: box.faceLogin(name, token).session, host: name + "." + ' + JSON.stringify(domain) + ' }; });' +
-    // A dishonest relay: it gives a member a face the member never asked for (setFace, below).
-    ' process.on("message", function (m) { if (m && m.setFace) { store.members.setFace(m.setFace[0], m.setFace[1], m.setFace[2]); process.send({ faceSet: m.setFace[1] }); } });' +
-    ' process.send({ ready: out }); }';
-  const pre = relayPreload(path.join(run, 'spirit/state/zzScratchFaceRelay.js'), code);
-  const start = function () { return spawn(process.execPath, ['-r', pre, 'spirit/server/script.js', '--relay', '--port', String(port)], { cwd: run, stdio: ['ignore', 'ignore', 'ignore', 'ipc'], env: Object.assign({}, process.env, { PORT: String(port) }) }); };
+  // The child: relay.js's own createRelay hooked by the preload (-r; goal/G49.25), its mailer a stand-in that keeps the mail;
+  // then the real one server as a relay, and once it has made its relay, the members seated a tick later (relayPreload's
+  // { faces, domain }).
+  const start = function () { return spawn(process.execPath, relayArgs(run, port), { cwd: run, stdio: ['ignore', 'ignore', 'ignore', 'ipc'], env: relayEnv(port, { faces: names, domain: domain }) }); };
   let child = start();
   lab.started(child.pid);
   const base = 'http://127.0.0.1:' + port;

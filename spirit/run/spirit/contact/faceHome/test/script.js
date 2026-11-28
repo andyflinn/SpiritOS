@@ -532,7 +532,7 @@ const starRefused = function (a) { return a.status >= 400 && a.status < 500; };
 
 // The star part's world, in S; its relays, node and marks are stopped and removed by test.after.
 const S = { relays: [] };
-// A RELAY LET GO ONCE ITS PART IS DONE: the lab holds two relays (lab/labNodes.js), and this file uses five in turn, so each
+// A RELAY LET GO ONCE ITS PART IS DONE: the lab holds two relays (spirit/testicle/labNodes/script.js), and this file uses five in turn, so each
 // part's relay is stopped, and freed to the lab, before the next part takes one; the cleanup then stops only those left.
 function letGo(r) {
   if (!r) return;

@@ -131,7 +131,7 @@ stream, a real Chrome.
   faceable relay, alone or beside one without 😏; false for a member's or an owner's relay without 😏, one it holds no seat on,
   and none. In Info it follows 😏 with no reload and no read: neither faceable, no form and no empty tile; one, it offers that
   one alone; both, both; 😏 off one, that one goes.
-- **The lab holds two relays** (`lab/labNodes.js`): a relay whose checks are over is stopped and freed before the next is asked for.
+- **The lab holds two relays** (`spirit/testicle/labNodes/script.js`): a relay whose checks are over is stopped and freed before the next is asked for.
 - **A relay this node is not a member of cannot be made faceable** (Andy, of the star: *"a relay I'm not a member of can not be starred (relays i own automatically give me membership)"*; box v33: 😏 *"for a relay this node holds a seat on only"*): `contact.faceable` refuses it at the node with a code, and refuses a node; its panel offers no 😏; a member can; leaving takes 😏 away, and it cannot be put back; an owned relay can.
 - **The contact list marks a relay** (Andy: *"print its label in bold-italic"*): under 📡 Relays (the app opens on People, which shows no relay: goal/G47.4, box v29) a relay's label is bold and italic; under 👨‍👩‍👧‍👦 People a person's is not.
 - **It listens, shown or hidden**: a change is painted with no further `contact.search` or `contact.get`. **It follows only its row.**
