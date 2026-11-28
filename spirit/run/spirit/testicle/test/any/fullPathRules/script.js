@@ -491,9 +491,6 @@ if (!String(ARGS[0] || '')) {
     return files.length < 100 ? null : files;
   }, function (f) {
     let c = codeText(f);
-    // A file outside spirit/ keeps its whole path under spirit/state/ for its sidecar: where those belong is for later
-    // (goal/G49.17, Andy: "all oos for now"). Only that one expression is let through.
-    if (f === 'spirit/fs/fileSystem/script.js') c = c.replace(/spirit\.statePath\(p\) : 'spirit\/state\/' \+ p\)/, '');
     return !(/['"`]spirit\/state\/['"`]?\s*\+/.test(c) || /path\.join\([^)]*['"]spirit['"]\s*,\s*['"]state['"]\s*,\s*(?!['"])[A-Za-z_$]/.test(c) || gluedTo(c, 'spirit/state/'));
   }, test.limit.quick);
   // AN APP IS KNOWN BY ITS PATH, NEVER BUILT FROM A NAME (goal/G49.19, box v13: "An app's path comes from one source: the fs
