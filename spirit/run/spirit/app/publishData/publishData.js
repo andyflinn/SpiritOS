@@ -23,8 +23,8 @@
 //   4  the Summary's figures, measured on lab nodes and a lab relay (./measure.js), and README.md (./agentReadme.js)
 //   5  unless --only packets or --out: commits platform/<platform>/ and platform/README.md (the commit check's standing
 //      grant); no summary goes to Desk (goal/G43.22)
-// The platform is this machine's (platformName, below), never an agent's name: NO AGENT (goal/G47.1; Andy: "publishData needs
-// to work without \"agent\" and with testicle instead of deskVerify."). It asked the desk, through an agent's deskClient,
+// The platform is this machine's (platformName, below), never an agent's name: NO AGENT (goal/G47.1, Andy's ruling there: it
+// works without an agent, and asks testicle for the test state). It asked the desk, through an agent's deskClient,
 // for the agent's name and timed desk asks, so on Andy's own node, which runs no deskClient, it stopped at its first step;
 // testicle runs on every node, so its asks go there, and every report is named by the platform, as its folder is. The traffic log is read from a copy of
 // <clone>/spirit/run/spirit/state/node.db, read only: the node holds the file open, and no verb reads that log.
