@@ -52,9 +52,26 @@ if (!String(ARGS[0] || '')) {
     return require('child_process').execFileSync('git', ['ls-files', '--', '.'], { cwd: SH.run, encoding: 'utf8' }).split('\n').filter(Boolean)
       .filter(function (f) { return /\.js$/.test(f) && !/(^|\/)test\//.test(f) && !(vendored && vendored.holds(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
   };
+  // THE FUNCTIONS THAT MAKE A PATH FROM A NAME FOR EVERYBODY ARE THE JOB, NOT A BREAK (goal/G49.27; Andy: "the rules name
+  // EXACTLY THOSE FUNCTIONS THAT ARE DOING THAT JOB FOR EVRYBODY"): in the spirit object, slashedPath, dottedPath and statePath,
+  // and the loader's parentsFirst, which finds a script's parent folder's script.js. Their bodies, named here, are not judged;
+  // everywhere else a path made from a name by hand is red, and the fix is to call one of them.
+  const PATH_FUNCTIONS = ['slashedPath', 'dottedPath', 'statePath', 'parentsFirst'];
+  const withoutPathFunctions = function (t) {
+    let out = t;
+    PATH_FUNCTIONS.forEach(function (name) {
+      const at = out.indexOf('function ' + name + '(');
+      if (at === -1) return;
+      let depth = 0, i = out.indexOf('{', at);
+      for (; i < out.length; i++) { if (out[i] === '{') depth++; else if (out[i] === '}') { depth--; if (!depth) break; } }
+      out = out.slice(0, at) + out.slice(at, i + 1).replace(/[^\n]/g, ' ') + out.slice(i + 1);
+    });
+    return out;
+  };
   const codeText = function (f) {
     let t = '';
     try { t = shFs.readFileSync(shPath.join(SH.run, f), 'utf8'); } catch (e) { return ''; }
+    if (f === 'spirit/script.js') t = withoutPathFunctions(t);
     return t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
   };
   // EACH A WHOLE-TREE CHECK OVER THE PRODUCT CODE (goal/G49.27, testReport's test.over; Andy: "why cannot a "whole-tree-red" set
