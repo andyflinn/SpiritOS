@@ -34,13 +34,10 @@ const TREE = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude
   .split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(isFile);
 
 // OVER THE WHOLE TREE, A CHECK OVER ITS FILES (goal/G49.27, testReport's test.over; Andy: "why cannot a "whole-tree-red" set a
-// testicle row for the failing script and itself as the suite?"): a red row under each file that breaks the rule. Handed a
-// file, the same check as one test, its red under the file handed, as before. files() answers the list, or null when there is
-// too little to judge.
-function overTree(title, severity, files, judge, limit) {
-  if (!ARGS[0]) return test.over(title, severity, files, judge, limit);
-  return test.run(title, severity, function () { const list = files(); return (!!list && list.every(judge)) || false; }, limit);
-}
+// testicle row for the failing script and itself as the suite?"): a red row under each file that breaks the rule. files()
+// answers the list, or null when there is too little to judge; handed one file or none, the rows are the failing files' own.
+// Each is a test.over written out, its title, severity and limit plain (goal/G49.27: the rules judge these files as tests now,
+// so a helper passing them on as variables read as a test with none).
 
 // ── THE APP APP (the box, decided) ──────────────────────────────────────────────────────────────────────────────────
 function appApp() {
@@ -63,7 +60,7 @@ appApp();
 // NO APP IS A SHELL ANY MORE (goal/G49.4, box v15; Andy: "the app manifests shell:true goes, and all the logic that goes
 // with it"): no app's <name>.json carries shell.true. Its shell.mount and shell.tile stay, which give an app its face and
 // its tile; and spirit/app/app/, the shell app, is gone (Andy: "spirit/app/app will be deleted.").
-overTree('no app manifest carries shell.true; mount and tile stay its own', 0.2, function () {
+test.over('no app manifest carries shell.true; mount and tile stay its own', 0.2, function () {
   const apps = path.join(RUN, 'spirit', 'app');
   let names = [];
   try { names = fs.readdirSync(apps, { withFileTypes: true }).filter(function (d) { return d.isDirectory(); }).map(function (d) { return d.name; }); } catch (e) { return null; }

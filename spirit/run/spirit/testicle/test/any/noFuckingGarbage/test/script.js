@@ -64,7 +64,7 @@ const { execSync, execFileSync } = require('child_process');
 const REPO = path.resolve(RUN, '..', '..');
 const TREE_ROUTE = 'spirit/testicle/test/noFuckingGarbage/test/tree';
 test.after(function () { try { fs.rmSync(tempFolder.path(TREE_ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
-const RULE_FILE = path.join(RUN, 'spirit', 'testicle', 'general', 'any', 'noFuckingGarbage', 'script.js');
+const RULE_FILE = path.join(RUN, 'spirit', 'testicle', 'test', 'any', 'noFuckingGarbage', 'script.js');
 const CHECK = 'every production script has its own test';
 const HAS = 'spirit/zzGarbage/has.js';
 const LACKS = 'spirit/zzGarbage/lacks.js';

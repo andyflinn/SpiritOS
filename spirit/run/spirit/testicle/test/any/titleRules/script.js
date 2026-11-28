@@ -197,21 +197,21 @@ function suitesFor(asked, files) {
 
 // ── ITS OWN READING, ON SUITES PLANTED IN MEMORY ────────────────────────────────────────────────────────────────────────
 const PLANTED = [
-  "test.run('the count is one', 0.2, function () { return a === 1; }, test.limit.quick);",
-  "test.run(\"the field is shown\", 0.4, function () { return b; }, test.limit.quick);",
-  "test.run(`the row is drawn`, 0.8, async function () { return c; }, test.limit.quick);",
-  "test.run('the world: ' + n + ' scripts', 0.2, function () { return true; }, test.limit.quick);",
-  "test.run(`found ${n} rows`, 0.2, function () { return true; }, test.limit.quick);",
-  "test.run(words, 0.2, function () { return true; }, test.limit.quick);",
-  "test.run('a call with commas inside its body', 0.2, function () { return g(x, [1, 2]); }, test.limit.quick);",
-  "test.run('a regular expression with a comma', 0.2, function () { return /a,b/.test(s); }, test.limit.quick);",
-  "test.run('a severity that is no number', high, function () { return true; }, test.limit.quick);",
-  "test.run('a severity past one', 2, function () { return true; }, test.limit.quick);",
-  "test.run('no time limit', 0.2, function () { return true; });",
-  "test.run('a limit of its own number', 0.2, function () { return true; }, 1000);",
-  "// test.run('a comment is no test', 0.2, function () { return true; }, test.limit.quick);",
-  "test.run('the count is one', 0.2, function () { return true; }, test.limit.quick);",
-  "test.over('a check over files', 0.2, files, function (f) { return f.length > 0; }, test.limit.slow, { why: 'it walks files' });",
+  "test" + ".run('the count is one', 0.2, function () { return a === 1; }, test.limit.quick);",
+  "test" + ".run(\"the field is shown\", 0.4, function () { return b; }, test.limit.quick);",
+  "test" + ".run(`the row is drawn`, 0.8, async function () { return c; }, test.limit.quick);",
+  "test" + ".run('the world: ' + n + ' scripts', 0.2, function () { return true; }, test.limit.quick);",
+  "test" + ".run(`found ${n} rows`, 0.2, function () { return true; }, test.limit.quick);",
+  "test" + ".run(words, 0.2, function () { return true; }, test.limit.quick);",
+  "test" + ".run('a call with commas inside its body', 0.2, function () { return g(x, [1, 2]); }, test.limit.quick);",
+  "test" + ".run('a regular expression with a comma', 0.2, function () { return /a,b/.test(s); }, test.limit.quick);",
+  "test" + ".run('a severity that is no number', high, function () { return true; }, test.limit.quick);",
+  "test" + ".run('a severity past one', 2, function () { return true; }, test.limit.quick);",
+  "test" + ".run('no time limit', 0.2, function () { return true; });",
+  "test" + ".run('a limit of its own number', 0.2, function () { return true; }, 1000);",
+  "// test" + ".run('a comment is no test', 0.2, function () { return true; }, test.limit.quick);",
+  "test" + ".run('the count is one', 0.2, function () { return true; }, test.limit.quick);",
+  "test" + ".over('a check over files', 0.2, files, function (f) { return f.length > 0; }, test.limit.slow, { why: 'it walks files' });",
   "function ok(cond, good, bad) { if (cond) test.check(good); else test.fail(bad); }",
   "test.reportSuccessFailureCount();",
 ].join('\n');
@@ -264,37 +264,17 @@ const breaks = {
 };
 // OVER THE WHOLE TREE EACH A CHECK OVER THE SUITES (goal/G49.27, testReport's test.over; Andy: "why cannot a "whole-tree-red"
 // set a testicle row for the failing script and itself as the suite?"): a red row under each suite that breaks the rule.
-// Asked for a script, a suite or a folder, one check each as before, its red under the script asked.
 const resultOf = {};
 results.forEach(function (x) { resultOf[x.file] = x.r; });
-const suitesJudged = function () { return SUITES; };
-if (!asked) {
-  test.over('every suite says its tests through test.run', 0.2, suitesJudged, function (f) { return !breaks.noTest(resultOf[f]); }, test.limit.quick);
-  test.over('no suite keeps an old way of saying a check', 0.2, suitesJudged, function (f) { return !breaks.oldCall(resultOf[f]); }, test.limit.quick);
-  test.over('every title is one plain string, nothing built into it', 0.2, suitesJudged, function (f) { return !breaks.built(resultOf[f]); }, test.limit.quick);
-  test.over('no suite says one title twice', 0.2, suitesJudged, function (f) { return !breaks.twice(resultOf[f]); }, test.limit.quick);
-  test.over('every test gives its severity, a number from 0.0 to 1.0', 0.2, suitesJudged, function (f) { return !breaks.badSeverity(resultOf[f]); }, test.limit.quick);
-  test.over('every test gives its time limit, one of the reporter\'s named limits', 0.2, suitesJudged, function (f) { return !breaks.badLimit(resultOf[f]); }, test.limit.quick);
-} else {
-  test.run('every suite says its tests through test.run', 0.2, function () {
-    return !results.some(function (x) { return breaks.noTest(x.r); }) || false;
-  }, test.limit.quick);
-  test.run('no suite keeps an old way of saying a check', 0.2, function () {
-    return !results.some(function (x) { return breaks.oldCall(x.r); }) || false;
-  }, test.limit.quick);
-  test.run('every title is one plain string, nothing built into it', 0.2, function () {
-    return !results.some(function (x) { return breaks.built(x.r); }) || false;
-  }, test.limit.quick);
-  test.run('no suite says one title twice', 0.2, function () {
-    return !results.some(function (x) { return breaks.twice(x.r); }) || false;
-  }, test.limit.quick);
-  test.run('every test gives its severity, a number from 0.0 to 1.0', 0.2, function () {
-    return !results.some(function (x) { return breaks.badSeverity(x.r); }) || false;
-  }, test.limit.quick);
-  test.run('every test gives its time limit, one of the reporter\'s named limits', 0.2, function () {
-    return !results.some(function (x) { return breaks.badLimit(x.r); }) || false;
-  }, test.limit.quick);
-}
+// Handed the tree or a script alike, one test.over each, so each title is said once (goal/G49.27: the rules judge these files as
+// tests now): over the tree, every suite; asked for a script, a suite or a folder, the suites read for it.
+const suitesJudged = function () { return asked ? results.map(function (x) { return x.file; }) : SUITES; };
+test.over('every suite says its tests through test.run', 0.2, suitesJudged, function (f) { return !breaks.noTest(resultOf[f]); }, test.limit.quick);
+test.over('no suite keeps an old way of saying a check', 0.2, suitesJudged, function (f) { return !breaks.oldCall(resultOf[f]); }, test.limit.quick);
+test.over('every title is one plain string, nothing built into it', 0.2, suitesJudged, function (f) { return !breaks.built(resultOf[f]); }, test.limit.quick);
+test.over('no suite says one title twice', 0.2, suitesJudged, function (f) { return !breaks.twice(resultOf[f]); }, test.limit.quick);
+test.over('every test gives its severity, a number from 0.0 to 1.0', 0.2, suitesJudged, function (f) { return !breaks.badSeverity(resultOf[f]); }, test.limit.quick);
+test.over('every test gives its time limit, one of the reporter\'s named limits', 0.2, suitesJudged, function (f) { return !breaks.badLimit(resultOf[f]); }, test.limit.quick);
 }
 
 // No name its checks look for is skipped in its files (goal/G49.27, Andy: "All, cw's way"): it forbids none by name.

@@ -196,22 +196,11 @@ if (WHOLE || MODULE) {
 // a test folder named <file>-child-... or <file>-sibling-...; each one read is one of the three, its .md beside it the same.
 const KINDS = /^[^/]+-(child|sibling)-(general|node|browser)\.(js|md)$/;
 const wrongKind = function (rel) { return /-(child|sibling)-/.test(path.posix.basename(rel)) && !KINDS.test(path.posix.basename(rel)); };
-// Over the whole tree each a check over the test files read (test.over, above): a red row under each file that breaks it.
-// Handed a module or a file, one check as before, its red under the file handed.
-if (WHOLE) {
-  const judgedList = function () { return judged && judged.length ? judged : null; };
-  test.over('every general test is <file>-<child | sibling>-<general | node | browser>.js, and no other', 0.4, judgedList, function (rel) { return !wrongKind(rel); }, test.limit.quick);
-  test.over('every file in a test folder matches a production file: none is garbage', 0.4, judgedList, function (rel) { return !garbage(rel); }, test.limit.quick);
-} else {
-  test.run('every general test is <file>-<child | sibling>-<general | node | browser>.js, and no other', 0.4, function () {
-    if (!judged || !judged.length) return false;
-    return !judged.some(wrongKind) || false;
-  }, test.limit.quick);
-  test.run('every file in a test folder matches a production file: none is garbage', 0.4, function () {
-    if (!judged || !judged.length) return false;
-    return !judged.some(garbage);
-  }, test.limit.quick);
-}
+// Each a check over the test files read (test.over, above), handed the tree, a module or a file alike: a red row under each
+// file that breaks it (goal/G49.27: one test.over in both modes, so the title is said once; the rules judge these files as tests).
+const judgedList = function () { return judged && judged.length ? judged : null; };
+test.over('every general test is <file>-<child | sibling>-<general | node | browser>.js, and no other', 0.4, judgedList, function (rel) { return !wrongKind(rel); }, test.limit.quick);
+test.over('every file in a test folder matches a production file: none is garbage', 0.4, judgedList, function (rel) { return !garbage(rel); }, test.limit.quick);
 }
 
 // No name its checks look for is skipped in its files (goal/G49.27, Andy: "All, cw's way"): it forbids none by name.
