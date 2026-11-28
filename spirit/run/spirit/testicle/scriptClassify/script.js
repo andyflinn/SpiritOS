@@ -85,10 +85,10 @@ function loadOnNode(run, rel) {
 }
 
 // THE APPS WITH A SERVER, FOUND IN THE TREE BY THE APP FILTER (goal/G49.27, Q8; Andy: the tools find the apps themselves): each
-// folder of spirit/app/ the fs cache's app filter marks an app (spirit/fs/filter/app/script.js, either format), testicle's left
+// folder of spirit/app/ the spirit object marks an app (spirit.isAppPath, either format, the fs cache's own mark), testicle's left
 // out (it would classify again inside this one), whose own manifest (manifest.json, or the old <its folder's name>.json, found
 // among its own files) says node mount. Answers their run paths, spirit/app/<name>, each as the walk found it.
-const IS_APP = SPIRIT.requireScript('spirit/fs/filter/app/script.js').app;
+const IS_APP = SPIRIT.isAppPath;
 function serverApps(run) {
   const apps = path.join(run, 'spirit', 'app');
   const has = function (rel) { return fs.existsSync(path.join(run, rel)); };

@@ -34,13 +34,13 @@ function productScripts(RUN) {
   return execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' }).split('\n')
     .filter(function (f) { return /^spirit\/.+\.js$/.test(f) && !/(^|\/)test\//.test(f) && f !== 'spirit/script.js' && fs.existsSync(path.join(RUN, f)); });
 }
-const BRANCH_FILTER = SPIRIT.requireScript('spirit/fs/filter/branch/script.js');
+const BRANCH_FILTER = { branch: SPIRIT.isBranchPath };
 function isBranchScript(RUN, rel) { return /\/script\.js$/.test(rel) && BRANCH_FILTER.branch(path.posix.dirname(rel), function (p) { return fs.existsSync(path.join(RUN, p)); }) === true; }
 function requireOnNode(RUN, run, rel) {
   return new Promise(function (resolve) {
     // A branch's api.js (decided 8) binds the branch, so it is waited on and judged by its place alone; every other script
     // answers at once and stands at its place as that answer.
-    // A new-shape branch's script.js is its interface too (goal/G49.23; the system's own rule, spirit/fs/filter/branch/script.js):
+    // A new-shape branch's script.js is its interface too (goal/G49.23; the system's own rule, spirit.isBranchPath):
     // bound as an api.js is, so judged the same way.
     const iface = /\/api\.js$/.test(rel) || isBranchScript(RUN, rel);
     const probe = 'const path = require("path"); const s = require(path.join(process.cwd(), "spirit", "script.js"));' +

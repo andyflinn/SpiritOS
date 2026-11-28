@@ -100,6 +100,40 @@
     }
     return ['spirit', 'state'].concat(parts.slice(1)).join('/');
   }
+  // WHETHER A FOLDER IS A BRANCH OR AN APP, IN THIS ONE SCRIPT (goal/G49.27; Andy: "why not tow fucking functions in spirit that
+  // anybody can reach ... spirit.isFuckingBranchPath(path) and spirit.isFuckingAppPath(path) and all exeptions are kept to one
+  // sincle script?????"): the parts a branch's or an app's folder holds are named here and nowhere else; the fs cache's writer asks
+  // these two, and keeps the answer on the folder's row as branch and app. has(path): the tree as the asker holds it holds that path; read(path): that file's
+  // text, or null.
+  // A NEW BRANCH (goal/G49.15, box v16: "branch (new, script.js and client/script.js)"): its folder holds script.js and
+  // client/script.js. A script.js alone is no branch: contact's, fs's and job's own script.js are not branch interfaces.
+  function isBranchPath(dir, has) {
+    return !!dir && has(dir + '/script.js') && has(dir + '/client/script.js');
+  }
+  // AN APP, OF EITHER FORMAT, while apps move one by one (goal/G49.20, box v31; Andy: "the fs-cache needs to support both the old
+  // and the new, so that we can migrate one after the other"). A NEW-STYLE APP, CHECKED FIRST (box v31, "WHAT IS AN APP?"; Andy:
+  // "we check FIRST if an app is the new format, where there can be no <name>/<name>.json"): it holds <name>/manifest.json,
+  // valid by spirit/type/object/manifest/script.js, and no <name>/<name>.json; and, by what its manifest says: node mount true,
+  // <name>/script.js AND <name>/server/script.js AND <name>/client/script.js; node run true, <name>/server/script.js and
+  // <name>/script.js but NO <name>/client/script.js; shell mount true, <name>/element/script.js. AN OLD APP (goal/G49.15, box
+  // v16: "app (<name>/<name>.json)"; Andy, box v31: "an old app is know as old app because it satifies the current checks for
+  // what-is-an app. after all apps are migrated, this won't matter."): a folder <name> holding <name>/<name>.json, unchecked.
+  // The manifest's type is a node script, read where the fs cache is written.
+  function isAppPath(dir, has, read) {
+    var d = String(dir || '');
+    var name = d.slice(d.lastIndexOf('/') + 1);
+    if (!name) return false;
+    var old = has(d + '/' + name + '.json');
+    if (old || typeof read !== 'function' || !has(d + '/manifest.json')) return old;
+    var m = null;
+    try { m = JSON.parse(String(read(d + '/manifest.json'))); requireOne('spirit/type/object/manifest/script.js').isValid(m); } catch (e) { return false; }
+    var node = m && m.node && typeof m.node === 'object' ? m.node : {};
+    var shell = m && m.shell && typeof m.shell === 'object' ? m.shell : {};
+    if (node.mount === true && !(has(d + '/script.js') && has(d + '/server/script.js') && has(d + '/client/script.js'))) return false;
+    if (node.run === true && !(has(d + '/server/script.js') && has(d + '/script.js') && !has(d + '/client/script.js'))) return false;
+    if (shell.mount === true && !has(d + '/element/script.js')) return false;
+    return true;
+  }
 
   // ── THE CHECKS ──────────────────────────────────────────────────────────────────────────────────────────────────
   // name, description and paragraph are their types' isValid (goal/G49.13: the old rules
@@ -708,7 +742,7 @@
   // spirit/app/text/element.js), so it stands in its place before anything under it lands there. A branch connects as soon as its
   // own script has run, needing nothing farther from the root; what lies under it waits for that connect only, so nothing waits
   // in a circle, its own client neither. A folder above is a branch by its mark in the fs cache (Andy: "the page knows from it's
-  // fs-cache which parent nodes in the file tree are branches."; spirit/fs/filter/branch/script.js: script.js and
+  // fs-cache which parent nodes in the file tree are branches."; isBranchPath: script.js and
   // client/script.js); until that cache is ready, by the node's spirit.fs.stat of its client/script.js, once and remembered, never by
   // waiting for the cache (the fs branch's own load needs scripts that would then wait for it). A stat through the door, not a fetch
   // of the file: a folder that is no branch answers the stat no, where a fetch of its absent client asked for a missing file (the
@@ -953,6 +987,8 @@
   self.statePath = statePath;
   self.dottedPath = dottedPath;
   self.slashedPath = slashedPath;
+  self.isBranchPath = isBranchPath;
+  self.isAppPath = isAppPath;
   self.checkArgs = check;
   self.ruleNames = Object.keys(RULES);
   self.callOutcome = outcome;

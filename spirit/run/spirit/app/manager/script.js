@@ -33,7 +33,7 @@ const createProbabilityBucket = spirit.requireScript('spirit/listLimiter/script.
 
 const ROOM = limits.PLAINTEXT_MAX - Buffer.byteLength(JSON.stringify({ ok: true, items: [], more: false }), 'utf8');
 // A plugin's own manifest, or its folder: what changes the table. A folder is a plugin by the fs cache's app flag
-// (spirit/fs/filter/app/script.js: dir/<its own name>.json), anywhere in the tree (goal/G49.19).
+// (spirit.isAppPath: dir/<its own name>.json), anywhere in the tree (goal/G49.19).
 function isManifest(p) { const parts = String(p).split('/'); return parts.length > 1 && parts[parts.length - 1] === parts[parts.length - 2] + '.json'; }
 
 // goal/G43.6, Andy, box: "spirit.app also holds the family's verb, search, so no app may take the name of a verb."

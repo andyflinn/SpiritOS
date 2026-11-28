@@ -166,7 +166,7 @@ test.run('the server mounts no branch by a name written in it but spirit and spi
   return (/\.mount\(/.test(c) && named.every(function (n) { return n === 'spirit' || n === 'spirit.fs'; })) || false;
 }, test.limit.quick);
 // A scratch node whose tree holds trunk branches nobody names: spirit/zzLoaded, new shape (script.js and client/script.js, the
-// mark of spirit/fs/filter/branch/script.js), spirit/zzOld, old shape (api.js and data.js, spirit/fs/filter/api/script.js's), and
+// mark of spirit.isBranchPath), spirit/zzOld, old shape (api.js and data.js, spirit/fs/filter/api/script.js's), and
 // spirit/relay with the new mark. Its api tree, asked as a page asks it, holds the first two beside spirit.fs, and not spirit.relay:
 // "the fs watcher, when !spirit.IS_RELAY, will never mark spirit.relay as a branch, and spirit.relay will not be exposed as such:
 // a node does not serve it". And "spirit/<branch>/server/ is never served, as spirit/server/ and each app's server/ are not."

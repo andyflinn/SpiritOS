@@ -33,9 +33,10 @@ test.run('job/script.js keeps no watcher: it names no chokidar, no folderFlags a
 test.run('the server requires the watcher by its path, spirit/fs/server/script.js', 0.2, function () {
   return codeOf('spirit/server/script.js').indexOf("spirit.requireScript('spirit/fs/server/script.js')") !== -1 || false;
 }, test.limit.quick);
-test.run('the watcher requires each flag condition by its path: spirit/fs/filter/api/, branch/, app/ and live/script.js', 0.2, function () {
+// A branch's and an app's mark are the spirit object's (goal/G49.27; Andy: "all exeptions are kept to one sincle script").
+test.run('the watcher requires the api and live flag conditions by their paths, spirit/fs/filter/api/ and live/script.js, and takes the branch and app marks from spirit.isBranchPath and spirit.isAppPath', 0.2, function () {
   const c = codeOf('spirit/fs/server/script.js');
-  return ['api', 'branch', 'app', 'live'].every(function (n) { return c.indexOf("requireScript('spirit/fs/filter/" + n + "/script.js')") !== -1; }) || false;
+  return (['api', 'live'].every(function (n) { return c.indexOf("requireScript('spirit/fs/filter/" + n + "/script.js')") !== -1; }) && c.indexOf('spirit.isBranchPath') !== -1 && c.indexOf('spirit.isAppPath') !== -1) || false;
 }, test.limit.quick);
 test.run('nothing is left in spirit/job/chokidar/ or spirit/job/readdirp/', 0.2, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit', 'job', 'chokidar')) && !fs.existsSync(path.join(RUN, 'spirit', 'job', 'readdirp'))) || false;

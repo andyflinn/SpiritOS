@@ -343,3 +343,11 @@ branch had no listener and nothing was sent. A peer's branch bound from demo's a
 
 The box: *"new global, boolean value spirit.IS_RELAY is set to false inside spirit/script.js"*. In a process that requires
 spirit/script.js, and on a page once spirit.js has started, spirit.IS_RELAY is false.
+
+## A branch's and an app's mark (goal/G49.27)
+
+Andy: *"why not tow fucking functions in spirit that anybody can reach ... spirit.isFuckingBranchPath(path) and
+spirit.isFuckingAppPath(path) and all exeptions are kept to one sincle script?????"*. The fs cache's writer asks them, the tree handed as has(path) and read(path):
+
+- spirit.isBranchPath(dir, has): a folder holding script.js and client/script.js is a branch; script.js alone, client/script.js alone, or api.js and data.js (the old shape) is not.
+- spirit.isAppPath(dir, has, read): a folder <name> holding <name>.json is an app (the old format); a json of another name, or none, is not. A new-style app holds a valid manifest.json and the parts it names (node mount: script.js, server/script.js, client/script.js; shell mount: element/script.js); a part missing, or a manifest.json that is no valid manifest, makes no app.

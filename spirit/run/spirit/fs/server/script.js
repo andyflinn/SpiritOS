@@ -30,8 +30,9 @@ const fs = require('fs');
 const path = require('path');
 const fileSystem = spirit.requireScript('spirit/fs/fileSystem/script.js');
 const FLAG_API = spirit.requireScript('spirit/fs/filter/api/script.js').api;
-const FLAG_BRANCH = spirit.requireScript('spirit/fs/filter/branch/script.js').branch;
-const FLAG_APP = spirit.requireScript('spirit/fs/filter/app/script.js').app;
+// A branch's and an app's mark are the spirit object's two functions (goal/G49.27; Andy: "all exeptions are kept to one sincle script").
+const FLAG_BRANCH = spirit.isBranchPath;
+const FLAG_APP = spirit.isAppPath;
 const FLAG_LIVE = spirit.requireScript('spirit/fs/filter/live/script.js').live;
 
 const FS_OPS = { add: 'createFile', addDir: 'createDirectory', change: 'changeFile', unlink: 'deleteFile', unlinkDir: 'deleteDirectory' };

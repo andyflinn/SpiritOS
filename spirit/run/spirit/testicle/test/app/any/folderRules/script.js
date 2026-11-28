@@ -37,9 +37,9 @@ const TREE = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude
 // data.js), the one sub-folder with no manifest.").
 const BRANCH_TESTS = 'test';
 // WHAT IS AN APP, THE SYSTEM'S OWN RULE SAYS (goal/G49.23; Andy: "the system has clear rules for old and new format branches
-// and apps"): the sub-folders spirit/fs/filter/app/script.js takes for apps, old format or new. The app branch's own scripts
+// and apps"): the sub-folders spirit.isAppPath takes for apps, old format or new. The app branch's own scripts
 // (spirit/app/manager/, spirit/app/client/, spirit/app/adapter/) are no app.
-const APP_FILTER = SPIRIT.requireScript('spirit/fs/filter/app/script.js');
+const APP_FILTER = { app: SPIRIT.isAppPath };
 function treeHas(rel) { return TREE.some(function (f) { return f === rel || f.indexOf(rel + '/') === 0; }); }
 function treeRead(rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } }
 const APPS = Array.from(new Set(TREE.map(function (f) { const m = /^spirit\/app\/([^/]+)\//.exec(f); return m ? m[1] : ''; }).filter(Boolean))).sort()

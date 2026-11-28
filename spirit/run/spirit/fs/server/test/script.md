@@ -7,8 +7,8 @@ required by the node"*). `start(rootDir, jobs)` answers its job.
 ## Where it lives
 
 - spirit/fs/server/script.js is there and answers start; job/script.js names no chokidar, no folderFlags and no
-  startFsWatcherJob; the node requires it by its path; it requires the four flag conditions by theirs,
-  spirit/fs/filter/api/, branch/, app/ and live/script.js; nothing is left in spirit/job/chokidar/ or spirit/job/readdirp/.
+  startFsWatcherJob; the node requires it by its path; it requires the api and live flag conditions by theirs,
+  spirit/fs/filter/api/ and live/script.js, and takes the branch and app marks from spirit.isBranchPath and spirit.isAppPath; nothing is left in spirit/job/chokidar/ or spirit/job/readdirp/.
 
 ## The flags on a folder's row
 

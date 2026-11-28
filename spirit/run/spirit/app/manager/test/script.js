@@ -146,10 +146,10 @@ test.run('a filter is refused at the door: there are none', 0.2, async function 
 // The plugins are exactly the folders of spirit/app/ holding their own <name>.json, read from the disk here too, as apps move
 // in one by one (goal/G43.13, G43.14); appSelector and test are not taken for apps.
 // WHAT IS AN APP IS THE SYSTEM'S RULE (goal/G49.20, box v31; Andy: "STOP THIS FUCKING LIST SHIT"): every folder of the scratch
-// tree that spirit/fs/filter/app/script.js takes for an app, old format or new, wherever it stands (goal/G49.19: "every folder
+// tree that spirit.isAppPath takes for an app, old format or new, wherever it stands (goal/G49.19: "every folder
 // the fs cache flags app, anywhere"), vendored folders and the state left out as the fs cache leaves them. None found is red.
 function appsOnDisc(run) {
-  const filter = SPIRIT.requireScript('spirit/fs/filter/app/script.js');
+  const filter = { app: SPIRIT.isAppPath };
   const vendored = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
   const has = function (p) { return fs.existsSync(path.join(run, p)); };
   const read = function (p) { try { return fs.readFileSync(path.join(run, p), 'utf8'); } catch (e) { return null; } };

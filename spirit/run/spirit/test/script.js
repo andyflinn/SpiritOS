@@ -304,7 +304,7 @@ test.run('nothing in spirit.js but isNode() and isBrowser() asks where it runs',
 // data: the cache, spirit.client since goal/G49.23 (goal/G41.3); readStream: the one reader of every stream a page has (goal/G47.1, the box, "Reload
 // Problems with the face": "one place only manages the stream ... spirit.js").
 // IS_RELAY: goal/G49.25, box v10, the relay flag.
-const MEMBERS = ['DEFAULT_SPIRIT_PORT', 'IS_RELAY', 'MIME_TYPES', 'VERSION', 'apiTree', 'appPath', 'callOutcome', 'checkArgs', 'debugLog', 'dottedPath', 'escapeHtml', 'eventStream', 'formatBytes', 'isBrowser', 'isLoopback', 'isNode', 'logError', 'nodeFacts', 'normalizeParagraph', 'normalizeString', 'peerPost', 'readStream', 'requireScript', 'ruleNames', 'slashedPath', 'statePath'];
+const MEMBERS = ['DEFAULT_SPIRIT_PORT', 'IS_RELAY', 'MIME_TYPES', 'VERSION', 'apiTree', 'appPath', 'callOutcome', 'checkArgs', 'debugLog', 'dottedPath', 'escapeHtml', 'eventStream', 'formatBytes', 'isAppPath', 'isBranchPath', 'isBrowser', 'isLoopback', 'isNode', 'logError', 'nodeFacts', 'normalizeParagraph', 'normalizeString', 'peerPost', 'readStream', 'requireScript', 'ruleNames', 'slashedPath', 'statePath'];
 test.run('in node the instance holds exactly its members, and the branches it binds', 0.2, function () {
   return JSON.stringify(Object.keys(s).filter(function (k) { return typeof s[k] !== 'object' || ['MIME_TYPES', 'eventStream', 'nodeFacts'].indexOf(k) !== -1 || Array.isArray(s[k]); }).sort()) === JSON.stringify(MEMBERS) || false;
 }, test.limit.quick);
@@ -1895,4 +1895,44 @@ TOOLS.forEach(function (n) {
 });
 test.run('spirit/test/test/ is gone, and each tool that had a test there has it at spirit/testicle/<name>/test/script.js', 0.4, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit', 'test', 'test')) && ['headLessChrome', 'testModule', 'testReport'].every(function (n) { return fs.existsSync(path.join(RUN, 'spirit', 'testicle', n, 'test', 'script.js')); })) || false;
+}, test.limit.quick);
+
+// ── A BRANCH'S AND AN APP'S MARK IN THE SPIRIT OBJECT (goal/G49.27; Andy: "why not tow fucking functions in spirit that anybody
+// can reach ... spirit.isFuckingBranchPath(path) and spirit.isFuckingAppPath(path) and all exeptions are kept to one sincle
+// script?????") ── asked of the spirit object with the tree as the fs cache's writer holds it: has(path) true for each path listed, read(path) the text given.
+function marksTree(files, texts) {
+  return {
+    has: function (p) { return files.indexOf(p) !== -1 || Object.prototype.hasOwnProperty.call(texts || {}, p); },
+    read: function (p) { return Object.prototype.hasOwnProperty.call(texts || {}, p) ? texts[p] : null; }
+  };
+}
+function branchMark(dir, files) { try { return s.isBranchPath(dir, marksTree(files).has); } catch (e) { return 'threw'; } }
+function appMark(dir, files, texts) { const t = marksTree(files, texts); try { return s.isAppPath(dir, t.has, t.read); } catch (e) { return 'threw'; } }
+test.run('the spirit object holds isBranchPath and isAppPath', 0.2, function () {
+  return (typeof s.isBranchPath === 'function' && typeof s.isAppPath === 'function') || false;
+}, test.limit.quick);
+test.run('a folder holding script.js and client/script.js is a branch', 0.2, function () { return branchMark('spirit/zz', ['spirit/zz/script.js', 'spirit/zz/client/script.js']) === true || false; }, test.limit.quick);
+test.run('a folder holding script.js alone is not a branch, as contact, fs and job are today', 0.2, function () { return branchMark('spirit/zz', ['spirit/zz/script.js']) === false || false; }, test.limit.quick);
+test.run('a folder holding client/script.js alone is not a branch', 0.2, function () { return branchMark('spirit/zz', ['spirit/zz/client/script.js']) === false || false; }, test.limit.quick);
+test.run('a folder holding api.js and data.js, the old shape, is not a branch', 0.2, function () { return branchMark('spirit/zz', ['spirit/zz/api.js', 'spirit/zz/data.js']) === false || false; }, test.limit.quick);
+test.run('a folder <name> holding <name>.json is an app, the old format', 0.2, function () { return appMark('spirit/app/zz', ['spirit/app/zz/zz.json']) === true || false; }, test.limit.quick);
+test.run('a folder holding a json of another name is not an app', 0.2, function () { return appMark('spirit/app/zz', ['spirit/app/zz/other.json']) === false || false; }, test.limit.quick);
+test.run('a folder holding no json is not an app', 0.2, function () { return appMark('spirit/app/zz', ['spirit/app/zz/zz.js']) === false || false; }, test.limit.quick);
+// A valid manifest: the manifest type's own default (spirit/type/object/manifest/script.js).
+const MANIFEST_OK = (function () { try { return s.requireScript('spirit/type/object/manifest/script.js').defaultValue(); } catch (e) { return null; } })();
+test.run('a new-style app: a valid manifest.json and the parts it names make an app', 0.2, function () {
+  if (!MANIFEST_OK) return false;
+  const m = JSON.parse(JSON.stringify(MANIFEST_OK));
+  m.node = { mount: true }; m.shell = { mount: true };
+  const files = ['spirit/app/zz/script.js', 'spirit/app/zz/server/script.js', 'spirit/app/zz/client/script.js', 'spirit/app/zz/element/script.js'];
+  return appMark('spirit/app/zz', files, { 'spirit/app/zz/manifest.json': JSON.stringify(m) }) === true || false;
+}, test.limit.quick);
+test.run('a new-style app missing a part its manifest names is not an app', 0.2, function () {
+  if (!MANIFEST_OK) return false;
+  const m = JSON.parse(JSON.stringify(MANIFEST_OK));
+  m.node = { mount: true };
+  return appMark('spirit/app/zz', ['spirit/app/zz/script.js', 'spirit/app/zz/server/script.js'], { 'spirit/app/zz/manifest.json': JSON.stringify(m) }) === false || false;
+}, test.limit.quick);
+test.run('a manifest.json that is no valid manifest makes no app', 0.2, function () {
+  return appMark('spirit/app/zz', [], { 'spirit/app/zz/manifest.json': '{"not":"a manifest"}' }) === false || false;
 }, test.limit.quick);

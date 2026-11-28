@@ -4,7 +4,7 @@
 // for validity"): a new-style app's <name>/manifest.json, as JSON.parse makes it. Valid when "at least one of the following is
 // true shell:mount:true|false, node:mount:true|false or node:run:true|false, where node:mount:true and node:run:true are
 // mutually exclusive". What else an app's folder must hold for each (a server, a client, an element) is the file cache's check
-// (spirit/fs/filter/app/script.js), not this type's: a type sees the manifest alone.
+// (spirit.isAppPath), not this type's: a type sees the manifest alone.
 // A type script.js is an object of static functions (goal/G48.4): defaultValue() passes its own check, isValid(v) answers true
 // or throws. The same file on the node and on a page. Its test: ./test/script.js.
 (function () {

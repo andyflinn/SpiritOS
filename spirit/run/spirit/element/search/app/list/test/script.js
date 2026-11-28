@@ -20,12 +20,12 @@ const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spi
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'app', 'list', 'script.js');
 
 // THE TREE'S APPS, BY THE SYSTEM'S OWN RULE (goal/G49.23; Andy: "the system has clear rules for old and new format branches and
-// apps"): every folder of the run root that spirit/fs/filter/app/script.js takes for an app, old format or new, wherever it
+// apps"): every folder of the run root that spirit.isAppPath takes for an app, old format or new, wherever it
 // stands (the fs cache flags the same folders, and app.search answers them). Each keyed by its folder's path in dots,
 // spirit.app.desk (goal/G49.19); which show a tile (shell.mount), which only run (node.run alone), from its manifest, its
 // <name>.json or, new style, its manifest.json. Which may be a shell is no longer asked: goal/G49.4 took shell.true and the
 // list's shells option out.
-const APP = LOADER.requireScript('spirit/fs/filter/app/script.js');
+const APP = { app: LOADER.isAppPath };
 const has = function (q) { return fs.existsSync(path.join(RUN, q)); };
 const readOf = function (q) { try { return fs.readFileSync(path.join(RUN, q), 'utf8'); } catch (e) { return null; } };
 const DIRS = [];

@@ -37,9 +37,9 @@ test.run('loaded any other way than as a worker\'s main script, it loads nothing
   return (typeof NODE_LOAD.load === 'function' && process.listenerCount('uncaughtException') === listening) || false;
 }, test.limit.quick);
 test.run('as a worker, a script that loads is told with no error and what its load pulled in', 0.4, async function () {
-  const r = await inWorker('spirit/fs/filter/app/script.js');
-  return (!!r && r.err === '' && Array.isArray(r.requires) && r.requires.indexOf('spirit/type/object/manifest/script.js') !== -1 &&
-    r.requires.indexOf('spirit/fs/filter/app/script.js') === -1) || false;
+  const r = await inWorker('spirit/nodeCard/script.js');
+  return (!!r && r.err === '' && Array.isArray(r.requires) && r.requires.indexOf('spirit/type/string/label/script.js') !== -1 &&
+    r.requires.indexOf('spirit/nodeCard/script.js') === -1) || false;
 }, test.limit.slow, { why: 'a worker of its own loads the spirit object and the script' });
 test.run('as a worker, a script that throws as it loads is told with its error', 0.4, async function () {
   fs.writeFileSync(path.join(RUN, THROWS), "'use strict';\nthrow new Error('zz thrown on load');\n");
@@ -48,6 +48,6 @@ test.run('as a worker, a script that throws as it loads is told with its error',
 }, test.limit.slow, { why: 'a worker of its own loads the spirit object and the script' });
 test.run('load answers what it told, to the hearer handed', 0.4, function () {
   const heard = [];
-  const r = NODE_LOAD.load('spirit/fs/filter/branch/script.js', function (o) { heard.push(o); });
+  const r = NODE_LOAD.load('spirit/fs/filter/live/script.js', function (o) { heard.push(o); });
   return (heard.length === 1 && heard[0] === r && r.err === '' && Array.isArray(r.requires)) || false;
 }, test.limit.quick);

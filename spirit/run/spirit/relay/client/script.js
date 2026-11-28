@@ -3,7 +3,7 @@
 // WHAT A CLIENT KNOWS OF A RELAY'S BRANCH (goal/G49.25, box v25: spirit.relay "implemented properly as a system branch in the tree").
 // Loaded by its branch's script (spirit/relay/script.js), the one file that requires it. A relay's rows travel on its members' stream
 // and in sealed answers, never on a node's job stream, so its client keeps none yet; it is the branch's other half, by which the fs
-// cache marks spirit/relay a branch on a relay (spirit/fs/filter/branch/script.js), and where its reads stand when it has some.
+// cache marks spirit/relay a branch on a relay (spirit.isBranchPath), and where its reads stand when it has some.
 (function family(given, out) {
   var OUT = out || {};
   if (!out && typeof module !== 'undefined' && module) module.exports = OUT;

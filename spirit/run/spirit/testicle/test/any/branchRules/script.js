@@ -62,8 +62,8 @@ function code(file) { let t = ''; try { t = fs.readFileSync(file, 'utf8'); } cat
 // ignore, so a new app's branch is judged before it is committed.
 const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean);
 // NEW-SHAPE BRANCHES TOO (goal/G49.15, box v16; goal/G49.23): a folder holding script.js and client/script.js, by the system's
-// own rule, spirit/fs/filter/branch/script.js; branchesOf knows the old shape (api.js and data.js) and the apps alone.
-const BRANCH_FILTER = SPIRIT.requireScript('spirit/fs/filter/branch/script.js');
+// own rule, spirit.isBranchPath in the spirit object; branchesOf knows the old shape (api.js and data.js) and the apps alone.
+const BRANCH_FILTER = { branch: SPIRIT.isBranchPath };
 const ALL = (function () {
   const old = branchesOf(RUN);
   const known = old.map(function (b) { return b.dir; });
