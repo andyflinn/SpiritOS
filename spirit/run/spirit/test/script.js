@@ -356,6 +356,58 @@ function pathsOf(o) {
 }
 test.run('in node, spirit.dottedPath answers a slashed path in dots, spirit/app/desk is spirit.app.desk, and spirit.slashedPath answers it back', 0.2, function () { return pathsOf(s) || false; }, test.limit.quick);
 test.run('on a page, spirit.dottedPath and spirit.slashedPath answer the same', 0.2, function () { return T.w && T.w.spirit ? pathsOf(T.w.spirit) || false : false; }, test.limit.quick);
+// THE FUNCTIONS THE PATH RULES SPARE DO NOT CHEAT (goal/G49.27; Andy: "the rules name EXACTLY THOSE FUNCTIONS THAT ARE DOING
+// THAT JOB FOR EVRYBODY", "AND WSL's TESTs will make sure that the tools named don't cheat!!!"): fullPathRules does not judge the
+// bodies of slashedPath, dottedPath, statePath and parentsFirst, so here they are held to their one job. Each keeps a path's
+// tokens, the same ones in the same order, only its separators or its spirit/state/ prefix differing; and each body holds no
+// path of its own: no string but its separators, statePath's 'spirit' and 'state', parentsFirst's '/script.js' and its client
+// test.
+const tokenLists = (function () {
+  const out = [];
+  let seed = 7;
+  const next = function (n) { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+  for (let i = 0; i < 60; i++) {
+    const n = 1 + next(5);
+    const t = [];
+    for (let k = 0; k < n; k++) t.push('t' + next(1000) + (next(3) ? 'Ab' : ''));
+    out.push(t);
+  }
+  return out;
+}());
+test.run('spirit.slashedPath and spirit.dottedPath keep every token of a path, in order, each way and back', 0.4, function () {
+  return tokenLists.every(function (t) {
+    const dotted = ['spirit'].concat(t).join('.');
+    const slashed = ['spirit'].concat(t).join('/');
+    return s.slashedPath(dotted) === slashed && s.dottedPath(slashed) === dotted && s.dottedPath(s.slashedPath(dotted)) === dotted;
+  }) || false;
+}, test.limit.quick);
+test.run('spirit.statePath keeps every token of a product path after its leading spirit, under spirit/state/', 0.4, function () {
+  return tokenLists.every(function (t) {
+    return s.statePath(['spirit'].concat(t).join('/')) === ['spirit', 'state'].concat(t).join('/');
+  }) || false;
+}, test.limit.quick);
+// Each spared body, as the spirit object holds it, its strings listed: none a path of its own.
+function bodyOf(name) {
+  const at = SOURCE.indexOf('function ' + name + '(');
+  if (at === -1) return null;
+  let depth = 0, i = SOURCE.indexOf('{', at);
+  for (; i < SOURCE.length; i++) { if (SOURCE[i] === '{') depth++; else if (SOURCE[i] === '}') { depth--; if (!depth) break; } }
+  return SOURCE.slice(at, i + 1).replace(/\/\/[^\n]*/g, '');
+}
+function stringsOf(body) { return (body.match(/'[^'\n]*'|"[^"\n]*"/g) || []).map(function (q) { return q.slice(1, -1); }); }
+const SPARED_STRINGS = {
+  slashedPath: ['', '.', '/'],
+  dottedPath: ['', '/', '.'],
+  statePath: ['', '/', '.', '..', 'spirit', 'state', 'statePath: not a product path: '],
+  parentsFirst: ['/', '/script.js'],
+};
+test.run('the bodies of slashedPath, dottedPath, statePath and parentsFirst hold no path of their own, only their separators and prefix', 0.4, function () {
+  return Object.keys(SPARED_STRINGS).every(function (name) {
+    const body = bodyOf(name);
+    if (!body) return false;
+    return stringsOf(body).every(function (v) { return SPARED_STRINGS[name].indexOf(v) !== -1; });
+  }) || false;
+}, test.limit.quick);
 // spirit.appPath (goal/G49.20, box v31: "a new function spirit.appPath(elementPath) allows an app element to discover it's
 // app-ID"; it "first calls spirit.requireScript('spirit/fs/script.js') and waits for the file-cache to be ready", and "finds the
 // app path by moving in the elementPath toward the trunk, catching the app-mark on the fs-cache row"). In a process of its own
