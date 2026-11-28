@@ -420,8 +420,12 @@ const SPARED_STRINGS = {
   //   'not-found', ' is not there', ' answered '                                    the refusal of a script not there, and its words
   //   'not-placeable', ' exposes ', ': a script exposes an object'                  the refusal of a script exposing no object
   requireOne: ['', 'path', 'fs', 'not-found', ' is not there', ' answered ', 'not-placeable', ' exposes ', ': a script exposes an object'],
+  // isBranchPath's and isAppPath's (cw's 3afdcc87a): the parts a branch's or an app's folder holds, each named once, and the
+  // manifest's type file by its whole path; nothing else.
+  isBranchPath: ['/script.js', '/client/script.js'],
+  isAppPath: ['', '/', '.json', '/manifest.json', 'spirit/type/object/manifest/script.js', 'function', 'object', '/script.js', '/server/script.js', '/client/script.js', '/element/script.js'],
 };
-test.run('the bodies of slashedPath, dottedPath, statePath, requireOne and parentsFirst hold no path of their own, only their separators, prefix and refusals', 0.4, function () {
+test.run('the spared path functions hold no path of their own, only separators, prefix, refusals and a folder\'s parts', 0.4, function () {
   return Object.keys(SPARED_STRINGS).every(function (name) {
     const body = bodyOf(name);
     if (!body) return false;

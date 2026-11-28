@@ -59,7 +59,9 @@ if (!String(ARGS[0] || '')) {
   // REQUIRESCRIPT IS ONE OF THEM (goal/G49.27, Andy accepted "slashedPath, dottedPath, statePath, requireScript" as the one place,
   // "parentsFirst is an internal function"): spirit.requireScript is self.requireScript = requireOne, so the body spared is
   // requireOne's, and parentsFirst is its internal part, spared with it. The trunk test (spirit/test/script.js) holds each to its job.
-  const PATH_FUNCTIONS = ['slashedPath', 'dottedPath', 'statePath', 'requireOne', 'parentsFirst'];
+  // ISBRANCHPATH AND ISAPPPATH TOO (goal/G49.27, Andy: "spirit.isFuckingBranchPath(path) and spirit.isFuckingAppPath(path) and all
+  // exeptions are kept to one sincle script"; cw's 3afdcc87a): what a branch's or an app's folder holds is named in their bodies alone.
+  const PATH_FUNCTIONS = ['slashedPath', 'dottedPath', 'statePath', 'requireOne', 'parentsFirst', 'isBranchPath', 'isAppPath'];
   const withoutPathFunctions = function (t) {
     let out = t;
     PATH_FUNCTIONS.forEach(function (name) {
