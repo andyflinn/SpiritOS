@@ -106,6 +106,11 @@ const REL = 'spirit/app/testicle/job/analyze/script.js';
 function run(root, args) {
   const copy = path.join(root, REL);
   if (!fs.existsSync(copy) && fs.existsSync(SUBJECT)) { fs.mkdirSync(path.dirname(copy), { recursive: true }); fs.copyFileSync(SUBJECT, copy); }
+  // ITS SPIRIT OBJECT IN THAT ROOT (goal/G49.27, cw's 2ee694f93: the tool takes the spirit object first, ../../../../script.js,
+  // and the scratch root held none, so it threw before it answered): the root's spirit/script.js hands over this tree's, which
+  // the tool loads and does not use; its database and run root stay the planted ones.
+  const spiritHere = path.join(root, 'spirit', 'script.js');
+  if (!fs.existsSync(spiritHere)) fs.writeFileSync(spiritHere, "'use strict';\nmodule.exports = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ');\n');
   const r = spawnSync(process.execPath, [copy].concat(args || []), { cwd: root, encoding: 'utf8', timeout: 60000 });
   let json = null;
   try { json = JSON.parse(r.stdout); } catch (e) { json = null; }

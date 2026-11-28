@@ -18,7 +18,7 @@
 // the tool itself goes to stderr, exit 1, so a broken tool never looks like a clean answer.
 
 // The spirit object first, as the global spirit (goal/G40.1), as every product script takes it.
-require('../../../../script.js');
+const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -27,7 +27,9 @@ const { DatabaseSync } = require('node:sqlite');
 // The run root it is started in, its working folder (the box: "under the run root it is started in"), as an agent runs it
 // from its own node's spirit/run.
 const RUN = process.cwd();
-const DB_FILE = path.join(RUN, 'spirit', 'state', 'testicle', 'data', 'testicle.db');
+// ITS APP'S STATE FOLDER BY THE ONE FORMULA (goal/G49.17, spirit.statePath; goal/G49.27: it read spirit/state/testicle/, where no
+// node keeps testicle.db, so on a real node it found no database): spirit/state/app/testicle/data/testicle.db.
+const DB_FILE = path.join(RUN, ...SPIRIT.statePath('spirit/app/testicle').split('/'), 'data', 'testicle.db');
 // THE BOUNDS, PART BY PART, NEVER AS A WHOLE (the box, "Its output"): the tool crosses no wire, so no payload limit holds; the
 // bounds are for the agent reading it. At most 5 per list by default (Andy: "Lists at most 5 by default in place of 20, --all for
 // the rest"), each diff cut at a line past about 1,500 bytes, each with the count of what was left out; --all lifts both.
