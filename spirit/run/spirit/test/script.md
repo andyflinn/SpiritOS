@@ -351,3 +351,10 @@ spirit.isFuckingAppPath(path) and all exeptions are kept to one sincle script???
 
 - spirit.isBranchPath(dir, has): a folder holding script.js and client/script.js is a branch; script.js alone, client/script.js alone, or api.js and data.js (the old shape) is not.
 - spirit.isAppPath(dir, has, read): a folder <name> holding <name>.json is an app (the old format); a json of another name, or none, is not. A new-style app holds a valid manifest.json and the parts it names (node mount: script.js, server/script.js, client/script.js; shell mount: element/script.js); a part missing, or a manifest.json that is no valid manifest, makes no app.
+
+## A branch asked by its folder (goal/G49.27)
+
+Andy: *"i agree that spirit.requireScript() when requiring a branch, should load also what makes it a branch
+<branch-path>/script.js and <branch-path>/client/script.js"*. In node, spirit.requireScript('spirit/net') answers what
+spirit/net/script.js answers, and spirit/net/client/script.js is loaded with it; a folder that is no branch (spirit/element)
+refuses not-found.

@@ -419,10 +419,12 @@ const SPARED_STRINGS = {
   //   'path', 'fs'              node's own modules, required by their names to find and stat the file in node
   //   'not-found', ' is not there', ' answered '                                    the refusal of a script not there, and its words
   //   'not-placeable', ' exposes ', ': a script exposes an object'                  the refusal of a script exposing no object
-  requireOne: ['', 'path', 'fs', 'not-found', ' is not there', ' answered ', 'not-placeable', ' exposes ', ': a script exposes an object'],
+  //   '/', '.', ' is no branch'  a folder asked (cw, goal/G49.27): its last part after the last '/', holding no '.', and the refusal of one that is no branch
+  requireOne: ['', 'path', 'fs', 'not-found', ' is not there', ' answered ', 'not-placeable', ' exposes ', ': a script exposes an object', '/', '.', ' is no branch'],
   // isBranchPath's and isAppPath's (cw's 3afdcc87a): the parts a branch's or an app's folder holds, each named once, and the
   // manifest's type file by its whole path; nothing else.
-  isBranchPath: ['/script.js', '/client/script.js'],
+  isBranchPath: [],
+  branchParts: ['/script.js', '/client/script.js'],
   isAppPath: ['', '/', '.json', '/manifest.json', 'spirit/type/object/manifest/script.js', 'function', 'object', '/script.js', '/server/script.js', '/client/script.js', '/element/script.js'],
 };
 test.run('the spared path functions hold no path of their own, only separators, prefix, refusals and a folder\'s parts', 0.4, function () {
@@ -1939,4 +1941,19 @@ test.run('a new-style app missing a part its manifest names is not an app', 0.2,
 }, test.limit.quick);
 test.run('a manifest.json that is no valid manifest makes no app', 0.2, function () {
   return appMark('spirit/app/zz', [], { 'spirit/app/zz/manifest.json': '{"not":"a manifest"}' }) === false || false;
+}, test.limit.quick);
+
+// ── A BRANCH ASKED BY ITS FOLDER (goal/G49.27; Andy: "i agree that spirit.requireScript() when requiring a branch, should load
+// also what makes it a branch <branch-path>/script.js and <branch-path>/client/script.js") ── in node, a branch's folder answers
+// its script.js's answer, its client/script.js loaded with it; a folder that is no branch refuses not-found.
+test.run('in node, spirit.requireScript of a branch\'s folder answers its script.js, and loads its client/script.js too', 0.4, async function () {
+  const byFolder = await Promise.resolve(s.requireScript('spirit/net'));
+  const byFile = await Promise.resolve(s.requireScript('spirit/net/script.js'));
+  const client = require.cache[require.resolve(path.join(RUN, 'spirit', 'net', 'client', 'script.js'))];
+  return (!!byFolder && byFolder === byFile && !!client) || false;
+}, test.limit.quick);
+test.run('in node, spirit.requireScript of a folder that is no branch refuses not-found', 0.4, async function () {
+  let code = '';
+  try { await Promise.resolve(s.requireScript('spirit/element')); code = 'answered'; } catch (e) { code = (e && (e.code || (e.body && e.body.code))) || String(e); }
+  return code === 'not-found' || false;
 }, test.limit.quick);

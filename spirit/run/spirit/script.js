@@ -107,8 +107,9 @@
   // text, or null.
   // A NEW BRANCH (goal/G49.15, box v16: "branch (new, script.js and client/script.js)"): its folder holds script.js and
   // client/script.js. A script.js alone is no branch: contact's, fs's and job's own script.js are not branch interfaces.
+  function branchParts(dir) { return [dir + '/script.js', dir + '/client/script.js']; }
   function isBranchPath(dir, has) {
-    return !!dir && has(dir + '/script.js') && has(dir + '/client/script.js');
+    return !!dir && branchParts(dir).every(function (q) { return has(q); });
   }
   // AN APP, OF EITHER FORMAT, while apps move one by one (goal/G49.20, box v31; Andy: "the fs-cache needs to support both the old
   // and the new, so that we can migrate one after the other"). A NEW-STYLE APP, CHECKED FIRST (box v31, "WHAT IS AN APP?"; Andy:
@@ -809,6 +810,20 @@
       var bindsSpirit = bindOwn(SPIRIT_BRANCH);
       if (collecting) collecting.push(bindsSpirit.then(null, function () {}));
       return bindsSpirit;
+    }
+    // A BRANCH ASKED BY ITS FOLDER (goal/G49.27; Andy: "i agree that spirit.requireScript() when requiring a branch, should load
+    // also what makes it a branch <branch-path>/script.js and <branch-path>/client/script.js"): a path with no file name, its last
+    // part holding no dot, is a folder; a branch's folder (isBranchPath) loads both and answers its script.js's answer, any other
+    // folder refuses not-found. So no caller joins a branch's parts to its folder by hand.
+    if (p && p.slice(p.lastIndexOf('/') + 1).indexOf('.') === -1) {
+      var asked = isNode() ? Promise.resolve(isBranchPath(p, function (q) { return !!nodeFiles().statFile(q); })) : isBranchFolder(p);
+      var both = asked.then(function (yes) {
+        if (!yes) throw refusal('not-found', p + ' is no branch');
+        var parts = branchParts(p);
+        return Promise.all([requireOne(parts[0], key, how), requireOne(parts[1])]).then(function (r) { return r[0]; });
+      });
+      if (collecting) collecting.push(both.then(null, function () {}));
+      return both;
     }
     var fam = interfaceName(p) || nodeBranchName(p);
     // A BRANCH'S api.js STANDS AT spirit.required.spirit.<branch-path>.api (goal/G43.32; Andy: "i agree: thing
