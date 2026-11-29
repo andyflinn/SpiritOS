@@ -15,7 +15,9 @@ const SPIRIT = require('../../../../script.js');
 
 // A TYPE FILE IS UNDER spirit/type/, OR UNDER AN APP'S OWN type/ (goal/G49.30; Andy: "non intrinsic app ... must keep their own types in
 // <app>/type/", "the new rules implicitly widen where types may (must) live, and the tests must adapt accordingly").
-function isTypeTree(rel) { return rel.indexOf('spirit/type/') === 0 || /^spirit\/app\/[^/]+\/type\//.test(rel); }
+// Andy: "i think of an app as a subset of spirit ... every node in the file tree will be, in the abstract, a subset of" spirit: a type
+// folder may stand under any folder of spirit/, as the core takes it.
+function isTypeTree(rel) { return /^spirit\/([^/]+\/)*type\//.test(rel) && !/(^|\/)test\//.test(rel); }
 function appliesTo(scriptPath) {
   // Given no path, every one.
   return !scriptPath || isTypeTree(String(scriptPath).replace(/\\/g, '/').replace(/^\.\//, '').replace(/^spirit\/run\//, ''));
@@ -57,10 +59,19 @@ function unforbidden(rel, text) {
     });
     return out;
   };
-  // And every app's own type/ folder (goal/G49.30).
-  let APP_TYPES = [];
-  try { APP_TYPES = fs.readdirSync(path.join(RUN, 'spirit', 'app'), { withFileTypes: true }).filter(function (d) { return d.isDirectory(); }).map(function (d) { return path.join(RUN, 'spirit', 'app', d.name, 'type'); }); } catch (e) { APP_TYPES = []; }
-  const ALL = APP_TYPES.reduce(function (all, dir) { return all.concat(walk(dir)); }, walk(TYPE)).sort();
+// And every other type/ folder of spirit/, at any depth (goal/G49.30), its test folders left out.
+  const typeDirs = function (dir, rel) {
+    let out = [];
+    let names = [];
+    try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }
+    names.forEach(function (d) {
+      if (!d.isDirectory() || d.name === 'test' || d.name === 'node_modules' || d.name === 'state' || d.name.charAt(0) === '.') return;
+      const here = path.join(dir, d.name);
+      if (d.name === 'type' && rel !== '') out.push(here); else out = out.concat(typeDirs(here, rel + '/' + d.name));
+    });
+    return out;
+  };
+  const ALL = typeDirs(path.join(RUN, 'spirit'), '').filter(function (d) { return d !== TYPE; }).reduce(function (all, dir) { return all.concat(walk(dir)); }, walk(TYPE)).sort();
   const TARGETS = asked ? ALL.filter(function (f) { return f === asked; }) : ALL;
   const at = function (rel) { return fs.existsSync(path.join(RUN, rel)); };
   // A type by its run-root path, through the one loader (goal/G49.9).
@@ -73,7 +84,7 @@ function unforbidden(rel, text) {
   const targets = function () { return TARGETS.length > 0 ? TARGETS : null; };
   const eachType = function (fn) { return function (rel) { const T = load(rel); return !!T && fn(T) === true; }; };
 
-  test.over('every type file, under spirit/type/ or an app\'s own type/, is an object holding defaultValue, isValid and ruleDescription', 0.4, targets, eachType(function (T) { return typeof T === 'object' && typeof T.defaultValue === 'function' && typeof T.isValid === 'function' && typeof T.ruleDescription === 'function'; }), test.limit.quick);
+  test.over('every type file, under spirit/type/ or any folder\'s own type/, is an object holding defaultValue, isValid and ruleDescription', 0.4, targets, eachType(function (T) { return typeof T === 'object' && typeof T.defaultValue === 'function' && typeof T.isValid === 'function' && typeof T.ruleDescription === 'function'; }), test.limit.quick);
   test.over('for every type file, isValid answers true for its own defaultValue()', 0.4, targets, eachType(function (T) { try { return T.isValid(T.defaultValue()) === true; } catch (e) { return false; } }), test.limit.quick);
   test.over('for every type file, isValid throws an error for null and for undefined', 0.4, targets, eachType(function (T) { return throws(T, null) && throws(T, undefined); }), test.limit.quick);
   // Box v23 (goal/G48.4): "the third filed is ruleDesription(), it returns a short description if what the isValid() checks."

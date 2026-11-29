@@ -82,7 +82,7 @@ if (!String(ARGS[0] || '')) {
     const request = requestOf(f);
     return Object.keys(request).every(function (a) {
       const rule = String(request[a]).replace(/\?$/, '');
-      return /^spirit\/(app\/[A-Za-z][A-Za-z0-9]*\/)?type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(rule) && shFs.existsSync(shPath.join(SH.run, rule));
+      return /^spirit\/([A-Za-z][A-Za-z0-9]*\/)*type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(rule) && shFs.existsSync(shPath.join(SH.run, rule));
     });
   }, test.limit.quick);
   // EVERY ARGUMENT OF A BRANCH IS A TYPE (goal/G49.21, box v25; Andy: "as always, and a permanent rule: a branche's script.js

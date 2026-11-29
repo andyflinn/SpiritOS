@@ -79,7 +79,7 @@ function typedAttaches(file) {
     const rule = /^\s*['"]([^'"]*)['"]/.exec(c.slice(i + 1));
     if (!rule) continue;
     rules.push(rule[1]);
-    if (/^spirit\/(app\/[A-Za-z][A-Za-z0-9]*\/)?type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(rule[1])) typed++; else untyped++;
+    if (/^spirit\/([A-Za-z][A-Za-z0-9]*\/)*type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(rule[1])) typed++; else untyped++;
   }
   return { typed: typed, untyped: untyped, rules: rules };
 }
@@ -105,7 +105,7 @@ function oneFile() {
       const written = (c.match(/requireScript\((['"])[^'"]*\1\)/g) || []).map(function (q) { return q.slice(15, -2); });
       return t.rules.every(function (r) {
         const p = String(r).replace(/\?$/, '');
-        return /^spirit\/(app\/[A-Za-z][A-Za-z0-9]*\/)?type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(p) && written.indexOf(p) !== -1;
+        return /^spirit\/([A-Za-z][A-Za-z0-9]*\/)*type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(p) && written.indexOf(p) !== -1;
       }) || false;
     }, test.limit.quick);
   }
