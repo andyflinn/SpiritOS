@@ -746,9 +746,11 @@ const MOUNTED = fs.readdirSync(APPS).filter(function (n) {
   try { const j = JSON.parse(fs.readFileSync(path.join(APPS, n, n + '.json'), 'utf8')); return !!(j.node && j.node.mount === true); } catch (e) { return false; }
 });
 MOUNTED.forEach(function (n) {
+  // A unix socket on disc: there is none on Windows, where the pipe is named, so the check is not registered there (judging
+  // nothing, it would be a vacuous green).
+  if (process.platform === 'win32') return;
   test.forScript('spirit/app/' + n + '/' + n + '.js', function () {
     test.run('each app server\'s door.sock is spirit/state/app/<name>/door.sock', 0.2, async function () {
-      if (process.platform === 'win32') return true;
       if (!SL.state) return false;
       return (await H.until(function () { return Promise.resolve(fs.existsSync(path.join(SL.apps, n, 'door.sock'))); }, 10000)) ? true : false;
     }, test.limit.quick);
@@ -756,7 +758,8 @@ MOUNTED.forEach(function (n) {
 });
 
 // an app's data in spirit/state/app/<name>/data/: the folder the node hands it as --state
-test.run('every server is handed spirit/state/app/<name>/data as its --state', 0.2, async function () {
+// Each server's job is asked for until every one is there (cw's flake, goal/G49.32: on a slow start one was not yet), 15 s at most.
+async function handedStates() {
   const handed = [];
   const list = await sask('spirit.job.search', { q: '' });
   for (const it of ((list.body && list.body.items) || [])) {
@@ -766,9 +769,14 @@ test.run('every server is handed spirit/state/app/<name>/data as its --state', 0
     const i = args.indexOf('--state');
     if (i !== -1) handed.push(path.relative(SL.run, String(args[i + 1])).split(path.sep).join('/'));
   }
+  return handed;
+}
+test.run('every server is handed spirit/state/app/<name>/data as its --state', 0.2, async function () {
+  let handed = [];
+  await H.until(function () { return handedStates().then(function (h) { handed = h; return h.length >= SL.servers.length; }); }, 15000);
   const wrong = handed.filter(function (p) { return !/^spirit\/state\/app\/[^/]+\/data$/.test(p); });
   return handed.length >= SL.servers.length && !wrong.length ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits up to 15 s for every server\'s job' });
 
 // no relay-state, no process: nothing of the node lives anywhere else
 test.run('no spirit/run/relay-state/ is made', 0.2, function () {
