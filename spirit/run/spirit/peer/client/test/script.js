@@ -91,9 +91,31 @@ test.run('run beside spirit.client, it makes its branch there', 0.2, function ()
 // post per peer: while a client has a post open to a peer, it never sends a second peerPost to that peer to its own node; the
 // caller gets the client's own refusal on the spot, naming the post still open"; "Per peer"; "the client also ends a hash by its
 // own clock after the same 10 minutes". post(args, poster) asks the node through poster; status(ev) hears a spirit.peer event.
-test.run('it puts out post and status, functions, and LIFE_MAX_MS, 10 minutes, and nothing else', 0.2, function () {
+test.run('it puts out post, status and close, functions, and LIFE_MAX_MS, 10 minutes, and nothing else', 0.2, function () {
   if (!w) return false;
-  return (same(Object.keys(w.X).sort(), ['LIFE_MAX_MS', 'post', 'status']) && typeof w.X.post === 'function' && typeof w.X.status === 'function' && w.X.LIFE_MAX_MS === 600000) || false;
+  return (same(Object.keys(w.X).sort(), ['LIFE_MAX_MS', 'close', 'post', 'status']) && typeof w.X.post === 'function' && typeof w.X.status === 'function' && typeof w.X.close === 'function' && w.X.LIFE_MAX_MS === 600000) || false;
+}, test.limit.quick);
+// close(hash): its caller is done with the post (its answer in, or refused), whatever the stream says of it (goal/G49.28, wsl's
+// live case: an answer before its delivered event, the stream gone).
+test.run('close of an open post\'s hash lets the next post to that peer be asked, no end heard', 0.2, async function () {
+  if (!w || typeof w.X.close !== 'function') return false;
+  const asks = [];
+  const ask = poster(asks);
+  const one = await w.X.post({ to: 'peerC', text: '{}' }, ask);
+  const held = await w.X.post({ to: 'peerC', text: '{}' }, ask);
+  w.X.close(one.body.hash);
+  const next = await w.X.post({ to: 'peerC', text: '{}' }, ask);
+  return (held.status === 409 && next.status === 202 && asks.length === 2) || false;
+}, test.limit.quick);
+test.run('close of a hash no post holds leaves an open post as it was', 0.2, async function () {
+  if (!w || typeof w.X.close !== 'function') return false;
+  const asks = [];
+  const ask = poster(asks);
+  await w.X.post({ to: 'peerD', text: '{}' }, ask);
+  w.X.close('no-such-hash');
+  w.X.close('');
+  const held = await w.X.post({ to: 'peerD', text: '{}' }, ask);
+  return (held.status === 409 && asks.length === 1) || false;
 }, test.limit.quick);
 // A poster as the node answers spirit.peer.post: 202 { hash }, a hash of its own per post; each ask kept.
 function poster(asks) {
@@ -124,19 +146,21 @@ test.run('a try heard leaves the post open', 0.2, async function () {
   const r = await w.X.post({ to: 'peerA', text: '{}' }, C.ask);
   return (r.status === 409 && C.asks.length === 2) || false;
 }, test.limit.quick);
-['delivered', 'failed', 'expired'].forEach(function (end) {
-  test.run('an end heard, ' + end + ', closes the post: the next to that peer is asked', 0.2, async function () {
-    if (!w || typeof w.X.post !== 'function') return false;
-    const asks = [];
-    const ask = poster(asks);
-    const to = 'peer-' + end;
-    const one = await w.X.post({ to: to, text: '{}' }, ask);
-    const held = await w.X.post({ to: to, text: '{}' }, ask);
-    w.X.status({ hash: one.body.hash, status: end });
-    const next = await w.X.post({ to: to, text: '{}' }, ask);
-    return (held.status === 409 && next.status === 202 && asks.length === 2) || false;
-  }, test.limit.quick);
-});
+// An end heard closes the post: held before it, asked after it.
+async function closedBy(end) {
+  if (!w || typeof w.X.post !== 'function') return false;
+  const asks = [];
+  const ask = poster(asks);
+  const to = 'peer-' + end;
+  const one = await w.X.post({ to: to, text: '{}' }, ask);
+  const held = await w.X.post({ to: to, text: '{}' }, ask);
+  w.X.status({ hash: one.body.hash, status: end });
+  const next = await w.X.post({ to: to, text: '{}' }, ask);
+  return (held.status === 409 && next.status === 202 && asks.length === 2) || false;
+}
+test.run('an end heard, delivered, closes the post: the next to that peer is asked', 0.2, function () { return closedBy('delivered'); }, test.limit.quick);
+test.run('an end heard, failed, closes the post: the next to that peer is asked', 0.2, function () { return closedBy('failed'); }, test.limit.quick);
+test.run('an end heard, expired, closes the post: the next to that peer is asked', 0.2, function () { return closedBy('expired'); }, test.limit.quick);
 test.run('a refusal from the node leaves no post open: the next to that peer is asked', 0.2, async function () {
   if (!w || typeof w.X.post !== 'function') return false;
   const asks = [];
