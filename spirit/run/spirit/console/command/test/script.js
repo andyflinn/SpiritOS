@@ -203,6 +203,18 @@ test.run('"api" at spirit.app.desk prints the verbs the console offers there, so
   const want = offered && typeof offered === 'object' ? Object.keys(offered).sort() : null;
   return (!!want && JSON.stringify(json(p.out)) === JSON.stringify(want)) || false;
 }, test.limit.slow, { why: 'it runs console.js and loads the command processor' });
+// A NEW-FORMAT APP'S SERVER IS ITS server/script.js (goal/G49.29; spirit.appParts names it): the agent, an app server of the new
+// format, is offered the auto-verbs beside its verbs; backup, a cgi app with no server (goal/G49.31), is not.
+test.run('the console offers remote and DEBUG at spirit.app.agent, a new-format app with a server, beside its verbs', 0.4, async function () {
+  let offered = null;
+  try { offered = await LOADER.requireScript('spirit/console/command/script.js').verbsAt('app.agent'); } catch (e) { offered = null; }
+  return (!!offered && 'remote' in offered && 'DEBUG' in offered && 'job' in offered) || false;
+}, test.limit.slow, { why: 'it loads the command processor and reads the tree' });
+test.run('the console offers no remote and no DEBUG at spirit.app.backup, a cgi app with no server', 0.4, async function () {
+  let offered = null;
+  try { offered = await LOADER.requireScript('spirit/console/command/script.js').verbsAt('app.backup'); } catch (e) { offered = null; }
+  return (!!offered && 'run' in offered && !('remote' in offered) && !('DEBUG' in offered)) || false;
+}, test.limit.slow, { why: 'it loads the command processor and reads the tree' });
 test.run('"api" at spirit.app.agent.test, a folder with no api.js, answers a JSON error', 0.4, async function () {
   if (!up()) return false;
   await go('path <<');

@@ -54,7 +54,11 @@ const TARGETS = askedApp && askedApp !== BRANCH_TESTS ? APPS.filter(function (n)
 // An element script: its module.exports is a factory with a create, which the loader places by the script's path (goal/G43.32,
 // G49.9, G49.23; Andy: "helpers with no create are no fucking elements. they live in require.").
 function isElement(rel) { const c = code(rel); return /\bmodule\.exports\s*=/.test(c) && /\bcreate\b/.test(c); }
+// THE NEW FORMAT BESIDE THE OLD (goal/G49.29, box v15; goal/G49.31): <app>/manifest.json, flat, valid by
+// spirit/type/object/manifest/script.js; what kind of app it is, its folders say. The old <name>/<name>.json while apps move.
 function manifestOf(n) {
+  const fresh = 'spirit/app/' + n + '/manifest.json';
+  if (isFile(fresh)) { try { return { rel: fresh, fresh: true, j: JSON.parse(fs.readFileSync(path.join(RUN, fresh), 'utf8')) }; } catch (e) { return { rel: fresh, fresh: true, threw: true }; } }
   const rel = 'spirit/app/' + n + '/' + n + '.json';
   if (!isFile(rel)) return { rel: rel, missing: true };
   try { return { rel: rel, j: JSON.parse(fs.readFileSync(path.join(RUN, rel), 'utf8')) }; } catch (e) { return { rel: rel, threw: true }; }
@@ -71,7 +75,21 @@ function factsOf(n) {
   const dir = 'spirit/app/' + n;
   const m = manifestOf(n);
   const j = m.j || {};
-  const id = isObj(j.identity) ? j.identity : {};
+  const id = m.fresh ? j : (isObj(j.identity) ? j.identity : {});
+  // A new-format app (the box): element/script.js is its face, server/script.js its server, cgi/script.js its run per call;
+  // script.js its interface, client/script.js its client.
+  if (m.fresh) {
+    return {
+      n: n, dir: dir, m: m, j: j, id: id,
+      files: TREE.filter(function (f) { return f.indexOf(dir + '/') === 0 && f.indexOf(dir + '/test/') !== 0; }),
+      face: isFile(dir + '/element/script.js'),
+      server: isFile(dir + '/server/script.js'),
+      run: isFile(dir + '/cgi/script.js'),
+      main: dir + '/element/script.js',
+      api: dir + '/script.js',
+      data: dir + '/client/script.js',
+    };
+  }
   return {
     n: n, dir: dir, m: m, j: j, id: id,
     files: TREE.filter(function (f) { return f.indexOf(dir + '/') === 0 && f.indexOf(dir + '/test/') !== 0; }),
@@ -80,6 +98,7 @@ function factsOf(n) {
     run: isObj(j.node) && j.node.run === true,
     main: dir + '/element.js',
     api: dir + '/api.js',
+    data: dir + '/data.js',
   };
 }
 // The folders a rule judges, each answering true or false: true when none breaks it.
@@ -109,6 +128,10 @@ function appRules(all) {
   test.run('the app\'s manifest is valid', 0.4, function () {
     return each(have, function (f) {
       const j = f.j, id = f.id, m = f.m;
+      if (m.fresh) {
+        if (m.threw) return false;
+        try { return SPIRIT.requireScript('spirit/type/object/manifest/script.js').isValid(j) === true; } catch (e) { return false; }
+      }
       let bad = 0;
       if (m.threw) bad += 1;
       if (typeof id.icon !== 'string' || !id.icon) bad += 1;
@@ -130,15 +153,15 @@ function appRules(all) {
   const faced = have.filter(function (f) { return f.face; });
   const faceless = have.filter(function (f) { return !f.face; });
   if (faced.length) {
-    test.run('the app has a face, and its main element is element.js, placed by its path', 0.4, function () {
+    test.run('the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path', 0.4, function () {
       return each(faced, function (f) {
         return (isFile(f.main) && isElement(f.main)) ? true : false;
       });
     }, test.limit.quick);
   }
   if (faceless.length) {
-    test.run('the app has no face and no element.js', 0.4, function () {
-      return each(faceless, function (f) { return !isFile(f.main) ? true : false; });
+    test.run('the app has no face and no element.js, nor element/script.js', 0.4, function () {
+      return each(faceless, function (f) { return (!isFile(f.dir + '/element.js') && !isFile(f.dir + '/element/script.js')) ? true : false; });
     }, test.limit.quick);
   }
   // Rule 5: "if the app is intrinsic, its additional elements belong in spirit/element/ if the app is not intrinsic, the
@@ -164,16 +187,16 @@ function appRules(all) {
   const noApi = have.filter(function (f) { return !isFile(f.api); });
   const withApi = have.filter(function (f) { return isFile(f.api); });
   if (noApi.length) {
-    test.run('the app serves no verbs, with no api.js and no server', 0.4, function () {
+    test.run('the app serves no verbs, with no api.js, no script.js and no server', 0.4, function () {
       return each(noApi, function (f) { return !f.server ? true : false; });
     }, test.limit.quick);
   }
   if (withApi.length) {
-    test.run('the app\'s api.js is valid', 0.4, function () {
+    test.run('the app\'s api.js, or script.js in the new format, is valid', 0.4, function () {
       return each(withApi, function (f) { const v = apiVerbs(f); return (!!v && v.length > 0) ? true : false; });
     }, test.limit.quick);
-    test.run('the app\'s data.js is there', 0.4, function () {
-      return each(withApi, function (f) { return isFile(f.dir + '/data.js') ? true : false; });
+    test.run('the app\'s data.js, or client/script.js in the new format, is there', 0.4, function () {
+      return each(withApi, function (f) { return isFile(f.data) ? true : false; });
     }, test.limit.quick);
     // Each verb's <verb>.json: judged on every branch, both ways and with its arguments, by spirit/testicle/test/any/generalRules/script.js
     // (goal/G47.4, "api.js and <verb>.json files match precisely"), which replaced this one-way check of the apps.
@@ -185,7 +208,11 @@ function appRules(all) {
   const served = have.filter(function (f) { return f.server; });
   if (served.length) {
     test.run('the app with a server has it at spirit/app/<name>/server/server.js, its <name>.js loading it there', 0.4, function () {
-      return each(served, function (f) { return (isFile(f.dir + '/server/server.js') && /server\/server\.js/.test(code(f.dir + '/' + f.n + '.js'))) ? true : false; });
+      return each(served, function (f) {
+        // A new-format app's server is its server/script.js (goal/G49.29), the node starting it by its path.
+        if (f.m.fresh) return isFile(f.dir + '/server/script.js') && isFile(f.data) && isFile(f.api);
+        return (isFile(f.dir + '/server/server.js') && /server\/server\.js/.test(code(f.dir + '/' + f.n + '.js'))) ? true : false;
+      });
     }, test.limit.quick);
   }
   // Rule 8 (goal/G48.8; Andy: "wsl, let the verb list be checked by a general test like app-child-general"): what the console

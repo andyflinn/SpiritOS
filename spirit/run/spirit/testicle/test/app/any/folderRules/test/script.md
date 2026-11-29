@@ -74,6 +74,9 @@ every other sub-folder `spirit/app/<name>/`:
 - An element left in an intrinsic app's folder, or outside a non-intrinsic app's `element/`.
 - A verb served with no description file, or an app with a server and no `api.js`.
 - The console offering `remote` or `DEBUG` on an app with no server, or leaving out a verb of its `api.js`.
+- A new-format app (goal/G49.29; goal/G49.31) read as the old: its `manifest.json` taken for missing, or its face,
+  `element/script.js`, not judged as its main element. Its manifest is valid by `spirit/type/object/manifest/script.js`; its
+  folders say what it is: `element/script.js` a face, `server/script.js` a server, `cgi/script.js` a run per call.
 
 What a placed element does on a page is judged by `spirit/testicle/test/browser/pageRules/script.js`; what an `api.js` serves, by
 `spirit/testicle/test/any/branchRules/script.js`.

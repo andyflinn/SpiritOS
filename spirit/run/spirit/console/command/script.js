@@ -131,11 +131,28 @@ function served(p) {
   const m = /^app\.([A-Za-z0-9_-]+)$/.exec(p);
   if (!m) return Promise.resolve(false);
   // Its folder by spirit.slashedPath of the whole path (goal/G49.19), its manifest its own name's .json.
-  const file = spirit.slashedPath('spirit.' + p) + '/' + m[1] + '.json';
-  return spirit.requireScript('spirit/fs/script.js').then(function (f) { return f.load({ path: file }); }).then(function (r) {
-    let manifest = null;
-    try { manifest = JSON.parse(String((r && r.text) || '')); } catch (e) { manifest = null; }
-    return !!(manifest && manifest.node && manifest.node.mount === true);
+  const dir = spirit.slashedPath('spirit.' + p);
+  const file = dir + '/' + m[1] + '.json';
+  // A NEW-FORMAT APP (goal/G49.29, box v15): no <name>.json; whether it has a server, its server/script.js, which the node's
+  // fs does not serve, is on its app row (spirit.app.searchApp: nodeMount), as the app manager reads it (a cgi app has none,
+  // goal/G49.31).
+  const fresh = function () {
+    const key = 'spirit.' + p;
+    return Promise.resolve(spirit.requireScript('spirit/app/script.js')).then(function () {
+      return spirit.app.searchApp({ q: m[1] });
+    }).then(function (r) {
+      const row = ((r && r.items) || []).filter(function (it) { return it && it.key === key; })[0];
+      let o = null;
+      try { o = row ? JSON.parse(String(row.label || '')) : null; } catch (e) { o = null; }
+      return !!(o && o.nodeMount === true);
+    }, function () { return false; });
+  };
+  return spirit.requireScript('spirit/fs/script.js').then(function (f) {
+    return f.load({ path: file }).then(function (r) {
+      let manifest = null;
+      try { manifest = JSON.parse(String((r && r.text) || '')); } catch (e) { manifest = null; }
+      return manifest ? !!(manifest.node && manifest.node.mount === true) : fresh();
+    }, function () { return fresh(); });
   }, function () { return false; });
 }
 function verbsAt(p) {

@@ -47,3 +47,22 @@ test.run('a planted app whose manifest has no label is red', 0.4, async function
   plant('spirit/app/zzbad/zzbad.json', '{"identity":{"icon":"z","intrinsic":false},"mount":{},"shell":{"mount":false,"tile":false},"node":{"mount":false}}\n');
   return (await verdict('spirit/app/zzbad/zzbad.json', RULE_TITLE)) === false;
 }, test.limit.quick);
+
+// THE NEW FORMAT (goal/G49.29, box v15; goal/G49.31): an app of <app>/manifest.json, its kind told by its folders. zznewgood's face,
+// element/script.js, is an element; zznewflat's is a script with no create. A new-format manifest that breaks its type makes the
+// folder no app at all (spirit.isAppPath), so it is not judged here.
+const THERE = 'the app\'s manifest is there';
+const FACE = 'the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path';
+test.run('a new-format app with its manifest.json has its manifest there, valid', 0.4, async function () {
+  plant('spirit/app/zznewgood/manifest.json', JSON.stringify({ icon: 'z', label: 'Zz New', intrinsic: false }));
+  plant('spirit/app/zznewgood/element/script.js', "'use strict';\nmodule.exports = { create: function () { return {}; } };\n");
+  return ((await verdict('spirit/app/zznewgood/manifest.json', THERE)) === true && (await verdict('spirit/app/zznewgood/manifest.json', RULE_TITLE)) === true) || false;
+}, test.limit.quick);
+test.run('a new-format app whose element/script.js is an element keeps the face rule', 0.4, async function () {
+  return (await verdict('spirit/app/zznewgood/manifest.json', FACE)) === true;
+}, test.limit.quick);
+test.run('a new-format app whose element/script.js has no create is red on the face rule', 0.4, async function () {
+  plant('spirit/app/zznewflat/manifest.json', JSON.stringify({ icon: 'z', label: 'Zz Flat', intrinsic: false }));
+  plant('spirit/app/zznewflat/element/script.js', "'use strict';\nmodule.exports = {};\n");
+  return (await verdict('spirit/app/zznewflat/manifest.json', FACE)) === false;
+}, test.limit.quick);
