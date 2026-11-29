@@ -1308,6 +1308,8 @@
           if (Number(o.patienceMs) > 0) args.patienceMs = Number(o.patienceMs);
           peerClient.post(args, function (a) { return post('spirit.peer.post', a); }).then(function (res) {
             var b = res && res.body;
+            // The client's own refusal, a post to that peer still open, keeps its code (post-open): nothing was posted.
+            if (res && res.status === 409 && b && b.code === 'post-open') { finish({ ok: false, code: 'post-open', error: b.error, hash: b.hash }); return; }
             if (!res || res.status !== 202 || !b || !b.hash) { finish({ ok: false, code: 'not-posted', error: (b && b.error) || ('the node answered ' + (res && res.status)), hash: b && b.hash }); return; }
             want = b.hash;
             var hit = early.filter(function (g) { return g.re === want; })[0];

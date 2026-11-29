@@ -699,27 +699,41 @@ const log = [];                  // { run, n, row }, oldest first, bounded by pu
 // AN APP'S api.js BY ITS ID (goal/G49.19): spirit.app.desk's is spirit/app/desk/api.js, its folder by spirit.slashedPath.
 function appApiPath(id) { return spirit.slashedPath(String(id)) + '/api.js'; }
 // ONE AT A TIME TO EACH PEER (goal/G49.28, the box: "one open post per peer: while a client has a post open to a peer, it never
-// sends a second peerPost to that peer"; wsl's find on his node: this server's own posts to the sibling went outside the owner's
-// chain, and one of them open had every owner call refused). Every ask of a peer's branch this server makes, its binding and its
-// call, waits here for the one before it to that peer to end; none is timed. A peer with nothing queued holds no entry.
+// sends a second peerPost to that peer"; "each starting when the one before has ended"; wsl's finds on his node: this server's own
+// posts to the sibling went outside the owner's chain, and then one answer that never came held the chain ten minutes). Every
+// ask of a peer's branch this server makes waits here for the one before it to that peer, and the next goes once that one's post
+// has ended (delivered, failed or expired, the peer client's close), never waiting for its answer; none is timed. An ask the
+// client refused, a post to that peer still open (post-open: nothing was posted), waits for the peer to be free and goes again.
+// A peer with nothing queued holds no entry.
 const peerChains = new Map();
+function peerClient() { return spirit.requireScript('spirit/peer/client/script.js'); }
+function refusedOpen(r) { return !!r && typeof r === 'object' && !!r.body && r.body.code === 'post-open'; }
 function onePerPeer(key, ask) {
   const k = String(key || '');
   const before = peerChains.get(k) || Promise.resolve();
-  const run = before.then(function () { return ask(); });
-  const after = run.then(function () {}, function () {});
-  peerChains.set(k, after);
-  after.then(function () { if (peerChains.get(k) === after) peerChains.delete(k); });
+  let free = null;
+  const freed = new Promise(function (resolve) { free = resolve; });
+  const run = before.then(function () {
+    const off = peerClient().watch(k, function (s) { if (s === 'closed') free(); });
+    const once = function () {
+      return Promise.resolve(ask()).then(function (r) { return refusedOpen(r) ? peerClient().whenFree(k).then(once) : r; });
+    };
+    const done = once();
+    done.then(function () { off(); free(); }, function () { off(); free(); });
+    return done;
+  });
+  peerChains.set(k, freed);
+  freed.then(function () { if (peerChains.get(k) === freed) peerChains.delete(k); });
   return run;
 }
 function deliver(key, q, bundle) {
   // The subscriber's family, bound by the one spirit object under its key (goal/G40.6), one post at a time to that peer.
   return onePerPeer(key, function () {
     return spirit.requireScript(appApiPath(q.family), key).then(function (branch) {
-      if (!branch || typeof branch.listener !== 'function') return 'away';
-      return spirit.callOutcome(branch.listener({ json: JSON.stringify(bundle) })).then(function (r) { return r.status === 200 ? 'taken' : 'away'; });
+      if (!branch || typeof branch.listener !== 'function') return null;
+      return spirit.callOutcome(branch.listener({ json: JSON.stringify(bundle) }));
     });
-  }).then(null, function () { return 'away'; });
+  }).then(function (r) { return r && r.status === 200 ? 'taken' : 'away'; }, function () { return 'away'; });
 }
 function pumpTo(key) {
   const q = subscribers.get(key);

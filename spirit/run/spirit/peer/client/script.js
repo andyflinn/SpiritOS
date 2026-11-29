@@ -22,6 +22,8 @@
   //   status(ev)           a spirit.peer event: the hash's status; an end (delivered, failed, expired) closes its post
   //   close(hash)          the caller is done with that post (its answer came, or it was refused): it is no longer open, whatever
   //                        the stream still says of it
+  //   watch(to, fn)        fn('open') as a post to that peer opens, fn('closed') as it ends; answers its release
+  //   whenFree(to)         a promise kept once no post to that peer is open
   // spirit.peerPost follows its own hash to its end (spirit/script.js) and hands this each status it hears.
   // THE CLIENT'S OWN CLOCK (the box: "the client also ends a hash by its own clock after the same 10 minutes, so a missed end
   // never makes it refuse that peer for good"): an open post older than that is no longer open.
@@ -41,9 +43,11 @@
     if (sp && sp.eventStream && typeof sp.eventStream.subscribe === 'function') sp.eventStream.subscribe({ onPeerStatus: status });
   }
   function isEnd(ev) { return !!ev && (ev.status === 'delivered' || ev.status === 'failed' || ev.status === 'expired'); }
+  var watchers = Object.create(null); // peer key -> [fn]
+  function tellTo(to, state) { (watchers[to] || []).slice().forEach(function (fn) { try { fn(state); } catch (e) { /* one watcher's fault */ } }); }
   function close(hash) {
     var open = false;
-    Object.keys(openTo).forEach(function (to) { if (openTo[to].hash === hash) { delete openTo[to]; open = true; } });
+    Object.keys(openTo).forEach(function (to) { if (openTo[to].hash === hash) { delete openTo[to]; open = true; tellTo(to, 'closed'); } });
     return open;
   }
   function status(ev) {
@@ -66,18 +70,30 @@
     return Promise.resolve().then(function () { return poster(args); }).then(function (r) {
       var b = r && r.body;
       if (r && r.status === 202 && b && b.hash) {
-        if (endedEarly[b.hash]) { delete openTo[to]; return r; }
+        if (endedEarly[b.hash]) { delete openTo[to]; tellTo(to, 'closed'); return r; }
         openTo[to] = { hash: b.hash, at: Date.now() };
-      } else if (openTo[to] && !openTo[to].hash) delete openTo[to];
+        tellTo(to, 'open');
+      } else if (openTo[to] && !openTo[to].hash) { delete openTo[to]; tellTo(to, 'closed'); }
       return r;
     }, function (e) {
-      if (openTo[to] && !openTo[to].hash) delete openTo[to];
+      if (openTo[to] && !openTo[to].hash) { delete openTo[to]; tellTo(to, 'closed'); }
       throw e;
     });
   }
   OUT.post = post;
   OUT.status = status;
   OUT.close = function (hash) { if (hash) close(String(hash)); };
+  OUT.watch = function (to, fn) {
+    var k = String(to || '');
+    (watchers[k] = watchers[k] || []).push(fn);
+    return function () { watchers[k] = (watchers[k] || []).filter(function (x) { return x !== fn; }); if (!watchers[k].length) delete watchers[k]; };
+  };
+  OUT.whenFree = function (to) {
+    var k = String(to || '');
+    var o = openTo[k];
+    if (!o || Date.now() - o.at >= LIFE_MAX_MS) return Promise.resolve();
+    return new Promise(function (resolve) { var off = OUT.watch(k, function (s) { if (s === 'closed') { off(); resolve(); } }); });
+  };
   OUT.LIFE_MAX_MS = LIFE_MAX_MS;
   }
 
