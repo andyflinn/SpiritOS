@@ -457,6 +457,8 @@ test.after(stopAll);
     fs.writeFileSync(path.join(dir, 'element', 'script.js'), fs.readFileSync(path.join(RUN, 'spirit', 'app', 'monitor', 'element.js'), 'utf8').split('spirit/app/monitor/element.js').join('spirit/app/zznewface/element/script.js'));
     await until(function () { return chrome.evaluate('!!(spirit.app && spirit.app.client && spirit.app.client.rows()["spirit.app.zznewface"])'); }, 15000);
     await chrome.evaluate('spirit.app.activeApp({ key: "spirit.app.zznewface", active: true })');
+    // Tiles mounted anew, so their search is asked after the app came: the tiles show what a search found.
+    await mount({ face: 'tiles' });
     W1.newTile = await until(function () { return chrome.evaluate('!!' + tileOf(NEW_FACE)); }, 10000);
     return W1.newTile ? true : false;
   }, test.limit.long, { why: 'it plants a new app and waits for its tile' });
