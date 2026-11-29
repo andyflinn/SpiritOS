@@ -193,6 +193,51 @@ test.run('a folder without its own .json is not one', 0.2, async function () {
   const bare = await ask(W.node.base, 'spirit.app.search', { q: 'zzbare' });
   return (!!rows(bare) && !holds(rows(bare), 'zzbare')) || false;
 }, test.limit.quick);
+// A NEW APP'S ROW, FROM ITS manifest.json AND ITS FOLDERS (goal/G49.29, box v15: "every reader of an old app's <name>.json reads a
+// new app's manifest.json and folders too: the app manager's rows (label, icon, intrinsic, its face, its server, its run)"). Two
+// planted on the scratch node: zznewapp with a face and an app server, its manifest saying remote false; zznewrun a one-shot job.
+const NEW_PARTS = { zznewapp: ['element/script.js', 'server/script.js', 'client/script.js', 'script.js'], zznewrun: ['run/script.js', 'script.js', 'client/script.js'] };
+const NEW_MANIFEST = { zznewapp: { icon: '🧪', label: 'Zz New App', intrinsic: false, remote: false }, zznewrun: { icon: '🏃', label: 'Zz New Run', intrinsic: false } };
+const NEW_ROWS = {};
+function plantNew(name) {
+  const dir = scratchApp(name);
+  NEW_PARTS[name].forEach(function (p) {
+    const f = path.join(dir, ...p.split('/'));
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, "'use strict';\nmodule.exports = {};\n");
+  });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(NEW_MANIFEST[name]));
+}
+async function newRow(name) {
+  const row = (rows(await ask(W.node.base, 'spirit.app.search', { q: '' })) || []).filter(function (i) { return i.key === idOf(name); })[0];
+  return row ? parsed(row.label) : null;
+}
+test.run('a new app with a manifest.json, a face and an app server is found, its row read from its manifest', 0.2, async function () {
+  if (noNode()) return false;
+  plantNew('zznewapp');
+  plantNew('zznewrun');
+  await until(function () { return newRow('zznewapp').then(function (r) { return !!r; }); }, 5000);
+  NEW_ROWS.zznewapp = await newRow('zznewapp');
+  NEW_ROWS.zznewrun = await newRow('zznewrun');
+  const r = NEW_ROWS.zznewapp;
+  return (!!r && r.label === 'Zz New App' && r.icon === '🧪' && r.intrinsic === false) || false;
+}, test.limit.slow, { why: 'it plants two new apps and waits for the app list' });
+test.run('the new app\'s row says its face and its server by its folders: shellMount true, nodeMount true, run false', 0.2, function () {
+  const r = NEW_ROWS.zznewapp;
+  return (!!r && r.shellMount === true && r.nodeMount === true && r.run === false && r.runOnly === false) || false;
+}, test.limit.quick);
+test.run('the new app\'s row says remote false, as its manifest does', 0.2, function () {
+  const r = NEW_ROWS.zznewapp;
+  return (!!r && r.nodeRemote === false) || false;
+}, test.limit.quick);
+test.run('a new one-shot job is found, its row run and runOnly true, no face and no server', 0.2, function () {
+  const r = NEW_ROWS.zznewrun;
+  return (!!r && r.label === 'Zz New Run' && r.icon === '🏃' && r.run === true && r.runOnly === true && r.shellMount === false && r.nodeMount === false) || false;
+}, test.limit.quick);
+test.run('a new app\'s manifest giving no remote leaves its row\'s remote true', 0.2, function () {
+  const r = NEW_ROWS.zznewrun;
+  return (!!r && r.nodeRemote === true) || false;
+}, test.limit.quick);
 // THE APP LIST COMES FROM THE COMMON FILE/FOLDER CACHE (goal/G49.2; Andy: "portion to use the common file/folder cache?",
 // "fix spirit/app/manager/script.js, NOW"; G49.1's box: "the modules that scan folder data (apps, api folders, plugins) move onto
 // spirit/fs/dataset/script.js one at a time", "each disc scan goes in the same commit that moves its client onto spirit/fs/dataset/script.js"). app.js's
