@@ -66,3 +66,12 @@ test.run('a new-format app whose element/script.js has no create is red on the f
   plant('spirit/app/zznewflat/element/script.js', "'use strict';\nmodule.exports = {};\n");
   return (await verdict('spirit/app/zznewflat/manifest.json', FACE)) === false;
 }, test.limit.quick);
+
+// A FILE OF THE APP BRANCH THAT IS NO APP'S (goal/G49.32, cw's find: spirit/app/manager/ was taken for an app): spirit/app/manager/
+// script.js is judged with every app, as the module says, never as an app of its own that has no manifest.
+test.run('a file of spirit/app/manager/, no app\'s folder, is judged with every app, and not as an app with no manifest', 0.4, async function () {
+  plant('spirit/app/manager/script.js', "'use strict';\nmodule.exports = {};\n");
+  const asked = await verdict('spirit/app/manager/script.js', 'the file asked about is in a sub-folder of spirit/app/ the tree holds');
+  const there = await verdict('spirit/app/manager/script.js', THERE);
+  return (asked !== false && there === true) || false;
+}, test.limit.quick);

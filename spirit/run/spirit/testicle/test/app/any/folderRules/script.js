@@ -48,7 +48,9 @@ const APPS = Array.from(new Set(TREE.map(function (f) { const m = /^spirit\/app\
 // Asked about one file: the app it is in. spirit/app/manager/script.js and the branch's own files (spirit/app/<file>, spirit/app/test/)
 // are judged with every app, since they are no app's.
 const asked = ARGS[0] ? String(ARGS[0]).replace(/\\/g, '/').replace(/^\.\//, '').replace(/^spirit\/run\//, '') : '';
-const askedApp = (/^spirit\/app\/([^/]+)\//.exec(asked) || [])[1] || '';
+// A sub-folder that is no app (spirit/app/manager/, goal/G49.32, cw's find) is no app asked about: judged with every app.
+const askedFolder = (/^spirit\/app\/([^/]+)\//.exec(asked) || [])[1] || '';
+const askedApp = askedFolder && (askedFolder === BRANCH_TESTS || APPS.indexOf(askedFolder) !== -1) ? askedFolder : '';
 const TARGETS = askedApp && askedApp !== BRANCH_TESTS ? APPS.filter(function (n) { return n === askedApp; }) : APPS;
 
 // An element script: its module.exports is a factory with a create, which the loader places by the script's path (goal/G43.32,

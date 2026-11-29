@@ -80,3 +80,5 @@ every other sub-folder `spirit/app/<name>/`:
 
 What a placed element does on a page is judged by `spirit/testicle/test/browser/pageRules/script.js`; what an `api.js` serves, by
 `spirit/testicle/test/any/branchRules/script.js`.
+- A file of a sub-folder of `spirit/app/` that is no app, `spirit/app/manager/script.js` (goal/G49.32), taken for an app with no
+  manifest, rather than judged with every app.
