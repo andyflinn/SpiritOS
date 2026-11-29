@@ -25,6 +25,16 @@ const KEEPS = 'spirit/app/zzkeeps';
 const BREAKS = 'spirit/app/zzbreaks';
 plant(KEEPS + '/zzkeeps.json', JSON.stringify({ identity: { icon: 'k', label: 'Keeps' } }));
 plant(BREAKS + '/zzbreaks.json', JSON.stringify({ identity: { icon: 'b', label: 'Breaks' }, kind: 'server' }));
+// Two new-shape app branches (goal/G49.31): script.js declares the verbs; one has a <verb>.json for each, one lacks one.
+const NEW_KEEPS = 'spirit/app/zznewkeeps';
+const NEW_BREAKS = 'spirit/app/zznewbreaks';
+[NEW_KEEPS, NEW_BREAKS].forEach(function (d) {
+  plant(d + '/manifest.json', JSON.stringify({ icon: 'n', label: 'New', intrinsic: false }));
+  plant(d + '/client/script.js', "'use strict';\nmodule.exports = {};\n");
+  plant(d + '/script.js', "'use strict';\nmodule.exports = { verbs: { go: {}, stop: {} } };\n");
+  plant(d + '/go.json', JSON.stringify({ description: 'Go.', request: {} }));
+});
+plant(NEW_KEEPS + '/stop.json', JSON.stringify({ description: 'Stop.', request: {} }));
 const GIT = { made: false };
 try { execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
 
@@ -51,6 +61,13 @@ test.run('a planted app branch whose manifest has no kind or operated keeps the 
 test.run('a planted app branch whose manifest names a kind is red', 0.4, async function () {
   return (await verdict(BREAKS, RULE_TITLE)) === false;
 }, test.limit.quick);
+const VERB_FILES = 'each verb of its script.js has its <verb>.json, each .json a verb but manifest.json, with the same arguments and rules';
+test.run('a new-shape app whose script.js verbs each have their <verb>.json keeps the verb file rule', 0.4, async function () {
+  return (await verdict(NEW_KEEPS, VERB_FILES)) === true;
+}, test.limit.quick);
+test.run('a new-shape app with a verb in its script.js and no <verb>.json is red', 0.4, async function () {
+  return (await verdict(NEW_BREAKS, VERB_FILES)) === false;
+}, test.limit.quick);
 
 // THE BRANCH PART USES THE NODE ITS RUN IS HANDED (goal/G47.1; Andy: "are the tests not ordered in the general test so that all
 // tests requiring a scratch node can use the same one?", then "fix it, with red and code"): handed a list, the runner ran every
@@ -63,7 +80,7 @@ test.run('a planted app branch whose manifest names a kind is red', 0.4, async f
   const http = require('http');
   const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
   const RUNNER = path.join(RUN, 'spirit', 'testicle', 'run', 'node', 'script.js');
-  const SCRIPTS = ['spirit/app/backup/api.js', 'spirit/app/chat/api.js'];
+  const SCRIPTS = ['spirit/app/desk/api.js', 'spirit/app/chat/api.js'];
   const H = { node: null, proxy: null, base: '', reached: 0, out: '', bodies: '' };
   test.after(async function () {
     try { if (H.proxy) H.proxy.close(); } catch (e) { /* closed */ }
@@ -107,10 +124,10 @@ test.run('a planted app branch whose manifest names a kind is red', 0.4, async f
     return up === SCRIPTS.length || false;
   }, test.limit.quick);
   // Each script's own: a run where the first used the handed node and the second booted its own would still have reached it
-  // (cw's review), so each branch must be named in what reached it, backup's calls and chat's. Each named by its id, its
-  // folder in dots, spirit.app.backup (goal/G49.19).
-  test.run('each script uses the node it is handed, so calls naming spirit.app.backup and calls naming spirit.app.chat both reach it', 0.8, function () {
-    const named = ['spirit.app.backup', 'spirit.app.chat'].filter(function (b) { return new RegExp('"' + b.split('.').join('\\.') + '[".]').test(H.bodies); });
+  // (cw's review), so each branch must be named in what reached it, desk's calls and chat's. Each named by its id, its
+  // folder in dots, spirit.app.desk (goal/G49.19).
+  test.run('each script uses the node it is handed, so calls naming spirit.app.desk and calls naming spirit.app.chat both reach it', 0.8, function () {
+    const named = ['spirit.app.desk', 'spirit.app.chat'].filter(function (b) { return new RegExp('"' + b.split('.').join('\\.') + '[".]').test(H.bodies); });
     return named.length === 2 || false;
   }, test.limit.quick);
 }

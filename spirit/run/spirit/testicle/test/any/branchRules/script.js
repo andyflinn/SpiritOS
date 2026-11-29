@@ -201,8 +201,34 @@ if (withApi.length) {
     });
   }, test.limit.quick);
 }
+// THE NEW SHAPE'S VERBS AND THEIR .json FILES MATCH TOO (goal/G49.31; Andy: "is there no general test that asserts that all
+// verbs in <app>/script.js have their corresponding verb.json"): a branch with no api.js whose script.js declares the verbs
+// keeps the same rule, one to one, its arguments the same; its manifest.json is no verb's.
+const withScript = TARGETS.filter(function (b) { return !b.api && has(b.dir + '/script.js'); }).filter(function (b) {
+  try { b.smod = require(path.join(RUN, b.dir, 'script.js')); } catch (e) { b.smod = { threw: true }; }
+  b.sverbs = b.smod && b.smod.verbs && typeof b.smod.verbs === 'object' && !Array.isArray(b.smod.verbs) ? b.smod.verbs : null;
+  return !!b.sverbs || !!b.smod.threw;
+});
+if (withScript.length) {
+  test.run('each verb of its script.js has its <verb>.json, each .json a verb but manifest.json, with the same arguments and rules', 0.4, function () {
+    return overAll(withScript, function (b) {
+      if (!b.sverbs) return false;
+      const verbs = Object.keys(b.sverbs);
+      let files = [];
+      try { files = fs.readdirSync(path.join(RUN, b.dir)).filter(function (f) { return /\.json$/.test(f) && f !== 'manifest.json' && f !== b.name + '.json'; }).map(function (f) { return f.slice(0, -5); }); } catch (e) { return false; }
+      if (files.some(function (f) { return verbs.indexOf(f) === -1; })) return false;
+      return verbs.every(function (v) {
+        let j = null;
+        try { j = JSON.parse(fs.readFileSync(path.join(RUN, b.dir, v + '.json'), 'utf8')); } catch (e) { return false; }
+        if (!j || typeof j !== 'object' || Array.isArray(j)) return false;
+        const sorted = function (o) { const out = {}; Object.keys(o || {}).sort().forEach(function (k) { out[k] = o[k] && typeof o[k] === 'object' ? sorted(o[k]) : o[k]; }); return out; };
+        return JSON.stringify(sorted(j.request || {})) === JSON.stringify(sorted(b.sverbs[v] || {}));
+      });
+    });
+  }, test.limit.quick);
+}
 
-// ── 1a. AN APP BRANCH'S DESCRIPTION ─────────────────────────────────────────────────────────────────────────────────
+// ── 1a. AN APP BRANCH'S DESCRIPTION─────────────────────────────────────────────────────────────────────────────────
 // AGENT.md, an app: "the app family's live at spirit/run/spirit/app/<name>/, each described by its own <name>/<name>.json
 // (goal/G43.2)"; Andy, box: "containing identity:icon and identity:label", and "spirit.app also holds the family's verb,
 // search, so no app may take the name of a verb." (goal/G43.6); ./appServer.md: "<name>.json has no kind or
