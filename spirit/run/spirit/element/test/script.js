@@ -444,6 +444,29 @@ test.after(stopAll);
       await chrome.evaluate('(function () { var c = document.getElementById("faces"); if (window.fs.destroy) window.fs.destroy(); if (c) c.remove(); return true; }())');
     }
   }, test.limit.slow, { why: 'it waits for the tiles to come back' });
+  // A NEW APP'S FACE IS ITS element/script.js (goal/G49.29, box v15: "if the app has <appFolder>/element/script.js, that is the new
+  // shell:mount:true, and the shell will only display a tile for an app if the app has <appFolder>/element/script.js"; the work:
+  // "the shell opens a new app by its element/script.js"): zznewface, its label in its manifest.json, Monitor's main element
+  // placed at its element/script.js, switched on; its tile shows, and a press opens it through that file.
+  const NEW_FACE = 'Zz New Face';
+  test.run('a new app with element/script.js, switched on, shows its tile', 0.2, async function () {
+    if (!W1.up) return false;
+    const dir = path.join(node.root, 'spirit', 'run', 'spirit', 'app', 'zznewface');
+    fs.mkdirSync(path.join(dir, 'element'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🪟', label: NEW_FACE, intrinsic: false }));
+    fs.writeFileSync(path.join(dir, 'element', 'script.js'), fs.readFileSync(path.join(RUN, 'spirit', 'app', 'monitor', 'element.js'), 'utf8').split('spirit/app/monitor/element.js').join('spirit/app/zznewface/element/script.js'));
+    await until(function () { return chrome.evaluate('!!(spirit.app && spirit.app.client && spirit.app.client.rows()["spirit.app.zznewface"])'); }, 15000);
+    await chrome.evaluate('spirit.app.activeApp({ key: "spirit.app.zznewface", active: true })');
+    W1.newTile = await until(function () { return chrome.evaluate('!!' + tileOf(NEW_FACE)); }, 10000);
+    return W1.newTile ? true : false;
+  }, test.limit.long, { why: 'it plants a new app and waits for its tile' });
+  test.run('the new app\'s tile opens it inside, through its element/script.js', 0.2, async function () {
+    if (!W1.newTile) return false;
+    await chrome.evaluate('(function () { var t = ' + tileOf(NEW_FACE) + '; if (t) t.click(); return !!t; }())');
+    const opened = await until(function () { return chrome.evaluate('(function () { var p = ' + inPanel('.app-container-pane') + '; return !!p && /Uptime|waiting/i.test(String(p.innerText)); }())'); }, 10000);
+    await chrome.evaluate('(function () { var c = ' + inPanel('.app-container-close') + '; if (c) c.click(); return !!c; }())');
+    return (opened) ? true : false;
+  }, test.limit.slow, { why: 'it waits for the new app to open in its panel' });
   }
   // ── NO TILE WITHOUT shell.mount, AND A FACE FOR EVERY ONE THAT SAYS IT (goal/G43.20) ──
   // Andy: "all, MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!", and "where is your test that scans the app
