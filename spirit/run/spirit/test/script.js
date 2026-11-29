@@ -497,7 +497,7 @@ const SPARED_STRINGS = {
   branchParts: ['/script.js', '/client/script.js'],
   // nodeLoad's (cw, goal/G49.27): node's own path module, by its name; the one plain require of a tree file, by the run path handed.
   nodeLoad: ['path'],
-  isAppPath: ['', '/', '.json', '/manifest.json', 'spirit/type/object/manifest/script.js', 'function', 'object', '/script.js', '/server/script.js', '/client/script.js', '/element/script.js'],
+  isAppPath: ['', '/', '.json', '/manifest.json', 'spirit/type/object/manifest/script.js', 'function', 'object', '/script.js', '/server/script.js', '/client/script.js', '/element/script.js', '/run/script.js'],
 };
 test.run('the spared path functions hold no path of their own, only separators, prefix, refusals and a folder\'s parts', 0.4, function () {
   return Object.keys(SPARED_STRINGS).every(function (name) {
@@ -2035,23 +2035,45 @@ test.run('a folder holding api.js and data.js, the old shape, is not a branch', 
 test.run('a folder <name> holding <name>.json is an app, the old format', 0.2, function () { return appMark('spirit/app/zz', ['spirit/app/zz/zz.json']) === true || false; }, test.limit.quick);
 test.run('a folder holding a json of another name is not an app', 0.2, function () { return appMark('spirit/app/zz', ['spirit/app/zz/other.json']) === false || false; }, test.limit.quick);
 test.run('a folder holding no json is not an app', 0.2, function () { return appMark('spirit/app/zz', ['spirit/app/zz/zz.js']) === false || false; }, test.limit.quick);
-// A valid manifest: the manifest type's own default (spirit/type/object/manifest/script.js).
+// A NEW APP IS JUDGED BY ITS FOLDERS (goal/G49.29, box v15: "spirit.isAppPath judges a new app by its folders as this box says:
+// element/script.js a face; server/script.js with client/script.js and script.js an app server; run/script.js with script.js and
+// client/script.js and no server/script.js a one-shot job. An old app is still taken by its <name>.json as it is."). Its manifest
+// is the manifest type's own default (spirit/type/object/manifest/script.js), the manifest valid as it is, with no shell or node.
 const MANIFEST_OK = (function () { try { return s.requireScript('spirit/type/object/manifest/script.js').defaultValue(); } catch (e) { return null; } })();
-test.run('a new-style app: a valid manifest.json and the parts it names make an app', 0.2, function () {
-  if (!MANIFEST_OK) return false;
-  const m = JSON.parse(JSON.stringify(MANIFEST_OK));
-  m.node = { mount: true }; m.shell = { mount: true };
-  const files = ['spirit/app/zz/script.js', 'spirit/app/zz/server/script.js', 'spirit/app/zz/client/script.js', 'spirit/app/zz/element/script.js'];
-  return appMark('spirit/app/zz', files, { 'spirit/app/zz/manifest.json': JSON.stringify(m) }) === true || false;
+const Z = 'spirit/app/zz';
+function newApp(parts) { return appMark(Z, parts.map(function (p) { return Z + '/' + p; }), { [Z + '/manifest.json']: JSON.stringify(MANIFEST_OK) }); }
+test.run('a new app with a valid manifest.json and element/script.js, a face, is an app', 0.2, function () {
+  return (!!MANIFEST_OK && newApp(['element/script.js']) === true) || false;
 }, test.limit.quick);
-test.run('a new-style app missing a part its manifest names is not an app', 0.2, function () {
-  if (!MANIFEST_OK) return false;
-  const m = JSON.parse(JSON.stringify(MANIFEST_OK));
-  m.node = { mount: true };
-  return appMark('spirit/app/zz', ['spirit/app/zz/script.js', 'spirit/app/zz/server/script.js'], { 'spirit/app/zz/manifest.json': JSON.stringify(m) }) === false || false;
+test.run('a new app with a valid manifest.json and server/script.js, client/script.js and script.js, an app server, is an app', 0.2, function () {
+  return (!!MANIFEST_OK && newApp(['server/script.js', 'client/script.js', 'script.js']) === true) || false;
 }, test.limit.quick);
-test.run('a manifest.json that is no valid manifest makes no app', 0.2, function () {
-  return appMark('spirit/app/zz', [], { 'spirit/app/zz/manifest.json': '{"not":"a manifest"}' }) === false || false;
+test.run('a new app with a valid manifest.json and run/script.js, script.js and client/script.js, a one-shot job, is an app', 0.2, function () {
+  return (!!MANIFEST_OK && newApp(['run/script.js', 'script.js', 'client/script.js']) === true) || false;
+}, test.limit.quick);
+test.run('a new app with a face and an app server both is an app', 0.2, function () {
+  return (!!MANIFEST_OK && newApp(['element/script.js', 'server/script.js', 'client/script.js', 'script.js']) === true) || false;
+}, test.limit.quick);
+test.run('server/script.js without client/script.js makes no app', 0.2, function () {
+  return (!!MANIFEST_OK && newApp(['server/script.js', 'client/script.js', 'script.js']) === true && newApp(['server/script.js', 'script.js']) === false) || false;
+}, test.limit.quick);
+test.run('server/script.js without script.js makes no app', 0.2, function () {
+  return (!!MANIFEST_OK && newApp(['server/script.js', 'client/script.js', 'script.js']) === true && newApp(['server/script.js', 'client/script.js']) === false) || false;
+}, test.limit.quick);
+test.run('run/script.js without client/script.js makes no app', 0.2, function () {
+  return (!!MANIFEST_OK && newApp(['run/script.js', 'script.js', 'client/script.js']) === true && newApp(['run/script.js', 'script.js']) === false) || false;
+}, test.limit.quick);
+test.run('run/script.js without script.js makes no app', 0.2, function () {
+  return (!!MANIFEST_OK && newApp(['run/script.js', 'script.js', 'client/script.js']) === true && newApp(['run/script.js', 'client/script.js']) === false) || false;
+}, test.limit.quick);
+test.run('run/script.js beside server/script.js makes no app', 0.2, function () {
+  return (!!MANIFEST_OK && newApp(['run/script.js', 'script.js', 'client/script.js']) === true && newApp(['run/script.js', 'script.js', 'client/script.js', 'server/script.js']) === false) || false;
+}, test.limit.quick);
+test.run('a manifest.json that is no valid manifest makes no app, its folders whole', 0.2, function () {
+  return (!!MANIFEST_OK && newApp(['element/script.js']) === true && appMark(Z, [Z + '/element/script.js'], { [Z + '/manifest.json']: '{"not":"a manifest"}' }) === false) || false;
+}, test.limit.quick);
+test.run('an old app is still taken by its <name>.json, a manifest.json beside it or not', 0.2, function () {
+  return (appMark(Z, [Z + '/zz.json']) === true && appMark(Z, [Z + '/zz.json'], { [Z + '/manifest.json']: '{}' }) === true) || false;
 }, test.limit.quick);
 
 // ── A BRANCH ASKED BY ITS FOLDER (goal/G49.27; Andy: "i agree that spirit.requireScript() when requiring a branch, should load
