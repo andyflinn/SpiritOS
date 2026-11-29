@@ -1,29 +1,37 @@
 'use strict';
 // spirit/run/spirit/type/object/manifest/script.js
-// THE TYPE spirit.type.object.manifest (goal/G49.20, box v31: "A new type manifest type checks the actual manifest files in app
-// for validity"): a new-style app's <name>/manifest.json, as JSON.parse makes it. Valid when "at least one of the following is
-// true shell:mount:true|false, node:mount:true|false or node:run:true|false, where node:mount:true and node:run:true are
-// mutually exclusive". What else an app's folder must hold for each (a server, a client, an element) is the file cache's check
-// (spirit.isAppPath), not this type's: a type sees the manifest alone.
-// A type script.js is an object of static functions (goal/G48.4): defaultValue() passes its own check, isValid(v) answers true
-// or throws. The same file on the node and on a page. Its test: ./test/script.js.
-(function () {
+// THE TYPE spirit.type.object.manifest (goal/G49.29, box v15): a new-format app's <appFolder>/manifest.json, as JSON.parse makes it.
+// Andy, the box: "the manifest will be small and flat, without sub-objects"; "three mandatory trunk level fields: icon:
+// spirit.type.string.glyph, label: spirit.type.string.label, intrinsic: spirit.type.boolean"; "remote:spirit.type.boolean (only
+// applies to appservers and is presumed to be true if not specified)"; "spirit.type.object.manifest no longer has a shell member";
+// "no more \"node\" section". So it is valid when it holds exactly those fields, each valid by its own type, and nothing else: a
+// shell or a node member is refused as any field it does not name.
+// WHAT KIND OF APP IT IS, ITS FOLDERS SAY (the box): a face by element/script.js, an app server by server/script.js, a one-shot job
+// by run/script.js; spirit.isAppPath judges those, not this type, which sees the manifest alone.
+// Checked by the spirit object's own argument check against each field's type by its path (spirit.checkArgs), so the field rules
+// live once, in their types. A type script.js is an object of static functions (goal/G48.4): defaultValue() passes its own check,
+// isValid(v) answers true or throws. The same file on the node and on a page. Its test: ./test/script.js.
+(function (root) {
+  var FIELDS = {
+    icon: 'spirit/type/string/glyph/script.js',
+    label: 'spirit/type/string/label/script.js',
+    intrinsic: 'spirit/type/boolean/script.js',
+    remote: 'spirit/type/boolean/script.js?',
+  };
   function no(why) { throw new Error(why); }
-  function isObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
-  function on(block, key) { return isObject(block) && block[key] === true; }
+  function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }
   var T = {
-    defaultValue: function () { return { shell: { mount: true } }; },
-    ruleDescription: function () { return 'an app\'s manifest: an object where shell mount, node mount or node run is true, and node mount and node run are never both true'; },
+    FIELDS: FIELDS,
+    defaultValue: function () { return { icon: '?', label: 'app', intrinsic: false }; },
+    ruleDescription: function () { return 'an app\'s manifest: icon a glyph, label a label, intrinsic a boolean, remote an optional boolean, and nothing else'; },
     isValid: function (v) {
-      if (!isObject(v)) no('a manifest is an object');
-      var shellMount = on(v.shell, 'mount');
-      var nodeMount = on(v.node, 'mount');
-      var nodeRun = on(v.node, 'run');
-      if (!shellMount && !nodeMount && !nodeRun) no('a manifest says shell mount, node mount or node run true');
-      if (nodeMount && nodeRun) no('a manifest says node mount or node run true, never both');
+      if (v === null || typeof v !== 'object' || Array.isArray(v)) no('a manifest is an object');
+      var sp = spiritOf();
+      if (!sp || typeof sp.checkArgs !== 'function') no('a manifest is checked by the spirit object, which is not loaded');
+      var fault = sp.checkArgs('manifest', FIELDS, v);
+      if (fault) no(fault.message);
       return true;
     },
   };
-  // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = T;
-}());
+}(typeof window !== 'undefined' ? window : globalThis));

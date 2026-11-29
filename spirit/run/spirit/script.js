@@ -112,27 +112,27 @@
     return !!dir && branchParts(dir).every(function (q) { return has(q); });
   }
   // AN APP, OF EITHER FORMAT, while apps move one by one (goal/G49.20, box v31; Andy: "the fs-cache needs to support both the old
-  // and the new, so that we can migrate one after the other"). A NEW-STYLE APP, CHECKED FIRST (box v31, "WHAT IS AN APP?"; Andy:
-  // "we check FIRST if an app is the new format, where there can be no <name>/<name>.json"): it holds <name>/manifest.json,
-  // valid by spirit/type/object/manifest/script.js, and no <name>/<name>.json; and, by what its manifest says: node mount true,
-  // <name>/script.js AND <name>/server/script.js AND <name>/client/script.js; node run true, <name>/server/script.js and
-  // <name>/script.js but NO <name>/client/script.js; shell mount true, <name>/element/script.js. AN OLD APP (goal/G49.15, box
-  // v16: "app (<name>/<name>.json)"; Andy, box v31: "an old app is know as old app because it satifies the current checks for
+  // and the new, so that we can migrate one after the other"). A NEW-FORMAT APP (goal/G49.29, box v15): it holds
+  // <appFolder>/manifest.json, valid by spirit/type/object/manifest/script.js (icon, label, intrinsic, remote, nothing else), and
+  // no <name>/<name>.json; what kind of app it is, its folders say (the box): <appFolder>/element/script.js is its face ("the new
+  // shell:mount:true"); a <appFolder>/server/script.js needs <appFolder>/client/script.js AND <appFolder>/script.js ("this is a
+  // spirit.server.app"); a <appFolder>/run/script.js needs <appFolder>/script.js AND <appFolder>/client/script.js, and NO
+  // <appFolder>/server/script.js (a one-shot job, a branch too). A folder that breaks one of those is no app. AN OLD APP (goal/G49.15,
+  // box v16: "app (<name>/<name>.json)"; Andy, box v31: "an old app is know as old app because it satifies the current checks for
   // what-is-an app. after all apps are migrated, this won't matter."): a folder <name> holding <name>/<name>.json, unchecked.
-  // The manifest's type is a node script, read where the fs cache is written.
+  // The manifest's type is read where the fs cache is written, in node.
   function isAppPath(dir, has, read) {
     var d = String(dir || '');
     var name = d.slice(d.lastIndexOf('/') + 1);
     if (!name) return false;
     var old = has(d + '/' + name + '.json');
-    if (old || typeof read !== 'function' || !has(d + '/manifest.json')) return old;
-    var m = null;
-    try { m = JSON.parse(String(read(d + '/manifest.json'))); requireOne('spirit/type/object/manifest/script.js').isValid(m); } catch (e) { return false; }
-    var node = m && m.node && typeof m.node === 'object' ? m.node : {};
-    var shell = m && m.shell && typeof m.shell === 'object' ? m.shell : {};
-    if (node.mount === true && !(has(d + '/script.js') && has(d + '/server/script.js') && has(d + '/client/script.js'))) return false;
-    if (node.run === true && !(has(d + '/server/script.js') && has(d + '/script.js') && !has(d + '/client/script.js'))) return false;
-    if (shell.mount === true && !has(d + '/element/script.js')) return false;
+    if (old || !read || !has(d + '/manifest.json')) return old;
+    try { requireOne('spirit/type/object/manifest/script.js').isValid(JSON.parse(String(read(d + '/manifest.json')))); } catch (e) { return false; }
+    var server = has(d + '/server/script.js');
+    var run = has(d + '/run/script.js');
+    var branch = has(d + '/script.js') && has(d + '/client/script.js');
+    if (server && !branch) return false;
+    if (run && (server || !branch)) return false;
     return true;
   }
 
