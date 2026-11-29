@@ -519,13 +519,14 @@ test.run('each shell-only app\'s test moved with its script: element/test/script
     return isThere(appFile(n, 'element/test/script.js')) && isThere(appFile(n, 'element/test/script.md')) && !isThere(appFile(n, 'test/element.js')) && !isThere(appFile(n, 'test/element.md'));
   }) || false;
 }, test.limit.quick);
-test.run('no file of the tree names a shell-only app\'s old element.js or <app>.json', 0.4, function () {
+// A production file, not a test: a test may name an old path to judge it is gone, as this one does.
+test.run('no production file of the tree names a shell-only app\'s old element.js or <app>.json', 0.4, function () {
   const own = path.relative(RUN, __filename).split(path.sep).join('/');
   let files = [];
   try { files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
   const olds = [];
   SO.forEach(function (n) { olds.push('spirit/app/' + n + '/element.js', 'spirit/app/' + n + '/' + n + '.json'); });
-  return files.filter(function (f) { return /\.(js|json|html|md)$/.test(f) && f !== own && isThere(path.join(RUN, f)); }).every(function (f) {
+  return files.filter(function (f) { return /\.(js|json|html|md)$/.test(f) && f !== own && !/(^|\/)test\//.test(f) && isThere(path.join(RUN, f)); }).every(function (f) {
     let t = ''; try { t = fs.readFileSync(path.join(RUN, f), 'utf8'); } catch (e) { return true; }
     return olds.every(function (o) { return t.indexOf(o) === -1; });
   }) || false;

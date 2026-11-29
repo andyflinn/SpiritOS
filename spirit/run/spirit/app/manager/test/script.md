@@ -61,5 +61,5 @@ contact, file, grants, info, introSpector, job, media, monitor, starter and text
 - no `<app>.json` and no `element.js` are left; its face is `element/script.js`, an element with a create;
 - `spirit.isAppPath` takes it for a new-format app, and `spirit.isBranchPath` not for a branch;
 - its test moved with its script, `test/element.js` and `.md` to `element/test/script.js` and `.md`;
-- no file of the tree names its old `element.js` or `<app>.json`;
+- no production file of the tree names its old `element.js` or `<app>.json` (a test may, to judge it is gone);
 - join keeps its `join.json` and `element.js`.
