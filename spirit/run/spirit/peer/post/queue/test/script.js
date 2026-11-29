@@ -152,18 +152,33 @@ test.run('a backed-off target is eligible again once its wait lapses', 0.2, func
   return (held === null && !!e && e.seq === a) || false;
 }, test.limit.quick);
 
-// ── patience ──
-test.run('patience bounds retrying, never the first attempt: an untried entry never expires', 0.2, function () {
+// ── a post's life (goal/G49.28, box v11) ──
+// The box: "one timeout only, the hash's life cycle limit (today's patience): 256 seconds when none is given"; "the queue holds
+// the life cycle's upper limit for every post, 10 minutes for now; past it the post ends by itself as expired". So an entry
+// expires at its life's end whether it was tried, is on the wire, or never went (patience no longer bounds only retrying).
+test.run('an untried entry given no patience expires at 256 s, and not a millisecond before', 0.2, function () {
   const { q, clock } = planted();
-  q.add({ relayUrl: R1, toKey: 'a' });
-  clock.t += 1e6;
-  return q.expired().length === 0 || false;
+  const a = q.add({ relayUrl: R1, toKey: 'a' });
+  clock.t += 256000 - 1;
+  const before = q.expired().length;
+  clock.t += 1;
+  return (before === 0 && short(q.expired().map(function (x) { return x.seq; })) === short([a])) || false;
 }, test.limit.quick);
-test.run('an entry on the wire never expires', 0.2, function () {
+test.run('an untried entry given a patience past 10 minutes expires at the 10-minute cap, and not before', 0.2, function () {
+  const { q, clock } = planted();
+  const a = q.add({ relayUrl: R1, toKey: 'a', patienceMs: 3600000 });
+  clock.t += 600000 - 1;
+  const before = q.expired().length;
+  clock.t += 1;
+  return (before === 0 && short(q.expired().map(function (x) { return x.seq; })) === short([a])) || false;
+}, test.limit.quick);
+test.run('an entry on the wire expires at its life\'s end', 0.2, function () {
   const { q, clock } = planted();
   const a = q.add({ relayUrl: R1, toKey: 'a', patienceMs: 10 });
-  q.started(a); clock.t += 1000;
-  return q.expired().length === 0 || false;
+  q.started(a); clock.t += 9;
+  const before = q.expired().length;
+  clock.t += 1;
+  return (before === 0 && short(q.expired().map(function (x) { return x.seq; })) === short([a])) || false;
 }, test.limit.quick);
 test.run('a tried entry past its patience is expired; within it, it may retry', 0.2, function () {
   const { q, clock } = planted();
@@ -174,19 +189,23 @@ test.run('a tried entry past its patience is expired; within it, it may retry', 
   const past = [q.expired().map(function (x) { return x.seq; }), q.mayRetry(a)];
   return (within[0] === 0 && within[1] === true && short(past[0]) === short([a]) && past[1] === false) || false;
 }, test.limit.quick);
-test.run('no patience means one attempt and no retry', 0.2, function () {
-  const { q } = planted();
+test.run('given no patience, a tried entry may try again within its 256 s, and not past them', 0.2, function () {
+  const { q, clock } = planted();
   const a = q.add({ relayUrl: R1, toKey: 'a' });
-  return q.mayRetry(a) === false || false;
+  q.started(a); q.stopped(a);
+  const within = q.mayRetry(a);
+  clock.t += 256000;
+  return (within === true && q.mayRetry(a) === false) || false;
 }, test.limit.quick);
 
 // ── when to wake ──
-test.run('nextWakeMs is null when nothing waits on a clock, even behind a busy relay (the busy loop that was)', 0.2, function () {
+// The box: every post has a life, so a held post always waits on a clock, its end; an empty queue waits on none.
+test.run('nextWakeMs is null for an empty queue, and while a post is held it is never null, its life\'s end being a clock', 0.2, function () {
   const { q } = planted();
   const a = q.add({ relayUrl: R1, toKey: 'a' }); q.add({ relayUrl: R1, toKey: 'b' });
   q.started(a);
   const empty = planted().q.nextWakeMs();
-  return (q.nextWakeMs() === null && empty === null) || false;
+  return (empty === null && q.nextWakeMs() === 256000) || false;
 }, test.limit.quick);
 test.run('nextWakeMs is the soonest backoff or patience still ahead', 0.2, function () {
   const { q, clock } = planted();
@@ -224,8 +243,18 @@ test.run('restoreItem keeps the order given, its clock, its attempts, and is nev
   const a = q.restoreItem({ relayUrl: R1, toKey: 'old', at: 5, until: 9999, attempts: 2, bytes: 10, sending: true });
   const b = q.restoreItem({ relayUrl: R1, toKey: 'newer', at: 6, until: 9999 });
   const it = q.find(a);
-  const e = q.eligible();
-  return (a < b && it.at === 5 && it.until === 9999 && it.attempts === 2 && it.sending === false && q.bytes() === 10 && !!e && e.seq === a) || false;
+  return (a < b && it.at === 5 && it.until === 9999 && it.attempts === 2 && it.sending === false && q.bytes() === 10) || false;
+}, test.limit.quick);
+// The box: "after a try that may have arrived, the post waits": a restored entry already tried may have arrived before the
+// restart, so it is parked, never sent again; one never tried goes.
+test.run('a restored entry already tried is never eligible, and one never tried is', 0.2, function () {
+  const { q } = planted();
+  const a = q.restoreItem({ relayUrl: R1, toKey: 'old', at: 5, until: 9999, attempts: 2, bytes: 10 });
+  const b = q.restoreItem({ relayUrl: R2, toKey: 'newer', at: 6, until: 9999 });
+  const first = q.eligible();
+  if (first) q.started(first.seq);
+  const second = q.eligible();
+  return (!!first && first.seq === b && second === null && !!q.find(a)) || false;
 }, test.limit.quick);
 test.run('restorePair brings a backoff back, and pairState reads it', 0.2, function () {
   const { q } = planted();
