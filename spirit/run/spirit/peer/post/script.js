@@ -611,11 +611,28 @@ function createPeerPost(opts) {
     return true;
   }
   // A reply this node sent, answered by the relay: refused, or not.
-  function replyAnswered(relayUrl, res) {
+  function replyAnswered(relayUrl, res, peer, hash, at) {
     if (!res || !(res.status >= 400)) return;
     var said = null;
     try { said = JSON.parse(res.text); } catch (e) { said = null; }
     rejectedBy(relayUrl, res.status, said || {});
+    replyLost(relayUrl, peer, hash, at, { ok: false, status: res.status, error: (said && said.error) || '', code: said && said.code }, typeof res.text === 'string' ? res.text : '');
+  }
+  // A RECEIPT THAT DID NOT GET OUT, ON THE RECORD (goal/G49.29; Andy, 2026-11-29: "promise me a diagnosable error when it's
+  // reply-post to the relay end in an error"): refused by the relay or failed on the way, a traffic row says so, the relay's
+  // code and status, how long after the post's arrival it was sent (ms), and what the relay said (payload).
+  function replyLost(relayUrl, peer, hash, at, answer, said) {
+    note({
+      dir: 'out', kind: 'reply', peer: peer, relay: relayUrl, hash: hash, outcome: 'refused',
+      status: answer.status, code: answer.code || (spiritErrors.classifyAnswer(answer) || {}).code,
+      ms: at ? Date.now() - at : undefined, payload: said || answer.error || undefined,
+    });
+  }
+  function replyFailed(relayUrl, peer, hash, at) {
+    return function (e) {
+      replyLost(relayUrl, peer, hash, at, { ok: false, status: 0, error: String((e && e.message) || e || 'the reply could not be sent') }, '');
+      return null;
+    };
   }
 
   // Whether an outgoing text is a face application, and what it asked for, or null: the relay's own verb by its call,
@@ -633,6 +650,16 @@ function createPeerPost(opts) {
     var slot = waiting[hash];
     if (slot && slot.timer) { clearT(slot.timer); slot.timer = null; }
 
+    // NO RECEIPT WITHIN THE RELAY'S GRANT ENDS THE POST (goal/G49.29; Andy, 2026-11-29: "ok, do it", to "a peer post with no
+    // receipt after the relay's 5 seconds ends right then, as no answer, instead of waiting out its 256 s"): the relay keeps the
+    // way back only that long, so no receipt can come after it, and a post kept open would hold its peer's line (one open post
+    // per peer) for nothing. Failed, why no-answer; never tried again, since it may have arrived.
+    if (slot && answer && answer.stillOpen) {
+      queue.done(seq);
+      settle(hash, Object.assign({}, answer, { code: 'no-answer', error: 'no-answer', detail: answer.error }));
+      pump();
+      return;
+    }
     // MAY HAVE ARRIVED, WITH LIFE LEFT: parked, never tried again; its receipt settles it, or its life ends (expired).
     if (slot && mayHaveArrived(answer) && queue.mayRetry(seq)) {
       queue.park(seq);
@@ -1229,7 +1256,7 @@ function createPeerPost(opts) {
     return request(relayUrl, 'POST', '/spirit', { call: 'spirit.relay.reply', args: {
       from: id.publicKey, hash: hash, text: text, sig: receipt,
     } }).then(function (res) {
-      replyAnswered(relayUrl, res);
+      replyAnswered(relayUrl, res, body.from, hash, ARRIVED.get(body));
       note({
         dir: 'out', kind: 'reply', peer: body.from, relay: relayUrl,
         hash: hash, outcome: 'answered', payload: text,
@@ -1238,7 +1265,7 @@ function createPeerPost(opts) {
       // filed none — saying otherwise would hand a caller a row that is in
       // no list.
       return null;
-    }).catch(function () { return null; });
+    }).catch(replyFailed(relayUrl, body.from, hash, ARRIVED.get(body)));
   }
 
   // ── A REFUSAL THAT IS HEARD (cycle 10, R5) ──────────────────────────
@@ -1260,12 +1287,15 @@ function createPeerPost(opts) {
     var receipt = auth.sign(id.privateKey, auth.receiptMessage(hash, text));
     return request(relayUrl, 'POST', '/spirit', { call: 'spirit.relay.reply', args: {
       from: id.publicKey, hash: hash, text: text, sig: receipt,
-    } }).then(function (res) { replyAnswered(relayUrl, res); return null; }).catch(function () { return null; });
+    } }).then(function (res) { replyAnswered(relayUrl, res, body.from, hash, ARRIVED.get(body)); return null; }).catch(replyFailed(relayUrl, body.from, hash, ARRIVED.get(body)));
   }
 
+  // WHEN EACH POST ARRIVED, for its reply's traffic row should the reply fail (goal/G49.29).
+  var ARRIVED = new WeakMap();
   function onRequest(relayUrl, body) {
     var id = me();
     if (!body || !body.from || !body.sig) return null;
+    ARRIVED.set(body, Date.now());
 
     // The message that VERIFIED, so the minute never had to travel.
     var verified = auth.postSignatureFor(
@@ -1639,7 +1669,7 @@ function createPeerPost(opts) {
         return request(relayUrl, 'POST', '/spirit', { call: 'spirit.relay.reply', args: {
           from: id.publicKey, hash: hash, text: text, sig: receipt,
         } }).then(function (res) {
-          replyAnswered(relayUrl, res);
+          replyAnswered(relayUrl, res, body.from, hash, ARRIVED.get(body));
           if (plain) {
             note({
               dir: 'out', kind: 'reply', peer: body.from, relay: relayUrl,
@@ -1647,7 +1677,7 @@ function createPeerPost(opts) {
             });
           }
           return item;
-        });
+        }, function (e) { replyFailed(relayUrl, body.from, hash, ARRIVED.get(body))(e); return item; });
       })
       .then(function () { return item; })
       .catch(function () { return item; });
