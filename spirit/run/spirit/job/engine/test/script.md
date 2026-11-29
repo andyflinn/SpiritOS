@@ -2,7 +2,8 @@
 
 The node's jobs. Its one test is `./script.js`, every test of `spirit/job/engine/script.js` in it, a section each below. It holds goal/G41.30, the review's RH1: *"jobs.create still spawns any program"*, as goal/G43.20
 rules it: *"jobs.create starts only an app's own script, spirit/app/<name>/<name>.js, of an app whose <name>.json says node
-run true; anything else is refused (another command, another script, an app without node run)."* Raw calls to a scratch
+run true; anything else is refused (another command, another script, an app without node run)."* Since goal/G49.32 (box v7:
+*"the old run kind goes"*, the job engine's start of it with it) it starts no app at all: a cgi app's verb run is its Run. Raw calls to a scratch
 node's door. Each thing asked to run would write a marker of its own, so whether it ran is read from the disk.
 
 ## Requirements
@@ -12,26 +13,27 @@ node's door. Each thing asked to run would write a marker of its own, so whether
 - **This node's executable on a script that is not an app's own is refused, and never runs**: a script outside
   `spirit/app/`, a path climbing out of it, an app whose json does not say `node.run` true, and a second script in a
   node run app's folder (the box: *"A second script in an app folder is therefore never started."*).
-- **An app's own script, its json saying `node.run` true, starts**, by this node's executable and its path; its job is its
-  route, `spirit.app.<name>` (the refusal of a second start while one runs is judged under *A job's id is a route*, below).
-- **Plain `node` with such a script starts**: the word `node` is read as this node's own executable; a page sends it so
-  (the app detail's Run, `spirit/element/search/app/detail/script.js:68`).
+- **An app's own script, its json still saying `node.run` true, is refused `process-not-included`, and never runs** (goal/G49.32):
+  by this node's executable and its path, by plain `node` as the app detail's Run once sent it, and as this node's own
+  `spirit/server/script.js`, then `--app`, then that script.
 
 ## What its test must try to break
 
 - A shell, or code on the node's own executable, run through spirit.job.create.
-- A fix so narrow that an app's own node run script no longer starts.
+- A start of an app of the old run kind let through by any of those three ways.
 
 ## goal/G41.33: a process's console goes to null
 
 The box: *"Console output goes to null by default, at the source, for every process, except node and relay. Only DEBUG turns
-it on. A crash is no exception: the exit code is enough to tell us to fix it, and we debug it by hand."*
+it on. A crash is no exception: the exit code is enough to tell us to fix it, and we debug it by hand."* Since goal/G49.32 the
+processes the node starts are its apps' servers and its cgi apps' runs; each run is launched as every process is, on its app's
+job, so the processes judged here are planted cgi apps, each switched on and run by a call of its verb run.
 
 - **DEBUG off: nothing a process writes to stdout or stderr is in its job's log**, by console or written raw, a crash's
   included.
 - **What is structured stays**: the node's own lines, and a line the process published.
-- **A crash still says its exit code on the job.**
-- **A process that floods its console does not hang**: it ends by its own exit code.
+- **A run that crashes before it answers**: its call is refused, never answered started, and its job says its non-zero exit code.
+- **A run that floods its console with 3 MB as it starts does not hang**: its run still answers started.
 - **DEBUG on: the lines are in the log.**
 
 ## One-shot apps, registered by the node (goal/G43.19, box v16)
@@ -62,11 +64,10 @@ app; `zzMount`, an app without node run) and a script in no app folder. Never a 
 - One job per family (Q1, Q2, the box): the node's own jobs (kind `permanent`) are exactly `spirit`, `spirit.app`,
   `spirit.auth`, `spirit.contact`, `spirit.fs`, each id of at most two parts.
 - A job carries no `type` field.
-- `spirit.job.create` refuses another script, an app's script whose json has no node run, and another command; it starts a run
-  app's own `spirit/app/<name>/<name>.js` under the route `spirit.app.<name>`.
-- A second start while one runs is refused, "already running"; two starts at once: one gets in (pending counts as
-  running).
-- After a run ended, a new run is the same id, running again.
+- `spirit.job.create` refuses another script, an app's script whose json has no node run, and another command; since
+  goal/G49.32 it refuses a run app's own `spirit/app/<name>/<name>.js` too, `process-not-included`, and makes no job of its
+  route. The one job per route a start held is a cgi app's run now, a second refused already-running
+  (`spirit/app/adapter/test/script.js`).
 
 ### Owed, with the reason
 
@@ -78,7 +79,7 @@ app; `zzMount`, an app without node run) and a script in no app folder. Never a 
 
 ### The attacker (rule/27)
 
-- Ten starts of one run app at the same moment: exactly one gets in. Cancelled, its next start takes the same id over.
+- Ten starts of one run app at the same moment: none gets in.
 - Refused, each: the mount app reached through the run app's folder (`../`); a second script in the run app's folder;
   an app whose json says `"run": "true"`, a string; an app script with no json; a link elsewhere to the run app's
   script; the run app's script with a trailing slash; no script at all; the run app's script under `/bin/sh`.

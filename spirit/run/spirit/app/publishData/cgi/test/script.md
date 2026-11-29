@@ -1,6 +1,6 @@
 # publishData, an app of its own
 
-goal/G43.21. Its test is `./publishData.js`: the tree read as it is, and the script run once with no argument from a folder that is no git clone, so it stops before it asks any node anything.
+goal/G43.21. Its test is `./script.js`: the tree read as it is, and the script run once with no argument from a folder that is no git clone, so it stops before it asks any node anything.
 
 Andy: *"spirit/app/publishData/publishData will be fixed to point at the correct files/folders"*, and *"the Andy user on each box will run those scripts when he feels like it, that will take the running of those scripts out of the agents hands. much simpler."*
 
@@ -18,7 +18,7 @@ Andy: *"spirit/app/publishData/publishData will be fixed to point at the correct
 
 ## The noSummary part: spirit/app/publishData/cgi/script.js
 
-goal/G43.22. Its test is the noSummary part of `./publishData.js`: the tree read as it is, comments left out.
+goal/G43.22. Its test is the noSummary part of `./script.js`: the tree read as it is, comments left out.
 
 Andy, the box: *"the apps and plugin system goes."*, *"there will only be goals, items and rules left, plus the verifier stuff can stay for now."*
 
@@ -35,7 +35,7 @@ puts the data into the repo"). Run in a clone with its node up; since goal/G43.2
 detail (*"the Andy user on each box will run those scripts when he feels like it"*), and its commit takes the commit
 check's standing grant for `platform/<platform>/`.
 
-    node publishData.js <port> [--asks N] [--only packets] [--out <dir>]
+    node spirit/run/spirit/app/publishData/cgi/script.js <port> [--asks N] [--only packets] [--out <dir>]
 
 ### Requirements
 
@@ -117,3 +117,12 @@ The box, in Andy's words, judged on what a run writes:
   the following platforms"*, then one bullet per platform folder, `- [<name>](<name>/README.md)`, and nothing else. The
   test plants another platform's folder, published before, and both are listed.
 - A run starts its own lab nodes and a lab relay, so the runs have the long limit.
+
+## Its stub (goal/G49.32)
+
+Since goal/G49.12, `spirit/script.js` fills the one spirit object it finds and sets its `requireScript` and `callOutcome` on it,
+so a stub laid before it is overwritten (the stub had stood unused since). The test's stub is laid once the cgi script has
+required `spirit/script.js`: the testicle family answers `busy` and logs each ask, `spirit/job/processJob/script.js`'s progress is
+logged in order, every other script is the real one. The test state is judged against testicle's figures as they stood just
+before the publish or as they stand now, since the node's testicle may write between the two; a testState.md line's script is the
+one it names first, in backticks.

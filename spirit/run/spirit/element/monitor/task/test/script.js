@@ -13,29 +13,13 @@ const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const FILE = path.join(RUN, 'spirit', 'element', 'monitor', 'task', 'script.js');
-// zztask publishes its progress, as a run process does (goal/G29.14: {job: {state, name, done, total, text}}), and runs on
-// until cancelled; zzfail fails at once; zznorun is no run app.
-const APPS = {
-  zztask: { label: 'Zz Task', icon: '🧪', run: true, script: ["'use strict';", "require('../../script.js');", "spirit.eventStream.publish({ job: { state: 'progress', name: 'zz', done: 1, total: 2, text: 'halfway there' } });", 'setTimeout(function () {}, 60000);', ''] },
-  zzfail: { label: 'Zz Fail', icon: '💥', run: true, script: ["'use strict';", 'setTimeout(function () { process.exit(1); }, 300);', ''] },
-  zznorun: { label: 'Zz No Run', icon: '🚫', run: false, script: ["'use strict';", ''] },
-};
-function plant(run) {
-  Object.keys(APPS).forEach(function (k) {
-    const a = APPS[k];
-    const dir = path.join(run, 'spirit', 'app', k);
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, k + '.json'), JSON.stringify({ identity: { icon: a.icon, label: a.label, intrinsic: false }, mount: { [k + '.js']: true }, shell: { true: false, mount: false, tile: false }, node: { mount: false, run: a.run } }));
-    fs.writeFileSync(path.join(dir, k + '.js'), a.script.join('\n'));
-  });
-  plantNew(run);
-}
-// A NEW CGI APP WITH A VERB run (goal/G49.31, box v9, Andy's Go: "we abandon the one-shot app type. it becomes a normal cgi type
-// app"; "the monitor's task: its Run press calls the app's verb run"; "a run may publish, its job's progress, through the node's
-// door with spirit.eventStream.publish"): its label and icon in its manifest.json, no run/script.js, its cgi/script.js serving run,
-// which publishes as zztask, answers {started} at once and works on.
+// THE TASK IS A CGI APP'S, ITS BUTTON Run ALONE (goal/G49.31, box v9: "the monitor's task: its Run press calls the app's verb run";
+// goal/G49.32, box v7: "the remaining one-shot jobs become cgi apps with a verb run", "the old run kind goes": "the monitor task's
+// old-format reading" goes with it, and with it the old kind's Cancel and Delete). Planted: zznewtask, a cgi app with a verb run,
+// its label and icon in its manifest.json, its cgi/script.js serving run, which publishes its progress, answers {started} at once and
+// works on; zzoldrun, an app of the old node.run kind; zzface, a face-only app of the new format. Only zznewtask is shown.
 const NEW_TASK = { label: 'Zz New Task', icon: '🛰️' };
-function plantNew(run) {
+function plant(run) {
   const dir = path.join(run, 'spirit', 'app', 'zznewtask');
   fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
@@ -49,6 +33,14 @@ function plantNew(run) {
   const state = path.join(run, 'spirit', 'state', 'app', 'zznewtask');
   fs.mkdirSync(state, { recursive: true });
   fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
+  const old = path.join(run, 'spirit', 'app', 'zzoldrun');
+  fs.mkdirSync(old, { recursive: true });
+  fs.writeFileSync(path.join(old, 'zzoldrun.json'), JSON.stringify({ identity: { icon: '🧪', label: 'Zz Old Run', intrinsic: false }, mount: { 'zzoldrun.js': true }, shell: { mount: false, tile: false }, node: { mount: false, run: true } }));
+  fs.writeFileSync(path.join(old, 'zzoldrun.js'), "'use strict';\nsetTimeout(function () {}, 60000);\n");
+  const face = path.join(run, 'spirit', 'app', 'zzface');
+  fs.mkdirSync(path.join(face, 'element'), { recursive: true });
+  fs.writeFileSync(path.join(face, 'manifest.json'), JSON.stringify({ icon: '🚫', label: 'Zz Face', intrinsic: false }));
+  fs.writeFileSync(path.join(face, 'element', 'script.js'), "'use strict';\nmodule.exports = { create: function () { return { destroy: function () {} }; } };\n");
 }
 
 let node, chrome, loaded;
@@ -82,79 +74,47 @@ test.run('it loads through spirit.requireScript', 0.2, async function () {
   return loaded === 'loaded' || false;
 }, test.limit.quick);
 
-// Andy: "rowForm: <app-icon> "<app-name> + <status-message-while-running>" [run|cancel|delete]".
-let shown;
-test.run('for a run app it shows a row form with the app\'s icon, its name, and a Run button', 0.4, async function () {
-  if (loaded !== 'loaded') return false;
-  await mount('zztask');
-  shown = await waitFor('zztask', function (l) { return l.button === 'Run'; });
-  const l = await look('zztask');
-  return !!shown && l.line === 'Zz Task' && l.html.indexOf(APPS.zztask.icon) !== -1 ? true : false;
-}, test.limit.quick);
-test.run('for an app that is no run app it shows nothing', 0.4, async function () {
-  if (loaded !== 'loaded') return false;
-  await mount('zznorun');
-  await mount('zzwhatever');
-  await new Promise(function (r) { setTimeout(r, 1500); });
-  const a = await look('zznorun'), b = await look('zzwhatever');
-  return !a.form && !a.button && a.text === '' && !b.form && !b.button && b.text === '' ? true : false;
-}, test.limit.quick);
-
-// goal/G47.1, Q20: a row form's button is busy from press until the node answers.
-let ran;
-test.run('pressed, Run is busy while the node is asked: disabled, with its turning mark', 0.4, async function () {
-  if (!shown) return false;
-  ran = await press('zztask');
-  return ran.disabled === true && ran.mark === true ? true : false;
-}, test.limit.quick);
-let running;
-test.run('while its job runs, the line shows the name and the text the app published, and the button is Cancel', 0.4, async function () {
-  if (!ran) return false;
-  running = await waitFor('zztask', function (l) { return l.button === 'Cancel' && l.line === 'Zz Task: halfway there'; }, 15000);
-  return running ? true : false;
-}, test.limit.long, { why: 'it waits for the job to publish its text' });
-// spirit/job/engine/script.js: a cancelled run is removed, so Run comes back.
-// goal/G49.23: the job read from the job branch's client, spirit.job.client, never from the store by a short name.
-test.run('Cancel ends its job, and the row offers Run again with the name alone', 0.4, async function () {
-  if (!running) return false;
-  await press('zztask');
-  const back = await waitFor('zztask', function (l) { return l.button === 'Run' && l.line === 'Zz Task'; }, 15000);
-  const gone = await chrome.evaluate('!window.spirit.job.client.job("spirit.app.zztask")');
-  return back && gone === true ? true : false;
-}, test.limit.long, { why: 'it cancels the job and waits for Run to come back' });
-// Andy: "run-apps usually self-delete if they're successful, if they fail, they stay and offer "delete"".
-let failed;
-test.run('a run that fails stays: the line says failed, and the button is Delete', 0.4, async function () {
-  if (loaded !== 'loaded') return false;
-  await mount('zzfail');
-  if (!(await waitFor('zzfail', function (l) { return l.button === 'Run'; }))) return false;
-  await press('zzfail');
-  failed = await waitFor('zzfail', function (l) { return l.button === 'Delete' && l.line === 'Zz Fail: failed'; }, 15000);
-  return failed ? true : false;
-}, test.limit.long, { why: 'it runs an app that fails and waits for Delete' });
-test.run('Delete takes the failed job away, and the row offers Run again', 0.4, async function () {
-  if (!failed) return false;
-  await press('zzfail');
-  const back = await waitFor('zzfail', function (l) { return l.button === 'Run' && l.line === 'Zz Fail'; }, 15000);
-  const gone = await chrome.evaluate('!window.spirit.job.client.job("spirit.app.zzfail")');
-  return back && gone === true ? true : false;
-}, test.limit.long, { why: 'it deletes the job and waits for Run to come back' });
+// Andy: "rowForm: <app-icon> "<app-name> + <status-message-while-running>" [run|cancel|delete]"; since goal/G49.32 the button is Run alone.
 let newShown;
-test.run('for a new cgi app with a verb run it shows a row form with its manifest\'s icon and label, and a Run button', 0.4, async function () {
+test.run('for a cgi app with a verb run it shows a row form with its manifest\'s icon and label, and a Run button', 0.4, async function () {
   if (loaded !== 'loaded') return false;
   await mount('zznewtask');
   newShown = await waitFor('zznewtask', function (l) { return l.button === 'Run'; });
   const l = await look('zznewtask');
   return !!newShown && l.line === NEW_TASK.label && l.html.indexOf(NEW_TASK.icon) !== -1 ? true : false;
 }, test.limit.quick);
-test.run('pressed, Run calls the new cgi app\'s verb run: the line shows the text that run published', 0.4, async function () {
+test.run('for an app of the old node.run kind, a face-only app, or no app at all, it shows nothing', 0.4, async function () {
+  if (loaded !== 'loaded') return false;
+  await mount('zzoldrun');
+  await mount('zzface');
+  await mount('zzwhatever');
+  await new Promise(function (r) { setTimeout(r, 1500); });
+  const seen = [await look('zzoldrun'), await look('zzface'), await look('zzwhatever')];
+  return seen.every(function (l) { return !l.form && !l.button && l.text === ''; }) ? true : false;
+}, test.limit.slow, { why: 'it waits 1.5 s for anything to be drawn' });
+
+// goal/G47.1, Q20: a row form's button is busy from press until the node answers.
+let ran;
+test.run('pressed, Run is busy while the node is asked: disabled, with its turning mark', 0.4, async function () {
   if (!newShown) return false;
-  await press('zznewtask');
-  const on = await waitFor('zznewtask', function (l) { return l.line === NEW_TASK.label + ': new halfway'; }, 15000);
-  return on ? true : false;
+  ran = await press('zznewtask');
+  return ran.disabled === true && ran.mark === true ? true : false;
+}, test.limit.quick);
+let running;
+test.run('pressed, Run calls the cgi app\'s verb run: the line shows the text that run published, and the button stays Run', 0.4, async function () {
+  if (!ran) return false;
+  running = await waitFor('zznewtask', function (l) { return l.line === NEW_TASK.label + ': new halfway' && l.button === 'Run'; }, 15000);
+  return running ? true : false;
 }, test.limit.long, { why: 'it presses Run and waits for the text run published' });
+// goal/G49.31, box v9: "a second run is refused at once"; the task: "a refusal is said below the bubble, the mounter's line".
+test.run('pressed again while that run goes, the node refuses it, and the refusal is said below the bubble', 0.4, async function () {
+  if (!running) return false;
+  await press('zznewtask');
+  const said = await until(function () { return look('zznewtask').then(function (l) { return /already[ -]running/.test(l.text) ? l : null; }); }, 15000);
+  return said ? true : false;
+}, test.limit.long, { why: 'it presses Run during a run and waits for the refusal' });
 test.run('destroyed, it leaves its container empty', 0.2, async function () {
-  if (!shown) return false;
-  const html = await chrome.evaluate('(function () { window.t_zztask.destroy(); return document.getElementById("task-zztask").innerHTML; }())');
+  if (!newShown) return false;
+  const html = await chrome.evaluate('(function () { window.t_zznewtask.destroy(); return document.getElementById("task-zznewtask").innerHTML; }())');
   return html === '' ? true : false;
 }, test.limit.quick);

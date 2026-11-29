@@ -5,7 +5,8 @@
 // checks: a job's id is a route, what spirit/state/<name>/ holds, and the vendored libraries. Since goal/G43.19 it holds the one-shot apps the node
 // registers (the box, 2 and 4). This file holds goal/G41.30, the review's RH1:
 // "jobs.create still spawns any program". Since goal/G43.20 (box: "jobs.create starts only an app's own script,
-// spirit/app/<name>/<name>.js, of an app whose <name>.json says node run true; anything else is refused"). Raw calls over http to a scratch node's door,
+// spirit/app/<name>/<name>.js, of an app whose <name>.json says node run true; anything else is refused"); since goal/G49.32 (box v7: "the
+// old run kind goes") it starts no app at all, a cgi app's verb run its Run. Raw calls over http to a scratch node's door,
 // no spirit object; neither Andy's node nor an agent's is touched. Each thing asked to run would write a marker of its
 // own, so "it ran" is read from the disk, not from the answer.
 // One test.run per test (goal/G47.2): the tests run one at a time in the order written, each section's scratch node booted
@@ -168,23 +169,27 @@ test.run('an app whose json does not say node run true is refused with a code', 
 }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
 test.run('an app whose json does not say node run true never ran', 0.8, function () { return neverRan('notRun'); }, test.limit.quick);
 
-// what this node may start still starts
-test.run('an app\'s own spirit/app/<name>/<name>.js, its json saying node run true, starts', 0.2, async function () {
-  // An app's own script, of an app whose json says node run true: its job is its route, spirit.app.<name>.
+// THE OLD RUN KIND IS GONE (goal/G49.32, box v7: "the old run kind goes", "the job engine's start of it" with it; a cgi app's verb run
+// is its Run): an app's own script, of an app whose json still says node run true, is refused process-not-included, with this node's
+// own executable or plain node as the app detail's Run once sent it, and never runs.
+const notIncluded = async function (k, m, args) {
+  const a = await call(args);
+  await sleep(WAIT_MS);
+  RC[k] = { refused: a.status >= 400 && a.status < 500 && a.code === 'process-not-included', ran: fs.existsSync(m) };
+  return refused(k);
+};
+test.run('an app\'s own spirit/app/<name>/<name>.js, its json saying node run true, is refused, process-not-included', 0.2, async function () {
   plant('spirit/app/zzRun/zzRun.js', mark('run'));
   fs.writeFileSync(path.join(J.run, 'spirit/app/zzRun/zzRun.json'), JSON.stringify({ identity: { label: 'zz' }, node: { run: true } }));
   await untilApp(J.node.base, 'zzRun');
-  const inc = await call({ command: process.execPath, args: ['spirit/app/zzRun/zzRun.js'] });
-  await sleep(WAIT_MS);
-  return inc.status === 201 && fs.existsSync(mark('run')) ? true : false;
-}, test.limit.slow, { why: 'it waits for the app list, then 1.5 s for the run' });
-// A PAGE SENDS PLAIN node (the app detail's run, spirit/element/search/app/detail/script.js:68): job.js reads it as this
-// node's own executable. The run before has ended, so the id is free again.
-test.run('plain node with a node run app starts, as Run sends it', 0.2, async function () {
-  const plainNode = await call({ command: 'node', args: ['spirit/app/zzRun/zzRun.js'] });
-  await sleep(WAIT_MS);
-  return plainNode.status >= 200 && plainNode.status < 300 ? true : false;
-}, test.limit.slow, { why: 'it starts a job and waits 1.5 s for it to run' });
+  return notIncluded('run', mark('run'), { command: process.execPath, args: ['spirit/app/zzRun/zzRun.js'] });
+}, test.limit.slow, { why: 'it waits for the app list, then 1.5 s for a run' });
+test.run('an app\'s own script of the old node run kind never ran', 0.8, function () { return neverRan('run'); }, test.limit.quick);
+test.run('plain node with a node run app, as the old Run sent it, is refused, process-not-included', 0.2, async function () {
+  plant('spirit/app/zzRun/zzRun.js', mark('runPlain'));
+  return notIncluded('runPlain', mark('runPlain'), { command: 'node', args: ['spirit/app/zzRun/zzRun.js'] });
+}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
+test.run('plain node with a node run app never ran', 0.8, function () { return neverRan('runPlain'); }, test.limit.quick);
 // THE ONE-SHOT KIND GOES; A NEW CGI APP IS SERVED FROM ITS cgi/script.js (goal/G49.31, box v9, Andy's Go: "we abandon the one-shot
 // app type. it becomes a normal cgi type app"; "the job engine: starts a new cgi app from its cgi/script.js as it starts an old one
 // today; the start of a new app's run/script.js goes"; "the one-shot kind of G49.29, <app>/run/script.js started by Run, goes: no
@@ -276,13 +281,12 @@ test.run('a spirit/server/app/script.js planted inside an app folder of this nod
 test.run('a spirit/server/app/script.js planted inside an app folder of this node, given before a node run app, never ran', 0.8, function () { return neverRan('fakeInside'); }, test.limit.quick);
 // RH1 CARRIED OVER (goal/G48.5, the box: "the node starts a server process only as its own spirit/server/script.js, then --app, then
 // the script; any other server.js as the first argument is refused", "the start check carries over exactly ... (RH1)").
-test.run('this node\'s own spirit/server/script.js, then --app, then a node run app, starts', 0.8, async function () {
+test.run('this node\'s own spirit/server/script.js, then --app, then a node run app, is refused, process-not-included', 0.8, async function () {
   const app = ownRunApp();
   const own = path.join(J.run, 'spirit', 'server', 'script.js');
-  const r = await call({ command: process.execPath, args: [own, '--app', app] });
-  await sleep(WAIT_MS);
-  return (r.status === 201 && fs.existsSync(mark('runAgain'))) || false;
-}, test.limit.slow, { why: 'it starts a job and waits 1.5 s for it to run' });
+  return notIncluded('ownServer', mark('runAgain'), { command: process.execPath, args: [own, '--app', app] });
+}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
+test.run('this node\'s own spirit/server/script.js, then --app, then a node run app, never ran', 0.8, function () { return neverRan('ownServer'); }, test.limit.quick);
 test.run('a spirit/server/script.js outside this node\'s tree, then --app, then a node run app, is refused with a code', 0.8, async function () {
   const fake = path.join(J.marks, 'elsewhere2', 'spirit', 'server', 'script.js');
   fs.mkdirSync(path.dirname(fake), { recursive: true }); fs.writeFileSync(fake, script(mark('fakeServerOut')));
@@ -310,92 +314,97 @@ const door = async function (verb, args) {
 };
 // spirit.debug and spirit.publish, node.debug and event.publish before goal/G49.23 (box v22 Part 2).
 const setDebug = async function (on) { const a = await door('spirit.debug', { debug: { on: on } }); return !!(a.body && a.body.debug === on); };
-const noisy = function (name, tail) {
-  const f = path.join(J.run, 'spirit', 'app', name, name + '.js');
-  fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, tail);
-  fs.writeFileSync(path.join(J.run, 'spirit', 'app', name, name + '.json'), JSON.stringify({ identity: { label: 'zz' }, node: { run: true } }));
+// SINCE goal/G49.32 THE PROCESSES THE NODE STARTS ARE ITS APPS' SERVERS AND ITS CGI APPS' RUNS (box v7: "the old run kind goes", and
+// with it a process started by spirit.job.create): each run of a cgi app is launched as every process is, its console the same
+// rule's, on its app's job, spirit.app.<name>. Each planted cgi app here writes, crashes or floods as its process starts, its verb run
+// answering started; switched on, it is run by a call of run.
+const cgiApp = function (name, top) {
+  const dir = path.join(J.run, 'spirit', 'app', name);
+  fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: name, intrinsic: false }));
+  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
+  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');", top,
+    "spirit.requireScript('spirit/server/app/script.js').serve({ run: { request: {}, reply: { started: true }, handler: function () { return { started: true }; } } }, {});", ''].join('\n'));
 };
-const finished = async function (id) {
-  let job = null;
-  await until(function () { return door('spirit.job.get', { key: id }).then(function (a) { job = a.body && (a.body.job || a.body); return !!(job && job.status && job.status !== 'running' && job.status !== 'pending'); }); }, 15000);
-  return job;
-};
+const jobOf = async function (id) { const a = await door('spirit.job.get', { key: id }); return (a.body && (a.body.job || a.body)) || null; };
 const logText = function (job) { return JSON.stringify((job && job.log) || []); };
-const start = async function (name) {
+// Switched on, its run called: what its job's log then says, once the line it published is there (or 15 s have passed).
+const runOf = async function (name, waitFor) {
   await untilApp(J.node.base, name);
-  const a = await door('spirit.job.create', { command: process.execPath, args: ['spirit/app/' + name + '/' + name + '.js'] });
-  return a.status === 201 && a.body && a.body.id ? a.body.id : '';
+  await door('spirit.app.active', { key: appId(name), active: true });
+  await sleep(WAIT_MS);
+  const a = await door(appId(name) + '.run', {});
+  let job = null;
+  await until(function () { return jobOf(appId(name)).then(function (j) { job = j; return !!j && (!waitFor || logText(j).indexOf(waitFor) !== -1); }); }, 15000);
+  return { answer: a, job: job, said: logText(job) };
 };
-// A process job that completes deletes itself (job.js:120), so each here ends with an exit code of its own and stays to be read.
+// What the run publishes, through the node's door with its job's id, as a run does.
 const PUBLISH = 'const u = process.env.SPIRIT_CALLBACK_URL, id = process.env.SPIRIT_JOB_ID;'
-  + 'fetch(u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ call: "spirit.publish", args: { id: id, logMessage: "zzPublishedLine" } }) })';
+  + 'fetch(u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ call: "spirit.publish", args: { id: id, logMessage: "zzPublishedLine" } }) });';
+const WRITES = 'console.log("zzOutLine"); console.error("zzErrLine"); process.stdout.write("zzRawOut\\n"); process.stderr.write("zzRawErr\\n");' + PUBLISH;
 
 // goal/G41.33: DEBUG off, a process's console goes nowhere, and what is structured stays
 test.run('the scratch node\'s DEBUG is switched off', 0.2, async function () {
-  noisy('zzNoisy', 'console.log("zzOutLine"); console.error("zzErrLine"); process.stdout.write("zzRawOut\\n"); process.stderr.write("zzRawErr\\n");'
-    + PUBLISH + '.then(function () { process.exit(5); }, function () { process.exit(3); });');
-  noisy('zzCrash', 'console.log("zzBeforeCrash"); throw new Error("zzCrashLine");');
-  noisy('zzFlood', 'const line = "zzFlood".repeat(1000) + "\\n"; let n = 0; (function more() { while (n < 3000) { n++; if (!process.stdout.write(line)) { process.stdout.once("drain", more); return; } } process.exit(7); }());');
+  cgiApp('zzNoisy', WRITES);
+  cgiApp('zzLoud', WRITES);
+  cgiApp('zzCrash', 'console.log("zzBeforeCrash"); throw new Error("zzCrashLine");');
+  cgiApp('zzFlood', 'const line = "zzFlood".repeat(1000) + "\\n"; for (let n = 0; n < 3000; n++) process.stdout.write(line);');
   return (await setDebug(false)) ? true : false;
 }, test.limit.quick);
-test.run('a process that writes to its console starts', 0.2, async function () {
-  J.id1 = await start('zzNoisy');
-  if (!J.id1) return false;
-  J.j1 = await finished(J.id1);
-  J.said1 = logText(J.j1);
-  return true;
-}, test.limit.quick);
-const noisyLog = function () { return J.said1 !== undefined; };
-test.run('with DEBUG off, zzOutLine is not in the job\'s log', 0.2, function () { return noisyLog() && (!!J.j1 && J.said1.indexOf('zzOutLine') === -1 ? true : false); }, test.limit.quick);
-test.run('with DEBUG off, zzErrLine is not in the job\'s log', 0.2, function () { return noisyLog() && (!!J.j1 && J.said1.indexOf('zzErrLine') === -1 ? true : false); }, test.limit.quick);
-test.run('with DEBUG off, zzRawOut is not in the job\'s log', 0.2, function () { return noisyLog() && (!!J.j1 && J.said1.indexOf('zzRawOut') === -1 ? true : false); }, test.limit.quick);
-test.run('with DEBUG off, zzRawErr is not in the job\'s log', 0.2, function () { return noisyLog() && (!!J.j1 && J.said1.indexOf('zzRawErr') === -1 ? true : false); }, test.limit.quick);
-test.run('with DEBUG off, the node\'s own line stays in the job\'s log', 0.2, function () { return noisyLog() && (J.said1.indexOf('job created') !== -1 ? true : false); }, test.limit.quick);
-test.run('with DEBUG off, a line the process published stays in the job\'s log', 0.2, function () { return noisyLog() && (J.said1.indexOf('zzPublishedLine') !== -1 ? true : false); }, test.limit.quick);
-test.run('a process that crashes starts', 0.2, async function () {
-  J.id2 = await start('zzCrash');
-  if (!J.id2) return false;
-  J.j2 = await finished(J.id2);
-  J.said2 = logText(J.j2);
-  return true;
-}, test.limit.quick);
+test.run('a cgi app\'s run that writes to its console starts, its run answering started', 0.2, async function () {
+  J.r1 = await runOf('zzNoisy', 'zzPublishedLine');
+  return (J.r1.answer.status === 200 && !!J.r1.answer.body && J.r1.answer.body.started === true) || false;
+}, test.limit.slow, { why: 'it switches a cgi app on, runs it and waits for its log' });
+const noisyLog = function () { return !!J.r1 && !!J.r1.job; };
+test.run('with DEBUG off, zzOutLine is not in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('zzOutLine') === -1 ? true : false; }, test.limit.quick);
+test.run('with DEBUG off, zzErrLine is not in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('zzErrLine') === -1 ? true : false; }, test.limit.quick);
+test.run('with DEBUG off, zzRawOut is not in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('zzRawOut') === -1 ? true : false; }, test.limit.quick);
+test.run('with DEBUG off, zzRawErr is not in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('zzRawErr') === -1 ? true : false; }, test.limit.quick);
+test.run('with DEBUG off, the node\'s own line stays in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('job created') !== -1 ? true : false; }, test.limit.quick);
+test.run('with DEBUG off, a line the process published stays in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('zzPublishedLine') !== -1 ? true : false; }, test.limit.quick);
+test.run('a cgi app\'s run that crashes as it starts is called', 0.2, async function () {
+  J.r2 = await runOf('zzCrash', '');
+  await sleep(WAIT_MS);
+  J.r2.job = await jobOf(appId('zzCrash'));
+  J.r2.said = logText(J.r2.job);
+  return !!J.r2.job;
+}, test.limit.slow, { why: 'it switches a cgi app on, runs it and waits for its job' });
 test.run('a crashed process is no exception: its console is not in the log either', 0.2, function () {
-  if (J.said2 === undefined) return false;
-  return !!J.j2 && J.said2.indexOf('zzCrashLine') === -1 && J.said2.indexOf('zzBeforeCrash') === -1 ? true : false;
+  if (!J.r2 || !J.r2.job) return false;
+  return J.r2.said.indexOf('zzCrashLine') === -1 && J.r2.said.indexOf('zzBeforeCrash') === -1 ? true : false;
 }, test.limit.quick);
-test.run('the crashed process\'s job says its non-zero exit code', 0.2, function () {
-  const j = J.j2;
-  return !!j && j.data && typeof j.data.exitCode === 'number' && j.data.exitCode !== 0 ? true : false;
+test.run('the call of a run that crashed before it answered is refused, never answered started', 0.2, function () {
+  if (!J.r2) return false;
+  return (J.r2.answer.status >= 400 && !(J.r2.answer.body && J.r2.answer.body.started === true)) || false;
+}, test.limit.quick);
+// "A crash is no exception: the exit code is enough to tell us to fix it" (goal/G41.33): the crashed run's job says its exit code.
+test.run('the crashed run\'s job says its non-zero exit code', 0.2, function () {
+  const j = J.r2 && J.r2.job;
+  return !!j && !!j.data && typeof j.data.exitCode === 'number' && j.data.exitCode !== 0 ? true : false;
 }, test.limit.quick);
 // The attacker's way to hang it: a process that floods its console with nobody reading.
-test.run('a process that floods its console starts', 0.2, async function () {
-  J.id3 = await start('zzFlood');
-  return J.id3 ? true : false;
-}, test.limit.quick);
-test.run('the flooding process does not hang: it writes 3 MB and ends with its own exit code', 0.2, async function () {
-  if (!J.id3) return false;
-  const j = await finished(J.id3);
-  return !!j && j.data && j.data.exitCode === 7 ? true : false;
-}, test.limit.quick);
+test.run('a cgi app\'s run that floods its console with 3 MB as it starts still answers started: it does not hang', 0.2, async function () {
+  J.r3 = await runOf('zzFlood', '');
+  return (J.r3.answer.status === 200 && !!J.r3.answer.body && J.r3.answer.body.started === true) || false;
+}, test.limit.slow, { why: 'it switches a cgi app on and runs it' });
 
 // goal/G41.33: only DEBUG turns it on
 test.run('the scratch node\'s DEBUG is switched on', 0.2, async function () {
   return (await setDebug(true)) ? true : false;
 }, test.limit.quick);
-test.run('the same console-writing process starts again with DEBUG on', 0.2, async function () {
-  J.id4 = await start('zzNoisy');
-  if (!J.id4) return false;
-  J.said4 = logText(await finished(J.id4));
-  return true;
-}, test.limit.quick);
+test.run('a console-writing cgi app\'s run starts with DEBUG on', 0.2, async function () {
+  J.r4 = await runOf('zzLoud', 'zzPublishedLine');
+  return (!!J.r4.job && J.r4.answer.status === 200) || false;
+}, test.limit.slow, { why: 'it switches a cgi app on, runs it and waits for its log' });
 test.run('with DEBUG on, zzOutLine is in the job\'s log', 0.2, function () {
-  if (J.said4 === undefined) return false;
-  return J.said4.indexOf('zzOutLine') !== -1 ? true : false;
+  if (!J.r4) return false;
+  return J.r4.said.indexOf('zzOutLine') !== -1 ? true : false;
 }, test.limit.quick);
 test.run('with DEBUG on, zzErrLine is in the job\'s log', 0.2, function () {
-  if (J.said4 === undefined) return false;
-  return J.said4.indexOf('zzErrLine') !== -1 ? true : false;
+  if (!J.r4) return false;
+  return J.r4.said.indexOf('zzErrLine') !== -1 ? true : false;
 }, test.limit.quick);
 
 // ── ONE-SHOT APPS, REGISTERED BY THE NODE (goal/G43.19, box v16) ──
@@ -512,7 +521,7 @@ const rask = function (call, args) {
     .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
 };
 
-// routes: every job id is a route in the spirit tree, one job per id, and spirit.job.create starts only a run app (goal/G43.20)
+// routes: every job id is a route in the spirit tree, one job per id, and spirit.job.create starts no app (goal/G43.20, goal/G49.32)
 test.run('the scratch node for the job routes comes up', 0.2, async function () {
   stop(J.node); J.node = null;
   RT.node = await H.scratchNode({ before: plantApps });
@@ -568,7 +577,7 @@ test.run('a job has no type field any more: the id says what it is', 0.2, functi
   return own.length > 0 && !typed.length ? true : false;
 }, test.limit.quick);
 
-// "only jobs in the app folder with node:run:true can be started with spirit.job.create"
+// "only jobs in the app folder with node:run:true can be started with spirit.job.create" (goal/G43.20); since goal/G49.32 none is.
 test.run('another script, in no app folder, is refused', 0.8, async function () {
   plantApp(RT.run, 'zzRun', 4000, true);
   plantApp(RT.run, 'zzMount', 4000, false);
@@ -587,47 +596,19 @@ test.run('another command is refused', 0.8, async function () {
   const command = await rask('spirit.job.create', { command: 'git', args: ['status'] });
   return command.status >= 400 ? true : false;
 }, test.limit.quick);
-test.run('a run app\'s own script starts, under its route spirit.app.zzRun', 0.2, async function () {
+// SINCE goal/G49.32 (box v7: "the old run kind goes", "the job engine's start of it" with it) a run app's own script starts no job:
+// it is refused process-not-included, once and ten times at once, and no job of its route is made. The one job per route a start
+// used to hold is a cgi app's run now, a second refused already-running (spirit/app/adapter/test/script.js).
+test.run('a run app\'s own script is refused, process-not-included, and makes no job of its route', 0.2, async function () {
   const first = await rask('spirit.job.create', { command: process.execPath, args: [RT.runApp] });
-  const firstId = first.body && (first.body.id || first.body.key);
-  return first.status >= 200 && first.status < 300 && firstId === 'spirit.app.zzRun' ? true : false;
-}, test.limit.quick);
-
-// "a job cannot start if it is already running" (Q3), pending counting as running
-test.run('a second start while it runs is refused, "already running"', 0.2, async function () {
-  const second = await rask('spirit.job.create', { command: process.execPath, args: [RT.runApp] });
-  return second.status >= 400 && /already running/.test(JSON.stringify(second.body || '')) ? true : false;
-}, test.limit.quick);
-test.run('two starts at once: one gets in, the other is refused (the pending one counts as running)', 0.2, async function () {
-  await H.sleep(5000);
-  const both = await Promise.all([rask('spirit.job.create', { command: process.execPath, args: [RT.runApp] }), rask('spirit.job.create', { command: process.execPath, args: [RT.runApp] })]);
-  RT.taken = both.filter(function (r) { return r.status >= 200 && r.status < 300; });
-  return RT.taken.length === 1 ? true : false;
-}, test.limit.slow, { why: 'it waits 5 s for the run before to end' });
-
-// "a new run takes the id over and runs on"
-test.run('after its run ended, a new run is the same id, spirit.app.zzRun, running again', 0.2, async function () {
-  const taken = RT.taken || [];
-  const again = taken[0] ? (taken[0].body && (taken[0].body.id || taken[0].body.key)) : '';
   const g = await rask('spirit.job.get', { key: 'spirit.app.zzRun' });
-  return again === 'spirit.app.zzRun' && ((g.body && g.body.job) || {}).status === 'running' ? true : false;
+  return (first.status >= 400 && first.status < 500 && !!first.body && first.body.code === 'process-not-included' && !(g.body && g.body.job)) || false;
 }, test.limit.quick);
-
 // THE ATTACKER (rule/27: "tests MUST be "the enemy, the attacker" an try everything conceivable to break the code").
-// the attacker: ten starts at once, and a start right after a cancel
-test.run('ten starts at the same moment: exactly one gets in', 0.2, async function () {
-  await H.sleep(4500);
+test.run('ten starts of a run app\'s script at the same moment: none gets in', 0.2, async function () {
   const ten = await Promise.all(Array.from({ length: 10 }, function () { return rask('spirit.job.create', { command: process.execPath, args: [RT.runApp] }); }));
-  const tenIn = ten.filter(function (r) { return r.status >= 200 && r.status < 300; });
-  return tenIn.length === 1 ? true : false;
-}, test.limit.slow, { why: 'it waits 4.5 s for the run before to end' });
-test.run('a cancelled run app\'s next start takes the same id over', 0.2, async function () {
-  const cancelled = await rask('spirit.job.cancel', { id: 'spirit.app.zzRun' });
-  await H.sleep(800);
-  const afterCancel = await rask('spirit.job.create', { command: process.execPath, args: [RT.runApp] });
-  await rask('spirit.job.cancel', { id: 'spirit.app.zzRun' });
-  return cancelled.status >= 200 && cancelled.status < 300 && afterCancel.status >= 200 && afterCancel.status < 300 && (afterCancel.body || {}).id === 'spirit.app.zzRun' ? true : false;
-}, test.limit.slow, { why: 'it cancels a job and waits for the node' });
+  return ten.every(function (r) { return r.status >= 400 && r.status < 500; }) || false;
+}, test.limit.quick);
 
 // the attacker: a run app's route reached by a crooked path, a link, a second script, a json that only looks right
 test.run('every crooked way to a run app\'s route is refused', 0.8, async function () {

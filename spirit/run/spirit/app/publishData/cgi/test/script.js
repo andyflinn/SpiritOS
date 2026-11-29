@@ -57,11 +57,18 @@ let line, at, want, readme;
 // THE TEST STATE FROM TESTICLE (Andy, the cycle that deletes the desk's verifier: "publish Data uses testicle data."): it
 // reads testicle's testicle.db where testicle keeps it, its state spirit/state/app/testicle/data/, worked out from its own line.
 const TESTICLE_DB = path.join(RUN, 'spirit', 'state', 'app', 'testicle', 'data', 'testicle.db');
+// testicle's current tests and reds, read only, as publishData reads them; null with no testicle.db.
+function testicleCounts() {
+  if (!fs.existsSync(TESTICLE_DB)) return null;
+  const { DatabaseSync } = require('node:sqlite');
+  const db = new DatabaseSync(TESTICLE_DB, { readOnly: true });
+  try { db.exec('PRAGMA busy_timeout = 5000'); return { all: db.prepare('SELECT COUNT(*) n FROM testicle WHERE current = 1').get().n, red: db.prepare('SELECT COUNT(*) n FROM testicle WHERE current = 1 AND verified = 0').get().n }; } finally { db.close(); }
+}
 test.run('publishData reads testicle\'s testicle.db where testicle keeps it, in its state folder spirit/state/app/testicle/data/', 0.2, function () {
   const lines = code(FILE).split('\n').filter(function (l) { return /const\s+\w+\s*=\s*path\.join\(__dirname[^;]*testicle\.db/.test(l); });
   line = (/=\s*([^;]+);/.exec(lines[0] || '') || [])[1];
   at = '';
-  try { at = line ? new Function('path', '__dirname', 'return ' + line)(path, HERE) : ''; } catch (e) { at = ''; }
+  try { at = line ? new Function('path', '__dirname', 'return ' + line)(path, path.dirname(FILE)) : ''; } catch (e) { at = ''; }
   return (path.resolve(String(at)) === TESTICLE_DB && !/verify\.db/.test(code(FILE))) ? true : false;
 }, test.limit.quick);
 test.run('agentReadme.js stands beside publishData.js and loads', 0.2, function () {
@@ -107,26 +114,39 @@ const PLATFORM = process.platform === 'win32' ? 'windows' : (function () { try {
 const SPIRIT = path.join(RUN, 'spirit', 'script.js');
 function git(cwd, args) { const r = spawnSync('git', args, { cwd: cwd, encoding: 'utf8', windowsHide: true }); return { status: r.status, out: String(r.stdout || '').trim() }; }
 
+// THE STUB, LAID ON THE SPIRIT OBJECT ONCE spirit/script.js HAS MADE IT (spirit.js fills the one spirit object it finds and sets its
+// requireScript, callOutcome and the rest on it, goal/G49.12; a stub set before it is overwritten): when publishData's cgi script has
+// required spirit/script.js, its testicle family answers busy and logs each ask, its job's progress is logged in order, and every
+// other script is the real one.
 const STUB = [
   "'use strict';",
   "const fs = require('fs');",
+  "const path = require('path');",
   "const Module = require('module');",
   "const log = function (x) { fs.appendFileSync(process.env.PD_LOG, JSON.stringify(x) + '\\n'); };",
   "const family = { busy: function (a) {",
   "  log({ verb: 'busy', args: a });",
   "  return Promise.resolve({ busy: false });",
   "} };",
-  "globalThis.spirit = {",
-  // goal/G43.32, decided 3: on the node a script comes back at once, by its run-root path; a branch's api.js binds it.
-  "  requireScript: function (p) { if (!/\\/api\\.js$/.test(p)) return require(require('path').join(" + JSON.stringify(RUN) + ", p)); log({ require: p }); return Promise.resolve(family); },",
-  "  callOutcome: function (c) { return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; }, function () { return { status: 0, body: null }; }); },",
-  // Its job, as spirit.js's spirit.processJob: each progress it publishes is logged, in order.
-  "  processJob: { progress: function (done, total, text) { log({ progress: { done: done, total: total, text: String(text) } }); return Promise.resolve(true); } },",
-  "};",
+  "const SPIRIT_JS = path.join(" + JSON.stringify(RUN) + ", 'spirit', 'script.js');",
   "const realLoad = Module._load;",
+  "let laid = false;",
   "Module._load = function (request, parent) {",
-  "  if (/(^|[\\\\/])spirit\\.js$/.test(request) && parent && /publishData\\.js$/.test(parent.filename)) return globalThis.spirit;",
-  "  return realLoad.apply(this, arguments);",
+  "  const got = realLoad.apply(this, arguments);",
+  "  let file = ''; try { file = Module._resolveFilename(request, parent); } catch (e) { file = ''; }",
+  "  if (!laid && file === SPIRIT_JS && parent && /publishData[\\\\/]cgi[\\\\/]script\\.js$/.test(parent.filename) && globalThis.spirit) {",
+  "    laid = true;",
+  "    const s = globalThis.spirit;",
+  "    const real = s.requireScript;",
+  "    s.requireScript = function (p) {",
+  "      if (/\\/api\\.js$/.test(p)) { log({ require: p }); return Promise.resolve(family); }",
+  // Its job, as spirit/job/processJob/script.js: each progress it publishes is logged, in order.
+  "      if (p === 'spirit/job/processJob/script.js') return { progress: function (done, total, text) { log({ progress: { done: done, total: total, text: String(text) } }); return Promise.resolve(true); } };",
+  "      return real.apply(this, arguments);",
+  "    };",
+  "    s.callOutcome = function (c) { return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; }, function () { return { status: 0, body: null }; }); };",
+  "  }",
+  "  return got;",
   "};",
 ].join('\n');
 
@@ -201,7 +221,7 @@ let u, nogit, nolog, OUT, headBefore, r, pg, p, pmd, plat, ts, tsmd, readmeMd, o
 test.run('with no port given or handed by its node, publishData exits 2 with its usage and asks nothing', 0.2, function () {
   if (!WR.ready) return false;
   u = publish(CLONE, []);
-  return (u.status === 2 && /^usage: node publishData.js \[<port of its node>\]/.test(u.err) && u.asks.length === 0) ? true : false;
+  return (u.status === 2 && /^usage: node spirit\/run\/spirit\/app\/publishData\/cgi\/script\.js \[<port of its node>\]/.test(u.err) && u.asks.length === 0) ? true : false;
 }, test.limit.quick);
 test.run('run outside a git clone, publishData exits 1 saying so and asks nothing', 0.2, function () {
   if (!WR.ready) return false;
@@ -219,6 +239,7 @@ test.run('run with --only packets and --out, publishData exits 0 saying it wrote
   if (!WR.ready) return false;
   OUT = path.join(TMP, 'look');
   headBefore = git(CLONE, ['rev-parse', 'HEAD']).out;
+  WR.before = testicleCounts();
   r = publish(CLONE, ['45440', '--only', 'packets', '--out', OUT, '--asks', '3']);
   return (r.status === 0 && r.out.split('\n').pop() === 'publishData: written to ' + OUT) ? true : false;
 }, test.limit.long, { why: 'it runs publishData as a process' });
@@ -280,13 +301,13 @@ test.run('testState.json holds testicle\'s current tests, read only, with no sui
 }, test.limit.quick);
 test.run('testState.json\'s test and red counts match testicle\'s current rows, and every red names its script, suite and test', 0.2, function () {
   if (!ts) return false;
-  if (!fs.existsSync(TESTICLE_DB)) return false;
-  const { DatabaseSync } = require('node:sqlite');
-  const db = new DatabaseSync(TESTICLE_DB, { readOnly: true });
-  let all = 0, red = 0;
-  try { db.exec('PRAGMA busy_timeout = 5000'); all = db.prepare('SELECT COUNT(*) n FROM testicle WHERE current = 1').get().n; red = db.prepare('SELECT COUNT(*) n FROM testicle WHERE current = 1 AND verified = 0').get().n; } finally { db.close(); }
+  const now = testicleCounts();
+  if (!now) return false;
+  // The node's testicle may write between the publish and this read: its figures are testicle's as they stood just before the
+  // publish or as they stand now, and nothing else.
+  const fits = function (c) { return !!c && ts.tests === c.all && ts.red === c.red; };
   const named = (ts.reds || []).every(function (x) { return !!x.script && !!x.suite && !!(x.test || x.title); });
-  return (ts.tests === all && ts.red === red && named) ? true : false;
+  return ((fits(WR.before) || fits(now)) && named) ? true : false;
 }, test.limit.quick);
 test.run('testState.md holds the suites\' table and the reds', 0.2, function () {
   if (!WR.ready) return false;
@@ -475,7 +496,8 @@ test.run('testState.md starts with the ten scripts with the most severe reds, th
   if (!all.length) return false;
   const want = Math.min(10, all.length);
   const top = tsmd.split('\n').slice(1).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, want);
-  const listed = top.map(function (l) { return all.filter(function (b) { return l.indexOf(b.script) !== -1; }).sort(function (a, b) { return b.script.length - a.script.length; })[0] || null; });
+  // Each line names its script first, `<script>`: that one, not another path the line names after it (its worst red's suite).
+  const listed = top.map(function (l) { const m = /`([^`]+)`/.exec(l); return m ? all.filter(function (b) { return b.script === m[1]; })[0] || null : null; });
   if (listed.some(function (b) { return !b; })) return false;
   const ordered = listed.every(function (b, i) { return i === 0 || listed[i - 1].max >= b.max; });
   const unlisted = all.filter(function (b) { return listed.indexOf(b) === -1; });
@@ -491,7 +513,9 @@ test.run('each of those top lines of testState.md names the script, its most sev
   if (!all.length) return false;
   const top = tsmd.split('\n').slice(1).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, Math.min(10, all.length));
   const bad = top.filter(function (l) {
-    const b = all.filter(function (x) { return l.indexOf(x.script) !== -1; }).sort(function (a, c) { return c.script.length - a.script.length; })[0];
+    // Its script is the one it names first, `<script>` (a later path is its worst red's suite).
+    const m = /`([^`]+)`/.exec(l);
+    const b = m ? all.filter(function (x) { return x.script === m[1]; })[0] : null;
     if (!b) return true;
     const rest = l.replace(b.script, '');
     const worst = b.reds.filter(function (x) { return Number(x.severity) === b.max && rest.indexOf(x.suite) !== -1 && rest.indexOf(x.title) !== -1; });
