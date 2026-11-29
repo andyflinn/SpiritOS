@@ -1,12 +1,12 @@
 'use strict';
 
-// spirit/run/spirit/app/backup/test/data.js
-// The tests of spirit/app/backup/data.js, and of no other module (spec: ./data.md). Its own test, owed since the rule "every
+// spirit/run/spirit/app/backup/client/test/script.js
+// The tests of spirit/app/backup/client/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule "every
 // production script has its own test" (goal/G47.1, box v72).
 // What a client knows of the backup (goal/G41.28): the backup server's status, kept as status.get answered it, under the
 // node that served it; its one branch named by this file alone. It runs as a page runs it: in a window of its own beside
 // the real store, spirit.client (spirit/client/script.js), which it writes into. In node it comes with its branch's interface,
-// spirit/app/backup/api.js, the one script that requires it. One test.run per test (goal/G47.2).
+// spirit/app/backup/script.js (goal/G49.31: api.js --> script.js), the one script that requires it. One test.run per test (goal/G47.2).
 
 const fs = require('fs');
 const path = require('path');
@@ -29,21 +29,22 @@ function world() {
   win.spirit = {};
   vm.createContext(win);
   // THE STORE AS THE PAGE'S LOADER HANDS IT BACK (goal/G49.23: no spirit.required), and handed as spirit.requireScript's
-  // answer, at once, to the data.js that asks for it.
+  // answer, at once, to the client that asks for it.
   const D = PAGE_LOAD.runAsPage(SPIRIT_DATA, win);
   PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': D });
   D.homeNode(HOME_KEY);
   PAGE_LOAD.runAsPage(FILE, win);
-  // The family is the app's id (goal/G49.19), its branch at <node>/spirit.app.backup/; its reads at the data.js's path,
-  // spirit.app.backup.data, where the page's loader places it (goal/G49.23: the store hands out no family by name).
-  const B = (((win.spirit || {}).app || {}).backup || {}).data;
+  // The family is the app's id (goal/G49.19), its branch at <node>/spirit.app.backup/; its reads at its client's path,
+  // spirit.app.backup.client, where the page's loader puts a new app's client/script.js (goal/G49.23, box v22 Part 1: "they stand at
+  // <branch path>.client"; goal/G49.31: data.js --> client/script.js).
+  const B = (((win.spirit || {}).app || {}).backup || {}).client;
   return { win: win, D: D, B: B && typeof B.status === 'function' ? B : null };
 }
 const STATUS = { lastCheck: '2026-11-13T09:00:00.000Z', lastCopy: '2026-11-13T08:00:00.000Z', lastError: '' };
 
 const W = {};
 
-test.run('in a window, beside the real store, it stands at its path, spirit.app.backup.data', 0.2, function () {
+test.run('in a window, beside the real store, it stands at its path, spirit.app.backup.client', 0.2, function () {
   try { Object.assign(W, world()); } catch (e) { return false; }
   return !!W.B || false;
 }, test.limit.quick);
@@ -107,11 +108,11 @@ test.run('it translates nothing: a job of the backup on the stream writes nothin
 }, test.limit.quick);
 
 // ── in node, brought by its branch's interface, the one script that requires it ──
-test.run('in node, requiring the interface spirit/app/backup/api.js brings it, and it stands at its path, spirit.app.backup.data', 0.2, async function () {
+test.run('in node, requiring the interface spirit/app/backup/script.js brings it, and it stands at its path, spirit.app.backup.client', 0.2, async function () {
   require(path.join(RUN, 'spirit', 'script.js'));
   const s = globalThis.spirit;
-  try { await Promise.resolve(s.requireScript('spirit/app/backup/api.js')); } catch (e) { return false; }
-  // Its data.js where the loader placed it (goal/G49.23: the store hands out no family by name).
-  const B = s.app && s.app.backup && s.app.backup.data;
+  try { await Promise.resolve(s.requireScript('spirit/app/backup/script.js')); } catch (e) { return false; }
+  // Its client/script.js where the loader placed it (goal/G49.23: the store hands out no family by name).
+  const B = s.app && s.app.backup && s.app.backup.client;
   return (!!B && typeof B.status === 'function' && typeof B.keep === 'function') || false;
 }, test.limit.quick);
