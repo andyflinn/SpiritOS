@@ -1317,6 +1317,10 @@
           if (Number(o.patienceMs) > 0) args.patienceMs = Number(o.patienceMs);
           peerClient.post(args, function (a) { return post('spirit.peer.post', a); }).then(function (res) {
             var b = res && res.body;
+            // ENDED BEFORE ITS 202 WAS READ (goal/G49.28, wsl's stall on his node): the stream closed, or the clock ran, while the post
+            // was being made; a process hears no stream of its own, so the 202 would open a post nobody is left to close, and every
+            // later post to that peer would be refused post-open for the client's 10 minutes. It is closed here.
+            if (done) { if (b && b.hash) peerClient.close(b.hash); return; }
             // The client's own refusal, a post to that peer still open, keeps its code (post-open): nothing was posted.
             if (res && res.status === 409 && b && b.code === 'post-open') { finish({ ok: false, code: 'post-open', error: b.error, hash: b.hash }); return; }
             if (!res || res.status !== 202 || !b || !b.hash) { finish({ ok: false, code: 'not-posted', error: (b && b.error) || ('the node answered ' + (res && res.status)), hash: b && b.hash }); return; }
