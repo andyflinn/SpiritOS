@@ -35,6 +35,7 @@ function scratch() {
   fs.writeFileSync(path.join(dir, NAME + '.json'), JSON.stringify({ identity: { icon: '🐛', label: LABEL, intrinsic: false }, mount: { [NAME + '.js']: true }, shell: { true: false, mount: false, tile: false }, node: { mount: true } }));
   fs.writeFileSync(path.join(dir, NAME + '.js'), "'use strict';\nif (typeof window === 'undefined') {\n  require('../../script.js');\n  require('../../server/app/script.js').serve({ pid: { request: {}, reply: {}, handler: function () { return { pid: process.pid }; } } }, {});\n}\n");
   fs.writeFileSync(path.join(dir, 'api.js'), 'module.exports = { verbs: { pid: {} } };\n');
+  plantNew(run);
   return { root: root, run: run };
 }
 async function call(base, verb, args) {
@@ -57,6 +58,22 @@ async function jobOf(base, module) {
   const found = await call(base, 'spirit.job.search', { q: '' });
   const rows = await Promise.all(((found.body && found.body.items) || []).map(function (i) { return call(base, 'spirit.job.get', { key: i.key }); }));
   return rows.map(function (r) { return r.body && r.body.job; }).filter(function (j) { return !!j && j.kind === 'server' && j.module === module && (j.status === 'running' || j.status === 'pending'); })[0] || null;
+}
+
+// A NEW APP SERVER (goal/G49.29, box v15: "if there is an <appFolder>/server/script.js, then there also must be an
+// <appFolder>/client/script.js AND an <appFolder>/script.js"; the work: "the app elements that read the json themselves (...
+// serverDEBUG)" read a new app's manifest.json and folders too): its label in its manifest.json, its server in server/script.js.
+const NEW_NAME = 'zznewdbg';
+const NEW_LABEL = 'Zz New Debug';
+const NEW_ID = 'spirit.app.' + NEW_NAME;
+function plantNew(run) {
+  const dir = path.join(run, 'spirit', 'app', NEW_NAME);
+  fs.mkdirSync(path.join(dir, 'server'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🐞', label: NEW_LABEL, intrinsic: false }));
+  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { pid: {} } };\n");
+  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(dir, 'server', 'script.js'), "'use strict';\nif (typeof window === 'undefined') {\n  require('../../../script.js');\n  require('../../../server/app/script.js').serve({ pid: { request: {}, reply: {}, handler: function () { return { pid: process.pid }; } } }, {});\n}\n");
 }
 
 // One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
@@ -218,6 +235,15 @@ test.run('with DEBUG switched off elsewhere, the page follows with no reload and
   await call(N.base, ID + '.DEBUG', { on: false });
   return (await until(function () { return view(ID).then(function (v) { return !!v && /turn on DEBUG/i.test(v.text); }); }, 8000)) ? true : false;
 }, test.limit.quick);
+
+test.run('for a new app server, activated and running, the row says turn on DEBUG with its manifest\'s label', 0.2, async function () {
+  if (loaded !== true || !nodeUp()) return false;
+  await until(function () { return call(N.base, 'spirit.app.search', { q: '' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === NEW_ID; }); }); }, 30000);
+  await call(N.base, 'spirit.app.active', { key: NEW_ID, active: true });
+  if (!(await until(function () { return call(N.base, NEW_ID + '.pid').then(function (r) { return r.status === 200; }); }, 30000))) return false;
+  await make(NEW_ID);
+  return (await until(function () { return view(NEW_ID).then(function (v) { return !!v && /turn on DEBUG/i.test(v.text) && v.text.indexOf(NEW_LABEL) !== -1; }); }, 10000)) ? true : false;
+}, test.limit.long, { why: 'it activates a new app server, waits for it to answer, then for the row' });
 
 // the box: "It sits in the appSelector's detail, under the Activate row"
 test.run('the page opens again', 0.2, async function () {
