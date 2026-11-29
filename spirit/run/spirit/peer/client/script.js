@@ -92,7 +92,17 @@
     var k = String(to || '');
     var o = openTo[k];
     if (!o || Date.now() - o.at >= LIFE_MAX_MS) return Promise.resolve();
-    return new Promise(function (resolve) { var off = OUT.watch(k, function (s) { if (s === 'closed') { off(); resolve(); } }); });
+    // KEPT BY THE CLIENT'S OWN CLOCK TOO (wsl's find): an open post whose end is never heard is no longer open at its 10 minutes, so
+    // a wait for it ends then, and the post is let go, told closed to whoever watches.
+    return new Promise(function (resolve) {
+      var timer = null;
+      var off = OUT.watch(k, function (s) { if (s === 'closed') { off(); if (timer) clearTimeout(timer); resolve(); } });
+      timer = setTimeout(function () {
+        if (openTo[k] === o) { delete openTo[k]; tellTo(k, 'closed'); }
+        else { off(); resolve(); }
+      }, Math.max(0, LIFE_MAX_MS - (Date.now() - o.at)));
+      if (timer && typeof timer.unref === 'function') timer.unref();
+    });
   };
   OUT.LIFE_MAX_MS = LIFE_MAX_MS;
   }
