@@ -32,6 +32,7 @@ require('../../script.js');
 // yourself..... it ends up with messy fiascos", "the only thing i'd hard-code protect from is ownership change, and the node has no
 // verbs for that", "they go now"): DEBUG, contact.faceable and the spirit.fs branch, kept from every other node whatever was granted
 // until this item, are granted as any verb is. A member reaches nothing it was not granted; the grant is the protection.
+// ONE EXCEPTION SINCE goal/G49.28, by Andy's word ("it has my word"): the spirit.peer branch, refused to every member in answer().
 
 function refusal(code, error) {
   return { status: 403, body: { ok: false, code: code, error: error } };
@@ -108,6 +109,10 @@ function answer(servers, ask, caller) {
   const grantedVerb = function (app, verb) { return paths.indexOf(app) !== -1 || paths.indexOf(app + '.' + verb) !== -1; };
   let named = 0;
   for (const app of apps) {
+    // THE PEER BRANCH IS ITS OWN NODE'S ALONE (goal/G49.28; Andy: "it makes little sense to allow peerPost to be a remote api, that
+    // would only invide recursion loops"; "it has my word"): a peer calling it is refused, even with a grant. The second
+    // hard-coded refusal, beside ownership change.
+    if (app === 'spirit.peer') return Promise.resolve(refusal('not-granted', 'spirit.peer answers only its own node\'s faces and loopback clients'));
     const verbs = ask[app];
     if (!verbs || typeof verbs !== 'object') return Promise.resolve(refusal('not-granted', String(app) + ' asks nothing grantable'));
     for (const verb of Object.keys(verbs)) {

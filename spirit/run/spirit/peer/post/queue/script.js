@@ -112,6 +112,13 @@ var QUEUE_BYTES_MAX = 4 * 1024 * 1024;
 // thresholds derived from it.
 var BACKGROUND_SHARE = 0.25;
 
+// THE LONGEST ANY POST LIVES (goal/G49.28; Andy: "the queue handles the MAX lifetime of all peerPosts for now, let's say 10
+// minutes, and the post/hash dies automatically"): past it an entry ends as expired, tried or not, whatever its patience.
+var LIFE_MAX_MS = 10 * 60 * 1000;
+// A POST'S LIFE WHEN NONE IS GIVEN (goal/G49.28; Andy: "a 256 second default life cycle for a hash"; the box: "one timeout only, the
+// hash's life cycle limit (today's patience)"): an entry's until is its life's end, tried or not, on the wire or not.
+var LIFE_DEFAULT_MS = 256 * 1000;
+
 var DELIBERATE = 'deliberate';
 var BACKGROUND = 'background';
 var CLASS_RANK = { deliberate: 0, background: 1 };
@@ -150,6 +157,8 @@ function createQueue(opts) {
   var backoffStart = opts.backoffStartMs || BACKOFF_START_MS;
   var bytesMax = opts.maxBytes || QUEUE_BYTES_MAX;
   var backoffMax = opts.backoffMaxMs || BACKOFF_MAX_MS;
+  var lifeMax = opts.lifeMaxMs || LIFE_MAX_MS;
+  var lifeDefault = opts.lifeDefaultMs || LIFE_DEFAULT_MS;
 
   // seq -> entry. Insertion order is sequence order, so a plain object
   // would do; an array is kept because the walk is ordered and small.
@@ -198,12 +207,11 @@ function createQueue(opts) {
       toKey: String(item.toKey || ''),
       kind: CLASS_RANK[item.kind] === undefined ? DELIBERATE : item.kind,
       at: at,
-      // 0 means "one attempt and no retrying", which is what every
-      // existing caller gets: identical to the behaviour before a queue
-      // existed.
-      until: item.patienceMs > 0 ? at + item.patienceMs : at,
+      // Its life's end (goal/G49.28): its patience, 256 s when none is given, at most the 10 minutes.
+      until: at + Math.min(item.patienceMs > 0 ? item.patienceMs : lifeDefault, lifeMax),
       attempts: 0,
       sending: false,
+      parked: false,
       bytes: item.bytes || 0,
       payload: item.payload,
     });
@@ -241,6 +249,9 @@ function createQueue(opts) {
       until: Number(item.until),
       attempts: Number(item.attempts) || 0,
       sending: false,
+      // A TRY THAT WAS MADE MAY HAVE ARRIVED (goal/G49.28, the box: "after a try that may have arrived, the post waits"): a
+      // restored entry already tried is parked, never sent again; it ends as its receipt comes, or as expired.
+      parked: (Number(item.attempts) || 0) > 0,
       bytes: item.bytes || 0,
       payload: item.payload,
     });
@@ -296,7 +307,7 @@ function createQueue(opts) {
     var ready = items.slice().sort(order);
     for (var i = 0; i < ready.length; i += 1) {
       var it = ready[i];
-      if (it.sending) continue;
+      if (it.sending || it.parked) continue;
       if ((inFlight[it.relayUrl] || 0) >= perRelay) continue;
       var until = backedOffUntil[pairKey(it.relayUrl, it.toKey)] || 0;
       if (until > now) continue;
@@ -328,6 +339,17 @@ function createQueue(opts) {
   function done(seq) {
     stopped(seq);
     return drop(seq);
+  }
+
+  // A TRY THAT MAY HAVE ARRIVED (goal/G49.28, the box: "a new try goes only after a refusal that proves nothing was delivered
+  // (peer unreachable, relay busy); after a try that may have arrived, the post waits"): the relay's slot is freed for the
+  // next post, and this entry is never tried again; it waits for its receipt until its life ends (expired).
+  function park(seq) {
+    var it = find(seq);
+    if (!it) return false;
+    stopped(seq);
+    it.parked = true;
+    return true;
   }
 
   // A TARGET WAS BUSY: TRIED AGAIN SOON, ADAPTIVELY (goal/G4.30). The
@@ -378,22 +400,12 @@ function createQueue(opts) {
   // because what to tell the caller is peerPost's business and not this
   // file's.
   //
-  // TWO THINGS ARE NEVER EXPIRED, and both were bugs on the way here.
-  //
-  // An entry ON THE WIRE: its attempt has to finish before the intent can
-  // be called over, or the answer arrives for something already failed.
-  //
-  // An entry that has NEVER BEEN TRIED. The default patience is zero —
-  // one attempt, which is exactly what every caller had before a queue
-  // existed — and with a busy relay such an entry is queued and instantly
-  // past its budget. Expiring it there would fail a post that the old
-  // code would simply have sent, so patience bounds RETRYING and never
-  // the first attempt.
+  // EVERY ENTRY AT ITS LIFE'S END (goal/G49.28, the box: "the queue holds the life cycle's upper limit for every post ... past it
+  // the post ends by itself as expired"): tried or not, on the wire or not; its until is its patience, 256 s when none was given,
+  // never past the 10 minutes. An answer that comes after is a late one, logged as such.
   function expired() {
     var now = nowFn();
-    return items.filter(function (it) {
-      return !it.sending && it.attempts > 0 && it.until <= now;
-    });
+    return items.filter(function (it) { return it.until <= now; });
   }
 
   // Is there budget left for ANOTHER attempt? The first attempt never
@@ -430,18 +442,17 @@ function createQueue(opts) {
       if (soonest === null || when < soonest) soonest = when;
     }
     items.forEach(function (it) {
+      consider(it.until);
       if (it.sending) return;
       consider(backedOffUntil[pairKey(it.relayUrl, it.toKey)] || 0);
-      // Patience only ever expires an entry that has been tried, and one
-      // already past its budget is swept synchronously rather than slept
-      // on — see expired().
-      if (it.attempts > 0) consider(it.until);
     });
     if (soonest === null) return null;
     return Math.max(1, soonest - now);
   }
 
   function size() { return items.length; }
+  // The posts this queue holds for one relay, the count each streamed status carries (goal/G49.28).
+  function countFor(relayUrl) { return items.filter(function (it) { return it.relayUrl === String(relayUrl || ''); }).length; }
   function bytes() { return bytesHeld; }
   function inFlightFor(relayUrl) { return inFlight[relayUrl] || 0; }
   function backoffFor(relayUrl, toKey) {
@@ -460,6 +471,7 @@ function createQueue(opts) {
     started: started,
     stopped: stopped,
     done: done,
+    park: park,
     busy: busy,
     silent: silent,
     reached: reached,
@@ -468,6 +480,7 @@ function createQueue(opts) {
     nextWakeMs: nextWakeMs,
     accepts: accepts,
     size: size,
+    countFor: countFor,
     bytes: bytes,
     inFlightFor: inFlightFor,
     backoffFor: backoffFor,
@@ -481,6 +494,8 @@ module.exports = {
   IN_FLIGHT_PER_RELAY: IN_FLIGHT_PER_RELAY,
   BACKOFF_START_MS: BACKOFF_START_MS,
   BACKOFF_MAX_MS: BACKOFF_MAX_MS,
+  LIFE_MAX_MS: LIFE_MAX_MS,
+  LIFE_DEFAULT_MS: LIFE_DEFAULT_MS,
   DELIBERATE: DELIBERATE,
   BACKGROUND: BACKGROUND,
   QUEUE_BYTES_MAX: QUEUE_BYTES_MAX,

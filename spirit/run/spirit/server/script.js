@@ -726,6 +726,9 @@ const trafficLog = spirit.requireScript('spirit/trafficLog/script.js').createTra
 // arrivals and for the same reason: presenceNode receives, server.js
 // fans out, and neither knows about the other.
 const relayEvents = spirit.requireScript('spirit/peer/arrivals/script.js').createFanOut();
+// EACH PEER POST'S LIFE (goal/G49.28; Andy: "the nodes own faces and loopback clients"): the post's statuses, told by peerRouter's
+// onStatus, go out on the node's own event stream as spirit.peer, to its pages, its processes and its face, never to a peer.
+const peerStatus = spirit.requireScript('spirit/peer/arrivals/script.js').createFanOut();
 
 const arrivals = spirit.requireScript('spirit/peer/arrivals/script.js').createArrivals({
   // A packet that lands while no page is open waits IN THE LOG — a row
@@ -1050,7 +1053,7 @@ const pageStreams = new Set();
 // reconnects with (spirit/server/app/script.js, pushToPages). Set once the app client is (below); none is waited for.
 let pageConnectedTo = null;
 const events = spirit.requireScript('spirit/eventEngine/script.js').createEvents({
-  jobs: jobs, relayEvents: relayEvents, arrivals: arrivals, renames: hub.contactRenames, pageStreams: pageStreams,
+  jobs: jobs, relayEvents: relayEvents, peerStatus: peerStatus, arrivals: arrivals, renames: hub.contactRenames, pageStreams: pageStreams,
   readJsonBody: function (req) { return readJsonBody(req); }, bodyRefused: bodyRefused,
   pageConnected: function () { if (pageConnectedTo) pageConnectedTo(); },
 });
@@ -1602,6 +1605,7 @@ catch (e) {
 
   peerRouter = spirit.requireScript('spirit/peer/post/script.js').createPeerPost({
     rootDir: ROOT_DIR,
+    onStatus: function (ev) { peerStatus.note(ev); },
     onRelayCard: function (url) { relayChanged(url); },
     request: spirit.requireScript('spirit/contact/hub/script.js').relayRequest,
     // THE QUEUE OUTLIVES THE PROCESS (cycle R16). This is the one peerPost

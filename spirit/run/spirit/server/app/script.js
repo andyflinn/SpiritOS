@@ -639,9 +639,9 @@ function withStreamListener(verbs, stream, followed, name) {
 //   always has and to the connected peer id's via peerPosts to ID-family-listener"; "Subscribe and unsubscribe are
 //   verbs of the streamPublisher in js/appServer.js, approved and granted."
 //
-// A server that publishes a stream hands serve() opts.publisher = { bootstrap, waitMs, logMax }: bootstrap(key) -> the
-// rows a full push hands (the server's own best set), how long one delivery may take, and how many published rows its
-// log keeps. It names no subscriber's branch: each subscriber names its own (clientListeners.json, below). serve() then
+// A server that publishes a stream hands serve() opts.publisher = { bootstrap, logMax }: bootstrap(key) -> the
+// rows a full push hands (the server's own best set), and how many published rows its log keeps. A delivery is not timed
+// (goal/G49.28): it ends as its post does. It names no subscriber's branch: each subscriber names its own (clientListeners.json, below). serve() then
 // adds two verbs:
 //   subscribe {family, run?, since?}   the caller's key subscribes as family (its listener), from its position
 //   unsubscribe {}                     the caller's key stops being sent anything
@@ -699,8 +699,8 @@ const log = [];                  // { run, n, row }, oldest first, bounded by pu
 // AN APP'S api.js BY ITS ID (goal/G49.19): spirit.app.desk's is spirit/app/desk/api.js, its folder by spirit.slashedPath.
 function appApiPath(id) { return spirit.slashedPath(String(id)) + '/api.js'; }
 function deliver(key, q, bundle) {
-  // The subscriber's family, bound by the one spirit object under its key (goal/G40.6), with the publisher's own wait.
-  return spirit.requireScript(appApiPath(q.family), key, { waitMs: publisher.waitMs }).then(function (branch) {
+  // The subscriber's family, bound by the one spirit object under its key (goal/G40.6).
+  return spirit.requireScript(appApiPath(q.family), key).then(function (branch) {
     if (!branch || typeof branch.listener !== 'function') return 'away';
     return spirit.callOutcome(branch.listener({ json: JSON.stringify(bundle) })).then(function (r) { return r.status === 200 ? 'taken' : 'away'; });
   }, function () { return 'away'; });
@@ -783,7 +783,7 @@ function withPublisher(verbs, opts) {
   if (!opts || typeof opts !== 'object') return verbs;
   publisher = {
     bootstrap: typeof opts.bootstrap === 'function' ? opts.bootstrap : null,
-    waitMs: Number(opts.waitMs) || 10000, logMax: Number(opts.logMax) > 0 ? Math.floor(Number(opts.logMax)) : LOG_MAX,
+    logMax: Number(opts.logMax) > 0 ? Math.floor(Number(opts.logMax)) : LOG_MAX,
   };
   const all = Object.assign({}, verbs);
   const refusedNoKey = function () { return Object.assign(new Error('not-granted'), { refusal: 'not-granted', extra: { why: 'a subscriber is a peer\'s key' } }); };
@@ -981,7 +981,7 @@ function refreshRemote() {
       let named = null;
       try { named = typeof p.label === 'string' ? JSON.parse(p.label) : null; } catch (e) { named = null; }
       const row = { key: String(p.key), label: String((named && (named.myLabel || named.name || named.publicLabel)) || p.name || '') };
-      return spirit.callOutcome(Promise.resolve(spirit.requireScript(appApiPath(remote.name), row.key, { waitMs: 5000 })).then(function (branch) {
+      return spirit.callOutcome(Promise.resolve(spirit.requireScript(appApiPath(remote.name), row.key)).then(function (branch) {
         if (!branch || typeof branch.remote !== 'function') throw Object.assign(new Error('no remote'), { status: 0 });
         return branch.remote({});
       })).then(function (r) {
@@ -1101,7 +1101,7 @@ function listenToSibling() {
   } else {
     const position = sibling.run ? { branch: remote.name, run: sibling.run, since: sibling.n } : { branch: remote.name };
     asked = spirit.callOutcome(Promise.resolve(spirit.requireScript('spirit/grant/script.js')).then(function (grant) { return grant.add({ key: key, path: remote.name + '.listener' }); })).then(function () {
-      return spirit.callOutcome(Promise.resolve(spirit.requireScript(appApiPath(remote.name), key, { waitMs: 10000 })).then(function (p) {
+      return spirit.callOutcome(Promise.resolve(spirit.requireScript(appApiPath(remote.name), key)).then(function (p) {
         if (!p || typeof p.subscribe !== 'function') throw Object.assign(new Error('the sibling takes no subscribe'), { status: 0 });
         return p.subscribe(position);
       }));
@@ -1158,14 +1158,22 @@ function withRemote(verbs, name) {
 }
 // In client mode: the owner's call goes to the sibling; a peer's is refused, other than the chosen sibling's deliveries.
 // remote and DEBUG stay this server's own. Server mode passes everything on.
+// ONE CALL AT A TIME TO THE SIBLING (goal/G49.28, the box: "the desk in client mode chains its calls to its remote desk, each
+// starting when the one before has ended"): the owner's calls queue here, so the peer client's one open post per peer is never
+// met by a second; none is timed, a delivered post being no failure however late its answer comes.
+let remoteChain = Promise.resolve();
 function gateRemote(verb, args, caller) {
   if (!clientMode() || verb === 'remote' || verb === 'DEBUG') return null;
   const key = String((caller && caller.key) || '');
   if (caller && caller.owner === true) {
-    return spirit.callOutcome(Promise.resolve(spirit.requireScript(appApiPath(remote.name), remote.current, { waitMs: 10000 })).then(function (p) {
-      if (!p || typeof p[verb] !== 'function') throw Object.assign(new Error('the sibling serves no verb ' + verb), { code: 'no-such-verb' });
-      return p[verb](args);
-    })).then(function (r) { return { status: r.status, body: r.body }; });
+    const run = remoteChain.then(function () {
+      return spirit.callOutcome(Promise.resolve(spirit.requireScript(appApiPath(remote.name), remote.current)).then(function (p) {
+        if (!p || typeof p[verb] !== 'function') throw Object.assign(new Error('the sibling serves no verb ' + verb), { code: 'no-such-verb' });
+        return p[verb](args);
+      }));
+    }).then(function (r) { return { status: r.status, body: r.body }; });
+    remoteChain = run.then(function () {}, function () {});
+    return run;
   }
   if (verb === 'listener' && key === remote.current) return null;
   if (key && key === selfKey()) return null;
@@ -1257,7 +1265,7 @@ function serve(verbs, opts) {
     // binding's wait, it answers false, and the caller asks again later.
     return s.follow(k).catch(function () { return false; }).then(function () {
       // The publisher's family, bound by the one spirit object under its key (goal/G40.6), with its own wait.
-      return spirit.callOutcome(spirit.requireScript(appApiPath(fam), k, { waitMs: 10000 }).then(function (p) {
+      return spirit.callOutcome(spirit.requireScript(appApiPath(fam), k).then(function (p) {
         if (!p || typeof p.subscribe !== 'function') return { ok: false };
         return p.subscribe(position);
       }));
@@ -1292,7 +1300,7 @@ function serve(verbs, opts) {
     const st = senders.get(k);
     if (!st || !st.family) return Promise.resolve(null);
     const v = String(verb);
-    return spirit.callOutcome(spirit.requireScript(appApiPath(st.family), k, { waitMs: 10000 }).then(function (p) {
+    return spirit.callOutcome(spirit.requireScript(appApiPath(st.family), k).then(function (p) {
       if (!p || typeof p[v] !== 'function') throw Object.assign(new Error('the sender serves no verb ' + v), { code: 'no-such-verb' });
       return p[v](args || {});
     })).then(function (r) {

@@ -10,7 +10,9 @@
 if (typeof require === 'function') require('../script.js').requireScript('spirit/peer/client/script.js'); else window.spirit.requireScript('spirit/peer/client/script.js');
 module.exports = {
   verbs: {
-    post: { to: 'spirit/type/string/ID/script.js', text: 'spirit/type/string/json/script.js', via: 'spirit/type/string/URL/script.js?', patienceMs: 'spirit/type/number/integer/script.js?', kind: 'spirit/type/string/word/script.js?' },
+    // No via since goal/G49.28 (Andy: "why would a face or loopback client of the local node fucking request a peer post and specify
+    // a fucking route for it?"); it answers 202 { hash } at once, the post's life on the spirit.peer stream.
+    post: { to: 'spirit/type/string/ID/script.js', text: 'spirit/type/string/json/script.js', patienceMs: 'spirit/type/number/integer/script.js?', kind: 'spirit/type/string/word/script.js?' },
     // No via since goal/G40.11: how a key arrived went with acquiredVia; acquiring keeps the row.
     acquire: { publicKey: 'spirit/type/string/IDNew/script.js', publicLabel: 'spirit/type/string/label/script.js?', url: 'spirit/type/string/URL/script.js?' },
   },

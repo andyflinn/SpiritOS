@@ -71,9 +71,8 @@ db.exec(
 // This node's own key, as the node handed it over (--node): a re naming it names a line written here.
 let SELF_KEY = '';
 try { SELF_KEY = String(JSON.parse(arg('--node') || '{}').publicKey || ''); } catch (e) { SELF_KEY = ''; }
-// A peer's answer is waited for as long as the desk's agents wait for theirs; a busy relay is retried by the node.
+// A post lives 60 s, a busy relay retried by the node in it; its answer is waited for as its post ends (goal/G49.28: no timer).
 const PATIENCE_MS = 60000;
-const WAIT_MS = PATIENCE_MS + 30000;
 // THE OWNER IS ANSWERED IN TIME (goal/G4.2, D1): the node gives a server 12 s (appClient.js DOOR_WAIT_MS), so a
 // write answers by 10 s at the latest; a peer still silent then leaves the line pending, and the post goes on.
 const ANSWER_BY_MS = 10000;
@@ -139,7 +138,7 @@ function bodyOf(l) {
 // One post of one line, and what came back: kept, or the peer's refusal (its door's, sealed) kept as proof that
 // contact was attempted (goal/G4.6, Andy: "the writers keeps refusals, they are proof that contact was attempted.").
 function post(to, l) {
-  return spirit.peerPost(to, 'api', bodyOf(l), { waitMs: WAIT_MS, patienceMs: PATIENCE_MS }).then(function (got) {
+  return spirit.peerPost(to, 'api', bodyOf(l), { patienceMs: PATIENCE_MS }).then(function (got) {
     if (got && got.kept === true) markRefused.run('', '', to, l.seq);
     else markRefused.run(String((got && (got.code || got.error)) || 'no-answer'), new Date().toISOString(), to, l.seq);
     publishLine(to, 1, l.seq);

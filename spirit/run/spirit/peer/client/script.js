@@ -3,7 +3,8 @@
 // WHAT A CLIENT KNOWS OF THE peer FAMILY, IN ITS OWN FOLDER (goal/G41.28). Andy: "WSL, make sure you assert that every
 // family in the api tree HAS a clientCacheManager"; its api.js requires it, and no other file does.
 //
-// IT KEEPS NOTHING, AND NAMES NO BRANCH: peer.post carries a packet and peer.acquire files a key, whose row the contact family's manager keeps (spirit.required.spirit.data.contact.data).
+// IT KEEPS NO ROWS, AND NAMES NO BRANCH: peer.post carries a packet and peer.acquire files a key, whose row the contact family's manager keeps (spirit.required.spirit.data.contact.data).
+// What it does keep is each open post's hash, by peer, until its end (goal/G49.28, below).
 // A verb of this family that comes to answer rows a client reads again names its branch here, and its readers ask
 // spirit.required.spirit.data.peer.data for them, as every family's readers do.
 (function family(given, out) {
@@ -12,6 +13,71 @@
   // the loader places it, and filled with what the store made once it has come back.
   var OUT = out || {};
   if (!out && typeof module !== 'undefined' && module) module.exports = OUT;
+  // ── ALL THE TRACKING OF A PEER POST (goal/G49.28, the box: "spirit.peer.client holds all the tracking: a caller keeps the hash it
+  // got and the client follows that hash's rows to its end") ──
+  //   post(args, poster)   asks the node's spirit.peer.post through poster(args), and answers what the node answered: 202 { hash },
+  //                        or its refusal. ONE OPEN POST PER PEER (Andy: "the client refuses to even send a second peerPost to it's
+  //                        own node"): while a post to args.to is open, a second is refused here, 409 { code: 'post-open', hash },
+  //                        naming the post still open, and the node is never asked. Per peer, so a post to each of many goes.
+  //   status(ev)           a spirit.peer event: the hash's status; an end (delivered, failed, expired) closes its post
+  // spirit.peerPost follows its own hash to its end (spirit/script.js) and hands this each status it hears.
+  // THE CLIENT'S OWN CLOCK (the box: "the client also ends a hash by its own clock after the same 10 minutes, so a missed end
+  // never makes it refuse that peer for good"): an open post older than that is no longer open.
+  // On a page it also hears the stream itself (spirit.eventStream's onPeerStatus), so a post begun by any caller closes.
+  // ONCE: on a page this file runs again once the store has loaded, and the tracking it put out stays the one (a post begun on
+  // the first run is ended on it).
+  if (typeof OUT.post !== 'function') {
+  var LIFE_MAX_MS = 10 * 60 * 1000;
+  var openTo = Object.create(null);    // peer key -> { hash, at }
+  var endedEarly = Object.create(null); // hash -> true, an end heard before its 202 was read
+  var endedOrder = [];
+  var hearing = false;
+  function hear() {
+    if (hearing) return;
+    hearing = true;
+    var sp = typeof window !== 'undefined' && window && window.spirit ? window.spirit : null;
+    if (sp && sp.eventStream && typeof sp.eventStream.subscribe === 'function') sp.eventStream.subscribe({ onPeerStatus: status });
+  }
+  function isEnd(ev) { return !!ev && (ev.status === 'delivered' || ev.status === 'failed' || ev.status === 'expired'); }
+  function close(hash) {
+    var open = false;
+    Object.keys(openTo).forEach(function (to) { if (openTo[to].hash === hash) { delete openTo[to]; open = true; } });
+    return open;
+  }
+  function status(ev) {
+    if (!ev || !ev.hash || !isEnd(ev)) return;
+    if (close(ev.hash)) return;
+    // An end before its 202 was read: kept a little, so the post it ends is not held open.
+    endedEarly[ev.hash] = true;
+    endedOrder.push(ev.hash);
+    while (endedOrder.length > 64) delete endedEarly[endedOrder.shift()];
+  }
+  function post(args, poster) {
+    var to = String((args && args.to) || '');
+    var o = openTo[to];
+    if (o && Date.now() - o.at < LIFE_MAX_MS) {
+      return Promise.resolve({ status: 409, body: { ok: false, code: 'post-open', error: 'a post to that peer is still open: ' + (o.hash || 'being made'), hash: o.hash } });
+    }
+    if (o) close(o.hash);
+    openTo[to] = { hash: '', at: Date.now() };
+    hear();
+    return Promise.resolve().then(function () { return poster(args); }).then(function (r) {
+      var b = r && r.body;
+      if (r && r.status === 202 && b && b.hash) {
+        if (endedEarly[b.hash]) { delete openTo[to]; return r; }
+        openTo[to] = { hash: b.hash, at: Date.now() };
+      } else if (openTo[to] && !openTo[to].hash) delete openTo[to];
+      return r;
+    }, function (e) {
+      if (openTo[to] && !openTo[to].hash) delete openTo[to];
+      throw e;
+    });
+  }
+  OUT.post = post;
+  OUT.status = status;
+  OUT.LIFE_MAX_MS = LIFE_MAX_MS;
+  }
+
   // Its reads stand at spirit.required.spirit.data.peer.data as every family's do, and it has none yet.
   var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : given;
   // ON A PAGE, THE DATA SET AS spirit.requireScript HANDS IT BACK (goal/G49.23; goal/G49.9: never read at its place): this file runs

@@ -7,7 +7,7 @@
 //
 // The sources feed it, the subscribers subscribe:
 //   sources       the jobs (every job created, changed or deleted, a server's published object among them), what a
-//                 relay this node owns did, the packets that arrive, the contact renames
+//                 relay this node owns did, the packets that arrive, the contact renames, each peer post's life (spirit.peer)
 //   subscribers   the node's own pages, its own processes (both through spirit.subscribe, a stream), and the owner's
 //                 face (faceHome, in the node, through subscribe below)
 //
@@ -38,6 +38,8 @@ function createEvents(o) {
     o.jobs.events.on('job-updated', onJobUpdated);
     o.jobs.events.on('job-deleted', onJobDeleted);
     const offRelayEvent = o.relayEvents.subscribe(tell('relay-event'));
+    // Each peer post's life (goal/G49.28): { hash, status, try, queue, count, why, text }, kind spirit.peer.
+    const offPeerStatus = o.peerStatus ? o.peerStatus.subscribe(tell('spirit.peer')) : function () {};
     // Written the page's shape, without the envelope a witness is handed, so both readers parse one wire.
     const onPacket = function (message) {
       const plain = Object.assign({}, message);
@@ -54,6 +56,7 @@ function createEvents(o) {
       o.jobs.events.off('job-deleted', onJobDeleted);
       offArrival();
       offRelayEvent();
+      offPeerStatus();
       offContactRename();
     };
   }

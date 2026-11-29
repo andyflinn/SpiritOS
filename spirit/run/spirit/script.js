@@ -1160,6 +1160,8 @@
       tellStream('onDelete', data);
     } else if (kind === 'packet') tellStream('onPacket', data);
     else if (kind === 'relay-event') tellStream('onRelayEvent', data);
+    // A peer post's life (goal/G49.28): { hash, status, try, queue, count, why, text, card }.
+    else if (kind === 'spirit.peer') tellStream('onPeerStatus', data);
     else if (kind === 'contact.rename') tellStream('onContactRename', data);
   }
   // The node's own stream, through the one reader: its events are server-sent, a block each.
@@ -1225,16 +1227,21 @@
     // they ALWAY WORKED"), moved here from the old kernel unchanged in what it does: the node's events subscribed as a server
     // (it is handed no backlog and marks nothing taken), then one post of peer.post, then the answer-post whose re
     // matches that post's hash. The stream opens BEFORE the post, so an answer quicker than the post's own reply is kept.
-    // how: waitMs (30 s by default), patienceMs, kind. Resolves the answer's body; {ok: false, code: 'not-posted'} for a
-    // post the node refused, {ok: false, code: 'no-answer'} after waitMs of silence. It never rejects.
+    // how: patienceMs, kind. Resolves the answer's body; {ok: false, code: 'not-posted'} for a post the node refused or that
+    // failed, {ok: false, code: 'no-answer'} for one that expired, or whose answer never came in the client's 10 minutes. It
+    // never rejects.
+    // NO 30 s WAIT (goal/G49.28, the box: "the spirit object's 30 s wait goes: a post delivered is no failure however late its
+    // answer comes, so nothing calls it one on a timer"): the post's own end comes on the same stream, as spirit.peer; a
+    // delivered post waits for its answer however long it takes, up to the client's own clock (spirit/peer/client/script.js).
+    // ONE OPEN POST PER PEER (the box): asked through the peer client, which refuses a second while one is open.
     // By its run-root path, as this file loads every other part (goal/G43.18: it sits in spirit/ now, beside client/).
     // Loaded at its first use, not while this file loads (goal/G43.32): packet.js takes the spirit object first, so a
     // require of it from here, mid-load, would hand it this file half made.
     var packet = null;
     self.peerPost = function (peer, app, body, how) {
       var o = how && typeof how === 'object' ? how : {};
-      var waitMs = Number(o.waitMs) > 0 ? Number(o.waitMs) : 30000;
       if (!port()) return Promise.resolve({ ok: false, code: 'not-posted', error: 'no node: spirit/state/environment.json names no port' });
+      var peerClient = requireOne('spirit/peer/client/script.js');
       if (!packet) packet = requireOne('spirit/peer/packet/script.js');
       var made = packet.encode(app, body);
       if (!made || !made.ok) return Promise.resolve({ ok: false, code: 'not-posted', error: (made && made.error) || 'the ask could not be encoded' });
@@ -1244,12 +1251,29 @@
         var buf = '';
         var want = '';
         var early = [];
+        var earlyEnds = [];
         return new Promise(function (resolve) {
-          var timer = setTimeout(function () { finish({ ok: false, code: 'no-answer', error: 'no answer within ' + waitMs + ' ms' }); }, waitMs);
+          // The client's own clock, never the node's (the box: "the client also ends a hash by its own clock after the same 10
+          // minutes"): the one timer left, long past any post's life.
+          var timer = setTimeout(function () { finish({ ok: false, code: 'no-answer', error: 'no answer within the client\'s ' + (peerClient.LIFE_MAX_MS / 60000) + ' minutes' }); }, peerClient.LIFE_MAX_MS);
+          var done = false;
           function finish(v) {
+            if (done) return;
+            done = true;
             clearTimeout(timer);
             reader.cancel().catch(function () { /* stream gone */ });
             resolve(v);
+          }
+          // A post's end: failed is not posted, expired no answer; delivered waits on for the answer-post.
+          function ended(ev) {
+            if (ev.status === 'failed') finish({ ok: false, code: 'not-posted', error: ev.why || 'the post failed', hash: ev.hash });
+            else if (ev.status === 'expired') finish({ ok: false, code: 'no-answer', error: 'the post expired', hash: ev.hash });
+          }
+          function status(ev) {
+            if (!ev || !ev.hash) return;
+            peerClient.status(ev);
+            if (!want) { earlyEnds.push(ev); return; }
+            if (ev.hash === want) ended(ev);
           }
           function take(msg) {
             if (msg.from !== peer) return;
@@ -1267,9 +1291,9 @@
               while ((i = buf.indexOf('\n\n')) !== -1) {
                 var block = buf.slice(0, i); buf = buf.slice(i + 2);
                 var ev = /event: (.*)/.exec(block); var da = /data: (.*)/.exec(block);
-                if (!ev || ev[1] !== 'packet' || !da) continue;
+                if (!ev || !da || (ev[1] !== 'packet' && ev[1] !== 'spirit.peer')) continue;
                 var msg; try { msg = JSON.parse(da[1]); } catch (e) { continue; }
-                take(msg);
+                if (ev[1] === 'spirit.peer') status(msg); else take(msg);
               }
               pump();
             }, function (e) { finish({ ok: false, code: 'no-answer', error: 'the node stream: ' + ((e && e.message) || e) }); });
@@ -1279,12 +1303,13 @@
           if (o.kind) args.kind = o.kind;
           // PATIENCE RIDES TOO (goal/G2.6): the node holds a busy post and retries it with backoff for this long.
           if (Number(o.patienceMs) > 0) args.patienceMs = Number(o.patienceMs);
-          post('spirit.peer.post', args).then(function (res) {
-            var b = res.body;
-            if (res.status !== 200 || !b || b.ok !== true || !b.hash) { finish({ ok: false, code: 'not-posted', error: (b && b.error) || ('the node answered ' + res.status) }); return; }
+          peerClient.post(args, function (a) { return post('spirit.peer.post', a); }).then(function (res) {
+            var b = res && res.body;
+            if (!res || res.status !== 202 || !b || !b.hash) { finish({ ok: false, code: 'not-posted', error: (b && b.error) || ('the node answered ' + (res && res.status)), hash: b && b.hash }); return; }
             want = b.hash;
             var hit = early.filter(function (g) { return g.re === want; })[0];
-            if (hit) finish(hit.body);
+            if (hit) { finish(hit.body); return; }
+            earlyEnds.filter(function (ev) { return ev.hash === want; }).forEach(ended);
           }, function (e) { finish({ ok: false, code: 'not-posted', error: (e && e.message) || String(e) }); });
         });
       }, function (e) {
@@ -1307,8 +1332,12 @@
   // It resolves what a process's peerPost resolves, the answer's body decoded, {ok: false, code, error} for a post that did
   // not get through; never rejects. how.answer true resolves the node's whole answer read as a page needs it instead,
   // { ok, status, body, card, from, error }: card is the node's VERIFIED card of the peer (spirit/peer/post/script.js, answer.card), ok
-  // only when it reached and the peer did not refuse. A page hears no answer-post: the node's own peerPost waits on the
-  // node's server stream, which a page does not hold, so peer.post's reply is the answer.
+  // only when it reached and the peer did not refuse. A page hears no answer-post: what it reads is the receipt.
+  // THE RECEIPT COMES ON THE STREAM (goal/G49.28): spirit.peer.post answers 202 { hash } at once, and the peer client follows that
+  // hash's statuses on the page's stream to its end; delivered carries the receipt's text, and a card ask's verified card.
+  // A RECEIPT WITH NO TEXT IS NO ANSWER YET (the box: "an app's answer keeps arriving as it does today, its own post"): then the
+  // answer is the answer-post from that peer whose re names the hash, on the same stream; it is waited for as long as it takes,
+  // up to the client's own clock.
   // spirit.startPage() runs once the page can reach its node (the face shell after its link is up; index.html at load). It asks
   // no api (goal/G43.27, Q1): spirit.readyPromise answers the instance, on which any branch named stands, bound when first called.
   self.peerPost = function (peer, app, body, how) {
@@ -1321,17 +1350,75 @@
       var made = P.encode(app, body);
       if (!made || !made.ok) return whole ? { ok: false, body: null, card: null, from: '', error: (made && made.error) || 'the ask could not be encoded' }
         : { ok: false, code: 'not-posted', error: (made && made.error) || 'the ask could not be encoded' };
-      return post('spirit.peer.post', { to: String(peer), text: made.text }).then(function (r) {
-        var said = (r && r.body) || {};
-        var text = typeof said.text === 'string' ? said.text : '';
-        var decoded = text ? P.decode(text) : null;
-        var got = decoded ? decoded.body : null;
-        if (whole) {
-          var yes = !got || got.ok === undefined || !!got.ok;
-          return { ok: r.status === 200 && !!said.ok && yes, status: r.status, body: got, card: said.card || null, from: said.from || '', error: said.error || '' };
+      return Promise.resolve(requireOne('spirit/peer/client/script.js')).then(function (peerClient) {
+        // The answer-post, heard from before the post goes, so one quicker than the post's own answer is kept.
+        var want = '';
+        var early = [];
+        var earlyEnds = [];
+        var answered = null;
+        var answer = new Promise(function (resolve) { answered = resolve; });
+        var endedWith = null;
+        var ended = new Promise(function (resolve) { endedWith = resolve; });
+        var isEnd = function (ev) { return ev.status === 'delivered' || ev.status === 'failed' || ev.status === 'expired'; };
+        var off = self.eventStream.subscribe({
+          onPacket: function (m) {
+            if (!m || String(m.fromKey || m.from || '') !== String(peer)) return;
+            var g = null;
+            try { g = P.decode(m.text); } catch (e) { g = null; }
+            if (!g || !g.re) return;
+            if (!want) { early.push(g); return; }
+            if (g.re === want) answered(g);
+          },
+          // The post's own life, followed here; the peer client hears each status too, for its open post per peer.
+          onPeerStatus: function (ev) {
+            if (!ev || !ev.hash || !isEnd(ev)) return;
+            if (!want) { earlyEnds.push(ev); return; }
+            if (ev.hash === want) endedWith(ev);
+          },
+        });
+        // A timer the page may not let go of early is let go of here, and never holds a process open.
+        function unclock(x) { if (typeof clearTimeout === 'function') clearTimeout(x); }
+        function clocked(x) { if (x && typeof x.unref === 'function') x.unref(); return x; }
+        function done(v) { try { off(); } catch (e) { /* gone */ } return v; }
+        function refused(status, code, why) {
+          return done(whole ? { ok: false, status: status, body: null, card: null, from: '', error: why } : { ok: false, code: code, error: why });
         }
-        if (r.status !== 200 || !said.ok) return { ok: false, code: 'not-posted', error: said.error || ('spirit.peer.post answered ' + r.status) };
-        return got;
+        function reached(got, card) {
+          if (whole) {
+            var yes = !got || got.ok === undefined || !!got.ok;
+            return done({ ok: yes, status: 200, body: got, card: card || null, from: String(peer), error: '' });
+          }
+          return done(got);
+        }
+        return peerClient.post({ to: String(peer), text: made.text }, function (a) { return post('spirit.peer.post', a); }).then(function (r) {
+          var said = (r && r.body) || {};
+          if (!r || r.status !== 202 || !said.hash) return refused(r ? r.status : 0, 'not-posted', said.error || ('spirit.peer.post answered ' + (r && r.status)));
+          want = said.hash;
+          var hit = early.filter(function (g) { return g.re === want; })[0];
+          if (hit) answered(hit);
+          earlyEnds.filter(function (ev) { return ev.hash === want; }).forEach(function (ev) { endedWith(ev); });
+          // The client's own clock bounds the wait for an end that never comes.
+          var noEnd = null;
+          var lost = new Promise(function (resolve) { noEnd = clocked(setTimeout(function () { resolve(null); }, peerClient.LIFE_MAX_MS)); });
+          return Promise.race([ended, lost]).then(function (ev) {
+            unclock(noEnd);
+            if (!ev || ev.status !== 'delivered') {
+              var lost = (ev && (ev.why || ev.status)) || 'no end came';
+              return refused(ev && ev.status === 'expired' ? 504 : 502, ev && ev.status === 'expired' ? 'no-answer' : 'not-posted', lost);
+            }
+            var text = typeof ev.text === 'string' ? ev.text : '';
+            var decoded = text ? P.decode(text) : null;
+            if (text) return reached(decoded ? decoded.body : null, ev.card);
+            // Delivered, its answer its own post: waited for up to the client's own clock.
+            var clock = null;
+            var late = new Promise(function (resolve) { clock = clocked(setTimeout(function () { resolve(null); }, peerClient.LIFE_MAX_MS)); });
+            return Promise.race([answer, late]).then(function (g) {
+              unclock(clock);
+              if (!g) return refused(504, 'no-answer', 'no answer within the client\'s ' + (peerClient.LIFE_MAX_MS / 60000) + ' minutes');
+              return reached(g.body, ev.card);
+            });
+          });
+        });
       });
     }, function (e) {
       return whole ? { ok: false, body: null, card: null, from: '', error: String((e && e.message) || e) } : { ok: false, code: 'not-posted', error: String((e && e.message) || e) };

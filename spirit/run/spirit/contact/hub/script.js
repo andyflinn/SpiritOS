@@ -923,7 +923,9 @@ function createHub(rootDir) {
       // could not reach it without re-deciding — and a second opinion about
       // reachability is what serverSurface.js:848 refuses. Same presence, same
       // `via` rule, decided in one place.
-      var route = chooseRoute(router, to, (body && body.via));
+      // NO via (goal/G49.28; Andy: "why would a face or loopback client of the local node fucking request a peer post and specify a
+      // fucking route for it?"): the node picks the route itself.
+      var route = chooseRoute(router, to, '');
       if (route.unreachable) {
         // Truthfully, and at once. Presence is what makes this answerable
         // rather than a guess — and it is why that arc had to come first.
@@ -941,8 +943,9 @@ function createHub(rootDir) {
       // or the patience is spent; an unreachable one still fails at once
       // (peerPost's own rule). Capped here, because the queue is in memory
       // and a page must not park a post for days.
+      // THE POST'S LIFE (goal/G49.28): given, at most the 10 minutes; not given, the queue's 256 seconds.
       var patience = Number(body && body.patienceMs);
-      var how = patience > 0 ? { patienceMs: Math.min(Math.floor(patience), PATIENCE_MAX_MS) } : undefined;
+      var how = patience > 0 ? { patienceMs: Math.min(Math.floor(patience), PATIENCE_MAX_MS) } : {};
       // ── THE NO-RUSH WORD (fileTransfer goal/G1.3) ─────────────────
       //
       //   Andy, on the scheme in G1.2: "agreed. scheme approved." and
@@ -962,6 +965,15 @@ function createHub(rootDir) {
       }
       const asked = relayAsked(text);
       if (asked) { text = asked.text; how = Object.assign({}, how, { call: asked.call }); }
+      // ANSWERED AT ONCE WITH THE POST'S HASH (goal/G49.28, the box: "spirit.peer.post answers at once with the wire hash of the
+      // post's first try: the post's name to its end"): 202 { hash } as the post is accepted; its life goes on the spirit.peer stream.
+      // A post the node does not make (no cipher key, too big, the queue full) is refused as before, with no hash.
+      var accepted = false;
+      how.onAccepted = function (hash) {
+        accepted = true;
+        res.writeHead(202, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ hash: hash }));
+      };
       return sendPacket(router, route.relayUrl, to, text, how).then(function (answer) {
         learnPresence(rootDir, to, answer);
         // DELIVERED MEANS THERE (goal/G2.9): an answer that crossed the wire is the relay carrying that peer now,
@@ -970,6 +982,7 @@ function createHub(rootDir) {
         if (answer && answer.ok && typeof router.heard === 'function') {
           try { router.heard(route.relayUrl, to); } catch (e) { /* a witness, never a reason to fail the post */ }
         }
+        if (accepted) return;
         res.writeHead(answer.ok ? 200 : (answer.status || 502),
           { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify(answer));

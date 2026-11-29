@@ -377,6 +377,8 @@ function createFaceHome(opts) {
       if (kind === 'job-updated') onJob(data);
       // goal/G41.33: a job deleted, and every relay event, the monitor's too (the box: "This overrules goal/G30.13").
       else if (kind === 'job-deleted' || kind === 'relay-event') toFaces(FACE_PRIORITY.app, { event: kind, data: data });
+      // A peer post's life (goal/G49.28): the owner's face is one of the node's own faces.
+      else if (kind === 'spirit.peer') toFaces(FACE_PRIORITY.app, { event: kind, data: data });
       else if (kind === 'contact.rename' && data && data.key) toFaces(FACE_PRIORITY.presence, { event: 'contact.rename', data: data });
     }, { packets: 'none' });
   }

@@ -30,6 +30,8 @@ const AT_REST_MS = 30000;
 const CALLS = 100;
 const CRYPTO_ROUNDS = 1000;
 const UP_MS = 60000;
+// How long a post is followed to its end: its life, the node's 256 s default (goal/G49.28).
+const PEER_END_MS = 256000;
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function median(a) { if (!a.length) return 0; const s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
@@ -91,13 +93,43 @@ async function labRelay(lab, ownerKey) {
     release: async function () { await stop(child); got.release(); } };
 }
 
-// A post through the node's peer.post, the answer read off its reply (as a page reads it): its body, decoded.
+// A post through the node's peer.post, its receipt read off the node's stream (goal/G49.28: peer.post answers 202 { hash } at
+// once, and the post's end comes as its spirit.peer event, delivered carrying the receipt's text and a card ask's checked card).
+// The stream opens before the post, so an end quicker than the post's own answer is kept. Its body, decoded.
 async function peerAsk(node, to, app, body, packet) {
   const made = packet.encode(app, body);
+  const ctrl = new AbortController();
+  const stream = await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json', 'x-spirit-reader': 'server' }, body: JSON.stringify({ call: 'spirit.subscribe', args: {} }), signal: ctrl.signal });
+  const reader = stream.body.getReader();
+  const dec = new TextDecoder();
+  const ends = {};
+  let buf = '';
+  const reading = (async function () {
+    try {
+      for (;;) {
+        const chunk = await reader.read();
+        if (chunk.done) return;
+        buf += dec.decode(chunk.value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n\n')) !== -1) {
+          const block = buf.slice(0, i); buf = buf.slice(i + 2);
+          const ev = /event: (.*)/.exec(block); const da = /data: (.*)/.exec(block);
+          if (!ev || ev[1] !== 'spirit.peer' || !da) continue;
+          let d = null; try { d = JSON.parse(da[1]); } catch (e) { d = null; }
+          if (d && d.hash && ['delivered', 'failed', 'expired'].indexOf(d.status) !== -1) ends[d.hash] = d;
+        }
+      }
+    } catch (e) { /* aborted */ }
+  }());
   const r = await call(node.base, 'spirit.peer.post', { to: to, text: made.text });
-  const said = r.body || {};
-  const back = typeof said.text === 'string' && said.text ? packet.decode(said.text) : null;
-  return { ok: r.status === 200 && said.ok === true, body: back ? back.body : null, card: said.card || null, error: said.error || '' };
+  const hash = r.status === 202 && r.body && r.body.hash;
+  let end = null;
+  if (hash) await until(function () { end = ends[hash] || null; return Promise.resolve(!!end); }, PEER_END_MS);
+  ctrl.abort();
+  await reading;
+  if (!end || end.status !== 'delivered') return { ok: false, body: null, card: null, error: (end && (end.why || end.status)) || (r.body && r.body.error) || ('the node answered ' + r.status) };
+  const back = typeof end.text === 'string' && end.text ? packet.decode(end.text) : null;
+  return { ok: true, body: back ? back.body : null, card: end.card || null, error: '' };
 }
 
 // SEALING AND SIGNING, TIMED APART: what a card request's two hops seal and sign (the ask and the answer), each the same

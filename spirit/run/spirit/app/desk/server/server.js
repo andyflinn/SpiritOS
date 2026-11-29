@@ -1002,7 +1002,6 @@ function publishOne(o) {
 // items' rows, their facts alone; everything published afterwards has a home in its data set
 // (box v8: "for the desk that may be no more than the bare goal row"). The desk never acts as a client of its clients
 // and keeps nothing from them; it follows no stream itself (box v42).
-const CLIENT_WAIT_MS = 10000;
 function deskBootstrap() {
   if (!S || !S.current || !S.goals[S.current]) return [];
   const ids = [S.current].concat(S.goals[S.current].members).filter(function (id) { return !!S.items[id]; });
@@ -1528,7 +1527,7 @@ appServer.serve({
 // desk follows no stream (box v42). It names no subscriber's branch (goal/G47.5; Andy: "so desk hard-codes the deskClient
 // app as listener? how can that be if it is the appServer.js that does the publishing???"): each subscriber names its
 // own, and appServer keeps it (clientListeners.json).
-{ publisher: { bootstrap: function () { return deskBootstrap(); }, waitMs: CLIENT_WAIT_MS }, codes: {
+{ publisher: { bootstrap: function () { return deskBootstrap(); } }, codes: {
   // An alteration written against a box version that has moved on (desk/G2.1).
   'box-moved': { status: 409, text: 'the box has changed since that version' },
   'not-offered': { status: 409, text: 'that press is not offered for this item now' },

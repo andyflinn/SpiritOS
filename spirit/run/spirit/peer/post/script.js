@@ -181,6 +181,18 @@ function createPeerPost(opts) {
 
   // hash -> { resolve, timer, relayUrl, at, seq }
   var waiting = Object.create(null);
+  // THE LIFE OF EACH POST, TOLD (goal/G49.28; Andy: "I'm only looking for a fucking delivery receipt with this system..... so that
+  // the fucking client can know if a peerPost was delivered"; "the stream carrying with the hash's status also number of posts in
+  // the queue"; "the streamed events should also identify the queue handling the request"): onStatus({ hash, status, try, queue,
+  // count, why, text }), hash the post's first try's, status accepted, try (try its number), delivered (text the receipt's),
+  // failed (why) or expired; queue the relay it goes out through, count the posts this node holds for that relay. The node
+  // streams it (server.js); given nothing, nothing is told.
+  var onStatus = typeof opts.onStatus === 'function' ? opts.onStatus : null;
+  function told(slot, status, extra) {
+    if (!onStatus || !slot || !slot.firstHash) return;
+    var ev = Object.assign({ hash: slot.firstHash, status: status, queue: slot.relayUrl || '', count: queue.countFor(slot.relayUrl) }, extra || {});
+    try { onStatus(ev); } catch (e) { /* a witness, never a reason to fail the post */ }
+  }
 
   // THE SCHEDULER. One request in flight per relay, so a node on three
   // relays has three — its concurrency is relays x cap, by construction.
@@ -356,6 +368,8 @@ function createPeerPost(opts) {
   function settle(hash, answer) {
     var slot = waiting[hash];
     if (!slot) return false;
+    // Every hash the post went by, its first try's and the one in flight (goal/G49.28).
+    (slot.hashes || [hash]).forEach(function (h) { if (waiting[h] === slot) delete waiting[h]; });
     delete waiting[hash];
     if (slot.timer) clearT(slot.timer);
     if (slot.seq) {
@@ -383,12 +397,17 @@ function createPeerPost(opts) {
       answer.text = got ? got.text : '';
       if (got) answer.sentAt = got.at;
     }
-    persistOut(hash);
+    persistOut(slot.firstHash || hash);
     noteOutcome(hash, slot, answer);
     if (slot.askedCard) keepCard(slot, answer);
     seatedBy(slot, answer);
     if (slot.faceTo) keepFaceAnswer(slot, answer);
     slot.resolve(answer);
+    // A CARD ASK'S DELIVERY CARRIES THE NODE'S VERIFIED CARD (goal/G49.28, the box: "the contact list reads the card from there"):
+    // a page holds no key and cannot verify one (keepCard above), so the verdict rides beside the receipt's text.
+    if (answer && answer.ok) told(slot, 'delivered', slot.askedCard && answer.card ? { text: typeof answer.text === 'string' ? answer.text : '', card: answer.card } : { text: typeof answer.text === 'string' ? answer.text : '' });
+    else if (answer && answer.gaveUp) told(slot, 'expired');
+    else told(slot, 'failed', { why: String((answer && (answer.error || answer.code)) || 'refused') });
     pump();
     return true;
   }
@@ -502,11 +521,19 @@ function createPeerPost(opts) {
   // A 400, 413 or 403 is refused for what the packet IS, so it will be
   // refused identically for ever. Retrying those would spend a member's
   // only slot on an answer already known.
+  // ONLY A REFUSAL THAT PROVES NOTHING WAS DELIVERED IS TRIED AGAIN (goal/G49.28, the box: "one try is out at a time, and a new
+  // try goes only after a refusal that proves nothing was delivered (peer unreachable, relay busy); after a try that may have
+  // arrived, the post waits"): no answer yet (stillOpen), already in flight (409) and a transport failure after the bytes may have
+  // left may have arrived, and park the post; a connection that never opened proves nothing left.
+  function neverLeft(answer) { return answer.status === 0 && /ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH/.test(String(answer.error || '')); }
+  function mayHaveArrived(answer) {
+    if (!answer) return false;
+    return !!answer.stillOpen || answer.status === 409 || (answer.status === 0 && !neverLeft(answer));
+  }
   function retryable(answer) {
     if (!answer) return false;
     if (answer.busy) return true;
-    if (answer.stillOpen) return true;
-    if (answer.status === 0) return true;
+    if (neverLeft(answer)) return true;
     // NOT ENOUGH TIME IS A FACT ABOUT THE REQUEST, NOT ABOUT THE WORLD,
     // and it arrives as a 503 like the two retryable ones. Waiting
     // changes a busy target and may change an absent one; it does not
@@ -518,7 +545,6 @@ function createPeerPost(opts) {
     // So it belongs with 400 and 413: refused for what the request IS.
     if (answer.tooLittleTime) return false;
     if (answer.status === 503) return true;
-    if (answer.status === 409) return true;   // already in flight: a duplicate, so wait
     return false;
   }
 
@@ -607,6 +633,12 @@ function createPeerPost(opts) {
     var slot = waiting[hash];
     if (slot && slot.timer) { clearT(slot.timer); slot.timer = null; }
 
+    // MAY HAVE ARRIVED, WITH LIFE LEFT: parked, never tried again; its receipt settles it, or its life ends (expired).
+    if (slot && mayHaveArrived(answer) && queue.mayRetry(seq)) {
+      queue.park(seq);
+      pump();
+      return;
+    }
     if (slot && retryable(answer) && queue.mayRetry(seq)) {
       // BUSY AND SILENT ARE DIFFERENT EVIDENCE and back off differently:
       // contention says nothing about the peer, so it honours the relay's
@@ -628,9 +660,24 @@ function createPeerPost(opts) {
   // to answer in, and charging it would make a busy relay look like an
   // unresponsive peer.
   function sendAttempt(it) {
-    var hash = it.payload.hash;
-    var slot = waiting[hash];
-    if (!slot) { queue.done(it.seq); persistOut(hash); return; }
+    var first = it.payload.hash;
+    var slot = waiting[first];
+    if (!slot) { queue.done(it.seq); persistOut(first); return; }
+    // EACH TRY SIGNED AFRESH, ITS OWN MINUTE (goal/G49.28, the box: "a relay takes a signature only within a minute either side, and
+    // holds the same bytes twice as already in flight"): a later try is the same post under a hash of its own, which the peer's
+    // receipt names and which points back to the first. The post's one entry keeps the two, the first and the one in flight.
+    if (it.attempts > 1 && it.payload.body && typeof it.payload.body.text === 'string') {
+      var mine = me();
+      var message = auth.postMessage(it.payload.body.from, it.payload.body.to, it.payload.body.text);
+      var fresh = auth.requestHash(message);
+      it.payload.body = Object.assign({}, it.payload.body, { sig: auth.sign(mine.privateKey, message) });
+      if (slot.current && slot.current !== first && waiting[slot.current] === slot) delete waiting[slot.current];
+      waiting[fresh] = slot;
+      slot.current = fresh;
+      slot.hashes = fresh === first ? [first] : [first, fresh];
+    }
+    var hash = slot.current || first;
+    told(slot, 'try', { try: it.attempts });
     // Queued before the relay refused this node: not sent (goal/G19.1).
     var gone = refusalOf(it.relayUrl);
     if (gone) { afterAttempt(it.seq, hash, refusedAnswer(gone, hash)); return; }
@@ -1089,6 +1136,10 @@ function createPeerPost(opts) {
         at: Date.now(),
         timer: null,
         seq: 0,
+        // The post's name to its end, and the try in flight (goal/G49.28).
+        firstHash: hash,
+        current: hash,
+        hashes: [hash],
       };
     });
 
@@ -1135,6 +1186,10 @@ function createPeerPost(opts) {
       } catch (e) { /* a message that could not be written down is still sent now */ }
     }
 
+    // ACCEPTED, AND ITS NAME HANDED AT ONCE (goal/G49.28, the box: "spirit.peer.post answers at once with the wire hash of the
+    // post's first try"): told on the stream, and handed to the one who asked (how.onAccepted), before the first try goes.
+    told(waiting[hash], 'accepted');
+    if (how && typeof how.onAccepted === 'function') { try { how.onAccepted(hash); } catch (e) { /* the post goes on */ } }
     // Synchronous when a slot is free, which is the common case and makes
     // this identical to the behaviour before a queue existed.
     pump();
@@ -1979,6 +2034,9 @@ function createPeerPost(opts) {
           timer: null,
           seq: seq,
           restored: true,
+          firstHash: row.hash,
+          current: row.hash,
+          hashes: [row.hash],
         };
       });
     } catch (e) { /* a queue that cannot be read back starts empty, as it always did */ }
