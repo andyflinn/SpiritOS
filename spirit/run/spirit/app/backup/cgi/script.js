@@ -181,9 +181,26 @@ async function run() {
 function tell(state, text) {
   spirit.eventStream.publish({ job: { state: state, text: text, lastCheck: status.lastCheck, lastCopy: status.lastCopy, lastError: status.lastError } });
 }
+// THE NODE'S TREE FIRST (wsl's find on db7bd15fa: a run read tree.files() before the tree had reached this process, so it copied
+// nothing): a cgi process is new at every call, and its tree comes on the node's stream; the run waits for it, a minute at most.
+const TREE_WAIT_MS = 60 * 1000;
+function treeReady() {
+  if (tree.ready()) return Promise.resolve();
+  return new Promise(function (resolve, reject) {
+    let off = null;
+    const timer = setTimeout(function () { if (typeof off === 'function') off(); reject(new Error('the node\'s tree never reached this run')); }, TREE_WAIT_MS);
+    off = tree.watch(function () {
+      if (!tree.ready()) return;
+      clearTimeout(timer);
+      if (typeof off === 'function') off();
+      resolve();
+    });
+    if (tree.ready()) { clearTimeout(timer); if (typeof off === 'function') off(); resolve(); }
+  });
+}
 function copyOnce() {
   tell('running', 'copying');
-  return run().then(function () {
+  return treeReady().then(run).then(function () {
     tell(status.lastError ? 'failed' : 'done', status.lastError ? status.lastError : 'checked ' + status.lastCheck + ', last copy ' + (status.lastCopy || 'never'));
   }, function (e) {
     status.lastError = 'the run broke: ' + ((e && e.message) || e);
