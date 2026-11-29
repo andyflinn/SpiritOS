@@ -195,7 +195,7 @@ if (process.platform === 'linux') {
   test.run('the permanent zzbig runs as spirit/server/app/script.js with its path', 0.2, function () {
     if (noNode()) return false;
     const perm = runsOf(W.s.root, NAME).map(cmdOf).filter(Boolean);
-    return (perm.length === 1 && /spirit[\\/]server\.js\s+--app\s/.test(perm[0]) && perm[0].indexOf(path.join('spirit', 'app', NAME, NAME + '.js')) > perm[0].indexOf('--app')) || false;
+    return (perm.length === 1 && /spirit[\\/]server[\\/]script\.js\s+--app\s/.test(perm[0]) && perm[0].indexOf(path.join('spirit', 'app', NAME, NAME + '.js')) > perm[0].indexOf('--app')) || false;
   }, test.limit.quick);
   test.run('a call that breaks icons\'s api.js, with op 42 instead of an id, is refused 400', 0.2, async function () {
     if (noNode()) return false;
@@ -228,7 +228,7 @@ if (process.platform === 'linux') {
   test.run('the run started for that call is spirit/server/app/script.js with icons\'s path', 0.2, function () {
     if (!W.oneShot) return false;
     const seenCmd = W.oneShot.seenCmd;
-    return (seenCmd.length >= 1 && seenCmd.every(function (c) { return /spirit[\\/]server\.js\s+--app\s/.test(c); })) || false;
+    return (seenCmd.length >= 1 && seenCmd.every(function (c) { return /spirit[\\/]server[\\/]script\.js\s+--app\s/.test(c); })) || false;
   }, test.limit.quick);
 }
 
