@@ -1,4 +1,5 @@
 'use strict';
+const SPIRIT = require('../../../../../script.js');
 // spirit/run/spirit/testicle/test/app/any/appTreeRules/script.js
 // A RULE MODULE OF THE APP GENERAL TEST: WHAT AN APP'S OWN TREE HOLDS (goal/G49.30; Andy: "so we need general rules for app
 // branches", "intrinsic one must have no <app>/type/folder and only <app>/element/script.js if they have face components",
