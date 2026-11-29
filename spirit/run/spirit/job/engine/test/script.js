@@ -103,7 +103,7 @@ const PLANTED = {
   // A NEW APP SERVER (goal/G49.29, box v15: "if there is an <appFolder>/server/script.js, then there also must be an
   // <appFolder>/client/script.js AND an <appFolder>/script.js. this is a spirit.server.app"): its manifest.json, its branch's
   // script.js and client/script.js, and its server in server/script.js, serving as an app's server does.
-  'zznewsrv/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz New Server', intrinsic: false }),
+  'zznewsrv/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz New Server', intrinsic: false, remote: false }),
   'zznewsrv/script.js': ["'use strict';", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
   'zznewsrv/client/script.js': ["'use strict';", "(function family() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeFamily('spirit.app.zznewsrv', function () { return {}; }); }());", ''].join('\n'),
   'zznewsrv/server/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { ok: true }, handler: function () { return { ok: true, newServer: true }; } } });", ''].join('\n'),
@@ -226,6 +226,14 @@ test.run('a new app server switched on at boot answers its call from its server/
   }, 15000);
   return answered || false;
 }, test.limit.slow, { why: 'it waits up to 15 s for the new server to answer' });
+// ITS MANIFEST'S remote false IS HELD BY THE SERVER IT STARTS (goal/G49.29, box v15: "remote:spirit.type.boolean (only applies to
+// appservers and is presumed to be true if not specified)"; the work: "the app server's refusal of remote" reads a new app's
+// manifest.json too). Judged here, where a new app server is started on a node: the owner's remote is refused no-remote-support.
+test.run('a new app server whose manifest says remote false refuses remote, no-remote-support', 0.2, async function () {
+  const r = await fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.zznewsrv.remote', args: {} }) });
+  let b = null; try { b = await r.json(); } catch (e) { b = null; }
+  return (r.status >= 400 && !!b && JSON.stringify(b).indexOf('no-remote-support') !== -1) || false;
+}, test.limit.quick);
 // A SECOND SCRIPT IN AN APP FOLDER IS NEVER STARTED (goal/G43.20, the box).
 test.run('a second script in a node run app\'s folder is refused with a code', 0.8, async function () {
   const helper = plant('spirit/app/zzRun/zzHelper.js', mark('helper'));
