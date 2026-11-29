@@ -43,7 +43,10 @@ const DEAF = 'spirit/element/zzListen/deaf.js';
 const WRITES = 'it sends writes and watches the store';
 TREE_PLANT['spirit/element/zzListen/child.js'] = '\'use strict\';\nwindow.spirit.requireScript(\'spirit/element/search/script.js\');\nfunction branchOf(n) { return \'zz/\' + n; }\nvar made = function (o) { return { data: branchOf(o.table) }; };\nmodule.exports = { create: made };\n';
 TREE_PLANT[LISTENS] = '\'use strict\';\nwindow.spirit.requireScript(\'spirit/element/zzListen/child.js\');\nvar ask = { op: \'set\', table: \'zz\' };\nmodule.exports = { create: function () { return ask; } };\n';
-TREE_PLANT[DEAF] = '\'use strict\';\nvar ask = { op: \'set\', id: \'zz\' };\nmodule.exports = { create: function () { return ask; } };\n';
+// A child asked through a wrapper of the loader's call (goal/G49.9's keepAnswer, as the agent's model table asks its shared table).
+const WRAPPED = 'spirit/element/zzListen/wrapped.js';
+TREE_PLANT[WRAPPED] = '\'use strict\';\nfunction keepAnswer(p) { return window.spirit.requireScript(p); }\nkeepAnswer(\'spirit/element/zzListen/child.js\');\nvar ask = { op: \'set\', table: \'zz\' };\nmodule.exports = { create: function () { return ask; } };\n';
+TREE_PLANT[DEAF] ='\'use strict\';\nvar ask = { op: \'set\', id: \'zz\' };\nmodule.exports = { create: function () { return ask; } };\n';
 
 let root = null, run = null;
 // The runner run in the scratch tree, handed arg: its check as printed (spirit/testicle/testReport/script.js prints each test
@@ -77,6 +80,11 @@ test.run('a scratch tree is made of the tracked files and the planted scripts, i
 test.run('an element that writes and mounts a child on a branch, the child searching it, listens: the check is green', 0.2, function () {
   if (!run) return false;
   const l = lineOf(LISTENS, WRITES);
+  return (!!l && !l.red) || false;
+}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+test.run('an element that writes and asks its child on a branch through a wrapper of the loader, keepAnswer, listens: the check is green', 0.2, function () {
+  if (!run) return false;
+  const l = lineOf(WRAPPED, WRITES);
   return (!!l && !l.red) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
 test.run('an element that writes and listens to nothing, no watch, no search, no child on a branch: the check is red', 0.2, function () {

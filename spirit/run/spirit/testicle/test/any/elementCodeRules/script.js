@@ -166,7 +166,9 @@ function oneFile() {
       const ON_BRANCH = /\bdata\s*:\s*(?:['"][\w.\/-]+['"]|[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+)/;
       const child = function () {
         if (!/\b(?:table|branch)\s*:\s*['"][\w.-]+['"]/.test(own)) return false;
-        const asked = own.match(/(?:require|requireScript)\(\s*['"](spirit\/[^'"]+\.js)['"]/g) || [];
+        // Asked by any call naming the child's path: require, requireScript, or a wrapper of the loader's answer (goal/G49.9's
+        // keepAnswer, the agent's model table asking its shared table).
+        const asked = own.match(/[A-Za-z_$][\w$]*\(\s*['"](spirit\/[^'"]+\.js)['"]/g) || [];
         return asked.some(function (r) {
           const p = /['"]([^'"]+)['"]/.exec(r)[1];
           let c = ''; try { c = fs.readFileSync(path.join(RUN, p), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1'); } catch (e) { return false; }
