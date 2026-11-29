@@ -9,7 +9,7 @@ Andy, box: *"we build a skeleton core-api-family, not a separate server, precise
 - `spirit/app/manager/script.js` beside `spirit/app/`, which holds what every core family holds: `api.js`, `AGENTS.md`, `data.js`, `search.json`.
 - One verb, `app.search`, one optional search string, no filters: *"it's minimum, no filters, just a search string."* A filter is refused at the door.
 - The node's api names the family beside the others.
-- `spirit/app/text/text.json` has `identity.icon` and `identity.label`: the text editor stands for the dummy server app
+- `spirit/app/text/manifest.json` has `identity.icon` and `identity.label`: the text editor stands for the dummy server app
   these were written on, gone since 25a95142, as it is not intrinsic and mounts no server. The plugins are exactly the folders of `spirit/app/` that hold their own `<name>.json`, as apps move in one by one. No app may take the name of a verb of the family: a folder named `search` is no app (goal/G43.6).
 - It answers as other searches do, key and label rows. It finds the text editor on an empty search and on its label, and not on words that fit nothing. The row carries the icon.
 - A folder counts only with its own `<name>/<name>.json`, read from the disk: a second one is found, and one without its file, `appSelector/` and `test/` are not.

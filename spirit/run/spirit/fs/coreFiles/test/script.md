@@ -29,7 +29,7 @@ Andy: "the red for a core file is a core file, too", and "change spirit/coreFile
 files in the test-folder core files as well."
 
 - A file in a `test/` folder beside a core file, named after it (`test/<name>.js`, `test/<name>.md`), is core:
-  `spirit/shell/boot/test/script.js` and `spirit/shell/boot/test/script.md` for `spirit/shell/boot/script.js`, `spirit/app/grants/test/element.md` for the
+  `spirit/shell/boot/test/script.js` and `spirit/shell/boot/test/script.md` for `spirit/shell/boot/script.js`, `spirit/app/grants/element/test/script.md` for the
   intrinsic Grants app.
 - A test named after a file that is not core stays writable: `spirit/app/desk/element/desk/test/desk.js` for `spirit/app/desk/element/desk/desk.js`.
 

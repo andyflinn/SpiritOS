@@ -77,7 +77,7 @@ function rule0() {
   test.run('the event branch\'s verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json', 0.4, function () {
     return (isFile('spirit/script.js') && isFile('spirit/subscribe.json') && isFile('spirit/publish.json')) ? true : false;
   }, test.limit.quick);
-  test.run('the job branch\'s face is spirit/app/job/', 0.4, function () { return isFile('spirit/app/job/job.json') ? true : false; }, test.limit.quick);
+  test.run('the job branch\'s face is spirit/app/job/', 0.4, function () { return isFile('spirit/app/job/manifest.json') ? true : false; }, test.limit.quick);
   test.run('spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged', 0.4, function () {
     return verbsOf('spirit/job/script.js', ['search', 'get', 'create', 'cancel', 'delete']);
   }, test.limit.quick);

@@ -59,7 +59,7 @@ test.after(stopAll);
   let identity, node, chrome;
   test.run('a scratch node comes up with an app of the test\'s own, and Chrome opens its face page for the selector', 0.2, async function () {
     if (!fs.existsSync(FILE)) return false;
-    identity = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'starter', 'starter.json'), 'utf8')).identity;
+    identity = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'starter', 'manifest.json'), 'utf8')).identity;
     // An app the user switches, not intrinsic, a face and no server: Starter, since Andy deleted the server app (25a95142, "delete dummy app").
     node = await scratchNode();
     chrome = await chromePage(findChrome());
@@ -72,7 +72,7 @@ test.after(stopAll);
     fs.mkdirSync(zz, { recursive: true });
     fs.writeFileSync(path.join(zz, 'hearing.json'), JSON.stringify({ identity: { icon: '🦻', label: 'Hearing', intrinsic: false }, mount: { 'element.js': true }, shell: { true: false, mount: true, tile: true }, node: { mount: false } }, null, 2));
     // Monitor's main element, placed at the planted app's own path, as a tile asks for it (goal/G43.32, rule 4).
-    fs.writeFileSync(path.join(zz, 'element.js'), fs.readFileSync(path.join(RUN, 'spirit', 'app', 'monitor', 'element.js'), 'utf8').split('spirit/app/monitor/element.js').join('spirit/app/hearing/element.js'));
+    fs.writeFileSync(path.join(zz, 'element.js'), fs.readFileSync(path.join(RUN, 'spirit', 'app', 'monitor', 'element', 'script.js'), 'utf8').split('spirit/app/monitor/element/script.js').join('spirit/app/hearing/element.js'));
     await chrome.send('Page.navigate', { url: node.base + '/' });
     await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
     W1.up = true;
@@ -136,7 +136,7 @@ test.after(stopAll);
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var i = document.querySelector("#under-test input"); if (!i) return; i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); }())');
     await until(function () { return text().then(function (t) { return t.indexOf(identity.label) !== -1; }); }, 4000);
-    const disk = path.join(node.root, 'spirit', 'run', 'spirit', 'app', 'starter', 'starter.json');
+    const disk = path.join(node.root, 'spirit', 'run', 'spirit', 'app', 'starter', 'manifest.json');
     const was = JSON.parse(fs.readFileSync(disk, 'utf8'));
     was.identity.label = 'Changed On Disk';
     fs.writeFileSync(disk, JSON.stringify(was));
@@ -423,7 +423,7 @@ test.after(stopAll);
   }, test.limit.slow, { why: 'it waits for the stream to take the tile away' });
 
   // the box: "in :tiles mode, appSelector icons will 'launch'", "its open and close move into appSelector"
-  test.run('a tile opens its app inside, through its main element, spirit/app/monitor/element.js', 0.2, async function () {
+  test.run('a tile opens its app inside, through its main element, spirit/app/monitor/element/script.js', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var t = ' + tileOf(monitorLabel) + '; if (t) t.click(); return !!t; }())');
     const opened = await until(function () { return chrome.evaluate('(function () { var p = ' + inPanel('.app-container-pane') + '; return !!p && /Uptime|waiting/i.test(String(p.innerText)); }())'); }, 10000);
@@ -454,7 +454,7 @@ test.after(stopAll);
     const dir = path.join(node.root, 'spirit', 'run', 'spirit', 'app', 'zznewface');
     fs.mkdirSync(path.join(dir, 'element'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🪟', label: NEW_FACE, intrinsic: false }));
-    fs.writeFileSync(path.join(dir, 'element', 'script.js'), fs.readFileSync(path.join(RUN, 'spirit', 'app', 'monitor', 'element.js'), 'utf8').split('spirit/app/monitor/element.js').join('spirit/app/zznewface/element/script.js'));
+    fs.writeFileSync(path.join(dir, 'element', 'script.js'), fs.readFileSync(path.join(RUN, 'spirit', 'app', 'monitor', 'element', 'script.js'), 'utf8').split('spirit/app/monitor/element/script.js').join('spirit/app/zznewface/element/script.js'));
     await until(function () { return chrome.evaluate('!!(spirit.app && spirit.app.client && spirit.app.client.rows()["spirit.app.zznewface"])'); }, 15000);
     await chrome.evaluate('spirit.app.activeApp({ key: "spirit.app.zznewface", active: true })');
     // Tiles mounted anew, so their search is asked after the app came: the tiles show what a search found.
@@ -479,7 +479,7 @@ test.after(stopAll);
   test.run('the test\'s apps are planted', 0.2, async function () {
     if (!W1.up) return false;
     APPS = path.join(node.root, 'spirit', 'run', 'spirit', 'app');
-    const monitor = fs.readFileSync(path.join(APPS, 'monitor', 'element.js'), 'utf8');
+    const monitor = fs.readFileSync(path.join(APPS, 'monitor', 'element', 'script.js'), 'utf8');
     Object.keys(PLANT).forEach(function (k) {
       const p = PLANT[k];
       const dir = path.join(APPS, k);
@@ -489,7 +489,7 @@ test.after(stopAll);
       if ('shell' in p) j.shell = p.shell;
       if (p.run) j.node.run = true;
       fs.writeFileSync(path.join(dir, k + '.json'), JSON.stringify(j, null, 2));
-      fs.writeFileSync(path.join(dir, 'element.js'), monitor.split('spirit/app/monitor/element.js').join('spirit/app/' + k + '/element.js'));
+      fs.writeFileSync(path.join(dir, 'element.js'), monitor.split('spirit/app/monitor/element/script.js').join('spirit/app/' + k + '/element.js'));
     });
     // THE TREE'S OWN APPS ARE JUDGED BY THEIR OWN MANIFESTS, in spirit/testicle/test/app/browser/mountRules/script.js (goal/G47.4; Andy: "THIS IS
     // something that belongs in fucking app-child-browser", "that fucking test is useless, it fucking assumes settings in

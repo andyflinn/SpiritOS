@@ -40,7 +40,7 @@ test.run('spirit/run/spirit/shell/elements.css is core, as part of the frame in 
 test.run('spirit/run/spirit/shell/tokens.css is core, as part of the frame in spirit/', 0.2, function () { return (core.isCore('spirit/run/spirit/shell/tokens.css') === true) ? true : false; }, test.limit.quick);
 test.run('spirit/run/spirit/shell/shell.css is core, as part of the frame in spirit/', 0.2, function () { return (core.isCore('spirit/run/spirit/shell/shell.css') === true) ? true : false; }, test.limit.quick);
 test.run('spirit/run/spirit/shell/ghost.svg is core, as part of the frame in spirit/', 0.2, function () { return (core.isCore('spirit/run/spirit/shell/ghost.svg') === true) ? true : false; }, test.limit.quick);
-test.run('spirit/run/spirit/app/grants/element.js is core, as an intrinsic app\'s code', 0.2, function () { return (core.isCore('spirit/run/spirit/app/grants/element.js') === true) ? true : false; }, test.limit.quick);
+test.run('spirit/run/spirit/app/grants/element/script.js is core, as an intrinsic app\'s code', 0.2, function () { return (core.isCore('spirit/run/spirit/app/grants/element/script.js') === true) ? true : false; }, test.limit.quick);
 test.run('spirit/run/spirit/app/desk/element/desk/desk.js is not core, because its app is not intrinsic', 0.2, function () { return (core.isCore('spirit/run/spirit/app/desk/element/desk/desk.js') === false) ? true : false; }, test.limit.quick);
 // goal/G43.30: THE CODED LIST WENT WITH shell/ (Andy: "can we delete run://shell/"): coreFiles answers no list and no intrinsic().
 test.run('coreFiles.js holds no coded intrinsic list any more', 0.2, function () { return (!('INTRINSIC' in core) && !('intrinsic' in core)) ? true : false; }, test.limit.quick);
@@ -50,7 +50,7 @@ test.run('spirit/run/spirit/shell/boot/test/script.js is core, as a companion of
 test.run('spirit/run/spirit/shell/boot/test/script.md is core, as a companion of the boot', 0.2, function () { return (core.isCore('spirit/run/spirit/shell/boot/test/script.md') === true) ? true : false; }, test.limit.quick);
 test.run('spirit/run/spirit/shell/seal/test/script.js is core, as a companion of the boot', 0.2, function () { return (core.isCore('spirit/run/spirit/shell/seal/test/script.js') === true) ? true : false; }, test.limit.quick);
 test.run('spirit/run/spirit/shell/seal/test/script.md is core, as a companion of the boot', 0.2, function () { return (core.isCore('spirit/run/spirit/shell/seal/test/script.md') === true) ? true : false; }, test.limit.quick);
-test.run('spirit/run/spirit/app/grants/test/element.md is core, as a companion of an intrinsic app', 0.2, function () { return (core.isCore('spirit/run/spirit/app/grants/test/element.md') === true) ? true : false; }, test.limit.quick);
+test.run('spirit/run/spirit/app/grants/element/test/script.md is core, as a companion of an intrinsic app', 0.2, function () { return (core.isCore('spirit/run/spirit/app/grants/element/test/script.md') === true) ? true : false; }, test.limit.quick);
 test.run('spirit/run/spirit/app/desk/element/desk/test/desk.js is not core, because it is a test named after no core file', 0.2, function () { return (core.isCore('spirit/run/spirit/app/desk/element/desk/test/desk.js') === false) ? true : false; }, test.limit.quick);
 test.run('spirit/run/spirit/app/desk/element/desk/test/desk.md is not core, because it is a test named after no core file', 0.2, function () { return (core.isCore('spirit/run/spirit/app/desk/element/desk/test/desk.md') === false) ? true : false; }, test.limit.quick);
 
@@ -99,12 +99,12 @@ test.run('the json is read as it is on disc, so once it is turned to intrinsic t
 }, test.limit.quick);
 
 // goal/G43.14: Contacts moved to spirit/app/contact/ and says intrinsic in its own json.
-test.run('in this tree spirit/app/contact/ is core, its json saying intrinsic true', 0.2, function () { return (core.isCore('spirit/run/spirit/app/contact/contact.json') === true && core.isCore('spirit/run/spirit/app/contact/element.js') === true) ? true : false; }, test.limit.quick);
+test.run('in this tree spirit/app/contact/ is core, its json saying intrinsic true', 0.2, function () { return (core.isCore('spirit/run/spirit/app/contact/manifest.json') === true && core.isCore('spirit/run/spirit/app/contact/element/script.js') === true) ? true : false; }, test.limit.quick);
 
 // goal/G43.24: Info and Grants moved to spirit/app/ and say it in their own json. appIntrinsic takes the app's folder
 // (goal/G49.19).
-test.run('spirit/app/info/info.json says intrinsic true', 0.2, function () { return (core.appIntrinsic(path.resolve(RUN, '..', '..'), 'spirit/app/info') === true) ? true : false; }, test.limit.quick);
-test.run('spirit/app/grants/grants.json says intrinsic true', 0.2, function () { return (core.appIntrinsic(path.resolve(RUN, '..', '..'), 'spirit/app/grants') === true) ? true : false; }, test.limit.quick);
+test.run('spirit/app/info/manifest.json says intrinsic true', 0.2, function () { return (core.appIntrinsic(path.resolve(RUN, '..', '..'), 'spirit/app/info') === true) ? true : false; }, test.limit.quick);
+test.run('spirit/app/grants/manifest.json says intrinsic true', 0.2, function () { return (core.appIntrinsic(path.resolve(RUN, '..', '..'), 'spirit/app/grants') === true) ? true : false; }, test.limit.quick);
 
 // THE DEPENDENCY PART, once coreFiles-dependency.js.
 // Once spirit/run/spirit/test/coreFiles-dependency.js.

@@ -1,7 +1,7 @@
 'use strict';
 // spirit/run/spirit/element/search/job/list/script.js
 // THE JOB MONITOR'S LIST, AN ELEMENT (goal/G43.29; Andy: "a wrapper for separate spirit/element/ files"): what the Jobs app
-// (spirit/app/job/element.js) draws through the job selector (../script.js), moved from shell/job/job.js and working as it
+// (spirit/app/job/element/script.js) draws through the job selector (../script.js), moved from shell/job/job.js and working as it
 // did. The job search's list since goal/G43.32 (Andy: "uniformity, in the search elements and their folders, contain list,
 // row an detail elements."), spirit/element/job.js before; its row is ../row/script.js and its detail ./detail.js.
 // Its contract and its test: ./test/script.md and ./test/list.js.

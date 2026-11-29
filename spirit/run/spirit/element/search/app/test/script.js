@@ -52,7 +52,7 @@ test.run('its create makes a list in the host it is given', 0.2, async function 
 test.run('it draws what app.search finds', 0.2, async function () {
   if (!text) return false;
   // An app every node has: grants (the app called server, read here before, is gone from the tree).
-  identity = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'grants', 'grants.json'), 'utf8')).identity;
+  identity = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'grants', 'manifest.json'), 'utf8')).identity;
   const drawn = await until(function () { return text().then(function (x) { return x.indexOf(identity.label) !== -1; }); }, 8000);
   return drawn ? true : false;
 }, test.limit.slow, { why: 'it waits for the list to draw the app' });

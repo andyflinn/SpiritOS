@@ -82,7 +82,7 @@ function kindOf(file) { return isElementScript(file) ? 'element' : ''; }
 // its own check, named by its path. painters() reads only the files git tracks under shell/, so the spirit/ entries of
 // FROM_DATA and TEXT_ONLY are never read, and shell/boot.js (now spirit/shell/boot/script.js, goal/G43.18), shell/apps/apps.js
 // and shell/icons/icons.js are no longer in the tree.
-const FROM_DATA = ['shell/boot.js', 'shell/apps/apps.js', 'shell/icons/icons.js', 'spirit/app/contact/element.js', 'spirit/element/search/icon/list/script.js',
+const FROM_DATA = ['shell/boot.js', 'shell/apps/apps.js', 'shell/icons/icons.js', 'spirit/app/contact/element/script.js', 'spirit/element/search/icon/list/script.js',
   'spirit/element/search/icon/row/script.js', 'spirit/element/search/icon/script.js', 'spirit/element/workBench/script.js'];
 // A pictograph, its variation selectors and joiners with it, alone in quotes or alone between > and <.
 const ALONE = /(['"`]|>)\s*(?:\p{Extended_Pictographic}[\uFE0F\u200D\u{1F3FB}-\u{1F3FF}]*)+\s*(['"`]|<)/u;

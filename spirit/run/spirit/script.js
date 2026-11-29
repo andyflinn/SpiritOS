@@ -539,7 +539,7 @@
   }
   // The branch's place set to its object, whatever stood there (its module, placed as the require ran), the folder levels kept.
   // WHAT STOOD UNDER THE PLACE STAYS (goal/G49.23; Andy's Go on cw's find): a script of the branch's folder placed while the
-  // branch was still being bound (spirit/app/text/element.js under spirit.app) is carried onto the bound object, never dropped.
+  // branch was still being bound (spirit/app/text/element/script.js under spirit.app) is carried onto the bound object, never dropped.
   function standAt(rootObj, p, value) {
     var keys = placeKeys(p);
     var o = rootObj;
@@ -755,7 +755,7 @@
   // PARENT BRANCHES FIRST, ON A PAGE (goal/G49.23; Andy: "parent first: spirit, then app, then text....", "i only meant parent
   // branches....", "if the connect is spirit-business, then no branch farther away from the root should need requiring at that
   // time....", and his go): before a script is loaded, each branch above it is loaded and connected, top down (spirit.app before
-  // spirit/app/text/element.js), so it stands in its place before anything under it lands there. A branch connects as soon as its
+  // spirit/app/text/element/script.js), so it stands in its place before anything under it lands there. A branch connects as soon as its
   // own script has run, needing nothing farther from the root; what lies under it waits for that connect only, so nothing waits
   // in a circle, its own client neither. A folder above is a branch by its mark in the fs cache (Andy: "the page knows from it's
   // fs-cache which parent nodes in the file tree are branches."; isBranchPath: script.js and

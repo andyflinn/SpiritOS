@@ -6,7 +6,7 @@
 //
 //   spirit.required.spirit.app.join.element.create(container, {}) -> { destroy() }
 //
-// A WRAPPER, MOUNTED THE NEW SHELL'S WAY, as spirit/app/info/element.js is: it loads joinList (spirit/element/joinList/script.js),
+// A WRAPPER, MOUNTED THE NEW SHELL'S WAY, as spirit/app/info/element/script.js is: it loads joinList (spirit/element/joinList/script.js),
 // which holds all of Join, and mounts it. Its steps are its manifest's, join.json.
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).

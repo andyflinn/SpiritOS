@@ -32,7 +32,7 @@ function codeNaming(re) {
 }
 
 const PANEL = path.join(RUN, 'spirit', 'element', 'panel', 'script.js');
-const USERS = { appSelector: path.join(RUN, 'spirit', 'element', 'script.js'), file: path.join(RUN, 'spirit', 'app', 'file', 'element.js') };
+const USERS = { appSelector: path.join(RUN, 'spirit', 'element', 'script.js'), file: path.join(RUN, 'spirit', 'app', 'file', 'element', 'script.js') };
 const PLANT = { 'zzFiles/notes.txt': 'alpha\nbeta\n' };
 
 function scratch() {

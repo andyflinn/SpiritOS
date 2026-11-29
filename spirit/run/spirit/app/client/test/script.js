@@ -92,7 +92,7 @@ test.run('the app search and the app detail load', 0.2, async function () {
 // goal/G43.32, the box: "Monitor too: its createApp becomes its element.js, and appSelector's createApp path goes."
 test.run('spirit.app holds keys, and no app in it has a createApp, monitor\'s being its element.js', 0.2, async function () {
   if (!W.up) return false;
-  try { W.onApp = JSON.parse(await W.chrome.evaluate('(function () { var S = window.spirit; var APPS = []; return Promise.all(["spirit/app/monitor/element.js"].map(function (p) { return Promise.resolve(S.requireScript(p)).then(null, function () { return null; }); })).then(function () {' +
+  try { W.onApp = JSON.parse(await W.chrome.evaluate('(function () { var S = window.spirit; var APPS = []; return Promise.all(["spirit/app/monitor/element/script.js"].map(function (p) { return Promise.resolve(S.requireScript(p)).then(null, function () { return null; }); })).then(function () {' +
     ' return Promise.resolve(S.requireScript("spirit/app/script.js")).then(function (b) { return b.searchApp({ q: "" }); }).then(function (r) { var rows = (r && (r.items || r.rows)) || (Array.isArray(r) ? r : []); APPS = rows.map(function (x) { return String((x && (x.key || (x.row && x.row.key))) || ""); }).filter(Boolean); }); }).then(function () {' +
     ' var out = { keys: Object.keys(S.app || {}), words: [] };' +
     ' var AUTO = ["remote", "listener", "subscribe", "unsubscribe"];' +

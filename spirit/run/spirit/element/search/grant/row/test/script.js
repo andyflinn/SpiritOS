@@ -6,7 +6,7 @@
 // it. The shared row element and the page's data set are real; the arming button is a stand-in that records what it was
 // handed. The grants table is the caller's, handed in as a configuration (goal/G41.16), each call recorded; two are
 // tried, so nothing of either is the row's own: the node's grants as the Grants app configures them since
-// goal/G41.28 (spirit/element/search/grant/grantsPanel/script.js, which spirit/app/grants/element.js mounts: the branch the grant branch's client keeps, spirit.client.grant.data.branch,
+// goal/G41.28 (spirit/element/search/grant/grantsPanel/script.js, which spirit/app/grants/element/script.js mounts: the branch the grant branch's client keeps, spirit.client.grant.data.branch,
 // and its watch), and a second table shaped as the agent's grants by job were, its branch a whole spirit.client path
 // (node/family/branch) and its watch that branch's. The grant branch's client is loaded as a
 // page's spirit.requireScript('spirit/grant/script.js') brings it (goal/G49.21; once the auth family's data.js), as the Grants app asks it, the page's node known as spirit.startPage makes it
