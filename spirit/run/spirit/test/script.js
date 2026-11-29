@@ -102,6 +102,13 @@ function fakeNode() {
         const to = String((b.args && b.args.to) || '');
         const hash = 'h' + (++posted);
         (hashes[to] = hashes[to] || []).push(hash);
+        // peerDrop's first post: the stream ends before its 202 is read, and no end of it is ever told (cw's find, 2026-11-29: in a
+        // process the 202 then opened the post in the peer client, and nothing closed it).
+        if (to === 'peerDrop' && hashes[to].length === 1) {
+          streams.splice(0).forEach(function (st) { try { st.res.end(); } catch (e) { /* gone */ } });
+          setTimeout(function () { res.writeHead(202, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ hash: hash })); }, 300);
+          return;
+        }
         res.writeHead(202, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ hash: hash }));
         const tell = function (ev) { streams.forEach(function (st) { st.res.write('event: spirit.peer\ndata: ' + JSON.stringify(Object.assign({ hash: hash, queue: 'https://relay.example', count: 1 }, ev)) + '\n\n'); }); };
@@ -212,6 +219,10 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     // A post ends at its caller once its answer is in, whatever the stream told: the next to that peer goes.
     out.early = await s.peerPost('peerEarly', 'api', { zz: 6 });
     out.earlyAgain = await s.peerPost('peerEarly', 'api', { zz: 7 });
+    // The stream gone before the 202: the post ends at its caller, and the next to that peer goes.
+    out.drop = await s.peerPost('peerDrop', 'api', { zz: 8 });
+    await new Promise(function (r) { setTimeout(r, 500); });
+    out.dropAgain = await s.peerPost('peerDrop', 'api', { zz: 9 });
     let asks = 0;
     s.peerPost = function (peer, app, body, how) {
       if (body && body.api) asks++;
@@ -772,6 +783,11 @@ test.run('a post whose answer came, though no end of it was told, holds its peer
   const o = O(); if (!o) return false;
   const second = (T.node.hashes.peerEarly || [])[1];
   return (!!o.early && o.early.said === 'answered by peerEarly' && !!second && !!o.earlyAgain && o.earlyAgain.to === second) || false;
+}, test.limit.quick);
+test.run('a post whose stream ended before its 202 was read holds its peer no more: a second to that peer goes and resolves', 0.2, function () {
+  const o = O(); if (!o) return false;
+  const second = (T.node.hashes.peerDrop || [])[1];
+  return (!!o.drop && o.drop.ok === false && !!second && !!o.dropAgain && o.dropAgain.to === second) || false;
 }, test.limit.quick);
 test.run('once a post to a peer is delivered, a second to that peer goes before the first\'s answer has come, and resolves its own', 0.2, function () {
   const o = O(); if (!o) return false;
