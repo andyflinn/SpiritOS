@@ -20,6 +20,8 @@
   //                        own node"): while a post to args.to is open, a second is refused here, 409 { code: 'post-open', hash },
   //                        naming the post still open, and the node is never asked. Per peer, so a post to each of many goes.
   //   status(ev)           a spirit.peer event: the hash's status; an end (delivered, failed, expired) closes its post
+  //   close(hash)          the caller is done with that post (its answer came, or it was refused): it is no longer open, whatever
+  //                        the stream still says of it
   // spirit.peerPost follows its own hash to its end (spirit/script.js) and hands this each status it hears.
   // THE CLIENT'S OWN CLOCK (the box: "the client also ends a hash by its own clock after the same 10 minutes, so a missed end
   // never makes it refuse that peer for good"): an open post older than that is no longer open.
@@ -75,6 +77,7 @@
   }
   OUT.post = post;
   OUT.status = status;
+  OUT.close = function (hash) { if (hash) close(String(hash)); };
   OUT.LIFE_MAX_MS = LIFE_MAX_MS;
   }
 

@@ -1257,9 +1257,12 @@
           // minutes"): the one timer left, long past any post's life.
           var timer = setTimeout(function () { finish({ ok: false, code: 'no-answer', error: 'no answer within the client\'s ' + (peerClient.LIFE_MAX_MS / 60000) + ' minutes' }); }, peerClient.LIFE_MAX_MS);
           var done = false;
+          // THE CALLER'S END IS THE CLIENT'S TOO (goal/G49.28, wsl's find on his node: an answer that came before its delivered
+          // event left the post open in the client once this stream was gone, and every later call to that peer was refused).
           function finish(v) {
             if (done) return;
             done = true;
+            if (want) peerClient.close(want);
             clearTimeout(timer);
             reader.cancel().catch(function () { /* stream gone */ });
             resolve(v);
@@ -1379,7 +1382,7 @@
         // A timer the page may not let go of early is let go of here, and never holds a process open.
         function unclock(x) { if (typeof clearTimeout === 'function') clearTimeout(x); }
         function clocked(x) { if (x && typeof x.unref === 'function') x.unref(); return x; }
-        function done(v) { try { off(); } catch (e) { /* gone */ } return v; }
+        function done(v) { try { off(); } catch (e) { /* gone */ } if (want) peerClient.close(want); return v; }
         function refused(status, code, why) {
           return done(whole ? { ok: false, status: status, body: null, card: null, from: '', error: why } : { ok: false, code: code, error: why });
         }

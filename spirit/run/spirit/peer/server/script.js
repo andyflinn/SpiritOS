@@ -20,7 +20,8 @@ require('../../script.js');
 function verbs(node) {
   if (spirit.IS_RELAY) return {};
   return {
-    'post': { request: { to: '', text: '', via: '', patienceMs: 0, kind: '' }, reply: { ok: true, status: 0, hash: '', from: '', text: '', sig: '', receipt: false }, handler: function (rq, rs) {
+    // goal/G49.28: no via; it answers 202 { hash } at once, the post's life on the spirit.peer stream.
+    'post': { request: { to: '', text: '', patienceMs: 0, kind: '' }, reply: { hash: '' }, handler: function (rq, rs) {
       node.hub.handlePost(rq, rs, node.readJsonBody, { router: node.router() });
     } },
     'acquire': { request: { publicKey: '', publicLabel: '', url: '' }, reply: { publicKey: '', publicLabel: '', keep: false }, handler: function (rq, rs) { node.hub.handleContact(rq, rs, node.readJsonBody); } },
