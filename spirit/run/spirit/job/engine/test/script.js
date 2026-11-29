@@ -106,7 +106,7 @@ const PLANTED = {
   'zznewsrv/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz New Server', intrinsic: false, remote: false }),
   'zznewsrv/script.js': ["'use strict';", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
   'zznewsrv/client/script.js': ["'use strict';", "(function family() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeFamily('spirit.app.zznewsrv', function () { return {}; }); }());", ''].join('\n'),
-  'zznewsrv/server/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { ok: true }, handler: function () { return { ok: true, newServer: true }; } } });", ''].join('\n'),
+  'zznewsrv/server/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { newServer: true }, handler: function () { return { newServer: true }; } } });", ''].join('\n'),
 };
 function plantApps(run) {
   Object.keys(PLANTED).forEach(function (rel) { const p = path.join(run, 'spirit', 'app', rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, PLANTED[rel]); });
