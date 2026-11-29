@@ -370,24 +370,22 @@ test.run('an app folder carries app, and is not live with no node.json', 0.2, fu
 test.run('its node.json written active true makes it live', 0.2, function () { return (!!rows && rows.on === true) || false; }, test.limit.quick);
 test.run('its node.json changed to active false makes it not live again', 0.2, function () { return (!!rows && rows.off === false) || false; }, test.limit.quick);
 
-// ── A NEW-STYLE APP (goal/G49.20, box v31, "WHAT IS AN APP?") ──
-// "a new-style app MUST have a valid <name>/manifest.json and no <name>/<name>.json"; the fs cache sets the app flag on the
-// folder's row by it: valid by spirit/type/object/manifest/script.js; "node:mount:true, then [it] MUST have a <name>/script.js
-// AND a <name>/server/script.js AND a <name>/client/script.js, and only then is it also a branch"; "node:run:true the app MUST
-// have a <name>/server/script.js and a <name>/script.js, but NO <name>/client/script.js"; "shell:mount:true, the app must have
-// a <name>/element/script.js". Each folder sits outside spirit/app/ (an app may be mounted anywhere) and holds no json named
-// after itself, so the old rule never flags it: what flags it is the new one.
+// ── A NEW-STYLE APP (goal/G49.29, box v15) ──
+// "the manifest file stands at <appFolder>/manifest.json", icon, label and intrinsic in it; "spirit.isAppPath judges a new app by its
+// folders as this box says: element/script.js a face; server/script.js with client/script.js and script.js an app server;
+// run/script.js with script.js and client/script.js and no server/script.js a one-shot job". The fs cache sets the app flag on the
+// folder's row by it. Each folder sits outside spirit/app/ (an app may be mounted anywhere) and holds no json named after
+// itself, so the old rule never flags it: what flags it is the new one.
 let newApps = null;
+const MANIFEST = { icon: 'Z', label: 'Zz App', intrinsic: false };
 const NEW_APPS = {
-  zzMount: { manifest: { node: { mount: true } }, files: ['script.js', 'server/script.js', 'client/script.js'] },
-  zzMountNoServer: { manifest: { node: { mount: true } }, files: ['script.js', 'client/script.js'] },
-  zzRun: { manifest: { node: { run: true } }, files: ['script.js', 'server/script.js'] },
-  zzRunClient: { manifest: { node: { run: true } }, files: ['script.js', 'server/script.js', 'client/script.js'] },
-  zzShell: { manifest: { shell: { mount: true } }, files: ['element/script.js'] },
-  zzShellNoElement: { manifest: { shell: { mount: true } }, files: [] },
-  zzBoth: { manifest: { node: { mount: true, run: true } }, files: ['script.js', 'server/script.js', 'client/script.js'] },
-  zzNone: { manifest: { shell: { mount: false }, node: { mount: false, run: false } }, files: ['element/script.js'] },
-  zzBroken: { manifest: '{ "shell": { "mount": tr', files: ['element/script.js'] },
+  zzServer: { manifest: MANIFEST, files: ['script.js', 'server/script.js', 'client/script.js'] },
+  zzServerNoClient: { manifest: MANIFEST, files: ['script.js', 'server/script.js'] },
+  zzRun: { manifest: MANIFEST, files: ['run/script.js', 'script.js', 'client/script.js'] },
+  zzRunServer: { manifest: MANIFEST, files: ['run/script.js', 'script.js', 'client/script.js', 'server/script.js'] },
+  zzFace: { manifest: MANIFEST, files: ['element/script.js'] },
+  zzOldManifest: { manifest: { shell: { mount: true } }, files: ['element/script.js'] },
+  zzBroken: { manifest: '{ "icon": "Z", "label": tr', files: ['element/script.js'] },
 };
 test.run('the watcher runs on a scratch folder holding new-style apps, each with its manifest.json, and their rows are read', 0.2, function () {
   const dir = path.join(RUN, 'fsServer-newApps-test');
@@ -424,14 +422,12 @@ test.run('the watcher runs on a scratch folder holding new-style apps, each with
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }, test.limit.long, { why: 'it runs a watcher child process on a scratch tree' });
 const flagOf = function (n) { return newApps && newApps[n] ? newApps[n] : null; };
-test.run('node mount true with script.js, server/script.js and client/script.js: an app, and a branch', 0.2, function () { const r = flagOf('zzMount'); return (!!r && r.app === true && r.branch === true) || false; }, test.limit.quick);
-test.run('node mount true with no server/script.js: no app', 0.2, function () { const r = flagOf('zzMountNoServer'); return (!!r && r.app === false) || false; }, test.limit.quick);
-test.run('node run true with server/script.js and script.js, no client/script.js: an app, and no branch', 0.2, function () { const r = flagOf('zzRun'); return (!!r && r.app === true && r.branch === false) || false; }, test.limit.quick);
-test.run('node run true with a client/script.js: no app', 0.2, function () { const r = flagOf('zzRunClient'); return (!!r && r.app === false) || false; }, test.limit.quick);
-test.run('shell mount true with element/script.js: an app', 0.2, function () { const r = flagOf('zzShell'); return (!!r && r.app === true) || false; }, test.limit.quick);
-test.run('shell mount true with no element/script.js: no app', 0.2, function () { const r = flagOf('zzShellNoElement'); return (!!r && r.app === false) || false; }, test.limit.quick);
-test.run('a manifest with node mount true and node run true: no app', 0.2, function () { const r = flagOf('zzBoth'); return (!!r && r.app === false) || false; }, test.limit.quick);
-test.run('a manifest where none of shell mount, node mount and node run is true: no app', 0.2, function () { const r = flagOf('zzNone'); return (!!r && r.app === false) || false; }, test.limit.quick);
+test.run('server/script.js with script.js and client/script.js: an app, and a branch', 0.2, function () { const r = flagOf('zzServer'); return (!!r && r.app === true && r.branch === true) || false; }, test.limit.quick);
+test.run('server/script.js with no client/script.js: no app', 0.2, function () { const r = flagOf('zzServerNoClient'); return (!!r && r.app === false) || false; }, test.limit.quick);
+test.run('run/script.js with script.js and client/script.js, no server/script.js: an app', 0.2, function () { const r = flagOf('zzRun'); return (!!r && r.app === true) || false; }, test.limit.quick);
+test.run('run/script.js beside server/script.js: no app', 0.2, function () { const r = flagOf('zzRunServer'); return (!!r && r.app === false) || false; }, test.limit.quick);
+test.run('element/script.js: an app', 0.2, function () { const r = flagOf('zzFace'); return (!!r && r.app === true) || false; }, test.limit.quick);
+test.run('a manifest of the old shape, shell mount true, beside element/script.js: no app', 0.2, function () { const r = flagOf('zzOldManifest'); return (!!r && r.app === false) || false; }, test.limit.quick);
 test.run('a manifest.json that is no JSON: no app', 0.2, function () { const r = flagOf('zzBroken'); return (!!r && r.app === false) || false; }, test.limit.quick);
 
 // ── A RELAY'S CACHE (goal/G49.25, box v10: "if spirit.IS_RELAY, the fs cache will cache branch and app folders only"; Q6, "does

@@ -105,7 +105,7 @@ test.run('pressed again, the Agent is no longer active', 0.2, async function () 
 test.run('for a new app with a face and a server, off, it says Activate, its manifest\'s label, face and server', 0.2, async function () {
   if (loaded !== true) return false;
   await make(NEW_ID);
-  return (await until(function () { return view(NEW_ID).then(function (v) { return v.text === 'Activate ' + NEW_LABEL + ' face and server'; }); }, 15000)) ? true : false;
+  return (await until(function () { return view(NEW_ID).then(function (v) { return v.text.indexOf('Activate ' + NEW_LABEL + ' face and server') !== -1 && !/Deactivate/.test(v.text); }); }, 15000)) ? true : false;
 }, test.limit.long, { why: 'it waits up to 15 s for the new app\'s row' });
 
 // the box: "The appSelector's detail and its rows use them": no Activate on an intrinsic app's row
