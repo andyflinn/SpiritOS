@@ -494,10 +494,11 @@ function installJobs(port) {
       const child = launch(job, process.execPath, args, rootDir);
       // ITS EXIT CODE, KEPT ON THE APP'S JOB (goal/G41.33: "A crash is no exception: the exit code is enough to tell us to fix it";
       // wsl's find on goal/G49.32: only the dead process start kept one): a run that ends by itself says its code; a call's process
-      // the adapter ended once it had answered (child.killed) says nothing, its end being no outcome of its own.
+      // the adapter ended once it had answered (child.killed) says nothing, its end being no outcome of its own. In its data alone: the
+      // job's log is what the run printed (wsl's find).
       child.on('exit', function (code) {
         if (child.killed || typeof code !== 'number') return;
-        updateJob(job.id, { data: { exitCode: code }, logMessage: 'a run exited with code ' + code });
+        updateJob(job.id, { data: { exitCode: code } });
       });
       return child;
     };
