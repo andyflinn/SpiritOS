@@ -74,3 +74,55 @@ test.run('no file names spirit/app/agent/api/', 0.2, function () {
     .filter(function (f) { return (/spirit\/app\/agent\/api\/|app\/agent\/api\b(?!\.js)|'agent', 'api'/).test(fs.readFileSync(path.join(REPO, f), 'utf8')); });
   return !naming.length ? true : false;
 }, test.limit.quick);
+
+// ── THE AGENT IN THE NEW APP FORMAT (goal/G49.30, box v19, Andy's Go) ──
+// Each script of the box at its new place and gone from its old one, the manifest the box gives, and the app taken by its
+// folders (spirit.isAppPath), no json named after it. The tests go with their scripts (box v19: "they fucking move according to
+// rules"): <its new folder>/test/script.js, its .md beside it.
+const A = 'spirit/app/agent/';
+const MOVED = [
+  ['agent.json', 'manifest.json'],
+  ['server/server.js', 'engine/script.js'], ['server/test/server.js', 'engine/test/script.js'],
+  ['agent.js', 'server/script.js'], ['test/agent.js', 'server/test/script.js'],
+  ['data.js', 'client/script.js'], ['test/data.js', 'client/test/script.js'],
+  ['api.js', 'script.js'], ['test/api.js', 'test/script.js'],
+  ['element.js', 'element/script.js'], ['test/element.js', 'element/test/script.js'],
+  ['table/rowTable.js', 'row/script.js'], ['table/test/rowTable.js', 'row/test/script.js'],
+  ['table/job/server.js', 'job/script.js'], ['table/job/test/server.js', 'job/test/script.js'],
+  ['table/model/server.js', 'model/script.js'], ['table/model/test/server.js', 'model/test/script.js'],
+  ['table/persona/server.js', 'persona/script.js'], ['table/persona/test/server.js', 'persona/test/script.js'],
+  ['table/provider/server.js', 'provider/script.js'], ['table/provider/test/server.js', 'provider/test/script.js'],
+  ['provider/anthropic/anthropic.js', 'provider/anthropic/script.js'], ['provider/anthropic/test/anthropic.js', 'provider/anthropic/test/script.js'],
+  ['provider/openai/openai.js', 'provider/openai/script.js'], ['provider/openai/test/openai.js', 'provider/openai/test/script.js'],
+  ['element/chatPane.js', 'element/chatPane/script.js'], ['element/test/chatPane.js', 'element/chatPane/test/script.js'],
+  ['element/table/row.js', 'element/table/row/script.js'], ['element/table/test/row.js', 'element/table/row/test/script.js'],
+  ['element/table/tableElement.js', 'element/table/tableElement/script.js'], ['element/table/test/tableElement.js', 'element/table/tableElement/test/script.js'],
+].concat(['job', 'model', 'persona', 'provider'].reduce(function (all, t) {
+  return all.concat(['elementRow', 'elementTable'].reduce(function (two, e) {
+    return two.concat([['element/table/' + t + '/' + e + '.js', 'element/table/' + t + '/' + e + '/script.js'],
+      ['element/table/' + t + '/test/' + e + '.js', 'element/table/' + t + '/' + e + '/test/script.js']]);
+  }, []));
+}, []));
+const there = function (rel) { return fs.existsSync(path.join(RUN, A + rel)); };
+test.run('every file v19 moves is gone from its old place in spirit/app/agent', 0.2, function () {
+  return MOVED.every(function (m) { return !there(m[0]); }) || false;
+}, test.limit.quick);
+test.run('every file v19 moves stands at its new place in spirit/app/agent', 0.2, function () {
+  return MOVED.every(function (m) { return there(m[1]); }) || false;
+}, test.limit.quick);
+test.run('each moved test\'s .md stands beside it, as script.md, and none is left at the old place', 0.2, function () {
+  const tests = MOVED.filter(function (m) { return /\/test\//.test('/' + m[0]); });
+  return tests.every(function (m) { return there(m[1].replace(/script\.js$/, 'script.md')) && !there(m[0].replace(/\.js$/, '.md')); }) || false;
+}, test.limit.quick);
+test.run('spirit/app/agent/manifest.json is the box\'s: icon 🤖, label Agent, intrinsic false, and a valid manifest', 0.2, function () {
+  let m = null;
+  try { m = JSON.parse(read(A + 'manifest.json')); } catch (e) { m = null; }
+  let valid = false;
+  try { valid = S.requireScript('spirit/type/object/manifest/script.js').isValid(m) === true; } catch (e) { valid = false; }
+  return (!!m && m.icon === '🤖' && m.label === 'Agent' && m.intrinsic === false && valid) || false;
+}, test.limit.quick);
+test.run('spirit.isAppPath takes spirit/app/agent by its folders, with no agent.json in it', 0.2, function () {
+  const has = function (p) { return fs.existsSync(path.join(RUN, p)); };
+  const readOf = function (p) { return read(p) || null; };
+  return (!has(A + 'agent.json') && S.isAppPath('spirit/app/agent', has, readOf) === true) || false;
+}, test.limit.quick);
