@@ -53,6 +53,21 @@ async function servedFaceable(grants) {
   const served = rx && rx.body && rx.body.ok === true && sx.reached.length === 1 && sx.reached[0] === FACEABLE_ASK;
   return served ? true : false;
 }
+// goal/G49.28, box v11: "the peer branch answers only its own node's faces and loopback clients; a peer calling it is refused,
+// even with a grant ... The second hard-coded refusal, beside ownership change."
+const PEER_ASK = { 'spirit.peer': { post: { to: 'K', text: '{}' } } };
+async function peerRefused(grants) {
+  const sx = servers();
+  const rx = await answer(sx, PEER_ASK, member(grants));
+  return (rx && rx.status === 403 && rx.body && rx.body.ok === false && !sx.reached.length) ? true : false;
+}
+test.run('a member granted spirit.peer asking spirit.peer.post is refused, and no server is asked', 0.8, function () { return peerRefused(['spirit.peer']); }, test.limit.quick);
+test.run('a member granted spirit.peer.post asking spirit.peer.post is refused, and no server is asked', 0.8, function () { return peerRefused(['spirit.peer.post']); }, test.limit.quick);
+test.run('the owner asking spirit.peer.post reaches the server', 0.2, async function () {
+  const sx = servers();
+  const rx = await answer(sx, PEER_ASK, { owner: true });
+  return (rx && rx.body && rx.body.ok === true && sx.reached.length === 1) ? true : false;
+}, test.limit.quick);
 test.run('a member granted spirit.contact asking spirit.contact.faceable reaches the server', 0.8, function () { return servedFaceable(['spirit.contact']); }, test.limit.quick);
 test.run('a member granted spirit.contact.faceable asking spirit.contact.faceable reaches the server', 0.8, function () { return servedFaceable(['spirit.contact.faceable']); }, test.limit.quick);
 test.run('a member granted spirit.contact.get only asking spirit.contact.faceable is refused not-granted, and no server is asked', 0.8, async function () {
