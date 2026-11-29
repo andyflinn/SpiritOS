@@ -126,3 +126,20 @@ test.run('spirit.isAppPath takes spirit/app/agent by its folders, with no agent.
   const readOf = function (p) { return read(p) || null; };
   return (!has(A + 'agent.json') && S.isAppPath('spirit/app/agent', has, readOf) === true) || false;
 }, test.limit.quick);
+// THE AGENT'S OWN TYPES (box v20: "non-intrinsic apps have their own <app>/type/* tree"; Andy: "how else can apps ever ship
+// separately???? from separate repos??"): the two only the agent uses, providerOp and secret, in its own type tree with their
+// tests, gone from spirit/type/, and nothing of the tree naming their old paths.
+const OWN_TYPES = ['providerOp', 'secret'];
+test.run('providerOp and secret stand at spirit/app/agent/type/string/<name>/script.js, each with its test', 0.2, function () {
+  return OWN_TYPES.every(function (t) { return there('type/string/' + t + '/script.js') && there('type/string/' + t + '/test/script.js'); }) || false;
+}, test.limit.quick);
+test.run('providerOp and secret are gone from spirit/type/string/', 0.2, function () {
+  return OWN_TYPES.every(function (t) { return !fs.existsSync(path.join(RUN, 'spirit', 'type', 'string', t)); }) || false;
+}, test.limit.quick);
+test.run('no tracked file names spirit/type/string/providerOp or spirit/type/string/secret any more', 0.2, function () {
+  let tracked = [];
+  try { tracked = execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean); } catch (e) { return false; }
+  const old = /spirit\/type\/string\/(providerOp|secret)\//;
+  return (tracked.length > 0 && !tracked.filter(function (f) { return /\.(js|json|md)$/.test(f) && !SELF.test(f) && fs.existsSync(path.join(REPO, f)); })
+    .some(function (f) { return old.test(fs.readFileSync(path.join(REPO, f), 'utf8')); })) || false;
+}, test.limit.slow, { why: 'it reads every tracked file of the run folder' });
