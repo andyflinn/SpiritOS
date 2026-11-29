@@ -12,7 +12,7 @@ const SPIRIT = require('../../../../../script.js');
 //      format): every other script of it is a red row of its own.
 //   2. a type of spirit/type/ that one app alone names, and nothing outside that app, is that app's own: it belongs in the app's
 //      type/ folder, and it is a red row of its own where it stands.
-//   3. every app holds its AGENTS.md, not empty (goal/G49.31, Q2): each app lacking one is a red row of its own.
+//   3. an app that is no branch holds no AGENTS.md and no <verb>.json (goal/G49.31): each one holding either is a red row.
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -81,14 +81,24 @@ function checks(scriptPath, tools) {
     return !(one && apps.every(function (a) { return a === one; }));
   }, test.limit.slow, { why: 'it reads every script and json of the tree for the names of the types' });
 
-  // 3. Every app holds its AGENTS.md, not empty (goal/G49.31, Q2: "Must every app hold an AGENTS.md, judged by a general red?";
-  // Andy: "all, yes."). What it says is the app's own (Andy: "the agent app will have to block it's own agents from its branch,
-  // that's in the app scope"): only that it is there and holds something is judged.
-  const appDirs = function () {
-    return Object.keys(APPS).filter(function (app) { return !asked || appOf(asked) === app; }).sort();
+  // 3. An app that is no branch holds no AGENTS.md and no <verb>.json (goal/G49.31; Andy: "every BRANCH must hold AGENTS.md and
+  // <verb>.json files, apps like job are NOT branches and won't hold those files"). A branch is what the system says one is,
+  // spirit.isBranchPath (script.js and client/script.js), or an old one with its api.js; its AGENTS.md is judged by
+  // spirit/testicle/test/any/branchRules/script.js. A <verb>.json is a .json beside the app's manifest holding a description.
+  const inTree = function (rel) { return TREE.indexOf(rel) !== -1; };
+  const isBranch = function (app) { return isFile(app + '/api.js') || tools.spirit.isBranchPath(app, inTree) === true; };
+  const nonBranchDirs = function () {
+    return Object.keys(APPS).filter(function (app) { return (!asked || appOf(asked) === app) && !isBranch(app); }).sort();
   };
-  test.over('every app holds its AGENTS.md, and it is not empty', 0.4, appDirs, function (app) {
-    return readText(app + '/AGENTS.md').trim().length > 0;
+  test.over('an app that is no branch holds no AGENTS.md and no <verb>.json', 0.4, nonBranchDirs, function (app) {
+    if (isFile(app + '/AGENTS.md')) return false;
+    const name = app.split('/').pop();
+    return !TREE.some(function (rel) {
+      if (rel.indexOf(app + '/') !== 0 || rel.slice(app.length + 1).indexOf('/') !== -1 || !/\.json$/.test(rel)) return false;
+      if (rel === app + '/manifest.json' || rel === app + '/' + name + '.json') return false;
+      const j = readJson(rel);
+      return !!j && typeof j.description === 'string';
+    });
   }, test.limit.quick);
 }
 

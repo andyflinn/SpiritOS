@@ -35,6 +35,8 @@ const NEW_BREAKS = 'spirit/app/zznewbreaks';
   plant(d + '/go.json', JSON.stringify({ description: 'Go.', request: {} }));
 });
 plant(NEW_KEEPS + '/stop.json', JSON.stringify({ description: 'Stop.', request: {} }));
+// Its AGENTS.md (goal/G49.31): zznewkeeps holds one with something in it; zznewbreaks none.
+plant(NEW_KEEPS + '/AGENTS.md', '# zznewkeeps\n\nIts rules for agents.\n');
 const GIT = { made: false };
 try { execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
 
@@ -64,6 +66,13 @@ test.run('a planted app branch whose manifest names a kind is red', 0.4, async f
 const VERB_FILES = 'each verb of its script.js has its <verb>.json, each .json a verb but manifest.json, with the same arguments and rules';
 test.run('a new-shape app whose script.js verbs each have their <verb>.json keeps the verb file rule', 0.4, async function () {
   return (await verdict(NEW_KEEPS, VERB_FILES)) === true;
+}, test.limit.quick);
+const AGENTS = 'every branch holds its AGENTS.md, and it is not empty';
+test.run('a branch holding its AGENTS.md keeps the AGENTS.md rule', 0.4, async function () {
+  return (await verdict(NEW_KEEPS, AGENTS)) === true;
+}, test.limit.quick);
+test.run('a branch with no AGENTS.md is red', 0.4, async function () {
+  return (await verdict(NEW_BREAKS, AGENTS)) === false;
 }, test.limit.quick);
 test.run('a new-shape app with a verb in its script.js and no <verb>.json is red', 0.4, async function () {
   return (await verdict(NEW_BREAKS, VERB_FILES)) === false;

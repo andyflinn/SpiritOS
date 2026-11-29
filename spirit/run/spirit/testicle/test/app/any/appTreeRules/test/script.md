@@ -8,9 +8,9 @@ branches", "they are new general rules", and why: "how else can apps ever ship s
 - A type of `spirit/type/` that one app alone names, and nothing outside that app, is that app's own: it belongs in that app's
   `type/` folder, and it is a red row of its own where it stands. A type named by two apps, by the trunk, or by nobody keeps
   the rule.
-- Every app holds its `AGENTS.md`, and it is not empty (goal/G49.31, Q2: *"Must every app hold an AGENTS.md, judged by a
-  general red?"*; Andy: *"all, yes."*). What it says is the app's own; an app lacking one, or holding an empty one, is a red
-  row of its own.
+- An app that is no branch holds no `AGENTS.md` and no `<verb>.json` (goal/G49.31; Andy: *"every BRANCH must hold AGENTS.md
+  and <verb>.json files, apps like job are NOT branches and won't hold those files"*). A branch is what `spirit.isBranchPath`
+  says, or an old one with its `api.js`; its `AGENTS.md` is judged by branchRules. Each app breaking it is a red row of its own.
 
 `./script.js` plants a git tree of its own with apps and types that keep each rule and ones that break it, and reads each
 file's verdict under each title.

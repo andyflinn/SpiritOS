@@ -228,6 +228,16 @@ if (withScript.length) {
   }, test.limit.quick);
 }
 
+// EVERY BRANCH HOLDS ITS AGENTS.md (goal/G49.31; Andy: "every BRANCH must hold AGENTS.md and <verb>.json files"): not empty;
+// what it says is the branch's own. An app that is no branch holds none (spirit/testicle/test/app/any/appTreeRules/script.js).
+test.run('every branch holds its AGENTS.md, and it is not empty', 0.4, function () {
+  return overAll(TARGETS, function (b) {
+    let t = '';
+    try { t = fs.readFileSync(path.join(RUN, b.dir, 'AGENTS.md'), 'utf8'); } catch (e) { return false; }
+    return t.trim().length > 0;
+  });
+}, test.limit.quick);
+
 // ── 1a. AN APP BRANCH'S DESCRIPTION─────────────────────────────────────────────────────────────────────────────────
 // AGENT.md, an app: "the app family's live at spirit/run/spirit/app/<name>/, each described by its own <name>/<name>.json
 // (goal/G43.2)"; Andy, box: "containing identity:icon and identity:label", and "spirit.app also holds the family's verb,
