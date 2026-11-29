@@ -101,8 +101,18 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       var dir = S.slashedPath(name);
       var look = {};
       function title(t) { look.file = t && t.file; look.icon = t && t.icon; if (look.set) look.set(); }
+      // ITS FACE, NEW FORMAT OR OLD (goal/G49.29, box v15: "if the app has <appFolder>/element/script.js, that is the new
+      // shell:mount:true"): a new app, one whose folder the fs cache holds a manifest.json for, by its element/script.js
+      // (spirit.appParts); an old app by its element.js.
+      function faceOf() {
+        var parts = S.appParts(dir);
+        return Promise.resolve(S.requireScript('spirit/fs/script.js')).then(function (b) {
+          var F = b && b.client;
+          return F && typeof F.file === 'function' && F.file(parts.manifest) ? parts.face : dir + '/element.js';
+        }, function () { return dir + '/element.js'; });
+      }
       open('app', row, function (pane, closed) {
-        return S.requireScript(dir + '/element.js').then(function (got) {
+        return faceOf().then(function (face) { return S.requireScript(face); }).then(function (got) {
           if (closed()) return null;
           // What the app opens goes in this same stack, over all of it (panel.js: one stack, each ✕ one step back).
           var over = function (k, spec) { return stack ? stack.open('app/' + name + '/' + k, spec) : Promise.resolve(null); };
