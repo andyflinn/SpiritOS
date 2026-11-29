@@ -32,9 +32,10 @@ const OTHER = 'Zy+x/WvU9876543210zyxwvutsrqponmlkjihgfedcb=';
 // The store at its place since goal/G49.23, spirit.client (no spirit.required).
 // A window of its own: the real spirit.client, then the file, as a page loads them. Each translator the file adds is kept,
 // so an event spirit.client hands no suite (a job gone) can be handed as spirit.client hands it.
-// clock, when handed, is the window's Date (its now the client's clock).
-function world(clock) {
-  const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, Date: clock || Date, unescape: unescape, encodeURIComponent: encodeURIComponent, Promise: Promise };
+// clock, when handed, is the window's Date (its now the client's clock); timers, when handed, its setTimeout and clearTimeout.
+function world(clock, timers) {
+  const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, Date: clock || Date, unescape: unescape, encodeURIComponent: encodeURIComponent, Promise: Promise,
+    setTimeout: (timers && timers.setTimeout) || setTimeout, clearTimeout: (timers && timers.clearTimeout) || clearTimeout };
   win.window = win;
   win.spirit = {};
   vm.createContext(win);
@@ -91,9 +92,61 @@ test.run('run beside spirit.client, it makes its branch there', 0.2, function ()
 // post per peer: while a client has a post open to a peer, it never sends a second peerPost to that peer to its own node; the
 // caller gets the client's own refusal on the spot, naming the post still open"; "Per peer"; "the client also ends a hash by its
 // own clock after the same 10 minutes". post(args, poster) asks the node through poster; status(ev) hears a spirit.peer event.
-test.run('it puts out post, status and close, functions, and LIFE_MAX_MS, 10 minutes, and nothing else', 0.2, function () {
+test.run('it puts out post, status, close, watch and whenFree, functions, and LIFE_MAX_MS, 10 minutes, and nothing else', 0.2, function () {
   if (!w) return false;
-  return (same(Object.keys(w.X).sort(), ['LIFE_MAX_MS', 'close', 'post', 'status']) && typeof w.X.post === 'function' && typeof w.X.status === 'function' && typeof w.X.close === 'function' && w.X.LIFE_MAX_MS === 600000) || false;
+  const fns = ['close', 'post', 'status', 'watch', 'whenFree'];
+  return (same(Object.keys(w.X).sort(), ['LIFE_MAX_MS'].concat(fns)) && fns.every(function (f) { return typeof w.X[f] === 'function'; }) && w.X.LIFE_MAX_MS === 600000) || false;
+}, test.limit.quick);
+// watch(to, fn): fn('open') as a post to that peer opens, fn('closed') as it ends; answers its release. whenFree(to): kept once
+// no post to that peer is open (5c67ad67d, the app server's one queue per peer waits on them).
+test.run('watch hears open as a post to its peer opens and closed as it ends, and nothing once released', 0.2, async function () {
+  if (!w || typeof w.X.watch !== 'function') return false;
+  const heard = [];
+  const off = w.X.watch('peerW', function (s) { heard.push(s); });
+  const asks = [];
+  const ask = poster(asks);
+  const one = await w.X.post({ to: 'peerW', text: '{}' }, ask);
+  w.X.status({ hash: one.body.hash, status: 'delivered' });
+  off();
+  const two = await w.X.post({ to: 'peerW', text: '{}' }, ask);
+  w.X.status({ hash: two.body.hash, status: 'delivered' });
+  return same(heard, ['open', 'closed']) || false;
+}, test.limit.quick);
+test.run('whenFree of a peer with no open post is kept at once; of one with a post open, once it ends', 0.2, async function () {
+  if (!w || typeof w.X.whenFree !== 'function') return false;
+  let free = false;
+  await w.X.whenFree('peerNone');
+  const asks = [];
+  const one = await w.X.post({ to: 'peerF', text: '{}' }, poster(asks));
+  const p = w.X.whenFree('peerF').then(function () { free = true; });
+  await Promise.resolve();
+  const before = free;
+  w.X.status({ hash: one.body.hash, status: 'expired' });
+  await p;
+  return (before === false && free === true) || false;
+}, test.limit.quick);
+// The box: "the client also ends a hash by its own clock after the same 10 minutes, so a missed end never makes it refuse that peer
+// for good". A whenFree asked while the post was young, its end never heard, is kept when the client's clock ends the post.
+test.run('whenFree asked of a young post whose end is never heard is kept when the client\'s 10 minutes end it', 0.2, async function () {
+  let t = 1e12;
+  const Clocked = function () {};
+  Clocked.now = function () { return t; };
+  const pending = [];
+  const timers = {
+    setTimeout: function (fn, ms) { const h = { at: t + (Number(ms) || 0), fn: fn }; pending.push(h); return h; },
+    clearTimeout: function (h) { const i = pending.indexOf(h); if (i !== -1) pending.splice(i, 1); },
+  };
+  let cw = null;
+  try { cw = world(Clocked, timers); } catch (e) { return false; }
+  if (!cw.X || typeof cw.X.whenFree !== 'function') return false;
+  await cw.X.post({ to: 'peerL', text: '{}' }, poster([]));
+  t += 1000;
+  let free = false;
+  cw.X.whenFree('peerL').then(function () { free = true; });
+  t += 600000;
+  pending.filter(function (h) { return h.at <= t; }).forEach(function (h) { timers.clearTimeout(h); h.fn(); });
+  for (let i = 0; i < 5; i++) await Promise.resolve();
+  return free === true || false;
 }, test.limit.quick);
 // close(hash): its caller is done with the post (its answer in, or refused), whatever the stream says of it (goal/G49.28, wsl's
 // live case: an answer before its delivered event, the stream gone).
