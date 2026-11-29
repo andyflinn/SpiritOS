@@ -100,6 +100,13 @@ const PLANTED = {
   'zzshot/zzshot.js': ["'use strict';", "require('../../script.js');", ''].join('\n'),
   'zzshot/api.js': ["'use strict';", "if (typeof require === 'function') require('../../script.js').requireScript('spirit/app/zzshot/data.js'); else window.spirit.requireScript('spirit/app/zzshot/data.js');", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
   'zzshot/data.js': ["'use strict';", "(function family() { var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeFamily('spirit.app.zzshot', function () { return {}; }); }());", ''].join('\n'),
+  // A NEW APP SERVER (goal/G49.29, box v15: "if there is an <appFolder>/server/script.js, then there also must be an
+  // <appFolder>/client/script.js AND an <appFolder>/script.js. this is a spirit.server.app"): its manifest.json, its branch's
+  // script.js and client/script.js, and its server in server/script.js, serving as an app's server does.
+  'zznewsrv/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz New Server', intrinsic: false }),
+  'zznewsrv/script.js': ["'use strict';", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
+  'zznewsrv/client/script.js': ["'use strict';", "(function family() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeFamily('spirit.app.zznewsrv', function () { return {}; }); }());", ''].join('\n'),
+  'zznewsrv/server/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { ok: true }, handler: function () { return { ok: true, newServer: true }; } } });", ''].join('\n'),
 };
 function plantApps(run) {
   Object.keys(PLANTED).forEach(function (rel) { const p = path.join(run, 'spirit', 'app', rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, PLANTED[rel]); });
@@ -107,7 +114,7 @@ function plantApps(run) {
 test.run('a scratch node comes up with its planted server and one-shot app switched on at boot', 0.2, async function () {
   J.marks = ownTemp('spirit-jobs-marks-');
   // Its one-shot app switched on at boot beside its server, both planted in the scratch tree before the node starts.
-  J.node = await scratchNode({ servers: ['spirit.app.zzserve', 'spirit.app.zzshot'], before: plantApps });
+  J.node = await scratchNode({ servers: ['spirit.app.zzserve', 'spirit.app.zzshot', 'spirit.app.zznewsrv'], before: plantApps });
   if (!J.node.up) return false;
   J.run = path.join(J.node.root, 'spirit', 'run');
   return true;
@@ -173,6 +180,52 @@ test.run('plain node with a node run app starts, as Run sends it', 0.2, async fu
   await sleep(WAIT_MS);
   return plainNode.status >= 200 && plainNode.status < 300 ? true : false;
 }, test.limit.slow, { why: 'it starts a job and waits 1.5 s for it to run' });
+// A NEW ONE-SHOT JOB STARTS FROM ITS run/script.js (goal/G49.29, box v15: "the job engine starts a new one-shot job from its
+// run/script.js"; "if there is an <appFolder>/run/script.js, there also must be an <appFolder>/script.js AND an
+// <appFolder>/client/script.js, and NO <appFolder>/server/script.js"). Planted while the node runs, started once the app list holds it.
+const plantNewRun = function (name, m) {
+  plant('spirit/app/' + name + '/run/script.js', m);
+  plant('spirit/app/' + name + '/script.js', mark(name + '-branch'));
+  fs.writeFileSync(path.join(J.run, 'spirit/app/' + name + '/script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
+  fs.mkdirSync(path.join(J.run, 'spirit/app/' + name + '/client'), { recursive: true });
+  fs.writeFileSync(path.join(J.run, 'spirit/app/' + name + '/client/script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(J.run, 'spirit/app/' + name + '/manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz ' + name, intrinsic: false }));
+};
+test.run('a new one-shot job\'s own run/script.js, its folder an app, starts', 0.2, async function () {
+  plantNewRun('zznewrun', mark('newRun'));
+  RC.newRunListed = await untilApp(J.node.base, 'zznewrun');
+  const inc = await call({ command: process.execPath, args: ['spirit/app/zznewrun/run/script.js'] });
+  await sleep(WAIT_MS);
+  return inc.status === 201 && fs.existsSync(mark('newRun')) ? true : false;
+}, test.limit.slow, { why: 'it plants a new app, waits for the app list, then 1.5 s for the run' });
+test.run('this node\'s own spirit/server/script.js, then --app, then a new one-shot job\'s run/script.js, starts', 0.2, async function () {
+  try { fs.rmSync(mark('newRun'), { force: true }); } catch (e) { /* none */ }
+  const inc = await call({ command: process.execPath, args: ['spirit/server/script.js', '--app', 'spirit/app/zznewrun/run/script.js'] });
+  await sleep(WAIT_MS);
+  return inc.status >= 200 && inc.status < 300 ? true : false;
+}, test.limit.slow, { why: 'it starts a job and waits 1.5 s for it to run' });
+test.run('a new one-shot job\'s script.js, its branch, is refused as a start with a code', 0.8, async function () {
+  if (!RC.newRunListed) return false;
+  RC.newBranch = await refusedCase('a new one-shot job\'s script.js', mark('zznewrun-branch'), { command: process.execPath, args: ['spirit/app/zznewrun/script.js'] });
+  return refused('newBranch');
+}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
+test.run('a new app with a face and no run/script.js has nothing to start: its element/script.js is refused with a code', 0.8, async function () {
+  plant('spirit/app/zznewface/element/script.js', mark('newFace'));
+  fs.writeFileSync(path.join(J.run, 'spirit/app/zznewface/manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz New Face', intrinsic: false }));
+  if (!(await untilApp(J.node.base, 'zznewface'))) return false;
+  RC.newFace = await refusedCase('a new app\'s element/script.js', mark('newFace'), { command: process.execPath, args: ['spirit/app/zznewface/element/script.js'] });
+  return refused('newFace');
+}, test.limit.slow, { why: 'it plants a new app, waits for the app list, then 1.5 s for a run' });
+test.run('a new app\'s element/script.js never ran', 0.8, function () { return neverRan('newFace'); }, test.limit.quick);
+// A NEW APP SERVER, SWITCHED ON AT BOOT, IS STARTED FROM ITS server/script.js (goal/G49.29, box v15: "the job engine that starts app
+// servers and one-shot jobs" reads a new app's manifest.json and folders too): its call answers from that server.
+test.run('a new app server switched on at boot answers its call from its server/script.js', 0.2, async function () {
+  const answered = await until(function () {
+    return fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.zznewsrv.ping.get', args: {} }) })
+      .then(function (r) { return r.json(); }).then(function (b) { return !!(b && b.newServer === true); }, function () { return false; });
+  }, 15000);
+  return answered || false;
+}, test.limit.slow, { why: 'it waits up to 15 s for the new server to answer' });
 // A SECOND SCRIPT IN AN APP FOLDER IS NEVER STARTED (goal/G43.20, the box).
 test.run('a second script in a node run app\'s folder is refused with a code', 0.8, async function () {
   const helper = plant('spirit/app/zzRun/zzHelper.js', mark('helper'));
