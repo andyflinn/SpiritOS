@@ -373,7 +373,7 @@ test.run('its node.json changed to active false makes it not live again', 0.2, f
 // ── A NEW-STYLE APP (goal/G49.29, box v15) ──
 // "the manifest file stands at <appFolder>/manifest.json", icon, label and intrinsic in it; "spirit.isAppPath judges a new app by its
 // folders as this box says: element/script.js a face; server/script.js with client/script.js and script.js an app server;
-// run/script.js with script.js and client/script.js and no server/script.js a one-shot job". The fs cache sets the app flag on the
+// cgi/script.js with script.js and client/script.js and no server/script.js a cgi app" (goal/G49.31: the one-shot kind went). The fs cache sets the app flag on the
 // folder's row by it. Each folder sits outside spirit/app/ (an app may be mounted anywhere) and holds no json named after
 // itself, so the old rule never flags it: what flags it is the new one.
 let newApps = null;
@@ -381,8 +381,9 @@ const MANIFEST = { icon: 'Z', label: 'Zz App', intrinsic: false };
 const NEW_APPS = {
   zzServer: { manifest: MANIFEST, files: ['script.js', 'server/script.js', 'client/script.js'] },
   zzServerNoClient: { manifest: MANIFEST, files: ['script.js', 'server/script.js'] },
+  zzCgi: { manifest: MANIFEST, files: ['cgi/script.js', 'script.js', 'client/script.js'] },
+  zzCgiServer: { manifest: MANIFEST, files: ['cgi/script.js', 'script.js', 'client/script.js', 'server/script.js'] },
   zzRun: { manifest: MANIFEST, files: ['run/script.js', 'script.js', 'client/script.js'] },
-  zzRunServer: { manifest: MANIFEST, files: ['run/script.js', 'script.js', 'client/script.js', 'server/script.js'] },
   zzFace: { manifest: MANIFEST, files: ['element/script.js'] },
   zzOldManifest: { manifest: { shell: { mount: true } }, files: ['element/script.js'] },
   zzBroken: { manifest: '{ "icon": "Z", "label": tr', files: ['element/script.js'] },
@@ -424,8 +425,10 @@ test.run('the watcher runs on a scratch folder holding new-style apps, each with
 const flagOf = function (n) { return newApps && newApps[n] ? newApps[n] : null; };
 test.run('server/script.js with script.js and client/script.js: an app, and a branch', 0.2, function () { const r = flagOf('zzServer'); return (!!r && r.app === true && r.branch === true) || false; }, test.limit.quick);
 test.run('server/script.js with no client/script.js: no app', 0.2, function () { const r = flagOf('zzServerNoClient'); return (!!r && r.app === false) || false; }, test.limit.quick);
-test.run('run/script.js with script.js and client/script.js, no server/script.js: an app', 0.2, function () { const r = flagOf('zzRun'); return (!!r && r.app === true) || false; }, test.limit.quick);
-test.run('run/script.js beside server/script.js: no app', 0.2, function () { const r = flagOf('zzRunServer'); return (!!r && r.app === false) || false; }, test.limit.quick);
+// goal/G49.31, box v9: the one-shot kind goes, a cgi app is <app>/cgi/script.js with script.js and client/script.js, no server/script.js.
+test.run('cgi/script.js with script.js and client/script.js, no server/script.js: an app', 0.2, function () { const r = flagOf('zzCgi'); return (!!r && r.app === true) || false; }, test.limit.quick);
+test.run('cgi/script.js beside server/script.js: no app', 0.2, function () { const r = flagOf('zzCgiServer'); return (!!r && r.app === false) || false; }, test.limit.quick);
+test.run('run/script.js with script.js and client/script.js, the one-shot kind that went: no app', 0.2, function () { const r = flagOf('zzRun'); return (!!r && r.app === false) || false; }, test.limit.quick);
 test.run('element/script.js: an app', 0.2, function () { const r = flagOf('zzFace'); return (!!r && r.app === true) || false; }, test.limit.quick);
 test.run('a manifest of the old shape, shell mount true, beside element/script.js: no app', 0.2, function () { const r = flagOf('zzOldManifest'); return (!!r && r.app === false) || false; }, test.limit.quick);
 test.run('a manifest.json that is no JSON: no app', 0.2, function () { const r = flagOf('zzBroken'); return (!!r && r.app === false) || false; }, test.limit.quick);

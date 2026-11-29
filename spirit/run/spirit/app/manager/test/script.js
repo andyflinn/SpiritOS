@@ -195,8 +195,8 @@ test.run('a folder without its own .json is not one', 0.2, async function () {
 }, test.limit.quick);
 // A NEW APP'S ROW, FROM ITS manifest.json AND ITS FOLDERS (goal/G49.29, box v15: "every reader of an old app's <name>.json reads a
 // new app's manifest.json and folders too: the app manager's rows (label, icon, intrinsic, its face, its server, its run)"). Two
-// planted on the scratch node: zznewapp with a face and an app server, its manifest saying remote false; zznewrun a one-shot job.
-const NEW_PARTS = { zznewapp: ['element/script.js', 'server/script.js', 'client/script.js', 'script.js'], zznewrun: ['run/script.js', 'script.js', 'client/script.js'] };
+// planted on the scratch node: zznewapp with a face and an app server, its manifest saying remote false; zznewrun a cgi app (goal/G49.31: the one-shot kind went; its rows say cgi in place of run, and runOnly goes).
+const NEW_PARTS = { zznewapp: ['element/script.js', 'server/script.js', 'client/script.js', 'script.js'], zznewrun: ['cgi/script.js', 'script.js', 'client/script.js'] };
 const NEW_MANIFEST = { zznewapp: { icon: '🧪', label: 'Zz New App', intrinsic: false, remote: false }, zznewrun: { icon: '🏃', label: 'Zz New Run', intrinsic: false } };
 const NEW_ROWS = {};
 function plantNew(name) {
@@ -222,17 +222,17 @@ test.run('a new app with a manifest.json, a face and an app server is found, its
   const r = NEW_ROWS.zznewapp;
   return (!!r && r.label === 'Zz New App' && r.icon === '🧪' && r.intrinsic === false) || false;
 }, test.limit.slow, { why: 'it plants two new apps and waits for the app list' });
-test.run('the new app\'s row says its face and its server by its folders: shellMount true, nodeMount true, run false', 0.2, function () {
+test.run('the new app\'s row says its face and its server by its folders: shellMount true, nodeMount true, cgi false', 0.2, function () {
   const r = NEW_ROWS.zznewapp;
-  return (!!r && r.shellMount === true && r.nodeMount === true && r.run === false && r.runOnly === false) || false;
+  return (!!r && r.shellMount === true && r.nodeMount === true && r.cgi === false && !r.runOnly) || false;
 }, test.limit.quick);
 test.run('the new app\'s row says remote false, as its manifest does', 0.2, function () {
   const r = NEW_ROWS.zznewapp;
   return (!!r && r.nodeRemote === false) || false;
 }, test.limit.quick);
-test.run('a new one-shot job is found, its row run and runOnly true, no face and no server', 0.2, function () {
+test.run('a new cgi app is found, its row cgi true and no runOnly, no face and no server', 0.2, function () {
   const r = NEW_ROWS.zznewrun;
-  return (!!r && r.label === 'Zz New Run' && r.icon === '🏃' && r.run === true && r.runOnly === true && r.shellMount === false && r.nodeMount === false) || false;
+  return (!!r && r.label === 'Zz New Run' && r.icon === '🏃' && r.cgi === true && !r.runOnly && r.shellMount === false && r.nodeMount === false) || false;
 }, test.limit.quick);
 test.run('a new app\'s manifest giving no remote leaves its row\'s remote true', 0.2, function () {
   const r = NEW_ROWS.zznewrun;

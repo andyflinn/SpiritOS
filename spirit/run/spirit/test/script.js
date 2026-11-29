@@ -510,7 +510,7 @@ const SPARED_STRINGS = {
   nodeLoad: ['path'],
   isAppPath: ['', '/', '.json', 'spirit/type/object/manifest/script.js'],
   // appParts' (cw, goal/G49.29): a new-format app's parts, each named once.
-  appParts: ['', '/manifest.json', '/element/script.js', '/server/script.js', '/run/script.js', '/script.js', '/client/script.js'],
+  appParts: ['', '/manifest.json', '/element/script.js', '/server/script.js', '/cgi/script.js', '/script.js', '/client/script.js'],
 };
 test.run('the spared path functions hold no path of their own, only separators, prefix, refusals and a folder\'s parts', 0.4, function () {
   return Object.keys(SPARED_STRINGS).every(function (name) {
@@ -2054,8 +2054,8 @@ test.run('a folder <name> holding <name>.json is an app, the old format', 0.2, f
 test.run('a folder holding a json of another name is not an app', 0.2, function () { return appMark('spirit/app/zz', ['spirit/app/zz/other.json']) === false || false; }, test.limit.quick);
 test.run('a folder holding no json is not an app', 0.2, function () { return appMark('spirit/app/zz', ['spirit/app/zz/zz.js']) === false || false; }, test.limit.quick);
 // A NEW APP IS JUDGED BY ITS FOLDERS (goal/G49.29, box v15: "spirit.isAppPath judges a new app by its folders as this box says:
-// element/script.js a face; server/script.js with client/script.js and script.js an app server; run/script.js with script.js and
-// client/script.js and no server/script.js a one-shot job. An old app is still taken by its <name>.json as it is."). Its manifest
+// element/script.js a face; server/script.js with client/script.js and script.js an app server; cgi/script.js with script.js and
+// client/script.js and no server/script.js a cgi app (goal/G49.31: the one-shot kind went). An old app is still taken by its <name>.json as it is."). Its manifest
 // is the manifest type's own default (spirit/type/object/manifest/script.js), the manifest valid as it is, with no shell or node.
 const MANIFEST_OK = (function () { try { return s.requireScript('spirit/type/object/manifest/script.js').defaultValue(); } catch (e) { return null; } })();
 const Z = 'spirit/app/zz';
@@ -2066,8 +2066,14 @@ test.run('a new app with a valid manifest.json and element/script.js, a face, is
 test.run('a new app with a valid manifest.json and server/script.js, client/script.js and script.js, an app server, is an app', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['server/script.js', 'client/script.js', 'script.js']) === true) || false;
 }, test.limit.quick);
-test.run('a new app with a valid manifest.json and run/script.js, script.js and client/script.js, a one-shot job, is an app', 0.2, function () {
-  return (!!MANIFEST_OK && newApp(['run/script.js', 'script.js', 'client/script.js']) === true) || false;
+// A NEW CGI APP (goal/G49.31, box v9: "we abandon the one-shot app type. it becomes a normal cgi type app"; "its folders:
+// <app>/cgi/script.js, with <app>/script.js and <app>/client/script.js, and no <app>/server/script.js"; "the one-shot kind of G49.29,
+// <app>/run/script.js started by Run, goes: no app is judged, listed or started as one").
+test.run('a new app with a valid manifest.json and cgi/script.js, script.js and client/script.js, a cgi app, is an app', 0.2, function () {
+  return (!!MANIFEST_OK && newApp(['cgi/script.js', 'script.js', 'client/script.js']) === true) || false;
+}, test.limit.quick);
+test.run('a folder with run/script.js, script.js and client/script.js alone, the one-shot kind that went, is no app', 0.2, function () {
+  return (!!MANIFEST_OK && newApp(['cgi/script.js', 'script.js', 'client/script.js']) === true && newApp(['run/script.js', 'script.js', 'client/script.js']) === false) || false;
 }, test.limit.quick);
 test.run('a new app with a face and an app server both is an app', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['element/script.js', 'server/script.js', 'client/script.js', 'script.js']) === true) || false;
@@ -2078,14 +2084,14 @@ test.run('server/script.js without client/script.js makes no app', 0.2, function
 test.run('server/script.js without script.js makes no app', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['server/script.js', 'client/script.js', 'script.js']) === true && newApp(['server/script.js', 'client/script.js']) === false) || false;
 }, test.limit.quick);
-test.run('run/script.js without client/script.js makes no app', 0.2, function () {
-  return (!!MANIFEST_OK && newApp(['run/script.js', 'script.js', 'client/script.js']) === true && newApp(['run/script.js', 'script.js']) === false) || false;
+test.run('cgi/script.js without client/script.js makes no app', 0.2, function () {
+  return (!!MANIFEST_OK && newApp(['cgi/script.js', 'script.js', 'client/script.js']) === true && newApp(['cgi/script.js', 'script.js']) === false) || false;
 }, test.limit.quick);
-test.run('run/script.js without script.js makes no app', 0.2, function () {
-  return (!!MANIFEST_OK && newApp(['run/script.js', 'script.js', 'client/script.js']) === true && newApp(['run/script.js', 'client/script.js']) === false) || false;
+test.run('cgi/script.js without script.js makes no app', 0.2, function () {
+  return (!!MANIFEST_OK && newApp(['cgi/script.js', 'script.js', 'client/script.js']) === true && newApp(['cgi/script.js', 'client/script.js']) === false) || false;
 }, test.limit.quick);
-test.run('run/script.js beside server/script.js makes no app', 0.2, function () {
-  return (!!MANIFEST_OK && newApp(['run/script.js', 'script.js', 'client/script.js']) === true && newApp(['run/script.js', 'script.js', 'client/script.js', 'server/script.js']) === false) || false;
+test.run('cgi/script.js beside server/script.js makes no app', 0.2, function () {
+  return (!!MANIFEST_OK && newApp(['cgi/script.js', 'script.js', 'client/script.js']) === true && newApp(['cgi/script.js', 'script.js', 'client/script.js', 'server/script.js']) === false) || false;
 }, test.limit.quick);
 test.run('a manifest.json that is no valid manifest makes no app, its folders whole', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['element/script.js']) === true && appMark(Z, [Z + '/element/script.js'], { [Z + '/manifest.json']: '{"not":"a manifest"}' }) === false) || false;
