@@ -49,3 +49,17 @@ The first activate, Andy: *"on first activate, spirit/state/<name>/node.json sho
 - Not asserted by this test (`spirit/app/manager/script.js` does it; no test asserts it yet): the two G43.21 lines below.
 - goal/G43.21: an app's row carries `run`, its `<name>.json`'s `node.run`, true or false.
 - goal/G43.21: and `runOnly`, true when its `<name>.json` says `node.run` and neither `node.mount` nor `shell.mount`. Andy: *"and the node should know it, too."*: `app.active` on such an app is refused by name, `app-run-only`, 409, and writes nothing.
+
+## The shell-only apps in the new format (goal/G49.32)
+
+The box: *"this item is only for SHELL-ONLY, NO-BRANCH apps"*, *"<app>/<app>.json --> compliant <app>/manifest.json"*,
+*"<app>/element.js --> <app>/element/script.js"*, *"starter will lose it's description"*, *"the join app is left out"*. For
+contact, file, grants, info, introSpector, job, media, monitor, starter and text:
+
+- its `manifest.json` is its identity of before, `icon`, `label` and `intrinsic`, and nothing else; valid by
+  `spirit/type/object/manifest/script.js`;
+- no `<app>.json` and no `element.js` are left; its face is `element/script.js`, an element with a create;
+- `spirit.isAppPath` takes it for a new-format app, and `spirit.isBranchPath` not for a branch;
+- its test moved with its script, `test/element.js` and `.md` to `element/test/script.js` and `.md`;
+- no file of the tree names its old `element.js` or `<app>.json`;
+- join keeps its `join.json` and `element.js`.

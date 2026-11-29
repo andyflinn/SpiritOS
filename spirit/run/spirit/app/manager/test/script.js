@@ -464,3 +464,70 @@ async function nodeRefuses(key) {
 test.run('the node refuses app.active for publishData, and it stays inactive', 0.2, function () { return nodeRefuses(RUN_ONLY[0]); }, test.limit.quick);
 test.run('the node refuses app.active for pushOrigin, and it stays inactive', 0.2, function () { return nodeRefuses(RUN_ONLY[1]); }, test.limit.quick);
 
+
+// ── THE SHELL-ONLY APPS IN THE NEW FORMAT (goal/G49.32; the box: "this item is only for SHELL-ONLY, NO-BRANCH apps", "<app>/<app>.json
+// --> compliant <app>/manifest.json", "<app>/element.js --> <app>/element/script.js", "starter will lose it's description", "the
+// join app is left out") ──
+// Each one's identity as its <app>.json held it before the move: its manifest.json is that, and nothing else (remote is an app
+// server's alone, goal/G49.29). Its test moves with its script (one test file per module): test/element.js -->
+// element/test/script.js, test/element.md --> element/test/script.md.
+const SHELL_ONLY = {
+  contact: { icon: '🪪', label: 'Contacts', intrinsic: true },
+  file: { icon: '📁', label: 'Files', intrinsic: true },
+  grants: { icon: '🔒', label: 'Grants', intrinsic: true },
+  info: { icon: 'ℹ️', label: 'Info', intrinsic: true },
+  introSpector: { icon: '👓', label: 'introSpector', intrinsic: true },
+  job: { icon: '📋', label: 'Job Monitor', intrinsic: true },
+  media: { icon: '🎬', label: 'Media Viewer', intrinsic: false },
+  monitor: { icon: '🦻', label: 'Monitor', intrinsic: true },
+  starter: { icon: '🔵', label: 'Starter', intrinsic: false },
+  text: { icon: '✏️', label: 'Text Editor', intrinsic: false },
+};
+const SO = Object.keys(SHELL_ONLY);
+const appFile = function (n, rel) { return path.join(FOLDER, n, rel); };
+const isThere = function (p) { try { return fs.statSync(p).isFile(); } catch (e) { return false; } };
+const jsonAt = function (p) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } };
+test.run('each shell-only app holds its manifest.json, its identity of before and nothing else', 0.4, function () {
+  return SO.every(function (n) {
+    const j = jsonAt(appFile(n, 'manifest.json'));
+    const want = SHELL_ONLY[n];
+    return !!j && JSON.stringify(Object.keys(j).sort()) === JSON.stringify(Object.keys(want).sort()) && Object.keys(want).every(function (k) { return j[k] === want[k]; });
+  }) || false;
+}, test.limit.quick);
+test.run('each shell-only app\'s manifest.json is valid by spirit/type/object/manifest/script.js', 0.4, function () {
+  const M = SPIRIT.requireScript('spirit/type/object/manifest/script.js');
+  return SO.every(function (n) { const j = jsonAt(appFile(n, 'manifest.json')); try { return !!j && M.isValid(j) === true; } catch (e) { return false; } }) || false;
+}, test.limit.quick);
+test.run('no shell-only app holds its <app>.json or its element.js any more', 0.4, function () {
+  return SO.every(function (n) { return !isThere(appFile(n, n + '.json')) && !isThere(appFile(n, 'element.js')); }) || false;
+}, test.limit.quick);
+test.run('each shell-only app\'s face is its element/script.js, an element with a create', 0.4, function () {
+  return SO.every(function (n) {
+    let c = ''; try { c = fs.readFileSync(appFile(n, 'element/script.js'), 'utf8'); } catch (e) { return false; }
+    return /\bmodule\.exports\s*=/.test(c) && /\bcreate\b/.test(c);
+  }) || false;
+}, test.limit.quick);
+test.run('spirit.isAppPath takes each shell-only app for an app of the new format, and none of them for a branch', 0.4, function () {
+  const has = function (rel) { return isThere(path.join(RUN, rel)); };
+  const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
+  return SO.every(function (n) { const d = 'spirit/app/' + n; return SPIRIT.isAppPath(d, has, read) === true && !has(d + '/' + n + '.json') && SPIRIT.isBranchPath(d, has) !== true; }) || false;
+}, test.limit.quick);
+test.run('each shell-only app\'s test moved with its script: element/test/script.js and script.md, and no test/element.js or .md left', 0.4, function () {
+  return SO.every(function (n) {
+    return isThere(appFile(n, 'element/test/script.js')) && isThere(appFile(n, 'element/test/script.md')) && !isThere(appFile(n, 'test/element.js')) && !isThere(appFile(n, 'test/element.md'));
+  }) || false;
+}, test.limit.quick);
+test.run('no file of the tree names a shell-only app\'s old element.js or <app>.json', 0.4, function () {
+  const own = path.relative(RUN, __filename).split(path.sep).join('/');
+  let files = [];
+  try { files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
+  const olds = [];
+  SO.forEach(function (n) { olds.push('spirit/app/' + n + '/element.js', 'spirit/app/' + n + '/' + n + '.json'); });
+  return files.filter(function (f) { return /\.(js|json|html|md)$/.test(f) && f !== own && isThere(path.join(RUN, f)); }).every(function (f) {
+    let t = ''; try { t = fs.readFileSync(path.join(RUN, f), 'utf8'); } catch (e) { return true; }
+    return olds.every(function (o) { return t.indexOf(o) === -1; });
+  }) || false;
+}, test.limit.slow, { why: 'it reads every file of the tree' });
+test.run('the join app is left as it is: its join.json and its element.js stay', 0.4, function () {
+  return (isThere(appFile('join', 'join.json')) && isThere(appFile('join', 'element.js')) && !isThere(appFile('join', 'manifest.json'))) || false;
+}, test.limit.quick);
