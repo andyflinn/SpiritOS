@@ -224,17 +224,17 @@ test.run('a new app with a manifest.json, a face and an app server is found, its
   const r = NEW_ROWS.zznewapp;
   return (!!r && r.label === 'Zz New App' && r.icon === '🧪' && r.intrinsic === false) || false;
 }, test.limit.slow, { why: 'it plants two new apps and waits for the app list' });
-test.run('the new app\'s row says its face and its server by its folders: shellMount true, nodeMount true, cgi false', 0.2, function () {
+test.run('the new app\'s row says its face and its server by its folders: shellMount true, nodeMount true, cgi false, no run or runOnly', 0.2, function () {
   const r = NEW_ROWS.zznewapp;
-  return (!!r && r.shellMount === true && r.nodeMount === true && r.cgi === false && !r.runOnly) || false;
+  return (!!r && r.shellMount === true && r.nodeMount === true && r.cgi === false && !('runOnly' in r) && !('run' in r)) || false;
 }, test.limit.quick);
 test.run('the new app\'s row says remote false, as its manifest does', 0.2, function () {
   const r = NEW_ROWS.zznewapp;
   return (!!r && r.nodeRemote === false) || false;
 }, test.limit.quick);
-test.run('a new cgi app is found, its row cgi true and no runOnly, no face and no server', 0.2, function () {
+test.run('a new cgi app is found, its row cgi true with no run or runOnly, no face and no server', 0.2, function () {
   const r = NEW_ROWS.zznewrun;
-  return (!!r && r.label === 'Zz New Run' && r.icon === '🏃' && r.cgi === true && !r.runOnly && r.shellMount === false && r.nodeMount === false) || false;
+  return (!!r && r.label === 'Zz New Run' && r.icon === '🏃' && r.cgi === true && !('runOnly' in r) && !('run' in r) && r.shellMount === false && r.nodeMount === false) || false;
 }, test.limit.quick);
 test.run('a new app\'s manifest giving no remote leaves its row\'s remote true', 0.2, function () {
   const r = NEW_ROWS.zznewrun;
@@ -449,22 +449,19 @@ test.run('a plain GET does not hand it over', 0.8, async function () {
   return (got.status !== 200 && gotText.indexOf('active') === -1) || false;
 }, test.limit.quick);
 
-// AN APP THAT IS RUN, NOT MOUNTED, IS NEVER SWITCHED ON (goal/G43.21; Andy: "and the node should know it, too."; moved here from
-// spirit/app/app/test/element.js's nodeRun part, goal/G47.1: it judges this family's app.active). Each app of the tree whose
-// <name>.json says node.run alone, publishData and pushOrigin, refused app.active, and its row stays inactive.
-const RUN_ONLY = ['publishData', 'pushOrigin'];
-async function nodeRefuses(key) {
+// THE ONE-SHOTS ARE CGI APPS, SWITCHED ON LIKE ANY OTHER (goal/G49.32, the box: "the remaining one-shot jobs become cgi apps with a
+// verb run", "the old run kind goes": "the app manager's run and runOnly rows" go; before it goal/G43.21 refused app.active for an app
+// of the node.run kind). publishData and pushOrigin take app.active, and their rows say cgi true and carry no run and no runOnly.
+const ONE_SHOTS = ['publishData', 'pushOrigin'];
+async function takesActive(key) {
   if (noNode()) return false;
-  let own = null;
-  try { own = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', key, key + '.json'), 'utf8')); } catch (e) { own = null; }
-  if (!own || !own.node || own.node.run !== true || own.node.mount === true) return false;
   const r = await ask(W.node.base, 'spirit.app.active', { key: idOf(key), active: true });
   const row = (rows(await ask(W.node.base, 'spirit.app.search', { q: '' })) || []).filter(function (i) { return i.key === idOf(key); })[0];
-  const now = row ? (parsed(row.label) || {}).active : undefined;
-  return (r.status >= 400 && now !== true) || false;
+  const o = row ? (parsed(row.label) || {}) : {};
+  return (r.status < 400 && o.active === true && o.cgi === true && !('run' in o) && !('runOnly' in o)) || false;
 }
-test.run('the node refuses app.active for publishData, and it stays inactive', 0.2, function () { return nodeRefuses(RUN_ONLY[0]); }, test.limit.quick);
-test.run('the node refuses app.active for pushOrigin, and it stays inactive', 0.2, function () { return nodeRefuses(RUN_ONLY[1]); }, test.limit.quick);
+test.run('the node takes app.active for publishData, a cgi app; its row says cgi, with no run and no runOnly', 0.2, function () { return takesActive(ONE_SHOTS[0]); }, test.limit.quick);
+test.run('the node takes app.active for pushOrigin, a cgi app; its row says cgi, with no run and no runOnly', 0.2, function () { return takesActive(ONE_SHOTS[1]); }, test.limit.quick);
 
 
 // ── THE SHELL-ONLY APPS IN THE NEW FORMAT (goal/G49.32; the box: "this item is only for SHELL-ONLY, NO-BRANCH apps", "<app>/<app>.json
@@ -533,4 +530,94 @@ test.run('no production file of the tree names a shell-only app\'s old element.j
 }, test.limit.slow, { why: 'it reads every file of the tree' });
 test.run('the join app is left as it is: its join.json and its element.js stay', 0.4, function () {
   return (isThere(appFile('join', 'join.json')) && isThere(appFile('join', 'element.js')) && !isThere(appFile('join', 'manifest.json'))) || false;
+}, test.limit.quick);
+
+// ── THE ONE-SHOTS AS CGI APPS WITH A VERB run (goal/G49.32; Andy: "is it possible to migrate all remaining one-shot jobs to cgi
+// apps with a run verb, and have the app-ui provide a run button for cgi apps with a run verb??", "cw, add this to this box.") ──
+// The box: each "a flat manifest.json, script.js declaring the one verb run, client/script.js (a family with no reads),
+// cgi/script.js serving run ..., a run.json and an AGENTS.md, since a cgi app is a branch"; run takes nothing; "the push itself
+// ... moves out of both apps into a trunk module, spirit/git/push/script.js ..., so no app requires another"; the tests move with
+// their scripts.
+const CGI3 = {
+  publishData: { icon: '📝', label: 'Publish Data', intrinsic: false },
+  pushOrigin: { icon: '🚜', label: 'Push Origin', intrinsic: false },
+  pullOrigin: { icon: '🧲', label: 'Pull Origin', intrinsic: false },
+};
+const C3 = Object.keys(CGI3);
+const codeOf = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); } catch (e) { return null; } };
+test.run('each one-shot holds its manifest.json, its identity of before and nothing else', 0.4, function () {
+  return C3.every(function (n) {
+    const j = jsonAt(appFile(n, 'manifest.json'));
+    const want = CGI3[n];
+    return !!j && JSON.stringify(Object.keys(j).sort()) === JSON.stringify(Object.keys(want).sort()) && Object.keys(want).every(function (k) { return j[k] === want[k]; });
+  }) || false;
+}, test.limit.quick);
+test.run('no one-shot holds its <app>.json or its <app>.js any more', 0.4, function () {
+  return C3.every(function (n) { return !isThere(appFile(n, n + '.json')) && !isThere(appFile(n, n + '.js')); }) || false;
+}, test.limit.quick);
+test.run('each one-shot is a cgi app and a branch: cgi/script.js, script.js and client/script.js, no server and no face', 0.4, function () {
+  const has = function (rel) { return isThere(path.join(RUN, rel)); };
+  const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
+  return C3.every(function (n) {
+    const d = 'spirit/app/' + n;
+    const p = SPIRIT.appParts(d);
+    return has(p.cgi) && has(p.script) && has(p.client) && !has(p.server) && !has(p.face) && SPIRIT.isAppPath(d, has, read) === true && SPIRIT.isBranchPath(d, has) === true;
+  }) || false;
+}, test.limit.quick);
+test.run('each one-shot\'s script.js declares the one verb run, taking nothing', 0.4, function () {
+  return C3.every(function (n) {
+    let m = null; try { m = require(appFile(n, 'script.js')); } catch (e) { return false; }
+    return !!m && !!m.verbs && JSON.stringify(Object.keys(m.verbs)) === '["run"]' && JSON.stringify(m.verbs.run) === '{}';
+  }) || false;
+}, test.limit.quick);
+test.run('each one-shot has its run.json, describing run, taking nothing, and its AGENTS.md', 0.4, function () {
+  return C3.every(function (n) {
+    const j = jsonAt(appFile(n, 'run.json'));
+    let a = ''; try { a = fs.readFileSync(appFile(n, 'AGENTS.md'), 'utf8'); } catch (e) { a = ''; }
+    return !!j && typeof j.description === 'string' && !!j.description && JSON.stringify(j.request || {}) === '{}' && a.trim().length > 0;
+  }) || false;
+}, test.limit.quick);
+test.run('each one-shot\'s client/script.js keeps nothing: a family with no reads', 0.4, function () {
+  return C3.every(function (n) {
+    const c = codeOf('spirit/app/' + n + '/client/script.js');
+    return c !== null && /makeFamily\(\s*'spirit\.app\.\w+'\s*,\s*function\s*\(\)\s*\{\s*return\s*\{\s*\}\s*;?\s*\}\s*\)/.test(c);
+  }) || false;
+}, test.limit.quick);
+test.run('pullOrigin\'s and pushOrigin\'s work stands in engine/script.js, exporting pullOrigin and pushOrigin', 0.4, function () {
+  let pull = null, push = null;
+  try { pull = require(appFile('pullOrigin', 'engine/script.js')); } catch (e) { pull = null; }
+  try { push = require(appFile('pushOrigin', 'engine/script.js')); } catch (e) { push = null; }
+  return (!!pull && typeof pull.pullOrigin === 'function' && !!push && typeof push.pushOrigin === 'function') || false;
+}, test.limit.quick);
+test.run('the push stands in spirit/git/push/script.js, and pushOrigin\'s engine and publishData\'s cgi script call it', 0.4, function () {
+  const a = codeOf('spirit/app/pushOrigin/engine/script.js') || '';
+  const b = codeOf('spirit/app/publishData/cgi/script.js') || '';
+  return (isThere(path.join(RUN, 'spirit', 'git', 'push', 'script.js')) && a.indexOf('spirit/git/push/script.js') !== -1 && b.indexOf('spirit/git/push/script.js') !== -1) || false;
+}, test.limit.quick);
+test.run('no app requires another: no production file outside pushOrigin names spirit/app/pushOrigin/', 0.4, function () {
+  let files = [];
+  try { files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
+  return files.filter(function (f) { return /\.js$/.test(f) && f.indexOf('spirit/app/pushOrigin/') !== 0 && !/(^|\/)test\//.test(f) && isThere(path.join(RUN, f)); }).every(function (f) {
+    const c = codeOf(f) || '';
+    return c.indexOf('spirit/app/pushOrigin/') === -1;
+  }) || false;
+}, test.limit.slow, { why: 'it reads every script of the tree' });
+test.run('publishData\'s work is its cgi/script.js, its agentReadme and measure each <script>/script.js', 0.4, function () {
+  return (isThere(appFile('publishData', 'cgi/script.js')) && isThere(appFile('publishData', 'agentReadme/script.js')) && isThere(appFile('publishData', 'measure/script.js')) &&
+    !isThere(appFile('publishData', 'agentReadme.js')) && !isThere(appFile('publishData', 'measure.js'))) || false;
+}, test.limit.quick);
+test.run('the one-shots\' tests moved with their scripts, and none is left under the old names', 0.4, function () {
+  const moved = [['pullOrigin', 'engine'], ['pushOrigin', 'engine'], ['publishData', 'cgi'], ['publishData', 'agentReadme'], ['publishData', 'measure']];
+  const gone = [['pullOrigin', 'pullOrigin'], ['pushOrigin', 'pushOrigin'], ['publishData', 'publishData'], ['publishData', 'agentReadme'], ['publishData', 'measure']];
+  return (moved.every(function (m) { return isThere(appFile(m[0], m[1] + '/test/script.js')) && isThere(appFile(m[0], m[1] + '/test/script.md')); }) &&
+    gone.every(function (g) { return !isThere(appFile(g[0], 'test/' + g[1] + '.js')) && !isThere(appFile(g[0], 'test/' + g[1] + '.md')); })) || false;
+}, test.limit.quick);
+// THE OLD RUN KIND GOES (the box: "the job engine's start of it, the app manager's run and runOnly rows, the app list's pane-only
+// filter of run apps, the monitor task's old-format reading and appFacts' run go with it"): none of those five reads node.run.
+test.run('the job engine, the app manager, the app list, the monitor task and appFacts read no node.run and no runOnly', 0.4, function () {
+  const five = ['spirit/job/engine/script.js', 'spirit/app/manager/script.js', 'spirit/element/search/app/list/script.js', 'spirit/element/monitor/task/script.js', 'spirit/fs/coreFiles/script.js'];
+  return five.every(function (f) {
+    const c = codeOf(f);
+    return c !== null && !/\bnode\.run\b/.test(c) && !/\brunOnly\b/.test(c) && !/\bappRuns\b/.test(c) && !/\.run\s*===\s*true/.test(c);
+  }) || false;
 }, test.limit.quick);

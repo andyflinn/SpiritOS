@@ -47,8 +47,6 @@ The first activate, Andy: *"on first activate, spirit/state/<name>/node.json sho
 - Before any press, no row says active but an intrinsic app's.
 - goal/G43.15: an app's row carries `intrinsic`, true or false. `app.active` on an intrinsic app is refused by name, not 200, with a code, and writes nothing.
 - Not asserted by this test (`spirit/app/manager/script.js` does it; no test asserts it yet): the two G43.21 lines below.
-- goal/G43.21: an app's row carries `run`, its `<name>.json`'s `node.run`, true or false.
-- goal/G43.21: and `runOnly`, true when its `<name>.json` says `node.run` and neither `node.mount` nor `shell.mount`. Andy: *"and the node should know it, too."*: `app.active` on such an app is refused by name, `app-run-only`, 409, and writes nothing.
 
 ## The shell-only apps in the new format (goal/G49.32)
 
@@ -63,3 +61,19 @@ contact, file, grants, info, introSpector, job, media, monitor, starter and text
 - its test moved with its script, `test/element.js` and `.md` to `element/test/script.js` and `.md`;
 - no production file of the tree names its old `element.js` or `<app>.json` (a test may, to judge it is gone);
 - join keeps its `join.json` and `element.js`.
+
+## The one-shots as cgi apps with a verb run (goal/G49.32)
+
+The box: the remaining one-shot jobs, publishData, pullOrigin and pushOrigin, *"become cgi apps with a verb run"*; *"the old run kind
+goes"*. For each:
+
+- its `manifest.json` is its identity of before alone; no `<app>.json` or `<app>.js` is left;
+- it is a cgi app and a branch: `cgi/script.js`, `script.js` and `client/script.js`, no server and no face;
+- its `script.js` declares the one verb `run`, taking nothing; its `run.json` describes it; it holds an `AGENTS.md`;
+- its `client/script.js` is a family with no reads;
+- the node takes `app.active` for it, and its row says `cgi` with no `run` and no `runOnly` (goal/G43.21's refusal goes).
+
+And: pullOrigin's and pushOrigin's work stands in `engine/script.js`; the push in `spirit/git/push/script.js`, called by
+pushOrigin's engine and publishData's cgi script, so no production file outside pushOrigin names it; publishData's agentReadme and
+measure each `<script>/script.js`; the tests moved with their scripts; and the job engine, the app manager, the app list, the
+monitor task and appFacts read no `node.run` and no `runOnly`.
