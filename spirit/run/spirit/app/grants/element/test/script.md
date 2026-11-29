@@ -1,7 +1,7 @@
 # spirit/app/grants/element/script.js
 
 The Grants app (apiAuth/G1.6; goal/G41.5, G41.13, G41.14, G41.16, G41.32, G43.24): the owner's screen for who may call
-which api. Intrinsic by its own `grants.json`, so it shows on every face, the loopback face's and a relay face's alike
+which api. Intrinsic by its own `manifest.json`, so it shows on every face, the loopback face's and a relay face's alike
 (Andy, Q1: *"Of course on both, how else can i give someone access when i travel?"*). Its test is `./grants.js`; its
 manifest, its tile and its opening in a real Chrome are judged in its wrapper part (below).
 
@@ -60,11 +60,11 @@ Andy: *"i just moved them, didn't fix the manifest."* (4f01465b: shell/info is s
 
 #### 1. The manifest
 
-- `grants.json` holds what `file.json` holds, the spirit/app form: identity `{icon, label, intrinsic: true}`, mount `{"grants.js": true}`, shell `{true: false, mount: true, tile: true}`, node `{mount: false}`, and nothing of the old form.
+- its `manifest.json` holds what file's holds, the new form (goal/G49.32: flat, as spirit/type/object/manifest/script.js has it; what kind of app it is, its folders say): `{icon, label, intrinsic: true}` and nothing else, no description; its face `element/script.js`; no `server/script.js` and no `cgi/script.js`, so the node starts nothing for it; `spirit.isAppPath` takes it, and no `grants.json` is left. Its face, `element/script.js`, is what the page loads.
 - Icon and label as they were: Grants 🔒.
 - Q1, the old description sentence: *"it goes."*
 
-#### 2. Intrinsic by its own `grants.json`
+#### 2. Intrinsic by its own `manifest.json`
 
 - The node's `app.search` lists grants intrinsic, so always active. (Its leaving coreFiles.js's INTRINSIC list is `spirit/fs/coreFiles/test/script.js`; the old shell's list, `spirit/client/test/shell-infoGrants.js`.)
 

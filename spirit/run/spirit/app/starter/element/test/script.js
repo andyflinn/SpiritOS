@@ -133,22 +133,27 @@ test.run('an answer after destroy draws nothing', 0.2, async function () {
   return !/late/.test(lbox.textContent) || false;
 }, test.limit.quick);
 
-// 6. its starter.json is the app shape
+// 6. its manifest.json is the app shape (goal/G49.32; goal/G49.29, box v15): flat icon, label and intrinsic, its description gone (the
+// box: "starter will lose it's description"); what kind of app it is, its folders say (spirit.appParts).
+const PARTS = S.appParts('spirit/app/starter');
+const partThere = function (rel) { return fs.existsSync(path.join(RUN, rel)); };
 function manifest() { try { return JSON.parse(fs.readFileSync(MANIFEST, 'utf8')); } catch (e) { return null; } }
 test.run('its identity has the label Starter and is not intrinsic', 0.2, function () {
   const m = manifest();
-  const i = (m && m.identity) || {};
+  const i = m || {};
   return i.label === 'Starter' && i.intrinsic === false ? true : false;
 }, test.limit.quick);
-test.run('its mount names element.js', 0.2, function () {
+test.run('its manifest holds icon, label and intrinsic alone: no description', 0.2, function () {
   const m = manifest();
-  return !!(m && m.mount && m.mount['element.js'] === true) || false;
+  return (!!m && JSON.stringify(Object.keys(m).sort()) === JSON.stringify(['icon', 'intrinsic', 'label'])) || false;
 }, test.limit.quick);
-test.run('it has a shell mount and a tile', 0.2, function () {
-  const m = manifest();
-  return !!(m && m.shell && m.shell.mount === true && m.shell.tile === true) || false;
+test.run('its face is its element/script.js', 0.2, function () {
+  return (partThere(PARTS.face) && fs.existsSync(FILE)) || false;
 }, test.limit.quick);
-test.run('it has no node mount: the node starts nothing for it', 0.2, function () {
-  const m = manifest();
-  return !!(m && m.node && m.node.mount === false) || false;
+test.run('it shows in the shell: spirit.isAppPath takes it, an app of the new format by its face', 0.2, function () {
+  const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
+  return (S.isAppPath('spirit/app/starter', partThere, read) === true && !partThere('spirit/app/starter/starter.json')) || false;
+}, test.limit.quick);
+test.run('the node starts nothing for it: no server/script.js and no cgi/script.js', 0.2, function () {
+  return (!!manifest() && !partThere(PARTS.server) && !partThere(PARTS.cgi)) || false;
 }, test.limit.quick);

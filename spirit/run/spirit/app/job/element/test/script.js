@@ -22,7 +22,11 @@ function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\/.*$/gm, 
 // job: the Job Monitor in spirit/app/job/, a wrapper of spirit/element/ files (goal/G43.29). One test.run per test
 // (goal/G47.2). What the world made, for the tests after it.
 const W = {};
+// ITS MANIFEST, FLAT (goal/G49.32; goal/G49.29, box v15): icon, label and intrinsic; what kind of app it is, its folders say
+// (spirit.appParts): element/script.js its face, no server/script.js, no cgi/script.js, and no script.js or client/script.js (no branch).
 const OWN = function () { return json(path.join(APP, 'manifest.json')); };
+const PARTS = SPIRIT.appParts('spirit/app/job');
+const partThere = function (rel) { return fs.existsSync(path.join(RUN, rel)); };
 test.after(function () {
   const chrome = W.chrome || {}; const node = W.node || {};
   try { if (chrome.sock) chrome.sock.close(); } catch (e) { /* gone */ }
@@ -38,27 +42,25 @@ test.run('spirit/app/job/manifest.json is there', 0.2, function () {
 // WHICH ICON IS ANDY'S, AND IT CHANGES (goal/G47.1, Andy: "I'm not sure if it's worth testing for specific icons.. hey will
 // only settle slowly over the next while...", then "yes" to keeping 'it has an icon' and dropping which one).
 test.run('it has an icon', 0.2, function () {
-  const id = (OWN() || {}).identity || {};
+  const id = OWN() || {};
   return (typeof id.icon === 'string' && id.icon.trim() !== '') || false;
 }, test.limit.quick);
 test.run('its name stays Job Monitor', 0.2, function () {
-  const id = (OWN() || {}).identity || {};
+  const id = OWN() || {};
   return id.label === 'Job Monitor' || false;
 }, test.limit.quick);
 test.run('it is intrinsic', 0.2, function () {
-  const id = (OWN() || {}).identity || {};
+  const id = OWN() || {};
   return id.intrinsic === true || false;
 }, test.limit.quick);
-test.run('its shell mount and its tile are both on', 0.2, function () {
-  const own = OWN();
-  return !!(own && own.shell && own.shell.mount === true && own.shell.tile === true) || false;
+test.run('its shell mount and its tile are both on, its face element/script.js', 0.2, function () {
+  return partThere(PARTS.face) || false;
 }, test.limit.quick);
-test.run('its node mount is off: no server, nothing run', 0.2, function () {
-  const own = OWN();
-  return !!own && !(own.node && own.node.mount === true) && !(own.node && own.node.run === true) ? true : false;
+test.run('its node mount is off: no server, nothing run: no server/script.js and no cgi/script.js', 0.2, function () {
+  return (!!OWN() && !partThere(PARTS.server) && !partThere(PARTS.cgi)) || false;
 }, test.limit.quick);
-test.run('no api.js and no data.js in its folder: the jobs branch stays spirit/job/', 0.2, function () {
-  return fs.existsSync(path.join(APP, 'element', 'script.js')) && !fs.existsSync(path.join(APP, 'api.js')) && !fs.existsSync(path.join(APP, 'data.js')) ? true : false;
+test.run('no api.js, data.js, script.js or client/script.js in its folder: the jobs branch stays spirit/job/', 0.2, function () {
+  return fs.existsSync(path.join(APP, 'element', 'script.js')) && !fs.existsSync(path.join(APP, 'api.js')) && !fs.existsSync(path.join(APP, 'data.js')) && !partThere(PARTS.script) && !partThere(PARTS.client) ? true : false;
 }, test.limit.quick);
 
 // "a wrapper for separate spirit/element/ files": job.js only mounts

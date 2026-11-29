@@ -26,29 +26,34 @@ test.after(function () {
   try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) { /* left */ }
   try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* left */ }
 });
+// ITS MANIFEST, FLAT (goal/G49.32; goal/G49.29, box v15): icon, label and intrinsic; what kind of app it is, its folders say
+// (spirit.appParts).
+const PARTS = SPIRIT.appParts('spirit/app/monitor');
+const partThere = function (rel) { return fs.existsSync(path.join(RUN, rel)); };
+const onDisc = function (rel) { return partThere(rel); };
+const textOf = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
 function readJson() { try { return JSON.parse(fs.readFileSync(JSON_FILE, 'utf8')); } catch (e) { return {}; } }
 function readCode() { return fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8').replace(/\/\/[^\n]*/g, '') : ''; }
 const js = function (s) { return W.chrome.evaluate(s); };
 const read = async function () { try { return JSON.parse(await js('JSON.stringify({ text: window.__box ? window.__box.innerText : "" })')); } catch (e) { return {}; } };
 
-// monitor.json: "icon 🦻, label "Monitor", mount monitor.js, shell mount and tile true, node mount false." Since goal/G43.32 it mounts element.js (rule 4)
+// monitor.json: "icon 🦻, label "Monitor", mount monitor.js, shell mount and tile true, node mount false." Since goal/G43.32 it mounts element.js (rule 4);
+// since goal/G49.32 its manifest.json is flat and its folders say the rest: its face element/script.js, no server.
 // WHICH ICON IS ANDY'S, AND IT CHANGES (goal/G47.1, Andy: "I'm not sure if it's worth testing for specific icons.. hey will
 // only settle slowly over the next while...", then "yes" to keeping 'it has an icon' and dropping which one).
 test.run('it has an icon, and its label is Monitor', 0.2, function () {
   const m = readJson();
-  return m.identity && typeof m.identity.icon === 'string' && m.identity.icon.trim() !== '' && m.identity.label === 'Monitor' ? true : false;
+  return typeof m.icon === 'string' && m.icon.trim() !== '' && m.label === 'Monitor' ? true : false;
 }, test.limit.quick);
-test.run('it mounts element.js', 0.2, function () {
-  const m = readJson();
-  return m.mount && m.mount['element.js'] === true ? true : false;
+test.run('its face is its element/script.js, an element with a create', 0.2, function () {
+  const code = readCode();
+  return (/\bmodule\.exports\s*=/.test(code) && /\bcreate\b/.test(code)) || false;
 }, test.limit.quick);
-test.run('its shell mount and its tile are true', 0.2, function () {
-  const m = readJson();
-  return m.shell && m.shell.mount === true && m.shell.tile === true ? true : false;
+test.run('it shows in the shell: spirit.isAppPath takes it, an app of the new format by its face', 0.2, function () {
+  return (SPIRIT.isAppPath('spirit/app/monitor', onDisc, textOf) === true && !partThere('spirit/app/monitor/monitor.json')) || false;
 }, test.limit.quick);
-test.run('its node mount is false', 0.2, function () {
-  const m = readJson();
-  return m.node && m.node.mount === false ? true : false;
+test.run('the node starts nothing for it: no server/script.js and no cgi/script.js', 0.2, function () {
+  return (!partThere(PARTS.server) && !partThere(PARTS.cgi)) || false;
 }, test.limit.quick);
 
 // "It requires no old code: no spirit.shell." "It opens no other app"

@@ -2,7 +2,7 @@
 
 The Info app (goal/G40.10, G41.6, G43.24): what this node says about itself to anybody who asks, its name and its
 description; the two relay forms; and the key rotation. Since goal/G43.24 it is an app of `spirit/app/`, intrinsic by its
-own `info.json`, and a wrapper (Andy: *"no i want those apps to basically be wrappers for spirit/element/ things...."*):
+own `manifest.json`, and a wrapper (Andy: *"no i want those apps to basically be wrappers for spirit/element/ things...."*):
 all of Info is the element nodeInfo (`spirit/element/nodeInfo/script.js`, its contract `spirit/element/nodeInfo/test/script.md`).
 Its test is `./info.js`; its manifest, its tile and its opening in a real Chrome are judged in
 its wrapper part (below).
@@ -37,11 +37,11 @@ Andy: *"i just moved them, didn't fix the manifest."* (4f01465b: shell/info is s
 
 #### 1. The manifest
 
-- `info.json` holds what `file.json` holds, the spirit/app form: identity `{icon, label, intrinsic: true}`, mount `{"info.js": true}`, shell `{true: false, mount: true, tile: true}`, node `{mount: false}`, and nothing of the old form.
+- its `manifest.json` holds what file's holds, the new form (goal/G49.32: flat, as spirit/type/object/manifest/script.js has it; what kind of app it is, its folders say): `{icon, label, intrinsic: true}` and nothing else, no description; its face `element/script.js`; no `server/script.js` and no `cgi/script.js`, so the node starts nothing for it; `spirit.isAppPath` takes it, and no `info.json` is left. Its face, `element/script.js`, is what the page loads.
 - Icon and label as they were: Info ℹ️.
 - Q1, the old description sentence: *"it goes."*
 
-#### 2. Intrinsic by its own `info.json`
+#### 2. Intrinsic by its own `manifest.json`
 
 - The node's `app.search` lists info intrinsic, so always active. (Its leaving coreFiles.js's INTRINSIC list is `spirit/fs/coreFiles/test/script.js`; the old shell's list, `spirit/client/test/shell-infoGrants.js`.)
 

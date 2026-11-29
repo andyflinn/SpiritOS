@@ -21,7 +21,11 @@ function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\/.*$/gm, 
 // introSpector: in spirit/app/introSpector/, a wrapper of a spirit/element/ file (goal/G43.29). One test.run per test
 // (goal/G47.2). What the world made, for the tests after it.
 const W = {};
+// ITS MANIFEST, FLAT (goal/G49.32; goal/G49.29, box v15): icon, label and intrinsic; what kind of app it is, its folders say
+// (spirit.appParts): element/script.js its face, no server/script.js, no cgi/script.js, and no script.js or client/script.js (no branch).
 const OWN = function () { return json(path.join(APP, 'manifest.json')); };
+const PARTS = SPIRIT.appParts('spirit/app/introSpector');
+const partThere = function (rel) { return fs.existsSync(path.join(RUN, rel)); };
 test.after(function () {
   const chrome = W.chrome || {}; const node = W.node || {};
   try { if (chrome.sock) chrome.sock.close(); } catch (e) { /* gone */ }
@@ -37,27 +41,25 @@ test.run('spirit/app/introSpector/manifest.json is there', 0.2, function () {
 // WHICH ICON IS ANDY'S, AND IT CHANGES (goal/G47.1, Andy: "I'm not sure if it's worth testing for specific icons.. hey will
 // only settle slowly over the next while...", then "yes" to keeping 'it has an icon' and dropping which one).
 test.run('introSpector has an icon', 0.2, function () {
-  const id = (OWN() || {}).identity || {};
+  const id = OWN() || {};
   return (typeof id.icon === 'string' && id.icon.trim() !== '') || false;
 }, test.limit.quick);
 test.run('introSpector\'s label stays introSpector', 0.2, function () {
-  const id = (OWN() || {}).identity || {};
+  const id = OWN() || {};
   return id.label === 'introSpector' || false;
 }, test.limit.quick);
 test.run('introSpector is an intrinsic app', 0.2, function () {
-  const id = (OWN() || {}).identity || {};
+  const id = OWN() || {};
   return id.intrinsic === true || false;
 }, test.limit.quick);
-test.run('introSpector is mounted in the shell and has a tile', 0.2, function () {
-  const own = OWN();
-  return !!(own && own.shell && own.shell.mount === true && own.shell.tile === true) || false;
+test.run('introSpector is mounted in the shell and has a tile, its face element/script.js', 0.2, function () {
+  return partThere(PARTS.face) || false;
 }, test.limit.quick);
-test.run('introSpector is not mounted on the node, so it has no server and nothing is run', 0.2, function () {
-  const own = OWN();
-  return !!own && !(own.node && own.node.mount === true) && !(own.node && own.node.run === true) ? true : false;
+test.run('introSpector is not mounted on the node, so it has no server and nothing is run: no server/script.js and no cgi/script.js', 0.2, function () {
+  return (!!OWN() && !partThere(PARTS.server) && !partThere(PARTS.cgi)) || false;
 }, test.limit.quick);
-test.run('introSpector\'s folder holds element.js but no api.js and no data.js', 0.2, function () {
-  return fs.existsSync(path.join(APP, 'element', 'script.js')) && !fs.existsSync(path.join(APP, 'api.js')) && !fs.existsSync(path.join(APP, 'data.js')) ? true : false;
+test.run('introSpector\'s folder holds element/script.js but no api.js, no data.js, no script.js and no client/script.js', 0.2, function () {
+  return fs.existsSync(path.join(APP, 'element', 'script.js')) && !fs.existsSync(path.join(APP, 'api.js')) && !fs.existsSync(path.join(APP, 'data.js')) && !partThere(PARTS.script) && !partThere(PARTS.client) ? true : false;
 }, test.limit.quick);
 
 // "a wrapper for separate spirit/element/ files": introSpector.js only mounts

@@ -25,7 +25,8 @@ const KEY = 'spirit.app.' + NAME;
 // The box: "[✏️] "Text Editor:" + file-name; [icon] "Media Viewer:" + file-name, the icon ... the media viewer's own while no
 // file is picked (Q15)".
 const LABEL = { text: 'Text Editor', media: 'Media Viewer' }[NAME];
-const ICON = NAME === 'text' ? '✏️' : ((readJson(path.join(APP, NAME + '.json')) || {}).identity || {}).icon;
+// Its icon from its manifest.json, flat since goal/G49.32 (goal/G49.29, box v15).
+const ICON = NAME === 'text' ? '✏️' : (readJson(path.join(APP, 'manifest.json')) || {}).icon;
 
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return ''; } }
@@ -89,7 +90,7 @@ test.run('the face shell has its spirit', 0.2, async function () {
 // the box: "without one they show it"
 test.run('its element\'s create, handed a container, answers an object with a destroy', 0.2, async function () {
   if (!W.page) return false;
-  const made = await W.c.evaluate('(function () { var b = document.createElement("div"); b.id = "zzBox"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return spirit.requireScript("spirit/app/' + NAME + '/element.js").then(function (E) { if (!E || typeof E.create !== "function") return false; window.__m = E.create(b); return window.__m && typeof window.__m.destroy === "function" ? "ok" : false; }, function () { return false; }); }())');
+  const made = await W.c.evaluate('(function () { var b = document.createElement("div"); b.id = "zzBox"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return spirit.requireScript("spirit/app/' + NAME + '/element/script.js").then(function (E) { if (!E || typeof E.create !== "function") return false; window.__m = E.create(b); return window.__m && typeof window.__m.destroy === "function" ? "ok" : false; }, function () { return false; }); }())');
   return made === 'ok' || false;
 }, test.limit.quick);
 // A file picker is the files list as a dropdown (G43.16's box): its field, a button (spirit/element/search/script.js).
@@ -121,7 +122,7 @@ test.run('destroy leaves its container empty', 0.2, async function () {
 // plain again once the answer comes.
 test.run('mounted with a file, it shows that file loaded', 0.2, async function () {
   if (!W.page) return false;
-  await W.c.evaluate('(function () { var b = document.getElementById("zzBox"); return spirit.requireScript("spirit/app/' + NAME + '/element.js").then(function (E) { window.__m = E.create(b, { path: "spirit/app/text/manifest.json" }); return "made"; }); }())');
+  await W.c.evaluate('(function () { var b = document.getElementById("zzBox"); return spirit.requireScript("spirit/app/' + NAME + '/element/script.js").then(function (E) { window.__m = E.create(b, { path: "spirit/app/text/manifest.json" }); return "made"; }); }())');
   W.loaded = !!(await until(function () { return W.c.evaluate('(document.querySelector("#zzBox [data-text=status]") || {}).textContent === "loaded"'); }, 15000));
   return W.loaded || false;
 }, test.limit.quick);

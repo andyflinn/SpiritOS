@@ -10,7 +10,7 @@ Andy: *"the new contact app will be exactly the same as the old, merely placed w
 
 - `spirit/element/contacts/` is gone, and `spirit/element/search/contact/` holds `list.js` and `row.js`. No code names the old folder.
 - `shell/contacts/` is gone, and `spirit/app/contact/element/script.js` is there. No code names `shell/contacts`.
-- `contact.json`: an icon, today 🪪 (an icon; which one is Andy's and not tested, goal/G47.1), label Contacts, intrinsic true, `shell.mount` true, `node.mount` false.
+- `manifest.json` (goal/G49.32: flat, as spirit/type/object/manifest/script.js has it; what kind of app it is, its folders say): an icon, today 🪪 (an icon; which one is Andy's and not tested, goal/G47.1), label Contacts, intrinsic true; its face `element/script.js`; no `server/script.js` and no `cgi/script.js`, so the node starts nothing for it.
 
 ### Always on
 

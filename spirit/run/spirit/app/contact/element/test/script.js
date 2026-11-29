@@ -91,24 +91,27 @@ test.run('no code names shell/contacts', 0.2, function () {
   const oldApp = codeNaming(/shell\/contacts\b/);
   return !oldApp.length || false;
 }, test.limit.quick);
+// ITS MANIFEST, FLAT (goal/G49.32; goal/G49.29, box v15): manifest.json is icon, label and intrinsic; what kind of app it is, its
+// folders say (spirit.appParts).
 const OWN = function () { return readJson(path.join(APP, 'manifest.json')) || {}; };
+const PARTS = SPIRIT.appParts('spirit/app/contact');
+const partThere = function (rel) { return fs.existsSync(path.join(RUN, rel)); };
 // WHICH ICON IS ANDY'S, AND IT CHANGES (goal/G47.1, Andy: "I'm not sure if it's worth testing for specific icons.. hey will
 // only settle slowly over the next while...", then "yes" to keeping 'it has an icon' and dropping which one).
 test.run('it has an icon', 0.2, function () {
-  const id = OWN().identity || {};
+  const id = OWN();
   return (typeof id.icon === 'string' && id.icon.trim() !== '') || false;
 }, test.limit.quick);
 test.run('its label is Contacts, as the old app\'s name', 0.2, function () {
-  const id = OWN().identity || {};
+  const id = OWN();
   return id.label === 'Contacts' || false;
 }, test.limit.quick);
 test.run('it is intrinsic, always on as Contacts was before', 0.2, function () {
-  const id = OWN().identity || {};
+  const id = OWN();
   return id.intrinsic === true || false;
 }, test.limit.quick);
-test.run('it mounts on the shell and has no server', 0.2, function () {
-  const own = OWN();
-  return !!own.shell && own.shell.mount === true && !!own.node && own.node.mount === false ? true : false;
+test.run('it mounts on the shell, its face element/script.js, and has no server and no cgi', 0.2, function () {
+  return (partThere(PARTS.face) && !partThere(PARTS.server) && !partThere(PARTS.cgi)) || false;
 }, test.limit.quick);
 
 

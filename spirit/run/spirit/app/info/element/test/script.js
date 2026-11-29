@@ -236,49 +236,54 @@ const waitFor = function (expr, ms) { return H.until(function () { return R.c.ev
 
   // wrapper: Info in spirit/app/, a wrapper mounted the new shell's way (goal/G43.24)
   // the box, 1: "each app has its <name>.json in the spirit/app form, as icons.json and file.json have it"
-  test.run('file.json, the form, has identity, mount, shell and node', 0.2, function () {
+  // ITS MANIFEST, FLAT (goal/G49.32; goal/G49.29, box v15): manifest.json is icon, label and intrinsic, as file's is; what kind of
+  // app it is, its folders say (spirit.appParts).
+  const PARTS = SPIRIT.appParts('spirit/app/' + NAME);
+  const partThere = function (rel) { return fs.existsSync(path.join(RUN, rel)); };
+  test.run('file\'s manifest.json, the form, is icon, label and intrinsic', 0.2, function () {
     R.fileJson = readJson(path.join(RUN, 'spirit', 'app', 'file', 'manifest.json')) || {};
-    return same(Object.keys(R.fileJson).sort(), ['identity', 'mount', 'node', 'shell']) || false;
+    return same(Object.keys(R.fileJson).sort(), ['icon', 'intrinsic', 'label']) || false;
   }, test.limit.quick);
   test.run('spirit/app/info/manifest.json is there and reads', 0.2, function () {
-    R.j = readJson(path.join(APP_DIR, NAME + '.json'));
+    R.j = readJson(path.join(APP_DIR, 'manifest.json'));
     return !!R.j || false;
   }, test.limit.quick);
-  test.run('the identity in info.json is the icon ℹ️, the label Info, and intrinsic true', 0.2, function () {
+  test.run('its manifest.json is the icon ℹ️, the label Info, and intrinsic true', 0.2, function () {
     if (!R.j) return false;
-    return same(R.j.identity, { icon: WANT.icon, label: WANT.label, intrinsic: true }) || false;
+    return (R.j.icon === WANT.icon && R.j.label === WANT.label && R.j.intrinsic === true) || false;
   }, test.limit.quick);
-  test.run('info.json mounts element.js', 0.2, function () {
+  test.run('its face is its element/script.js', 0.2, function () {
     if (!R.j) return false;
-    return same(R.j.mount, { 'element.js': true }) || false;
+    return partThere(PARTS.face) || false;
   }, test.limit.quick);
   // Every manifest's shell.true went with every shell choice (goal/G49.4, 4044a0765: one hard-coded shell).
-  test.run('info.json says that in the shell it mounts and has a tile', 0.2, function () {
+  test.run('it shows in the shell: spirit.isAppPath takes it, an app of the new format by its face, and no info.json is left', 0.2, function () {
     if (!R.j) return false;
-    return same(R.j.shell, { mount: true, tile: true }) || false;
+    const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
+    return (SPIRIT.isAppPath('spirit/app/' + NAME, partThere, read) === true && !partThere('spirit/app/' + NAME + '/' + NAME + '.json')) || false;
   }, test.limit.quick);
-  test.run('info.json says the node mounts no server for it', 0.2, function () {
+  test.run('the node mounts no server for it: no server/script.js and no cgi/script.js', 0.2, function () {
     if (!R.j) return false;
-    return same(R.j.node, { mount: false }) || false;
+    return (!partThere(PARTS.server) && !partThere(PARTS.cgi)) || false;
   }, test.limit.quick);
-  test.run('info.json holds what file.json holds, nothing of the old form', 0.2, function () {
+  test.run('its manifest.json holds what file\'s holds, nothing of the old form', 0.2, function () {
     if (!R.j) return false;
     return same(Object.keys(R.j).sort(), Object.keys(R.fileJson).sort()) || false;
   }, test.limit.quick);
-  test.run('the old description sentence goes, and info.json holds none', 0.2, function () {
+  test.run('the old description sentence goes, and its manifest.json holds none', 0.2, function () {
     if (!R.j) return false;
     return JSON.stringify(R.j).indexOf('"description"') === -1 || false;
   }, test.limit.quick);
 
   // the box, 6: "each app's <name>.js only loads spirit/element/ parts (spirit.require) and mounts them into its container"
-  test.run('its element.js is there', 0.2, function () {
-    R.c0 = code(path.join(APP_DIR, 'element.js'));
+  test.run('its element/script.js is there', 0.2, function () {
+    R.c0 = code(path.join(APP_DIR, 'element', 'script.js'));
     return R.c0.length > 0 || false;
   }, test.limit.quick);
   test.run('it loads only spirit/element/ parts, through spirit.requireScript', 0.2, function () {
     if (!R.c0) return false;
     // What it loads: every script it names, and every spirit.requireScript.
-    const named = (R.c0.match(/['"][^'"\n]*\.js['"]/g) || []).map(function (s) { return s.slice(1, -1); }).filter(function (s) { return s !== 'element.js' && s !== 'spirit/app/' + NAME + '/element.js'; }); // goal/G43.32, decided 5: its own path is where it places itself, no load
+    const named = (R.c0.match(/['"][^'"\n]*\.js['"]/g) || []).map(function (s) { return s.slice(1, -1); }).filter(function (s) { return s !== 'element.js' && s !== 'spirit/app/' + NAME + '/element.js' && s !== 'spirit/app/' + NAME + '/element/script.js'; }); // goal/G43.32, decided 5: its own path is where it places itself, no load
     const asks = (R.c0.match(/\brequire(?:Script)?\s*\(/g) || []).length;
     const strays = named.filter(function (s) { return !/^spirit\/element\/[^]+\.js$/.test(s); });
     return asks > 0 && named.length > 0 && !strays.length ? true : false;
@@ -352,7 +357,7 @@ const waitFor = function (expr, ms) { return H.until(function () { return R.c.ev
   // the box, 7: "its <name>.js sets spirit.elements.<name> = { create(container, opts) -> { destroy() } }"
   test.run('its element\'s create draws into the container it is given and answers destroy', 0.2, async function () {
     if (!R.page) return false;
-    const made = await R.c.evaluate('(function () { var b = document.createElement("div"); b.id = "zzOwn"; b.style.cssText = "position:absolute;left:0;top:0;width:50%;height:50%"; document.body.appendChild(b); var p; try { p = spirit.requireScript("spirit/app/' + NAME + '/element.js"); } catch (e) { return false; } return Promise.resolve(p).then(function (E) { if (!E || typeof E.create !== "function") return false; var m = E.create(b, {}); if (!m || typeof m.destroy !== "function") return false; return new Promise(function (r) { setTimeout(r, 2500); }).then(function () { var drew = b.innerHTML.length > 0; m.destroy(); b.remove(); return drew ? "ok" : false; }); }, function () { b.remove(); return false; }); }())');
+    const made = await R.c.evaluate('(function () { var b = document.createElement("div"); b.id = "zzOwn"; b.style.cssText = "position:absolute;left:0;top:0;width:50%;height:50%"; document.body.appendChild(b); var p; try { p = spirit.requireScript("spirit/app/' + NAME + '/element/script.js"); } catch (e) { return false; } return Promise.resolve(p).then(function (E) { if (!E || typeof E.create !== "function") return false; var m = E.create(b, {}); if (!m || typeof m.destroy !== "function") return false; return new Promise(function (r) { setTimeout(r, 2500); }).then(function () { var drew = b.innerHTML.length > 0; m.destroy(); b.remove(); return drew ? "ok" : false; }); }, function () { b.remove(); return false; }); }())');
     return made === 'ok' || false;
   }, test.limit.slow, { why: 'it loads the element in Chrome and draws it' });
 

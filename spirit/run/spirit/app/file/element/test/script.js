@@ -129,7 +129,11 @@ test.after(async function () {
   await sleep(300);
   if (W.s) { try { LABH.freeTree(W.s); } catch (e) { /* a door still closing; the temp folder keeps it */ } }
 });
+// ITS MANIFEST, FLAT (goal/G49.32; goal/G49.29, box v15): icon, label and intrinsic; what kind of app it is, its folders say
+// (spirit.appParts).
 const OWN = function () { return readJson(path.join(APP, 'manifest.json')) || {}; };
+const PARTS = SPIRIT.appParts('spirit/app/file');
+const partThere = function (rel) { return fs.existsSync(path.join(RUN, rel)); };
 
 // the box: "The old shell's Files app moves to spirit/app/file/, and its old shell folder goes"
 test.run('shell/files/ is gone', 0.2, function () {
@@ -143,28 +147,27 @@ test.run('no code names shell/files', 0.2, function () {
   return !oldApp.length || false;
 }, test.limit.quick);
 
-// the box: "file.json: icon 📁, label "Files", intrinsic true, shell.mount true, shell.tile true, node.mount false"
+// the box: "file.json: icon 📁, label "Files", intrinsic true, shell.mount true, shell.tile true, node.mount false"; since goal/G49.32
+// its manifest.json, flat, and its folders.
 // WHICH ICON IS ANDY'S, AND IT CHANGES (goal/G47.1, Andy: "I'm not sure if it's worth testing for specific icons.. hey will
 // only settle slowly over the next while...", then "yes" to keeping 'it has an icon' and dropping which one).
 test.run('it has an icon', 0.2, function () {
-  const id = OWN().identity || {};
+  const id = OWN();
   return (typeof id.icon === 'string' && id.icon.trim() !== '') || false;
 }, test.limit.quick);
 test.run('its label is Files', 0.2, function () {
-  const id = OWN().identity || {};
+  const id = OWN();
   return id.label === 'Files' || false;
 }, test.limit.quick);
 test.run('it is intrinsic', 0.2, function () {
-  const id = OWN().identity || {};
+  const id = OWN();
   return id.intrinsic === true || false;
 }, test.limit.quick);
-test.run('it mounts on the shell, as a tile', 0.2, function () {
-  const own = OWN();
-  return !!own.shell && own.shell.mount === true && own.shell.tile === true ? true : false;
+test.run('it mounts on the shell, as a tile: its face is element/script.js', 0.2, function () {
+  return partThere(PARTS.face) || false;
 }, test.limit.quick);
-test.run('it has no server: its node mount is false and it has no api folder', 0.2, function () {
-  const own = OWN();
-  return !!own.node && own.node.mount === false && !fs.existsSync(path.join(RUN, 'spirit', 'app', 'file', 'api')) ? true : false;
+test.run('it has no server: no server/script.js, no cgi/script.js, and no api folder', 0.2, function () {
+  return (!partThere(PARTS.server) && !partThere(PARTS.cgi) && !fs.existsSync(path.join(RUN, 'spirit', 'app', 'file', 'api'))) || false;
 }, test.limit.quick);
 
 // the box: "New never requires old", and "The list of files stays where every app shares it (Q8)"
