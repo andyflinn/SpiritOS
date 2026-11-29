@@ -73,6 +73,9 @@ const packet = require(path.join(RUN, 'spirit', 'peer', 'packet', 'script.js'));
 function fakeNode() {
   const asked = [];
   const streams = [];
+  // The hashes it handed, by the peer posted to, in order.
+  const hashes = {};
+  let posted = 0;
   const server = http.createServer(function (req, res) {
     let body = '';
     req.on('data', function (c) { body += c; });
@@ -91,11 +94,23 @@ function fakeNode() {
         setTimeout(function () { res.write('event: job-updated\ndata: ' + JSON.stringify({ id: 'j1', status: 'done' }) + '\n\n'); }, 20);
         return;
       }
+      // AS THE NODE ANSWERS IT SINCE goal/G49.28 (box v11; the wire names Andy's yes, Q2): 202 {hash} at once, a hash of its own
+      // for each post, then that hash's life on the stream as spirit.peer events, accepted, try 1, and its end; then the peer's
+      // answer as a packet carrying re. peerHold's post is never delivered: it ends expired after 2 s. peerLate's answer comes
+      // 2.5 s after its post was delivered; every other one 30 ms after.
       if (b.call === 'spirit.peer.post') {
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ ok: true, hash: 'h1' }));
-        const reply = packet.encode('api', { said: 'answered by ' + b.args.to }, { re: 'h1' });
-        setTimeout(function () { streams.forEach(function (st) { st.res.write('event: packet\ndata: ' + JSON.stringify({ from: b.args.to, text: reply.text }) + '\n\n'); }); }, 30);
+        const to = String((b.args && b.args.to) || '');
+        const hash = 'h' + (++posted);
+        (hashes[to] = hashes[to] || []).push(hash);
+        res.writeHead(202, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ hash: hash }));
+        const tell = function (ev) { streams.forEach(function (st) { st.res.write('event: spirit.peer\ndata: ' + JSON.stringify(Object.assign({ hash: hash, queue: 'https://relay.example', count: 1 }, ev)) + '\n\n'); }); };
+        tell({ status: 'accepted' });
+        setTimeout(function () { tell({ status: 'try', try: 1 }); }, 5);
+        if (to === 'peerHold') { setTimeout(function () { tell({ status: 'expired' }); }, 2000); return; }
+        setTimeout(function () { tell({ status: 'delivered' }); }, 10);
+        const reply = packet.encode('api', { said: 'answered by ' + to, to: hash }, { re: hash });
+        setTimeout(function () { streams.forEach(function (st) { st.res.write('event: packet\ndata: ' + JSON.stringify({ from: to, text: reply.text }) + '\n\n'); }); }, to === 'peerLate' ? 2510 : 40);
         return;
       }
       if (b.call === 'spirit.publish') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true })); return; }
@@ -105,7 +120,7 @@ function fakeNode() {
     });
   });
   return new Promise(function (resolve) {
-    server.listen(0, '127.0.0.1', function () { resolve({ port: server.address().port, asked: asked, streams: streams, close: function () { streams.forEach(function (st) { try { st.res.end(); } catch (e) { /* gone */ } }); server.close(); } }); });
+    server.listen(0, '127.0.0.1', function () { resolve({ port: server.address().port, asked: asked, streams: streams, hashes: hashes, close: function () { streams.forEach(function (st) { try { st.res.end(); } catch (e) { /* gone */ } }); server.close(); } }); });
   });
 }
 // A scratch run root: its spirit/ folder, spirit.js in it (goal/G43.18), and an environment.json naming port (or none).
@@ -174,6 +189,19 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     await new Promise(function (r) { setTimeout(r, 100); });
     // The peer's answer, through the node's event stream.
     out.peerAnswer = await s.peerPost('peerKey9', 'api', { zzDemo: { hello: { name: 'p' } } }, { waitMs: 3000 });
+    // goal/G49.28, box v11: one open post per peer, and no timer on a delivered post's answer. peerLate's answer comes 2.5 s
+    // after delivery, past the waitMs a caller of before asked; peerHold's post stays open until it expires at 2 s.
+    const late = s.peerPost('peerLate', 'api', { zz: 1 }, { waitMs: 1000 });
+    const hold = s.peerPost('peerHold', 'api', { zz: 3 }, { waitMs: 2500 });
+    await new Promise(function (r) { setTimeout(r, 300); });
+    const lateAgain = s.peerPost('peerLate', 'api', { zz: 2 }, { waitMs: 1000 });
+    const t1 = Date.now();
+    out.holdAgain = await s.peerPost('peerHold', 'api', { zz: 4 }, { waitMs: 1500 });
+    out.holdAgainMs = Date.now() - t1;
+    out.other = await s.peerPost('peerOther', 'api', { zz: 5 }, { waitMs: 3000 });
+    out.late = await late;
+    out.lateAgain = await lateAgain;
+    out.hold = await hold;
     let asks = 0;
     s.peerPost = function (peer, app, body, how) {
       if (body && body.api) asks++;
@@ -675,6 +703,32 @@ test.run('spirit.peerPost makes one post of spirit.peer.post and reads the answe
   const node = T.node;
   const viaStream = node.streams.some(function (st) { return st.reader === 'server'; });
   return (!!o.peerAnswer && o.peerAnswer.said === 'answered by peerKey9' && viaStream && node.asked.some(function (b) { return b.call === 'spirit.peer.post' && b.args && b.args.to === 'peerKey9'; })) || false;
+}, test.limit.quick);
+// goal/G49.28, box v11, the client: "a delivered post is no failure however late its answer comes, so nothing calls it one on a
+// timer"; "while a client has a post open to a peer, it never sends a second peerPost to that peer to its own node; the caller
+// gets the client's own refusal on the spot, naming the post still open"; "Per peer, not per client".
+test.run('spirit.peerPost resolves the answer to a delivered post that comes 2.5 s late, past the waitMs its caller handed', 0.2, function () {
+  const o = O(); if (!o) return false;
+  return (!!o.late && o.late.said === 'answered by peerLate') || false;
+}, test.limit.quick);
+test.run('a second spirit.peerPost to a peer whose post is still open is refused within 500 ms, the refusal naming that post\'s hash', 0.2, function () {
+  const o = O(); if (!o) return false;
+  const open = (T.node.hashes.peerHold || [])[0];
+  return (!!open && !!o.holdAgain && o.holdAgain.ok === false && o.holdAgainMs < 500 && JSON.stringify(o.holdAgain).indexOf(open) !== -1) || false;
+}, test.limit.quick);
+test.run('while a post to a peer is open, its node is asked no second spirit.peer.post to that peer', 0.2, function () {
+  const o = O(); if (!o) return false;
+  return T.node.asked.filter(function (b) { return b.call === 'spirit.peer.post' && b.args && b.args.to === 'peerHold'; }).length === 1 || false;
+}, test.limit.quick);
+test.run('while a post to one peer is open, a spirit.peerPost to another peer goes and resolves its answer', 0.2, function () {
+  const o = O(); if (!o) return false;
+  return (!!o.other && o.other.said === 'answered by peerOther') || false;
+}, test.limit.quick);
+test.run('once a post to a peer is delivered, a second to that peer goes before the first\'s answer has come, and resolves its own', 0.2, function () {
+  const o = O(); if (!o) return false;
+  const posts = T.node.asked.filter(function (b) { return b.call === 'spirit.peer.post' && b.args && b.args.to === 'peerLate'; }).length;
+  const second = (T.node.hashes.peerLate || [])[1];
+  return (posts === 2 && !!second && !!o.lateAgain && o.lateAgain.said === 'answered by peerLate' && o.lateAgain.to === second) || false;
 }, test.limit.quick);
 test.run('requireScript with a path, a key and how answers the peer\'s branch through spirit.peerPost, once for two callers, not its own', 0.2, function () {
   const o = O(); if (!o) return false;
