@@ -39,7 +39,9 @@ const stateRead = function (k) { try { return JSON.parse(fs.readFileSync(stateFi
 // answers and app.active, app.label and app.icon take is one.
 const idOf = function (n) { return 'spirit.app.' + n; };
 // An intrinsic app is always active (goal/G43.14), so it is no app the user set. id: the app's id, its manifest in its folder.
-const intrinsicApp = function (id) { const dir = SPIRIT.slashedPath(id).split('/'); try { return JSON.parse(fs.readFileSync(path.join(W.node.root, 'spirit', 'run', ...dir, dir[dir.length - 1] + '.json'), 'utf8')).identity.intrinsic === true; } catch (e) { return false; } };
+// An app's own file (goal/G49.29, G49.32): a new-format app's manifest.json, flat; an old one's <name>.json, under identity.
+const identityIn = function (dir, name) { try { return JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')); } catch (e) { /* the old format */ } try { return JSON.parse(fs.readFileSync(path.join(dir, name + '.json'), 'utf8')).identity || null; } catch (e) { return null; } };
+const intrinsicApp = function (id) { const dir = SPIRIT.slashedPath(id).split('/'); const own = identityIn(path.join(W.node.root, 'spirit', 'run', ...dir), dir[dir.length - 1]); return !!own && own.intrinsic === true; };
 
 test.run('spirit/app/manager/script.js is there, the branch\'s core module', 0.2, function () { return fs.existsSync(FILE) || false; }, test.limit.quick);
 test.run('spirit/app/script.js is there, as in every core branch', 0.2, function () { return fs.existsSync(path.join(FOLDER, 'script.js')) || false; }, test.limit.quick);
@@ -68,8 +70,8 @@ test.run('search takes one optional search string, q, and no filters', 0.2, func
 // app"); the text editor is not intrinsic (goal/G43.17), so it starts off and takes a label of the node's, and it mounts no
 // server on the node.
 const SERVER = path.join(FOLDER, 'text');
-let identity = null;
-try { identity = JSON.parse(fs.readFileSync(path.join(SERVER, 'text.json'), 'utf8')).identity; } catch (e) { identity = null; }
+// Its manifest.json since goal/G49.32 (flat: icon, label, intrinsic).
+const identity = identityIn(SERVER, 'text');
 const label = identity && typeof identity.label === 'string' ? identity.label : '';
 const icon = identity && typeof identity.icon === 'string' ? identity.icon : '';
 
@@ -338,7 +340,7 @@ test.run('active false lands in node.json too', 0.2, async function () {
 // ── intrinsic (goal/G43.14) ──
 // The box: "intrinsic true: the app is always active", "app.active does not switch it off".
 const rowFor = async function (k) { const got = rows(await ask(W.node.base, 'spirit.app.search', { q: '' })) || []; const r = got.filter(function (i) { return i.key === k; })[0]; return r ? parsed(r.label) : null; };
-test.run('contact.json says intrinsic true', 0.2, function () {
+test.run('contact\'s manifest.json says intrinsic true', 0.2, function () {
   if (noNode()) return false;
   return intrinsicApp(idOf('contact')) || false;
 }, test.limit.quick);

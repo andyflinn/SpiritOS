@@ -47,3 +47,43 @@ test.run('a planted tree that holds spirit/app/appSelector.js is red', 0.4, asyn
   plant('spirit/app/appSelector.js', "'use strict';\nmodule.exports = {};\n");
   return (await verdict('', RULE_TITLE)) === false;
 }, test.limit.quick);
+
+// NO SHELL IN ANY MANIFEST, OLD OR NEW (goal/G49.4; goal/G49.29, box v15; goal/G49.32): an old <name>.json may keep shell.mount and
+// shell.tile but not shell.true; a new-format manifest.json holds no shell at all. Planted in a tree of its own each time.
+const SHELL_TITLE = 'no app manifest carries shell.true; mount and tile stay its own, and a new-format manifest.json has no shell';
+const SHELL_ROUTE = 'spirit/testicle/test/app/any/appAppRules/test/shell';
+test.after(function () { try { fs.rmSync(tempFolder.path(SHELL_ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+let shellRun = '';
+function shellTree(files) {
+  const root = path.join(tempFolder(SHELL_ROUTE), String(Date.now()) + Math.random().toString(36).slice(2), 'spirit', 'run');
+  Object.keys(files).forEach(function (rel) { const at = path.join(root, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, files[rel]); });
+  // A git tree, as the module reads the tree from git.
+  try { require('child_process').execFileSync('git', ['init', '-q'], { cwd: root, stdio: 'ignore' }); } catch (e) { return ''; }
+  shellRun = root;
+  return root;
+}
+async function shellVerdict(root) {
+  if (!root) return null;
+  const kept = [];
+  const T = { limit: test.limit, run: function () {}, over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  RULE.checks('', { test: T, run: root, spirit: SPIRIT, forbids: {} });
+  const one = kept.filter(function (k) { return k.title === SHELL_TITLE; })[0];
+  if (!one) return null;
+  const list = typeof one.files === 'function' ? await one.files() : one.files;
+  if (!list || !list.length) return null;
+  for (const f of list) { if ((await one.judge(f)) !== true) return false; }
+  return true;
+}
+const OLD_OK = JSON.stringify({ identity: { icon: 'o', label: 'Old', intrinsic: false }, mount: {}, shell: { mount: true, tile: true }, node: { mount: false } });
+test.run('an old <name>.json with shell.mount and tile and a new manifest.json with no shell keep the rule', 0.4, async function () {
+  const root = shellTree({ 'spirit/app/zzold/zzold.json': OLD_OK, 'spirit/app/zznew/manifest.json': JSON.stringify({ icon: 'n', label: 'New', intrinsic: false }) });
+  return (await shellVerdict(root)) === true;
+}, test.limit.quick);
+test.run('an old <name>.json carrying shell.true is red', 0.4, async function () {
+  const root = shellTree({ 'spirit/app/zzold/zzold.json': JSON.stringify({ identity: { icon: 'o', label: 'Old', intrinsic: false }, mount: {}, shell: { true: true, mount: true, tile: true }, node: { mount: false } }) });
+  return (await shellVerdict(root)) === false;
+}, test.limit.quick);
+test.run('a new-format manifest.json carrying a shell is red', 0.4, async function () {
+  const root = shellTree({ 'spirit/app/zzold/zzold.json': OLD_OK, 'spirit/app/zznew/manifest.json': JSON.stringify({ icon: 'n', label: 'New', intrinsic: false, shell: { mount: true, tile: true } }) });
+  return (await shellVerdict(root)) === false;
+}, test.limit.quick);

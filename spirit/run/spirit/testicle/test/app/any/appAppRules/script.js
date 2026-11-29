@@ -59,15 +59,24 @@ appApp();
 
 // NO APP IS A SHELL ANY MORE (goal/G49.4, box v15; Andy: "the app manifests shell:true goes, and all the logic that goes
 // with it"): no app's <name>.json carries shell.true. Its shell.mount and shell.tile stay, which give an app its face and
-// its tile; and spirit/app/app/, the shell app, is gone (Andy: "spirit/app/app will be deleted.").
-test.over('no app manifest carries shell.true; mount and tile stay its own', 0.2, function () {
+// its tile; and spirit/app/app/, the shell app, is gone (Andy: "spirit/app/app will be deleted."). A NEW-FORMAT MANIFEST (goal/G49.29,
+// box v15: icon, label, intrinsic, remote, nothing else; goal/G49.32) holds no shell at all: its face is its element/script.js.
+// No count of the apps is asked (goal/G47.4): every manifest of the tree is judged, old and new.
+test.over('no app manifest carries shell.true; mount and tile stay its own, and a new-format manifest.json has no shell', 0.2, function () {
   const apps = path.join(RUN, 'spirit', 'app');
   let names = [];
   try { names = fs.readdirSync(apps, { withFileTypes: true }).filter(function (d) { return d.isDirectory(); }).map(function (d) { return d.name; }); } catch (e) { return null; }
-  const manifests = names.filter(function (n) { return fs.existsSync(path.join(apps, n, n + '.json')); }).map(function (n) { return path.relative(RUN, path.join(apps, n, n + '.json')).split(path.sep).join('/'); });
-  return manifests.length > 10 ? manifests : null;
+  const manifests = [];
+  names.forEach(function (n) {
+    [path.join(apps, n, n + '.json'), path.join(apps, n, 'manifest.json')].forEach(function (p) { if (fs.existsSync(p)) manifests.push(path.relative(RUN, p).split(path.sep).join('/')); });
+  });
+  return manifests.length ? manifests : null;
 }, function (f) {
-  try { const j = JSON.parse(fs.readFileSync(path.join(RUN, f), 'utf8')); return !(!!j.shell && Object.prototype.hasOwnProperty.call(j.shell, 'true')); } catch (e) { return false; }
+  let j = null;
+  try { j = JSON.parse(fs.readFileSync(path.join(RUN, f), 'utf8')); } catch (e) { return false; }
+  if (!j || typeof j !== 'object') return false;
+  if (/\/manifest\.json$/.test(f)) return !Object.prototype.hasOwnProperty.call(j, 'shell');
+  return !(!!j.shell && Object.prototype.hasOwnProperty.call(j.shell, 'true'));
 }, test.limit.quick);
 test.run('spirit/app/app/, the shell app, is gone: the one shell is spirit/element/script.js', 0.2, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit', 'app', 'app')) && fs.existsSync(path.join(RUN, 'spirit/element/script.js'))) || false;

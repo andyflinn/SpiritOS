@@ -59,7 +59,8 @@ test.after(stopAll);
   let identity, node, chrome;
   test.run('a scratch node comes up with an app of the test\'s own, and Chrome opens its face page for the selector', 0.2, async function () {
     if (!fs.existsSync(FILE)) return false;
-    identity = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'starter', 'manifest.json'), 'utf8')).identity;
+    // starter's manifest.json, flat since goal/G49.32: icon, label, intrinsic.
+    identity = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'starter', 'manifest.json'), 'utf8'));
     // An app the user switches, not intrinsic, a face and no server: Starter, since Andy deleted the server app (25a95142, "delete dummy app").
     node = await scratchNode();
     chrome = await chromePage(findChrome());
@@ -138,7 +139,7 @@ test.after(stopAll);
     await until(function () { return text().then(function (t) { return t.indexOf(identity.label) !== -1; }); }, 4000);
     const disk = path.join(node.root, 'spirit', 'run', 'spirit', 'app', 'starter', 'manifest.json');
     const was = JSON.parse(fs.readFileSync(disk, 'utf8'));
-    was.identity.label = 'Changed On Disk';
+    was.label = 'Changed On Disk';
     fs.writeFileSync(disk, JSON.stringify(was));
     const follows = await until(function () { return text().then(function (t) { return t.indexOf('Changed On Disk') !== -1; }); }, 8000);
     return (follows) ? true : false;
@@ -792,7 +793,8 @@ test.after(stopAll);
   // face opens the app as a layer, its title bar the row form naming the app. What the page asks is read from its fetches.
   const W4 = {};
   let N4 = null, c4 = null, CHAT = '', TESTICLE = '', STARTER = '';
-  const labelOf = function (n) { const j = readJson(path.join(RUN, 'spirit', 'app', n, n + '.json')); return String((j && j.identity && j.identity.label) || ''); };
+  // A new-format app's manifest.json, flat (goal/G49.29, G49.32: starter); an old one's <name>.json under identity (chat, testicle).
+  const labelOf = function (n) { const m = readJson(path.join(RUN, 'spirit', 'app', n, 'manifest.json')); if (m) return String(m.label || ''); const j = readJson(path.join(RUN, 'spirit', 'app', n, n + '.json')); return String((j && j.identity && j.identity.label) || ''); };
   // The title bar of the open layer: the visible row form whose words are the app's label; whether it holds the shared
   // search's dropdown (its field, a button whose id ends in field).
   const barOf = function (label) { return c4.evaluate('(function () { var f = [].filter.call(document.querySelectorAll(".shell-row-form"), function (x) { var sp = x.querySelector(".shell-row-form-span"); return x.getBoundingClientRect().height > 0 && sp && String(sp.textContent || "").indexOf(' + JSON.stringify(label) + ') !== -1; })[0]; if (!f) return "none"; return f.querySelector("button[id$=\'field\']") ? "dropdown" : "plain"; }())'); };
