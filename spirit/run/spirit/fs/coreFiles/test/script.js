@@ -198,3 +198,20 @@ test.run('coreFiles.appIntrinsic reads grants intrinsic from its own grants.json
   if (!G.core || typeof G.core.appIntrinsic !== 'function') return false;
   return G.core.appIntrinsic(REPO, 'spirit/app/grants') === true ? true : false;
 }, test.limit.quick);
+// A NEW APP SAYS IT IN ITS manifest.json (goal/G49.29, box v15: "intrinsic: spirit.type.boolean", one of the three mandatory
+// fields; the work: "the file system's intrinsic mark" reads a new app's manifest.json too). Two new apps in a root of its own.
+function newAppRoot(intrinsic) {
+  const root = ownTemp('newapp-');
+  const dir = require('path').join(root, 'spirit', 'run', 'spirit', 'app', 'zznew');
+  require('fs').mkdirSync(dir, { recursive: true });
+  require('fs').writeFileSync(require('path').join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz New', intrinsic: intrinsic }));
+  return root;
+}
+test.run('coreFiles.appIntrinsic reads a new app\'s intrinsic true from its manifest.json', 0.2, function () {
+  if (!G.core || typeof G.core.appIntrinsic !== 'function') return false;
+  return G.core.appIntrinsic(newAppRoot(true), 'spirit/app/zznew') === true ? true : false;
+}, test.limit.quick);
+test.run('coreFiles.appIntrinsic reads a new app\'s intrinsic false from its manifest.json', 0.2, function () {
+  if (!G.core || typeof G.core.appIntrinsic !== 'function') return false;
+  return G.core.appIntrinsic(newAppRoot(false), 'spirit/app/zznew') === false ? true : false;
+}, test.limit.quick);
