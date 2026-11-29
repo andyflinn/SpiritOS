@@ -122,6 +122,8 @@ function deliver(json) {
 }
 function release() { gate.held = false; const w = gate.waiting.splice(0); w.forEach(function (fn) { fn(); }); }
 const asked = [];
+// How long the sibling takes to answer its ping (goal/G49.28); 0 unless a check says otherwise.
+const sibling = { slowMs: 0 };
 // spirit.js loads the data set as it is required, onto the real spirit object; it is let go again, so appServer's own load of it
 // puts it on the stand-in, where the planted family's translator finds it.
 delete require.cache[require.resolve(path.join(RUN, 'spirit', 'client', 'script.js'))];
@@ -161,7 +163,12 @@ const fake = {
         subscribe: function (a) { asked.push({ verb: 'subscribe', key: key, args: a }); return post('subscribe', a, SELF).then(function (r) { return r.body; }); },
         listener: function (a) { return deliver(a.json); },
         // The sibling's own verb, as a remote's client mode routes the owner's ask to it (goal/G47.5).
-        ping: function () { asked.push({ verb: 'sibling.ping', key: key }); return Promise.resolve({ pong: 'sibling' }); },
+        // Its answer after sibling.slowMs, the start and end of each ask kept (goal/G49.28: the chain of client mode's calls).
+        ping: function () {
+          const t = { verb: 'sibling.ping', key: key, start: Date.now(), end: 0 };
+          asked.push(t);
+          return new Promise(function (r) { setTimeout(function () { t.end = Date.now(); r({ pong: 'sibling' }); }, sibling.slowMs); });
+        },
         // A peer that lets this node in: its node's door passes, and its server refuses remote as owner-only, as a real one
         // does (goal/G47.5; cw: "counts it when the answer is owner-only (or an answer at all), never not-granted or silence").
         remote: function () { asked.push({ verb: 'sibling.remote', key: key }); return Promise.reject({ status: 403, body: { ok: false, code: 'owner-only' } }); },
@@ -1099,6 +1106,18 @@ function ownPart() {
     const at = asked.length;
     const a = await asOwner('ping', {});
     return (a.status === 200 && !!a.body && a.body.pong === 'sibling' && asked.slice(at).some(function (x) { return x.verb === 'sibling.ping' && x.key === PUBLISHER; })) || false;
+  }, test.limit.quick);
+  // goal/G49.28, box v11: "the desk in client mode chains its calls to its remote desk, each starting when the one before has
+  // ended" (one open post per peer would refuse the second otherwise).
+  test.run('in client mode two asks of the owner at once both answer, the second going to the sibling only once the first ended', 0.2, async function () {
+    if (!R.switched) return false;
+    const at = asked.length;
+    sibling.slowMs = 300;
+    let both = [];
+    try { both = await Promise.all([asOwner('ping', {}), asOwner('ping', {})]); } finally { sibling.slowMs = 0; }
+    const pings = asked.slice(at).filter(function (x) { return x.verb === 'sibling.ping'; });
+    return (both.length === 2 && both.every(function (a) { return a.status === 200 && !!a.body && a.body.pong === 'sibling'; })
+      && pings.length === 2 && pings[0].end > 0 && pings[1].start >= pings[0].end) || false;
   }, test.limit.quick);
   test.run('in client mode a peer\'s post is refused with a code saying it is in client mode', 0.2, async function () {
     if (!R.switched) return false;
