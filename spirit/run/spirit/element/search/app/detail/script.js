@@ -57,8 +57,9 @@
     var debug = ANSWER['spirit/element/search/app/serverDEBUG/script.js'].create(debugBox, { key: key });
     // RUN IS THE TASK ROW (goal/G43.21; Andy, the box: "the app detail will show a run button."; goal/G47.1: "yes make it an
     // improvement on the current run-rowForm in app and isolate it as spirit/element/monitor/task/script.js"): it shows only for an app
-    // whose <name>.json says node.run, and offers Run, Cancel or Delete as its job stands.
-    var task = ANSWER['spirit/element/monitor/task/script.js'].create(runBox, { id: 'spirit.app.' + key });
+    // that is a cgi app with a verb run, and calls run (goal/G49.32, box v7: the old node.run kind is gone). ITS id IS THE ROW'S KEY,
+    // the app's id itself, spirit.app.backup (goal/G49.19): it was handed 'spirit.app.' + key, an id that names no app.
+    var task = ANSWER['spirit/element/monitor/task/script.js'].create(runBox, { id: key });
     return { destroy: function () { task.destroy(); icon.destroy(); label.destroy(); active.destroy(); debug.destroy(); host.innerHTML = ''; } };
   }
 

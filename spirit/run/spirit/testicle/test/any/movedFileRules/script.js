@@ -133,7 +133,7 @@ if (!String(ARGS[0] || '')) {
   const requiresProcessJob = function (rel) { return /(?:requireScript|requireOne)\(\s*['"]spirit\/job\/processJob\/script\.js['"]\s*\)/.test(codeText(rel)) || false; };
   test.run('spirit/app/testicle/server/server.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/app/testicle/server/server.js'); }, test.limit.quick);
   test.run('spirit/app/icons/server/server.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/app/icons/server/server.js'); }, test.limit.quick);
-  test.run('spirit/app/publishData/publishData.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/app/publishData/publishData.js'); }, test.limit.quick);
+  test.run('spirit/app/publishData/cgi/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/app/publishData/cgi/script.js'); }, test.limit.quick);
   test.run('spirit/server/app/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/server/app/script.js'); }, test.limit.quick);
   test.run('spirit/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/script.js'); }, test.limit.quick);
 }

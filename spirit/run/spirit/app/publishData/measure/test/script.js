@@ -1,17 +1,17 @@
 'use strict';
 
-// spirit/run/spirit/app/publishData/test/measure.js
-// The tests of spirit/app/publishData/measure.js, and of no other module (spec: ./measure.md; goal/G47.1, box v170). rssOf is
+// spirit/run/spirit/app/publishData/measure/test/script.js
+// The tests of spirit/app/publishData/measure/script.js, and of no other module (spec: ./measure.md; goal/G47.1, box v170). rssOf is
 // asked of this process and of one that has ended; measure() runs once, whole, on lab nodes and a lab relay, as publishData
 // runs it, and its answer is judged.
 
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const FILE = path.join(__dirname, '..', 'measure.js');
+const FILE = path.join(__dirname, '..', 'script.js');
 const LAB_NODES = path.resolve(RUN, '..', '..', 'lab', 'node');
 
 const M = { mod: null, got: null, said: [], threw: false };

@@ -1,7 +1,7 @@
 'use strict';
-require('../../script.js');
+require('../../../script.js');
 
-// spirit/run/spirit/app/pullOrigin/pullOrigin.js
+// spirit/run/spirit/app/pullOrigin/engine/script.js
 // goal/G47.1: ONE RUN THAT BRINGS THE CLONE IT LIVES IN TO THE FRONT OF master, AND PUTS ITS OWNER'S CHANGES ON ORIGIN.
 //
 //   Andy: "we also need pullOrigin, the counterPart of pushOrigin, both for dumb Users like me."; "pullOrigin needs to
@@ -23,7 +23,7 @@ require('../../script.js');
 //     the clone's side wins (rebase -X theirs: in a rebase, "theirs" is the commit being laid on). A clash that wins
 //     nothing (one side deleted a file the other changed) ends the rebase: the clone's commits are kept on a branch
 //     pullOrigin-<time>, master is set to origin's, and it is said.
-//   5 PUSHED through pushOrigin (spirit/app/pushOrigin/pushOrigin.js), the one place that pushes, retrying a race.
+//   5 PUSHED through pushOrigin (spirit/git/push/script.js), the one place that pushes, retrying a race.
 //
 // pullOrigin({repo}) -> Promise<{ ok, reason?, did: [what it did, plain words] }>
 
@@ -112,7 +112,7 @@ function pullOrigin(opts) {
   // 5 Pushed, through pushOrigin.
   const ahead = (git(['rev-list', '--count', 'origin/' + BRANCH + '..HEAD'], repo).stdout || '').trim();
   if (ahead === '0') { did.push('nothing to push'); return Promise.resolve({ ok: true, did: did }); }
-  const { pushOrigin } = spirit.requireScript('spirit/app/pushOrigin/pushOrigin.js');
+  const { push: pushOrigin } = spirit.requireScript('spirit/git/push/script.js');
   return pushOrigin({ repo: repo }).then(function (r) {
     if (!r || !r.ok) return { ok: false, reason: 'the push did not go through: ' + ((r && r.reason) || 'unknown'), did: did };
     did.push(ahead + ' commit' + (ahead === '1' ? '' : 's') + ' pushed');

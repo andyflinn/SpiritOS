@@ -1,6 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/app/publishData/measure.js
+// spirit/run/spirit/app/publishData/measure/script.js
 // THE THREE MEASUREMENTS OF THE PLATFORM'S SUMMARY (goal/G47.1, box v170, "#### publishData"), each on lab nodes and a lab
 // relay only (the box: "Every value is machine generated, on lab nodes and a lab relay only"), never the node publishData
 // was started by, never a live relay:
@@ -20,7 +20,7 @@
 // Its contract and its test: ./test/measure.md and ./test/measure.js.
 
 // The spirit object first, as the global spirit (goal/G40.1).
-require('../../script.js');
+require('../../../script.js');
 const fs = require('fs');
 const net = require('net');
 const path = require('path');

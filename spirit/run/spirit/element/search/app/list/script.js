@@ -59,12 +59,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       // Pressed, it leaves only the active apps that run on the node.
       filters: (o.servers === true ? [{ name: 'servers', word: 'servers', toggle: true,
         test: function (row, on) { return !on || (row && row.active === true && row.nodeMount === true) ? 1 : 0; } }] : [])
-        // RUN APPS IN THE PANE ONLY (goal/G43.21; Andy, the box: "spirit app search will list these jobs (node:run) only in pane
-        // mode, bacause it they have no shell-mount."): a filter with no button, the row as the family's cache holds it.
-        .concat([{ name: 'runs', when: function () { return false; }, test: function (row) {
-          var held = row && APPS().rows()[row.key];
-          return face === 'pane' || !(held && held.run === true) ? 1 : 0;
-        } }])
         // NO TILE WITHOUT shell.mount (goal/G43.20; Andy: "MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!"): as tiles, only the apps
         // whose <name>.json says shell.mount true; the pane and the dropdown list every app.
         .concat([{ name: 'tiles', when: function () { return false; }, test: function (row) {

@@ -1,7 +1,7 @@
 'use strict';
-require('../../script.js');
+require('../../../script.js');
 
-// spirit/run/spirit/app/publishData/agentReadme.js
+// spirit/run/spirit/app/publishData/agentReadme/script.js
 // THE PLATFORM'S README (goal/G47.1, box v170, "#### publishData"), written by publishData.js into platform/<platform>/,
 // and the list of platforms, platform/README.md. In this order, as the box has it:
 //   the title "# Info and Measurements on <platform-name>"

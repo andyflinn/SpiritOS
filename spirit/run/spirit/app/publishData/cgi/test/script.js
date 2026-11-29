@@ -1,6 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/app/publishData/test/publishData.js
+// spirit/run/spirit/app/publishData/cgi/test/script.js
 // PUBLISHDATA AS AN APP OF ITS OWN (goal/G43.21; spec: ./publishData.md). Andy: "spirit/app/publishData/publishData will be
 // fixed to point at the correct files/folders", and "the Andy user on each box will run those scripts when he feels like
 // it, that will take the running of those scripts out of the agents hands." The tree read as it is, and the script run
@@ -13,7 +13,7 @@ const os = require('os');
 const net = require('net');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SP = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SP.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE DOOR (goal/G47.1, the box, no pollution: "One helper on the spirit object hands a process
@@ -25,7 +25,7 @@ test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/
 
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return ''; } }
 const HERE = path.join(RUN, 'spirit', 'app', 'publishData');
-const FILE = path.join(HERE, 'publishData.js');
+const FILE = path.join(HERE, 'cgi', 'script.js');
 function freePort() { return new Promise(function (resolve) { const s = net.createServer(); s.listen(0, '127.0.0.1', function () { const p = s.address().port; s.close(function () { resolve(p); }); }); }); }
 
 
@@ -66,13 +66,13 @@ test.run('publishData reads testicle\'s testicle.db where testicle keeps it, in 
 }, test.limit.quick);
 test.run('agentReadme.js stands beside publishData.js and loads', 0.2, function () {
   readme = null;
-  try { readme = require(path.join(HERE, 'agentReadme.js')); } catch (e) { readme = null; }
+  try { readme = require(path.join(HERE, 'agentReadme', 'script.js')); } catch (e) { readme = null; }
   return (!!readme && typeof readme.write === 'function') ? true : false;
 }, test.limit.quick);
 
 
 // ── THE NOSUMMARY PART (once its own file; one test file per script: spirit/test/TEST_SYSTEM.md) ──
-// publishData POSTS NOTHING TO THE DESK (goal/G43.22; spec: ./publishData.md, section "noSummary"): spirit/app/publishData/publishData.js.
+// publishData POSTS NOTHING TO THE DESK (goal/G43.22; spec: ./publishData.md, section "noSummary"): spirit/app/publishData/cgi/script.js.
 // Andy, the box: "the apps and plugin system goes.", "there will only be goals, items and rules left, plus the verifier stuff
 // can stay for now.". "publishData summary is no longer needed, i only check on github.". The tree read as it is, comments left out.
 function codeNoHtml(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/<!--[\s\S]*?-->/g, ''); } catch (e) { return ''; } }
@@ -80,12 +80,12 @@ function codeNoHtml(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\
 // noSummary: publishData posts nothing to the desk (goal/G43.22)
 // Andy: "publishData summary is no longer needed, i only check on github."
 test.run('publishData posts nothing to the desk', 0.2, function () {
-  const pub = codeNoHtml(path.join(RUN, 'spirit', 'app', 'publishData', 'publishData.js'));
+  const pub = codeNoHtml(path.join(RUN, 'spirit', 'app', 'publishData', 'cgi', 'script.js'));
   return (!!pub && !/chat\.add/.test(pub)) ? true : false;
 }, test.limit.quick);
 
 // ── THE RUN PART (once its own file; one test file per script: spirit/test/TEST_SYSTEM.md) ──
-// The tests of spirit/app/publishData/publishData.js run whole, as an agent runs it, and of no other module (spec:
+// The tests of spirit/app/publishData/cgi/script.js run whole, as an agent runs it, and of no other module (spec:
 // ./publishData.md, section "run"; the box's red is ./publishData.js; goal/G41.11). The
 // script runs as Andy's Run starts it, its own process, in a scratch clone of the test's own with a bare origin beside it
 // and a traffic log (spirit/state/node.db) the test writes. A preload of the test's own stands in for the spirit object:

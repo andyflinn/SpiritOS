@@ -1,6 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/app/publishData/publishData.js (it was spirit/app/deskClient/publishData.js until goal/G43.21)
+// spirit/run/spirit/app/publishData/cgi/script.js (it was spirit/app/deskClient/publishData.js until goal/G43.21)
 // ONE MEASUREMENT RUN PER PLATFORM, ITS DATA IN platform/<platform>/ (windows, wsl or ubuntu) — goal/G4.33, goal/G47.1.
 //
 //   Andy, 2026-10-04: "so one single script for all of you puts the data into the repo"; to N: "that's a fine number"
@@ -8,7 +8,7 @@
 //
 // Run in a clone, with that clone's node up (the node runs from <clone>/spirit/run):
 //
-//   node spirit/run/spirit/app/publishData/publishData.js [<port>] [--asks N] [--only packets] [--out <dir>]
+//   node spirit/run/spirit/app/publishData/cgi/script.js [<port>] [--asks N] [--only packets] [--out <dir>]
 //
 // Since goal/G43.21 Andy starts it with Run in its app detail (Andy, the box: "the Andy user on each box will run those scripts
 // when he feels like it"); the port is then the starting node's own.
@@ -31,13 +31,13 @@
 // Exits: 0 done; 1 a step failed (the reason printed); 2 usage.
 
 // The spirit object first, as the global spirit (goal/G40.1).
-require('../../script.js');
+require('../../../script.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const USAGE = 'usage: node publishData.js [<port of its node>] [--asks N] [--only packets] [--out <dir>]';
+const USAGE = 'usage: node spirit/run/spirit/app/publishData/cgi/script.js [<port of its node>] [--asks N] [--only packets] [--out <dir>]';
 const NODE_WAIT_MS = 20000;
 const DEFAULT_ASKS = 20;
 // Tries at the platform list when another machine's publish clashes with it (below, step 5).
@@ -105,7 +105,7 @@ function closingRows(clone, sinceIso) {
 // THE TEST STATE (goal/G21.3; goal/G47.1, Andy: "all, publish Data uses testicle data."): written from the current
 // result of each test in this clone's testicle.db, read only; no suite is run for it. testicle keeps it in its state,
 // spirit/state/testicle/data/. One row a script and suite (a general suite judges many scripts, each its own row).
-const TESTICLE_DB = path.join(__dirname, '..', '..', 'state', 'testicle', 'data', 'testicle.db');
+const TESTICLE_DB = path.join(__dirname, '..', '..', '..', 'state', 'testicle', 'data', 'testicle.db');
 function writeTestState(out, platform, commit) {
   let rows = [];
   if (fs.existsSync(TESTICLE_DB)) {
@@ -185,7 +185,7 @@ function writeSuiteDocs(out, report) {
 
 // platform/<platform>/README.md, written by agentReadme.js (goal/G47.1, box v170): the title, the measured-on line, the
 // machine, Summary (its figures measure.js's, on lab nodes and a lab relay) and Details, testState.md first.
-const README = spirit.requireScript('spirit/app/publishData/agentReadme.js');
+const README = spirit.requireScript('spirit/app/publishData/agentReadme/script.js');
 // THE REDS AND THEIR TWO LEADERS (goal/G48.5, Andy: "in that document's \"Summary\" section, we can list add the following 3
 // bullets": the outstanding issues, "the leading module responsible for that count", "the leading test suite contributing
 // to the error count"): from the test state's reds, the script and the suite holding the most, the more severe first on a tie.
@@ -280,7 +280,7 @@ async function main() {
   // 4. THE SUMMARY'S FIGURES, on lab nodes and a lab relay (measure.js), then the README.
   await step(3, 'measuring on lab nodes');
   let measured = null;
-  try { measured = await spirit.requireScript('spirit/app/publishData/measure.js').measure(say); }
+  try { measured = await spirit.requireScript('spirit/app/publishData/measure/script.js').measure(say); }
   catch (e) { end(1, 'publishData: the measurements failed: ' + ((e && e.message) || e)); }
   writeIndex(out, platform, commit, measured, state);
   say('packets: ' + packets.posts + ' posts, wait ' + packets.waitMs.median + '/' + packets.waitMs.max + ' ms, flight ' + packets.flight.median + '/' + packets.flight.max + ' ms, ' + packets.retried + ' retried');
@@ -307,7 +307,7 @@ async function main() {
   // and leaves the clone as it was; the publish commit is then undone, its list dropped, the clone brought to origin's front by
   // pushOrigin with nothing of this run in it, and the list written again from the folders the front holds. Each platform
   // writes only its own folder, so the list is the one file two publishes can clash on.
-  const { pushOrigin } = spirit.requireScript('spirit/app/pushOrigin/pushOrigin.js');
+  const { push: pushOrigin } = spirit.requireScript('spirit/git/push/script.js');
   const listRel = path.posix.join(path.posix.dirname(rel), 'README.md');
   const message = 'publish: ' + platform + ' at ' + commit + ' (platform/' + platform + '/, the standing grant of goal/G4.33)';
   let pushed = null;
@@ -337,4 +337,12 @@ async function main() {
   end(0, 'publishData: published platform/' + platform + '/');
 }
 
-main().catch(function (e) { end(1, 'publishData: ' + ((e && e.stack) || e)); });
+// A CGI APP'S RUN, OR BY HAND (goal/G49.32, box v7: publishData "becomes a cgi app", "its work started by run"): the node starts
+// this with its pipe for a call of run, which answers started at once and works on, its steps on the app's job; started by hand
+// (no pipe) it works at once, as it always did.
+function work() { return main().catch(function (e) { end(1, 'publishData: ' + ((e && e.stack) || e)); }); }
+if (process.argv.indexOf('--pipe') !== -1) {
+  spirit.requireScript('spirit/server/app/script.js').serve({
+    run: { request: {}, reply: { started: true }, handler: function () { setImmediate(work); return { started: true }; } },
+  });
+} else work();

@@ -1,7 +1,7 @@
 # measure.js
 
 The figures of a platform README's Summary (goal/G47.1, box v170, "#### publishData"), measured on lab nodes and a lab
-relay only, never the node publishData was started by, never a live relay. Spec of `spirit/app/publishData/measure.js`;
+relay only, never the node publishData was started by, never a live relay. Spec of `spirit/app/publishData/measure/script.js`;
 its test is `./measure.js`.
 
 ## rssOf(pid)

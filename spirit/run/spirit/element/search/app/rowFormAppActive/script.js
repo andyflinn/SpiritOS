@@ -43,9 +43,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function paint() {
       if (gone) return;
       var r = row();
-      // goal/G43.21, Andy: "an app that only has node:run and no node:mount or shell:mount cannot be "activated" show rowForms
-      // should knows that.": the node says so on the row, runOnly, and the node refuses it too.
-      if (!r || r.intrinsic === true || r.runOnly === true) { shown(false); return; }
+      if (!r || r.intrinsic === true) { shown(false); return; }
       var on = r.active === true;
       t.set(on, [(on ? 'Deactivate' : 'Activate'), r.label].concat(parts.length ? [parts.join(' and ')] : []).join(' '));
       shown(true);

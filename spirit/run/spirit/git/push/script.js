@@ -1,17 +1,17 @@
 'use strict';
 require('../../script.js');
 
-// spirit/run/spirit/app/pushOrigin/pushOrigin.js (an app of its own since goal/G43.21)
+// spirit/run/spirit/git/push/script.js (goal/G49.32, box v7: "the push itself, pushOrigin's git work with its retries, moves out of both
+// apps into a trunk module", so no app requires another; it was spirit/app/pushOrigin/pushOrigin.js, an app since goal/G43.21)
 // goal/G5.1: ONE PLACE THAT SENDS COMMITS ALREADY MADE TO GITHUB, EVEN WHEN THE CLONE IS BEHIND ORIGIN.
 //
 //   Andy, 2026-10-05, under goal/G5.1: "I run into the problem that you ran into while pushing measurements. happens
 //   often to me, that's why i want a unified approach that i can trigger from desk, separately from goalShare, so we
 //   want one unified shared approach, that ensures my commits go through."; "agreed. so it' just about sharing code
-//   among desk components.". It lives in spirit/app/pushOrigin/ since goal/G43.21, and starts by its Run (below).
+//   among desk components.". The app pushOrigin (spirit/app/pushOrigin/) runs it on its own clone by its verb run.
 //
-// Loaded as shared code by publishData: `const { pushOrigin } = require('.../pushOrigin.js')`.
-// Also runnable by itself: `node pushOrigin.js '{"repo":"/path/to/clone"}'` pushes that clone; Run in the app detail
-// starts it with no argument (below).
+// push({repo}) -> Promise<{ ok, reason? }>, required by pushOrigin's engine and cgi script, publishData and pullOrigin. It has no
+// command line of its own: pushOrigin's engine/script.js is that.
 //
 // WHAT IT DOES, in order, for a repo path:
 //   0 on a detached HEAD there is no branch to push, and a rebase already in progress is the owner's: either way it
@@ -111,19 +111,4 @@ function pushOrigin(opts) {
   return answer({ ok: false, reason: 'push failed after ' + MAX_PUSH_TRIES + ' tries (likely a persistent race): ' + lastReason });
 }
 
-module.exports = { pushOrigin: pushOrigin };
-
-// RUN BY ITSELF (goal/G43.21): an app that is run, not mounted (pushOrigin.json, node.run), started by its Run in the app detail
-// with no argument. Andy, Q1: "of course it will push the repo it's in.": with no repo given, the clone this file lives in.
-if (require.main === module) {
-  const args = (function () { try { return JSON.parse(process.argv[2] || '{}'); } catch (e) { return {}; } })();
-  if (!args.repo) args.repo = (git(['rev-parse', '--show-toplevel'], __dirname).stdout || '').trim();
-  pushOrigin(args).then(function (r) {
-    if (r && r.ok) { console.log('pushOrigin: ok'); process.exit(0); }
-    console.error('pushOrigin: ' + ((r && r.reason) || 'failed'));
-    process.exit(1);
-  }, function (e) {
-    console.error('pushOrigin: ' + ((e && e.message) || e));
-    process.exit(1);
-  });
-}
+module.exports = { push: pushOrigin };

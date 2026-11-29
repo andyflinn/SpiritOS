@@ -62,10 +62,6 @@ function createApp(opts) {
     try { const s = JSON.parse(fs.readFileSync(stateFile(dir), 'utf8')); return s && typeof s === 'object' ? s : {}; } catch (e) { return {}; }
   }
 
-  // A run, and neither a server nor a face: an app that is started by Run and ends, with no face and no server to switch on.
-  function runOnly(facts) {
-    return !!(facts && facts.run === true && facts.server !== true && facts.face !== true);
-  }
   // A plugin's row, or null when the folder has neither format's file. ITS FACTS, OLD FORMAT OR NEW (goal/G49.29, box v15: "every
   // reader of an old app's <name>.json reads a new app's manifest.json and folders too"), from the one reader, coreFiles' appFacts:
   // an old app's <name>.json, a new app's manifest.json and folders.
@@ -82,14 +78,8 @@ function createApp(opts) {
       // WHETHER IT TAKES CLIENT MODE (goal/G49.8, box v3; Andy: "node:remote is a new manifest entry"): false only where its
       // <name>.json's node.remote is false, so the shell draws no remote in its title bar and its server refuses remote.
       nodeRemote: facts.remote !== false,
-      // RUN, NOT MOUNTED (goal/G43.21; Andy, the box: "spirit app search will list these jobs (node:run) only in pane mode", "the
-      // app detail will show a run button."): its <name>.json's node.run.
-      run: facts.run === true,
-      // ONLY RUN, NOTHING TO ACTIVATE (goal/G43.21; Andy: "an app that only has node:run and no node:mount or shell:mount cannot be
-      // "activated"", "and the node should know it, too."): its rows and the node both read it here.
-      runOnly: runOnly(facts),
       // A CGI APP OF THE NEW FORMAT (goal/G49.31, box v9: "the app manager's rows: cgi in place of run; runOnly goes"): its folder's
-      // cgi/script.js; switched on like any other app, so never runOnly.
+      // cgi/script.js; switched on like any other app. No row says run any more: the old node.run kind has no app left (goal/G49.32).
       cgi: facts.cgi === true,
       // A FACE ON THE SHELL (goal/G43.20; Andy: "MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!"): its <name>.json's shell.mount, the one thing
       // that gives it a tile.
@@ -153,11 +143,6 @@ function createApp(opts) {
     const dir = dirOf(key);
     if (dir && spirit.requireScript('spirit/fs/coreFiles/script.js').appIntrinsic(path.resolve(o.rootDir, '..', '..'), dir) === true) {
       return { ok: false, status: 409, code: 'app-intrinsic', error: 'app ' + key + ' is intrinsic: it is always active' };
-    }
-    // ONE THAT IS ONLY RUN HAS NOTHING TO ACTIVATE (goal/G43.21; Andy: "and the node should know it, too."): refused by name, and
-    // nothing is written, the page's hidden row notwithstanding.
-    if (dir && (rowOf(dir) || {}).runOnly === true) {
-      return { ok: false, status: 409, code: 'app-run-only', error: 'app ' + key + ' is only run: it has nothing to activate' };
     }
     const row = on && dir ? rowOf(dir) : null;
     return write(body, row ? { active: true, label: row.label, icon: row.icon } : { active: on });

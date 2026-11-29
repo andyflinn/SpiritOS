@@ -373,8 +373,6 @@ function installJobs(port) {
     if (spirit.requireScript('spirit/fs/coreFiles/script.js').appIntrinsic(path.resolve(root, '..', '..'), dir) === true) return true;
     try { return JSON.parse(fs.readFileSync(path.join(appState(root, dir), 'node.json'), 'utf8')).active === true; } catch (e) { return false; }
   }
-  // AN APP THAT IS RUN, NOT MOUNTED (goal/G43.21): node.run in its <name>.json.
-  function appRuns(root, dir) { const f = factsOf(root, dir); return !!(f && f.run === true); }
   function appServes(root, dir) {
     const facts = factsOf(root, dir);
     return !!(facts && facts.server === true) && appActive(root, dir);
@@ -428,8 +426,8 @@ function installJobs(port) {
     const p = appOf(appScriptOf(args, options.cwd), options.cwd);
     const own = (command === process.execPath || command === 'node') && !!p && path.relative(path.resolve(__dirname, '..', '..', '..'), p.root) === '';
     if (!own) throw refused('not-a-process', 'only an app\'s own script of this node starts');
-    if (!appRuns(p.root, p.dir)) throw refused('process-not-included', 'process not included on this node: ' + idOf(p.dir), idOf(p.dir));
-    return startProcessJob(process.execPath, args, options);
+    // NO APP IS RUN BY A JOB OF ITS OWN ANY MORE (goal/G49.32, box v7: "the old run kind goes"): a cgi app's verb run is its Run.
+    throw refused('process-not-included', 'process not included on this node: ' + idOf(p.dir) + ' (a cgi app is run by its verb run)', idOf(p.dir));
   }
 
   // ── THE APPS' SERVERS (goal/G43.12) ───────────────────────────────────

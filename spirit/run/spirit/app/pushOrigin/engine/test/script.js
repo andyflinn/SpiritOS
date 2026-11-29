@@ -1,6 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/app/pushOrigin/test/pushOrigin.js
+// spirit/run/spirit/git/push/test/script.js
 // PUSHORIGIN RUN WITH NO REPO (goal/G43.21; spec: ./pushOrigin.md). Andy, Q1: "it will push the repo it's in." A scratch
 // clone with a bare origin of its own, both in the temp folder, holding a copy of pushOrigin.js where the app keeps it;
 // the copy is run with no argument from outside the clone. No real repo and no network are touched.
@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE DOOR (goal/G47.1, the box, no pollution: "One helper on the spirit object hands a process
@@ -20,7 +20,7 @@ function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/pushOrigi
 test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/pushOrigin/test/pushOrigin'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
 
 function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'utf8' }); }
-const FILE = path.join(RUN, 'spirit', 'app', 'pushOrigin', 'pushOrigin.js');
+const FILE = path.join(RUN, 'spirit', 'app', 'pushOrigin', 'engine', 'script.js');
 
 // What the world made, for the tests after it.
 const W = {};
@@ -43,7 +43,7 @@ test.run('a clone is made with one commit its bare origin does not hold', 0.2, f
   git(['push', '-q', 'origin', 'master'], clone);
   // goal/G43.32: pushOrigin.js takes the spirit object first, so the clone holds the product's run://spirit/ as the
   // repo does (its tracked files), pushOrigin.js among them, where the app keeps it.
-  const copy = W.copy = path.join(clone, 'spirit', 'run', 'spirit', 'app', 'pushOrigin', 'pushOrigin.js');
+  const copy = W.copy = path.join(clone, 'spirit', 'run', 'spirit', 'app', 'pushOrigin', 'engine', 'script.js');
   const repo = path.resolve(path.dirname(FILE), '..', '..', '..', '..', '..');
   (spawnSync('git', ['ls-files', '--', 'spirit/run/spirit'], { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 26 }).stdout || '').split('\n').filter(Boolean)
     .filter(function (f) { return fs.existsSync(path.join(repo, f)); })

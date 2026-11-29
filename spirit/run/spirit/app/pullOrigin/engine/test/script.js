@@ -1,6 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/app/pullOrigin/test/pullOrigin.js (spec: ./pullOrigin.md)
+// spirit/run/spirit/app/pullOrigin/engine/test/script.js (spec: ./pullOrigin.md)
 // Each case its own clone with a bare origin and a second clone that pushes to it, all in the temp folder; no real repo
 // and no network are touched. The clones keep line endings as written (core.autocrlf false, set at each git clone),
 // as pushOrigin's test does. One test.run per test (goal/G47.2).
@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE DOOR (goal/G47.1, the box, no pollution: "One helper on the spirit object hands a process
@@ -19,7 +19,7 @@ function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/pullOrigi
 test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/pullOrigin/test/pullOrigin'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
 
 function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'utf8' }); }
-const FILE = path.join(RUN, 'spirit', 'app', 'pullOrigin', 'pullOrigin.js');
+const FILE = path.join(RUN, 'spirit', 'app', 'pullOrigin', 'engine', 'script.js');
 const lib = function () { try { return require(FILE).pullOrigin; } catch (e) { return null; } };
 
 const W = { tmps: [] };
@@ -161,9 +161,9 @@ test.run('run with no argument it syncs the clone it lives in, and its line says
   (spawnSync('git', ['ls-files', '--', 'spirit/run/spirit'], { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 26 }).stdout || '').split('\n').filter(Boolean)
     .filter(function (f) { return fs.existsSync(path.join(repo, f)); })
     .forEach(function (f) { const d = path.join(w.clone, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(repo, f), d); });
-  const copy = path.join(w.clone, 'spirit', 'run', 'spirit', 'app', 'pullOrigin', 'pullOrigin.js');
+  const copy = path.join(w.clone, 'spirit', 'run', 'spirit', 'app', 'pullOrigin', 'engine', 'script.js');
   fs.mkdirSync(path.dirname(copy), { recursive: true });
   fs.copyFileSync(FILE, copy);
   const r = spawnSync(process.execPath, [copy], { cwd: w.tmp, encoding: 'utf8', timeout: 120000 });
-  return (r.status === 0 && /^pullOrigin: ok/.test(r.stdout || '') && w.atFront() && (git(['ls-tree', '-r', '--name-only', 'master'], w.origin).stdout || '').indexOf('spirit/run/spirit/app/pullOrigin/pullOrigin.js') !== -1) || false;
+  return (r.status === 0 && /^pullOrigin: ok/.test(r.stdout || '') && w.atFront() && (git(['ls-tree', '-r', '--name-only', 'master'], w.origin).stdout || '').indexOf('spirit/run/spirit/app/pullOrigin/engine/script.js') !== -1) || false;
 }, test.limit.long, { why: 'it copies the tree and runs pullOrigin in it' });

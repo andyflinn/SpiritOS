@@ -1,0 +1,4 @@
+{
+  "description": "Brings the clone this app stands in to origin's master, its own changes kept and pushed; it takes nothing (a repo path is only its engine's command-line argument). Answers {started} at once and works on; what it did goes out on the pullOrigin app's job. A run asked while one goes is refused, already-running.",
+  "request": {}
+}

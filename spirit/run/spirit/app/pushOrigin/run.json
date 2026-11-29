@@ -1,0 +1,4 @@
+{
+  "description": "Pushes the commits of the clone this app stands in to origin, through spirit/git/push; it takes nothing (a repo path is only its engine's command-line argument). Answers {started} at once and works on; what it did goes out on the pushOrigin app's job. A run asked while one goes is refused, already-running.",
+  "request": {}
+}

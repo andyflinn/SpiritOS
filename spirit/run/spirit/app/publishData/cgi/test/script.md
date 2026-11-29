@@ -16,7 +16,7 @@ Andy: *"spirit/app/publishData/publishData will be fixed to point at the correct
   runs no deskClient. It asks no one for a name; every report and its commit message are named by the platform; its
   read-only asks are testicle's, which every node runs.
 
-## The noSummary part: spirit/app/publishData/publishData.js
+## The noSummary part: spirit/app/publishData/cgi/script.js
 
 goal/G43.22. Its test is the noSummary part of `./publishData.js`: the tree read as it is, comments left out.
 
@@ -26,7 +26,7 @@ Andy, the box: *"the apps and plugin system goes."*, *"there will only be goals,
 
 - Andy: *"publishData summary is no longer needed, i only check on github."*: publishData posts nothing to the desk.
 
-## The run part: spirit/app/publishData/publishData.js, run whole
+## The run part: spirit/app/publishData/cgi/script.js, run whole
 
 One measurement run per platform, its data in `platform/<platform>/` (`windows`, `wsl` or `ubuntu`, by the machine; goal/G47.1,
 box v104-105: *"folders identifying the platform, NOT the agent"*, *"repo://platform/windows/, repo://platform/wsl/,

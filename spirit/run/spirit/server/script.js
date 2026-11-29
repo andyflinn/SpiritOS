@@ -46,7 +46,7 @@ const DEBUG = spirit.requireScript('spirit/DEBUG/script.js');
 const MIME_TYPES = spirit.MIME_TYPES;
 
 // Job spawning (job.js's startProcessJob) passes relative script paths
-// like "spirit/app/pushOrigin/pushOrigin.js" straight to
+// like "spirit/app/pullOrigin/engine/script.js" straight to
 // child_process.spawn with no cwd unless its caller passes one, so it
 // inherits whatever directory THIS process was started from. Every other
 // path in the app is resolved off ROOT_DIR (__dirname-relative, always
