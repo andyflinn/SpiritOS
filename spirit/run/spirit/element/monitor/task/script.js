@@ -53,6 +53,9 @@
     var label = name;
     // WHAT IT RUNS (goal/G49.29, box v15): a new one-shot job's run/script.js, an old one's <name>.js; known once its file is read.
     var runs = dir + '/' + name + '.js';
+    // A CGI APP'S Run IS A CALL OF ITS VERB run (goal/G49.31, box v9: "a Run press calls the app's verb run"): its job stays open while
+    // the app is on, so its button is always Run, a run going refusing another (already-running), and its line the run's last word.
+    var cgi = false;
 
     // goal/G49.23, box v22 Part 1 (Andy: "no spirit.dataStore"): the jobs are the reads of the job branch spirit.requireScript handed back, at its client.
     function cache() { return (JOB && JOB.client) || null; }
@@ -73,16 +76,20 @@
     function paint() {
       if (gone || !form) return;
       var j = job();
-      var a = actionOf(j);
-      var m = messageOf(j);
+      var a = cgi ? 'run' : actionOf(j);
+      var m = cgi ? String((j && j.app && j.app.job && j.app.job.text) || '') : messageOf(j);
       var line = label + (m ? ': ' + m : '');
       if (form.span.textContent !== line) form.span.textContent = line;
       form.button.style.display = a ? '' : 'none';
       if (a) word(form.button, WORD[a]);
     }
     function press() {
-      var a = actionOf(job());
       said.textContent = '';
+      if (cgi) {
+        return S.readyPromise.then(function () { return S.requireScript(runs); }).then(function (b) { return b.run({}); })
+          .then(function () { paint(); }, function (e) { if (!gone) said.textContent = String((e && e.message) || e); });
+      }
+      var a = actionOf(job());
       return S.readyPromise.then(function () { return S.requireScript('spirit/job/script.js'); }).then(function (j) {
         if (a === 'run') return j.create({ command: 'node', args: JSON.stringify([runs]) });
         if (a === 'cancel') return j.cancel({ id: id });
@@ -91,9 +98,9 @@
       }).then(function () { paint(); }, function (e) { if (!gone) said.textContent = String((e && e.message) || e); });
     }
 
-    // A NEW ONE-SHOT JOB FIRST (goal/G49.29, box v15: "every reader of an old app's <name>.json reads a new app's manifest.json and
-    // folders too"): its manifest.json holds its icon and label, and its run/script.js is what Run starts; an old one's <name>.json
-    // says node.run and holds them in identity.
+    // A NEW CGI APP FIRST (goal/G49.31, box v9; G49.29's run/script.js is gone): its manifest.json holds its icon and label, and its
+    // cgi/script.js says it is one, Run calling its script.js's verb run; an old run app's <name>.json says node.run and holds them in
+    // identity, Run starting its script as before.
     function parsed(text) { try { var v = JSON.parse(String(text)); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } }
     function facts(s) {
       var p = S.appParts(dir);
@@ -108,7 +115,7 @@
       return Promise.resolve(s.loadFile(p.manifest)).then(function (text) {
         var m = parsed(text);
         if (!m) return old();
-        return Promise.resolve(s.loadFile(p.run)).then(function (code) { return code ? { runs: p.run, label: m.label, icon: m.icon } : null; }, function () { return null; });
+        return Promise.resolve(s.loadFile(p.cgi)).then(function (code) { return code ? { runs: p.script, cgi: true, label: m.label, icon: m.icon } : null; }, function () { return null; });
       }, old);
     }
     if (name) {
@@ -116,6 +123,7 @@
         var it = r[1];
         if (gone || !it) return;
         runs = it.runs;
+        cgi = it.cgi === true;
         label = String(it.label || name);
         form = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: it.icon || '▶️', button: 'Run', press: press });
         said = document.createElement('div');

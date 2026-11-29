@@ -6,7 +6,7 @@
 // the branch spirit.requireScript hands back; it asks for no client"): each kept once loaded, its rows on it, a new-shape branch's
 // as client, an old-shape branch's as data.
 var KEPT_BRANCHES = {};
-if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/desk/api.js','spirit/app/backup/api.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () { /* not there: no rows */ }); });
+if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/desk/api.js','spirit/job/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () { /* not there: no rows */ }); });
 // A new-shape branch carries its rows as client, an old-shape one as data.
 function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data || null : null; }
 // spirit/run/spirit/app/desk/element/desk/desk.js
@@ -46,7 +46,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data |
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/row/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
-if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/backup/api.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
+if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/job/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/desk/api.js')).catch(function () {});
 // Its fields' limits, fieldInput's (rule/26: what it draws with, it loads itself), in its tree so it is in before create.
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/element/fieldInput/script.js')).catch(function () {});
@@ -715,13 +715,11 @@ function deskLoad() {
 // ── THE BACKUP, SEEN FROM DESK (desk/G1.7, T7) ───────────────────────
 //
 //   Andy: "how can i trust the copy mechanist when i cant see it working".
-// The backup server's status.get: its last check and last copy, marked red
-// when something was closed after the last check. Kept by the backup family's
-// cache manager (goal/G41.28), spirit.required.spirit.data['spirit.app.backup'].data; the line follows its watch.
-// THROUGH ITS INTERFACE (goal/G47.1; Andy: "every api.js requires it's companion data.js, and is the only script to require
-// that data.js"): the backup family's api.js, which brings its data.js. A node with no backup server serves no interface
-// for it: then nothing is asked and no line is drawn.
-var DESK_BACKUP_API = '/spirit/app/backup/api.js';
+// THE BACKUP'S LAST RUN, ON ITS JOB (goal/G49.31, box v9: "the desk's backup line reads the last run on the backup app's job: when it
+// ran, what it wrote, its error"): backup is a cgi app, its job spirit.app.backup open while it is on, and each run tells it its
+// lastCheck, lastCopy and lastError (spirit/app/backup/cgi/script.js). The job branch's reads, as the require hands them back; a node
+// with backup off holds no such job, and no line is drawn.
+var DESK_BACKUP_JOB = 'spirit.app.backup';
 var deskBackupWatched = null;
 function deskBackupPaint() {
   // Its own line alone once the page is drawn (goal/G27.9: one change, one element repainted).
@@ -729,24 +727,23 @@ function deskBackupPaint() {
   if (el && deskLoaded) el.innerHTML = deskBackupHtml(); else deskDraw();
 }
 function deskAskBackup() {
-  return deskNeed(DESK_BACKUP_API).then(function () {
-    var B = keptRows('spirit/app/backup/api.js');
-    if (!B) return;
-    if (!deskBackupWatched) deskBackupWatched = B.watch(deskBackupPaint);
-    return Promise.resolve(deskVia.verb('spirit/app/backup/api.js', 'status.get', {})).then(function (r) {
-      B.keep(r && r.status === 200 ? r.body : null);
-    }, function () { B.keep(null); });
-  }, function () { /* no backup server on this node: no line */ });
+  return Promise.resolve(window.spirit.requireScript('spirit/job/script.js')).then(function (b) {
+    KEPT_BRANCHES['spirit/job/script.js'] = b || null;
+    var J = keptRows('spirit/job/script.js');
+    if (!J || typeof J.watch !== 'function') return;
+    if (!deskBackupWatched) deskBackupWatched = J.watch(function (changed) { if (!changed || changed === DESK_BACKUP_JOB) deskBackupPaint(); });
+  }, function () { /* no job branch: no line */ });
 }
 function deskBackupHtml() {
-  var B = typeof window !== 'undefined' && window.spirit && keptRows('spirit/app/backup/api.js');
-  var deskBackup = B ? B.status() : null;
+  var J = typeof window !== 'undefined' && window.spirit && keptRows('spirit/job/script.js');
+  var j = J && typeof J.job === 'function' ? J.job(DESK_BACKUP_JOB) : null;
+  var deskBackup = j && j.app && typeof j.app === 'object' && j.app.job && typeof j.app.job === 'object' ? j.app.job : null;
   if (!deskBackup) return '';
-  var stale = false;
+  var stale = !!deskBackup.lastError;
   return '<div class="' + (stale ? 'job-start-error' : 'job-manifest-note') + '">Backup: last check ' +
     (deskBackup.lastCheck ? deskTime(deskBackup.lastCheck) : 'never') + ', last copy ' +
     (deskBackup.lastCopy ? deskTime(deskBackup.lastCopy) : 'never') +
-    (stale ? '; something was closed since the last check' : '') + '</div>';
+    (stale ? '; ' + deskEsc(deskBackup.lastError) : '') + '</div>';
 }
 
 // THE HEADER AREA IS THE SHELL'S (goal/G6.1): the block written as #desk-bars moves into the app header, which sticks it

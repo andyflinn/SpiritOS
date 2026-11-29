@@ -153,15 +153,25 @@ function createAppClient(opts) {
   // as soon as it listens, and ends it once it has answered. ONE RUN PER APP AT A TIME (9): a knock waits for the run
   // before it to have ended, so two saves never write the app's state at once.
   const START_POLL_MS = 25;
+  // THE VERB run DETACHES (goal/G49.31, box v9; Andy: "if an verb \"run\" is requested, that is the only verb that creates a
+  // \"detach\" and it refuses until the current run is done", "other verbs are let through", "no queue while any detached verb
+  // runs, all detaching verbs are instantly refused"): its process answers started and works on, so it is not ended at its answer;
+  // the app's slot is free once it has answered, its other calls going on as before; a run asked while one works is refused at once.
+  function isRun(request_) { return isPlain(request_) && Object.keys(request_).length === 1 && Object.keys(request_)[0] === 'run'; }
   function oneShot(row, request_, caller) {
-    const turn = row.queue.then(function () { return runOnce(row, request_, caller); });
+    const detach = isRun(request_);
+    if (detach && row.running) return Promise.resolve(error('already-running', { app: row.app }));
+    if (detach) row.running = true;
+    const turn = row.queue.then(function () { return runOnce(row, request_, caller, detach); });
     row.queue = turn.then(function () {}, function () {});
+    // A run that never answered started frees its mark at once; one that did keeps it until its process ends (runOnce).
+    if (detach) turn.then(function (r) { if (!r || r.status !== 200) row.running = false; }, function () { row.running = false; });
     return turn;
   }
   // THE NODE RUNS NO APP CODE (goal/G43.32, the box, decided 9; Andy: "appClient.js has no business running or parsing code.
   // that must be done by the plugin"): a call is passed to a run of the app as it came, and the app's own run, appServer.js
   // in front of its script, checks it by its api.js before its handler. A bad call starts a run, which refuses it.
-  function runOnce(row, request_, caller) {
+  function runOnce(row, request_, caller, detach) {
     let child = null;
     try { child = row.start(row.pipe); } catch (e) { return Promise.resolve(error('app-not-running', { app: row.app })); }
     if (!child) return Promise.resolve(error('app-not-running', { app: row.app }));
@@ -185,6 +195,12 @@ function createAppClient(opts) {
       }, function () { return { refused: 'app-not-running' }; });
     }
     return attempt().then(function (a) {
+      // A run that answered works on: its process lets go of the pipe (spirit/server/app/script.js), and ends by itself; the
+      // app's mark of a run going lasts until then.
+      if (detach && a && !a.refused && a.status === 200) {
+        ended.then(function () { row.running = false; });
+        return a;
+      }
       try { child.kill(); } catch (e) { /* gone already */ }
       return ended.then(function () { return a; });
     }).then(function (a) {

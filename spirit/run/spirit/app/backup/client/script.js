@@ -1,5 +1,5 @@
 'use strict';
-// spirit/run/spirit/app/backup/data.js
+// spirit/run/spirit/app/backup/client/script.js
 // WHAT A CLIENT KNOWS OF THE BACKUP, IN THE backup FAMILY'S OWN FOLDER (goal/G41.28). Andy: "anything not using the
 // new spiritData.js and it's buddies clientCacheManager.js must do so in this item. no exceptions." A page loads it
 // through spirit.requireScript; it keeps the backup server's status in that page's spirit.required.spirit.data, under the node that served it.
@@ -16,7 +16,7 @@
   if (!out && typeof module !== 'undefined' && module) module.exports = OUT;
   var STATUS = 'backupStatus';
   var NOW = 'now';
-  var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : given;
+  var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;
   // ON A PAGE, THE DATA SET AS spirit.requireScript HANDS IT BACK (goal/G49.23; goal/G49.9: never read at its place): this file runs
   // again with it once it has loaded.
   // THE DATA SET IT FILES INTO, REQUIRED BY ITSELF (goal/G47.1, box v182: "It is loaded by that path with spirit.requireScript,

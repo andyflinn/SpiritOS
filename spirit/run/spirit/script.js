@@ -116,17 +116,18 @@
   // <appFolder>/manifest.json, valid by spirit/type/object/manifest/script.js (icon, label, intrinsic, remote, nothing else), and
   // no <name>/<name>.json; what kind of app it is, its folders say (the box): <appFolder>/element/script.js is its face ("the new
   // shell:mount:true"); a <appFolder>/server/script.js needs <appFolder>/client/script.js AND <appFolder>/script.js ("this is a
-  // spirit.server.app"); a <appFolder>/run/script.js needs <appFolder>/script.js AND <appFolder>/client/script.js, and NO
-  // <appFolder>/server/script.js (a one-shot job, a branch too). A folder that breaks one of those is no app. AN OLD APP (goal/G49.15,
+  // spirit.server.app"); a <appFolder>/cgi/script.js needs <appFolder>/script.js AND <appFolder>/client/script.js, and NO
+  // <appFolder>/server/script.js (a cgi app, started once per call of its verbs; goal/G49.31, box v9: "we abandon the one-shot
+  // app type. it becomes a normal cgi type app", which supersedes G49.29's run/script.js). A folder that breaks one of those is no app. AN OLD APP (goal/G49.15,
   // box v16: "app (<name>/<name>.json)"; Andy, box v31: "an old app is know as old app because it satifies the current checks for
   // what-is-an app. after all apps are migrated, this won't matter."): a folder <name> holding <name>/<name>.json, unchecked.
   // The manifest's type is read where the fs cache is written, in node.
   // A NEW-FORMAT APP'S PARTS, NAMED IN THIS ONE SCRIPT (goal/G49.29, box v15; Andy: "all exeptions are kept to one sincle script"):
-  // { manifest, face, server, run, script, client }, each its run path under the app's folder; what isAppPath judges, and what a
-  // page asks to open an app's face or start its run.
+  // { manifest, face, server, cgi, script, client }, each its run path under the app's folder; what isAppPath judges, and what a
+  // page asks to open an app's face.
   function appParts(dir) {
     var d = String(dir || '');
-    return { manifest: d + '/manifest.json', face: d + '/element/script.js', server: d + '/server/script.js', run: d + '/run/script.js', script: d + '/script.js', client: d + '/client/script.js' };
+    return { manifest: d + '/manifest.json', face: d + '/element/script.js', server: d + '/server/script.js', cgi: d + '/cgi/script.js', script: d + '/script.js', client: d + '/client/script.js' };
   }
   function isAppPath(dir, has, read) {
     var d = String(dir || '');
@@ -137,11 +138,13 @@
     if (old || !read || !has(parts.manifest)) return old;
     try { requireOne('spirit/type/object/manifest/script.js').isValid(JSON.parse(String(read(parts.manifest)))); } catch (e) { return false; }
     var server = has(parts.server);
-    var run = has(parts.run);
+    var cgi = has(parts.cgi);
     var branch = has(parts.script) && has(parts.client);
     if (server && !branch) return false;
-    if (run && (server || !branch)) return false;
-    return true;
+    if (cgi && (server || !branch)) return false;
+    // A NEW APP IS ONE KIND AT LEAST (goal/G49.31, box v9: the one-shot kind's run/script.js is gone, so a folder holding only that,
+    // its script.js and its client/script.js is no app): a face, an app server or a cgi app.
+    return has(parts.face) || server || cgi;
   }
 
   // ── THE CHECKS ──────────────────────────────────────────────────────────────────────────────────────────────────

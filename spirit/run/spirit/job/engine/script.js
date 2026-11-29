@@ -362,10 +362,12 @@ function installJobs(port) {
   // AN APP'S FACTS, OLD FORMAT OR NEW (goal/G49.29, box v15: "every reader of an old app's <name>.json reads a new app's
   // manifest.json and folders too"), from the one reader, coreFiles' appFacts; root is the run root.
   function factsOf(root, dir) { return spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(root, '..', '..'), dir); }
-  // AN APP'S SCRIPT A PROCESS STARTS: an old app's <dir>/<base>.js; a new app's server <dir>/server/script.js and its one-shot job
-  // <dir>/run/script.js (the box: "the job engine starts a new one-shot job from its run/script.js"), the script a run names (appOf).
+  // AN APP'S SCRIPT A PROCESS STARTS: an old app's <dir>/<base>.js; a new app's server <dir>/server/script.js and its cgi script
+  // <dir>/cgi/script.js (goal/G49.31, box v9: "we abandon the one-shot app type. it becomes a normal cgi type app"; G49.29's
+  // run/script.js is gone), the script a start names (appOf).
   function scriptOf(dir) { return dir + '/' + baseOf(dir) + '.js'; }
   function serverScriptOf(root, dir) { const f = factsOf(root, dir); return f && f.format === 'new' ? dir + '/server/script.js' : scriptOf(dir); }
+  function cgiScriptOf(root, dir) { const f = factsOf(root, dir); return f && f.format === 'new' ? dir + '/cgi/script.js' : scriptOf(dir); }
   function appActive(root, dir) {
     // An intrinsic app is always active (goal/G43.14): its <name>.json says so, and node.json is not asked.
     if (spirit.requireScript('spirit/fs/coreFiles/script.js').appIntrinsic(path.resolve(root, '..', '..'), dir) === true) return true;
@@ -408,10 +410,10 @@ function installJobs(port) {
     const root = path.resolve(__dirname, '..', '..', '..');
     const rel = path.relative(root, abs).split(path.sep).join('/');
     if (!rel || rel.indexOf('..') === 0 || path.isAbsolute(rel)) return null;
-    // A new app's server/script.js or run/script.js names the folder two up; an old app's <base>.js the folder it stands in.
-    const m = /^(.+)\/(server|run)\/script\.js$/.exec(rel);
+    // A new app's server/script.js or cgi/script.js names the folder two up; an old app's <base>.js the folder it stands in.
+    const m = /^(.+)\/(server|cgi)\/script\.js$/.exec(rel);
     const dir = m && ((fsDataset().file(m[1]) || {}).app === true) && (factsOf(root, m[1]) || {}).format === 'new' ? m[1] : rel.slice(0, rel.lastIndexOf('/'));
-    if (!dir || (rel !== scriptOf(dir) && rel !== dir + '/server/script.js' && rel !== dir + '/run/script.js') || !((fsDataset().file(dir) || {}).app === true)) return null;
+    if (!dir || (rel !== scriptOf(dir) && rel !== dir + '/server/script.js' && rel !== dir + '/cgi/script.js') || !((fsDataset().file(dir) || {}).app === true)) return null;
     if (rel !== scriptOf(dir) && (factsOf(root, dir) || {}).format !== 'new') return null;
     return { root: root, dir: dir };
   }
@@ -503,8 +505,11 @@ function installJobs(port) {
   // spirit.app.<name>, open while it is on, and hands that id to every run, so a run publishes on it before it ends.
   const oneShots = new Map();   // an app's folder -> its job
   // Whether the app is a one-shot app, by its folder and its <name>.json; switched on as well unless anyState.
-  // An old app's kind only (goal/G49.29): a new app's one-shot job is its run/script.js, started by a run, not a request.
+  // A NEW APP'S CGI KIND BY ITS FOLDER (goal/G49.31, box v9): a cgi/script.js beside script.js and client/script.js, no server, served
+  // as an old one is, while switched on.
   function appOneShot(root, dir, anyState) {
+    const facts = factsOf(root, dir);
+    if (facts && facts.format === 'new') return facts.cgi === true && (anyState === true || appActive(root, dir));
     const own = manifestOf(root, dir);
     if (!own) return false;
     if (own.node && own.node.mount === true) return false;
@@ -513,8 +518,8 @@ function installJobs(port) {
   }
   function startOneShot(rootDir, client, dir) {
     if (!client || typeof client.registerOneShot !== 'function') return null;
-    // The app's script by its run path, as the app server requires it, as it is (goal/G49.13: no resolve).
-    const script = scriptOf(dir);
+    // The app's script by its run path, as the app server requires it, as it is (goal/G49.13: no resolve): a new app's cgi/script.js.
+    const script = cgiScriptOf(rootDir, dir);
     const route = idOf(dir);
     const old = getJob(route);
     const job = old && !TERMINAL_STATUSES.has(old.status) ? old : createJob('server', route, { oneShot: true, command: process.execPath, args: appServerArgs(rootDir, script) }, route);

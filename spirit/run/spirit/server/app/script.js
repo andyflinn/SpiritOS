@@ -911,7 +911,8 @@ function withChecked(verbs, script) {
   const rel = path.relative(RUN_ROOT, path.resolve(String(script || ''))).split(path.sep).join('/');
   // A NEW APP'S SERVER IS <app>/server/script.js, ITS INTERFACE <app>/script.js (goal/G49.30; box v15 of goal/G49.29): the app is
   // the folder above, the one holding its manifest.json.
-  const up = /\/server\/script\.js$/.test(rel) ? rel.slice(0, -'/server/script.js'.length) : '';
+  // A new cgi app's cgi/script.js the same (goal/G49.31, box v9).
+  const up = /\/(server|cgi)\/script\.js$/.test(rel) ? rel.slice(0, rel.lastIndexOf('/', rel.length - '/script.js'.length - 1)) : '';
   const isNew = !!up && rel.indexOf('..') !== 0 && fs.existsSync(path.join(RUN_ROOT, spirit.appParts(up).manifest));
   const dir = isNew ? up : rel.slice(0, rel.lastIndexOf('/'));
   if (!isNew && (!dir || rel.indexOf('..') === 0 || rel !== dir + '/' + dir.slice(dir.lastIndexOf('/') + 1) + '.js')) return verbs;
@@ -1236,10 +1237,11 @@ function serve(verbs, opts) {
   // (goal/G41.12); the declaration lands before anything listens so a malformed one stops the start.
   // ITS ID IS ITS FOLDER'S PATH IN DOTS (goal/G49.19; box: "ALL aspects of jobs/processes identify them by the full path of
   // their branch"): the folder of its script, spirit/app/desk/desk.js's, is spirit.app.desk, by spirit.dottedPath.
-  // A NEW APP'S SERVER OR RUN STANDS ONE FOLDER DOWN (goal/G49.29, box v15: <appFolder>/server/script.js, <appFolder>/run/script.js): its
-  // app is the folder above, the one holding its manifest.json.
+  // A NEW APP'S SERVER OR CGI SCRIPT STANDS ONE FOLDER DOWN (goal/G49.29, box v15: <appFolder>/server/script.js; goal/G49.31, box v9:
+  // <appFolder>/cgi/script.js, the one-shot kind's run/script.js gone): its app is the folder above, the one holding its manifest.json.
   let ownDir = path.dirname(path.resolve(String(argv[1] || '')));
-  if (/^(server|run)$/.test(path.basename(ownDir)) && fs.existsSync(path.join(path.dirname(ownDir), 'manifest.json'))) ownDir = path.dirname(ownDir);
+  const isCgi = path.basename(ownDir) === 'cgi' && fs.existsSync(path.join(path.dirname(ownDir), 'manifest.json'));
+  if (/^(server|cgi)$/.test(path.basename(ownDir)) && fs.existsSync(path.join(path.dirname(ownDir), 'manifest.json'))) ownDir = path.dirname(ownDir);
   const name = spirit.dottedPath(path.relative(RUN_ROOT, ownDir).split(path.sep).join('/'));
   // ITS STATE FOLDER, FROM THE NODE (goal/G49.17): the one above the --state data/ folder; with none, no start.
   const stateAt = argv.indexOf('--state');
@@ -1269,6 +1271,14 @@ function serve(verbs, opts) {
     process.exit(2);
   }
   verbs = withChecked(verbs, argv[1]);
+  // A CGI APP'S run LETS GO OF THE PIPE ONCE IT HAS ANSWERED (goal/G49.31, box v9; wsl: "a cgi app has one pipe, named by its folder,
+  // and each start clears the socket left there"): its process works on without a listener, so the app's next call starts its own
+  // process on the same pipe; what the run publishes goes through the node's door, never the pipe.
+  let letGo = false;
+  if (isCgi && verbs.run && typeof verbs.run.handler === 'function') {
+    const runHandler = verbs.run.handler;
+    verbs = Object.assign({}, verbs, { run: Object.assign({}, verbs.run, { handler: function () { letGo = true; return runHandler.apply(this, arguments); } }) });
+  }
   const s = createAppServer(verbs, { fallback: opts && typeof opts.fallback === 'function' ? opts.fallback : null, gate: gateRemote });
   remote.server = s;
   // IT SAYS WHO IT IS, AND WHAT IT ANSWERS. Andy, 2026-09-29: "after
@@ -1283,6 +1293,7 @@ function serve(verbs, opts) {
     if (clientMode()) listenToSibling();
     reportDebug();
   });
+  if (isCgi) srv.on('request', function (req, res) { res.on('finish', function () { if (letGo) { letGo = false; srv.close(); } }); });
   srv.on('error', function (e) {
     console.error('appServer: could not listen on ' + pipe + ': ' + ((e && e.code) || e));
     process.exit(1);

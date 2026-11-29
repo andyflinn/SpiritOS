@@ -88,6 +88,9 @@ function createApp(opts) {
       // ONLY RUN, NOTHING TO ACTIVATE (goal/G43.21; Andy: "an app that only has node:run and no node:mount or shell:mount cannot be
       // "activated"", "and the node should know it, too."): its rows and the node both read it here.
       runOnly: runOnly(facts),
+      // A CGI APP OF THE NEW FORMAT (goal/G49.31, box v9: "the app manager's rows: cgi in place of run; runOnly goes"): its folder's
+      // cgi/script.js; switched on like any other app, so never runOnly.
+      cgi: facts.cgi === true,
       // A FACE ON THE SHELL (goal/G43.20; Andy: "MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!"): its <name>.json's shell.mount, the one thing
       // that gives it a tile.
       shellMount: facts.face === true,

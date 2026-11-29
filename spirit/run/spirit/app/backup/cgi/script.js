@@ -1,8 +1,9 @@
 'use strict';
 require('../../../script.js');
 
-// spirit/run/spirit/app/backup/backup.js
-// THE BACKUP SERVER — desk/G1.7.
+// spirit/run/spirit/app/backup/cgi/script.js
+// THE BACKUP, A CGI APP (goal/G49.31, box v9; Andy: "we abandon the one-shot app type. it becomes a normal cgi type app, where a
+// special verb \"run\" has the above negotiated features"), first desk/G1.7's backup server.
 //
 //   Andy, on G1.7: "how can i trust the copy mechanist when i cant see it
 //   working", then "copies follow changes only; closes no longer matter",
@@ -20,9 +21,10 @@ require('../../../script.js');
 //   - the copy lands in <spiritHome>/backups/<12 hex of sha256(publicKey)>/
 //     spirit/state/, with node.json naming the node. spiritHome is
 //     spirit/state/config.json's, else <home>/.SpiritOS.
-//   - it runs once at start, then after each change under SOURCE once quiet
-//     for quietMs. Its own folder is neither watched nor copied, or it
-//     would start itself.
+//   - each call of its verb run makes one copy: it answers started at once,
+//     copies, prints its one line, tells the app's job, and exits
+//     (goal/G49.31: no watch, no quietMs; a schedule comes later). Its own
+//     folder is never copied.
 //   - ONE copy of each file (O8). A run compares first (size, then hash);
 //     unchanged copies nothing but still says it checked.
 //   - a database goes through SQLite's own backup, never as a plain file,
@@ -52,8 +54,6 @@ if (!NODE || !NODE.publicKey) {
   console.error('backup: no --node; the node that starts this hands over its name and public key');
   process.exit(2);
 }
-const values = parsed(argv[2], {}) || {};
-const QUIET = Number(values.quietMs) > 0 ? Number(values.quietMs) : 5000;
 
 // With --state spirit/state/app/backup/data/ (its folder by spirit.statePath, goal/G49.17), OWN is app/backup, its own
 // folder within SOURCE, and SOURCE is spirit/state/, the node's state, three folders above data/.
@@ -174,39 +174,29 @@ async function run() {
   console.log(now + ' ' + (said.length ? said.join(', ') : 'checked, unchanged since ' + (status.lastCopy || 'never')));
 }
 
-// ONE RUN AT A TIME; a change during a run starts one more after it.
-let running = false;
-let again = false;
-let timer = null;
-function kick() {
-  if (running) { again = true; return; }
-  running = true;
-  run().catch(function (e) {
+// ONE CALL OF run, ONE COPY (goal/G49.31, box v9): run answers started at once and the copy goes on in this process, which let go of
+// the app's pipe once it answered (spirit/server/app/script.js); a run asked meanwhile is refused by the node, already-running. What
+// the run did goes out on the app's job as it goes and at its end (its lastCheck, lastCopy and lastError beside the job's state and
+// text), which the desk's backup line reads; then the process exits.
+function tell(state, text) {
+  spirit.eventStream.publish({ job: { state: state, text: text, lastCheck: status.lastCheck, lastCopy: status.lastCopy, lastError: status.lastError } });
+}
+function copyOnce() {
+  tell('running', 'copying');
+  return run().then(function () {
+    tell(status.lastError ? 'failed' : 'done', status.lastError ? status.lastError : 'checked ' + status.lastCheck + ', last copy ' + (status.lastCopy || 'never'));
+  }, function (e) {
     status.lastError = 'the run broke: ' + ((e && e.message) || e);
     console.log(new Date().toISOString() + ' ' + status.lastError);
-  }).then(function () {
-    running = false;
-    if (again) { again = false; soon(); }
-  });
+    tell('failed', status.lastError);
+  // Its last word is a post to the node, sent as it was told: a moment for it to leave before the process ends.
+  }).then(function () { setTimeout(function () { process.exit(0); }, 1000); });
 }
-function soon() { clearTimeout(timer); timer = setTimeout(kick, QUIET); }
-
-// A change under SOURCE, as the node's tree tells it (goal/G49.2): its own folder and a database's shared-memory file count not.
-tree.watch(function (p) {
-  const pre = SOURCE_REL + '/';
-  if (!p) { if (tree.ready()) soon(); return; }
-  if (p.indexOf(pre) !== 0) return;
-  const rel = p.slice(pre.length);
-  if (!rel || rel === OWN || rel.indexOf(OWN + '/') === 0) return;
-  if (/-shm$/.test(rel)) return;
-  soon();
-});
 
 appServer.serve({
-  'status.get': {
-    request: {}, reply: { lastCheck: '', lastCopy: '', lastError: '' },
-    handler: function () { return { lastCheck: status.lastCheck, lastCopy: status.lastCopy, lastError: status.lastError }; },
+  run: {
+    request: {}, reply: { started: true },
+    handler: function () { setImmediate(copyOnce); return { started: true }; },
   },
 // No peer user: backup is the owner's housekeeping (apiAuth/G1.10).
 });
-kick();
