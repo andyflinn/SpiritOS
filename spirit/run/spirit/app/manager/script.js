@@ -34,7 +34,8 @@ const createProbabilityBucket = spirit.requireScript('spirit/listLimiter/script.
 const ROOM = limits.PLAINTEXT_MAX - Buffer.byteLength(JSON.stringify({ ok: true, items: [], more: false }), 'utf8');
 // A plugin's own manifest, or its folder: what changes the table. A folder is a plugin by the fs cache's app flag
 // (spirit.isAppPath: dir/<its own name>.json), anywhere in the tree (goal/G49.19).
-function isManifest(p) { const parts = String(p).split('/'); return parts.length > 1 && parts[parts.length - 1] === parts[parts.length - 2] + '.json'; }
+// A new-format app's is its manifest.json (goal/G49.29, box v15: "the manifest file stands at <appFolder>/manifest.json").
+function isManifest(p) { const parts = String(p).split('/'); return parts.length > 1 && (parts[parts.length - 1] === parts[parts.length - 2] + '.json' || parts[parts.length - 1] === 'manifest.json'); }
 
 // goal/G43.6, Andy, box: "spirit.app also holds the family's verb, search, so no app may take the name of a verb."
 // The branch's interface through spirit.requireScript (goal/G43.32; since goal/G49.20 spirit/app/script.js, a branch of the new
@@ -61,32 +62,35 @@ function createApp(opts) {
     try { const s = JSON.parse(fs.readFileSync(stateFile(dir), 'utf8')); return s && typeof s === 'object' ? s : {}; } catch (e) { return {}; }
   }
 
-  // node.run, and neither node.mount nor shell.mount: an app that is started by Run and ends, with no face and no server to switch on.
-  function runOnly(own) {
-    return !!(own && own.node && own.node.run === true && own.node.mount !== true && !(own.shell && own.shell.mount === true));
+  // A run, and neither a server nor a face: an app that is started by Run and ends, with no face and no server to switch on.
+  function runOnly(facts) {
+    return !!(facts && facts.run === true && facts.server !== true && facts.face !== true);
   }
-  // A plugin's row, or null when the folder has no file of its own, or one that says nothing readable.
+  // A plugin's row, or null when the folder has neither format's file. ITS FACTS, OLD FORMAT OR NEW (goal/G49.29, box v15: "every
+  // reader of an old app's <name>.json reads a new app's manifest.json and folders too"), from the one reader, coreFiles' appFacts:
+  // an old app's <name>.json, a new app's manifest.json and folders.
   function rowOf(dir) {
-    let own = null;
-    try { own = JSON.parse(fs.readFileSync(path.join(o.rootDir, ...dir.split('/'), baseOf(dir) + '.json'), 'utf8')); } catch (e) { return null; }
-    const i = own && own.identity && typeof own.identity === 'object' ? own.identity : {};
+    const facts = spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(o.rootDir, '..', '..'), dir);
+    if (!facts) return null;
+    const i = { label: facts.label, icon: facts.icon, intrinsic: facts.intrinsic };
     const s = stateOf(dir);
     // AN INTRINSIC APP IS ALWAYS ACTIVE (goal/G43.14; Andy, Q1: "intrinsic apps will be always on."), whatever node.json says.
     return { key: idOf(dir), label: String(s.label || i.label || baseOf(dir)), icon: String(s.icon || i.icon || ''), active: i.intrinsic === true || s.active === true, intrinsic: i.intrinsic === true,
-      // WHETHER IT RUNS ON THE NODE (goal/G43.18, Q6, Andy: "yes."): its <name>.json's node.mount, for the app search's server filter.
-      nodeMount: !!(own && own.node && own.node.mount === true),
+      // WHETHER IT RUNS ON THE NODE (goal/G43.18, Q6, Andy: "yes."): an old app's node.mount, a new app's server/script.js, for the
+      // app search's server filter.
+      nodeMount: facts.server === true,
       // WHETHER IT TAKES CLIENT MODE (goal/G49.8, box v3; Andy: "node:remote is a new manifest entry"): false only where its
       // <name>.json's node.remote is false, so the shell draws no remote in its title bar and its server refuses remote.
-      nodeRemote: !(own && own.node && own.node.remote === false),
+      nodeRemote: facts.remote !== false,
       // RUN, NOT MOUNTED (goal/G43.21; Andy, the box: "spirit app search will list these jobs (node:run) only in pane mode", "the
       // app detail will show a run button."): its <name>.json's node.run.
-      run: !!(own && own.node && own.node.run === true),
+      run: facts.run === true,
       // ONLY RUN, NOTHING TO ACTIVATE (goal/G43.21; Andy: "an app that only has node:run and no node:mount or shell:mount cannot be
       // "activated"", "and the node should know it, too."): its rows and the node both read it here.
-      runOnly: runOnly(own),
+      runOnly: runOnly(facts),
       // A FACE ON THE SHELL (goal/G43.20; Andy: "MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!"): its <name>.json's shell.mount, the one thing
       // that gives it a tile.
-      shellMount: !!(own && own.shell && own.shell.mount === true),
+      shellMount: facts.face === true,
       // A FAMILY OF ITS OWN (goal/G43.27; Andy: "an app must have an api.js"): its folder's api.js is there, so a page finds its
       // data.js beside it. goal/G49.2, Q1 (Andy: "sure, retrofit that"): the folder's own api flag in the dataset.
       api: ((tree().file(dir) || {}).api) === true };

@@ -359,17 +359,23 @@ function installJobs(port) {
   function idOf(dir) { return spirit.dottedPath(dir); }
   function baseOf(dir) { const d = String(dir); return d.slice(d.lastIndexOf('/') + 1); }
   function manifestOf(root, dir) { try { return JSON.parse(fs.readFileSync(path.join(root, ...dir.split('/'), baseOf(dir) + '.json'), 'utf8')); } catch (e) { return null; } }
+  // AN APP'S FACTS, OLD FORMAT OR NEW (goal/G49.29, box v15: "every reader of an old app's <name>.json reads a new app's
+  // manifest.json and folders too"), from the one reader, coreFiles' appFacts; root is the run root.
+  function factsOf(root, dir) { return spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(root, '..', '..'), dir); }
+  // AN APP'S SCRIPT A PROCESS STARTS: an old app's <dir>/<base>.js; a new app's server <dir>/server/script.js and its one-shot job
+  // <dir>/run/script.js (the box: "the job engine starts a new one-shot job from its run/script.js"), the script a run names (appOf).
   function scriptOf(dir) { return dir + '/' + baseOf(dir) + '.js'; }
+  function serverScriptOf(root, dir) { const f = factsOf(root, dir); return f && f.format === 'new' ? dir + '/server/script.js' : scriptOf(dir); }
   function appActive(root, dir) {
     // An intrinsic app is always active (goal/G43.14): its <name>.json says so, and node.json is not asked.
     if (spirit.requireScript('spirit/fs/coreFiles/script.js').appIntrinsic(path.resolve(root, '..', '..'), dir) === true) return true;
     try { return JSON.parse(fs.readFileSync(path.join(appState(root, dir), 'node.json'), 'utf8')).active === true; } catch (e) { return false; }
   }
   // AN APP THAT IS RUN, NOT MOUNTED (goal/G43.21): node.run in its <name>.json.
-  function appRuns(root, dir) { const own = manifestOf(root, dir); return !!(own && own.node && own.node.run === true); }
+  function appRuns(root, dir) { const f = factsOf(root, dir); return !!(f && f.run === true); }
   function appServes(root, dir) {
-    const own = manifestOf(root, dir);
-    return !!(own && own.node && own.node.mount === true) && appActive(root, dir);
+    const facts = factsOf(root, dir);
+    return !!(facts && facts.server === true) && appActive(root, dir);
   }
   // The one reading of a script's path, for whether it may run and for the route its job is: appOf, below.
   // THE APP'S SCRIPT OF A START (goal/G43.32; goal/G48.5, the box: "the node starts every server process as \"node
@@ -402,8 +408,11 @@ function installJobs(port) {
     const root = path.resolve(__dirname, '..', '..', '..');
     const rel = path.relative(root, abs).split(path.sep).join('/');
     if (!rel || rel.indexOf('..') === 0 || path.isAbsolute(rel)) return null;
-    const dir = rel.slice(0, rel.lastIndexOf('/'));
-    if (!dir || rel !== scriptOf(dir) || !((fsDataset().file(dir) || {}).app === true)) return null;
+    // A new app's server/script.js or run/script.js names the folder two up; an old app's <base>.js the folder it stands in.
+    const m = /^(.+)\/(server|run)\/script\.js$/.exec(rel);
+    const dir = m && ((fsDataset().file(m[1]) || {}).app === true) && (factsOf(root, m[1]) || {}).format === 'new' ? m[1] : rel.slice(0, rel.lastIndexOf('/'));
+    if (!dir || (rel !== scriptOf(dir) && rel !== dir + '/server/script.js' && rel !== dir + '/run/script.js') || !((fsDataset().file(dir) || {}).app === true)) return null;
+    if (rel !== scriptOf(dir) && (factsOf(root, dir) || {}).format !== 'new') return null;
     return { root: root, dir: dir };
   }
   function refused(code, text, name) {
@@ -431,8 +440,9 @@ function installJobs(port) {
   let serverHost = null;            // { rootDir, client }, from startNodeServers
   // ONE APP'S SERVER: spirit/app/<name>/<name>.js. ITS ARGUMENTS ARE ITS <name>.json's DEFAULTS; none without.
   function startAppServer(rootDir, client, dir) {
-    // The app's script by its run path, as the app server requires it, as it is (goal/G49.13: no resolve).
-    const script = scriptOf(dir);
+    // The app's script by its run path, as the app server requires it, as it is (goal/G49.13: no resolve): a new app's
+    // server/script.js, an old app's <base>.js.
+    const script = serverScriptOf(rootDir, dir);
     if (!inTree(script)) return null;
     const own = manifestOf(rootDir, dir);
     const values = {};
@@ -493,6 +503,7 @@ function installJobs(port) {
   // spirit.app.<name>, open while it is on, and hands that id to every run, so a run publishes on it before it ends.
   const oneShots = new Map();   // an app's folder -> its job
   // Whether the app is a one-shot app, by its folder and its <name>.json; switched on as well unless anyState.
+  // An old app's kind only (goal/G49.29): a new app's one-shot job is its run/script.js, started by a run, not a request.
   function appOneShot(root, dir, anyState) {
     const own = manifestOf(root, dir);
     if (!own) return false;

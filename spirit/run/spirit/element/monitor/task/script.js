@@ -51,6 +51,8 @@
     var form = null;
     var said = null;
     var label = name;
+    // WHAT IT RUNS (goal/G49.29, box v15): a new one-shot job's run/script.js, an old one's <name>.js; known once its file is read.
+    var runs = dir + '/' + name + '.js';
 
     // goal/G49.23, box v22 Part 1 (Andy: "no spirit.dataStore"): the jobs are the reads of the job branch spirit.requireScript handed back, at its client.
     function cache() { return (JOB && JOB.client) || null; }
@@ -82,20 +84,40 @@
       var a = actionOf(job());
       said.textContent = '';
       return S.readyPromise.then(function () { return S.requireScript('spirit/job/script.js'); }).then(function (j) {
-        if (a === 'run') return j.create({ command: 'node', args: JSON.stringify([dir + '/' + name + '.js']) });
+        if (a === 'run') return j.create({ command: 'node', args: JSON.stringify([runs]) });
         if (a === 'cancel') return j.cancel({ id: id });
         if (a === 'delete') return j['delete']({ id: id });
         return null;
       }).then(function () { paint(); }, function (e) { if (!gone) said.textContent = String((e && e.message) || e); });
     }
 
+    // A NEW ONE-SHOT JOB FIRST (goal/G49.29, box v15: "every reader of an old app's <name>.json reads a new app's manifest.json and
+    // folders too"): its manifest.json holds its icon and label, and its run/script.js is what Run starts; an old one's <name>.json
+    // says node.run and holds them in identity.
+    function parsed(text) { try { var v = JSON.parse(String(text)); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } }
+    function facts(s) {
+      var p = S.appParts(dir);
+      var old = function () {
+        return Promise.resolve(s.loadFile(dir + '/' + name + '.json')).then(function (text) {
+          var j = parsed(text);
+          if (!j || !(j.node && j.node.run === true)) return null;
+          var identity = j.identity || {};
+          return { runs: dir + '/' + name + '.js', label: identity.label, icon: identity.icon };
+        });
+      };
+      return Promise.resolve(s.loadFile(p.manifest)).then(function (text) {
+        var m = parsed(text);
+        if (!m) return old();
+        return Promise.resolve(s.loadFile(p.run)).then(function (code) { return code ? { runs: p.run, label: m.label, icon: m.icon } : null; }, function () { return null; });
+      }, old);
+    }
     if (name) {
-      Promise.all([parts, S.readyPromise.then(function () { return S.requireScript('spirit/fs/script.js'); }).then(function (s) { return s.loadFile(dir + '/' + name + '.json'); })]).then(function (r) {
-        var j = JSON.parse(String(r[1]));
-        if (gone || !(j.node && j.node.run === true)) return;
-        var identity = j.identity || {};
-        label = String(identity.label || name);
-        form = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: identity.icon || '▶️', button: 'Run', press: press });
+      Promise.all([parts, S.readyPromise.then(function () { return S.requireScript('spirit/fs/script.js'); }).then(facts)]).then(function (r) {
+        var it = r[1];
+        if (gone || !it) return;
+        runs = it.runs;
+        label = String(it.label || name);
+        form = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: it.icon || '▶️', button: 'Run', press: press });
         said = document.createElement('div');
         box.appendChild(said);
         var J = cache();

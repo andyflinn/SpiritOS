@@ -121,16 +121,24 @@
   // box v16: "app (<name>/<name>.json)"; Andy, box v31: "an old app is know as old app because it satifies the current checks for
   // what-is-an app. after all apps are migrated, this won't matter."): a folder <name> holding <name>/<name>.json, unchecked.
   // The manifest's type is read where the fs cache is written, in node.
+  // A NEW-FORMAT APP'S PARTS, NAMED IN THIS ONE SCRIPT (goal/G49.29, box v15; Andy: "all exeptions are kept to one sincle script"):
+  // { manifest, face, server, run, script, client }, each its run path under the app's folder; what isAppPath judges, and what a
+  // page asks to open an app's face or start its run.
+  function appParts(dir) {
+    var d = String(dir || '');
+    return { manifest: d + '/manifest.json', face: d + '/element/script.js', server: d + '/server/script.js', run: d + '/run/script.js', script: d + '/script.js', client: d + '/client/script.js' };
+  }
   function isAppPath(dir, has, read) {
     var d = String(dir || '');
     var name = d.slice(d.lastIndexOf('/') + 1);
     if (!name) return false;
     var old = has(d + '/' + name + '.json');
-    if (old || !read || !has(d + '/manifest.json')) return old;
-    try { requireOne('spirit/type/object/manifest/script.js').isValid(JSON.parse(String(read(d + '/manifest.json')))); } catch (e) { return false; }
-    var server = has(d + '/server/script.js');
-    var run = has(d + '/run/script.js');
-    var branch = has(d + '/script.js') && has(d + '/client/script.js');
+    var parts = appParts(d);
+    if (old || !read || !has(parts.manifest)) return old;
+    try { requireOne('spirit/type/object/manifest/script.js').isValid(JSON.parse(String(read(parts.manifest)))); } catch (e) { return false; }
+    var server = has(parts.server);
+    var run = has(parts.run);
+    var branch = has(parts.script) && has(parts.client);
     if (server && !branch) return false;
     if (run && (server || !branch)) return false;
     return true;
@@ -1004,6 +1012,7 @@
   self.slashedPath = slashedPath;
   self.isBranchPath = isBranchPath;
   self.isAppPath = isAppPath;
+  self.appParts = appParts;
   self.checkArgs = check;
   self.ruleNames = Object.keys(RULES);
   self.callOutcome = outcome;

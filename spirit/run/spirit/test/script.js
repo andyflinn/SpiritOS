@@ -374,7 +374,7 @@ test.run('nothing in spirit.js but isNode() and isBrowser() asks where it runs',
 // data: the cache, spirit.client since goal/G49.23 (goal/G41.3); readStream: the one reader of every stream a page has (goal/G47.1, the box, "Reload
 // Problems with the face": "one place only manages the stream ... spirit.js").
 // IS_RELAY: goal/G49.25, box v10, the relay flag.
-const MEMBERS = ['DEFAULT_SPIRIT_PORT', 'IS_RELAY', 'MIME_TYPES', 'VERSION', 'apiTree', 'appPath', 'callOutcome', 'checkArgs', 'debugLog', 'dottedPath', 'escapeHtml', 'eventStream', 'formatBytes', 'isAppPath', 'isBranchPath', 'isBrowser', 'isLoopback', 'isNode', 'logError', 'nodeFacts', 'normalizeParagraph', 'normalizeString', 'peerPost', 'readStream', 'requireScript', 'ruleNames', 'slashedPath', 'statePath'];
+const MEMBERS = ['DEFAULT_SPIRIT_PORT', 'IS_RELAY', 'MIME_TYPES', 'VERSION', 'apiTree', 'appParts', 'appPath', 'callOutcome', 'checkArgs', 'debugLog', 'dottedPath', 'escapeHtml', 'eventStream', 'formatBytes', 'isAppPath', 'isBranchPath', 'isBrowser', 'isLoopback', 'isNode', 'logError', 'nodeFacts', 'normalizeParagraph', 'normalizeString', 'peerPost', 'readStream', 'requireScript', 'ruleNames', 'slashedPath', 'statePath'];
 test.run('in node the instance holds exactly its members, and the branches it binds', 0.2, function () {
   return JSON.stringify(Object.keys(s).filter(function (k) { return typeof s[k] !== 'object' || ['MIME_TYPES', 'eventStream', 'nodeFacts'].indexOf(k) !== -1 || Array.isArray(s[k]); }).sort()) === JSON.stringify(MEMBERS) || false;
 }, test.limit.quick);
@@ -497,7 +497,9 @@ const SPARED_STRINGS = {
   branchParts: ['/script.js', '/client/script.js'],
   // nodeLoad's (cw, goal/G49.27): node's own path module, by its name; the one plain require of a tree file, by the run path handed.
   nodeLoad: ['path'],
-  isAppPath: ['', '/', '.json', '/manifest.json', 'spirit/type/object/manifest/script.js', 'function', 'object', '/script.js', '/server/script.js', '/client/script.js', '/element/script.js', '/run/script.js'],
+  isAppPath: ['', '/', '.json', 'spirit/type/object/manifest/script.js'],
+  // appParts' (cw, goal/G49.29): a new-format app's parts, each named once.
+  appParts: ['', '/manifest.json', '/element/script.js', '/server/script.js', '/run/script.js', '/script.js', '/client/script.js'],
 };
 test.run('the spared path functions hold no path of their own, only separators, prefix, refusals and a folder\'s parts', 0.4, function () {
   return Object.keys(SPARED_STRINGS).every(function (name) {

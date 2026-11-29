@@ -55,14 +55,14 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         if (!gone) readsOf('spirit/app/script.js').handle('apps').seat(got.items);
       }, function () { /* the row comes with the stream */ });
     }
-    // WHAT IT MOUNTS, read from <name>.json, again each time the row changes: a closed panel is kept, not made anew (goal/G43.17,
-    // the box: "A closed layer is hidden, not destroyed"), so a read made once would show an old file when it is shown again.
+    // WHAT IT MOUNTS, read from its row each time the row changes: a closed panel is kept, not made anew (goal/G43.17, the box: "A
+    // closed layer is hidden, not destroyed"). FROM THE ROW, OLD FORMAT OR NEW (goal/G49.29, box v15: "every reader of an old app's
+    // <name>.json reads a new app's manifest.json and folders too"): the app manager writes its face and its server on the row,
+    // shellMount and nodeMount, from an old app's <name>.json or a new app's folders.
     function readParts() {
-      S.readyPromise.then(function () { return keepAnswer('spirit/fs/script.js'); }).then(function (s) { return s.loadFile(S.slashedPath(key) + '/' + S.slashedPath(key).split('/').pop() + '.json'); }).then(function (text) {
-        var j = JSON.parse(String(text));
-        parts = (j.shell && j.shell.mount === true ? ['face'] : []).concat(j.node && j.node.mount === true ? ['server'] : []);
-        paint();
-      }).then(null, function () { /* a face that may not read the file: the words name no parts */ });
+      var r = row();
+      parts = (r && r.shellMount === true ? ['face'] : []).concat(r && r.nodeMount === true ? ['server'] : []);
+      paint();
     }
     // WHO PAINTS, LISTENS (G41.32); a connect forgetting what is kept asks again.
     var offRow = readsOf('spirit/app/script.js').watch(key, function () { paint(); readParts(); });

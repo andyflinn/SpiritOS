@@ -1161,11 +1161,11 @@ function switchRemote(id) {
 // streamed rows", "node:remote is a new manifest entry"; wsl reviewed it): its manifest spirit/app/<name>/<name>.json saying
 // node.remote false makes remote refuse every call, "no remote support", and this server never runs in client mode, whatever
 // its remote.json held. Left out, client mode is allowed as before.
+// A NEW APP SAYS IT IN ITS manifest.json (goal/G49.29, box v15: "remote:spirit.type.boolean (only applies to appservers and is
+// presumed to be true if not specified)"): its remote false; both read by the one reader, coreFiles' appFacts.
 function remoteRefused(id) {
-  const dir = spirit.slashedPath(String(id));
-  let own = null;
-  try { own = JSON.parse(fs.readFileSync(path.join(RUN_ROOT, ...dir.split('/'), dir.slice(dir.lastIndexOf('/') + 1) + '.json'), 'utf8')); } catch (e) { return false; }
-  return !!(own && own.node && own.node.remote === false);
+  const facts = spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(RUN_ROOT, '..', '..'), spirit.slashedPath(String(id)));
+  return !!facts && facts.remote === false;
 }
 function withRemote(verbs, name) {
   remote.name = String(name || '');
@@ -1228,7 +1228,11 @@ function serve(verbs, opts) {
   // (goal/G41.12); the declaration lands before anything listens so a malformed one stops the start.
   // ITS ID IS ITS FOLDER'S PATH IN DOTS (goal/G49.19; box: "ALL aspects of jobs/processes identify them by the full path of
   // their branch"): the folder of its script, spirit/app/desk/desk.js's, is spirit.app.desk, by spirit.dottedPath.
-  const name = spirit.dottedPath(path.relative(RUN_ROOT, path.dirname(path.resolve(String(argv[1] || '')))).split(path.sep).join('/'));
+  // A NEW APP'S SERVER OR RUN STANDS ONE FOLDER DOWN (goal/G49.29, box v15: <appFolder>/server/script.js, <appFolder>/run/script.js): its
+  // app is the folder above, the one holding its manifest.json.
+  let ownDir = path.dirname(path.resolve(String(argv[1] || '')));
+  if (/^(server|run)$/.test(path.basename(ownDir)) && fs.existsSync(path.join(path.dirname(ownDir), 'manifest.json'))) ownDir = path.dirname(ownDir);
+  const name = spirit.dottedPath(path.relative(RUN_ROOT, ownDir).split(path.sep).join('/'));
   // ITS STATE FOLDER, FROM THE NODE (goal/G49.17): the one above the --state data/ folder; with none, no start.
   const stateAt = argv.indexOf('--state');
   if (stateAt === -1 || !argv[stateAt + 1]) {

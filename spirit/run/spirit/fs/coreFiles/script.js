@@ -28,9 +28,33 @@ const DEFAULT_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // says nothing or there is none.
 // dir: the app's folder by its run path, spirit/app/desk (goal/G49.19: an app is known by its folder's path, never by a name).
 function appIntrinsic(root, dir) {
+  const facts = appFacts(root, dir);
+  return facts ? facts.intrinsic : undefined;
+}
+// AN APP'S FACTS, OLD FORMAT OR NEW, READ IN ONE PLACE (goal/G49.29, box v15: "every reader of an old app's <name>.json reads a new
+// app's manifest.json and folders too"; "an old app keeps working through all of it, until it moves"): null when the folder holds
+// neither, else { format, label, icon, intrinsic, face, server, run, remote }. An old app's from its <name>.json: identity's label,
+// icon and intrinsic, shell.mount its face, node.mount its server, node.run its run, node.remote false refusing remote. A new app's
+// from its manifest.json (label, icon, intrinsic, remote) and its folders (the box): element/script.js its face, server/script.js
+// its server, run/script.js its run. root is the repository's root, dir the app's folder by its run path.
+function appFacts(root, dir) {
+  const fsys = require('fs');
   const d = String(dir || '');
   const base = d.slice(d.lastIndexOf('/') + 1);
-  try { return JSON.parse(require('fs').readFileSync(path.join(root, 'spirit', 'run', ...d.split('/'), base + '.json'), 'utf8')).identity.intrinsic; } catch (e) { return undefined; }
+  const at = path.join(root, 'spirit', 'run', ...d.split('/'));
+  let own = null;
+  try { own = JSON.parse(fsys.readFileSync(path.join(at, base + '.json'), 'utf8')); } catch (e) { own = null; }
+  if (own && typeof own === 'object') {
+    const id = own.identity && typeof own.identity === 'object' ? own.identity : {};
+    const node = own.node && typeof own.node === 'object' ? own.node : {};
+    const shell = own.shell && typeof own.shell === 'object' ? own.shell : {};
+    return { format: 'old', label: id.label, icon: id.icon, intrinsic: id.intrinsic, face: shell.mount === true, server: node.mount === true, run: node.run === true, remote: node.remote !== false };
+  }
+  let m = null;
+  try { m = JSON.parse(fsys.readFileSync(path.join(at, 'manifest.json'), 'utf8')); } catch (e) { return null; }
+  if (!m || typeof m !== 'object') return null;
+  const there = function (rel) { return fsys.existsSync(path.join(at, ...rel.split('/'))); };
+  return { format: 'new', label: m.label, icon: m.icon, intrinsic: m.intrinsic, face: there('element/script.js'), server: there('server/script.js'), run: there('run/script.js'), remote: m.remote !== false };
 }
 // The shell's frame: every app is loaded and drawn by these (goal/G6.7).
 // spirit.js at the run root is the one spirit object (goal/G40.1): core.
@@ -74,4 +98,4 @@ function isCore(repoPath, repoRoot) {
   return FRAME_LOWER.indexOf(p) !== -1;
 }
 
-module.exports = { isCore: isCore, appIntrinsic: appIntrinsic };
+module.exports = { isCore: isCore, appIntrinsic: appIntrinsic, appFacts: appFacts };

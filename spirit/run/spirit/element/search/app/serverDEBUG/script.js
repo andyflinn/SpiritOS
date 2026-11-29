@@ -46,7 +46,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function press() {
       var want = !on();
       // Its answer is the toggle's to wait on, busy (goal/G47.1, Q20).
-      return Promise.resolve(S.requireScript(S.slashedPath(key) + '/api.js')).then(function (fam) { return fam.DEBUG({ on: want }); }).then(null, function () { /* the job stays */ });
+      return Promise.resolve(bound()).then(function (fam) { return fam.DEBUG({ on: want }); }).then(null, function () { /* the job stays */ });
     }
     var t = ANSWER['spirit/element/search/app/rowFormToggle/script.js'].create(host, { on: false, words: '', press: press });
     t.root.hidden = true;
@@ -65,16 +65,26 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       offJobs = readsOf('spirit/job/script.js').watch(function (id, j) { if (j && j.module === module) asked = null; paint(); });
       paint();
     }, function () { /* no jobs, no server to show */ });
-    var offRow = readsOf('spirit/app/script.js').watch(key, paint);
-    S.readyPromise.then(function () { return keepAnswer('spirit/fs/script.js'); }).then(function (s) { return s.loadFile(S.slashedPath(key) + '/' + S.slashedPath(key).split('/').pop() + '.json'); }).then(function (text) {
-      var j = JSON.parse(String(text));
-      serves = !!(j.node && j.node.mount === true);
+    var offRow = readsOf('spirit/app/script.js').watch(key, function () { paint(); readServes(); });
+    // WHETHER IT SERVES, FROM ITS ROW, OLD FORMAT OR NEW (goal/G49.29, box v15): the app manager's nodeMount, from an old app's
+    // <name>.json or a new app's server/script.js. A new app's server is a branch, bound by its folder; an old one's by its api.js.
+    function bound() {
+      var dir = S.slashedPath(key);
+      return Promise.resolve(S.requireScript(dir)).then(null, function () { return S.requireScript(dir + '/api.js'); });
+    }
+    function readServes() {
+      var A = readsOf('spirit/app/script.js');
+      var r = A ? A.rows()[key] || null : null;
+      var was = serves;
+      serves = !!(r && r.nodeMount === true);
       paint();
-      if (serves) return Promise.resolve(S.requireScript(S.slashedPath(key) + '/api.js')).then(function (fam) { return fam.DEBUG({}); }).then(function (r) {
-        if (!job()) asked = !!(r && r.debug === true);
+      if (!serves || was) return;
+      Promise.resolve(bound()).then(function (fam) { return fam.DEBUG({}); }).then(function (got) {
+        if (!job()) asked = !!(got && got.debug === true);
         paint();
       }, function () { /* not running: it stays hidden */ });
-    }).then(null, function () { /* a face that may not read the file: nothing to switch */ });
+    }
+    Promise.resolve(keepAnswer('spirit/app/script.js')).then(function () { if (!gone) readServes(); }, function () { /* no app rows: nothing to switch */ });
     return { destroy: function () { gone = true; offJobs(); offRow(); t.destroy(); } };
   }
 

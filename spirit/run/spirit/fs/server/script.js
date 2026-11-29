@@ -59,11 +59,14 @@ const RELAY_BRANCH = 'spirit/relay';
 // weight."): an app whose manifest, its manifest.json or its old <name>.json, says node mount carries neither mark there. CGI-STYLE
 // SERVERS STAY (Andy: "when spirit.IS_RELAY cgi-style servers like spirit.app.icon will still be allowed."): an app that is run per
 // request and ends, node run, keeps its marks.
+// A NEW APP'S SERVER IS ITS FOLDER'S server/script.js (goal/G49.29, box v15: "no more \"node\" section"); an old app's, its
+// <name>.json's node.mount.
 function appServer(dir, read) {
   const name = dir.slice(dir.lastIndexOf('/') + 1);
-  const text = read(dir + '/manifest.json') || read(dir + '/' + name + '.json');
+  const old = read(dir + '/' + name + '.json');
+  if (old == null) return read(dir + '/manifest.json') != null && read(dir + '/server/script.js') != null;
   let m = null;
-  try { m = JSON.parse(String(text)); } catch (e) { m = null; }
+  try { m = JSON.parse(String(old)); } catch (e) { m = null; }
   const node = m && m.node && typeof m.node === 'object' ? m.node : {};
   return node.mount === true;
 }
