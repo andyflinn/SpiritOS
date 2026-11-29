@@ -32,8 +32,9 @@ const OTHER = 'Zy+x/WvU9876543210zyxwvutsrqponmlkjihgfedcb=';
 // The store at its place since goal/G49.23, spirit.client (no spirit.required).
 // A window of its own: the real spirit.client, then the file, as a page loads them. Each translator the file adds is kept,
 // so an event spirit.client hands no suite (a job gone) can be handed as spirit.client hands it.
-function world() {
-  const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, Date: Date, unescape: unescape, encodeURIComponent: encodeURIComponent };
+// clock, when handed, is the window's Date (its now the client's clock).
+function world(clock) {
+  const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, Date: clock || Date, unescape: unescape, encodeURIComponent: encodeURIComponent, Promise: Promise };
   win.window = win;
   win.spirit = {};
   vm.createContext(win);
@@ -86,10 +87,79 @@ test.run('run beside spirit.client, it makes its branch there', 0.2, function ()
   return (!!w.X && typeof w.X === 'object') || false;
 }, test.limit.quick);
 
-// IT KEEPS NOTHING: peer.post carries a packet and peer.acquire files a key, whose row the contact family keeps.
-test.run('it has no reads yet', 0.2, function () {
+// IT KEEPS NO ROWS, ONLY EACH OPEN POST BY PEER (goal/G49.28, box v11): "spirit.peer.client holds all the tracking"; "one open
+// post per peer: while a client has a post open to a peer, it never sends a second peerPost to that peer to its own node; the
+// caller gets the client's own refusal on the spot, naming the post still open"; "Per peer"; "the client also ends a hash by its
+// own clock after the same 10 minutes". post(args, poster) asks the node through poster; status(ev) hears a spirit.peer event.
+test.run('it puts out post and status, functions, and LIFE_MAX_MS, 10 minutes, and nothing else', 0.2, function () {
   if (!w) return false;
-  return Object.keys(w.X).length === 0 || false;
+  return (same(Object.keys(w.X).sort(), ['LIFE_MAX_MS', 'post', 'status']) && typeof w.X.post === 'function' && typeof w.X.status === 'function' && w.X.LIFE_MAX_MS === 600000) || false;
+}, test.limit.quick);
+// A poster as the node answers spirit.peer.post: 202 { hash }, a hash of its own per post; each ask kept.
+function poster(asks) {
+  let n = 0;
+  return function (args) { asks.push(args); n += 1; return Promise.resolve({ status: 202, body: { hash: 'hc' + n + '-' + args.to } }); };
+}
+const C = { asks: [], first: null, again: null, other: null };
+test.run('post asks the node once through its poster and answers the node\'s 202 { hash }', 0.2, async function () {
+  if (!w || typeof w.X.post !== 'function') return false;
+  const ask = poster(C.asks);
+  C.ask = ask;
+  C.first = await w.X.post({ to: 'peerA', text: '{}' }, ask);
+  return (C.asks.length === 1 && !!C.first && C.first.status === 202 && C.first.body.hash === 'hc1-peerA') || false;
+}, test.limit.quick);
+test.run('a second post to a peer whose post is open is refused 409 post-open naming its hash, the node not asked', 0.2, async function () {
+  if (!C.first) return false;
+  C.again = await w.X.post({ to: 'peerA', text: '{}' }, C.ask);
+  return (C.asks.length === 1 && C.again.status === 409 && !!C.again.body && C.again.body.code === 'post-open' && JSON.stringify(C.again.body).indexOf('hc1-peerA') !== -1) || false;
+}, test.limit.quick);
+test.run('while a post to one peer is open, a post to another is asked', 0.2, async function () {
+  if (!C.first) return false;
+  C.other = await w.X.post({ to: 'peerB', text: '{}' }, C.ask);
+  return (C.asks.length === 2 && C.other.status === 202) || false;
+}, test.limit.quick);
+test.run('a try heard leaves the post open', 0.2, async function () {
+  if (!C.first) return false;
+  w.X.status({ hash: 'hc1-peerA', status: 'try', try: 1 });
+  const r = await w.X.post({ to: 'peerA', text: '{}' }, C.ask);
+  return (r.status === 409 && C.asks.length === 2) || false;
+}, test.limit.quick);
+['delivered', 'failed', 'expired'].forEach(function (end) {
+  test.run('an end heard, ' + end + ', closes the post: the next to that peer is asked', 0.2, async function () {
+    if (!w || typeof w.X.post !== 'function') return false;
+    const asks = [];
+    const ask = poster(asks);
+    const to = 'peer-' + end;
+    const one = await w.X.post({ to: to, text: '{}' }, ask);
+    const held = await w.X.post({ to: to, text: '{}' }, ask);
+    w.X.status({ hash: one.body.hash, status: end });
+    const next = await w.X.post({ to: to, text: '{}' }, ask);
+    return (held.status === 409 && next.status === 202 && asks.length === 2) || false;
+  }, test.limit.quick);
+});
+test.run('a refusal from the node leaves no post open: the next to that peer is asked', 0.2, async function () {
+  if (!w || typeof w.X.post !== 'function') return false;
+  const asks = [];
+  const no = function (args) { asks.push(args); return Promise.resolve(asks.length === 1 ? { status: 503, body: { error: 'no relay' } } : { status: 202, body: { hash: 'hz' } }); };
+  const a = await w.X.post({ to: 'peerZ', text: '{}' }, no);
+  const b = await w.X.post({ to: 'peerZ', text: '{}' }, no);
+  return (a.status === 503 && b.status === 202 && asks.length === 2) || false;
+}, test.limit.quick);
+test.run('a post open 10 minutes no longer holds its peer: the next is asked, by the client\'s own clock', 0.2, async function () {
+  let t = 1e12;
+  const Clocked = function () {};
+  Clocked.now = function () { return t; };
+  let cw = null;
+  try { cw = world(Clocked); } catch (e) { return false; }
+  if (!cw.X || typeof cw.X.post !== 'function') return false;
+  const asks = [];
+  const ask = poster(asks);
+  await cw.X.post({ to: 'peerT', text: '{}' }, ask);
+  t += 600000 - 1;
+  const held = await cw.X.post({ to: 'peerT', text: '{}' }, ask);
+  t += 1;
+  const next = await cw.X.post({ to: 'peerT', text: '{}' }, ask);
+  return (held.status === 409 && next.status === 202 && asks.length === 2) || false;
 }, test.limit.quick);
 test.run('it translates nothing, so it adds no translator to spirit.client', 0.2, function () {
   if (!w) return false;
