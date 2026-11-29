@@ -108,6 +108,13 @@ function fakeNode() {
         tell({ status: 'accepted' });
         setTimeout(function () { tell({ status: 'try', try: 1 }); }, 5);
         if (to === 'peerHold') { setTimeout(function () { tell({ status: 'expired' }); }, 2000); return; }
+        // peerEarly's answer comes before any end of its post is told, and no end ever is (wsl's live case, 2026-11-29: the
+        // answer in, the stream gone before the delivered event).
+        if (to === 'peerEarly') {
+          const early = packet.encode('api', { said: 'answered by ' + to, to: hash }, { re: hash });
+          setTimeout(function () { streams.forEach(function (st) { st.res.write('event: packet\ndata: ' + JSON.stringify({ from: to, text: early.text }) + '\n\n'); }); }, 8);
+          return;
+        }
         setTimeout(function () { tell({ status: 'delivered' }); }, 10);
         const reply = packet.encode('api', { said: 'answered by ' + to, to: hash }, { re: hash });
         setTimeout(function () { streams.forEach(function (st) { st.res.write('event: packet\ndata: ' + JSON.stringify({ from: to, text: reply.text }) + '\n\n'); }); }, to === 'peerLate' ? 2510 : 40);
@@ -202,6 +209,9 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     out.late = await late;
     out.lateAgain = await lateAgain;
     out.hold = await hold;
+    // A post ends at its caller once its answer is in, whatever the stream told: the next to that peer goes.
+    out.early = await s.peerPost('peerEarly', 'api', { zz: 6 });
+    out.earlyAgain = await s.peerPost('peerEarly', 'api', { zz: 7 });
     let asks = 0;
     s.peerPost = function (peer, app, body, how) {
       if (body && body.api) asks++;
@@ -755,6 +765,11 @@ test.run('while a post to a peer is open, its node is asked no second spirit.pee
 test.run('while a post to one peer is open, a spirit.peerPost to another peer goes and resolves its answer', 0.2, function () {
   const o = O(); if (!o) return false;
   return (!!o.other && o.other.said === 'answered by peerOther') || false;
+}, test.limit.quick);
+test.run('a post whose answer came, though no end of it was told, holds its peer no more: a second to that peer goes and resolves', 0.2, function () {
+  const o = O(); if (!o) return false;
+  const second = (T.node.hashes.peerEarly || [])[1];
+  return (!!o.early && o.early.said === 'answered by peerEarly' && !!second && !!o.earlyAgain && o.earlyAgain.to === second) || false;
 }, test.limit.quick);
 test.run('once a post to a peer is delivered, a second to that peer goes before the first\'s answer has come, and resolves its own', 0.2, function () {
   const o = O(); if (!o) return false;
