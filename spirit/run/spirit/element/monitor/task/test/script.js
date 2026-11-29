@@ -30,18 +30,25 @@ function plant(run) {
   });
   plantNew(run);
 }
-// A NEW ONE-SHOT JOB (goal/G49.29, box v15: "if there is an <appFolder>/run/script.js, there also must be an <appFolder>/script.js
-// AND an <appFolder>/client/script.js"; the work: "the app elements that read the json themselves (the monitor's task ...)" read a
-// new app's manifest.json and folders too): its label and icon in its manifest.json, its run in run/script.js, publishing as zztask.
+// A NEW CGI APP WITH A VERB run (goal/G49.31, box v9, Andy's Go: "we abandon the one-shot app type. it becomes a normal cgi type
+// app"; "the monitor's task: its Run press calls the app's verb run"; "a run may publish, its job's progress, through the node's
+// door with spirit.eventStream.publish"): its label and icon in its manifest.json, no run/script.js, its cgi/script.js serving run,
+// which publishes as zztask, answers {started} at once and works on.
 const NEW_TASK = { label: 'Zz New Task', icon: '🛰️' };
 function plantNew(run) {
   const dir = path.join(run, 'spirit', 'app', 'zznewtask');
-  fs.mkdirSync(path.join(dir, 'run'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: NEW_TASK.icon, label: NEW_TASK.label, intrinsic: false }));
   fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
   fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(dir, 'run', 'script.js'), ["'use strict';", "require('../../../script.js');", "spirit.eventStream.publish({ job: { state: 'progress', name: 'zz', done: 1, total: 2, text: 'new halfway' } });", 'setTimeout(function () {}, 60000);', ''].join('\n'));
+  fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');",
+    "spirit.requireScript('spirit/server/app/script.js').serve({",
+    "  run: { request: {}, reply: { started: true }, handler: function () { spirit.eventStream.publish({ job: { state: 'progress', name: 'zz', done: 1, total: 2, text: 'new halfway' } }); setTimeout(function () { process.exit(0); }, 60000); return { started: true }; } },",
+    '}, {});', ''].join('\n'));
+  const state = path.join(run, 'spirit', 'state', 'app', 'zznewtask');
+  fs.mkdirSync(state, { recursive: true });
+  fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
 }
 
 let node, chrome, loaded;
@@ -133,20 +140,19 @@ test.run('Delete takes the failed job away, and the row offers Run again', 0.4, 
   return back && gone === true ? true : false;
 }, test.limit.long, { why: 'it deletes the job and waits for Run to come back' });
 let newShown;
-test.run('for a new one-shot job it shows a row form with its manifest\'s icon and label, and a Run button', 0.4, async function () {
+test.run('for a new cgi app with a verb run it shows a row form with its manifest\'s icon and label, and a Run button', 0.4, async function () {
   if (loaded !== 'loaded') return false;
   await mount('zznewtask');
   newShown = await waitFor('zznewtask', function (l) { return l.button === 'Run'; });
   const l = await look('zznewtask');
   return !!newShown && l.line === NEW_TASK.label && l.html.indexOf(NEW_TASK.icon) !== -1 ? true : false;
 }, test.limit.quick);
-test.run('pressed, the new job runs its run/script.js: the line shows the text it published, and the button is Cancel', 0.4, async function () {
+test.run('pressed, Run calls the new cgi app\'s verb run: the line shows the text that run published', 0.4, async function () {
   if (!newShown) return false;
   await press('zznewtask');
-  const on = await waitFor('zznewtask', function (l) { return l.button === 'Cancel' && l.line === NEW_TASK.label + ': new halfway'; }, 15000);
-  if (on) await press('zznewtask');
+  const on = await waitFor('zznewtask', function (l) { return l.line === NEW_TASK.label + ': new halfway'; }, 15000);
   return on ? true : false;
-}, test.limit.long, { why: 'it runs the new job and waits for its published text' });
+}, test.limit.long, { why: 'it presses Run and waits for the text run published' });
 test.run('destroyed, it leaves its container empty', 0.2, async function () {
   if (!shown) return false;
   const html = await chrome.evaluate('(function () { window.t_zztask.destroy(); return document.getElementById("task-zztask").innerHTML; }())');

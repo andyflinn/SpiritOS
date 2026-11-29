@@ -44,8 +44,40 @@ function scratch() {
   // Icons, the first one-shot app (goal/G43.19), switched on too.
   fs.mkdirSync(path.join(run, 'spirit', 'state', 'app', 'icons'), { recursive: true });
   fs.writeFileSync(path.join(run, 'spirit', 'state', 'app', 'icons', 'node.json'), JSON.stringify({ active: true }));
+  plantCgi(run);
   return { root: root, run: run };
 }
+
+// A NEW CGI APP WITH A VERB run (goal/G49.31, box v9, Andy's Go; Andy: "we abandon the one-shot app type. it becomes a normal cgi
+// type app, where a special verb \"run\" has the above negotiated features"): its manifest.json, script.js, client/script.js and
+// cgi/script.js, no server/script.js, switched on. run answers {started, pid} at once and works on, writing a mark of its pid
+// after RUN_MS, then ends; ping answers {pong, pid}. The box: "run is the one verb that detaches: the process answers the call at
+// once, {started}, and goes on working; the node does not end it at its answer"; "while a run goes, another run is refused at
+// once, no queue; every other verb of the app is let through, each in its own short process as today"; "a run, once it has
+// answered started, closes its pipe and works on without one, so the next call's process takes the app's one pipe as today".
+const CGI = 'zzcgi';
+const CGI_ID = 'spirit.app.' + CGI;
+const RUN_MS = 4000;
+function plantCgi(run) {
+  const dir = path.join(run, 'spirit', 'app', CGI);
+  const marks = path.join(run, 'zzcgi-marks');
+  fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+  fs.mkdirSync(marks, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz Cgi', intrinsic: false }));
+  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {}, ping: {} } };\n");
+  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');", "const fs = require('fs');", "const path = require('path');",
+    'const MARKS = ' + JSON.stringify(marks) + ';',
+    "spirit.requireScript('spirit/server/app/script.js').serve({",
+    "  run: { request: {}, reply: { started: true, pid: 0 }, handler: function () { setTimeout(function () { fs.writeFileSync(path.join(MARKS, String(process.pid)), 'done'); process.exit(0); }, " + RUN_MS + "); return { started: true, pid: process.pid }; } },",
+    "  ping: { request: {}, reply: { pong: true, pid: 0 }, handler: function () { return { pong: true, pid: process.pid }; } },",
+    '}, {});', ''].join('\n'));
+  const state = path.join(run, 'spirit', 'state', 'app', CGI);
+  fs.mkdirSync(state, { recursive: true });
+  fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
+}
+const alive = function (pid) { try { process.kill(Number(pid), 0); return true; } catch (e) { return false; } };
 
 // AN APP'S DOOR IN ITS STATE FOLDER (goal/G49.17, box v5: "spirit/app/adapter/script.js: an app's door.sock"; the state of
 // spirit/app/<name> is spirit/state/app/<name>/).
@@ -199,3 +231,50 @@ if (process.platform === 'linux') {
     return (seenCmd.length >= 1 && seenCmd.every(function (c) { return /spirit[\\/]server\.js\s+--app\s/.test(c); })) || false;
   }, test.limit.quick);
 }
+
+// ── A CGI APP'S run DETACHES (goal/G49.31) ──
+const C = {};
+test.run('a new cgi app\'s verb run answers started at once, with the pid of its process', 0.2, async function () {
+  if (noNode()) return false;
+  const t0 = Date.now();
+  const r = await post(CGI_ID + '.run', {});
+  C.ms = Date.now() - t0;
+  C.run = r.body && r.body.pid;
+  return (r.status === 200 && !!r.body && r.body.started === true && Number(C.run) > 0 && C.ms < 3000) || false;
+}, test.limit.slow, { why: 'a cgi run starts a process for its call' });
+test.run('the run is not ended at its answer: its process still works after it answered', 0.2, async function () {
+  if (!C.run) return false;
+  await H.sleep(500);
+  return alive(C.run) || false;
+}, test.limit.quick);
+test.run('while that run goes, a second run is refused at once, well under the 12 s', 0.2, async function () {
+  if (!C.run || !alive(C.run)) return false;
+  const t0 = Date.now();
+  const r = await post(CGI_ID + '.run', {});
+  C.second = { status: r.status, ms: Date.now() - t0 };
+  return (r.status >= 400 && C.second.ms < 2000 && !(r.body && r.body.started)) || false;
+}, test.limit.quick);
+test.run('while that run goes, another verb of the app is let through and answered', 0.2, async function () {
+  if (!C.run || !alive(C.run)) return false;
+  const r = await post(CGI_ID + '.ping', {});
+  C.ping = r.body && r.body.pid;
+  return (r.status === 200 && !!r.body && r.body.pong === true && alive(C.run)) || false;
+}, test.limit.slow, { why: 'a cgi call starts a process for it' });
+test.run('that other verb was answered by a process of its own: the run had let go of the app\'s pipe', 0.2, function () {
+  return (!!C.ping && !!C.run && String(C.ping) !== String(C.run)) || false;
+}, test.limit.quick);
+test.run('that other verb\'s process ends at its answer, as every call but run does', 0.2, async function () {
+  if (!C.ping) return false;
+  return (await H.until(function () { return Promise.resolve(!alive(C.ping)); }, 3000)) || false;
+}, test.limit.slow, { why: 'it waits up to 3 s for the process to end' });
+test.run('the run finishes its work after its answer: its mark is written, then its process ends', 0.2, async function () {
+  if (!C.run) return false;
+  const mark = path.join(W.s.run, 'zzcgi-marks', String(C.run));
+  const done = await H.until(function () { return Promise.resolve(fs.existsSync(mark) && !alive(C.run)); }, RUN_MS + 4000);
+  return done || false;
+}, test.limit.long, { why: 'it waits for the run to finish its RUN_MS of work' });
+test.run('once the run has ended, run is taken again', 0.2, async function () {
+  if (!C.run || alive(C.run)) return false;
+  const r = await post(CGI_ID + '.run', {});
+  return (r.status === 200 && !!r.body && r.body.started === true) || false;
+}, test.limit.slow, { why: 'a cgi run starts a process for its call' });
