@@ -105,7 +105,9 @@ function closingRows(clone, sinceIso) {
 // THE TEST STATE (goal/G21.3; goal/G47.1, Andy: "all, publish Data uses testicle data."): written from the current
 // result of each test in this clone's testicle.db, read only; no suite is run for it. testicle keeps it in its state,
 // spirit/state/testicle/data/. One row a script and suite (a general suite judges many scripts, each its own row).
-const TESTICLE_DB = path.join(__dirname, '..', '..', '..', 'state', 'testicle', 'data', 'testicle.db');
+// Testicle's own state folder, spirit/state/app/testicle/data/ (goal/G49.17: an app's state is spirit.statePath of its folder); it read
+// spirit/state/testicle/, where nothing has been since.
+const TESTICLE_DB = path.join(__dirname, '..', '..', '..', 'state', 'app', 'testicle', 'data', 'testicle.db');
 function writeTestState(out, platform, commit) {
   let rows = [];
   if (fs.existsSync(TESTICLE_DB)) {

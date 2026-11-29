@@ -6,11 +6,11 @@ require('../../../script.js');
 // goal/G49.31): the node starts this for each call. run answers started at once and works on the clone this app stands in; the
 // process lets go of the app's pipe once it has answered (spirit/server/app/script.js), tells the app's job what it did, and exits.
 const appServer = spirit.requireScript('spirit/server/app/script.js');
-const { pushOrigin } = spirit.requireScript('spirit/app/pushOrigin/engine/script.js');
+const { pushOrigin, ownClone } = spirit.requireScript('spirit/app/pushOrigin/engine/script.js');
 function tell(state, text) { spirit.eventStream.publish({ job: { state: state, text: text } }); }
 function once() {
   tell('running', 'pushing');
-  return Promise.resolve().then(function () { return pushOrigin({}); }).then(function (r) {
+  return Promise.resolve().then(function () { return pushOrigin({ repo: ownClone() }); }).then(function (r) {
     const text = r && r.ok ? 'pushOrigin: ok' : 'pushOrigin: ' + ((r && r.reason) || 'failed');
     console.log(text);
     tell(r && r.ok ? 'done' : 'failed', text);

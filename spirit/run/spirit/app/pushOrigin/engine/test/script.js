@@ -44,7 +44,7 @@ test.run('a clone is made with one commit its bare origin does not hold', 0.2, f
   // goal/G43.32: pushOrigin.js takes the spirit object first, so the clone holds the product's run://spirit/ as the
   // repo does (its tracked files), pushOrigin.js among them, where the app keeps it.
   const copy = W.copy = path.join(clone, 'spirit', 'run', 'spirit', 'app', 'pushOrigin', 'engine', 'script.js');
-  const repo = path.resolve(path.dirname(FILE), '..', '..', '..', '..', '..');
+  const repo = path.resolve(path.dirname(FILE), '..', '..', '..', '..', '..', '..');
   (spawnSync('git', ['ls-files', '--', 'spirit/run/spirit'], { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 26 }).stdout || '').split('\n').filter(Boolean)
     .filter(function (f) { return fs.existsSync(path.join(repo, f)); })
     .forEach(function (f) { const d = path.join(clone, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(repo, f), d); });
