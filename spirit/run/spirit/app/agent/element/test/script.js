@@ -150,10 +150,15 @@ function load(w) {
 const X = { w: null, def: null, made0: null, wb: null, L: [], R: [], CHAT_TOOL: [], SERVER_TOOL: null, BUNDLE_TOOL: null };
 
 // ── its files ──
-test.run('its manifest has the new shape: it mounts on the node and on the shell', 0.2, function () {
+// A FACE AND A SERVER BY ITS FOLDERS (goal/G49.29, box v15: element/script.js "the new shell:mount:true"; server/script.js with
+// client/script.js and script.js "a spirit.server.app"; goal/G49.30): its manifest valid and saying no node and no shell.
+test.run('it mounts on the node and on the shell by its folders, its manifest valid and saying no node and no shell', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
-  const manifest = readJson(path.join(DIR, 'manifest.json')) || {};
-  return manifest.node && manifest.node.mount === true && manifest.shell && manifest.shell.mount === true && !('server' in manifest) ? true : false;
+  const manifest = readJson(path.join(DIR, 'manifest.json'));
+  let valid = false;
+  try { valid = SPIRIT.requireScript('spirit/type/object/manifest/script.js').isValid(manifest) === true; } catch (e) { valid = false; }
+  const parts = ['element/script.js', 'server/script.js', 'client/script.js', 'script.js'].every(function (p) { return fs.existsSync(path.join(DIR, ...p.split('/'))); });
+  return valid && parts && !('node' in manifest) && !('shell' in manifest) ? true : false;
 }, test.limit.quick);
 
 // ── it mounts one workBench into a box of the whole app area ──
@@ -229,14 +234,14 @@ async function mountTable(name) {
   const before = w.required.length;
   const made = [];
   const standIn = { create: function (into, detail) { made.push({ into: into, detail: detail, handed: arguments.length }); return { refresh: function () {}, destroy: function () {} }; } };
-  w.stands['spirit/app/agent/element/table/' + name + '/elementTable.js'] = standIn;
+  w.stands['spirit/app/agent/element/table/' + name + '/elementTable/script.js'] = standIn;
   // Handed as requireScript's answer alone (goal/G49.23): the app keeps what the require hands back, no place.
   const tb = box('table-' + name); t.mount(tb); await settle();
   const asked = w.required.slice(before);
   const d = made[0] && made[0].detail;
   const look = d && d.look(name);
   return {
-    required: asked.indexOf('spirit/app/agent/element/table/' + name + '/elementTable.js') !== -1 && /\bfill\b/.test(tb.className),
+    required: asked.indexOf('spirit/app/agent/element/table/' + name + '/elementTable/script.js') !== -1 && /\bfill\b/.test(tb.className),
     // WHAT IT NEEDS, IT REQUIRES ITSELF (goal/G43.24; Andy: "anybody can mount any element without knowing what it actually
     // needs...."): the table is handed its box and the detail pane, no api; its list asks agent.<table> itself.
     created: made.length === 1 && made[0].into === tb && made[0].handed === 2 && d && typeof d.open === 'function' && typeof d.look === 'function',
@@ -620,8 +625,8 @@ async function tabOpens(kind, row) {
 
     // Who listens, listens once: a press on a row that has its tab adds no second listener, and closing a tab lets go of its own.
     // A row's listeners are counted where the tab and its editor ask for them: the agent family's cache, its table's watch(id, fn) (goal/G43.32:
-    // a reader asks its family's cache, which alone names its addresses), its reads at spirit.app.agent.data (goal/G49.23).
-    await c.evaluate('(function () { var A = window.spirit.app.agent.data; window.__live = 0; window.__rowPath = ' + JSON.stringify('/' + P.body.id) + '; A.tables.forEach(function (t) { var B = A[t]; var made = B.watch; B.watch = function (id, fn) { var mine = typeof id === "string" && "/" + id === window.__rowPath; var off = made.call(B, id, fn); if (!mine) return off; window.__live++; var done = false; return function () { if (!done) { done = true; window.__live--; } return off(); }; }; }); return true; }())');
+    // a reader asks its family's cache, which alone names its addresses), its reads at spirit.app.agent.client (goal/G49.23).
+    await c.evaluate('(function () { var A = window.spirit.app.agent.client; window.__live = 0; window.__rowPath = ' + JSON.stringify('/' + P.body.id) + '; A.tables.forEach(function (t) { var B = A[t]; var made = B.watch; B.watch = function (id, fn) { var mine = typeof id === "string" && "/" + id === window.__rowPath; var off = made.call(B, id, fn); if (!mine) return off; window.__live++; var done = false; return function () { if (!done) { done = true; window.__live--; } return off(); }; }; }); return true; }())');
     for (let i = 0; i < 3; i++) { await pressRow('zzProvider'); await sleep(250); }
     stacked = await c.evaluate('window.__live');
     return (stacked === 0) ? true : false;
@@ -911,9 +916,9 @@ async function tabOpens(kind, row) {
       console: { log: function () {}, error: function () {}, warn: function () {} }, localStorage: { getItem: function () { return null; }, setItem: function () {} },
       location: { hash: '', hostname: '127.0.0.1' }, addEventListener: function () {} };
     win.window = win;
-    // The agent server: every verb answers an empty table. Its rows, data, are what its data.js put out, as the loader hands an
-    // old-shape branch back (goal/G49.23, box v22 Part 1), and it has no client, which an element reads first.
-    const family = new Proxy({}, { get: function (o, verb) { if (verb === 'then') return undefined; if (verb === 'data') return loaded['spirit/app/agent/client/script.js'] || null; if (verb === 'client') return undefined; return function () { return Promise.resolve({ items: [], more: false }); }; } });
+    // The agent server: every verb answers an empty table. Its rows, client, are what its client/script.js put out, as the loader
+    // hands a new-format branch back (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client"; goal/G49.30).
+    const family = new Proxy({}, { get: function (o, verb) { if (verb === 'then') return undefined; if (verb === 'client') return loaded['spirit/app/agent/client/script.js'] || null; if (verb === 'data') return undefined; return function () { return Promise.resolve({ items: [], more: false }); }; } });
     // A selector stand-in in the shell's element shape (goal/G41.19): create(container, options) appends it and answers it.
     const selector = { create: function (c) { const s = document.createElement('span'); c.appendChild(s); return s; } };
     // THE STAND-INS BY THEIR PATH, HANDED AS requireScript's ANSWERS (goal/G49.23: no spirit.required; the elements keep what the
@@ -940,7 +945,12 @@ async function tabOpens(kind, row) {
         const m = /^spirit\/(.+)\/api\.js$/.exec(rel);
         const companion = m ? 'spirit/' + m[1] + '/data.js' : '';
         if (companion && !loaded[companion] && fs.existsSync(path.join(RUN, companion))) { loaded[companion] = true; loaded[companion] = PAGE_LOAD.runAsPage(path.join(RUN, companion), win); }
-        if (rel === 'spirit/app/agent/script.js') return Promise.resolve(family);
+        // A NEW-FORMAT BRANCH (goal/G49.30): its script.js asked brings its client/script.js, run once on this page, as the loader does.
+        if (rel === 'spirit/app/agent/script.js') {
+          const cl = 'spirit/app/agent/client/script.js';
+          if (!loaded[cl]) loaded[cl] = PAGE_LOAD.runAsPage(path.join(RUN, cl), win);
+          return Promise.resolve(family);
+        }
         // WHAT IT REQUIRES, requireScript ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers";
         // Andy: "spirit.requireScript must allways return either an object or a function... or fail/throw"): a real file its
         // own answer, what it set as module.exports (the store among them); a stand-in the one in STOOD at that path; anything
@@ -1083,7 +1093,7 @@ async function paneFills(t) {
     if (STOP) return false;
 
     // The branch's reads at its data.js's path on the page (goal/G49.23: the store hands out no family by name).
-    AD = (((w.win.spirit || {}).app || {}).agent || {}).data;
+    AD = (((w.win.spirit || {}).app || {}).agent || {}).client;
     off = all.filter(function (p) { return !AD || !p.o.data || p.o.data !== AD.branch(p.o.verb); });
     return (!!AD && all.length >= 4 && !off.length) ? true : false;
   }, test.limit.quick);

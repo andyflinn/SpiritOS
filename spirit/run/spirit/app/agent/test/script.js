@@ -16,7 +16,7 @@ const REPO = path.resolve(RUN, '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 // The tree before the move: the commit the red was written on, which holds the agent's api.js one folder down.
 const BASE = '8baa09c3';
-const SELF = /spirit\/app\/agent\/test\/api\.(js|md)$/;
+const SELF = /spirit\/app\/agent\/test\/script\.(js|md)$/;
 
 // Line ends aside: a Windows checkout (autocrlf) holds CRLF where git holds LF.
 function read(rel) { const f = path.join(RUN, rel); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n') : ''; }

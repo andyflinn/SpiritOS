@@ -42,10 +42,15 @@ test.after(async function () {
 });
 
 // ── its files ──
-test.run('the agent\'s manifest says a server the node runs, in the new shape', 0.2, function () {
-  if (!fs.existsSync(SERVER)) return false;
-  const manifest = readJson(path.join(DIR, 'manifest.json')) || {};
-  return manifest.node && manifest.node.mount === true && !('kind' in manifest) && !('operated' in manifest) ? true : false;
+// A SERVER THE NODE RUNS IS SAID BY ITS FOLDERS (goal/G49.29, box v15: "if there is an <appFolder>/server/script.js, then there also
+// must be an <appFolder>/client/script.js AND an <appFolder>/script.js. this is a spirit.server.app"; goal/G49.30): its manifest a
+// valid one with no node, kind or operated, and the three files there.
+test.run('the agent is a server the node runs by its folders: server/script.js, client/script.js and script.js, its manifest valid and saying no node', 0.2, function () {
+  if (!fs.existsSync(SERVER) || !fs.existsSync(path.join(DIR, 'client', 'script.js')) || !fs.existsSync(API)) return false;
+  const manifest = readJson(path.join(DIR, 'manifest.json'));
+  let valid = false;
+  try { valid = SPIRIT.requireScript('spirit/type/object/manifest/script.js').isValid(manifest) === true; } catch (e) { valid = false; }
+  return valid && !('node' in manifest) && !('kind' in manifest) && !('operated' in manifest) ? true : false;
 }, test.limit.quick);
 // Its family is at its top, beside agent.js, as spirit/<family>/ has it (goal/G43.27), each verb with its <verb>.json.
 // goal/G43.15, the box: "The agent's own debug verb and its config.json go. Its switch is serverDEBUG, like any server's."
@@ -173,9 +178,11 @@ test.run('the persona verb takes a provider, declared as the job\'s', 0.2, funct
   const verbs = V.verbs;
   return verbs.persona && verbs.job && verbs.persona.provider === verbs.job.provider && /^spirit\/type\/string\/IDNew\/script\.js\??$/.test(String(verbs.persona.provider || '')) ? true : false;
 }, test.limit.quick);
-test.run('each table has a folder of its own name under spirit/app/agent/table with server.js, and its elementTable.js and elementRow.js', 0.2, function () {
+// goal/G49.30, box v19: "<app>/table/job/server.js --> <app>/job/script.js" and the elements by the standard rule.
+test.run('each table has a folder of its own name under spirit/app/agent with its script.js, and its elementTable and elementRow each a folder with its script.js', 0.2, function () {
+  if (fs.existsSync(path.join(RUN, 'spirit', 'app', 'agent', 'table'))) return false;
   const files = [];
-  TABLES.forEach(function (t) { files.push(path.join('spirit', 'app', 'agent', 'table', t, 'server.js')); ['elementTable.js', 'elementRow.js'].forEach(function (f) { files.push(path.join('spirit', 'app', 'agent', 'element', 'table', t, f)); }); });
+  TABLES.forEach(function (t) { files.push(path.join('spirit', 'app', 'agent', t, 'script.js')); ['elementTable', 'elementRow'].forEach(function (f) { files.push(path.join('spirit', 'app', 'agent', 'element', 'table', t, f, 'script.js')); }); });
   const absent = files.filter(function (f) { return !fs.existsSync(path.join(RUN, f)); });
   return !absent.length ? true : false;
 }, test.limit.quick);
@@ -278,7 +285,7 @@ test.run('any other action of the verb is refused', 0.2, async function () {
 }, test.limit.quick);
 // What the server publishes carries no secret: read in its code, since a test server's stream reaches no node.
 test.run('the table servers publish their rows to the stream', 0.2, async function () {
-  const srvCode = TABLES.map(function (t) { try { return fs.readFileSync(path.join(RUN, 'spirit', 'app', 'agent', 'table', t, 'server.js'), 'utf8'); } catch (e) { return ''; } }).filter(Boolean).join('\n');
+  const srvCode = TABLES.map(function (t) { try { return fs.readFileSync(path.join(RUN, 'spirit', 'app', 'agent', t, 'script.js'), 'utf8'); } catch (e) { return ''; } }).filter(Boolean).join('\n');
   await stop();
   return srvCode.length > 0 && /publish\(/.test(srvCode + fs.readFileSync(CODE, 'utf8')) ? true : false;
 }, test.limit.quick);

@@ -306,11 +306,15 @@ test.run('active true lands in spirit/state/app/agent/node.json', 0.2, async fun
   return (on.status === 200 && activeIn('agent') === true) || false;
 }, test.limit.quick);
 // Andy: "on first activate, spirit/state/<name>/node.json should be initialized with the values from spirit/app/<name>/<name>.json", and on Q7: "it just holds active (boolean), icon (glyph), label(string) and shell (boolean),"
-test.run('the first activate copies label and icon from <name>.json, and no shell', 0.2, function () {
+// AN APP'S OWN FILE (goal/G49.30): a new-format app's manifest.json, its icon and label at its top; an old one's <name>.json, under
+// identity. The agent is of the new format since goal/G49.30.
+const ownFile = function (name) { return fs.existsSync(scratchApp(name, 'manifest.json')) ? scratchApp(name, 'manifest.json') : scratchApp(name, name + '.json'); };
+const identityOf = function (name) { const j = JSON.parse(fs.readFileSync(ownFile(name), 'utf8')); return /manifest\.json$/.test(ownFile(name)) ? j : j.identity; };
+test.run('the first activate copies label and icon from the app\'s own file, its manifest.json, and no shell', 0.2, function () {
   if (noNode()) return false;
   const firstState = W.firstState = stateRead('agent');
-  const agentJson = JSON.parse(fs.readFileSync(scratchApp('agent', 'agent.json'), 'utf8'));
-  return (firstState.label === agentJson.identity.label && firstState.icon === agentJson.identity.icon) || false;
+  const own = identityOf('agent');
+  return (!!own && !!own.label && firstState.label === own.label && firstState.icon === own.icon) || false;
 }, test.limit.quick);
 test.run('after the first activate node.json holds label, icon and active, nothing else', 0.2, function () {
   if (!W.firstState) return false;
@@ -392,7 +396,7 @@ test.run('app.label names key and label, and has its file', 0.2, function () {
 }, test.limit.quick);
 test.run('app.label writes node.json', 0.2, async function () {
   if (noNode()) return false;
-  W.sidecarBefore = fs.readFileSync(scratchApp('agent', 'agent.json'), 'utf8');
+  W.sidecarBefore = fs.readFileSync(ownFile('agent'), 'utf8');
   const named = await ask(W.node.base, 'spirit.app.label', { key: idOf('agent'), label: 'Renamed Here' });
   return (named.status === 200 && stateRead('agent').label === 'Renamed Here') || false;
 }, test.limit.quick);
@@ -400,7 +404,7 @@ test.run('app.label keeps what else node.json holds', 0.2, function () {
   if (noNode()) return false;
   return stateRead('agent').active === true || false;
 }, test.limit.quick);
-test.run('node.json overrides <name>.json: a search answers the new label', 0.2, async function () {
+test.run('node.json overrides the app\'s own file: a search answers the new label', 0.2, async function () {
   if (noNode()) return false;
   return holds(rows(await ask(W.node.base, 'spirit.app.search', { q: 'Renamed Here' })), 'Renamed Here') || false;
 }, test.limit.quick);
@@ -416,9 +420,9 @@ test.run('app.icon writes node.json', 0.2, async function () {
 test.run('the app branch has no verb shell', 0.2, function () {
   return !V.shell || false;
 }, test.limit.quick);
-test.run('neither app.label nor app.icon writes <name>.json', 0.2, function () {
+test.run('neither app.label nor app.icon writes the app\'s own file, its manifest.json', 0.2, function () {
   if (W.sidecarBefore === undefined) return false;
-  return fs.readFileSync(scratchApp('agent', 'agent.json'), 'utf8') === W.sidecarBefore || false;
+  return fs.readFileSync(ownFile('agent'), 'utf8') === W.sidecarBefore || false;
 }, test.limit.quick);
 const refusesAs = async function (verb, bad) {
   if (noNode()) return false;
