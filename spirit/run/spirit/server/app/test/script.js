@@ -187,6 +187,8 @@ const fake = {
   // A path in its two writings, the spirit object's own (goal/G49.19): the app server names apps by their ids with them.
   dottedPath: LOADER.dottedPath,
   slashedPath: LOADER.slashedPath,
+  // A new app's parts, named once (goal/G49.30): the app server asks it whether an app folder is of the new format.
+  appParts: LOADER.appParts,
   // Its DEBUG flag, as spirit.js keeps one: read with no argument, set with a boolean.
   debugLog: (function () { let on = false; return function (v) { if (typeof v === 'boolean') on = v; return on; }; }()),
 };
