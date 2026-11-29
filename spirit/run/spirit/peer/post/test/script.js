@@ -77,3 +77,74 @@ test.run('a post carries no hint signature', 0.2, function () {
   if (!posted) return false;
   return posted.hintSig === undefined || false;
 }, test.limit.quick);
+
+// ── A TRY WITH NO RECEIPT WITHIN THE RELAY'S GRANT, AND A RECEIPT THE RELAY REFUSES (goal/G49.29; Andy, to cw's proposal: "ok, do
+// it, and promise me a diagnosable error when it's reply-post to the relay end in an error") ──
+// cw's change, as Andy said yes to it: a post the relay took, granting grantedMs, ends once that grant has passed with no
+// receipt, as failed, why "no-answer", and the line to that peer is free again. And the answering node writes down a receipt
+// whose post to the relay was refused or failed: a traffic row, dir out, kind reply, outcome refused, the relay's code and
+// status, and the post's hash. Each on a scratch identity, its request a stand-in, no relay and no port.
+function scratchPost(request, extra) {
+  const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
+  const home = ownTemp('spirit-peerpost-grant-');
+  fs.mkdirSync(path.join(home, 'spirit', 'state'), { recursive: true });
+  auth.saveIdentity(home, auth.generateIdentity('node'));
+  const notes = [];
+  const events = [];
+  const pp = SPIRIT.requireScript('spirit/peer/post/script.js').createPeerPost(Object.assign({ rootDir: home, sealsPosts: false, request: request,
+    traffic: { note: function (e) { notes.push(e); } }, onStatus: function (ev) { events.push(Object.assign({ at: Date.now() }, ev)); } }, extra || {}));
+  return { pp: pp, notes: notes, events: events, me: auth.loadIdentity(home), auth: auth };
+}
+const pause = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+const G = {};
+test.run('a post the relay took granting 60 ms, no receipt coming, ends failed, why no-answer, within a second', 0.2, async function () {
+  G.sent = [];
+  const peer = SPIRIT.requireScript('spirit/relayAuth/script.js').generateIdentity('peer').publicKey;
+  G.peer = peer;
+  G.w = scratchPost(function (url, method, route, body) {
+    if (body && body.call === 'spirit.relay.post') G.sent.push(body.args);
+    return Promise.resolve({ status: 202, text: JSON.stringify({ ok: true, grantedMs: 60 }) });
+  });
+  const t0 = Date.now();
+  Promise.resolve(G.w.pp.post('https://relay.example', peer, 'hello one')).catch(function () {});
+  const until = Date.now() + 3000;
+  let end = null;
+  while (Date.now() < until && !end) { await pause(20); end = G.w.events.filter(function (e) { return e.status === 'failed' || e.status === 'expired' || e.status === 'delivered'; })[0] || null; }
+  G.end = end;
+  return (!!end && end.status === 'failed' && end.why === 'no-answer' && end.at - t0 < 1000) || false;
+}, test.limit.slow, { why: 'it waits up to 3 s for the post to end' });
+test.run('once that post ended no-answer, a second post to the same peer goes out to the relay', 0.2, async function () {
+  if (!G.end) return false;
+  Promise.resolve(G.w.pp.post('https://relay.example', G.peer, 'hello two')).catch(function () {});
+  const until = Date.now() + 2000;
+  while (Date.now() < until && G.sent.length < 2) await pause(20);
+  return (G.sent.length === 2 && G.sent[1].text === 'hello two') || false;
+}, test.limit.slow, { why: 'it waits up to 2 s for the second post to leave' });
+// A card ask, the one post that travels plain (nodeCard.asks), from a sender of its own, answered through a relay that refuses the
+// receipt, or whose door fails outright.
+function cardAskTo(w) {
+  const from = w.auth.generateIdentity('asker');
+  const text = JSON.stringify({ v: 1, body: { card: true } });
+  const message = w.auth.postMessage(from.publicKey, w.me.publicKey, text);
+  return { body: { from: from.publicKey, to: w.me.publicKey, text: text, sig: w.auth.sign(from.privateKey, message) }, hash: w.auth.requestHash(message) };
+}
+test.run('a receipt the relay refuses is written down: dir out, kind reply, outcome refused, the relay\'s code and status, its hash', 0.2, async function () {
+  const w = scratchPost(function (url, method, route, body) {
+    if (body && body.call === 'spirit.relay.reply') return Promise.resolve({ status: 410, text: JSON.stringify({ ok: false, code: 'no-way-back', error: 'the way back is gone' }) });
+    return Promise.resolve({ status: 200, text: '{}' });
+  });
+  const ask = cardAskTo(w);
+  await Promise.resolve(w.pp.onRequest('https://relay.example', ask.body));
+  await pause(50);
+  return w.notes.some(function (n) { return n.dir === 'out' && n.kind === 'reply' && n.outcome === 'refused' && n.code === 'no-way-back' && n.status === 410 && n.hash === ask.hash; }) || false;
+}, test.limit.quick);
+test.run('a receipt whose post to the relay fails outright is written down: dir out, kind reply, outcome refused, status 0, its hash', 0.2, async function () {
+  const w = scratchPost(function (url, method, route, body) {
+    if (body && body.call === 'spirit.relay.reply') return Promise.reject(new Error('socket hang up'));
+    return Promise.resolve({ status: 200, text: '{}' });
+  });
+  const ask = cardAskTo(w);
+  await Promise.resolve(w.pp.onRequest('https://relay.example', ask.body));
+  await pause(50);
+  return w.notes.some(function (n) { return n.dir === 'out' && n.kind === 'reply' && n.outcome === 'refused' && n.status === 0 && n.hash === ask.hash; }) || false;
+}, test.limit.quick);
