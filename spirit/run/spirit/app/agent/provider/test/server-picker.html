@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/spirit/shell/shell.css">
+</head>
+<body>
+<div id="app-container"><div id="app-header"><div id="app-title">Agent</div></div><div id="app-content"><div class="app-pane" id="pane"></div></div></div>
+<script src="/spirit/script.js"></script>
+<script>
+// goal/G41.21 (Andy: "the model picker for anthropic simply shows: "Nothing matches.", no if the search field is empty or
+// not", "make sure that the picker is filled, from the beginning, with the result of the default search (empty search
+// input)", "wsl, make sure your tests actually checks if this thing works"): a provider's detail as the Agent app draws
+// it, the real row element, the real shared table element and the real dropdown, its Model field opened, and what the
+// browser shows in it. The agent server is the one stand-in: it answers what the real provider and model tables answered
+// in the test (./server.js), handed in as window.picker(answers). Opened at
+// /DEBUG/spirit/app/agent/provider/test/server-picker.html.
+window.picker = function (answers) {
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  var asked = [];
+  // The agent server's answer to one call: what the real tables answered for those arguments, else nothing found.
+  function answer(table, args) {
+    asked.push({ table: table, args: args });
+    var key = table + ' ' + JSON.stringify(args);
+    if (Object.prototype.hasOwnProperty.call(answers, key)) return answers[key];
+    if (args && args.op === 'search') return { items: [], more: false };
+    return { ok: false, error: 'no-such-row' };
+  }
+  // The branch handed back carries its rows as the real one does (goal/G49.23, box v22 Part 1: an old-shape branch's at
+  // .data, its companion data.js's reads; no client): what the real data.js put out, set below once it loaded.
+  var reads = null;
+  var family = new Proxy({}, { get: function (o, table) {
+    if (table === 'then' || typeof table !== 'string') return undefined;
+    if (table === 'data') return reads;
+    if (table === 'client') return undefined;
+    return function (args) { var a = answer(table, args); return a && a.ok === false ? Promise.reject(Object.assign(new Error(a.error), { body: a })) : Promise.resolve(a); };
+  } });
+  var realRequire = spirit.requireScript;
+  // The scratch node runs no agent server, so the stand-in answers for the agent family's api.js, asked by its path
+  // (spirit/app/agent/script.js; goal/G49.6: no spirit.branchPath, a branch is asked by its path alone), and loads the
+  // family's real data.js with it, as the real api.js does (goal/G47.1). Every other family is asked as the page asks it.
+  spirit.requireScript = function (p) { return p === 'spirit/app/agent/script.js' ? realRequire.call(spirit, 'spirit/app/agent/client/script.js').then(function (d) { reads = d || null; return family; }) : realRequire.apply(spirit, arguments); };
+  // No api is handed (goal/G43.24): the dropdown asks agent.<table> through the spirit object, the stand-in family above.
+  var detail = { open: function () {}, look: function (t) { return { icon: '🏢', name: 'Provider', title: 'Model providers', table: t }; } };
+  var pane = document.getElementById('pane');
+  // The page starts as the Agent app's does (goal/G41.28): the data set loaded and its home node known, from node.card,
+  // before the row element is asked for.
+  // THE STAND-IN ON THE READY SPIRIT TOO (goal/G47.1): the shared search asks a family through spirit.readyPromise first, and only
+  // then by spirit.requireScript (spirit/element/search/script.js, viaSpirit); so the agent family there is the stand-in as well, or the
+  // Model dropdown's own search went to the scratch node, which runs no agent server, and drew none of its answer.
+  return Promise.resolve(spirit.startPage()).then(function () { return spirit.readyPromise; }).then(function (s) { if (s) s.agent = family; }).then(function () { return spirit.requireScript('spirit/app/agent/element/table/provider/elementRow/script.js'); }).then(function (row) {
+    // The row element as spirit.requireScript handed it back (goal/G49.23: no spirit.required).
+    row.create(pane, answers.provider, false, detail);
+    return wait(1500);
+  }).then(function () {
+    var label = Array.prototype.filter.call(pane.querySelectorAll('label'), function (l) { return /^\s*Model\s*$/.test(l.textContent); })[0] || null;
+    var line = label ? label.closest('div[style*="display:flex"]') || label.parentNode.parentNode : null;
+    var shown = !!line && !line.hidden && line.getClientRects().length > 0;
+    var host = label ? document.getElementById(label.getAttribute('for')) : null;
+    var field = host ? host.querySelector('button') : null;
+    // What the closed field says as the panel opens: the provider's current model, by its name.
+    var fieldText = field ? field.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (field) field.click();
+    return wait(800).then(function () {
+      var pop = host ? Array.prototype.filter.call(host.querySelectorAll('div'), function (d) { return /popup$/.test(d.id); })[0] : null;
+      var rows = pop ? Array.prototype.map.call(pop.querySelectorAll('tr[data-key]'), function (tr) { return { key: tr.getAttribute('data-key'), text: tr.textContent.replace(/\s+/g, ' ').trim() }; }) : [];
+      var said = pop ? pop.textContent.replace(/\s+/g, ' ').trim() : '';
+      return JSON.stringify({ fieldText: fieldText, label: !!label, shown: shown, field: !!field, popupOpen: !!pop && !pop.hidden, rows: rows, nothing: /Nothing matches/.test(said), asked: asked });
+    });
+  });
+};
+</script>
+</body>
+</html>

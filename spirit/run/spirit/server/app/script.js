@@ -697,7 +697,11 @@ const log = [];                  // { run, n, row }, oldest first, bounded by pu
 // "spirit.branchPath() must die."): every server this file runs is an app's, its api.js at spirit/app/<name>/api.js; the name
 // is what the wire carries (a subscriber's, a remote's), and the server is asked by that path.
 // AN APP'S api.js BY ITS ID (goal/G49.19): spirit.app.desk's is spirit/app/desk/api.js, its folder by spirit.slashedPath.
-function appApiPath(id) { return spirit.slashedPath(String(id)) + '/api.js'; }
+// A NEW APP'S INTERFACE IS ITS script.js (goal/G49.30; box v15 of goal/G49.29: a new app is one whose folder holds a manifest.json).
+function appApiPath(id) {
+  const dir = spirit.slashedPath(String(id));
+  return fs.existsSync(path.join(RUN_ROOT, spirit.appParts(dir).manifest)) ? dir + '/script.js' : dir + '/api.js';
+}
 // ONE AT A TIME TO EACH PEER (goal/G49.28, the box: "one open post per peer: while a client has a post open to a peer, it never
 // sends a second peerPost to that peer"; "each starting when the one before has ended"; wsl's finds on his node: this server's own
 // posts to the sibling went outside the owner's chain, and then one answer that never came held the chain ten minutes). Every
@@ -905,9 +909,13 @@ const AUTO_RULES = {
 function withChecked(verbs, script) {
   // The app's folder is its script's, by its run path: <dir>/<the folder's own name>.js (goal/G49.19, any app folder).
   const rel = path.relative(RUN_ROOT, path.resolve(String(script || ''))).split(path.sep).join('/');
-  const dir = rel.slice(0, rel.lastIndexOf('/'));
-  if (!dir || rel.indexOf('..') === 0 || rel !== dir + '/' + dir.slice(dir.lastIndexOf('/') + 1) + '.js') return verbs;
-  const apiPath = dir + '/api.js';
+  // A NEW APP'S SERVER IS <app>/server/script.js, ITS INTERFACE <app>/script.js (goal/G49.30; box v15 of goal/G49.29): the app is
+  // the folder above, the one holding its manifest.json.
+  const up = /\/server\/script\.js$/.test(rel) ? rel.slice(0, -'/server/script.js'.length) : '';
+  const isNew = !!up && rel.indexOf('..') !== 0 && fs.existsSync(path.join(RUN_ROOT, spirit.appParts(up).manifest));
+  const dir = isNew ? up : rel.slice(0, rel.lastIndexOf('/'));
+  if (!isNew && (!dir || rel.indexOf('..') === 0 || rel !== dir + '/' + dir.slice(dir.lastIndexOf('/') + 1) + '.js')) return verbs;
+  const apiPath = isNew ? dir + '/script.js' : dir + '/api.js';
   // The branch a refusal names: the app's id, its folder in dots (goal/G49.19).
   const branch = spirit.dottedPath(dir);
   if (!fs.existsSync(path.join(RUN_ROOT, apiPath))) return verbs;

@@ -46,7 +46,7 @@ const rel = full ? path.relative(RUN, full).split(path.sep).join('/') : arg;
 // under spirit/element/. Anything else in its reach is neither, and is not mounted.
 // THE AGENT TABLES' PAGES (goal/G41.27; Andy, Q5: "it covers them, too"): the tables' shared element, its row editor
 // (goal/G41.28) and each table's list and editor live in spirit/app/agent/table/ since goal/G43.12, which no pattern below
-// matches; there they are neither, and are not mounted. spirit/app/agent/agent.js is an element by the new-folder rule.
+// matches; there they are neither, and are not mounted. spirit/app/agent/server/script.js is an element by the new-folder rule.
 // WHAT IS A PAGE MODULE (goal/G43.32; Andy: "helpers with no create are no fucking elements. they live in require.
 // element scripts place their factories in spirit.required.<their path>"): a file is mounted when it is an element script;
 // a switch (agent.js), a server or a helper is not.

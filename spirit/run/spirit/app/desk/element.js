@@ -1,6 +1,6 @@
 'use strict';
 // spirit/run/spirit/app/desk/element.js
-// THE DESK ON A PAGE (goal/G43.27, requirement 23): the page half of ./desk.js, as spirit/app/agent/element.js is the
+// THE DESK ON A PAGE (goal/G43.27, requirement 23): the page half of ./desk.js, as spirit/app/agent/element/script.js is the
 // agent's. Andy: "look at agent.js, that's how it's done...", "NO FUCKING HACKS.".
 //
 //   spirit.required.spirit.app.desk.element.create(container, { title, open }) -> { destroy() }

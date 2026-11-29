@@ -16,7 +16,9 @@
   // spirit/type/* SHIT"), loaded through spirit.requireScript (rule/26) as it is and kept as it hands it back (goal/G49.9), by
   // that path; never made from a name.
   var TYPES = {};
-  function fileOf(type) { return /^spirit\/type\/[A-Za-z0-9\/]+\/script\.js$/.test(String(type)) ? String(type) : ''; }
+  // OR IN AN APP'S OWN TYPE TREE (goal/G49.30; Andy: "the new rules implicitly widen where types may (must) live"): a
+  // non-intrinsic app keeps its own types in <app>/type/, spirit/app/agent/type/string/secret/script.js.
+  function fileOf(type) { return /^spirit\/(?:[A-Za-z0-9]+\/)*type\/[A-Za-z0-9\/]+\/script\.js$/.test(String(type)) ? String(type) : ''; }
   function typeOf(type) {
     var at = TYPES[String(type)];
     return at && typeof at.isValid === 'function' ? at : null;

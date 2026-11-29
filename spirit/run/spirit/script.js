@@ -190,7 +190,9 @@
   // DYNAMICALLY CREATED spirit/type/* SHIT!!!!!!!!!!!!!"): the rule is that path, handed to the loader as it is, never made from a
   // dotted name. On the node it is required; on a page it is what the loader placed for that path, if it has loaded.
   function typeRule(raw) {
-    if (!/^spirit\/type\/[A-Za-z0-9\/]+\/script\.js$/.test(raw)) return null;
+    // OR IN AN APP'S OWN TYPE TREE (goal/G49.30; Andy: "the new rules implicitly widen where types may (must) live"): a
+    // non-intrinsic app keeps its own types in <app>/type/, spirit/app/agent/type/string/providerOp/script.js.
+    if (!/^spirit\/(?:[A-Za-z0-9]+\/)*type\/[A-Za-z0-9\/]+\/script\.js$/.test(raw)) return null;
     var T = null;
     if (isNode()) {
       try { T = requireOne(raw); } catch (e) { return null; }

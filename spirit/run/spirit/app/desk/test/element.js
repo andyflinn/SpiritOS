@@ -3,7 +3,7 @@
 // spirit/run/spirit/app/desk/test/element.js
 // The tests of spirit/app/desk/element.js, and of no other module (spec: ./element.md). Its own test, owed since the rule
 // "every production script has its own test" (goal/G47.1, box v72).
-// The desk on a page (goal/G43.27, requirement 23): the page half of ./desk.js, as spirit/app/agent/element.js is the
+// The desk on a page (goal/G43.27, requirement 23): the page half of ./desk.js, as spirit/app/agent/element/script.js is the
 // agent's. The browser file runs in node on a window of its own; the Desk page it draws (./element/desk/desk.js, tested in
 // its own folder) is a stand-in placed at its path as the page's loader would place it, keeping what it was
 // handed. One test.run per test (goal/G47.2).

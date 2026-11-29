@@ -36,7 +36,7 @@ a probabilityStringObjectMatch."*
   line.
 
 What a module builds by hand before the call (a `flat` copy of some fields) is not seen here; a table's own test asks
-that a word in any field its get serves finds the row (`spirit/app/agent/table/test/rowTable.md`).
+that a word in any field its get serves finds the row (`spirit/app/agent/row/test/script.md`).
 
 #### What its test must try to break
 

@@ -90,7 +90,15 @@
         var unwatchRemote = null;
         keepAnswer('spirit/element/search/script.js').then(function () {
           if (dropped) return;
-          var fam = function () { return Promise.resolve(S.requireScript(S.slashedPath(server) + '/api.js')); };
+          // A NEW APP'S BRANCH BY ITS script.js (goal/G49.30; box v15 of goal/G49.29: a new app is one whose folder the fs cache
+          // holds a manifest.json for), as the shell opens its face; an old app's by its api.js. Asked by api.js, the node hands a new
+          // app's script.js over under that name, and it then waits for the app's own branch, which waits for it: it never binds.
+          var branchFile = Promise.resolve(S.requireScript('spirit/fs/script.js')).then(function (b) {
+            var F = b && b.client;
+            var dir = S.slashedPath(server);
+            return F && typeof F.file === 'function' && F.file(S.appParts(dir).manifest) ? dir + '/script.js' : dir + '/api.js';
+          }, function () { return S.slashedPath(server) + '/api.js'; });
+          var fam = function () { return branchFile.then(function (p) { return S.requireScript(p); }); };
           fam().then(function (f) {
             var reads = f && (f.client || f.data);
             if (dropped || !reads) return;

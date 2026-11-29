@@ -39,7 +39,7 @@ opened at `/DEBUG/spirit/element/busyButton/test/busyButton-pressed.html` on a s
 
 ## First users
 
-Ask in the agent's model table (`spirit/app/agent/element/table/model/elementTable.js`) and Grant in the grants panel
+Ask in the agent's model table (`spirit/app/agent/element/table/model/elementTable/script.js`) and Grant in the grants panel
 (`spirit/element/search/grant/grantsPanel/script.js`), each tested in its own folder: it loads the busyButton itself, its button is attached, and
 the request it hands the button waits until the server has answered. The other apps' own busy flags move onto it later
 (box).
