@@ -247,19 +247,51 @@ function observe(root, mode, port) {
 // spirit.fs.stat answers a size for a path in it and { ok: false } for any other (as the node does for a missing file).
 function page(served) {
   const fetched = [];
+  // The page's open spirit.subscribe streams, and one event written to each of them.
+  const streams = [];
+  const tell = function (kind, data) {
+    const bytes = new TextEncoder().encode('event: ' + kind + '\ndata: ' + JSON.stringify(data) + '\n\n');
+    streams.forEach(function (c) { try { c.enqueue(bytes); } catch (e) { /* closed */ } });
+  };
+  let posted = 0;
   const window = {
     fetch: function (url, init) {
       fetched.push({ url: url, body: init && init.body });
       if (url === '/spirit') {
         const b = JSON.parse(init.body);
-        // spirit.peer.post (goal/G49.26: was peer.post) as the node answers it: the packet read out of its envelope, the peer's reply in one (goal/G43.24: a
-        // page's spirit.peerPost sends its body in the packet envelope, as a process's does).
+        // The node's stream, as a page opens it: its snapshot, then what is told (goal/G49.28: a page follows a post's hash on it).
+        if (isCall(b) && b.call === 'spirit.subscribe') {
+          let ctl = null;
+          const body = new ReadableStream({
+            start: function (c) { ctl = c; streams.push(c); c.enqueue(new TextEncoder().encode('event: snapshot\ndata: {"jobs":[]}\n\n')); },
+            cancel: function () { const i = streams.indexOf(ctl); if (i !== -1) streams.splice(i, 1); },
+          });
+          return Promise.resolve({ ok: true, status: 200, body: body, headers: { get: function () { return ''; } } });
+        }
+        // spirit.peer.post (goal/G49.26: was peer.post) as the node answers it since goal/G49.28 (box v11; the wire names Andy's
+        // yes, Q2; card on a card ask's delivered event, cw's, Q3): 202 {hash} at once, then the hash's life on the stream,
+        // accepted, try 1, delivered; a card ask's delivered event carrying the card's text and the node's check of it, card;
+        // an api ask's answer then arriving as a packet carrying re (goal/G43.24: a page's spirit.peerPost sends its body in
+        // the packet envelope, as a process's does).
         if (isCall(b) && b.call === 'spirit.peer.post') {
           const P = require(path.join(RUN, 'spirit', 'peer', 'packet', 'script.js'));
+          const to = String(b.args.to || '');
           const inner = P.decode(String(b.args.text || '')).body;
-          const reply = inner && inner.api ? { interface: DEMO } : { said: 'hello page peer' };
-          const said = { ok: true, text: P.encode('api', reply).text, from: String(b.args.to || '') };
-          return Promise.resolve({ status: 200, text: function () { return Promise.resolve(JSON.stringify(said)); } });
+          const hash = 'hp' + (++posted);
+          const life = function (ev) { tell('spirit.peer', Object.assign({ hash: hash, queue: 'https://relay.example', count: 1 }, ev)); };
+          setTimeout(function () {
+            life({ status: 'accepted' });
+            life({ status: 'try', try: 1 });
+            if (inner && inner.card === true) {
+              life({ status: 'delivered', text: JSON.stringify({ v: 1, body: { ok: true, name: 'zed', description: 'hi', publicKey: to } }),
+                card: { ok: true, name: 'zed', description: 'hi', stored: false } });
+              return;
+            }
+            life({ status: 'delivered' });
+            const reply = inner && inner.api ? { interface: DEMO } : { said: 'hello page peer' };
+            tell('packet', { id: 'p' + hash, hash: 'p' + hash, from: to, fromKey: to, text: P.encode('api', reply, { re: hash }).text });
+          }, 50);
+          return Promise.resolve({ ok: true, status: 202, text: function () { return Promise.resolve(JSON.stringify({ hash: hash })); } });
         }
         if (served && isCall(b) && b.call === 'spirit.fs.stat') {
           const has = Object.prototype.hasOwnProperty.call(served, String(b.args.path));
@@ -1032,6 +1064,14 @@ test.run('on a page, a require with a key answers the peer\'s branch through the
   const ppa = await pp.hello({ name: 'x' });
   return (wq.fetched.some(function (f) { return f.url === '/spirit' && JSON.parse(f.body).call === 'spirit.peer.post'; }) && ppa.said === 'hello page peer' && pp !== wq.spirit.zzDemo.api) || false;
 }, test.limit.quick);
+// goal/G49.28: the contact list's card read (spirit/element/search/contact/list/script.js, askCard) asks spirit.peerPost on a page
+// with how.answer for a card, and reads its card: the node's check of it, which since this item rides the post's delivered
+// event (cw, Q3), the page following the post's hash on its stream.
+test.run('on a page, a card ask\'s spirit.peerPost with how.answer resolves ok and the node\'s check of the card, off its delivered event', 0.2, async function () {
+  if (!T.wq) return false;
+  const got = await Promise.race([T.wq.spirit.peerPost('peerKey3', '', { card: true }, { answer: true }), new Promise(function (r) { setTimeout(function () { r(null); }, 3000); })]);
+  return (!!got && got.ok === true && !!got.card && got.card.ok === true && got.card.name === 'zed' && got.card.description === 'hi') || false;
+}, test.limit.slow, { why: 'it waits up to 3 s for the page to follow the post to its end' });
 
 // ── 7a. spirit.requireScript DE-DUPES, AS NODE'S require DOES (goal/G41.3) ──
 // Andy: "spirit.js require() require implementation MUST, like a node.js require, de-dupe the require, it a script was
