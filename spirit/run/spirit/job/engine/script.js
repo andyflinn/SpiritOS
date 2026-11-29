@@ -216,45 +216,6 @@ function installJobs(port) {
     return child;
   }
 
-  function startProcessJob(command, args, options) {
-    options = options || {};
-    // Its id is its app's id, its folder's path in dots, spirit.app.desk (goal/G43.20, goal/G49.19): a second start while it
-    // runs is refused here.
-    const p = appOf(appScriptOf(args, options.cwd), options.cwd);
-    const route = p ? idOf(p.dir) : '';
-    const job = createJob('process', route, {
-      command: command,
-      args: args || [],
-      progress: 0,
-      exitCode: null,
-    }, route);
-
-    const child = launch(job, command, args, options.cwd);
-
-    job._stop = function() {
-      child.kill();
-    };
-
-    child.on('exit', function(code) {
-      const current = getJob(job.id);
-      if (current && !TERMINAL_STATUSES.has(current.status)) {
-        updateJob(job.id, {
-          status: code === 0 ? 'completed' : 'failed',
-          data: { exitCode: code },
-          logMessage: 'process exited with code ' + code,
-        });
-        // A clean exit is removed by updateJob itself, a failed one stays (goal/G29.16, which made goal/G4.34's
-        // per-caller opt-in the rule for every transient job).
-      }
-    });
-
-    child.on('error', function(err) {
-      updateJob(job.id, { status: 'failed', data: { error: String(err) } });
-    });
-
-    return job;
-  }
-
   // ── THE THIRD KIND: A PROCESS THE NODE KEEPS RUNNING ─────────────────
   //
   // public-app-server/G17, the last leg. Andy: "i expect them to run in the
@@ -530,7 +491,15 @@ function installJobs(port) {
     const start = function () {
       if (process.platform !== 'win32') { try { fs.rmSync(pipe, { force: true }); } catch (e) { /* none */ } }
       const args = appServerArgs(rootDir, script).concat(['{}', '--pipe', pipe, '--state', state], nodeArgOf(rootDir), ['--debug', String(appDebug(rootDir, dir))]);
-      return launch(job, process.execPath, args, rootDir);
+      const child = launch(job, process.execPath, args, rootDir);
+      // ITS EXIT CODE, KEPT ON THE APP'S JOB (goal/G41.33: "A crash is no exception: the exit code is enough to tell us to fix it";
+      // wsl's find on goal/G49.32: only the dead process start kept one): a run that ends by itself says its code; a call's process
+      // the adapter ended once it had answered (child.killed) says nothing, its end being no outcome of its own.
+      child.on('exit', function (code) {
+        if (child.killed || typeof code !== 'number') return;
+        updateJob(job.id, { data: { exitCode: code }, logMessage: 'a run exited with code ' + code });
+      });
+      return child;
     };
     if (!client.registerOneShot(idOf(dir), pipe, start)) { cancelJob(job.id); return null; }
     oneShots.set(dir, job);
@@ -688,7 +657,6 @@ function installJobs(port) {
     listJobs: listJobs,
     cancelJob: cancelJob,
     deleteJob: deleteJob,
-    startProcessJob: startProcessJob,
     startServerJob: startServerJob,
     followApp: followApp,
     startJob: startJob,
