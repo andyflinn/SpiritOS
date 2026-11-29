@@ -46,6 +46,14 @@ function gitTree(side) {
     plant(side, 'spirit/' + b + '/client/script.js', "'use strict';\nmodule.exports = {};\n");
   });
 });
+// AN APP'S OWN TYPE NAMES AN ARGUMENT TOO (goal/G49.30; Andy: "the tests must adapt accordingly"): twenty verb .json files, each
+// argument naming spirit/app/zzapp/type/string/zzT/script.js, which is there, on the keeping side; on the breaking side the same
+// files name a type file that is not there.
+plant('keeps', 'spirit/app/zzapp/type/string/zzT/script.js', "'use strict';\nmodule.exports = {};\n");
+for (let i = 0; i < 20; i++) {
+  plant('keeps', 'spirit/app/zzapp/v' + i + '.json', JSON.stringify({ description: 'a verb', request: { id: 'spirit/app/zzapp/type/string/zzT/script.js' } }));
+  plant('breaks', 'spirit/app/zzapp/v' + i + '.json', JSON.stringify({ description: 'a verb', request: { id: 'spirit/app/zzapp/type/string/zzGone/script.js' } }));
+}
 const MADE = { keeps: gitTree('keeps'), breaks: gitTree('breaks') };
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
@@ -60,4 +68,11 @@ test.run('three planted branches whose every argument is a type script by its pa
 }, test.limit.quick);
 test.run('the same with one argument named by a word of its own is red', 0.4, async function () {
   return (await verdict('breaks', '', RULE_TITLE)) === false;
+}, test.limit.quick);
+const JSON_TITLE = 'every argument of a verb\'s .json names its type file by its full path, spirit/type/<...>/script.js, and that file is there';
+test.run('verb .json files naming an app\'s own type file, there, keep the rule', 0.4, async function () {
+  return (await verdict('keeps', '', JSON_TITLE)) === true;
+}, test.limit.quick);
+test.run('verb .json files naming an app\'s own type file that is not there are red', 0.4, async function () {
+  return (await verdict('breaks', '', JSON_TITLE)) === false;
 }, test.limit.quick);

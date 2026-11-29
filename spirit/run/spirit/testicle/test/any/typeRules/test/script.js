@@ -51,6 +51,22 @@ test.run('a planted type file whose isValid answers false for null is red', 0.4,
   return (await verdict(BREAKS, RULE_TITLE)) === false;
 }, test.limit.quick);
 
+// AN APP'S OWN TYPE IS A TYPE FILE TOO (goal/G49.30; Andy: "non intrinsic app ... must keep their own types in <app>/type/",
+// "the tests must adapt accordingly"): a type under spirit/app/<name>/type/ is judged as one under spirit/type/ is.
+const APP_KEEPS = 'spirit/app/zzapp/type/string/keeps/script.js';
+const APP_BREAKS = 'spirit/app/zzapp/type/string/breaks/script.js';
+plant(APP_KEEPS, fs.readFileSync(path.join(PLANT, KEEPS), 'utf8'));
+plant(APP_BREAKS, fs.readFileSync(path.join(PLANT, BREAKS), 'utf8'));
+test.run('it applies to a type file under an app\'s own type folder', 0.4, function () {
+  return (RULE.appliesTo(APP_KEEPS) === true && RULE.appliesTo('spirit/app/zzapp/script.js') === false) || false;
+}, test.limit.quick);
+test.run('a planted app type whose isValid throws for null and undefined keeps the rule', 0.4, async function () {
+  return (await verdict(APP_KEEPS, RULE_TITLE)) === true;
+}, test.limit.quick);
+test.run('a planted app type whose isValid answers false for null is red', 0.4, async function () {
+  return (await verdict(APP_BREAKS, RULE_TITLE)) === false;
+}, test.limit.quick);
+
 // A MODULE'S OWN FORBIDDEN NAME IS SKIPPED, ONLY IN ITS OWN FILES (goal/G49.27; Andy: "All, cw's way"): a planted rule module
 // that names the gone type, handed out as its forbids, keeps the name rule; the same name in another script is red. The
 // planted run is made a git tree, since the rule reads the tree from git.

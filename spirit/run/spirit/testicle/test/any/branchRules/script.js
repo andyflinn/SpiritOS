@@ -194,7 +194,7 @@ if (withApi.length) {
         const args = b.verbs[v] || {};
         return Object.keys(args).every(function (a) {
           const rule = String(args[a]).replace(/\?$/, '');
-          if (!/^spirit\/type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(rule)) return false;
+          if (!/^spirit\/(app\/[A-Za-z][A-Za-z0-9]*\/)?type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(rule)) return false;
           return fs.existsSync(path.join(RUN, rule));
         });
       });
@@ -376,7 +376,7 @@ if (withData.length) {
 const TRIES = [true, 12345, 1.5, 'not a number', 'x', 'yes', 'http://192.0.2.1:9/', 'zz-no-such-file', 'a@b.example', {}, [], '', null];
 function typeOf(rule) {
   const r = String(rule).replace(/\?$/, '');
-  if (!/^spirit\/type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(r)) return null;
+  if (!/^spirit\/(app\/[A-Za-z][A-Za-z0-9]*\/)?type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(r)) return null;
   try { return SPIRIT.requireScript(r); } catch (e) { return null; }
 }
 function takes(T, v) { try { return T.isValid(v) === true; } catch (e) { return false; } }
