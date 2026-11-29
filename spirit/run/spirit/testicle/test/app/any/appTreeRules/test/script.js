@@ -22,6 +22,7 @@ fs.mkdirSync(PLANT, { recursive: true });
 try { require('child_process').execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
 
 const INTRINSIC = 'an intrinsic app holds no type folder and no script but its face, element/script.js';
+const AGENTS = 'every app holds its AGENTS.md, and it is not empty';
 const OWN_TYPE = 'a type of spirit/type/ named by one app alone stands in that app\'s own type folder, not in spirit/type/';
 // What checks says, kept and not reported: for a title, each file the walk judged and its verdict.
 async function verdicts(title) {
@@ -54,6 +55,10 @@ plant('spirit/app/zzother/manifest.json', JSON.stringify({ icon: 'z', label: 'Zz
 plant('spirit/app/zzother/script.js', "module.exports = { verbs: { b: { y: 'spirit/type/string/zzShared/script.js' } } };\n");
 plant('spirit/zztrunk/script.js', "module.exports = { verbs: { c: { z: 'spirit/type/string/zzTrunk/script.js' } } };\n");
 ['zzAlone', 'zzShared', 'zzTrunk', 'zzNobody'].forEach(function (t) { plant('spirit/type/string/' + t + '/script.js', 'module.exports = {};\n'); });
+// AGENTS.md (goal/G49.31, Q2): zznew and zzmine hold one, zzold an empty one, zzfat and zzother none.
+plant('spirit/app/zznew/AGENTS.md', '# zznew\n\nIts rules for agents.\n');
+plant('spirit/app/zzmine/AGENTS.md', '# zzmine\n\nIts rules for agents.\n');
+plant('spirit/app/zzold/AGENTS.md', '  \n');
 const V = {};
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
@@ -97,4 +102,17 @@ test.run('a type named by the trunk keeps the rule', 0.4, function () {
 }, test.limit.quick);
 test.run('a type named by nobody is no app\'s own, and keeps this rule', 0.4, function () {
   return (!!V.t && V.t['spirit/type/string/zzNobody/script.js'] === true) || false;
+}, test.limit.quick);
+test.run('the AGENTS.md rule judges every app folder', 0.4, async function () {
+  V.a = await verdicts(AGENTS);
+  return (!!V.a && ['zzold', 'zznew', 'zzfat', 'zzmine', 'zzother'].every(function (a) { return ('spirit/app/' + a) in V.a; })) || false;
+}, test.limit.quick);
+test.run('an app holding an AGENTS.md with something in it keeps the rule, intrinsic or not', 0.4, function () {
+  return (!!V.a && V.a['spirit/app/zznew'] === true && V.a['spirit/app/zzmine'] === true) || false;
+}, test.limit.quick);
+test.run('an app with no AGENTS.md is red', 0.4, function () {
+  return (!!V.a && V.a['spirit/app/zzfat'] === false && V.a['spirit/app/zzother'] === false) || false;
+}, test.limit.quick);
+test.run('an app whose AGENTS.md is empty is red', 0.4, function () {
+  return (!!V.a && V.a['spirit/app/zzold'] === false) || false;
 }, test.limit.quick);

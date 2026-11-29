@@ -12,6 +12,7 @@ const SPIRIT = require('../../../../../script.js');
 //      format): every other script of it is a red row of its own.
 //   2. a type of spirit/type/ that one app alone names, and nothing outside that app, is that app's own: it belongs in the app's
 //      type/ folder, and it is a red row of its own where it stands.
+//   3. every app holds its AGENTS.md, not empty (goal/G49.31, Q2): each app lacking one is a red row of its own.
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -79,6 +80,16 @@ function checks(scriptPath, tools) {
     const one = apps[0];
     return !(one && apps.every(function (a) { return a === one; }));
   }, test.limit.slow, { why: 'it reads every script and json of the tree for the names of the types' });
+
+  // 3. Every app holds its AGENTS.md, not empty (goal/G49.31, Q2: "Must every app hold an AGENTS.md, judged by a general red?";
+  // Andy: "all, yes."). What it says is the app's own (Andy: "the agent app will have to block it's own agents from its branch,
+  // that's in the app scope"): only that it is there and holds something is judged.
+  const appDirs = function () {
+    return Object.keys(APPS).filter(function (app) { return !asked || appOf(asked) === app; }).sort();
+  };
+  test.over('every app holds its AGENTS.md, and it is not empty', 0.4, appDirs, function (app) {
+    return readText(app + '/AGENTS.md').trim().length > 0;
+  }, test.limit.quick);
 }
 
 // The names its checks look for: none.
