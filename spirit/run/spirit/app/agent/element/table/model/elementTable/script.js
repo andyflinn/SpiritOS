@@ -10,6 +10,10 @@
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/agent/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
+// THE LIST IT MOUNTS, REQUIRED AS IT RUNS TOO (goal/G47.1; wsl, of this table: "the list it mounts (the shared agent table, data: the
+// model branch) is what shows the result, so it does listen, through its child"): the shared table, its search on the model branch,
+// is part of its tree, so what its Ask writes shows there.
+if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/element/table/tableElement/script.js')).catch(function () {});
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
   var ANSWER = {};
