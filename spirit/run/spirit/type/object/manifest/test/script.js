@@ -1,11 +1,12 @@
 'use strict';
 
 // spirit/run/spirit/type/object/manifest/test/script.js
-// The tests of spirit/type/object/manifest/script.js, and of no other module (goal/G49.20, box v31: "A new type manifest
-// type checks the actual manifest files in app for validity", "new spirit/type/object/manifest/script.js"; "it is valid when
-// at least one of the following is true shell:mount:true|false, node:mount:true|false or node:run:true|false, where
-// node:mount:true and node:run:true are mutually exclusive"). A type script.js is an object of static functions (goal/G48.4):
-// defaultValue() passes its own check, isValid(v) answers true or throws.
+// The tests of spirit/type/object/manifest/script.js, and of no other module (goal/G49.29, box v15: "the manifest file stands at
+// <appFolder>/manifest.json", "it is defined in spirit.type.object.manifest", "the manifest will be small and flat, without
+// sub-objects"; "three mandatory trunk level fields": icon spirit.type.string.glyph, label spirit.type.string.label, intrinsic
+// spirit.type.boolean; "remote:spirit.type.boolean", optional; "spirit.type.object.manifest no longer has a shell member", "no more
+// node section"). A type script.js is an object of static functions (goal/G48.4): defaultValue() passes its own check,
+// isValid(v) answers true or throws. Each field's good and bad values are its own type's, read from that type.
 
 const fs = require('fs');
 const path = require('path');
@@ -24,30 +25,41 @@ test.run('spirit/type/object/manifest/script.js exists and loads', 0.2, function
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T === 'object' && typeof T.isValid === 'function' && typeof T.defaultValue === 'function') || false;
 }, test.limit.quick);
+// The fields' own types, a value each takes (its default) and one each refuses (a number).
+const GLYPH = LOADER.requireScript('spirit/type/string/glyph/script.js');
+const LABEL = LOADER.requireScript('spirit/type/string/label/script.js');
+const BOOL = LOADER.requireScript('spirit/type/boolean/script.js');
+const ok = function () { return { icon: GLYPH.defaultValue(), label: LABEL.defaultValue(), intrinsic: BOOL.defaultValue() }; };
+const without = function (k) { const m = ok(); delete m[k]; return m; };
+const with_ = function (k, v) { const m = ok(); m[k] = v; return m; };
+
 test.run('its defaultValue passes its own isValid', 0.2, function () {
   if (!T) return false;
   return valid(T.defaultValue()) || false;
 }, test.limit.quick);
-// "at least one of the following is true": each of the three alone, true, is a valid manifest.
-test.run('a manifest with shell mount true is valid', 0.2, function () {
-  return (!!T && valid({ shell: { mount: true } })) || false;
-}, test.limit.quick);
-test.run('a manifest with node mount true is valid', 0.2, function () {
-  return (!!T && valid({ node: { mount: true } })) || false;
-}, test.limit.quick);
-test.run('a manifest with node run true is valid', 0.2, function () {
-  return (!!T && valid({ node: { run: true } })) || false;
-}, test.limit.quick);
-test.run('a manifest with shell mount true and node mount true is valid', 0.2, function () {
-  return (!!T && valid({ shell: { mount: true }, node: { mount: true } })) || false;
-}, test.limit.quick);
-test.run('a manifest where none of shell mount, node mount and node run is true is refused', 0.4, function () {
+test.run('its defaultValue holds icon, label and intrinsic, each its type\'s', 0.2, function () {
   if (!T) return false;
-  return [{ shell: { mount: false }, node: { mount: false, run: false } }, { shell: {}, node: {} }, {}].every(throws) || false;
+  const d = T.defaultValue();
+  const each = function (t, v) { try { return t.isValid(v) === true; } catch (e) { return false; } };
+  return (!!d && each(GLYPH, d.icon) && each(LABEL, d.label) && each(BOOL, d.intrinsic)) || false;
 }, test.limit.quick);
-// "node:mount:true and node:run:true are mutually exclusive"
-test.run('a manifest with node mount true and node run true is refused', 0.4, function () {
-  return (!!T && throws({ node: { mount: true, run: true } })) || false;
+test.run('a manifest of icon, label and intrinsic, each its type\'s, is valid', 0.2, function () {
+  return (!!T && valid(ok())) || false;
+}, test.limit.quick);
+test.run('a manifest with remote true, or remote false, beside them is valid', 0.2, function () {
+  return (!!T && valid(with_('remote', true)) && valid(with_('remote', false))) || false;
+}, test.limit.quick);
+test.run('a manifest without icon is refused', 0.4, function () { return (!!T && valid(ok()) && throws(without('icon'))) || false; }, test.limit.quick);
+test.run('a manifest without label is refused', 0.4, function () { return (!!T && valid(ok()) && throws(without('label'))) || false; }, test.limit.quick);
+test.run('a manifest without intrinsic is refused', 0.4, function () { return (!!T && valid(ok()) && throws(without('intrinsic'))) || false; }, test.limit.quick);
+test.run('an icon that is no glyph is refused', 0.4, function () { return (!!T && valid(ok()) && throws(with_('icon', 5))) || false; }, test.limit.quick);
+test.run('a label that is no label is refused', 0.4, function () { return (!!T && valid(ok()) && throws(with_('label', 5))) || false; }, test.limit.quick);
+test.run('an intrinsic that is no boolean is refused', 0.4, function () { return (!!T && valid(ok()) && throws(with_('intrinsic', 'yes'))) || false; }, test.limit.quick);
+test.run('a remote that is no boolean is refused', 0.4, function () { return (!!T && valid(ok()) && throws(with_('remote', 'no'))) || false; }, test.limit.quick);
+test.run('a manifest with a shell member is refused', 0.4, function () { return (!!T && valid(ok()) && throws(with_('shell', { mount: true }))) || false; }, test.limit.quick);
+test.run('a manifest with a node member is refused', 0.4, function () { return (!!T && valid(ok()) && throws(with_('node', { mount: true }))) || false; }, test.limit.quick);
+test.run('a manifest with any sub-object is refused: it is flat', 0.4, function () {
+  return (!!T && valid(ok()) && throws(with_('zz', { a: 1 })) && throws(with_('zz', [1]))) || false;
 }, test.limit.quick);
 test.run('what is no object is refused: null, a list, a string, a number', 0.4, function () {
   if (!T) return false;
