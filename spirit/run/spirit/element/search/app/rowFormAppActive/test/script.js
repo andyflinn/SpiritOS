@@ -14,6 +14,22 @@ const { scratchNode, chromePage, findChrome, until, sleep } = LOADER.requireScri
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
+// A NEW APP WITH A FACE AND A SERVER (goal/G49.29, box v15: element/script.js "the new shell:mount:true"; server/script.js with
+// client/script.js and script.js "a spirit.server.app"; the work: "the app elements that read the json themselves (...
+// rowFormAppActive)" read a new app's manifest.json and folders too): its label in its manifest.json, its parts by its folders.
+const NEW_ID = 'spirit.app.zznewboth';
+const NEW_LABEL = 'Zz New Both';
+function plantNew(run) {
+  const fs = require('fs'), path = require('path');
+  const dir = path.join(run, 'spirit', 'app', 'zznewboth');
+  ['element', 'server', 'client'].forEach(function (d) { fs.mkdirSync(path.join(dir, d), { recursive: true }); });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: NEW_LABEL, intrinsic: false }));
+  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: {} };\n");
+  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(dir, 'element', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(dir, 'server', 'script.js'), "'use strict';\n");
+}
+
 // One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let node, chrome, loaded;
 
@@ -24,7 +40,7 @@ test.after(function () {
 });
 
 test.run('a scratch node comes up, and Chrome opens its face page', 0.2, async function () {
-  node = await scratchNode();
+  node = await scratchNode({ before: plantNew });
   chrome = await chromePage(findChrome());
   if (!node.up || chrome.error) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });
@@ -85,6 +101,12 @@ test.run('pressed again, the Agent is no longer active', 0.2, async function () 
   await chrome.evaluate('document.querySelector("#a-agent button").click(); 1');
   return (await until(function () { return activeOf('spirit.app.agent').then(function (a) { return a === false; }); }, 10000)) ? true : false;
 }, test.limit.quick);
+
+test.run('for a new app with a face and a server, off, it says Activate, its manifest\'s label, face and server', 0.2, async function () {
+  if (loaded !== true) return false;
+  await make(NEW_ID);
+  return (await until(function () { return view(NEW_ID).then(function (v) { return v.text === 'Activate ' + NEW_LABEL + ' face and server'; }); }, 15000)) ? true : false;
+}, test.limit.long, { why: 'it waits up to 15 s for the new app\'s row' });
 
 // the box: "The appSelector's detail and its rows use them": no Activate on an intrinsic app's row
 test.run('the appSelector\'s pane is made', 0.2, async function () {
