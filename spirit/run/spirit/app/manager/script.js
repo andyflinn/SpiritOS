@@ -70,8 +70,9 @@ function createApp(opts) {
     if (!facts) return null;
     const i = { label: facts.label, icon: facts.icon, intrinsic: facts.intrinsic };
     const s = stateOf(dir);
-    // AN INTRINSIC APP IS ALWAYS ACTIVE (goal/G43.14; Andy, Q1: "intrinsic apps will be always on."), whatever node.json says.
-    return { key: idOf(dir), label: String(s.label || i.label || baseOf(dir)), icon: String(s.icon || i.icon || ''), active: i.intrinsic === true || s.active === true, intrinsic: i.intrinsic === true,
+    // AN INTRINSIC SHELL-ONLY APP IS ALWAYS ACTIVE (goal/G43.14), whatever node.json says; AN INTRINSIC APP WITH A SERVER IS
+    // SWITCHED AS ANY APP, off until its user turns it on (goal/G49.36, Andy: "that the rule from now on", "testicle will be installed, not removable, but off/inactive by default"): its node.json says.
+    return { key: idOf(dir), label: String(s.label || i.label || baseOf(dir)), icon: String(s.icon || i.icon || ''), active: (i.intrinsic === true && facts.server !== true) || s.active === true, intrinsic: i.intrinsic === true,
       // WHETHER IT RUNS ON THE NODE (goal/G43.18, Q6, Andy: "yes."): an old app's node.mount, a new app's server/script.js, for the
       // app search's server filter.
       nodeMount: facts.server === true,
@@ -148,7 +149,9 @@ function createApp(opts) {
     // Its development team made it intrinsic, so no press switches it, and nothing is written for it (goal/G43.14). Refused by
     // name (goal/G43.15; Andy: "And what's even worse, the server allows it!!!!").
     const dir = dirOf(key);
-    if (dir && spirit.requireScript('spirit/fs/coreFiles/script.js').appIntrinsic(path.resolve(o.rootDir, '..', '..'), dir) === true) {
+    // ONLY A SHELL-ONLY ONE (goal/G49.36): an intrinsic app with a server is switched as any app is.
+    const facts = dir ? spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(o.rootDir, '..', '..'), dir) : null;
+    if (facts && facts.intrinsic === true && facts.server !== true) {
       return { ok: false, status: 409, code: 'app-intrinsic', error: 'app ' + key + ' is intrinsic: it is always active' };
     }
     const row = on && dir ? rowOf(dir) : null;

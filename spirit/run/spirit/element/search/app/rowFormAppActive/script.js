@@ -43,7 +43,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function paint() {
       if (gone) return;
       var r = row();
-      if (!r || r.intrinsic === true) { shown(false); return; }
+      // An intrinsic shell-only app is always on and has no switch; one with a server has (goal/G49.36).
+      if (!r || (r.intrinsic === true && r.nodeMount !== true)) { shown(false); return; }
       var on = r.active === true;
       t.set(on, [(on ? 'Deactivate' : 'Activate'), r.label].concat(parts.length ? [parts.join(' and ')] : []).join(' '));
       shown(true);

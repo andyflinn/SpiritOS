@@ -330,8 +330,10 @@ function installJobs(port) {
   function serverScriptOf(root, dir) { const f = factsOf(root, dir); return f && f.format === 'new' ? dir + '/server/script.js' : scriptOf(dir); }
   function cgiScriptOf(root, dir) { const f = factsOf(root, dir); return f && f.format === 'new' ? dir + '/cgi/script.js' : scriptOf(dir); }
   function appActive(root, dir) {
-    // An intrinsic app is always active (goal/G43.14): its <name>.json says so, and node.json is not asked.
-    if (spirit.requireScript('spirit/fs/coreFiles/script.js').appIntrinsic(path.resolve(root, '..', '..'), dir) === true) return true;
+    // An intrinsic shell-only app is always active (goal/G43.14); one with a server is off until its user turns it on, by its
+    // node.json as any app (goal/G49.36, Andy: "that the rule from now on", "testicle will be installed, not removable, but off/inactive by default").
+    const facts = factsOf(root, dir);
+    if (facts && facts.intrinsic === true && facts.server !== true) return true;
     try { return JSON.parse(fs.readFileSync(path.join(appState(root, dir), 'node.json'), 'utf8')).active === true; } catch (e) { return false; }
   }
   function appServes(root, dir) {

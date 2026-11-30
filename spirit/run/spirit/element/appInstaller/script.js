@@ -25,7 +25,8 @@
     function reads() { return (APP_BRANCH && APP_BRANCH.client) || null; }
     function isOn() { var A = reads(); var row = A ? A.rows()[key] : null; return !!row && row.active === true; }
     // AN INTRINSIC APP GETS NO BUTTON (goal/G43.15): its row says so, and app.active would refuse it.
-    function isIntrinsic() { var A = reads(); var row = A ? A.rows()[key] : null; return !!row && row.intrinsic === true; }
+    // Since goal/G49.36 only a shell-only intrinsic app: one with a server is switched as any app is.
+    function isIntrinsic() { var A = reads(); var row = A ? A.rows()[key] : null; return !!row && row.intrinsic === true && row.nodeMount !== true; }
     function press(e) {
       if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
       var want = !isOn();
