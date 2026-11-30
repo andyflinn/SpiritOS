@@ -2,7 +2,7 @@
 // spirit/run/spirit/element/search/file/list/script.js
 // The list the file selector, ../script.js, draws (goal/G43.32: it was search/file.js). Its test: ../test/script.js, through the selector.
 // THE FILES LIST, A DROP-IN SHELL ELEMENT (goal/G30.20): the node's files on the standard list-tool
-// (spirit/element/search/script.js), each row a file row element (file/row.js), the list a view of the fs family's
+// (spirit/element/search/script.js), each row a file row element (file/row.js), the list a view of the fs branch's
 // cache (spirit/fs/client/script.js, spirit.fs.client: the faceless layer's mirror of the node's tree). The Files app draws it as a pane, an app picking a file as a
 // dropdown; it replaced the legacy file selector, deleted with it.
 //   - Names are ranked from the mirror at once; fs.search is asked only by contents, what the page cannot answer.
@@ -43,7 +43,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (goal/G41.3; Andy: "lazy-load, is a tree...."): its tree, through spirit.requireScript.
   if (window.spirit.requireScript) ['spirit/element/search/file/row/script.js', 'spirit/element/search/file/tile/script.js', 'spirit/element/search/script.js', 'spirit/element/fstat/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
-  // The tree it is a view of is the fs family's cache (goal/G41.28), its manager loaded with it.
+  // The tree it is a view of is the fs branch's cache (goal/G41.28), its manager loaded with it.
   keepAnswer('spirit/fs/script.js');
   function fsReads() { var b = ANSWER['spirit/fs/script.js']; return (b && b.client) || null; }
 
@@ -112,7 +112,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     list = ANSWER['spirit/element/search/script.js'].create(inner, {
       // Its own data source (goal/G43.24): the search asks it, and is handed no api.
       search: function (args) { return search(args, function (next, at) { scores = next; lines = at; }); },
-      // A view of the node's file tree, the branch the fs family's manager keeps (spirit.fs.client's handle).
+      // A view of the node's file tree, the branch the fs branch's manager keeps (spirit.fs.client's handle).
       data: fsReads().handle('files'),
       api: 'spirit/fs/script.js',
       verb: 'search',

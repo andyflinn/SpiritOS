@@ -15,7 +15,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
     return a;
   }
-  // Its table's rows are the agent family's cache (goal/G41.28): the family's own client/script.js
+  // Its table's rows are the agent branch's cache (goal/G41.28): the branch's own client/script.js
   // (spirit/app/agent/client/script.js) translates them into the table's branch; it is loaded here, with
   // this element.
   keepAnswer('spirit/app/agent/script.js');

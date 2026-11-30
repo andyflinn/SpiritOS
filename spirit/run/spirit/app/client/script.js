@@ -1,6 +1,6 @@
 'use strict';
 // spirit/run/spirit/app/client/script.js
-// WHAT A CLIENT KNOWS OF A NODE'S APPS, IN THE app FAMILY'S OWN FOLDER (goal/G43.2). A page loads it through
+// WHAT A CLIENT KNOWS OF A NODE'S APPS, IN THE app BRANCH'S OWN FOLDER (goal/G43.2). A page loads it through
 // its branch script (spirit/app/script.js), the one file that requires it; it runs the translator into that page's spirit.required.spirit.data, under the node that served the rows.
 //
 // THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (the app row and list) asks spirit.required.spirit.data.app.data
@@ -8,7 +8,7 @@
 //   apps   key -> { key, label, icon, active, shell, intrinsic, nodeMount, nodeRemote }, what app.search answered (seated by the list that is a view of it), and the
 //          whole table the apps news of the node's own job spirit.app holds (spirit/app/manager/script.js): a key it no longer names is gone.
 // Every event ends in set or del; it asks nothing.
-(function family(given, out) {
+(function client(given, out) {
   // WHAT IT PUTS OUT, ITS READS (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client, where the loader puts the
   // branch's client/script.js by its path"): the object is put out as the file runs, so
   // the loader places it, and filled with what the store made once it has come back.
@@ -20,7 +20,7 @@
   // again with it once it has loaded.
   // THE DATA SET IT FILES INTO, REQUIRED BY ITSELF (goal/G47.1, box v182: "It is loaded by that path with spirit.requireScript,
   // data.js exactly as api.js"): on a page that has not loaded spirit/client/script.js yet, this file loads it and runs again.
-  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }
+  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
   D.makeStore(OUT, 'spirit.app', function (HOME) {
     D.addTranslator({
       onJob: function (job) {

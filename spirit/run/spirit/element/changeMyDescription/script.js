@@ -36,7 +36,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 
   function description() { return ANSWER['spirit/type/string/description/script.js'] || null; }
   // WHAT IT NEEDS, IT GETS ITSELF (goal/G43.24; Andy: "every fucking element gets the interfaces it needs"): the spirit
-  // object's escapeHtml and the node family's setDescription, no api handed.
+  // object's escapeHtml and the node branch's setDescription, no api handed.
   function esc(s) { return root.spirit.escapeHtml ? root.spirit.escapeHtml(s) : String(s); }
 
   function create(host, opts) {
@@ -77,7 +77,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         say('saved', false);
       }, function (e) { say((e && e.message) || 'could not save', true); });
     }
-    // WHAT IT CHANGES, IT LISTENS FOR (goal/G41.27, G41.28): the node's card as the node family's cache keeps it
+    // WHAT IT CHANGES, IT LISTENS FOR (goal/G41.27, G41.28): the node's card as the node branch's cache keeps it
     // (spirit.node.data). The field shows the description the card holds; a save keeps there what the node stored.
     var stop = null;
     function show(card) {

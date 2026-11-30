@@ -699,10 +699,10 @@ define('invite-not-found', { status: 403, texts: ['invite not found'] });
 define('no-row', { status: 404, texts: ['no row for that key'] });
 // `taken` STOOD HERE and went with the app codes (goal/G16.11). It is the desk's,
 // and the desk declares it to appServer itself.
-// apiAuth (G1.2, G1.4): the gate's refusals and the auth family's.
+// apiAuth (G1.2, G1.4): the gate's refusals and the auth branch's.
 define('not-granted', { status: 403, texts: ['not granted to this caller'] });
 define('already-granted', { status: 409, texts: ['already granted'] });
-// goal/G33.10: the fs family is the owner's, hard-coded; no peer reaches it and no grant names it.
+// goal/G33.10: the fs branch is the owner's, hard-coded; no peer reaches it and no grant names it.
 define('owner-only', { status: 403, texts: ['the owner\'s alone'] });
 // goal/G47.5, box v12: an appServer in client mode "rejects every peerPost, other than the publishings of the chosen
 // sibling server"; peers dropped at the switch are "refused with a code saying it is in client mode".

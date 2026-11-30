@@ -12,7 +12,7 @@
 // Top down:
 //   - the two things this node answers to anybody who asks (spirit/nodeCard/script.js), its name and its description: the elements
 //     changeMyLabel and changeMyDescription (goal/G41.6), each holding its field rule, its check as typed and its save. The
-//     card is read with node.card and kept in the node family's cache (goal/G41.28), from which each field draws itself.
+//     card is read with node.card and kept in the node branch's cache (goal/G41.28), from which each field draws itself.
 //   - the email form above the face form (joinForm, faceForm; goal/G30.1, G40.10), from relaysOf(): the email form always,
 //     over every relay this node lists, the face form only for a seated, starred relay (goal/G43.27).
 //     Andy, 2026-10-19: "for this a little section in the info-app will be enough." and "this UI section in info will have
@@ -23,7 +23,7 @@
 //     exactly overtop of the calling panel, new-shell-style.", "like fstat"); its ✕ shows Info again.
 // No key is shown (goal/G40.10, box v15; Andy: "remove ANY indication of keys from all user interfaces"). Nothing ticks:
 // nothing here changes without this element asking, and a repaint while somebody types takes the cursor out of the box.
-// WHAT IT NEEDS, IT GETS ITSELF (Andy: "every fucking element gets the interfaces it needs"): the spirit object's families,
+// WHAT IT NEEDS, IT GETS ITSELF (Andy: "every fucking element gets the interfaces it needs"): the spirit object's branches,
 // no api handed.
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
@@ -145,7 +145,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       made.push(ANSWER['spirit/element/changeMyDescription/script.js'].create(slot('description')));
       var rotate = ANSWER['spirit/element/rowForm/script.js'].create(slot('rotate'), { icon: '🆘', button: 'Rotate this node\x27s cipher key' });
       rotate.button.addEventListener('click', function () { openRotate(); });
-      // THE CARD IS THE NODE FAMILY'S CACHE (goal/G41.28): node.card's answer is kept in spirit.node.data, and each of
+      // THE CARD IS THE NODE BRANCH'S CACHE (goal/G41.28): node.card's answer is kept in spirit.node.data, and each of
       // the two fields draws itself from it.
       return keepAnswer('spirit/script.js').then(function () {
         return S.callOutcome(Promise.resolve(S.readyPromise).then(function () { return keepAnswer('spirit/script.js'); }).then(function (s) { return s.card({}); }));

@@ -15,7 +15,7 @@
 // convention the job row's progress bar reads (goal/G29.14).
 // THE BUTTON: always Run, a call of the app's verb run (its job stays open while the app is on); a run asked while one goes is the
 // node's to refuse (already-running). A press is the rowForm's, so the button is busy until the node answers; a refusal is said
-// below the bubble, the mounter's line. It follows its one job through the jobs family's cache (spirit/job/client/script.js).
+// below the bubble, the mounter's line. It follows its one job through the jobs branch's cache (spirit/job/client/script.js).
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
   var ANSWER = {};
@@ -27,7 +27,7 @@
   // What it reads, it asks for itself, as it runs (goal/G49.9; rule/26).
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/rowForm/script.js');
   var S = window.spirit = window.spirit || {};
-  // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): the row form and the jobs family's interface (which loads its cache).
+  // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): the row form and the jobs branch's interface (which loads its cache).
   var parts = Promise.all(['spirit/element/rowForm/script.js', 'spirit/job/script.js'].map(function (p) { return S.requireScript(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
   var JOB = null;
   Promise.resolve(S.requireScript('spirit/job/script.js')).then(function (b) { JOB = b || null; }, function () { /* not there: no job */ });

@@ -1,7 +1,7 @@
 'use strict';
 // spirit/run/spirit/element/search/file/row/script.js
 // ONE FILE OR FOLDER, AS A ROW ELEMENT (goal/G30.18). Its subject is a path; its fields icon, name, size and changed;
-// it reads the node's file tree as the fs family's cache manager keeps it (spirit.fs.client, goal/G41.28), which the
+// it reads the node's file tree as the fs branch's cache manager keeps it (spirit.fs.client, goal/G41.28), which the
 // spirit.fs's stream keeps, so a change to a file repaints that file's cells and nothing else. row.js does the
 // shared work; this file says what a file is.
 //
@@ -34,7 +34,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   if (window.spirit.requireScript) ['spirit/element/row/script.js', 'spirit/element/icon/script.js', 'spirit/word/script.js', 'spirit/element/fstat/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
   var files = null;
 
-  // THE NODE'S FILE TREE IS THE fs FAMILY'S CACHE (goal/G41.28): its translator and its branch are the family's own
+  // THE NODE'S FILE TREE IS THE fs BRANCH'S CACHE (goal/G41.28): its translator and its branch are the branch's own
   // client's (spirit/fs/client/script.js), which this element loads itself (rule/26), with the data set
   // it fills; a row reads spirit.fs.client.
   var storeReady = Promise.resolve(window.spirit.readyPromise);
@@ -102,9 +102,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   }
 
   function known(p) { var F = fsReads(); return F ? F.file(p) : null; }
-  // A write to the fs family's files, by path, to the rows that show that path; its release answered to the index, which lets it go
+  // A write to the fs branch's files, by path, to the rows that show that path; its release answered to the index, which lets it go
   // with the kind's last row (row.index).
-  // Made once the fs family's manager is on the page; let go at once if the index lets it go first.
+  // Made once the fs branch's manager is on the page; let go at once if the index lets it go first.
   function dispatch(idx) {
     var off = null;
     var gone = false;

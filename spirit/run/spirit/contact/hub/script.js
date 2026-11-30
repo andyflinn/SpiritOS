@@ -550,7 +550,7 @@ function remember(rootDir, from, verdict) {
 
 function createHub(rootDir) {
   // A kept rename of a contact, on its way to every open page (the events
-  // family's stream carries it as contact.rename). The same seam shape as
+  // branch's stream carries it as contact.rename). The same seam shape as
   // arrivals: the hub notes, the stream fans out, neither knows the other.
   var contactRenames = require('../../script.js').requireScript('spirit/peer/arrivals/script.js').createFanOut();
   // A grant revoked because its contact was forgotten (goal/G47.4, Q3; Andy: "When you forget a contact, should the node
@@ -1226,7 +1226,7 @@ function createHub(rootDir) {
   // `handleMatches`, which this called, outlived it until goal/G19.11.
 
   // contact.block, unblock, accept, label and forget (server.js's contact
-  // family): yes or no about a person. No mailbox call: whether this node listens
+  // branch): yes or no about a person. No mailbox call: whether this node listens
   // is its own business — the mailbox has no opinion and is not asked
   // for one.
   //

@@ -1,7 +1,7 @@
 'use strict';
 require('../../../../script.js');
 // spirit/run/spirit/app/desk/client/cacheRules/script.js
-// THE DESK FAMILY'S CACHE RULES, FOR NODE ALONE (goal/G41.28): what a subscribing appServer keeps of the desk's rows, and
+// THE DESK BRANCH'S CACHE RULES, FOR NODE ALONE (goal/G41.28): what a subscribing appServer keeps of the desk's rows, and
 // the reads deskClient answers from them. A page loads client/script.js as a file of the app's folder,
 // and Andy, on G41.28: "the file has to fit into MAX_PAYLOAD." The rules are node's only, so they live here: client/script.js
 // requires them in node and exports them as its cache, which appServer's stream listener runs (keep, shed). The branch

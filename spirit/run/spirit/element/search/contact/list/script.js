@@ -9,7 +9,7 @@
 //   - One search in two tiers. contact.search answers at once from the one table (goal/G40.11): the people and relays
 //     the owner keeps, owns or blocked; and starts a network search on the node, whose finds stream in, one row each,
 //     stored as nothing (goal/G43.17). All of it lands in
-//     the contact family's cache (spirit.contact.client, goal/G41.28), and this list is a view of it: every list
+//     the contact branch's cache (spirit.contact.client, goal/G41.28), and this list is a view of it: every list
 //     of contacts on the page shows the same rows.
 //   - One list, cached by key: one row per ID, a relay as well as a person. One row of filters instead of two folds:
 //     all, my puppets, blocked, relays, and at its end a network toggle, off at first (box v8): on, the rows the owner
@@ -36,7 +36,7 @@
 // THE CONFIGURABLE ID TABLE (goal/G41.13, Andy, Q2: "the loopback-api-location of the ID table, which must be formed like the
 // shadow roll : key:ID (ID-field-rules, label (label-field rules)", "table:\"loopback://api/contact/search\"", and "if
 // neccessary: key field name ... label field name"): opts.table names any ID table of the shadow roll's shape as
-// loopback://api/<family>/<verb>, searched through the spirit object at that family and verb with the words typed: a search
+// loopback://api/<branch>/<verb>, searched through the spirit object at that branch and verb with the words typed: a search
 // verb takes { text }, a table's one verb (the agent tables') { op: 'search', text }. opts.key and opts.label
 // name the fields of a row's label json its ID and its label are in; without them the item's key is the ID and the row's
 // label (or name) its label. opts.data the branch its caller keeps them in. No table, or the contacts' own, is the contacts.
@@ -58,7 +58,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (goal/G41.3; Andy: "lazy-load, is a tree...."): its tree, through spirit.requireScript.
   if (window.spirit.requireScript) ['spirit/element/search/contact/row/script.js', 'spirit/element/search/script.js', 'spirit/element/row/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
-  // The contacts it is a view of are the contact family's cache (goal/G41.28), its manager loaded with it.
+  // The contacts it is a view of are the contact branch's cache (goal/G41.28), its manager loaded with it.
   keepAnswer('spirit/contact/script.js');
   function CONTACTS() { return ANSWER['spirit/contact/script.js'].client; }
   // ICONS AS THEMSELVES (goal/G30.21): the glyph is written, never a key into a table.
@@ -106,7 +106,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     return window.spirit.peerPost(String(key), app, body, { answer: true });
   }
 
-  // The ID table opts.table names, { family, verb }, or null for the contacts (none named, or the contacts' own).
+  // The ID table opts.table names, { branch, verb }, or null for the contacts (none named, or the contacts' own).
   function tableOf(o) {
     var m = /^loopback:\/\/api\/([^/]+)\/([^/]+)$/.exec(String(o.table || ''));
     if (!m || (m[1] === 'contact' && m[2] === 'search')) return null;
@@ -215,7 +215,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       // Its own data source (goal/G43.24): the search asks it, and is handed no api.
       search: search,
       // A view of the node's contacts, a handle on the branch the contact client keeps (goal/G49.23: its handle('contacts')); an
-      // ID table of another family is the handle its caller hands.
+      // ID table of another branch is the handle its caller hands.
       data: o.data || (table ? undefined : CONTACTS().handle('contacts')),
       face: o.face,
       placeholder: o.placeholder || 'choose a contact…',
@@ -249,7 +249,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     });
 
     list.refresh();
-    // THE ONE TABLE (goal/G40.11) IS THE CONTACT FAMILY'S CACHE (goal/G41.28): each row the shadow job hands as it changed
+    // THE ONE TABLE (goal/G40.11) IS THE CONTACT BRANCH'S CACHE (goal/G41.28): each row the shadow job hands as it changed
     // is merged into the contacts branch by its manager, and this list, a view of that branch, redraws a row whose flags
     // moved by itself; it hears no stream of its own.
     return {

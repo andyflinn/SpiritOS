@@ -596,7 +596,7 @@ module.exports = {
   answerClientErrors: answerClientErrors,
   refuseListenError: refuseListenError,
   // debugFirst(req, res, server): true when DEBUG.js answered, and the caller must stop. server.api() answers the
-  // server's api tree, { <family>: { <verb>: { request, reply } } }.
+  // server's api tree, { <branch>: { <verb>: { request, reply } } }.
   debugFirst: DEBUG.answer,
 };
 
@@ -743,7 +743,7 @@ const trafficLog = spirit.requireScript('spirit/trafficLog/script.js').createTra
 });
 
 // THE ROUTER'S ARRIVAL SEAM. Declared up here because the two halves sit
-// far apart and both need it: the events family subscribes (a browser
+// far apart and both need it: the events branch subscribes (a browser
 // opening a page), and the peerRouter built at the foot of this file
 // notes into it (a packet landing off the stream). Neither knows about
 // the other, which is the point of putting a seam between them.
@@ -998,7 +998,7 @@ let nodeDoor = null;
 // This node's face (goal/G30.13), built on nodeDoor once it exists; presence hands it the relay's face events.
 let faceHome = null;
 // THE DECLARATION FORM (goal/G10.5), MOUNTED (goal/G30.4): each module's verbs are {request, reply, handler},
-// declared bare (stat, not fs.stat); loopbackVerbs.mount gives them their family name, and nothing beside them
+// declared bare (stat, not fs.stat); loopbackVerbs.mount gives them their branch name, and nothing beside them
 // (goal/G43.20: no FS set). A module does not know the name it is mounted under
 // (Andy, 2026-10-20).
 // `pinnedRelayKey` STOOD HERE, DELETED 2026-09-17 — assigned at boot and
@@ -1065,10 +1065,10 @@ const pageStreams = new Set();
 
 // THE NODE'S ONE DISPATCHER OF EVENTS (goal/G40.6; Andy: "two verbs on events - publish - subscribe"): the jobs, the
 // relay events, the packets and the contact renames feed it; the pages, the processes and the face subscribe. Mounted
-// below as the events family; /api/events, a door outside any api, is gone.
+// below as the events branch; /api/events, a door outside any api, is gone.
 // A PAGE'S CONNECT, PASSED ON (goal/G47.5, part 2; Andy: "the node forwards a loopback connect to the as server as a normal
 // request", "it will reach the app server with the local node's ID, that's how the app server knows it's loopback"): every
-// running server is asked subscribe under this node's own key, naming itself as the family, the existing verb a peer
+// running server is asked subscribe under this node's own key, naming itself as the branch, the existing verb a peer
 // reconnects with (spirit/server/app/script.js, pushToPages). Set once the app client is (below); none is waited for.
 let pageConnectedTo = null;
 const events = spirit.requireScript('spirit/eventEngine/script.js').createEvents({
@@ -1084,7 +1084,7 @@ function serveGet(pathname, res) {
   common.serveStatic(ROOT_DIR, pathname, res);
 }
 
-// THE EVENT STREAM (handleSseConnection) STOOD HERE: it is spirit/eventEngine/script.js, the events family's subscribe.
+// THE EVENT STREAM (handleSseConnection) STOOD HERE: it is spirit/eventEngine/script.js, the events branch's subscribe.
 
 // THE JOB, FS AND NET HANDLERS STOOD HERE until goal/G49.25: each is its branch's own node work now, spirit/job/server/script.js,
 // spirit/fs/server/script.js and spirit/net/server/script.js.
@@ -1382,7 +1382,7 @@ const server = http.createServer((req, res) => {
     // verb, spelled in a place a type system cannot see.
     //
     // WHAT FOLDS: everything request/response, and since goal/G40.6 the
-    // event stream too, as the events family's subscribe (its handler keeps
+    // event stream too, as the events branch's subscribe (its handler keeps
     // the response open; Andy: "it's a severe violation, that there is some
     // stupid api/events door, that is not part of the an actual api"). WHAT
     // DOES NOT: nothing since GET /api/version went (goal/G49.13).
@@ -1424,7 +1424,7 @@ const server = http.createServer((req, res) => {
       peekCall(req).then(function (verb) {
         if (verb === null) {
           res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-          res.end(JSON.stringify({ ok: false, code: 'bad-request', error: 'a call is { call: "<family>.<verb>", args: { ... } }, nothing else beside them' }));
+          res.end(JSON.stringify({ ok: false, code: 'bad-request', error: 'a call is { call: "<branch>.<verb>", args: { ... } }, nothing else beside them' }));
           return;
         }
         // Every verb but the proxy and the owner's fs.save and fs.load keeps the packet's bound (goal/G33.10).
@@ -1434,7 +1434,7 @@ const server = http.createServer((req, res) => {
           return;
         }
         // THROUGH THE FLAT apiDoor (goal/G30.5; Andy, 2026-10-20: "the api query belongs to the apiDoor"): a node
-        // family verb keeps its handler, 'api' is the door's flat table, family.verb reaches the app that serves it.
+        // branch verb keeps its handler, 'api' is the door's flat table, branch.verb reaches the app that serves it.
         const run = nodeDoor ? nodeDoor.handlerFor(verb) : null;        if (!run) {
           res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
           // A REFUSAL HAS ITS CODE (goal/G49.39, wsl's red: a verb gone, spirit.branch's, is refused as every refusal is, ok false and its code).
@@ -1781,7 +1781,7 @@ catch (e) {
   const appClient = spirit.requireScript('spirit/app/adapter/script.js').createAppClient({
     rootDir: ROOT_DIR,
     log: function (line) { console.log(line); },
-    // No app named like a node family: they sit side by side in one flat table (goal/G30.4).
+    // No app named like a node branch: they sit side by side in one flat table (goal/G30.4).
     reserved: function () { return loopbackVerbs.namespaces().map(function (n) { return n.namespace; }); },
   });
   servedApps = function () { return appClient.apps(); };
@@ -1793,8 +1793,8 @@ catch (e) {
       Promise.resolve(appClient.ask({ [name]: { subscribe: { branch: name } } }, { key: key })).catch(function () { /* a server down is asked at the next connect */ });
     });
   };
-  // THE ONE DOOR TO THE FLAT TABLE (goal/G30.4): this node's families and its apps' side by side. apiDoor (a
-  // peer, gated by its grants) and /spirit (the owner, ungated) both ask it; a node family runs in-process
+  // THE ONE DOOR TO THE FLAT TABLE (goal/G30.4): this node's branches and its apps' side by side. apiDoor (a
+  // peer, gated by its grants) and /spirit (the owner, ungated) both ask it; a node branch runs in-process
   // through the same handler the loopback door calls (Andy: "1 handler, grant-system covers all").
   nodeDoor = loopbackVerbs.door(appClient, {
     // The owner's own calls carry his key and name (apiAuth/G1.13), so a server tracks his records by key like anybody's.
@@ -2037,7 +2037,7 @@ catch (e) {
   // job.list is gone: a list is a search (puppets/G2, nodeSearches.js).
   // proxyVerb is the plain body-in, answer-out wrapper, whatever the group.
   const nodeSearches = spirit.requireScript('spirit/nodeSearches/script.js').createNodeSearches({ jobs: jobs, rootDir: ROOT_DIR, mimeTypes: spirit.MIME_TYPES });
-  // auth (apiAuth/G1.4, its own family since goal/G30.6): the owner's allow-table, loopback only. An answer is the verb's object as is; a refusal is the catalogue's, by name.
+  // auth (apiAuth/G1.4, its own branch since goal/G30.6): the owner's allow-table, loopback only. An answer is the verb's object as is; a refusal is the catalogue's, by name.
   const apiAuth = spirit.requireScript('spirit/grant/auth/script.js').createApiAuth({
     rootDir: ROOT_DIR,
     tree: function () { return nodeDoor.ask('api').then(function (r) { return (r && r.body) || {}; }, function () { return {}; }); },
@@ -2120,7 +2120,7 @@ catch (e) {
       };
     };
   }
-  // THE EVENTS FAMILY (goal/G40.6): the node's one dispatcher, owner only like fs. subscribe is a stream (its handler
+  // THE EVENTS BRANCH (goal/G40.6): the node's one dispatcher, owner only like fs. subscribe is a stream (its handler
   // keeps the response open); publish is a process's state or object on its own job, where job.update stood.
   // Since goal/G49.23 (box v22 Part 2) these two are the spirit branch's, mounted with the node's verbs below.
   const SPIRIT_STREAM_VERBS = {
@@ -2128,9 +2128,9 @@ catch (e) {
     'publish': { request: { id: '', status: '', data: {}, logMessage: '', app: {} }, reply: JOB, handler: events.handlePublish },
   };
 
-  // THE app FAMILY'S TABLE (goal/G43.2), the plugins in its folder (spirit/app/manager/script.js), handed to the spirit.app branch's
-  // node work (spirit/app/server/script.js). The config family, empty since goal/G30.20, is mounted as every trunk branch is.
-  const appFamily = spirit.requireScript('spirit/app/manager/script.js').createApp({ rootDir: ROOT_DIR, jobs: jobs });
+  // THE app BRANCH'S TABLE (goal/G43.2), the plugins in its folder (spirit/app/manager/script.js), handed to the spirit.app branch's
+  // node work (spirit/app/server/script.js). The config branch, empty since goal/G30.20, is mounted as every trunk branch is.
+  const appBranch = spirit.requireScript('spirit/app/manager/script.js').createApp({ rootDir: ROOT_DIR, jobs: jobs });
 
   // THE `device` NAMESPACE STOOD HERE and was removed by goal/G16.2 with
   // the device enrolment (Andy: "device WILL be KILLED. that's a decision.").
@@ -2202,7 +2202,7 @@ catch (e) {
     jobs: jobs,
     hub: hub,
     apiAuth: apiAuth,
-    appFamily: appFamily,
+    appBranch: appBranch,
     nodeSearches: nodeSearches,
     router: function () { return peerRouter; },
     readJsonBody: readJsonBody,

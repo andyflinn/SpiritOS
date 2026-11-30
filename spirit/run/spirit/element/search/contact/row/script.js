@@ -2,7 +2,7 @@
 // spirit/run/spirit/element/search/contact/row/script.js
 // ONE CONTACT, AS A ROW ELEMENT (goal/G30.18). Its subject is a public key; its fields presence (the dot), status
 // (mine, blocked: the row's flags in the one table, goal/G40.11), label (the name, editable in a details dialog)
-// and add (a button on a row the owner does not keep). It reads the node's contacts as the contact family's cache
+// and add (a button on a row the owner does not keep). It reads the node's contacts as the contact branch's cache
 // manager keeps them (spirit.contact.client, goal/G41.28), which presence, renames, the network search and every contact
 // search keep, so a peer arriving repaints that peer's dot and a rename that peer's label, and nothing else.
 // row.js does the shared work; this file says what a contact is.
@@ -35,8 +35,8 @@
   var iconReady = Promise.resolve(window.spirit.requireScript ? keepAnswer('spirit/element/icon/script.js') : null).then(null, function () { /* the glyph stays as text */ });
   var contacts = null;
 
-  // A NODE'S CONTACTS ARE THE contact FAMILY'S CACHE (goal/G41.28): what the stream means for them, and their branch, are
-  // the family's own client's (spirit/contact/client/script.js), which this element loads itself
+  // A NODE'S CONTACTS ARE THE contact BRANCH'S CACHE (goal/G41.28): what the stream means for them, and their branch, are
+  // the branch's own client's (spirit/contact/client/script.js), which this element loads itself
   // (rule/26), as part of its tree; a row reads spirit.contact.client.
   var storeReady = Promise.resolve(window.spirit.readyPromise);
   // goal/G49.23, box v22 Part 1 (Andy: "no spirit.dataStore"): the contacts are the reads of the contact branch
@@ -80,9 +80,9 @@
   function known(key) { var C = contactReads(); return C ? C.contact(key) : null; }
   // A RELAY'S ROW IS KEYED BY ITS OWN ID (goal/G40.11: a row of the one table), and the node marks a relay's own key
   // present while it holds the stream to it (goal/G40.5): its dot is its own key's, like anybody's.
-  // A write to the contact family's contacts, by key, to the rows that show that key: only the fields a row shows.
+  // A write to the contact branch's contacts, by key, to the rows that show that key: only the fields a row shows.
   // Its release answered to the index, which lets it go with the kind's last row (row.index).
-  // Made once the contact family's manager is on the page; let go at once if the index lets it go first.
+  // Made once the contact branch's manager is on the page; let go at once if the index lets it go first.
   function dispatch(idx) {
     var off = null;
     var gone = false;

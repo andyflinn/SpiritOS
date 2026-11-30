@@ -1,8 +1,8 @@
 'use strict';
 // spirit/run/spirit/element/search/api/row/script.js
-// ONE FAMILY OF AN API TREE, AS A ROW ELEMENT (goal/G43.32; Andy: "uniformity, in the search elements and their folders,
-// contain list, row an detail elements."): the row of the family list (../list/script.js), its one field the family's name,
-// what the list drew before as its name column. row.js does the shared work; this file says what a family is. A tree
+// ONE BRANCH OF AN API TREE, AS A ROW ELEMENT (goal/G43.32; Andy: "uniformity, in the search elements and their folders,
+// contain list, row an detail elements."): the row of the branch list (../list/script.js), its one field the branch's name,
+// what the list drew before as its name column. row.js does the shared work; this file says what a branch is. A tree
 // read again replaces the list's rows whole, so there is no dispatch. Its contract and its test: ./test/script.md and
 // ./test/row.js.
 //
@@ -28,7 +28,7 @@
     var name = String(r.name || r.key || '');
     index = index || R.index(function () {});
     return R.create({
-      kind: 'family',
+      kind: 'branch',
       key: name,
       index: index,
       row: { name: name },

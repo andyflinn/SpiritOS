@@ -7,7 +7,7 @@
 //   rows   key + newline + path -> the grant row, a row of node.db's grant table
 // The rows come on the node's own job spirit.grant, each grant given or taken back, gone when taken back.
 // Every event ends in set or del; it asks nothing.
-(function family(given, out) {
+(function client(given, out) {
   // WHAT IT PUTS OUT, ITS READS (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client, where the loader puts the
   // branch's client/script.js by its path"): the object is put out as the file runs, so
   // the loader places it, and filled with what the store made once it has come back.
@@ -20,7 +20,7 @@
   // again with it once it has loaded.
   // THE DATA SET IT FILES INTO, REQUIRED BY ITSELF (goal/G47.1): on a page that has not loaded it yet, this file loads it and
   // runs again.
-  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }
+  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
   D.makeStore(OUT, 'spirit.grant', function (HOME) {
     D.addTranslator({
       onJob: function (job) {

@@ -16,7 +16,7 @@ require('../../../script.js');
 // answer and no row on the stream carries privateKey, sealPrivateKey or a field the table names secret. In place of a
 // secret field the row says whether it is set (apiKeySet).
 //
-// THE VERB IS FLAT, AS EVERY FAMILY VERB IS (cw, named for the red): <table> {op, ...fields}
+// THE VERB IS FLAT, AS EVERY BRANCH VERB IS (cw, named for the red): <table> {op, ...fields}
 //   add {fields}       a new row with its key set; answers { id }
 //   set {id, fields}   changes the fields it names, keeps the rest; answers { id }
 //   delete {id}        removes the row; answers { id }

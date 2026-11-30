@@ -7,13 +7,13 @@
 //   verbs(node) -> { <verb>: { reply, handler } }; node is what the node server hands every branch (spirit/server/script.js,
 //                  branchNode): here its app table, spirit/app/manager/script.js's. A relay serves no apps: none there.
 //
-// THE app FAMILY (goal/G43.2; Andy, box: "the "app" api-family will sit nicely beside all other families"): its verbs, "just a
+// THE app BRANCH (goal/G43.2; Andy, box: "the "app" api-branch will sit nicely beside all other branches"): its verbs, "just a
 // search string", over the plugins in its folder. A face with no star may call it (Andy, box). Their names on the wire,
 // spirit.app.<verb> (goal/G49.20; Andy: "yes, and this applies to ALL migrated/migrating branches").
 require('../../script.js');
 
 function verbs(node) {
-  const apps = node.appFamily;
+  const apps = node.appBranch;
   return {
     'search': { reply: node.LIST, handler: node.proxyVerb(function (b) { return apps.search(b); }) },
     // goal/G43.9, peer review wsl, Andy's yes on Q1. Off the face with no star: spirit/contact/faceHome/script.js.

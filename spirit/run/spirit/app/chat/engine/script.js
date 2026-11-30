@@ -82,7 +82,7 @@ const READ_ROOM = Math.floor((limits.ANSWER_MAX - 512) / 2);
 function refused(code, why) { const e = new Error(code); e.refusal = code; if (why) e.extra = { why: String(why) }; return e; }
 // A REFUSAL SAYS WHY (goal/G10.10; Andy, 2026-10-12: "all refusals everywhere should say why.").
 function ownerOnly(caller) { if (!caller || caller.owner !== true) throw refused('not-owner'); }
-// THE NODE THROUGH THE ONE SPIRIT OBJECT (goal/G32.3, goal/G40.6): the family bound on it, then one call of it,
+// THE NODE THROUGH THE ONE SPIRIT OBJECT (goal/G32.3, goal/G40.6): the branch bound on it, then one call of it,
 // {status, body}, or {status: 0} when the node did not answer at all. The node is this VM's own (spirit.js).
 function onNode(api, call) {
   // The branch's script.js, required by the caller by its full path, where its functions stand (goal/G49.6: spirit holds no branch), handed to the call

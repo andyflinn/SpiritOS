@@ -18,14 +18,14 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 //   issues in the table, respons to me under that heading".
 //
 // The face of the desk server (spirit/run/spirit/app/desk): the List tab. Every read and every press is a desk.<verb> ask on the flat
-// apiDoor (deskAsk); what changes arrives as the desk server's publish, kept by the desk family's cache manager in
+// apiDoor (deskAsk); what changes arrives as the desk server's publish, kept by the desk branch's cache manager in
 // spirit.required.spirit.data['spirit.app.desk'].data, and the page draws from there. It keeps nothing in its own folder. A row is keyed by its full
 // id (goal/G<n> or goal/G<n>.<m>) and opens the item's dialog (spirit/app/desk/element/deskDetails).
 
 // WHAT IT NEEDS, IT GETS ITSELF (goal/G43.24, requirement 9; goal/G43.27, requirement 23): the page is an element of the new
 // shell, spirit.required.spirit.app.desk.element.desk.desk, mounted by the Desk app (spirit/app/desk/deskBrowser.js). It is handed no api: deskVia is
-// built here from the one spirit object, a family's verb asked through it, its escape, the desk server's publishes heard on
-// the stream through the data set's translator (the desk family's cache manager keeps them first), and a dialog opened as a
+// built here from the one spirit object, a branch's verb asked through it, its escape, the desk server's publishes heard on
+// the stream through the data set's translator (the desk branch's cache manager keeps them first), and a dialog opened as a
 // layer over the page through panel.js (the mounter's open, or the page's own stack).
 // ITS APP'S INTERFACE AND DATA, IT LOADS ITSELF (goal/G47.1, box v142: "all of testicle's elements must subscribe to the
 // data they display", and spirit/testicle/test/app/browser/mountRules/script.js for every element under spirit/app/; rule/26): desk's script.js and its
@@ -316,7 +316,7 @@ function deskRowKeyOf(obj) {
 }
 function deskOnPublished(obj) {
   if (!obj || typeof obj !== 'object') return;
-  // What is kept of the current goal took this publish first: the desk family's own cache manager hears the stream
+  // What is kept of the current goal took this publish first: the desk branch's own cache manager hears the stream
   // (spirit/app/desk/client/script.js, goal/G33.3), so the page does not feed it again.
   // AN UPDATE TOO LARGE TO PUBLISH was dropped, and said: ask again for what is shown.
   if (obj.dropped) { deskSearchItems(); return; }

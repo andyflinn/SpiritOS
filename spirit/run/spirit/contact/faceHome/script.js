@@ -306,7 +306,7 @@ function createFaceHome(opts) {
     if (r.upload && typeof r.upload === 'object') { uploadPart(r.upload, res); return; }
     // A CALL IS { call, args } (goal/G41.15; the box: "ONE ENVELOPE for every call to a node's door"): the name and the
     // arguments apart, and nothing else beside them; the arguments go to the verb as they came.
-    if (!isCall(r)) { json(res, 400, { ok: false, code: 'bad-request', error: 'a call is { call: "<family>.<verb>", args: { ... } }, nothing else beside them' }); return; }
+    if (!isCall(r)) { json(res, 400, { ok: false, code: 'bad-request', error: 'a call is { call: "<branch>.<verb>", args: { ... } }, nothing else beside them' }); return; }
     const no = faceRefuses(r);
     if (no) { json(res, 403, { ok: false, code: 'not-from-the-face', error: no }); return; }
     const verb = r.call;
@@ -369,7 +369,7 @@ function createFaceHome(opts) {
     if (c && c.path && !spirit.requireScript('spirit/fs/fileSystem/script.js').fileServable(String(c.path))) return;
     toFaces(priorityOf(job) || FACE_PRIORITY.app, { event: 'job-updated', data: job });
   }
-  // ONE SUBSCRIBER OF THE NODE'S EVENTS (goal/G40.6): the face's home side hears the events family, as the loopback
+  // ONE SUBSCRIBER OF THE NODE'S EVENTS (goal/G40.6): the face's home side hears the events branch, as the loopback
   // shell does, and no packets (a face asks its home node, it is posted nothing). A job as it changes; a contact renamed
   // (goal/G30.19), so a contactElement on the face repaints its label like one at home.
   if (o.events && typeof o.events.subscribe === 'function') {
@@ -384,7 +384,7 @@ function createFaceHome(opts) {
   }
 
   // The face opened: one long upload, and first what a loopback shell gets on connect, the tree as commands (the events
-  // family's subscribe, event/event.js), presence peer by peer, then every other job.
+  // branch's subscribe, event/event.js), presence peer by peer, then every other job.
   // k is the face's key from face-open: given, every line is sealed to it; absent, the face could not seal.
   function open(url, k) {
     close(url);

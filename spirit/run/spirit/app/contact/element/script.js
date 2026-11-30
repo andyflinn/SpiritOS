@@ -36,7 +36,7 @@ var contactsList = null;
 
 
 // THE NODE THROUGH THE SPIRIT OBJECT (goal/G32.2): contactsPost and contactsAsk, the two wrappers over
-// contactsApi.verb that stood here, are gone; each call is spirit.<family>.<verb>(args), answering the reply's body.
+// contactsApi.verb that stood here, are gone; each call is spirit.<branch>.<verb>(args), answering the reply's body.
 
 function contactsStatus(text) {
   var el = document.getElementById('contacts-status');

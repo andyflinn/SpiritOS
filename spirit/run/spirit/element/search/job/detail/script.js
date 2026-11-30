@@ -23,7 +23,7 @@
 // (a third of the height: the last event clicked, JSON.stringify(object, null, 2), in a read-only CodeMirror text view). The
 // log and the Extract box scroll inside themselves.
 //
-// LIVE THROUGH the store (spirit/client/script.js) (goal/G41.28): the job and its last events are the jobs family's cache manager's
+// LIVE THROUGH the store (spirit/client/script.js) (goal/G41.28): the job and its last events are the jobs branch's cache manager's
 // (spirit.job.client, spirit/job/client/script.js), which keeps every job's events whatever is on screen, so a reopen shows what
 // came meanwhile. It repaints when its job changes there.
 (function () {
@@ -36,7 +36,7 @@
   }
   var S = window.spirit = window.spirit || {};
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): the Extract box's codeMirror, the job row element whose actionOf picks its
-  // button, and the jobs family's interface, spirit/job/script.js (it loads the cache manager), whose cancel and delete its buttons call (Andy, goal/G47.1: "JUST BECAUSE api
+  // button, and the jobs branch's interface, spirit/job/script.js (it loads the cache manager), whose cancel and delete its buttons call (Andy, goal/G47.1: "JUST BECAUSE api
   // branches are intrinsic doesn't fucking mean the browser has interfaces for them already loaded, EVERY FUCKING ELEMENT
   // REQUIRES THE FUCKING INTERFACES IT FUCKING NEEDS").
   var parts = Promise.all([keepAnswer('spirit/element/codeMirror.js'), keepAnswer('spirit/job/script.js'), keepAnswer('spirit/element/search/job/row/script.js'), Promise.resolve(window.spirit.readyPromise)]);
@@ -92,7 +92,7 @@
     function part(n) { return host.querySelector('[data-job="' + n + '"]'); }
 
     function job() { var J = data(); return J && id ? J.job(id) : null; }
-    // THE EVENTS, THE LAST 256 PER JOB (goal/G29.14): as the jobs family's cache manager keeps them, oldest falling off the top;
+    // THE EVENTS, THE LAST 256 PER JOB (goal/G29.14): as the jobs branch's cache manager keeps them, oldest falling off the top;
     // nothing is asked of the node.
     function lines() { var J = data(); return J ? J.events(id) : []; }
 

@@ -1,6 +1,6 @@
 'use strict';
 // spirit/run/spirit/app/testicle/client/script.js
-// WHAT A CLIENT KNOWS OF TESTICLE'S SERVER, IN THE testicle FAMILY'S OWN FOLDER (goal/G41.28, goal/G47.1). A page loads it
+// WHAT A CLIENT KNOWS OF TESTICLE'S SERVER, IN THE testicle BRANCH'S OWN FOLDER (goal/G41.28, goal/G47.1). A page loads it
 // through its branch script (spirit/app/testicle/script.js), the one file that requires it; it runs the translator into that page's spirit.required.spirit.data, under the node that served
 // the rows.
 //
@@ -16,7 +16,7 @@
 // course, publishes changes." The server publishes each row it writes, its job's app { testicle: { table, row } }
 // (testicle.js), as the agent's tables publish theirs: the row is merged into its table's branch, so a list that is a view
 // of the branch follows it. What a search answers is kept the same way (keep).
-(function family(given, out) {
+(function client(given, out) {
   // WHAT IT PUTS OUT, ITS READS (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client, where the loader puts the
   // branch's client/script.js by its path"): the object is put out as the file runs, so
   // the loader places it, and filled with what the store made once it has come back.
@@ -33,7 +33,7 @@
   // again with it once it has loaded.
   // THE DATA SET IT FILES INTO, REQUIRED BY ITSELF (goal/G47.1, box v182: "It is loaded by that path with spirit.requireScript,
   // data.js exactly as api.js"): on a page that has not loaded spirit/client/script.js yet, this file loads it and runs again.
-  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }
+  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
   // THE NAMES ROWS ARE SORTED BY, BY THE ONE FUNCTION THE ROWS ARE SHOWN BY (goal/G49.36, box v11: "a product script by its folder ...,
   // a suite by the folder it tests"): testicle's words' name, required here as on a page it loads; a row kept before it has loaded
   // sorts by its path.

@@ -6,8 +6,8 @@
 //   create(host, opts) -> { list, refresh(), destroy() }; opts.face, opts.pick(row, key), opts.servers (the server filter shown);
 //     no shells option (goal/G49.4 took it out with shell.true; goal/G49.23: this line still named it)
 //
-// A VIEW OF THE app FAMILY'S CACHE (spirit.app.client): app.search seats its rows there, and the node's stream keeps them
-// current through the family's manager and the row element.
+// A VIEW OF THE app BRANCH'S CACHE (spirit.app.client): app.search seats its rows there, and the node's stream keeps them
+// current through the branch's manager and the row element.
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });

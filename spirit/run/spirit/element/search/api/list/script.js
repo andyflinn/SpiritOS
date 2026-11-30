@@ -1,25 +1,25 @@
 'use strict';
 // spirit/run/spirit/element/search/api/list/script.js
-// THE FAMILY LIST, THE API SEARCH'S LIST (goal/G43.32; Andy: "uniformity, in the search elements and their folders, contain
-// list, row an detail elements."): the app-server selector of apiAuth/G1.8, which stood in ../script.js beside the family
-// selector it is half of. Each row is ../row/script.js; in a pane, a row pressed opens its family's verbs, ./detail.js.
+// THE BRANCH LIST, THE API SEARCH'S LIST (goal/G43.32; Andy: "uniformity, in the search elements and their folders, contain
+// list, row an detail elements."): the app-server selector of apiAuth/G1.8, which stood in ../script.js beside the branch
+// selector it is half of. Each row is ../row/script.js; in a pane, a row pressed opens its branch's verbs, ./detail.js.
 // Its contract and its test: ./test/script.md and ./test/list.js.
 //
 //   Andy: "the appServer selector (a subComponent of the api-path selector)", and the tree it reads: "the shell's api tree is
 //   a straight copy of the node's owner-api-tree ?" — "yes". So it fills itself from the verb api on the flat apiDoor
 //   (goal/G30.6), and lists spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex.js')'s answer.servers(tree): sorted, a server that did not answer left out
-//   (apiTreeIndex.js decides; this paints). SINCE goal/G30.4 that answer is the whole flat table, the node's own families
-//   (fs, job, relay ...) beside the apps', so the list holds every family the grant system sees (Andy, 2026-10-20: "the grant
-//   system looks at apiDoors whole damn table of families and verbs").
+//   (apiTreeIndex.js decides; this paints). SINCE goal/G30.4 that answer is the whole flat table, the node's own branches
+//   (fs, job, relay ...) beside the apps', so the list holds every branch the grant system sees (Andy, 2026-10-20: "the grant
+//   system looks at apiDoors whole damn table of branches and verbs").
 //
 //   spirit.requireScript('spirit/element/search/script.js')'s answer.api.list.create(container, options) -> root
-//     root.value   the chosen family's name; root.tree the api answer it was painted from, so the verb half can read one
-//                  family's verbs without asking again. One bubbling `change` once value is set; `tree` once a tree is in.
+//     root.value   the chosen branch's name; root.tree the api answer it was painted from, so the verb half can read one
+//                  branch's verbs without asking again. One bubbling `change` once value is set; `tree` once a tree is in.
 //     root.load(fn, party)  lists another party's tree, fn() a promise of it, kept under party (a peer's key or a relay's
 //                  address), and clears the choice; no fn: this node's own. root.party is whose it draws, '' this node's
 //     options.face        'pane' is the list itself, a row pressed opening its detail under it; the default is the dropdown
 //     options.placeholder, options.all   the dropdown's words; all is what the field reads while nothing is chosen, and the
-//                         dropdown's None sets it back (Grants: unchosen means every family)
+//                         dropdown's None sets it back (Grants: unchosen means every branch)
 //     options.tree        another party's tree (introSpector: a peer node's, a relay's), a function answering a promise of it
 //     options.party       whose that tree is, as root.load's party
 //
@@ -33,7 +33,7 @@
     return a;
   }
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (goal/G41.3; Andy: "lazy-load, is a tree...."): the list, its row and its detail,
-  // the reader of the api tree, and the node family's cache manager, the keeper of the api tree (goal/G41.28).
+  // the reader of the api tree, and the node branch's cache manager, the keeper of the api tree (goal/G41.28).
   var parts = Promise.all([keepAnswer('spirit/element/search/script.js'), keepAnswer('spirit/element/search/api/row/script.js'),
     keepAnswer('spirit/element/search/api/detail/script.js'), keepAnswer('spirit/fuckingGarbage/apiTreeIndex.js'),
     keepAnswer('spirit/script.js')]);
@@ -44,7 +44,7 @@
   function handleOn(branch, party) {
     var N = nodeReads();
     if (!party) return N.handle(branch);
-    var whole = function () { return (branch === 'apiTree' ? N.families(party) : N.verbs(party)) || {}; };
+    var whole = function () { return (branch === 'apiTree' ? N.branches(party) : N.verbs(party)) || {}; };
     return {
       get path() { return branch === 'apiTree' ? N.treeBranchOf(party) : N.verbsBranchOf(party); },
       rows: function () { var w = whole(); return Object.keys(w).map(function (k) { return Object.assign({ key: k }, w[k]); }); },
@@ -56,9 +56,9 @@
   }
 
   // THE NODE'S API TREE IN THE NODE BRANCH'S READS (goal/G41.28, G49.23; Andy, Q7: "Shall the app-server selector keep the node's api tree in an
-  // apiTree branch of the data set, read again when a server job changes, and the family, verb and app-server selectors
-  // draw from it?" "yes."): this list reads it, and the node family's cache manager keeps it (the node branch's data, spirit/client/script.js:
-  // families, and each family's verbs, as apiTreeIndex reads the tree). Read again, the tree replaces both whole. A server
+  // apiTree branch of the data set, read again when a server job changes, and the branch, verb and app-server selectors
+  // draw from it?" "yes."): this list reads it, and the node branch's cache manager keeps it (the node branch's data, spirit/client/script.js:
+  // branches, and each branch's verbs, as apiTreeIndex reads the tree). Read again, the tree replaces both whole. A server
   // job changing on the stream reads it again: one translator for every list. Another party's tree (options.tree:
   // introSpector's peer or relay) is that party's, and stays out of it.
   function keepTree(tree) {
@@ -80,7 +80,7 @@
   }
   if (window.spirit && window.spirit.requireScript) Promise.resolve(window.spirit.requireScript('spirit/job/script.js')).then(function (b) { follow(b && b.client); }, function () {});
 
-  function createFamilyList(options) {
+  function createBranchList(options) {
     options = options || {};
     var isPane = options.face === 'pane';
     var root = document.createElement('div');
@@ -123,10 +123,10 @@
           root.value = row ? String(key || row.key || '') : '';
           root.dispatchEvent(new Event('change', { bubbles: true }));
         },
-        // A PANE'S PRESS: the family's verbs under the list, read from the tree it was painted from.
+        // A PANE'S PRESS: the branch's verbs under the list, read from the tree it was painted from.
         details: isPane ? function (row, key) {
           clearDetail();
-          detail = ANSWER['spirit/element/search/api/detail/script.js'].create(detailBox, { family: String(key || (row && row.name) || ''), tree: root.tree });
+          detail = ANSWER['spirit/element/search/api/detail/script.js'].create(detailBox, { branch: String(key || (row && row.name) || ''), tree: root.tree });
         } : undefined,
         empty: 'No server matches.',
       });
@@ -134,7 +134,7 @@
     var made = parts.then(makeList);
 
     // ANY PARTY'S TREE (goal/G30.5): options.tree, a function answering a promise of the tree, lists another party's
-    // families (introSpector: a peer node's, a relay's); root.load(fn) lists a new one and clears the choice. Without it,
+    // branches (introSpector: a peer node's, a relay's); root.load(fn) lists a new one and clears the choice. Without it,
     // this node's own.
     root.load = function (fn, p) {
       root.value = '';
@@ -167,5 +167,5 @@
   // THE SHELL'S ELEMENT SHAPE (goal/G41.19, box v23: "every element gets a container and appends itself").
   // ITS PLACE ON THE SPIRIT OBJECT, AS ON DISC (goal/G43.18, Q5): merged into, so a search and the parts in its folder load in any order.
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
-  module.exports = { create: function (container, options) { var root = createFamilyList(options); container.appendChild(root); return root; } };
+  module.exports = { create: function (container, options) { var root = createBranchList(options); container.appendChild(root); return root; } };
 })();

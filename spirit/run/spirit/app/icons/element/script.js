@@ -17,7 +17,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 //   stand-in calls while it waited for this file
 //
 // The app's own icon set (the box: "the page asks icons through its api branch; only ./server/server.js writes the table, the
-// page writes no file of its own"): listed from the icons family's cache (../client/script.js), which a search fills and every run's
+// page writes no file of its own"): listed from the icons branch's cache (../client/script.js), which a search fills and every run's
 // publish keeps current, so a change on one page shows on every open page with no reload. On top Andy's add row (G41.27:
 // "[➕] [an icon:paste] [keywords, comma separated][Add]"); a press on an icon opens it OVER THE APP (Andy: "the icon detail
 // panel is supposed to open overtop of the icon app..... like contact detail etc..."), in the stack the mounter hands (the
@@ -77,7 +77,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
     function say(text) { var s = part('added'); if (s) s.textContent = text; }
 
     // AN ICON OPENED, OVER THE APP: its keywords, saved as they change, and Remove (goal/G40.8's detail). What it shows
-    // follows the icons family's cache: a change confirmed there repaints the keywords, the icon gone closes its layer.
+    // follows the icons branch's cache: a change confirmed there repaints the keywords, the icon gone closes its layer.
     function openIcon(glyph) {
       var layer = null;
       Promise.resolve(openOver('icon/' + glyph, { icon: glyph, label: 'Icon', fill: function (host) {
@@ -127,7 +127,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       ANSWER['spirit/element/fieldInput/script.js'].attach(part('new-keywords') || container.querySelector('[data-icons="new-keywords"]'), 'spirit/type/string/description/script.js');
       ANSWER['spirit/element/fieldInput/script.js'].attach(container.querySelector('[data-icons="new-glyph"]'), 'spirit/type/string/glyph/script.js');
       list = ANSWER['spirit/element/search/script.js'].create(part('pane'), {
-        // Its own data source: icon.search on its branch, the rows seated into the icons family's cache it is a view of.
+        // Its own data source: icon.search on its branch, the rows seated into the icons branch's cache it is a view of.
         search: function (args) {
           return icon({ op: 'search', text: String((args && args.text) || '') }).then(function (b) {
             return { status: 200, body: { ok: true, items: (b && b.items) || [], more: !!(b && b.more) } };

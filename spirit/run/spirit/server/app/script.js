@@ -349,7 +349,7 @@ function shape(v) {
 //   appServer", "there is a file-size-limit (MAX_PAYLOAD)".
 //
 // SINCE goal/G30.4 THERE IS NO AGENTS VERB: an app's AGENTS.md lives in its
-// family folder, the app folder itself (spirit/app/<name>/, goal/G43.27,
+// branch folder, the app folder itself (spirit/app/<name>/, goal/G43.27,
 // withAgents below), and is read with
 // spirit.fs.loadFile at its path (goal/G43.27; Andy: "easily changed, no?"),
 // an edit being the next read.
@@ -401,7 +401,7 @@ function reportDebug() {
 // The position moves only with what landed: a row's own number once it is taken, a push's only at its end, so a push
 // cut short is asked for again from where the client stood.
 const crypto = require('crypto');
-// The run root, where spirit.js sits: a family folder and a cache are found from here, never from the working folder.
+// The run root, where spirit.js sits: a branch folder and a cache are found from here, never from the working folder.
 const RUN_ROOT = path.resolve(__dirname, '..', '..', '..');
 
 // ── listener: A SERVER FOLLOWS ANOTHER SERVER'S STREAM (goal/G33.4, box v40) ──────
@@ -582,7 +582,7 @@ function heard(from, e) {
 function withStreamListener(verbs, stream, followed, name) {
   if (!stream || typeof stream !== 'object' || Object.prototype.hasOwnProperty.call(verbs, 'listener')) return verbs;
   dataSet();
-  // A family's client/script.js stands on this server's data set as it is required (goal/G41.24, goal/G43.7).
+  // A branch's client/script.js stands on this server's data set as it is required (goal/G41.24, goal/G43.7).
   if (stream.translator) spirit.requireScript(String(stream.translator));
   const cache = stream.cache === true || isPlain(stream.cache);
   following = {
@@ -611,20 +611,20 @@ function withStreamListener(verbs, stream, followed, name) {
 // ── streamPublisher: subscribe, unsubscribe, and the one publish (goal/G33.8, box v8) ──────
 //
 //   Andy: "spirit/server/app/script.js should provide both, a client (listener) interface and a server (streamPublisher)
-//   interface", "the server part of it accepts connections from streamListeners in form of "ID-key.api-family" where
+//   interface", "the server part of it accepts connections from streamListeners in form of "ID-key.api-branch" where
 //   the ID is implicit by the requestor, and then the publish function fans out and publishes to it's OWN id the way it
-//   always has and to the connected peer id's via peerPosts to ID-family-listener"; "Subscribe and unsubscribe are
+//   always has and to the connected peer id's via peerPosts to ID-branch-listener"; "Subscribe and unsubscribe are
 //   verbs of the streamPublisher in js/appServer.js, approved and granted."
 //
 // A server that publishes a stream hands serve() opts.publisher = { bootstrap, logMax }: bootstrap(key) -> the
 // rows a full push hands (the server's own best set), and how many published rows its log keeps. A delivery is not timed
 // (goal/G49.28): it ends as its post does. It names no subscriber's branch: each subscriber names its own (clientListeners.json, below). serve() then
 // adds two verbs:
-//   subscribe {family, run?, since?}   the caller's key subscribes as family (its listener), from its position
+//   subscribe {branch, run?, since?}   the caller's key subscribes as branch (its listener), from its position
 //   unsubscribe {}                     the caller's key stops being sent anything
 // Who may subscribe is the node's normal grant (<server>.subscribe, or the server as a whole); the caller's key is the
 // subscriber, never named. publish(row) puts the row on the node's job stream for its pages, as it always has, and hands
-// the same row to every subscriber through its family's listener over peerPost (spirit.requireScript with a key: no packet
+// the same row to every subscriber through its branch's listener over peerPost (spirit.requireScript with a key: no packet
 // built here). In order per subscriber.
 // EVERY ROW TO EVERY SUBSCRIBER (goal/G48.8; Andy: "the MOTHERFUCKING server/app.js HAS BEEN MOTHERFUCKING POLLUTED WITH
 // MOTHERFUCKING APP-SPECIFIC FUCKING GARBAGE", "GET RID OF THAT FUCKING SHIT IN THE APPSERVER!"): this file reads no field
@@ -646,7 +646,7 @@ function withStreamListener(verbs, stream, followed, name) {
 // server's subscribers are the keys the node still grants it to (spirit.grant.search) that the file names, each sent to its own
 // branch; a granted key the file does not name is sent nothing until it subscribes itself.
 let publisher = null;
-const subscribers = new Map();   // key -> { family, busy, rows: [entry] }
+const subscribers = new Map();   // key -> { branch, busy, rows: [entry] }
 let listenersName = '';          // the server's name, the branch a subscribe names
 let listeners = {};              // key -> branch, as clientListeners.json holds it
 function listenersFile() { return path.join(stateHome, 'clientListeners.json'); }
@@ -706,9 +706,9 @@ function onePerPeer(key, ask) {
   return run;
 }
 function deliver(key, q, bundle) {
-  // The subscriber's family, bound by the one spirit object under its key (goal/G40.6), one post at a time to that peer.
+  // The subscriber's branch, bound by the one spirit object under its key (goal/G40.6), one post at a time to that peer.
   return onePerPeer(key, function () {
-    return spirit.requireScript(appApiPath(q.family), key).then(function (branch) {
+    return spirit.requireScript(appApiPath(q.branch), key).then(function (branch) {
       if (!branch || typeof branch.listener !== 'function') return null;
       return spirit.callOutcome(branch.listener({ json: JSON.stringify(bundle) }));
     });
@@ -749,9 +749,9 @@ function publish(row) {
 // A SUBSCRIBE CARRIES THE POSITION (box v15): the run and the number of the last row the subscriber took. Of this run
 // and within the log, it is handed what came after, oldest first, and nothing replaces its cache.
 // Anything else (no position, another run, a number older than the log) is a full push: the bootstrap, then its end.
-function subscribe(key, family, run, since) {
+function subscribe(key, branch, run, since) {
   const k = String(key || '');
-  subscribers.set(k, { family: family, busy: false, rows: [] });
+  subscribers.set(k, { branch: branch, busy: false, rows: [] });
   const n = Number(since);
   const inLog = run === RUN_ID && Number.isInteger(n) && n >= 0 && n <= published && (n === published || (log.length > 0 && n >= log[0].n - 1));
   if (inLog) {
@@ -769,8 +769,8 @@ function subscribe(key, family, run, since) {
 // reconnects. it not knowing when a loopback client reconnects is the gap. generically, for all server apps", "the node
 // forwards a loopback connect to the as server as a normal request", "it will reach the app server with the local node's
 // ID, that's how the app server knows it's loopback", "47.5 WILL NOT HAVE ANY APP-SPECIFIC SHIT IN IT", "Go on 47.5 fix,
-// part two"): at a page's connect the node subscribes under its own key, naming this server itself as the family
-// (spirit/eventEngine/script.js, pageConnected). A subscribe of the node's own key under any other family is a subscriber like
+// part two"): at a page's connect the node subscribes under its own key, naming this server itself as the branch
+// (spirit/eventEngine/script.js, pageConnected). A subscribe of the node's own key under any other branch is a subscriber like
 // any other (a server of this node following this one), and the owner's calls carry owner, so neither is taken for it.
 // It is answered by publishing to this node's own pages, never by peerPost and never kept as a subscriber: the cache in
 // client mode, as kept (the sibling listener's rows, or a following server's from its chosen sibling), the bootstrap in
@@ -806,7 +806,7 @@ function withPublisher(verbs, opts) {
     handler: function (a, caller) {
       if (!caller || !caller.key) throw refusedNoKey();
       // The subscriber's own app by its id, its folder's path in dots (goal/G49.19): spirit.app.desk.
-      if (!/^[A-Za-z]\w*(\.[A-Za-z]\w*)*$/.test(String(a.branch || ''))) throw Object.assign(new Error('bad-request'), { refusal: 'bad-request', extra: { why: 'family names the subscriber\'s family, its listener\'s' } });
+      if (!/^[A-Za-z]\w*(\.[A-Za-z]\w*)*$/.test(String(a.branch || ''))) throw Object.assign(new Error('bad-request'), { refusal: 'bad-request', extra: { why: 'branch names the subscriber\'s branch, its listener\'s' } });
       if (isLoopbackSubscribe(caller, a)) { pushToPages(); return { subscribed: true }; }
       subscribe(caller.key, String(a.branch), a.run, a.since);
       if (listeners[String(caller.key)] !== String(a.branch)) { listeners[String(caller.key)] = String(a.branch); saveListeners(); }
@@ -850,11 +850,11 @@ function subscribersFromGrants(name) {
   }, function () { return 0; });
 }
 
-// THE FAMILY FOLDER (introSpector.js): a verb file naming a verb this server never declared is said at boot. Its verbs
+// THE BRANCH FOLDER (introSpector.js): a verb file naming a verb this server never declared is said at boot. Its verbs
 // are the server's own: NO FS SET ON A BRANCH (goal/G43.20; Andy: "those owner only FS verbs are no longer needed, because not the api ID
 // spirit.fs or spirit.api.desk ARE the path to all those files"): a branch's files are reached through spirit.fs, by the path
 // its id names.
-// THE FAMILY FOLDER IS THE APP FOLDER (goal/G43.27; Andy: "spirit/app/<name>/ folders are now ALMOST the same shape as
+// THE BRANCH FOLDER IS THE APP FOLDER (goal/G43.27; Andy: "spirit/app/<name>/ folders are now ALMOST the same shape as
 // spirit/jobs/ ...", "i think the shape needs alignment."): a server is spirit/app/<name>/server/script.js, its branch's script.js at the app folder's top (goal/G49.29).
 function withAgents(verbs, script) {
   const resolved = path.resolve(String(script || ''));
@@ -1206,15 +1206,15 @@ function serve(verbs, opts) {
     console.error('appServer: could not listen on ' + pipe + ': ' + ((e && e.code) || e));
     process.exit(1);
   });
-  // THE CLIENT HALF (goal/G33.8): subscribe(key, family) follows the stream of family on the node of key: its rows are
+  // THE CLIENT HALF (goal/G33.8): subscribe(key, branch) follows the stream of branch on the node of key: its rows are
   // heard from that key (follow, which also grants the key this server's listener on its own node), then the
-  // publisher is asked to subscribe this server, as this server's family, over peerPost through the publisher's family
+  // publisher is asked to subscribe this server, as this server's branch, over peerPost through the publisher's branch
   // interface. Answers whether the publisher took it. Asked again whenever this server thinks it may have been dropped.
   // THE POSITION GOES WITH IT (box v15): the run and the number of the last row it took from that sender; with none
   // (never subscribed, or its cache gone) it is left out, and the sender pushes in full.
-  s.subscribe = function (key, family) {
+  s.subscribe = function (key, branch) {
     const k = String(key || '');
-    const fam = String(family || '');
+    const fam = String(branch || '');
     if (!k || !fam || !verbs.listener) return Promise.resolve(false);
     // THE CACHE IS KEPT THROUGH A SUBSCRIBE (goal/G41.11, Q5). Andy: "deskClient keeps it's cache (all clients using
     // spirit-client services, that's where the fix belongs) through new subscribes", and YES to: "May a subscribe keep
@@ -1226,7 +1226,7 @@ function serve(verbs, opts) {
     // A SUBSCRIBE IS A PLAIN peerPost TOO (goal/G41.22; Andy: "take the 3 seconds out"): answered no, or not within the
     // binding's wait, it answers false, and the caller asks again later.
     return s.follow(k).catch(function () { return false; }).then(function () {
-      // The publisher's family, bound by the one spirit object under its key (goal/G40.6), with its own wait.
+      // The publisher's branch, bound by the one spirit object under its key (goal/G40.6), with its own wait.
       return onePerPeer(k, function () {
         return spirit.callOutcome(spirit.requireScript(appApiPath(fam), k).then(function (p) {
           if (!p || typeof p.subscribe !== 'function') return { ok: false };
@@ -1248,9 +1248,9 @@ function serve(verbs, opts) {
   s.unfollow = function (key) { followed.delete(String(key || '')); };
   // THE CLIENT QUERIES ITS OWN CACHE THROUGH THE SENDER'S client/script.js (box v15): "a query with includeServer goes on to the
   // server for what the cache lacks." query(key, verb, args, { includeServer }) answers the sender's verb from the cache
-  // by its family's cache.answer(verb, args, data, room), as the sender would answer it; what the cache lacks is null,
-  // or, with includeServer, the sender's own answer, asked through its family under its key and taken into the data set
-  // by the family's cache.took(verb, args, answer, data) when it has one. cached(key, verb, args) is the cache's answer
+  // by its branch's cache.answer(verb, args, data, room), as the sender would answer it; what the cache lacks is null,
+  // or, with includeServer, the sender's own answer, asked through its branch under its key and taken into the data set
+  // by the branch's cache.took(verb, args, answer, data) when it has one. cached(key, verb, args) is the cache's answer
   // alone, at once.
   s.cached = function (key, verb, args) {
     const R = rules();
@@ -1300,7 +1300,7 @@ module.exports = {
   get data() { return dataSet(); },
   // goal/G33.8: the one publish, to the pages and to the subscribers.
   publish: publish,
-  // goal/G41.12: the one family path function, spirit.js's own (Q3), handed out here too.
+  // goal/G41.12: the one branch path function, spirit.js's own (Q3), handed out here too.
   appApiPath: appApiPath,
   // goal/G41.12: the client's cache, saved now (deskClient's cache.dump).
   saveCaches: saveCaches,

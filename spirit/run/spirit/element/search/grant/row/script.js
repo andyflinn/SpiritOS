@@ -7,7 +7,7 @@
 // revoke/delete that grant in the database"). row.js does the shared work; this file says what a grant is.
 //
 // NO STREAM OF ITS OWN (goal/G41.28; Andy: "get rid of thos FUCKING data.js scripts"): each grants table handed in has
-// its own branch of the store (spirit/client/script.js), kept by its family's cache manager, and its own watch, so two tables on one page never
+// its own branch of the store (spirit/client/script.js), kept by its branch's cache manager, and its own watch, so two tables on one page never
 // mix, and every grant row repaints from that watch through its table's index. A row asks and draws nothing of its own
 // (rule/19).
 //
@@ -15,7 +15,7 @@
 //     row            a grant row, its id and whose grant it is in the fields its table names
 //     opts.grants    the grants table, required: { branch, key, label, revoke(id, path), watch(fn(id + newline + path,
 //                    row)) }; branch is a handle on the table's branch, as its client hands it out (<client>.handle(branch),
-//                    goal/G49.23), its rows its family's client's
+//                    goal/G49.23), its rows its branch's client's
 //   A grant shows as it is, whether a server serves its path today or not (goal/G47.4; Andy: "get rid of that deprecated
 //   filter ... what the hell is it even for?").
 (function () {
@@ -36,7 +36,7 @@
   function keyOf(key, path) { return String(key) + '\n' + String(path); }
 
   // PER GRANTS TABLE, BY ITS BRANCH: its index, made on its first row (the shared row element is on the page by then).
-  // The table's rows are its family's cache manager's (the node's grants: the auth family's, goal/G41.28); each row
+  // The table's rows are its branch's cache manager's (the node's grants: the auth branch's, goal/G41.28); each row
   // repaints from the table's own watch, id + newline + path -> the grant row, or nothing once it is gone.
   var tables = {};
   function tableOf(g) {

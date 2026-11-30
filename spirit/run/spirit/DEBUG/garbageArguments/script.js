@@ -3,10 +3,10 @@
 // will generate the most garbage arguments, that could be thrown at the api, and check the responses.", "it can do that
 // for any version of a relay as well".
 //
-// Made from what the server says about itself: its api tree, { <family>: { <verb>: { request, reply } } }, the request a
-// prototype of the arguments (each key's value of its type). The family is the module's name: /DEBUG/spirit/app/
+// Made from what the server says about itself: its api tree, { <branch>: { <verb>: { request, reply } } }, the request a
+// prototype of the arguments (each key's value of its type). The branch is the module's name: /DEBUG/spirit/app/
 // desk/desk/garbageArguments.json is the desk server's. Each entry is a body for that server's door as it
-// is: on a node { call: '<family>.<verb>', args }, on a relay its ask, { body: { <verb>: args } }.
+// is: on a node { call: '<branch>.<verb>', args }, on a relay its ask, { body: { <verb>: args } }.
 //
 // THE SHAPE BROKEN, BUT FOR THE BAD STRINGS. Every entry breaks the shape itself (at least one argument of a wrong kind,
 // left out, or one the verb does not declare), so the shared gate refuses it: an argument left out may be an optional
@@ -134,18 +134,18 @@ function make(o) {
     const parts = String(o.module).split('/');
     let id = '';
     for (let n = parts.length; n > 0 && !id; n--) { const d = spirit.dottedPath(parts.slice(0, n).join('/')); if (tree && tree[d]) id = d; }
-    const family = o.server.kind === 'relay' && groups.length === 1 ? groups[0] : (id || named);
-    const verbs = tree && tree[family] && typeof tree[family] === 'object' ? tree[family] : null;
+    const branch = o.server.kind === 'relay' && groups.length === 1 ? groups[0] : (id || named);
+    const verbs = tree && tree[branch] && typeof tree[branch] === 'object' ? tree[branch] : null;
     if (!verbs || !Object.keys(verbs).length) return null;
     const list = [];
     Object.keys(verbs).forEach(function (verb) {
       const request = verbs[verb] && verbs[verb].request;
       garbageFor(request).forEach(function (args) {
         if (o.server.kind === 'relay') { const body = {}; body[verb] = args; list.push({ body: body }); }
-        else list.push({ call: family + '.' + verb, args: args });
+        else list.push({ call: branch + '.' + verb, args: args });
       });
       // two verbs in one call, on the node's door
-      if (o.server.kind !== 'relay') list.push({ call: family + '.' + verb, args: {}, also: family + '.' + verb });
+      if (o.server.kind !== 'relay') list.push({ call: branch + '.' + verb, args: {}, also: branch + '.' + verb });
     });
     return { type: 'application/json; charset=utf-8', body: JSON.stringify(list) };
   });

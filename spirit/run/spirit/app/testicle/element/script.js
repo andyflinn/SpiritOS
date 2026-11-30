@@ -10,7 +10,7 @@
 //
 //   spirit.required.spirit.app.testicle.element.create(container, options) -> { destroy() }
 //
-// The left pane's file list draws the fs family's mirror of the tree, which the list loads.
+// The left pane's file list draws the fs branch's mirror of the tree, which the list loads.
 //
 // THE FILE DETAIL (goal/G47.1, the UI cycle). The box: "When a user clicks on a production file in the left pane of the
 // production file list", "A new tab is opened and activated in the center pane's tabContainer: the file detail", "The tab
@@ -57,7 +57,7 @@
   parts.catch(function () {});
 
   // A PRODUCTION SCRIPT: a .js outside any test/ folder. Vendored libraries' scripts never reach the list: the fs
-  // family's mirror holds none of them (spirit/fs/fileSystem/script.js, VENDORED_FOLDERS).
+  // branch's mirror holds none of them (spirit/fs/fileSystem/script.js, VENDORED_FOLDERS).
   function production(row) {
     var p = String((row && row.path) || '');
     return /\.js$/.test(p) && !/(^|\/)test\//.test(p);

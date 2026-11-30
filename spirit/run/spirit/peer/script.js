@@ -1,8 +1,8 @@
 'use strict';
 // spirit/run/spirit/peer/script.js
-// THE peer FAMILY ON THE SPIRIT OBJECT (goal/G32.1): packets to peers, and acquiring one. Written to spirit.js's standard: every verb the
-// node mounts for this family, each argument with its rule ('?' optional); the spirit object makes each one a checked
-// async call, spirit.peer.<verb>(args). A verb added to the family is added here, in the same commit.
+// THE peer BRANCH ON THE SPIRIT OBJECT (goal/G32.1): packets to peers, and acquiring one. Written to spirit.js's standard: every verb the
+// node mounts for this branch, each argument with its rule ('?' optional); the spirit object makes each one a checked
+// async call, spirit.peer.<verb>(args). A verb added to the branch is added here, in the same commit.
 // A NEW-SHAPE BRANCH (goal/G49.26, box v8): this script.js and its client/script.js, so the node mounts it as spirit.peer by its
 // path and its verbs travel as spirit.peer.<verb>.
 // ITS CLIENT, REQUIRED HERE AND NOWHERE ELSE (goal/G47.1; Andy's rule: "every api.js requires it's companion data.js, and is the only

@@ -49,7 +49,7 @@
     }
   }
 
-  // A verb of the home node, { status, text, body }: at home the family's own function on the spirit object, as every
+  // A verb of the home node, { status, text, body }: at home the branch's own function on the spirit object, as every
   // local client asks (goal/G40.10); on a face, through the link.
   function ask(verb, args) {
     if (state.home) {
@@ -77,7 +77,7 @@
   // ── THE STREAM, AND WHAT THE APPS SUBSCRIBE TO ──────────────────────────────────────────────────────────────────
   var subscribers = [];
   // THE FACE LINK'S SNAPSHOT: what this face's stream hands a subscriber that comes late, as spirit.js's own stream keeps
-  // its own (spirit.eventStream). It is the stream, not a store: every reader reads the jobs from the jobs family's cache
+  // its own (spirit.eventStream). It is the stream, not a store: every reader reads the jobs from the jobs branch's cache
   // (spirit.required.spirit.data.job.data, goal/G41.28), which this stream feeds.
   var linkJobs = {};
   var presence = {};
@@ -252,8 +252,8 @@
     } else {
       window.spirit.transport.events = events;
     }
-    // The spirit object is started once the node can be reached (goal/G32.1; since goal/G43.27 it asks no api, each family binding when first called), and the sheets load once they are
-    // there; then what boot.js draws with, each required by it: the file tree's row element and the jobs family's cache
+    // The spirit object is started once the node can be reached (goal/G32.1; since goal/G43.27 it asks no api, each branch binding when first called), and the sheets load once they are
+    // there; then what boot.js draws with, each required by it: the file tree's row element and the jobs branch's cache
     // manager (goal/G41.28).
     var parts = function () {
       return loadParts().then(function () { return Promise.all([window.spirit.requireScript('spirit/element/search/file/row/script.js'), window.spirit.requireScript('spirit/job/script.js')]); })

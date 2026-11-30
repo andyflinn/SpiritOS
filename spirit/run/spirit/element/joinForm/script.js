@@ -11,7 +11,7 @@
 //   mount(box, opts)  -> draws the form into box and sends it: opts.relays, relay rows (url, label, claimed or owned);
 //                        opts.pick ('seated': only relays with a seat; else every relay listed); opts.fixed, a url, gives
 //                        the dropdown that one relay and fixes it. It follows each relay's row in the
-//                        contact family's cache, reading nothing, and redraws if the relays it shows changed
+//                        contact branch's cache, reading nothing, and redraws if the relays it shows changed
 //                        (goal/G40.11, G41.32), keeping what is typed. The email field only on a relay that sends mail, and
 //                        the invite form (spirit/element/inviteForm/script.js) where this node holds no seat; opts.claimed(r)
 //                        hears a seat taken through it (goal/G49.37).
@@ -177,7 +177,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function relayUrl() { var p = box.querySelector('.sp-join-relay'); return p ? p.value : ''; }
     // The picked relay's row key, the row the picked url is (goal/G49.11: contact.join names the relay by its key).
     function relayKey() { var u = relayUrl(); return ((box._spJoin.relays || []).filter(function (r) { return r && r.url === u; })[0] || {}).key || ''; }
-    // THE ONE TABLE (goal/G40.11) IS THE CONTACT FAMILY'S CACHE (goal/G41.28): a relay's row carries what this form reads
+    // THE ONE TABLE (goal/G40.11) IS THE CONTACT BRANCH'S CACHE (goal/G41.28): a relay's row carries what this form reads
     // (goal/G41.32), so a seat taken or left anywhere is followed with no read, and the form redraws only when what it shows of
     // its own relays changed. It lets go once its box has left the page.
     var all = (box._spJoin.relays || []).slice();

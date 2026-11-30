@@ -160,10 +160,10 @@ const pendingOf = Object.create(null);
 // NO NODE, NO REPORTS (a checkout with no node of its own, cw's build copy: every report was refused, tried three times a
 // second apart, and the suite then waited out RECORD_WAIT_MS, ten seconds on every run): once the node is found not there at
 // all, its door refused or no port named, the reports after are not sent. A refusal for any other cause (the testicle
-// family still loading, the first report's race) is tried again, as before.
+// branch still loading, the first report's race) is tried again, as before.
 let nowhere = false;
 function unreachable(e) { return !!e && (e.code === 'no-node' || (!!e.cause && e.cause.code === 'ECONNREFUSED')); }
-// THE REPORTER'S OWN LOADS (goal/G47.6): what spirit.js and the testicle family pull in to report, kept apart, so a script's
+// THE REPORTER'S OWN LOADS (goal/G47.6): what spirit.js and the testicle branch pull in to report, kept apart, so a script's
 // own suite never counts them as that script's dependencies (requiresOfSuite).
 const reporterOwn = new Set();
 function loadedNow() { return Object.keys(require.cache); }
@@ -173,15 +173,15 @@ function reportToTesticle(rec, verb, after) {
     const real = spiritObject(true);
     testicle = testicle || real.requireScript('spirit/app/testicle/script.js');
     // ITS FAILURE CAUGHT WHERE IT IS KEPT (the test review, fix 1: "testReport.js:137 stores the report promise with no handler, and
-    // :209 charges the rejection to the running test"; with no node, three passing tests gave two greens and a red): a family
+    // :209 charges the rejection to the running test"; with no node, three passing tests gave two greens and a red): a branch
     // that cannot load is asked for again by the next try (once), and its rejection is never a crash of the test that runs.
     if (testicle && typeof testicle.then === 'function') testicle.then(null, function () { /* asked for again by once */ });
     loadedNow().forEach(function (k) { if (!before.has(k)) reporterOwn.add(k); });
     reportsOut += 1;
     // TRIED AGAIN, UP TO THREE TIMES, A SECOND APART (goal/G47.1, wsl's verify: "the FIRST report of a suite process is
-    // sometimes lost; every later one lands": the first goes out while spirit.js and the testicle family still load). The
+    // sometimes lost; every later one lands": the first goes out while spirit.js and the testicle branch still load). The
     // same result sent twice moves no flip (the testicle verb, op set), so a try that landed after all does no harm.
-    // A family that failed to load is asked for again on the next try.
+    // A branch that failed to load is asked for again on the next try.
     const once = function () {
       if (nowhere) return Promise.resolve();
       testicle = testicle || real.requireScript('spirit/app/testicle/script.js');

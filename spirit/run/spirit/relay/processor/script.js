@@ -3467,7 +3467,7 @@ function createRelay(rootDir, deps) {
   // `presentNow.send(id, ...)` addresses ONE sink. The mistake to avoid
   // is broadcast(), which walks every sink and cannot express a
   // recipient at all — it is how every other event on this stream
-  // travels, so reaching for the familiar one would publish an owner's
+  // travels, so reaching for the well-known one would publish an owner's
   // invites to every connected peer. spirit/relay/status/test/script.js asserts
   // the negative half for exactly that reason.
   //
@@ -3609,7 +3609,7 @@ function createRelay(rootDir, deps) {
   // `presentNow.send(ownerKey, …)` addresses ONE sink. `broadcast()`
   // walks every sink and cannot express a recipient at all — and it is
   // how every other event on this wire travels, so reaching for the
-  // familiar one is the mistake available here.
+  // well-known one is the mistake available here.
   //
   // Worse here than for the status report that warning was first written
   // about, because a claim notice carries TWO things no other peer may

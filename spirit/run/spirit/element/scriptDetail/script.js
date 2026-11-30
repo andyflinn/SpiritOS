@@ -22,7 +22,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // shows either the error file.get gives (\"not a production script\", \"no such file\") or the suite search for that file".
 // THE OWN TEST, IN RED WHEN MISSING (the box: "A script tab shows, right under its title line, the name of the script's own
 // test in red when that test is missing on disc: the folder test/ beside the script, the same file name", "When the own test
-// is there, nothing shows in that place"), read from the fs family's mirror of the tree, and only once the tree is whole.
+// is there, nothing shows in that place"), read from the fs branch's mirror of the tree, and only once the tree is whole.
 // Mounted with no script it draws its empty box and asks nothing.
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).

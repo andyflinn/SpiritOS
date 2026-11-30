@@ -1,7 +1,7 @@
 'use strict';
 // spirit/run/spirit/app/agent/client/script.js
-// WHAT A CLIENT KNOWS OF THE AGENT SERVER'S TABLES, IN THE agent FAMILY'S OWN FOLDER (goal/G41.28). Andy: "We're not done
-// until every family of the API tree as a clientCacheManager, and clients can use that to organize their spirit.required.spirit.data". A
+// WHAT A CLIENT KNOWS OF THE AGENT SERVER'S TABLES, IN THE agent BRANCH'S OWN FOLDER (goal/G41.28). Andy: "We're not done
+// until every branch of the API tree as a clientCacheManager, and clients can use that to organize their spirit.required.spirit.data". A
 // page loads it through its branch script (spirit/app/agent/script.js), the one file that requires it; it runs the translator into that page's spirit.required.spirit.data, under the
 // node that served the rows.
 //
@@ -12,7 +12,7 @@
 // removed } } for one gone (./table/rowTable.js), moved here from the four tables' row elements (goal/G41.16): the row is
 // merged into its table's branch, so the table's list and editors, views of that branch, follow it. Another table's
 // rows, another module's, or a row with no id write nothing. It asks nothing.
-(function family(given, out) {
+(function client(given, out) {
   // WHAT IT PUTS OUT, ITS READS (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client, where the loader puts the
   // branch's client/script.js by its path"): the object is put out as the file runs, so
   // the loader places it, and filled with what the store made once it has come back.
@@ -24,7 +24,7 @@
   // again with it once it has loaded.
   // THE DATA SET IT FILES INTO, REQUIRED BY ITSELF (goal/G47.1, box v182: "It is loaded by that path with spirit.requireScript,
   // data.js exactly as api.js"): on a page that has not loaded spirit/client/script.js yet, this file loads it and runs again.
-  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }
+  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
   D.makeStore(OUT, 'spirit.app.agent', function (HOME) {
     D.addTranslator({
       onJob: function (job) {

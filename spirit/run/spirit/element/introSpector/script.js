@@ -10,13 +10,13 @@
 //   Andy, 2026-10-20: "I want an intrinsic app: introSpector", and why: "this all happens because i want to SEE", and "it's
 //   also another way i can check on your work."
 //
-// One line at the top: [party, self by default] [family] [verb]. Pane 1 is the chosen verb's form with a call button; pane 2
+// One line at the top: [party, self by default] [branch] [verb]. Pane 1 is the chosen verb's form with a call button; pane 2
 // the reply, read-only, in CodeMirror. Picking a party asks it for api, and what comes back is all it shows: grants alone
 // decide (Andy: "the user sees what he's allowed to use/call").
-//   - self: the node's api answer (spirit.apiTree), and a call through the family spirit.requireScript binds;
+//   - self: the node's api answer (spirit.apiTree), and a call through the branch spirit.requireScript binds;
 //   - a peer node: api by spirit.peerPost, which that node answers cut to the grants it gave this node;
 //   - a relay: a node, asked as a peer node is; its spirit.relay verbs called as the relay's own, by spirit.peerPost to its key.
-// No families back: the dropdowns hide and the input pane says so. The party is the contacts list as a dropdown.
+// No branches back: the dropdowns hide and the input pane says so. The party is the contacts list as a dropdown.
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
   var ANSWER = {};
@@ -36,7 +36,7 @@
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/codeMirror.js');
   var S = window.spirit = window.spirit || {};
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26: "every shell element loads its own elements dynamically through the fucking
-  // apirit.require functionality"): the family selector, the contacts list as its party, and the reply's codeMirror.
+  // apirit.require functionality"): the branch selector, the contacts list as its party, and the reply's codeMirror.
   var parts = Promise.all(['spirit/element/search/api/script.js', 'spirit/element/search/contact/list/script.js', 'spirit/element/codeMirror.js', 'spirit/element/fieldInput/script.js']
     .map(function (p) { return S.requireScript(p); }));
 
@@ -75,9 +75,7 @@
   // What a peer answered, or a refusal ({ok: false, ...}) passed through for the input pane to say.
   function bodyOf(got) { return got !== undefined && got !== null ? got : { ok: false, error: 'no answer' }; }
   function refusalOf(e) { return { ok: false, error: String((e && e.message) || e) }; }
-  // A branch of this node, bound by the one loader by its script.js path (goal/G49.6: never by a name).
-  function family(p) { return S.requireScript(p); }
-  // The tree a peer or a relay answers to api (self's is this node's own, which the family list reads itself).
+  // The tree a peer or a relay answers to api (self's is this node's own, which the branch list reads itself).
   function treeOf(party) {
     // A RELAY IS A NODE (goal/G49.37; Andy: "relays still don't show me it's node interfaces on introspector"): asked by its row's
     // public key for api like any party, it answers its node's tree, spirit.relay among its branches, cut to the caller's grants.
@@ -109,7 +107,7 @@
     var fields = [];
     var reply = null;
     var picker = null;
-    // THE FAMILY AND VERB PICKER, KEPT TO BE DESTROYED WITH IT (goal/G48.4, Andy: "make sure that elements get cleaned up"):
+    // THE BRANCH AND VERB PICKER, KEPT TO BE DESTROYED WITH IT (goal/G48.4, Andy: "make sure that elements get cleaned up"):
     // its two lists put listeners on the page.
     var apiPick = null;
     // Its spacing is shell.css's (box v109: "style issues like margin, padding and gap do NOT belong in UI scripts"): the line's
@@ -128,11 +126,11 @@
       var text = JSON.stringify(answer, null, 2);
       if (reply && reply.cm) reply.cm.setValue(text == null ? '' : text);
     }
-    function paintForm(branch) {
+    function paintForm(pick) {
       var form = part('form');
-      var tree = branch.tree || {};
-      var entry = branch.family && branch.verb && tree[branch.family] ? tree[branch.family][branch.verb] : null;
-      if (!entry) { form.innerHTML = '<div class="job-manifest-note">' + (branch.family ? 'choose a verb' : 'choose a family') + '</div>'; return; }
+      var tree = pick.tree || {};
+      var entry = pick.branch && pick.verb && tree[pick.branch] ? tree[pick.branch][pick.verb] : null;
+      if (!entry) { form.innerHTML = '<div class="job-manifest-note">' + (pick.branch ? 'choose a verb' : 'choose a branch') + '</div>'; return; }
       fields = fieldsOf(entry.request);
       form.innerHTML =
         (entry.description ? '<div class="job-manifest-note">' + esc(entry.description) + '</div>' : '') +
@@ -163,8 +161,8 @@
         var args;
         try { args = argsOf(fields, texts); }
         catch (e) { show({ ok: false, error: e.message }); return; }
-        show({ calling: branch.family + '.' + branch.verb });
-        call(party, branch.family, branch.verb, args).then(show, function (e) { show(refusalOf(e)); });
+        show({ calling: pick.branch + '.' + pick.verb });
+        call(party, pick.branch, pick.verb, args).then(show, function (e) { show(refusalOf(e)); });
       });
     }
 
@@ -173,7 +171,7 @@
       var line = part('line');
       var hold = document.createElement('span');
       line.appendChild(hold);
-      var branch = apiPick = ANSWER['spirit/element/search/api/script.js'].create(line, { familyPlaceholder: 'choose a family…' });
+      var pick = apiPick = ANSWER['spirit/element/search/api/script.js'].create(line, { branchPlaceholder: 'choose a branch…' });
       // THE PARTY: the contacts list as a dropdown (goal/G30.20, spirit/element/search/contact/list/script.js), the book and
       // this node's relays; no pick is self, this node.
       picker = ANSWER['spirit/element/search/contact/list/script.js'].create(hold, {
@@ -188,24 +186,24 @@
           say('asking ' + party.name + ' for its api…');
           // EACH PARTY'S TREE IN spirit.required.spirit.data (goal/G48.4; Andy: "fix the introSpector, too"): self is this node's own branch,
           // a peer or a relay is the branch under its own node, named by its key or its address.
-          branch.load(party.kind === 'self' ? undefined : function () { return treeOf(party); }, party.key);
+          pick.load(party.kind === 'self' ? undefined : function () { return treeOf(party); }, party.key);
         },
       });
       // THE REPLY ON THE CODEMIRROR ELEMENT, READ MODE (goal/G41.7), loaded with its parts.
       Promise.resolve(ANSWER['spirit/element/codeMirror.js'].create(part('reply'), { mode: 'read', text: '', path: 'reply.json' }))
         .then(function (view) { if (!gone) reply = view; }, function () { /* the reply stays unshown */ });
-      // What a party answered decides what shows: no families, no dropdowns, and the input pane says why.
-      branch.addEventListener('tree', function () {
-        var tree = branch.tree;
-        var families = tree && tree.ok !== false ? ANSWER['spirit/fuckingGarbage/apiTreeIndex.js'].servers(tree) : [];
-        branch.hidden = !families.length;
-        if (!families.length) {
+      // What a party answered decides what shows: no branches, no dropdowns, and the input pane says why.
+      pick.addEventListener('tree', function () {
+        var tree = pick.tree;
+        var branches = tree && tree.ok !== false ? ANSWER['spirit/fuckingGarbage/apiTreeIndex.js'].servers(tree) : [];
+        pick.hidden = !branches.length;
+        if (!branches.length) {
           say('no verbs available' + (tree && tree.ok === false ? ': ' + (tree.error || tree.code || 'refused') : ''));
           return;
         }
-        paintForm(branch);
+        paintForm(pick);
       });
-      branch.addEventListener('change', function () { paintForm(branch); });
+      pick.addEventListener('change', function () { paintForm(pick); });
     }, function () { container.textContent = 'introSpector could not be loaded.'; });
 
     return {

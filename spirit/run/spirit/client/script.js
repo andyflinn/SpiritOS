@@ -420,7 +420,7 @@
   //   keepTree(tree, index, party)  the api answer kept, index being apiTreeIndex (servers(tree), verbs(tree, name)), party '' for
   //                      this node's own, else the peer's key or relay's address that answered it (the introSpector's): a peer's
   //                      tree is a table of its own, the party in its name, never a level per node
-  //   families(party)  branch -> row;  verbs(party)  'branch.verb' -> row
+  //   branches(party)  branch -> row;  verbs(party)  'branch.verb' -> row
   //   treeBranch, verbsBranch  this node's whole paths, for a list that is a view of one;  treeBranchOf(party), verbsBranchOf(party)
   makeStore(api, 'spirit', function (HOME) {
     var CARD = 'nodeCard';
@@ -446,13 +446,13 @@
         var VERBS = verbsOf(party);
         var names = t ? I.servers(t) : [];
         var verbs = {};
-        names.forEach(function (name) { I.verbs(t, name).forEach(function (v) { verbs[name + '.' + v] = { family: name, name: v }; }); });
+        names.forEach(function (name) { I.verbs(t, name).forEach(function (v) { verbs[name + '.' + v] = { branch: name, name: v }; }); });
         Object.keys(HOME.branch(TREE)).forEach(function (k) { if (names.indexOf(k) === -1) HOME.del(TREE + '/' + k); });
         Object.keys(HOME.branch(VERBS)).forEach(function (k) { if (!verbs[k]) HOME.del(VERBS + '/' + k); });
         names.forEach(function (name) { HOME.set(TREE + '/' + name, { name: name }); });
         Object.keys(verbs).forEach(function (k) { HOME.set(VERBS + '/' + k, verbs[k]); });
       },
-      families: function (party) { return HOME.branch(tree(party)); },
+      branches: function (party) { return HOME.branch(tree(party)); },
       verbs: function (party) { return HOME.branch(verbsOf(party)); },
       get treeBranch() { return HOME.path(tree('')); },
       get verbsBranch() { return HOME.path(verbsOf('')); },

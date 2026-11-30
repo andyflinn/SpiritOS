@@ -28,7 +28,7 @@ function installJobs(port) {
 
   const jobsMap = new Map();
   const events = new EventEmitter();
-  // Every stream subscriber (the events family's subscribe, event/event.js) attaches two
+  // Every stream subscriber (the events branch's subscribe, event/event.js) attaches two
   // listeners here — job-updated and job-deleted — and detaches them when
   // the client goes away. Node's default ceiling of 10 therefore starts
   // printing MaxListenersExceededWarning at the sixth open tab, which
@@ -64,7 +64,7 @@ function installJobs(port) {
     events.emit('job-updated', job);
     return job;
   }
-  // THE NODE'S OWN JOBS, ONE PER FAMILY (goal/G43.20, Q1, Q2): spirit (its stats and join steps), spirit.fs, spirit.app (the
+  // THE NODE'S OWN JOBS, ONE PER BRANCH (goal/G43.20, Q1, Q2): spirit (its stats and join steps), spirit.fs, spirit.app (the
   // app list), spirit.contact (contacts, peer search hits, presence), spirit.grant, spirit.bundle, spirit.bundle.entry. Whoever publishes on one asks
   // for it by its id; the first ask makes it.
   function ownJob(id) {
@@ -525,7 +525,7 @@ function installJobs(port) {
       .map(function (dir) { return startAppServer(rootDir, client, dir); })
       .filter(Boolean);
   }
-  // active WRITTEN STARTS OR STOPS ITS SERVER (goal/G43.12, Q4: "exactly."): told by the app family as it writes node.json.
+  // active WRITTEN STARTS OR STOPS ITS SERVER (goal/G43.12, Q4: "exactly."): told by the app branch as it writes node.json.
   // DEBUG KEPT FOR AN APP (goal/G43.15): what its server reports on its job is written into its node.json, and handed back at
   // its next start. The server never writes the node's file.
   const appArgs = new Map();     // an app's folder -> the argument list its server job starts from

@@ -15,7 +15,7 @@
 // jobsDetails", "the form on top should be gone." A row opens its job's detail (../detail/script.js) OVER JOBS, as contact
 // detail and icon detail do (goal/G43.29, Q1: "a job row opens detail panel overtop of jobs."), and that is all a row does.
 //
-// A VIEW OF THE NODE'S JOBS IN the store (spirit/client/script.js) (goal/G41.28): the probability search over the jobs branch the job family's cache
+// A VIEW OF THE NODE'S JOBS IN the store (spirit/client/script.js) (goal/G41.28): the probability search over the jobs branch the job branch's cache
 // manager keeps (spirit.job.client, spirit/job/client/script.js), each row a job row element. Words match the whole job; the
 // kind filter is one choice (all, node, servers, transient, and failed last: goal/G29.16). Columns: the green dot, status,
 // name (module, else type), kind, progress, updated.
@@ -36,7 +36,7 @@
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/panel/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
   var S = window.spirit = window.spirit || {};
-  // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): the list, its row and its detail, the panel stack, and the job family's
+  // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): the list, its row and its detail, the panel stack, and the job branch's
   // cache manager.
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/job/row/script.js', 'spirit/element/panel/script.js',
     'spirit/element/search/job/detail/script.js']

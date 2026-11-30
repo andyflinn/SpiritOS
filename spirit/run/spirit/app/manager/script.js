@@ -2,8 +2,8 @@
 require('../../script.js');
 
 // spirit/run/spirit/app/manager/script.js
-// THE app FAMILY'S CORE MODULE (goal/G43.2). Andy, box: "we build a skeleton core-api-family, not a separate server,
-// precisely the OLD way, the new family is called "app"", and "it provides a probabilitySearch, over the list of it's
+// THE app BRANCH'S CORE MODULE (goal/G43.2). Andy, box: "we build a skeleton core-api-branch, not a separate server,
+// precisely the OLD way, the new branch is called "app"", and "it provides a probabilitySearch, over the list of it's
 // "plugin" modules". Its contract and its test: ./test/app.md and ./test/app.js.
 //
 //   createApp({ rootDir, jobs }) -> { search(body), active(body), label(body), icon(body) }
@@ -38,7 +38,7 @@ const ROOM = limits.PLAINTEXT_MAX - Buffer.byteLength(JSON.stringify({ ok: true,
 // file stands at <appFolder>/manifest.json"), the old <name>.json no more (goal/G49.38).
 function isManifest(p) { const parts = String(p).split('/'); return parts.length > 1 && parts[parts.length - 1] === 'manifest.json'; }
 
-// goal/G43.6, Andy, box: "spirit.app also holds the family's verb, search, so no app may take the name of a verb."
+// goal/G43.6, Andy, box: "spirit.app also holds the branch's verb, search, so no app may take the name of a verb."
 // The branch's interface through spirit.requireScript (goal/G43.32; since goal/G49.20 spirit/app/script.js, a branch of the new
 // shape): in node placed at once at its folder's own name, spirit.required.spirit.app, the verbs read from there; the binding it
 // also starts asks this node, which this file needs nothing of.

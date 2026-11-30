@@ -52,7 +52,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   ];
 
   // ITS TABLES ASK FOR THEMSELVES (goal/G43.24; Andy: "every element that accesses ANY api must require them themselves"):
-  // each table's list is a probabilitySearch that asks agent.<table> through the spirit object, the agent's own family
+  // each table's list is a probabilitySearch that asks agent.<table> through the spirit object, the agent's own branch
   // bound by spirit.requireScript by its script.js path. So the app hands its tables no api: their box and its detail pane.
 
   function create(container) {
@@ -95,7 +95,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       // WHO PAINTS, LISTENS (goal/G41.31; Andy: "any tab that hears (by listening) of it's own rows deletion will close itself."): the
       // tab follows its row where the stream writes it, its header as the label changes, closed when the row goes.
       function follow(spec, name) {
-        // Asked of the agent family's cache, which alone names its addresses: its table's branch, watch(id, fn)
+        // Asked of the agent branch's cache, which alone names its addresses: its table's branch, watch(id, fn)
         // (spirit/app/agent/client/script.js).
         var B = (keptRows('spirit/app/agent/script.js') || {})[spec.table];
         if (!B) return function () {};

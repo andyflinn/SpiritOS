@@ -1,6 +1,6 @@
 # app: the apps this node has
 
-The `app` namespace is a core family (goal/G43.2). It holds the apps that follow the one
+The `app` namespace is a core branch (goal/G43.2). It holds the apps that follow the one
 description, each a folder here with its own `manifest.json`. Local (`wire: false`).
 
 Described to agents: its verbs, app.search, app.active, app.label and app.icon.

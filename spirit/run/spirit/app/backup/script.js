@@ -1,8 +1,8 @@
 'use strict';
 // spirit/run/spirit/app/backup/script.js: the backup app's interface (goal/G49.31: a cgi app, its one verb run)
 // THE backup SERVER'S INTERFACE (goal/G32.3): every verb it serves, each argument with its rule (spirit.js's
-// standard, '?' optional). The node answers this text to api {family} without the server hearing of it, and maps it
-// to its name: it names no family of its own. The rules are written by hand from the handler in cgi/script.js, not from
+// standard, '?' optional). The node answers this text to api {branch} without the server hearing of it, and maps it
+// to its name: it names no branch of its own. The rules are written by hand from the handler in cgi/script.js, not from
 // the request shapes: an argument a handler cannot do without is required, and each carries the tightest rule every
 // value the handler takes still passes. The server checks everything again. A verb added to the server is added here,
 // in the same commit.

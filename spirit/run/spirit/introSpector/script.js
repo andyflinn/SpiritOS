@@ -1,15 +1,15 @@
 'use strict';
 
 // spirit/run/spirit/introSpector/script.js
-// ONE FAMILY FOLDER, READ AND WRITTEN BY ITS OWNER (goal/G10.5, made FS alone by goal/G30.4).
+// ONE BRANCH FOLDER, READ AND WRITTEN BY ITS OWNER (goal/G10.5, made FS alone by goal/G30.4).
 //
-//   A family folder holds AGENTS.md and one description file per verb (<verb>.json), and whatever its consumers
-//   place there (verb.design.md, README.md), and the family's script.js, which spirit.js reads
+//   A branch folder holds AGENTS.md and one description file per verb (<verb>.json), and whatever its consumers
+//   place there (verb.design.md, README.md), and the branch's script.js, which spirit.js reads
 //   (some hold more code beside it: desk's cacheRules.js, a test/ folder). Where it sits: an app of
-//   spirit/app/<name>/ has it at its top (appServer.withAgents, goal/G43.27), a node family's is spirit/<family>/
+//   spirit/app/<name>/ has it at its top (appServer.withAgents, goal/G43.27), a node branch's is spirit/<branch>/
 //   (asked by that path alone).
 //
-//   family(folder) answers the folder's FS verbs, FS.<name> with the kernel's fs names and a search, scoped to the
+//   branch(folder) answers the folder's FS verbs, FS.<name> with the kernel's fs names and a search, scoped to the
 //   folder. The AGENTS verbs that stood here (AGENTS, AGENTS.introspect, AGENTS.<verb>) are gone: an agent reads
 //   AGENTS.md and the verb files through FS (Andy, 2026-10-20: "cannot the agent simply use FS to retrieve the
 //   AGENTS.md file of the verb.json files?"). The verb file is still the allow mark: a verb without one is not offered.
@@ -28,7 +28,7 @@ const createProbabilityBucket = spirit.requireScript('spirit/listLimiter/script.
 const probabilityStringObjectMatch = spirit.requireScript('spirit/search/object/script.js').probabilityStringObjectMatch;
 
 const AGENTS_FILE = 'AGENTS.md';
-// A verb name as the server takes it, without the family's own uppercase.
+// A verb name as the server takes it, without the branch's own uppercase.
 const STEM_RE = /^[a-z_][A-Za-z0-9_.-]{0,63}$/;
 
 function isPlain(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
@@ -64,18 +64,18 @@ function readFolder(dir, declared, manifest) {
   return out;
 }
 
-// THE FAMILY OF ONE FOLDER, in the declaration form {request, reply, handler}.
+// THE BRANCH OF ONE FOLDER, in the declaration form {request, reply, handler}.
 // opts: { declared: [stem...], manifest, prefix }
 //   prefix        '' on a process server, the namespace and a dot on the node ('fs.', 'contact.', server/node.js): it goes before
-//                 every verb name the family answers and lists
+//                 every verb name the branch answers and lists
 // Answers { verbs: {name: declaration}, stale: [fileName] }: the FS verbs
 // (fsVerbs, below) on every folder, AGENTS.md or not.
-// ── FS: THE FAMILY FOLDER, TO ITS OWNER (goal/G30.4) ─────────────────────
+// ── FS: THE BRANCH FOLDER, TO ITS OWNER (goal/G30.4) ─────────────────────
 //
 //   Andy, 2026-10-20: "introSpector will ALWAYS supply the following owner-VERB: FS: it will be a spirit.fs object,
 //   scoped to the introSpectors folder", "it will allow any introSpector consumer to place it's on remarks into that
-//   folder, for example verb.design.md, README.md for the family", "the exact names that the kernel has in the fs
-//   section, scoped to the family folder in the same way that the kernel equivalents are scoped to spirit/run/", and
+//   folder, for example verb.design.md, README.md for the branch", "the exact names that the kernel has in the fs
+//   section, scoped to the branch folder in the same way that the kernel equivalents are scoped to spirit/run/", and
 //   on listing, "then put a search in there."
 //
 // One owner verb, multiplexed as AGENTS was: FS.<name>, with the kernel's own names. A path is inside the folder or
@@ -83,19 +83,19 @@ function readFolder(dir, declared, manifest) {
 // for a folder under spirit/run.
 // A CORE FILE IS NOT WRITTEN (goal/G43.23, item 1; Andy, goal/G30.21, quoted in fileSystem.js: "only "core" files are
 // write-protected"): FS.saveFile, FS.saveJsonValue and FS.deleteFile ask fileSystem.fileWritable, the kernel's own gate,
-// for every path under spirit/run, and refuse what it refuses. On the node a family folder is spirit/<family>/, core
-// every file, so <ns>.FS.saveFile cannot overwrite spirit/<ns>/script.js; a process server's family folder takes its
+// for every path under spirit/run, and refuse what it refuses. On the node a branch folder is spirit/<branch>/, core
+// every file, so <ns>.FS.saveFile cannot overwrite spirit/<ns>/script.js; a process server's branch folder takes its
 // non-core files.
 function fsVerbs(dir, prefix) {
   const root = path.resolve(String(dir || ''));
   function inside(p) {
     const rel = String(p == null ? '' : p);
-    if (!rel || path.isAbsolute(rel)) throw refusal('bad-request', { why: 'a path inside the family folder' });
+    if (!rel || path.isAbsolute(rel)) throw refusal('bad-request', { why: 'a path inside the branch folder' });
     // A NUL IS NO PART OF A FILE NAME (goal/G41.30; the red: a NUL in the path made FS.saveFile throw, a handler failed):
     // refused here, the one gate of every FS verb.
     if (rel.indexOf('\0') !== -1) throw refusal('bad-request', { why: 'a path holds no NUL' });
     const full = path.resolve(root, rel);
-    if (full.indexOf(root + path.sep) !== 0) throw refusal('bad-request', { why: 'nothing above the family folder' });
+    if (full.indexOf(root + path.sep) !== 0) throw refusal('bad-request', { why: 'nothing above the branch folder' });
     return full;
   }
   function read(full) { try { return fs.readFileSync(full, 'utf8'); } catch (e) { return null; } }
@@ -164,7 +164,7 @@ function fsVerbs(dir, prefix) {
   return v;
 }
 
-function family(dir, opts) {
+function branch(dir, opts) {
   const o = opts || {};
   const prefix = String(o.prefix || '');
   // FS IS ALL THERE IS (goal/G30.4): the AGENTS verbs went (Andy, 2026-10-20: "cannot the agent simply use FS to
@@ -176,7 +176,7 @@ function family(dir, opts) {
 }
 // THE NODE'S ONE USE (goal/G43.20; Andy: "those owner only FS verbs are no longer needed, because not the api ID spirit.fs
 // or spirit.api.desk ARE the path to all those files"): no branch of the node carries the FS set, so the node and its app
-// servers ask only for the verb files of a folder that name no declared verb. family() above stays the relay's, whose
+// servers ask only for the verb files of a folder that name no declared verb. branch() above stays the relay's, whose
 // spirit/relay/ folder has no spirit.fs to be reached by.
 function stale(dir, declared) { return readFolder(dir, declared || [], '').stale; }
 
@@ -185,4 +185,4 @@ function stale(dir, declared) { return readFolder(dir, declared || [], '').stale
 // the node's mount (goal/G30.4; Andy, 2026-10-20: "it does NOT belong in introSpector. a namespace container is not
 // known by the namespace.").
 
-module.exports = { family: family, stale: stale, AGENTS_FILE: AGENTS_FILE };
+module.exports = { branch: branch, stale: stale, AGENTS_FILE: AGENTS_FILE };

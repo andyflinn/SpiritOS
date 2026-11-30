@@ -1,14 +1,14 @@
 'use strict';
 // spirit/run/spirit/element/monitor/job/cpu/script.js
 // CPU, A VALUE TILE OF THE NODE'S SPIRIT JOB (goal/G47.1, the box, the monitor tiles: "spirit/element/monitor/job/: six
-// variants of the value tile ... Each requires the jobs family's interface and fills itself from the stats the node's spirit
+// variants of the value tile ... Each requires the jobs branch's interface and fills itself from the stats the node's spirit
 // job publishes."). Its contract and its test: ./test/script.md and ./test/cpu.js.
 //
 //   spirit.required.spirit.element.monitor.job.cpu.create(container, { mode }) -> { destroy() }
 //     mode   handed on to the value tile (../../value/script.js): tile, the default
 //
 // Its value: the share of a CPU the node used (stats.cpu.percent), one decimal and a percent sign. Until the first reading, a dash. It watches the one row it reads, the spirit job of the
-// page's node in the jobs family's cache, and writes its value on every change of that row.
+// page's node in the jobs branch's cache, and writes its value on every change of that row.
 // THE INTERFACE IT READS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1): a require made while this file runs is part of its tree.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/job/script.js', 'spirit/element/monitor/value/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {

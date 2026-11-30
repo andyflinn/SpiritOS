@@ -19,7 +19,7 @@
 //                         opts.none, words: with no relay to offer the form stays, says them where its messages go, and asks
 //                         nothing (Join: Andy, "leave the form, and print that message at the bottom right of the form");
 //                         opts.reload() (Promise, after a face is confirmed). It follows each relay's row in the
-//                         contact family's cache, reading nothing, and redraws if the ones it offers changed (goal/G41.32).
+//                         contact branch's cache, reading nothing, and redraws if the ones it offers changed (goal/G41.32).
 // A ROWFORM (goal/G41.27; Andy: "faceForm:\n\n[❓] [Relay▾][Face-name-input][Ask-button]"): the title above the bubble,
 // then ❓, the relay dropdown and the face name in its span, Ask its button; what this node holds and the relay's answer
 // below it.
@@ -118,7 +118,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     draw(was ? was.value : '', typed && typed.value ? typed.value : null);
     if (box._spFaceBound) return;
     box._spFaceBound = true;
-    // THE ONE TABLE (goal/G40.11) IS THE CONTACT FAMILY'S CACHE (goal/G41.28): a relay's row carries what this form reads
+    // THE ONE TABLE (goal/G40.11) IS THE CONTACT BRANCH'S CACHE (goal/G41.28): a relay's row carries what this form reads
     // (goal/G41.32), so a seat or a star changing anywhere is followed with no read, and the form redraws only when the
     // relays it offers changed, keeping what is picked and typed. It lets go once its box has left the page.
     function shown() {

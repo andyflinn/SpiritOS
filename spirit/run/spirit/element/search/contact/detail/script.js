@@ -394,7 +394,7 @@ return cdPage;
 //
 // WHO PAINTS, LISTENS (Andy: "every row's data, wherever it's visible OR invisible must update instantly, and when visible,
 // paint immediately."; "BEING INVISIBLE doesn't change a elements fucking duty to listen to fucking changes"): what it shows it
-// reads once, when it is drawn; after that its row from the contact family's cache, and its report from the relay event. Each
+// reads once, when it is drawn; after that its row from the contact branch's cache, and its report from the relay event. Each
 // panel holds its own state, so two never collide. It stops when destroyed.
 //
 // One relay of the contacts, as its own panel, opened over the list that
@@ -1678,7 +1678,7 @@ function ndMountForms(body) {
 }
 
 // NOTHING REPAINTS THIS SCREEN except ndRender: on a press, when ndLoad
-// lands, when its row changes in the contact family's cache (ndHearRow)
+// lands, when its row changes in the contact branch's cache (ndHearRow)
 // and when the relay's report arrives on the stream (mount). There is no
 // timer: the two-second poll that stood here is gone.
 
@@ -1813,7 +1813,7 @@ var ndPage = ({
     // relay's report, the invites in it, arrives on the stream as a status
     // event; FILTERED TO THIS RELAY by its url, it replaces the badge's
     // report whole and repaints, with no further read.
-    // ITS ROW, FROM THE ONE TABLE (goal/G40.11), THE CONTACT FAMILY'S CACHE (goal/G41.28): painted as it changes, with no
+    // ITS ROW, FROM THE ONE TABLE (goal/G40.11), THE CONTACT BRANCH'S CACHE (goal/G41.28): painted as it changes, with no
     // further read (goal/G41.32). Another relay's row is kept for the removal rule, and paints nothing. Its presence is
     // the dot's, so presence alone repaints nothing. The two forms in it watch the same rows themselves.
     ndStops.push(Promise.resolve(keepAnswer('spirit/contact/script.js')).then(function () {
@@ -2049,7 +2049,7 @@ function ndTypeFields(scope) {
     }
     // IT KNOWS THE CONTACT'S TYPE (goal/G43.32; Andy: "the contact list already knows the difference between contact types. so
     // should the detail panel."): a relay's details are drawn by cdRelay, above; a person's are this panel. options.relay
-    // says so, else the contact family's cache, as the list has the row.
+    // says so, else the contact branch's cache, as the list has the row.
     var C = contacts();
     var held = C && typeof C.contact === 'function' ? C.contact(o.key) : null;
     var relay = o.relay === true || (o.relay !== false && !!held && held.relay === true);

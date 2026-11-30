@@ -93,12 +93,12 @@ function answer(servers, ask, caller) {
       return { status: 200, body: kept };
     });
   }
-  // A FAMILY'S INTERFACE (goal/G32.3, the approved api {family}): the text of its script.js, for a member holding a grant
-  // in that family, the family whole or one of its verbs; any other family is refused as its verbs would be.
+  // A BRANCH'S INTERFACE (goal/G32.3, the approved api {branch}): the text of its script.js, for a member holding a grant
+  // in that branch, the branch whole or one of its verbs; any other branch is refused as its verbs would be.
   if (ask && typeof ask === 'object' && !Array.isArray(ask) && Object.keys(ask).length === 1 && ask.api && typeof ask.api === 'object') {
     const fam = String(ask.api.branch || '');
     const held = paths.some(function (p) { return p === fam || p.indexOf(fam + '.') === 0; });
-    if (!fam || !held) return Promise.resolve(refusal('not-granted', 'no grant in the family ' + fam + ' is held by this key'));
+    if (!fam || !held) return Promise.resolve(refusal('not-granted', 'no grant in the branch ' + fam + ' is held by this key'));
     return Promise.resolve(servers.ask({ api: { branch: fam } }, who));
   }
   // A call runs only when its app or its exact app.verb is granted; a

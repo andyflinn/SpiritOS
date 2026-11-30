@@ -7,7 +7,7 @@
 //   spirit.required.spirit.element.search.app.serverDEBUG.create(host, { key }) -> { destroy() }
 //
 // The state is the server's job's, data.debug, as the node streams it (appServer.js puts it there on every change), read from
-// the jobs family's cache; a press asks the server's DEBUG {on}, and the job's next change redraws it.
+// the jobs branch's cache; a press asks the server's DEBUG {on}, and the job's next change redraws it.
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js','spirit/app/script.js','spirit/job/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });

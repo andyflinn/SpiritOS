@@ -3,7 +3,7 @@
 // spirit/run/spirit/eventEngine/script.js
 // THE NODE'S ONE DISPATCHER OF EVENTS (goal/G40.6). Andy, 2026-10-25: "two verbs on events - publish - subscribe", and
 // "from now on. ONE path for everybody to publish events. decision. and don't come later and say that i never said
-// that." /api/events was a door outside any api; it is this family now, owner only on the node's loopback table, like fs.
+// that." /api/events was a door outside any api; it is this branch now, owner only on the node's loopback table, like fs.
 //
 // The sources feed it, the subscribers subscribe:
 //   sources       the jobs (every job created, changed or deleted, a server's published object among them), what a
@@ -93,7 +93,7 @@ function createEvents(o) {
     };
 
     write('snapshot', { jobs: o.jobs.listJobs() });
-    // THE NODE'S OWN JOBS, EACH KIND OF NEWS ONCE (goal/G43.20): a job of one family carries one kind of news per event, so
+    // THE NODE'S OWN JOBS, EACH KIND OF NEWS ONCE (goal/G43.20): a job of one branch carries one kind of news per event, so
     // right after the snapshot the newest news of every kind comes as its own job-updated, as a page that was there heard it.
     o.jobs.listJobs().filter(function (j) { return j.kind === 'permanent' && j.id !== 'spirit.fs'; }).forEach(function (j) {
       (typeof o.jobs.newsOf === 'function' ? o.jobs.newsOf(j) : [j]).forEach(function (one) { write('job-updated', one); });

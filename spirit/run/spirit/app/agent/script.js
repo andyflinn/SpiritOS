@@ -1,6 +1,6 @@
 'use strict';
-// spirit/run/spirit/app/agent/script.js: the agent server's family interface. An app of spirit/app/ has it at its top, as a
-// family of spirit/<family>/ does (goal/G43.27), where the node's branchDir, appServer's withAgents and every caller, by this path,
+// spirit/run/spirit/app/agent/script.js: the agent server's branch interface. An app of spirit/app/ has it at its top, as a
+// branch of spirit/<branch>/ does (goal/G43.27), where the node's branchDir, appServer's withAgents and every caller, by this path,
 // find it.
 // THE agent SERVER'S INTERFACE (goal/G41.1): every verb it serves, each argument with its rule (spirit.js's standard).
 // A verb added to the server is added here, in the same commit. DEBUG is appServer's, not listed here.
@@ -24,7 +24,7 @@ module.exports = {
     // A search may name one of the table's fields, narrowed to the rows holding it (goal/G41.21: providerId above).
     // No grant verb since goal/G41.21 (box v17: "agent.grant is removed altogether").
     // appServer's streamPublisher (spirit/server/app/script.js), as desk's: the caller's key subscribes to agent's rows, sent to its
-    // family of that name from its position (run, since); unsubscribe stops it. Who may is the node's grant. Declared here
+    // branch of that name from its position (run, since); unsubscribe stops it. Who may is the node's grant. Declared here
     // for now (Andy, goal/G43.32: "for now, it needs to declare them in api.js", for agent as a client or a server; "later
     // they'll move into appServer.js, as auto-verbs for appServers ... oos for now.").
     subscribe: { branch: 'spirit/type/string/word/script.js', run: 'spirit/type/string/word/script.js?', since: 'spirit/type/number/integer/script.js?' },

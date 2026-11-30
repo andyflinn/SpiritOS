@@ -22,7 +22,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // search (spirit/element/search/contact/script.js) in pane face, every name a contactLabel.
 //
 // THREE PANES (the objects pane on the right is empty until file transfer, goal/G4.12):
-//   LEFT, the contacts (G4.10, goal/G29.9): every contact the contact family's cache keeps, less this node and every
+//   LEFT, the contacts (G4.10, goal/G29.9): every contact the contact branch's cache keeps, less this node and every
 //   blocked one (Andy: "a blocked contact should not be offered to the chatter user at all."); ⌛ while a contact has
 //   unanswered lines, never the number in the pane ("use ICON:WAITING": a dot read as presence); a click opens that
 //   chat, and its first line goes line.write {to}.
@@ -82,7 +82,7 @@ var chInterfaces = window.spirit && typeof window.spirit.requireScript === 'func
 
 // THE LINES ARE THE chat BRANCH'S CACHE (goal/G41.28; Andy: "anything not using the new spiritData.js and it's
 // buddies clientCacheManager.js must do so in this item. no exceptions."): every line a read, a search or a send brings is
-// kept by the family's cache manager (spirit.required.spirit.data['spirit.app.chat'].data.keep), and every line the server publishes too; the window places
+// kept by the branch's cache manager (spirit.required.spirit.data['spirit.app.chat'].data.keep), and every line the server publishes too; the window places
 // a line of the open chat from there (its watch), and an arrival (its published) is read, made current and scrolled to.
 // chLines holds the window's own elements, each with the line it paints.
 function chData() { return (window.spirit && keptRows('spirit/app/chat/script.js')) || null; }
@@ -108,7 +108,7 @@ function chSay(text) {
 // (the label element names them); the record only decides the mark.
 //
 // ONE PANE, THE CONTACTS (goal/G29.9, goal/G41.28): the contact search in pane face, a view of the contacts the contact
-// family's cache keeps (Andy, Q25: "WHY wouldn't chatter use the the contacts in spirit.data?"), less this node and every
+// branch's cache keeps (Andy, Q25: "WHY wouldn't chatter use the the contacts in spirit.data?"), less this node and every
 // blocked contact, by one hidden filter ("Why can't chatter insert a hidden filter when it draws contacts?"); a new chat
 // starts from any of them.
 var CH_OFFERED = { name: 'offered', when: function () { return false; },
@@ -356,7 +356,7 @@ function chSend() {
   });
 }
 
-// A LINE THE SERVER PUBLISHED, once the family's cache keeps it (spirit.required.spirit.data['spirit.app.chat'].data.published): every kept line, written or
+// A LINE THE SERVER PUBLISHED, once the branch's cache keeps it (spirit.required.spirit.data['spirit.app.chat'].data.published): every kept line, written or
 // received. The window has placed it already (its watch); another chat's line marks the peer list again only, and a new
 // line of the open chat is read, made current and scrolled to.
 function chArrived(peer, l, fresh) {
@@ -685,7 +685,7 @@ function chMount(container) {
     });
 
     // PRESENCE, as Contacts shows it (goal/G4.10: "same green and white dots i see in contacts"): the peers pane is the one
-    // contact list (goal/G43.32), whose rows paint each contact's dot from the contact family's cache themselves.
+    // contact list (goal/G43.32), whose rows paint each contact's dot from the contact branch's cache themselves.
 
     // The lines as the chat branch's cache keeps them: placed in the open chat as they change, an arrival read.
     Promise.resolve(keepAnswer('spirit/app/chat/script.js')).then(function () {

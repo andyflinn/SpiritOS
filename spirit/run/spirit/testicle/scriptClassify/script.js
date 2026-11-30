@@ -227,8 +227,8 @@ async function loadOnPage(rel) {
 }
 
 // THE CLASS FROM THE TWO ANSWERS, or why there is none.
-// THE NODE REFUSING, NOT THE SCRIPT CRASHING: a page that ran the script and was refused a family's interface because that
-// family's server is off on the scratch node (testicle's own, which must stay off there) has loaded it.
+// THE NODE REFUSING, NOT THE SCRIPT CRASHING: a page that ran the script and was refused a branch's interface because that
+// branch's server is off on the scratch node (testicle's own, which must stay off there) has loaded it.
 // A branch is named by its path in dots since goal/G49.19 (spirit.app.testicle), so the name takes dots.
 const REFUSED_BY_NODE = /^(?:Uncaught \(in promise\) )?(?:Error: )?no interface for the branch [\w.]+$/;
 function classOf(node, page) {

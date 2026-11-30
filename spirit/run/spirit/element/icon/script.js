@@ -43,8 +43,8 @@
       pen = c && typeof c.getContext === 'function' ? c.getContext('2d') : null;
       if (!pen) return 1;
       var body = doc.body || doc.documentElement;
-      var family = body && typeof getComputedStyle === 'function' ? getComputedStyle(body).fontFamily : '';
-      font = REF + 'px ' + (family || 'sans-serif');
+      var face = body && typeof getComputedStyle === 'function' ? getComputedStyle(body).fontFamily : '';
+      font = REF + 'px ' + (face || 'sans-serif');
     }
     pen.font = font;
     var w = pen.measureText(glyph).width;

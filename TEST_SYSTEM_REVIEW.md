@@ -7,7 +7,7 @@ The test system gives fast feedback on the file you touched, not near-real-time 
 2.  By default nothing runs by itself. testicle starts in interactive mode, and its red list counts only test rows, so "no reds" can mean "nothing ran".
 3.  Without a live node the reporter fails tests that passed. A rejected report becomes a crash charged to whatever test is running. Three tests that all return true print ✅ ✅ ❌ with no node.
 4.  Some reds don't point at their cause. The title rule itself is sound: with the key (script, suite, title) and grep, a red lands on the exact test code and the script it judged. Three things break it today. Two tests loop over items inside one test.run: search-child-browser.js:335 without test.forScript, and job.js:624 over every app server (both accepted as bugs, 2026-11-18). Suite output is thrown away. And crash, hang and false print the same ❌.
-On coverage, three security paths have no test that would go red on a regression: the fs family is never grantable, the relay's signature checks, and ../ traversal in the file gates. The job.create path that regressed on 2026-11-10 had no test then and has one now.
+On coverage, three security paths have no test that would go red on a regression: the fs branch is never grantable, the relay's signature checks, and ../ traversal in the file gates. The job.create path that regressed on 2026-11-10 had no test then and has one now.
 Strategy
 The queue design is sound: flags work as an idempotent queue, both file hashes are captured when a run starts, a kill keeps results already reported, and general tests take many scripts in one process. What it selects and when it runs is where real-time coverage is lost. Paths are under spirit/run/spirit/.
 Severity
@@ -41,7 +41,7 @@ Medium
 One node and one Chrome serve every suite with no reset between them, so a result can depend on suite order. The profile sweeper deletes Chrome profiles over 1 hour old while a job may run 120 minutes.
 test/headLessChrome.js:194-208, :387-396
 Medium
-Results are not tied to a run: any owner-side caller can post testicle.set or suite.success(true). Peers are refused by default, but a grant of the whole testicle family would let a peer forge greens or keep the runner busy.
+Results are not tied to a run: any owner-side caller can post testicle.set or suite.success(true). Peers are refused by default, but a grant of the whole testicle branch would let a peer forge greens or keep the runner busy.
 testicle.js:1055-1078, :1128; apiDoor.js:126-136
 On the one-string rule. The title is the grep key: an agent greps the suite for it and lands on exactly the test code that went red (Andy, 2026-11-18). That works, and it also buys stable keys and a flip history that never churns on message text. What grep cannot return is runtime state: which item in a loop failed, the value seen, and whether the body returned false, crashed or hung. Two reds from the run show it: "each app server's door.sock" in job.js greps to a loop over apps, not the app; "the list scrolls" in search-child-browser greps to a loop over searches, not contact. A third, "a scratch node comes up", greps to code that was not the cause at all (the reporter was). The reporter already knows crash versus false (settle(..., { crash: true })), so reporting that flag costs no string. With suite output discarded (stdio: 'ignore', testicle.js:364), the rest takes a re-run with --test <title> and hand instrumentation.
 Coverage
@@ -89,7 +89,7 @@ test/faceHome.js:243-246, test/apiDoor.js:53-54
 contact.faceable never grantable
 No test
 apiAuth.js:174
-fs family never grantable
+fs branch never grantable
 No test
 apiAuth.js:171
 Origin check on face POSTs
@@ -135,6 +135,6 @@ Ranked by how much coverage each buys for its cost. The first three are small ch
 6.  Let a failed classifier block less. When the classifier itself cannot start (no node, no Chrome), mark the tool as down and still run the node-only own tests, instead of failing every script at 0.8.
 7.  Have one command that runs everything and returns an exit code. Fix or remove npm test, have testModule.js filter by class without testicle's database, and run that in CI on push. testicle stays the live view; CI catches what interactive mode skips.
 8.  Fix the test bugs found by running: wait for door.sock in job.js; drop the history checks against 2fb29140; fix the upward walk for a module named like its folder; fail a suite that crashes at load.
-9.  Smaller: clear severity on a pass instead of keeping the maximum; reset or isolate the shared node between suites, or record suite order with each result; keep Chrome profiles as long as the job limit; grant peers only testicle.red, never the whole family.
+9.  Smaller: clear severity on a pass instead of keeping the maximum; reset or isolate the shared node between suites, or record suite order with each result; keep Chrome profiles as long as the job limit; grant peers only testicle.red, never the whole branch.
 How this was checked
 Three reviewers worked in parallel on a read-only checkout of master d9ccc7fe: one read testicle, the reporter and test selection; one mapped coverage and read test bodies; one ran 43 suites (79 runs, about 40 minutes) with no node, and again in a fresh clone with a node started as DESK.md says and testicle switched on. Nothing in the repository was changed. The key lines above (interactive default, selection, discarded output, the reporter's rejection handler, npm test, the missing fs-grant test, the peerPost test count) were re-read before writing. Shares by kind of assertion are estimates from a heuristic plus 50 bodies read by hand.

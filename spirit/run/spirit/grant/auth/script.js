@@ -7,15 +7,15 @@ require('../../script.js');
 //   Andy: "apiAuth will enforce an active consent scheme: denial is the absence of authorization. only
 //   authorization is stored", "it will know absolutely nothing about faces, or apps, or grantFace, it will only
 //   only now how to grant peerPost() access to an api-tree, based on a lookup table that matches caller ID's with
-//   paths in the api tree", and on the verbs (their own node family, auth, since goal/G30.6: "move auth stuff into
-//   its own node family."), "approved
+//   paths in the api tree", and on the verbs (their own node branch, auth, since goal/G30.6: "move auth stuff into
+//   its own node branch."), "approved
 //   with dropping label out of grant.input", "please fix the api, to be consistent with your practices in terms of
 //   precise answer shapes." Since goal/G49.21 its verbs are the spirit.grant, spirit.bundle and spirit.bundle.entry branches' (goal/G49.39).
 //
 // The rows are nodeStore's (node.db: grants, bundle and branch; a grant's label is his contacts' name for its key).
 // A record is { key, label, path }; a path is 'app' or 'app.verb', matched exactly. Every verb answers an object or a refusal { refusal: code }; server.js turns the
-// refusal into { ok: false, code, error } with the catalogue's status. The auth family sits in the flat table as every
-// node family does: the owner calls it on loopback, a peer only through a grant (apiDoor).
+// refusal into { ok: false, code, error } with the catalogue's status. The auth branch sits in the flat table as every
+// node branch does: the owner calls it on loopback, a peer only through a grant (apiDoor).
 
 const fs = require('fs');
 const path = require('path');

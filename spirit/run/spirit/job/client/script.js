@@ -1,6 +1,6 @@
 'use strict';
 // spirit/run/spirit/job/client/script.js
-// WHAT A CLIENT KNOWS OF A NODE'S JOBS, IN THE jobs FAMILY'S OWN FOLDER (goal/G41.28). Andy: "anything not using the new
+// WHAT A CLIENT KNOWS OF A NODE'S JOBS, IN THE jobs BRANCH'S OWN FOLDER (goal/G41.28). Andy: "anything not using the new
 // spiritData.js and it's buddies clientCacheManager.js must do so in this item. no exceptions." A page loads it through
 // its branch script (spirit/job/script.js), the one file that requires it; it keeps the node's jobs in that page's spirit.required.spirit.data, under the node that served them.
 //
@@ -13,7 +13,7 @@
 //            node's other jobs (spirit, spirit.contact) their data, each time it changes. Nothing is asked of the node.
 // Every job the node's stream hands over is kept as it came, and one the stream deletes goes; a connect hands the whole
 // set again (spirit.required.spirit.data forgets on a snapshot). It asks nothing.
-(function family(given, out) {
+(function client(given, out) {
   // WHAT IT PUTS OUT, ITS READS (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client, where the loader puts the
   // branch's client/script.js by its path"): the object is put out as the file runs, so
   // the loader places it, and filled with what the store made once it has come back.
@@ -32,7 +32,7 @@
   // again with it once it has loaded.
   // THE DATA SET IT FILES INTO, REQUIRED BY ITSELF (goal/G47.1, box v182: "It is loaded by that path with spirit.requireScript,
   // data.js exactly as api.js"): on a page that has not loaded spirit/client/script.js yet, this file loads it and runs again.
-  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }
+  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
   D.makeStore(OUT, 'spirit.job', function (HOME) {
     D.addTranslator({
       onJob: function (job) {

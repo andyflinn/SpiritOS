@@ -1,5 +1,5 @@
 'use strict';
-// spirit/run/spirit/app/icons/script.js: the icons family's interface, at the top of the app folder (goal/G43.19, Q5), where the
+// spirit/run/spirit/app/icons/script.js: the icons branch's interface, at the top of the app folder (goal/G43.19, Q5), where the
 // node and a page ask it by this path. Every verb icons/engine/script.js serves, each argument with its rule (spirit.js's
 // standard); a verb added there is added here, in the same commit. DEBUG is appServer's, not listed here.
 // ITS COMPANION client/script.js, REQUIRED HERE AND NOWHERE ELSE (goal/G47.1; Andy's rule: "every api.js requires it's companion

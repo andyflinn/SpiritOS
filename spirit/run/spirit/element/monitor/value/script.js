@@ -2,7 +2,7 @@
 // spirit/run/spirit/element/monitor/value/script.js
 // A VALUE TILE (goal/G47.1, the box, the monitor tiles: "spirit/element/monitor/value/script.js: a value tile, mounted with an icon, a
 // label, a value and a mode; its value can be set again later. The mode defaults to tile; row comes later."). The tile the spirit monitor drew six times, taken out, so each
-// figure is an element of its own (./job/*.js) and later families' tiles take the same shape. Its contract and its test:
+// figure is an element of its own (./job/*.js) and later branches' tiles take the same shape. Its contract and its test:
 // ./test/script.md and ./test/value.js.
 //
 //   spirit.required.spirit.element.monitor.value.create(container, { icon, label, value, mode }) -> { set(value), destroy() }

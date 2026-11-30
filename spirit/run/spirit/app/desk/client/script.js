@@ -4,7 +4,7 @@
 // clientCacheManager.js must work in both browser and an appServer that subscribes? and deskClient can get it form its own
 // disc?"). Two halves: the cache rules, ./cacheRules/script.js (a node's alone), and the translator. A page loads it from the node that served it (spirit.requireScript); a subscribing appServer
 // requires it from its own run root, takes cache from module.exports, and runs the translator into its spirit.required.spirit.data.
-// It is read by peers through the family's FS verbs like anything in this folder: rules, never secrets.
+// It is read by peers through the branch's FS verbs like anything in this folder: rules, never secrets.
 //
 // THE DESK'S TRANSLATOR (goal/G33.3, goal/G33.4): what the desk's stream means for spirit.required.spirit.data (spirit/client/script.js),
 // in the page and in node alike. Andy: a desk client keeps what it learned of the current goal "like face-apps do", in
@@ -22,7 +22,7 @@
 // One row each (goal/G33.4): an item's List row, or one side row (a chat line, the box, a check); the
 // stream's bundles are appServer's, which hands their rows in one by one (goal/G41.12).
 // Every event ends in set, merge or del; it asks nothing and keeps nothing of its own.
-(function family(given, out) {
+(function client(given, out) {
   // WHAT IT PUTS OUT, ITS READS (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client, where the loader puts the
   // branch's client/script.js by its path"): the object is put out as the file runs, so
   // the loader places it, and filled with what the store made once it has come back.
@@ -44,11 +44,11 @@
   // again with it once it has loaded.
   // THE DATA SET IT FILES INTO, REQUIRED BY ITSELF (goal/G47.1, box v182: "It is loaded by that path with spirit.requireScript,
   // data.js exactly as api.js"): on a page that has not loaded spirit/client/script.js yet, this file loads it and runs again.
-  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }
+  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
   D.makeStore(OUT, 'spirit.app.desk', function (HOME) {
     // THE DESK'S ROWS UNDER THE NODE THAT SERVED THEM (goal/G41.28; Andy, the box: "The RAM-CACHE-is organized BY
-    // SERVER-NODE-ID at it's lowest level. IE: spirit.required.spirit.data.<server-public-key-in-base64url>.<api-family>...."): V is the desk
-    // family's view of one node. A row from the stream is filed under its job's node (fromNode); every read is of the
+    // SERVER-NODE-ID at it's lowest level. IE: spirit.required.spirit.data.<server-public-key-in-base64url>.<api-branch>...."): V is the desk
+    // branch's view of one node. A row from the stream is filed under its job's node (fromNode); every read is of the
     // home node (spirit.required.spirit.data's home(): a page's own node, a process's sender).
     var V = HOME;
 
@@ -64,7 +64,7 @@
     // since box v46 its items' facts alone): it is the current goal from now on, and its items' facts are kept. Their
     // parts come when needed (took). EVERY GOAL IS KEPT (goal/G41.12, box v15: "The cache keeps everything the server
     // sends, every goal, no filtering on the client side"): another goal's rows stay; the cache's limit is the sender's
-    // family's cache rules to keep (above, run by appServer).
+    // branch's cache rules to keep (above, run by appServer).
     function rowOf(o, f) {
       // The current goal is the current row's alone (goal/G49.8, box v4): a goal.whole row keeps its item's facts and names
       // no current goal, so an old goal's rows replayed from a cache never move it.

@@ -1,14 +1,14 @@
 'use strict';
 // spirit/run/spirit/element/search/api/verb/script.js
-// ONE SHELL ELEMENT: the verb dropdown, the verbs of one family of an api tree (goal/G41.5).
+// ONE SHELL ELEMENT: the verb dropdown, the verbs of one branch of an api tree (goal/G41.5).
 //
-//   Andy, 2026-10-27: "the Dropdowns for family and verb MUST be new or updated shell elements for those data types.
-//   including test folders." The family half is the family list (../list/script.js, the app-server selector until
-//   goal/G43.32); this is the verb half, and the family selector (spirit/element/search/api/script.js) holds the two side by side.
+//   Andy, 2026-10-27: "the Dropdowns for branch and verb MUST be new or updated shell elements for those data types.
+//   including test folders." The branch half is the branch list (../list/script.js, the app-server selector until
+//   goal/G43.32); this is the verb half, and the branch selector (spirit/element/search/api/script.js) holds the two side by side.
 //
 // spirit.requireScript('spirit/element/search/script.js')'s answer.api.verb.create(container, options) -> root, the control: root.value is the chosen verb, '' for its first option, All
 // Verbs, every verb (goal/G41.14; Andy: "the apiVerbSelector element MUST offer a (valid) All option at the top, which
-// results in an empty string as value"); a pick fires one bubbling `change`. root.show(tree, server) lists that family's verbs,
+// results in an empty string as value"); a pick fires one bubbling `change`. root.show(tree, server) lists that branch's verbs,
 // apiTreeIndex.verbs, so DEBUG is never offered (Andy: "DEBUG/... are owner only and will never be offered to peerPost
 // clients."); with no server it hides, lists nothing and clears the choice.
 (function () {
@@ -20,8 +20,8 @@
     return a;
   }
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (goal/G41.3; Andy: "lazy-load, is a tree....").
-  // The family list too, the reader of the api tree (../list/script.js, goal/G43.32; it stood in ../script.js, which requires
-  // this file), and with it the node family's cache manager, the keeper of the verbs it draws from (goal/G41.28).
+  // The branch list too, the reader of the api tree (../list/script.js, goal/G43.32; it stood in ../script.js, which requires
+  // this file), and with it the node branch's cache manager, the keeper of the verbs it draws from (goal/G41.28).
   var parts = Promise.all([window.spirit.requireScript ? keepAnswer('spirit/element/search/script.js') : null,
     window.spirit.requireScript ? keepAnswer('spirit/element/search/api/list/script.js') : null,
     window.spirit.requireScript ? keepAnswer('spirit/fuckingGarbage/apiTreeIndex.js') : null,
@@ -35,7 +35,7 @@
   function handleOn(branch, party) {
     var N = nodeReads();
     if (!party) return N.handle(branch);
-    var whole = function () { return (branch === 'apiTree' ? N.families(party) : N.verbs(party)) || {}; };
+    var whole = function () { return (branch === 'apiTree' ? N.branches(party) : N.verbs(party)) || {}; };
     return {
       get path() { return branch === 'apiTree' ? N.treeBranchOf(party) : N.verbsBranchOf(party); },
       rows: function () { var w = whole(); return Object.keys(w).map(function (k) { return Object.assign({ key: k }, w[k]); }); },
@@ -58,10 +58,10 @@
     var server = '';
     var list = { redraw: function () {} };
 
-    // THE VERBS ARE spirit.required.spirit.data's (goal/G41.28; Andy, Q7: "the family, verb and app-server selectors draw from it"): a view of
-    // the verbs the node family's cache manager keeps, the chosen family's alone. ANOTHER PARTY'S TOO (goal/G48.4; Andy:
+    // THE VERBS ARE spirit.required.spirit.data's (goal/G41.28; Andy, Q7: "the branch, verb and app-server selectors draw from it"): a view of
+    // the verbs the node branch's cache manager keeps, the chosen branch's alone. ANOTHER PARTY'S TOO (goal/G48.4; Andy:
     // "fix the introSpector, too", ending the box's deferred exception): its verbs are the apiVerbs branch under that party's
-    // node, kept there by the family list (../list/script.js) that loaded its tree; party is whose, '' this node's own.
+    // node, kept there by the branch list (../list/script.js) that loaded its tree; party is whose, '' this node's own.
     var party = String(options.party || '');
     // A PROBABILITYSEARCH DROPDOWN (the old shell's list search is forbidden on the face, goal/G40.8), made on its party's branch.
     var made = parts.then(makeList);
@@ -71,7 +71,7 @@
         placeholder: options.placeholder || 'All Verbs',
         all: 'All Verbs',
         data: handleOn('apiVerbs', party),
-        filters: [{ name: 'family', when: function () { return false; }, test: function (row) { return row && row.family === server ? 1 : 0; } }],
+        filters: [{ name: 'branch', when: function () { return false; }, test: function (row) { return row && row.branch === server ? 1 : 0; } }],
         columns: [{ field: 'name' }],
         name: function (row) { return row.name; },
         pick: function (row, key) {
@@ -81,7 +81,7 @@
         empty: 'No verb matches.',
       });
     }
-    // party, when given, is whose tree it is now (the family list's root.party); another party's makes the list again, on
+    // party, when given, is whose tree it is now (the branch list's root.party); another party's makes the list again, on
     // that party's branch.
     root.show = function (t, s, p) {
       tree = t || null;

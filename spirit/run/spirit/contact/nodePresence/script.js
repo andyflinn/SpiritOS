@@ -8,7 +8,7 @@ require('../../script.js');
 //
 // A permanent job like spirit.fs and spirit, and for the
 // same reason those are jobs: long-lived node state whose updates the
-// shell already receives. The events family's stream carries it as
+// shell already receives. The events branch's stream carries it as
 // `job-updated` (the /api/events door is gone; server.js), so
 // NO NEW SHELL-FACING CHANNEL EXISTS AT ALL — which is the whole reason
 // for the shape (design/relay/PRESENCE.md §3).

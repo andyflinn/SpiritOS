@@ -83,9 +83,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         title({ file: path.split('/').pop() });
         var mine = {};
         // WHAT IT SAVES, IT LISTENS FOR (goal/G41.27, as the old editor did): the file's row in the node's tree, as the fs
-        // family's cache keeps it. Its own save is "saved" once the tree has it; any other change of the file is "changed on
+        // branch's cache keeps it. Its own save is "saved" once the tree has it; any other change of the file is "changed on
         // disk".
-        // Asked of the fs family's cache, which alone names its addresses: the tree's watch(path, fn) (spirit/fs/client/script.js).
+        // Asked of the fs branch's cache, which alone names its addresses: the tree's watch(path, fn) (spirit/fs/client/script.js).
         off = keptRows('spirit/fs/script.js') ? keptRows('spirit/fs/script.js').watch(path, function (r) {
           if (!r || gone || shown !== mine) return;
           status.textContent = saving ? 'saved' : 'changed on disk';

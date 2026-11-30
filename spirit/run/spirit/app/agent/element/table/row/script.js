@@ -301,7 +301,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       });
     }
     // THE ROW AS spirit.required.spirit.data HOLDS IT: what the stream writes there repaints this editor, a delete says so. Asked of the
-    // agent family's cache, which alone names its addresses: its table's branch, watch(id, fn) (spirit/app/agent/client/script.js).
+    // agent branch's cache, which alone names its addresses: its table's branch, watch(id, fn) (spirit/app/agent/client/script.js).
     var unwatch = function () {};
     function attach() {
     var B = keptRows('spirit/app/agent/script.js')[o.table];

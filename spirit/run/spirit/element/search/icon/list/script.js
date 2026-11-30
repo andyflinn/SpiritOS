@@ -6,9 +6,9 @@
 // keywords. A
 // pick hands over the glyph itself, never a key into a table.
 //
-// THE SET IS THE FS FAMILY'S, AND FOLLOWED (goal/G43.32; Andy: "It obviously must require the fs interface so it can
-// listen to changes in the file it loads for it's icon list...."): the file is read through the fs family, kept in the fs
-// family's cache (spirit.fs.client.icons), and the list draws that branch. Each list watches the file's row and reads it
+// THE SET IS THE FS BRANCH'S, AND FOLLOWED (goal/G43.32; Andy: "It obviously must require the fs interface so it can
+// listen to changes in the file it loads for it's icon list...."): the file is read through the fs branch, kept in the fs
+// branch's cache (spirit.fs.client.icons), and the list draws that branch. Each list watches the file's row and reads it
 // again when it changes, and the fs tree for it coming back whole after a reconnect forgot the set; lists read together
 // read once. This ends
 // the set as a constant held beside spirit.required.spirit.data (goal/G43.11, "we make it a constant"): his newer words.
@@ -50,7 +50,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   // Andy, goal/G43.11: "run://spirit/iconSet.json IS the system set now."
   var SET = 'spirit/iconSet.json';
 
-  // The fs family's cache, where the set is kept and the file followed.
+  // The fs branch's cache, where the set is kept and the file followed.
   var cache = Promise.all([keepAnswer('spirit/fs/script.js'), Promise.resolve(window.spirit.readyPromise)]);
   function F() { var b = ANSWER['spirit/fs/script.js']; return (b && b.client) || null; }
 

@@ -1,8 +1,8 @@
 'use strict';
-// spirit/run/spirit/app/desk/: the desk server's family interface, at the top of the desk app's folder (goal/G43.27)
+// spirit/run/spirit/app/desk/: the desk server's branch interface, at the top of the desk app's folder (goal/G43.27)
 // THE desk SERVER'S INTERFACE (goal/G32.3): every verb it serves, each argument with its rule (spirit.js's
-// standard, '?' optional). The node answers this text to api {family} without the server hearing of it, and maps it
-// to its name: it names no family of its own. WRITTEN BY HAND FROM THE HANDLERS (Andy, 2026-10-22, on the generated
+// standard, '?' optional). The node answers this text to api {branch} without the server hearing of it, and maps it
+// to its name: it names no branch of its own. WRITTEN BY HAND FROM THE HANDLERS (Andy, 2026-10-22, on the generated
 // first cut: "request validation worth a damn?"): an argument is required wherever the door's exact request shape or
 // the handler needs it, optional only where the verb's own accepts() lets it be left out; each rule is the tightest
 // that every value the handler takes still passes ('text' where '' is a real value, 'id' where it must name something,
@@ -41,7 +41,7 @@ module.exports = {
     // id is '' for start-design with nothing open, which starts a new goal.
     press: { id: 'spirit/app/desk/type/string/deskIdSelect/script.js', what: 'spirit/app/desk/type/string/deskPress/script.js' },
     // goal/G33.8: appServer's streamPublisher (spirit/server/app/script.js): the caller's key subscribes to the desk's rows, sent to
-    // its family of that name; unsubscribe stops it. Who may is the node's grant.
+    // its branch of that name; unsubscribe stops it. Who may is the node's grant.
     // run and since (goal/G41.12): the subscriber's position, the run of the desk and the number of the last row it took
     // in it; the desk's log hands what came after, or the desk pushes in full.
     subscribe: { branch: 'spirit/type/string/word/script.js', run: 'spirit/type/string/word/script.js?', since: 'spirit/type/number/integer/script.js?' },

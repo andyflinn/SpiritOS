@@ -15,8 +15,8 @@
 //                    dropdown"); anything else, the pane it always was. opts.placeholder and opts.pick(row, key), the dropdown's,
 //                    as probabilitySearch's
 // A VIEW OF ITS TABLE'S BRANCH (Andy: "WHY DOES A GRANT NOT JUST SIMPLY UPDATE AN EXISTING FUCKING ROW?"): the table's
-// search seats its rows there, and the stream keeps them current through the table's family's cache manager (the
-// node's grants: the auth family's, goal/G41.28), so one grant appears or goes and nothing is read again.
+// search seats its rows there, and the stream keeps them current through the table's branch's cache manager (the
+// node's grants: the auth branch's, goal/G41.28), so one grant appears or goes and nothing is read again.
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
   var ANSWER = {};
