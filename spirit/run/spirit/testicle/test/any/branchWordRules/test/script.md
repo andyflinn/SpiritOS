@@ -11,6 +11,8 @@ had another name, a six-letter word beginning "fam"; this spec, like the module 
 - Spared: the CSS property for a typeface, in a stylesheet, an inline style or as the CSSOM names it (only the property is
   blanked; the word beside it still counts); binary files; vendored folders (VENDORED_FOLDERS) and node_modules; files git ignores.
 
+- Node's own address option, net.SocketAddress({ address, <the word>: 'ipv6' }), is spared and only it (Andy: "exemption granted"); the word as a name of ours beside it still counts.
+
 ## What its test must try to break
 
 The word in a comment, inside a name, in capitals, in a plural, in JSON and in a document; the word beside the font property in

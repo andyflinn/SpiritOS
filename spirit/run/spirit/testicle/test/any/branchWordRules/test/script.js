@@ -41,6 +41,10 @@ plant('spirit/zzClean/script.js', '// a branch, by its spirit path\nmodule.expor
 plant('spirit/zzCss/style.css', 'body { font-' + W + ': serif; }\n');
 plant('spirit/zzInline/page.html', '<div style="font-' + W + ': monospace">x</div>\n');
 plant('spirit/zzCssom/script.js', "document.body.style.font" + W_CAP + " = 'serif';\n");
+// NODE'S OWN ADDRESS OPTION (Andy: "exemption granted for: \"Node's own net.SocketAddress({ address, <the word>: 'ipv6' });\""): spared,
+// and only it; the same word as a name of ours beside it still counts.
+plant('spirit/zzSocket/script.js', "new netlib.SocketAddress({ address: a, " + W + ": 'ipv6' });\n");
+plant('spirit/zzSocketBoth/script.js', "new netlib.SocketAddress({ address: a, " + W + ": 'ipv6' });\nvar " + W + " = 4;\n");
 plant('spirit/zzBinary/blob.bin', 'a\u0000' + W + '\u0000b');
 // Not judged at all.
 plant('spirit/element/codeMirror/zzVendored.js', '// ' + W + ' in vendored code\n');
@@ -100,6 +104,8 @@ test.run('a file without the word keeps the rule', 0.4, function () { return (!!
 test.run('the font property in a stylesheet keeps the rule', 0.4, function () { return (!!V.v && V.v['spirit/zzCss/style.css'] === true) || false; }, test.limit.quick);
 test.run('the font property in an inline style keeps the rule', 0.4, function () { return (!!V.v && V.v['spirit/zzInline/page.html'] === true) || false; }, test.limit.quick);
 test.run('the font property as the CSSOM names it keeps the rule', 0.4, function () { return (!!V.v && V.v['spirit/zzCssom/script.js'] === true) || false; }, test.limit.quick);
+test.run("Node's SocketAddress option for an IPv6 address keeps the rule", 0.4, function () { return (!!V.v && V.v['spirit/zzSocket/script.js'] === true) || false; }, test.limit.quick);
+test.run("the word as a name of ours beside Node's SocketAddress option is red: only the option is spared", 0.4, function () { return (!!V.v && V.v['spirit/zzSocketBoth/script.js'] === false) || false; }, test.limit.quick);
 test.run('a binary file keeps the rule', 0.4, function () { return (!!V.v && V.v['spirit/zzBinary/blob.bin'] === true) || false; }, test.limit.quick);
 test.run('vendored code is not judged', 0.4, function () { return (!!V.v && !('spirit/element/codeMirror/zzVendored.js' in V.v)) || false; }, test.limit.quick);
 test.run('node_modules is not judged', 0.4, function () { return (!!V.v && !('spirit/zzNm/node_modules/zz/index.js' in V.v)) || false; }, test.limit.quick);

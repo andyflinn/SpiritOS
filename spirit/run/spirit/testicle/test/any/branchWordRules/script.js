@@ -26,12 +26,15 @@ const path = require('path');
 const HALF = 'fam';
 const OLD = new RegExp(HALF + 'il', 'i');
 // The CSS property for a typeface, as a stylesheet, an inline style and the CSSOM name it: blanked before the text is judged.
+// NODE'S OWN ADDRESS OPTION (goal/G49.39; Andy: "exemption granted for: \"Node's own net.SocketAddress({ address, ... 'ipv6' });\""):
+// the key of a SocketAddress option holding 'ipv6', Node's name and no rename can change, blanked before the text is judged.
+const SOCKET_OPTION = new RegExp('(SocketAddress\\(\\{[^}]*?)\\b' + HALF + 'ily(\\s*:\\s*[\'"]ipv6[\'"])', 'g');
 const CSS_PROPERTY = new RegExp('font-' + HALF + 'ily|font' + HALF.charAt(0).toUpperCase() + HALF.slice(1) + 'ily', 'gi');
 // Every file it judges is read as text; a file holding a NUL byte is binary and holds no word.
 function holdsOldWord(text) {
   const t = String(text);
   if (t.indexOf('\u0000') !== -1) return false;
-  return OLD.test(t.replace(CSS_PROPERTY, ''));
+  return OLD.test(t.replace(CSS_PROPERTY, '').replace(SOCKET_OPTION, '$1$2'));
 }
 
 function appliesTo(scriptPath) {
