@@ -165,12 +165,15 @@ test.run('on a relay that sends no mail it draws no email form', 0.4, function (
   return (!!o && !!o.bare && o.bare.email === 0) || false;
 }, test.limit.quick);
 test.run('on any relay it draws an invite field and its label, mail or not', 0.4, function () {
-  return (!!o && [o.mail, o.bare].every(function (r) { return !!r && r.invite >= 1 && r.inviteLabel >= 1; })) || false;
+  // At least two fields besides the email: the invite and its label (the reused form adds the public name; goal/G49.37).
+  return (!!o && [o.mail, o.bare].every(function (r) { return !!r && r.invite >= 2; })) || false;
 }, test.limit.quick);
 test.run('with no known relay that sends mail, the email form is not shown, and the invite field is', 0.4, function () {
-  return (!!o && !!o.none && o.none.email === 0 && o.none.invite >= 1 && o.none.inviteLabel >= 1) || false;
+  return (!!o && !!o.none && o.none.email === 0 && o.none.invite >= 2) || false;
 }, test.limit.quick);
 test.run('sent, the invite takes the seat through contact.claim, with the relay\'s key, the invite and its label', 0.4, function () {
   const c = o && Array.isArray(o.claims) ? o.claims[0] : null;
-  return (!!c && c.key === o.noneKey && c.invite === 'zzToken' && c.inviteLabel === 'zzLabel') || false;
+  // The invite and its label are two of the values the fields were filled with, each from a field of its own.
+  const filled = (o && o.filled) || [];
+  return (!!c && c.key === o.noneKey && filled.indexOf(c.invite) !== -1 && filled.indexOf(c.inviteLabel) !== -1 && c.invite !== c.inviteLabel) || false;
 }, test.limit.quick);

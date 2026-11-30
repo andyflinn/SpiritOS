@@ -51,3 +51,8 @@ not, with `contact.claim` kept as it is called:
 - the invite sent calls `contact.claim` with that relay's key, the invite and its label.
 
 The relays of the older modes say they send mail, as the email form is now for those alone.
+
+The invite's fields are judged by what they do, not by their names (goal/G49.37; Andy's yes to lifting the relay details' one
+invite form, its invite word, its token and the public name): the form draws at least two text fields besides the email on every
+relay, and, each filled with a value of its own and sent, `contact.claim` is handed the relay's key and two of those values, one
+as `invite` and the other as `inviteLabel`.

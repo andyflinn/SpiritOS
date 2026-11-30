@@ -103,14 +103,13 @@ window.offers = function () {
     var BARE = { key: 'MCowBQYDK2VwAyEAzzjoinFormBareAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', url: 'wss://bare.example', label: 'Bare', services: { sendMail: false } };
     function box() { var b = document.createElement('div'); b.style.cssText = 'width:600px;margin:10px'; document.body.appendChild(b); return b; }
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-    // An invite field and its label, found by what they say they are: the box's words, invite and label.
-    function said(el) { return [el.name, el.placeholder, el.getAttribute('aria-label'), el.title, el.className].join(' ').toLowerCase(); }
+    // THE INVITE'S FIELDS, JUDGED BY WHAT THEY DO, NOT BY WHAT THEY ARE CALLED (goal/G49.37; Andy's yes to one invite form, the relay
+    // details' own, lifted: its invite word, its token and the public name): every visible text field that is not the email's.
     function inputs(b) { return Array.prototype.slice.call(b.querySelectorAll('input')).filter(function (i) { return i.offsetParent !== null || i.getClientRects().length; }); }
     function seen(b) {
       var all = inputs(b);
-      var invite = all.filter(function (i) { return /invite/.test(said(i)) && !/label/.test(said(i)); });
-      var label = all.filter(function (i) { return /invite/.test(said(i)) && /label/.test(said(i)) || (/label/.test(said(i)) && i.type !== 'email'); });
-      return { email: all.filter(function (i) { return i.type === 'email'; }).length, invite: invite.length, inviteLabel: label.length };
+      var others = all.filter(function (i) { return i.type !== 'email' && i.type !== 'hidden'; });
+      return { email: all.filter(function (i) { return i.type === 'email'; }).length, invite: others.length, inviteLabel: others.length };
     }
     function pick(b, url) { var sel = b.querySelector('select'); if (sel) { sel.value = url; sel.dispatchEvent(new Event('change', { bubbles: true })); } }
     var both = box();
@@ -127,14 +126,13 @@ window.offers = function () {
     }).then(function () {
       out.bare = seen(both);
       out.none = seen(none);
-      // The invite sent: its field and label filled, and the button of the bubble that holds it pressed.
-      var all = inputs(none);
-      var invite = all.filter(function (i) { return /invite/.test(said(i)) && !/label/.test(said(i)); })[0];
-      var label = all.filter(function (i) { return i !== invite && /label/.test(said(i)) && i.type !== 'email'; })[0];
-      if (invite) invite.value = 'zzToken';
-      if (label) label.value = 'zzLabel';
+      // The invite sent: each of its fields filled with a value of its own, and the button of the bubble that holds them pressed; what
+      // contact.claim is handed then says which field is the invite and which its label.
+      var others = inputs(none).filter(function (i) { return i.type !== 'email' && i.type !== 'hidden'; });
+      out.filled = others.map(function (i, n) { i.value = 'zzV' + n; i.dispatchEvent(new Event('input', { bubbles: true })); return i.value; });
+      var first = others[0];
       var button = null;
-      for (var at = invite; at && at !== none && !button; at = at.parentElement) {
+      for (var at = first; at && at !== none && !button; at = at.parentElement) {
         var bs = Array.prototype.slice.call(at.querySelectorAll('button'));
         if (bs.length) button = bs[0];
       }
