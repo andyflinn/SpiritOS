@@ -122,20 +122,23 @@
     var entry = { path: path, p: p, seen: SEEN, job: SEEN ? seenJobs.get(SEEN) : null, toJSON: function () { return [path, value]; } };
     S.last.delete(path);
     S.last.set(path, entry);
-    seatEntry(S, entry);
-    // A ROW WRITTEN AGAIN LEAVES ITS OLD WRITE IN THE BUCKET, still weighed (goal/G49.39, wsl's red: spirit.fs's event list, written
-    // again with every file, filled the job store's 1 MB and pushed the other jobs out). Once the bucket holds twice what is live, it
-    // is seated again from the live writes alone, oldest first, each at its own probability: still the bucket that weighs each row.
-    if (S.seated > 2 * S.last.size + 64) {
-      S.bucket = make(cacheMax());
-      S.seated = 0;
-      Array.from(S.last.values()).forEach(function (e) { seatEntry(S, e); });
-    }
+    seatEntry(S, entry, false);
   }
-  function seatEntry(S, entry) {
+  // A ROW WRITTEN AGAIN LEAVES ITS OLD WRITE IN THE BUCKET, still weighed (goal/G49.39, wsl's red: spirit.fs's event list, written
+  // again with every file, filled the job store's 1 MB with its old copies and pushed every other job out). So before the bucket
+  // pushes out a live row while it holds old writes, it is seated again from the live writes alone, oldest first, each at its own
+  // probability; only what then does not fit goes. Still the one bucket that weighs each row.
+  function seatEntry(S, entry, again) {
     S.seated += 1;
     var out = S.bucket.seatFor(entry.p, entry);
-    (out === false ? [entry] : out).forEach(function (gone) { dropped(S, gone); });
+    var gone = (out === false ? [entry] : out).filter(function (g) { return S.last.get(g.path) === g; });
+    if (gone.length && !again && S.seated > S.last.size) {
+      S.bucket = rowBucket()(cacheMax());
+      S.seated = 0;
+      Array.from(S.last.values()).forEach(function (e) { seatEntry(S, e, true); });
+      return;
+    }
+    gone.forEach(function (g) { dropped(S, g); });
   }
   function dropped(S, gone) {
     if (S.last.get(gone.path) !== gone) return;
