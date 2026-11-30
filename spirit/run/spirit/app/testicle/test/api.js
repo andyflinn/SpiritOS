@@ -40,9 +40,11 @@ test.run("testicle's interface script.js loads", 0.2, function () {
 }, test.limit.quick);
 
 // ── its shape ──
-test.run('script.js exports a table of verbs and nothing else', 0.2, function () {
+// The loader places client/script.js's object on the interface's own, at .client, once the client has loaded (the new app shape).
+test.run('script.js exports a table of verbs and nothing else, its client beside it once loaded', 0.2, function () {
   if (!W.api) return false;
-  return (Object.keys(W.api).join() === 'verbs' && isPlain(W.verbs)) || false;
+  const keys = Object.keys(W.api).filter(function (k) { return k !== 'client'; });
+  return (keys.join() === 'verbs' && isPlain(W.verbs)) || false;
 }, test.limit.quick);
 test.run("every rule is one of spirit.js's standard rules or a type's path, a trailing question mark making it optional", 0.2, function () {
   if (!W.api || !W.names.length) return false;
