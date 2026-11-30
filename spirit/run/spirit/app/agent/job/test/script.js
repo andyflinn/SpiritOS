@@ -6,14 +6,13 @@
 // agent.db as agent/server/server.js makes it; the page files run in node on a window of their own, the shared elements stubs that
 // keep what they were handed. One test.run per test (goal/G47.2).
 
+const S = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
-require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 // IT EXPOSES AN OBJECT, NEVER A BARE FUNCTION (goal/G49.16, Andy: "A FUNCTION MUST ALWAYS BE INSTALLED INSIDE A CONTAINING
 // OBJECT. PERIOD!"; box v4: "spirit/app/agent/job/script.js { table }"): asked in a process of its own, spirit.requireScript answers an
@@ -80,10 +79,12 @@ test.run('the job table has an icon column', 0.2, function () { return has('icon
 test.run('the job table has a label column', 0.2, function () { return has('label'); }, test.limit.quick);
 test.run('the job table has a loop column', 0.2, function () { return has('loop'); }, test.limit.quick);
 test.run('the job table has a job column', 0.2, function () { return has('job'); }, test.limit.quick);
-test.run('the job table has a bundle column', 0.2, function () { return has('bundle'); }, test.limit.quick);
+// THE BUNDLE FIELD GOES (goal/G49.39, box v12: "the agent's persona and job bundle field is dropped"; it stored a bundle's
+// number and was never enforced).
+test.run('the job table has no bundle column', 0.2, function () { return !has('bundle'); }, test.limit.quick);
 test.run('the job table has a provider column', 0.2, function () { return has('provider'); }, test.limit.quick);
 test.run('the job table has a persona column', 0.2, function () { return has('persona'); }, test.limit.quick);
-test.run('the job table has no other column', 0.2, function () { return X.cols.length === 11 ? true : false; }, test.limit.quick);
+test.run('the job table has no other column', 0.2, function () { return X.cols.length === 10 ? true : false; }, test.limit.quick);
 
 // ── server.js: a job, its loop flag and its text ──
 const TEXT = 'Read the news.\nSay what changed.';
@@ -108,13 +109,14 @@ test.run('a set of the flag keeps the text', 0.2, function () {
 // ── server.js: a job's bundle, provider and persona (goal/G41.21) ──
 // A provider's and a persona's id are public keys, as every row's is.
 const keyOf = function () { return require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64'); };
-test.run('a job keeps its bundle, its provider and its persona, its text as it was', 0.2, function () {
+test.run('a job keeps its provider and its persona, its text as it was, and no bundle', 0.2, function () {
   if (!X.added || !X.added.id) return false;
   const P = keyOf();
   const Q = keyOf();
-  call(X.t.verb, { op: 'set', id: X.added.id, bundle: '7', provider: P, persona: Q });
-  const three = call(X.t.verb, { op: 'get', id: X.added.id });
-  return three && String(three.bundle) === '7' && three.provider === P && three.persona === Q && three.job === TEXT ? true : false;
+  call(X.t.verb, { op: 'set', id: X.added.id, provider: P, persona: Q });
+  try { call(X.t.verb, { op: 'set', id: X.added.id, bundle: '7' }); } catch (e) { /* refused is right too */ }
+  const two = call(X.t.verb, { op: 'get', id: X.added.id });
+  return two && !('bundle' in two) && two.provider === P && two.persona === Q && two.job === TEXT ? true : false;
 }, test.limit.quick);
 
 // ── server.js: a job deleted asks no grant table (goal/G41.21) ──
@@ -254,10 +256,10 @@ test.run('its title row has the job table\'s look', 0.2, function () {
 }, test.limit.quick);
 // goal/G41.21: the bundle set "with a bundleSelector in dropdown mode" (kind bundle), the provider and the persona by a
 // pick field of their table; the order of the box, the code field drawn last by the shared element whatever its place.
-test.run('the job editor\'s fields in order: label, loop flag, job code, bundle by its selector, provider and persona picked', 0.2, function () {
+test.run("the job editor's fields in order: label, loop flag, job code, provider and persona picked, and no bundle", 0.2, function () {
   const r = X.r;
   return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'name', ''], ['loop', 'bool', ''], ['job', 'code', ''],
-    ['bundle', 'bundle', ''], ['provider', 'pick', 'provider'], ['persona', 'pick', 'persona']]) ? true : false;
+    ['provider', 'pick', 'provider'], ['persona', 'pick', 'persona']]) ? true : false;
 }, test.limit.quick);
 
 // ── elementRow.js requires the agent family's api.js, whose data.js takes the job table's rows from the stream (goal/G41.16, G41.28) ──

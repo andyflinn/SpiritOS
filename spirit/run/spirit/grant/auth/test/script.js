@@ -5,15 +5,14 @@
 // ./script.md; goal/G41.14). The verbs are called as server.js calls them, on a scratch root of the test's own, so its
 // node.db is the test's alone, and the live tree is the test's stand-in.
 
+const SPIRIT = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
-require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends.
-const tempFolder = require('../../../tempFolder/script.js').tempFolder;
+const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/apiAuth/' + name + tempAsked); }
 // THE DATABASES IT OPENS ARE CLOSED BEFORE ITS TEMP FOLDER GOES (goal/G47.1, no pollution; testicle's "it leaves no temp
@@ -810,6 +809,19 @@ test.run('desk\'s enableRemote with a branch per verb, as an earlier node made i
   return JSON.stringify(await shapeOf(ownAgain, list[0])) === JSON.stringify(['desk/']) || false;
 }, test.limit.slow, { why: 'it boots the auth store again on its node.db' });
 
+// AN APP IS NAMED BY ITS DOTTED PATH (goal/G49.19), SO ITS OWN BUNDLE IS OWNED BY THAT PATH (goal/G49.39, box v12: "enableRemote
+// (owner = the app's dotted path; today no app gets one)"): a served app, spirit.app.desk, gets its enableRemote owned by
+// spirit.app.desk; today the owner check reads only a word with no dots, so no app gets one.
+let dottedRoot = '';
+test.run('an app served by its dotted path, spirit.app.desk, gets its own enableRemote, owned by spirit.app.desk', 0.2, async function () {
+  if (!createApiAuth) return false;
+  dottedRoot = ownTemp('spirit-apiAuth-dotted-');
+  const tree = { 'spirit.app.desk': vtree(DESK_VERBS) };
+  const a = createApiAuth({ rootDir: dottedRoot, tree: function () { return Promise.resolve(tree); } });
+  await settle();
+  return (await enableRemoteOf(a, 'spirit.app.desk')).length === 1 || false;
+}, test.limit.slow, { why: 'it boots the auth store on a scratch node.db' });
+
 test.after(function () {
-  for (const d of [root, bootRoot, fsRoot, staleRoot, ownRoot]) { try { if (d) fs.rmSync(d, { recursive: true, force: true }); } catch (e) { /* the scratch folder is the system's to clear */ } }
+  for (const d of [root, bootRoot, fsRoot, staleRoot, ownRoot, dottedRoot]) { try { if (d) fs.rmSync(d, { recursive: true, force: true }); } catch (e) { /* the scratch folder is the system's to clear */ } }
 });

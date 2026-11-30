@@ -6,14 +6,13 @@
 // agent.db as agent/server/server.js makes it; the page files run in node on a window of their own, the shared elements stubs that
 // keep what they were handed. One test.run per test (goal/G47.2).
 
+const S = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
-require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 // IT EXPOSES AN OBJECT, NEVER A BARE FUNCTION (goal/G49.16, Andy: "A FUNCTION MUST ALWAYS BE INSTALLED INSIDE A CONTAINING
 // OBJECT. PERIOD!"; box v4: "spirit/app/agent/persona/script.js { table }"): asked in a process of its own, spirit.requireScript answers an
@@ -80,25 +79,27 @@ test.run('the persona table has a sealPrivateKey column', 0.2, function () { ret
 test.run('the persona table has an icon column', 0.2, function () { return has('icon'); }, test.limit.quick);
 test.run('the persona table has a label column', 0.2, function () { return has('label'); }, test.limit.quick);
 test.run('the persona table has a persona column', 0.2, function () { return has('persona'); }, test.limit.quick);
-test.run('the persona table has a bundle column', 0.2, function () { return has('bundle'); }, test.limit.quick);
+// THE BUNDLE FIELD GOES (goal/G49.39, box v12: "the agent's persona and job bundle field is dropped"; it stored a bundle's
+// number and was never enforced).
+test.run('the persona table has no bundle column', 0.2, function () { return !has('bundle'); }, test.limit.quick);
 test.run('the persona table has a provider column', 0.2, function () { return has('provider'); }, test.limit.quick);
-test.run('the persona table has no other column', 0.2, function () { return X.cols.length === 9 ? true : false; }, test.limit.quick);
+test.run('the persona table has no other column', 0.2, function () { return X.cols.length === 8 ? true : false; }, test.limit.quick);
 const B = { pid: '' };
-test.run('a persona keeps its bundle, with its text as it was', 0.2, function () {
+test.run('a persona keeps no bundle: a set naming one leaves no bundle on it', 0.2, function () {
   if (!X.t) return false;
-  B.pid = call(X.t.verb, { op: 'add', icon: '🎭', label: 'With a bundle', persona: 'p' }).id;
-  call(X.t.verb, { op: 'set', id: B.pid, bundle: '7' });
+  B.pid = call(X.t.verb, { op: 'add', icon: '🎭', label: 'Without a bundle', persona: 'p' }).id;
+  try { call(X.t.verb, { op: 'set', id: B.pid, bundle: '7' }); } catch (e) { /* refused is right too */ }
   const got = call(X.t.verb, { op: 'get', id: B.pid });
-  return got && String(got.bundle) === '7' && got.persona === 'p' ? true : false;
+  return got && !('bundle' in got) && got.persona === 'p' ? true : false;
 }, test.limit.quick);
-test.run('a persona keeps its provider, with its bundle and text as they were', 0.2, function () {
+test.run('a persona keeps its provider, with its text as it was', 0.2, function () {
   if (!B.pid) return false;
   // A provider's id is a public key, as every row's is; the persona keeps it as the job keeps its own.
   const P = require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
   call(X.t.verb, { op: 'set', id: B.pid, provider: P });
   const withP = call(X.t.verb, { op: 'get', id: B.pid });
   call(X.t.verb, { op: 'delete', id: B.pid });
-  return withP && withP.provider === P && String(withP.bundle) === '7' && withP.persona === 'p' ? true : false;
+  return withP && withP.provider === P && withP.persona === 'p' ? true : false;
 }, test.limit.quick);
 
 // ── server.js: a persona is its text ──
@@ -240,12 +241,11 @@ test.run('its title row has the persona table\'s look', 0.2, function () {
   const r = X.r;
   return r && r.look && r.look.icon === '🎭' && r.look.table === 'persona' ? true : false;
 }, test.limit.quick);
-// goal/G41.21: the bundle by the bundle selector in dropdown mode (kind bundle), as the job's.
 // goal/G41.26: the provider by the providerSelector in dropdown mode, the same field the job's detail has
 // (../../job/elementRow.js: { field: 'provider', kind: 'pick', pick: 'provider' }).
-test.run('the persona editor\'s fields in order: label, the persona as code, the bundle by its selector, the provider picked', 0.2, function () {
+test.run("the persona editor's fields in order: label, the persona as code, the provider picked, and no bundle", 0.2, function () {
   const r = X.r;
-  return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'name', ''], ['persona', 'code', ''], ['bundle', 'bundle', ''], ['provider', 'pick', 'provider']])
+  return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'name', ''], ['persona', 'code', ''], ['provider', 'pick', 'provider']])
     ? true : false;
 }, test.limit.quick);
 test.run('the provider is not mandatory, as the job\'s is not', 0.2, function () {
