@@ -1878,8 +1878,8 @@ function createPeerPost(opts) {
       if (!card || card.publicKey !== pkt.from) {
         throw new Error('that relay does not answer with a signed card — it may be running older code');
       }
-      // The relay's identity is minted with the name `relay` (labWorld, install): a type, not a caption, so it labels nothing.
-      var label = card.name === 'relay' ? '' : card.name;
+      // Its name is its label, '' for a relay named nothing: the relay signs it so (relayNodeCard), and no reader masks it again.
+      var label = card.name;
       var services = { sendMail: !!(said.services && said.services.sendMail === true), face: !!(said.services && said.services.face === true) };
       servicesByUrl[String(relayUrl || '').replace(/\/+$/, '')] = services;
       labelByUrl[String(relayUrl || '').replace(/\/+$/, '')] = label;

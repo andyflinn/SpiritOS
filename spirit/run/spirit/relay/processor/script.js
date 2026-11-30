@@ -2444,6 +2444,13 @@ function createRelay(rootDir, deps) {
     var row = store.members.get(ownerKey);
     return !!(row && row.emailVerified && row.email);
   }
+  // THE RELAY'S NODE CARD, ITS NAME ITS LABEL (wsl's find on v9: the card signed the raw identity name, so an unnamed relay's card
+  // said `relay`, while relayLabel() hides that type): spirit/nodeCard moves its counter as it does a node's (describe), and the
+  // card is signed with the relay's label, '' unnamed, its owner the owner.json key. One rule for the name, here.
+  function relayNodeCard(ownerKey) {
+    nodeCard.describe(rootDir);
+    return nodeCard.cardFrom(Object.assign({}, auth.loadIdentity(rootDir), { name: relayLabel(), owner: String(ownerKey || '') }));
+  }
   function relayCard() {
     var own = ownerPublic();
     return {
@@ -2453,7 +2460,7 @@ function createRelay(rootDir, deps) {
       // LOGIC!!!!"): built and signed by spirit/nodeCard from this relay's identity and owner, as a node's is, its counter kept as
       // a node keeps its own. Its key, its cipher key, its name (the relay's label) and its owner are the card's, read and verified
       // as any node's card is; the relay's own signed key statement went with it.
-      card: nodeCard.describe(rootDir),
+      card: relayNodeCard(own.ownerKey),
       // What is the relay's alone, beside the card: its owner's label, how much it carries, and what it offers.
       ownerLabel: own.ownerLabel,
       payloadMax: limits.PAYLOAD_MAX,
