@@ -1278,6 +1278,14 @@ function createHub(rootDir) {
       // caption is theirs and can change under you, this one is yours.
       if (action === 'label') {
         var mine = String((body && body.myLabel) || '');
+        // A PEER'S PUBLIC LABEL IS THE DEFAULT FOR OUR OWN (goal/G49.37; Andy: "yes. correct, a peers public label is the default for
+        // our own label for that peer."; "no empty label is persisted, anywhere."): an empty one asked writes that public label.
+        if (!SPIRIT.normalizeString(mine)) {
+          var had = contactBook.byPublicKey(rootDir, publicKey);
+          if (!had) { fail(res, 404, 'no row for that key'); return; }
+          mine = String(had.publicLabel || '');
+          if (!SPIRIT.normalizeString(mine)) { fail(res, 400, 'that key has no public label to go back to'); return; }
+        }
         var mineBad = labelRefusal(mine);
         if (mineBad) { fail(res, 400, mineBad); return; }
         var row = contactBook.setMyLabel(rootDir, publicKey, SPIRIT.normalizeString(mine));

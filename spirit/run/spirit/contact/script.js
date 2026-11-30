@@ -16,7 +16,7 @@ module.exports = {
     block: { publicKey: 'spirit/type/string/IDNew/script.js', publicLabel: 'spirit/type/string/label/script.js?' },
     unblock: { publicKey: 'spirit/type/string/ID/script.js' },
     accept: { publicKey: 'spirit/type/string/ID/script.js' },
-    label: { publicKey: 'spirit/type/string/ID/script.js', myLabel: 'spirit/type/string/label/script.js' },
+    label: { publicKey: 'spirit/type/string/ID/script.js', myLabel: 'spirit/type/string/labelSelect/script.js' },
     forget: { publicKey: 'spirit/type/string/ID/script.js' },
     // goal/G47.4, box v33: "😏 is the row field faceable, set by the new verb contact.faceable {key, faceable}, for a relay
     // this node holds a seat on only; it does what own did", "contact.own goes". Never from a face, never from a peer.
