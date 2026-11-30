@@ -537,7 +537,9 @@ function trunkBranches() {
   const files = spirit.requireScript('spirit/fs/dataset/script.js').files();
   return Object.keys(files).filter(function (p) {
     const row = files[p];
-    return /^spirit\/[^/]+$/.test(p) && !!row && row.kind === 'folder' && row.branch === true;
+    // AN APP IS NO TRUNK BRANCH (goal/G49.38, wsl's red): an app planted right under spirit/ carries the branch mark too (its
+    // script.js and client/script.js), and its server/script.js is its own process, never branch work loaded in the node.
+    return /^spirit\/[^/]+$/.test(p) && !!row && row.kind === 'folder' && row.branch === true && row.app !== true;
   }).sort(function (a, b) { return a === 'spirit/fs' ? -1 : b === 'spirit/fs' ? 1 : (a < b ? -1 : (a > b ? 1 : 0)); }).map(function (p) {
     return { dir: p };
   });

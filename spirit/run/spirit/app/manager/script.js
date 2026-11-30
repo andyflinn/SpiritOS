@@ -48,6 +48,9 @@ let VERBS = {};
 Promise.resolve(spirit.requireScript('spirit/app/script.js')).then(function (b) { VERBS = (b && b.verbs) || {}; }, function () { /* not bound: no verb name is held back */ });
 
 function tree() { return spirit.requireScript('spirit/fs/dataset/script.js'); }
+// What spirit.isAppPath judges an app by, besides its manifest: its script.js, and its element/, server/, cgi/ and client/ folders and
+// their script.js (spirit.appParts).
+function isAppPart(p) { return /(^|\/)((element|server|cgi|client)(\/script\.js)?|script\.js)$/.test(String(p)); }
 // AN APP IS KNOWN BY ITS FOLDER'S PATH (goal/G49.19, box: "ALL aspects of jobs/processes identify them by the full path of
 // their branch, whereever they may be mounted"; "all translation from name to path or back is NOT PERMITTED"): its key is
 // that path in dots, spirit.app.desk, the name it has on the wire; its folder, its manifest and its state follow from the path.
@@ -168,7 +171,9 @@ function createApp(opts) {
       const command = j && j.id === 'spirit.fs' && j.data ? j.data.command : null;
       if (!command || !command.path) return;
       const p = String(command.path).replace(/\\/g, '/');
-      if (!isManifest(p) && !(tree().file(p) || {}).app) return;
+      // A PART THAT GOES IS NEWS TOO (goal/G49.38, wsl's red): a face's or server's script.js deleted, or its folder, leaves no row
+      // to say it was an app's, and what kind of app its folder is (spirit.isAppPath) may have turned with it.
+      if (!isManifest(p) && !isAppPart(p) && !(tree().file(p) || {}).app) return;
       try { publish(); } catch (e) { /* the next change publishes again */ }
     });
   }

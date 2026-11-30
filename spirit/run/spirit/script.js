@@ -852,7 +852,20 @@
       placeAt(required, p, mod);
       return mod;
     }
-    if (requiredOnce[p]) { if (collecting) collecting.push(requiredOnce[p]); return requiredOnce[p]; }
+    if (requiredOnce[p]) {
+      // THE KEY STILL COUNTS ONCE THE SCRIPT HAS RUN (goal/G49.38, wsl's red): a branch's script.js required before, with or
+      // without a key, has run; this ask binds the branch it asks for, a peer's by its key or this node's own, never the one the
+      // first ask bound. Any other file answers as it did.
+      var once = requiredOnce[p];
+      var again = once.then(function (m) {
+        var n = branchNameOf(p);
+        if (!n || pathOf[n] !== p) return m;
+        if (key) return bindPeer(key, n, how);
+        return bindOwn(n).then(function (own) { if (own && required !== own) standAt(required, p, own); return own; });
+      });
+      if (collecting) collecting.push(again);
+      return again;
+    }
     // A script the page loaded by its own tag (the home shell's index.html) has run: it counts as required.
     if (loadedByTag(p)) { connected(p); requiredOnce[p] = Promise.resolve(keptAt(p)); if (collecting) collecting.push(requiredOnce[p]); return requiredOnce[p]; }
     var answer = parentsFirst(p).then(function () { return get(p); }).then(function (r) {
