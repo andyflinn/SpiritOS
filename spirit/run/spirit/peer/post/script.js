@@ -1069,7 +1069,10 @@ function createPeerPost(opts) {
         }
         var ask = askOnce().then(function (answer) { delete asking[toKey]; return answer; });
         asking[toKey] = ask;
-        return ask.then(lookAgain);
+        // AN ASK THAT BROUGHT NO CARD STARTS NO MINUTE (goal/G49.37, wsl's find; Andy: "ok. do it."): askedAt is set as the ask
+        // goes, so one that failed, as during the peer's restart, held the next ask back ASK_AGAIN_MS, and every post to that peer
+        // in between was refused no-cipher-key. With still no key once it settles, the next post asks again.
+        return ask.then(lookAgain).then(function (key) { if (!key) delete askedAt[toKey]; return key; });
     }
 
     function sealAndSend(sealKey) {
