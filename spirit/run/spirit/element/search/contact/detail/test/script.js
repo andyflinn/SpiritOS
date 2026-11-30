@@ -1012,7 +1012,7 @@ test.run('the relay comes back with this node as its owner', 0.2, async function
   S.report0 = S.stream.kept.length;
   S.back = await S.R.becomeOwned(S.me);
   return !!S.back || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it restarts the relay under a new owner and waits for it to come back' });
 test.run('while it was gone the row said status 0', 0.2, function () {
   if (!S.back) return false;
   return rowsOf(S.key).some(function (r) { return r.status === 0; }) || false;
