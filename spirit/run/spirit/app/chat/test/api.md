@@ -16,3 +16,20 @@ Read from the disc; then on a scratch node of its own with the app switched on, 
 
 - A verb it lists that the node does not serve under chat; the old branch name still answered.
 - A call missing an argument its rules require (`chat.read` with no peer, `line.write` with no to), or carrying one they do not list, let through: each is refused 400.
+
+## Chat in the new format (goal/G49.33)
+
+The box: *"chat is an app server with a face, as the agent was (G49.30): it moves the same way."* Judged from the run folder, so
+this suite says the same wherever it stands:
+
+- each of the box's moves done, nothing left at its old place: `chat.json` to `manifest.json`, `server/server.js` to
+  `engine/script.js`, `chat.js` to `server/script.js`, `data.js` to `client/script.js`, `api.js` to `script.js`, `element.js` to
+  `element/script.js`, and each test with its script;
+- its verb files and `AGENTS.md` stay;
+- its `manifest.json` is icon 💬, label Chat, intrinsic false, and nothing else;
+- `spirit.isAppPath` takes it for a new-format app, `spirit.isBranchPath` for a branch;
+- its own type `chatWho` stands in `type/string/chatWho/`, with its test, and no longer in `spirit/type/`;
+- no production file names its old paths.
+
+The interface judged is `script.js` once it is there, `api.js` before; its requires are the spirit object, however written, and
+its companion client.

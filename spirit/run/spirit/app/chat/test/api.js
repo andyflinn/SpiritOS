@@ -12,7 +12,8 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
-const FILE = path.join(__dirname, '..', 'api.js');
+// The interface where it stands: script.js once chat is in the new format (goal/G49.33: api.js --> script.js), api.js before.
+const FILE = fs.existsSync(path.join(__dirname, '..', 'script.js')) ? path.join(__dirname, '..', 'script.js') : path.join(__dirname, '..', 'api.js');
 
 // What the tests make, for the tests after them.
 const X = { verbs: null, node: null, call: null };
@@ -30,10 +31,16 @@ test.run('it lists its verbs', 0.2, function () {
 // AN INTERFACE AND ITS COMPANION DATA, NOTHING ELSE (goal/G47.1; Andy's rule, newer than this check's "requires no code": "every
 // api.js requires it's companion data.js, and is the only script to require that data.js"): every require it makes names
 // spirit.js or spirit/app/chat/data.js, and nothing else.
-test.run('it requires nothing but spirit.js and its companion data.js: it is an interface', 0.2, function () {
-  const src = fs.readFileSync(FILE, 'utf8').replace(/\/\/.*$/gm, '');
+// The interface as it stands (goal/G49.33: api.js --> script.js), and its companion (data.js --> client/script.js). spirit/script.js
+// is the spirit object (goal/G49.23), however its require is written: by a path relative to the file, or by its run path.
+test.run('it requires nothing but the spirit object and its companion client: it is an interface', 0.2, function () {
+  const fresh = /script\.js$/.test(FILE);
+  const file = FILE;
+  const companion = fresh ? 'spirit/app/chat/client/script.js' : 'spirit/app/chat/data.js';
+  const src = fs.readFileSync(file, 'utf8').replace(/\/\/.*$/gm, '');
   const names = (src.match(/require(?:Script)?\s*\(\s*['"][^'"]+['"]\s*\)/g) || []).map(function (r) { return r.replace(/^require(?:Script)?\s*\(\s*['"]|['"]\s*\)$/g, ''); });
-  return names.length > 0 && names.every(function (n) { return /(^|\/)spirit\.js$/.test(n) || n === 'spirit/app/chat/data.js'; }) ? true : false;
+  const asRun = function (n) { return /^\./.test(n) ? path.relative(RUN, path.resolve(path.dirname(file), n)).split(path.sep).join('/') : n; };
+  return names.length > 0 && names.map(asRun).every(function (n) { return n === 'spirit/script.js' || n === companion; }) ? true : false;
 }, test.limit.quick);
 test.run('it lists line.write, which the server serves', 0.2, function () {
   return X.verbs && X.verbs['line.write'] ? true : false;
@@ -65,7 +72,7 @@ test.run('on a scratch node with the chat app switched on, the chat server answe
 }, test.limit.slow, { why: 'it starts a scratch node and waits for chat' });
 
 // ── the node finds it as the branch spirit.app.chat, its folder in dots (goal/G49.19) ──
-test.run('asked for the interface of the branch spirit.app.chat, the node answers spirit/app/chat/api.js word for word', 0.2, async function () {
+test.run('asked for the interface of the branch spirit.app.chat, the node answers chat\'s interface file word for word', 0.2, async function () {
   if (!X.call) return false;
   const fam = await X.call('api', { branch: 'spirit.app.chat' });
   return fam.status === 200 && !!fam.body && fam.body.interface === fs.readFileSync(FILE, 'utf8') ? true : false;
@@ -105,3 +112,56 @@ test.run('an argument it does not list is refused 400', 0.2, async function () {
   const stray = await X.call('spirit.app.chat.chats.search', { zz: 1 });
   return stray.status === 400 ? true : false;
 }, test.limit.quick);
+
+// ── CHAT IN THE NEW FORMAT (goal/G49.33, box v1: "chat is an app server with a face, as the agent was (G49.30): it moves the same
+// way") ── Read from the run folder, so this suite judges the same wherever it stands: test/api.js moves to test/script.js.
+const CHAT = path.join(RUN, 'spirit', 'app', 'chat');
+const at = function (rel) { try { return fs.statSync(path.join(CHAT, rel)).isFile(); } catch (e) { return false; } };
+// The box's moves, each from --> to.
+const MOVED = [
+  ['chat.json', 'manifest.json'],
+  ['server/server.js', 'engine/script.js'],
+  ['chat.js', 'server/script.js'],
+  ['data.js', 'client/script.js'],
+  ['api.js', 'script.js'],
+  ['element.js', 'element/script.js'],
+  ['server/test/server.js', 'engine/test/script.js'], ['server/test/server.md', 'engine/test/script.md'],
+  ['test/chat.js', 'server/test/script.js'], ['test/chat.md', 'server/test/script.md'],
+  ['test/data.js', 'client/test/script.js'], ['test/data.md', 'client/test/script.md'],
+  ['test/api.js', 'test/script.js'], ['test/api.md', 'test/script.md'],
+  ['test/element.js', 'element/test/script.js'], ['test/element.md', 'element/test/script.md'],
+];
+// "the verb files ... and AGENTS.md stay where they are"
+const STAY = ['chat.read.json', 'chat.search.json', 'chats.search.json', 'line.receive.json', 'line.write.json', 'AGENTS.md'];
+test.run('none of chat\'s old files is left where it stood', 0.4, function () {
+  return MOVED.every(function (m) { return !at(m[0]); }) || false;
+}, test.limit.quick);
+test.run('each of chat\'s files stands where the box moves it', 0.4, function () {
+  return MOVED.every(function (m) { return at(m[1]); }) || false;
+}, test.limit.quick);
+test.run('chat\'s verb files and its AGENTS.md stay where they are', 0.4, function () {
+  return STAY.every(at) || false;
+}, test.limit.quick);
+test.run('chat\'s manifest.json is the box\'s: icon, label and intrinsic false, and nothing else', 0.4, function () {
+  let j = null; try { j = JSON.parse(fs.readFileSync(path.join(CHAT, 'manifest.json'), 'utf8')); } catch (e) { return false; }
+  return (JSON.stringify(Object.keys(j).sort()) === '["icon","intrinsic","label"]' && j.icon === '💬' && j.label === 'Chat' && j.intrinsic === false) || false;
+}, test.limit.quick);
+test.run('spirit.isAppPath takes chat for a new-format app, and spirit.isBranchPath for a branch', 0.4, function () {
+  const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
+  const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
+  return (S.isAppPath('spirit/app/chat', has, read) === true && !has('spirit/app/chat/chat.json') && S.isBranchPath('spirit/app/chat', has) === true) || false;
+}, test.limit.quick);
+// "spirit/type/string/chatWho/script.js --> <app>/type/string/chatWho/script.js, its test with it"
+test.run('chat\'s own type chatWho stands in chat\'s type tree, with its test, and not in spirit/type/', 0.4, function () {
+  const t = path.join(RUN, 'spirit', 'type', 'string', 'chatWho');
+  return (at('type/string/chatWho/script.js') && at('type/string/chatWho/test/script.js') && !fs.existsSync(t)) || false;
+}, test.limit.quick);
+test.run('no production file of the tree names chat\'s old paths or the old place of chatWho', 0.4, function () {
+  let files = [];
+  try { files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
+  const olds = ['spirit/app/chat/chat.json', 'spirit/app/chat/chat.js', 'spirit/app/chat/data.js', 'spirit/app/chat/api.js', 'spirit/app/chat/element.js', 'spirit/app/chat/server/server.js', 'spirit/type/string/chatWho/'];
+  return files.filter(function (f) { return /\.(js|json|html|md)$/.test(f) && !/(^|\/)test\//.test(f) && fs.existsSync(path.join(RUN, f)); }).every(function (f) {
+    let t = ''; try { t = fs.readFileSync(path.join(RUN, f), 'utf8'); } catch (e) { return true; }
+    return olds.every(function (o) { return t.indexOf(o) === -1; });
+  }) || false;
+}, test.limit.slow, { why: 'it reads every file of the tree' });
