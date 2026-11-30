@@ -9,11 +9,11 @@
 // an app folder's row, set from spirit/state/<app>/node.json when that file changes". Its start(rootDir, jobs) answers its
 // job (cw, goal/G49.15). The watcher's checks once in spirit/job/engine/test/script.js moved here with it.
 
+const SPIRIT = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { execSync, spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
@@ -537,20 +537,24 @@ test.run('as a relay, the tree marks spirit/relay as a branch', 0.2, function ()
   return (!!r && r.branch === true) || false;
 }, test.limit.quick);
 // Andy, G49.25: "a node, when spirit.IS_RELAY will not mark app servers as app or branch, too much weight."; "when spirit.IS_RELAY
-// cgi-style servers like spirit.app.icon will still be allowed." A cgi-style app is the job engine's one-shot app (goal/G43.19:
-// api.js and data.js at its top, node mount false or missing); every other app is a server. Which is which is read from the
-// checkout's own folders, the same files the scratch copy holds.
-function manifestNodeMount(dir) {
-  const name = dir.slice(dir.lastIndexOf('/') + 1);
-  for (const f of [name + '.json', 'manifest.json']) {
-    try { const m = JSON.parse(fs.readFileSync(path.join(RUN, dir, f), 'utf8')); return !!(m && m.node && m.node.mount === true); } catch (e) { /* the next */ }
-  }
-  return false;
+// cgi-style servers like spirit.app.icon will still be allowed." Which app is a server is read as the product reads it
+// (spirit/fs/server/script.js appServer): an app of the old shape by the node mount in its own <name>.json; an app of the new
+// shape (goal/G49.29) by its manifest.json beside a server/script.js. A cgi-style app is one run per call and no server: the new
+// shape's cgi/script.js, or the old one-shot's api.js and data.js (goal/G43.19). Read from the checkout's own folders, the
+// same files the scratch copy holds.
+function readOrNull(p) { try { return fs.readFileSync(path.join(RUN, p), 'utf8'); } catch (e) { return null; } }
+// Read once per folder: the relay check asks it for every path of the tree.
+const SERVER_OF = {};
+function appServer(dir) {
+  if (!(dir in SERVER_OF)) SERVER_OF[dir] = serverByFiles(dir);
+  return SERVER_OF[dir];
 }
-// An app server: an app with a standing server on the node, its manifest's node mount (cw's reading, G49.25: "agent, backup,
-// chat, desk, testicle"); a shell-only app has no server at all, and is carried.
-function appServer(dir) { return manifestNodeMount(dir); }
-function oneShot(dir) { return !manifestNodeMount(dir) && !!AS.node[dir + '/api.js'] && !!AS.node[dir + '/data.js']; }
+function serverByFiles(dir) {
+  const old = readOrNull(dir + '/' + dir.slice(dir.lastIndexOf('/') + 1) + '.json');
+  if (old == null) return readOrNull(dir + '/manifest.json') != null && readOrNull(dir + '/server/script.js') != null;
+  try { const m = JSON.parse(old); return !!(m && m.node && m.node.mount === true); } catch (e) { return false; }
+}
+function oneShot(dir) { return !appServer(dir) && (!!AS.node[dir + '/cgi/script.js'] || (!!AS.node[dir + '/api.js'] && !!AS.node[dir + '/data.js'])); }
 function appDirs() { return Object.keys(AS.node || {}).filter(function (p) { return AS.node[p].kind === 'folder' && AS.node[p].app; }); }
 test.run('as a relay, an app server is marked neither an app nor a branch', 0.2, function () {
   if (!AS.node || !AS.relay) return false;
