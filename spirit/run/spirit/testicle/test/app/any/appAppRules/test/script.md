@@ -9,7 +9,6 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `none`, own `false`.
 - On a planted git tree with no `spirit/app/appSelector.js`, *"the shell app, spirit/app/appSelector.js and spirit/app/appSelector/ are gone"* is green; with one, red.
 
-- No app manifest carries `shell.true` (goal/G49.4): an old `<name>.json` keeps `shell.mount` and `shell.tile`, and a new-format
-  `manifest.json` (goal/G49.29, box v15; goal/G49.32) holds no `shell` at all. Every manifest of the tree is judged, with no
-  count of the apps. Planted: an old one with mount and tile and a new one with no shell keep it; an old one with `shell.true`,
-  and a new one with a `shell`, are red.
+- No app manifest carries a shell (goal/G49.4; goal/G49.29, box v15; goal/G49.32): a `manifest.json` holds no `shell` at all.
+  Every manifest of the tree is judged, with no count of the apps. Planted: one with no shell keeps it, one with a `shell` is red;
+  a folder of the old format, its `<name>.json` carrying `shell.true`, is no manifest and is not judged (goal/G49.38).
