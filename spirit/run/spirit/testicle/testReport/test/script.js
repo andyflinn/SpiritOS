@@ -1,4 +1,5 @@
 'use strict';
+require('../../../script.js');
 
 // spirit/run/spirit/testicle/testReport/test/script.js
 // The tests of spirit/testicle/testReport/script.js, the product test system's reporter, and of no other module (spec:
@@ -35,7 +36,7 @@ const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends.
-const tempFolder = require('../../../tempFolder/script.js').tempFolder;
+const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/testicle/testReport/test/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/testicle/testReport/test'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
@@ -258,6 +259,28 @@ test.run('a body that never yields and answers past its limit fails as a hang', 
 test.run('a check given no limit is held to one second', 0.4, function () {
   return failed('no limit given and past a second');
 }, test.limit.quick);
+
+// ── A SUITE THAT JUDGES NOTHING IS RED (Andy's rule: nothing to judge is a red; wsl's find on goal/G49.37: joinSteps' test threw at
+// load once join.json was gone, ran no test, and ended "Test completed." with exit 0; cw's 22c680815) ──
+// Two planted suites: one that asks for no test at all, one whose checks are lost to a throw it catches itself.
+const NOTHING = ["'use strict';", "const test = " + REPORTER_FROM(2) + ";", "// no test.run: it asks for nothing"];
+const LOST = ["'use strict';", "const test = " + REPORTER_FROM(2) + ";", "try { throw new Error('lost at load'); test.run('never asked', 0.2, function () { return true; }, 1000); } catch (e) { /* swallowed */ }"];
+test.run('a suite that asks for no test ends red, saying nothing was judged, its exit not 0', 0.4, async function () {
+  if (!W.tree) return false;
+  const at = path.join(W.tree.run, 'nothing', 'test', 'nothing.js');
+  fs.mkdirSync(path.dirname(at), { recursive: true });
+  fs.writeFileSync(at, NOTHING.join('\n') + '\n');
+  const r = await runSuite(W.tree.run, 'nothing/test/nothing.js');
+  return (r.code !== 0 && /nothing was judged/.test(r.out)) || false;
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
+test.run('a suite whose checks are lost to a throw it caught ends red, saying nothing was judged', 0.4, async function () {
+  if (!W.tree) return false;
+  const at = path.join(W.tree.run, 'lost', 'test', 'lost.js');
+  fs.mkdirSync(path.dirname(at), { recursive: true });
+  fs.writeFileSync(at, LOST.join('\n') + '\n');
+  const r = await runSuite(W.tree.run, 'lost/test/lost.js');
+  return (r.code !== 0 && /nothing was judged/.test(r.out)) || false;
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a module loading the spirit object after a report finds it global', 0.2, function () {
   return passed('the spirit object stays global after a report');
 }, test.limit.quick);

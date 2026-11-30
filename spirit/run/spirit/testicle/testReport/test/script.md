@@ -74,3 +74,6 @@ node is touched.
   suite asked to stop while a test runs runs its `test.after` and ends by itself within 10 seconds, so what it started is
   cleaned up before anything has to kill it. Asked by the message `{ stop: true }` on its message channel (node's ipc),
   which works on every system, and by SIGTERM where the system has one (not on Windows, where a child cannot catch it).
+
+- A suite that judges nothing is red (Andy's rule: nothing to judge is a red; goal/G49.37): a planted suite that asks for no test,
+  and one whose checks are lost to a throw it catches itself, each ends with "nothing was judged" and an exit that is not 0.
