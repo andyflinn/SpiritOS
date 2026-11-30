@@ -30,8 +30,7 @@
   // THE DATA SET IT FILES INTO, REQUIRED BY ITSELF (goal/G47.1, box v182: "It is loaded by that path with spirit.requireScript,
   // data.js exactly as api.js"): on a page that has not loaded spirit/client/script.js yet, this file loads it and runs again.
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }
-  D.handOut(OUT, D.makeFamily('spirit.app.chat', function () {
-    var HOME = D.viewAt(null, 'spirit.app.chat');
+  D.makeStore(OUT, 'spirit.app.chat', function (HOME) {
     function put(V, peer, l) {
       if (!peer || !l || l.seq === undefined || l.sent === undefined) return;
       V.set(LINES + '/' + keyOf(peer, l.sent, l.seq), lineOf(peer, l));
@@ -41,7 +40,7 @@
       onJob: function (job) {
         var l = job && job.module === 'spirit.app.chat' && job.app && job.app.line;
         if (!l || !l.peer) return;
-        var V = D.viewAt(job.fromNode || null, 'spirit.app.chat');
+        var V = HOME;
         var fresh = !V.get(LINES + '/' + keyOf(l.peer, l.sent, l.seq));
         put(V, l.peer, l);
         var kept = lineOf(l.peer, l);
@@ -86,5 +85,5 @@
       keyOf: keyOf,
     };
     return chatReads;
-  }));
+  });
 }());

@@ -21,13 +21,12 @@
   // THE DATA SET IT FILES INTO, REQUIRED BY ITSELF (goal/G47.1, box v182: "It is loaded by that path with spirit.requireScript,
   // data.js exactly as api.js"): on a page that has not loaded spirit/client/script.js yet, this file loads it and runs again.
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }
-  D.handOut(OUT, D.makeFamily('spirit.app.icons', function () {
-    var HOME = D.viewAt(null, 'spirit.app.icons');
+  D.makeStore(OUT, 'spirit.app.icons', function (HOME) {
     D.addTranslator({
       onJob: function (job) {
         var a = job && job.module === 'spirit.app.icons' && job.app && job.app.icons;
         if (!a || typeof a !== 'object') return;
-        var V = D.viewAt(job.fromNode || null, 'spirit.app.icons');
+        var V = HOME;
         if (a.removed) { if (a.glyph) V.del(ICONS + '/' + String(a.glyph)); return; }
         var r = a.row;
         if (r && typeof r === 'object' && r.glyph) V.set(ICONS + '/' + String(r.glyph), { glyph: String(r.glyph), keywords: Array.isArray(r.keywords) ? r.keywords.map(String) : [] });
@@ -44,5 +43,5 @@
       watch: function (fn) { return HOME.watch(ICONS, function (whole, v) { if (typeof fn === 'function') fn(HOME.row(whole, ICONS), v); }); },
       get branch() { return HOME.path(ICONS); },
     };
-  }));
+  });
 }());

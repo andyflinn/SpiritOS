@@ -257,6 +257,11 @@ var SEALED_MAX = 3 * Math.floor((PAYLOAD_MAX - SEAL_ENVELOPE) / 4);
 // larger than this is refused by name, not cut (appServer, appClient).
 var ANSWER_MAX = Math.floor(SEALED_MAX / 2);
 
+// ONE CLIENT'S CACHE (goal/G49.39, box v12: "each client cache is a listLimiter bucket of 1 MB (1024 x 1024 bytes)", "the 1 MB is
+// named once, in the limits module; both 4 MB caps go"; Andy: "THE CAP WILL BE REDUCED TO 1 MEGABYTE."): what a branch's client
+// holds in memory, on a page and in a node alike, and what its cache file keeps on disc.
+var CACHE_MAX = 1024 * 1024;
+
 // ── AND THE FORK HAS A STATED SIZE ───────────────────────────────────
 //
 //   Andy, 2026-09-26: "that is the requester's problem, if ou want to
@@ -351,6 +356,7 @@ var limitsApi = {
   SEAL_ENVELOPE: SEAL_ENVELOPE,
   SEALED_MAX: SEALED_MAX,
   ANSWER_MAX: ANSWER_MAX,
+  CACHE_MAX: CACHE_MAX,
   fitsSealed: fitsSealed,
   WIRE_OVERHEAD: WIRE_OVERHEAD,
   WIRE_HEADROOM: WIRE_HEADROOM,

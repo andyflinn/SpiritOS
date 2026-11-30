@@ -25,13 +25,12 @@
   // THE DATA SET IT FILES INTO, REQUIRED BY ITSELF (goal/G47.1, box v182: "It is loaded by that path with spirit.requireScript,
   // data.js exactly as api.js"): on a page that has not loaded spirit/client/script.js yet, this file loads it and runs again.
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }
-  D.handOut(OUT, D.makeFamily('spirit.app.agent', function () {
-    var HOME = D.viewAt(null, 'spirit.app.agent');
+  D.makeStore(OUT, 'spirit.app.agent', function (HOME) {
     D.addTranslator({
       onJob: function (job) {
         var a = job && job.module === 'spirit.app.agent' && job.app && job.app.agent;
         if (!a || TABLES.indexOf(a.table) === -1) return;
-        var V = D.viewAt(job.fromNode || null, 'spirit.app.agent');
+        var V = HOME;
         if (a.removed) { if (a.id) V.del(a.table + '/' + String(a.id)); return; }
         if (a.row && typeof a.row === 'object' && a.row.id) V.merge(a.table + '/' + String(a.row.id), a.row);
       },
@@ -64,5 +63,5 @@
       };
     });
     return agentReads;
-  }));
+  });
 }());

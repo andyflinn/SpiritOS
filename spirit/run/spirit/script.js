@@ -1459,15 +1459,13 @@
       // The store, kept for itself (goal/G49.23, as in node above; Andy: "no spirit.dataStore"): no member of the spirit object.
       return parsed().then(function () { return requireOne('spirit/client/script.js'); }).then(function (st) { STORE = st || null; return requireOne('spirit/limits/script.js'); }).then(function (l) { LIMITS = l || null; }, function () { /* no limits: the default sizes */ });
     }).then(function () {
-      // THE PAGE KNOWS ITS NODE (goal/G41.28; Andy, Q10: "Shall spirit.js ask node.card once as a page loads and keep the
-      // key as spirit.nodeFacts.key, so a page files its own node's rows under it?" "yes."): asked once, kept on spirit.nodeFacts as a
-      // process has it, and handed to the data set, which files the page's stream under it from then on.
+      // THE PAGE KNOWS ITS NODE (goal/G41.28; Andy, Q10: "yes."): asked once, kept on spirit.nodeFacts as a process has it. The
+      // store files nothing by node since goal/G49.39 (Andy: "WE FUCKING ABANDONED IN-MEMORY PER-PEER CACHING.").
       return Promise.resolve(requireOne(SPIRIT_PATH)).then(function (n) { return n.card(); }).then(function (c) {
         var key = c && typeof c.publicKey === 'string' ? c.publicKey : '';
         if (!key) return;
         (self.nodeFacts = self.nodeFacts && typeof self.nodeFacts === 'object' ? self.nodeFacts : {}).key = key;
-        if (STORE && typeof STORE.homeNode === 'function') STORE.homeNode(key);
-      }, function () { /* the page files nothing until its node is known */ });
+      }, function () { /* no card: the key stays unknown */ });
     }).then(function () { return self; });
     if (readyNow) readyNow(started);
     self.readyPromise = started;

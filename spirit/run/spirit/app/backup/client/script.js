@@ -13,5 +13,5 @@
   // ON A PAGE, THE DATA SET AS spirit.requireScript HANDS IT BACK (goal/G49.23; goal/G49.9: never read at its place): this file runs
   // again with it once it has loaded.
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }
-  D.handOut(OUT, D.makeFamily('spirit.app.backup', function () { return {}; }));
+  D.makeStore(OUT, 'spirit.app.backup', function () { return {}; });
 }());

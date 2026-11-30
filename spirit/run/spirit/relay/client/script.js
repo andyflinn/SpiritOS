@@ -10,5 +10,5 @@
   var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : given;
   // ON A PAGE, THE DATA SET AS spirit.requireScript HANDS IT BACK (goal/G49.23): this file runs again with it once it has loaded.
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }
-  D.handOut(OUT, D.makeFamily('spirit.relay', function () { return {}; }));
+  D.makeStore(OUT, 'spirit.relay', function () { return {}; });
 }());

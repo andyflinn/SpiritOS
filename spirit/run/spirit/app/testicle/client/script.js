@@ -42,8 +42,7 @@
   var asked = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/element/testicleWords/script.js') : window.spirit.requireScript('spirit/element/testicleWords/script.js');
   if (asked && typeof asked.then === 'function') asked.then(function (w) { WORDS = w; }, function () { /* the paths stand */ }); else WORDS = asked;
   function shown(p) { return WORDS && typeof WORDS.name === 'function' ? WORDS.name(p) : String(p == null ? '' : p); }
-  D.handOut(OUT, D.makeFamily('spirit.app.testicle', function () {
-    var HOME = D.viewAt(null, 'spirit.app.testicle');
+  D.makeStore(OUT, 'spirit.app.testicle', function (HOME) {
     // A TEST ROW KEPT WITH ITS FILE NAMES, scriptName and suiteName, the last part of each path: the testicle search shows and
     // sorts its script and suite columns by them (goal/G47.1, the search cycle, the box: "The script column and the suite
     // column show the file name only, no path", "The list is sortable by all its columns").
@@ -79,7 +78,7 @@
     D.addTranslator({
       onJob: function (job) {
         if (!job || job.module !== 'spirit.app.testicle') return;
-        var V = D.viewAt(job.fromNode || null, 'spirit.app.testicle');
+        var V = HOME;
         // WHAT IS OWED, ON CONNECT (goal/G47.4, box v55: "a page that connects to testicle's stream is sent the current
         // suites-owed and classifications-owed numbers once"): the server keeps the last in its job's data, which the
         // snapshot a page connects with carries; after that the owed message of its own moves them.
@@ -150,5 +149,5 @@
       watch: function (fn) { return HOME.watch(PREFERENCES, function () { if (typeof fn === 'function') fn(HOME.get(PREFERENCES) || {}); }); },
     };
     return testicleReads;
-  }));
+  });
 }());

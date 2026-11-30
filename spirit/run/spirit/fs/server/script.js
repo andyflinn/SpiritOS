@@ -38,13 +38,12 @@ const FS_OPS = { add: 'createFile', addDir: 'createDirectory', change: 'changeFi
 const RUN_ROOT = path.join(__dirname, '..', '..', '..');
 // THE TREE IS spirit.required.spirit.data.fs (goal/G49.1, box v17: "chokidar --> (node: spirit.required.spirit.data.fs) -->
 // spirit.eventStream --> browsers and node processes"): the watcher writes each command into this process's
-// spirit.required.spirit.data, where spirit/fs/client/script.js files it as it does a page's stream, and reads it back from there.
+// store, where spirit/fs/client/script.js files it on its own store as it does a page's stream, and reads it back from there.
 // fsWatching is the watcher whose tree it is, null once it stopped.
-const FS_HOME = 'local'; // the node's own name in its spirit.required.spirit.data, as a child that follows the stream names it (spirit/client/script.js)
 let fsWatching = null;
 function fsDataset() { return spirit.requireScript('spirit/fs/dataset/script.js'); }
 function fsWrite(command) {
-  spirit.requireScript('spirit/client/script.js').takeJob({ id: 'spirit.fs', data: { command: command } }, FS_HOME);
+  spirit.requireScript('spirit/client/script.js').takeJob({ id: 'spirit.fs', data: { command: command } });
 }
 // A FOLDER'S FLAGS, EACH ITS FILTER'S ANSWER (goal/G49.15). has(path): the tree holds that path; read(path): that file's
 // text from disc, or null (live reads an app's node.json).
@@ -148,7 +147,7 @@ function start(rootDir, jobs) {
     if (spirit.IS_RELAY && held.kind === 'folder' && FLAG_APP(p, seedHas, read) && appServer(p, read)) servers.add(p);
     if (kept(p, held, function (d) { return homes.has(d); }, function (d) { return servers.has(d); })) fsWrite(commandOf(held.kind === 'folder' ? 'createDirectory' : 'createFile', p, seedAt, held));
   });
-  spirit.requireScript('spirit/client/script.js').takeJob({ id: 'spirit.fs', data: { treeComplete: true } }, FS_HOME);
+  spirit.requireScript('spirit/client/script.js').takeJob({ id: 'spirit.fs', data: { treeComplete: true } });
   // Whether the tree holds a path: the kept rows on a node, the disc on a relay, which keeps only some.
   const has = spirit.IS_RELAY ? function (q) { return fs.existsSync(path.join(rootDir, q)); } : function (q) { return !!tree.file(q); };
   const homeAt = function (d) { return isHome(d, tree.file(d)); };

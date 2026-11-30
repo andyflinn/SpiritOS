@@ -38,19 +38,18 @@
   var DOOR_RUNS = 'deskDoorRuns';
   var cache = typeof module !== 'undefined' && module && module.exports && typeof require === 'function'
     ? require('../../../script.js').requireScript('spirit/app/desk/client/cacheRules/script.js').rules({ items: ITEMS, parts: PARTS, state: STATE }) : null;
-  // THE TRANSLATOR, ONCE PER DATA SET: spirit.required.spirit.data.makeFamily runs this once, however often the file is loaded.
+  // THE TRANSLATOR, ONCE: makeStore makes this client's store once, however often the file is loaded (goal/G49.39).
   var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;
   // ON A PAGE, THE DATA SET AS spirit.requireScript HANDS IT BACK (goal/G49.23; goal/G49.9: never read at its place): this file runs
   // again with it once it has loaded.
   // THE DATA SET IT FILES INTO, REQUIRED BY ITSELF (goal/G47.1, box v182: "It is loaded by that path with spirit.requireScript,
   // data.js exactly as api.js"): on a page that has not loaded spirit/client/script.js yet, this file loads it and runs again.
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }
-  D.handOut(OUT, D.makeFamily('spirit.app.desk', function () {
+  D.makeStore(OUT, 'spirit.app.desk', function (HOME) {
     // THE DESK'S ROWS UNDER THE NODE THAT SERVED THEM (goal/G41.28; Andy, the box: "The RAM-CACHE-is organized BY
     // SERVER-NODE-ID at it's lowest level. IE: spirit.required.spirit.data.<server-public-key-in-base64url>.<api-family>...."): V is the desk
     // family's view of one node. A row from the stream is filed under its job's node (fromNode); every read is of the
     // home node (spirit.required.spirit.data's home(): a page's own node, a process's sender).
-    var HOME = D.viewAt(null, 'spirit.app.desk');
     var V = HOME;
 
     function facts(x) {
@@ -162,7 +161,7 @@
     D.addTranslator({
       onJob: function (job) {
         if (!(job && job.module === 'spirit.app.desk' && job.app && typeof job.app === 'object')) return;
-        V = D.viewAt(job.fromNode || null, 'spirit.app.desk');
+        V = HOME;
         try { published(job.app); } finally { V = HOME; }
         hearers.slice().forEach(function (h) { try { h(job.app); } catch (e) { /* one hearer's fault */ } });
       },
@@ -213,7 +212,7 @@
       answer: function (verb, args, room) { return cache ? cache.answer(verb, args, HOME, room) : null; },
     };
     return deskReads;
-  }));
+  });
   // In node, for the subscribing appServer and deskClient: the cache rules, as the module's export.
   OUT.cache = cache;
 }());

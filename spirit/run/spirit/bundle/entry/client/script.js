@@ -17,13 +17,12 @@
   // ON A PAGE, THE DATA SET AS spirit.requireScript HANDS IT BACK (goal/G49.23; goal/G49.9: never read at its place): this file runs
   // again with it once it has loaded.
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
-  D.handOut(OUT, D.makeFamily(JOB, function () {
-    var HOME = D.viewAt(null, JOB);
+  D.makeStore(OUT, JOB, function (HOME) {
     D.addTranslator({
       onJob: function (job) {
         var d = job && job.id === JOB ? job.data : null;
         if (!d || !d.row || !d.row.owner || !d.row.label || !d.row.path) return;
-        var V = D.viewAt(job.fromNode || null, JOB);
+        var V = HOME;
         var r = d.row;
         var p = ROWS + '/' + keyOf(r);
         if (d.gone === true) V.del(p);
@@ -38,5 +37,5 @@
       get branch() { return HOME.path(ROWS); },
       keyOf: keyOf,
     };
-  }));
+  });
 }());

@@ -418,71 +418,62 @@ const RUN_ROOT = path.resolve(__dirname, '..', '..', '..');
 // follow(key) also grants that key the verb on this server's own node (spirit.grant.add <server>.listener, through the
 // one spirit object), so the sender's peerPost passes the node's gate; a grant the node holds already is no fault.
 //
-// THE CACHE (box v15). "Only a client caches. Auto-cache is one switch on the client's serve(), with a limit the client
-// sets, 4 MB per sender by default." opts.stream.cache: true, or { limit } in bytes. "The cache keeps everything the
-// server sends, every goal, no filtering on the client side", per sender, in
-// spirit/state/app/<client server>/<sender key in base64url>.json under the run root (goal/G41.28), saved as it changes and read
-// back into the data set at the start, before any subscribe. The rows are kept as the sender sent them.
-// THE SENDER'S OWN client/script.js DOES THE CACHE'S WORK (box v15, of what was then its api.js: "That api.js is the client's own: its appServer takes it from
-// the client's node ... never from the working folder and never the text a peer sends. No peer's code runs in the
-// client's node. A node without a server's family folder keeps no cache of that server."; Andy, Q2: "it sits at the
-// receiving end of the stream, it owns the cache, it knows the default cache limit, IT DOESN't HAVE ASK OR TELL ANYBODY
-// HOW IT's JOB IS DONE"). Its export cache = { keep(rows, row) -> rows, shed(rows, limit, bytes) -> rows }: keep places
-// a new row among the kept (replacing the row it makes old), shed answers the rows that stay once the kept are past the
-// limit (bytes(rows) is the size of the cache file they make). A family with no cache export keeps every row and sheds
-// the oldest first. What a shed row wrote into the data set goes with it.
-const CACHE_LIMIT = 4 * 1024 * 1024;
+// ONE REMOTE'S ROWS, SAVED BY ITS ID (goal/G49.39, box v12: "an app server keeps only that cache, saved as cache/<current remote
+// id>.json, reloaded on a remote switch; its per-sender map and sibling copy go"; Andy: "WHY THE FUCK WOULD THE APP SERVER HOLD PER
+// PEER SHIT IN MEMORY???? IT SIMPLY SAVES THE CACHE TO STATE BASED ON THE CURRENT MOTHERFUCKING REMOTE-ID"): this server holds the
+// rows of the one sender it hears now, whether it follows a stream (heard, below) or, in client mode, its chosen sibling
+// (siblingListener). Heard from another, it saves the cache it holds, lets those rows go, and reads the new one's file. The rows
+// are kept as the sender sent them, placed by the branch's own client/script.js (its cache.keep and cache.shed, box v15: "That
+// api.js is the client's own"; Andy, Q2: "it sits at the receiving end of the stream, it owns the cache") and kept within limits'
+// CACHE_MAX (Andy: "THE CAP WILL BE REDUCED TO 1 MEGABYTE."); each row also written into that client's store, where its reads
+// are. A client with no cache export keeps every row and sheds the oldest first. What a shed row wrote into the store goes with it.
+const CACHE_LIMIT = limits.CACHE_MAX;
 const CACHE_SAVE_MS = 10;
 let streamData = null;
 function dataSet() {
   if (!streamData) streamData = spirit.requireScript('spirit/client/script.js');
   return streamData;
 }
-// One per sender this server follows: where it stands and what it keeps.
-//   { key, family, run, n, rows: [{ row, paths }], pushing: [{ row, paths }] | null, cached, api, saving }
-// paths are what the row wrote into the data set (spirit/client/script.js recording), so a row that goes takes them with it.
-const senders = new Map();
-let following = null;            // { module, onRow, limit, cache: bool, name } once serve() has a stream
-// THE CACHE FILE BY THE SENDER'S KEY (goal/G41.28): its name the key as spirit.required.spirit.data names the node, <node id>.json.
-// ITS FOLDER IS <its state folder>/cache/ (goal/G43.20; Andy: "cache, which is written by spirit/server/app/script.js was ALWAYS
-// supposed to go into spirit/state/<name>/cache/", "NO FUCKING RESCUE CODE"): read and written there and nowhere else; a
-// file left at an older place is not read, and is rebuilt from the stream.
-// THIS SERVER'S STATE FOLDER IS THE NODE'S TO NAME (goal/G49.17, box v5: "spirit/state/<path-without-leading-spirit>/ is owned
-// by the node (spirit/server/app)"; desk/G1 D5): the folder above the data/ folder the node hands over as --state, which the node
-// named by spirit.statePath. Never worked out from the server's name. Set by serve(), before anything reads it.
+// THE ONE CACHE: { key, run, n, rows: [{ row, paths }], pushing: [{ row, paths }] | null, saving }; paths are what the row wrote
+// into the client's store (spirit/client/script.js recording), so a row that goes takes them with it.
+function blank(key) { return { key: String(key || ''), run: '', n: 0, rows: [], pushing: null, saving: null }; }
+let C = blank('');
+let following = null;            // { module, onRow, cache: bool, name } once serve() has a stream
+// THE CACHE FILE BY THE REMOTE'S KEY (goal/G41.28): its name the key in base64url, <node id>.json, { key, run, n, rows } (no branch
+// field: its folder names the branch, goal/G49.39). ITS FOLDER IS <its state folder>/cache/ (goal/G43.20; Andy: "cache, which is
+// written by spirit/server/app/script.js was ALWAYS supposed to go into spirit/state/<name>/cache/", "NO FUCKING RESCUE CODE").
+// THIS SERVER'S STATE FOLDER IS THE NODE'S TO NAME (goal/G49.17, box v5): the folder above the data/ folder the node hands over as
+// --state, which the node named by spirit.statePath. Set by serve(), before anything reads it.
 let stateHome = '';
 function cacheDir() { return path.join(stateHome, 'cache'); }
 function cacheFile(key) { return path.join(cacheDir(), dataSet().nodeId(key) + '.json'); }
-// The sender's cache rules on this node, or null: none there, no cache. They are its family folder's
-// client/script.js, beside its script.js (goal/G41.24; Andy: "deskClient can get it form its own disc").
-function familyApi(family) {
-  if (!family || !/^[A-Za-z]\w*(\.[A-Za-z]\w*)*$/.test(String(family))) return null;
-  // An app's id, spirit.app.desk, names its folder by spirit.slashedPath (goal/G49.19; Andy: "it just a formatting of a whole
-  // path"): its client/script.js in it.
-  // Run paths, required as they are (goal/G49.13; Andy: "Why would you fucking have that resolve shit on requireScript()").
-  // A BRANCH OF THE NEW SHAPE HOLDS ITS CLIENT AS client/script.js (goal/G49.22, wsl's find: spirit.contact's was never found, so a
-  // client kept no cache of it); the old data.js is read no more (goal/G49.38).
-  const file = spirit.slashedPath(String(family)) + '/client/script.js';
+// The branch whose rows the cache holds: the stream it follows, or in client mode its own, the sibling's.
+function cacheBranch() { return following && following.module ? following.module : remote.name; }
+// That branch's client on this node, or null: none there, no cache. Its client/script.js, beside its script.js (goal/G41.24;
+// Andy: "deskClient can get it form its own disc"), named by spirit.slashedPath (goal/G49.19).
+function clientOf(branch) {
+  if (!branch || !/^[A-Za-z]\w*(\.[A-Za-z]\w*)*$/.test(String(branch))) return null;
+  const file = spirit.slashedPath(String(branch)) + '/client/script.js';
   if (!fs.existsSync(path.join(RUN_ROOT, file))) return null;
   try { return spirit.requireScript(file); } catch (e) { return null; }
 }
-function senderOf(key, family) {
-  const k = String(key || '');
-  let st = senders.get(k);
-  if (!st) { st = { key: k, family: '', run: '', n: 0, rows: [], pushing: null, cached: false, api: null, saving: null }; senders.set(k, st); }
-  if (family && st.family !== String(family)) {
-    st.family = String(family);
-    const api = familyApi(st.family);
-    st.api = api && api.cache && typeof api.cache === 'object' ? api.cache : null;
-    st.cached = !!(following && following.cache && api);
-  }
-  return st;
-}
-// A row into the data set through the translator, answering the paths it wrote.
-// Filed under the sender's node (goal/G41.28): the data set stamps the row's job with it.
-function written(st, row) {
+function rules() { const c = clientOf(cacheBranch()); return c && c.cache && typeof c.cache === 'object' ? c.cache : null; }
+function caching() { return !!clientOf(cacheBranch()) && (clientMode() || !!(following && following.cache)); }
+// A row into the client's store through its translator, answering the paths it wrote.
+function written(row) {
   const D = dataSet();
-  return D.recordPaths(function () { D.takeJob({ module: following.module, data: {}, app: row }, st.key); });
+  return D.recordPaths(function () { D.takeJob({ module: cacheBranch(), data: {}, app: row }); });
+}
+// THE ONE IT HEARS NOW: heard from another, what is held is saved and let go, and the new one's file read back.
+function take(key) {
+  const k = String(key || '');
+  if (C.key === k) return C;
+  if (C.key) { if (C.saving) { clearTimeout(C.saving); C.saving = null; } try { if (caching()) saveCache(); } catch (e) { /* kept as it was */ } }
+  const D = dataSet();
+  C.rows.forEach(function (r) { r.paths.forEach(function (p) { D.delPath(p); }); });
+  C = blank(k);
+  if (k && caching()) restoreCache();
+  return C;
 }
 // THE BYTES OF A CACHE FILE, counted, never characters: its envelope and each row's JSON, a comma between rows.
 const rowBytes = new WeakMap();
@@ -490,9 +481,9 @@ function bytesOfRow(row) {
   if (!rowBytes.has(row)) rowBytes.set(row, Buffer.byteLength(JSON.stringify(row), 'utf8'));
   return rowBytes.get(row);
 }
-function bytesFor(st) {
+function bytesFor() {
   // The envelope as saved, its numbers at their longest, so the file never grows past what was counted.
-  const envelope = Buffer.byteLength(JSON.stringify({ key: st.key, family: st.family, run: 'r'.repeat(16), n: Number.MAX_SAFE_INTEGER, rows: [] }), 'utf8');
+  const envelope = Buffer.byteLength(JSON.stringify({ key: C.key, run: 'r'.repeat(16), n: Number.MAX_SAFE_INTEGER, rows: [] }), 'utf8');
   return function (rows) {
     let n = envelope + Math.max(0, rows.length - 1);
     rows.forEach(function (r) { n += bytesOfRow(r); });
@@ -504,98 +495,89 @@ function shedOldest(rows, limit, bytes) {
   while (kept.length > 1 && bytes(kept) > limit) kept.shift();
   return kept;
 }
-// A row taken into the kept rows: placed by the family's keep, and past the limit shed by its shed. What a shed row
-// wrote goes from the data set, and every kept row that wrote the same is written again, so the data set holds what
-// the kept rows make and nothing more.
-function keepRow(st, rec) {
+// A row taken into the kept rows: placed by the client's keep, and past the limit shed by its shed. What a shed row wrote goes
+// from the store, and every kept row that wrote the same is written again, so the store holds what the kept rows make.
+function keepRow(rec) {
+  const R = rules();
   const byRow = new Map();
-  st.rows.forEach(function (r) { byRow.set(r.row, r); });
+  C.rows.forEach(function (r) { byRow.set(r.row, r); });
   byRow.set(rec.row, rec);
-  let rows = st.rows.map(function (r) { return r.row; });
-  try { rows = st.api && typeof st.api.keep === 'function' ? st.api.keep(rows, rec.row) : rows.concat([rec.row]); } catch (e) { rows = rows.concat([rec.row]); }
-  if (!Array.isArray(rows)) rows = st.rows.map(function (r) { return r.row; }).concat([rec.row]);
+  let rows = C.rows.map(function (r) { return r.row; });
+  try { rows = R && typeof R.keep === 'function' ? R.keep(rows, rec.row) : rows.concat([rec.row]); } catch (e) { rows = rows.concat([rec.row]); }
+  if (!Array.isArray(rows)) rows = C.rows.map(function (r) { return r.row; }).concat([rec.row]);
   const placed = rows.map(function (r) { return byRow.get(r); }).filter(Boolean);
-  const bytes = bytesFor(st);
-  const limit = following.limit;
+  const bytes = bytesFor();
   let kept = placed;
-  if (bytes(rows) > limit) {
+  if (bytes(rows) > CACHE_LIMIT) {
     let left = rows;
-    try { left = st.api && typeof st.api.shed === 'function' ? st.api.shed(rows, limit, bytes) : shedOldest(rows, limit, bytes); } catch (e) { left = shedOldest(rows, limit, bytes); }
-    if (!Array.isArray(left)) left = shedOldest(rows, limit, bytes);
+    try { left = R && typeof R.shed === 'function' ? R.shed(rows, CACHE_LIMIT, bytes) : shedOldest(rows, CACHE_LIMIT, bytes); } catch (e) { left = shedOldest(rows, CACHE_LIMIT, bytes); }
+    if (!Array.isArray(left)) left = shedOldest(rows, CACHE_LIMIT, bytes);
     const stay = new Set(left);
     kept = placed.filter(function (r) { return stay.has(r.row); });
-    rewrite(st, kept, placed.filter(function (r) { return !stay.has(r.row); }));
+    rewrite(kept, placed.filter(function (r) { return !stay.has(r.row); }));
   }
-  st.rows = kept;
+  C.rows = kept;
 }
-function rewrite(st, kept, gone) {
+function rewrite(kept, gone) {
   const D = dataSet();
   const lost = new Set();
   gone.forEach(function (r) { r.paths.forEach(function (p) { lost.add(p); }); });
   if (!lost.size) return;
   lost.forEach(function (p) { D.delPath(p); });
-  kept.forEach(function (r) { if (r.paths.some(function (p) { return lost.has(p); })) r.paths = written(st, r.row); });
+  kept.forEach(function (r) { if (r.paths.some(function (p) { return lost.has(p); })) r.paths = written(r.row); });
 }
-// THE PUSH HAS LANDED WHOLE: its rows take precedence over what was kept, and nothing kept is dropped (goal/G41.15;
-// Andy: "make sure the deskClient doesn't loose cached info outside the current goal", and Q1: "nothing drops from the
-// cache, unless the api.js from the server says so"). A push carries the sender's current state, the desk's the current
-// goal alone, so a push replacing the cache whole lost every other goal. Each fresh row is placed by the family's keep,
-// which replaces the rows it makes old; the position moves to the push (heard, below), so no older row is waited for.
-function landed(st) {
-  const fresh = st.pushing || [];
-  st.pushing = null;
-  fresh.forEach(function (r) { keepRow(st, r); });
+// THE PUSH HAS LANDED WHOLE: its rows take precedence over what was kept, and nothing kept is dropped (goal/G41.15; Andy: "make
+// sure the deskClient doesn't loose cached info outside the current goal", and Q1: "nothing drops from the cache, unless the
+// api.js from the server says so"). Each fresh row is placed by the client's keep, which replaces the rows it makes old.
+function landed() {
+  const fresh = C.pushing || [];
+  C.pushing = null;
+  fresh.forEach(function (r) { keepRow(r); });
 }
-function saveSoon(st) {
-  if (!st.cached || st.saving) return;
-  st.saving = setTimeout(function () {
-    st.saving = null;
-    try { saveCache(st); } catch (e) { /* the next row saves again */ }
+function saveSoon() {
+  if (!C.key || C.saving || !caching()) return;
+  C.saving = setTimeout(function () {
+    C.saving = null;
+    try { saveCache(); } catch (e) { /* the next row saves again */ }
   }, CACHE_SAVE_MS);
 }
 // Whole, through a temporary file, so a kill leaves the last good one.
-function saveCache(st) {
-  const file = cacheFile(st.key);
+function saveCache() {
+  if (!C.key) return;
+  const file = cacheFile(C.key);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file + '.tmp', JSON.stringify({ key: st.key, family: st.family, run: st.run, n: st.n, rows: st.rows.map(function (r) { return r.row; }) }));
+  fs.writeFileSync(file + '.tmp', JSON.stringify({ key: C.key, run: C.run, n: C.n, rows: C.rows.map(function (r) { return r.row; }) }));
   fs.renameSync(file + '.tmp', file);
 }
-// READ BACK AT THE START, BEFORE ANY SUBSCRIBE: every sender's cache file of this server, each row written again.
-function restoreCaches() {
-  const dir = cacheDir();
-  let names = [];
-  try { names = fs.readdirSync(dir); } catch (e) { return; }
-  names.filter(function (f) { return /^[A-Za-z0-9_-]+\.json$/.test(f); }).forEach(function (f) {
-    let kept = null;
-    try { kept = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (e) { kept = null; }
-    if (!isPlain(kept) || typeof kept.key !== 'string' || dataSet().nodeId(kept.key) + '.json' !== f || !Array.isArray(kept.rows)) return;
-    const st = senderOf(kept.key, String(kept.family || ''));
-    if (!st.cached) return;
-    st.run = typeof kept.run === 'string' ? kept.run : '';
-    st.n = Number.isInteger(kept.n) && kept.n >= 0 ? kept.n : 0;
-    kept.rows.filter(isPlain).forEach(function (row) { st.rows.push({ row: row, paths: written(st, row) }); });
-  });
+// READ BACK: the file of the one it hears, each row written again.
+function restoreCache() {
+  let kept = null;
+  try { kept = JSON.parse(fs.readFileSync(cacheFile(C.key), 'utf8')); } catch (e) { kept = null; }
+  if (!isPlain(kept) || kept.key !== C.key || !Array.isArray(kept.rows)) return;
+  C.run = typeof kept.run === 'string' ? kept.run : '';
+  C.n = Number.isInteger(kept.n) && kept.n >= 0 ? kept.n : 0;
+  kept.rows.filter(isPlain).forEach(function (row) { C.rows.push({ row: row, paths: written(row) }); });
 }
-// One entry of a bundle, taken.
-function heard(st, from, e) {
+// One entry of a bundle, taken from the one it hears.
+function heard(from, e) {
+  take(from);
   if (!isPlain(e) || typeof e.run !== 'string' || typeof e.n !== 'number') return null;
-  if (e.full === true && !st.pushing) st.pushing = [];
+  if (e.full === true && !C.pushing) C.pushing = [];
   if (e.end === true) {
-    if (st.pushing) landed(st);
-    st.run = e.run; st.n = e.n;
-    saveSoon(st);
+    if (C.pushing) landed();
+    C.run = e.run; C.n = e.n;
+    saveSoon();
     return null;
   }
   if (!isPlain(e.row)) return null;
-  const rec = { row: e.row, paths: written(st, e.row) };
-  if (e.full === true) st.pushing.push(rec);
-  else { keepRow(st, rec); st.run = e.run; st.n = e.n; saveSoon(st); }
-  // IN CLIENT MODE, ON TO ITS OWN PAGES (goal/G47.5, box v12: "the replies and reply stream data are cached as they are
-  // now, but also published to its own faces"): a row the chosen sibling sent goes on the node's stream for this node's
-  // pages, as its own publishings would; never to its own subscribers, whom client mode dropped.
+  const rec = { row: e.row, paths: written(e.row) };
+  if (e.full === true) C.pushing.push(rec);
+  else { keepRow(rec); C.run = e.run; C.n = e.n; saveSoon(); }
+  // IN CLIENT MODE, ON TO ITS OWN PAGES (goal/G47.5, box v12: "the replies and reply stream data are cached as they are now, but
+  // also published to its own faces"): a row the chosen sibling sent goes on the node's stream for this node's pages.
   if (clientMode() && from === remote.current) { try { spirit.eventStream.publish(e.row); } catch (err) { /* no page listens */ } }
-  // Then the server's own word on it.
-  return following.onRow(e.row, from);
+  // Then the server's own word on it, when it follows a stream.
+  return following ? following.onRow(e.row, from) : null;
 }
 function withStreamListener(verbs, stream, followed, name) {
   if (!stream || typeof stream !== 'object' || Object.prototype.hasOwnProperty.call(verbs, 'listener')) return verbs;
@@ -607,10 +589,8 @@ function withStreamListener(verbs, stream, followed, name) {
     module: String(stream.module || ''),
     onRow: typeof stream.onRow === 'function' ? stream.onRow : function () {},
     cache: cache,
-    limit: isPlain(stream.cache) && Number(stream.cache.limit) > 0 ? Number(stream.cache.limit) : CACHE_LIMIT,
     name: String(name || 'server'),
   };
-  if (cache) restoreCaches();
   const all = Object.assign({}, verbs);
   all.listener = {
     request: { json: '' }, reply: { heard: true },
@@ -619,10 +599,9 @@ function withStreamListener(verbs, stream, followed, name) {
       const bundle = streamBundle.unpack(a.json);
       if (!bundle) throw Object.assign(new Error('bad-request'), { refusal: 'bad-request', extra: { why: 'a delivery is one bundle: a JSON array of entries' } });
       const from = String(caller.key);
-      const st = senderOf(from);
       // In order, each entry once the one before it is taken.
       let chain = Promise.resolve();
-      bundle.forEach(function (e) { chain = chain.then(function () { return heard(st, from, e); }); });
+      bundle.forEach(function (e) { chain = chain.then(function () { return heard(from, e); }); });
       return chain.then(function () { return { heard: true }; });
     },
   };
@@ -802,8 +781,7 @@ function isLoopbackSubscribe(caller, a) {
 function pushToPages() {
   let rows = [];
   if (clientMode()) {
-    const st = remote.hasListener ? senders.get(remote.current) : null;
-    rows = remote.hasListener ? (st ? st.rows.map(function (r) { return r.row; }) : []) : sibling.rows.slice();
+    rows = C.key === remote.current ? C.rows.map(function (r) { return r.row; }) : [];
   } else {
     try { rows = (publisher && publisher.bootstrap && publisher.bootstrap(selfKey())) || []; } catch (e) { rows = []; }
   }
@@ -1031,7 +1009,7 @@ function refreshRemote() {
 // EVERY SERVER HAS A listener, AN AUTO-VERB (goal/G47.5; Andy: "the listener must be an auto-verb of
 // spirit/server/app/script.js!"; box v12: "the replies and reply stream data ... also published to its own faces"): one that
 // follows no stream of its own (the desk) is given siblingListener below, which takes the chosen sibling's deliveries
-// alone, in client mode, keeps it in its cache (siblingKeep, below) and hands each row to this node's pages. On a switch the sibling is granted <server>.listener
+// alone, in client mode, keeps it in the one cache (heard, above) and hands each row to this node's pages. On a switch the sibling is granted <server>.listener
 // and asked to subscribe this server. A server that follows a stream uses its own (heard, above).
 const siblingListener = {
   request: { json: '' }, reply: { heard: true },
@@ -1039,13 +1017,8 @@ const siblingListener = {
     if (!clientMode() || !caller || caller.owner === true || String(caller.key || '') !== remote.current) throw Object.assign(new Error('not-granted'), { refusal: 'not-granted', extra: { why: 'this server hears its chosen sibling alone, in client mode' } });
     const bundle = streamBundle.unpack(a.json);
     if (!bundle) throw Object.assign(new Error('bad-request'), { refusal: 'bad-request', extra: { why: 'a delivery is one bundle: a JSON array of entries' } });
-    bundle.forEach(function (e) {
-      // The place it got to in the sibling's stream, handed back at the next subscribe (below).
-      if (typeof e.run === 'string' && Number.isInteger(e.n)) { sibling.run = e.run; sibling.n = e.n; }
-      siblingKeep(e);
-      if (isPlain(e.row)) { try { spirit.eventStream.publish(e.row); } catch (err) { /* no page listens */ } }
-    });
-    siblingSaveSoon();
+    // Each entry into the one cache, the place it got to with it, each row on to this node's pages (heard, above).
+    bundle.forEach(function (e) { heard(remote.current, e); });
     return { heard: true };
   },
 };
@@ -1056,66 +1029,8 @@ const siblingListener = {
 // SIBLING_RETRY_MS. That covers the sibling down for a while, this node down, and the sibling dropping it as away.
 const SIBLING_RETRY_MS = 15000;
 const SIBLING_EVERY_MS = 60000;
-const sibling = { key: '', run: '', n: 0, timer: null, rows: [], pushing: null, saving: null };
-// IN CLIENT MODE THE SIBLING'S ROWS ARE CACHED AS THEY ARE NOW (goal/G47.5, box v12: "the replies and reply stream data
-// are cached as they are now, but also published to its own faces"; Andy, from goal/G48.6: "it was ALWAYS obvious the me
-// that a spirit/server/app/script.js in client mode automatically caches the servers's state the way it always did", "go fix
-// 47.5 now!"). The sibling listener built in cecde22dc only handed rows to the pages; now it keeps them as a following
-// server keeps its sender's: the same file, spirit/state/app/<name>/cache/<node id>.json, { key, family, run, n, rows }, the
-// rows placed by the family's own keep and shed past CACHE_LIMIT, a full push landing whole on what was kept. Read back
-// at start, before the first subscribe, so a restart hands the sibling its place and is sent only what it missed.
-function siblingFile(key) { return path.join(stateHome, 'cache', dataSet().nodeId(key) + '.json'); }
-function siblingRules() {
-  const api = familyApi(remote.name);
-  return api && api.cache && typeof api.cache === 'object' ? api.cache : null;
-}
-function siblingPlace(rows, row) {
-  const rules = siblingRules();
-  let placed = rows.concat([row]);
-  try { if (rules && typeof rules.keep === 'function') placed = rules.keep(rows, row); } catch (e) { placed = rows.concat([row]); }
-  if (!Array.isArray(placed)) placed = rows.concat([row]);
-  const bytes = bytesFor({ key: sibling.key, family: remote.name });
-  if (bytes(placed) <= CACHE_LIMIT) return placed;
-  let left = placed;
-  try { left = rules && typeof rules.shed === 'function' ? rules.shed(placed, CACHE_LIMIT, bytes) : shedOldest(placed, CACHE_LIMIT, bytes); } catch (e) { left = shedOldest(placed, CACHE_LIMIT, bytes); }
-  return Array.isArray(left) ? left : shedOldest(placed, CACHE_LIMIT, bytes);
-}
-// One entry of a delivery: a full push gathers until its end, then lands on what was kept; any other row is kept now.
-function siblingKeep(e) {
-  if (e.full === true && !sibling.pushing) sibling.pushing = [];
-  if (e.end === true) {
-    const fresh = sibling.pushing || [];
-    sibling.pushing = null;
-    fresh.forEach(function (row) { sibling.rows = siblingPlace(sibling.rows, row); });
-    return;
-  }
-  if (!isPlain(e.row)) return;
-  if (e.full === true) sibling.pushing.push(e.row);
-  else sibling.rows = siblingPlace(sibling.rows, e.row);
-}
-function siblingSaveSoon() {
-  if (!sibling.key || sibling.saving) return;
-  sibling.saving = setTimeout(function () {
-    sibling.saving = null;
-    try {
-      const file = siblingFile(sibling.key);
-      fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.writeFileSync(file + '.tmp', JSON.stringify({ key: sibling.key, family: remote.name, run: sibling.run, n: sibling.n, rows: sibling.rows }));
-      fs.renameSync(file + '.tmp', file);
-    } catch (err) { /* the next delivery saves again */ }
-  }, CACHE_SAVE_MS);
-}
-function siblingRestore() {
-  const key = remote.current;
-  if (!key) return;
-  let kept = null;
-  try { kept = JSON.parse(fs.readFileSync(siblingFile(key), 'utf8')); } catch (e) { kept = null; }
-  sibling.key = key; sibling.run = ''; sibling.n = 0; sibling.rows = []; sibling.pushing = null;
-  if (!isPlain(kept) || kept.key !== key || !Array.isArray(kept.rows)) return;
-  sibling.run = typeof kept.run === 'string' ? kept.run : '';
-  sibling.n = Number.isInteger(kept.n) && kept.n >= 0 ? kept.n : 0;
-  sibling.rows = kept.rows.filter(isPlain);
-}
+// Its timer alone (goal/G49.39): what it heard is the one cache's (C, above), saved by the sibling's id.
+const sibling = { timer: null };
 function siblingAgain(taken) {
   if (sibling.timer) clearTimeout(sibling.timer);
   sibling.timer = null;
@@ -1128,12 +1043,12 @@ function listenToSibling() {
   if (!s || !clientMode()) return Promise.resolve(false);
   const key = remote.current;
   // A sibling not heard from in this run: its cache file, if kept, gives the place to subscribe from.
-  if (sibling.key !== key) siblingRestore();
+  take(key);
   let asked;
   if (remote.hasListener) {
     asked = typeof s.subscribe === 'function' ? s.subscribe(key, remote.name).catch(function () { return false; }) : Promise.resolve(false);
   } else {
-    const position = sibling.run ? { branch: remote.name, run: sibling.run, since: sibling.n } : { branch: remote.name };
+    const position = C.run ? { branch: remote.name, run: C.run, since: C.n } : { branch: remote.name };
     asked = spirit.callOutcome(Promise.resolve(spirit.requireScript('spirit/grant/script.js')).then(function (grant) { return grant.add({ key: key, path: remote.name + '.listener' }); })).then(function () {
       return onePerPeer(key, function () {
         return spirit.callOutcome(Promise.resolve(spirit.requireScript(appApiPath(remote.name), key)).then(function (p) {
@@ -1305,9 +1220,9 @@ function serve(verbs, opts) {
     // spirit-client services, that's where the fix belongs) through new subscribes", and YES to: "May a subscribe keep
     // the old cache until the new push lands, then replace it whole". A push cut short is not waited for: what it brought
     // is kept as rows of the sender, and the position stays where it was.
-    const st = senderOf(k, fam);
-    if (st.pushing) { const cut = st.pushing; st.pushing = null; cut.forEach(function (r) { keepRow(st, r); }); }
-    const position = st.run ? { branch: name, run: st.run, since: st.n } : { branch: name };
+    take(k);
+    if (C.pushing) { const cut = C.pushing; C.pushing = null; cut.forEach(function (r) { keepRow(r); }); }
+    const position = C.run ? { branch: name, run: C.run, since: C.n } : { branch: name };
     // A SUBSCRIBE IS A PLAIN peerPost TOO (goal/G41.22; Andy: "take the 3 seconds out"): answered no, or not within the
     // binding's wait, it answers false, and the caller asks again later.
     return s.follow(k).catch(function () { return false; }).then(function () {
@@ -1338,25 +1253,25 @@ function serve(verbs, opts) {
   // by the family's cache.took(verb, args, answer, data) when it has one. cached(key, verb, args) is the cache's answer
   // alone, at once.
   s.cached = function (key, verb, args) {
-    const st = senders.get(String(key || ''));
-    if (!st || !st.api || typeof st.api.answer !== 'function') return null;
-    try { return st.api.answer(String(verb), args || {}, dataSet().viewAt(st.key, st.family), ANSWER_ROOM) || null; } catch (e) { return null; }
+    const R = rules();
+    if (C.key !== String(key || '') || !R || typeof R.answer !== 'function') return null;
+    try { return R.answer(String(verb), args || {}, dataSet().viewAt(cacheBranch()), ANSWER_ROOM) || null; } catch (e) { return null; }
   };
   s.query = function (key, verb, args, how) {
     const k = String(key || '');
     const kept = s.cached(k, verb, args);
     if (kept || !(how && how.includeServer === true)) return Promise.resolve(kept);
-    const st = senders.get(k);
-    if (!st || !st.family) return Promise.resolve(null);
+    if (C.key !== k || !cacheBranch()) return Promise.resolve(null);
     const v = String(verb);
     return onePerPeer(k, function () {
-      return spirit.callOutcome(spirit.requireScript(appApiPath(st.family), k).then(function (p) {
+      return spirit.callOutcome(spirit.requireScript(appApiPath(cacheBranch()), k).then(function (p) {
         if (!p || typeof p[v] !== 'function') throw Object.assign(new Error('the sender serves no verb ' + v), { code: 'no-such-verb' });
         return p[v](args || {});
       }));
     }).then(function (r) {
       if (r.status !== 200 || !isPlain(r.body)) return null;
-      if (st.api && typeof st.api.took === 'function') { try { st.api.took(v, args || {}, r.body, dataSet().viewAt(st.key, st.family)); } catch (e) { /* the answer stands */ } }
+      const R = rules();
+      if (R && typeof R.took === 'function') { try { R.took(v, args || {}, r.body, dataSet().viewAt(cacheBranch())); } catch (e) { /* the answer stands */ } }
       return r.body;
     });
   };
@@ -1364,17 +1279,16 @@ function serve(verbs, opts) {
 }
 // One answer's room, as a server fills its own (the desk's ANSWER_ROOM): the answer limit less 512 bytes.
 const ANSWER_ROOM = limits.ANSWER_MAX - 512;
-// THE CACHE SAVED NOW (deskClient's cache.dump): every sender this server caches, each to its own file. Answers
+// THE CACHE SAVED NOW (deskClient's cache.dump): the one cache, to its remote's file. Answers
 // [{ file, bytes }], the file's name in this server's cache folder.
 function saveCaches() {
   const out = [];
-  senders.forEach(function (st) {
-    if (!st.cached || !following) return;
-    if (st.saving) { clearTimeout(st.saving); st.saving = null; }
-    saveCache(st);
-    const file = cacheFile(st.key);
+  if (C.key && caching()) {
+    if (C.saving) { clearTimeout(C.saving); C.saving = null; }
+    saveCache();
+    const file = cacheFile(C.key);
     out.push({ file: path.basename(file), bytes: fs.statSync(file).size });
-  });
+  }
   return out;
 }
 
