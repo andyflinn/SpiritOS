@@ -58,10 +58,11 @@ stream"); Desk and deskClient move onto it.
   before any subscribe. The key is written in base64url (Andy, on G41.28: *"Shall the server key in spirit.required.spirit.data and in the
   cache file name be base64url (- for +, _ for /), since a plain base64 / splits both?"* *"yes"*): no `+`, no `/`,
   and it reads back to the sender's key.
-- **Its cache in spirit.required.spirit.data by sender node** (box v19: *"The RAM-CACHE-is organized BY SERVER-NODE-ID at it's lowest
-  level. IE: spirit.required.spirit.data.<server-public-key-in-base64>.<api-family>...."*): the data set holds at its top the sender's
-  key in base64url and nothing beside it, and under it the family (`<key>.<family>`). The test reads what the cache holds through the
-  family's data.js (`spirit.required.spirit.data.<family>.data`), never by a branch's name.
+- **One remote's rows in memory, saved by its id** (goal/G49.39, box v12: *"an app server keeps only that cache, saved as
+  cache/<current remote id>.json, reloaded on a remote switch; its per-sender map and sibling copy go"*; Andy: *"WE FUCKING ABANDONED
+  IN-MEMORY PER-PEER CACHING."*): switched to a remote and sent a row, the server holds it in its family's client; switched to a
+  second remote, it holds only that remote's rows, the store holding one serving node's; switched back, the first remote's rows come
+  back from its file and the second's leave memory; each remote's rows are in the file named by its id, and no file holds a family field.
 - **It keeps every goal the sender sends**, no filtering on the client side, within its limit.
 - **A sender whose branch has no folder on this node** (`branchPath` of it resolved from the run root) is not cached.
 - **The cache keeps to its limit, and the sender's family api.js on the client's node does the shedding**, declaring

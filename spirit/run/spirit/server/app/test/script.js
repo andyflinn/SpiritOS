@@ -279,13 +279,6 @@ async function child(mode) {
     out.subscribed = await s.subscribe(PUBLISHER, FAM);
     await tick(400);
     out.one = hasIn(D, 1); out.two = hasIn(D, 2);
-    // THE CACHE BY SERVER NODE (box v19: "The RAM-CACHE-is organized BY SERVER-NODE-ID at it's lowest level. IE:
-    // spirit.required.spirit.data.<server-public-key-in-base64>.<api-family>...."): what the data set holds at its top, and under it.
-    const kept = (D && D.allBranches()) || [];
-    const top = kept.map(function (b) { return b.split('/')[0]; }).filter(function (n, i, all) { return all.indexOf(n) === i; });
-    out.top = top;
-    out.byNode = top.filter(namesSender);
-    out.family = out.byNode.length === 1 ? kept.filter(function (b) { return b.split('/')[0] === out.byNode[0]; }).map(function (b) { return b.split('/')[1]; }).filter(function (f, i, all) { return all.indexOf(f) === i; }) : [];
   } else if (mode === 'restart') {
     // The same client again, a new process: the publisher in it a new run. Its cache read back before any subscribe.
     const { s, D } = start({ cache: true });
@@ -364,6 +357,54 @@ async function child(mode) {
     try { file = JSON.parse(fs.readFileSync(cacheFile(NAME), 'utf8')); } catch (e) { file = null; }
     out.file = file ? { key: file.key, run: file.run, n: file.n, ids: Array.isArray(file.rows) ? file.rows.map(function (r) { return r && r.item ? r.item.id : ''; }) : [] } : null;
     Object.assign(out, await selfSubscribe());
+  }
+  if (mode === 'remoteSwitch') {
+    // ONE REMOTE'S ROWS IN MEMORY, SAVED BY ITS ID (goal/G49.39, box v12: "an app server keeps only that cache, saved as
+    // cache/<current remote id>.json, reloaded on a remote switch; its per-sender map and sibling copy go"; Andy: "IT SIMPLY SAVES
+    // THE CACHE TO STATE BASED ON THE CURRENT MOTHERFUCKING REMOTE-ID"). A server following the planted family is switched to the
+    // publisher and sent a row, then to a second sibling and sent another, then back again; what its family's client holds is read
+    // after each step, and the files at the end.
+    globalThis.spirit.nodeFacts = Object.assign({}, globalThis.spirit.nodeFacts || {}, { key: SELF, label: 'this node' });
+    const { A } = start({ cache: true });
+    await tick(300);
+    const owner = function (body) {
+      return new Promise(function (resolve) {
+        const req = http.request({ socketPath: PIPE, path: '/', method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Spirit-Caller': SELF, 'X-Spirit-Owner': '1', 'X-Spirit-Loopback': '1' } }, function (res) {
+          res.resume(); res.on('end', function () { resolve(res.statusCode); });
+        });
+        req.on('error', function () { resolve(0); });
+        req.end(JSON.stringify(body));
+      });
+    };
+    const pushFrom = function (key, run, rows) {
+      const list = rows.map(function (r, i) { return { run: run, n: i + 1, full: true, row: r }; }).concat([{ run: run, n: rows.length, end: true }]);
+      return post('listener', { json: JSON.stringify(list) }, key).then(function (r) { return r.status; });
+    };
+    out.toFirst = await owner({ remote: { id: PUBLISHER } });
+    await tick(300);
+    out.firstPush = await pushFrom(PUBLISHER, 'r1', [row(item(1))]);
+    await tick(800);
+    out.first = { a1: !!itemOf('a1'), p7: !!itemOf('p7') };
+    out.toSecond = await owner({ remote: { id: 'KEY-PEER' } });
+    await tick(300);
+    out.secondPush = await pushFrom('KEY-PEER', 'q1', [row(item(7, {}, 'p'))]);
+    await tick(800);
+    // How many serving nodes the store holds the family's rows for: one in memory, the current remote's, whatever a read names.
+    const nodesHeld = function () { const D = A.data; const all = D && typeof D.allBranches === 'function' ? D.allBranches() : []; return all.filter(function (b) { return b.split('/')[1] === FAMILY_ID; }).map(function (b) { return b.split('/')[0]; }).filter(function (n, i, l) { return l.indexOf(n) === i; }).length; };
+    out.second = { a1: !!itemOf('a1'), p7: !!itemOf('p7'), nodes: nodesHeld() };
+    out.toBack = await owner({ remote: { id: PUBLISHER } });
+    await tick(800);
+    out.back = { a1: !!itemOf('a1'), p7: !!itemOf('p7') };
+    const dir = path.join(stateOf(NAME), 'cache');
+    // Each cache file by the key it holds, whatever its file name.
+    const byKey = {};
+    let names = [];
+    try { names = fs.readdirSync(dir).filter(function (n) { return /\.json$/.test(n); }); } catch (e) { names = []; }
+    names.forEach(function (n) { let j = null; try { j = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')); } catch (e) { j = null; } if (j && typeof j.key === 'string') { byKey[j.key] = j; if (j.key === PUBLISHER) out.publisherFile = n; } });
+    const ids = function (file) { return file && Array.isArray(file.rows) ? file.rows.map(function (r) { return r && r.item ? r.item.id : ''; }) : null; };
+    const pub = byKey[PUBLISHER] || null;
+    const peer = byKey['KEY-PEER'] || null;
+    out.files = { publisher: ids(pub), peer: ids(peer), fields: pub ? Object.keys(pub).sort() : null };
   }
   if (mode === 'selfServer') {
     // The same in server mode: its push is its bootstrap.
@@ -1247,6 +1288,34 @@ function ownPart() {
     return (r.switched === 200 && r.pushed === 200 && r.streamed === 200 && f.key === PUBLISHER && f.run === 'r1' && f.n === 3
       && Array.isArray(f.ids) && ['head', 'a1', 'a2'].every(function (id) { return f.ids.indexOf(id) !== -1; })) || false;
   }, test.limit.slow, { why: 'it runs the server in a child process' });
+  // ONE REMOTE'S ROWS IN MEMORY, SAVED BY ITS ID (goal/G49.39, box v12; see the child's remoteSwitch): Andy, "WHY THE FUCK WOULD THE
+  // APP SERVER HOLD PER PEER SHIT IN MEMORY???? IT SIMPLY SAVES THE CACHE TO STATE BASED ON THE CURRENT MOTHERFUCKING REMOTE-ID".
+  const SW = {};
+  test.run("switched to a remote and sent a row, the server holds that row in its family's client", 0.2, function () {
+    clearCache('zzSwitchProbe');
+    SW.r = runChild('remoteSwitch', 'zzSwitchProbe', FAMILY);
+    clearCache('zzSwitchProbe');
+    const r = SW.r || {};
+    return (r.toFirst === 200 && r.firstPush === 200 && !!r.first && r.first.a1 === true) || false;
+  }, test.limit.slow, { why: 'it runs the server in a child process' });
+  test.run("switched to a second remote, the server holds only that remote's rows: the first remote's row is gone from memory", 0.2, function () {
+    const r = SW.r || {};
+    return (r.toSecond === 200 && r.secondPush === 200 && !!r.second && r.second.p7 === true && r.second.a1 === false && r.second.nodes <= 1) || false;
+  }, test.limit.quick);
+  test.run("switched back, the first remote's rows come back from its cache file and the second remote's leave memory", 0.2, function () {
+    const r = SW.r || {};
+    return (r.toBack === 200 && !!r.back && r.back.a1 === true && r.back.p7 === false) || false;
+  }, test.limit.quick);
+  test.run("each remote's rows are saved in the cache file named by its id: cache/<remote id>.json", 0.2, function () {
+    const f = (SW.r || {}).files || {};
+    const name = String((SW.r || {}).publisherFile || '');
+    return (namesSender(name.replace(/\.json$/, '')) && Array.isArray(f.publisher) && f.publisher.indexOf('a1') !== -1 && f.publisher.indexOf('p7') === -1 &&
+      Array.isArray(f.peer) && f.peer.indexOf('p7') !== -1 && f.peer.indexOf('a1') === -1) || false;
+  }, test.limit.quick);
+  test.run('a cache file holds no family field: its folder already names the branch', 0.2, function () {
+    const f = (SW.r || {}).files || {};
+    return (Array.isArray(f.fields) && f.fields.length > 0 && f.fields.indexOf('family') === -1) || false;
+  }, test.limit.quick);
   // goal/G47.5, part 2 (see selfSubscribe): this node's own subscribe is its pages', in both modes.
   test.run('in client mode a subscribe under this node\'s own key publishes the cache to its pages, none by peerPost', 0.2, function () {
     const r = SELFSUB.client || {};
@@ -1273,15 +1342,8 @@ function ownPart() {
     try { text = fs.readFileSync(file, 'utf8'); } catch (e) { text = ''; }
     return text.indexOf('item 2') !== -1 || false;
   }, test.limit.quick);
-  test.run('its store, spirit.client, holds the cache under the sender\'s key, and nothing beside it at the top', 0.2, function () {
-    const one = C.one || {};
-    return (!!one.byNode && one.byNode.length === 1 && !!one.top && one.top.length === 1) || false;
-  }, test.limit.quick);
-  test.run('under the sender\'s key its store, spirit.client, holds the branch, as <key>.<branch>', 0.2, function () {
-    const one = C.one || {};
-    // The branch by its id, spirit.app.zzstream (goal/G49.19: an app's data-set family is its id).
-    return (Array.isArray(one.family) && one.family.indexOf(FAMILY_ID) !== -1) || false;
-  }, test.limit.quick);
+  // The two checks of the store holding the cache under the sender's key, <key>.<branch>, went with goal/G49.39: no in-memory level
+  // per serving node (Andy: "WE FUCKING ABANDONED IN-MEMORY PER-PEER CACHING."); the remote switch checks above judge what replaced it.
   test.run('started again, it reads its cache back before it subscribes', 0.2, function () {
     C.two = runChild('restart', 'cacheProbe');
     return (!!C.two.readOne && !!C.two.readTwo) || false;
