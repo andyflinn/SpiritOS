@@ -21,7 +21,9 @@ const GIT = { made: false };
 fs.mkdirSync(PLANT, { recursive: true });
 try { require('child_process').execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
 
-const INTRINSIC = 'an intrinsic app holds no type folder and no script but its face, element/script.js';
+// RULE 1 LIMITS ELEMENTS AND TYPES ONLY (goal/G49.36, Q1; Andy: "yes" to "limit it to elements and types, so an intrinsic app keeps its
+// server parts?"): an intrinsic app with a server keeps its server, engine, client and interface; only its elements and types are judged.
+const INTRINSIC = 'an intrinsic app holds no type folder and no element but its face, element/script.js';
 const AGENTS = 'an app that is no branch holds no AGENTS.md and no <verb>.json';
 // SPIRIT.TYPE IS THE INTRINSIC TYPE TREE (goal/G49.36; Andy: "a type that even multiple non-intrinsic apps share has still no business in
 // the intrinsic type tree", "that's not the core's problem ... nothing forbids same-types in separate non-intrinsic apps"): a type
@@ -48,7 +50,10 @@ plant('spirit/app/zznew/manifest.json', JSON.stringify({ icon: 'z', label: 'Zz N
 plant('spirit/app/zznew/element/script.js', '// face\n');
 plant('spirit/app/zzfat/manifest.json', JSON.stringify({ icon: 'z', label: 'Zz Fat', intrinsic: true }));
 plant('spirit/app/zzfat/element/script.js', '// face\n');
-plant('spirit/app/zzfat/helper.js', '// more than a face\n');
+plant('spirit/app/zzfat/helper.js', '// a script beside its face\n');
+plant('spirit/app/zzfat/server/script.js', '// its server\n');
+plant('spirit/app/zzfat/engine/script.js', '// its engine\n');
+plant('spirit/app/zzfat/element/extra/script.js', '// an element beside its face\n');
 plant('spirit/app/zzfat/type/string/zzOwn/script.js', '// a type of its own\n');
 plant('spirit/app/zzfat/test/script.js', '// a test, not judged\n');
 plant('spirit/app/zzmine/manifest.json', JSON.stringify({ icon: 'z', label: 'Zz Mine', intrinsic: false }));
@@ -92,9 +97,9 @@ test.run('it applies to a file of an app, a type file, and the whole tree, and n
   return (RULE.appliesTo('spirit/app/zz/x.js') && RULE.appliesTo('spirit/type/string/zz/script.js') && RULE.appliesTo('') && !RULE.appliesTo('spirit/net/script.js')) || false;
 }, test.limit.quick);
 test.run('the planted run is a git tree', 0.2, function () { return GIT.made || false; }, test.limit.quick);
-test.run('the intrinsic rule judges the scripts of intrinsic apps', 0.4, async function () {
+test.run('the intrinsic rule judges the elements and types of intrinsic apps', 0.4, async function () {
   V.i = await verdicts(INTRINSIC);
-  return (!!V.i && 'spirit/app/zzfat/helper.js' in V.i) || false;
+  return (!!V.i && 'spirit/app/zzfat/element/extra/script.js' in V.i) || false;
 }, test.limit.quick);
 test.run('an intrinsic app of the old format with its element.js alone keeps the rule', 0.4, function () {
   return (!!V.i && V.i['spirit/app/zzold/element.js'] === true) || false;
@@ -102,8 +107,11 @@ test.run('an intrinsic app of the old format with its element.js alone keeps the
 test.run('an intrinsic app with its element/script.js alone keeps the rule', 0.4, function () {
   return (!!V.i && V.i['spirit/app/zznew/element/script.js'] === true) || false;
 }, test.limit.quick);
-test.run("an intrinsic app's script beside its face is red", 0.4, function () {
-  return (!!V.i && V.i['spirit/app/zzfat/helper.js'] === false) || false;
+test.run("an intrinsic app's element beside its face is red", 0.4, function () {
+  return (!!V.i && V.i['spirit/app/zzfat/element/extra/script.js'] === false) || false;
+}, test.limit.quick);
+test.run("an intrinsic app's server parts are not judged: its server, its engine and a script beside its face", 0.4, function () {
+  return (!!V.i && !('spirit/app/zzfat/server/script.js' in V.i) && !('spirit/app/zzfat/engine/script.js' in V.i) && !('spirit/app/zzfat/helper.js' in V.i)) || false;
 }, test.limit.quick);
 test.run("an intrinsic app's type folder is red", 0.4, function () {
   return (!!V.i && V.i['spirit/app/zzfat/type/string/zzOwn/script.js'] === false) || false;
