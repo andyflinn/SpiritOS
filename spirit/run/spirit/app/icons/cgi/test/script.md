@@ -1,4 +1,4 @@
-# spirit/app/icons/icons.js, the Icons app's one file
+# spirit/app/icons/cgi/script.js, the Icons app's one file
 
 The Icons app: a face and an api, run by the node per request, with no process of its own (goal/G43.19, box v16). The
 test of `../icons.js` is `./icons.js`.

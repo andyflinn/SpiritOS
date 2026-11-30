@@ -1,4 +1,4 @@
-# spirit/app/icons/element.js, the Icons face
+# spirit/app/icons/element/script.js, the Icons face
 
 Its test is `./browserIcons.js`. `spirit.required.spirit.app.icons.icons.create(container)`, mounted alone in a box of a real Chrome on a scratch node's face page with Icons switched on.
 

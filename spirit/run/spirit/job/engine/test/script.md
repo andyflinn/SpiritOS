@@ -74,7 +74,7 @@ app; `zzMount`, an app without node run) and a script in no app folder. Never a 
 - **Each event carries only its own news** (contact rows and hits, presence; server-stats and join steps under
   `spirit`; the app list and app faces under `spirit.app`). The box decides it, but the fields an event carries are the
   build's to name; a check written before them would guess an API. Asserted once the build names them.
-- **The Icons app initializes from spirit/iconSet.json.** Its own test, `spirit/app/icons/test/icons.js`, still reads
+- **The Icons app initializes from spirit/iconSet.json.** Its own test, `spirit/app/icons/cgi/test/script.js`, still reads
   `shell/icons/icons.js` with its run root one level short, and goal/G43.19 rewrites that app; the check belongs there.
 
 ### The attacker (rule/27)

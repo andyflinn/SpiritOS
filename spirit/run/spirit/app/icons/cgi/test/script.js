@@ -1,7 +1,7 @@
 'use strict';
 
-// spirit/run/spirit/app/icons/test/icons.js
-// The tests of spirit/app/icons/icons.js, the one file the node and the page load, and of no other module (spec: ./icons.md;
+// spirit/run/spirit/app/icons/cgi/test/script.js
+// The tests of spirit/app/icons/cgi/script.js, the one file the node and the page load, and of no other module (spec: ./icons.md;
 // goal/G43.19, box v16): the app's files, its one-shot runs, its job, its tile. Its halves have tests of their own
 // (./server/server.js, ./browserIcons.js, ./data.js, ./api.js). Andy:
 // "icons is an app with a face, and an api, no fucking process for some trivial shit like a quickie applet", "for apps
@@ -13,10 +13,11 @@
 // (G41.27: "[➕] [an icon:paste] [keywords, comma separated][Add]"), so no name the box left open is guessed. What was
 // written is read from the disc, what runs from the machine's process list.
 
+// spirit.js first (goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
+const S = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until, appRuns, watchRuns } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
@@ -64,41 +65,43 @@ test.after(function () {
 });
 
 // the box: "a face-only app get's api.js, data.js, node<Name>.js, browser<Name>.js" (Q5, Q6)
-test.run('spirit/app/icons/api.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'api.js')) || false; }, test.limit.quick);
-test.run('spirit/app/icons/data.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'data.js')) || false; }, test.limit.quick);
-test.run('spirit/app/icons/icons.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'icons.js')) || false; }, test.limit.quick);
-test.run('spirit/app/icons/server/server.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'server', 'server.js')) || false; }, test.limit.quick);
-test.run('spirit/app/icons/element.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'element.js')) || false; }, test.limit.quick);
-test.run('api.js sits at the app\'s top, with no api/ folder', 0.2, function () { return !fs.existsSync(path.join(APP, 'api')) || false; }, test.limit.quick);
-test.run('icons.json keeps node mount false and shell mount true', 0.2, function () {
-  const own = json(path.join(APP, 'icons.json')) || {};
-  return !(own.node && own.node.mount === true) && !!(own.shell && own.shell.mount === true) ? true : false;
+test.run('spirit/app/icons/script.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'script.js')) || false; }, test.limit.quick);
+test.run('spirit/app/icons/client/script.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'client', 'script.js')) || false; }, test.limit.quick);
+test.run('spirit/app/icons/cgi/script.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'cgi', 'script.js')) || false; }, test.limit.quick);
+test.run('spirit/app/icons/engine/script.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'engine', 'script.js')) || false; }, test.limit.quick);
+test.run('spirit/app/icons/element/script.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'element', 'script.js')) || false; }, test.limit.quick);
+test.run('script.js sits at the app\'s top, with no api/ folder', 0.2, function () { return !fs.existsSync(path.join(APP, 'api')) || false; }, test.limit.quick);
+// A NEW-FORMAT MANIFEST SAYS NO MOUNT (goal/G49.29, box v15: "what kind of app it is, its folders say"; goal/G49.35): no shell and
+// no node member; its face, element/script.js, is what the shell mounts, and it has no server/ folder for the node to run.
+test.run('manifest.json names no shell and no node: its face is its element folder, and it has no server folder', 0.2, function () {
+  const own = json(path.join(APP, 'manifest.json')) || null;
+  return !!own && !('shell' in own) && !('node' in own) && fs.existsSync(path.join(APP, 'element', 'script.js')) && !fs.existsSync(path.join(APP, 'server')) ? true : false;
 }, test.limit.quick);
 // goal/G43.32: by spirit.requireScript and its run-root path, as every script loads the tree.
-test.run('icons.js, run in node, loads spirit/app/icons/server/server.js through spirit.requireScript', 0.2, function () {
-  const main = code(read(path.join(APP, 'icons.js')) || '');
-  return (/\.requireScript\(\s*['"]spirit\/app\/icons\/server\/server\.js['"]\s*\)/).test(main) || false;
+test.run('cgi/script.js, run in node, loads spirit/app/icons/engine/script.js through spirit.requireScript', 0.2, function () {
+  const main = code(read(path.join(APP, 'cgi', 'script.js')) || '');
+  return (/\.requireScript\(\s*['"]spirit\/app\/icons\/engine\/script\.js['"]\s*\)/).test(main) || false;
 }, test.limit.quick);
 const pageCode = function (f) { return code(read(path.join(APP, f)) || ''); };
 const writes = /\bfs\s*\.\s*(saveFile|save|deleteFile|delete)\b|\.saveFile\s*\(/;
-test.run('icons.js mounts no longer through spirit.shell.activateApp', 0.2, function () {
-  const ic = pageCode('icons.js');
+test.run('cgi/script.js mounts no longer through spirit.shell.activateApp', 0.2, function () {
+  const ic = pageCode('cgi/script.js');
   return ic !== '' && !/activateApp/.test(ic) ? true : false;
 }, test.limit.quick);
-test.run('icons.js calls no fs save or delete, so the page writes no file of its own', 0.2, function () {
-  const ic = pageCode('icons.js');
+test.run('cgi/script.js calls no fs save or delete, so the page writes no file of its own', 0.2, function () {
+  const ic = pageCode('cgi/script.js');
   return ic !== '' && !writes.test(ic) ? true : false;
 }, test.limit.quick);
-test.run('element.js mounts no longer through spirit.shell.activateApp', 0.2, function () {
-  const el = pageCode('element.js');
+test.run('element/script.js mounts no longer through spirit.shell.activateApp', 0.2, function () {
+  const el = pageCode('element/script.js');
   return el !== '' && !/activateApp/.test(el) ? true : false;
 }, test.limit.quick);
-test.run('element.js calls no fs save or delete, so the page writes no file of its own', 0.2, function () {
-  const el = pageCode('element.js');
+test.run('element/script.js calls no fs save or delete, so the page writes no file of its own', 0.2, function () {
+  const el = pageCode('element/script.js');
   return el !== '' && !writes.test(el) ? true : false;
 }, test.limit.quick);
-test.run('api.js names its verbs', 0.2, function () {
-  try { W.verbs = Object.keys(require(path.join(APP, 'api.js')).verbs || {}); } catch (e) { W.verbs = []; }
+test.run('script.js names its verbs', 0.2, function () {
+  try { W.verbs = Object.keys(require(path.join(APP, 'script.js')).verbs || {}); } catch (e) { W.verbs = []; }
   return W.verbs.length >= 1 || false;
 }, test.limit.quick);
 
@@ -226,7 +229,7 @@ test.run('after five Adds at once, all five are in the set, none lost to another
   const watching = watchRuns(W.node.root, 'icons', { base: W.node.base });
   // Five calls from the page at once, through spirit: Add itself is busy until its answer (goal/G47.1, Q20), so five presses
   // in a row would be one; the box's "calls" are what must wait their turn.
-  await W.chrome.evaluate('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/app/icons/api.js"); }).then(function (s) { ' + JSON.stringify(five) + '.forEach(function (x, i) { s.icon({ op: "add", glyph: x, keywords: JSON.stringify(["five" + i]) }); }); return true; })');
+  await W.chrome.evaluate('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/app/icons/script.js"); }).then(function (s) { ' + JSON.stringify(five) + '.forEach(function (x, i) { s.icon({ op: "add", glyph: x, keywords: JSON.stringify(["five" + i]) }); }); return true; })');
   const allFive = await until(function () { const s = json(W.SET) || {}; return Promise.resolve(five.every(function (x) { return x in s; })); }, 12000);
   await sleep(1000);
   W.watched = await watching.stop();

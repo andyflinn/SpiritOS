@@ -1,4 +1,4 @@
-# spirit/app/icons/data.js, what a page knows of the icon set
+# spirit/app/icons/client/script.js, what a page knows of the icon set
 
 Its test is `./data.js`. The box (goal/G43.19, v16): *"it implements a database-table interface, also reflected in api.js and data.js"*, and 10: *"data.js on every open page follows that one job"*, `spirit.app.icons`.
 

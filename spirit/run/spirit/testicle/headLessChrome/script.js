@@ -32,7 +32,10 @@ function freePort() { return new Promise(function (resolve) { const s = net.crea
 // run (cw found it). A query there still takes longer than a short run, so with opts.base (the node's address) it also
 // asks the job spirit.app.<name> for the pid of its last run, and pids is how many it named: a run proved by the node
 // where no sample caught it.
-function runPattern(name) { return new RegExp('spirit[\\\\/]app[\\\\/]' + name + '[\\\\/]' + name + '\\.js'); }
+// An app's process by the script the node runs for it: an old-shape app's <name>/<name>.js, a new-format one's server/script.js or
+// cgi/script.js (goal/G49.29, box v15: "what kind of app it is, its folders say"; goal/G49.35: with the old name alone, desk's server
+// and icons' runs were never found, and a check that none runs passed on nothing).
+function runPattern(name) { return new RegExp('spirit[\\\\/]app[\\\\/]' + name + '[\\\\/](?:' + name + '\\.js|(?:server|cgi)[\\\\/]script\\.js)'); }
 function appRuns(root, name) {
   const want = runPattern(name);
   const out = [];

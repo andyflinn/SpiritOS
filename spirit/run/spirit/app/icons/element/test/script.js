@@ -1,17 +1,18 @@
 'use strict';
 
-// spirit/run/spirit/app/icons/test/element.js
-// The tests of spirit/app/icons/element.js, and of no other module (spec: ./browserIcons.md; goal/G43.19, box v16):
+// spirit/run/spirit/app/icons/element/test/script.js
+// The tests of spirit/app/icons/element/script.js, and of no other module (spec: ./browserIcons.md; goal/G43.19, box v16):
 // the Icons face, spirit.app.icons.element.create(container), mounted in a box of a real Chrome on a scratch node's face page
 // with Icons switched on. The box: "the page asks icons through its api branch; only ./server/server.js writes the table, the
 // page writes no file of its own"; 10: "data.js on every open page follows that one job". Andy, its add row (G41.27):
 // "[➕] [an icon:paste] [keywords, comma separated][Add]"; of a duplicate (G40.5): "if add icon cannot add because the icon
 // already exists, the open the edit dialog for the existing icon." What was written is read from the disc.
 
+// spirit.js first (goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
+const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
@@ -39,7 +40,7 @@ const mount = async function (page) {
   await page.send('Page.navigate', { url: W.node.base + '/' });
   await until(function () { return page.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
   // The page's posts to its node's one door, /spirit at home (/face/api on a face), each kept (goal/G49.23: no /api/ address).
-  return page.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/app/icons/element.js"); }).then(function (E) { var c =document.createElement("div"); c.id = "box"; c.style.cssText = "position:fixed;left:0;top:0;width:900px;height:700px;display:flex;flex-direction:column;background:#111;z-index:9"; document.body.appendChild(c); window.made = E.create(c); window.__posts = []; var f = window.fetch; window.fetch = function (u, o) { if (/\\/spirit$|\\/face\\/api$/.test(String(u)) && o && o.body) window.__posts.push(String(o.body).slice(0, 200)); return f.apply(this, arguments); }; return "made"; }, function () { return false; })');
+  return page.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/app/icons/element/script.js"); }).then(function (E) { var c =document.createElement("div"); c.id = "box"; c.style.cssText = "position:fixed;left:0;top:0;width:900px;height:700px;display:flex;flex-direction:column;background:#111;z-index:9"; document.body.appendChild(c); window.made = E.create(c); window.__posts = []; var f = window.fetch; window.fetch = function (u, o) { if (/\\/spirit$|\\/face\\/api$/.test(String(u)) && o && o.body) window.__posts.push(String(o.body).slice(0, 200)); return f.apply(this, arguments); }; return "made"; }, function () { return false; })');
 };
 const field = function (which) { return '(function () { return Array.prototype.filter.call(document.querySelectorAll("#box input"), function (i) { var p = String(i.placeholder || ""); return i.getClientRects().length && (' + (which === 'glyph' ? '/icon/i.test(p) && !/keyword/i.test(p)' : '/keywords, comma separated/i.test(p)') + '); })[0] || null; }())'; };
 const button = function (word) { return '(function () { return Array.prototype.filter.call(document.querySelectorAll("#box button"), function (b) { return b.getClientRects().length && String(b.textContent).trim() === ' + JSON.stringify(word) + '; })[0] || null; }())'; };

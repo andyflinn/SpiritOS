@@ -1,4 +1,4 @@
-# spirit/app/icons/server/server.js, the icon set's node half
+# spirit/app/icons/engine/script.js, the icon set's node half
 
 Its test is `./server/server.js`. The box (goal/G43.19, v16): *"./node<Name>.js will maintain the table (run://spirit/state/app/icons/data/iconSet.json)"*, *"it is initialized from run://spirit/iconSet.json when it does not exist yet"*, *"only ./server/server.js writes the table"*; 9: *"two saves never write iconSet.json at once"*; 10: it publishes on the job `spirit.app.icons`. Andy, of a duplicate: *"the icon app allowed me to add a duplicate icon.... that shouldn't work"*.
 

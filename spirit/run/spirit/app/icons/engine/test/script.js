@@ -1,7 +1,7 @@
 'use strict';
 
-// spirit/run/spirit/app/icons/server/test/server.js
-// The tests of spirit/app/icons/server/server.js, and of no other module (spec: ./server/server.md; goal/G43.19, box v16): the
+// spirit/run/spirit/app/icons/engine/test/script.js
+// The tests of spirit/app/icons/engine/script.js, and of no other module (spec: ./server/server.md; goal/G43.19, box v16): the
 // icon set's node half, one table. The box: "./node<Name>.js will maintain the table (run://spirit/state/app/icons/data/iconSet.json)",
 // "it is initialized from run://spirit/iconSet.json when it does not exist yet", "only ./server/server.js writes the table";
 // 9: "two saves never write iconSet.json at once"; 10: it publishes on its job before the answer. Andy, of a duplicate:
@@ -9,10 +9,11 @@
 // switched on, its verb as its api.js names it; what was written is read from the disc. Neither Andy's node nor an agent's
 // is touched.
 
+// spirit.js first (goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
+const S = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const limits = S.requireScript('spirit/limits/script.js');

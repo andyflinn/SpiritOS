@@ -33,6 +33,16 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   }
   // What it reads, it asks for itself, as it runs (goal/G49.9; rule/26).
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
+  // The shared format of a row (goal/G49.35, box v3: "the icons app's engine and the selector's list each check a row they read
+  // with iconRow"): a row of the set that is no icon row is left out, once the type is in.
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/type/object/iconRow/script.js');
+  function iconRows(set) {
+    var T = ANSWER['spirit/type/object/iconRow/script.js'];
+    if (!T || typeof T.isValid !== 'function') return set;
+    var kept = {};
+    Object.keys(set).forEach(function (g) { try { if (T.isValid({ glyph: g, keywords: set[g] })) kept[g] = set[g]; } catch (e) { /* no icon row */ } });
+    return kept;
+  }
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/icon/row/script.js');
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (goal/G41.3; Andy: "lazy-load, is a tree...."): its tree, through spirit.requireScript.
   // goal/G41.23: each icon it lists is the icon element (spirit/element/icon/script.js), which its rows paint through.
@@ -66,6 +76,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       readStamp = stamp;
       var set = JSON.parse(text);
       if (!set || typeof set !== 'object') return {};
+      set = iconRows(set);
       F().icons.keep(set);
       return set;
     }).catch(function () { reading = null; return {}; });

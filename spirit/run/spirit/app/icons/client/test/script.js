@@ -1,21 +1,22 @@
 'use strict';
 
-// spirit/run/spirit/app/icons/test/data.js
-// The tests of spirit/app/icons/data.js, and of no other module (spec: ./data.md; goal/G43.19, box v16). The box: "it
+// spirit/run/spirit/app/icons/client/test/script.js
+// The tests of spirit/app/icons/client/script.js, and of no other module (spec: ./data.md; goal/G43.19, box v16). The box: "it
 // implements a database-table interface, also reflected in api.js and data.js", and 10: "data.js on every open page follows
 // that one job", spirit.app.icons. The translator runs as it does: in a window of its own beside the real store, spirit.client
 // (spirit/client/script.js), which it writes into; the runs' rows are handed in as the node's stream hands them, jobs of module
 // spirit.app.icons.
 
+// spirit.js first (goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
+const S = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const FILE = path.join(__dirname, '..', 'data.js');
+const FILE = path.join(__dirname, '..', 'script.js');
 const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 
 // The sender's public key, base64 with a + and a / in it, as a node's key is.
@@ -33,7 +34,8 @@ function world() {
   PAGE_LOAD.runAsPage(FILE, win);
   let n = 0;
   // The family is the app's id (goal/G49.19); its reads at its data.js's path, where the page's loader places it (goal/G49.23: the store hands out no family by name).
-  const I = (((win.spirit || {}).app || {}).icons || {}).data;
+  // At its client's path since goal/G49.35 (data.js --> client/script.js): spirit.app.icons.client.
+  const I = (((win.spirit || {}).app || {}).icons || {}).client;
   return { D: D, I: I,
     // A run's publish as the stream hands it: a job of module spirit.app.icons whose app is the row.
     job: function (app, module) { D.takeJob({ id: 'j' + (++n), module: module || 'spirit.app.icons', data: {}, app: app }, SENDER); } };

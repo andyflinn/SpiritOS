@@ -10,10 +10,11 @@
 // vendoredFolders part (one list of vendored folders), once fileSystem-noPreferences.js and
 // fileSystem-vendoredFolders.js, are sections of it, run after its own checks.
 
+// spirit.js first (goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
+const LOADER = require('../../../script.js');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 // THE FILE MOVED (goal/G49.1; Andy: "spirit/fileSystem.js moves to spirit/fs/fileSystem/script.js", "THEN FUCKING MOVE IT!"): read at
 // its new place, and every check below red, never a crash, while it does not stand there.
@@ -61,8 +62,8 @@ test.run('fileServable refuses every file under an app\'s server/ folder: its se
   return APP_SERVER_FILES.every(function (p) { return ask('fileServable', p) === false && cases(p).every(function (c) { return ask('fileServable', c) === false; }); }) || false;
 }, test.limit.quick);
 test.run('fileServable still serves an app\'s own <name>.js, the loader, and spirit/server/script.js stays refused', 0.4, function () {
-  // An old-shape app's loader, the Icons app's (goal/G49.34: desk's moved to server/script.js, under server/, which no page is served).
-  return (ask('fileServable', 'spirit/app/icons/icons.js') === true && ask('fileServable', 'spirit/server/script.js') === false) || false;
+  // An old-shape app's loader, the testicle app's (goal/G49.34, desk moved; goal/G49.35, icons moved: no other app holds one now).
+  return (ask('fileServable', 'spirit/app/testicle/testicle.js') === true && ask('fileServable', 'spirit/server/script.js') === false) || false;
 }, test.limit.quick);
 
 // fileServable: what it refuses, it refuses in every case.

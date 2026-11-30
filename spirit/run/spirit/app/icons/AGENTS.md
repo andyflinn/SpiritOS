@@ -10,7 +10,7 @@ The icon set, one table of glyphs, and the face that edits it.
 
 - `icon`: The icon set, one table. Its file: `icon.json`.
 
-Its interface, api.js, declares each verb's arguments; each <verb>.json describes it and lists them the same.
+Its interface, script.js, declares each verb's arguments; each <verb>.json describes it and lists them the same.
 
 ## For agents
 

@@ -1,12 +1,12 @@
 'use strict';
 
-// spirit/run/spirit/app/icons/server/server.js
+// spirit/run/spirit/app/icons/engine/script.js
 // THE ICON SET, ITS NODE HALF (goal/G43.19, box v16). Andy: "icons is an app with a face, and an api, no fucking process for
 // some trivial shit like a quickie applet", "the node must execute spirit/app/<name>/<name>.js with the request, instead of
 // routing it to a server, like a cgi-script, and that process lives only as long as the request." Its contract and its
-// test: ./test/icons.md and ./test/icons.js.
+// test: ./test/script.md and ./test/script.js.
 //
-// A ONE-SHOT RUN: icons.js requires this in node; the node starts it for one call (appClient.js, a one-shot row), it
+// ONE CALL, ONE PROCESS: cgi/script.js requires this in node (a cgi app since goal/G49.35); the node starts it for one call (appClient.js, a one-shot row), it
 // answers that call on the pipe the node names, and the node ends it. It holds nothing between calls but the file.
 //
 // THE TABLE IS ONE FILE (the box: "./node<Name>.js will maintain the table (run://spirit/state/icons/data/iconSet.json)"):
@@ -17,13 +17,15 @@
 //
 // IT PUBLISHES LIKE ANY OTHER SERVER (the box, 10; Andy: "there's no reason that icons shouldn't publish like any other
 // server."): a changed row goes out on the app's one job, spirit.app.icons, before the answer, so every open page hears it
-// through data.js: { icons: { row } }, or { icons: { glyph, removed: true } }.
+// through client/script.js: { icons: { row } }, or { icons: { glyph, removed: true } }.
 
 require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const appServer = spirit.requireScript('spirit/server/app/script.js');
 const limits = spirit.requireScript('spirit/limits/script.js');
+// The shared format of a row (goal/G49.35): the type both this engine and the icon selector's list check a row with.
+const ICON_ROW = spirit.requireScript('spirit/type/object/iconRow/script.js');
 
 const argv = process.argv;
 const at = argv.indexOf('--state');
@@ -41,7 +43,12 @@ function readSet() {
   if (text === null) { try { text = fs.readFileSync(SYSTEM, 'utf8'); } catch (e) { text = '{}'; } }
   let set = {};
   try { set = JSON.parse(text); } catch (e) { set = {}; }
-  return set && typeof set === 'object' && !Array.isArray(set) ? set : {};
+  if (!set || typeof set !== 'object' || Array.isArray(set)) return {};
+  // EACH ROW CHECKED AS THE SHARED FORMAT (goal/G49.35, box v3: "the icons app's engine and the selector's list each check a row
+  // they read with iconRow"): a row that is no icon row is left out of what is read.
+  const kept = {};
+  Object.keys(set).forEach(function (g) { try { if (ICON_ROW.isValid({ glyph: g, keywords: set[g] })) kept[g] = set[g]; } catch (e) { /* no icon row */ } });
+  return kept;
 }
 function writeSet(set) {
   fs.mkdirSync(STATE, { recursive: true });

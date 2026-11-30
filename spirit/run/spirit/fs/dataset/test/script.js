@@ -43,7 +43,7 @@ function plantOldShape(run) {
   fs.writeFileSync(path.join(d, 'api.js'), "'use strict';\nmodule.exports = { verbs: {} };\n");
   fs.writeFileSync(path.join(d, 'data.js'), "'use strict';\nmodule.exports = {};\n");
 }
-const ASKED = ['spirit/app/desk', 'spirit/app/icons', 'spirit/app/job', 'spirit/fs', OLD_SHAPE, 'spirit/app/desk/server/script.js', 'spirit/zzfsflag', 'spirit/server/script.js', 'spirit/state'];
+const ASKED = ['spirit/app/desk', 'spirit/app/testicle', 'spirit/app/job', 'spirit/fs', OLD_SHAPE, 'spirit/app/desk/server/script.js', 'spirit/zzfsflag', 'spirit/server/script.js', 'spirit/state'];
 function caller() {
   const script = [
     "require('./spirit/script.js');",
@@ -87,9 +87,9 @@ test.run('a child process that requires spirit/fs/dataset/script.js alone holds 
 }, test.limit.slow, { why: 'it waits for a child process to hold the tree' });
 
 // ── the two flags on every row ──
-// An old-shape app (goal/G49.34: desk is new-shape now; the Icons app still holds api.js and data.js).
-test.run('spirit/app/icons, holding api.js and data.js, is a row with api true', 0.4, function () {
-  const r = row('spirit/app/icons');
+// An old-shape app (goal/G49.34: desk is new-shape now; the testicle app still holds api.js and data.js).
+test.run('spirit/app/testicle, holding api.js and data.js, is a row with api true', 0.4, function () {
+  const r = row('spirit/app/testicle');
   return (!!r && r.api === true) || false;
 }, test.limit.quick);
 test.run('spirit/app/desk, holding manifest.json, is a row with app true', 0.4, function () {
