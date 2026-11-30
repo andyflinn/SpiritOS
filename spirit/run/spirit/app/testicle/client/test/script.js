@@ -21,7 +21,6 @@ const FILE = path.join(__dirname, '..', 'script.js');
 const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 
 const HOME_KEY = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
-const OTHER_KEY = 'Zz+y/XwV9876543210zyxwvutsrqponmlkjihgfedcba=';
 const TABLES = ['script', 'suite', 'testicle'];
 
 const W = {};
@@ -205,12 +204,29 @@ test.run('script.watch and testicle.watch are each table\'s own watch', 0.2, fun
   r1(); r2();
   return JSON.stringify(heard) === JSON.stringify(['script spirit/s.js', 'testicle tk']) || false;
 }, test.limit.quick);
-test.run('a row from another node is kept under that node', 0.2, function () {
+// THE CACHE CAP IS 1 MB, THE SAME ON A PAGE AND IN NODE (goal/G49.39, box v12: "each client cache is a listLimiter bucket of 1 MB
+// (1024 x 1024 bytes): each row weighed once as it is seated, the lowest-ranked dropped"; Andy: "THE CAP WILL BE REDUCED TO 1 MEGABYTE.",
+// "THE IN-MEMORY CACHE IS THE SAME FOR MOTHERFUCKING NODE AND MOTHERFUCKING BROWSER", and of the limitless page cache: "SPECIFICALLY
+// TESTICLE SESSIONS"). Some 1.6 MB of test rows, about 2 KB each, are kept; what the client then holds of that table is weighed.
+// The row from another node kept under that node went with it: no in-memory level per serving node (Andy: "WE FUCKING ABANDONED
+// IN-MEMORY PER-PEER CACHING.").
+const CAP = 1024 * 1024;
+const bigRows = function (tag) {
+  const out = [];
+  for (let i = 0; i < 800; i++) {
+    const script = 'spirit/zz' + tag + i + '/script.js';
+    const suite = 'spirit/zz' + tag + i + '/test/script.js';
+    out.push({ key: script + '|' + suite + '|t|0', id: 0, script: script, suite: suite, test: 't', current: true, verified: false, tested: i, judged: i, severity: 0.5, log: 'x'.repeat(1800) });
+  }
+  return out;
+};
+const heldBytes = function (rows) { return Object.keys(rows || {}).reduce(function (n, k) { return n + Buffer.byteLength(JSON.stringify(rows[k])); }, 0); };
+test.run('on a page, testicle rows past 1 MB are not all kept: what the client holds of its table weighs 1 MB at most', 0.4, function () {
   if (!W.T) return false;
-  job({ testicle: { table: 'script', row: { name: 'spirit/far.js' } } }, null, OTHER_KEY);
-  const r = at('script', 'spirit/far.js', OTHER_KEY);
-  return (!!r && at('script', 'spirit/far.js') === undefined) || false;
-}, test.limit.quick);
+  W.T.keep('testicle', bigRows('page'));
+  const rows = W.T.rows('testicle') || {};
+  return (Object.keys(rows).length > 0 && heldBytes(rows) <= CAP) || false;
+}, test.limit.slow, { why: 'it keeps some 1.6 MB of rows' });
 
 // ── in node, loaded with its interface when the branch is asked for by its folder (goal/G49.27, the new app shape) ──
 test.run('in node, asking for the branch spirit/app/testicle loads it, and it stands at its path, spirit.app.testicle.client', 0.2, async function () {
@@ -219,3 +235,10 @@ test.run('in node, asking for the branch spirit/app/testicle loads it, and it st
   const T = S.app && S.app.testicle && S.app.testicle.client;
   return (!!T && typeof T.keep === 'function' && !!T.monitor) || false;
 }, test.limit.quick);
+test.run('in node, testicle rows past 1 MB are not all kept either: the same 1 MB as on a page', 0.4, function () {
+  const T = S.app && S.app.testicle && S.app.testicle.client;
+  if (!T || typeof T.keep !== 'function') return false;
+  T.keep('testicle', bigRows('node'));
+  const rows = T.rows('testicle') || {};
+  return (Object.keys(rows).length > 0 && heldBytes(rows) <= CAP) || false;
+}, test.limit.slow, { why: 'it keeps some 1.6 MB of rows' });

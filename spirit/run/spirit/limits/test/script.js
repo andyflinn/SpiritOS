@@ -8,10 +8,8 @@
 // The chosen constants, the derived ones checked by their formula, and the derived seal ceiling checked against what
 // spirit/seal/script.js really puts on the wire (Andy, 2026-09-26: "figure out the correct formula, and test it."). In process.
 
-const path = require('path');
+const S = require('../../script.js');
 const crypto = require('crypto');
-const RUN = path.resolve(__dirname, '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const L = S.requireScript('spirit/limits/script.js');
 const seal = S.requireScript('spirit/seal/script.js');
@@ -89,4 +87,9 @@ test.run('boundedGet with no cap given bounds at the plaintext maximum', 0.2, fu
   const under = { v: 'x'.repeat(L.PLAINTEXT_MAX - 20) };
   const over = { v: 'x'.repeat(L.PLAINTEXT_MAX) };
   return (L.boundedGet(under) === under && L.boundedGet(over).code === 'answer-too-large') || false;
+}, test.limit.quick);
+// THE CLIENT CACHE CAP, NAMED ONCE HERE (goal/G49.39, box v12: "the 1 MB is named once, in the limits module; both 4 MB caps go";
+// Andy: "THE CAP WILL BE REDUCED TO 1 MEGABYTE."): one of its numbers is 1024 x 1024 bytes.
+test.run('the limits name a cache cap of 1 MB, 1024 x 1024 bytes', 0.2, function () {
+  return Object.keys(L).some(function (k) { return L[k] === 1024 * 1024; }) || false;
 }, test.limit.quick);

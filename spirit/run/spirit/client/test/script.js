@@ -9,8 +9,9 @@
 // One test.run per test (goal/G47.2): the tests run one at a time in the order written, so what a test writes is what the
 // next one reads; the writes of each step sit in the body of the test that judges them.
 
+const S = require('../../script.js');
 const path = require('path');
-const test = require(path.join(path.resolve(__dirname, '..', '..', '..'), 'spirit', 'testicle', 'testReport', 'script.js'));
+const test = S.requireScript('spirit/testicle/testReport/script.js');
 
 const D = require(path.join(__dirname, '..', 'script.js'));
 
@@ -459,23 +460,23 @@ test.run('a row written again is newest again', 0.2, function () {
   D.byteCap(CAP.was);
   return fine ? true : false;
 }, test.limit.quick);
-test.run('on a page the cache has the 4 MB cap, the same as a process', 0.4, function () {
+// THE CAP IS 1 MB SINCE goal/G49.39 (Andy: "THE CAP WILL BE REDUCED TO 1 MEGABYTE."), on a page and in a process alike.
+test.run('on a page the cache has the 1 MB cap, the same as a process', 0.4, function () {
   const { P } = pageCopy();
-  return typeof P.whole.byteCap === 'function' && P.whole.byteCap() === 4 * 1024 * 1024 && P.whole.byteCap() === CAP.was ? true : false;
+  return typeof P.whole.byteCap === 'function' && P.whole.byteCap() === 1024 * 1024 && P.whole.byteCap() === CAP.was ? true : false;
 }, test.limit.quick);
 // THE PAGE IS A CACHE NODE OF ITS OWN (goal/G49.8, point 1, box v12; Andy: "a publish-stream-cache. that's all it really is,
 // where the input is filtered by data.js", "it uses the exact same shedding logic as the intermediary cache. instead of disc it
 // uses the caches \"RAM-DRIVER\"", "for the bucket, the default is: arrival sequence.", "shedding: the longest held seat"; Q1:
-// "Absolutely"): one bucket per branch and remote, 4 MB each, of what the stream brings: each row a job taken on the page, with
+// "Absolutely"): one bucket per branch, 1 MB each since goal/G49.39 (no level per remote: Andy, "WE FUCKING ABANDONED IN-MEMORY PER-PEER CACHING."), of what the stream brings: each row a job taken on the page, with
 // what its branch's translator wrote for it. Rows of about 1 KB are fed until one branch holds some 5 MB. The translator here
 // files a job under the branch and table its app names: { fam, table }.
 const PAGE_CAP = {};
 const KB_ROW = function (i, more) { return Object.assign({ body: 'x'.repeat(1000), n: i }, more || {}); };
 const PAGE_ROWS = 5200;
-const OTHER_NODE = 'OTHER+NODE/KEY==';
 let pageJob = 0;
 const feed = function (P, fam, table, data, from) { pageJob += 1; P.whole.takeJob({ id: 'zz' + pageJob, module: 'spirit.app.zz', data: data, app: { fam: fam, table: table } }, from || NODE); };
-test.run('on a page, a branch fed past 4 MB by the stream keeps its newest rows within 4 MB, its oldest gone first', 0.4, async function () {
+test.run('on a page, a branch fed past 1 MB by the stream keeps its newest rows within 1 MB, its oldest gone first', 0.4, async function () {
   const { P } = pageCopy();
   // What the page loads for itself, loaded before the stream's first row comes.
   await new Promise(function (r) { setTimeout(r, 50); });
@@ -483,31 +484,28 @@ test.run('on a page, a branch fed past 4 MB by the stream keeps its newest rows 
   P.whole.addTranslator({ onJob: function (job, d) { if (job.app && job.app.fam) d.viewAt(job.fromNode, job.app.fam).set(job.app.table + '/' + job.data.n, job.data); } });
   PAGE_CAP.gone = [];
   PAGE_CAP.off = P.watch('big', function (at, v) { if (v === undefined) PAGE_CAP.gone.push(at); });
-  // Beside it, before it: another branch of the same node, and the same branch of another node.
-  for (let i = 0; i < 20; i++) { feed(P, 'zzother', 'small', KB_ROW(i)); feed(P, FAMILY, 'big', KB_ROW(i), OTHER_NODE); }
+  // Beside it, before it: another branch of the same node.
+  for (let i = 0; i < 20; i++) feed(P, 'zzother', 'small', KB_ROW(i));
   for (let i = 0; i < PAGE_ROWS; i++) feed(P, FAMILY, 'big', KB_ROW(i));
   const kept = Object.keys(P.branch('big') || {});
   const bytes = kept.reduce(function (n, k) { return n + Buffer.byteLength(JSON.stringify(P.get('big/' + k))); }, 0);
   PAGE_CAP.kept = kept;
-  return (kept.length > 0 && kept.length < PAGE_ROWS && kept.indexOf(String(PAGE_ROWS - 1)) !== -1 && kept.indexOf('0') === -1 && bytes <= 4 * 1024 * 1024) || false;
+  return (kept.length > 0 && kept.length < PAGE_ROWS && kept.indexOf(String(PAGE_ROWS - 1)) !== -1 && kept.indexOf('0') === -1 && bytes <= 1024 * 1024) || false;
 }, test.limit.slow, { why: 'it feeds 5200 rows of 1 KB through a page copy' });
 test.run('on a page, a row its branch sheds is told as a delete', 0.4, function () {
   if (!PAGE_CAP.P) return false;
   return PAGE_CAP.gone.some(function (at) { return /\/big\/0$/.test(String(at)); }) || false;
 }, test.limit.quick);
-test.run('on a page, another branch of the same node keeps every row when one branch passes 4 MB', 0.4, function () {
+test.run('on a page, another branch of the same node keeps every row when one branch passes 1 MB', 0.4, function () {
   if (!PAGE_CAP.P) return false;
-  return Object.keys(PAGE_CAP.P.whole.viewAt(NODE, 'zzother').branch('small') || {}).length === 20 || false;
-}, test.limit.quick);
-test.run('on a page, the same branch of another node keeps every row when this node\'s passes 4 MB', 0.4, function () {
-  if (!PAGE_CAP.P) return false;
-  const fine = Object.keys(PAGE_CAP.P.whole.viewAt(OTHER_NODE, FAMILY).branch('big') || {}).length === 20;
+  const fine = Object.keys(PAGE_CAP.P.whole.viewAt(NODE, 'zzother').branch('small') || {}).length === 20;
   if (PAGE_CAP.off) PAGE_CAP.off();
   return fine || false;
 }, test.limit.quick);
+// The check that the same branch of another node keeps its own rows went with goal/G49.39: no in-memory level per serving node.
 // Q1: "May each branch data.js export probability(row) ... ?" "Absolutely": the branch's own make() answers it (cw's build:
 // probability(job), the stream's job as it arrives). Here every tenth row is marked keep, at 1; every other at 0.1.
-test.run('on a page, a branch\'s probability decides what goes: past 4 MB its low rows go and its high ones stay', 0.4, async function () {
+test.run("on a page, a branch's probability decides what goes: past 1 MB its low rows go and its high ones stay", 0.4, async function () {
   const { P } = pageCopy();
   await new Promise(function (r) { setTimeout(r, 50); });
   P.whole.makeFamily('zzweighed', function () { return { probability: function (job) { return job && job.data && job.data.keep ? 1 : 0.1; } }; });
@@ -535,7 +533,6 @@ test.run('on a page, a branch\'s probability decides what goes: past 4 MB its lo
 const fs = require('fs');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 // An app of spirit/app/<name>/ keeps its family and its manager at its top (goal/G43.27).
 function managerOf(name) {
   if (fs.existsSync(path.join(RUN, 'spirit', 'app', name, 'api.js'))) return 'spirit/app/' + name + '/data.js';
@@ -646,11 +643,7 @@ test.run('in a page, as a page runs it, the rows land in the store under spirit.
   C.page = inPage();
   return !C.page.threw && Object.keys(C.page).length > 0 ? true : false;
 }, test.limit.quick);
-test.run('the cache\'s top level is the serving node alone, its key in base64url', 0.2, function () {
-  const node = C.node || { threw: true };
-  return !node.threw && JSON.stringify(Object.keys(node)) === JSON.stringify([SERVER_ID]) && node[SERVER_ID] && typeof node[SERVER_ID] === 'object' ? true
-    : false;
-}, test.limit.quick);
+// The check that the cache's top level is the serving node went with goal/G49.39 (Andy: "WE FUCKING ABANDONED IN-MEMORY PER-PEER CACHING.").
 test.run('the same rows make the same spirit.app.desk cache in node and in a page', 0.2, function () {
   const node = C.node || { threw: true };
   const page = C.page || { threw: true };
@@ -816,14 +809,7 @@ test.run('the app rows stand under this page\'s node', 0.2, async function () {
     ' return JSON.stringify(r); }); })()');
   return F.cached.home && F.cached.underHome && F.cached.apps > 0 ? true : false;
 }, test.limit.quick);
-test.run('a row of another node stands under that node', 0.2, function () {
-  const cached = F.cached || {};
-  return cached.there === true ? true : false;
-}, test.limit.quick);
-test.run('a row of another node does not stand under this page\'s node', 0.2, function () {
-  const cached = F.cached || {};
-  return cached.notHome === true ? true : false;
-}, test.limit.quick);
+// The two checks of a row of another node standing under that node went with goal/G49.39: no in-memory level per serving node.
 
 // the reads moved with it: a branch's client answers what spirit.<name>Data did, as spirit.requireScript hands it back (goal/G49.23,
 // box v22 Part 1: "they stand at <branch path>.client, where the loader puts the branch's client/script.js by its path")
@@ -836,4 +822,10 @@ test.run('the app branch\'s client reads the app rows', 0.2, async function () {
 test.run('the files branch\'s client has a watch, which word.js follows', 0.2, function () {
   const reads = F.reads || {};
   return reads.fsWatch === 'function' ? true : false;
+}, test.limit.quick);
+// NO CENTRAL MAP OF BRANCHES BY NAME (goal/G49.39, box v12: "the central map of branches by name (makeFamily, familyOf) goes; the store
+// module keeps shared code only"; Andy: "AT EVERY FUCKING TURN, INSTEAD OF USING THE SAME CODE, YOU FUCKING SPLIT SHIT"): a branch's
+// rows live at its own client, so the store hands out no maker of a named branch to keep them in.
+test.run('the store keeps no map of branches by name: it hands out no makeFamily', 0.2, function () {
+  return (!!D && typeof D === 'object' && typeof D.makeFamily !== 'function') || false;
 }, test.limit.quick);

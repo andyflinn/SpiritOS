@@ -83,7 +83,7 @@ node, the reads moved.
 - *"spirit.required.spirit.data.<name>.data"* and *"spirit.required.spirit.data.<name>.cache"* stand for each family, under its own name (Q1), so `spirit.required.spirit.data.chat` and `spirit.required.spirit.data.desk`. Every family the tree holds is judged in node, read from its folders, none named in the test (goal/G47.4): a node family is a folder `spirit/<name>/` with an `api.js`, an app's family a folder `spirit/app/<name>/` with one; and on a page all but `agent`, `chat` and `deskClient`, which a scratch node does not offer to a page.
 - *"this object has only helper functions and object <name> for every application"*: nothing else is on `spirit.required.spirit.data`, so the shared tree `spirit.required.spirit.data.data` is gone.
 - Every helper on `spirit.required.spirit.data` has a capital in its name, Andy: *"all the helperFunctions in objects like spirit.required.spirit.data should potential \"words\" the should have a capital in it"*, and on Q10: *"it belongs to \"Fix 'data'\", THIS item."* A word is a to z, so no family can land on a helper.
-- Q5, *"Does spirit.required.spirit.data.<name>.cache hold a level per node, as the tree does today?"*, Andy: *"yes."* The app rows stand at `spirit.required.spirit.data.app.cache[<node>].apps`, and a row of another node stands under that node and not under this page's.
+- Q5's level per node is gone since goal/G49.39 (Andy: *"WE FUCKING ABANDONED IN-MEMORY PER-PEER CACHING."*): the app rows stand under this page's node; no check of a row standing under another node is kept.
 - `spirit.app`'s own rules (no `createApp`, no helper a word) are the app branch's, in `spirit/app/client/test/script.md` (goal/G47.1).
 - The reads moved: `spirit.required.spirit.data.app.data` answers `rows` and `watch`, and `spirit.required.spirit.data.fs.data.watch` stands, which `word.js` follows.
 
@@ -94,3 +94,10 @@ The box names no helper, so the test finds it by its call: a function called wit
 - On a reconnect the cache stays (box v148; Andy: "THE FUCKING CACHE IS NOT WIPED OUT."): what a search seated is still there after a second snapshot, and the snapshot's jobs bring it up to date.
 - `whenReconnected(fn)` (box v148: on a reconnect every search a page shows runs once more): fn is told each time the page's stream comes back, so a search hears it without taking the node's stream itself (only this file does); answers its release. Not judged by this test: spirit/element/search/test/script.js judges a search asked again after a node restart.
 - Every server's remote row is filed here (goal/G47.5; Andy: *"all, agreed. spirit/client/script.js"*, not a server's own data.js, which *"would have to be duplicated for all servers"*): a job of module `spirit.app.<name>` whose app is `{ remote: { current, items, more } }` lands under `spirit.required.spirit.data.<name>.remote`; a later row of the same server replaces it, and another server's lands under its own name.
+
+## The cache since goal/G49.39
+
+- The cap is 1 MB (1024 x 1024 bytes) on a page and in a process alike (Andy: *"THE CAP WILL BE REDUCED TO 1 MEGABYTE."*): a branch fed past
+  1 MB keeps its newest rows within 1 MB, its probability deciding what goes.
+- The store keeps no map of branches by name: it hands out no `makeFamily` (box v12: *"the central map of branches by name (makeFamily,
+  familyOf) goes"*).

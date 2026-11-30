@@ -22,3 +22,5 @@ its own test"* (goal/G47.1, box v72). In process; the seal ceiling is measured o
 
 A derived constant written down instead of derived (the chain broken); the floor moved inside the multiply (two bytes
 too generous); a byte cap measured in characters; an answer cut instead of refused.
+- One of its numbers is the client cache cap, 1 MB, 1024 x 1024 bytes, named here once (goal/G49.39, box v12: *"the 1 MB is named once,
+  in the limits module; both 4 MB caps go"*).

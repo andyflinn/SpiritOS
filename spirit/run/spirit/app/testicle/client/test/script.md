@@ -10,7 +10,10 @@ handed in as the stream hands them; in node it is loaded with its interface, `sp
 - The translator (the box: *"the server, of course, publishes changes"*): a script row kept at `script/<name>`, a
   suite row at `suite/<key>` (or `script|suite`), a test row at `testicle/<key>` with `scriptName`, the script named by its folder, and `suiteName`, the suite by the folder it
   tests (goal/G49.36, box v11: *"no column shows script.js"*); a row published again is merged. Another
-  module's rows, another table's, a row with no key write nothing; another node's rows go under that node.
+  module's rows, another table's, a row with no key write nothing.
+- No level per serving node in memory (goal/G49.39; Andy: *"WE FUCKING ABANDONED IN-MEMORY PER-PEER CACHING."*), and the cache cap is
+  1 MB on a page and in node alike (Andy: *"THE CAP WILL BE REDUCED TO 1 MEGABYTE."*): some 1.6 MB of test rows kept, what the
+  client holds of its table weighs 1 MB at most, in both.
 - Every suite, each once (the box: *"Every element of testicle's face updates itself in response to the server
   stream"*): a suite row with its script makes `suite/|<suite>`, script `''`; green when all its rows are, red and
   `still red` when any is, `needs running` when any is flagged, deleted only when all are.
