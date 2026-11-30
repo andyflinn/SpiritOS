@@ -1,4 +1,5 @@
 'use strict';
+require('../../../script.js');
 
 // spirit/run/spirit/app/desk/: the test of the desk server's family interface (test/api.js in its family folder)
 // The tests of the desk server's family interface, spirit/app/desk/api.js (goal/G43.27), and of no other module (spec: ./api.md; goal/G41.11). The interface
@@ -11,7 +12,8 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '../../../..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const FILE = path.join(__dirname, '..', 'api.js');
+// The interface where it stands: script.js once desk is in the new format (goal/G49.34: api.js --> script.js), api.js before.
+const FILE = fs.existsSync(path.join(__dirname, '..', 'script.js')) ? path.join(__dirname, '..', 'script.js') : path.join(__dirname, '..', 'api.js');
 require(path.join(RUN, 'spirit', 'script.js'));
 const spirit = globalThis.spirit;
 
@@ -66,7 +68,9 @@ test.run('DEBUG is appServer\'s verb and is not listed', 0.2, function () {
 // every verb it lists is one the server serves
 test.run('each verb listed is a handler of desk.js, or, for subscribe and unsubscribe, of appServer\'s streamPublisher', 0.2, function () {
   if (!W.api) return false;
-  const source = ['spirit/app/desk/server/server.js', 'spirit/server/app/script.js']
+  // The desk server where it stands (goal/G49.34: server/server.js --> engine/script.js).
+  const engine = fs.existsSync(path.join(RUN, 'spirit', 'app', 'desk', 'engine', 'script.js')) ? 'spirit/app/desk/engine/script.js' : 'spirit/app/desk/server/server.js';
+  const source = [engine, 'spirit/server/app/script.js']
     .map(function (f) { return fs.readFileSync(path.join(RUN, f), 'utf8'); }).join('\n');
   // A handler is a key of the verb table ('box.write': {, block: {), or appServer's all.<verb> = {.
   const unserved = W.names.filter(function (v) { return !new RegExp('[\'"]' + esc(v) + '[\'"]\\s*:|^\\s*' + esc(v) + '\\s*:|\\ball\\.' + esc(v) + '\\s*=', 'm').test(source); });
@@ -174,3 +178,82 @@ test.run('check.add and check.set are still declared, for the red Qs', 0.4, func
   if (!W.api) return false;
   return ('check.add' in W.verbs && 'check.set' in W.verbs) || false;
 }, test.limit.quick);
+
+// ── DESK IN THE NEW FORMAT (goal/G49.34, box v1: "desk is an app server with a face, as the agent (G49.30) and chat (G49.33) were: it
+// moves the same way") ── Read from the run folder, so this suite judges the same wherever it stands: test/api.js moves to test/script.js.
+const DESK = path.join(RUN, 'spirit', 'app', 'desk');
+const at = function (rel) { try { return fs.statSync(path.join(DESK, rel)).isFile(); } catch (e) { return false; } };
+// The box's moves, each from --> to.
+const MOVED = [
+  ['desk.json', 'manifest.json'],
+  ['server/server.js', 'engine/script.js'],
+  ['desk.js', 'server/script.js'],
+  ['data.js', 'client/script.js'],
+  ['cacheRules.js', 'client/cacheRules/script.js'],
+  ['api.js', 'script.js'],
+  ['element.js', 'element/script.js'],
+  ['element/desk/desk.js', 'element/desk/script.js'],
+  ['element/deskDetails/deskDetails.js', 'element/deskDetails/script.js'],
+  ['server/test/server.js', 'engine/test/script.js'], ['server/test/server.md', 'engine/test/script.md'],
+  ['test/desk.js', 'server/test/script.js'], ['test/desk.md', 'server/test/script.md'],
+  ['test/data.js', 'client/test/script.js'], ['test/data.md', 'client/test/script.md'],
+  ['test/cacheRules.js', 'client/cacheRules/test/script.js'], ['test/cacheRules.md', 'client/cacheRules/test/script.md'],
+  ['test/api.js', 'test/script.js'], ['test/api.md', 'test/script.md'],
+  ['test/element.js', 'element/test/script.js'], ['test/element.md', 'element/test/script.md'],
+  ['element/desk/test/desk.js', 'element/desk/test/script.js'], ['element/desk/test/desk.md', 'element/desk/test/script.md'],
+  ['element/deskDetails/test/deskDetails.js', 'element/deskDetails/test/script.js'], ['element/deskDetails/test/deskDetails.md', 'element/deskDetails/test/script.md'],
+];
+// "element/desk/desk.json and element/deskDetails/deskDetails.json are deleted"
+const GONE = ['element/desk/desk.json', 'element/deskDetails/deskDetails.json'];
+// "the verb files and AGENTS.md stay where they are"; "DATA_STRUCTURES.md staying beside it"
+const STAY = ['box.write.json', 'chat.add.json', 'chat.search.json', 'check.add.json', 'check.set.json', 'goal.add.json', 'item.add.json', 'item.box.json',
+  'item.chat.json', 'item.checks.json', 'item.delete.json', 'item.get.json', 'item.rename.json', 'item.status.json', 'items.search.json', 'press.json',
+  'subscribe.json', 'unsubscribe.json', 'AGENTS.md', 'element/desk/DATA_STRUCTURES.md'];
+// "only desk names them, so they move to <app>/type/string/<name>/, each with its test"
+const OWN_TYPES = ['box', 'chatScope', 'checkKind', 'checkState', 'deskId', 'deskIdSelect', 'deskPress', 'paragraphSelect', 'statusTone'];
+test.run('none of desk\'s old files is left where it stood', 0.4, function () {
+  return MOVED.every(function (m) { return !at(m[0]); }) || false;
+}, test.limit.quick);
+test.run('each of desk\'s files stands where the box moves it', 0.4, function () {
+  return MOVED.every(function (m) { return at(m[1]); }) || false;
+}, test.limit.quick);
+test.run('its two elements hold no manifest of their own: desk.json and deskDetails.json are gone', 0.4, function () {
+  return GONE.every(function (g) { return !at(g); }) || false;
+}, test.limit.quick);
+test.run('desk\'s verb files, its AGENTS.md and the desk element\'s DATA_STRUCTURES.md stay where they are', 0.4, function () {
+  return STAY.every(at) || false;
+}, test.limit.quick);
+test.run('desk\'s manifest.json is the box\'s: icon, label and intrinsic false, and nothing else', 0.4, function () {
+  let j = null; try { j = JSON.parse(fs.readFileSync(path.join(DESK, 'manifest.json'), 'utf8')); } catch (e) { return false; }
+  return (JSON.stringify(Object.keys(j).sort()) === '["icon","intrinsic","label"]' && j.icon === '🧵' && j.label === 'Desk' && j.intrinsic === false) || false;
+}, test.limit.quick);
+test.run('spirit.isAppPath takes desk for a new-format app, and spirit.isBranchPath for a branch', 0.4, function () {
+  const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
+  const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
+  return (S.isAppPath('spirit/app/desk', has, read) === true && !has('spirit/app/desk/desk.json') && S.isBranchPath('spirit/app/desk', has) === true) || false;
+}, test.limit.quick);
+test.run('desk\'s elements desk and deskDetails are no apps: spirit.isAppPath takes neither', 0.4, function () {
+  const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
+  const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
+  return (S.isAppPath('spirit/app/desk/element/desk', has, read) !== true && S.isAppPath('spirit/app/desk/element/deskDetails', has, read) !== true) || false;
+}, test.limit.quick);
+// "spirit/element/appHeader/appHeader/script.js --> <app>/element/appHeader/script.js: only desk uses it"
+test.run('the app header, desk\'s alone, stands in desk\'s element folder with its test, and not in spirit/element/', 0.4, function () {
+  return (at('element/appHeader/script.js') && at('element/appHeader/test/script.js') && !fs.existsSync(path.join(RUN, 'spirit', 'element', 'appHeader'))) || false;
+}, test.limit.quick);
+test.run('desk\'s nine own types stand in its type tree, each with its test, and not in spirit/type/', 0.4, function () {
+  return OWN_TYPES.every(function (t) {
+    return at('type/string/' + t + '/script.js') && at('type/string/' + t + '/test/script.js') && !fs.existsSync(path.join(RUN, 'spirit', 'type', 'string', t));
+  }) || false;
+}, test.limit.quick);
+test.run('no production file of the tree names desk\'s old paths, the app header\'s or its types\' old places', 0.4, function () {
+  let files = [];
+  try { files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
+  const olds = ['spirit/app/desk/desk.json', 'spirit/app/desk/desk.js', 'spirit/app/desk/data.js', 'spirit/app/desk/cacheRules.js', 'spirit/app/desk/api.js',
+    'spirit/app/desk/element.js', 'spirit/app/desk/server/server.js', 'spirit/app/desk/element/desk/desk.js', 'spirit/app/desk/element/deskDetails/deskDetails.js',
+    'spirit/element/appHeader/'].concat(OWN_TYPES.map(function (t) { return 'spirit/type/string/' + t + '/'; }));
+  return files.filter(function (f) { return /\.(js|json|html|md)$/.test(f) && !/(^|\/)test\//.test(f) && fs.existsSync(path.join(RUN, f)); }).every(function (f) {
+    let t = ''; try { t = fs.readFileSync(path.join(RUN, f), 'utf8'); } catch (e) { return true; }
+    return olds.every(function (o) { return t.indexOf(o) === -1; });
+  }) || false;
+}, test.limit.slow, { why: 'it reads every file of the tree' });

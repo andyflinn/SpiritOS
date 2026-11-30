@@ -53,3 +53,25 @@ check.add and check.set *"fine, keep those"*.
   item.checks.search, seen.get, seen.set, phase.take, phase.may, phase.done, claim, work.open,
   item.claims.search, block, block.targets, unblock. Their argument checks go.
 - check.add and check.set are still declared, for the red Qs; item.checks stays too (Q8, Andy: *"whatever you want"*).
+
+## Desk in the new format (goal/G49.34)
+
+The box: *"desk is an app server with a face, as the agent (G49.30) and chat (G49.33) were: it moves the same way."* Judged from
+the run folder, so this suite says the same wherever it stands:
+
+- each of the box's moves done, nothing left at its old place: `desk.json` to `manifest.json`, `server/server.js` to
+  `engine/script.js`, `desk.js` to `server/script.js`, `data.js` to `client/script.js`, `cacheRules.js` to
+  `client/cacheRules/script.js`, `api.js` to `script.js`, `element.js` to `element/script.js`, its two elements' scripts to their
+  `script.js`, and each test with its script;
+- its two elements hold no manifest: `element/desk/desk.json` and `element/deskDetails/deskDetails.json` are gone, and
+  `spirit.isAppPath` takes neither element for an app;
+- its verb files, `AGENTS.md` and `element/desk/DATA_STRUCTURES.md` stay;
+- its `manifest.json` is icon 🧵, label Desk, intrinsic false, and nothing else; `spirit.isAppPath` takes it for a new-format
+  app, `spirit.isBranchPath` for a branch;
+- the app header, desk's alone, stands in `element/appHeader/` with its test, and no longer in `spirit/element/`;
+- its nine own types, box, chatScope, checkKind, checkState, deskId, deskIdSelect, deskPress, paragraphSelect and statusTone,
+  stand in `type/string/<name>/`, each with its test, and no longer in `spirit/type/`;
+- no production file names its old paths.
+
+The interface judged is `script.js` once it is there, `api.js` before; the server read for its handlers is `engine/script.js`
+once it is there, `server/server.js` before.
