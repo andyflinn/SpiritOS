@@ -12,7 +12,7 @@ require('../../../script.js');
 // "each test raced against its own time limit set from its measured run time with a margin, 0.7 under its title", "each
 // suite can run one test only, if that test is supplied as an extra argument, its title", "if a test depends on other tests
 // running first, then the sequence is run up to the specified test", and from goal/G47.1: "the reporter reports every check
-// to testicle.testicle.set of the node of the checkout it runs in ... a checkout with no node running reports nowhere and still
+// to testicle.testicle (op set) of the node of the checkout it runs in ... a checkout with no node running reports nowhere and still
 // prints its lines".
 //
 // THE CALL, as this test asks it (goal/G47.2, the shapes the box leaves to the builder, wsl's):
@@ -25,7 +25,7 @@ require('../../../script.js');
 // HOW IT IS TRIED: a scratch run tree under the system's temporary folder holds a copy of this tree's spirit/ (its state
 // and test folders left out) and of spirit/testicle/testReport/script.js, with planted suites that use it. Its environment.json names
 // the port of a fake node this test stands up, which answers api {family: testicle} with testicle's real api.js and keeps
-// every testicle.testicle.set it is sent. Neither Andy's node nor an agent's is touched.
+// every testicle.testicle (op set) it is sent. Neither Andy's node nor an agent's is touched.
 
 const fs = require('fs');
 const path = require('path');
@@ -96,7 +96,7 @@ const GENERAL = [
   "test.run('a general rule holds', 0.4, function () { return false; }, 1000);",
 ].join('\n');
 
-// A GENERAL TEST JUDGING TWO SCRIPTS (goal/G47.1, box v129, testicle.suite.success): the first passes, the second fails.
+// A GENERAL TEST JUDGING TWO SCRIPTS (goal/G47.1, box v129, testicle.suite (op set)): the first passes, the second fails.
 const GENERAL_TWO = [
   "'use strict';",
   "const test = " + REPORTER_FROM(2) + ";",
@@ -158,11 +158,11 @@ function scratchTree(port) {
 
 // testicle's branch on the wire is its id, its folder's path in dots (goal/G49.19).
 const TESTICLE = 'spirit.app.testicle';
-// The fake node: its door, /spirit, answering testicle's interface and keeping each spirit.app.testicle.testicle.set.
+// The fake node: its door, /spirit, answering testicle's interface and keeping each spirit.app.testicle.testicle (op set).
 function fakeNode() {
   const sets = [];
   const asked = [];
-  // goal/G47.1, box v129: testicle.suite.success {script, suite, success}, each kept, and every report in the order it came.
+  // goal/G47.1, box v129: testicle.suite (op set) {script, suite, success}, each kept, and every report in the order it came.
   const successes = [];
   const order = [];
   const iface = fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js'), 'utf8');
@@ -176,8 +176,12 @@ function fakeNode() {
       const send = function (status, obj) { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
       if (req.method !== 'POST' || req.url !== '/spirit' || !msg) return send(404, { ok: false, code: 'not-found' });
       if (msg.call === 'api' && msg.args && msg.args.branch === TESTICLE) return send(200, { branch: TESTICLE, interface: iface });
-      if (msg.call === TESTICLE + '.testicle.set') { sets.push(msg.args); order.push({ verb: 'set', args: msg.args }); return send(200, { ok: true }); }
-      if (msg.call === TESTICLE + '.suite.success') { successes.push(msg.args); order.push({ verb: 'success', args: msg.args }); return send(200, { ok: true }); }
+      // THE MIGRATED VERBS (goal/G49.36, box v11: "testicle: search, and set for what set, title and hold set today"; "suite: search, and
+      // set for what success sets today"): a report is testicle with op set, a suite's success suite with op set.
+      const setOf = function (verb) { return msg.call === TESTICLE + '.' + verb && msg.args && msg.args.op === 'set'; };
+      const rec = function () { const a = Object.assign({}, msg.args); delete a.op; return a; };
+      if (setOf('testicle')) { const a = rec(); sets.push(a); order.push({ verb: 'set', args: a }); return send(200, { ok: true }); }
+      if (setOf('suite')) { const a = rec(); successes.push(a); order.push({ verb: 'success', args: a }); return send(200, { ok: true }); }
       return send(404, { ok: false, code: 'no-such-verb' });
     });
   });
@@ -324,7 +328,7 @@ test.run('the completion line counts every test, and the exit code says a test f
 }, test.limit.quick);
 
 // ── THE REPORT ──
-test.run('each test is reported to spirit.app.testicle.testicle.set of the node of its checkout, once', 0.2, function () {
+test.run('each test is reported to spirit.app.testicle.testicle (op set) of the node of its checkout, once', 0.2, function () {
   const titles = ['it passes', 'the spirit object stays global after a report', 'it fails with false', 'it throws', 'it rejects', 'it never answers', 'a security check', 'it passes after a hang'];
   const counts = titles.map(function (t) { return setOf(t).length; });
   return counts.every(function (n) { return n === 1; }) || false;
@@ -367,10 +371,10 @@ test.run('a general test reports the file it judges as its script', 0.4, functio
 }, test.limit.quick);
 
 // ── A SUITE'S SUCCESS (goal/G47.1, box v129: "the reporter reports a suite's success or failure for a script through the
-// new verb testicle.suite.success {script, suite, success}, a general test once per script, at the time it knows"; Andy:
+// new verb testicle.suite (op set) {script, suite, success}, a general test once per script, at the time it knows"; Andy:
 // "any suite, including general ones know at the TIME if it was a success") ──
 const successOf = function (suite) { return ((W.node && W.node.successes) || []).filter(function (x) { return x && x.suite === suite; }); };
-test.run('a suite reports its success or failure for its script once, through spirit.app.testicle.suite.success', 0.4, function () {
+test.run('a suite reports its success or failure for its script once, through spirit.app.testicle.suite (op set)', 0.4, function () {
   const got = successOf('probe/test/probe.js');
   return (got.length === 1 && got[0].script === 'probe/probe.js' && got[0].success === false) || false;
 }, test.limit.quick);
@@ -416,7 +420,7 @@ test.run('test.over whose files answer no list is one red under the suite\'s own
   const r = overOf('over, a list that is no list');
   return (rowsSay('over, a list that is no list', ['probe/over.js false']) && r[0].severity === 0.4) || false;
 }, test.limit.quick);
-// A FILE TESTICLE WOULD REFUSE AS A ROW'S SCRIPT (not a .js, in a test folder, or outside the run: testicle.set's rule) is no
+// A FILE TESTICLE WOULD REFUSE AS A ROW'S SCRIPT (not a .js, in a test folder, or outside the run: the testicle verb's set rule) is no
 // row of its own: the walk says one red under the suite's own script for it, so the red stays seen; a file it takes keeps its own.
 test.run('test.over reports a failing file testicle refuses as one red under the suite\'s own script, and a file it takes under that file', 0.4, function () {
   return rowsSay('over, a file testicle refuses fails', ['probe/over.js false', 'probe/probe.js false']) || false;
@@ -501,8 +505,8 @@ function slowNode(ms) {
       if (!msg) return send(404, { ok: false });
       if (msg.call === 'api' && msg.args && msg.args.branch === TESTICLE) return send(200, { branch: TESTICLE, interface: iface });
       // When the suite's success came (goal/G49.8, below): after every report of its tests, or before some.
-      if (/(^|\.)suite\.success$/.test(String(msg.call)) && landed.success === undefined) landed.success = Date.now();
-      if (msg.call === TESTICLE + '.testicle.set' && msg.args && /^flood \d+$/.test(String(msg.args.test))) {
+      if (msg.call === TESTICLE + '.suite' && msg.args && msg.args.op === 'set' && landed.success === undefined) landed.success = Date.now();
+      if (msg.call === TESTICLE + '.testicle' && msg.args && msg.args.op === 'set' && /^flood \d+$/.test(String(msg.args.test))) {
         if (landed[msg.args.test] === undefined) landed[msg.args.test] = Date.now();
         return setTimeout(function () { send(200, { ok: true }); }, ms);
       }

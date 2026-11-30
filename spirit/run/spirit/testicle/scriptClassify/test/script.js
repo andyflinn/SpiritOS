@@ -39,8 +39,8 @@ const HANDED = [NODE, PAGE, BROKEN];
 
 // testicle's branch on the wire is its id, its folder's path in dots (goal/G49.19).
 const TESTICLE = 'spirit.app.testicle';
-// The stand-in node: its door, /spirit, answering testicle's interface and keeping each testicle.set, suite.success and
-// script.classify it is sent.
+// The stand-in node: its door, /spirit, answering testicle's interface and keeping each report, suite success and class it is
+// sent: the migrated verbs testicle, suite and script, each with op set (goal/G49.36, box v11), op kept apart from the row.
 function standInNode() {
   const kept = { set: [], success: [], classify: [] };
   const iface = fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js'), 'utf8');
@@ -54,9 +54,11 @@ function standInNode() {
       if (req.method !== 'POST' || req.url !== '/spirit' || !msg) return send(404, { ok: false, code: 'not-found' });
       if (msg.call === 'api' && msg.args && msg.args.branch === TESTICLE) return send(200, { branch: TESTICLE, interface: iface });
       const verb = String(msg.call || '').indexOf(TESTICLE + '.') === 0 ? String(msg.call).slice(TESTICLE.length + 1) : '';
-      if (verb === 'testicle.set') { kept.set.push(msg.args); return send(200, { ok: true }); }
-      if (verb === 'suite.success') { kept.success.push(msg.args); return send(200, { ok: true }); }
-      if (verb === 'script.classify') { kept.classify.push(msg.args); return send(200, { ok: true }); }
+      const isSet = !!msg.args && msg.args.op === 'set';
+      const row = function () { const a = Object.assign({}, msg.args); delete a.op; return a; };
+      if (verb === 'testicle' && isSet) { kept.set.push(row()); return send(200, { ok: true }); }
+      if (verb === 'suite' && isSet) { kept.success.push(row()); return send(200, { ok: true }); }
+      if (verb === 'script' && isSet) { kept.classify.push(row()); return send(200, { ok: true }); }
       return send(404, { ok: false, code: 'no-such-verb' });
     });
   });
