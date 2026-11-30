@@ -1,14 +1,14 @@
 'use strict';
 // spirit/run/spirit/element/joinList/script.js
 // THE JOIN STEPS, AN ELEMENT (goal/G43.26; Andy: "JOIN IS A FUCKING APP and DOES NOT FUCKING DRAG HALF OF THE OLD SHIT INTO
-// THE NEW!"). The Join app (spirit/app/join/element.js) is its wrapper. It walks a new user through joining a relay and
+// THE NEW!"). The Join app (spirit/app/join/element/script.js) is its wrapper. It walks a new user through joining a relay and
 // finding someone, as one to-do list (goal/G30.1, box v39). No face steps (goal/G43.26; Andy: "now remove these two steps
 // from \"join\" - Configure your node's remote control - Open your face"): a face is named in Info.
 //
 //   spirit.required.spirit.element.joinList.create(container, {}) -> { destroy() }
 //
-// The steps are the Join app's manifest's (spirit/app/join/join.json, steps), each with its name, icon and the fact that
-// ends it. Where the user stands is the join news on the node's spirit job (spirit/job/joinStepsJob/script.js), heard in the jobs family's cache
+// The steps are its own (goal/G49.37, the box: "they leave the manifest", "they go into spirit/element/joinList/script.js, the one
+// file that reads them, as its own list"), each with its name, icon and the fact that ends it. Where the user stands is the join news on the node's spirit job (spirit/job/joinStepsJob/script.js), heard in the jobs family's cache
 // and worked out with joinSteps.js: nothing is asked for it, and the list draws again only when the job changes. Done steps
 // are ticked; every open step up to the open one is expanded with its form, so the optional Find someone never stands in
 // the way of the step after it. The forms are the shell elements: joinForm and the contact list. Handed something new
@@ -17,7 +17,7 @@
 // WHAT IT NEEDS, IT GETS ITSELF (goal/G43.24, requirement 9): the spirit object's families, no api handed.
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
-if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js','spirit/job/script.js','spirit/contact/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
+if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/job/script.js','spirit/contact/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
   var ANSWER = {};
@@ -54,12 +54,17 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/contact/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/contact/list/script.js');
   var S = window.spirit = window.spirit || {};
-  var STEPS = 'spirit/app/join/join.json';
+  // THE STEPS, ITS OWN LIST (goal/G49.37, the box: "Join, then Find someone, each with its name, icon, text and the fact that ends
+  // it, as join.json holds them today"): until names the fact that ends a step (spirit/element/joinSteps/script.js).
+  var STEPS_OWN = [
+    { until: 'email', name: 'Join', icon: '✉️', text: 'Join a relay with your email, or add your email to the relay you are on.' },
+    { until: 'contact', name: 'Find someone', icon: '🔍', optional: true, text: 'Find someone on the network and add them. You can skip this.' },
+  ];
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26).
   var parts = Promise.all(['spirit/element/joinSteps/script.js', 'spirit/element/joinForm/script.js',
     'spirit/element/search/contact/list/script.js', 'spirit/element/icon/script.js'].map(function (p) { return S.requireScript(p); })
     .concat([Promise.resolve(window.spirit.readyPromise)]));
-  // ICONS ARE GLYPHS (goal/G41.1): a step names its own in join.json, and the marks are written here; no icon table.
+  // ICONS ARE GLYPHS (goal/G41.1): a step names its own in its list above, and the marks are written here; no icon table.
   var DONE = '☑️';
   var OPEN = '⬜';
 
@@ -163,10 +168,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       }
     }
 
-    // The steps, read once from the Join app's manifest; the job, from the jobs family's cache, watched.
-    Promise.resolve(S.readyPromise).then(function () { return S.requireScript('spirit/fs/script.js'); }).then(function (s) { return s.loadFile(STEPS); }).then(function (text) {
-      try { steps = (JSON.parse(text) || {}).steps || []; } catch (e) { steps = []; }
-    }, function () { steps = []; }).then(function () { return parts; }).then(function () {
+    // The steps, its own; the job, from the jobs family's cache, watched.
+    steps = STEPS_OWN.slice();
+    Promise.resolve(parts).then(function () {
       return S.requireScript('spirit/job/script.js');
     }).then(function (jobBranch) {
       if (gone) return;

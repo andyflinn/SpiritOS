@@ -9,12 +9,13 @@
 // the node would. The rotate key dialog opening over Info on a real page is judged in its rotate part, rotatePart below (once nodeInfo-rotate.js); Info's two relay forms with the real
 // joinForm.js and faceForm.js in formsPart, and all of Info in one element in partsPart.
 
+// spirit.js first (goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
+const LOADER = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 // Every node this test uses is one of lab's (goal/G47.3): its tree by scratchTree, its node by startNodeOn.
 const LABH = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
@@ -521,11 +522,13 @@ function formsPart() {
   const CARD = { ok: true, name: 'Andy', description: 'a node', key: 'NODEKEY+INFO==' };
   // A seat on A (claimed, its relay known), one on O (owned), and B merely listed (no seat).
   // goal/G49.23: the relay's mark that faceForm offers a face on is faceable (goal/G47.4, 😏), no longer mine, which nothing reads.
+  // Each relay's card says it sends mail (goal/G49.37: the email form knows each relay's mail support, in Info as in Join).
   function rows(starred) {
+    const MAIL = { sendMail: true };
     return [
-      { url: 'https://a.example', label: 'A', relay: true, claimed: true, faceable: starred === 'A', roll: { relayKey: 'RELAYKEY+A==' } },
-      { url: 'https://o.example', label: 'O', relay: true, owned: true, faceable: false, roll: { relayKey: 'RELAYKEY+O==' } },
-      { url: 'https://b.example', label: 'B', relay: true, claimed: false, faceable: false, roll: { relayKey: 'RELAYKEY+B==' } },
+      { url: 'https://a.example', label: 'A', relay: true, claimed: true, faceable: starred === 'A', roll: { relayKey: 'RELAYKEY+A==' }, services: MAIL },
+      { url: 'https://o.example', label: 'O', relay: true, owned: true, faceable: false, roll: { relayKey: 'RELAYKEY+O==' }, services: MAIL },
+      { url: 'https://b.example', label: 'B', relay: true, claimed: false, faceable: false, roll: { relayKey: 'RELAYKEY+B==' }, services: MAIL },
     ];
   }
 
@@ -623,6 +626,11 @@ function formsPart() {
   test.run('with no seat on any relay, the email form still shows', 0.2, async function () {
     unseated = await info(rows('').map(function (r) { return Object.assign({}, r, { claimed: false, owned: false }); }));
     return (unseated.shows(unseated.email, '.sp-join-email')) ? true : false;
+  }, test.limit.quick);
+  // goal/G49.37, Andy: "the email form in info (and join) both should be aware of a relays email-support".
+  test.run('with no relay that sends mail, Info shows no email field', 0.2, async function () {
+    const bare = await info(rows('').map(function (r) { return Object.assign({}, r, { services: { sendMail: false } }); }));
+    return (!bare.shows(bare.email, '.sp-join-email')) ? true : false;
   }, test.limit.quick);
   test.run('with no relay starred, no face form shows', 0.2, function () {
     // 10. the face form only for a starred relay

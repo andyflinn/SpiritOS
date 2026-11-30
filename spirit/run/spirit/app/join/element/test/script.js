@@ -1,5 +1,5 @@
 'use strict';
-require('../../../script.js');
+require('../../../../script.js');
 
 // spirit/run/spirit/app/join/test/element.js
 // The tests of spirit/app/join/element.js, and of no other module (spec: ./join.md; goal/G43.26). Since G43.26 the app is a
@@ -11,14 +11,15 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 // spirit/app/join/test/ -> the run root, four up.
-const RUN = path.resolve(__dirname, '../../../..');
+const RUN = path.resolve(__dirname, '../../../../..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const DIR = path.join(__dirname, '..');
+// The app's folder, two up from its face's test (goal/G49.37: test/element.js --> element/test/script.js).
+const DIR = path.join(__dirname, '..', '..');
 // Its face where it stands (goal/G49.37: element.js --> element/script.js).
-const FILE = fs.existsSync(path.join(DIR, 'element', 'script.js')) ? path.join(DIR, 'element', 'script.js') : path.join(DIR, 'element.js');
+const FILE = path.join(DIR, 'element', 'script.js');
 const SRC = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : '';
 const CODE = SRC.replace(/\/\/.*$/gm, '');
 const KEY = /^[A-Z_]+$/;

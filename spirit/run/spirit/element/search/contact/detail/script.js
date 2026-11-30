@@ -1049,49 +1049,13 @@ function ndClaimHtml() {
   if (!ndUnlisted) {
     if (!ndBadge || ndBadge.owned || ndBadge.claimed) return '';
   }
-  // ONLY WHERE THE RELAY SENDS MAIL (goal/G30.2): its card says services.sendMail, which the node keeps on the row.
-  // An unlisted relay has no row yet, so it offers the invite form alone.
-  var joinByMail = !!(ndBadge && ndBadge.services && ndBadge.services.sendMail === true);
+  // THE ONE JOIN FORM, THE INVITE FORM WITH IT (goal/G49.37; Andy, of lifting this panel's redeem-invite form into a shell element
+  // of its own, shared by Join and the relay details: "yes."): the shell element joinForm (goal/G30.1, box v33), bound once on
+  // nd-body at mount, fixed to this relay. It draws the email form only where the relay's card says services.sendMail (goal/G30.2),
+  // and the invite form, spirit/element/inviteForm/script.js, in Andy's order of the phone call ("invite name and invite token and
+  // the last (optional) my public label"), since this node holds no seat here. A seat taken closes this panel (ndMountForms).
   return ndPanel('claim', '▶️', 'Claim a seat on this relay',
-    // ── THE ORDER IS THE ORDER OF THE PHONE CALL ────────────────────
-    //
-    //   Andy: "the redeem token should start with the same fields
-    //   labeled invite name and invite token and the last (optional) my
-    //   public label."
-    //
-    // It was Public label, Invite token, Name on the invite — so the two
-    // things somebody was READ OUT sat first and third with an unrelated
-    // decision between them, and the box you fill in first was the one
-    // nobody told you.
-    //
-    // WORSE, AND THE REAL FAULT: "Public label" was the caption on the
-    // MINT screen too, for the word the owner writes on the invite. The
-    // same two words meant two different things at the two ends of one
-    // phone call, which is precisely the confusion R1 existed to remove
-    // (design/cycles/2026-09-15-labels-are-not-identities.md). The word
-    // that travels is "Invite name" on both screens now.
-    // JOIN WITH YOUR EMAIL, FIRST (goal/G30.2): the one thing a new user types. The relay mails a link to this node;
-    // opening it takes the seat (spirit/shell/boot/script.js joinFromLink). The invite form below stays for an invite somebody gave you.
-    // The form is the shell element joinForm (goal/G30.1, box v33), bound once on nd-body at mount.
-    (joinByMail && ndJoinForm() ? '<div class="nd-join-form"></div>' : '') +
-    '<div class="start-job-form card">' +
-    '<label class="field-label grow">Invite name' +
-      '<input type="text" class="nd-claim-invite" placeholder="(the word the owner read out)"></label>' +
-    '<label class="field-label">Invite token' +
-      '<input type="text" class="nd-claim-token" placeholder="(the token they sent you)"></label>' +
-    // OPTIONAL, AND LAST, because it is the only thing on this form you
-    // get to decide. Left empty it becomes the invite name — being
-    // called what the person who invited you called you is a sane
-    // default, and it is what the old form forced on everybody by having
-    // no second box at all.
-    '<label class="field-label grow">My public label' +
-      '<input type="text" class="nd-claim-name" placeholder="(optional — the name peers see)"></label>' +
-    '<button type="button" class="nd-claim-go">Claim</button>' +
-    '</div>' +
-    // Every character written in this file; nothing from a relay reaches
-    // it, so there is nothing to escape here.
-    '<div class="job-manifest-note">If you own this relay, claim the owner name with no token.</div>' +
-    '<div class="job-manifest-note nd-claim-out"></div>',
+    '<div class="nd-join-form"></div>',
     'natter-claim');
 }
 
@@ -1703,8 +1667,12 @@ function ndRender() {
 // THE TWO FORMS, THE SAME EVERYWHERE (goal/G40.10, box v19; Andy: "on the relays detail page the picker CAN be shown as
 // a reminder, but unchangeable, with only one option"): drawn by their own mount into the panels, fixed to this relay.
 function ndMountForms(body) {
-  var here = Object.assign({ url: ndUrl, label: (ndBadge && ndBadge.label) || ndUrl }, ndBadge || {});
-  Array.prototype.forEach.call(body.querySelectorAll('.nd-join-form'), function (box) { if (ANSWER['spirit/element/joinForm/script.js']) ANSWER['spirit/element/joinForm/script.js'].mount(box, { relays: [here], fixed: ndUrl }); });
+  // The relay's row key with it: an unlisted relay has no badge, and the claim is aimed at the row this panel is configured with (ndKey).
+  var here = Object.assign({ url: ndUrl, label: (ndBadge && ndBadge.label) || ndUrl, key: ndKey }, ndBadge || {});
+  // A CLAIM CLOSES THIS SCREEN, AND THAT IS NOT A FLOURISH (Andy: "when jazz (successfully btw) redeemed her invite, the UI didn't pop
+  // to full featured mode."): taking a seat is the end of the errand, so a seat taken through the invite form closes the panel.
+  var claimed = function () { ndChanged = true; if (typeof ndLayer.close === 'function') ndLayer.close(); };
+  Array.prototype.forEach.call(body.querySelectorAll('.nd-join-form'), function (box) { if (ANSWER['spirit/element/joinForm/script.js']) ANSWER['spirit/element/joinForm/script.js'].mount(box, { relays: [here], fixed: ndUrl, claimed: claimed }); });
   var face = body.querySelector('.nd-face-form');
   if (face && ANSWER['spirit/element/faceForm/script.js']) ANSWER['spirit/element/faceForm/script.js'].mount(face, { relays: [here], fixed: ndUrl, reload: function () { return Promise.resolve(); } });
 }
@@ -1716,95 +1684,8 @@ function ndMountForms(body) {
 
 // ---- the two things this screen does ---------------------------------
 
-// TAKING A SEAT ON THIS RELAY, and `url: ndUrl` is the whole reason this
-// can be here — the screen is which relay, so the claim is aimed rather
-// than landing on the first relay listed.
-//
-// AND THE URL NEED NOT BE LISTED YET (goal/G16.3): the claim is what puts
-// a relay on the node's own list, so hub.handleClaim aims at a named url
-// whether or not the node lists it.
-// THE JOIN BY EMAIL STOOD HERE (ndJoin, goal/G30.2): it is the shell element joinForm now (goal/G30.1, box v33),
-// bound on nd-body at mount, below.
-
-function ndClaim(button) {
-  var panel = button.closest('.natter-claim');
-  var out = panel.querySelector('.nd-claim-out');
-  var name = panel.querySelector('.nd-claim-name').value.trim();
-  var token = panel.querySelector('.nd-claim-token').value.trim();
-  var onInvite = panel.querySelector('.nd-claim-invite').value.trim();
-
-  function say(text, bad) {
-    out.className = 'job-manifest-note nd-claim-out ' + (bad ? 'is-error' : 'is-token');
-    out.textContent = text;
-  }
-
-  // ASKED HERE FIRST, so a space costs nothing.
-  //
-  //   Andy: "an input field should validate before taxing the wire...
-  //   hops on wire can be saved etc..."
-  //
-  // The relay still decides — it writes the ledger — but there is no
-  // reason to cross an ocean to be told about a character. Same rule
-  // object both sides (the label's type), so the two cannot disagree.
-  // THE PUBLIC LABEL IS OPTIONAL AND FALLS BACK TO THE INVITE NAME.
-  // Being called what the person who invited you called you is the
-  // obvious default, and it is what the form imposed on everybody back
-  // when it had one box doing both jobs.
-  //
-  // The fallback is HERE and not on the relay deliberately: the relay
-  // has no business inventing a label for somebody, and a claim it
-  // filled in the blanks of would be a claim signed over bytes the
-  // claimant never chose.
-  var wanted = name || onInvite;
-  if (!wanted) {
-    say('type the invite name you were given, or a public label of your own', true);
-    return;
-  }
-
-  var badName = ndLabelProblem(wanted);
-  if (badName) { say(badName, true); return; }
-  // ASKED FOR HERE rather than discovered as a 400 from the relay. The
-  // two arrive together — a token and a word, down one phone call — so a
-  // token with no word is a half-copied invite, and saying so before the
-  // request saves a round trip nobody learns from.
-  if (token && !onInvite) {
-    say('an invite needs the name the owner put on it, as well as the token', true);
-    return;
-  }
-
-  var body = { name: wanted, key: ndKey };
-  if (token) body.invite = token;
-  if (onInvite) body.inviteLabel = onInvite;
-
-  ndPost('spirit/contact/script.js', 'claim', body).then(function (r) {
-    // 201 is a new seat. 409 is only us when the peer already on the
-    // relay carries OUR key — the node sets `mine` for exactly that. Any
-    // other 409 is somebody else's label, and claiming it would fail the
-    // signature check on the relay anyway.
-    var said = null;
-    try { said = JSON.parse(r.text); } catch (e) { said = null; }
-    var mine = !!(said && said.mine);
-    var ok = r.status === 201 || (r.status === 409 && mine);
-    if (!ok) {
-      say((said && said.error) || (r.status + ' ' + r.text), true);
-      return;
-    }
-    say(mine ? 'already yours here, as ' + wanted : 'claimed — this relay calls you ' + wanted);
-    ndChanged = true;
-
-    // ── A CLAIM CLOSES THIS SCREEN, AND THAT IS NOT A FLOURISH ───────
-    //
-    //   Andy: "when jazz (successfully btw) redeemed her invite, the UI
-    //   didn't pop to full featured mode."
-    //
-    // So a claim closes the panel (its layer's close), back to what
-    // mounted it. Claiming is the one verb here that finishes the screen. Every
-    // other one — rename, invite, revoke, rotate — leaves you with more
-    // to do on this relay. Taking a seat is the end of the errand, and
-    // the thing that comes next is the shell you could not use yet.
-    if (typeof ndLayer.close === 'function') ndLayer.close();
-  });
-}
+// TAKING A SEAT, BY EMAIL OR BY INVITE, IS THE SHELL ELEMENTS' (goal/G49.37): the join by email is joinForm (goal/G30.1, box v33),
+// the redeem-invite form is inviteForm, which joinForm mounts where this node holds no seat; both bound on nd-body at mount.
 
 // TAKING ONE BACK. The label travels, never an index — see the button.
 //
@@ -2005,8 +1886,6 @@ var ndPage = ({
       // with the next repaint — the same reason every control on this
       // screen is delegated.
 
-      var claimBtn = target.closest('.nd-claim-go');
-      if (claimBtn) { ndClaim(claimBtn); return; }
 
     });
 
@@ -2032,21 +1911,7 @@ var ndPage = ({
       if (t && t.classList && t.classList.contains('nd-alloc-ram')) ndAllocTyped(t);
     });
 
-    ndBody().addEventListener('keydown', function (event) {
-      if (event.key !== 'Enter') return;
-      var target = event.target;
-      if (!target || !target.closest || !target.classList) return;
-
-      // Any of the three claim fields: this is the first-run gesture on a
-      // fresh node, and it should not require finding the button.
-      if (target.classList.contains('nd-claim-name') ||
-          target.classList.contains('nd-claim-token') ||
-          target.classList.contains('nd-claim-invite')) {
-        var claimPanel = target.closest('.natter-claim');
-        var claimGo = claimPanel && claimPanel.querySelector('.nd-claim-go');
-        if (claimGo) { event.preventDefault(); ndClaim(claimGo); }
-      }
-    });
+    // Enter on a claim field is the invite form's own (spirit/element/inviteForm/script.js, goal/G49.37).
   },
 
   // Called once, right after mount, with the options ({ key, layer }): this
@@ -2151,9 +2016,6 @@ function ndTypeFields(scope) {
   var FI = typedField();
   if (!FI || !scope) return;
   var one = function (sel) { return scope.querySelector(sel); };
-  if (one('.nd-claim-invite')) FI.attach(one('.nd-claim-invite'), 'spirit/type/string/word/script.js');
-  if (one('.nd-claim-token')) FI.attach(one('.nd-claim-token'), 'spirit/type/string/word/script.js');
-  if (one('.nd-claim-name')) FI.attach(one('.nd-claim-name'), 'spirit/type/string/label/script.js');
   if (one('.nd-relay-label')) FI.attach(one('.nd-relay-label'), 'spirit/type/string/label/script.js');
   if (one('.nd-alloc-ram')) FI.attach(one('.nd-alloc-ram'), 'spirit/type/number/integer/script.js');
   // The disc in gigabytes, with decimals (Q23).

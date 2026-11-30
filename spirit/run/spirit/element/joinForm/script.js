@@ -12,7 +12,9 @@
 //                        opts.pick ('seated': only relays with a seat; else every relay listed); opts.fixed, a url, gives
 //                        the dropdown that one relay and fixes it. It follows each relay's row in the
 //                        contact family's cache, reading nothing, and redraws if the relays it shows changed
-//                        (goal/G40.11, G41.32), keeping what is typed.
+//                        (goal/G40.11, G41.32), keeping what is typed. The email field only on a relay that sends mail, and
+//                        the invite form (spirit/element/inviteForm/script.js) where this node holds no seat; opts.claimed(r)
+//                        hears a seat taken through it (goal/G49.37).
 //   send(opts)        -> Promise of { ok, text }: the sentence the line shows.
 // A ROWFORM (goal/G41.27; Andy: "joinForm? it has several modes"): the title above the bubble, then ➕ or ✏️, the relay
 // dropdown and the email in its span, Join or Change its button, the line of what was sent below it. The icon follows the
@@ -32,6 +34,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): the rowForm, asked as this file runs.
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/fuckingGarbage/joinLink/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/rowForm/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/inviteForm/script.js');
   var store = window.spirit && typeof window.spirit.requireScript === 'function' ? Promise.resolve(Promise.resolve(window.spirit.readyPromise)) : Promise.resolve();
   // goal/G49.23, box v22 Part 1 (Andy: "no spirit.dataStore"): the contacts are the reads of the contact branch spirit.requireScript
   // handed back, at its client.
@@ -64,6 +67,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var list = Array.isArray(relays) ? relays : [];
     return o && o.fixed ? list.filter(function (r) { return r.url === o.fixed; }) : list;
   }
+  // WHAT A RELAY TAKES (goal/G49.37, the box: "a relay whose card says services.sendMail: the email form, as today"; "any relay: an
+  // invite field, the invite and its label, taking the seat through contact.claim"; "the email form knows each relay's mail support
+  // wherever it is drawn, in Join and in Info alike"): the email field only on a relay that sends mail, since one without it refuses
+  // a join by email ("this relay sends no mail, so it takes no join"); the invite form, the shell element inviteForm, on any.
+  function sendsMail(r) { return !!(r && r.services && r.services.sendMail === true); }
 
   // The form drawn into box: the title, the rowForm, the line under it. relays are relay rows; o.fixed, o.picked the url
   // picked, o.email what is typed.
@@ -76,9 +84,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var picked = list.filter(function (r) { return r.url === o.picked; })[0] || list[0];
     var w = wordsFor(picked);
     if (o.email != null) w.email = o.email;
+    var mail = sendsMail(picked);
     box.innerHTML = '<div class="label sp-join-title">' + escape(w.title) + '</div>' +
       '<div class="sp-join-form"></div>' +
-      '<div class="job-manifest-note sp-join-out"></div>';
+      '<div class="job-manifest-note sp-join-out">' + (mail ? '' : 'This relay sends no mail, so it takes no join by email: claim a seat with an invite.') + '</div>' +
+      '<div class="sp-join-invite"></div>';
     // ITS PRESS IS THE ROWFORM'S TO HEAR (goal/G47.1, Q20; Andy: "mark the button busy from press until the mounter's answer
     // comes"): handed as press, the mount's go, so Join or Change is busy until the relay answers.
     var f = ANSWER['spirit/element/rowForm/script.js'].create(box.querySelector('.sp-join-form'), { icon: w.icon, button: w.button, press: function () {
@@ -90,9 +100,17 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       '<select class="sp-join-relay"' + (o.fixed ? ' disabled' : '') + '>' +
         list.map(function (r) { return '<option value="' + escape(r.url) + '"' + (r === picked ? ' selected' : '') + '>' + escape(r.label || r.url) + '</option>'; }).join('') +
       '</select>' +
-      '<input type="email" class="sp-join-email" placeholder="your email" autocomplete="email" value="' + escape(w.email) + '">';
+      (mail ? '<input type="email" class="sp-join-email" placeholder="your email" autocomplete="email" value="' + escape(w.email) + '">' : '');
+    if (!mail) f.button.hidden = true;
     var FI = ANSWER['spirit/element/fieldInput/script.js'];
-    if (FI) FI.attach(f.span.querySelector('.sp-join-email'), 'spirit/type/string/email/script.js');
+    if (FI && mail) FI.attach(f.span.querySelector('.sp-join-email'), 'spirit/type/string/email/script.js');
+    // The invite form below it, on the relay the dropdown has picked, where this node holds no seat: a seat is had already, and the
+    // form is Change there. o.claimed, the mounter's, hears a seat taken.
+    var IF = ANSWER['spirit/element/inviteForm/script.js'];
+    if (IF && typeof IF.create === 'function' && !(picked.claimed || picked.owned)) IF.create(box.querySelector('.sp-join-invite'), { claimed: o.claimed, key: function () {
+      var u = (box.querySelector('.sp-join-relay') || {}).value;
+      return (list.filter(function (r) { return r.url === u; })[0] || {}).key || '';
+    } });
   }
 
   function send(opts) {
@@ -137,12 +155,12 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var was = box.querySelector('.sp-join-relay');
     var field = box.querySelector('.sp-join-email');
     var typed = field && field.value !== field.defaultValue ? field.value : null;
-    form(box, now.relays, { fixed: now.fixed, picked: now.picked || (was ? was.value : ''), email: typed });
+    form(box, now.relays, { fixed: now.fixed, picked: now.picked || (was ? was.value : ''), email: typed, claimed: now.claimed });
   }
   function mount(box, opts) {
     if (!box) return;
     var o = opts || {};
-    box._spJoin = { relays: Array.isArray(o.relays) ? o.relays : [], pick: o.pick, fixed: o.fixed, picked: '', press: go };
+    box._spJoin = { relays: Array.isArray(o.relays) ? o.relays : [], pick: o.pick, fixed: o.fixed, picked: '', press: go, claimed: o.claimed };
     draw(box);
     if (box._spJoinBound) return;
     box._spJoinBound = true;
