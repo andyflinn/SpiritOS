@@ -9,13 +9,14 @@
 // One test.run per test (goal/G47.2): each test does its step and judges it; what the steps make is kept below for the
 // tests after them.
 
+// spirit.js first (goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
+const S = require('../../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE DOOR (goal/G47.1, the box, no pollution: "One helper on the spirit object hands a process
 // its temp folder, made empty when asked; nothing else builds a temp path"): each under its suite's route, removed after.
@@ -466,7 +467,8 @@ const NARROW = [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'mode
 const N = { LIST: null, scratchDb: null, sctx: null, PA: '', PB: '', MA: '', MB: '', withModels: null, withNone: null };
 const offered = function (s) {
   if (!s || !N.LIST || typeof N.LIST.order !== 'function') return null;
-  const rows = s.o.data ? D.rowsOf(s.o.data) : (typeof s.o.rows === 'function' ? s.o.rows() || [] : []);
+  // The search's data is a handle on the branch since goal/G49.34 (a path it could not watch): its rows, as the list reads them.
+  const rows = s.o.data ? (typeof s.o.data.rows === 'function' ? s.o.data.rows() || [] : D.rowsOf(s.o.data)) : (typeof s.o.rows === 'function' ? s.o.rows() || [] : []);
   const entries = rows.map(function (r, i) { return { key: String(r.key), row: r, at: i }; });
   return N.LIST.order(entries, { words: '', values: {}, filters: s.o.filters || [], columns: s.o.columns || [], matched: s.o.matched, score: s.o.score })
     .map(function (e) { return e.key; }).sort();
