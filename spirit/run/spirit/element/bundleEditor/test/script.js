@@ -5,16 +5,15 @@
 // runs in node on a BARE window (rule/26): nothing is on the page until the editor requires it. The field input is put
 // there real; the bundle selector is a stand-in that keeps what it was handed (it is tested in its own file). The node's
 // bundle branch is the spirit object's, each call recorded. The page's data set and the bundle branch's client are the
-// real ones (goal/G41.28; goal/G49.21: the auth family's bundle table is the branch spirit.bundle).
+// real ones (goal/G41.28; goal/G49.21: the bundle table is the branch spirit.bundle).
 
+// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
+const LOADER = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 
@@ -50,7 +49,7 @@ test.run('the bundle editor requires the field input and the bundle selector thr
   required = [];
   sels = [];
   forms = [];
-  answer = function () { return Promise.resolve({ id: 9 }); };
+  answer = function () { return Promise.resolve({ owner: 'node', label: 'Reader' }); };
   // goal/G49.21: auth.bundle {op: 'add'} is spirit.bundle.add; each call recorded with its verb.
   bundle = { add: function (a) { asked.push({ verb: 'add', args: a }); return answer(a); } };
   // ITS PARTS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ... never by
@@ -78,16 +77,15 @@ test.run('the bundle editor requires the field input and the bundle selector thr
   global.spirit = global.window.spirit;
   // goal/G43.32: fieldInput, a helper, stands at its path (spirit/testicle/headLessChrome/script.js pageSpirit); goal/G49.23: on the spirit object itself.
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
-  // The page's one data set, its node known (goal/G41.28, Q10), as spirit.startPage leaves it before any element runs.
-  // goal/G49.23: the store places nothing itself; run as the page's loader runs it, what it puts out is the store.
+  // The page's one data set (goal/G49.23: the store places nothing itself; run as the page's loader runs it, what it puts out is the
+  // store). No node level (goal/G49.39, box v12): the bundle branch's rows stand on its client at its place, spirit.bundle.client.
   STORE = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'client', 'script.js'));
-  global.window.spirit.nodeFacts = { key: 'KEY+BUNDLE/EDITOR==' };
-  STORE.homeNode(global.window.spirit.nodeFacts.key);
+  global.window.spirit.bundle = bundle;
   // A branch's cache: the bundle branch's script brings its client, as the real spirit/bundle/script.js does, run once on
   // this window from its path; the watches on its rows counted, and their releases.
   watches = { made: 0, released: 0 };
   let bundleData = false;
-  const family = function () {
+  const bringClient = function () {
     if (bundleData) return;
     bundleData = true;
     // What the branch's own client asks as it runs is the branch's, not the editor's (goal/G49.23): not recorded.
@@ -106,11 +104,12 @@ test.run('the bundle editor requires the field input and the bundle selector thr
     // promise it asked for as it ran; the count is put on its rows after that answer, as soon as they stand.
     count(); Promise.resolve().then(count);
   };
-  // A bundle row on the node's own job spirit.bundle, as the bundle branch's client takes it (goal/G43.20, G49.21).
-  arrive = function (id, label) { STORE.takeJob({ id: 'spirit.bundle', data: { row: { id: id, label: label, owner: 'node' } } }); };
+  // A bundle row on the node's own job spirit.bundle, as the bundle branch's client takes it (goal/G43.20, G49.21): its owner and its
+  // label, no number (goal/G49.39, box v12).
+  arrive = function (label) { STORE.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node', label: label } } }); };
   // The data store is answered as spirit.requireScript('spirit/client/script.js') hands it back (goal/G49.23): the one this
   // window ran above.
-  global.window.spirit.requireScript = function (p) { if (recording) required.push(String(p)); if (p === 'spirit/client/script.js') return Promise.resolve(STORE); if (p === 'spirit/bundle/script.js') family(); if (p === 'spirit/bundle/script.js') return Promise.resolve(bundle); if (STANDS[p]) { if (!(p in answered)) answered[p] = STANDS[p](); return Promise.resolve(answered[p]); } if (/^spirit\/type\/.+\/script\.js$/.test(p)) return Promise.resolve(LOADER.requireScript(p)); return Promise.resolve({}); };
+  global.window.spirit.requireScript = function (p) { if (recording) required.push(String(p)); if (p === 'spirit/client/script.js') return Promise.resolve(STORE); if (p === 'spirit/bundle/script.js') bringClient(); if (p === 'spirit/bundle/script.js') return Promise.resolve(bundle); if (STANDS[p]) { if (!(p in answered)) answered[p] = STANDS[p](); return Promise.resolve(answered[p]); } if (/^spirit\/type\/.+\/script\.js$/.test(p)) return Promise.resolve(LOADER.requireScript(p)); return Promise.resolve({}); };
   // The bundle branch is answered by its script's path (goal/G49.6: never by a name).
   PAGE_LOAD.runAsPage(FILE);
   await settle();
@@ -200,12 +199,12 @@ test.run('once answered, but before the bundle is in the bundle branch\'s cache,
   return (input.value === '  Reader ' && !/\badded\b/.test(text(box))) ? true : false;
 }, test.limit.quick);
 test.run('another bundle arriving leaves the label as it is', 0.2, async function () {
-  arrive(7, 'Somebody else');
+  arrive('Somebody else');
   await settle();
   return (input.value === '  Reader ') ? true : false;
 }, test.limit.quick);
 test.run('once the bundle it asked for is in the bundle branch\'s client, the input is empty and the add is said', 0.2, async function () {
-  arrive(8, 'Reader');
+  arrive('Reader');
   await settle();
   return (input.value === '' && /\badded\b/.test(text(box))) ? true : false;
 }, test.limit.quick);

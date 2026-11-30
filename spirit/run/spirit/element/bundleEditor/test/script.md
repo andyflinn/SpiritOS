@@ -3,8 +3,8 @@
 `spirit/run/spirit/element/bundleEditor/script.js` is the panel that makes and keeps bundles (goal/G41.14): *"the \"bundleEditor\", a
 simple panel-type shell element"*. The grants app draws it in its Bundles tab. Its test is `./script.js`.
 
-A bundle is a label (`auth.bundle`); what it reaches are its branches, edited in the branch editor that a row pressed
-opens. So the editor names no description and no api-branch selector.
+A bundle is an owner and a label (`spirit.bundle`, no number, goal/G49.39); what it reaches are its entries, each one path, edited
+in the bundle detail a row pressed opens. So the editor names no description and no branch picker.
 
 ## Requirements
 
@@ -41,7 +41,7 @@ opens. So the editor names no description and no api-branch selector.
 
 - An empty or too long label sent to the node.
 - A label sent untrimmed.
-- An input emptied, or the add said, before the bundle is in the auth family's cache, or left full once it is.
+- An input emptied, or the add said, before the bundle is in the bundle branch's client, or left full once it is.
 - A watch or a pane kept after destroy.
 - A refusal kept silent.
 - An add naming an owner.
