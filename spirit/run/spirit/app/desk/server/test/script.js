@@ -1,4 +1,5 @@
 'use strict';
+require('../../../../script.js');
 
 // spirit/run/spirit/app/desk/server/test/script.js
 // The tests of spirit/app/desk/server/script.js, and of no other module (spec: ./script.md; goal/G41.11). The desk runs as it
@@ -124,12 +125,19 @@ function pretendNode() {
       if (b.verb === 'spirit.subscribe') {
         res.writeHead(200, { 'Content-Type': 'text/event-stream' }); res.write(': open\n\n'); streams.push(res); return;
       }
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      if (b.verb === 'spirit.publish') { if (b.app) pages.push(b.app); res.end('{"ok":true}'); return; }
-      if (b.verb === 'api' && typeof b.branch === 'string') { res.end(JSON.stringify(interfaceOf({ api: { branch: b.branch } }))); return; }
-      if (b.verb !== 'peer.post') { res.end('{"ok":true}'); return; }
+      // A PEER POST AS THE NODE ANSWERS IT SINCE goal/G49.28: spirit.peer.post answers 202 {hash} at once, and the post's life
+      // streams as spirit.peer events on that hash, its end delivered, or failed when the peer never answers; the peer's answer
+      // comes as its own packet, re the hash (spirit/script.js peerPost; spirit/test/script.js plants the same).
+      if (b.verb !== 'spirit.peer.post') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        if (b.verb === 'spirit.publish') { if (b.app) pages.push(b.app); res.end('{"ok":true}'); return; }
+        if (b.verb === 'api' && typeof b.branch === 'string') { res.end(JSON.stringify(interfaceOf({ api: { branch: b.branch } }))); return; }
+        res.end('{"ok":true}'); return;
+      }
       const hash = 'H' + Date.now() + Math.random();
-      res.end(JSON.stringify({ ok: true, hash: hash }));
+      res.writeHead(202, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ hash: hash }));
+      const tell = function (kind, data) { setImmediate(function () { streams.forEach(function (s) { try { s.write('event: ' + kind + '\ndata: ' + JSON.stringify(data) + '\n\n'); } catch (e) { /* gone */ } }); }); };
       let ask = null; try { ask = packet.decode(b.text); } catch (e) { ask = null; }
       const body = (ask && ask.body) || {};
       let answer = interfaceOf(body);
@@ -143,11 +151,12 @@ function pretendNode() {
         const rows = entriesOf(got).map(function (e) { return e && e.row && typeof e.row === 'object' ? Object.assign({ entry: e }, e.row) : e; });
         rows.forEach(function (row) { sent.push({ to: String(b.to), row: row }); });
         answer = { heard: true };
-        // A subscriber that is away: its post is seen, and never answered, so the desk's peerPost waits it out.
-        if (deaf.has(String(b.to))) return;
+        // A subscriber that is away: its post is seen and never answered, so it ends failed, as a relay ends one with no receipt.
+        if (deaf.has(String(b.to))) { tell('spirit.peer', { hash: hash, status: 'failed', why: 'no-answer' }); return; }
       }
       const made = packet.encode('api', answer || { ok: false, code: 'no-verb' }, { re: hash });
-      setImmediate(function () { streams.forEach(function (s) { try { s.write('event: packet\ndata: ' + JSON.stringify({ from: String(b.to), text: made.text }) + '\n\n'); } catch (e) { /* gone */ } }); });
+      tell('spirit.peer', { hash: hash, status: 'delivered' });
+      tell('packet', { from: String(b.to), text: made.text });
     });
   });
   return { server: server, pages: pages, posts: posts, sent: sent, deaf: deaf };
