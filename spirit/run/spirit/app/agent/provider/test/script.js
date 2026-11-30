@@ -7,6 +7,7 @@
 // stand-in on 127.0.0.1; the plugins themselves are tested in ../../../provider/. The page files run in node on a window
 // of their own, the shared elements stubs that keep what they were handed. One test.run per test (goal/G47.2).
 
+const S = require('../../../../script.js');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
@@ -14,8 +15,10 @@ const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 require(path.join(RUN, 'spirit', 'script.js'));
+// A TABLE OF A BRANCH'S OWN STORE, BY ITS WHOLE PATH (goal/G49.39, box v12: "a branch's rows live at spirit.<branch path>.client, as
+// table and row"; no level per node): read through that branch's view, viewAt(branch path).branch(table).
+const tableAt = function (D, p) { const s = String(p); const i = s.lastIndexOf('/'); const v = D.viewAt(s.slice(0, i)); return v ? v.branch(s.slice(i + 1)) : {}; };
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 // IT EXPOSES AN OBJECT, NEVER A BARE FUNCTION (goal/G49.16, Andy: "A FUNCTION MUST ALWAYS BE INSTALLED INSIDE A CONTAINING
 // OBJECT. PERIOD!"; box v4: "spirit/app/agent/provider/script.js { table }"): asked in a process of its own, spirit.requireScript answers an
@@ -405,14 +408,14 @@ test.run('the provider\'s elementTable and elementRow are placed on the spirit o
   global.window = { spirit: {} };
   global.spirit = global.window.spirit;
   const ANSWERS = { 'spirit/app/agent/element/table/tableElement/script.js': STAND.agentTable, 'spirit/app/agent/element/table/row/script.js': STAND.agentRow };
-  // The agent family's api.js requires its companion data.js, as the real one does: the real file, run once; anything
+  // The agent branch's api.js requires its companion data.js, as the real one does: the real file, run once; anything
   // else is a stand-in.
   const ran = {};
   global.window.spirit.requireScript = function (p) {
     made.required.push(String(p));
     // The store, run below as the page's loader runs it, handed as the answer (goal/G49.23): a data.js keeps it so.
     if (p === 'spirit/client/script.js') return Promise.resolve(STORE);
-    // Run as the page's loader runs it, so it stands at its path, spirit.app.agent.client (goal/G49.23: the store hands out no family by name).
+    // Run as the page's loader runs it, so it stands at its path, spirit.app.agent.client (goal/G49.23: the store hands out no branch by name).
     if (p === 'spirit/app/agent/script.js' && !ran[p]) { ran[p] = true; PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'app', 'agent', 'client', 'script.js')); }
     // ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ...
     // never by writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a
@@ -427,7 +430,6 @@ test.run('the provider\'s elementTable and elementRow are placed on the spirit o
   // data.js comes with its api.js, and the stand-in require above runs the real file for it.
   STORE = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'client', 'script.js'));
   global.window.spirit.nodeFacts = { key: HOME_KEY };
-  STORE.homeNode(HOME_KEY);
   ['elementTable/script.js', 'elementRow/script.js'].forEach(function (f) { ANSWERS[path.relative(RUN, path.join(EL, f)).split(path.sep).join('/')] = PAGE_LOAD.runAsPage(path.join(EL, f)); });
   const T = global.window.spirit.app.agent.element.table.provider || {};
   P.E = { providerTable: T.elementTable, providerRow: T.elementRow };
@@ -478,12 +480,12 @@ test.run('the provider editor\'s fields in order: label, url, API key as a secre
     ? true : false;
 }, test.limit.quick);
 
-// ── elementRow.js requires the agent family's api.js, whose data.js takes the provider table's rows from the stream (goal/G41.16, G41.28) ──
+// ── elementRow.js requires the agent branch's api.js, whose data.js takes the provider table's rows from the stream (goal/G41.16, G41.28) ──
 // Andy: "get rid of thos FUCKING data.js scripts, DIDN't WE INSIST on the PROPER way to do this shit?": what the stream
-// means for this table, spirit/app/agent/table/data.js until G41.16, is the agent family's data.js's
+// means for this table, spirit/app/agent/table/data.js until G41.16, is the agent branch's data.js's
 // (spirit/app/agent/client/script.js, goal/G41.28), loaded with the row element; it files the rows under the
-// node that served them, and is read at its path, spirit.app.agent.client, the family named by the app's id (goal/G49.19; goal/G49.23: the store hands out no
-// family by name).
+// node that served them, and is read at its path, spirit.app.agent.client, the branch named by the app's id (goal/G49.19; goal/G49.23: the store hands out no
+// branch by name).
 const job = function (agent, module) { return { id: 'job-agent', module: module || 'spirit.app.agent', data: {}, app: { agent: agent } }; };
 test.run('its page files require the agent branch\'s interface, spirit/app/agent/script.js', 0.2, function () {
   if (!P.made) return false;
@@ -497,7 +499,7 @@ test.run('the agent branch\'s data.js is loaded with its api.js, and its provide
   if (!P.made) return false;
   const DATA = STORE;
   const AD = P.AD = (((global.window.spirit || {}).app || {}).agent || {}).client;
-  P.BRANCH = DATA.nodeId(HOME_KEY) + '/spirit.app.agent/provider';
+  P.BRANCH = 'spirit.app.agent/provider';
   return !!AD && typeof AD.branch === 'function' && AD.branch('provider') === P.BRANCH ? true : false;
 }, test.limit.quick);
 test.run('a provider row on the stream lands under the node\'s spirit.app.agent/provider path at its id, and the branch\'s watcher hears it', 0.2, function () {
@@ -519,16 +521,16 @@ test.run('a row removed, by its id, is gone', 0.2, function () {
   if (!P.AD) return false;
   const DATA = STORE, AD = P.AD;
   DATA.takeJob(job({ table: 'provider', id: 'KT', removed: true }));
-  return !AD.row('provider', 'KT') && !('KT' in DATA.branchAt(P.BRANCH)) ? true : false;
+  return !AD.row('provider', 'KT') && !('KT' in tableAt(DATA, P.BRANCH)) ? true : false;
 }, test.limit.quick);
 test.run('another table\'s rows, another module\'s, and a row with no id write nothing here', 0.2, function () {
   if (!P.AD) return false;
   const DATA = STORE;
-  const before = JSON.stringify(DATA.branchAt(P.BRANCH));
+  const before = JSON.stringify(tableAt(DATA, P.BRANCH));
   DATA.takeJob(job({ table: 'job', row: { id: 'KO', label: 'another table' } }));
   DATA.takeJob(job({ table: 'provider', row: { id: 'KX', label: 'from the desk' } }, 'spirit.app.desk'));
   DATA.takeJob(job({ table: 'provider', row: { label: 'no id' } }));
-  return JSON.stringify(DATA.branchAt(P.BRANCH)) === before ? true : false;
+  return JSON.stringify(tableAt(DATA, P.BRANCH)) === before ? true : false;
 }, test.limit.quick);
 
 // ── THE MODEL PICKER IN A REAL BROWSER (goal/G41.21; Andy: "the model picker for anthropic simply shows: "Nothing
