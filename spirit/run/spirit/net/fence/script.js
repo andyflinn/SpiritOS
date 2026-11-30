@@ -73,12 +73,13 @@ function lookup(hostname, options, callback) {
     return err;
   };
   if (isThisMachine(hostname)) { process.nextTick(callback, refuse(hostname)); return; }
-  dns.lookup(hostname, options || {}, function (err, address, family) {
+  // Node hands its address kind (IPv4 or IPv6) third; it is handed on as it came.
+  dns.lookup(hostname, options || {}, function (err, address, ipKind) {
     if (err) return callback(err);
-    const all = Array.isArray(address) ? address : [{ address: address, family: family }];
+    const all = Array.isArray(address) ? address : [{ address: address }];
     const near = all.filter(function (x) { return isThisMachine(x.address); })[0];
     if (near) return callback(refuse(near.address));
-    return callback(null, address, family);
+    return callback(null, address, ipKind);
   });
 }
 

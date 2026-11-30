@@ -27,7 +27,7 @@
   // data.js exactly as api.js"): on a page that has not loaded spirit/client/script.js yet, this file loads it and runs again.
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
   D.makeStore(OUT, 'spirit.contact', function (HOME) {
-    var told = Object.create(null);   // keys the presence table has spoken of, by node
+    var spoke = Object.create(null);  // keys the presence table has spoken of (no level per node, goal/G49.39)
     D.addTranslator({
       onJob: function (job) {
         if (!job || !job.data) return;
@@ -35,8 +35,6 @@
         // THE ONE CONTACT JOB, spirit.contact (goal/G43.20, Q1): presence, a search hit or a row, each event only its own.
         if (job.id !== 'spirit.contact') return;
         if (job.data.presence) {
-          var n = V.node();
-          var spoke = told[n] = told[n] || Object.create(null);
           var table = job.data.presence || {};
           Object.keys(table).forEach(function (key) {
             var proof = table[key];
