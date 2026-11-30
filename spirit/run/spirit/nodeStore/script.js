@@ -178,31 +178,24 @@ function open(rootDir, opts) {
   // made before it is mended (below).
   const SEEN_FLAGS = ['keep', 'mine', 'relay', 'ignored', 'blocked', 'seated', 'faceable'];
   const GRANT_NAME = "COALESCE(NULLIF(s.myLabel, ''), s.label, '')";
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS seen (
-      publicKey TEXT PRIMARY KEY,
-      label     TEXT    NOT NULL DEFAULT '',
-      labelRank INTEGER NOT NULL DEFAULT 4,
-      labelAt   INTEGER NOT NULL DEFAULT 0,
-      present   INTEGER NOT NULL DEFAULT -1,
-      myLabel   TEXT    NOT NULL DEFAULT '',
-      card      TEXT    NOT NULL DEFAULT '',
-      face      TEXT    NOT NULL DEFAULT '',
-      firstSeen INTEGER NOT NULL DEFAULT 0,
-      lastSeen  INTEGER NOT NULL DEFAULT 0,
-      url       TEXT    NOT NULL DEFAULT '',
-      ${SEEN_FLAGS.map(function (f) { return f + ' INTEGER NOT NULL DEFAULT 0'; }).join(',\n      ')}
-    );
-  `);
+  // EVERY COLUMN BUT THE KEY, ONCE: the table made with them, and any column a table made before lacks added (below).
+  const SEEN_COLUMNS = [
+    ['label', "TEXT NOT NULL DEFAULT ''"], ['labelRank', 'INTEGER NOT NULL DEFAULT 4'], ['labelAt', 'INTEGER NOT NULL DEFAULT 0'],
+    ['present', 'INTEGER NOT NULL DEFAULT -1'], ['myLabel', "TEXT NOT NULL DEFAULT ''"], ['card', "TEXT NOT NULL DEFAULT ''"],
+    ['face', "TEXT NOT NULL DEFAULT ''"], ['firstSeen', 'INTEGER NOT NULL DEFAULT 0'], ['lastSeen', 'INTEGER NOT NULL DEFAULT 0'],
+    ['url', "TEXT NOT NULL DEFAULT ''"],
+  ].concat(SEEN_FLAGS.map(function (f) { return [f, 'INTEGER NOT NULL DEFAULT 0']; }));
+  db.exec('CREATE TABLE IF NOT EXISTS seen (publicKey TEXT PRIMARY KEY, ' + SEEN_COLUMNS.map(function (c) { return c[0] + ' ' + c[1]; }).join(', ') + ')');
   // A RELAY'S OWN ADDRESS IS ON ITS ROW (goal/G47.1, the cycle "the route caching goes", box v69: "A relay's own address
   // stays: it is the address the node connects to, kept on the relay's own row, where the relay list reads it"). url is
   // '' for every row but a relay's; one url is one relay (relayKeys.accept), found on seen_url.
   // NO TABLE MADE BEFORE IS MENDED, here or anywhere in this file (Andy, goal/G47.1: "old files or tables should not be
   // mended, THE SHOULD BE FUCKING KILLED AND ELIMINATED FOREVER!"): no column is dropped or renamed.
-  // A FLAG THE TABLE LACKS IS ADDED, 0 on every row, before its index is made (Andy, goal/G47.4, after a node.db made
-  // before faceable stopped his node: "adding a fucking field is not mending!!!!!!!!!!!!!!!!").
+  // A COLUMN THE TABLE LACKS IS ADDED, its default on every row, before its index is made (Andy, goal/G47.4, after a node.db
+  // made before faceable stopped his node: "adding a fucking field is not mending!!!!!!!!!!!!!!!!"). Every column, not the flags
+  // alone (goal/G49.37: spirit-3's relay, a node since then, stopped on an old node.db without url).
   const seenHas = db.prepare('PRAGMA table_info(seen)').all().map(function (c) { return c.name; });
-  SEEN_FLAGS.forEach(function (f) { if (seenHas.indexOf(f) === -1) db.exec('ALTER TABLE seen ADD COLUMN ' + f + ' INTEGER NOT NULL DEFAULT 0'); });
+  SEEN_COLUMNS.forEach(function (c) { if (seenHas.indexOf(c[0]) === -1) db.exec('ALTER TABLE seen ADD COLUMN ' + c[0] + ' ' + c[1]); });
   db.exec("CREATE INDEX IF NOT EXISTS seen_url ON seen (url) WHERE url <> ''");
   // THE FACE NAME THIS NODE HOLDS ON A RELAY, on that relay's row (Andy, 2026-10-26, goal/G40.11: "keep it, on the
   // relay's row, as the node's own fact, like myLabel"): the node set it itself (relay.face, the relay said yes). In the
