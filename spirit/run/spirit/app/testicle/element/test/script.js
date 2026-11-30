@@ -26,7 +26,8 @@ function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } ca
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); } catch (e) { return ''; } }
 
 const APP = path.join(RUN, 'spirit', 'app', 'testicle');
-const FACE = path.join(APP, 'element.js');
+// Its face in the new app shape (goal/G49.36): element/script.js.
+const FACE = path.join(APP, 'element', 'script.js');
 // THE PLANTED FILES: one of each kind the filter must tell apart, under one folder of its own, found by its word "zzTesticle".
 // Production *.js shows; anything else never does: another type, a test in a test/ folder, a vendored library's script.
 const PLANT = {
@@ -40,7 +41,8 @@ const PLANT = {
   'spirit/zzTesticle/gone.js': '\'use strict\';\n// gone, removed as it is clicked\n',
   // goal/G47.1, the cycle "run a suite from the script tab": iota's own test really runs, waiting a moment, then two tests.
   'spirit/zzTesticle/iota.js': '\'use strict\';\n// iota\n',
-  'spirit/zzTesticle/test/iota.js': '\'use strict\';\nconst path = require(\'path\');\nconst test = require(path.join(__dirname, \'..\', \'..\', \'test\', \'testReport.js\'));\n' + [
+  // A planted suite reports as every suite does: spirit.js first, then the reporter at spirit/testicle/testReport/script.js.
+  'spirit/zzTesticle/test/iota.js': '\'use strict\';\nconst S = require(\'../../script.js\');\nconst test = S.requireScript(\'spirit/testicle/testReport/script.js\');\n' + [
     "test.run('iota waits a moment before it answers', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 3000); }); }, test.limit.quick);",
     "test.run('iota answers when its suite is run', 0.2, function () { return true; }, test.limit.quick);",
   ].join('\n') + '\n',
@@ -52,8 +54,8 @@ function scratch() {
   const root = LABH.scratchTree().root;
   const run = path.join(root, 'spirit', 'run');
   Object.keys(PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(run, f)), { recursive: true }); fs.writeFileSync(path.join(run, f), PLANT[f]); });
-  // testicle turned on there, as an owner turns a server on, now that it is not intrinsic (spirit/testicle/headLessChrome/script.js
-  // scratchNode; the server's test does the same).
+  // testicle turned on there, as an owner turns a server on: intrinsic, it is off by default (goal/G49.36; spirit/testicle/headLessChrome/
+  // script.js scratchNode; the server's test does the same).
   const on = path.join(run, 'spirit', 'state', 'app', 'testicle');
   fs.mkdirSync(on, { recursive: true });
   fs.writeFileSync(path.join(on, 'node.json'), JSON.stringify({ active: true }));
@@ -164,49 +166,32 @@ test.after(async function () {
   try { if (s) LABH.freeTree(s); } catch (e) { /* scratch */ }
 });
 
-// the box: "A face-only app is its manifest and its element.js, as contact and starter are"
-test.run('spirit/app/testicle/testicle.json is there and is JSON', 0.2, function () {
-  own = readJson(path.join(APP, 'testicle.json'));
-  id = (own && own.identity) || {};
+// ITS MANIFEST, THE NEW APP SHAPE (goal/G49.36, box v11: testicle turns intrinsic, "installed, not removable, off by default"): its
+// manifest.json, flat, its face element/script.js and its server server/script.js beside it, as every app of the new shape.
+test.run('spirit/app/testicle/manifest.json is there and is JSON', 0.2, function () {
+  own = readJson(path.join(APP, 'manifest.json'));
+  id = own || {};
   return !!own || false;
 }, test.limit.quick);
 test.run('it names an icon and a label', 0.2, function () {
   return (typeof id.icon === 'string' && !!id.icon && typeof id.label === 'string' && !!id.label) || false;
 }, test.limit.quick);
-// Not intrinsic, for now: Andy's own commit bad27e1e, "testicle non-intrinsic for now.", in place of the goal box's "testicle:
-// an intrinsic app with a server and a face". An owner turns it on (below, in the scratch tree).
-test.run('it is not intrinsic, for now', 0.2, function () {
-  return id.intrinsic === false || false;
+test.run('it is intrinsic', 0.2, function () {
+  return id.intrinsic === true || false;
 }, test.limit.quick);
-test.run('it has a face, its shell.mount being true', 0.2, function () {
-  return (!!own && !!own.shell && own.shell.mount === true) || false;
+test.run('it has a face, its element/script.js', 0.2, function () {
+  return fs.existsSync(FACE) || false;
 }, test.limit.quick);
-// goal/G47.1, the server cycle: "The server mounts beside the face (testicle.json: node.mount true)", "The testicle
-// server will serve one first verb, \"busy\"", and the verbs cycle: testicle.script.get and testicle.suite.search, each
-// with its json description (Andy's rule 6). The server's own checks are ./testicle.js.
-test.run('it has a server beside the face, its node.mount being true', 0.2, function () {
-  return (!!own && !!own.node && own.node.mount === true) || false;
+// goal/G47.1, the server cycle: "The server mounts beside the face"; in the new shape its server/script.js.
+test.run('it has a server beside the face, its server/script.js', 0.2, function () {
+  return fs.existsSync(path.join(APP, 'server', 'script.js')) || false;
 }, test.limit.quick);
 // WHAT ITS FOLDERS HOLD IS THE APP RULES' TO JUDGE, FOR EVERY APP ALIKE, NOT A LIST BY HAND HERE (goal/G47.1, Andy: "how much of
 // this shit belongs in app-child-general or app-child-node or app-child-browser!?!?!?!?!", "CLEAN THAT SHIT UP!!!!!!!!!!!!!"):
 // the hand lists of its folder and of its element/ folder went; spirit/testicle/test/app/any/folderRules/script.js judges an app's folder.
-// spirit/app/testicle/element/ PROPERLY DONE (goal/G47.1, box v134: "every part of testicle's face an element of its own in
-// element/<name>/<name>.js with its own test (the file detail, the monitor row with the status box, the settings panel);
-// element.js only mounts them and the searches; each loads its own, mounts empty, judged by -browser"; Andy: "what you're
-// doing with this monolith style of coding, your avoiding precise quality control").
-const PARTS = path.join(APP, 'element');
-// Box v135: "just spirit/app/testicle/element/<element-name>.js, its test in element/test/<element-name>.js, no folder per
-// element. the three: element/scriptDetail.js, element/statusBox.js, element/settingsPanel.js".
+// Its parts (box v134: "every part of testicle's face an element of its own ... with its own test") stand in spirit/element since
+// goal/G49.36, judged below and by their own tests there.
 const PART_NAMES = ['scriptDetail', 'settingsPanel', 'statusBox'];
-// And the searches, moved there by Andy (6eb9e4f5, d94d6e08, 1db7136e; box v141: "spirit/app/testicle/element/search/suite.js
-// and ./suite/, testicle.js and ./testicle/").
-test.run('each part has its own test, element/test/<name>.js', 0.4, function () {
-  const bad = PART_NAMES.filter(function (n) { return !fs.existsSync(path.join(PARTS, 'test', n + '.js')); });
-  return !bad.length || false;
-}, test.limit.quick);
-test.run('its mount names element.js', 0.2, function () {
-  return (!!own && !!own.mount && own.mount['element.js'] === true) || false;
-}, test.limit.quick);
 // The box: "spirit/app/test/ stays the app branch's test folder".
 test.run('spirit/app/test/ stays the app branch\'s test folder and is no app', 0.2, function () {
   return (fs.existsSync(path.join(RUN, 'spirit', 'app', 'test')) && !fs.existsSync(path.join(RUN, 'spirit', 'app', 'test', 'test.json'))) || false;
@@ -251,7 +236,7 @@ test.run('the node\'s face page opens in Chrome and has its spirit', 0.2, async 
   return !!(await until(function () { return c.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
 }, test.limit.long, { why: 'it opens the face page in Chrome' });
 
-// its place: spirit.app.testicle.element, with a create
+// its place: spirit.app.testicle.element, the face of the app, with a create
 test.run('it loads through spirit.requireScript and mounts with create(container), answering { destroy }', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!c || c.error || !c.evaluate) return false;
@@ -264,9 +249,9 @@ test.run('it loads through spirit.requireScript and mounts with create(container
 }, test.limit.slow, { why: 'it loads the face in the page and mounts it' });
 
 // Box v134: each part loads its own and stands as an element of its own, so any app can mount it.
-test.run('once the face is mounted, each part stands at spirit.app.testicle.element.<name> with a create', 0.4, async function () {
+test.run('once the face is mounted, each part stands at spirit.element.<name> with a create', 0.4, async function () {
   if (!face()) return false;
-  const got = await c.evaluate('(function () { var n = ' + JSON.stringify(PART_NAMES) + '; var at = ((((window.spirit || {}).app || {}).testicle || {}).element || {}); return n.filter(function (k) { return !(at[k] && typeof at[k].create === "function"); }); }())');
+  const got = await c.evaluate('(function () { var n = ' + JSON.stringify(PART_NAMES) + '; var at = (((window.spirit || {}).element) || {}); return n.filter(function (k) { return !(at[k] && typeof at[k].create === "function"); }); }())');
   return (Array.isArray(got) && !got.length) || false;
 }, test.limit.quick);
 
@@ -304,7 +289,7 @@ test.run('at the start the centre holds one tab, the testicle search, and it is 
 test.run('its tab shows the testicle search, spirit/element/search/testicle/script.js, which the face loads', 0.2, async function () {
   if (!face()) return false;
   const loaded = /['"]spirit\/element\/search\/testicle\/script\.js['"]/.test(code(FACE));
-  const there = await c.evaluate('!!((((((window.spirit || {}).app || {}).testicle || {}).element || {}).search || {}).testicle)');
+  const there = await c.evaluate('!!((((window.spirit || {}).element || {}).search || {}).testicle)');
   return (loaded && there && !!(await waitFor('shown() !== null && inCenter("input[id$=text]") > 0', 10000))) || false;
 }, test.limit.slow, { why: 'it waits for the search to be drawn in its tab' });
 
@@ -409,7 +394,7 @@ test.run('it lists no other suite, and each suite only once', 0.2, function () {
 // shown.js was never changed: its rows exist only if the click's script.get made them. Asked by suite.search, which makes none.
 test.run('the click made the script\'s rows, so script.get ran for it', 0.2, async function () {
   if (!N || !N.up) return false;
-  const rowsMade = await call(N.base, 'spirit.app.testicle.suite.search', { script: F1, text: '' });
+  const rowsMade = await call(N.base, 'spirit.app.testicle.suite', Object.assign({ op: 'search' }, { script: F1, text: '' }));
   return (rowsMade.status === 200 && rowsMade.body && Array.isArray(rowsMade.body.items) && rowsMade.body.items.length === want1.length) || false;
 }, test.limit.quick);
 test.run('the suite search is spirit/element/search/suite/script.js, which the face loads', 0.2, function () {
@@ -542,17 +527,18 @@ test.run('a tab\'s close button takes it away', 0.2, async function () {
 const ETA_TEST = 'eta answers its question';
 const pageTests = function () {
   // THE PAGE'S TEST ROWS FROM THE BRANCH THE REQUIRE HANDS BACK (goal/G49.23, cw: "spirit.requireScript('spirit/app/testicle/script.js')
-  // hands back the branch, its data.rows('testicle') is key -> row"), never the store by a name.
-  return c.evaluate('Promise.resolve(window.spirit.requireScript("spirit/app/testicle/script.js")).then(function (br) { var R = br && br.data; if (!R || typeof R.rows !== "function") return null; ' +
+  // hands back the branch, its data.rows('testicle') is key -> row"), never the store by a name; its client stands at .client since
+  // goal/G49.36 (data.js became client/script.js).
+  return c.evaluate('Promise.resolve(window.spirit.requireScript("spirit/app/testicle/script.js")).then(function (br) { var R = br && br.client; if (!R || typeof R.rows !== "function") return null; ' +
     'var b = R.rows("testicle") || {}; return Object.keys(b).map(function (k) { return { key: k, row: b[k] }; }); }, function () { return null; })');
 };
 const etaRows = function (all) { return (all || []).filter(function (e) { return e.row && e.row.script === F3 && e.row.suite === etaOwn && e.row.test === ETA_TEST; }); };
 let flipSet = null, kept = null;
 test.run('a test of eta.js is set passing, then failing, which is a flip', 0.2, async function () {
   if (!face()) return false;
-  const one = await call(N.base, 'spirit.app.testicle.testicle.set', { script: F3, suite: etaOwn, test: ETA_TEST, verified: true, severity: 0.2 });
+  const one = await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: F3, suite: etaOwn, test: ETA_TEST, verified: true, severity: 0.2 }));
   await sleep(20);
-  flipSet = await call(N.base, 'spirit.app.testicle.testicle.set', { script: F3, suite: etaOwn, test: ETA_TEST, verified: false, severity: 0.2 });
+  flipSet = await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: F3, suite: etaOwn, test: ETA_TEST, verified: false, severity: 0.2 }));
   return (one.status === 200 && flipSet.status === 200) || false;
 }, test.limit.quick);
 test.run('on a flip the replaced row reaches the page too, current false, beside the new current row', 0.2, async function () {
@@ -652,7 +638,7 @@ let iotaRows = [], iotaKey = '', searchBefore = 0;
 const searchRows = function () { return T('shown()').then(function (d) { return ((d && d.rows) || []).map(function (r) { return r.key; }); }); };
 test.run('iota.js\'s tab is opened and lists its suites', 0.2, async function () {
   if (!face()) return false;
-  const had = await call(N.base, 'spirit.app.testicle.testicle.search', { script: F5, text: '' });
+  const had = await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'search' }, { script: F5, text: '' }));
   // iota's own suite's tests alone: its classifier row (spirit/testicle/scriptClassify/script.js, classifyable) is there from the start
   // (goal/G47.1, box v94, 1).
   searchBefore = ((had.body && had.body.items) || []).filter(function (i) { return String(i.key).indexOf(F5 + '|' + iotaOwn + '|') === 0; }).length;
@@ -813,7 +799,8 @@ let msgsAt = false;
 // The bar's words as the box words them now (goal/G47.4, ### status bar; statusBox.js): while classifying row 1 names the
 // classifier's file and row 2 reads "<n> of <total>: <script>"; while a suite runs row 1 "<suites owed>: <suite>" and row 2
 // "<tests reported>: <script>". The old wording, "classifying N of M" and "running <suite> for <script>", went with the doing text.
-const CLASSIFIER = 'spirit/testicle/scriptClassify/script.js';
+// The classifier as the bar names it: testicleWords' name (goal/G49.36, step 5), the naming judged in testicleWords' own test.
+const CLASSIFIER = String(SPIRIT.requireScript('spirit/element/testicleWords/script.js').name('spirit/testicle/scriptClassify/script.js'));
 const rowsSeen = function () { return T('bars_seen()').then(function (all) { return (all || []).map(function (b) { return (b.rows || []).map(function (r) { return r.text; }); }); }); };
 test.run('the monitor row\'s messages are recorded, and the classifier is changed so every script is classified again', 0.2, async function () {
   if (!face()) return false;
@@ -833,12 +820,15 @@ test.run('while it classifies, the status bar names the classifier in row 1 and 
 test.run('while it runs a suite, the status bar names the suite in row 1 and its script in row 2', 0.2, async function () {
   if (!msgsAt) return false;
   fs.mkdirSync(path.join(s.run, 'spirit', 'zzTesticle', 'test'), { recursive: true });
-  fs.writeFileSync(path.join(s.run, ZMS), "'use strict';\nconst path = require('path');\nconst test = require(path.join(__dirname, '..', '..', 'test', 'testReport.js'));\ntest.run('zzMonitorRun waits a moment', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 3000); }); }, test.limit.quick);\n");
+  fs.writeFileSync(path.join(s.run, ZMS), "'use strict';\nconst S = require('../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\ntest.run('zzMonitorRun waits a moment', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 3000); }); }, test.limit.quick);\n");
   fs.writeFileSync(path.join(s.run, ZM), "'use strict';\n// zzMonitorRun\n");
-  await until(function () { return call(N.base, 'spirit.app.testicle.suite.search', { script: ZM, text: '' }).then(function (r) { return !!(r.body && (r.body.items || []).length); }); }, 240000);
+  await until(function () { return call(N.base, 'spirit.app.testicle.suite', Object.assign({ op: 'search' }, { script: ZM, text: '' })).then(function (r) { return !!(r.body && (r.body.items || []).length); }); }, 240000);
   await call(N.base, 'spirit.app.testicle.run', { script: ZM, suite: ZMS });
   // Its own test is run: row 1 its suite, row 2 its script, each after its number.
-  const running = function (rs) { return rs.length === 2 && /^(\d+:\s*)?(\S*\/)?test\/zzMonitorRun\.js$/.test(rs[0]) && /^(\d+:\s*)?(\S*\/)?zzTesticle\/zzMonitorRun\.js$/.test(rs[1]); };
+  // Each named as testicleWords names it (goal/G49.36, step 5).
+  const W5 = SPIRIT.requireScript('spirit/element/testicleWords/script.js');
+  const after = function (t, file) { const m = /^(\d+:\s*)?(\S+)$/.exec(t); return !!m && m[2] === String(W5.name(file)); };
+  const running = function (rs) { return rs.length === 2 && after(rs[0], ZMS) && after(rs[1], ZM); };
   const ok = await until(function () { return rowsSeen().then(function (all) { return all.some(running); }); }, 240000);
   return !!ok || false;
 }, test.limit.long, { why: 'it plants a suite and waits for its run' });
@@ -910,7 +900,8 @@ test.run('the status words stand under spirit/element, not at the app root, thei
 test.run("no production file of the tree names testicle's old element paths or words.js", 0.4, function () {
   let files = [];
   try { files = execSync('git ls-files --cached --others --exclude-standard', { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (x) { return x.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
-  const olds = ['spirit/element/scriptDetail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/settingsPanel/script.js', 'spirit/app/testicle/element/search/', 'spirit/element/testicleWords/script.js'];
+  // The old paths themselves (the move rewrote this list to the new ones once, which made the check forbid what it wants).
+  const olds = ['spirit/app/testicle/element/scriptDetail.js', 'spirit/app/testicle/element/statusBox.js', 'spirit/app/testicle/element/settingsPanel.js', 'spirit/app/testicle/element/search/', 'spirit/app/testicle/words.js'];
   return files.filter(function (x) { return /\.(js|json|html|md)$/.test(x) && !/(^|\/)test\//.test(x) && fs.existsSync(path.join(RUN, x)); }).every(function (x) {
     let t = ''; try { t = fs.readFileSync(path.join(RUN, x), 'utf8'); } catch (e) { return true; }
     return olds.every(function (o) { return t.indexOf(o) === -1; });

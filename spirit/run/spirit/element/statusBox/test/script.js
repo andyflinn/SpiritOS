@@ -11,10 +11,10 @@
 // and classifications owed sent to a page once as it connects. The numbers are judged against the scratch testicle's own
 // database, read only.
 
+const SPIRIT = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REL = 'spirit/element/statusBox/script.js';
@@ -22,7 +22,9 @@ const { DatabaseSync } = require('node:sqlite');
 
 const W = {};
 const OK = 'spirit/zzBox/zzOk.js', OKS = 'spirit/zzBox/test/zzOk.js', BAD = 'spirit/zzBox/zzBad.js', BADS = 'spirit/zzBox/test/zzBad.js';
-const SUITE_HEAD = "'use strict';\nconst path = require('path');\nconst test = require(path.join(__dirname, '..', '..', 'test', 'testReport.js'));\n";
+// A planted suite reports as every suite does: spirit.js first, then the reporter at spirit/testicle/testReport/script.js (the old
+// spirit/test/testReport.js went with the flag-day moves, so a suite planted on it crashed and reported nothing).
+const SUITE_HEAD = "'use strict';\nconst S = require('../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\n";
 const ev = function (expr) { return W.page.evaluate(expr).catch(function () { return null; }); };
 // A verb is called by the app's id (goal/G49.19): spirit.app.testicle.<verb>, never testicle.<verb>.
 const ask = function (verb, args) {
@@ -41,12 +43,12 @@ const idle = function (ms) {
 };
 // The page's hands: mount the box alone, record every pair of rows and every busy icon it shows, in order, and whether the
 // monitor the stream fills ever held a doing text.
-// The monitor read at the testicle data.js's path, spirit.app.testicle.data (goal/G49.23: the store hands out no family by name).
+// The monitor read at the testicle client's path, spirit.app.testicle.client (the client stands on the interface since goal/G49.36) (goal/G49.23: the store hands out no family by name).
 // While a row reads anything it records how the number heading it is drawn: the row's first element, its width against its
 // own em, its alignment, its text and whether it can be seen; each way it was drawn kept once, however often it shows.
 const HANDS = '(function () { window.zz = { rows: [], icons: [], doing: false, nums: [], numsSeen: {},' +
   ' mount: function () { var b = document.createElement("div"); b.id = "zzA"; b.style.cssText = "width:500px;height:60px"; document.body.appendChild(b);' +
-  '   window.m_zzA = window.spirit.app.testicle.element.statusBox.create(b);' +
+  '   window.m_zzA = window.spirit.element.statusBox.create(b);' +
   '   var note = function () { var r = document.querySelectorAll("#zzA .testicle-rows > .testicle-row"), i = document.querySelector("#zzA .testicle-busy"), m = document.querySelector("#zzA .testicle-mode");' +
   '     var pair = Array.prototype.map.call(r, function (x) { return String(x.textContent || "").trim(); }); var last = window.zz.rows[window.zz.rows.length - 1];' +
   '     if (pair.length === 2 && (!last || last[0] !== pair[0] || last[1] !== pair[1])) window.zz.rows.push(pair);' +
@@ -55,7 +57,7 @@ const HANDS = '(function () { window.zz = { rows: [], icons: [], doing: false, n
   '       var k = JSON.stringify(s); if (!window.zz.numsSeen[k]) { window.zz.numsSeen[k] = true; window.zz.nums.push(s); } });' +
   '     var g = i ? String(i.innerText || i.textContent || "").trim() : ""; if (g && g !== window.zz.icons[window.zz.icons.length - 1]) window.zz.icons.push(g);' +
   '     window.zz.mode = m ? String(m.innerText || m.textContent || "").trim() : "";' +
-  '     try { var mo = window.spirit.app.testicle.data.monitor.get(); if (mo && mo.doing) window.zz.doing = true; } catch (e) {} };' +
+  '     try { var mo = window.spirit.app.testicle.client.monitor.get(); if (mo && mo.doing) window.zz.doing = true; } catch (e) {} };' +
   '   note(); new MutationObserver(note).observe(b, { subtree: true, childList: true, characterData: true }); setInterval(note, 200); return true; },' +
   '}; return true; }())';
 // What testicle's database says is owed, read only: suites marked needs running (a suite counted once, however many of its
@@ -72,6 +74,8 @@ const owedInDb = function () {
 };
 // "<n>: <file>"; a zero may be drawn as no digits at all (goal/G47.4, Andy: "invisible when zero").
 const NUM_NAME = /^(\d*):? ?(\S+)$/;
+// testicle's words, the one place a script or a suite is named (spirit/element/testicleWords/script.js).
+const WORDS = require(path.join(RUN, 'spirit', 'element', 'testicleWords', 'script.js'));
 
 test.run('spirit/element/statusBox/script.js exists', 0.2, function () {
   return fs.existsSync(path.join(RUN, REL)) || false;
@@ -89,7 +93,7 @@ test.run('a page loads the box by itself and mounts it alone', 0.2, async functi
   W.page = await H.chromePage(W.chrome);
   if (W.page.error) return false;
   await W.page.send('Page.navigate', { url: W.node.base + '/DEBUG/' + REL.replace(/\.js$/, '') + '/headLessBrowser.html' });
-  W.ok = await H.until(function () { return ev('!!(window.spirit && window.spirit.app && window.spirit.app.testicle && window.spirit.app.testicle.element.statusBox)').then(function (v) { return v === true; }); }, H.WAIT);
+  W.ok = await H.until(function () { return ev('!!(window.spirit && window.spirit.element && window.spirit.element.statusBox)').then(function (v) { return v === true; }); }, H.WAIT);
   if (W.ok) { await ev(HANDS); W.ok = (await ev('window.zz.mount()')) === true; }
   return !!W.ok || false;
 }, test.limit.slow, { why: 'it opens a page in Chrome' });
@@ -184,10 +188,10 @@ test.run('while testicle classified them, the box showed its walking icon', 0.2,
 // The box: "during classification: row 1 is suites owed, as it stands, then the classifier's file name; row 2 counts up with
 // every file classified, then "of <total being classified>" and the script file name."
 const CLASSIFYING = /^(\d+) of (\d+):? (\S+\.js)$/;
-test.run('while classifying, row 1 read the suites owed and the classifier\'s file name', 0.4, async function () {
+test.run("while classifying, row 1 read the suites owed and the classifier as testicleWords names it", 0.4, async function () {
   if (!W.ok || W.fromClassify == null) return false;
   const rows = (await ev('window.zz.rows.slice(' + W.fromClassify + ')')) || [];
-  return rows.some(function (p) { const m = NUM_NAME.exec(p[0]); return !!m && /(^|\/)scriptClassify\.js$/.test(m[2]); }) || false;
+  return rows.some(function (p) { const m = NUM_NAME.exec(p[0]); return !!m && m[2] === String(WORDS.name('spirit/testicle/scriptClassify/script.js')); }) || false;
 }, test.limit.quick);
 test.run('while classifying, row 2 read "<n> of <total>" and a script file name, n counting up', 0.4, async function () {
   if (!W.ok || W.fromClassify == null) return false;
@@ -205,7 +209,7 @@ test.run('zzOk.js and zzBad.js are planted with their own tests, and testicle is
   fs.writeFileSync(path.join(run, BAD), "'use strict';\n// zzBad\n");
   fs.writeFileSync(path.join(run, OKS), SUITE_HEAD + "test.run('zzOk holds', 0.2, function () { return true; }, test.limit.quick);\n");
   fs.writeFileSync(path.join(run, BADS), SUITE_HEAD + "test.run('zzBad fails', 0.2, function () { return false; }, test.limit.quick);\n");
-  await H.until(function () { return ask('spirit.app.testicle.suite.search', { script: OK, text: '' }).then(function (r) { return !!(r && (r.items || []).length); }); }, 60000);
+  await H.until(function () { return ask('spirit.app.testicle.suite', Object.assign({ op: 'search' }, { script: OK, text: '' })).then(function (r) { return !!(r && (r.items || []).length); }); }, 60000);
   return (await idle(280000)) || false;
 }, test.limit.long, { why: 'it plants two suites and waits for testicle' });
 // The box: "row 1: <suites owed>: <suite file name>", "row 2: <tests reported>: <script file name>", "no test titles and no
@@ -224,13 +228,14 @@ const runRows = async function (script, suite) {
   while (all.length && JSON.stringify(all[all.length - 1]) === last) all.pop();
   return all;
 };
-const names = function (row, file) { const m = NUM_NAME.exec(row); return !!m && (m[2] === file || m[2].endsWith('/' + file.slice(file.lastIndexOf('/') + 1))); };
-test.run('while zzOk\'s own suite runs, row 1 reads a number and its suite\'s file name', 0.4, async function () {
+// A row names a file as testicleWords names it (goal/G49.36, step 5), the naming judged in testicleWords' own test.
+const names = function (row, file) { const m = NUM_NAME.exec(row); return !!m && m[2] === String(WORDS.name(file)); };
+test.run("while zzOk's own suite runs, row 1 reads a number and its suite as testicleWords names it", 0.4, async function () {
   if (!W.ok) return false;
   W.okRows = await runRows(OK, OKS);
   return (W.okRows || []).some(function (p) { return names(p[0], OKS); }) || false;
 }, test.limit.long, { why: 'it waits for the zzOk suite to run' });
-test.run('while zzOk\'s own suite runs, row 2 reads the tests reported, 1, and the script\'s file name', 0.4, function () {
+test.run("while zzOk's own suite runs, row 2 reads the tests reported, 1, and the script as testicleWords names it", 0.4, function () {
   return (W.okRows || []).some(function (p) { const m = NUM_NAME.exec(p[1]); return !!m && m[1] === '1' && names(p[1], OK); }) || false;
 }, test.limit.quick);
 const noTitleNoResult = function (rows, title) { return rows.length > 0 && !rows.some(function (p) { return p.join(' ').indexOf(title) !== -1 || /✅|❌|reported/.test(p.join(' ')); }); };
@@ -282,7 +287,7 @@ const fileOf = function (f) { return String(f).slice(String(f).lastIndexOf('/') 
 test.run('the stream carries the test red for the most scripts and the script with the most reds, as the database counts them', 0.4, async function () {
   if (!W.ok) return false;
   let got = null, L = null;
-  const ok = await H.until(function () { return ev('(function () { try { return JSON.stringify(window.spirit.app.testicle.data.monitor.get().leaders || null); } catch (e) { return null; } }())').then(function (t) {
+  const ok = await H.until(function () { return ev('(function () { try { return JSON.stringify(window.spirit.app.testicle.client.monitor.get().leaders || null); } catch (e) { return null; } }())').then(function (t) {
     got = t ? JSON.parse(t) : null; L = leadersInDb();
     return !!got && !!L && !!got.test && !!got.script && L.tests.some(function (x) { return x.suite === got.test.suite && x.test === got.test.test && Number(x.n) === Number(got.test.n); }) && L.scripts.some(function (x) { return x.script === got.script.script && Number(x.n) === Number(got.script.n); });
   }); }, H.WAIT);
@@ -335,7 +340,7 @@ test.run('in auto mode, row 1\'s number is the count of suites testicle\'s datab
   fs.writeFileSync(path.join(run, W1), "'use strict';\n// zzWait1\n");
   fs.writeFileSync(path.join(run, W2), "'use strict';\n// zzWait2\n");
   [W1S, W2S].forEach(function (f) { fs.writeFileSync(path.join(run, f), SUITE_HEAD + "test.run('it waits a while', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 15000); }); }, test.limit.slow, { why: 'it waits on purpose' });\n"); });
-  await H.until(function () { return ask('spirit.app.testicle.suite.search', { script: W2, text: '' }).then(function (r) { return !!(r && (r.items || []).length); }); }, 60000);
+  await H.until(function () { return ask('spirit.app.testicle.suite', Object.assign({ op: 'search' }, { script: W2, text: '' })).then(function (r) { return !!(r && (r.items || []).length); }); }, 60000);
   const a = await ask('spirit.app.testicle.preferences', { interactive: false });
   if (!a) return false;
   let seen = null;
@@ -374,7 +379,7 @@ const RED_BOX = '(function () { var b = document.getElementById("zzA"); if (!b) 
   ' var r = box.getBoundingClientRect(); var sb = box.parentElement && box.parentElement !== b ? box.parentElement : b; var sr = sb.getBoundingClientRect(), sc = getComputedStyle(sb);' +
   ' var inner = sr.right - parseFloat(sc.paddingRight) - parseFloat(sc.borderRightWidth); return JSON.stringify({ n: Number(String(hit.textContent).trim()), right: r.right, barRight: inner, px: parseFloat(getComputedStyle(hit).fontSize), barPx: parseFloat(getComputedStyle(b).fontSize), w: r.width, boxPx: parseFloat(getComputedStyle(box).fontSize) }); }())';
 const redBox = function () { return ev(RED_BOX).then(function (t) { return t ? JSON.parse(t) : null; }); };
-const streamedReds = function () { return ev('(function () { try { var m = window.spirit.app.testicle.data.monitor.get(); return m && typeof m.reds === "number" ? m.reds : null; } catch (e) { return null; } }())'); };
+const streamedReds = function () { return ev('(function () { try { var m = window.spirit.app.testicle.client.monitor.get(); return m && typeof m.reds === "number" ? m.reds : null; } catch (e) { return null; } }())'); };
 test.run('the stream carries the number of reds, as testicle\'s database counts its current failed rows', 0.4, async function () {
   if (!W.ok) return false;
   await idle(120000);
@@ -406,14 +411,14 @@ test.run('the red box is a fixed 3em wide', 0.4, function () {
 }, test.limit.quick);
 test.run('a red set on the node raises the number in the box, with no press', 0.4, async function () {
   if (!W.box || W.box.none) return false;
-  const r = await ask('spirit.app.testicle.testicle.set', { script: OK, suite: OKS, test: 'zzOk holds', verified: false, severity: 0.2 });
+  const r = await ask('spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: OK, suite: OKS, test: 'zzOk holds', verified: false, severity: 0.2 }));
   if (!r || r.ok === false) return false;
   const ok = await H.until(function () { return redBox().then(function (x) { return !!x && x.n === W.reds + 1 && x.n === redsInDb(); }); }, H.WAIT);
   return !!ok || false;
 }, test.limit.slow, { why: 'it sets a red on the node and waits for the box' });
 test.run('the red cleared on the node lowers the number in the box again, with no press', 0.4, async function () {
   if (!W.box || W.box.none) return false;
-  const r = await ask('spirit.app.testicle.testicle.set', { script: OK, suite: OKS, test: 'zzOk holds', verified: true, severity: 0.2 });
+  const r = await ask('spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: OK, suite: OKS, test: 'zzOk holds', verified: true, severity: 0.2 }));
   if (!r || r.ok === false) return false;
   const ok = await H.until(function () { return redBox().then(function (x) { return !!x && x.n === W.reds && x.n === redsInDb(); }); }, H.WAIT);
   return !!ok || false;
@@ -425,11 +430,11 @@ test.run('a page loaded anew while nothing changes is sent suites owed and class
   if (!W.ok) return false;
   await idle(240000);
   await W.page.send('Page.navigate', { url: W.node.base + '/DEBUG/' + REL.replace(/\.js$/, '') + '/headLessBrowser.html' });
-  const up = await H.until(function () { return ev('!!(window.spirit && window.spirit.app && window.spirit.app.testicle && window.spirit.app.testicle.element.statusBox)').then(function (v) { return v === true; }); }, H.WAIT);
+  const up = await H.until(function () { return ev('!!(window.spirit && window.spirit.element && window.spirit.element.statusBox)').then(function (v) { return v === true; }); }, H.WAIT);
   if (!up) return false;
   await ev(HANDS); await ev('window.zz.mount()');
   let got = null;
-  await H.until(function () { return ev('(function () { try { var o = window.spirit.app.testicle.data.monitor.get().owed; return o ? JSON.stringify(o) : null; } catch (e) { return null; } }())').then(function (t) { got = t ? JSON.parse(t) : null; return !!got; }); }, H.WAIT);
+  await H.until(function () { return ev('(function () { try { var o = window.spirit.app.testicle.client.monitor.get().owed; return o ? JSON.stringify(o) : null; } catch (e) { return null; } }())').then(function (t) { got = t ? JSON.parse(t) : null; return !!got; }); }, H.WAIT);
   const o = owedInDb();
   return (!!got && !!o && got.suites === o.suites && got.classifications === o.classifications) || false;
 }, test.limit.long, { why: 'it waits for idle and reloads the page' });
