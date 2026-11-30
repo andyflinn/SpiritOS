@@ -1727,6 +1727,8 @@ function createHub(rootDir) {
       // 😏, whether this node gave that relay full face capability (goal/G47.4, box v33): what the face form reads.
       row.faceable = !!(starRow && starRow.faceable);
       row.ownerLabel = router && typeof router.ownerLabelOf === 'function' ? router.ownerLabelOf(url) : '';
+      // And its owner's key, the card's word (goal/G49.37, box v6): the join form offers its owner the email form by it.
+      row.ownerKey = router && typeof router.ownerKeyOf === 'function' ? router.ownerKeyOf(url) : '';
       if (row.claimed) {
         var seatLabel = relayKeys.seatLabel(rootDir, url);
         row.roll = {
@@ -1892,7 +1894,10 @@ function createHub(rootDir) {
       ? Promise.resolve().then(function () { return router.relayKey(url); })
       : Promise.resolve(null);
     return card.then(function (c) {
-      if (c && !(c.services && c.services.sendMail === true)) return refusedLine(503, 'this relay sends no mail, so it takes no join');
+      // THE OWNER PASSES (goal/G49.37, box v6; wsl's find on v5): his relay says sendMail only once his own email is confirmed,
+      // so his join by email is how it gets there; the card's ownerKey names him.
+      var owner = !!(c && c.ownerKey && c.ownerKey === auth.loadIdentity(rootDir).publicKey);
+      if (c && !owner && !(c.services && c.services.sendMail === true)) return refusedLine(503, 'this relay sends no mail, so it takes no join');
       return askJoin();
     }, function (e) {
       return refusedLine(502, 'no answer from that relay: ' + ((e && e.message) || 'no answer'));

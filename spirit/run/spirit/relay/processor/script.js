@@ -2446,6 +2446,13 @@ function createRelay(rootDir, deps) {
   //
   // `payloadMax` lets a sender tell "too big for me" from "too big for THAT
   // box". It can only make a sender send less, so it needs no signature.
+  // The owner's own email, confirmed through its join code (store.members.setEmail, written by joinConfirm alone): the proof the
+  // relay's mail reaches someone (goal/G49.37, box v6).
+  function ownerMailProven(ownerKey) {
+    if (!ownerKey) return false;
+    var row = store.members.get(ownerKey);
+    return !!(row && row.emailVerified && row.email);
+  }
   function relayCard() {
     var own = ownerPublic();
     return {
@@ -2462,7 +2469,10 @@ function createRelay(rootDir, deps) {
       // sendMail: a mail driver loaded, so it takes a join by email; face: it answers the face verb. Unsigned, as
       // payloadMax is: a forged true earns only the join's refusal, a forged false only hides a field. A node
       // ignores a key it does not know, and reads a missing one as false.
-      services: { sendMail: !!sendMail, face: true },
+      // MAIL IS SAID ONLY ONCE IT IS PROVEN (goal/G49.37, box v6; Andy: "how is the email support verified?? -- when the
+      // owner has added his email to his relay."): a driver loaded and the owner's own row holding an email its join code
+      // confirmed (joinConfirm). Until then the card says no; the owner's node still offers him the email form by ownerKey.
+      services: { sendMail: !!sendMail && ownerMailProven(own.ownerKey), face: true },
     };
   }
 

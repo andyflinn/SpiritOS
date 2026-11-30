@@ -73,6 +73,14 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   // refuses a join by email ("this relay sends no mail, so it takes no join"); the invite form, the shell element inviteForm, on one
   // that does not.
   function sendsMail(r) { return !!(r && r.services && r.services.sendMail === true); }
+  // THE OWNER'S OWN NODE STILL GETS THE EMAIL FORM (goal/G49.37, box v6): his relay says sendMail only once his own email is
+  // confirmed, so his join by email is how it gets there. The row's ownerKey is the relay card's word; this page's node, its key.
+  // Owned: seated as its owner, the node's own fact on the row; or, before that seat, the card naming this node's key its owner.
+  function ownsIt(r) {
+    if (r && r.owned) return true;
+    var mine = (window.spirit && window.spirit.nodeFacts && window.spirit.nodeFacts.key) || '';
+    return !!(r && r.ownerKey && mine && r.ownerKey === mine);
+  }
 
   // The form drawn into box: the title, the rowForm, the line under it. relays are relay rows; o.fixed, o.picked the url
   // picked, o.email what is typed.
@@ -85,7 +93,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var picked = list.filter(function (r) { return r.url === o.picked; })[0] || list[0];
     var w = wordsFor(picked);
     if (o.email != null) w.email = o.email;
-    var mail = sendsMail(picked);
+    var mail = sendsMail(picked) || ownsIt(picked);
     box.innerHTML = '<div class="label sp-join-title">' + escape(w.title) + '</div>' +
       '<div class="sp-join-form"></div>' +
       '<div class="job-manifest-note sp-join-out">' + (mail ? '' : 'This relay sends no mail, so it takes no join by email: claim a seat with an invite.') + '</div>' +

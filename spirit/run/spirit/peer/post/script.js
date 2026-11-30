@@ -1864,6 +1864,10 @@ function createPeerPost(opts) {
   // And who its last card says owns it (goal/G41.30): that relay's own word, for the warning beside the star.
   var ownerLabelByUrl = Object.create(null);
   function ownerLabelOf(relayUrl) { return String(ownerLabelByUrl[String(relayUrl || '').replace(/\/+$/, '')] || ''); }
+  // And its owner's key, as its last card said (goal/G49.37, box v6): the node of that key is offered the email form while the relay
+  // says no sendMail, his own confirmed email being what makes it say yes.
+  var ownerKeyByUrl = Object.create(null);
+  function ownerKeyOf(relayUrl) { return String(ownerKeyByUrl[String(relayUrl || '').replace(/\/+$/, '')] || ''); }
   function relayKey(relayUrl) {
     var ask = JSON.stringify({ call: 'spirit.relay.card', args: {} });
     return publicPost(relayUrl, '', ask, 'spirit.relay.card').then(function (got) {
@@ -1878,6 +1882,7 @@ function createPeerPost(opts) {
       servicesByUrl[String(relayUrl || '').replace(/\/+$/, '')] = services;
       labelByUrl[String(relayUrl || '').replace(/\/+$/, '')] = String(said.relayLabel || '');
       ownerLabelByUrl[String(relayUrl || '').replace(/\/+$/, '')] = String(said.ownerLabel || '');
+      ownerKeyByUrl[String(relayUrl || '').replace(/\/+$/, '')] = String(said.ownerKey || '');
       // A card read: what it says goes on the relay's row (goal/G41.32).
       if (typeof opts.onRelayCard === 'function') { try { opts.onRelayCard(String(relayUrl || '').replace(/\/+$/, '')); } catch (e) { /* a witness */ } }
       return {
@@ -2112,6 +2117,7 @@ function createPeerPost(opts) {
     servicesOf: servicesOf,
     labelOf: labelOf,
     ownerLabelOf: ownerLabelOf,
+    ownerKeyOf: ownerKeyOf,
     claim: claim,
     join: join,
     // What arrived while nobody was home, and what is still outstanding.
