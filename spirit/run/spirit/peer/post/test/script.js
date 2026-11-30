@@ -1,4 +1,5 @@
 'use strict';
+require('../../../script.js');
 
 // spirit/run/spirit/peer/post/test/script.js
 // PEERPOST.JS MARKS NO ADMITTED (goal/G43.23, item 6, after goal/G43.17; spec: ./script.md). Andy, G43.17: "Didn't i say remove ALL
@@ -13,7 +14,7 @@ const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends.
-const tempFolder = require('../../../tempFolder/script.js').tempFolder;
+const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/peerPost/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/peerPost'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
@@ -128,6 +129,23 @@ function cardAskTo(w) {
   const message = w.auth.postMessage(from.publicKey, w.me.publicKey, text);
   return { body: { from: from.publicKey, to: w.me.publicKey, text: text, sig: w.auth.sign(from.privateKey, message) }, hash: w.auth.requestHash(message) };
 }
+// A CARD ASK THAT BROUGHT NO CARD DOES NOT HOLD OFF THE NEXT (goal/G49.37; Andy: "ok. do it."): a node sealing its posts holds no cipher
+// key for a peer, and no card ask it sends brings a card back (the relay takes it, granting 60 ms, and no answer comes, as during a
+// relay's restart). Its second post, right after
+// the first, asks for the card again; before the fix the first ask started a minute (ASK_AGAIN_MS) in which no ask went out, and
+// every post to that peer was refused 428 no cipher key.
+test.run('a card ask that brought no card does not hold off the next: a second post asks for the card again', 0.4, async function () {
+  const asks = [];
+  const w = scratchPost(function (url, method, route, body) {
+    const args = (body && body.args) || {};
+    if (body && body.call === 'spirit.relay.post' && /"card":true/.test(String(args.text || ''))) { asks.push(Date.now()); return Promise.resolve({ status: 202, text: JSON.stringify({ ok: true, grantedMs: 60 }) }); }
+    return Promise.resolve({ status: 202, text: JSON.stringify({ ok: true, grantedMs: 60 }) });
+  }, { sealsPosts: true, sealKeyFor: function () { return ''; } });
+  const peer = w.auth.generateIdentity('sealed-peer').publicKey;
+  const one = await Promise.resolve(w.pp.post('https://relay.example', peer, 'hello one')).catch(function (e) { return { ok: false, error: String(e) }; });
+  const two = await Promise.resolve(w.pp.post('https://relay.example', peer, 'hello two')).catch(function (e) { return { ok: false, error: String(e) }; });
+  return (!!one && one.status === 428 && !!two && asks.length === 2) || false;
+}, test.limit.slow, { why: 'each post waits for its card ask to end with no answer' });
 test.run('a receipt the relay refuses is written down: dir out, kind reply, outcome refused, the relay\'s code and status, its hash', 0.2, async function () {
   const w = scratchPost(function (url, method, route, body) {
     if (body && body.call === 'spirit.relay.reply') return Promise.resolve({ status: 410, text: JSON.stringify({ ok: false, code: 'no-way-back', error: 'the way back is gone' }) });

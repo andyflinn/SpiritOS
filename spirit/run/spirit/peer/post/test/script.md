@@ -14,3 +14,7 @@ Andy, G43.17: *"Didn't i say remove ALL code referencing "admit" and "hold". it 
 *"A post carries no hints: the node sends none, the hint signature goes"*. A peerPost on a scratch identity, its request
 a hand that keeps the body (sealing off): `post()` handed hints sends a body with no `hints` and no `hintSig`. Since
 goal/G49.25 (the relay's one door) the body leaves as `{ call: 'spirit.relay.post', args }`; the checks read its `args`.
+
+- A card ask that brought no card does not hold off the next (goal/G49.37): a node that seals its posts and holds no cipher
+  key for a peer, its card asks taken by the relay and never answered, asks again on its second post; before the fix the first
+  ask started a minute (ASK_AGAIN_MS) in which every post to that peer was refused 428 no cipher key.
