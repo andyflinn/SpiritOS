@@ -7,27 +7,51 @@
 // opens detail panel overtop of jobs." Written from reading the old module: every job of the node a row, its columns the
 // green dot, Status, Name, Kind, Progress and Updated; the kind filter all, node, servers, transient and failed; one green
 // dot on the job that changed last. Mounted alone in a box of a real Chrome on a scratch node's face page, the jobs as the
-// node's stream hands them; a failed job and a running one come from two planted node.run apps, started as Run starts one.
+// node's stream hands them; a failed job and a running one come from two planted cgi apps (goal/G49.32, G49.38), switched on, one run.
 // One test.run per test (goal/G47.2).
 
+const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-// Two apps of the test's own that say node run: one fails at once, one runs a minute.
+// A CGI APP OF THE TEST'S OWN (goal/G49.32: the one-shot kind is a cgi app with a verb run; goal/G49.38: the new format alone):
+// manifest.json, script.js naming run, client/script.js, and cgi/script.js serving run, whose body is work. Switched on, the
+// node keeps one job for it, spirit.app.<name>, running; a run publishes on that job (spirit/job/processJob/script.js).
+function plantCgi(run, name, work) {
+  const dir = path.join(run, 'spirit', 'app', name);
+  fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧪', label: name, intrinsic: false }));
+  fs.writeFileSync(path.join(dir, 'script.js'), [
+    "'use strict';",
+    "if (typeof require === 'function') require('../../script.js').requireScript('spirit/app/" + name + "/client/script.js'); else window.spirit.requireScript('spirit/app/" + name + "/client/script.js');",
+    'module.exports = { verbs: { run: {} } };', ''].join('\n'));
+  fs.writeFileSync(path.join(dir, 'client', 'script.js'), [
+    "'use strict';",
+    '(function family(given, out) {',
+    '  var OUT = out || {};',
+    "  if (!out && typeof module !== 'undefined' && module) module.exports = OUT;",
+    "  var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;",
+    "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }",
+    "  D.handOut(OUT, D.makeFamily('spirit.app." + name + "', function () { return {}; }));",
+    '}());', ''].join('\n'));
+  fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), [
+    "'use strict';",
+    "require('../../../script.js');",
+    "const JOB = spirit.requireScript('spirit/job/processJob/script.js');",
+    'function work() { ' + work + ' }',
+    "spirit.requireScript('spirit/server/app/script.js').serve({ run: { request: {}, reply: { started: true }, handler: function () { setImmediate(work); return { started: true }; } } });",
+    ''].join('\n'));
+}
+// Two of them: zzFail, whose run fails its job, and zzSleep, whose job runs while it is switched on.
 function plant(run) {
-  [['zzFail', 'process.exit(3);'], ['zzSleep', 'setTimeout(function () {}, 60000);']].forEach(function (a) {
-    const dir = path.join(run, 'spirit', 'app', a[0]);
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, a[0] + '.json'), JSON.stringify({ identity: { icon: '🧪', label: a[0], intrinsic: false }, node: { run: true } }));
-    fs.writeFileSync(path.join(dir, a[0] + '.js'), a[1] + '\n');
-  });
+  plantCgi(run, 'zzFail', "Promise.resolve(JOB.fail('zzFail failed on purpose')).then(function () { process.exit(3); }, function () { process.exit(3); });");
+  plantCgi(run, 'zzSleep', 'setTimeout(function () {}, 60000);');
 }
 
 // What the world and the tests make, for the tests after them.
@@ -51,12 +75,15 @@ test.run('a scratch node of its own comes up with two planted apps, and Chrome o
   };
   return true;
 }, test.limit.slow, { why: 'it starts a scratch node and Chrome' });
-test.run('zzFail is started', 0.2, async function () {
+test.run('zzFail is switched on and run', 0.2, async function () {
   if (!call) return false;
   // The job asks the fs cache, never the disc (goal/G49.19): both planted folders are apps once app.search lists them.
   await until(function () { return call('spirit.app.search', { q: '' }).then(function (r) { const keys = ((r.body && r.body.items) || []).map(function (i) { return i.key; }); return keys.indexOf('spirit.app.zzFail') !== -1 && keys.indexOf('spirit.app.zzSleep') !== -1; }); }, 30000);
-  const failed = await call('spirit.job.create', { command: 'node', args: JSON.stringify(['spirit/app/zzFail/zzFail.js']) });
-  return failed.status >= 200 && failed.status < 300 ? true : false;
+  // Switched on, its job opens; its run fails that job (the cgi app's verb run, goal/G49.32).
+  const on = await call('spirit.app.active', { key: 'spirit.app.zzFail', active: true });
+  await until(function () { return call('spirit.job.get', { key: 'spirit.app.zzFail' }).then(function (j) { return !!(j.body && j.body.job); }); }, 15000);
+  const ran = await call('spirit.app.zzFail.run', {});
+  return on.status === 200 && ran.status === 200 ? true : false;
 }, test.limit.slow, { why: 'it waits for the apps to be listed, then starts one' });
 test.run('it loads through requireScript and mounts with spirit.element.search.job.list.create, given container and open', 0.2, async function () {
   if (!call) return false;
@@ -135,11 +162,12 @@ test.run('all lists them all again', 0.2, async function () {
 }, test.limit.slow, { why: 'it waits for the filter to repaint the rows' });
 
 // "one green dot hops between rows, always showing the most recent update"
-test.run('zzSleep is started', 0.2, async function () {
+test.run('zzSleep is switched on', 0.2, async function () {
   if (!call) return false;
-  const started = await call('spirit.job.create', { command: 'node', args: JSON.stringify(['spirit/app/zzSleep/zzSleep.js']) });
-  return started.status >= 200 && started.status < 300 ? true : false;
-}, test.limit.slow, { why: 'it asks the node to start a job' });
+  // Switched on, its job runs (goal/G49.32: a cgi app's job stays open while it is on).
+  const on = await call('spirit.app.active', { key: 'spirit.app.zzSleep', active: true });
+  return on.status === 200 ? true : false;
+}, test.limit.slow, { why: 'it asks the node to switch an app on' });
 test.run('the one dot is on zzSleep, the job that changed last', 0.2, async function () {
   if (made !== 'made') return false;
   dotted = function () { return chrome.evaluate('Array.prototype.map.call(document.querySelectorAll("#box tr, #box .list-row"), function (r) { return r.innerHTML.indexOf("●") !== -1 ? String(r.innerText || "") : ""; }).filter(Boolean)'); };
