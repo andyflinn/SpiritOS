@@ -6,14 +6,12 @@
 // spirit.requireScript functionality"): no element is on the page until the selector requires it. Its list,
 // search/bundle/list.js, is a stand-in that keeps what it was handed; it is tested in its own folder.
 
+// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
+const LOADER = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 // ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers";
 // Andy: "spirit.requireScript must allways return either an object or a function... or fail/throw"): a script answers what
@@ -75,7 +73,7 @@ test.run('the selector runs on a bare window', 0.2, async function () {
   return true;
 }, test.limit.quick);
 // goal/G40.8: the old shell's list search is forbidden on the face.
-test.run('it names nothing of the old shell\'s list search', 0.2, function () {
+test.run("it names nothing of the old shell's list search", 0.2, function () {
   if (!code) return false;
   const names = /shellCreateListSearch|listSearch\.js/.test(code);
   return !names ? true : false;
@@ -116,25 +114,25 @@ test.run('with face pane it is the list itself, its columns handed to it and no 
 }, test.limit.quick);
 
 // goal/G41.25: mounted for an app server
-// Andy, box: "the bundleSelector can be optionally configured with an <AppServerName> (family) at mount-time", and "if
-// the bundleSelector IS configured for an appServer, then it will only list bundles \"owned\" by that Appserver". The
-// listing is its list's (search/bundle/list.js), so the family is handed to it.
-test.run('create given a branch hands the branch to its list', 0.2, async function () {
+// Andy, box: "the bundleSelector can be optionally configured with an <AppServerName> at mount-time", and "if the
+// bundleSelector IS configured for an appServer, then it will only list bundles \"owned\" by that Appserver". The listing
+// is its list's (search/bundle/list.js), so the owner, the app server's dotted path (goal/G49.39), is handed to it.
+test.run('create given an owner hands that owner to its list', 0.2, async function () {
   if (!list) return false;
-  made.create(element('div'), { family: 'agent' }); await settle();
+  made.create(element('div'), { owner: 'spirit.app.agent' }); await settle();
   const forAgent = lists[2] && lists[2].o;
-  return forAgent && forAgent.family === 'agent' ? true : false;
+  return forAgent && forAgent.owner === 'spirit.app.agent' ? true : false;
 }, test.limit.quick);
-test.run('mounted for no app server, it hands its list no branch', 0.2, function () {
+test.run('mounted for no app server, it hands its list no owner', 0.2, function () {
   if (!list) return false;
-  return !('family' in list.o) || list.o.family === undefined || list.o.family === '' ? true : false;
+  return !list.o.owner ? true : false;
 }, test.limit.quick);
 
-// a pick
-test.run('a pick sets its value to the bundle\'s id, a number, and its row to the bundle', 0.2, function () {
+// a pick: a bundle is known by its owner and its label, no number (goal/G49.39, box v12)
+test.run("a pick sets its value to the bundle's owner and label, a newline between, and its row to the bundle", 0.2, function () {
   if (!list) return false;
-  list.o.pick({ id: 7, label: 'Reader' }, '7');
-  return root.value === 7 && root.row && root.row.id === 7 && root.row.label === 'Reader' ? true : false;
+  list.o.pick({ owner: 'node', label: 'Reader' }, 'node\nReader');
+  return (root.value === 'node\nReader' && !!root.row && root.row.owner === 'node' && root.row.label === 'Reader' && !('id' in root.row)) || false;
 }, test.limit.quick);
 test.run('a pick says so with one bubbling change', 0.2, function () {
   if (!list) return false;

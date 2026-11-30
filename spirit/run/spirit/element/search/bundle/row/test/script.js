@@ -7,14 +7,13 @@
 // as recording stand-ins are offered too, though since goal/G41.26 and G41.32 it asks for none of them. The node's bundle branch is the spirit object's, each call recorded
 // (goal/G49.21: the auth branch's bundle table is the spirit.bundle branch, spirit/bundle/script.js, its client spirit/bundle/client/script.js).
 
+// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
+const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const JS = path.join(RUN, 'spirit', 'element');
 const FILE = path.join(JS, 'search', 'bundle', 'row', 'script.js');
@@ -57,14 +56,14 @@ function cell() {
 // An element that counts on what it did not load throws inside a promise: the reporter fails the test it ran in.
 let recording = true;
 let asked, required, loaded, armed, opened, DATA, V, E, A, el, cells, ed, hosts;
-let answer = function () { return Promise.resolve({ id: 7 }); };
+let answer = function () { return Promise.resolve({ owner: 'node', label: 'Read <files>' }); };
 const hasA = function () { return !!(A && typeof A.row === 'function'); };
 const hasRow = function () { return hasA() && !!(E.search && E.search.bundle && E.search.bundle.row && typeof E.search.bundle.row.create === 'function'); };
 const cellsOf = function (r) { const out = {}; (r.cells() || []).forEach(function (c) { out[c.name] = c.html; }); return out; };
 // What the cell shows as text: its markup, and the text of what it holds that is no input.
 const labelText = function () { return String(hosts.label.innerHTML || '') + hosts.label.kids.filter(function (k) { return !/input|textarea/i.test(k.tag || ''); }).map(function (k) { return String(k.textContent || ''); }).join(''); };
 
-test.run('the row runs on a bare window, with the page\'s data set and the bundle branch\'s data real', 0.2, async function () {
+test.run("the row runs on a bare window, with the page's data set and the bundle branch's data real", 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
   asked = [];
   required = [];
@@ -104,9 +103,8 @@ test.run('the row runs on a bare window, with the page\'s data set and the bundl
   global.window.spirit.nodeFacts = { key: NODE_KEY };
   DATA.homeNode(NODE_KEY);
   // The bundle branch's script requires its client, as the real one does: the real file run once, attaching
-  // itself to the data set; the bundles are the bundle branch's (goal/G41.28; goal/G49.21, was the auth family's).
-  // The direct writes below are the bundle branch's own view of the home node, its rows at rows/<id>, as its client files them.
-  // goal/G49.23: the bundle branch's family is named by its branch's path, spirit.bundle.
+  // itself to the data set; the bundles are the bundle branch's (goal/G41.28; goal/G49.21).
+  // The bundle branch's rows are filed by its client at rows/<owner, newline, label> (goal/G49.39: no number).
   V = DATA.viewAt(null, 'spirit.bundle');
   global.window.spirit.requireScript = function (p) {
     if (recording) required.push(String(p));
@@ -127,17 +125,17 @@ test.run('the row runs on a bare window, with the page\'s data set and the bundl
 
 // it loads what it uses itself (rule/26)
 // goal/G41.26: the label is shown only, so no field input is used, and none is asked of it.
-test.run('it requires the shared row element through spirit.requireScript, and no arming button, because Delete is the branchEditor\'s', 0.2, function () {
+test.run("it requires the shared row element through spirit.requireScript, and no arming button, because Delete is the bundle detail's", 0.2, function () {
   if (!required) return false;
   return required.indexOf('spirit/element/row/script.js') !== -1 && required.indexOf('spirit/element/armingButton/script.js') === -1 ? true : false;
 }, test.limit.quick);
 // goal/G49.21: the auth branch's interface is the bundle branch's, spirit/bundle/script.js.
-test.run('it requires the bundle branch\'s interface, spirit/bundle/script.js, which puts the bundle branch\'s data on the page', 0.2, function () {
+test.run("it requires the bundle branch's interface, spirit/bundle/script.js, which puts the bundle branch's data on the page", 0.2, function () {
   if (!loaded) return false;
   return loaded.indexOf('spirit/bundle/script.js') !== -1 && hasA() ? true : false;
 }, test.limit.quick);
 // goal/G49.21: a branch's data script is its client/script.js, required by the branch's script.js alone.
-test.run('as it loads, it requires no client script, as only a branch\'s script.js requires its client', 0.2, function () {
+test.run("as it loads, it requires no client script, as only a branch's script.js requires its client", 0.2, function () {
   if (!loaded) return false;
   return !loaded.some(function (p) { return /data\.js$|\/client\/script\.js$/.test(p); }) ? true : false;
 }, test.limit.quick);
@@ -146,11 +144,11 @@ test.run('it registers spirit.element.search.bundle.row.create', 0.2, function (
   return hasRow() ? true : false;
 }, test.limit.quick);
 
-// a bundle row: its label and owner
-test.run('it is a row element of kind bundle, keyed by the bundle\'s id', 0.2, function () {
+// a bundle row: its label and owner, keyed by both, no number (goal/G49.39, box v12)
+test.run("it is a row element of kind bundle, keyed by the bundle's owner and label, a newline between", 0.2, function () {
   if (!hasRow()) return false;
-  el = E.search.bundle.row.create({ id: 7, label: 'Read <files>' });
-  return el.kind === 'bundle' && el.key === '7' && el.row.label === 'Read <files>' ? true : false;
+  el = E.search.bundle.row.create({ owner: 'node', label: 'Read <files>' });
+  return (el.kind === 'bundle' && el.key === 'node\nRead <files>' && el.row.label === 'Read <files>' && el.row.owner === 'node' && !('id' in el.row)) || false;
 }, test.limit.quick);
 // goal/G41.25, box: "the bundleSelector's list will gain a new column \"owner\", displayed right after the bundles label."
 // goal/G41.32: "the bundleSelector:pane looses both the 'Edit' button and the 'Delete' Button."
@@ -161,12 +159,12 @@ test.run('its fields are label and owner, in that order', 0.2, function () {
 }, test.limit.quick);
 test.run('the owner is shown as the bundle names it and never as an input, since it never changes after the add', 0.2, function () {
   if (!hasRow()) return false;
-  const owCells = cellsOf(E.search.bundle.row.create({ id: 9, label: 'Agent tools', owner: 'agent' }));
-  return /\bagent\b/.test(owCells.owner || '') && !/<input/.test(owCells.owner || '') ? true : false;
+  const owCells = cellsOf(E.search.bundle.row.create({ label: 'Agent tools', owner: 'spirit.app.agent' }));
+  return /spirit\.app\.agent/.test(owCells.owner || '') && !/<input/.test(owCells.owner || '') ? true : false;
 }, test.limit.quick);
 test.run('the owner is drawn escaped', 0.2, function () {
   if (!hasRow()) return false;
-  const oddCells = cellsOf(E.search.bundle.row.create({ id: 10, label: 'x', owner: 'a<b' }));
+  const oddCells = cellsOf(E.search.bundle.row.create({ label: 'x', owner: 'a<b' }));
   return /a&lt;b/.test(oddCells.owner || '') && !/a<b/.test(oddCells.owner || '') ? true : false;
 }, test.limit.quick);
 test.run('the label is drawn escaped', 0.2, function () {
@@ -176,11 +174,11 @@ test.run('the label is drawn escaped', 0.2, function () {
 
 // the label is shown only (goal/G41.26)
 // Andy, box: "bundleSelector:pane mode the Label should now just be an output, field: A bundles label is determined
-// when it's added, and cannot be modified. This will protect family owned bundles from having their label mutilated."
+// when it's added, and cannot be modified."
 // Mounted, with the old editable option or without it, the label cell shows the label and holds no input.
 test.run('once mounted, its label cell holds no input, whether it was made editable or not', 0.2, async function () {
   if (!hasRow()) return false;
-  ed = E.search.bundle.row.create({ id: 7, label: 'Read <files>' }, { editable: true });
+  ed = E.search.bundle.row.create({ owner: 'node', label: 'Read <files>' }, { editable: true });
   hosts = { label: cell(), owner: cell() };
   ed.mount(hosts);
   await settle();
@@ -195,50 +193,42 @@ test.run('the mounted row never asks the node for a set', 0.2, function () {
   // goal/G49.21: the bundle branch's verbs are add, get, search and delete; none sets a bundle.
   return asked.every(function (a) { return a.op !== 'set' && a.call !== 'set'; }) ? true : false;
 }, test.limit.quick);
-// rule/19: a ui only draws what the server's stream says; goal/G41.14, Andy: "EVERY FUCKING element MUST FUCKING
-// LISTING to anything that changes their data set". The row repaints from the bundle branch's rows (goal/G49.21).
-test.run('when the bundle\'s row in the bundles changes, the row repaints its label', 0.2, async function () {
+// rule/19: a ui only draws what the server's stream says. A bundle's owner and label are its key and never change (goal/G41.25,
+// G41.26, G49.39), so another bundle's row reaching the page leaves this row as it is.
+test.run("another bundle's row changes nothing here", 0.2, async function () {
   if (!ed) return false;
-  V.set('rows/7', { id: 7, label: 'Mover' });
+  V.set('rows/node\nSomeone else', { owner: 'node', label: 'Someone else' });
   await settle();
-  return ed.row.label === 'Mover' && /Mover/.test(labelText()) ? true : false;
-}, test.limit.quick);
-test.run('another bundle\'s row changes nothing here', 0.2, async function () {
-  if (!ed) return false;
-  V.set('rows/8', { id: 8, label: 'Someone else' });
-  await settle();
-  return ed.row.label === 'Mover' ? true : false;
+  return ed.row.label === 'Read <files>' && ed.row.owner === 'node' ? true : false;
 }, test.limit.quick);
 
 // the type's own element takes the node's bundle rows from the stream (goal/G41.14)
 // The row element is the data type's code (G30.18: "rowElements carry the listeners and painters a subject needs
-// for real-time updates"); it is loaded with every list of its kind, and since goal/G41.28 the rows are taken by the
-// auth family's data.js, which comes with the auth api.js it requires. Andy: "DOESN'T THAT SHIT BELONG INSIDE THE MOTHERFUCKING element??????", "i ruled a LONG time AGO THAT FUCKING ELEMENTS
-// carry THEIR FUCKING DESCRIPTIONS". The node publishes each changed row of its two bundle tables on one permanent job
-// of type bundles, as the shadow job does each contact row: { table, row }, and { table, row: { id }, gone: true }.
-// goal/G49.21: the rows come on the bundle branch's own job, spirit.bundle, { row }, gone when deleted.
-test.run('a bundle row published lands in the bundle branch\'s rows by its id, through the client that comes with the script.js the row requires', 0.2, function () {
+// for real-time updates"); it is loaded with every list of its kind. Andy: "i ruled a LONG time AGO THAT FUCKING ELEMENTS carry
+// THEIR FUCKING DESCRIPTIONS". The rows come on the bundle branch's own job, spirit.bundle, { row }, gone when deleted (goal/G49.21),
+// a row being { owner, label }, keyed by both (goal/G49.39).
+test.run("a bundle row published lands in the bundle branch's rows by its owner and label, through the client that comes with the script.js the row requires", 0.2, function () {
   if (!hasA()) return false;
-  DATA.takeJob({ id: 'spirit.bundle', data: { row: { id: 7, label: 'Reader' } } });
-  return JSON.stringify(A.row({ id: 7, label: 'Reader' }.id)) === JSON.stringify({ id: 7, label: 'Reader' }) ? true : false;
+  DATA.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node', label: 'Reader' } } });
+  return JSON.stringify(A.row('node\nReader')) === JSON.stringify({ owner: 'node', label: 'Reader' }) ? true : false;
 }, test.limit.quick);
-test.run('a row published again replaces the one kept', 0.2, function () {
+test.run('a row published again is kept once, under the same key', 0.2, function () {
   if (!hasA()) return false;
-  DATA.takeJob({ id: 'spirit.bundle', data: { row: { id: 7, label: 'Lister' } } });
-  const again = A.row({ id: 7, label: 'Reader' }.id);
-  return again && again.label === 'Lister' ? true : false;
+  DATA.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node', label: 'Reader' } } });
+  return Object.keys(A.rows()).filter(function (k) { return k === 'node\nReader'; }).length === 1 && !!A.row('node\nReader') ? true : false;
 }, test.limit.quick);
 test.run('a row published as gone is taken out', 0.2, function () {
   if (!hasA()) return false;
-  DATA.takeJob({ id: 'spirit.bundle', data: { row: { id: { id: 7, label: 'Reader' }.id }, gone: true } });
-  return A.row({ id: 7, label: 'Reader' }.id) === null ? true : false;
+  DATA.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node', label: 'Reader' }, gone: true } });
+  return A.row('node\nReader') === null ? true : false;
 }, test.limit.quick);
-// goal/G49.21: the other table is the spirit.branch branch, its rows on its own job.
-test.run('rows of the branch table, rows of another job and a row with no id write nothing in the bundles', 0.2, function () {
+// goal/G49.39: the entries are the spirit.bundle.entry branch, their rows on its own job.
+test.run('rows of the entry job, rows of another job and a row with no owner or label write nothing in the bundles', 0.2, function () {
   if (!hasA()) return false;
   const before = JSON.stringify(A.rows());
-  DATA.takeJob({ id: 'spirit.branch', data: { row: { id: 99, label: 'x', bundle: 1, family: 'f', verb: '' } } });
-  DATA.takeJob({ id: 'spirit.contact', data: { row: { id: 98 } } });
-  DATA.takeJob({ id: 'spirit.bundle', data: { row: { label: 'no id' } } });
+  DATA.takeJob({ id: 'spirit.bundle.entry', data: { row: { owner: 'node', label: 'x', path: 'spirit.fs' } } });
+  DATA.takeJob({ id: 'spirit.contact', data: { row: { owner: 'node', label: 'y' } } });
+  DATA.takeJob({ id: 'spirit.bundle', data: { row: { label: 'no owner' } } });
+  DATA.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node' } } });
   return JSON.stringify(A.rows()) === before ? true : false;
 }, test.limit.quick);

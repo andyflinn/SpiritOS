@@ -8,14 +8,13 @@
 // bundle table is spirit.bundle, spirit/bundle/script.js), each search recorded; its client, spirit/bundle/client/script.js,
 // is the real one, on the page's real data set.
 
+// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
+const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'bundle', 'list', 'script.js');
 
@@ -25,11 +24,12 @@ const settle = async function () { for (let i = 0; i < 20; i++) await tick(); };
 // One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 // An element that counts on what it did not load throws inside a promise: the reporter fails the test it ran in.
 let asked, required, loaded, lists, rows, DATA, V, E, made, l, o, got, p, fo, LIST, bundleClient;
-let answer = { items: [{ key: '7', label: JSON.stringify({ id: 7, label: 'Reader' }) }], more: true };
+// A bundle is known by its owner and its label, a newline between, no number (goal/G49.39, box v12).
+let answer = { items: [{ key: 'node\nReader', label: JSON.stringify({ owner: 'node', label: 'Reader' }) }], more: true };
 const picked = [];
 const listed = function () { return !!(E && E.search && E.search.bundle && E.search.bundle.list && typeof E.search.bundle.list.create === 'function'); };
 
-test.run('the bundle list runs on a bare window with the page\'s real data set', 0.2, async function () {
+test.run("the bundle list runs on a bare window with the page's real data set", 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
   asked = [];
   required = [];
@@ -56,8 +56,8 @@ test.run('the bundle list runs on a bare window with the page\'s real data set',
   const NODE_KEY = 'nOdE+key/one==';
   global.window.spirit.nodeFacts = { key: NODE_KEY };
   DATA.homeNode(NODE_KEY);
-  // The direct writes below are the bundle branch's own view of the home node, its rows at rows/<id>, as its client files them
-  // (goal/G49.23: the family named by its branch's path, spirit.bundle).
+  // The direct writes below are the bundle branch's own view of the home node, its rows at rows/<owner, newline, label>, as its
+  // client files them (goal/G49.23: the branch named by its path, spirit.bundle; goal/G49.39: no number).
   V = DATA.viewAt(null, 'spirit.bundle');
   global.document = { createElement: function () { return {}; } };
   // The bundle branch's script.js brings its client, as the real one does (goal/G47.1; goal/G49.21): the real client run once as
@@ -115,8 +115,8 @@ test.run('its face, its placeholder and the rest of its options are handed on, p
 }, test.limit.quick);
 test.run('a pick reaches opts.pick', 0.2, function () {
   if (!l) return false;
-  o.pick({ id: 7 }, '7');
-  return picked.length === 1 && picked[0] === '7' ? true : false;
+  o.pick({ owner: 'node', label: 'Reader' }, 'node\nReader');
+  return picked.length === 1 && picked[0] === 'node\nReader' ? true : false;
 }, test.limit.quick);
 test.run('it fills as soon as it is drawn, with one refresh at create', 0.2, function () {
   if (!l) return false;
@@ -125,7 +125,7 @@ test.run('it fills as soon as it is drawn, with one refresh at create', 0.2, fun
 // goal/G41.14, Andy: "EVERY FUCKING element MUST FUCKING LISTING to anything that changes their data set": the list is a
 // view of the node's bundles (goal/G41.28: the branch the bundle branch's client keeps), so a bundle added anywhere on the
 // page shows in every bundle list (probabilitySearch's data); goal/G49.23: the search is handed a handle on it, not its path.
-test.run('it is a view of the bundle branch\'s rows as its client keeps them, which the node\'s stream keeps current', 0.2, function () {
+test.run("it is a view of the bundle branch's rows as its client keeps them, which the node's stream keeps current", 0.2, function () {
   if (!l) return false;
   const C = bundleClient ? bundleClient() : null;
   return !!C && typeof C.branch === 'string' && C.branch !== '' && !!o.data && o.data.path === C.branch && typeof o.data.rows === 'function' ? true : false;
@@ -167,20 +167,20 @@ test.run('it hands its search no matched function, so the whole row is matched',
 // bundle." A dropdown shows the row picked by the list's name(row) (probabilitySearch); without it, the key.
 test.run('a picked bundle is shown by its label, never its number', 0.2, function () {
   if (!l) return false;
-  return typeof o.name === 'function' && o.name({ id: 7, label: 'Reader' }, '7') === 'Reader' ? true : false;
+  return typeof o.name === 'function' && o.name({ owner: 'node', label: 'Reader' }, 'node\nReader') === 'Reader' ? true : false;
 }, test.limit.quick);
 
 // each row a bundle row element
 test.run('each row is a bundleElement of that bundle, not editable by default', 0.2, function () {
   if (!l) return false;
-  const el = o.element({ id: 7, label: 'Reader' }, '7');
-  return el && el.kind === 'bundle' && el.row.id === 7 && el.row.label === 'Reader' && !el.opts.editable ? true : false;
+  const el = o.element({ owner: 'node', label: 'Reader' }, 'node\nReader');
+  return el && el.kind === 'bundle' && el.row.owner === 'node' && el.row.label === 'Reader' && !el.opts.editable ? true : false;
 }, test.limit.quick);
 
 // a pane of the editor: its columns, its labels shown only (goal/G41.26)
 // Andy, box: "the bundleSelector in pane-mode, with the following columns: 1. [fieldInput ... Label] 2. an edit button
 // ... 3. a delete armingButton.js".
-test.run('opts.columns names the row\'s fields it shows, in order', 0.2, async function () {
+test.run("opts.columns names the row's fields it shows, in order", 0.2, async function () {
   if (!listed()) return false;
   E.search.bundle.list.create({}, { face: 'pane', columns: ['owner', 'label'], editable: true });
   await settle();
@@ -191,7 +191,7 @@ test.run('opts.columns names the row\'s fields it shows, in order', 0.2, async f
 // list asked for it still hands its rows none.
 test.run('no row edits its label: an editable asked for is handed to no row', 0.2, function () {
   if (!p) return false;
-  const pe = p.element({ id: 8, label: 'Writer' }, '8');
+  const pe = p.element({ owner: 'node', label: 'Writer' }, 'node\nWriter');
   return pe && !pe.opts.editable ? true : false;
 }, test.limit.quick);
 
@@ -199,15 +199,16 @@ test.run('no row edits its label: an editable asked for is handed to no row', 0.
 // Andy, box: "if the bundleSelector is not configured for an appServer, the bundleSelector will show/search ALL/ANY
 // bundles", and "if the bundleSelector IS configured for an appServer, then it will only list bundles \"owned\" by that
 // Appserver".
-test.run('made for an app server, its search asks spirit.bundle.search for the trimmed text with that server\'s branch as the owner', 0.2, async function () {
+// The owner is the app server's dotted path (goal/G49.39).
+test.run("made for an app server, its search asks spirit.bundle.search for the trimmed text with that server's path as the owner", 0.2, async function () {
   if (!listed()) return false;
-  E.search.bundle.list.create({}, { face: 'dropdown', family: 'agent' });
+  E.search.bundle.list.create({}, { face: 'dropdown', owner: 'spirit.app.agent' });
   await settle();
   fo = lists[2] && lists[2].o;
   const nA = asked.length;
   if (fo && typeof fo.search === 'function' && typeof fo.args === 'function') await fo.search(fo.args(' too ', {}), fo.verb);
   const fa = asked[nA];
-  return !!fa && asked.length === nA + 1 && fa.text === 'too' && fa.owner === 'agent' ? true : false;
+  return !!fa && asked.length === nA + 1 && fa.text === 'too' && fa.owner === 'spirit.app.agent' ? true : false;
 }, test.limit.quick);
 // WHAT IT OFFERS: the list is a view of the node's bundles, which holds every bundle the page has, so what it shows is that
 // branch filtered and ranked by the real list's own heart, probabilitySearch.order, the state it is made with.
@@ -215,11 +216,11 @@ const offered = function (opts) {
   if (!opts || !LIST || typeof LIST.order !== 'function') return null;
   // goal/G49.23: the list's data is a handle on its branch, its rows its own.
   const rows = (opts.data && typeof opts.data.rows === 'function' ? opts.data.rows() : []) || [];
-  const entries = rows.map(function (r, i) { return { key: String(r.key != null ? r.key : r.id), row: r, at: i }; });
+  const entries = rows.map(function (r, i) { return { key: String(r.key != null ? r.key : r.owner + '\n' + r.label), row: r, at: i }; });
   return LIST.order(entries, { words: '', values: {}, filters: opts.filters || [], columns: opts.columns || [], matched: opts.matched, score: opts.score })
-    .map(function (e) { return String(e.row && e.row.id); }).filter(function (k) { return ['21', '22', '23'].indexOf(k) !== -1; }).sort();
+    .map(function (e) { return String(e.row && e.row.label); }).filter(function (k) { return ['Agent tools', 'Node files', 'Desk hand'].indexOf(k) !== -1; }).sort();
 };
-test.run('of the bundles the page holds, it offers that server\'s alone', 0.2, function () {
+test.run("of the bundles the page holds, it offers that server's alone", 0.2, function () {
   if (!fo) return false;
   LIST = (function () {
     const win = { window: null, spirit: { element: {} }, console: console };
@@ -230,14 +231,14 @@ test.run('of the bundles the page holds, it offers that server\'s alone', 0.2, f
     REAL.forEach(function (rel) { win.spirit.requireScript(rel); });
     return (win.spirit.element || {}).search;
   }());
-  V.set('rows/21', { id: 21, label: 'Agent tools', owner: 'agent' });
-  V.set('rows/22', { id: 22, label: 'Node files', owner: 'node' });
-  V.set('rows/23', { id: 23, label: 'Desk hand', owner: 'desk' });
-  return JSON.stringify(offered(fo)) === '["21"]' ? true : false;
+  V.set('rows/spirit.app.agent\nAgent tools', { owner: 'spirit.app.agent', label: 'Agent tools' });
+  V.set('rows/node\nNode files', { owner: 'node', label: 'Node files' });
+  V.set('rows/spirit.app.desk\nDesk hand', { owner: 'spirit.app.desk', label: 'Desk hand' });
+  return JSON.stringify(offered(fo)) === '["Agent tools"]' ? true : false;
 }, test.limit.quick);
 test.run('made for no app server, it offers every bundle, whoever owns it', 0.2, function () {
   if (!l) return false;
-  return JSON.stringify(offered(o)) === '["21","22","23"]' ? true : false;
+  return JSON.stringify(offered(o)) === '["Agent tools","Desk hand","Node files"]' ? true : false;
 }, test.limit.quick);
 
 // refresh and destroy are the search element's
