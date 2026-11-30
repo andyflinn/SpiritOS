@@ -408,16 +408,18 @@ test.run('app.active false on an intrinsic app with a server is taken: its row s
   return (off.status === 200 && !!r && r.active === false && activeIn(INTRINSIC_SERVER) === false) || false;
 }, test.limit.quick);
 // TESTICLE TURNS INTRINSIC, OFF BY DEFAULT (goal/G49.36, box v11; Andy: "testicle will be installed, not removable, but off/inactive
-// by default"): its manifest.json, flat, says intrinsic true, its testicle.json is gone, and on the scratch node its row says
+// by default"): its manifest.json, flat, says intrinsic true and remote false (as its old node.remote false), its old-format testicle.json is gone, and on the scratch node its row says
 // intrinsic true and not active before any press.
-const TESTICLE_MANIFEST = { icon: '🧑‍⚕️', label: 'Testicle', intrinsic: true };
-test.run('testicle holds its manifest.json, flat: its icon, its label and intrinsic true, and nothing else', 0.4, function () {
+const TESTICLE_MANIFEST = { icon: '🧑‍⚕️', label: 'Testicle', intrinsic: true, remote: false };
+test.run('testicle holds its manifest.json, flat: its icon, its label, intrinsic true and remote false, and nothing else', 0.4, function () {
   let j = null; try { j = JSON.parse(fs.readFileSync(path.join(FOLDER, 'testicle', 'manifest.json'), 'utf8')); } catch (e) { return false; }
   return (!!j && JSON.stringify(Object.keys(j).sort()) === JSON.stringify(Object.keys(TESTICLE_MANIFEST).sort()) &&
     Object.keys(TESTICLE_MANIFEST).every(function (k) { return j[k] === TESTICLE_MANIFEST[k]; })) || false;
 }, test.limit.quick);
-test.run('testicle holds no testicle.json any more', 0.4, function () {
-  return !fs.existsSync(path.join(FOLDER, 'testicle', 'testicle.json')) || false;
+// The old format's own file is what goes, not the name: testicle.json may stand as the testicle verb's document (goal/G49.36).
+test.run('testicle holds no old-format testicle.json: no identity, shell or node in it', 0.4, function () {
+  let j = null; try { j = JSON.parse(fs.readFileSync(path.join(FOLDER, 'testicle', 'testicle.json'), 'utf8')); } catch (e) { return true; }
+  return (!!j && !('identity' in j) && !('shell' in j) && !('node' in j)) || false;
 }, test.limit.quick);
 test.run("on the scratch node testicle's row says intrinsic true and not active before any press", 0.4, async function () {
   if (noNode()) return false;
