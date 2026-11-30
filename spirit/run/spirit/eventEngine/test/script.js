@@ -5,12 +5,12 @@
 // closes". spirit.subscribe (event.subscribe before goal/G49.23, box v22 Part 2) runs on a real http server here, with stand-ins for what feeds it, and a real client opens
 // the stream and closes it, the way a process does when its one reply has come.
 
+const LOADER = require('../../script.js');
 const http = require('http');
 const path = require('path');
 const { EventEmitter } = require('events');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { createEvents } = LOADER.requireScript('spirit/eventEngine/script.js');
 
@@ -186,10 +186,12 @@ function selfSubTree() {
   const root = LABH.scratchTree().root;
   const run = path.join(root, 'spirit', 'run');
   const dir = path.join(run, 'spirit', 'app', SELFSUB);
+  // An app server of the one format (goal/G49.38): its manifest.json, its interface script.js, its client and its server/script.js.
   fs.mkdirSync(path.join(dir, 'server'), { recursive: true });
-  fs.writeFileSync(path.join(dir, SELFSUB + '.json'), JSON.stringify({ identity: { icon: '🧪', label: SELFSUB, intrinsic: false }, mount: { [SELFSUB + '.js']: true }, shell: { true: false, mount: false, tile: false }, node: { mount: true } }));
-  fs.writeFileSync(path.join(dir, SELFSUB + '.js'), "'use strict';\nrequire('../../script.js');\nspirit.requireScript('spirit/app/" + SELFSUB + "/server/server.js');\n");
-  fs.writeFileSync(path.join(dir, 'server', 'server.js'), [
+  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧪', label: SELFSUB, intrinsic: false }));
+  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(dir, 'server', 'script.js'), [
     "'use strict';",
     "require('../../../script.js');", // the loader is spirit/script.js (goal/G49.23; spirit.js is gone)
     "const fs = require('fs');",
@@ -202,7 +204,7 @@ function selfSubTree() {
     "  } },",
     "});",
   ].join('\n') + '\n');
-  fs.writeFileSync(path.join(dir, 'api.js'), 'module.exports = { verbs: { ping: {} } };\n');
+  fs.writeFileSync(path.join(dir, 'script.js'), 'module.exports = { verbs: { ping: {} } };\n');
   // Its state folder by spirit.statePath (goal/G49.17): spirit/state/app/<name>/, where active switches its server on.
   const state = path.join(run, ...LOADER.statePath('spirit/app/' + SELFSUB).split('/'));
   fs.mkdirSync(state, { recursive: true });
