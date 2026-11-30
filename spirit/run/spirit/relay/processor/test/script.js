@@ -82,7 +82,7 @@ function ask(link) {
 test.run('a scratch relay comes up with its mail kept', 0.2, function () {
   W.R = scratchRelay();
   return !!(W.R && W.R.relay);
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it plants a scratch relay, a copy of the tree' });
 
 // the join mail goes only to a link on the asker's own computer
 // The box: "the relay must refuse to send a join-email, unless the link in it points to the asker's own computer, so
@@ -394,7 +394,7 @@ test.run('with a mail driver and the owner\'s email not yet confirmed, the relay
   MS.R = scratchRelay();
   MS.owner = String((MS.R.relay.relayCard() || {}).ownerKey || '');
   return (!!MS.owner && sendsMail(MS.R) === false) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it plants a scratch relay, a copy of the tree' });
 test.run('another member confirming his email does not make the card say sendMail', 0.4, function () {
   if (!MS.R) return false;
   const other = auth.generateIdentity('zzmember');
@@ -411,7 +411,7 @@ test.run('with no mail driver loaded the card says no sendMail, whatever the own
   try { set = S.requireScript('spirit/relay/store/script.js').open(R.home).members.setEmail(owner, 'owner@example.org'); } catch (e) { set = false; }
   MS.noMail = R;
   return (!!owner && set === true && sendsMail(R) === false) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it plants a scratch relay, a copy of the tree' });
 
 test.after(function () {
   if (RX.home) { try { fs.rmSync(RX.home, { recursive: true, force: true }); } catch (e) { /* scratch */ } }
