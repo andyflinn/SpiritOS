@@ -927,9 +927,11 @@ test.run('the relay\'s tree holds every trunk branch a node\'s own tree holds, a
   return (trunk.length > 0 && trunk.every(function (k) { return hasBranchNA(NA.relayTree, k); })) || false;
 }, test.limit.quick);
 // ONE BRANCH ONLY ACTIVATED FOR spirit.IS_RELAY (Andy: "THE RELAY IS A FUCKING NODE, WITH ONE BRANCH THAT'S ONLY ACTIVATED FOR
-// spirit.IS_RELAY"): no branch's server but spirit.relay's asks whether it runs on a relay, so each answers there as on any node.
-// The one server (spirit/server/script.js) and the spirit object, which switch the relay branch on, are not branch servers.
-test.run('no branch server but spirit.relay\'s asks spirit.IS_RELAY', 0.2, function () {
+// spirit.IS_RELAY"): no branch's server but spirit.relay's switches itself off on a relay, so each answers there as on any node.
+// What a relay leaves out is G49.25's rule alone, kept in spirit/fs/server/script.js's marking: no resident app server on a relay
+// (Andy: "WHY THE FUCK WOULD WE HAVE DISCUSSED THAT spirit.server.app using a full, resident process were not allowed, if you
+// MOTHERFUCKING TURN OF THE WHOLE MOTHERFUCKING NODE"). So the check is the switch-off, a verb table emptied on IS_RELAY.
+test.run("no branch server but spirit.relay's empties its verbs on spirit.IS_RELAY", 0.2, function () {
   const top = path.join(RUN, 'spirit');
   const asking = [];
   const walk = function (dir, rel) {
@@ -939,7 +941,7 @@ test.run('no branch server but spirit.relay\'s asks spirit.IS_RELAY', 0.2, funct
       if (!d.isDirectory() || d.name === 'test') return;
       const sub = rel ? rel + '/' + d.name : d.name;
       const file = path.join(dir, d.name, 'server', 'script.js');
-      if (fs.existsSync(file) && !/^relay(\/|$)/.test(sub) && /IS_RELAY/.test(fs.readFileSync(file, 'utf8'))) asking.push(sub);
+      if (fs.existsSync(file) && !/^relay(\/|$)/.test(sub) && /if \(spirit\.IS_RELAY\) return \{\};/.test(fs.readFileSync(file, 'utf8'))) asking.push(sub);
       walk(path.join(dir, d.name), sub);
     });
   };
