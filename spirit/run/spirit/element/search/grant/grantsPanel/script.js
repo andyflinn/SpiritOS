@@ -19,13 +19,13 @@
 //   never falls back to one caller's setting.
 //
 // One panel: the one-row grant form, a rowForm, ➕ [ID selector] [bundle selector] [Grant] (goal/G41.13, G41.27); then the grant list
-// (its search's 🪣 row the ID filter and the branch selector), and below it the delete row, ❌ [ID] [branch] [verb] [Delete] (../script.js), the one box that
+// (its search's 🪣 row the ID filter and the branch picker), and below it the delete row, ❌ [ID] [branch] [verb] [Delete] (../script.js), the one box that
 // fills (rule/16). Every grant shows as it is, whether a server serves its path today or not: no deprecated filter, no
 // mark, no reading of the api tree for it (goal/G47.4; Andy: "get rid of that deprecated filter ... what the hell is it
 // even for?").
 // A BUNDLE IS NOT GRANTED BY REFERENCE (G41.13, box v7): the node's bundles are the one dictionary both kinds of grant are
-// made from, so the bundle's branches (spirit.branch) are read here, and each becomes one grant through the grants table,
-// family.verb or the family alone for (ALL), a path already granted counted done.
+// made from, so the bundle's entries (spirit.bundle.entry) are read here, and each becomes one grant through the grants table,
+// the entry's path as it is, a path already granted counted done (goal/G49.39: no number, a path).
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
   var ANSWER = {};
@@ -37,15 +37,15 @@
   // What it reads, it asks for itself, as it runs (goal/G49.9; rule/26).
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/contact/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/bundle/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/api/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/branch/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/rowForm/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/armingButton/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/grant/script.js');
   // WHAT IT USES, IT LOADS ITSELF (rule/26): through spirit.requireScript, each element bringing its own.
-  // And the grant branch's cache manager, which nodeGrants (below) reads, and the branch branch, which a bundle's paths come from.
-  var parts = Promise.all(['spirit/element/search/contact/script.js', 'spirit/element/search/bundle/script.js', 'spirit/element/search/api/script.js',
+  // And the grant branch's client, which nodeGrants (below) reads, and the entry branch, which a bundle's paths come from.
+  var parts = Promise.all(['spirit/element/search/contact/script.js', 'spirit/element/search/bundle/script.js', 'spirit/element/search/branch/script.js',
     'spirit/element/search/grant/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js'].map(function (p) { return window.spirit.requireScript ? window.spirit.requireScript(p) : null; })
-    .concat([window.spirit.requireScript('spirit/grant/script.js'), window.spirit.requireScript('spirit/branch/script.js'),
+    .concat([window.spirit.requireScript('spirit/grant/script.js'), window.spirit.requireScript('spirit/bundle/entry/script.js'),
       window.spirit.requireScript ? Promise.resolve(window.spirit.readyPromise) : null]));
   // goal/G49.23, box v22 Part 1 (Andy: "no spirit.dataStore"): the grants are the reads of the grant branch
   // spirit.requireScript handed back, at its client.
@@ -121,11 +121,11 @@
     var idSel = null;         // the grant form's ID selector
     var bundleSel = null;     // and its bundle selector
     var form = null;          // the grant form, a rowForm holding both
-    var filterId = null;      // the list's filters: an ID, and a branch with its verb (the api selector)
-    var filterFamily = null;
+    var filterId = null;      // the list's filters: an ID, and a branch with its verb (the branch picker)
+    var filterBranch = null;
     var del = null;           // the delete row below the list: ❌ [ID] [branch] [verb] [Delete]
     var delId = null;         // its ID selector
-    var delApi = null;        // and its api selector, the branch and verb dropdowns
+    var delBranch = null;     // and its branch picker, the branch and verb dropdowns
     var said = '';            // what the panel says a press did
     var saidError = false;
     var gone = false;
@@ -134,23 +134,23 @@
 
     function redraw() { if (list) list.list.redraw(); }
 
-    // THE LIST'S SELECTORS NARROW IT (goal/G41.13): the ID chosen, read from the grants table's own key field, the family
+    // THE LIST'S SELECTORS NARROW IT (goal/G41.13): the ID chosen, read from the grants table's own key field, the branch
     // chosen and its verb; one left unchosen means all. They stand in the search's own 🪣 row (Andy, on G41.26: "any
     // searchSelector in our system must go into the probabilitySearch's selectorRow, so that the user-can see, which
     // elements belong to the search.").
     function selectors() {
       return [{ name: 'id', element: filterId,
         test: function (row) { var id = filterId ? filterId.value : ''; return !id || (row && row[g.key] === id) ? 1 : 0; } },
-      { name: 'branch', element: filterFamily,
+      { name: 'branch', element: filterBranch,
         test: function (row) {
-          var family = filterFamily ? filterFamily.family : '';
-          var verb = filterFamily ? filterFamily.verb : '';
-          if (!family) return 1;
+          var branch = filterBranch ? filterBranch.branch : '';
+          var verb = filterBranch ? filterBranch.verb : '';
+          if (!branch) return 1;
           // The branch is the chosen one when the path is it or starts with it and a dot (goal/G49.19: an app's id holds dots,
           // spirit.app.desk), never the path cut at its first dot.
           var p = String((row && row.path) || '');
-          if (p !== family && p.indexOf(family + '.') !== 0) return 0;
-          return !verb || p === family + '.' + verb ? 1 : 0;
+          if (p !== branch && p.indexOf(branch + '.') !== 0) return 0;
+          return !verb || p === branch + '.' + verb ? 1 : 0;
         } }];
     }
 
@@ -159,7 +159,7 @@
     // answers one packet, so the ID, branch and verb chosen go to its search as its text, and what comes is seated in the
     // list's branch of the store (spirit/client/script.js), where the list draws it and the exact filters pick from it.
     function chosenText() {
-      return [filterId ? filterId.value : '', filterFamily ? filterFamily.family : '', filterFamily ? filterFamily.verb : '']
+      return [filterId ? filterId.value : '', filterBranch ? filterBranch.branch : '', filterBranch ? filterBranch.verb : '']
         .filter(function (w) { return !!w; }).join(' ');
     }
     function askAgain() {
@@ -176,7 +176,7 @@
     // "No new verb: the node revokes one exact grant, so the panel searches the chosen contact, branch and verb, revokes
     // each match, and asks again until none is left."
     function chosenForDelete() {
-      return { id: delId ? String(delId.value || '') : '', branch: delApi ? String(delApi.family || '') : '', verb: delApi ? String(delApi.verb || '') : '' };
+      return { id: delId ? String(delId.value || '') : '', branch: delBranch ? String(delBranch.branch || '') : '', verb: delBranch ? String(delBranch.verb || '') : '' };
     }
     function isChosen(c, row) {
       if (!row || String(row[g.key]) !== c.id) return false;
@@ -215,16 +215,16 @@
     // NO WARNING BEFORE A GRANT (goal/G43.27; Andy: "compare that to giving a linux user root authority, he then can fuck
     // up the whole system, not our problem."): the <verb>.warning.txt files and their reading went.
 
-    // A BUNDLE'S PATHS, from its branches (goal/G41.14): spirit.branch.search on that bundle, each branch family.verb, or
-    // the family alone for the empty verb.
+    // A BUNDLE'S PATHS, from its entries (goal/G41.14; goal/G49.39): spirit.bundle.entry.search on that bundle, by its owner and
+    // label, each entry's path as it is.
     function bundlePaths(bundle) {
-      return ask('spirit/branch/script.js', 'search', { text: '', bundle: Number(bundle.id) }).then(function (a) {
+      return ask('spirit/bundle/entry/script.js', 'search', { text: '', owner: String(bundle.owner || 'node'), label: String(bundle.label || '') }).then(function (a) {
         if (a.status !== 200) throw new Error(refusal(a.body));
-        if (a.body && a.body.more) say('more branches than fit one answer: only the first are granted');
+        if (a.body && a.body.more) say('more entries than fit one answer: only the first are granted');
         return ((a.body && a.body.items) || []).map(function (i) {
           var b = null;
           try { b = JSON.parse(i.label); } catch (e) { b = null; }
-          return b && b.family ? (b.verb ? b.family + '.' + b.verb : b.family) : '';
+          return b && b.path ? String(b.path) : '';
         }).filter(Boolean);
       });
     }
@@ -246,7 +246,7 @@
         if (!Object.keys(waiting.want).length) waiting = null;
       });
     }
-    // GRANT: the chosen bundle's branches to the chosen ID, one grant through the grants table per branch; a path the ID
+    // GRANT: the chosen bundle's entries to the chosen ID, one grant through the grants table per entry; a path the ID
     // holds already is counted done; any other refusal is said. Nothing is read again: each new grant arrives on the
     // stream, one row (rule/19), and is followed above.
     function grantBundle() {
@@ -320,8 +320,8 @@
       idSel = ANSWER['spirit/element/search/contact/script.js'].create(slot(), Object.assign({ placeholder: 'choose an ID…' }, idTable));
       bundleSel = ANSWER['spirit/element/search/bundle/script.js'].create(slot(), { placeholder: 'choose a bundle…' });
       filterId = ANSWER['spirit/element/search/contact/script.js'].create(slot(), Object.assign({ placeholder: 'every ID', all: 'every ID' }, idTable));
-      filterFamily = ANSWER['spirit/element/search/api/script.js'].create(slot(), { all: 'every branch' });
-      [filterId, filterFamily].forEach(function (s) { if (s && typeof s.addEventListener === 'function') s.addEventListener('change', askAgain); });
+      filterBranch = ANSWER['spirit/element/search/branch/script.js'].create(slot(), { placeholder: 'every branch', all: 'every branch' });
+      [filterId, filterBranch].forEach(function (s) { if (s && typeof s.addEventListener === 'function') s.addEventListener('change', askAgain); });
       // THE GRANT FORM IS A ROWFORM (goal/G41.27; Andy: "grantsPanel:\n\n➕ [choose an ID… ▾][choose a bundle… ▾][Grant]"):
       // ➕, the ID and the bundle selector in its span, Grant its button; made once, paint putting it back. What a press
       // did is said below it, not in it.
@@ -333,13 +333,13 @@
       form.span.appendChild(idSel);
       form.span.appendChild(bundleSel);
       // ❌ [ID] [branch] [verb] [Delete-armingButton] (goal/G47.4, the box): a rowForm with no press of its own, its span an
-      // ID selector of the ID table it was handed and an api selector (the branch dropdown, its verb half once a branch is
+      // ID selector of the ID table it was handed and a branch picker (the branch dropdown, its verb half once a branch is
       // chosen); its button arms on the first press, and the second revokes what is chosen in it (deleteChosen).
       del = ANSWER['spirit/element/rowForm/script.js'].create(slot(), { icon: '❌', button: 'Delete' });
       delId = ANSWER['spirit/element/search/contact/script.js'].create(slot(), Object.assign({ placeholder: 'choose an ID…' }, idTable));
-      delApi = ANSWER['spirit/element/search/api/script.js'].create(slot(), { all: 'every branch' });
+      delBranch = ANSWER['spirit/element/search/branch/script.js'].create(slot(), { placeholder: 'every branch', all: 'every branch' });
       del.span.appendChild(delId);
-      del.span.appendChild(delApi);
+      del.span.appendChild(delBranch);
       ANSWER['spirit/element/armingButton/script.js'].attach(del.button, { label: 'Delete', run: deleteChosen });
       paint();
       watchGrants();
@@ -353,10 +353,10 @@
         unwatch = null;
         if (list) list.destroy();
         list = null;
-        [filterId, filterFamily].forEach(function (s) { if (s && typeof s.removeEventListener === 'function') s.removeEventListener('change', askAgain); });
+        [filterId, filterBranch].forEach(function (s) { if (s && typeof s.removeEventListener === 'function') s.removeEventListener('change', askAgain); });
         // Its six selectors each watch their branch (rule/8: what it made, its destroy lets go).
-        [idSel, bundleSel, filterId, filterFamily, delId, delApi].forEach(function (s) { if (s && typeof s.destroy === 'function') s.destroy(); });
-        idSel = bundleSel = filterId = filterFamily = delId = delApi = null;
+        [idSel, bundleSel, filterId, filterBranch, delId, delBranch].forEach(function (s) { if (s && typeof s.destroy === 'function') s.destroy(); });
+        idSel = bundleSel = filterId = filterBranch = delId = delBranch = null;
         host.innerHTML = '';
       },
     };

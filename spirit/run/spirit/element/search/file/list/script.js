@@ -20,6 +20,8 @@
 //     (opts.toggle went, goal/G47.4: its tile part, ../tile/script.js, gives it the list or tiles switch by itself)
 //     opts.accept, opts.placeholder, opts.all, opts.empty
 //     opts.flat         true: no folders, never the tree (goal/G47.1); set in code only, nothing on screen shows it
+//     opts.folder(row)  folders to pick, not files (goal/G49.39, box v12: "branch picker = file selector filtered to branch
+//                       folders"): the flat look, only the folders it says yes to, each a pick, never a fold; set in code only
 //     opts.name(row)    what the dropdown's field says once a file is picked; its path by default
 //     opts.pick(row, key)   a file chosen; row.line is the first matched line of a file found by its contents
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
@@ -99,7 +101,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function tileIcon(row, p) { return row.kind === 'folder' ? (opened[p] ? '📂' : '📁') : (ANSWER['spirit/element/fstat/script.js'] ? ANSWER['spirit/element/fstat/script.js'].iconOf(p) : '❔'); }
     var list = null;
     // FLAT (goal/G47.1): no folder row and never the indented tree, so every row shows its path.
-    var flat = o.flat === true;
+    var flat = o.flat === true || typeof o.folder === 'function';
+    var folderPick = typeof o.folder === 'function' ? o.folder : null;
     // The tree's indent and its hidden path are shell.css's (.files-tree, goal/G47.1, box v109), only where there is a tree.
     host.innerHTML =
       // The list search's box takes all of this one (goal/G40.8: space granted top-down).
@@ -143,6 +146,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         // is open.
         // Flat, every accepted file shows, however deep, and no folder.
         { name: 'tree', when: function () { return false; }, test: function (row) {
+          if (folderPick) return row.kind === 'folder' && folderPick(row) ? 1 : 0;
           if (flat) return row.kind !== 'folder' && accepted(o.accept, row) ? 1 : 0;
           if (!accepted(o.accept, row)) return 0;
           if (list && list.words()) return 1;
@@ -152,7 +156,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         } },
       ],
       fold: function (row, key) {
-        if (row.kind !== 'folder') return false;
+        // A folder to pick is a pick, never a fold (opts.folder).
+        if (row.kind !== 'folder' || folderPick) return false;
         if (!list.words()) { if (opened[key]) delete opened[key]; else opened[key] = true; }
         if (made[key]) made[key].apply({ open: !!opened[key] });
         var t = tiles[key];

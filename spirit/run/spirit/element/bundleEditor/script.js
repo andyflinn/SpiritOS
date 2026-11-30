@@ -6,7 +6,7 @@
 // [add-Button] refused an empty or invalid label", and "filling the rest of the available vertical space: the
 // bundleSelector in pane-mode", its columns the label (shown only since goal/G41.26) and the owner. A row pressed opens
 // its branch editor as a closable tab (goal/G41.32). The grants app draws it in its Bundles tab ("the Grant app must use
-// the bundleEditor in its "Bundle" tab"). A bundle is a label; its branches are the branch editor's.
+// the bundleEditor in its "Bundle" tab"). A bundle is an owner and a label; its entries are its detail's (goal/G49.39).
 //
 //   spirit.required.spirit.element.bundleEditor.create(box, { tabs, tabLabel }) -> { destroy() }
 //     box  the space it fills; tabs the tabContainer the pane opens tabs in;

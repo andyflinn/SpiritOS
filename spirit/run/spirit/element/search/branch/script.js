@@ -1,22 +1,19 @@
 'use strict';
 // spirit/run/spirit/element/search/branch/script.js
-// ONE SHELL ELEMENT: the branch selector, a bundle's branches picked or listed (goal/G41.14; Andy, box: "branchSelector.js
-// and branchSelector/ folder, featuring a pane mode and a dropdown mode for displaying and selecting branch rows"). Its
-// contract and its test: ./test/script.md and ./test/branch.js.
+// THE BRANCH PICKER (goal/G49.39, box v12: "branch picker = file selector filtered to branch folders + verb dropdown"; it
+// takes the place of the api picker in grants and bundles; Andy: "a file selection filtered to \"branch\" folders selects a branch, and a verb-dropdown then
+// optionally can limit the grant to a verb"). Two halves side by side: the file selector (spirit/element/search/file/script.js)
+// in its folder mode, listing only the folders the node's file tree marks as branches, and the verb dropdown
+// (spirit/element/search/api/verb/script.js), shown once a branch is chosen. A branch is named by its spirit path
+// (spirit.slashedPath's other way, spirit.dottedPath), never by a number.
 //
-// A THIN SELECTOR OVER ITS OWN LIST, spirit/element/search/branch/list/script.js, WHICH IT LOADS ITSELF (rule/26: "every
-// shell element loads its own elements dynamically through the fucking apirit.require functionality"). The list draws
-// the family selector as its filter, the bundle's branches (spirit.branch.search) and each row
-// (branch/row.js).
-//
-//   spirit.required.spirit.element.search.branch.create(container, options) -> root
-//     root.value   the chosen branch's id, a number, '' while none is
-//     root.row     the chosen branch, { id, bundle, family, verb }, null while none is
-//     one bubbling `change` on a pick; refresh() asks again
-//     options.bundle     the bundle whose branches it lists
-//     options.face       'pane' is the list itself; the default is the dropdown
-//     options.columns    the list's fields, of family, verb and delete
-//     options.placeholder, options.all, options.empty   handed to the list
+//   create(container, options) -> root, the control
+//     root.branch   the chosen branch's spirit path, spirit.fs or spirit.app.desk, '' while none is
+//     root.verb     the chosen verb, '' while none is or All Verbs is chosen
+//     root.value    the path a grant or a bundle entry takes: the branch alone, or the branch, a dot and the verb; '' with none
+//     one bubbling `change` on every choice; destroy() lets both halves go
+//     options.placeholder   the branch half's words while none is chosen ('choose a branch…')
+//     options.all           the branch half's first row, every branch (a filter's unchosen)
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
   var ANSWER = {};
@@ -25,49 +22,77 @@
     if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
     return a;
   }
-  function createBranchSelector(options) {
-    options = options || {};
-    var isPane = options.face === 'pane';
-    var root = document.createElement('div');
-    // A PANE FILLS THE BOX IT IS GIVEN, as the contact selector's (rule/16: "a box that states its size: class fill ... inside a
-    // pane that fills its app"), so its list's size is its pane's, not its rows' (search-child-browser.js).
-    root.className = 'branch-selector ' + (isPane ? 'branch-selector-face-pane fill' : 'branch-selector-face-dropdown') +
-      (options.className ? ' ' + options.className : '');
-    // Its box declares its constraint (goal/G47.1, -browser): what it holds stays inside; a dropdown's list is a popover, above it.
-    if (root.style) root.style.overflow = 'hidden';
-    root.value = '';
-    root.row = null;
-    var made = null;
-    var gone = false;
+  // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): its two halves, and the spirit branch's client and the tree index the verb half
+  // draws from (the verbs of the api tree, kept by spirit/client/script.js keepTree).
+  var parts = Promise.all(['spirit/element/search/file/script.js', 'spirit/element/search/api/verb/script.js', 'spirit/fuckingGarbage/apiTreeIndex.js', 'spirit/script.js']
+    .map(function (p) { return window.spirit.requireScript ? keepAnswer(p) : null; }).concat([Promise.resolve(window.spirit.readyPromise)]));
+  // THE VERBS COME FROM THE NODE'S TREE, ASKED ONCE A PAGE (spirit.apiTree): kept where the verb half reads them.
+  var treeAsked = null;
+  function treeKept() {
+    treeAsked = treeAsked || parts.then(function () { return window.spirit.apiTree(); }).then(function (tree) {
+      var S = ANSWER['spirit/script.js'];
+      if (S && S.client) S.client.keepTree(tree, ANSWER['spirit/fuckingGarbage/apiTreeIndex.js']);
+      return tree;
+    }, function () { treeAsked = null; return null; });
+    return treeAsked;
+  }
+  // A BRANCH FOLDER: one the node's file tree marks a branch (spirit.isBranchPath, its script.js and client/script.js).
+  function isBranch(row) { return !!row && row.kind === 'folder' && row.branch === true; }
 
-    function pick(row) {
-      root.value = row && row.id !== undefined ? Number(row.id) : '';
-      root.row = row || null;
+  function createBranchPicker(options) {
+    var o = options || {};
+    var root = document.createElement('div');
+    root.className = 'branch-picker';
+    // Its box declares its constraint (goal/G47.1, -browser): what it holds stays inside; a dropdown's list is a popover, above it.
+    if (root.style) { root.style.overflow = 'hidden'; root.style.display = 'inline-flex'; root.style.alignItems = 'center'; }
+    root.branch = '';
+    root.verb = '';
+    root.value = '';
+    var folders = null;
+    var verbs = null;
+    var gone = false;
+    function settle() {
+      root.value = !root.branch ? '' : root.verb ? root.branch + '.' + root.verb : root.branch;
       root.dispatchEvent(new Event('change', { bubbles: true }));
     }
-    // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26).
-    Promise.resolve(window.spirit.requireScript ? keepAnswer('spirit/element/search/branch/list/script.js') : null).then(function () {
+    function quiet(event) { if (event && typeof event.stopPropagation === 'function') event.stopPropagation(); }
+    var made = parts.then(function () {
       if (gone) return;
-      made = ANSWER['spirit/element/search/branch/list/script.js'].create(root, {
-        bundle: options.bundle,
-        face: isPane ? 'pane' : 'dropdown',
-        placeholder: isPane ? '' : (options.placeholder || 'choose a branch…'),
-        all: isPane ? undefined : options.all,
-        columns: options.columns,
-        empty: options.empty,
-        pick: function (row) { pick(row); },
+      var span = document.createElement('span');
+      root.appendChild(span);
+      folders = ANSWER['spirit/element/search/file/script.js'].create(span, {
+        face: 'dropdown',
+        placeholder: o.placeholder || 'choose a branch…',
+        all: o.all,
+        folder: isBranch,
+        // The dropdown's field says the branch's spirit path, as everything names it.
+        name: function (row) { return window.spirit.dottedPath(String((row && (row.path || row.key)) || '')); },
+        empty: 'No branch matches.',
+        pick: function (row) {
+          var b = row && row.path ? window.spirit.dottedPath(String(row.path)) : '';
+          if (b === root.branch) return;
+          root.branch = b;
+          root.verb = '';
+          if (verbs) treeKept().then(function (tree) { if (!gone) verbs.show(tree, root.branch); });
+          settle();
+        },
+      });
+      verbs = ANSWER['spirit/element/search/api/verb/script.js'].create(root, {});
+      verbs.addEventListener('change', function (event) {
+        quiet(event);
+        root.verb = verbs.value || '';
+        settle();
       });
     });
-
-    root.refresh = function () { if (made) made.refresh(); };
-    // Its list destroyed with it (goal/G41.28, rule/8: what an element subscribes, its destroy lets go), and it takes itself out of its container, which it leaves empty (goal/G41.19, box v23).
-    root.destroy = function () { gone = true; if (made) made.destroy(); made = null; if (root.parentNode) root.parentNode.removeChild(root); };
+    root.destroy = function () {
+      gone = true;
+      if (root.parentNode) root.parentNode.removeChild(root);
+      made.then(function () { if (folders && typeof folders.destroy === 'function') folders.destroy(); if (verbs) verbs.destroy(); });
+    };
     return root;
   }
 
-  // THE SHELL'S ELEMENT SHAPE (goal/G41.19, box v23: "every element gets a container and appends itself"): create(container,
-  // options) appends the control to the container and answers it.
-  // ITS PLACE ON THE SPIRIT OBJECT, AS ON DISC (goal/G43.18, Q5): merged into, so a search and the parts in its folder load in any order.
+  // THE SHELL'S ELEMENT SHAPE (goal/G41.19, box v23: "every element gets a container and appends itself").
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
-  module.exports = { create: function (container, options) { var root = createBranchSelector(options); container.appendChild(root); return root; } };
-})();
+  module.exports = { create: function (container, options) { var root = createBranchPicker(options); container.appendChild(root); return root; } };
+}());

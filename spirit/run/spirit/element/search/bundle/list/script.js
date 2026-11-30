@@ -9,11 +9,11 @@
 //   create(host, opts) -> { list, refresh(), destroy() }; list.value and list.row are the one picked in a dropdown
 //     opts.face, opts.placeholder, opts.all, opts.pick(row, key)   as probabilitySearch's
 //     opts.columns   the row's fields it shows, in order, of label and owner; both by default
-//     opts.family    an app server's name: it lists the bundles that server owns alone (goal/G41.25)
+//     opts.owner     an app server's path: it lists the bundles that server owns alone (goal/G41.25)
 //     opts.empty     the words when nothing matches
 // A VIEW OF THE NODE'S BUNDLES (goal/G41.14, G41.28; Andy: "EVERY FUCKING element MUST FUCKING LISTING to anything that changes their
 // data set"): spirit.bundle.search seats its rows there, and the node's stream keeps them current through the bundle
-// branch's cache manager (spirit/bundle/client/script.js), so a bundle added, renamed or deleted anywhere shows in every list.
+// branch's client (spirit/bundle/client/script.js), so a bundle added or deleted anywhere shows in every list.
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/bundle/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
@@ -30,7 +30,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/bundle/row/script.js');
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): through spirit.requireScript.
   if (window.spirit.requireScript) ['spirit/element/search/script.js', 'spirit/element/search/bundle/row/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
-  // And the auth family's cache manager, whose bundles branch the list is a view of (goal/G41.28).
+  // And the bundle branch's client, whose rows the list is a view of (goal/G41.28).
   keepAnswer('spirit/bundle/script.js');
   function BUNDLES() { return ANSWER['spirit/bundle/script.js'].client; }
   var COLUMNS = {
@@ -45,11 +45,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     // configured for an appServer, the bundleSelector will show/search ALL/ANY bundles", and "if the bundleSelector IS
     // configured for an appServer, then it will only list bundles \"owned\" by that Appserver"): the node is asked for
     // them, and of the bundles the page holds only that owner's are offered.
-    var family = typeof o.family === 'string' && o.family ? o.family : '';
+    var owner = typeof o.owner === 'string' && o.owner ? o.owner : '';
     // THE SOURCE: spirit.bundle.search, the text trimmed, answered as a reply.
     function search(args) {
       var text = String((args && args.text) || '').trim();
-      var ask = family ? { text: text, owner: family } : { text: text };
+      var ask = owner ? { text: text, owner: owner } : { text: text };
       return spirit.readyPromise.then(function () { return spirit.requireScript('spirit/bundle/script.js'); }).then(function (s) { return s.search(ask); }).then(function (got) {
         return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
       });
@@ -69,13 +69,13 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row, key); },
       args: function (text) { return { text: text }; },
       // The owner's filter has no buttons (when: never); it is there only when the list was made for an app server.
-      filters: family ? [{ name: 'owner', when: function () { return false; }, test: function (r) { return r && (r.owner || 'node') === family ? 1 : 0; } }] : [],
+      filters: owner ? [{ name: 'owner', when: function () { return false; }, test: function (r) { return r && (r.owner || 'node') === owner ? 1 : 0; } }] : [],
       columns: names.map(function (n) { return COLUMNS[n]; }).filter(Boolean),
       element: function (row, key) {
         return ANSWER['spirit/element/search/bundle/row/script.js'].create(row);
       },
-      // A pick shows the bundle's label, never its number (Andy: "the bundleSelector shows a fucking number is selected
-      // instead of the fucking label"); the number is hidden (box: "a hidden numeric key").
+      // A pick shows the bundle's label (Andy: "the bundleSelector shows a fucking number is selected instead of the fucking
+      // label"); no number names a bundle (goal/G49.39, box v12).
       name: function (row) { return String((row && row.label) || ''); },
       empty: o.empty || 'No bundle matches.',
     });

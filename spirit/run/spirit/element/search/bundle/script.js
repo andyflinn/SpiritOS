@@ -10,18 +10,18 @@
 // the node's bundles (spirit.bundle.search) and each row (bundle/row.js).
 //
 //   spirit.required.spirit.element.search.bundle.create(container, options) -> root
-//     root.value   the chosen bundle's id, a number, '' while none is
-//     root.row     the chosen bundle, { id, label }, null while none is
+//     root.value   the chosen bundle's key (owner, newline, label), '' while none is; no number (goal/G49.39, box v12)
+//     root.row     the chosen bundle, { owner, label }, null while none is
 //     one bubbling `change` on a pick; refresh() asks again
 //     options.face       'pane' is the list itself; the default is the dropdown
 //     options.columns    the list's fields, of label and owner
-//     options.tabs       in a pane, the tabContainer a row pressed opens its branchEditor (./detail/script.js) in (goal/G41.32; Andy: "when some
+//     options.tabs       in a pane, the tabContainer a row pressed opens its detail (./detail/script.js) in (goal/G41.32; Andy: "when some
 //                        clicks on a (selects) a bundle row, a new closable tab opens in the tabContainer configured in the
 //                        bundleSelector:pane"; "if a bundle already has an branchEditor-tab in the configured tabContainer,
 //                        that tab will become the active tab"). None configured, a press opens nothing
 //     options.tabLabel   tabLabel(row), from whoever mounts it, names that tab (goal/G41.31): words, or { label, italic };
 //                        the bundle's label when it is not given
-//     options.family     an app server's name: only the bundles it owns are listed (goal/G41.25)
+//     options.owner      an app server's path: only the bundles it owns are listed (goal/G41.25)
 //     options.placeholder, options.all, options.empty   handed to the list
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
@@ -45,20 +45,20 @@
     root.row = null;
     var made = null;
 
-    function pick(row) {
-      root.value = row && row.id !== undefined ? Number(row.id) : '';
+    function pick(row, key) {
+      root.value = row ? String(key || (String(row.owner) + '\n' + String(row.label))) : '';
       root.row = row || null;
       root.dispatchEvent(new Event('change', { bubbles: true }));
       if (isPane && options.tabs && row) openTab(row);
     }
     function openTab(row) {
       var tabs = options.tabs;
-      var name = 'bundle-' + Number(row.id);
+      var name = 'bundle-' + String(row.owner) + '-' + String(row.label);
       keepAnswer('spirit/element/search/bundle/detail/script.js').then(function () {
         var said = typeof options.tabLabel === 'function' ? options.tabLabel(row) : String(row.label || '');
         var header = said && typeof said === 'object' ? said : { label: String(said || '') };
         tabs.add({ name: name, label: String(header.label || ''), italic: header.italic === true, closable: true, mount: function (box) {
-          return ANSWER['spirit/element/search/bundle/detail/script.js'].create(box, { bundle: Number(row.id), label: String(row.label || ''), owner: String(row.owner || 'node'), gone: function () { tabs.close(name); } });
+          return ANSWER['spirit/element/search/bundle/detail/script.js'].create(box, { owner: String(row.owner || 'node'), label: String(row.label || ''), gone: function () { tabs.close(name); } });
         } });
       });
     }
@@ -71,9 +71,9 @@
         placeholder: isPane ? '' : (options.placeholder || 'choose a bundle…'),
         all: isPane ? undefined : options.all,
         columns: options.columns,
-        family: options.family,
+        owner: options.owner,
         empty: options.empty,
-        pick: function (row) { pick(row); },
+        pick: function (row, key) { pick(row, key); },
       });
     });
 
