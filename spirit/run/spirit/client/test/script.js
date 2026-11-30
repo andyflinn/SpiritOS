@@ -3,8 +3,8 @@
 // spirit/run/spirit/client/test/script.js
 // The tests of spirit/client/script.js, and of no other module (spec: ./script.md). The faceless layer runs in node:
 // required, it answers its api and ranks with the spirit's own probability files.
-// The one test file of data.js: the caches part (one cache code in the browser and in node) and the families part
-// (every family at spirit.client.<name>, goal/G43.7; its place since goal/G49.23), once data-caches.js and data-families.js, are sections of it, run
+// The one test file of data.js: the caches part (one cache code in the browser and in node) and the branches part
+// (every branch at spirit.client.<name>, goal/G43.7; its place since goal/G49.23), once data-caches.js and data-branches.js, are sections of it, run
 // after its own checks.
 // One test.run per test (goal/G47.2): the tests run one at a time in the order written, so what a test writes is what the
 // next one reads; the writes of each step sit in the body of the test that judges them.
@@ -15,16 +15,18 @@ const test = S.requireScript('spirit/testicle/testReport/script.js');
 
 const D = require(path.join(__dirname, '..', 'script.js'));
 
-// THE TREE IS BY SERVER NODE FIRST (goal/G41.28; Andy, the box: "spirit.data.<server-public-key-in-base64url>.<api-family>....").
-// Every check below writes and reads through one family's view of one node, at(NODE, FAMILY), as a data.js
-// does; T() is that family's level of the tree, and W(p) the whole path a watcher is told. NODE holds a + and a /.
-const NODE = 'KEY+SPIRIT/DATA==';
-const NID = D.nodeId(NODE);
-const FAMILY = 'probe';
-const V = D.viewAt(NODE, FAMILY);
-// The family's level read through its own view (goal/G49.23, box v22 Part 1: the store hands no family out by name).
-function T() { return V.branch(''); }
-function W(p) { return NID + '/' + FAMILY + '/' + p; }
+// EACH BRANCH'S ROWS AT ITS OWN CLIENT (goal/G49.39, box v12: "a branch's rows live at spirit.<branch path>.client, as table and
+// row"; "no per-peer level in memory"; Andy: "WE FUCKING ABANDONED IN-MEMORY PER-PEER CACHING."). Every check below writes and reads
+// through one client's view, a probe client planted at spirit.zzprobe.client with makeStore, as a branch's client does; T() is a
+// table of it, and W(p) the whole path a watcher is told, <branch path>/<table>/<row>.
+const NAME = 'spirit.zzprobe';
+const PROBE = {};
+S.zzprobe = { client: PROBE };
+D.makeStore(PROBE, NAME, function () { return {}; });
+const V = D.viewAt(NAME);
+// Its tables by name, each read through the view as it stands.
+function T() { return new Proxy({}, { get: function (o, t) { return V.branch(String(t)); } }); }
+function W(p) { return NAME + '/' + p; }
 function heard(p) { const calls = []; const off = V.watch(p, function (at, v) { calls.push([at, v]); }); return { calls: calls, off: off }; }
 
 // What one test leaves for the next.
@@ -171,7 +173,7 @@ test.run('take and rename survive a throwing translator and a non-object registr
   } catch (e) { threw = e; }
   return !threw ? true : false;
 }, test.limit.quick);
-// Every job is handed over, data or none (goal/G41.28: the jobs family's manager keeps them whole); null is not a job.
+// Every job is handed over, data or none (goal/G41.28: the jobs branch's manager keeps them whole); null is not a job.
 test.run('every job taken is handed to the translators with the api, with data or without, and null is not', 0.2, function () {
   return jobs.length === 2 && jobs[0][0].type === 'x' && jobs[1][0].type === 'nodata' && jobs[0][1] === D ? true : false;
 }, test.limit.quick);
@@ -181,19 +183,33 @@ test.run('every job taken is handed to the translators with the api, with data o
 // { remote: { current, items, more } } as a job of its module, spirit.app.<name>, and it lands on that server's client as its remote,
 // a later row replacing it; filed under the module's id whole, where the panel listens (goal/G49.19). No server's data.js is loaded for it.
 // ON ITS OWN CLIENT (goal/G49.23, box v22 Part 1, cw's 66e1d112a: "a server's remote row stands on its own client too", never read
-// from the store by name): each server's client here is what a client puts out, handOut(out, makeFamily(<its id>)).
-const remoteOf = function (id) { return D.handOut({}, D.makeFamily(id)).remote; };
+// from the store by name): each server's client here is a store planted at its place, spirit.<its id>.client, with makeStore
+// (goal/G49.39), before its row comes, as a loaded client stands.
+const planted = {};
+const clientFor = function (id) {
+  if (!planted[id]) {
+    let o = S;
+    id.split('.').slice(1).forEach(function (k) { o[k] = o[k] || {}; o = o[k]; });
+    o.client = o.client || {};
+    D.makeStore(o.client, id, function () { return {}; });
+    planted[id] = o.client;
+  }
+  return planted[id];
+};
+const remoteOf = function (id) { return clientFor(id).remote; };
 const REMOTE1 = { current: 'K-ZZ1', items: [{ key: 'K-ZZ1', label: 'zz one' }, { key: 'K-ZZ2', label: 'zz two' }], more: false };
 const REMOTE2 = { current: 'K-ZZ2', items: [{ key: 'K-ZZ1', label: 'zz one' }, { key: 'K-ZZ2', label: 'zz two' }], more: false };
-test.run('a server\'s published remote row lands on its client as remote', 0.2, function () {
+test.run("a server's published remote row lands on its client as remote", 0.2, function () {
+  clientFor('spirit.app.zzremote');
   D.takeJob({ id: 'zzremote-job', type: 'app', module: 'spirit.app.zzremote', app: { remote: REMOTE1 } });
   return JSON.stringify(remoteOf('spirit.app.zzremote')) === JSON.stringify(REMOTE1) || false;
 }, test.limit.quick);
-test.run('a later remote row of the same server replaces it', 0.2, function () {
+test.run("a later remote row of the same server replaces it", 0.2, function () {
   D.takeJob({ id: 'zzremote-job', type: 'app', module: 'spirit.app.zzremote', app: { remote: REMOTE2 } });
   return JSON.stringify(remoteOf('spirit.app.zzremote')) === JSON.stringify(REMOTE2) || false;
 }, test.limit.quick);
-test.run('another server\'s remote row lands under its own id and leaves the first as it is', 0.2, function () {
+test.run("another server's remote row lands on its own client and leaves the first as it is", 0.2, function () {
+  clientFor('spirit.app.zzother');
   D.takeJob({ id: 'zzother-job', type: 'app', module: 'spirit.app.zzother', app: { remote: REMOTE1 } });
   return JSON.stringify(remoteOf('spirit.app.zzother')) === JSON.stringify(REMOTE1) && JSON.stringify(remoteOf('spirit.app.zzremote')) === JSON.stringify(REMOTE2) || false;
 }, test.limit.quick);
@@ -233,80 +249,15 @@ test.run('marking a branch ready ends its quiet, so the next write tells the wat
   return fine ? true : false;
 }, test.limit.quick);
 
-// search: every branch held, ranked, bounded
-kept = function () { return JSON.stringify(D.allBranches().map(function (b) { return [b, D.branchAt(b)]; })); };
-test.run('every row of every branch comes back when there is room', 0.2, function () {
-  D.forgetAll();
-  V.set('contacts/a', { name: 'anna' });
-  V.set('contacts/b', { name: 'bert' });
-  V.set('files/x/anna.txt', { size: 1 });
-  V.set('prefs/theme', 'dark');
-  told = heard('contacts');
-  snapshot = kept();
-  r = D.searchAll({ text: 'anna' });
-  return r.items.length === 4 && r.more === false ? true : false;
-}, test.limit.quick);
-test.run('the best match ranks first', 0.2, function () {
-  return r.items[0].key === W('contacts/a') && r.items[0].probability > r.items[1].probability ? true
-    : false;
-}, test.limit.quick);
-test.run('a row\'s key is weighed too: a path naming the words scores', 0.2, function () {
-  return r.items.some(function (i) { return i.key === W('files/x/anna.txt') && i.probability > 0; }) ? true : false;
-}, test.limit.quick);
-test.run('a row the words miss still comes back, at 0', 0.2, function () {
-  const miss = r.items.filter(function (i) { return i.key === W('contacts/b'); })[0];
-  return miss && miss.probability === 0 ? true : false;
-}, test.limit.quick);
-test.run('the items stand best first', 0.2, function () {
-  return r.items.every(function (i, n) { return n === 0 || r.items[n - 1].probability >= i.probability; }) ? true
-    : false;
-}, test.limit.quick);
-test.run('the label is the row as JSON, the key the row\'s whole path', 0.2, function () {
-  return r.items[0].label === '{"name":"anna"}' && r.items.filter(function (i) { return i.key === W('prefs/theme'); })[0].label === '"dark"' ? true
-    : false;
-}, test.limit.quick);
-test.run('search writes nothing and tells nobody', 0.2, function () {
-  return kept() === snapshot && told.calls.length === 0 ? true : false;
-}, test.limit.quick);
-test.run('with no text every row comes back at 0', 0.2, function () {
-  const blank = D.searchAll({});
-  return blank.items.length === 4 && blank.items.every(function (i) { return i.probability === 0; }) ? true
-    : false;
-}, test.limit.quick);
-test.run('a search given a list of branches looks only in the branches named, by their whole paths', 0.2, function () {
-  const only = D.searchAll({ text: 'anna', branches: [W('files')] });
-  return only.items.length === 1 && only.items[0].key === W('files/x/anna.txt') ? true : false;
-}, test.limit.quick);
-test.run('an empty branches list searches nothing', 0.2, function () {
-  return D.searchAll({ text: 'anna', branches: [] }).items.length === 0 ? true : false;
-}, test.limit.quick);
-test.run('a small room keeps the best rows that fit and says there are more', 0.2, function () {
-  env = Buffer.byteLength(JSON.stringify({ items: [], more: false }));
-  one = Buffer.byteLength(JSON.stringify([r.items[0]]));
-  tight = D.searchAll({ text: 'anna', room: env + one + 5 });
-  return tight.items.length === 1 && tight.items[0].key === W('contacts/a') && tight.more === true ? true : false;
-}, test.limit.quick);
-test.run('the whole answer fits the room, in bytes', 0.2, function () {
-  return Buffer.byteLength(JSON.stringify(tight)) <= env + one + 5 ? true : false;
-}, test.limit.quick);
-test.run('a row too big for the room on its own is left out, and the answer says there are more', 0.2, function () {
-  const tiny = D.searchAll({ text: 'anna', room: 30 });
-  return tiny.items.length === 0 && tiny.more === true ? true : false;
-}, test.limit.quick);
-test.run('by default a row over the answer limit is left out, in bytes, the rest kept', 0.2, function () {
-  V.set('notes/big', { body: 'é'.repeat(9000) });
-  const big = D.searchAll({ text: 'anna' });
-  told.off();
-  return big.more === true && !big.items.some(function (i) { return i.key === W('notes/big'); }) && big.items.length === 4 ? true
-    : false;
-}, test.limit.quick);
+// THE STORE-WIDE SEARCH WENT WITH goal/G49.39 (cw's b43c5da1b: the store keeps no branch's rows, so there is no all-branches search;
+// a list searches its own client's table, rowsOf and seatRows above).
 
 // ── THE CACHE'S LIFE (goal/G41.3, Q2) ────────────────────────────────────────────────────────────────────────────
 // A page's copy: the same file in a vm of its own, a browser by spirit.isBrowser, its stream a recorder of handlers.
 function pageCopy() {
   const vm = require('vm');
   const h = {};
-  const win = { spirit: { nodeFacts: { key: NODE }, isBrowser: function () { return true; }, eventStream: { subscribe: function (x) { Object.assign(h, x); return function () {}; } } } };
+  const win = { spirit: { isBrowser: function () { return true; }, eventStream: { subscribe: function (x) { Object.assign(h, x); return function () {}; } } } };
   win.window = win;
   // THE PAGE'S LOADER, STOOD IN FOR (goal/G49.8, point 1): spirit.requireScript runs a file of the tree in this page once and
   // answers what it placed, as the page's own loader does; nothing is loaded that the page does not ask for itself.
@@ -317,35 +268,27 @@ function pageCopy() {
     .pageSpirit(win.spirit, null, { window: win, real: function () { return true; } });
   let store = null;
   win.spirit.requireScript('spirit/client/script.js').then(function (d) { store = d; });
-  // P is the page's view of the family, as its manager addresses it; P.whole the page's data set itself.
-  const view = store.viewAt(NODE, FAMILY);
+  // P is the page's view of the probe client's store, planted at its place as a loaded client stands (goal/G49.39); P.whole the
+  // page's store module itself, P.plant(id, make) another client planted the same way.
+  const plant = function (id, make) {
+    let o = win.spirit;
+    id.split('.').slice(1).forEach(function (k) { o[k] = o[k] || {}; o = o[k]; });
+    o.client = o.client || {};
+    store.makeStore(o.client, id, make || function () { return {}; });
+    return store.viewAt(id);
+  };
+  const view = plant(NAME);
   view.whole = store;
+  view.plant = plant;
   return { P: view, stream: h };
 }
 // A translator writing each job it is handed to job/<id>, and recording what it got.
 function recorder() {
   const got = { jobs: [], renames: [] };
-  return { got: got, t: { onJob: function (job, d) { got.jobs.push(job); d.viewAt(job.fromNode, FAMILY).set('job/' + job.id, job.data); }, onRename: function (r) { got.renames.push(r); } } };
+  return { got: got, t: { onJob: function (job, d) { got.jobs.push(job); d.viewAt(NAME).set('job/' + job.id, job.data); }, onRename: function (r) { got.renames.push(r); } } };
 }
 
-// forget: everything kept goes, and each type is told once
-test.run('forget is part of the api', 0.2, function () {
-  V.set('files/x', { size: 1 }); V.set('contacts/y', { name: 'y' }); V.ready('files', true);
-  forgot = heard('files');
-  return typeof D.forgetAll === 'function' ? true : false;
-}, test.limit.quick);
-test.run('every branch is empty and no type is ready', 0.2, function () {
-  D.forgetAll();
-  // Every branch the tree holds, node by node and family by family: forget empties each.
-  const branches = D.allBranches().map(function (b) { return D.branchAt(b); });
-  return branches.length > 0 && branches.every(function (b) { return !Object.keys(b).length; }) && V.ready('files') === false ? true
-    : false;
-}, test.limit.quick);
-test.run('after a forget a type\'s watcher is told once, with the type and no value', 0.2, function () {
-  const fine = forgot.calls.length === 1 && forgot.calls[0][0] === W('files') && forgot.calls[0][1] === undefined;
-  forgot.off();
-  return fine ? true : false;
-}, test.limit.quick);
+// forget went with goal/G49.39 (b43c5da1b: no forgetAll); on a reconnect the cache stays, as below.
 
 // ON A RECONNECT THE CACHE STAYS (goal/G47.1, Andy, overruling goal/G41.3 Q2's "on a reconnect a cache forgets": "THE FUCKING
 // CACHE IS NOT WIPED OUT.", "it sound totally wasteful, when mostly good data already sits in the cache"). A page's second
@@ -439,23 +382,27 @@ test.run('in a process the cache has a cap, in bytes', 0.2, function () {
 }, test.limit.quick);
 test.run('past the cap the oldest writes go first, the newest stay, within the cap', 0.2, function () {
   CAP.was = D.byteCap();
-  D.forgetAll();
   D.byteCap(300);
-  CAP.shed = heard('big');
-  for (let i = 1; i <= 10; i++) V.set('big/' + i, { body: 'x'.repeat(40) });
-  CAP.kept = Object.keys(T().big || {});
-  const bytes = CAP.kept.reduce(function (n, k) { return n + Buffer.byteLength(k) + Buffer.byteLength(JSON.stringify(T().big[k])); }, 0);
+  // A client planted now: its bucket is made at the cap as it stands (goal/G49.39, one bucket per client).
+  S.zzcap = { client: {} };
+  D.makeStore(S.zzcap.client, 'spirit.zzcap', function () { return {}; });
+  CAP.V = D.viewAt('spirit.zzcap');
+  CAP.shed = { calls: [] };
+  CAP.shed.off = CAP.V.watch('big', function (at, v) { CAP.shed.calls.push([at, v]); });
+  for (let i = 1; i <= 10; i++) CAP.V.set('big/' + i, { body: 'x'.repeat(40) });
+  CAP.kept = Object.keys(CAP.V.branch('big') || {});
+  const bytes = CAP.kept.reduce(function (n, k) { return n + Buffer.byteLength(k) + Buffer.byteLength(JSON.stringify(CAP.V.get('big/' + k))); }, 0);
   return CAP.kept.length > 0 && CAP.kept.length < 10 && CAP.kept.indexOf('10') !== -1 && CAP.kept.indexOf('1') === -1 && bytes <= 300 ? true
     : false;
 }, test.limit.quick);
 test.run('a row shed is told as a delete', 0.2, function () {
-  return CAP.shed.calls.some(function (c) { return c[0] === W('big/1') && c[1] === undefined; }) ? true : false;
+  return CAP.shed.calls.some(function (c) { return c[0] === 'spirit.zzcap/big/1' && c[1] === undefined; }) ? true : false;
 }, test.limit.quick);
 test.run('a row written again is newest again', 0.2, function () {
   const oldest = CAP.kept[0];
-  V.set('big/' + oldest, { body: 'y' });
-  V.set('big/11', { body: 'x'.repeat(40) });
-  const fine = V.get('big/' + oldest) && V.get('big/' + oldest).body === 'y';
+  CAP.V.set('big/' + oldest, { body: 'y' });
+  CAP.V.set('big/11', { body: 'x'.repeat(40) });
+  const fine = CAP.V.get('big/' + oldest) && CAP.V.get('big/' + oldest).body === 'y';
   CAP.shed.off();
   D.byteCap(CAP.was);
   return fine ? true : false;
@@ -475,18 +422,21 @@ const PAGE_CAP = {};
 const KB_ROW = function (i, more) { return Object.assign({ body: 'x'.repeat(1000), n: i }, more || {}); };
 const PAGE_ROWS = 5200;
 let pageJob = 0;
-const feed = function (P, fam, table, data, from) { pageJob += 1; P.whole.takeJob({ id: 'zz' + pageJob, module: 'spirit.app.zz', data: data, app: { fam: fam, table: table } }, from || NODE); };
+const feed = function (P, name, table, data) { pageJob += 1; P.whole.takeJob({ id: 'zz' + pageJob, module: 'spirit.app.zz', data: data, app: { into: name, table: table } }); };
+// The translator here files a job into the client its app names, by that client's whole name.
+const filer = { onJob: function (job, d) { const v = job.app && job.app.into ? d.viewAt(job.app.into) : null; if (v) v.set(job.app.table + '/' + job.data.n, job.data); } };
 test.run('on a page, a branch fed past 1 MB by the stream keeps its newest rows within 1 MB, its oldest gone first', 0.4, async function () {
   const { P } = pageCopy();
   // What the page loads for itself, loaded before the stream's first row comes.
   await new Promise(function (r) { setTimeout(r, 50); });
   PAGE_CAP.P = P;
-  P.whole.addTranslator({ onJob: function (job, d) { if (job.app && job.app.fam) d.viewAt(job.fromNode, job.app.fam).set(job.app.table + '/' + job.data.n, job.data); } });
+  P.plant('spirit.zzother');
+  P.whole.addTranslator(filer);
   PAGE_CAP.gone = [];
   PAGE_CAP.off = P.watch('big', function (at, v) { if (v === undefined) PAGE_CAP.gone.push(at); });
   // Beside it, before it: another branch of the same node.
-  for (let i = 0; i < 20; i++) feed(P, 'zzother', 'small', KB_ROW(i));
-  for (let i = 0; i < PAGE_ROWS; i++) feed(P, FAMILY, 'big', KB_ROW(i));
+  for (let i = 0; i < 20; i++) feed(P, 'spirit.zzother', 'small', KB_ROW(i));
+  for (let i = 0; i < PAGE_ROWS; i++) feed(P, NAME, 'big', KB_ROW(i));
   const kept = Object.keys(P.branch('big') || {});
   const bytes = kept.reduce(function (n, k) { return n + Buffer.byteLength(JSON.stringify(P.get('big/' + k))); }, 0);
   PAGE_CAP.kept = kept;
@@ -498,7 +448,7 @@ test.run('on a page, a row its branch sheds is told as a delete', 0.4, function 
 }, test.limit.quick);
 test.run('on a page, another branch of the same node keeps every row when one branch passes 1 MB', 0.4, function () {
   if (!PAGE_CAP.P) return false;
-  const fine = Object.keys(PAGE_CAP.P.whole.viewAt(NODE, 'zzother').branch('small') || {}).length === 20;
+  const fine = Object.keys(PAGE_CAP.P.whole.viewAt('spirit.zzother').branch('small') || {}).length === 20;
   if (PAGE_CAP.off) PAGE_CAP.off();
   return fine || false;
 }, test.limit.quick);
@@ -508,10 +458,10 @@ test.run('on a page, another branch of the same node keeps every row when one br
 test.run("on a page, a branch's probability decides what goes: past 1 MB its low rows go and its high ones stay", 0.4, async function () {
   const { P } = pageCopy();
   await new Promise(function (r) { setTimeout(r, 50); });
-  P.whole.makeFamily('zzweighed', function () { return { probability: function (job) { return job && job.data && job.data.keep ? 1 : 0.1; } }; });
-  P.whole.addTranslator({ onJob: function (job, d) { if (job.app && job.app.fam) d.viewAt(job.fromNode, job.app.fam).set(job.app.table + '/' + job.data.n, job.data); } });
-  for (let i = 0; i < PAGE_ROWS; i++) feed(P, 'zzweighed', 'rows', KB_ROW(i, i % 10 === 0 ? { keep: true } : {}));
-  const kept = Object.keys(P.whole.viewAt(NODE, 'zzweighed').branch('rows') || {});
+  P.plant('spirit.zzweighed', function () { return { probability: function (job) { return job && job.data && job.data.keep ? 1 : 0.1; } }; });
+  P.whole.addTranslator(filer);
+  for (let i = 0; i < PAGE_ROWS; i++) feed(P, 'spirit.zzweighed', 'rows', KB_ROW(i, i % 10 === 0 ? { keep: true } : {}));
+  const kept = Object.keys(P.whole.viewAt('spirit.zzweighed').branch('rows') || {});
   const high = kept.filter(function (k) { return Number(k) % 10 === 0; }).length;
   return (kept.length < PAGE_ROWS && high === PAGE_ROWS / 10 && kept.indexOf('0') !== -1) || false;
 }, test.limit.slow, { why: 'it feeds 5200 rows of 1 KB through a page copy' });
@@ -519,13 +469,13 @@ test.run("on a page, a branch's probability decides what goes: past 1 MB its low
 // THE CACHES PART, once data-caches.js.
 // Once spirit/run/spirit/test/data-caches.js.
 // ONE CACHE CODE IN THE BROWSER AND IN NODE, THE DATA SET'S SIDE (goal/G41.28; spec: ./script.md). A test by name of
-// spirit/client/script.js, the data set. Andy, on G41.28: "WSL, make sure you assert that every family in the api tree HAS a
+// spirit/client/script.js, the data set. Andy, on G41.28: "WSL, make sure you assert that every branch in the api tree HAS a
 // clientCacheManager, AND the a node.js Process like DeskClient uses the Exact same code as the browser for the cache
 // management. The only difference is the appServer serializes the cache to disk."
 //
 // What every branch's data.js must be (1, its branches named by it alone in 2, its disk in 4, 5, 6's downloads, 8) is
 // judged on each branch folder by spirit/testicle/test/any/branchRules/script.js (goal/G43.32, Q6, Q7). Here what judges no branch:
-//   2. one code: the browser and appServer load the same data set file, and appServer a family's cache from its own data.js;
+//   2. one code: the browser and appServer load the same data set file, and appServer a branch's cache from its own data.js;
 //   3. the same rows make the same cache: the desk's data.js and the data set, run in node as appServer
 //      runs them and in a page's window as a page runs them, are fed the same rows and end with the same spirit.client.desk.cache;
 //   4. the one difference is the disk: appServer writes the cache to disk, and no other module does;
@@ -533,11 +483,6 @@ test.run("on a page, a branch's probability decides what goes: past 1 MB its low
 const fs = require('fs');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..');
-// An app of spirit/app/<name>/ keeps its family and its manager at its top (goal/G43.27).
-function managerOf(name) {
-  if (fs.existsSync(path.join(RUN, 'spirit', 'app', name, 'api.js'))) return 'spirit/app/' + name + '/data.js';
-  return 'spirit/' + name + '/data.js';
-}
 // A file tracked but not on disk reads as empty, so a deletion not yet committed is judged and never crashes the report.
 function cacheCode(file) { let t = ''; try { t = fs.readFileSync(file, 'utf8'); } catch (e) { return ''; } return t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); }
 // What the caches part reads, read by its first test.
@@ -546,14 +491,14 @@ function cachesRead() {
   if (C.tracked) return;
   C.spiritJs = cacheCode(path.join(RUN, 'spirit', 'script.js'));
   C.appServer = cacheCode(path.join(RUN, 'spirit', 'server', 'app', 'script.js'));
-  // NOBODY ADDS A FAMILY PAST THE RULES (goal/G43.32; Andy: "make sure nobody can add an app implementing a family, without
+  // NOBODY ADDS A BRANCH PAST THE RULES (goal/G43.32; Andy: "make sure nobody can add an app implementing a branch, without
   // adhering to the rules, this means that a test outside of each branch must assert this."): the tree is every file git
-  // keeps and every file not yet added that git does not ignore, so a new app's family is judged before it is committed.
+  // keeps and every file not yet added that git does not ignore, so a new app's branch is judged before it is committed.
   C.tracked = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean);
 }
 
 // data-caches: caches: one cache code in the browser and in node, the data set's side
-// ── 2. ONE CODE: the browser and node load the same files, and nothing else keeps a family's cache ──
+// ── 2. ONE CODE: the browser and node load the same files, and nothing else keeps a branch's cache ──
 // Andy: "we needed it so node.js based clients could share the exact same client code. please move the file to
 // repo:/spirit/run/spirit/spiritData.js". Every client's file, so it sits with spirit's own, not the shell's.
 // goal/G43.32: appServer loads it by spirit.requireScript and its run-root path, as every script loads the tree.
@@ -566,58 +511,39 @@ test.run('the data set is spirit/client/script.js', 0.2, function () {
   cachesRead();
   return C.tracked.indexOf('spirit/client/script.js') !== -1 ? true : false;
 }, test.limit.quick);
-// From the branch's own folder, its client/script.js or, of the old shape, its data.js (goal/G49.22, cw's 327d49c98: a branch of
-// the new shape holds its client as client/script.js), the folder named by the family's id (goal/G49.19, spirit.slashedPath).
-test.run('appServer takes a branch\'s cache from the branch\'s own client or data.js, in the branch\'s folder', 0.2, function () {
+// From the branch's own folder, its client/script.js (goal/G49.22; the old data.js is read no more, goal/G49.38), the folder named by
+// the branch's id (goal/G49.19, spirit.slashedPath).
+test.run("appServer takes a branch's cache from the branch's own client, client/script.js in the branch's folder", 0.2, function () {
   cachesRead();
-  const m = /const (\w+) = [^;\n]*spirit\.slashedPath\(String\(family\)\)[^;\n]*;\s*const \w+ = \[\s*\1 \+ ['"]\/client\/script\.js['"]\s*,\s*\1 \+ ['"]\/data\.js['"]\s*\]/.exec(C.appServer);
-  return !!m || false;
+  return /spirit\.slashedPath\(String\(\w+\)\)\s*\+\s*['"]\/client\/script\.js['"]/.test(C.appServer) && !/['"]\/data\.js['"]/.test(C.appServer) ? true : false;
 }, test.limit.quick);
 
 // ── 3. THE SAME ROWS, THE SAME CACHE: the same rows make the same store (spirit.client) in node and in a page ──
 const DATA = path.join(RUN, 'spirit', 'client', 'script.js');
-const DESK = path.join(RUN, managerOf('desk'));
-// The desk's family is its id (goal/G49.19).
-const DESK_FAMILY = 'spirit.app.desk';
+const DESK = path.join(RUN, 'spirit', 'app', 'desk', 'client', 'script.js');
 const ROWS = [
   { verb: 'goal.whole', change: 3, item: { id: 'goal/G9', goal: '', title: 'A goal', status: 'open' } },
   { verb: 'goal.whole', change: 3, item: { id: 'goal/G9.1', goal: 'goal/G9', title: 'An item', status: 'open', tags: ['a'] } },
   { verb: 'item.set', change: 4, item: JSON.stringify({ id: 'goal/G9.2', goal: 'goal/G9', title: 'Another', status: 'build' }) },
   { rule: 'rule/1', row: { key: 'rule/1', label: 'A rule', status: 'active' }, change: 5 },
 ];
-// The node that served the rows: a public key holding a + and a /, as real keys do. Andy, the box: "The RAM-CACHE-is
-// organized BY SERVER-NODE-ID at it's lowest level. IE: spirit.required.spirit.data.<server-public-key-in-base64url>.<api-family>....".
-// Both sides are told it the one way the data set offers, homeNode(key): a page learns it from node.card, a process from
-// the sender whose rows it takes.
-const SERVER = Buffer.from('KEY-CACHES\xfb\xef\xbf\xfe', 'latin1').toString('base64');
-const SERVER_ID = Buffer.from(SERVER, 'base64').toString('base64url');
-// In node, as appServer runs them: the data set required, then the family's data.js, on the process's global.
-// goal/G43.32: the data set and the family's data.js are spirit.requireScript()d, as appServer and the family's file load them,
-// so both hold the one instance, the store at spirit.client (goal/G49.23).
-// THE FAMILY'S CACHE, READ THROUGH THE STORE'S OWN READERS (goal/G49.23, box v22 Part 1: the store hands no family out by name, and
-// a branch's reads are what its data.js hands back): node -> its branches, for every node the store holds a branch of the family under.
-function cacheOf(store, family) {
-  const out = {};
-  store.allBranches().forEach(function (b) {
-    const parts = b.split('/');
-    if (parts[1] === family && !out[parts[0]]) out[parts[0]] = store.branchAt(parts[0] + '/' + family);
-  });
-  return out;
+// THE DESK'S CACHE IS ITS CLIENT'S OWN STORE (goal/G49.39, box v12: "a branch's rows live at spirit.<branch path>.client, as table and
+// row"): its tables as its client keeps them, read off the client object the store stands on. No serving node level.
+function cacheOf(client) {
+  const d = client && Object.getOwnPropertyDescriptor(client, '_store');
+  return d && d.value ? JSON.parse(JSON.stringify(d.value.tables)) : { threw: true };
 }
+// In node, as appServer runs them: the store required, then the desk's client, which keeps its rows on its own store.
 function inNode() {
-  let out = null;
   try {
-    const S = require(path.join(RUN, 'spirit', 'script.js'));
-    const SD = S.requireScript('spirit/client/script.js');
     const desk = S.requireScript(path.relative(RUN, DESK).split(path.sep).join('/'));
-    SD.homeNode(SERVER);
+    if (!desk || typeof desk.published !== 'function') return { threw: true };
     ROWS.forEach(function (row) { desk.published(JSON.parse(JSON.stringify(row))); });
-    out = JSON.parse(JSON.stringify(cacheOf(SD, DESK_FAMILY)));
-  } catch (e) { out = { threw: true }; }
-  return out;
+    return cacheOf(desk);
+  } catch (e) { return { threw: true }; }
 }
 // In a page's window, as a page runs them: both files in a module box as the page's loader runs them, with no require
-// (goal/G49.23: spirit/testicle/headLessChrome/script.js pageSpirit; the store is what spirit.requireScript hands back, no spirit.required).
+// (goal/G49.23: spirit/testicle/headLessChrome/script.js pageSpirit).
 function inPage() {
   const win = { console: { log: function () {}, error: function () {}, warn: function () {} }, setTimeout: setTimeout, clearTimeout: clearTimeout, JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Math: Math, Date: Date, Error: Error, Promise: Promise };
   win.window = win; win.spirit = {};
@@ -625,14 +551,11 @@ function inPage() {
   try {
     const rel = function (f) { return path.relative(RUN, f).split(path.sep).join('/'); };
     S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: [rel(DATA), rel(DESK)] });
-    let store = null;
     let desk = null;
-    win.spirit.requireScript(rel(DATA)).then(function (d) { store = d; });
     win.spirit.requireScript(rel(DESK)).then(function (d) { desk = d; });
-    if (!store || !desk || typeof desk.published !== 'function') return { threw: true };
-    store.homeNode(SERVER);
+    if (!desk || typeof desk.published !== 'function') return { threw: true };
     ROWS.forEach(function (row) { desk.published(JSON.parse(JSON.stringify(row))); });
-    return JSON.parse(JSON.stringify(cacheOf(store, DESK_FAMILY)));
+    return cacheOf(desk);
   } catch (e) { return { threw: true }; }
 }
 test.run('in node, as appServer runs it, the rows land in the store under spirit.app.desk', 0.2, function () {
@@ -689,47 +612,47 @@ test.run('no file in the repo names a replaced way, neither running uncached nor
   return !naming.length ? true : false;
 }, test.limit.quick);
 
-// That the node serves each family's data.js, and a page requiring the family's api.js gets it, is a rule of every
+// That the node serves each branch's data.js, and a page requiring the branch's api.js gets it, is a rule of every
 // branch, judged on each branch folder in spirit/testicle/test/any/branchRules/script.js (goal/G43.32, goal/G47.1).
 
-// THE FAMILIES PART, once data-families.js.
-// Once spirit/run/spirit/test/data-families.js.
+// THE BRANCHES PART, once data-branches.js.
+// Once spirit/run/spirit/test/data-branches.js.
 // The tests of goal/G43.7 (spec: ./script.md). Andy, the box: "we rename it spirit/client/script.js and it IS the the spirit.required.spirit.data
 // object", "ALL "clientCacheManager.js" files will be converted to "data.js" files with the SAME pattern." Every check is per
-// family, so the count of what is owed falls as each family moves.
+// branch, so the count of what is owed falls as each branch moves.
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const VENDORED_FOLDERS = S.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
 
-// Andy on Q2: "yes, of course all 19". Q1: each under the family's own name.
-// EVERY FAMILY OF THE TREE, READ FROM ITS FOLDERS (goal/G47.4; Andy: "you make bloody well sure that such stupid hard-coded
-// tests move"): a node family is a folder spirit/<name>/ holding api.js, the app family spirit/app/script.js, an app's family a
-// folder spirit/app/<name>/ holding api.js. No family is named here, so one added or gone is judged the day it changes.
+// Andy on Q2: "yes, of course all 19". Q1: each under the branch's own name.
+// EVERY BRANCH OF THE TREE, READ FROM ITS FOLDERS (goal/G47.4; Andy: "you make bloody well sure that such stupid hard-coded
+// tests move"): a node branch is a folder spirit/<name>/ holding api.js, the app branch spirit/app/script.js, an app's branch a
+// folder spirit/app/<name>/ holding api.js. No branch is named here, so one added or gone is judged the day it changes.
 // A BRANCH OF THE NEW SHAPE COUNTS TOO (goal/G49.15, step 3: "a folder ./ is a branch when it has ./script.js ./client/script.js"):
 // spirit/fs is the first; its interface is its script.js.
 const newShape = function (dir) { return fs.existsSync(path.join(dir, 'script.js')) && fs.existsSync(path.join(dir, 'client', 'script.js')); };
-const NODE_FAMILIES = ['app'].concat(fs.readdirSync(path.join(RUN, 'spirit')).filter(function (n) { return n !== 'app' && n !== 'test' && (fs.existsSync(path.join(RUN, 'spirit', n, 'api.js')) || newShape(path.join(RUN, 'spirit', n))); }));
-// An app's family is its id, its folder's path in dots, spirit.app.desk (goal/G49.19).
-const SERVER_FAMILIES = fs.readdirSync(path.join(RUN, 'spirit', 'app')).filter(function (n) { return n !== 'test' && fs.existsSync(path.join(RUN, 'spirit', 'app', n, 'api.js')); }).map(function (n) { return 'spirit.app.' + n; });
-const FAMILIES = NODE_FAMILIES.concat(SERVER_FAMILIES);
-// Each family's interface, as a page requires it; its api.js brings its data.js (goal/G47.1: "every api.js requires it's
-// companion data.js, and is the only script to require that data.js"): the app family's spirit/app/script.js, a node
-// family's spirit/<name>/api.js, an app's spirit/app/<name>/api.js.
-const API_PATHS = FAMILIES.map(function (n) { return n === 'app' ? 'spirit/app/script.js' : NODE_FAMILIES.indexOf(n) !== -1 ? (newShape(path.join(RUN, 'spirit', n)) ? 'spirit/' + n + '/script.js' : 'spirit/' + n + '/api.js') : S.slashedPath(n) + '/api.js'; });
+const NODE_BRANCHES = ['app'].concat(fs.readdirSync(path.join(RUN, 'spirit')).filter(function (n) { return n !== 'app' && n !== 'test' && (fs.existsSync(path.join(RUN, 'spirit', n, 'api.js')) || newShape(path.join(RUN, 'spirit', n))); }));
+// An app's branch is its id, its folder's path in dots, spirit.app.desk (goal/G49.19).
+const SERVER_BRANCHES = fs.readdirSync(path.join(RUN, 'spirit', 'app')).filter(function (n) { return n !== 'test' && fs.existsSync(path.join(RUN, 'spirit', 'app', n, 'api.js')); }).map(function (n) { return 'spirit.app.' + n; });
+const BRANCHES = NODE_BRANCHES.concat(SERVER_BRANCHES);
+// Each branch's interface, as a page requires it; its api.js brings its data.js (goal/G47.1: "every api.js requires it's
+// companion data.js, and is the only script to require that data.js"): the app branch's spirit/app/script.js, a node
+// branch's spirit/<name>/api.js, an app's spirit/app/<name>/api.js.
+const API_PATHS = BRANCHES.map(function (n) { return n === 'app' ? 'spirit/app/script.js' : NODE_BRANCHES.indexOf(n) !== -1 ? (newShape(path.join(RUN, 'spirit', n)) ? 'spirit/' + n + '/script.js' : 'spirit/' + n + '/api.js') : S.slashedPath(n) + '/api.js'; });
 const F = {};
 
-// data-families: the store, spirit.client since goal/G49.23: every family at spirit.client.<name>, through spirit/client/script.js (goal/G43.7)
+// data-branches: the store, spirit.client since goal/G49.23: every branch at spirit.client.<name>, through spirit/client/script.js (goal/G43.7)
 // the box: "we rename it spirit/client/script.js"
 test.run('the file spirit/client/script.js exists', 0.2, function () {
   return fs.existsSync(path.join(RUN, 'spirit', 'client', 'script.js')) ? true : false;
 }, test.limit.quick);
 
-// Each family's own data.js, made with the one helper under its folder's name, is judged on each branch folder by
+// Each branch's own data.js, made with the one helper under its folder's name, is judged on each branch folder by
 // spirit/testicle/test/any/branchRules/script.js; that no code says the old names (spirit.<name>Data, the old cache manager, the old
 // module) is its rule of every file too (goal/G47.1). The fixed list of eighteen is left to the page below.
 
 // ── ON A PAGE ───────────────────────────────────────────────────────────────────
 const ask = async function (js) { try { return JSON.parse(await F.page.evaluate(js)); } catch (e) { return { threw: true }; } };
-test.run('a scratch node\'s page in Chrome answers what spirit.client holds', 0.2, async function () {
+test.run("a scratch node's page in Chrome answers what spirit.client holds", 0.2, async function () {
   const chrome = H.findChrome();
   F.node = await H.scratchNode();
   F.page = chrome && F.node.up ? await H.chromePage(chrome) : null;
@@ -738,14 +661,14 @@ test.run('a scratch node\'s page in Chrome answers what spirit.client holds', 0.
   await H.until(function () { return F.page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
   await F.page.evaluate('window.spirit.readyPromise.then(function () { return true; })').catch(function () { return false; });
   await H.sleep(2500);
-  const got = await ask('(function () { var S = window.spirit; var names = ' + JSON.stringify(FAMILIES) + '; var paths = ' + JSON.stringify(API_PATHS) + ';' +
+  const got = await ask('(function () { var S = window.spirit; var names = ' + JSON.stringify(BRANCHES) + '; var paths = ' + JSON.stringify(API_PATHS) + ';' +
     ' return Promise.all(paths.map(function (p) { return Promise.resolve(S.requireScript(p)).then(null, function () { return null; }); })).then(function () {' +
-    ' var D = S.client || {}; var out = { first: Object.keys(S), keys: {}, families: {}, reads: [] };' +
+    ' var D = S.client || {}; var out = { first: Object.keys(S), keys: {}, branches: {}, reads: [] };' +
     ' Object.keys(D).forEach(function (k) { out.keys[k] = typeof D[k]; });' +
-    ' names.forEach(function (n) { var f = D[n]; out.families[n] = { data: f && typeof f.data, cache: f && typeof f.cache }; });' +
+    ' names.forEach(function (n) { var f = D[n]; out.branches[n] = { data: f && typeof f.data, cache: f && typeof f.cache }; });' +
     // The spirit branch's own reads, as the store made them (goal/G49.23, box v22 Part 2: spirit/client/script.js is the spirit
-    // branch's client, its reads put out on it): its family's reads, by the store's own makeFamily, which hands an existing family back.
-    ' try { var R = typeof D.makeFamily === "function" ? D.makeFamily("spirit").data : null; out.reads = R ? Object.getOwnPropertyNames(R) : []; } catch (e) { out.reads = []; }' +
+    // branch's client, its reads put out on it; goal/G49.39: its store stands on the client object itself, made by makeStore).
+    ' try { var st = Object.getOwnPropertyDescriptor(D, "_store"); var R = st && st.value ? st.value.reads : null; out.reads = R ? Object.getOwnPropertyNames(R) : []; } catch (e) { out.reads = []; }' +
     ' return JSON.stringify(out); }); })()');
   if (got.threw) return false;
   F.got = got;
@@ -770,21 +693,21 @@ test.run('spirit.client has its helper functions', 0.2, function () {
   if (!F.got) return false;
   return Object.keys(F.got.keys).some(function (k) { return F.got.keys[k] === 'function'; }) ? true : false;
 }, test.limit.quick);
-// SINCE goal/G49.23 (box v22 Part 1: "the store hands no family out by name"; Part 2: "spirit/client/script.js is the spirit branch's
+// SINCE goal/G49.23 (box v22 Part 1: "the store hands no branch out by name"; Part 2: "spirit/client/script.js is the spirit branch's
 // client: the spirit branch's own rows on the spirit branch"): no branch stands on it by name, and beside its helpers it holds the
-// spirit branch's own reads, which the store made for the spirit family (out.reads, above), and nothing else.
+// spirit branch's own reads, which the store made for the spirit branch (out.reads, above), and nothing else.
 const spiritReads = function () { return (F.got && Array.isArray(F.got.reads)) ? F.got.reads : []; };
-test.run('spirit.client holds nothing but its helper functions and the spirit branch\'s own reads', 0.2, function () {
+test.run("spirit.client holds nothing but its helper functions and the spirit branch's own reads", 0.2, function () {
   if (!F.got || !spiritReads().length) return false;
   const stray = Object.keys(F.got.keys).filter(function (k) { return F.got.keys[k] !== 'function' && spiritReads().indexOf(k) === -1; });
   return !stray.length ? true : false;
 }, test.limit.quick);
 test.run('no branch stands on spirit.client by name', 0.2, function () {
   if (!F.got) return false;
-  return !Object.keys(F.got.keys).some(function (k) { return FAMILIES.indexOf(k) !== -1 || /^spirit\./.test(k); }) || false;
+  return !Object.keys(F.got.keys).some(function (k) { return BRANCHES.indexOf(k) !== -1 || /^spirit\./.test(k); }) || false;
 }, test.limit.quick);
 // Andy: "all the helperFunctions in objects like spirit.data should potential "words" the should have a capital in it like
-// spirit.required.spirit.data.helper**F**unction()", and on Q10: "it belongs to "Fix 'data'", THIS item." A word is a to z, so no family can land on one.
+// spirit.required.spirit.data.helper**F**unction()", and on Q10: "it belongs to "Fix 'data'", THIS item." A word is a to z, so no branch can land on one.
 // The spirit branch's reads are no helpers (as Andy's Q4 on the spirit object, goal/G49.23: "verbs are not helpers. only helpers are
 // camelCase"): they are left out, by the store's own list of them.
 test.run('every helper has a capital, so none is a word', 0.2, function () {
@@ -795,37 +718,34 @@ test.run('every helper has a capital, so none is a word', 0.2, function () {
 
 // spirit.app's own rules (no createApp; no helper a word) are the app branch's, in spirit/app/client/test/script.js (goal/G47.1).
 
-// Q5, "Does spirit.data.<name>.cache hold a level per node, as the tree does today?", Andy: "yes."
-// The app branch's rows read through the store's own readers, at the whole path the app branch's client names (its branch), the
-// client as spirit.requireScript hands it back (goal/G49.23: no family by name on the store; the family is spirit.app, its path).
-const APP_ROWS = '(function () { return Promise.resolve(window.spirit.requireScript("spirit/app/client/script.js")).then(function (A) { var D = window.spirit.client || {}; var home = typeof D.homeNode === "function" ? D.homeNode() : ""; var whole = A && A.branch ? String(A.branch) : ""; ';
-test.run('the app rows stand under this page\'s node', 0.2, async function () {
+// THE APP ROWS STAND IN THE APP BRANCH'S OWN STORE (goal/G49.39, box v12: "a branch's rows live at spirit.<branch path>.client, as
+// table and row"; Andy, overruling the old Q5 level per node: "WE FUCKING ABANDONED IN-MEMORY PER-PEER CACHING."): the whole path the
+// app branch's client names for its table (its branch) is spirit.app/<table>, no node in it, and the store answers its rows there.
+const APP_ROWS = '(function () { return Promise.resolve(window.spirit.requireScript("spirit/app/client/script.js")).then(function (A) { var D = window.spirit.client || {}; var whole = A && A.branch ? String(A.branch) : ""; ';
+test.run("the app rows stand at the app branch's own path, spirit.app/<table>, with no node in it", 0.2, async function () {
   if (!F.got) return false;
-  await H.until(function () { return F.page.evaluate(APP_ROWS + 'return !!home && whole.indexOf(home + "/") === 0 && Object.keys(D.branchAt(whole)).length > 0; }); })()').then(Boolean); }, 8000).catch(function () { return false; });
-  F.cached = await ask(APP_ROWS + 'var r = { home: !!home, underHome: !!home && whole.indexOf(home + "/") === 0, apps: whole ? Object.keys(D.branchAt(whole)).length : 0 };' +
-    ' var rel = whole.split("/").slice(2).join("/");' +
-    ' try { D.viewAt("othernode", "spirit.app").set(rel + "/onlythere", { key: "onlythere" }); } catch (e) { r.threw = true; }' +
-    ' r.there = !!rel && !!D.getPath(D.nodeId("othernode") + "/spirit.app/" + rel + "/onlythere"); r.notHome = !!whole && !D.branchAt(whole).onlythere;' +
-    ' return JSON.stringify(r); }); })()');
-  return F.cached.home && F.cached.underHome && F.cached.apps > 0 ? true : false;
+  await H.until(function () { return F.page.evaluate(APP_ROWS + 'return whole.indexOf("spirit.app/") === 0 && Object.keys(D.getPath(whole) || {}).length > 0; }); })()').then(Boolean); }, 8000).catch(function () { return false; });
+  F.cached = await ask(APP_ROWS + 'return JSON.stringify({ whole: whole, apps: whole ? Object.keys(D.getPath(whole) || {}).length : 0 }); }); })()');
+  return !F.cached.threw && /^spirit\.app\/[^/]+$/.test(F.cached.whole) && F.cached.apps > 0 ? true : false;
 }, test.limit.quick);
 // The two checks of a row of another node standing under that node went with goal/G49.39: no in-memory level per serving node.
 
 // the reads moved with it: a branch's client answers what spirit.<name>Data did, as spirit.requireScript hands it back (goal/G49.23,
 // box v22 Part 1: "they stand at <branch path>.client, where the loader puts the branch's client/script.js by its path")
-test.run('the app branch\'s client reads the app rows', 0.2, async function () {
+test.run("the app branch's client reads the app rows", 0.2, async function () {
   if (!F.got) return false;
   F.reads = await ask('(function () { var S = window.spirit; return Promise.all([S.requireScript("spirit/app/client/script.js"), S.requireScript("spirit/fs/client/script.js")]).then(function (got) { var a = got[0] || {}; var f = got[1] || {}; return JSON.stringify({ rows: typeof a.rows, watch: typeof a.watch, count: typeof a.rows === "function" ? Object.keys(a.rows()).length : 0, fsWatch: typeof f.watch }); }); })()');
   const reads = F.reads;
   return reads.rows === 'function' && reads.watch === 'function' && reads.count > 0 ? true : false;
 }, test.limit.quick);
-test.run('the files branch\'s client has a watch, which word.js follows', 0.2, function () {
+test.run("the files branch's client has a watch, which word.js follows", 0.2, function () {
   const reads = F.reads || {};
   return reads.fsWatch === 'function' ? true : false;
 }, test.limit.quick);
-// NO CENTRAL MAP OF BRANCHES BY NAME (goal/G49.39, box v12: "the central map of branches by name (makeFamily, familyOf) goes; the store
+// NO CENTRAL MAP OF BRANCHES BY NAME (goal/G49.39, box v12: "the central map of branches by name goes; the store
 // module keeps shared code only"; Andy: "AT EVERY FUCKING TURN, INSTEAD OF USING THE SAME CODE, YOU FUCKING SPLIT SHIT"): a branch's
 // rows live at its own client, so the store hands out no maker of a named branch to keep them in.
-test.run('the store keeps no map of branches by name: it hands out no makeFamily', 0.2, function () {
-  return (!!D && typeof D === 'object' && typeof D.makeFamily !== 'function') || false;
+test.run('the store keeps no map of branches by name: the one maker it hands out is makeStore, which keeps a store on a client', 0.2, function () {
+  const makers = Object.keys(D || {}).filter(function (k) { return /^make/.test(k) && typeof D[k] === 'function'; });
+  return (makers.length === 1 && makers[0] === 'makeStore') || false;
 }, test.limit.quick);
