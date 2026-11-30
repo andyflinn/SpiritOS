@@ -5,11 +5,11 @@
 // A real Chrome on a scratch node's page, the node's own spirit job on the real stream; neither Andy's node nor an agent's is
 // touched.
 
+const LOADER = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
@@ -71,6 +71,6 @@ test.run('once the stream\'s reading is in, each tile holds its icon and a value
 }, test.limit.slow, { why: 'it waits for the stats to fill every tile' });
 test.run('destroyed, it leaves its container empty, and a later change of the spirit job draws nothing', 0.2, async function () {
   if (!W.made) return false;
-  const html = await js('(function () { window.__made.destroy(); var D = window.spirit.client; var at = D.homeNode() + "/spirit.job/jobs/spirit"; var before = D.getPath(at); if (before) { D.setPath(at, Object.assign({}, before, { label: "zzafter" })); D.setPath(at, before); } return window.__box.innerHTML; })()');
+  const html = await js('(function () { window.__made.destroy(); var D = window.spirit.client; var at = "spirit.job/jobs/spirit"; var before = D.getPath(at); if (before) { D.setPath(at, Object.assign({}, before, { label: "zzafter" })); D.setPath(at, before); } return window.__box.innerHTML; })()');
   return html === '' ? true : false;
 }, test.limit.quick);

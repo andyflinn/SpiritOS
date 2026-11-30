@@ -5,11 +5,11 @@
 // tiles). A real Chrome on a scratch node's face page, the node's own spirit job on the real stream; neither Andy's node nor
 // an agent's is touched.
 
+const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
@@ -49,7 +49,7 @@ test.run('it loads through spirit.requireScript, at spirit.element.monitor.job.m
   W.loaded = await js('window.spirit.readyPromise.then(function () { var own = window.spirit.requireScript; window.__asked = []; window.spirit.requireScript = function (p) { window.__asked.push(String(p)); return own.apply(this, arguments); }; return window.spirit.requireScript("spirit/element/monitor/job/memory/script.js"); }).then(function (answer) { window.__subject = answer; var m = window.spirit.element.monitor.job; return !!(m && m.memory && typeof m.memory.create === "function"); }, function () { return false; })');
   return W.loaded === true || false;
 }, test.limit.quick);
-// The box: "Each requires the jobs family's interface".
+// The box: "Each requires the jobs branch's interface".
 test.run('it requires the jobs branch\'s interface and the value tile itself', 0.2, async function () {
   if (!W.loaded) return false;
   const asked = JSON.parse((await js('JSON.stringify(window.__asked || [])')) || '[]');
@@ -74,11 +74,11 @@ test.run('its value is the resident memory of the node, as bytes made readable, 
 // spirit/testicle/test/browser/pageRules/script.js: "a change written into what it watches redraws it": the row written again, its stats unchanged.
 test.run('a change written into the spirit job\'s row writes its value again at once', 0.4, async function () {
   if (!W.made) return false;
-  const said = await js('(function () { var D = window.spirit.client; var at = D.homeNode() + "/spirit.job/jobs/spirit"; var before = D.getPath(at); if (!before) return Promise.resolve("no row"); var n = 0; var mo = new MutationObserver(function (l) { n += l.length; }); mo.observe(window.__box, { subtree: true, childList: true, characterData: true }); D.setPath(at, Object.assign({}, before, { label: "zzprobe" })); return new Promise(function (r) { setTimeout(r, 300); }).then(function () { mo.disconnect(); D.setPath(at, before); return n > 0 ? "redrew" : "still"; }); })()');
+  const said = await js('(function () { var D = window.spirit.client; var at = "spirit.job/jobs/spirit"; var before = D.getPath(at); if (!before) return Promise.resolve("no row"); var n = 0; var mo = new MutationObserver(function (l) { n += l.length; }); mo.observe(window.__box, { subtree: true, childList: true, characterData: true }); D.setPath(at, Object.assign({}, before, { label: "zzprobe" })); return new Promise(function (r) { setTimeout(r, 300); }).then(function () { mo.disconnect(); D.setPath(at, before); return n > 0 ? "redrew" : "still"; }); })()');
   return said === 'redrew' || false;
 }, test.limit.quick);
 test.run('destroyed, it leaves its container empty, and a change of the row draws nothing', 0.2, async function () {
   if (!W.made) return false;
-  const html = await js('(function () { window.__made.destroy(); var D = window.spirit.client; var at = D.homeNode() + "/spirit.job/jobs/spirit"; var before = D.getPath(at); if (before) { D.setPath(at, Object.assign({}, before, { label: "zzafter" })); D.setPath(at, before); } return window.__box.innerHTML; })()');
+  const html = await js('(function () { window.__made.destroy(); var D = window.spirit.client; var at = "spirit.job/jobs/spirit"; var before = D.getPath(at); if (before) { D.setPath(at, Object.assign({}, before, { label: "zzafter" })); D.setPath(at, before); } return window.__box.innerHTML; })()');
   return html === '' ? true : false;
 }, test.limit.quick);

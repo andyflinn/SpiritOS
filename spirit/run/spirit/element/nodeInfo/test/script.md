@@ -14,7 +14,7 @@ judged in its rotate part (once `./nodeInfo-rotate.js`), the sections below.
   `changeMyDescription.js`, `joinForm.js`, `faceForm.js`, `rowForm.js` and `panel.js`; `spirit/element/rotateKey/script.js` only
   when the dialog is opened. A part refused, it says *Info could not be loaded.*
 - **What it needs, it gets itself** (Andy: *"every fucking element gets the interfaces it needs"*): the spirit object's
-  families (`spirit.required.spirit.node.api.card`, contact.search and contact.get, through `spirit.readyPromise` and `spirit.callOutcome`); no api, no
+  branches (`spirit.required.spirit.node.api.card`, contact.search and contact.get, through `spirit.readyPromise` and `spirit.callOutcome`); no api, no
   `api.verb`, no `peerPost`.
 - **The page**: it empties its container and draws one fill box: the heading *What this node says about itself*, the
   note *Anybody who asks this node is told these two things, whether or not you have ever met. Nothing else about this
@@ -67,7 +67,7 @@ goal/G43.27, requirements 9 and 10, the forms part of `spirit/run/spirit/element
 
 Andy: "setting a star on a relay is what makes the face-form appear in \"info\", the email form must always show in \"info\"".
 
-nodeInfo.js runs on a bare window, with the real joinForm.js and faceForm.js. The rowForm is a stand-in. contact.search and contact.get answer as the contact family's own `status` does: `{ status, text, body: { rows, ... } }`. Its rows are a seat on A (claimed), one on O (owned), and B, which is only listed. A star is a row's `mine`, the field faceForm reads (faceForm.js:33).
+nodeInfo.js runs on a bare window, with the real joinForm.js and faceForm.js. The rowForm is a stand-in. contact.search and contact.get answer as the contact branch's own `status` does: `{ status, text, body: { rows, ... } }`. Its rows are a seat on A (claimed), one on O (owned), and B, which is only listed. A star is a row's `mine`, the field faceForm reads (faceForm.js:33).
 
 ### Requirements
 

@@ -6,12 +6,12 @@
 // stub that keeps what was attached, and the node is a stub that answers spirit.setName (goal/G49.23 Part 2: the node branch's verbs
 // and reads are the spirit branch's, spirit/script.js, its reads at its client).
 
+const LOADER = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 // What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/element/changeMyLabel/script.js';
@@ -64,7 +64,7 @@ function world(answer) {
         if (c && typeof c.appendChild === 'function') c.appendChild(f.root);
         w.forms.push(f); return f;
       } },
-      // A family's cache (goal/G41.28): a branch's api.js brings its companion data.js, as the real api.js does
+      // A branch's cache (goal/G41.28): a branch's api.js brings its companion data.js, as the real api.js does
       // (goal/G47.1: "every api.js requires it's companion data.js"); the stand-in runs that data.js on this window over
       // the real data set. A data.js asked for directly is only recorded.
       requireScript: function (p) {
@@ -103,7 +103,6 @@ function world(answer) {
   win.spirit.requireScript('spirit/client/script.js');
   win.spirit.nodeFacts = { key: 'KEY+LABEL/NODE==' };
   // goal/G49.23: the store at its path, spirit.client.
-  win.spirit.client.homeNode(win.spirit.nodeFacts.key);
   if (fs.existsSync(FILE)) pageRequire(SUBJECT);
   // WHAT IT NEEDS, IT GETS ITSELF (goal/G43.24): no api is handed. The page's spirit object stands in: its escapeHtml, its
   // outcome as spirit.js has it, and the spirit branch's setName, which records every call and answers as the node would
@@ -208,7 +207,7 @@ test.run('after Save it says saved', 0.2, function () {
   return (/saved/.test(said.textContent)) ? true : false;
 }, test.limit.quick);
 test.run('it requires spirit/script.js and no data.js, and the name the node stored is kept in the spirit branch\'s card', 0.2, function () {
-  // what it changes, it listens for: the node card in the node family's cache (goal/G41.28)
+  // what it changes, it listens for: the node card in the node branch's cache (goal/G41.28)
   // goal/G49.23: the card read from the spirit branch the element requires (its client), never from the store by a short name.
   N = w.nodeApi.client;
   return (w.required.indexOf('spirit/script.js') !== -1 && !w.required.some(function (p) { return /data\.js$/.test(p); }) && !!N && !!N.card.get() && N.card.get().name === 'Bob') ? true : false;

@@ -4,8 +4,8 @@
 // The tests of spirit/element/nodeInfo/script.js, and of no other module (spec: ./script.md; goal/G43.24, requirement 6; Q2,
 // Andy: "nodeInfo is fine."). The browser file runs in node on a BARE window (rule/26): each part is put on the page only
 // once nodeInfo requires it, a stand-in that keeps what it was handed (the two field elements, the two relay forms, the
-// rowForm, panel.js and rotateKey, each tested in its own file). The page's data set and the node family's cache manager
-// are the real ones. The node is the spirit object's node and relay families, stubs that record every call and answer as
+// rowForm, panel.js and rotateKey, each tested in its own file). The page's data set and the node branch's cache manager
+// are the real ones. The node is the spirit object's node and relay branches, stubs that record every call and answer as
 // the node would. The rotate key dialog opening over Info on a real page is judged in its rotate part, rotatePart below (once nodeInfo-rotate.js); Info's two relay forms with the real
 // joinForm.js and faceForm.js in formsPart, and all of Info in one element in partsPart.
 
@@ -148,7 +148,6 @@ function world(o) {
       const a = opt.card ? opt.card() : { status: 200, body: CARD };
       return a.status === 200 ? Promise.resolve(a.body) : Promise.reject({ status: a.status, body: a.body }); } },
     'client', { get: function () { return S.client; } });
-  S.client.homeNode(S.nodeFacts.key);
   S.contact = contactOver(function () {
     if (opt.relaysHeld) return opt.relaysHeld;
     if (opt.relaysRefused) return Promise.reject({ status: 503, body: { ok: false, error: 'no relay answered' } });
@@ -160,7 +159,7 @@ function world(o) {
   S.requireScript = function (p) {
     w.required.push(String(p));
     if (opt.refuse && opt.refuse.indexOf(p) !== -1) return Promise.reject(new Error('not-found ' + p));
-    // A family's cache (goal/G41.28): a branch's interface brings its data.js, as the real api.js does; it runs once on
+    // A branch's cache (goal/G41.28): a branch's interface brings its data.js, as the real api.js does; it runs once on
     // this window over the real data set, from its path.
     const fam = /^spirit\/([^/]+)\/api\.js$/.exec(String(p));
     // goal/G49.23: a branch's data stands at the branch's path (spirit.<name>.data), never on the store by a short name.
@@ -230,8 +229,8 @@ test.run('it uses neither spirit.shell.activateApp nor a dialog of the old shell
   return (!/\bactivateApp\b|\bspirit\.shell\b|\bcallDialog\b/.test(CODE)) ? true : false;
 }, test.limit.quick);
 test.run('it asks through the spirit object\'s branches, never through an api, an api verb or peerPost', 0.2, function () {
-  // Andy: "every fucking element gets the interfaces it needs": the spirit object's families, no api handed.
-  // A branch asked by its path (spirit/script.js) is the spirit object's family, no api object.
+  // Andy: "every fucking element gets the interfaces it needs": the spirit object's branches, no api handed.
+  // A branch asked by its path (spirit/script.js) is the spirit object's branch, no api object.
   return (!/\bapi\s*\.(?!js\b)|\.verb\s*\(|\bpeerPost\b/.test(CODE)) ? true : false;
 }, test.limit.quick);
 test.run('nothing in it ticks, because it sets no timer', 0.2, function () {
@@ -291,7 +290,7 @@ test.run('each field is made with its container alone, handed no api, and gets w
   return (w.made.every(function (m) { return m.args === 1 && m.opts === undefined; })) ? true : false;
 }, test.limit.quick);
 test.run('it asks the spirit branch\'s card once, with an empty object', 0.2, function () {
-  // the card: spirit.card, kept in the node family's cache (goal/G41.28; goal/G49.23 Part 2: node.card is spirit.card)
+  // the card: spirit.card, kept in the node branch's cache (goal/G41.28; goal/G49.23 Part 2: node.card is spirit.card)
   card = w.calls.filter(function (c) { return c.name === 'spirit.card'; });
   return (card.length === 1 && JSON.stringify(card[0].args) === '{}') ? true : false;
 }, test.limit.quick);
@@ -481,7 +480,7 @@ function formsPart() {
   // INFO'S TWO RELAY FORMS (goal/G43.27, requirements 9 and 10; spec: ./script.md, its forms section). Andy: "setting a star on a relay is
   // what makes the face-form appear in \"info\", the email form must always show in \"info\"". nodeInfo.js runs in node on a
   // bare window with the REAL joinForm.js and faceForm.js (what each shows is theirs to decide), the rowForm a stand-in. The
-  // node is the spirit object's node and relay families, stubs answering relay.status' rows as the node would. No node, no port.
+  // node is the spirit object's node and relay branches, stubs answering relay.status' rows as the node would. No node, no port.
 
   const fs = require('fs');
   const path = require('path');
@@ -561,7 +560,6 @@ function formsPart() {
     S.nodeFacts = { key: 'NODEKEY+INFO==' };
     // goal/G49.23, box v22 Part 2: the spirit branch, spirit/script.js, answering spirit.card, its client on it.
     const spiritBranch = Object.defineProperty({ card: function () { return Promise.resolve(CARD); } }, 'client', { get: function () { return S.client; } });
-    S.client.homeNode(S.nodeFacts.key);
     // The relays from the contact branch, contact.search and contact.get (goal/G49.11), over these rows.
     S.contact = contactOver(function () { return answered(relayRows.slice()); }, function () {});
     S.readyPromise = Promise.resolve(S);
