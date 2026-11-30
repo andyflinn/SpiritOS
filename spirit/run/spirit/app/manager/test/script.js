@@ -43,14 +43,14 @@ const idOf = function (n) { return 'spirit.app.' + n; };
 const identityIn = function (dir, name) { try { return JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')); } catch (e) { /* the old format */ } try { return JSON.parse(fs.readFileSync(path.join(dir, name + '.json'), 'utf8')).identity || null; } catch (e) { return null; } };
 const intrinsicApp = function (id) { const dir = SPIRIT.slashedPath(id).split('/'); const own = identityIn(path.join(W.node.root, 'spirit', 'run', ...dir), dir[dir.length - 1]); return !!own && own.intrinsic === true; };
 
-test.run('spirit/app/manager/script.js is there, the branch\'s core module', 0.2, function () { return fs.existsSync(FILE) || false; }, test.limit.quick);
+test.run("spirit/app/manager/script.js is there, the branch's core module", 0.2, function () { return fs.existsSync(FILE) || false; }, test.limit.quick);
 test.run('spirit/app/script.js is there, as in every core branch', 0.2, function () { return fs.existsSync(path.join(FOLDER, 'script.js')) || false; }, test.limit.quick);
 test.run('spirit/app/AGENTS.md is there, as in every core branch', 0.2, function () { return fs.existsSync(path.join(FOLDER, 'AGENTS.md')) || false; }, test.limit.quick);
 test.run('spirit/app/client/script.js is there, as in every core branch', 0.2, function () { return fs.existsSync(path.join(FOLDER, 'client', 'script.js')) || false; }, test.limit.quick);
 test.run('spirit/app/search.json is there, as in every core branch', 0.2, function () { return fs.existsSync(path.join(FOLDER, 'search.json')) || false; }, test.limit.quick);
 
 // THE ONE VERB (Andy, box: "the first verb of the app api is app.search", "no filters, just a search string").
-test.run('search, active, icon and label are the branch\'s verbs, and app.shell is gone', 0.2, function () {
+test.run("search, active, icon and label are the branch's verbs, and app.shell is gone", 0.2, function () {
   let api = null;
   // The branch's interface is spirit/app/script.js since goal/G49.20.
   try { api = require(path.join(FOLDER, 'script.js')); } catch (e) { api = null; }
@@ -98,13 +98,13 @@ test.after(function () {
 
 // IT GIVES THE NODE ITS API (Andy, box: "sit nicely beside all other families").
 const inTree = function (name) { const b = (W.tree && W.tree.body) || {}; return !!(b[name] || (b.api && b.api[name]) || (b.families && b.families[name])); };
-test.run('the node\'s api names jobs, so this question can answer', 0.2, async function () {
+test.run("the node's api names jobs, so this question can answer", 0.2, async function () {
   if (noNode()) return false;
   W.tree = await ask(W.node.base, 'api', {});
   // The job branch by its path since goal/G49.19, spirit.job.
   return inTree('spirit.job') || false;
 }, test.limit.quick);
-test.run('the node\'s api names the app branch beside the others', 0.2, function () {
+test.run("the node's api names the app branch beside the others", 0.2, function () {
   if (!W.tree) return false;
   // The app branch by its path since goal/G49.20, as spirit.job and spirit.fs.
   return inTree('spirit.app') || false;
@@ -124,7 +124,7 @@ test.run('each row is a key and a label', 0.2, function () {
 test.run('an empty search finds the text editor by its label', 0.2, function () {
   return (!!label && holds(W.items, label)) || false;
 }, test.limit.quick);
-test.run('the text editor\'s row carries its icon', 0.2, function () {
+test.run("the text editor's row carries its icon", 0.2, function () {
   return (!!icon && holds(W.items, icon)) || false;
 }, test.limit.quick);
 test.run('searching its label finds it', 0.2, async function () {
@@ -145,10 +145,10 @@ test.run('a filter is refused at the door: there are none', 0.2, async function 
 
 // ONLY A FOLDER WITH ITS OWN <name>/<name>.json IS A PLUGIN (Andy, G43.1 box: "the new \"default\" pattern in that module
 // is: /<name>/<name>.json"), and it comes from the disk, not from a list naming server.
-// The plugins are exactly the folders of spirit/app/ holding their own <name>.json, read from the disk here too, as apps move
-// in one by one (goal/G43.13, G43.14); appSelector and test are not taken for apps.
+// The plugins are exactly the folders of spirit/app/ the app rule takes, read from the disk here too (goal/G43.13, G43.14);
+// appSelector and test are not taken for apps.
 // WHAT IS AN APP IS THE SYSTEM'S RULE (goal/G49.20, box v31; Andy: "STOP THIS FUCKING LIST SHIT"): every folder of the scratch
-// tree that spirit.isAppPath takes for an app, old format or new, wherever it stands (goal/G49.19: "every folder
+// tree that spirit.isAppPath takes for an app, wherever it stands (goal/G49.19: "every folder
 // the fs cache flags app, anywhere"), vendored folders and the state left out as the fs cache leaves them. None found is red.
 function appsOnDisc(run) {
   const filter = { app: SPIRIT.isAppPath };
@@ -171,25 +171,42 @@ test.run('the plugins are the folders the app rule takes: appSelector and test a
   const keys = (W.items || []).map(function (i) { return i.key; }).sort().join();
   return (keys === onDisc && keys.split(',').indexOf(idOf('appSelector')) === -1 && keys.split(',').indexOf(idOf('test')) === -1) || false;
 }, test.limit.quick);
+// A new-format app planted on the scratch node: its manifest.json and its face.
+function plantApp(name, label) {
+  const dir = scratchApp(name);
+  fs.mkdirSync(path.join(dir, 'element'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧩', label: label, intrinsic: false }));
+  fs.writeFileSync(path.join(dir, 'element', 'script.js'), "'use strict';\nmodule.exports = { create: function () { return {}; } };\n");
+  return dir;
+}
 // goal/G43.6; Andy, box: "spirit.app also holds the family's verb, search, so no app may take the name of a verb."
-test.run('a folder named after the branch\'s verb is no app', 0.2, async function () {
+test.run("a folder named after the branch's verb is no app", 0.2, async function () {
   if (noNode()) return false;
-  const verbNamed = scratchApp('search');
-  fs.mkdirSync(verbNamed, { recursive: true });
-  fs.writeFileSync(path.join(verbNamed, 'search.json'), JSON.stringify({ identity: { icon: '🧩', label: 'Verb Named Label' } }));
+  const verbNamed = plantApp('search', 'Verb Named Label');
   const stands = await until(function () { return ask(W.node.base, 'spirit.app.search', {}).then(function (r) { return holds(rows(r), 'Verb Named Label'); }); }, 2500);
   fs.rmSync(verbNamed, { recursive: true, force: true });
   return !stands || false;
 }, test.limit.slow, { why: 'it plants a folder and waits for the app list' });
-test.run('a second folder with its own .json is found: the list follows the tree', 0.2, async function () {
+test.run('a second folder with its manifest.json and a face is found: the list follows the tree', 0.2, async function () {
   if (noNode()) return false;
-  const plugin = scratchApp('zzplugin');
-  fs.mkdirSync(plugin, { recursive: true });
-  fs.writeFileSync(path.join(plugin, 'zzplugin.json'), JSON.stringify({ identity: { icon: '🧩', label: 'Zz Plugin Label' } }));
+  plantApp('zzplugin', 'Zz Plugin Label');
   const seen = await until(function () { return ask(W.node.base, 'spirit.app.search', {}).then(function (r) { return holds(rows(r), 'Zz Plugin Label'); }); }, 5000);
   return seen || false;
 }, test.limit.slow, { why: 'it plants a folder and waits for the app list' });
-test.run('a folder without its own .json is not one', 0.2, async function () {
+// NO OLD FORMAT (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support"): a folder holding its own
+// <name>.json, identity and all, beside <name>.js, is no app, and the list leaves it out.
+test.run('a folder of the old format, its own <name>.json beside <name>.js, is no app: the list leaves it out', 0.2, async function () {
+  if (noNode()) return false;
+  const old = scratchApp('zzoldapp');
+  fs.mkdirSync(old, { recursive: true });
+  fs.writeFileSync(path.join(old, 'zzoldapp.json'), JSON.stringify({ identity: { icon: '🧩', label: 'Zz Old Label', intrinsic: false }, shell: { mount: true }, node: { mount: false } }));
+  fs.writeFileSync(path.join(old, 'zzoldapp.js'), "'use strict';\n");
+  fs.writeFileSync(path.join(old, 'element.js'), "'use strict';\n");
+  const stands = await until(function () { return ask(W.node.base, 'spirit.app.search', {}).then(function (r) { return holds(rows(r), 'Zz Old Label'); }); }, 2500);
+  fs.rmSync(old, { recursive: true, force: true });
+  return !stands || false;
+}, test.limit.slow, { why: 'it plants a folder and waits for the app list' });
+test.run('a folder with no manifest is not one', 0.2, async function () {
   if (noNode()) return false;
   fs.mkdirSync(scratchApp('zzbare'), { recursive: true });
   const bare = await ask(W.node.base, 'spirit.app.search', { q: 'zzbare' });
@@ -224,11 +241,11 @@ test.run('a new app with a manifest.json, a face and an app server is found, its
   const r = NEW_ROWS.zznewapp;
   return (!!r && r.label === 'Zz New App' && r.icon === '🧪' && r.intrinsic === false) || false;
 }, test.limit.slow, { why: 'it plants two new apps and waits for the app list' });
-test.run('the new app\'s row says its face and its server by its folders: shellMount true, nodeMount true, cgi false, no run or runOnly', 0.2, function () {
+test.run("the new app's row says its face and its server by its folders: shellMount true, nodeMount true, cgi false, no run or runOnly", 0.2, function () {
   const r = NEW_ROWS.zznewapp;
   return (!!r && r.shellMount === true && r.nodeMount === true && r.cgi === false && !('runOnly' in r) && !('run' in r)) || false;
 }, test.limit.quick);
-test.run('the new app\'s row says remote false, as its manifest does', 0.2, function () {
+test.run("the new app's row says remote false, as its manifest does", 0.2, function () {
   const r = NEW_ROWS.zznewapp;
   return (!!r && r.nodeRemote === false) || false;
 }, test.limit.quick);
@@ -236,7 +253,7 @@ test.run('a new cgi app is found, its row cgi true with no run or runOnly, no fa
   const r = NEW_ROWS.zznewrun;
   return (!!r && r.label === 'Zz New Run' && r.icon === '🏃' && r.cgi === true && !('runOnly' in r) && !('run' in r) && r.shellMount === false && r.nodeMount === false) || false;
 }, test.limit.quick);
-test.run('a new app\'s manifest giving no remote leaves its row\'s remote true', 0.2, function () {
+test.run("a new app's manifest giving no remote leaves its row's remote true", 0.2, function () {
   const r = NEW_ROWS.zznewrun;
   return (!!r && r.nodeRemote === true) || false;
 }, test.limit.quick);
@@ -295,7 +312,7 @@ test.run('neither is active before a press', 0.2, function () {
   if (noNode()) return false;
   return (activeIn('agent') !== true && activeIn('text') !== true) || false;
 }, test.limit.quick);
-test.run('no row but an intrinsic app\'s says active before a press', 0.2, async function () {
+test.run("no row but an intrinsic app's says active before a press", 0.2, async function () {
   if (noNode()) return false;
   const before = rows(await ask(W.node.base, 'spirit.app.search', {})) || [];
   const lit = before.filter(function (i) { return (parsed(i.label) || {}).active === true && !intrinsicApp(i.key); }).map(function (i) { return i.key; });
@@ -312,7 +329,7 @@ test.run('active true lands in spirit/state/app/agent/node.json', 0.2, async fun
 // identity. The agent is of the new format since goal/G49.30.
 const ownFile = function (name) { return fs.existsSync(scratchApp(name, 'manifest.json')) ? scratchApp(name, 'manifest.json') : scratchApp(name, name + '.json'); };
 const identityOf = function (name) { const j = JSON.parse(fs.readFileSync(ownFile(name), 'utf8')); return /manifest\.json$/.test(ownFile(name)) ? j : j.identity; };
-test.run('the first activate copies label and icon from the app\'s own file, its manifest.json, and no shell', 0.2, function () {
+test.run("the first activate copies label and icon from the app's own file, its manifest.json, and no shell", 0.2, function () {
   if (noNode()) return false;
   const firstState = W.firstState = stateRead('agent');
   const own = identityOf('agent');
@@ -340,7 +357,7 @@ test.run('active false lands in node.json too', 0.2, async function () {
 // ── intrinsic (goal/G43.14) ──
 // The box: "intrinsic true: the app is always active", "app.active does not switch it off".
 const rowFor = async function (k) { const got = rows(await ask(W.node.base, 'spirit.app.search', { q: '' })) || []; const r = got.filter(function (i) { return i.key === k; })[0]; return r ? parsed(r.label) : null; };
-test.run('contact\'s manifest.json says intrinsic true', 0.2, function () {
+test.run("contact's manifest.json says intrinsic true", 0.2, function () {
   if (noNode()) return false;
   return intrinsicApp(idOf('contact')) || false;
 }, test.limit.quick);
@@ -354,7 +371,7 @@ test.run('its row says active with no press, and nothing was written for it', 0.
 test.run('its row carries intrinsic true', 0.2, function () {
   return (!!W.c0 && W.c0.intrinsic === true) || false;
 }, test.limit.quick);
-test.run('the Agent\'s row carries intrinsic false', 0.2, async function () {
+test.run("the Agent's row carries intrinsic false", 0.2, async function () {
   if (noNode()) return false;
   const a0 = await rowFor(idOf('agent'));
   return (!!a0 && a0.intrinsic === false) || false;
@@ -459,7 +476,7 @@ test.run('app.label keeps what else node.json holds', 0.2, function () {
   if (noNode()) return false;
   return stateRead('agent').active === true || false;
 }, test.limit.quick);
-test.run('node.json overrides the app\'s own file: a search answers the new label', 0.2, async function () {
+test.run("node.json overrides the app's own file: a search answers the new label", 0.2, async function () {
   if (noNode()) return false;
   return holds(rows(await ask(W.node.base, 'spirit.app.search', { q: 'Renamed Here' })), 'Renamed Here') || false;
 }, test.limit.quick);
@@ -475,7 +492,7 @@ test.run('app.icon writes node.json', 0.2, async function () {
 test.run('the app branch has no verb shell', 0.2, function () {
   return !V.shell || false;
 }, test.limit.quick);
-test.run('neither app.label nor app.icon writes the app\'s own file, its manifest.json', 0.2, function () {
+test.run("neither app.label nor app.icon writes the app's own file, its manifest.json", 0.2, function () {
   if (W.sidecarBefore === undefined) return false;
   return fs.readFileSync(ownFile('agent'), 'utf8') === W.sidecarBefore || false;
 }, test.limit.quick);
@@ -546,14 +563,14 @@ test.run('each shell-only app holds its manifest.json, its identity of before an
     return !!j && JSON.stringify(Object.keys(j).sort()) === JSON.stringify(Object.keys(want).sort()) && Object.keys(want).every(function (k) { return j[k] === want[k]; });
   }) || false;
 }, test.limit.quick);
-test.run('each shell-only app\'s manifest.json is valid by spirit/type/object/manifest/script.js', 0.4, function () {
+test.run("each shell-only app's manifest.json is valid by spirit/type/object/manifest/script.js", 0.4, function () {
   const M = SPIRIT.requireScript('spirit/type/object/manifest/script.js');
   return SO.every(function (n) { const j = jsonAt(appFile(n, 'manifest.json')); try { return !!j && M.isValid(j) === true; } catch (e) { return false; } }) || false;
 }, test.limit.quick);
 test.run('no shell-only app holds its <app>.json or its element.js any more', 0.4, function () {
   return SO.every(function (n) { return !isThere(appFile(n, n + '.json')) && !isThere(appFile(n, 'element.js')); }) || false;
 }, test.limit.quick);
-test.run('each shell-only app\'s face is its element/script.js, an element with a create', 0.4, function () {
+test.run("each shell-only app's face is its element/script.js, an element with a create", 0.4, function () {
   return SO.every(function (n) {
     let c = ''; try { c = fs.readFileSync(appFile(n, 'element/script.js'), 'utf8'); } catch (e) { return false; }
     return /\bmodule\.exports\s*=/.test(c) && /\bcreate\b/.test(c);
@@ -564,13 +581,13 @@ test.run('spirit.isAppPath takes each shell-only app for an app of the new forma
   const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
   return SO.every(function (n) { const d = 'spirit/app/' + n; return SPIRIT.isAppPath(d, has, read) === true && !has(d + '/' + n + '.json') && SPIRIT.isBranchPath(d, has) !== true; }) || false;
 }, test.limit.quick);
-test.run('each shell-only app\'s test moved with its script: element/test/script.js and script.md, and no test/element.js or .md left', 0.4, function () {
+test.run("each shell-only app's test moved with its script: element/test/script.js and script.md, and no test/element.js or .md left", 0.4, function () {
   return SO.every(function (n) {
     return isThere(appFile(n, 'element/test/script.js')) && isThere(appFile(n, 'element/test/script.md')) && !isThere(appFile(n, 'test/element.js')) && !isThere(appFile(n, 'test/element.md'));
   }) || false;
 }, test.limit.quick);
 // A production file, not a test: a test may name an old path to judge it is gone, as this one does.
-test.run('no production file of the tree names a shell-only app\'s old element.js or <app>.json', 0.4, function () {
+test.run("no production file of the tree names a shell-only app's old element.js or <app>.json", 0.4, function () {
   const own = path.relative(RUN, __filename).split(path.sep).join('/');
   let files = [];
   try { files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
@@ -616,7 +633,7 @@ test.run('each one-shot is a cgi app and a branch: cgi/script.js, script.js and 
     return has(p.cgi) && has(p.script) && has(p.client) && !has(p.server) && !has(p.face) && SPIRIT.isAppPath(d, has, read) === true && SPIRIT.isBranchPath(d, has) === true;
   }) || false;
 }, test.limit.quick);
-test.run('each one-shot\'s script.js declares the one verb run, taking nothing', 0.4, function () {
+test.run("each one-shot's script.js declares the one verb run, taking nothing", 0.4, function () {
   return C3.every(function (n) {
     let m = null; try { m = require(appFile(n, 'script.js')); } catch (e) { return false; }
     return !!m && !!m.verbs && JSON.stringify(Object.keys(m.verbs)) === '["run"]' && JSON.stringify(m.verbs.run) === '{}';
@@ -629,19 +646,19 @@ test.run('each one-shot has its run.json, describing run, taking nothing, and it
     return !!j && typeof j.description === 'string' && !!j.description && JSON.stringify(j.request || {}) === '{}' && a.trim().length > 0;
   }) || false;
 }, test.limit.quick);
-test.run('each one-shot\'s client/script.js keeps nothing: a family with no reads', 0.4, function () {
+test.run("each one-shot's client/script.js keeps nothing: a family with no reads", 0.4, function () {
   return C3.every(function (n) {
     const c = codeOf('spirit/app/' + n + '/client/script.js');
     return c !== null && /makeFamily\(\s*'spirit\.app\.\w+'\s*,\s*function\s*\(\)\s*\{\s*return\s*\{\s*\}\s*;?\s*\}\s*\)/.test(c);
   }) || false;
 }, test.limit.quick);
-test.run('pullOrigin\'s and pushOrigin\'s work stands in engine/script.js, exporting pullOrigin and pushOrigin', 0.4, function () {
+test.run("pullOrigin's and pushOrigin's work stands in engine/script.js, exporting pullOrigin and pushOrigin", 0.4, function () {
   let pull = null, push = null;
   try { pull = require(appFile('pullOrigin', 'engine/script.js')); } catch (e) { pull = null; }
   try { push = require(appFile('pushOrigin', 'engine/script.js')); } catch (e) { push = null; }
   return (!!pull && typeof pull.pullOrigin === 'function' && !!push && typeof push.pushOrigin === 'function') || false;
 }, test.limit.quick);
-test.run('the push stands in spirit/git/push/script.js, and pushOrigin\'s engine and publishData\'s cgi script call it', 0.4, function () {
+test.run("the push stands in spirit/git/push/script.js, and pushOrigin's engine and publishData's cgi script call it", 0.4, function () {
   const a = codeOf('spirit/app/pushOrigin/engine/script.js') || '';
   const b = codeOf('spirit/app/publishData/cgi/script.js') || '';
   return (isThere(path.join(RUN, 'spirit', 'git', 'push', 'script.js')) && a.indexOf('spirit/git/push/script.js') !== -1 && b.indexOf('spirit/git/push/script.js') !== -1) || false;
@@ -654,11 +671,11 @@ test.run('no app requires another: no production file outside pushOrigin names s
     return c.indexOf('spirit/app/pushOrigin/') === -1;
   }) || false;
 }, test.limit.slow, { why: 'it reads every script of the tree' });
-test.run('publishData\'s work is its cgi/script.js, its agentReadme and measure each <script>/script.js', 0.4, function () {
+test.run("publishData's work is its cgi/script.js, its agentReadme and measure each <script>/script.js", 0.4, function () {
   return (isThere(appFile('publishData', 'cgi/script.js')) && isThere(appFile('publishData', 'agentReadme/script.js')) && isThere(appFile('publishData', 'measure/script.js')) &&
     !isThere(appFile('publishData', 'agentReadme.js')) && !isThere(appFile('publishData', 'measure.js'))) || false;
 }, test.limit.quick);
-test.run('the one-shots\' tests moved with their scripts, and none is left under the old names', 0.4, function () {
+test.run("the one-shots' tests moved with their scripts, and none is left under the old names", 0.4, function () {
   const moved = [['pullOrigin', 'engine'], ['pushOrigin', 'engine'], ['publishData', 'cgi'], ['publishData', 'agentReadme'], ['publishData', 'measure']];
   const gone = [['pullOrigin', 'pullOrigin'], ['pushOrigin', 'pushOrigin'], ['publishData', 'publishData'], ['publishData', 'agentReadme'], ['publishData', 'measure']];
   return (moved.every(function (m) { return isThere(appFile(m[0], m[1] + '/test/script.js')) && isThere(appFile(m[0], m[1] + '/test/script.md')); }) &&
