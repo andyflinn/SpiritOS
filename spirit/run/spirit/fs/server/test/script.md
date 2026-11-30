@@ -7,14 +7,14 @@ required by the node"*). `start(rootDir, jobs)` answers its job.
 ## Where it lives
 
 - spirit/fs/server/script.js is there and answers start; job/script.js names no chokidar, no folderFlags and no
-  startFsWatcherJob; the node requires it by its path; it requires the api and live flag conditions by theirs,
-  spirit/fs/filter/api/ and live/script.js, and takes the branch and app marks from spirit.isBranchPath and spirit.isAppPath; nothing is left in spirit/job/chokidar/ or spirit/job/readdirp/.
+  startFsWatcherJob; the node requires it by its path; it requires the live flag condition by its,
+  spirit/fs/filter/live/script.js, and no api condition (goal/G49.38), and takes the branch and app marks from spirit.isBranchPath and spirit.isAppPath; nothing is left in spirit/job/chokidar/ or spirit/job/readdirp/.
 
 ## The flags on a folder's row
 
-On a scratch folder inside spirit/run, the watcher's rows, read from the fs dataset: a folder holding api.js and data.js
-carries api, not branch; one holding script.js and client/script.js carries branch, not api; one holding script.js alone
-carries neither; an app folder (<name>/<name>.json) carries app and is not live without a node.json; its
+On a scratch folder inside spirit/run, the watcher's rows, read from the fs dataset: a folder holding api.js and data.js,
+the old branch shape, carries neither api nor branch (goal/G49.38); one holding script.js and client/script.js carries branch, not api; one holding script.js alone
+carries neither; an app folder (its manifest.json and a face) carries app and is not live without a node.json; its
 spirit/state/<name>/node.json written active true makes it live, changed to active false not live again.
 
 ## No run://node_modules/: chokidar and readdirp in spirit/fs/
@@ -33,10 +33,13 @@ The tree is read as it is. The watcher runs in a child process on a scratch fold
 - **The file watcher works as before:** the node's fs-watcher job hears a file made in its folder as a createFile.
 - **The core flag is kept on the file list** (goal/G47.1; Andy: *"stick that flag on the fucking file list, then you have to
   check each file once with isCore()"*): the fs-watcher job on the run folder, its tree asked twice, reads no app's
-  <name>.json from disc; spirit/script.js comes with core, the `<name>.js` of an app whose json says intrinsic false
-  (the first found in the checkout, none named) without, that json itself with. The flag follows an app's json: on a lab node reset to the files under test (goal/G47.3), a planted app
-  zzKept whose json says intrinsic false has zzKept.js without core; the json changed to intrinsic true, zzKept.js comes
+  manifest from disc; spirit/script.js comes with core, the face of an app whose manifest says intrinsic false
+  (the first found in the checkout, none named) without. The flag follows an app's manifest: on a lab node reset to the files under test (goal/G47.3), a planted app
+  zzKept whose manifest says intrinsic false has its face without core; the manifest changed to intrinsic true, its face comes
   with core; changed back, without again.
+- **No old format, no old branch shape** (goal/G49.38): on the run folder's scratch copy, a folder of the old app format
+  (`<name>.json`, `<name>.js`, `api.js`, `data.js`, `element.js`) is marked no app, one of the old branch shape (`api.js`, `data.js`,
+  no `script.js`) neither api nor branch, and no folder of the tree is marked api.
 - **No file names spirit/run/node_modules.** That covers the .gitignore exception and the two installers.
 
 deskClient's use of the library is the chokidar part of `spirit/app/deskClient/server/test/server.md`; fileSystem.js's one list of vendored folders is the vendoredFolders part of `./fileSystem.md`.

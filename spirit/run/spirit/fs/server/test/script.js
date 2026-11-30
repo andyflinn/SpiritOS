@@ -34,9 +34,11 @@ test.run('the server requires the watcher by its path, spirit/fs/server/script.j
   return codeOf('spirit/server/script.js').indexOf("spirit.requireScript('spirit/fs/server/script.js')") !== -1 || false;
 }, test.limit.quick);
 // A branch's and an app's mark are the spirit object's (goal/G49.27; Andy: "all exeptions are kept to one sincle script").
-test.run('the watcher requires the api and live flag conditions by their paths, spirit/fs/filter/api/ and live/script.js, and takes the branch and app marks from spirit.isBranchPath and spirit.isAppPath', 0.2, function () {
+// The old branch shape's api mark went with goal/G49.38 (Andy: "removing ALL legacy app AND branch support"): its condition,
+// spirit/fs/filter/api, is gone, and the watcher requires the live condition alone.
+test.run('the watcher requires the live flag condition by its path, spirit/fs/filter/live/script.js, and no api condition, and takes the branch and app marks from spirit.isBranchPath and spirit.isAppPath', 0.2, function () {
   const c = codeOf('spirit/fs/server/script.js');
-  return (['api', 'live'].every(function (n) { return c.indexOf("requireScript('spirit/fs/filter/" + n + "/script.js')") !== -1; }) && c.indexOf('spirit.isBranchPath') !== -1 && c.indexOf('spirit.isAppPath') !== -1) || false;
+  return (c.indexOf("requireScript('spirit/fs/filter/live/script.js')") !== -1 && c.indexOf('spirit/fs/filter/api') === -1 && !fs.existsSync(path.join(RUN, 'spirit', 'fs', 'filter', 'api')) && c.indexOf('spirit.isBranchPath') !== -1 && c.indexOf('spirit.isAppPath') !== -1) || false;
 }, test.limit.quick);
 test.run('nothing is left in spirit/job/chokidar/ or spirit/job/readdirp/', 0.2, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit', 'job', 'chokidar')) && !fs.existsSync(path.join(RUN, 'spirit', 'job', 'readdirp'))) || false;
@@ -214,9 +216,9 @@ let treeSent = null;
 const NOT_INTRINSIC = (function () {
   const apps = path.join(RUN, 'spirit', 'app');
   const name = fs.readdirSync(apps).filter(function (a) {
-    try { const m = JSON.parse(fs.readFileSync(path.join(apps, a, a + '.json'), 'utf8')); return !!(m.identity && m.identity.intrinsic === false) && fs.existsSync(path.join(apps, a, a + '.js')); } catch (e) { return false; }
+    try { const m = JSON.parse(fs.readFileSync(path.join(apps, a, 'manifest.json'), 'utf8')); return m.intrinsic === false && fs.existsSync(path.join(apps, a, 'element', 'script.js')); } catch (e) { return false; }
   })[0];
-  return name ? { file: 'spirit/app/' + name + '/' + name + '.js', json: 'spirit/app/' + name + '/' + name + '.json' } : {};
+  return name ? { file: 'spirit/app/' + name + '/element/script.js', json: 'spirit/app/' + name + '/manifest.json' } : {};
 }());
 test.run('the fs-watcher job watches the run folder, the tree is asked twice, and reads of the app jsons are counted', 0.2, function () {
   // Not child(): it empties the folder it is given, and this one is the checkout's run folder, only read here.
@@ -252,43 +254,39 @@ test.run('a core file, spirit/script.js, comes with the core flag', 0.2, functio
   if (!treeSent) return false;
   return (!!treeSent.spirit && treeSent.spirit.core === true) || false;
 }, test.limit.quick);
-// coreFiles.js: an app's folder is core unless its <name>.json says intrinsic false, the json itself always core. The app is
-// found in the checkout by its json, never named (goal/G47.4).
-test.run('a file of an app whose json says intrinsic false comes without the core flag', 0.2, function () {
+// coreFiles.js: an app's folder is core unless its manifest.json says intrinsic false (goal/G49.38: the old <name>.json, always
+// core whatever it said, went). The app is found in the checkout by its manifest, never named (goal/G47.4).
+test.run('a file of an app whose manifest says intrinsic false comes without the core flag', 0.2, function () {
   if (!NOT_INTRINSIC.file) return false;
   if (!treeSent) return false;
   return (!!treeSent.noCore && treeSent.noCore.core !== true) || false;
 }, test.limit.quick);
-test.run('that app\'s own json comes with the core flag', 0.2, function () {
-  if (!treeSent) return false;
-  return (!!treeSent.ownJson && treeSent.ownJson.core === true) || false;
-}, test.limit.quick);
-// THE FLAG FOLLOWS AN APP'S <name>.json (goal/G47.1, cw's fix: "again only for an app's files when its <name>.json changes";
+// THE FLAG FOLLOWS AN APP'S MANIFEST (goal/G47.1, cw's fix: "again only for an app's files when its <name>.json changes", the manifest.json since goal/G49.38;
 // Andy: "we need a red so no fool takes your fix out again"). On a scratch copy of the tracked run folder (job.js judges
-// core files of the tree it sits in): a planted app zzKept, its json saying intrinsic false, its zzKept.js not core; the
-// json changed to intrinsic true, its zzKept.js turns core, sent as a change; changed back, it is no longer core. The
+// core files of the tree it sits in): a planted app zzKept, its manifest saying intrinsic false, its element/script.js not core; the
+// manifest changed to intrinsic true, its element/script.js turns core, sent as a change; changed back, it is no longer core. The
 // tree is never asked to read a json as it is sent.
 let flagged = null;
-test.run('a scratch tree holds an app zzKept whose json turns intrinsic true and back, and its file\'s core flag is read after each', 0.2, function () {
+test.run("a scratch tree holds an app zzKept whose manifest turns intrinsic true and back, and its face's core flag is read after each", 0.2, function () {
   const tree = LABH.scratchTree();
   const root = tree.root;
   try {
     const run = path.join(root, 'spirit', 'run');
     const app = path.join(run, 'spirit', 'app', 'zzKept');
-    fs.mkdirSync(app, { recursive: true });
-    const manifest = function (intrinsic) { return JSON.stringify({ identity: { icon: 'z', label: 'zzKept', intrinsic: intrinsic } }); };
-    fs.writeFileSync(path.join(app, 'zzKept.json'), manifest(false));
-    fs.writeFileSync(path.join(app, 'zzKept.js'), '\'use strict\';\n// zzKept\n');
+    fs.mkdirSync(path.join(app, 'element'), { recursive: true });
+    const manifest = function (intrinsic) { return JSON.stringify({ icon: 'z', label: 'zzKept', intrinsic: intrinsic }); };
+    fs.writeFileSync(path.join(app, 'manifest.json'), manifest(false));
+    fs.writeFileSync(path.join(app, 'element', 'script.js'), '\'use strict\';\n// zzKept\n');
     const src = [
       "const fs = require('fs'), path = require('path');",
       "const run = process.argv[1];",
       "const jobs = require(path.join(run, 'spirit', 'job', 'engine', 'script.js')).installJobs(1);",
       "const W = require(path.join(run, 'spirit', 'fs', 'server', 'script.js'));",
       "const job = W.start(run, jobs);",
-      "const json = path.join(run, 'spirit', 'app', 'zzKept', 'zzKept.json');",
+      "const json = path.join(run, 'spirit', 'app', 'zzKept', 'manifest.json');",
       // goal/G49.2: the row is spirit.client.fs's, through spirit/fs/dataset/script.js, which this process's watcher fills.
       "const F = require(path.join(run, 'spirit', 'fs', 'dataset', 'script.js'));",
-      "const core = function () { const c = F.file('spirit/app/zzKept/zzKept.js'); return c ? c.core === true : null; };",
+      "const core = function () { const c = F.file('spirit/app/zzKept/element/script.js'); return c ? c.core === true : null; };",
       "const wait = function (want, ms) { const end = Date.now() + ms; return new Promise(function (r) { (function tick() { const now = core(); if (now === want || Date.now() > end) return r(now); setTimeout(tick, 100); })(); }); };",
       "const out = { before: null, turned: null, back: null };",
       "setTimeout(async function () {",
@@ -307,15 +305,15 @@ test.run('a scratch tree holds an app zzKept whose json turns intrinsic true and
     return !!flagged || false;
   } finally { LABH.freeTree(tree); }
 }, test.limit.long, { why: 'it takes a lab tree and runs a watcher child' });
-test.run('zzKept.js, of an app whose json says intrinsic false, comes without the core flag', 0.2, function () {
+test.run("zzKept's face, of an app whose manifest says intrinsic false, comes without the core flag", 0.2, function () {
   if (!flagged) return false;
   return flagged.before === false || false;
 }, test.limit.quick);
-test.run('with its json changed to intrinsic true, zzKept.js comes with the core flag', 0.2, function () {
+test.run("with its manifest changed to intrinsic true, zzKept's face comes with the core flag", 0.2, function () {
   if (!flagged) return false;
   return flagged.turned === true || false;
 }, test.limit.quick);
-test.run('with its json changed back to intrinsic false, zzKept.js comes without the core flag again', 0.2, function () {
+test.run("with its manifest changed back to intrinsic false, zzKept's face comes without the core flag again", 0.2, function () {
   if (!flagged) return false;
   return flagged.back === false || false;
 }, test.limit.quick);
@@ -323,7 +321,7 @@ test.run('with its json changed back to intrinsic false, zzKept.js comes without
 
 // ── THE FLAGS ON A FOLDER'S ROW (box v16) ──
 // The watcher on a scratch folder inside spirit/run: an old-shape branch (api.js and data.js), a new-shape branch
-// (script.js and client/script.js), a folder with script.js alone, an app (<name>/<name>.json) and that app's
+// (script.js and client/script.js), a folder with script.js alone, an app (its manifest.json and a face) and that app's
 // spirit/state/app/<name>/node.json (spirit.statePath's place, goal/G49.17), its active turned true and then false. Each row is read from the fs dataset
 // (spirit/fs/dataset/script.js), which this process's watcher fills.
 let rows = null;
@@ -334,7 +332,8 @@ test.run('the watcher runs on a scratch folder holding an old branch, a new bran
   put('spirit/zzOld/api.js', '// x\n'); put('spirit/zzOld/data.js', '// x\n');
   put('spirit/zzNew/script.js', '// x\n'); put('spirit/zzNew/client/script.js', '// x\n');
   put('spirit/zzAlone/script.js', '// x\n');
-  put('spirit/app/zzApp/zzApp.json', '{}');
+  put('spirit/app/zzApp/manifest.json', JSON.stringify({ icon: 'z', label: 'Zz App', intrinsic: false }));
+  put('spirit/app/zzApp/element/script.js', "'use strict';\n");
   try {
     const src = [
       "const fs = require('fs'), path = require('path'), dir = process.argv[1];",
@@ -367,7 +366,7 @@ test.run('the watcher runs on a scratch folder holding an old branch, a new bran
     return !!rows || false;
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }, test.limit.long, { why: 'it runs a watcher child process on a scratch tree' });
-test.run('a folder holding api.js and data.js carries api, and not branch', 0.2, function () { return (!!rows && !!rows.old && rows.old.api === true && rows.old.branch === false) || false; }, test.limit.quick);
+test.run('a folder holding api.js and data.js, the old branch shape, carries neither api nor branch', 0.2, function () { return (!!rows && !!rows.old && rows.old.api === false && rows.old.branch === false) || false; }, test.limit.quick);
 test.run('a folder holding script.js and client/script.js carries branch, and not api', 0.2, function () { return (!!rows && !!rows.new && rows.new.branch === true && rows.new.api === false) || false; }, test.limit.quick);
 test.run('a folder holding script.js alone carries neither api nor branch', 0.2, function () { return (!!rows && !!rows.alone && rows.alone.branch === false && rows.alone.api === false) || false; }, test.limit.quick);
 test.run('an app folder carries app, and is not live with no node.json', 0.2, function () { return (!!rows && !!rows.app && rows.app.app === true && rows.app.live === false) || false; }, test.limit.quick);
@@ -484,6 +483,14 @@ test.run('the watcher on the run folder hands its tree as a node and as a relay'
     const run = path.join(tree.root, 'spirit', 'run');
     fs.mkdirSync(path.join(run, 'zzOutside'), { recursive: true });
     fs.writeFileSync(path.join(run, 'zzOutside', 'kept.txt'), 'x');
+    // goal/G49.38: a folder of the old app format and one of the old branch shape, each a red if marked.
+    const old = path.join(run, 'spirit', 'app', 'zzold');
+    fs.mkdirSync(old, { recursive: true });
+    fs.writeFileSync(path.join(old, 'zzold.json'), JSON.stringify({ identity: { icon: 'o', label: 'Zz Old', intrinsic: false }, shell: { mount: true }, node: { mount: true } }));
+    ['zzold.js', 'api.js', 'data.js', 'element.js'].forEach(function (n) { fs.writeFileSync(path.join(old, n), "'use strict';\n"); });
+    const ob = path.join(run, 'spirit', 'zzoldbranch');
+    fs.mkdirSync(ob, { recursive: true });
+    ['api.js', 'data.js'].forEach(function (n) { fs.writeFileSync(path.join(ob, n), "'use strict';\nmodule.exports = { verbs: {} };\n"); });
     // spirit/relay with the new branch mark, script.js and client/script.js, where it has none yet (box v16: "spirit/relay/script.js").
     ['script.js', 'client/script.js'].forEach(function (n) { const p = path.join(run, 'spirit', 'relay', n); if (!fs.existsSync(p)) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, "'use strict';\n"); } });
     AS.node = treeAs(run, false);
@@ -546,21 +553,31 @@ function readOrNull(p) { try { return fs.readFileSync(path.join(RUN, p), 'utf8')
 // Read once per folder: the relay check asks it for every path of the tree.
 const SERVER_OF = {};
 function appServer(dir) {
-  if (!(dir in SERVER_OF)) SERVER_OF[dir] = serverByFiles(dir);
+  if (!(dir in SERVER_OF)) SERVER_OF[dir] = readOrNull(dir + '/manifest.json') != null && readOrNull(dir + '/server/script.js') != null;
   return SERVER_OF[dir];
 }
-function serverByFiles(dir) {
-  const old = readOrNull(dir + '/' + dir.slice(dir.lastIndexOf('/') + 1) + '.json');
-  if (old == null) return readOrNull(dir + '/manifest.json') != null && readOrNull(dir + '/server/script.js') != null;
-  try { const m = JSON.parse(old); return !!(m && m.node && m.node.mount === true); } catch (e) { return false; }
-}
-function oneShot(dir) { return !appServer(dir) && (!!AS.node[dir + '/cgi/script.js'] || (!!AS.node[dir + '/api.js'] && !!AS.node[dir + '/data.js'])); }
+function oneShot(dir) { return !appServer(dir) && !!AS.node[dir + '/cgi/script.js']; }
 function appDirs() { return Object.keys(AS.node || {}).filter(function (p) { return AS.node[p].kind === 'folder' && AS.node[p].app; }); }
 test.run('as a relay, an app server is marked neither an app nor a branch', 0.2, function () {
   if (!AS.node || !AS.relay) return false;
   const servers = appDirs().filter(function (p) { return appServer(p); });
   if (servers.length < 3) return false;
   return servers.every(function (p) { const r = AS.relay[p]; return !r || (!r.app && !r.branch); }) || false;
+}, test.limit.quick);
+// NO OLD FORMAT, NO OLD BRANCH SHAPE (goal/G49.38; Andy: "I'm talking about removing ALL legacy app AND branch support"): a folder
+// holding <name>.json, <name>.js, api.js, data.js and element.js is no app; one holding api.js and data.js and no script.js is no branch,
+// and the files branch marks no folder by its api.js.
+test.run('a folder of the old app format is marked no app', 0.2, function () {
+  const r = AS.node && AS.node['spirit/app/zzold'];
+  return (!!r && r.kind === 'folder' && r.app === false) || false;
+}, test.limit.quick);
+test.run('a folder of the old branch shape, api.js and data.js and no script.js, is marked neither api nor branch', 0.2, function () {
+  const r = AS.node && AS.node['spirit/zzoldbranch'];
+  return (!!r && r.kind === 'folder' && r.api === false && r.branch === false) || false;
+}, test.limit.quick);
+test.run('no folder of the tree is marked api', 0.2, function () {
+  if (!AS.node) return false;
+  return Object.keys(AS.node).every(function (p) { return AS.node[p].api !== true; }) || false;
 }, test.limit.quick);
 test.run('as a relay, a cgi-style app keeps the marks the node gives it', 0.2, function () {
   if (!AS.node || !AS.relay) return false;
