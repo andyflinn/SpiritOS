@@ -101,7 +101,7 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
   test.after(function () { try { fs.rmSync(tempFolder.path(COPY_ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
   const COPY = { run: '' };
   const RUNNER = function () { return path.join(COPY.run, 'spirit', 'testicle', 'run', 'node', 'script.js'); };
-  const SCRIPTS = ['spirit/app/testicle/api.js', 'spirit/zzoldshape/api.js', 'spirit/zznewshape/script.js'];
+  const SCRIPTS = ['spirit/app/testicle/script.js', 'spirit/zzoldshape/api.js', 'spirit/zznewshape/script.js'];
   const NAMES = ['spirit.app.testicle', 'zzoldshape'];
   const ZZ_API = "'use strict';\nmodule.exports = { verbs: { ping: { word: 'spirit/type/string/word/script.js' } } };\n";
   const ZZ_DATA = "'use strict';\nmodule.exports = {};\n";

@@ -1,0 +1,223 @@
+'use strict';
+
+// spirit/run/spirit/app/testicle/client/test/script.js
+// The tests of spirit/app/testicle/client/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
+// "every production script has its own test" (goal/G47.1, box v72).
+// What a client knows of testicle's server (goal/G41.28, goal/G47.1): its three tables, script, suite and testicle, each
+// a branch under the node that served it, the rows the server publishes merged in, every suite made once from its rows,
+// and the monitor's one row. It runs as a page runs it: in a window of its own beside the real store, spirit.client
+// (spirit/client/script.js), which it writes into; the rows are handed in as the stream hands them, jobs of module
+// spirit.app.testicle. In node it is loaded by its api.js, spirit/app/testicle/script.js, the one script that requires it.
+// One test.run per test (goal/G47.2).
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const S = require(path.join(RUN, 'spirit', 'script.js'));
+const test = S.requireScript('spirit/testicle/testReport/script.js');
+// A page script run as the page's loader runs it, in a module box (goal/G49.9; goal/G49.23: it answers what the script put out).
+const PAGE_LOAD = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const FILE = path.join(__dirname, '..', 'script.js');
+const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
+
+const HOME_KEY = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
+const OTHER_KEY = 'Zz+y/XwV9876543210zyxwvutsrqponmlkjihgfedcba=';
+const TABLES = ['script', 'suite', 'testicle'];
+
+const W = {};
+let n = 0;
+// A row as the stream hands it: a job of module spirit.app.testicle whose app is testicle's publish (testicle.js).
+const job = function (app, module, from) { W.D.takeJob({ id: 'j' + (++n), module: module || 'spirit.app.testicle', data: {}, app: app }, from || HOME_KEY); };
+// The family is the app's id (goal/G49.19), its rows under <node>/spirit.app.testicle/; its reads at spirit.app.testicle.data (goal/G49.23).
+const FAMILY = 'spirit.app.testicle';
+const at = function (table, key, from) { return W.D.getPath(W.D.nodeId(from || HOME_KEY) + '/' + FAMILY + '/' + table + '/' + key); };
+const suiteRow = function (script, suite, more) { return Object.assign({ key: script + '|' + suite, script: script, suite: suite, test: false, status: 'green', deleted: false, outcome: 'green', changed: 1 }, more || {}); };
+
+test.run('in a window, beside the real store, it stands at its path, spirit.app.testicle.data', 0.2, function () {
+  const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, Date: Date, unescape: unescape, encodeURIComponent: encodeURIComponent };
+  win.window = win;
+  // A page's window: the data set knows it is on a page, so its home is the page's node, whatever node a row came from.
+  win.spirit = { isBrowser: function () { return true; } };
+  try {
+    vm.createContext(win);
+    // THE STORE AS THE PAGE'S LOADER HANDS IT BACK (goal/G49.23: no spirit.required), and handed as spirit.requireScript's
+    // answer, at once, to the data.js that asks for it.
+    W.D = PAGE_LOAD.runAsPage(SPIRIT_DATA, win);
+    PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': W.D });
+    W.D.homeNode(HOME_KEY);
+    PAGE_LOAD.runAsPage(FILE, win);
+  } catch (e) { return false; }
+  // At the data.js's path, where the page's loader places it (goal/G49.23: the store hands out no family by name).
+  const T = (((win.spirit || {}).app || {}).testicle || {}).data;
+  W.T = T && typeof T.keep === 'function' ? T : null;
+  return !!W.T || false;
+}, test.limit.quick);
+test.run('its tables are script, suite and testicle', 0.2, function () {
+  if (!W.T) return false;
+  return JSON.stringify(W.T.tables) === JSON.stringify(TABLES) || false;
+}, test.limit.quick);
+test.run('the branch of a table is the table\'s whole path, <node>/spirit.app.testicle/<table>, and the empty string for any other', 0.2, function () {
+  if (!W.T) return false;
+  const wrong = TABLES.filter(function (t) { return W.T.branch(t) !== W.D.nodeId(HOME_KEY) + '/' + FAMILY + '/' + t; });
+  return (wrong.length === 0 && W.T.branch('monitor') === '') || false;
+}, test.limit.quick);
+test.run('before the stream has said anything, the monitor\'s get answers an empty object', 0.2, function () {
+  if (!W.T || !W.T.monitor) return false;
+  return JSON.stringify(W.T.monitor.get()) === '{}' || false;
+}, test.limit.quick);
+
+// ── the translator (goal/G47.1, the UI cycle: "the server, of course, publishes changes") ──
+test.run('a script row published is kept at script/<its name>', 0.2, function () {
+  if (!W.T) return false;
+  job({ testicle: { table: 'script', row: { name: 'spirit/seal/script.js', hash: 'h1', deleted: false, changed: 5 } } });
+  const r = at('script', 'spirit/seal/script.js');
+  return (!!r && r.hash === 'h1') || false;
+}, test.limit.quick);
+test.run('a suite row is kept at suite/<its key>, or script|suite when it carries no key', 0.2, function () {
+  if (!W.T) return false;
+  job({ testicle: { table: 'suite', row: suiteRow('spirit/seal/script.js', 'spirit/seal/test/script.js') } });
+  const keyless = suiteRow('spirit/router/script.js', 'spirit/router/test/script.js'); delete keyless.key;
+  job({ testicle: { table: 'suite', row: keyless } });
+  return (!!at('suite', 'spirit/seal/script.js|spirit/seal/test/script.js') && !!at('suite', 'spirit/router/script.js|spirit/router/test/script.js')) || false;
+}, test.limit.quick);
+// The box: "The script column and the suite column show the file name only, no path".
+test.run('a test row is kept with scriptName and suiteName, the last part of each path', 0.2, function () {
+  if (!W.T) return false;
+  const key = 'spirit/seal/script.js|spirit/seal/test/script.js|it seals|1';
+  job({ testicle: { table: 'testicle', row: { key: key, id: 1, script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js', test: 'it seals', current: true, verified: true, severity: 0.2 } } });
+  const r = at('testicle', key);
+  // Since the flag-day moves (goal/G49.12) both files are named script.js, the last part of spirit/seal/script.js and of
+  // spirit/seal/test/script.js.
+  return (!!r && r.scriptName === 'script.js' && r.suiteName === 'script.js' && r.test === 'it seals') || false;
+}, test.limit.quick);
+test.run('a row published again is merged: the fields it did not carry stay', 0.2, function () {
+  if (!W.T) return false;
+  job({ testicle: { table: 'script', row: { name: 'spirit/seal/script.js', changed: 6 } } });
+  const r = at('script', 'spirit/seal/script.js');
+  return (!!r && r.hash === 'h1' && r.changed === 6) || false;
+}, test.limit.quick);
+test.run('another module\'s rows, another table\'s, and a row with no key write nothing', 0.2, function () {
+  if (!W.T) return false;
+  const before = JSON.stringify(W.D.branchAt(W.D.nodeId(HOME_KEY) + '/testicle'));
+  job({ testicle: { table: 'script', row: { name: 'spirit/x.js' } } }, 'spirit.app.desk');
+  job({ testicle: { table: 'bundle', row: { name: 'b' } } });
+  job({ testicle: { table: 'script', row: { hash: 'nameless' } } });
+  const after = JSON.stringify(W.D.branchAt(W.D.nodeId(HOME_KEY) + '/testicle'));
+  return after === before || false;
+}, test.limit.quick);
+
+// ── every suite, each once, kept from the stream (the box: "Every element of testicle's face updates itself") ──
+test.run('a suite row with its script makes the suite\'s own row, keyed |<suite>, with no script', 0.2, function () {
+  if (!W.T) return false;
+  const r = at('suite', '|spirit/seal/test/script.js');
+  return (!!r && r.script === '' && r.suite === 'spirit/seal/test/script.js' && r.key === '|spirit/seal/test/script.js') || false;
+}, test.limit.quick);
+test.run('every suite\'s row is green when all its rows are green', 0.2, function () {
+  if (!W.T) return false;
+  const r = at('suite', '|spirit/seal/test/script.js');
+  return (!!r && r.outcome === 'green' && r.status === 'green' && r.test === false) || false;
+}, test.limit.quick);
+test.run('a suite\'s own row is red, and still red, when any of its rows is red', 0.2, function () {
+  if (!W.T) return false;
+  job({ testicle: { table: 'suite', row: suiteRow('spirit/other.js', 'spirit/seal/test/script.js', { outcome: 'red', status: 'still red', changed: 9 }) } });
+  const r = at('suite', '|spirit/seal/test/script.js');
+  return (!!r && r.outcome === 'red' && r.status === 'still red' && r.changed === 9) || false;
+}, test.limit.quick);
+test.run('a suite\'s own row needs running if any of its rows is flagged', 0.2, function () {
+  if (!W.T) return false;
+  job({ testicle: { table: 'suite', row: suiteRow('spirit/seal/script.js', 'spirit/seal/test/script.js', { test: true }) } });
+  const r = at('suite', '|spirit/seal/test/script.js');
+  return (!!r && r.test === true && r.status === 'needs running') || false;
+}, test.limit.quick);
+test.run('a suite\'s own row is deleted only when all its rows are', 0.2, function () {
+  if (!W.T) return false;
+  job({ testicle: { table: 'suite', row: suiteRow('spirit/seal/script.js', 'spirit/seal/test/script.js', { deleted: true }) } });
+  const one = at('suite', '|spirit/seal/test/script.js').deleted;
+  job({ testicle: { table: 'suite', row: suiteRow('spirit/other.js', 'spirit/seal/test/script.js', { deleted: true }) } });
+  const all = at('suite', '|spirit/seal/test/script.js').deleted;
+  return (one === false && all === true) || false;
+}, test.limit.quick);
+
+// ── the monitor (the box: busy "as the server streams it", and "the last change") ──
+test.run('the monitor\'s busy is what the stream last said of it', 0.2, function () {
+  if (!W.T) return false;
+  job({ testicle: { busy: true } });
+  const one = W.T.monitor.get().busy;
+  job({ testicle: { busy: false } });
+  return (one === true && W.T.monitor.get().busy === false) || false;
+}, test.limit.quick);
+test.run('its last change is the last row published: its table, its key, the change, and when', 0.2, function () {
+  if (!W.T) return false;
+  const before = Date.now();
+  job({ testicle: { table: 'script', row: { name: 'spirit/gone.js', deleted: true }, change: 'deleted' } });
+  const last = W.T.monitor.get().last || {};
+  return (last.table === 'script' && last.key === 'spirit/gone.js' && last.change === 'deleted' && last.at >= before && W.T.monitor.get().busy === false) || false;
+}, test.limit.quick);
+test.run('a change not named is \'updated\'', 0.2, function () {
+  if (!W.T) return false;
+  job({ testicle: { table: 'script', row: { name: 'spirit/seal/script.js', changed: 7 } } });
+  return (W.T.monitor.get().last || {}).change === 'updated' || false;
+}, test.limit.quick);
+test.run('a watch on the monitor is told the monitor on every change, and answers its release', 0.2, function () {
+  if (!W.T) return false;
+  const heard = [];
+  const release = W.T.monitor.watch(function (m) { heard.push(m.busy); });
+  job({ testicle: { busy: true } });
+  release();
+  job({ testicle: { busy: false } });
+  return JSON.stringify(heard) === '[true]' || false;
+}, test.limit.quick);
+
+// ── the reads and the writes ──
+test.run('keep merges the rows a verb answered into that table\'s branch, a test row with its names', 0.2, function () {
+  if (!W.T) return false;
+  W.T.keep('suite', [suiteRow('spirit/kept.js', 'spirit/test/kept.js')]);
+  W.T.keep('testicle', [{ key: 'k|1', script: 'spirit/a/kept.js', suite: 'spirit/a/test/kept.js', test: 't' }]);
+  const t = at('testicle', 'k|1');
+  return (!!at('suite', 'spirit/kept.js|spirit/test/kept.js') && !!t && t.scriptName === 'kept.js') || false;
+}, test.limit.quick);
+test.run('keep of a table it has not, or of rows that are no list, writes nothing', 0.2, function () {
+  if (!W.T) return false;
+  const before = JSON.stringify(W.D.branchAt(W.D.nodeId(HOME_KEY) + '/testicle'));
+  W.T.keep('bundle', [{ name: 'b' }]);
+  W.T.keep('script', 'not a list');
+  W.T.keep('script', [null, { hash: 'no name' }]);
+  return JSON.stringify(W.D.branchAt(W.D.nodeId(HOME_KEY) + '/testicle')) === before || false;
+}, test.limit.quick);
+test.run('a watch on the suite table is told the key and the row on every change of that table, and of no other', 0.2, function () {
+  if (!W.T || !W.T.suite) return false;
+  const heard = [];
+  const release = W.T.suite.watch(function (key, row) { heard.push(key); });
+  job({ testicle: { table: 'script', row: { name: 'spirit/not-a-suite.js' } } });
+  W.T.keep('suite', [suiteRow('spirit/w.js', 'spirit/test/w.js', { script: '' , key: '|lonely' })]);
+  release();
+  W.T.keep('suite', [suiteRow('spirit/w2.js', 'spirit/test/w2.js')]);
+  return JSON.stringify(heard) === '["|lonely"]' || false;
+}, test.limit.quick);
+test.run('script.watch and testicle.watch are each table\'s own watch', 0.2, function () {
+  if (!W.T || !W.T.script || !W.T.testicle) return false;
+  const heard = [];
+  const r1 = W.T.script.watch(function (key) { heard.push('script ' + key); });
+  const r2 = W.T.testicle.watch(function (key) { heard.push('testicle ' + key); });
+  W.T.keep('script', [{ name: 'spirit/s.js' }]);
+  W.T.keep('testicle', [{ key: 'tk', script: 's', suite: 'u' }]);
+  r1(); r2();
+  return JSON.stringify(heard) === JSON.stringify(['script spirit/s.js', 'testicle tk']) || false;
+}, test.limit.quick);
+test.run('a row from another node is kept under that node', 0.2, function () {
+  if (!W.T) return false;
+  job({ testicle: { table: 'script', row: { name: 'spirit/far.js' } } }, null, OTHER_KEY);
+  const r = at('script', 'spirit/far.js', OTHER_KEY);
+  return (!!r && at('script', 'spirit/far.js') === undefined) || false;
+}, test.limit.quick);
+
+// ── in node, loaded by its api.js, the one script that requires it (goal/G47.1) ──
+test.run('in node, requiring spirit/app/testicle/script.js loads it, and it stands at its path, spirit.app.testicle.data', 0.2, async function () {
+  require(path.join(RUN, 'spirit', 'script.js'));
+  const s = globalThis.spirit;
+  try { require(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js')); } catch (e) { return false; }
+  // Its data.js where the loader placed it (goal/G49.23: the store hands out no family by name).
+  const T = s.app && s.app.testicle && s.app.testicle.data;
+  return (!!T && typeof T.keep === 'function' && !!T.monitor) || false;
+}, test.limit.quick);

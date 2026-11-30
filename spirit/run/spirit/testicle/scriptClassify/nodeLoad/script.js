@@ -21,7 +21,7 @@ function load(rel, tell) {
   const say = typeof tell === 'function' ? tell : function (o) { try { parentPort.postMessage(o); } catch (e) { /* gone */ } };
   // WHAT ITS LOAD PULLED IN (goal/G47.6, box point 3: "the classifier loads each script alone in its own process and records
   // everything that load pulled in, the whole chain"): the module cache's new entries, run paths of production scripts, the
-  // script itself and test folders left out; sent with its class (script.classify's requires).
+  // script itself and test folders left out; sent with its class (the script verb's requires, op set).
   const before = new Set(Object.keys(require.cache));
   const pulled = function () {
     return Object.keys(require.cache).filter(function (k) { return !before.has(k); }).map(function (k) { return path.relative(RUN, k).split(path.sep).join('/'); })

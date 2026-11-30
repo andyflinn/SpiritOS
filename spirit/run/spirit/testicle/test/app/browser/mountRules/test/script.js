@@ -27,8 +27,8 @@ test.run('it hands out appliesTo, its resource browser, own true, its forbids an
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-const ELEMENTS = ['spirit/app/testicle/element/statusBox.js', 'spirit/app/testicle/element/settingsPanel.js', 'spirit/app/testicle/element/scriptDetail.js',
-  'spirit/app/testicle/element/search/suite/list.js', 'spirit/app/testicle/element/search/suite/row.js', 'spirit/app/testicle/element/search/testicle/row.js'];
+const ELEMENTS = ['spirit/element/statusBox/script.js', 'spirit/element/settingsPanel/script.js', 'spirit/element/scriptDetail/script.js',
+  'spirit/element/search/suite/list/script.js', 'spirit/element/search/suite/row/script.js', 'spirit/element/search/testicle/row/script.js'];
 const HANG = 'spirit/app/testicle/zzBrowserHang.js';
 // box v144: "measured before: script-sibling-browser.js ~10 s a script on cw's Windows ..., 3.7 s on wsl"; "the target: at
 // least 80% less test time" (the before measured on spirit/testicle/test/browser/pageRules/script.js, the same shape).

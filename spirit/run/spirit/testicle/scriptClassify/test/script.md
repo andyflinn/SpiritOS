@@ -5,7 +5,7 @@ The test of `spirit/testicle/scriptClassify/script.js`, the classifier, and of n
 
 ## How it is tried
 
-As testicle runs it (`spirit/app/testicle/server/server.js`, launch): a process of its own, its file and the scripts as
+As testicle runs it (`spirit/app/testicle/server/script.js`, launch): a process of its own, its file and the scripts as
 arguments, the run folder its working folder, a message channel, nothing handed, so it boots its own scratch node and
 Chrome. It runs in a lab tree (headLessChrome's `scratchTree`) holding this tree's classifier and four planted scripts
 (`spirit/zzClassify/`): one that needs the node (`require`, `process`), one that needs a page (`window`), one that throws as

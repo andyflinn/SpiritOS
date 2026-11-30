@@ -165,7 +165,7 @@ function fakeNode() {
   // goal/G47.1, box v129: testicle.suite.success {script, suite, success}, each kept, and every report in the order it came.
   const successes = [];
   const order = [];
-  const iface = fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'api.js'), 'utf8');
+  const iface = fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js'), 'utf8');
   const server = http.createServer(function (req, res) {
     let body = '';
     req.on('data', function (c) { body += c; });
@@ -490,7 +490,7 @@ const FLOOD = [
 ].join('\n') + '\n';
 function slowNode(ms) {
   const landed = {};
-  const iface = fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'api.js'), 'utf8');
+  const iface = fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js'), 'utf8');
   const server = http.createServer(function (req, res) {
     let body = '';
     req.on('data', function (c) { body += c; });

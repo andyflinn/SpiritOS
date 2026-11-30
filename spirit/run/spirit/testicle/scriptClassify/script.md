@@ -39,12 +39,12 @@ and this file.
 - *"classify hard-codes server.js and relayServer.js as node-only"*: `spirit/server/script.js` and `spirit/server/relay/script.js` are
   never loaded.
 - One test per script, titled `it loads, so it can be classified`, severity 0.8 (*"its severity is 0.8"*), reported for that script (testReport's
-  `opts.script`). Classified, it tells the node's testicle by `testicle.script.classify {script, browserOnly, nodeOnly}`
+  `opts.script`). Classified, it tells the node's testicle by its `script` verb, `{op: "set", script, browserOnly, nodeOnly}`
   and passes; not classifyable, it fails, saying what each load answered. A refusal of the verb fails it too.
 - *"the classify failing: not classifyable. No Chrome: tough luck"*: no scratch node, or no Chrome, fails every script of
   the run.
 
-## testicle's side (spirit/app/testicle/testicle.js; its test, ../../app/testicle/test/testicle.md)
+## testicle's side (spirit/app/testicle/engine/script.js, served by its server/script.js as the script verb, op set; its test, ../../app/testicle/engine/test/script.md)
 
 - *"the testicle server continues classifying until all scripts are classified before moving to actual testing"*,
   *"interactive or not (auto)"*: while any script row has reClassify set, the runner's next job is this suite, given every

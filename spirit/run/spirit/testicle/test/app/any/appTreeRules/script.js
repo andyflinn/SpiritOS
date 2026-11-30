@@ -8,10 +8,10 @@ const SPIRIT = require('../../../../../script.js');
 // A rule module hands out { appliesTo, resource, own, forbids, checks } (spirit/testicle/test/any/typeRules/script.js says each).
 // Its own test: ./test/script.js. Judged on disc, from the files git keeps or has not been told to ignore: no node is started.
 //
-//   1. an intrinsic app holds no type/ folder, and no script but its face, element/script.js (element.js while it is of the old
-//      format): every other script of it is a red row of its own.
-//   2. a type of spirit/type/ that one app alone names, and nothing outside that app, is that app's own: it belongs in the app's
-//      type/ folder, and it is a red row of its own where it stands.
+//   1. an intrinsic app holds no type/ folder, and no element but its face, element/script.js (element.js while it is of the old
+//      format): every other element and every type file of it is a red row of its own; its server parts are not judged.
+//   2. a type of spirit/type/ is named by the trunk or an intrinsic app: one named by non-intrinsic apps alone, one or several, is a
+//      red row of its own where it stands (goal/G49.36).
 //   3. an app that is no branch holds no AGENTS.md and no <verb>.json (goal/G49.31): each one holding either is a red row.
 //   4. an element of spirit/element/ that one non-intrinsic app alone names belongs in that app's element/ folder (goal/G49.33).
 //      Rules 2 and 4 spare an intrinsic app: it holds no type/ folder and no element but its face.
@@ -51,16 +51,18 @@ function checks(scriptPath, tools) {
   const appOf = function (rel) { const m = /^(spirit\/app\/[^/]+)\//.exec(rel); return m && Object.prototype.hasOwnProperty.call(APPS, m[1]) ? m[1] : ''; };
   const asked = String(scriptPath || '').replace(/\\/g, '/').replace(/^\.\//, '').replace(/^spirit\/run\//, '');
 
-  // 1. An intrinsic app's scripts, each judged: its face alone may be there, and no type/ folder at all.
+  // 1. An intrinsic app's elements and types, each judged: its face alone may be there, and no type/ folder at all. ITS SERVER PARTS
+  // ARE NOT JUDGED (goal/G49.36, Q1: "limit it to elements and types, so an intrinsic app keeps its server parts?", Andy: "yes"): its
+  // server, its engine, its client and its script.js stand as any app's.
   const intrinsicFiles = function () {
     return TREE.filter(function (rel) {
       const app = appOf(rel);
       if (!app || APPS[app] !== true || inTest(rel)) return false;
       if (asked && appOf(asked) !== app) return false;
-      return /\.js$/.test(rel) || rel.indexOf(app + '/type/') === 0;
+      return (/\.js$/.test(rel) && (rel.indexOf(app + '/element/') === 0 || rel === app + '/element.js')) || rel.indexOf(app + '/type/') === 0;
     });
   };
-  test.over('an intrinsic app holds no type folder and no script but its face, element/script.js', 0.4, intrinsicFiles, function (rel) {
+  test.over('an intrinsic app holds no type folder and no element but its face, element/script.js', 0.4, intrinsicFiles, function (rel) {
     const app = appOf(rel);
     return rel === app + '/element/script.js' || rel === app + '/element.js';
   }, test.limit.slow, { why: 'it reads the tree from git' });
@@ -75,13 +77,14 @@ function checks(scriptPath, tools) {
       return !asked || asked.indexOf('spirit/type/') !== 0 || asked === rel;
     });
   };
-  test.over('a type of spirit/type/ named by one non-intrinsic app alone stands in that app\'s own type folder', 0.4, typeFiles, function (rel) {
+  // SPIRIT.TYPE IS THE TRUNK'S AND THE INTRINSIC APPS' (goal/G49.36; Andy: "a type that even multiple non-intrinsic apps share has still
+  // no business in the intrinsic type tree"; "that's not the core's problem ... nothing forbids same-types in separate non-intrinsic
+  // apps"): a type kept in spirit/type/ is named by the trunk or by an intrinsic app; named by non-intrinsic apps alone, one or several,
+  // it is red. A type named by nobody is no app's own.
+  test.over('a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone', 0.4, typeFiles, function (rel) {
     const users = READERS.filter(function (f) { return textOf(f).indexOf(rel) !== -1; });
     if (!users.length) return true;
-    const apps = users.map(appOf);
-    const one = apps[0];
-    // An intrinsic app holds no type/ folder (rule 1), so a type of its alone stays in spirit/type/.
-    return !(one && APPS[one] === false && apps.every(function (a) { return a === one; }));
+    return users.some(function (u) { const app = appOf(u); return !app || APPS[app] === true; });
   }, test.limit.slow, { why: 'it reads every script and json of the tree for the names of the types' });
 
   // 4. Every element of spirit/element/, judged by who names its path: one non-intrinsic app alone, and nothing outside it, makes it

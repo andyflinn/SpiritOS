@@ -7,7 +7,7 @@
 //
 //   node spirit/app/testicle/job/analyze/script.js [red] [--all]
 //
-//   red     a red testicle row as JSON, as testicle.red hands it ({ script, suite, test, id? }); left out, the most severe red,
+//   red     a red testicle row as JSON, as the testicle search with result red hands it ({ script, suite, test, id? }); left out, the most severe red,
 //           read from testicle.db itself (Andy: "when analyze is not handed an argument it analyzes the most severe red", "since
 //           it already reads the testicle database itself it shouldn't ask the server for the leading red.")
 //   --all   lifts the per-list and per-diff bounds
@@ -51,7 +51,7 @@ try { db = new DatabaseSync(DB_FILE, { readOnly: true, timeout: 5000 }); } catch
 db.exec('PRAGMA busy_timeout = 5000');
 
 const Q = {
-  // testicle.red's own order: the reds, the most severe first, the newest first among equals.
+  // The red search's own order: the reds, the most severe first, the newest first among equals.
   reds: db.prepare('SELECT * FROM testicle WHERE current = 1 AND verified = 0 ORDER BY severity DESC, tested DESC'),
   history: db.prepare('SELECT * FROM testicle WHERE script = ? AND suite = ? AND test = ? ORDER BY id DESC'),
   byId: db.prepare('SELECT * FROM testicle WHERE id = ?'),

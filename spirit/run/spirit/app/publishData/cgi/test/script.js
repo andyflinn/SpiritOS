@@ -208,7 +208,7 @@ test.after(function () { try { fs.rmSync(TMP, { recursive: true, force: true });
 // run: one measurement run per platform
 test.run('a scratch clone is made with a bare origin beside it and a traffic log', 0.2, function () {
   // The testicle family as the one family path function names it (goal/G41.12).
-  WR.FAMILY = 'spirit/app/testicle/api.js';
+  WR.FAMILY = 'spirit/app/testicle/script.js';
   setup();
   WR.COMMIT = git(__dirname, ['rev-parse', '--short', 'HEAD']).out;
   WR.ready = fs.existsSync(PRELOAD) && fs.existsSync(path.join(CLONE, 'README.md')) && !!WR.COMMIT;

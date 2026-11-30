@@ -43,7 +43,7 @@ const TESTICLE = 'spirit.app.testicle';
 // script.classify it is sent.
 function standInNode() {
   const kept = { set: [], success: [], classify: [] };
-  const iface = fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'api.js'), 'utf8');
+  const iface = fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js'), 'utf8');
   const server = http.createServer(function (req, res) {
     let body = '';
     req.on('data', function (c) { body += c; });
@@ -65,7 +65,7 @@ function standInNode() {
   });
 }
 
-// The classifier run as testicle runs it (spirit/app/testicle/server/server.js launch): its file, the scripts as arguments, the
+// The classifier run as testicle runs it (spirit/app/testicle/server/script.js launch): its file, the scripts as arguments, the
 // run folder its working folder, a message channel, nothing handed (no SPIRIT_ variable), so it boots its own world.
 function classify(run, scripts) {
   return new Promise(function (resolve) {

@@ -55,7 +55,9 @@ const TARGETS = askedApp && askedApp !== BRANCH_TESTS ? APPS.filter(function (n)
 
 // An element script: its module.exports is a factory with a create, which the loader places by the script's path (goal/G43.32,
 // G49.9, G49.23; Andy: "helpers with no create are no fucking elements. they live in require.").
-function isElement(rel) { const c = code(rel); return /\bmodule\.exports\s*=/.test(c) && /\bcreate\b/.test(c); }
+// AN ELEMENT HANDS OUT create (goal/G49.36: testicle's engine, its Object.create(null), is no element): create as a word of its own,
+// never one read off an object (Object.create) nor one called.
+function isElement(rel) { const c = code(rel); return /\bmodule\.exports\s*=/.test(c) && /(^|[^.\w])create\b(?!\s*\()|function\s+create\s*\(/.test(c); }
 // THE NEW FORMAT BESIDE THE OLD (goal/G49.29, box v15; goal/G49.31): <app>/manifest.json, flat, valid by
 // spirit/type/object/manifest/script.js; what kind of app it is, its folders say. The old <name>/<name>.json while apps move.
 function manifestOf(n) {
