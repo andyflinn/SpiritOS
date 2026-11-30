@@ -307,19 +307,16 @@ Andy's box: *"The relay serves a logged-out face one plain page, the one-field f
 - Logged in, the face draws the home node's shell (Contacts on its list), and none of `boot.js`, `shell.css` or `face.css` came as the relay's own file.
 - After `spirit.faceLogin.logout()`, the page shows the one field again, and the relay holds the login no more.
 
-## A family's api.js, and no name twice
+## No old format, no old branch shape (goal/G49.38)
 
-goal/G43.27, a section of `spirit/run/spirit/test/script.js`.
+Andy: *"eliminate ALL support and documentation for legacy app support"*, *"I'm talking about removing ALL legacy app AND branch
+support"*. The family finder over `api.js` (goal/G43.27) and its duplicate went with it.
 
-Andy: "duplicate <name>/api.js raise a red.", and "spirit/app/contact/ does NOT have an api.js".
-
-The tree is read as it is. A second api.js is planted into a scratch node's copy, never into the tree. A branch file is loaded by its path (box v182), so no page looks a family up by its name.
-
-### Requirements
-
-- **3. A second `<name>/api.js` is seen.** A family interface is any of `spirit/<name>/api.js`, `spirit/app/<name>/api.js` and `process/js/<name>/[family/]api.js`. A second api.js of an old-shape app branch's name, planted at `spirit/<name>/api.js` beside `spirit/app/<name>/api.js` in the scratch copy, is seen as a duplicate. That no branch's name has two in the tree is judged on each branch folder by `spirit/testicle/test/any/branchRules/script.js` (goal/G43.32).
-- `spirit/app/contact/` is an app folder with no api.js; every old-shape branch the system's own mark (`spirit/fs/filter/api/script.js`) finds in the tree has its api.js found by its name, and no other name is found but app's (goal/G49.26: owner gone, peer, net and config new-shape). The branch the page has not used yet is the first such old-shape branch the page neither called nor asked for.
-- An app's family found where its api.js is is judged on each branch folder by `spirit/testicle/test/any/branchRules/script.js` (goal/G43.32).
+- A folder of the old app format, `<name>.json` beside `<name>.js`, `api.js`, `data.js` and `element.js`, is no app to `spirit.isAppPath`;
+  a `<name>.json` beside an invalid `manifest.json` makes no app either: the manifest and the folders alone decide.
+- A folder of the old branch shape, `api.js` and `data.js` and no `script.js`, planted in the scratch node's tree before it starts,
+  is no branch: the node hands no interface for it.
+- `spirit/app/contact/` is an app folder with no api.js.
 
 ### goal/G43.20: a family's path in a process
 

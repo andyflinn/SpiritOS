@@ -1385,39 +1385,13 @@ test.run('on a real page, no branch\'s api is asked twice', 0.2, function () {
   const twice = Array.from(new Set(L.asked)).filter(function (f) { return L.asked.filter(function (x) { return x === f; }).length > 1; });
   return !twice.length || false;
 }, test.limit.quick);
-// A node family the page has not touched yet, called now through the spirit object: its api is asked once, at
-// first use, and not again on the second call. Which family that is, the page decides as it loads: the first old-shape
-// branch the system's own mark finds in the tree (oldShapeBranches, below) that the page has neither called nor asked for,
-// and whose interface the node hands out (goal/G49.26: net, peer, owner and config, named here before, are new-shape or gone;
-// a new-shape branch's script.js runs on the page and its interface is never asked, spirit/script.js ownInterface). Its name
-// is in the answer, never the title.
-test.run('an old-shape branch of the tree, by the system\'s own mark, is a branch the page has not used yet', 0.2, async function () {
+// AN OLD-SHAPE BRANCH IS NO BRANCH (goal/G49.38; Andy: "I'm talking about removing ALL legacy app AND branch support"): the folder
+// planted before the node started (plantOldShape, above), api.js and data.js and no script.js, is asked for its interface as any
+// branch is, and the node hands none: it reads no api.js as a branch's interface.
+test.run('a planted folder of the old branch shape, api.js and data.js and no script.js, is no branch: the node hands no interface for it', 0.2, async function () {
   if (!L.atLoad) return false;
-  // The scratch node's own tree, where its old-shape branch is planted (plantOldShape, above).
-  const tree = L.node && L.node.run ? L.node.run : RUN;
-  for (const b of oldShapeBranches(walk(tree, tree, []))) {
-    if (L.asked.indexOf(b.name) !== -1 || L.verbCalls.some(function (c) { return String(c.call).indexOf(b.name + '.') === 0; })) continue;
-    const a = await door('api', { branch: b.name });
-    if (a && a.status === 200 && a.body && typeof a.body.interface === 'string') { L.fresh = b.name; L.freshPath = b.api; break; }
-  }
-  return !!L.fresh || false;
-}, test.limit.slow, { why: 'it walks the tree and asks the node per branch' });
-test.run('the branch the page has not used yet is bound on the page once it is required', 0.2, async function () {
-  if (!L.fresh) return false;
-  L.before = calls().length;
-  // Bound at its path's place on the spirit object (goal/G49.23), as the require answers it.
-  const at = JSON.stringify(L.freshPath.replace(/\.js$/, '').split('/').slice(1));
-  const reach = "Promise.resolve(window.spirit.requireScript(" + JSON.stringify(L.freshPath) + ")).then(function (b) { var o = window.spirit; " + at + ".forEach(function (k) { o = o && o[k]; }); return !!o && o === b; }, function () { return false; })";
-  const first = await L.page.evaluate(reach);
-  const second = await L.page.evaluate(reach);
-  await H.sleep(1000);
-  L.reached = true;
-  return (first === true && second === true) || false;
-}, test.limit.slow, { why: 'it binds a branch on the page and waits 1 s' });
-test.run('on a real page, using the branch the page has not used yet for the first time asks its api once, and using it again asks nothing', 0.2, function () {
-  if (!L.reached) return false;
-  const later = calls().slice(L.before).filter(function (c) { return c.call === 'api' && c.args && c.args.branch === L.fresh; });
-  return later.length === 1 || false;
+  const a = await door('api', { branch: 'zzoldshape' });
+  return (!!a && !(a.status === 200 && a.body && typeof a.body.interface === 'string')) || false;
 }, test.limit.quick);
 
 // AN APP SWITCHED ON AFTER THE PAGE LOADED WORKS, NO RELOAD (Andy, Q1: "shouldn't it work without making a call, since
@@ -1680,86 +1654,10 @@ test.run('after the logout the relay holds the login no more', 0.8, async functi
 // node's copy is seen. A branch file is loaded by its path (box v182), so no page looks a family up by its name.
 // Every family interface under a run folder, by its name: <name>/api.js where a family lives (spirit/<name>/,
 // spirit/app/<name>/, process/js/<name>/ and its family/ folder).
-function interfaces(run, files) {
-  const by = {};
-  files.forEach(function (f) {
-    const m = /^spirit\/(?:app\/)?([^/]+)\/api\.js$/.exec(f) || /^process\/js\/([^/]+)\/(?:family\/)?api\.js$/.exec(f);
-    if (!m || m[1] === 'app' && f === 'spirit/app/script.js') { if (f === 'spirit/app/script.js') (by.app = by.app || []).push(f); return; }
-    (by[m[1]] = by[m[1]] || []).push(f);
-  });
-  return by;
-}
-// THE OLD-SHAPE BRANCHES OF A TREE, BY THE SYSTEM'S OWN MARK (goal/G49.26): every folder where a branch lives, a trunk folder
-// spirit/<name> (spirit/server/script.js, trunkBranches) or an app's spirit/app/<name> (spirit/script.js, interfaceName), that
-// the fs cache's old branch mark (spirit/fs/filter/api/script.js, api.js and data.js) marks; each with its api.js and the name
-// it is asked by, an app's its folder's path in dots, a trunk branch's its word (interfaceName).
-function oldShapeBranches(files) {
-  const mark = s.requireScript('spirit/fs/filter/api/script.js').api;
-  const held = new Set(files);
-  const has = function (p) { return held.has(p); };
-  const dirs = new Set();
-  files.forEach(function (f) { const parts = f.split('/'); for (let i = 1; i < parts.length; i++) dirs.add(parts.slice(0, i).join('/')); });
-  return Array.from(dirs).sort().filter(function (d) { return /^spirit\/(?:app\/)?[^/]+$/.test(d) && mark(d, has); }).map(function (d) {
-    return { dir: d, api: d + '/api.js', word: d.slice(d.lastIndexOf('/') + 1), name: /^spirit\/app\/[^/]+$/.test(d) ? s.dottedPath(d) : d.slice(d.lastIndexOf('/') + 1) };
-  });
-}
-function walk(dir, base, out) {
-  (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []).forEach(function (e) {
-    if (e.name === 'state' || e.name === '.git' || e.name === 'test') return;
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) walk(p, base, out); else out.push(path.relative(base, p).split(path.sep).join('/'));
-  });
-  return out;
-}
 
-// familyFinder: an api.js where a family is, no name twice (goal/G43.27)
-// the world
-const FF = {};
-// goal/G49.26: owner went (goal/G49.24) and peer, net and config are new-shape (box v8, v17), so the tree's old-shape branches
-// are those the system's own mark finds (oldShapeBranches): each is found by its name, at its own api.js, and the finder finds
-// no other name but app's (spirit/app/script.js).
-test.run('every old-shape branch the system\'s own mark finds in the tree has its api.js found by its name, and no other name is found', 0.2, function () {
-  const files = execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
-    .filter(function (f) { return fs.existsSync(path.join(REPO, f)); }).map(function (f) { return f.slice('spirit/run/'.length); });
-  const by = interfaces(RUN, files);
-  const marked = oldShapeBranches(files);
-  const words = marked.map(function (b) { return b.word; });
-  return (marked.length > 0 && marked.every(function (b) { return !!by[b.word] && by[b.word].indexOf(b.api) !== -1; }) &&
-    Object.keys(by).every(function (k) { return k === 'app' || words.indexOf(k) !== -1; })) || false;
-}, test.limit.quick);
 test.run('spirit/app/contact/ is an app folder with no api.js', 0.2, function () {
   return (fs.existsSync(path.join(RUN, 'spirit', 'app', 'contact')) && !fs.existsSync(path.join(RUN, 'spirit', 'app', 'contact', 'api.js'))) || false;
 }, test.limit.quick);
-// That no branch's name has a second api.js in the tree is judged on each branch folder, as is an app's family found where
-// its api.js is (spirit/testicle/test/any/branchRules/script.js, goal/G43.32). Here, a duplicate planted on purpose is seen.
-
-// A scratch node, then folders planted into its copy that break each rule.
-test.run('a scratch node is up, on its own copy of the tree', 0.2, async function () {
-  // The face of the part above is let go first.
-  try { if (FL.chrome && FL.chrome.kid) FL.chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (FL.R) FL.R.stop(); } catch (e) { /* gone */ }
-  try { if (FL.N && FL.N.child) FL.N.child.kill(); } catch (e) { /* gone */ }
-  const node = FF.node = await H.scratchNode();
-  if (!(node.up && node.root)) return false;
-  const sRun = FF.sRun = path.join(node.root, 'spirit', 'run');
-  const plant = function (rel, text) { const f = path.join(sRun, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
-  // Rule 3: the same name with an api.js at another level is a duplicate. goal/G49.26: peer's api.js went (new-shape), so the
-  // name is the first app's old-shape branch the system's mark finds, its second api.js planted at spirit/<name>/.
-  const app = oldShapeBranches(walk(sRun, sRun, [])).filter(function (b) { return /^spirit\/app\//.test(b.dir); })[0];
-  if (!app) return false;
-  FF.dup = app.word;
-  plant('spirit/' + app.word + '/api.js', 'module.exports = { verbs: {} };\n');
-  return true;
-}, test.limit.slow, { why: 'it starts a scratch node' });
-// 3. a duplicate is seen
-test.run('the check sees a planted second api.js of an old-shape branch\'s name, with both spirit/<name>/ and spirit/app/<name>/ there', 0.2, function () {
-  if (!FF.sRun || !FF.dup) return false;
-  const planted = interfaces(FF.sRun, walk(FF.sRun, FF.sRun, []));
-  if (FF.node && FF.node.child) FF.node.child.kill();
-  const two = planted[FF.dup] || [];
-  return (two.length === 2 && two.indexOf('spirit/' + FF.dup + '/api.js') !== -1 && two.indexOf('spirit/app/' + FF.dup + '/api.js') !== -1) || false;
-}, test.limit.quick);
-
 // The worlds above, freed once: by the last world before it takes a node of its own (the lab holds five, and these hold
 // them all), or at the end, whatever ran.
 // A node is freed by its release (it stops the node and hands its lab node back); killing its child alone keeps the lab
@@ -1768,10 +1666,10 @@ let earlierFreed = false;
 async function freeEarlierWorlds() {
   if (earlierFreed) return;
   earlierFreed = true;
-  for (const x of [L, C, FF]) { if (x.page && x.page.kid) { try { x.page.kid.kill(); } catch (e) { /* gone */ } } }
+  for (const x of [L, C]) { if (x.page && x.page.kid) { try { x.page.kid.kill(); } catch (e) { /* gone */ } } }
   try { if (FL.chrome && FL.chrome.kid) FL.chrome.kid.kill(); } catch (e) { /* gone */ }
   try { if (FL.R) FL.R.stop(); } catch (e) { /* gone */ }
-  for (const n of [L.node, C.node, FF.node, FL.N]) {
+  for (const n of [L.node, C.node, FL.N]) {
     if (!n) continue;
     try { if (typeof n.release === 'function') await n.release(); else if (n.child) n.child.kill(); } catch (e) { /* freed as this process ends */ }
   }
@@ -2066,12 +1964,15 @@ test.run('a folder holding script.js and client/script.js is a branch', 0.2, fun
 test.run('a folder holding script.js alone is not a branch, as contact, fs and job are today', 0.2, function () { return branchMark('spirit/zz', ['spirit/zz/script.js']) === false || false; }, test.limit.quick);
 test.run('a folder holding client/script.js alone is not a branch', 0.2, function () { return branchMark('spirit/zz', ['spirit/zz/client/script.js']) === false || false; }, test.limit.quick);
 test.run('a folder holding api.js and data.js, the old shape, is not a branch', 0.2, function () { return branchMark('spirit/zz', ['spirit/zz/api.js', 'spirit/zz/data.js']) === false || false; }, test.limit.quick);
-test.run('a folder <name> holding <name>.json is an app, the old format', 0.2, function () { return appMark('spirit/app/zz', ['spirit/app/zz/zz.json']) === true || false; }, test.limit.quick);
+// NO OLD FORMAT (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support", "removing ALL legacy app AND
+// branch support"): a folder of the old format, <name>.json beside <name>.js, api.js, data.js and element.js, is no app.
+const OLD_APP = ['zz.json', 'zz.js', 'api.js', 'data.js', 'element.js'].map(function (p) { return 'spirit/app/zz/' + p; });
+test.run('a folder of the old format, <name>.json beside <name>.js, api.js, data.js and element.js, is no app', 0.2, function () { return appMark('spirit/app/zz', OLD_APP, { 'spirit/app/zz/zz.json': JSON.stringify({ identity: { icon: 'z', label: 'Zz', intrinsic: true }, shell: { mount: true }, node: { mount: true } }) }) === false || false; }, test.limit.quick);
 test.run('a folder holding a json of another name is not an app', 0.2, function () { return appMark('spirit/app/zz', ['spirit/app/zz/other.json']) === false || false; }, test.limit.quick);
 test.run('a folder holding no json is not an app', 0.2, function () { return appMark('spirit/app/zz', ['spirit/app/zz/zz.js']) === false || false; }, test.limit.quick);
 // A NEW APP IS JUDGED BY ITS FOLDERS (goal/G49.29, box v15: "spirit.isAppPath judges a new app by its folders as this box says:
 // element/script.js a face; server/script.js with client/script.js and script.js an app server; cgi/script.js with script.js and
-// client/script.js and no server/script.js a cgi app (goal/G49.31: the one-shot kind went). An old app is still taken by its <name>.json as it is."). Its manifest
+// client/script.js and no server/script.js a cgi app (goal/G49.31: the one-shot kind went). "; the old app went with goal/G49.38). Its manifest
 // is the manifest type's own default (spirit/type/object/manifest/script.js), the manifest valid as it is, with no shell or node.
 const MANIFEST_OK = (function () { try { return s.requireScript('spirit/type/object/manifest/script.js').defaultValue(); } catch (e) { return null; } })();
 const Z = 'spirit/app/zz';
@@ -2112,8 +2013,8 @@ test.run('cgi/script.js beside server/script.js makes no app', 0.2, function () 
 test.run('a manifest.json that is no valid manifest makes no app, its folders whole', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['element/script.js']) === true && appMark(Z, [Z + '/element/script.js'], { [Z + '/manifest.json']: '{"not":"a manifest"}' }) === false) || false;
 }, test.limit.quick);
-test.run('an old app is still taken by its <name>.json, a manifest.json beside it or not', 0.2, function () {
-  return (appMark(Z, [Z + '/zz.json']) === true && appMark(Z, [Z + '/zz.json'], { [Z + '/manifest.json']: '{}' }) === true) || false;
+test.run('a <name>.json beside an invalid manifest.json makes no app: the manifest and the folders alone decide', 0.2, function () {
+  return (appMark(Z, [Z + '/zz.json', Z + '/element/script.js'], { [Z + '/manifest.json']: '{}' }) === false) || false;
 }, test.limit.quick);
 
 // ── A BRANCH ASKED BY ITS FOLDER (goal/G49.27; Andy: "i agree that spirit.requireScript() when requiring a branch, should load
