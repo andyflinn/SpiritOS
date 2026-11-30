@@ -23,7 +23,7 @@ const { DatabaseSync } = require('node:sqlite');
 const W = {};
 const OK = 'spirit/zzBox/zzOk.js', OKS = 'spirit/zzBox/test/zzOk.js', BAD = 'spirit/zzBox/zzBad.js', BADS = 'spirit/zzBox/test/zzBad.js';
 // A planted suite reports as every suite does: spirit.js first, then the reporter at spirit/testicle/testReport/script.js (the old
-// spirit/test/testReport.js went with the flag-day moves, so a suite planted on it crashed and reported nothing).
+// the reporter's old place in spirit/test went with the flag-day moves, so a suite planted on it crashed and reported nothing).
 const SUITE_HEAD = "'use strict';\nconst S = require('../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\n";
 const ev = function (expr) { return W.page.evaluate(expr).catch(function () { return null; }); };
 // A verb is called by the app's id (goal/G49.19): spirit.app.testicle.<verb>, never testicle.<verb>.
