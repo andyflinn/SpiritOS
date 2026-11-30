@@ -22,7 +22,7 @@ function mountScript(file) {
     'function failed(e) { report.state = "failed"; report.error = String((e && e.message) || e || "failed"); }\n' +
     'var file = ' + JSON.stringify(file) + ';\n' +
     'Promise.resolve(spirit.startPage()).then(function () { return spirit.requireScript(file); }).then(function (el) {\n' +
-    // AN INTERFACE IS NO ELEMENT (goal/G49.7; Andy's red on spirit/job/script.js): a branch's api.js stands at its place bound, its
+    // AN INTERFACE IS NO ELEMENT (goal/G49.7; Andy's red on spirit/job/script.js): a branch's script.js stands at its place bound, its
     // verbs table beside its functions, and a verb named create (job's) is no element's factory; it is judged as no element.
     // The element is what spirit.requireScript hands back (goal/G49.23), never read at its place.
     '  if (!el || typeof el.create !== "function" || (el.verbs && typeof el.verbs === "object")) throw new Error(file + " hands back no element with a create");\n' +

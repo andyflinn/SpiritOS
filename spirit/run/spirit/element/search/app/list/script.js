@@ -60,7 +60,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       filters: (o.servers === true ? [{ name: 'servers', word: 'servers', toggle: true,
         test: function (row, on) { return !on || (row && row.active === true && row.nodeMount === true) ? 1 : 0; } }] : [])
         // NO TILE WITHOUT shell.mount (goal/G43.20; Andy: "MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!"): as tiles, only the apps
-        // whose <name>.json says shell.mount true; the pane and the dropdown list every app.
+        // with a face, shellMount on the row (its element/script.js, goal/G49.29); the pane and the dropdown list every app.
         .concat([{ name: 'tiles', when: function () { return false; }, test: function (row) {
           var held = row && APPS().rows()[row.key];
           return face !== 'tiles' || !!(held && held.shellMount === true) ? 1 : 0;

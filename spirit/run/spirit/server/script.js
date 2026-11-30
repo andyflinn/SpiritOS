@@ -633,7 +633,7 @@ function launch() {
 // The node's whole start, run by launch() for --node or no mode.
 function startNode() {
 
-// Every server process is started by jobs.startNodeServers: an app of spirit/app/ whose node.mount is true and that is
+// Every server process is started by jobs.startNodeServers: an app of spirit/app/ with a server/script.js and that is
 // active (intrinsic, or active in spirit/state/<name>/node.json; goal/G43.12), as "node spirit/server/script.js --app <script>".
 
 const http = require('http');
@@ -829,7 +829,7 @@ let peerRouter = null;
 const loopbackVerbs = (function nodeBranches() {
   const answer = Object.create(null);   // 'branch.verb' -> its (req, res) handler
   const shapes = Object.create(null);   // branch -> {verb: {request, reply}}, the node's half of the flat table
-  const folders = Object.create(null);  // branch -> the folder it was mounted with, where its api.js is (goal/G32.3)
+  const folders = Object.create(null);  // branch -> the folder it was mounted with, where its script.js is (goal/G32.3)
   // mount(branch, dir, declarations): a module hands its verbs bare, {stat: {request, reply, handler}}, and its folder; the
   // node gives them the branch's name (Andy, 2026-10-20: "a module shouldn't know who mounted it").
   // A BRANCH WITH NO NODE WORK IS STILL A BRANCH (goal/G49.25): mounted with no verbs, it stands in the tree, empty, so the scan's
@@ -890,7 +890,7 @@ const loopbackVerbs = (function nodeBranches() {
   function door(apps, opts) {
     const ownerOf = opts && typeof opts.owner === 'function' ? opts.owner : function () { return { owner: true }; };
     const branchDirOf = opts && typeof opts.branchDir === 'function' ? opts.branchDir : function () { return ''; };
-    // A BRANCH'S INTERFACE (goal/G32.3): api {branch} answers {branch, interface}, the text of its api.js.
+    // A BRANCH'S INTERFACE (goal/G32.3): api {branch} answers {branch, interface}, the text of its script.js.
     function interfaceOf(name) {
       const fam = String(name || '');
       const served = apps && typeof apps.apps === 'function' && apps.apps().indexOf(fam) !== -1;
@@ -1799,7 +1799,7 @@ catch (e) {
       if (me.name) own.label = String(me.name);
       return own;
     },
-    // A served app's folder, where its api.js is (goal/G32.3), at its top, beside its own <name>.js (goal/G43.27).
+    // A served app's folder, where its script.js is (goal/G32.3), at its top (goal/G43.27).
     // BY ITS ID, NEVER BY A NAME (goal/G49.19): the app folder of the tree whose path in dots is the id, spirit.app.desk for
     // spirit/app/desk, found among the folders the fs dataset flags app (goal/G49.2: never from the disc); '' for none.
     branchDir: function (id) {

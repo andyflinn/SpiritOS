@@ -7,7 +7,7 @@
 //   spirit.required.spirit.element.search.app.rowFormAppActive.create(host, { key }) -> { destroy() }
 //
 // It follows the app's row in spirit.app.client (the row's active and intrinsic); a press asks the node, spirit.requireScript('spirit/app/script.js')'s answer.activeApp, and
-// the row the stream then brings redraws it. Its words name what the app mounts, from its <name>.json: face, server, or both.
+// the row the stream then brings redraws it. Its words name what the app mounts, from its folders: face, server, or both.
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js','spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
@@ -55,9 +55,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       }, function () { /* the row comes with the stream */ });
     }
     // WHAT IT MOUNTS, read from its row each time the row changes: a closed panel is kept, not made anew (goal/G43.17, the box: "A
-    // closed layer is hidden, not destroyed"). FROM THE ROW, OLD FORMAT OR NEW (goal/G49.29, box v15: "every reader of an old app's
-    // <name>.json reads a new app's manifest.json and folders too"): the app manager writes its face and its server on the row,
-    // shellMount and nodeMount, from an old app's <name>.json or a new app's folders.
+    // closed layer is hidden, not destroyed"). FROM THE ROW (goal/G49.29, box v15): the app manager writes its face and its server
+    // on the row, shellMount and nodeMount, from its folders (the old <name>.json is read no more, goal/G49.38).
     function readParts() {
       var r = row();
       parts = (r && r.shellMount === true ? ['face'] : []).concat(r && r.nodeMount === true ? ['server'] : []);

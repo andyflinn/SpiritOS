@@ -10,22 +10,22 @@
 //
 // WHAT IT IS
 //   - The core: the transport, the checks, the helpers (error, formatBytes, escapeHtml) and the assembling.
-//   - The rest comes from the api.js every branch folder holds (spirit/fs/script.js, spirit/contact/script.js ...; a server's in
-//     its app folder, spirit/app/<name>/api.js), written to this file's standard: module.exports = { verbs: { <verb>:
+//   - The rest comes from the script.js every branch folder holds (spirit/fs/script.js, spirit/contact/script.js ...; an app's in
+//     its app folder, spirit/app/<name>/script.js), written to this file's standard: module.exports = { verbs: { <verb>:
 //     { <argument>: '<rule>' } }, functions: { <verb>: '<its function>' }, names(call, tools) }. One member per branch: spirit.required.spirit.fs.api.load({path}),
 //     spirit.required.spirit.contact.api.label({...}) ..., every verb an async function answering the reply's body; a dotted verb is also
 //     there in camel case (spirit.required.spirit.app.chat.api.lineWrite for line.write).
 //   - WHERE A MEMBER COMES FROM (goal/G32.3). Andy, 2026-10-22: "the api.js files should not assume the namespace they
 //     will occupy in the spirit object, that mapping belongs to the node". The names are the branches the verb api
-//     answers; each branch's interface is api {branch}, the text of its api.js as the node reads it, run here as a
-//     module and bound under the name the node gave. No path of the page's own, and no api.js names itself.
+//     answers; each branch's interface is api {branch}, the text of its script.js as the node reads it, run here as a
+//     module and bound under the name the node gave. No path of the page's own, and no branch's script.js names itself.
 //
 // THE CHECK IS COMPLETE (Andy: "the pages check must be complete"): before a call goes out, every argument is checked
 // against its verb's declaration: no argument the verb does not name (no-such-argument), every required one present,
 // each by its rule (bad-request). A malformed call never leaves. The node stays the gate and checks everything again.
 // A reply that is not 2xx refuses, with its status and the node's own code.
 //
-// THE RULES (the standard a branch's api.js writes to; '?' after a rule makes the argument optional):
+// THE RULES (the standard a branch's script.js writes to; '?' after a rule makes the argument optional):
 //   text        any string                      flag      '' or 'yes'
 //   name        a label, by its type            number    a finite number
 //   description a description, by its type     bool      true or false
@@ -284,7 +284,7 @@
     return new TextDecoder().decode(bytes);
   }
   // A branch's interface, the text api {branch} answered, run as a module: its module.exports is the definition. What it
-  // requires as it runs is its tree, as a page script's is (requireOne): its companion data.js (goal/G47.1; Andy's rule:
+  // requires as it runs is its tree, as a page script's is (requireOne): its companion client/script.js (goal/G47.1; Andy's rule:
   // "every api.js requires it's companion data.js, and is the only script to require that data.js"). It answers once those have; one that fails leaves the interface standing.
   function loadInterface(source, name) {
     var m = { exports: {} };
@@ -308,7 +308,7 @@
 
   // ── THE ASSEMBLING ───────────────────────────────────────────────────────────────────────────────────────────────
   // One member per branch, each verb a checked async call; then the branch's own names (the kernel's, for fs).
-  // The name is the one the node gives the branch (its api answer), never one the branch's api.js claims.
+  // The name is the one the node gives the branch (its api answer), never one the branch's script.js claims.
   function member(ask, getFile, fam, def) {
     var out = {};
     // ONE SEARCH ON THE WIRE AT A TIME (goal/G43.27; Andy: "a search over the wire should always be \"serialized\" having two
@@ -352,7 +352,7 @@
     });
     // NO FS SET (goal/G43.20): a branch's files are spirit.fs's, by the path its id names.
     // EVERY SERVER'S DEBUG (desk/G2.5, appServer's own verb), bound by hand (goal/G43.15): {} reads it, {on} sets it, and it
-    // answers {debug}. A branch's api.js does not list it, so serverDEBUG would find no such function without this.
+    // answers {debug}. A branch's script.js does not list it, so serverDEBUG would find no such function without this.
     if (!out.DEBUG) out.DEBUG = function (args) {
       var a = args || {};
       var keys = Object.keys(a);
@@ -364,7 +364,7 @@
       });
     };
     // EVERY SERVER'S remote (goal/G47.5, box v12: "it created an auto-verb called \"remote\""), bound by hand as DEBUG is:
-    // {} answers { current, items, more }, { id } switches and answers { current }. No api.js lists it, so the title bar's
+    // {} answers { current, items, more }, { id } switches and answers { current }. No branch's script.js lists it, so the title bar's
     // Remote dropdown and appServer's background check would find no such function without this.
     if (!out.remote) out.remote = function (args) {
       var a = args || {};
@@ -378,7 +378,7 @@
     };
     // EVERY SERVER'S listener (goal/G47.5; Andy: "they're both auto-verbs. MUST BE.", "PLEASE call the damn thing jus
     // \"listener\""), bound by hand as remote is: { json } is one bundle of a stream's deliveries. A server delivers to a
-    // subscriber's branch through this binding (appServer's deliver); with no api.js listing it, a desk subscribed to its
+    // subscriber's branch through this binding (appServer's deliver); with no branch's script.js listing it, a desk subscribed to its
     // sibling's desk was never sent a row.
     // subscribe { branch, run?, since? } and unsubscribe {}, the publisher's two, are bound beside it the same way.
     var autoVerb = function (verb, fits, says) {
@@ -407,12 +407,12 @@
   // ── THE ONE INSTANCE BINDS ITS BRANCHES ON ITSELF (goal/G40.6) ──────────────────────────────────────────────────────
   // Andy: "every javascript VM has ONE, one and only spirit object"; "What is createSpirit, it is completely
   // unnecessary"; "every loaded/required module then simply inserts its api functions into the one spirit object".
-  // Nothing here makes a second object. A node branch's api.js, run here, inserts its verbs on the instance as
+  // Nothing here makes a second object. A node branch's script.js, run here, inserts its verbs on the instance as
   // spirit.<branch>; a peer's branch is held under that peer's key and answered by spirit.requireScript.
   //
   // A branch's interface asked by ask, and made a member over ask and getFile, or refused no-interface.
   var interfaceDefs = Object.create(null);
-  // A BRANCH IS BOUND FROM THE CALLER'S OWN COPY OF ITS api.js, A PEER'S TOO (goal/G43.32; Andy: "ALL, DO IT! WITH CODE FROM
+  // A BRANCH IS BOUND FROM THE CALLER'S OWN COPY OF ITS script.js, A PEER'S TOO (goal/G43.32; Andy: "ALL, DO IT! WITH CODE FROM
   // THE OWN NODE!"): in node the file on its own disc, required as it is; on a page what its own node answers for it. Only
   // the calls go where ask sends them, to this node or to a peer; nothing a peer hands over is run here.
   // The interfaces a page's own run of a branch's script.js put out, by the branch's name (ONE RUN, below).
@@ -456,7 +456,7 @@
     });
   }
   // A BRANCH'S NODE HALF (goal/G49.2; Andy: "the architechture in the old kernel.js was exactly that it would insert different
-  // versions of spirit.fs functions depending on isNode() and isBrowser()"): an api.js that names one (node: '<its path>')
+  // versions of spirit.fs functions depending on isNode() and isBrowser()"): a branch's script.js that names one (node: '<its path>')
   // has its verbs answered in a node process by that file's answer(verb, args), as { status, body }, the node's own answer;
   // a verb it leaves undefined goes to the node as before. On a page, and for a peer, the calls go where they always went.
   function nodeHalf(def) {
@@ -467,7 +467,7 @@
   }
   function bindOn(ask, getFile, fam, own) {
     return ownInterface(fam).then(function (def) {
-      // The api.js, kept for its place at spirit.required.<its path> (goal/G43.32; requireOne).
+      // The branch's script.js, kept for its place at spirit.required.<its path> (goal/G43.32; requireOne).
       if (def) interfaceDefs[fam] = def;
       if (!def || !def.verbs) throw refusal('no-interface', 'the interface of ' + fam + ' names no verbs');
       // Only this process's own branch: a peer's calls always go to the peer.
@@ -487,17 +487,17 @@
   // This VM's node's branch. Two callers at once ask once; a refusal is asked again next time.
   // ONE PLACE FOR A BRANCH (goal/G49.6; Andy: "I WANT THAT FUCKING TRUNK OF THE spirit NAMESPACE FUCKING CLEARED OUT!!!", and of
   // G40.6 beside G43.32/G49.5, "AND WHICH FUCKING RULING DO YOU THINK APPLIES??????": the later, "spirit.requireScript() places the
-  // loaded script at the exact same path"): the branch's functions are kept here, never on spirit.<branch>, and its api.js
+  // loaded script at the exact same path"): the branch's functions are kept here, never on spirit.<branch>, and its script.js
   // carries them at spirit.required.<its path> (requireOne, below), the one place a caller reaches them.
   var asking = {};
   var bound = {};
   var members = Object.create(null);
-  // Where a branch's api.js stands, as a require of it named it; else in node its file on disc, and on a page an app of the
-  // page's app list at spirit/app/<name>/api.js, any other at spirit/<name>/api.js.
+  // Where a branch's script.js stands, as a require of it named it; else in node its file on disc, and on a page an app of the
+  // page's app list at spirit/app/<name>/script.js, any other at spirit/<name>/script.js.
   var pathOf = Object.create(null);
-  // The api.js path a branch was asked by, the one place it stands (goal/G49.6: a branch is asked by its path alone).
+  // The script.js path a branch was asked by, the one place it stands (goal/G49.6: a branch is asked by its path alone).
   function apiPathOf(fam) { return pathOf[fam]; }
-  // The branch's functions onto its api.js object (the module in node, the interface the node handed over on a page), the
+  // The branch's functions onto its script.js object (the module in node, the interface the node handed over on a page), the
   // names it holds already kept as they are; it stands at spirit.required.<its path>, and is what a caller is answered.
   function carried(fam, m) {
     if (fam === SPIRIT_BRANCH) {
@@ -512,8 +512,8 @@
     var p = apiPathOf(fam);
     var def = (isNode() && nodeOnce[p]) || interfaceDefs[fam] || null;
     if (!p || !def || typeof def !== 'object') return m;
-    // A new object, the api.js's own names and the functions beside them: the module itself stays as its file wrote it, so a
-    // plain require of the api.js answers its table alone.
+    // A new object, the script.js's own names and the functions beside them: the module itself stays as its file wrote it, so a
+    // plain require of the script.js answers its table alone.
     var api = {};
     Object.keys(def).forEach(function (k) { api[k] = def[k]; });
     Object.keys(m).forEach(function (k) { if (!(k in api)) api[k] = m[k]; });
@@ -607,8 +607,8 @@
   // Andy: "the dynamic loading must be in spirit.js, because it belongs there, and so that any component touched later,
   // can load its needed components there."; "the loaders name should be spirit.requireScript()"; the key "a second argument
   // in spirit.requireScript(), by default it's null (owner node) otherwise it's a peer ID". The one async loader, the same on a
-  // page and in node. path is from the run root. A branch's api.js, spirit/<name>/api.js (a node branch's) or
-  // spirit/app/<name>/api.js (an app's), binds that branch and places it at spirit.required.<its path>, from this VM's node,
+  // page and in node. path is from the run root. A branch's script.js, spirit/<name>/script.js (a node branch's) or
+  // spirit/app/<name>/script.js (an app's), binds that branch and places it at spirit.required.<its path>, from this VM's node,
   // or with a key as that peer's branch (how, in node, is peerPost's waiting). Any other path is a component: in node
   // required, answering its module.exports; on a page got and run as a plain script (a stylesheet put on as a style),
   // answering an empty object.
@@ -819,15 +819,15 @@
       return both;
     }
     var fam = nodeBranchName(p);
-    // A BRANCH'S api.js STANDS AT spirit.required.spirit.<branch-path>.api (goal/G43.32; Andy: "i agree: thing
+    // A BRANCH'S script.js STANDS AT spirit.required.spirit.<branch-path>.api (goal/G43.32; Andy: "i agree: thing
     // spirit.required.spirit.<branch-path>.api is where it should land"): on the node it is the file as it is, loaded and
     // placed at once, before the branch is bound, so an app server checks its calls by it without asking a node.
     if (fam && isNode() && !Object.prototype.hasOwnProperty.call(nodeOnce, p)) {
       if (nodeFiles().statFile(p)) { nodeOnce[p] = markPath(nodeLoad(p), p); placeAt(required, p, nodeOnce[p]); }
     }
     if (fam && key) { pathOf[fam] = pathOf[fam] || p; return bindPeer(key, fam, how); }
-    // On a page the api.js the node handed over stands at its place once its branch is bound.
-    // Asked while a file runs, it is part of that file's tree, its companion data.js with it (goal/G47.1, Andy's rule: "every
+    // On a page the script.js the node handed over stands at its place once its branch is bound.
+    // Asked while a file runs, it is part of that file's tree, its companion client/script.js with it (goal/G47.1, Andy's rule: "every
     // api.js requires it's companion data.js"): the file's require answers once the branch is bound; a branch that cannot be
     // bound fails no tree.
     if (fam) {
@@ -874,7 +874,7 @@
         markPath(box.exports, p);
         placeAt(required, p, box.exports);
       }
-      // A NEW-SHAPE BRANCH'S script.js (goal/G49.15), once it has run: bound by its path's name, as an api.js is.
+      // A BRANCH'S script.js (goal/G49.15), once it has run: bound by its path's name.
       var named = box && box.set && isInterface(box.exports) ? branchNameOf(p) : '';
       if (named) {
         pathOf[named] = pathOf[named] || p;
@@ -1427,7 +1427,7 @@
   };
   var started = null;
   // WHAT spirit.readyPromise ANSWERS: the one instance, as it is (goal/G49.6; Andy: "ASKING FOR THE API BY FUCKING NAME MUST BE
-  // FUCKING FORBIDDEN", "all, finish it!"): it hands out no branch by a name; a branch is required by its api.js path.
+  // FUCKING FORBIDDEN", "all, finish it!"): it hands out no branch by a name; a branch is required by its script.js path.
   // ON A PAGE, ready IS THERE FROM THE START: an element that runs before start() (one required as face.html loads) waits on
   // it, and it answers once start() has. In node there is no start, and no ready.
   var readyNow = null;
@@ -1436,10 +1436,10 @@
     if (started) return started;
     // NO API CALL AT LOAD (goal/G43.27, Q1, above; before it, "lazy-load, is a tree....", G41.3, and "AGAIN, when i say
     // lazy-load you found a way to fuck it up"): the node's api is never asked whole. A branch binds the first time
-    // its api.js is required by its path, as a file loads the first time it is required: one api call, for that branch only.
+    // its script.js is required by its path, as a file loads the first time it is required: one api call, for that branch only.
     started = Promise.resolve().then(function () {
       // THE CACHE COMES WITH THE CLIENT (goal/G41.3, Q2): every streamed dataset is kept, each branch through its own
-      // data.js (goal/G41.28). Asked once the page is parsed, so a page that loads it by tag keeps the one
+      // client/script.js (goal/G41.28). Asked once the page is parsed, so a page that loads it by tag keeps the one
       // cache it made.
       // No element comes with it (goal/G41.19; Andy: no preloading elements): the files row element is loaded by
       // whoever draws with the file tree, the face's boot for its home among them.

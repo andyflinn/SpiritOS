@@ -156,7 +156,7 @@ function fileWritable(filePath) {
   if (canonical.indexOf('/') === -1) return false;
   if (isVendored(canonical)) return false; // Andy's Q1 (goal/G43.25): "servable but not writeable."
   // THE CORE CHECK GETS THE PATH IN ITS OWN CASE (goal/G43.20, wsl's verify: a starred face's fs.save answered 403 on Linux):
-  // coreFiles.isCore folds case for its lists itself, but reads an app's own <name>.json by the folder's name, so the
+  // coreFiles.isCore folds case for its lists itself, but reads an app's own manifest.json by the folder's path, so the
   // lower-cased spirit/app/zzstar/ found no zzstar.json on a disc that tells case apart, and every app read as core.
   return !isCoreFile(canonicalPath(filePath));
 }
@@ -278,7 +278,7 @@ function writeBucket(bucket, filePath, payload) {
   if (!stat || !stat.isFile()) return { ok: false, reason: 'file-not-found' };
   if (!sidecarPathFor(filePath)) return { ok: false, reason: 'forbidden' };
   const sidecar = readSidecar(filePath);
-  // INTRINSIC IS NO NODE'S TO WRITE: an app's own <name>.json says it (spirit/fs/coreFiles/script.js), so it is never kept in a sidecar.
+  // INTRINSIC IS NO NODE'S TO WRITE: an app's own manifest.json says it (spirit/fs/coreFiles/script.js), so it is never kept in a sidecar.
   const part = Object.assign({}, payload || {});
   if (bucket === 'face') delete part.intrinsic;
   sidecar[bucket] = part;

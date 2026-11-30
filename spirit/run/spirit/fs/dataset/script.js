@@ -7,11 +7,11 @@
 //
 // WHO FEEDS IT: in the node's main process the file watcher (spirit/job/engine/script.js) writes every change into spirit.required.spirit.data.fs and
 // says so with FedHere(); in any other process nothing does, so spirit.required.spirit.data follows the node's stream, which hands the
-// whole tree and then each change into the same fs/data.js translator a page uses.
+// whole tree and then each change into the same fs/client/script.js translator a page uses.
 //
 // Node only. It changes no caller (box v17, "OUT OF SCOPE OF THIS ITEM: changing any future client of spirit/fs/dataset/script.js").
 require('../../script.js');
-// The branch's api.js, which brings its companion spirit/fs/client/script.js, which makes spirit.required.spirit.data.fs. In node spirit.requireScript
+// The branch's script.js, which brings its companion spirit/fs/client/script.js, which makes spirit.required.spirit.data.fs. In node spirit.requireScript
 // loads the file at once and then binds spirit.fs; a process with no port to bind to (the node's own main process on a
 // fresh tree) is refused the binding, never the file, so that refusal is let go.
 Promise.resolve(spirit.requireScript('spirit/fs/script.js')).then(null, function () { /* the binding; the dataset is here */ });

@@ -25,7 +25,7 @@ async function until(fn, ms) { const end = Date.now() + ms; while (Date.now() < 
 function freePort() { return new Promise(function (resolve) { const s = net.createServer(); s.listen(0, '127.0.0.1', function () { const p = s.address().port; s.close(function () { resolve(p); }); }); }); }
 
 // THE RUNS OF ONE APP'S SCRIPT ON A SCRATCH NODE (goal/G43.19): the processes whose command line runs
-// spirit/app/<name>/<name>.js of the scratch tree at root (by its path or, run by a relative one, by its working folder).
+// spirit/app/<name>/server/script.js or cgi/script.js of the scratch tree at root (by its path or, run by a relative one, by its working folder).
 // appRuns(root, name) -> [pid], once. watchRuns(root, name, opts) -> { stop() -> Promise<{ most, seen, pids }> }: sampled
 // until stopped, most the largest number at once, seen how many samples found one. On Linux from /proc every 10 ms; on
 // Windows one PowerShell kept running, since a PowerShell started per sample sees about one a second and misses a short
@@ -595,7 +595,7 @@ async function chromePage(chrome) {
 function pageSpirit(s, loaded, o) {
   const sp = s || {};
   const opts = o || {};
-  // real: the paths, or a test of a path (a function answering true for one it loads as it is: a companion data.js named as
+  // real: the paths, or a test of a path (a function answering true for one it loads as it is: a companion client/script.js named as
   // it is asked, say).
   const listed = Object.create(null);
   if (Array.isArray(opts.real)) opts.real.forEach(function (p) { listed[String(p).replace(/^\/+/, '')] = true; });

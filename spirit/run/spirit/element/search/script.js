@@ -17,7 +17,7 @@
 //     and repaints a field that changes on the stream; destroy drops them all.
 //
 // spirit.required.spirit.element.search.create(container, {   (the probabilitySearch)
-//   api, verb                  the api.js path of the branch searched and its search verb: the list requires that api.js
+//   api, verb                  the script.js path of the branch searched and its search verb: the list requires that script.js
 //                              itself, by its path (goal/G43.24; Andy: "every element that accesses ANY api must require
 //                              them themselves"; goal/G49.6: "ASKING FOR THE API BY FUCKING NAME MUST BE FUCKING
 //                              FORBIDDEN"), and calls verb on it, a dotted verb walked as a path into it
@@ -94,7 +94,7 @@
     var o = ANSWER['spirit/search/object/script.js'] || {};
     return { probabilityStringObjectMatch: o.probabilityStringObjectMatch, measureObject: o.measureObject, createProbabilityBucket: (ANSWER['spirit/listLimiter/script.js'] || {}).createProbabilityBucket };
   }
-  // A VERB OF A BRANCH, REQUIRED BY ITS api.js PATH (goal/G43.24; goal/G49.6: never by a name): verb called on the branch
+  // A VERB OF A BRANCH, REQUIRED BY ITS script.js PATH (goal/G43.24; goal/G49.6: never by a name): verb called on the branch
   // spirit.requireScript answers for that path, once the page is ready; a dotted verb is a path into it (a.b is f.a.b);
   // answered { status, body } by spirit.callOutcome, as the list reads it.
   function viaSpirit(api, verb, args) {
@@ -605,7 +605,7 @@
     // through the lent slot, one at a time.
     var lent = [];
     // WHAT IT NEEDS, IT REQUIRES ITSELF (goal/G43.24): its own data source if the mounter gave one, else verb asked
-    // of the branch at o.api, its api.js path; it is handed no branch.
+    // of the branch at o.api, its script.js path; it is handed no branch.
     var asks = typeof o.search === 'function' || (!!o.api && !!o.verb);
     function send(verb, args) {
       var asked = typeof o.search === 'function' ? Promise.resolve(o.search(args, verb)) : viaSpirit(o.api, verb, args);

@@ -13,12 +13,13 @@ require('../../script.js');
 //                     publishes the rows, and the node starts or
 //                     stops its server, if it has one (goal/G43.12).
 //                     A key that is no plugin is refused, so no path can be written through it (goal/G43.9).
-//     label({ key, label }), icon({ key, icon })  the same, for its label and its icon. <name>.json gives the default,
-//                     node.json overrides it, and none writes <name>.json (Q4: "yes.", Q6: "that would apply to all changes").
-//                     Whether it may mount as shell is its <name>.json's alone (goal/G43.18, Q10: app.shell went).
+//     label({ key, label }), icon({ key, icon })  the same, for its label and its icon. Its manifest.json gives the default,
+//                     node.json overrides it, and none writes the manifest (Q4: "yes.", Q6: "that would apply to all changes").
+//                     Whether it has a face is its element/script.js's alone (goal/G43.18, Q10: app.shell went; goal/G49.29).
 //
-// A PLUGIN IS A FOLDER WITH ITS OWN <name>/<name>.json (Andy, G43.1's box: "the new "default" pattern in that module is:
-// /<name>/<name>.json"), read from the disk at each search, so no list names one. test/, the app branch's own tests, is no plugin.
+// A PLUGIN IS A FOLDER WITH ITS OWN manifest.json (goal/G49.29; it was <name>/<name>.json, Andy, G43.1's box: "the new "default"
+// pattern in that module is: /<name>/<name>.json", read no more since goal/G49.38), read from the disk at each search, so no list
+// names one. test/, the app branch's own tests, is no plugin.
 //
 // WHO PAINTS, LISTENS (Andy, G41.32): the permanent job 'apps' holds every plugin's row, { apps: { key: row } }, published
 // whole as a plugin's file changes, so a connect's snapshot is the whole push a cache forgets for (spirit/client/script.js's forget).
@@ -62,9 +63,8 @@ function createApp(opts) {
     try { const s = JSON.parse(fs.readFileSync(stateFile(dir), 'utf8')); return s && typeof s === 'object' ? s : {}; } catch (e) { return {}; }
   }
 
-  // A plugin's row, or null when the folder has neither format's file. ITS FACTS, OLD FORMAT OR NEW (goal/G49.29, box v15: "every
-  // reader of an old app's <name>.json reads a new app's manifest.json and folders too"), from the one reader, coreFiles' appFacts:
-  // an old app's <name>.json, a new app's manifest.json and folders.
+  // A plugin's row, or null when the folder has no manifest.json. ITS FACTS (goal/G49.29, box v15), from the one reader, coreFiles'
+  // appFacts: its manifest.json and its folders (the old <name>.json is read no more, goal/G49.38).
   function rowOf(dir) {
     const facts = spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(o.rootDir, '..', '..'), dir);
     if (!facts) return null;
@@ -73,11 +73,11 @@ function createApp(opts) {
     // AN INTRINSIC SHELL-ONLY APP IS ALWAYS ACTIVE (goal/G43.14), whatever node.json says; AN INTRINSIC APP WITH A SERVER IS
     // SWITCHED AS ANY APP, off until its user turns it on (goal/G49.36, Andy: "that the rule from now on", "testicle will be installed, not removable, but off/inactive by default"): its node.json says.
     return { key: idOf(dir), label: String(s.label || i.label || baseOf(dir)), icon: String(s.icon || i.icon || ''), active: (i.intrinsic === true && facts.server !== true) || s.active === true, intrinsic: i.intrinsic === true,
-      // WHETHER IT RUNS ON THE NODE (goal/G43.18, Q6, Andy: "yes."): an old app's node.mount, a new app's server/script.js, for the
+      // WHETHER IT RUNS ON THE NODE (goal/G43.18, Q6, Andy: "yes."): its server/script.js (goal/G49.29), for the
       // app search's server filter.
       nodeMount: facts.server === true,
       // WHETHER IT TAKES CLIENT MODE (goal/G49.8, box v3; Andy: "node:remote is a new manifest entry"): false only where its
-      // <name>.json's node.remote is false, so the shell draws no remote in its title bar and its server refuses remote.
+      // manifest.json's remote is false, so the shell draws no remote in its title bar and its server refuses remote.
       nodeRemote: facts.remote !== false,
       // A CGI APP OF THE NEW FORMAT (goal/G49.31, box v9: "the app manager's rows: cgi in place of run; runOnly goes"): its folder's
       // cgi/script.js; switched on like any other app. No row says run any more: the old node.run kind has no app left (goal/G49.32).
@@ -141,7 +141,8 @@ function createApp(opts) {
     return { ok: true, status: 200 };
   }
   // Andy: "on first activate, spirit/state/<name>/node.json should be initialized with the values from spirit/app/<name>/<name>.json",
-  // so a first activate writes active, label and icon (the shell field went with goal/G43.18, Q10). What the node already
+  // so a first activate writes active, label and icon, from its manifest.json since goal/G49.29 (the shell field went with goal/G43.18,
+  // Q10). What the node already
   // chose stays.
   function active(body) {
     const on = !!(body && body.active === true);

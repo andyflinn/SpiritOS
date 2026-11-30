@@ -75,7 +75,7 @@ var cdKey = '';        // whose row this screen is
 var cdPerson = null;   // the row itself, as contact.get answers it
 var cdChanged = false; // has anything happened? Nothing reads it now: the list repaints from the stream
 
-// THROUGH THE SPIRIT OBJECT (goal/G43.24): verb on the branch at its api.js path (goal/G49.6: never by a name), once the page is
+// THROUGH THE SPIRIT OBJECT (goal/G43.24): verb on the branch at its script.js path (goal/G49.6: never by a name), once the page is
 // ready, answered { status, text, body } as this screen reads it; a refusal is the node's status and words.
 function cdPost(apiPath, verb, body) {
   return Promise.resolve(spirit.readyPromise).then(function () { return spirit.requireScript(apiPath); }).then(function (s) { return s[verb](body || {}); }).then(function (b) {
@@ -588,7 +588,7 @@ var ndUnlisted = false;
 // A verb that moves from hub.js to somewhere else changes nothing here,
 // and there is no longer a way to get the address right and the request
 // wrong.
-// THROUGH THE SPIRIT OBJECT (goal/G43.24): verb on the branch at its api.js path (goal/G49.6: never by a name), once the page is
+// THROUGH THE SPIRIT OBJECT (goal/G43.24): verb on the branch at its script.js path (goal/G49.6: never by a name), once the page is
 // ready, answered { status, text, body } as this screen reads it; a refusal is the node's status and body.
 function ndPost(apiPath, verb, body) {
   return Promise.resolve(spirit.readyPromise).then(function () { return spirit.requireScript(apiPath); }).then(function (s) { return s[verb](body || {}); }).then(function (b) {

@@ -65,8 +65,8 @@ function ownTest(m) { return join(join(dirOf(m), 'test'), path.posix.basename(m)
 // THE BRANCHES, RECOGNIZED BY THEIR FOLDER (goal/G43.32; Andy: "app-branches are easily identified using the patterns:
 // spirit/app/<name>/<name>.js, spirit/app/<name>/<name>.json", "and system branches by: spirit.<name>.api.js &&
 // spirit.<name>.data.js", and of the test that judges them, "branch test only needs to associate a failure with either
-// spirit/<name>/ or spirit/app/<name>/"): a system branch is spirit/<name>/ holding api.js and data.js, an app branch
-// spirit/app/<name>/ holding its manifest, <name>.json. -> [{ dir, name, kind: 'system' | 'app' }], by dir.
+// spirit/<name>/ or spirit/app/<name>/"): a system branch is spirit/<name>/ holding script.js and client/script.js, an app branch
+// spirit/app/<name>/ holding its manifest.json (goal/G49.38). -> [{ dir, name, kind: 'system' | 'app' }], by dir.
 // The manifest alone since goal/G43.32 (rule 2: "a manifest called run://spirit/app/[name]/[name].json must exists for
 // sub-folders"; rule 4 left an app with a face and no server no <name>.js).
 function branchesOf(root) {

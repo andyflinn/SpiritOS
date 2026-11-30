@@ -32,7 +32,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   if (window.spirit.requireScript) keepAnswer('spirit/element/row/script.js');
 
   // A NODE'S BUNDLES ARE THE bundle BRANCH'S CACHE (goal/G41.28): what a bundle row on the stream means, and its branch,
-  // are the family's own data.js's (spirit/bundle/client/script.js), which this element loads itself
+  // are the family's own client's (spirit/bundle/client/script.js), which this element loads itself
   // (rule/26), as part of its tree; a row reads spirit.bundle.client.
   var storeReady = Promise.resolve(window.spirit.readyPromise);
   // goal/G49.23, box v22 Part 1 (Andy: "no spirit.dataStore"): the bundles are the reads of the bundle branch

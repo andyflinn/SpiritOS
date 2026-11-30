@@ -18,9 +18,9 @@
 // cut by fileServable (event/event.js, faceHome.js). chokidar reports at startup what the seed already holds, which sends
 // nothing.
 //
-// A FOLDER'S FLAGS (goal/G49.15): each a condition of its own in spirit/fs/filter/<flag>/script.js, asked here for each
-// folder, the answer kept on the folder's row: api (an old-shape branch), branch (a new-shape branch), app (an app's
-// folder), live (an app the owner switched on, from spirit/state/<app>/node.json). Files carry none.
+// A FOLDER'S FLAGS (goal/G49.15): each a condition of its own, asked here for each folder, the answer kept on the folder's
+// row: branch (a branch, spirit.isBranchPath), app (an app's folder, spirit.isAppPath), live (an app the owner switched on,
+// from spirit/state/<app>/node.json, spirit/fs/filter/live/script.js). Files carry none. The old api mark went (goal/G49.38).
 //
 //   start(rootDir, jobs) -> the watcher's job, spirit.fs, in the node's job table (spirit/job/engine/script.js's installJobs);
 //                           its updates carry each command, which is how pages get the tree
@@ -55,7 +55,7 @@ function readRun(rootDir) {
 // a branch, and spirit.relay will not be exposed as such"): on a node spirit/relay carries neither branch mark.
 const RELAY_BRANCH = 'spirit/relay';
 // NO APP SERVER ON A RELAY (goal/G49.25; Andy: "a node, when spirit.IS_RELAY will not mark app servers as app or branch, too much
-// weight."): an app whose manifest, its manifest.json or its old <name>.json, says node mount carries neither mark there. CGI-STYLE
+// weight."): an app with a server/script.js carries neither mark there. CGI-STYLE
 // SERVERS STAY (Andy: "when spirit.IS_RELAY cgi-style servers like spirit.app.icon will still be allowed."): an app that is run per
 // request and ends, node run, keeps its marks.
 // AN APP'S SERVER IS ITS FOLDER'S server/script.js (goal/G49.29, box v15: "no more \"node\" section"); the old format is read no more
@@ -75,7 +75,7 @@ function sameFlags(a, row) {
 // ON A RELAY, BRANCH AND APP FOLDERS ONLY (goal/G49.25, box v10: "if spirit.IS_RELAY, the fs cache will cache branch and app folders
 // only."; "the existing logic is used to identify both old and new branches and apps"; Q6, "does the cache hold only spirit/<branch>/
 // and spirit/app/<name>/ folders with what is under them", Andy: "spirit is always loaded."). A HOME is a trunk folder spirit/<name>
-// with the old branch mark (api) or the new one (branch), or any folder with the app mark, by the same filters as on a node; kept is
+// with the branch mark, or any folder with the app mark (the old api mark went, goal/G49.38), by the same filters as on a node; kept is
 // spirit/ and the files right in it, each home and everything under it, and OUTSIDE spirit/ EVERYTHING (Andy, v12: "it will still
 // cache everything outside of run://spirit/"). Every other path stays on the disc, where the marks are worked out from (a relay's
 // RAM is the most expensive thing it has). homeAt(dir): whether that folder is a home.
@@ -112,7 +112,7 @@ function statOf(full, kind) {
 // rule the commit check reads (coreFiles.js); the run folder is spirit/run of the checkout two folders up.
 // THE FLAG IS KEPT ON THE LIST (goal/G47.1; Andy: "stick that flag on the fucking file list, then you have to check each
 // file once with isCore()"): worked out once, when the file enters the kept list, and again for an app's files when its
-// <name>.json changes, never as the list is sent.
+// manifest.json changes, never as the list is sent.
 function heldOf(p, full, kind) {
   const held = statOf(full, kind);
   if (kind === 'file' && spirit.requireScript('spirit/fs/coreFiles/script.js').isCore('spirit/run/' + p, path.resolve(RUN_ROOT, '..', '..'))) held.core = true;
@@ -255,11 +255,11 @@ function start(rootDir, jobs) {
         if (/^spirit\/app\/[^/]+$/.test(p) && tree.file(p).kind === 'folder' && spirit.statePath(p) === home) reflag(p);
       });
     }
-    // AN APP'S <name>.json CHANGED, MADE OR GONE: whether its files are core may have changed with it (coreFiles.js reads
-    // its identity.intrinsic), so its files' flags are worked out again, and each one that turned is sent as a change.
-    // The manifest is <dir>/<the folder's own name>.json, for any app folder (goal/G49.19); its folder read off its own path.
-    const app = /^(.+\/([^/]+))\/([^/]+)\.json$/.exec(rel);
-    if (app && app[2] === app[3] && op !== 'createDirectory' && op !== 'deleteDirectory') {
+    // AN APP'S manifest.json CHANGED, MADE OR GONE: whether its files are core may have changed with it (coreFiles.js reads
+    // its intrinsic), so its files' flags are worked out again, and each one that turned is sent as a change. The manifest is
+    // <dir>/manifest.json, for any app folder (goal/G49.19, G49.29; the old <name>.json no more, goal/G49.38).
+    const app = /^(.+)\/manifest\.json$/.exec(rel);
+    if (app && op !== 'createDirectory' && op !== 'deleteDirectory') {
       const under = app[1] + '/';
       const files = tree.files();
       Object.keys(files).forEach(function (p) {

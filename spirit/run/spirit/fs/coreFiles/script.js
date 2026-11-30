@@ -9,7 +9,7 @@ require('../../script.js');
 //   the shell's frame (then index.html, elements.css, tokens.css) core: "yes."
 //
 //   Andy, 2026-10-04: "the scope still has a grant-lock on core files.", and asked which: "basicall run/js and
-//   intrinsics". So a file is core when it lies under spirit/run/spirit/ (an app of spirit/app/ as its <name>.json says,
+//   intrinsics". So a file is core when it lies under spirit/run/spirit/ (an app of spirit/app/ as its manifest.json says,
 //   below), or is the shell's frame or the face's boot. A
 //   commit touching one needs his grant on the item, inside an agent's scope or not. No git hook checks it any more
 //   (goal/G43.27; Andy: "all, just get rid of the fucking git hooks.").
@@ -21,7 +21,7 @@ const path = require('path');
 
 const DEFAULT_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // THE CODED INTRINSIC LIST IS GONE (goal/G43.30): it named shell/ app folders, and shell/ is gone (Andy: "can we delete
-// run://shell/"). Every app of spirit/app/ says whether it is intrinsic in its own <name>.json.
+// run://shell/"). Every app of spirit/app/ says whether it is intrinsic in its own manifest.json (goal/G49.29).
 // AN APP OF spirit/app/ SAYS IT ITSELF (goal/G43.14; Andy, Q2: "anything in spirit/app/ is core unless [its manifest] says it's not
 // intrinsic."): what its manifest.json says of intrinsic, read on disc ("no dependency on git"), undefined when it says nothing or
 // there is none.

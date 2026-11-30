@@ -34,7 +34,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   var ALL = '(ALL)';
 
   // A NODE'S BRANCHES ARE THE branch BRANCH'S CACHE (goal/G41.28): what a branch row on the stream means, and its branch,
-  // are the family's own data.js's (spirit/branch/client/script.js), which this element loads itself
+  // are the family's own client's (spirit/branch/client/script.js), which this element loads itself
   // (rule/26), as part of its tree; a row reads spirit.branch.client.
   var storeReady = Promise.resolve(window.spirit.readyPromise);
   // goal/G49.23, box v22 Part 1 (Andy: "no spirit.dataStore"): the branches are the reads of the branch branch

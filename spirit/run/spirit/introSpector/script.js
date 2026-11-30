@@ -4,7 +4,7 @@
 // ONE FAMILY FOLDER, READ AND WRITTEN BY ITS OWNER (goal/G10.5, made FS alone by goal/G30.4).
 //
 //   A family folder holds AGENTS.md and one description file per verb (<verb>.json), and whatever its consumers
-//   place there (verb.design.md, README.md), and the family's api.js, which spirit.js reads
+//   place there (verb.design.md, README.md), and the family's script.js, which spirit.js reads
 //   (some hold more code beside it: desk's cacheRules.js, a test/ folder). Where it sits: an app of
 //   spirit/app/<name>/ has it at its top (appServer.withAgents, goal/G43.27), a node family's is spirit/<family>/
 //   (asked by that path alone).
@@ -84,7 +84,7 @@ function readFolder(dir, declared, manifest) {
 // A CORE FILE IS NOT WRITTEN (goal/G43.23, item 1; Andy, goal/G30.21, quoted in fileSystem.js: "only "core" files are
 // write-protected"): FS.saveFile, FS.saveJsonValue and FS.deleteFile ask fileSystem.fileWritable, the kernel's own gate,
 // for every path under spirit/run, and refuse what it refuses. On the node a family folder is spirit/<family>/, core
-// every file, so <ns>.FS.saveFile cannot overwrite spirit/<ns>/api.js; a process server's family folder takes its
+// every file, so <ns>.FS.saveFile cannot overwrite spirit/<ns>/script.js; a process server's family folder takes its
 // non-core files.
 function fsVerbs(dir, prefix) {
   const root = path.resolve(String(dir || ''));

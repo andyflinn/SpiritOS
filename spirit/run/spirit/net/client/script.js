@@ -1,14 +1,14 @@
 'use strict';
 // spirit/run/spirit/net/client/script.js
 // WHAT A CLIENT KNOWS OF THE net FAMILY, IN ITS OWN FOLDER (goal/G41.28). Andy: "WSL, make sure you assert that every
-// family in the api tree HAS a clientCacheManager"; its api.js requires it, and no other file does.
+// family in the api tree HAS a clientCacheManager"; its branch script requires it, and no other file does.
 //
 // IT KEEPS NOTHING, AND NAMES NO BRANCH: net.fetch answers one fetch the node made for the caller, not a row anyone reads again.
 // A verb of this family that comes to answer rows a client reads again names its branch here, and its readers ask
 // spirit.required.spirit.data.net.data for them, as every family's readers do.
 (function family(given, out) {
   // WHAT IT PUTS OUT, ITS READS (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client, where the loader puts the
-  // branch's client/script.js by its path"; an old-shape data.js at <its folder>.data): the object is put out as the file runs, so
+  // branch's client/script.js by its path"): the object is put out as the file runs, so
   // the loader places it, and filled with what the store made once it has come back.
   var OUT = out || {};
   if (!out && typeof module !== 'undefined' && module) module.exports = OUT;

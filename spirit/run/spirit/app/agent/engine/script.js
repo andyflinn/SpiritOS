@@ -47,7 +47,7 @@ appServer.serve(verbs, {
   // provider-failed: a provider's ask that got no model list (goal/G41.18); its extra.why says what the provider did. A
   // code the server does not declare reaches the page as "the handler failed", the reason lost (found live).
   codes: { 'no-such-row': { status: 404, text: 'no such row' }, 'provider-failed': { status: 502, text: 'the provider gave no model list' } },
-  // A PUBLISHER, ITS subscribe AND unsubscribe DECLARED IN ./api.js (goal/G43.32; Andy: "for now, it needs to declare them in
+  // A PUBLISHER, ITS subscribe AND unsubscribe DECLARED IN ../script.js (goal/G43.32; Andy: "for now, it needs to declare them in
   // api.js"): agent moves toward being a client or a server, and a peer's agent subscribes here. Its rows also reach its own
   // pages on the node's job stream, appServer.publish's.
   // No branch named (goal/G47.5): each subscriber names its own, and appServer keeps it (clientListeners.json).

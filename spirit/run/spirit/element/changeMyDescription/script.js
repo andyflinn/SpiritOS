@@ -31,7 +31,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   if (root.spirit.requireScript) keepAnswer('spirit/element/rowForm/script.js');
   var store = root.spirit.requireScript ? Promise.resolve(Promise.resolve(window.spirit.readyPromise)) : Promise.resolve();
   // goal/G49.23, box v22 Part 1 (Andy: "no spirit.dataStore"): the card is the node branch's reads, on the branch spirit.requireScript
-  // handed back (an old-shape branch's, its data).
+  // handed back, at its client.
   function card() { return ANSWER['spirit/script.js'].client.card; }
 
   function description() { return ANSWER['spirit/type/string/description/script.js'] || null; }

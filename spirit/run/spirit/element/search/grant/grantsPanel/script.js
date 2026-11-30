@@ -52,7 +52,7 @@
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/grant/script.js');
   function GRANTS() { return ANSWER['spirit/grant/script.js'].client; }
 
-  // A VERB OF THE NODE, THROUGH THE SPIRIT OBJECT (goal/G43.24): verb called on the branch at its api.js path (goal/G49.6: never
+  // A VERB OF THE NODE, THROUGH THE SPIRIT OBJECT (goal/G43.24): verb called on the branch at its script.js path (goal/G49.6: never
   // by a name), once the page is ready, answering { status, body } as a list reads it.
   function ask(api, verb, args) {
     var S = window.spirit;

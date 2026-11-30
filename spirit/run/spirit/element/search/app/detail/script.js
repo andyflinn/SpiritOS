@@ -26,7 +26,7 @@
   keepAnswer('spirit/element/monitor/task/script.js');
 
   // THE PANEL'S FORM (goal/G43.9, as Andy drew it), rowForms under the title bar. What the node chose comes on the row, and follows
-  // it; what <name>.json describes, whether it mounts a face or a server, is read by the switch from the file, again each time its row changes, so it stays off the rows.
+  // it; what its manifest.json and folders describe, whether it has a face or a server, is read by the switch from the file, again each time its row changes, so it stays off the rows.
   function createPanel(host, row) {
     var S = window.spirit;
     var key = String(row.key || '');
@@ -52,7 +52,7 @@
     var icon = ANSWER['spirit/element/search/app/changeAppIcon/script.js'].create(iconBox, { key: key });
     var label = ANSWER['spirit/element/search/app/changeAppLabel/script.js'].create(labelBox, { key: key });
     // THE SWITCHES (goal/G43.15): Activate/Deactivate, DEBUG right after it (Q1); each hides itself. The allow-as-shell row went
-    // (goal/G43.18, box v29: its element is deleted, <name>.json alone says whether an app may be a shell).
+    // (goal/G43.18, box v29: its element is deleted; since goal/G49.29 its element/script.js alone says whether an app has a face).
     var active = ANSWER['spirit/element/search/app/rowFormAppActive/script.js'].create(activeBox, { key: key });
     var debug = ANSWER['spirit/element/search/app/serverDEBUG/script.js'].create(debugBox, { key: key });
     // RUN IS THE TASK ROW (goal/G43.21; Andy, the box: "the app detail will show a run button."; goal/G47.1: "yes make it an
@@ -82,9 +82,8 @@
     var button = document.createElement('span');
     button.style.marginLeft = '0.5em';
     box.appendChild(button);
-    // The row's key is the app's id; its folder by spirit.slashedPath, its script the folder's own name's .js (goal/G49.19).
-    var dir = window.spirit.slashedPath(key);
-    var installer = ANSWER['spirit/element/appInstaller/script.js'].create(button, { path: dir + '/' + dir.slice(dir.lastIndexOf('/') + 1) + '.js' });
+    // The row's key is the app's id; its folder by spirit.slashedPath (goal/G49.19), which names the app to the installer.
+    var installer = ANSWER['spirit/element/appInstaller/script.js'].create(button, { path: window.spirit.slashedPath(key) });
     host.appendChild(box);
     return {
       destroy: function () { installer.destroy(); row.destroy(); host.innerHTML = ''; },

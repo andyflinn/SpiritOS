@@ -85,19 +85,18 @@
         // WHAT IS PUBLISHED AS ITS REMOTE IS WHAT IT SHOWS (Andy: "all, agreed. spirit/client/script.js"): the server's published
         // remote row is followed as it comes.
         // goal/G49.23, box v22 Part 1 (Andy: "no spirit.dataStore"): the published remote row stands on the app's branch, as
-        // the require hands it back: remote, the row last published, and watchRemote(fn), at its client (new shape) or its
-        // data (old shape, an api.js) (cw's 66e1d112a).
+        // the require hands it back: remote, the row last published, and watchRemote(fn), at its client
+        // (cw's 66e1d112a; the old shape's data went with goal/G49.38).
         var unwatchRemote = null;
         keepAnswer('spirit/element/search/script.js').then(function () {
           if (dropped) return;
           // A NEW APP'S BRANCH BY ITS script.js (goal/G49.30; box v15 of goal/G49.29: a new app is one whose folder the fs cache
-          // holds a manifest.json for), as the shell opens its face; an old app's by its api.js. Asked by api.js, the node hands a new
-          // app's script.js over under that name, and it then waits for the app's own branch, which waits for it: it never binds.
+          // holds a manifest.json for), as the shell opens its face.
           // Its interface is its script.js (goal/G49.29); the old api.js is asked no more (goal/G49.38).
           var branchFile = Promise.resolve(S.slashedPath(server) + '/script.js');
           var fam = function () { return branchFile.then(function (p) { return S.requireScript(p); }); };
           fam().then(function (f) {
-            var reads = f && (f.client || f.data);
+            var reads = f && f.client;
             if (dropped || !reads) return;
             if (reads.remote) take(reads.remote);
             if (typeof reads.watchRemote === 'function') unwatchRemote = reads.watchRemote(take);

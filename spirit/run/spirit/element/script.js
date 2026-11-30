@@ -20,7 +20,7 @@
 // ONE SELECTOR, THREE FACES (goal/G43.9; Andy, box: "One appSelector, with three faces: dropdown, pane and tiles."): "tiles
 // shows active only, pane shows all", "and the picks differ: tiles launches, pane shows the detail with its button." Both open on
 // top, here alone (Andy: "the detail panel needs to open on top of the whole container"), under one title bar, whose close
-// button brings the list back. A launched app is its main element, spirit/app/<key>/element.js (goal/G43.32, rule 4: "if the
+// button brings the list back. A launched app is its main element, spirit/app/<key>/element/script.js since goal/G49.29 (goal/G43.32, rule 4: "if the
 // application has a face, its main screen element must be spirit/app/[name]/element.js"), made with (pane, { title, open }).
 //
 // THROUGH panel (goal/G43.17, spirit/element/panel/script.js): a closed app or detail is hidden, not destroyed, so pressing it again

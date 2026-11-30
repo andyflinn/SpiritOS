@@ -8,7 +8,7 @@
 var KEPT_BRANCHES = {};
 if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/agent/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () { /* not there: no rows */ }); });
 // A new-shape branch carries its rows as client, an old-shape one as data.
-function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data || null : null; }
+function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
 // spirit/run/spirit/app/agent/element/table/tableElement/script.js
 // WHAT THE TABLES' ELEMENTS SHARE (goal/G41.4), in the page: each table's elementTable.js and elementRow.js name their
 // columns and fields and build on these two. Andy, box v22:
@@ -51,7 +51,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data |
 // THE PAGE ONLY PROPOSES (rule/19: "the ui must propose all state changes to the server and only draw changes contained
 // in the servers update/change stream"): a changed field and Delete go to the server, and what an editor shows is the server's get
 // and the rows its stream then brings, never what was typed.
-// ITS OWN APP'S api.js AND data.js, LOADED AS IT RUNS (goal/G47.1, the box: an element under spirit/app/ "is red unless it
+// ITS OWN APP'S script.js AND client/script.js, LOADED AS IT RUNS (goal/G47.1, the box: an element under spirit/app/ "is red unless it
 // loaded its own app's api.js and data.js").
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});
@@ -81,7 +81,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   }
   function needs(paths) { return Promise.all(paths.map(function (p) { return spirit.requireScript(p); })); }
   // A TABLE'S BRANCH IS THE agent FAMILY'S CACHE (goal/G41.28): its whole path in spirit.required.spirit.data, as the family's own
-  // data.js keeps it (spirit.required.spirit.data['spirit.app.agent'].data), loaded with this element, as part of its tree. A page where it could
+  // client/script.js keeps it (spirit.required.spirit.data['spirit.app.agent'].data), loaded with this element, as part of its tree. A page where it could
   // not be loaded (the agent server not running on its node, so the family is not there) is refused, never drawn
   // without its branch.
   spirit.requireScript('spirit/app/agent/script.js');

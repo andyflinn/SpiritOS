@@ -119,7 +119,7 @@ async function ownScratch() {
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.copyFileSync(from, to);
   });
-  // EVERY APP'S SERVER ON, testicle's left off (it would classify again inside this one): an app's data.js asks its family's
+  // EVERY APP'S SERVER ON, testicle's left off (it would classify again inside this one): an app's client/script.js asks its branch's
   // interface on a page, which a node answers only while that server is on; off, the page would fail for the scratch
   // node's sake, not the script's.
   serverApps(run).forEach(function (app) {

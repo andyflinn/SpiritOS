@@ -2,8 +2,7 @@
 // spirit/run/spirit/net/server/script.js
 // THE net BRANCH'S NODE WORK (goal/G49.25, Q5; Andy: "WHY THE FUCK WOULD IT NOT???" to "Does a branch's node work live at
 // spirit/<branch>/server/script.js, handing its verbs' answers to the scan"): the answer the node server held until this item,
-// moved whole. serveCommon's scan mounts it under net, the old-shape branch's own word (its api.js beside its data.js), until its
-// move (goal/G49.24).
+// moved whole. serveCommon's scan mounts it under net, the branch's own word.
 //
 //   verbs(node) -> { fetch: { request, reply, handler } }; node is what the node server hands every branch (spirit/server/node/
 //                  script.js, branchNode): here its body reader and its refusals. A relay fetches nothing for a page: none there.

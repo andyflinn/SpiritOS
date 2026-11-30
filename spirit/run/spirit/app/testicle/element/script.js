@@ -19,7 +19,7 @@
 // and below the title line it shows either the error file.get gives (\"not a production script\", \"no such file\") or the
 // suite search for that file". A tab is named by the file's full path, so a second click on it makes its tab active and opens
 // no second (spirit/element/tabContainer/script.js add). It asks the node through spirit alone: testicle's branch, bound by its
-// api.js.
+// script.js.
 //
 // THE TESTICLE SEARCH (goal/G47.1, the search cycle). The box: "The UI gets its first non-closable tab in the workbench centre
 // pane: the testicle search, spirit/element/search/testicle/script.js", "The testicle detail is a history of flips, and opens in a
@@ -41,7 +41,7 @@
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/scriptDetail/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/testicle/detail/script.js');
   // ITS APP'S INTERFACE AND DATA, IT LOADS ITSELF (goal/G47.1, box v142: "all of testicle's elements must subscribe to the data they
-  // display"; box v140; rule 26): testicle's api.js and its cache manager, data.js, which the page's one stream feeds; mounted
+  // display"; box v140; rule 26): testicle's script.js and its cache manager, client/script.js, which the page's one stream feeds; mounted
   // alone, on a page nothing else loaded them on, it has them.
   if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')).catch(function () {});
   if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')).catch(function () {});

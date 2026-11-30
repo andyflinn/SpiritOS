@@ -36,7 +36,7 @@
   var contacts = null;
 
   // A NODE'S CONTACTS ARE THE contact FAMILY'S CACHE (goal/G41.28): what the stream means for them, and their branch, are
-  // the family's own data.js's (spirit/contact/client/script.js), which this element loads itself
+  // the family's own client's (spirit/contact/client/script.js), which this element loads itself
   // (rule/26), as part of its tree; a row reads spirit.contact.client.
   var storeReady = Promise.resolve(window.spirit.readyPromise);
   // goal/G49.23, box v22 Part 1 (Andy: "no spirit.dataStore"): the contacts are the reads of the contact branch

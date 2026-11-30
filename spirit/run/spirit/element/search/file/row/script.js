@@ -35,7 +35,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   var files = null;
 
   // THE NODE'S FILE TREE IS THE fs FAMILY'S CACHE (goal/G41.28): its translator and its branch are the family's own
-  // data.js's (spirit/fs/client/script.js), which this element loads itself (rule/26), with the data set
+  // client's (spirit/fs/client/script.js), which this element loads itself (rule/26), with the data set
   // it fills; a row reads spirit.fs.client.
   var storeReady = Promise.resolve(window.spirit.readyPromise);
   // goal/G49.23, box v22 Part 1 (Andy: "no spirit.dataStore"): the files are the reads of the fs branch

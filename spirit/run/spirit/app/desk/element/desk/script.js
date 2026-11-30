@@ -8,7 +8,7 @@
 var KEPT_BRANCHES = {};
 if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/desk/script.js','spirit/job/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () { /* not there: no rows */ }); });
 // A new-shape branch carries its rows as client, an old-shape one as data.
-function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data || null : null; }
+function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
 // spirit/run/spirit/app/desk/element/desk/script.js
 // ANDY'S DESK FOR TALKING TO THE AGENTS — design/shell/AGENTS-UI.md.
 //
@@ -28,7 +28,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data |
 // the stream through the data set's translator (the desk family's cache manager keeps them first), and a dialog opened as a
 // layer over the page through panel.js (the mounter's open, or the page's own stack).
 // ITS APP'S INTERFACE AND DATA, IT LOADS ITSELF (goal/G47.1, box v142: "all of testicle's elements must subscribe to the
-// data they display", and spirit/testicle/test/app/browser/mountRules/script.js for every element under spirit/app/; rule/26): desk's api.js and its
+// data they display", and spirit/testicle/test/app/browser/mountRules/script.js for every element under spirit/app/; rule/26): desk's script.js and its
 // cache manager, client/script.js, which the page's one stream feeds; mounted alone, on a page nothing else loaded them on, it has them.
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
@@ -78,7 +78,7 @@ function deskHear(fn) {
     deskHearing = Promise.resolve(keepAnswer('spirit/app/desk/script.js')).then(function (b) {
       // At the branch's client since desk is a new-shape branch (goal/G49.34: data.js --> client/script.js, which the loader puts at
       // <branch>.client; an old-shape branch put its data.js at .data).
-      var K = b && (b.client || b.data);
+      var K = b && b.client;
       if (!K || typeof K.hear !== 'function') throw new Error('the desk branch has no client');
       K.hear(function (app) { deskHeard.slice().forEach(function (h) { try { h(app); } catch (e) { /* one listener's fault */ } }); });
     }, function () { deskHearing = null; });

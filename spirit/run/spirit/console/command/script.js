@@ -93,7 +93,7 @@ function pathCommand(s, arg) {
 // simple json format, sorted by name", "if there's no branch's api.js it returns a json error", "if the api command names
 // a verb: it returns that verbs command-line-format in json, human and machine readable, with a field \"usage\" at the very
 // bottom"; Andy: "the console command: \"api search\" will return a JSON.stringify(search,null,2) desription"). The branch
-// at the path is spirit/<its folders>/api.js, asked whether it is there through the node's fs stat and loaded through
+// at the path is spirit/<its folders>/script.js, asked whether it is there through the node's fs stat and loaded through
 // spirit.requireScript; its verbs are its own verbs table. One verb is its <verb>.json as the node's fs load serves it, with usage
 /// added last: the line a person types, each argument a placeholder named by its rule in the branch's own verbs table, an
 // optional one in brackets.
@@ -121,8 +121,8 @@ function apiAt(p) {
   return one(0);
 }
 // EVERY SERVER'S AUTO-VERBS (wsl, on goal/G48.8: "the console lists only api.js verbs, so the auto-verb remote cannot be
-// called from it"): remote and DEBUG, which spirit.js binds by hand on every branch and no api.js lists (spirit/server/app/script.js
-// serves them on every app server, goal/G47.5 and desk/G2.5), offered beside the api.js verbs of an app's branch when the
+// called from it"): remote and DEBUG, which spirit.js binds by hand on every branch and no branch's script.js lists (spirit/server/app/script.js
+// serves them on every app server, goal/G47.5 and desk/G2.5), offered beside the script.js verbs of an app's branch when the
 // app has a server, and only then (wsl's rule 8 of app-child-general: "the auto-verbs only where the manifest says
 // node.mount"): since goal/G49.29 its server/script.js, the old <name>.json read no more (goal/G49.38).
 const AUTO_VERBS = { remote: { id: 'spirit/type/string/ID/script.js?' }, DEBUG: { on: 'spirit/type/boolean/script.js?' } };
@@ -215,7 +215,7 @@ const ESC_QUOTE = '\u0000q';
 const ESC_SLASH = '\u0000s';
 // A VALUE AS ITS ARGUMENT'S RULE SAYS (the box: "a value is read as its argument's rule in the verb's own file says: a number
 // argument as a number, a yes/no argument as true or false, a list or object argument as JSON"); anything else as typed.
-// The rules are type paths since goal/G48.4 (each argument of its api.js names its type by its full path, spirit.type.<...>):
+// The rules are type paths since goal/G48.4 (each argument of its script.js names its type by its full path, spirit.type.<...>):
 // spirit.type.number.* a number, spirit.type.boolean true or false, spirit.type.object.* JSON. A list is spirit.type.string.json,
 // a string of JSON, so it goes as typed.
 function valueOf(rule, text) {
@@ -240,7 +240,7 @@ function verbCommand(s, verbs, words, line) {
     args[name] = valueOf(rules[name], words[i].slice(eq + 1));
   }
   // THE FUNCTION THAT IMPLEMENTS THE VERB (goal/G43.7; Andy: "spirit.required.spirit.app.api.searchApp() which IMPLEMENTS the verb search, but
-  // isn't the verb itself."): the name the branch's api.js gives it (functions), else the verb itself, as spirit.js binds it.
+  // isn't the verb itself."): the name the branch's script.js gives it (functions), else the verb itself, as spirit.js binds it.
   return apiAt(s.path).then(function (at) {
     const named = at && at.functions && typeof at.functions[verb] === 'string' ? at.functions[verb] : verb;
     // The interface apiAt found, by the path the loader marked it with (goal/G49.20: _spiritPath).

@@ -8,7 +8,7 @@
 var KEPT_BRANCHES = {};
 if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/agent/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () { /* not there: no rows */ }); });
 // A new-shape branch carries its rows as client, an old-shape one as data.
-function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data || null : null; }
+function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
 // spirit/run/spirit/app/agent/element/script.js
 // THE AGENT FACE APP (goal/G41.1): the face of the agent server, built on the workBench element, on the face on
 // loopback and through a relay alike. Its contract and its test: ./test/browserAgent.md and ./test/browserAgent.js. Loaded
@@ -32,7 +32,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data |
 //   first real tool: the bundle editor"): spirit/element/bundleEditor/script.js, beside the agent server's DEBUG box.
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
-// Each by its api.js path, never by a name (goal/G49.6): the app branch.
+// Each by its script.js path, never by a name (goal/G49.6): the app branch.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
@@ -53,7 +53,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 
   // ITS TABLES ASK FOR THEMSELVES (goal/G43.24; Andy: "every element that accesses ANY api must require them themselves"):
   // each table's list is a probabilitySearch that asks agent.<table> through the spirit object, the agent's own family
-  // bound by spirit.requireScript by its api.js path. So the app hands its tables no api: their box and its detail pane.
+  // bound by spirit.requireScript by its script.js path. So the app hands its tables no api: their box and its detail pane.
 
   function create(container) {
       // The tables' shared element, asked once with the app, kept as spirit.requireScript hands it back (goal/G49.9).

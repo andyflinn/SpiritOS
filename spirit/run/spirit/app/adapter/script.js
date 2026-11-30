@@ -170,7 +170,7 @@ function createAppClient(opts) {
   }
   // THE NODE RUNS NO APP CODE (goal/G43.32, the box, decided 9; Andy: "appClient.js has no business running or parsing code.
   // that must be done by the plugin"): a call is passed to a run of the app as it came, and the app's own run, appServer.js
-  // in front of its script, checks it by its api.js before its handler. A bad call starts a run, which refuses it.
+  // in front of its cgi/script.js, checks it by its branch's script.js before its handler. A bad call starts a run, which refuses it.
   function runOnce(row, request_, caller, detach) {
     let child = null;
     try { child = row.start(row.pipe); } catch (e) { return Promise.resolve(error('app-not-running', { app: row.app })); }
@@ -261,7 +261,7 @@ function createAppClient(opts) {
       return true;
     },
     // A ONE-SHOT APP (goal/G43.19, box v16, 3 and 4): its row is its pipe and start(pipe), which job.js hands over and
-    // which starts the app once (appServer.js in front of spirit/app/<name>/<name>.js, which checks the call), answering the
+    // which starts the app once (appServer.js in front of spirit/app/<name>/cgi/script.js, which checks the call), answering the
     // child process. The same name rule as register.
     registerOneShot: function (name, pipe, start) {
       const n = String(name || '');

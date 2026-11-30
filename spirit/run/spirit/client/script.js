@@ -6,11 +6,11 @@
 // tests in node.
 //
 //   spirit.required.spirit.data     HELPER FUNCTIONS AND ONE OBJECT PER FAMILY (goal/G43.7; Andy, the box: "this object has only helper functions
-//                   and object <name> for every application"). spirit.required.spirit.data.<name>.data is what the family's data.js answers,
+//                   and object <name> for every application"). spirit.required.spirit.data.<name>.data is what the family's client answers,
 //                   its reads; spirit.required.spirit.data.<name>.cache is its rows, a level per node (Q5: "yes."), the same in a page and in an
 //                   appServer in client mode: cache[node][branch][row] -> value. node is the key of the node that served the
 //                   rows, in base64url (Q8: "yes."), so neither a path nor appServer's cache file name splits on its / or +.
-//   makeFamily(name, make)  the one way a family's data.js stands: make() runs once, for this data set, translates what it keeps
+//   makeFamily(name, make)  the one way a family's client stands: make() runs once, for this data set, translates what it keeps
 //                   and answers its reads, and they stand at spirit.required.spirit.data.<name>.data. Answers the family.
 //   a path          '<node>/<family>/<branch>/<row>' (a row may hold slashes, a file's path does); '<node>/<family>/<branch>'
 //                   is the branch. The tree is addressed through the family's own view, at(node, family), below.
@@ -70,7 +70,7 @@
     return s;
   }
   function level(o, k) { return o[k] || (o[k] = Object.create(null)); }
-  // A family stands once a row is written for it or its data.js has run. A name a helper holds is kept here alone, so it can
+  // A family stands once a row is written for it or its client has run. A name a helper holds is kept here alone, so it can
   // never replace the helper.
   function familyOf(name) {
     var n = String(name);
@@ -230,7 +230,7 @@
     if (!homeNode && root.spirit && root.spirit.nodeFacts && typeof root.spirit.nodeFacts.key === 'string' && root.spirit.nodeFacts.key) homeNode = nodeId(root.spirit.nodeFacts.key);
     return homeNode;
   }
-  // A FAMILY'S VIEW (goal/G41.28): what its data.js or its row element addresses, its branches under its own
+  // A FAMILY'S VIEW (goal/G41.28): what its client or its row element addresses, its branches under its own
   // family of one node, so no reader spells a node or a family. A view of node null follows home().
   function at(node, family) {
     var fam = String(family || '');
@@ -348,7 +348,7 @@
   // is, where the input is filtered by data.js", "data.js decides how important a publish-item is with a probability number,
   // and throws it into the bucket", "the bucket is stored (on disc or RAM)"): each row the stream brings is seated, with the
   // paths it wrote, in one probabilityBucket per node and branch, of CAP bytes. Its probability is the branch's own
-  // (its data.js's probability(row), from 0 to 1); a branch that gives none puts every row at 1, so the bucket keeps the
+  // (its client's probability(row), from 0 to 1); a branch that gives none puts every row at 1, so the bucket keeps the
   // newest (Andy, Q1: "with the newest row highest where it gives none? Absolutely"). A row the bucket pushes out takes out
   // what it wrote and is still the last to have written, each told as a delete, and its job is no longer replayed.
   var pageCaches = Object.create(null);  // node/branch -> { bucket, last: path -> entry }
@@ -556,7 +556,7 @@
     sp.eventStream.subscribe({ onSnapshot: onSnapshot, onUpdate: onJob, onDelete: function (id) { onGone(id); }, onContactRename: onRename, onRelayEvent: relayEvent, onReconnect: onReconnect });
   }
   // A SERVER THAT NEEDS ITS OWN NODE'S EVENTS ASKS FOR THEM HERE (goal/G43.5; Andy: "the rule covers everything, apps,
-  // element"; spirit/test/spirit-branches.js: only data.js takes the node's stream). A server is otherwise fed by its listener
+  // element"; spirit/test/spirit-branches.js: only a branch's client takes the node's stream). A server is otherwise fed by its listener
   // (appServer) and opens nothing. follow({ onConnection(up) }): the one stream, opened at the first ask, into the same
   // translators. No snapshot: a connect forgets on a page, and here it would forget what the listener brought.
   var followers = [];

@@ -8,7 +8,7 @@
 var KEPT_BRANCHES = {};
 if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/testicle/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () { /* not there: no rows */ }); });
 // A new-shape branch carries its rows as client, an old-shape one as data.
-function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data || null : null; }
+function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
 // spirit/run/spirit/element/search/testicle/list/script.js
 // THE TESTICLE LIST, AN ELEMENT (goal/G47.1, the search cycle): every current test row of testicle's test table, what the
 // testicle search (../script.js) draws in the first, non-closable tab of testicle's face. Its row is ../row/script.js; a
@@ -132,7 +132,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data |
           { field: 'verified', label: 'Result', sort: 'number' },
           { field: 'severity', label: 'Severity', sort: 'number' },
           { field: 'test', label: 'Title', sort: 'text' },
-          // By the name shown, no path (data.js keeps it on the row).
+          // By the name shown, no path (testicle's client keeps it on the row).
           { field: 'script', from: 'scriptName', label: 'Script', sort: 'text' },
           { field: 'suite', from: 'suiteName', label: 'Suite', sort: 'text' },
         ],

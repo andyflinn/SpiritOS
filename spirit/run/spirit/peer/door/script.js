@@ -93,7 +93,7 @@ function answer(servers, ask, caller) {
       return { status: 200, body: kept };
     });
   }
-  // A FAMILY'S INTERFACE (goal/G32.3, the approved api {family}): the text of its api.js, for a member holding a grant
+  // A FAMILY'S INTERFACE (goal/G32.3, the approved api {family}): the text of its script.js, for a member holding a grant
   // in that family, the family whole or one of its verbs; any other family is refused as its verbs would be.
   if (ask && typeof ask === 'object' && !Array.isArray(ask) && Object.keys(ask).length === 1 && ask.api && typeof ask.api === 'object') {
     const fam = String(ask.api.branch || '');

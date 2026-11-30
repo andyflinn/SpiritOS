@@ -32,7 +32,7 @@
   var S = window.spirit = window.spirit || {};
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26; Andy: "the fucking status box must require the fucking api and make sure the
   // fucking data.js is installed"): the icon element, spirit.required.spirit.data, testicle's interface and testicle's cache manager, its
-  // data.js, which the page's one stream feeds. Mounted alone, it gets its data by itself.
+  // client/script.js, which the page's one stream feeds. Mounted alone, it gets its data by itself.
   var parts = Promise.all([keepAnswer('spirit/element/icon/script.js'), keepAnswer('spirit/app/testicle/script.js'), keepAnswer('spirit/element/testicleWords/script.js')]);
   // Its words testicle's own (goal/G47.1; ../testicleWords/script.js): every line it shows worded there, none here.
   function W() { return ANSWER['spirit/element/testicleWords/script.js']; }

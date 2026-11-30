@@ -4,7 +4,7 @@
 // answer and its stream only (rule/19). Built on the tables' row element (../row.js).
 //   spirit.required.spirit.app.agent.element.table.model.elementRow.create(container, id, added, detail) -> { destroy }   added: just made by Add; detail: the
 //   page's detail pane, whose look(table) gives the title row its icon and name
-// ITS OWN APP'S api.js AND data.js, LOADED AS IT RUNS (goal/G47.1, the box: an element under spirit/app/ "is red unless it
+// ITS OWN APP'S script.js AND client/script.js, LOADED AS IT RUNS (goal/G47.1, the box: an element under spirit/app/ "is red unless it
 // loaded its own app's api.js and data.js").
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});
@@ -16,7 +16,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
     return a;
   }
-  // Its table's rows are the agent family's cache (goal/G41.28): the family's own data.js
+  // Its table's rows are the agent family's cache (goal/G41.28): the family's own client/script.js
   // (spirit/app/agent/client/script.js) translates them into the table's branch; it is loaded here, with
   // this element.
   keepAnswer('spirit/app/agent/script.js');

@@ -66,8 +66,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       paint();
     }, function () { /* no jobs, no server to show */ });
     var offRow = readsOf('spirit/app/script.js').watch(key, function () { paint(); readServes(); });
-    // WHETHER IT SERVES, FROM ITS ROW, OLD FORMAT OR NEW (goal/G49.29, box v15): the app manager's nodeMount, from an old app's
-    // server/script.js. Its server is a branch, bound by its folder (the old api.js is asked no more, goal/G49.38).
+    // WHETHER IT SERVES, FROM ITS ROW (goal/G49.29, box v15): the app manager's nodeMount, from its server/script.js (the old
+    // <name>.json's node.mount is read no more, goal/G49.38). Its server is a branch, bound by its folder (the old api.js is asked no more, goal/G49.38).
     function bound() {
       return Promise.resolve(S.requireScript(S.slashedPath(key)));
     }

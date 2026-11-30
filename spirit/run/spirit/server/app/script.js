@@ -410,7 +410,7 @@ const RUN_ROOT = path.resolve(__dirname, '..', '..', '..');
 //   rather than the application server itself, ... allowing appServers to be true clients to any other appServer".
 //
 // A server that follows a stream hands serve() opts.stream = { module, translator, onRow, cache }: the module the
-// sender publishes as (spirit.app.<name>), the stream's translator (its data.js), a handler for each row if it wants
+// sender publishes as (spirit.app.<name>), the stream's translator (its client/script.js), a handler for each row if it wants
 // one, and the cache switch. serve() then adds the verb listener {json} -> {heard: true}: one bundle. Each row
 // goes straight into the server's spirit.required.spirit.data (spirit/client/script.js) through the translator, exactly as a face app
 // keeps it in the page, and then to onRow(row, from). The data set is appServer.data; the server keeps no mirror of its
@@ -423,7 +423,7 @@ const RUN_ROOT = path.resolve(__dirname, '..', '..', '..');
 // server sends, every goal, no filtering on the client side", per sender, in
 // spirit/state/app/<client server>/<sender key in base64url>.json under the run root (goal/G41.28), saved as it changes and read
 // back into the data set at the start, before any subscribe. The rows are kept as the sender sent them.
-// THE SENDER'S OWN api.js DOES THE CACHE'S WORK (box v15: "That api.js is the client's own: its appServer takes it from
+// THE SENDER'S OWN client/script.js DOES THE CACHE'S WORK (box v15, of what was then its api.js: "That api.js is the client's own: its appServer takes it from
 // the client's node ... never from the working folder and never the text a peer sends. No peer's code runs in the
 // client's node. A node without a server's family folder keeps no cache of that server."; Andy, Q2: "it sits at the
 // receiving end of the stream, it owns the cache, it knows the default cache limit, IT DOESN't HAVE ASK OR TELL ANYBODY
@@ -454,7 +454,7 @@ let stateHome = '';
 function cacheDir() { return path.join(stateHome, 'cache'); }
 function cacheFile(key) { return path.join(cacheDir(), dataSet().nodeId(key) + '.json'); }
 // The sender's cache rules on this node, or null: none there, no cache. They are its family folder's
-// data.js, beside its api.js (goal/G41.24; Andy: "deskClient can get it form its own disc").
+// client/script.js, beside its script.js (goal/G41.24; Andy: "deskClient can get it form its own disc").
 function familyApi(family) {
   if (!family || !/^[A-Za-z]\w*(\.[A-Za-z]\w*)*$/.test(String(family))) return null;
   // An app's id, spirit.app.desk, names its folder by spirit.slashedPath (goal/G49.19; Andy: "it just a formatting of a whole
@@ -600,7 +600,7 @@ function heard(st, from, e) {
 function withStreamListener(verbs, stream, followed, name) {
   if (!stream || typeof stream !== 'object' || Object.prototype.hasOwnProperty.call(verbs, 'listener')) return verbs;
   dataSet();
-  // A family's data.js stands on this server's data set as it is required (goal/G41.24, goal/G43.7).
+  // A family's client/script.js stands on this server's data set as it is required (goal/G41.24, goal/G43.7).
   if (stream.translator) spirit.requireScript(String(stream.translator));
   const cache = stream.cache === true || isPlain(stream.cache);
   following = {
@@ -877,7 +877,7 @@ function subscribersFromGrants(name) {
 // spirit.fs or spirit.api.desk ARE the path to all those files"): a branch's files are reached through spirit.fs, by the path
 // its id names.
 // THE FAMILY FOLDER IS THE APP FOLDER (goal/G43.27; Andy: "spirit/app/<name>/ folders are now ALMOST the same shape as
-// spirit/jobs/ ...", "i think the shape needs alignment."): a server is spirit/app/<name>/<name>.js, its family beside it.
+// spirit/jobs/ ...", "i think the shape needs alignment."): a server is spirit/app/<name>/server/script.js, its branch's script.js at the app folder's top (goal/G49.29).
 function withAgents(verbs, script) {
   const resolved = path.resolve(String(script || ''));
   spirit.requireScript('spirit/introSpector/script.js').stale(path.dirname(resolved), Object.keys(verbs)).forEach(function (file) {
@@ -890,12 +890,12 @@ function withAgents(verbs, script) {
 // Started by the node, it ends with the node (processes/G1.3).
 // opts: { fallback, codes, stream, publisher }: fallback as createAppServer takes it, codes as declareCodes, stream
 // and publisher as withStreamListener and withPublisher above.
-// EVERY CALL CHECKED BY THE APP'S api.js, IN THE APP'S OWN PROCESS (goal/G43.32, the box, decided 9). Andy: "the arguments
+// EVERY CALL CHECKED BY THE APP'S script.js, IN THE APP'S OWN PROCESS (goal/G43.32, the box, decided 9). Andy: "the arguments
 // for an API call MUST be validated twice: a) on the browser ... b) ON THE FUCKING NODE ... and it MUST be the same code",
 // and "appClient.js has no business running or parsing code. that must be done by the plugin. i don't care if it's
 // spirit/server/app/script.js, since it'll crash with the server process and leave the node intact." So the same spirit.checkArgs the
-// page runs, against what the branch's api.js puts out, loaded by its path, before the handler. THE AUTO-VERBS' ARGUMENTS NAME THEIR TYPES TOO (goal/G48.4, the box: "a type identifier is ALWAYS spirit.type.*";
-// Andy: "aren't there more undefined args?"): appServer's own DEBUG, listener and remote, which no api.js declares, are
+// page runs, against what the branch's script.js puts out, loaded by its path, before the handler. THE AUTO-VERBS' ARGUMENTS NAME THEIR TYPES TOO (goal/G48.4, the box: "a type identifier is ALWAYS spirit.type.*";
+// Andy: "aren't there more undefined args?"): appServer's own DEBUG, listener and remote, which no branch's script.js declares, are
 // checked by the same spirit.checkArgs against AUTO_RULES; a verb neither declares goes on unchecked, as before.
 const AUTO_RULES = {
   DEBUG: { on: 'spirit/type/boolean/script.js?' },
@@ -930,10 +930,10 @@ function withChecked(verbs, script) {
         const given = arguments;
         return defined.then(function (declaredVerbs) {
           if (!declaredVerbs) throw Object.assign(new Error('its interface did not load'), { refusal: 'bad-request', extra: { why: branch + ': its interface did not load' } });
-          // An api.js that declares no verbs checks nothing, the auto-verbs neither, as before.
+          // A branch's script.js that declares no verbs checks nothing, the auto-verbs neither, as before.
           if (declaredVerbs === NO_VERBS) return own.apply(self, given);
           const declared = Object.prototype.hasOwnProperty.call(declaredVerbs, v);
-          // A verb neither its api.js nor AUTO_RULES declares goes on unchecked, as before.
+          // A verb neither its script.js nor AUTO_RULES declares goes on unchecked, as before.
           const rule = declared ? declaredVerbs[v] : AUTO_RULES[v];
           if (rule) {
             const bad = spirit.checkArgs(branch + '.' + v, rule, given[0]);
@@ -1160,11 +1160,11 @@ function switchRemote(id) {
   return { current: remote.current || me };
 }
 // AN APP CAN REFUSE CLIENT MODE (goal/G49.8, box v3; Andy: "apps like testicle overwhelm the network with HUGE quantities of
-// streamed rows", "node:remote is a new manifest entry"; wsl reviewed it): its manifest spirit/app/<name>/<name>.json saying
-// node.remote false makes remote refuse every call, "no remote support", and this server never runs in client mode, whatever
+// streamed rows", "node:remote is a new manifest entry"; wsl reviewed it): its manifest spirit/app/<name>/manifest.json saying
+// remote false makes remote refuse every call, "no remote support", and this server never runs in client mode, whatever
 // its remote.json held. Left out, client mode is allowed as before.
-// A NEW APP SAYS IT IN ITS manifest.json (goal/G49.29, box v15: "remote:spirit.type.boolean (only applies to appservers and is
-// presumed to be true if not specified)"): its remote false; both read by the one reader, coreFiles' appFacts.
+// IT SAYS IT IN ITS manifest.json (goal/G49.29, box v15: "remote:spirit.type.boolean (only applies to appservers and is
+// presumed to be true if not specified)"): its remote false, read by the one reader, coreFiles' appFacts (the old <name>.json's node.remote no more, goal/G49.38).
 function remoteRefused(id) {
   const facts = spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(RUN_ROOT, '..', '..'), spirit.slashedPath(String(id)));
   return !!facts && facts.remote === false;
@@ -1331,7 +1331,7 @@ function serve(verbs, opts) {
     });
   };
   s.unfollow = function (key) { followed.delete(String(key || '')); };
-  // THE CLIENT QUERIES ITS OWN CACHE THROUGH THE SENDER'S api.js (box v15): "a query with includeServer goes on to the
+  // THE CLIENT QUERIES ITS OWN CACHE THROUGH THE SENDER'S client/script.js (box v15): "a query with includeServer goes on to the
   // server for what the cache lacks." query(key, verb, args, { includeServer }) answers the sender's verb from the cache
   // by its family's cache.answer(verb, args, data, room), as the sender would answer it; what the cache lacks is null,
   // or, with includeServer, the sender's own answer, asked through its family under its key and taken into the data set
@@ -1400,7 +1400,7 @@ module.exports = {
 // every server process as "node spirit/server/script.js --app <script>""; before it goal/G43.32, decided 9: "for one-shot servers, appClient
 // launches appServer with the argument "spirit/app/<name>/name.js", then the appServer module "requires" that script"):
 // spirit/server/script.js hands its --app here with the arguments as they stand after it, so the script stands where it always stood
-// (argv[1]), is required through spirit.requireScript, and serves through serve() above, where each call is checked by its api.js.
+// (argv[1]), is required through spirit.requireScript, and serves through serve() above, where each call is checked by its branch's script.js.
 function start(script) {
   // Its run path as the node hands it, required as it is (goal/G49.13; Andy: "did you finally get rid of the fucking
   // spirit.requireScript().resolve FUCKING CRAP").

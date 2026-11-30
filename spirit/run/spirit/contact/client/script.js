@@ -2,7 +2,7 @@
 // spirit/run/spirit/contact/client/script.js
 // WHAT A CLIENT KNOWS OF A NODE'S CONTACTS, IN THE contact FAMILY'S OWN FOLDER (goal/G41.28). Andy: "We're not done until
 // every family of the API tree as a clientCacheManager, and clients can use that to organize their spirit.required.spirit.data". A page
-// loads it through its api.js (spirit/contact/script.js), the one file that requires it; it runs the translator into that page's spirit.required.spirit.data, under the node
+// loads it through its branch script (spirit/contact/script.js), the one file that requires it; it runs the translator into that page's spirit.required.spirit.data, under the node
 // that served the rows.
 //
 // THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (the contacts rows and list, the contact
@@ -15,7 +15,7 @@
 // set, merge, del or seat; it asks nothing.
 (function family(given, out) {
   // WHAT IT PUTS OUT, ITS READS (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client, where the loader puts the
-  // branch's client/script.js by its path"; an old-shape data.js at <its folder>.data): the object is put out as the file runs, so
+  // branch's client/script.js by its path"): the object is put out as the file runs, so
   // the loader places it, and filled with what the store made once it has come back.
   var OUT = out || {};
   if (!out && typeof module !== 'undefined' && module) module.exports = OUT;

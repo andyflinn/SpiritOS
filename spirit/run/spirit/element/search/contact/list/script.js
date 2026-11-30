@@ -144,8 +144,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       return (pair && pair.glyph) || '';
     }
 
-    // THE ID TABLE'S BRANCH BY ITS api.js PATH (goal/G49.6: never by a name): the address names the branch, so it is asked at
-    // the one of its two places that holds it, a node branch's spirit/<name>/api.js, else an app's spirit/app/<name>/api.js.
+    // THE ID TABLE'S BRANCH BY ITS script.js PATH (goal/G49.6: never by a name): the address names the branch, so it is asked at
+    // the one of its two places that holds it, a node branch's spirit/<name>/script.js, else an app's spirit/app/<name>/script.js.
     // A branch named by its path in dots (spirit.app.desk) is its folder by spirit.slashedPath (goal/G49.19); a trunk branch of
     // its script.js (the old api.js is asked no more, goal/G49.38).
     function tableApi(t) {

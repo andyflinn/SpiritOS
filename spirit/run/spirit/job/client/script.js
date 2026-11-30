@@ -2,7 +2,7 @@
 // spirit/run/spirit/job/client/script.js
 // WHAT A CLIENT KNOWS OF A NODE'S JOBS, IN THE jobs FAMILY'S OWN FOLDER (goal/G41.28). Andy: "anything not using the new
 // spiritData.js and it's buddies clientCacheManager.js must do so in this item. no exceptions." A page loads it through
-// its api.js (spirit/job/script.js), the one file that requires it; it keeps the node's jobs in that page's spirit.required.spirit.data, under the node that served them.
+// its branch script (spirit/job/script.js), the one file that requires it; it keeps the node's jobs in that page's spirit.required.spirit.data, under the node that served them.
 //
 // THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (the Jobs app and its details dialog, Stats, the
 // face's boot) asks spirit.required.spirit.data.job.data (below), never a branch by name.
@@ -15,7 +15,7 @@
 // set again (spirit.required.spirit.data forgets on a snapshot). It asks nothing.
 (function family(given, out) {
   // WHAT IT PUTS OUT, ITS READS (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client, where the loader puts the
-  // branch's client/script.js by its path"; an old-shape data.js at <its folder>.data): the object is put out as the file runs, so
+  // branch's client/script.js by its path"): the object is put out as the file runs, so
   // the loader places it, and filled with what the store made once it has come back.
   var OUT = out || {};
   if (!out && typeof module !== 'undefined' && module) module.exports = OUT;
