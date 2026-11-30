@@ -7,14 +7,13 @@
 // a branch under the node that served it, the rows the server publishes merged in, every suite made once from its rows,
 // and the monitor's one row. It runs as a page runs it: in a window of its own beside the real store, spirit.client
 // (spirit/client/script.js), which it writes into; the rows are handed in as the stream hands them, jobs of module
-// spirit.app.testicle. In node it is loaded by its api.js, spirit/app/testicle/script.js, the one script that requires it.
+// spirit.app.testicle. In node it is loaded with its interface, spirit/app/testicle/script.js, when the branch is asked for by its folder.
 // One test.run per test (goal/G47.2).
 
-const fs = require('fs');
+const S = require('../../../../script.js');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9; goal/G49.23: it answers what the script put out).
 const PAGE_LOAD = S.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -29,12 +28,12 @@ const W = {};
 let n = 0;
 // A row as the stream hands it: a job of module spirit.app.testicle whose app is testicle's publish (testicle.js).
 const job = function (app, module, from) { W.D.takeJob({ id: 'j' + (++n), module: module || 'spirit.app.testicle', data: {}, app: app }, from || HOME_KEY); };
-// The family is the app's id (goal/G49.19), its rows under <node>/spirit.app.testicle/; its reads at spirit.app.testicle.data (goal/G49.23).
+// The family is the app's id (goal/G49.19), its rows under <node>/spirit.app.testicle/; its reads at spirit.app.testicle.client, the client standing on its interface (goal/G49.36, the new app shape).
 const FAMILY = 'spirit.app.testicle';
 const at = function (table, key, from) { return W.D.getPath(W.D.nodeId(from || HOME_KEY) + '/' + FAMILY + '/' + table + '/' + key); };
 const suiteRow = function (script, suite, more) { return Object.assign({ key: script + '|' + suite, script: script, suite: suite, test: false, status: 'green', deleted: false, outcome: 'green', changed: 1 }, more || {}); };
 
-test.run('in a window, beside the real store, it stands at its path, spirit.app.testicle.data', 0.2, function () {
+test.run('in a window, beside the real store, it stands at its path, spirit.app.testicle.client', 0.2, function () {
   const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, Date: Date, unescape: unescape, encodeURIComponent: encodeURIComponent };
   win.window = win;
   // A page's window: the data set knows it is on a page, so its home is the page's node, whatever node a row came from.
@@ -42,14 +41,14 @@ test.run('in a window, beside the real store, it stands at its path, spirit.app.
   try {
     vm.createContext(win);
     // THE STORE AS THE PAGE'S LOADER HANDS IT BACK (goal/G49.23: no spirit.required), and handed as spirit.requireScript's
-    // answer, at once, to the data.js that asks for it.
+    // answer, at once, to the client that asks for it.
     W.D = PAGE_LOAD.runAsPage(SPIRIT_DATA, win);
     PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': W.D });
     W.D.homeNode(HOME_KEY);
     PAGE_LOAD.runAsPage(FILE, win);
   } catch (e) { return false; }
-  // At the data.js's path, where the page's loader places it (goal/G49.23: the store hands out no family by name).
-  const T = (((win.spirit || {}).app || {}).testicle || {}).data;
+  // At the client's path, where the page's loader places it (goal/G49.23: the store hands out no family by name).
+  const T = (((win.spirit || {}).app || {}).testicle || {}).client;
   W.T = T && typeof T.keep === 'function' ? T : null;
   return !!W.T || false;
 }, test.limit.quick);
@@ -82,14 +81,14 @@ test.run('a suite row is kept at suite/<its key>, or script|suite when it carrie
   return (!!at('suite', 'spirit/seal/script.js|spirit/seal/test/script.js') && !!at('suite', 'spirit/router/script.js|spirit/router/test/script.js')) || false;
 }, test.limit.quick);
 // The box: "The script column and the suite column show the file name only, no path".
-test.run('a test row is kept with scriptName and suiteName, the last part of each path', 0.2, function () {
+// WHAT TELLS THEM APART (goal/G49.36, box v11, step 5: "a product script by its folder (spirit/app/desk/server for
+// spirit/app/desk/server/script.js), a suite by the folder it tests; no column shows script.js").
+test.run('a test row is kept with scriptName, the script named by its folder, and suiteName, the suite by the folder it tests', 0.2, function () {
   if (!W.T) return false;
   const key = 'spirit/seal/script.js|spirit/seal/test/script.js|it seals|1';
   job({ testicle: { table: 'testicle', row: { key: key, id: 1, script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js', test: 'it seals', current: true, verified: true, severity: 0.2 } } });
   const r = at('testicle', key);
-  // Since the flag-day moves (goal/G49.12) both files are named script.js, the last part of spirit/seal/script.js and of
-  // spirit/seal/test/script.js.
-  return (!!r && r.scriptName === 'script.js' && r.suiteName === 'script.js' && r.test === 'it seals') || false;
+  return (!!r && r.scriptName === 'spirit/seal' && r.suiteName === 'spirit/seal' && r.test === 'it seals') || false;
 }, test.limit.quick);
 test.run('a row published again is merged: the fields it did not carry stay', 0.2, function () {
   if (!W.T) return false;
@@ -212,12 +211,10 @@ test.run('a row from another node is kept under that node', 0.2, function () {
   return (!!r && at('script', 'spirit/far.js') === undefined) || false;
 }, test.limit.quick);
 
-// ── in node, loaded by its api.js, the one script that requires it (goal/G47.1) ──
-test.run('in node, requiring spirit/app/testicle/script.js loads it, and it stands at its path, spirit.app.testicle.data', 0.2, async function () {
-  require(path.join(RUN, 'spirit', 'script.js'));
-  const s = globalThis.spirit;
-  try { require(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js')); } catch (e) { return false; }
-  // Its data.js where the loader placed it (goal/G49.23: the store hands out no family by name).
-  const T = s.app && s.app.testicle && s.app.testicle.data;
+// ── in node, loaded with its interface when the branch is asked for by its folder (goal/G49.27, the new app shape) ──
+test.run('in node, asking for the branch spirit/app/testicle loads it, and it stands at its path, spirit.app.testicle.client', 0.2, async function () {
+  try { await S.requireScript('spirit/app/testicle'); } catch (e) { return false; }
+  // Its client where the loader placed it, on the interface (goal/G49.36).
+  const T = S.app && S.app.testicle && S.app.testicle.client;
   return (!!T && typeof T.keep === 'function' && !!T.monitor) || false;
 }, test.limit.quick);
