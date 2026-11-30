@@ -125,6 +125,9 @@ function createApp(opts) {
     const dir = dirOf(key);
     if (!dir || !rowOf(dir)) return { ok: false, status: 404, code: 'not-found', error: 'no app ' + key };
     const state = Object.assign(stateOf(dir), change);
+    // NO EMPTY LABEL OR ICON IS KEPT (goal/G49.37; Andy: "agreed as long as no empty label is persisted, anywhere."): an empty one
+    // asked means the app's own, so the node's choice is taken out of node.json, never written as empty.
+    ['label', 'icon'].forEach(function (k) { if (state[k] === '') delete state[k]; });
     fs.mkdirSync(path.dirname(stateFile(dir)), { recursive: true });
     fs.writeFileSync(stateFile(dir), JSON.stringify(state, null, 2) + '\n');
     publish();
