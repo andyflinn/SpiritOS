@@ -43,6 +43,8 @@ test.run('the row runs on a bare window', 0.2, async function () {
       create: function (spec) { specs.push(spec); return { spec: spec, mount: function () {} }; } },
     'spirit/element/busyButton/script.js': { create: function (c, o) { const b = { cell: c, o: o }; buttons.push(b); return b; } },
     'spirit/app/testicle/script.js': { run: function (a) { runs.push(a); return Promise.resolve({ ok: true }); } },
+    // The real namer, as the page loads it (goal/G49.36: one function names a script and a suite).
+    'spirit/element/testicleWords/script.js': S.requireScript('spirit/element/testicleWords/script.js'),
   };
   E = { row: STANDS['spirit/element/row/script.js'], busyButton: STANDS['spirit/element/busyButton/script.js'] };
   global.window.spirit.requireScript = function (p) {

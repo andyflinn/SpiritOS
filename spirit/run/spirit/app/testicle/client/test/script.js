@@ -43,7 +43,8 @@ test.run('in a window, beside the real store, it stands at its path, spirit.app.
     // THE STORE AS THE PAGE'S LOADER HANDS IT BACK (goal/G49.23: no spirit.required), and handed as spirit.requireScript's
     // answer, at once, to the client that asks for it.
     W.D = PAGE_LOAD.runAsPage(SPIRIT_DATA, win);
-    PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': W.D });
+    // testicleWords, which names a row's script and suite (goal/G49.36), loads as it is, as on a real page.
+    PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': W.D }, { real: ['spirit/element/testicleWords/script.js'], window: win });
     W.D.homeNode(HOME_KEY);
     PAGE_LOAD.runAsPage(FILE, win);
   } catch (e) { return false; }
