@@ -66,9 +66,8 @@ test.run("the entry list runs on a bare window, with the page's data set real", 
   global.spirit = global.window.spirit;
   // The page's one data set (spirit/client/script.js), run as the page's loader runs it (goal/G49.23).
   const DATA = PAGE_LOAD.runAsPage('spirit/client/script.js');
-  const NODE_KEY = 'nOdE+key/one==';
-  global.window.spirit.nodeFacts = { key: NODE_KEY };
-  DATA.homeNode(NODE_KEY);
+  // The entry branch's store stands on its client at its place, spirit.bundle.entry.client (goal/G49.39, box v12).
+  global.window.spirit.bundle = { entry: entryBranch };
   let recording = true;
   const made0 = {};
   entryClient = function () { return entryBranch.client; };

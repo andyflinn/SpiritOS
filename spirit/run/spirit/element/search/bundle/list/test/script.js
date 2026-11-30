@@ -52,13 +52,10 @@ test.run("the bundle list runs on a bare window with the page's real data set", 
   // The page's one data set (spirit/client/script.js), which spirit.js brings with the client.
   // goal/G49.23: the store places nothing itself; run as the page's loader runs it, it stands at spirit.client, and is what it hands back.
   DATA = PAGE_LOAD.runAsPage('spirit/client/script.js');
-  // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks node.card, keeps the key and hands it to the data set.
-  const NODE_KEY = 'nOdE+key/one==';
-  global.window.spirit.nodeFacts = { key: NODE_KEY };
-  DATA.homeNode(NODE_KEY);
-  // The direct writes below are the bundle branch's own view of the home node, its rows at rows/<owner, newline, label>, as its
-  // client files them (goal/G49.23: the branch named by its path, spirit.bundle; goal/G49.39: no number).
-  V = DATA.viewAt(null, 'spirit.bundle');
+  // The direct writes below are the bundle branch's own view of its store, its rows at rows/<owner, newline, label>, as its client
+  // files them; the store stands on the client at spirit.bundle.client (goal/G49.39, box v12: no node level, no number).
+  V = { set: function (p, v) { const view = DATA.viewAt('spirit.bundle'); if (view) view.set(p, v); } };
+  global.window.spirit.bundle = bundleBranch;
   global.document = { createElement: function () { return {}; } };
   // The bundle branch's script.js brings its client, as the real one does (goal/G47.1; goal/G49.21): the real client run once as
   // the page runs it, filing into the data set, and put on the branch as its client (goal/G49.23, box v22 Part 1). What that

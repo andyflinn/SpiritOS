@@ -61,12 +61,10 @@ test.run("the entry row runs on a bare window, with the page's data set and the 
   global.spirit = global.window.spirit;
   // The page's one data set (spirit/client/script.js): the stream's entry rows land there (goal/G49.23: run as the page runs it).
   DATA = PAGE_LOAD.runAsPage('spirit/client/script.js');
-  // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks node.card, keeps the key and hands it to the data set.
-  const NODE_KEY = 'nOdE+key/one==';
-  global.window.spirit.nodeFacts = { key: NODE_KEY };
-  DATA.homeNode(NODE_KEY);
-  // The entry branch's rows are filed by its client at rows/<owner, newline, label, newline, path>.
-  V = DATA.viewAt(null, 'spirit.bundle.entry');
+  // The entry branch's rows are filed by its client at rows/<owner, newline, label, newline, path>, in the store on the client at its
+  // place, spirit.bundle.entry.client (goal/G49.39, box v12: no node level).
+  V = { set: function (p, v) { const view = DATA.viewAt('spirit.bundle.entry'); if (view) view.set(p, v); } };
+  global.window.spirit.bundle = { entry: entryBranch };
   global.window.spirit.requireScript = function (p) {
     if (recording) required.push(String(p));
     // The entry branch's script.js brings its client, as the real one does; what the client asks as it runs is the branch's.

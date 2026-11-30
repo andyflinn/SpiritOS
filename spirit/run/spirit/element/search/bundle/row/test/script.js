@@ -98,14 +98,12 @@ test.run("the row runs on a bare window, with the page's data set and the bundle
   // The page's one data set (spirit/client/script.js), which spirit.js brings with the client: the stream's rows land there.
   // goal/G49.23: the store places nothing itself; run as the page's loader runs it, it stands at spirit.client, and is what it hands back.
   DATA = PAGE_LOAD.runAsPage('spirit/client/script.js');
-  // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks node.card, keeps the key and hands it to the data set.
-  const NODE_KEY = 'nOdE+key/one==';
-  global.window.spirit.nodeFacts = { key: NODE_KEY };
-  DATA.homeNode(NODE_KEY);
   // The bundle branch's script requires its client, as the real one does: the real file run once, attaching
   // itself to the data set; the bundles are the bundle branch's (goal/G41.28; goal/G49.21).
-  // The bundle branch's rows are filed by its client at rows/<owner, newline, label> (goal/G49.39: no number).
-  V = DATA.viewAt(null, 'spirit.bundle');
+  // The bundle branch's rows are filed by its client at rows/<owner, newline, label>, in the store on the client at its place,
+  // spirit.bundle.client (goal/G49.39, box v12: no node level, no number).
+  V = { set: function (p, v) { const view = DATA.viewAt('spirit.bundle'); if (view) view.set(p, v); } };
+  global.window.spirit.bundle = bundleBranch;
   global.window.spirit.requireScript = function (p) {
     if (recording) required.push(String(p));
     if (!Object.prototype.hasOwnProperty.call(STANDS, p)) return Promise.reject(new Error('no stand-in for ' + p));
