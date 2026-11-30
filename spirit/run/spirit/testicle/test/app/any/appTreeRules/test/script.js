@@ -70,8 +70,11 @@ plant('spirit/app/zzverb/go.json', JSON.stringify({ description: 'Go.', request:
 // named by zzmine alone is red; zzElIntr named by zznew alone, and zzElShared by zzmine and zzother, keep the element rule.
 plant('spirit/type/string/zzIntr/script.js', 'module.exports = {};\n');
 plant('spirit/app/zznew/element/script.js', "// face\nrequire('spirit/type/string/zzIntr/script.js'); require('spirit/element/zzElIntr/script.js');\n");
-['zzElMine', 'zzElIntr', 'zzElShared'].forEach(function (e) { plant('spirit/element/' + e + '/script.js', 'module.exports = { create: function () {} };\n'); });
-plant('spirit/app/zzmine/element/script.js', "// face\nrequire('spirit/element/zzElMine/script.js'); require('spirit/element/zzElShared/script.js');\n");
+['zzElMine', 'zzElIntr', 'zzElShared', 'zzElParts'].forEach(function (e) { plant('spirit/element/' + e + '/script.js', 'module.exports = { create: function () {} };\n'); });
+// zzElParts: its script.js named by zzmine alone, its part row/script.js by zzother: the folder is shared (goal/G49.33, cw: search/icon).
+plant('spirit/element/zzElParts/row/script.js', 'module.exports = { create: function () {} };\n');
+plant('spirit/app/zzother/helper.js', "require('spirit/element/zzElParts/row/script.js');\n");
+plant('spirit/app/zzmine/element/script.js', "// face\nrequire('spirit/element/zzElMine/script.js'); require('spirit/element/zzElShared/script.js'); require('spirit/element/zzElParts/script.js');\n");
 plant('spirit/app/zzother/element/script.js', "// face\nrequire('spirit/element/zzElShared/script.js');\n");
 const ELEMENT = 'an element of spirit/element/ named by one non-intrinsic app alone stands in that app\'s element folder';
 const V = {};
@@ -144,4 +147,7 @@ test.run('an element of spirit/element/ named by one non-intrinsic app alone is 
 }, test.limit.quick);
 test.run('an element named by one intrinsic app alone, or by two apps, keeps the element rule', 0.4, function () {
   return (!!V.e && V.e['spirit/element/zzElIntr/script.js'] === true && V.e['spirit/element/zzElShared/script.js'] === true) || false;
+}, test.limit.quick);
+test.run('an element whose folder\'s other parts another app uses keeps the element rule, its folder being shared', 0.4, function () {
+  return (!!V.e && V.e['spirit/element/zzElParts/script.js'] === true) || false;
 }, test.limit.quick);

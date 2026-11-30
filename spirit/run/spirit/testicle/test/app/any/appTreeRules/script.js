@@ -97,7 +97,9 @@ function checks(scriptPath, tools) {
   const ELEMENT_READERS = TREE.filter(function (rel) { return /\.(js|json|html)$/.test(rel) && !inTest(rel); });
   test.over('an element of spirit/element/ named by one non-intrinsic app alone stands in that app\'s element folder', 0.4, elementFiles, function (rel) {
     const dir = rel.replace(/\/script\.js$/, '');
-    const users = ELEMENT_READERS.filter(function (f) { return f.indexOf(dir + '/') !== 0 && textOf(f).indexOf(rel) !== -1; });
+    // A FOLDER IS ONE ELEMENT, ALL ITS PARTS (goal/G49.33, cw: search/icon, its list and row used by Icons and the app icon changer):
+    // whoever names any path under its folder uses it.
+    const users = ELEMENT_READERS.filter(function (f) { return f.indexOf(dir + '/') !== 0 && textOf(f).indexOf(dir + '/') !== -1; });
     if (!users.length) return true;
     const apps = users.map(appOf);
     const one = apps[0];

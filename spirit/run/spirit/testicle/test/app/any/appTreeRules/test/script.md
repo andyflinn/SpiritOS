@@ -15,7 +15,7 @@ branches", "they are new general rules", and why: "how else can apps ever ship s
 `./script.js` plants a git tree of its own with apps and types that keep each rule and ones that break it, and reads each
 file's verdict under each title.
 - An element of `spirit/element/` that one non-intrinsic app alone names belongs in that app's `element/` folder, and is a red
-  row where it stands (goal/G49.33; Andy: *"non intrinsic app may use intrinsic elements and types, but must keep their own types
+  row where it stands; an element is its folder, all its parts (goal/G49.33; Andy: *"non intrinsic app may use intrinsic elements and types, but must keep their own types
   in <app>/type/ and their own elements in <app>/element/"*).
 - The type rule and the element rule spare an intrinsic app: it holds no `type/` folder and no element but its face, so a type or
   an element of its alone stays where it is.
