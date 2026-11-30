@@ -756,11 +756,13 @@ async function tabOpens(kind, row) {
   }, test.limit.quick);
   test.run('pressing that row in the list activates it: no second tab', 0.2, async function () {
     if (STOP) return false;
-    await until(function () { return pressRow('zzSaved'); }, 6000);
+    // The row must be pressed: the save already opened its tab, so a press that never happened would still find one (goal/G49.34).
+    const pressed = await until(function () { return pressRow('zzSaved'); }, 6000);
+    if (!pressed) return false;
     await sleep(600);
     onlyOne = (await tabs()).filter(function (t) { return t.text.indexOf('zzSaved') !== -1; });
     return (onlyOne.length === 1 && onlyOne[0].on) ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'the saved row reaches the list over the node\'s stream, after the save' });
   test.run('nothing threw in the page', 0.2, async function () {
     if (STOP) return false;
     threw = c.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });
