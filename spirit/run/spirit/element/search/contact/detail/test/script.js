@@ -993,9 +993,15 @@ test.run('The relay\'s row carries status 200 while the stream is held', 0.2, fu
   if (!S.seated) return false;
   return S.seated.status === 200 || false;
 }, test.limit.quick);
+// FROM THE CARD, NOT THE DEFAULT: a row whose card was never read says face false; every card says face true. And since goal/G49.37,
+// box v6, a relay says sendMail only once its owner's email is confirmed, which this scratch relay's owner has not done.
 test.run('services are on the row, from the relay\'s card', 0.2, function () {
   if (!S.seated) return false;
-  return (!!S.seated.services && S.seated.services.sendMail === true) || false;
+  return (!!S.seated.services && S.seated.services.face === true) || false;
+}, test.limit.quick);
+test.run('the row says no sendMail while the relay\'s owner has not confirmed his email', 0.2, function () {
+  if (!S.seated) return false;
+  return (!!S.seated.services && S.seated.services.sendMail === false) || false;
 }, test.limit.quick);
 test.run('the roll is on the row', 0.2, function () {
   if (!S.seated) return false;
