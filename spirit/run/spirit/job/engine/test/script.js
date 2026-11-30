@@ -1053,23 +1053,31 @@ function mountPart() {
     return (!noNode() && !answers(await pingOf(N.base))) || false;
   }, test.limit.quick);
 
-  // goal/G43.14, the box: "intrinsic true: the app is always active. It runs at boot with no Activate, and app.active does
-  // not switch it off."
-  test.run('an intrinsic server runs from the boot, with nothing pressed', 0.2, async function () {
+  // AN INTRINSIC APP SERVER IS OFF BY DEFAULT (goal/G49.36; Andy: "I'm not so sure about intrinsic app-servers, because that is
+  // also a resource (RAM) issue", "that the rule from now on", "installed, not removable, but off/inactive by default"): with
+  // nothing pressed it does not run; app.active switches it on and off as any other app's.
+  test.run('an intrinsic server does not run from the boot: with nothing pressed it answers nothing', 0.2, async function () {
     if (noNode()) return false;
-    return (await until(function () { return pingOf(N.base, 'always').then(answers); }, 30000)) || false;
-  }, test.limit.quick);
+    await sleep(3000);
+    return !answers(await pingOf(N.base, 'always')) || false;
+  }, test.limit.slow, { why: 'it gives the boot 3 s to start a server it must not start' });
   // Its DEBUG state is the one thing written there, by the server itself (goal/G43.15); no active switch is.
   test.run('no active flag was written to the intrinsic server\'s node.json', 0.2, function () {
     if (noNode()) return false;
     return !('active' in (readJson(path.join(s.run, 'spirit', 'state', 'app', 'always', 'node.json')) || {})) || false;
   }, test.limit.quick);
-  test.run('app.active false does not stop the intrinsic server', 0.2, async function () {
+  test.run('app.active true starts the intrinsic server', 0.2, async function () {
+    if (noNode()) return false;
+    await call(N.base, 'spirit.app.active', { key: appId('always'), active: true });
+    return (await until(function () { return pingOf(N.base, 'always').then(answers); }, 30000)) || false;
+  }, test.limit.slow, { why: 'it switches the server on and waits for it to answer' });
+  test.run('app.active false stops the intrinsic server', 0.2, async function () {
     if (noNode()) return false;
     const alwaysPid = Number(((await pingOf(N.base, 'always')).body || {}).pid);
+    if (!(alwaysPid > 0)) return false;
     await call(N.base, 'spirit.app.active', { key: appId('always'), active: false });
     await sleep(3000);
-    return (answers(await pingOf(N.base, 'always')) && alive(alwaysPid)) || false;
+    return (!answers(await pingOf(N.base, 'always')) && !alive(alwaysPid)) || false;
   }, test.limit.slow, { why: 'it switches the server off and waits 3 s' });
 
   // goal/G43.20, the box: "spirit.job.create starts only an app's own script, spirit/app/<name>/<name>.js, of an app whose

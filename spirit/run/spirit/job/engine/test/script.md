@@ -176,8 +176,8 @@ Andy: *"JUST loading functional server and associating the <name> as "familiy" n
 
 #### Intrinsic (goal/G43.14)
 
-- A server app whose `<name>.json` says `identity.intrinsic` true runs from the boot with nothing pressed, and nothing is written to its `node.json`.
-- `app.active` with false does not stop it.
+- A server app whose `<name>.json` says `identity.intrinsic` true does not run from the boot, and nothing is written to its `node.json` (goal/G49.36: an intrinsic app server is installed but off by default).
+- `app.active` with true starts it; with false it stops.
 
 ### Not judged here
 
