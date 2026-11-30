@@ -69,3 +69,7 @@ sendMail; another member confirming his email changes nothing; once the owner ha
 code, it says sendMail; with no driver loaded it says no, whatever the owner's row holds.
 
 The scratch relay is planted with the tree's own relayAuth, handed its home: the copy's would load the copy's spirit object.
+
+- One card logic for relay and node (goal/G49.37, box v9): the relay's card answer carries a node card nodeCard.verify accepts, found
+  in the answer as a whole or in any of its values (no field name chosen): its publicKey the relay's identity, its sealKey the relay's
+  cipher key, its owner the ownerKey, its name the label; after a label change, it names the new label and its counter is higher.

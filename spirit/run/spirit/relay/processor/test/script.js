@@ -429,3 +429,34 @@ test.after(function () {
   closeStoresUnder(top);
   try { fs.rmSync(top, { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ }
 });
+
+// ── ONE CARD LOGIC FOR RELAY AND NODE (goal/G49.37, box v9; Andy: "the relay and the node OBVIOUSLY NEED TO USE THE EXACT SAME CARD
+// LOGIC!!!!") ── "the relay answers the card ask it already takes with a node card, built and signed by spirit/nodeCard, its counter kept
+// as a node keeps its own: its name its label, its owner its ownerKey, its sealKey its cipher key". The node card is looked for in the
+// relay's card answer as a whole or in any of its values, so no field name is chosen here.
+const nodeCardOf = function (answer) {
+  const nodeCard = S.requireScript('spirit/nodeCard/script.js');
+  const tries = [];
+  if (typeof answer === 'string') tries.push(answer);
+  else if (answer && typeof answer === 'object') { tries.push(JSON.stringify(answer)); Object.keys(answer).forEach(function (k) { if (typeof answer[k] === 'string') tries.push(answer[k]); }); }
+  for (const t of tries) { const f = nodeCard.verify(t); if (f) return f; }
+  return null;
+};
+const NC = {};
+test.run('the relay\'s card answer carries a node card that nodeCard.verify accepts', 0.4, function () {
+  NC.R = scratchRelay();
+  NC.card = NC.R.relay.relayCard();
+  NC.first = nodeCardOf(NC.card);
+  return !!NC.first || false;
+}, test.limit.slow, { why: 'it plants a scratch relay, a copy of the tree' });
+test.run('that node card is the relay\'s: its identity, its cipher key, its owner and its label', 0.4, function () {
+  if (!NC.first) return false;
+  const c = NC.card;
+  return (NC.first.publicKey === c.relayPublicKey && NC.first.sealKey === c.relaySealKey && NC.first.owner === String(c.ownerKey || '') && NC.first.name === c.relayLabel) || false;
+}, test.limit.quick);
+test.run('after a label change the relay\'s node card names the new label, its counter higher', 0.4, function () {
+  if (!NC.first) return false;
+  const set = NC.R.relay.setRelayLabel('Zz Renamed Relay');
+  const next = nodeCardOf(NC.R.relay.relayCard());
+  return (!!set && set.ok !== false && !!next && next.name === 'Zz Renamed Relay' && next.at > NC.first.at) || false;
+}, test.limit.quick);

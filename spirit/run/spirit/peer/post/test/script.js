@@ -94,7 +94,7 @@ function scratchPost(request, extra) {
   const events = [];
   const pp = SPIRIT.requireScript('spirit/peer/post/script.js').createPeerPost(Object.assign({ rootDir: home, sealsPosts: false, request: request,
     traffic: { note: function (e) { notes.push(e); } }, onStatus: function (ev) { events.push(Object.assign({ at: Date.now() }, ev)); } }, extra || {}));
-  return { pp: pp, notes: notes, events: events, me: auth.loadIdentity(home), auth: auth };
+  return { pp: pp, notes: notes, events: events, me: auth.loadIdentity(home), auth: auth, home: home };
 }
 const pause = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 const G = {};
@@ -166,3 +166,53 @@ test.run('a receipt whose post to the relay fails outright is written down: dir 
   await pause(50);
   return w.notes.some(function (n) { return n.dir === 'out' && n.kind === 'reply' && n.outcome === 'refused' && n.status === 0 && n.hash === ask.hash; }) || false;
 }, test.limit.quick);
+
+// ── A RELAY'S NODE CARD KEPT ON ITS CONTACT ROW (goal/G49.37, box v9: "the node reads a relay's card as it reads a node's, and keeps it on
+// the relay's contact row with setCard; sealKeyOf gives its cipher key from there"; Andy: "NO row should enter contacts as full contact, if
+// not its card has motherfucking been verified") ── A planted relay answers the card read with a node card built by spirit/nodeCard for its
+// own identity, the relay-only facts (services, payloadMax) beside it; its cipher key is then read back from disc by a process of its own.
+function relayNodeCard(relay, owner, breakSig) {
+  const nodeCard = SPIRIT.requireScript('spirit/nodeCard/script.js');
+  const text = nodeCard.cardFrom(Object.assign({}, relay, { name: 'Zz Planted Relay', owner: owner, cardAt: 1 }));
+  const packet = JSON.parse(text);
+  if (breakSig) packet.body.name = 'Zz Not What Was Signed';
+  packet.body.services = { sendMail: false, face: true };
+  packet.body.payloadMax = 65536;
+  return JSON.stringify(packet);
+}
+function relayCardDoor(auth, relay, text) {
+  return function (url, method, route, body) {
+    if (!body || body.call !== 'spirit.relay.card') return Promise.resolve({ status: 200, text: '{}' });
+    const a = body.args || {};
+    const hash = auth.requestHash(auth.postMessage(a.from, a.to || '', a.text));
+    return Promise.resolve({ status: 200, text: JSON.stringify({ from: relay.publicKey, text: text, sig: auth.sign(relay.privateKey, auth.receiptMessage(hash, text)) }) });
+  };
+}
+function sealKeyOnDisc(home, key) {
+  const code = 'const S = require(process.argv[1]); const E = S.requireScript("spirit/contact/engine/script.js"); let k = ""; try { k = E.sealKeyOf(E.byPublicKey(process.argv[2], process.argv[3])) || ""; } catch (e) { k = ""; } process.stdout.write("@@" + k + "@@"); process.exit(0);';
+  let out = '';
+  try { out = require('child_process').execFileSync(process.execPath, ['-e', code, path.join(RUN, 'spirit', 'script.js'), home, key], { cwd: RUN, encoding: 'utf8', timeout: 20000 }); } catch (e) { out = String((e && e.stdout) || ''); }
+  const m = /@@([^@]*)@@/.exec(out);
+  return m ? m[1] : '';
+}
+const RN = {};
+test.run('a relay\'s node card read by the node is kept on the relay\'s contact row', 0.4, async function () {
+  const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
+  RN.relay = auth.generateIdentity('zzrelay');
+  RN.w = scratchPost(relayCardDoor(auth, RN.relay, relayNodeCard(RN.relay, '')));
+  try { await RN.w.pp.relayKey('https://zzrelay.example'); } catch (e) { /* judged by what was kept */ }
+  let card = null;
+  try { const E = SPIRIT.requireScript('spirit/contact/engine/script.js'); card = E.cardOf(E.byPublicKey(RN.w.home, RN.relay.publicKey)); } catch (e) { card = null; }
+  return (!!card && card.publicKey === RN.relay.publicKey) || false;
+}, test.limit.slow, { why: 'the card read waits out the stranger gap before it is sent' });
+test.run('the relay\'s cipher key is read back from its row on disc by a process that never read the card', 0.4, function () {
+  if (!RN.w) return false;
+  return sealKeyOnDisc(RN.w.home, RN.relay.publicKey) === RN.relay.sealPublicKey || false;
+}, test.limit.slow, { why: 'it reads the row in a node process of its own' });
+test.run('a relay\'s node card whose signature fails is not kept on its row', 0.4, async function () {
+  const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
+  const relay = auth.generateIdentity('zzforged');
+  const w = scratchPost(relayCardDoor(auth, relay, relayNodeCard(relay, '', true)));
+  try { await w.pp.relayKey('https://zzforged.example'); } catch (e) { /* refused, as it should be */ }
+  return sealKeyOnDisc(w.home, relay.publicKey) === '' || false;
+}, test.limit.slow, { why: 'the card read waits out the stranger gap, then a process of its own reads the row' });
