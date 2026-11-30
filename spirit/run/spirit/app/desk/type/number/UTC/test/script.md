@@ -1,6 +1,6 @@
-# spirit/type/number/UTC/script.js
+# spirit/app/desk/type/number/UTC/script.js
 
-The type spirit.type.number.UTC: a date, a number (the box: "YES, DATE IS A FUCKING NUMBER") (goal/G48.4). Its test: `./script.js`.
+The type spirit.app.desk.type.number.UTC: a date, a number (the box: "YES, DATE IS A FUCKING NUMBER") (goal/G48.4). Its test: `./script.js`.
 
 ## What it is
 

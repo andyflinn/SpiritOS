@@ -3,9 +3,9 @@
   "request": {
     "id": "spirit/app/desk/type/string/deskId/script.js",
     "text": "spirit/type/string/descriptionSelect/script.js",
-    "by": "spirit/type/string/wordSelect/script.js",
-    "since": "spirit/type/number/UTC/script.js",
-    "before": "spirit/type/number/UTC/script.js",
+    "by": "spirit/app/desk/type/string/wordSelect/script.js",
+    "since": "spirit/app/desk/type/number/UTC/script.js",
+    "before": "spirit/app/desk/type/number/UTC/script.js",
     "scope": "spirit/app/desk/type/string/chatScope/script.js"
   }
 }

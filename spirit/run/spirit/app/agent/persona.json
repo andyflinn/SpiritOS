@@ -1,7 +1,7 @@
 {
   "description": "The agent's persona table, one verb (goal/G41.4): op add, set, delete, get or search; a persona carries its text and a provider.",
   "request": {
-    "op": "spirit/type/string/tableOp/script.js",
+    "op": "spirit/app/agent/type/string/tableOp/script.js",
     "id": "spirit/type/string/IDNew/script.js?",
     "icon": "spirit/type/string/glyph/script.js?",
     "label": "spirit/type/string/label/script.js?",

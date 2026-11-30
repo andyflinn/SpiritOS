@@ -1,6 +1,6 @@
-# spirit/type/string/wordSelect/script.js
+# spirit/app/desk/type/string/wordSelect/script.js
 
-The type spirit.type.string.wordSelect: a word that may be left empty: "" for none, else a word as spirit.type.string.word takes (goal/G48.4; Andy: "<type>Select.js FIRST checks for "", and returns true if the value is "", it otherwise it lets <type>.js handle the check"). Its test: `./script.js`.
+The type spirit.app.desk.type.string.wordSelect: a word that may be left empty: "" for none, else a word as spirit.type.string.word takes (goal/G48.4; Andy: "<type>Select.js FIRST checks for "", and returns true if the value is "", it otherwise it lets <type>.js handle the check"). Its test: `./script.js`.
 
 ## What it is
 

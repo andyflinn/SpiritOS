@@ -13,13 +13,13 @@ if (typeof require === 'function') require('../../script.js').requireScript('spi
 module.exports = {
   verbs: {
     // One chat, by the peer's key; before and after are the writer's times, UTC milliseconds since 1970 (0 for none), after wins.
-    'chat.read': { peer: 'spirit/type/string/IDNew/script.js', before: 'spirit/type/number/UTC/script.js?', after: 'spirit/type/number/UTC/script.js?' },
+    'chat.read': { peer: 'spirit/type/string/IDNew/script.js', before: 'spirit/app/chat/type/number/UTC/script.js?', after: 'spirit/app/chat/type/number/UTC/script.js?' },
     // One chat searched: text ('' matches every line), who 'me', 'them', 'both' or ''.
     'chat.search': { peer: 'spirit/type/string/IDNew/script.js', text: 'spirit/type/string/descriptionSelect/script.js?', who: 'spirit/app/chat/type/string/chatWho/script.js?' },
     'chats.search': {},
     // A peer's line, posted by its chat server: the writer is the sealed caller, so no key travels. seq above 0;
     // re {writer, seq} names the line answered, none when left out.
-    'line.receive': { seq: 'spirit/type/number/integer/script.js', at: 'spirit/type/number/UTC/script.js', text: 'spirit/type/string/paragraph/script.js', re: 'spirit/type/object/payload/script.js?' },
+    'line.receive': { seq: 'spirit/type/number/integer/script.js', at: 'spirit/app/chat/type/number/UTC/script.js', text: 'spirit/type/string/paragraph/script.js', re: 'spirit/type/object/payload/script.js?' },
     // The owner writes to a peer, named by its key (the chat server matches no label); re as above.
     'line.write': { to: 'spirit/type/string/IDNew/script.js', text: 'spirit/type/string/paragraph/script.js', re: 'spirit/type/object/payload/script.js?' },
   },

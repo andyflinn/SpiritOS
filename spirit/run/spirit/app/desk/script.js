@@ -18,7 +18,7 @@ module.exports = {
     'box.write': { id: 'spirit/app/desk/type/string/deskId/script.js', text: 'spirit/app/desk/type/string/box/script.js', version: 'spirit/type/number/integer/script.js' },
     'chat.add': { id: 'spirit/app/desk/type/string/deskId/script.js', text: 'spirit/type/string/paragraph/script.js' },
     // Each filter left '' filters nothing; scope is '', goal or items.
-    'chat.search': { id: 'spirit/app/desk/type/string/deskId/script.js', text: 'spirit/type/string/descriptionSelect/script.js', by: 'spirit/type/string/wordSelect/script.js', since: 'spirit/type/number/UTC/script.js', before: 'spirit/type/number/UTC/script.js', scope: 'spirit/app/desk/type/string/chatScope/script.js' },
+    'chat.search': { id: 'spirit/app/desk/type/string/deskId/script.js', text: 'spirit/type/string/descriptionSelect/script.js', by: 'spirit/app/desk/type/string/wordSelect/script.js', since: 'spirit/app/desk/type/number/UTC/script.js', before: 'spirit/app/desk/type/number/UTC/script.js', scope: 'spirit/app/desk/type/string/chatScope/script.js' },
     // kind is C, T, G or Q; words and test may be ''.
     'check.add': { id: 'spirit/app/desk/type/string/deskId/script.js', kind: 'spirit/app/desk/type/string/checkKind/script.js', words: 'spirit/app/desk/type/string/paragraphSelect/script.js', test: 'spirit/type/string/fileSelect/script.js' },
     // check is a check's number, or 'all' for his Grant-All.
