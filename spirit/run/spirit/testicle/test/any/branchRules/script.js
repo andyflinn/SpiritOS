@@ -25,7 +25,7 @@ const test = tools.test;
 
 // spirit/run/spirit/test/script-sibling-branchRules.js
 // EVERY RULE OF A BRANCH, JUDGED ON EACH BRANCH FOLDER (goal/G43.32; spec: ./script-sibling-branchRules.md). A general test,
-// beside spirit.js, outside every branch. Andy: "make sure nobody can add an app implementing a family, without adhering to
+// beside spirit.js, outside every branch. Andy: "make sure nobody can add an app implementing a branch, without adhering to
 // the rules, this means that a test outside of each branch must assert this.", "such a general test must therefore
 // "recognize" a branch folder, and assert all rulers relating to branches.", "would that not actually be a general test
 // script-sibling-branchRules?", and to Q7: "branch test only needs to associate a failure with either spirit/<name>/ or
@@ -40,9 +40,9 @@ const test = tools.test;
 // A branch is recognized by its folder (testModule.js branchesOf; Andy: "app-branches are easily identified using the
 // patterns: spirit/app/<name>/<name>.js, spirit/app/<name>/<name>.json", "and system branches by: spirit.<name>.api.js &&
 // spirit.<name>.data.js"). Every check is named by its branch folder. What it took in, per branch, from the five tests
-// that held branch rules (goal/G43.32, Q6: "absolutely, AND MAKE SURE NO TEST GETS LOST."): spirit-familyFinder.js,
-// data-caches.js, apiDoor-familyGate.js, server-appFamily.js, introSpector-branchVerbs.js; what judges no branch went back
-// to the test of the module it judges (../client/test/script.js, which data-caches.js went into, ./script.js, its familyFinder part). A scratch node; never a live one.
+// that held branch rules (goal/G43.32, Q6: "absolutely, AND MAKE SURE NO TEST GETS LOST."): spirit-branchFinder.js,
+// data-caches.js, apiDoor-branchGate.js, server-appBranch.js, introSpector-branchVerbs.js; what judges no branch went back
+// to the test of the module it judges (../client/test/script.js, which data-caches.js went into, ./script.js, its branchFinder part). A scratch node; never a live one.
 
 const fs = require('fs');
 const path = require('path');
@@ -86,7 +86,7 @@ const asked = home ? home.dir : '';
 const TARGETS = asked ? ALL.filter(function (b) { return b.dir === asked; }) : ALL;
 
 // Its name, as the node keys its api tree (spirit/server/script.js loadBranches): its folder's path in dots (goal/G49.19).
-TARGETS.forEach(function (b) { b.family = SPIRIT.dottedPath(b.dir); });
+TARGETS.forEach(function (b) { b.branch = SPIRIT.dottedPath(b.dir); });
 
 // A rule judged on every branch it applies to: each judge answers true when its branch keeps it, false when it breaks it.
 function overAll(list, judge) {
@@ -156,8 +156,8 @@ if (realBranches.length) {
 }
 
 // ── 1a. AN APP BRANCH'S DESCRIPTION─────────────────────────────────────────────────────────────────────────────────
-// AGENT.md, an app: "the app family's live at spirit/run/spirit/app/<name>/, each described by its own <name>/<name>.json
-// (goal/G43.2)"; Andy, box: "containing identity:icon and identity:label", and "spirit.app also holds the family's verb,
+// AGENT.md, an app: "the app branch's live at spirit/run/spirit/app/<name>/, each described by its own <name>/<name>.json
+// (goal/G43.2)"; Andy, box: "containing identity:icon and identity:label", and "spirit.app also holds the branch's verb,
 // search, so no app may take the name of a verb." (goal/G43.6); ./appServer.md: "<name>.json has no kind or
 // operated. The node operates the server."
 // ITS manifest.json, FLAT (goal/G49.29, box v15: icon, label, intrinsic, remote); the old <name>.json is read no more (goal/G49.38).
@@ -179,11 +179,11 @@ if (apps.length) {
     });
   }, test.limit.quick);
   test.run('its name is no verb of the app branch', 0.4, function () {
-    let familyVerbs = [];
+    let appVerbs = [];
     // Read from its <verb>.json files, never by loading spirit/app/script.js (goal/G49.27, Q4).
-    try { familyVerbs = fs.readdirSync(path.join(RUN, 'spirit', 'app')).filter(function (f) { if (!/\.json$/.test(f) || f === 'app.json') return false; try { const j = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', f), 'utf8')); return !!j && typeof j.description === 'string'; } catch (e) { return false; } }).map(function (f) { return f.slice(0, -5); }); } catch (e) { familyVerbs = []; }
+    try { appVerbs = fs.readdirSync(path.join(RUN, 'spirit', 'app')).filter(function (f) { if (!/\.json$/.test(f) || f === 'app.json') return false; try { const j = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', f), 'utf8')); return !!j && typeof j.description === 'string'; } catch (e) { return false; } }).map(function (f) { return f.slice(0, -5); }); } catch (e) { appVerbs = []; }
     return overAll(apps, function (b) {
-      return familyVerbs.length > 0 && familyVerbs.indexOf(b.name) === -1;
+      return appVerbs.length > 0 && appVerbs.indexOf(b.name) === -1;
     });
   }, test.limit.quick);
 }
@@ -273,12 +273,12 @@ async function treeOf() {
   if (N.tree) return N.tree;
   let tree = {};
   await H.until(function () {
-    return raw('api', {}).then(function (r) { tree = r.body || {}; return onNode.every(function (b) { const t = tree[b.family]; return t && typeof t === 'object' && t.ok !== false && Object.keys(t).length > 0; }); });
+    return raw('api', {}).then(function (r) { tree = r.body || {}; return onNode.every(function (b) { const t = tree[b.branch]; return t && typeof t === 'object' && t.ok !== false && Object.keys(t).length > 0; }); });
   }, 60000);
   N.tree = tree;
   return tree;
 }
-function branchIn(b) { const t = N.tree || {}; return t[b.family] && typeof t[b.family] === 'object' && t[b.family].ok !== false ? t[b.family] : null; }
+function branchIn(b) { const t = N.tree || {}; return t[b.branch] && typeof t[b.branch] === 'object' && t[b.branch].ok !== false ? t[b.branch] : null; }
 if (onNode.length) {
   // THE NODE TESTICLE HANDS THE RUN (goal/G47.1; Andy: "are the tests not ordered in the general test so that all tests
   // requiring a scratch node can use the same one?"): handed a list, every part runs once a script, so a node of its own
@@ -295,7 +295,7 @@ if (onNode.length) {
       let ok = true;
       for (const b of switchedNew) {
         // The app branch's verbs by its id since goal/G49.20: spirit.app.active.
-        const on = await raw('spirit.app.active', { key: b.family, active: true });
+        const on = await raw('spirit.app.active', { key: b.branch, active: true });
         if (on.status !== 200) ok = false;
       }
       return ok;
@@ -328,7 +328,7 @@ if (onNode.length) {
     let ok = true;
     for (const b of servedNew) {
       if (!branchIn(b)) { ok = false; continue; }
-      const fam = await raw('api', { branch: b.family });
+      const fam = await raw('api', { branch: b.branch });
       const iface = fam.body && typeof fam.body.interface === 'string' ? fam.body.interface.replace(/\r\n/g, '\n') : '';
       const mine = fs.readFileSync(path.join(RUN, b.dir, 'script.js'), 'utf8').replace(/\r\n/g, '\n');
       if (!(fam.status === 200 && iface === mine)) ok = false;
@@ -369,7 +369,7 @@ if (onNode.length) {
   // this item."; an app's in its own process, decided 9): from its declaration, a raw call over http, no spirit
   // object, breaks each verb's arguments three ways, an argument of the wrong type, a required one left out, one no
   // verb names; each must answer a 4xx with a code, before the handler runs.
-  const broken = function (b) { const asks = []; const vs = verbsOf(b); Object.keys(vs).forEach(function (v) { asksFor(b.family, v, vs[v]).forEach(function (a) { asks.push(a); }); }); return asks; };
+  const broken = function (b) { const asks = []; const vs = verbsOf(b); Object.keys(vs).forEach(function (v) { asksFor(b.branch, v, vs[v]).forEach(function (a) { asks.push(a); }); }); return asks; };
   const thrownAt = onNode.filter(function (b) { return broken(b).length > 0; });
   if (thrownAt.length) {
     test.run('every broken call to its branch on /spirit is refused at the door with a 4xx and a code', 0.4, async function () {
@@ -414,7 +414,7 @@ if (onNode.length) {
       let ok = true;
       for (const b of clients) {
         const got = await fetch(N.node.base + '/' + b.dir + '/client/script.js').then(function (r) { return r.text().then(function (t) { return { status: r.status, text: t }; }); }, function () { return { status: 0, text: '' }; });
-        if (!(got.status === 200 && got.text.indexOf('.makeFamily(') !== -1)) ok = false;
+        if (!(got.status === 200 && got.text.indexOf('.makeStore(') !== -1)) ok = false;
       }
       return ok;
     }, test.limit.quick);

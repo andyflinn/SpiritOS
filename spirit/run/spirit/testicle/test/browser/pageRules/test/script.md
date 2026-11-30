@@ -18,7 +18,7 @@ The processes are counted on Linux only.
 
 ## A row of true or false fields alone is probed
 
-goal/G47.1; wsl, of testicle's settings panel: *"the preferences row holds only interactive, true or false, so it writes the same row back and nothing can redraw"*. A planted `spirit/element/zzBrowserFlag.js` (removed after) draws a row that holds one true or false field and nothing else, through a family's view, and redraws only when what it shows changes. Run on it alone, the rule's check "a change written into what it watches redraws it" is green. Red on the rule before, which marked only text fields.
+goal/G47.1; wsl, of testicle's settings panel: *"the preferences row holds only interactive, true or false, so it writes the same row back and nothing can redraw"*. A planted `spirit/element/zzBrowserFlag.js` (removed after) draws a row that holds one true or false field and nothing else, through a branch's view, and redraws only when what it shows changes. Run on it alone, the rule's check "a change written into what it watches redraws it" is green. Red on the rule before, which marked only text fields.
 
 ## It does not pollute the window namespace (goal/G47.1)
 
@@ -106,7 +106,7 @@ Andy, on G41.18:
   agent's is touched. A working-tree change to a tracked file is in the copy; a new file is in it once git knows it.
 - **The agent server is turned on there** (goal/G41.28), as its owner turns it on: `active` in
   `spirit/state/app/agent/node.json` (`spirit/job/engine/script.js`) is written before the node starts. The agent tables' pages draw the
-  agent family's cache, which is there only while that server runs, so they are judged as they are used, not refused.
+  agent branch's cache, which is there only while that server runs, so they are judged as they are used, not refused.
 - Headless Chrome, found where the machine keeps it (by name on Linux, in its usual folders on Windows, or
   `SPIRIT_CHROME`). It is driven over its debugging port with node's own WebSocket: no package.
 - Its node's DEBUG is switched on (`node.debug { debug: { on: true } }`), and it opens the node's **DEBUG page** for
@@ -242,7 +242,7 @@ box is its own check, named by the element's path and the box's id chain."*
   answered every write it sent, or two seconds.
 - **All it sends goes through spirit** (goal/G41.27; Andy: *"can it assert that no element posts or fetches by itself,
   and that all wire-stuff goes through spirit?"*): every fetch, XMLHttpRequest, WebSocket, EventSource and sendBeacon
-  the page makes, watched from before its first script, is made by spirit's own code (`spirit.js`, its families,
+  the page makes, watched from before its first script, is made by spirit's own code (`spirit.js`, its branches,
   `spirit/client/`, the page's data set `spirit/client/script.js`), told by the file the call was made in. The one
   exception is `boot.js`, the face's own transport, now `spirit/shell/boot/script.js` (Andy: *"boot.js MUST be an exception to
   the rules."*).
@@ -252,7 +252,7 @@ box is its own check, named by the element's path and the box's id chain."*
 - **What it changes, it listens for** (Andy: *"elements that change things, also subscribe to the changes they cause,
   since andy request an element generates would imply that it must listen for confirmation of the results"*): a module
   that sent a write (a call it made that is not the stream, not an interface, and carries no read op or read verb)
-  holds, while mounted, a `spirit.eventStream.subscribe` or `spirit.required.spirit.data.watchPath` of its own making (a family view's watch, `spirit.required.spirit.data.viewAt(node, family).watch`, counts as one, under its whole path).
+  holds, while mounted, a `spirit.eventStream.subscribe` or `spirit.required.spirit.data.watchPath` of its own making (a branch view's watch, `spirit.client.viewAt(branch path).watch`, counts as one, under its whole path).
 - **While a write is out, it draws nothing of its own** (rule/19; the box: *"after a press, until the stream answers, an
   element may change only its busy spinner, its button's disabled state and its fine print; any other change it makes
   is red"*): from a press that sent a write until the node has answered it, the only changes in its box are a busy mark
@@ -288,9 +288,9 @@ box is its own check, named by the element's path and the box's id chain."*
     subscription to the raw stream does not count: taken into a store of its own, it is how the Desk List kept rows
     `spirit.required.spirit.data` never held;
   - its watching redraws it: a marked row written into each `spirit.required.spirit.data` path it watches must change its box within a
-    second. A path is by server node first (goal/G41.28), `<node>/<family>/<branch>[/<row>]`, a watch of the home node
-    holding `~` for the page's node: a branch gets a row of its own, a row path is set and put back: its text fields marked, its true or false fields flipped (goal/G47.1; wsl: a row of true or false fields alone was written back the same, so nothing could redraw). A watch that redraws nothing is not
-    listening. A box that shows nothing at all (a selector hidden until its family is chosen) has nothing to redraw,
+    second. A path is the branch path, then the table, then the row (goal/G49.39: no node in it), `<branch path>/<table>[/<row>]`:
+    a table gets a row of its own, a row path is set and put back: its text fields marked, its true or false fields flipped (goal/G47.1; wsl: a row of true or false fields alone was written back the same, so nothing could redraw). A watch that redraws nothing is not
+    listening. A box that shows nothing at all (a selector hidden until its branch is chosen) has nothing to redraw,
     and is not judged. **A closed dropdown draws its list when it opens**: while nothing it watches has redrawn, each
     closed dropdown on the page is opened in turn, what it watches written again, and shut. **A redraw proved in its own test** (Andy, Q24: *"Shall deskDetails' own test be the proof that it
     redraws from the verifier, since the page sweep opens no item?"* *"yes."*): `spirit/app/desk/element/deskDetails/script.js` draws
@@ -337,7 +337,7 @@ editor's scroller still is.
 - A list that hands its search a matched(); a search made with no data branch, or fed by its own rows(); a row drawn
   that its branch does not hold.
 
-**The app family's selector is an element too** (goal/G43.2): `spirit/app/app/element.js` and the three files beside it in `spirit/app/appSelector/` are judged as the shell's elements are.
+**The app branch's selector is an element too** (goal/G43.2): `spirit/app/app/element.js` and the three files beside it in `spirit/app/appSelector/` are judged as the shell's elements are.
 
 #### Requirements (goal/G43.30): run://process is named nowhere
 

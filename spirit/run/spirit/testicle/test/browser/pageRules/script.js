@@ -55,7 +55,7 @@ function pageScript(file) {
 }
 const SERVABLE = SPIRIT.requireScript('spirit/fs/fileSystem/script.js');
 const WAIT = 20000;
-// THE SERVERS ITS PAGES STAND ON, TURNED ON (goal/G41.28): the agent tables' pages draw the agent family's cache, which
+// THE SERVERS ITS PAGES STAND ON, TURNED ON (goal/G41.28): the agent tables' pages draw the agent branch's cache, which
 // is there only while the agent server runs. Its owner turns it on; so does the scratch node, so its pages are judged
 // as they are used, not refused: scratchNode turns it on by active in spirit/state/app/agent/node.json (spirit/job/engine/script.js).
 const SERVERS = { servers: ['spirit.app.agent'] };
@@ -88,11 +88,11 @@ const MOST_BYTES = (function () {
 })();
 // THE PAGE WATCHED FROM BEFORE ITS FIRST SCRIPT (goal/G41.27): put on the page ahead of spirit.js, it keeps what the
 // rules below are judged by, each call known by the file whose code made it (a module runs with its path as its
-// sourceURL). Spirit's own code is spirit.js, its families (spirit-interface/), spirit/client/ and the page's data set
+// sourceURL). Spirit's own code is spirit.js, its branches (spirit-interface/), spirit/client/ and the page's data set
 // (spirit/client/script.js); shell/boot.js, the face's own transport, is the one exception the network rule names
 // (Andy: "boot.js MUST be an exception to the rules.").
 //   net:   every fetch, XMLHttpRequest, WebSocket, EventSource and sendBeacon, with the file that made it;
-//   subs:  every spirit.eventStream.subscribe and spirit.client.watchPath (a family view's, spirit.client.viewAt(node, family).watch, among them), live until let go, and whether a module made it;
+//   subs:  every spirit.eventStream.subscribe and spirit.client.watchPath (a branch view's, spirit.client.viewAt(branch path).watch, among them), live until let go, and whether a module made it;
 //   writes: every call to the node a module made that changes something (not the stream or an interface, no read op,
 //           no read verb);
 //   moved: what the box changed while a write was out, other than a busy mark, a button's disabled state or fine print.
@@ -101,7 +101,7 @@ const LOADER_REL = path.relative(RUN, require.resolve('../../../../script.js')).
 const WATCH = String.raw`(function () {
   // The longest a probe waits for a redraw before it says none came (a limit, not a wait: its redraw ends it).
   var PROBE_LIMIT_MS = 1000;
-  var W = window.spiritWatch = { net: [], subs: [], writes: [], moved: [], out: 0, searches: [], families: [] };
+  var W = window.spiritWatch = { net: [], subs: [], writes: [], moved: [], out: 0, searches: [], branches: [] };
   // WHAT AN ELEMENT HOLDS ON THE PAGE (goal/G48.4, Andy: "please use an effective test in script-sibling-browser to make
   // sure that elements get cleaned up."): every listener put on window or document and every interval started, live until
   // taken off or cleared.
@@ -127,7 +127,7 @@ const WATCH = String.raw`(function () {
   var READ_VERB = /\.(search|get|list|status|card|read|tree|history|load|loadFile|ls|stat)$/;
   function isWrite(body) {
     var b = null; try { b = JSON.parse(String(body || '')); } catch (e) { return null; }
-    // Spirit's own asks are no write: the stream (spirit.subscribe, event.subscribe before goal/G49.23) and a family's interface (api).
+    // Spirit's own asks are no write: the stream (spirit.subscribe, event.subscribe before goal/G49.23) and a branch's interface (api).
     if (!b || typeof b.call !== 'string' || b.call === 'spirit.subscribe' || b.call === 'api') return null;
     var op = b.args && b.args.op;
     if (op ? READ_OPS.indexOf(String(op)) !== -1 : READ_VERB.test(b.call)) return null;
@@ -179,9 +179,9 @@ const WATCH = String.raw`(function () {
   window.fetch = function (url, o) {
     W.net.push(Object.assign({ kind: 'fetch', url: String(url) }, caller()));
     // A write is the module's: made with its code on the way, spirit carrying it.
-    // EVERY FAMILY IT CALLS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING INTERFACES IT FUCKING NEEDS"): the
-    // family of each call its code made, read or write, spirit's own asks (the stream, an interface) left out.
-    if (moduleMade()) { try { var cb = JSON.parse(String((o && o.body) || '')); var fam = cb && typeof cb.call === 'string' && cb.call !== 'api' && cb.call !== 'spirit.subscribe' ? cb.call : ''; if (fam && W.families.indexOf(fam) === -1) W.families.push(fam); } catch (e) { /* no call */ } }
+    // EVERY BRANCH IT CALLS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING INTERFACES IT FUCKING NEEDS"): the
+    // branch of each call its code made, read or write, spirit's own asks (the stream, an interface) left out.
+    if (moduleMade()) { try { var cb = JSON.parse(String((o && o.body) || '')); var fam = cb && typeof cb.call === 'string' && cb.call !== 'api' && cb.call !== 'spirit.subscribe' ? cb.call : ''; if (fam && W.branches.indexOf(fam) === -1) W.branches.push(fam); } catch (e) { /* no call */ } }
     var w = moduleMade() ? isWrite(o && o.body) : null;
     if (!w) return realFetch.apply(this, arguments);
     W.writes.push(w); opened();
@@ -215,24 +215,24 @@ const WATCH = String.raw`(function () {
     }
     function wrap(v) { if (v && typeof v.create === 'function' && !v.create.__kept) { var c = v.create; v.create = function (host, o) { var x = o || {}; var hd = x.data && typeof x.data === 'object' && typeof x.data.rows === 'function' ? x.data : null; (window.spiritSearchHandles = window.spiritSearchHandles || [])[W.searches.length] = hd; W.searches.push({ data: typeof x.data === 'string' ? x.data : hd ? String(hd.path || '') : '', rows: typeof x.rows === 'function', verb: String(x.verb || ''), face: String(x.face || 'pane'), mount: !!host && (host === (window.spiritMount && window.spiritMount.box) || (typeof host.hasAttribute === 'function' && host.hasAttribute('data-spirit-cycle'))) }); (window.spiritSearchHosts = window.spiritSearchHosts || []).push(host); return c.apply(this, arguments); }; v.create.__kept = true; } }
   // WHAT IT WATCHES, IT DRAWS FROM: a marked row written into each path of the store (spirit.client) the module watches, and whether its
-  // box changed for it within a second. A watch path is by server node first (goal/G41.28): '<node>/<family>/<branch>',
-  // a branch, or '<node>/<family>/<branch>/<row>', a row; a watch of the home node holds '~' for the node, the page's
-  // own node (data.home()) once it knows it.
+  // box changed for it within a second. A watch path is the branch path, then its table, then the row (goal/G49.39: no node in it):
+  // '<branch path>/<table>' a table, '<branch path>/<table>/<row>' a row.
   W.probe = function () {
     var D = window.spirit && window.spirit.client;
     var box = window.spiritMount && window.spiritMount.box;
     var paths = []; W.subs.forEach(function (x) { if (x.mine && x.live && x.kind === 'data.watch' && x.path && paths.indexOf(x.path) === -1) paths.push(x.path); });
     if (!D || !box || typeof D.setPath !== 'function') return Promise.resolve([]);
-    // A box that shows nothing (a selector hidden until its family is chosen) has nothing to redraw: not judged.
+    // A box that shows nothing (a selector hidden until its branch is chosen) has nothing to redraw: not judged.
     var shown = Array.prototype.some.call(box.querySelectorAll('*'), function (el) { return el.getClientRects().length > 0; });
     if (!shown) return Promise.resolve(paths.slice(0, 6).map(function (p) { return { path: p, hidden: true }; }));
     return paths.slice(0, 6).reduce(function (chain, p, i) {
       return chain.then(function (out) {
-        var real = p.charAt(0) === '~' && typeof D.homeNode === 'function' ? D.homeNode() + p.slice(1) : p;
+        // A STORE PATH IS <branch path>/<table>/<row> (goal/G49.39: no node in it): the path watched is the path written.
+        var real = String(p);
         var parts = real.split('/');
-        // A row's path names its row; a branch's gets a marked row of its own; a family's whole watch, a branch of its own.
-        var whole = parts.length >= 4 && parts[3] !== '';
-        var at = whole ? real : parts.length >= 3 && parts[2] !== '' ? parts.slice(0, 3).join('/') + '/zz-probe-' + i : parts.slice(0, 2).join('/') + '/zz-probe/zz-probe-' + i;
+        // A row's path names its row; a branch's gets a marked row of its own; a branch's whole watch, a branch of its own.
+        var whole = parts.length >= 3 && parts[2] !== '';
+        var at = whole ? real : parts.length >= 2 && parts[1] !== '' ? parts.slice(0, 2).join('/') + '/zz-probe-' + i : parts[0] + '/zz-probe/zz-probe-' + i;
         var before = whole && typeof D.getPath === 'function' ? D.getPath(at) : undefined;
         var mark = 'zzprobe' + i;
         var changed = 0;
@@ -269,7 +269,7 @@ const WATCH = String.raw`(function () {
       var hd = (window.spiritSearchHandles || [])[i];
       if (!host || !host.isConnected || !x.data || (!hd && (!D || typeof D.rowsOf !== 'function'))) return { verb: x.verb, data: x.data, drawn: 0, outside: [] };
       var held = {}; ((hd ? hd.rows() : D.rowsOf(x.data)) || []).forEach(function (r) { held[String(r.key)] = true; });
-      // A search mounted inside another's host (branch's family filter in its 🪣 row) draws its own rows: they are judged
+      // A search mounted inside another's host (branch's branch filter in its 🪣 row) draws its own rows: they are judged
       // against its own branch, not this one's.
       var inner = (window.spiritSearchHosts || []).filter(function (h, j) { return j !== i && h && h !== host && host.contains(h); });
       // DRAWN MEANS SHOWN: a list hides a row its branch no longer holds where it stands (spirit/element/search/script.js), so a
@@ -314,7 +314,7 @@ const WATCH = String.raw`(function () {
             if (k[0] === 'event') f = (function (inner) { return function (h) { var hh = {}; Object.keys(h || {}).forEach(function (n) { hh[n] = typeof h[n] === 'function' && STREAMED.indexOf(n) !== -1 ? function () { streamed(); return h[n].apply(this, arguments); } : h[n]; }); return inner.call(this, hh); }; }(f));
             f.__kept = true; v[k[1]] = f;
           }
-          // A family's view (goal/G41.28), the store's viewAt(node, family): a manager watches through it, so its watch is kept
+          // A branch's view (goal/G41.28), the store's viewAt(branch path): a manager watches through it, so its watch is kept
           // as one on the store, under the whole path it watches.
           // The store names it viewAt (spirit/client/script.js); a watch through the view is the module's own watch.
           var VIEW = v && typeof v.viewAt === 'function' ? 'viewAt' : 'at';
@@ -322,13 +322,12 @@ const WATCH = String.raw`(function () {
             var at = v[VIEW];
             v[VIEW] = function () {
               var view = at.apply(this, arguments);
-              var node = arguments[0];
               if (view && typeof view.watch === 'function') {
-                // The path as the view watches it: the node's id, or '~' for the home node, then the family, then p.
+                // The path as the view watches it: the branch path the view is of, then p (goal/G49.39: no node in it).
                 var own = view.watch;
                 var vw = kept('data.watch', function (whole, fn) { return own(whole.rel, fn); });
                 view.watch = function (p, fn) {
-                  var whole = new String((node ? v.nodeId(node) : '~') + '/' + view.family + '/' + String(p || ''));
+                  var whole = new String(String(view.name) + '/' + String(p || ''));
                   whole.rel = p;
                   return vw(whole, fn);
                 };
@@ -633,11 +632,11 @@ async function session() {
   // JSON holds, so the whole read came back undefined for any element that listened there; the cleanup check reads them on
   // the page (held()).
   const W = P.W = JSON.parse(await page.evaluate('JSON.stringify(window.spiritWatch || null, function (k, v) { return k === "listeners" || k === "intervals" ? undefined : v; })')) || { net: [], subs: [], writes: [], moved: [] };
-  // THE FAMILIES IT USES, AND WHETHER IT LOADED THEIR INTERFACES ITSELF (Andy: "JUST BECAUSE api branches are intrinsic doesn't
+  // THE BRANCHES IT USES, AND WHETHER IT LOADED THEIR INTERFACES ITSELF (Andy: "JUST BECAUSE api branches are intrinsic doesn't
   // fucking mean the browser has interfaces for them already loaded, EVERY FUCKING ELEMENT REQUIRES THE FUCKING INTERFACES IT
-  // FUCKING NEEDS"): the families it called, and those whose branches of the store it watched; on a bare page each one's api.js
-  // (spirit/<family>/api.js or spirit/app/<family>/api.js) stands at its path on the spirit object (goal/G49.23) only if this file loaded it.
-  // goal/G49.23: a branch is its folder's path (spirit.app.desk, spirit.job), so a call or a store family is taken to the
+  // FUCKING NEEDS"): the branches it called, and those whose branches of the store it watched; on a bare page each one's api.js
+  // (spirit/<branch>/api.js or spirit/app/<branch>/api.js) stands at its path on the spirit object (goal/G49.23) only if this file loaded it.
+  // goal/G49.23: a branch is its folder's path (spirit.app.desk, spirit.job), so a call or a store branch is taken to the
   // longest prefix that is a branch folder of the tree (it holds api.js or script.js), and looked up at its path on the
   // spirit object, its api (old shape) or its verbs (new shape) there. The spirit branch itself is the loader's: never asked.
   const branchOfName = function (name) {
@@ -649,11 +648,11 @@ async function session() {
     }
     return '';
   };
-  P.usedFamilies = [];
-  const used = function (name) { const b = branchOfName(name); if (b && P.usedFamilies.indexOf(b) === -1) P.usedFamilies.push(b); };
-  (W.families || []).forEach(used);
+  P.usedBranches = [];
+  const used = function (name) { const b = branchOfName(name); if (b && P.usedBranches.indexOf(b) === -1) P.usedBranches.push(b); };
+  (W.branches || []).forEach(used);
   (W.subs || []).forEach(function (x) { if (x.mine && x.kind === 'data.watch' && x.path) used(String(x.path).split('/')[1]); });
-  P.unloaded = JSON.parse(await page.evaluate('JSON.stringify(' + JSON.stringify(P.usedFamilies) + '.filter(function (f) { var at = f.split(".").slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, window.spirit || {}); return !(at && (at.api || at.verbs)); }))'));
+  P.unloaded = JSON.parse(await page.evaluate('JSON.stringify(' + JSON.stringify(P.usedBranches) + '.filter(function (f) { var at = f.split(".").slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, window.spirit || {}); return !(at && (at.api || at.verbs)); }))'));
 
   // AND ITS WATCHING REDRAWS IT (goal/G41.28; Andy: "YOUR TEST WILL MAKE SURE THAT THE CACHING AND LISTENING IS DONE TO
   // FUCKING SPEC AS GOOD AS YOU POSSIBLY CAN"): a marked row written into each path of the store it watches must change
@@ -876,7 +875,7 @@ function oneFile(P) {
     }, test.limit.quick);
   }
   // <address>: every interface it needs, it requires itself
-  if (mounted && !(P.usedFamilies || []).length) {}
+  if (mounted && !(P.usedBranches || []).length) {}
   else {
     test.run('every BRANCH it calls or watches, it required that BRANCH\'s interface itself', 0.8, function () {
       if (notDrawn()) return false;

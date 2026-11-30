@@ -29,15 +29,15 @@ branch. Run once per branch folder, the folder its argument; given none, every b
 
     node spirit/test/script-sibling-branchRules.js spirit/app/desk
 
-Andy: *"make sure nobody can add an app implementing a family, without adhering to the rules, this means that a test
+Andy: *"make sure nobody can add an app implementing a branch, without adhering to the rules, this means that a test
 outside of each branch must assert this."*, *"such a general test must therefore "recognize" a branch folder, and assert
 all rulers relating to branches."*, *"would that not actually be a general test script-sibling-branchRules?"*, and to Q7:
 *"branch test only needs to associate a failure with either spirit/<name>/ or spirit/app/<name>/"*.
 
 It took in, per branch, the branch rules of five tests (Q6: *"absolutely, AND MAKE SURE NO TEST GETS LOST."*):
-`spirit-familyFinder.js`, `data-caches.js`, `apiDoor-familyGate.js`, `server-appFamily.js`,
+`spirit-branchFinder.js`, `data-caches.js`, `apiDoor-branchGate.js`, `server-appBranch.js`,
 `introSpector-branchVerbs.js`. What judges no branch stayed with the test of the module it judges: `../client/test/script.js`, once `./data-caches.js`
-(the data set, `spirit/client/script.js`) and `./script.js`, its familyFinder part (the finder, on planted folders); the other three are
+(the data set, `spirit/client/script.js`) and `./script.js`, its branchFinder part (the finder, on planted folders); the other three are
 gone. From `./app.js`: that an app's description names its icon and label. A scratch node; never a live one.
 
 #### Requirements
@@ -61,9 +61,9 @@ gone. From `./app.js`: that an app's description names its icon and label. A scr
 ##### Its interface, where it holds an api.js
 
 - **Its verb rules live in its `api.js`** (decided 7): it loads, and declares each verb as its arguments and their rules.
-- **It stands where its family is found** (goal/G43.27, the fewest path elements): `spirit.branchPath(<name>)` is its
+- **It stands where its branch is found** (goal/G43.27, the fewest path elements): `spirit.branchPath(<name>)` is its
   `api.js`; and **no other `<name>/api.js` is in the tree** (`spirit/<name>/`, `spirit/app/<name>/`,
-  `process/js/<name>/[family/]`; Andy: *"duplicate <name>/api.js raise a red."*).
+  `process/js/<name>/[branch/]`; Andy: *"duplicate <name>/api.js raise a red."*).
 - **Its verbs and their `.json` files match one to one** (goal/G47.4; Andy: *"api.js and <verb>.json files match
   precisely"*, *"including defined arguments"*): each verb has its `<verb>.json` beside `api.js`, each `.json` there is a
   verb's, but the branch's own `<name>.json`; each `.json`'s `request` lists every argument with its rule exactly as
@@ -85,12 +85,12 @@ gone. From `./app.js`: that an app's description names its icon and label. A scr
 - **`<name>.json` names `identity.icon` and `identity.label`** (`AGENT.md`, an app: *"each described by its own
   <name>/<name>.json"*; Andy, box: *"containing identity:icon and identity:label"*).
 - **It has no `kind` or `operated`**: the node operates the server (`./appServer.md`).
-- **Its name is no verb of the app family** (Andy, box: *"spirit.app also holds the family's verb, search, so no app may
+- **Its name is no verb of the app branch** (Andy, box: *"spirit.app also holds the branch's verb, search, so no app may
   take the name of a verb."*).
 
 ##### Its cache, where it holds a data.js
 
-Andy, on G41.28: *"WSL, make sure you assert that every family in the api tree HAS a clientCacheManager, AND the a
+Andy, on G41.28: *"WSL, make sure you assert that every branch in the api tree HAS a clientCacheManager, AND the a
 node.js Process like DeskClient uses the Exact same code as the browser for the cache management. The only difference
 is the appServer serializes the cache to disk."*
 
@@ -98,11 +98,11 @@ is the appServer serializes the cache to disk."*
 - **Its branches are named by it alone**: the names it gives `var` constants (`var ITEMS = 'desk'`); no other file hands a
   path of them to a `spirit.required.spirit.data` reader or writer (`D.get('desk/' + id)`).
 - **It touches no file and no browser storage**: no `fs` or `path`, no file read or written, no browser storage.
-- **It makes the branch of its folder's name** (goal/G43.31; Andy: *"The BRANCH name (FUCK THE TERM "Family"!!!!!!!!!!!!) is
-  motherfucking <name> in spirit/app/<name>...."*, *"make sure, IN THIS ITEM that family names MATCH folder names"*):
-  `makeFamily('<name>')`, `<name>` its folder's (from `./script-sibling-generalRules.js`).
+- **It makes the branch of its folder's name** (goal/G43.31; Andy: *"The BRANCH name (FUCK THE TERM "Branch"!!!!!!!!!!!!) is
+  motherfucking <name> in spirit/app/<name>...."*, *"make sure, IN THIS ITEM that branch names MATCH folder names"*):
+  `makeBranch('<name>')`, `<name>` its folder's (from `./script-sibling-generalRules.js`).
 - **One contract**: it loads, exports cache rules only as an object, and stands at `spirit.required.spirit.data.<name>` through
-  `spirit.required.spirit.data.makeFamily`, the name it hands `makeFamily`.
+  `spirit.required.spirit.data.makeBranch`, the name it hands `makeBranch`.
 - **A branch's watch is called `watch`** (Andy: *"that's a decision: a BRANCHE's what is called "watch""*, *"the branch is
   already implied in it's containing object."*, *"wsl, assert this in a test for branches."*): every object its reads hold
   names no member `watch` and more (`watchFile`, `watchApp`, `watchRow` are the names it replaces), and no `watch` takes
@@ -113,7 +113,7 @@ is the appServer serializes the cache to disk."*
 A scratch node; an app branch switched on first (`app.active`), as its server must run to serve it.
 
 - **The node's api tree holds it**, and **the interface it serves for it is its own `api.js`** (goal/G43.27, requirement 2:
-  server.js branchDir looks for `spirit/app/<name>/api.js`; appServer.js takes the app folder itself as the family folder).
+  server.js branchDir looks for `spirit/app/<name>/api.js`; appServer.js takes the app folder itself as the branch folder).
 - **It serves exactly the verbs its `api.js` declares** (goal/G43.20; Andy: *"IN THIS ONE, OR WE'LL NEVER GET FUCKING
   DONE."*, *"WSL, NOTE AND ASSERT THIS IN YOUR TESTS, IN THE PROPER PLACE, DILIGENTLY WITHOUT FUCKING CHEATING."*), beyond it
   only what was decided: appServer's `DEBUG` (desk/G2.5: *"DEBUG auto-verb supplied by appServer is approved."*) and its `remote` and `listener` on every server (goal/G47.5). **No FS
@@ -123,14 +123,14 @@ A scratch node; an app branch switched on first (`app.active`), as its server mu
   the wrong type, a required one left out, one the verb does not name; each answers a 4xx with a `code`, never a 2xx, a
   5xx, a handler failed, or no answer within 8 s. A branch that declares no verb has no call to break, and says so.
 - **Its `data.js` served at its path** (box v182: a branch file is loaded by its path, `data.js` exactly as `api.js`):
-  **the node serves it as a script that calls `makeFamily`**. No page is opened: a -general test runs no browser.
+  **the node serves it as a script that calls `makeBranch`**. No page is opened: a -general test runs no browser.
 
 #### What its test must try to break
 
 - A new app, not yet committed, whose branch breaks a rule; a folder given that is no branch.
 - An `api.js` that does not load or declares no verbs; one no finder reaches; a second of the name; one not placed at
   `spirit.required.<its path>` on the node, or a verb left unbound.
-- A description without its icon or label, with `kind` or `operated`, or an app named as a verb of the app family.
+- A description without its icon or label, with `kind` or `operated`, or an app named as a verb of the app branch.
 - A branch named otherwise than its folder (`chatClerver` in `spirit/app/chat/`); a branch with an interface and no `data.js`; a branch's path named outside its manager; a manager keeping its cache on
   disk or in browser storage; a manager without the contract; a watch of another name, or told its branch.
 - A branch the node does not serve, serves from another file, serves with a verb more or less, or with an FS set.

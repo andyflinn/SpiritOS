@@ -175,8 +175,8 @@ test.run('a change written into a row of true or false fields alone redraws the 
     '(function () {',
     '  var S = window.spirit;',
     '  function create(container) {',
-    // goal/G49.23 (Andy: "no spirit.dataStore"): a planted family of its own, so it writes into the store where the loader placed
-    // it, spirit.client; a branch's client offers no other family's view.
+    // goal/G49.23 (Andy: "no spirit.dataStore"): a planted branch of its own, so it writes into the store where the loader placed
+    // it, spirit.client; a branch's client offers no other branch's view.
     '    var D = S.client;',
     '    var V = (typeof D.viewAt === \'function\' ? D.viewAt : D.at)(null, \'zzflag\');',
     '    var el = document.createElement(\'div\'); container.appendChild(el);',
