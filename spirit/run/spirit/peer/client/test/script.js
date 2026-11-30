@@ -3,31 +3,28 @@
 // spirit/run/spirit/peer/client/test/script.js
 // The tests of spirit/peer/client/script.js, and of no other module (spec: ./data.md). Its own test, owed since the rule "every
 // production script has its own test" (goal/G47.1, box v72).
-// What a client knows of the peer family (goal/G41.28): nothing, the row an acquire files being the contact family's.
+// What a client knows of the peer branch (goal/G41.28): nothing, the row an acquire files being the contact branch's.
 // It runs as it does: in a window of its own beside the real spirit.client (spirit/client/script.js), which it writes into, the
 // stream's events handed in as spirit.client hands them (takeJob, takeRename), each from the node that served it. In node
 // it is loaded by its api.js (spirit/peer/script.js), the one script that requires it. The reads alone are read, never a
 // branch.
 
-const fs = require('fs');
+const LOADER = require('../../../script.js');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 // What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/peer/client/script.js';
-const FILE = path.join(RUN, SUBJECT);
 const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 
 const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
-// The nodes a family keeps rows for (goal/G49.23: the store hands no family, and so no cache, out by name): read off every
-// branch it holds, <node>/<family>/<branch>.
-const nodesOf = function (D, fam) { const out = []; D.allBranches().forEach(function (p) { const s = p.split('/'); if (s[1] === fam && out.indexOf(s[0]) < 0) out.push(s[0]); }); return out; };
+// THE ROWS A CLIENT HOLDS, ON ITS OWN STORE (goal/G49.39, box v12: "a branch's rows live at spirit.<branch path>.client, as table and
+// row"; no level per node): every row of every table of the store the client object carries.
+const rowsHeld = function (X) { const d = X && Object.getOwnPropertyDescriptor(X, '_store'); const T = d && d.value ? d.value.tables : null; return T ? Object.keys(T).reduce(function (n, t) { return n + Object.keys(T[t]).length; }, 0) : -1; };
 // Two nodes' public keys, base64 with a + and a / in them, as a node's key is.
 const SENDER = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
-const OTHER = 'Zy+x/WvU9876543210zyxwvutsrqponmlkjihgfedcb=';
 
 // The store at its place since goal/G49.23, spirit.client (no spirit.required).
 // A window of its own: the real spirit.client, then the file, as a page loads them. Each translator the file adds is kept,
@@ -46,28 +43,12 @@ function world(clock, timers) {
   const add = D.addTranslator;
   D.addTranslator = function (t) { translators.push(t); return add(t); };
   win.spirit.requireScript(SUBJECT);
-  // goal/G49.23: the store hands no family out by name; the reads stand at the branch's path, spirit.peer.client, and its rows
-  // are the store's under the family spirit.peer.
+  // goal/G49.23: the store hands no branch out by name; the reads stand at the branch's path, spirit.peer.client, and its rows
+  // are the store's under the branch spirit.peer.
   const X = win.spirit.peer && win.spirit.peer.client;
   return { win: win, D: D, X: X, translators: translators,
     job: function (job, from) { D.takeJob(job, from || SENDER); },
-    nodes: function () { return nodesOf(D, 'spirit.peer'); } };
-}
-
-// The same on a page: spirit.isBrowser() true and the page's node known (spirit.nodeFacts.key, as node.card answered it), so
-// a row another node served is filed under the node that served it while the reads stay the page's own node's.
-function pageWorld() {
-  const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, Date: Date, unescape: unescape, encodeURIComponent: encodeURIComponent };
-  win.window = win;
-  win.spirit = { isBrowser: function () { return true; }, nodeFacts: { key: SENDER } };
-  vm.createContext(win);
-  LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: ['spirit/client/script.js', SUBJECT] });
-  win.spirit.requireScript('spirit/client/script.js');
-  win.spirit.requireScript(SUBJECT);
-  const D = win.spirit.client;
-  // goal/G49.23: the reads at the branch's path, the rows under the family spirit.peer.
-  const X = win.spirit.peer && win.spirit.peer.client;
-  return { D: D, X: X, job: function (job, from) { D.takeJob(job, from || SENDER); }, nodes: function () { return nodesOf(D, 'spirit.peer'); } };
+    held: function () { return rowsHeld(X); } };
 }
 
 // What the tests make, each in order, read by the tests after it.
@@ -250,5 +231,5 @@ test.run('a job of every kind the node streams, and a rename, leave its branch\'
   w.job({ id: 'spirit', kind: 'permanent', data: { stats: {} } });
   w.job({ id: 'j1', kind: 'transient', status: 'running', app: { rows: [1] }, data: { row: { id: 1, publicKey: 'k' } } });
   w.D.takeRename({ key: 'k', caption: 'Bob' }, SENDER);
-  return w.nodes().length === 0 || false;
+  return w.held() === 0 || false;
 }, test.limit.quick);
