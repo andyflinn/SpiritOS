@@ -11,13 +11,13 @@ grantsPanel element"*: the row knows no table.
 
 `spirit.required.search.grant.row.create(row, { grants, serves })`, `grants` the caller's configuration of one grants table:
 
-- `branch`: the data branch its grants are kept in, a whole `spirit.required.spirit.data` path, node/family/branch (goal/G41.28): the
-  node's grants are the auth family's cache manager's (`spirit.required.spirit.data.auth.data.grants.branch`, as `spirit/element/search/grant/grantsPanel/script.js`, in the Grants app,
-  configures them), another table names one of its own;
+- `branch`: the table its grants are kept in, the branch's path then its table (goal/G49.39, box v12: each branch's rows at its own
+  client, no node level): the node's grants are the grant client's (`spirit.grant.client.branch`, as
+  `spirit/element/search/grant/grantsPanel/script.js`, in the Grants app, configures them), another table names one of its own;
 - `key`, `label`: the fields of a grant row holding its ID and whose grant it is (`key`/`label`, `job_id`/`job`);
 - `revoke(id, path)`: how a grant is revoked;
-- `watch(fn(id + newline + path, row))`: its rows' changes, from its family's cache manager (the node's grants:
-  `spirit.required.spirit.data.auth.data.grants.watch`, goal/G41.28), answering its release. A table without one is no table: the row has no
+- `watch(fn(id + newline + path, row))`: its rows' changes, from its branch's client (the node's grants: `spirit.grant.client.watch`),
+  answering its release. A table without one is no table: the row has no
   Revoke.
 
 ## Requirements
@@ -29,7 +29,7 @@ grantsPanel element"*: the row knows no table.
   path are drawn escaped.
 - Mounted, its Revoke is an `armingButton`: the first press asks nothing, the second revokes through the table,
   `revoke(id, path)`.
-- It translates no stream (goal/G41.28): a table's rows are its family's cache manager's, never the row's.
+- It translates no stream (goal/G41.28): a table's rows are its branch's client's, never the row's.
 - It repaints from its table's watch: its row there changed, whose grant it is repaints; another grant, or the same id
   in another table's branch, changes nothing.
 

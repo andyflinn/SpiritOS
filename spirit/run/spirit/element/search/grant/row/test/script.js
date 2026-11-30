@@ -5,20 +5,19 @@
 // goal/G41.16). The browser file runs in node on a BARE window (rule/26): nothing is on the page until the row requires
 // it. The shared row element and the page's data set are real; the arming button is a stand-in that records what it was
 // handed. The grants table is the caller's, handed in as a configuration (goal/G41.16), each call recorded; two are
-// tried, so nothing of either is the row's own: the node's grants as the Grants app configures them since
-// goal/G41.28 (spirit/element/search/grant/grantsPanel/script.js, which spirit/app/grants/element/script.js mounts: the branch the grant branch's client keeps, spirit.client.grant.data.branch,
-// and its watch), and a second table shaped as the agent's grants by job were, its branch a whole spirit.client path
-// (node/family/branch) and its watch that branch's. The grant branch's client is loaded as a
-// page's spirit.requireScript('spirit/grant/script.js') brings it (goal/G49.21; once the auth family's data.js), as the Grants app asks it, the page's node known as spirit.startPage makes it
-// known (spirit.nodeFacts.key, then data.homeNode).
+// tried, so nothing of either is the row's own: the node's grants as the Grants app configures them (the rows the grant
+// branch's client keeps, spirit.grant.client, and its watch), and a second table shaped as the agent's grants by job were, its
+// rows in a store of the agent app's own client, spirit.app.agent.client, its branch that store's path then its table and its
+// watch that table's (goal/G49.39, box v12: each branch's rows at its own client, no node level). The grant branch's client is
+// loaded as a page's spirit.requireScript('spirit/grant/script.js') brings it (goal/G49.21), as the Grants app asks it.
 
+// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
+const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'grant', 'row', 'script.js');
 
@@ -37,7 +36,7 @@ function cell() {
 
 // A grants table as its caller describes it (goal/G41.16, Andy: "the callers (Grants and agent shell apps should boody
 // well know how to configure the damn grantsPanel element"): its data branch, its rows' key and label fields, how a grant
-// is revoked, and its watch, fn(id + newline + path, row), its cache manager's (goal/G41.28).
+// is revoked, and its watch, fn(id + newline + path, row), its client's (goal/G41.28).
 function grantsTable(o) {
   const t = { key: o.key, label: o.label, revoked: [], watch: o.watch,
     revoke: function (id, p) { t.revoked.push({ id: id, path: p }); return Promise.resolve({ ok: true }); } };
@@ -48,15 +47,15 @@ function grantsTable(o) {
 // goal/G49.23: the grant branch's client stands at its path, spirit.grant.client, never on the store by a short name.
 const NODE = grantsTable({ get branch() { return ((global.window.spirit.grant || {}).client || {}).branch || ''; }, key: 'key', label: 'label',
   watch: function (fn) { return global.window.spirit.grant.client.watch(fn); } });
-// A second table, its branch a whole spirit.client path of the home node, its watch that branch's.
-const AGENT = grantsTable({ get branch() { return global.window.spirit.client.viewAt(null, 'agent').path('grant'); }, key: 'job_id', label: 'job',
-  watch: function (fn) { const v = global.window.spirit.client.viewAt(null, 'agent'); return v.watch('grant', function (whole, row) { fn(v.row(whole, 'grant'), row); }); } });
+// A second table, its rows in the agent app's own client store (spirit.app.agent.client), its branch that store's grant table.
+const AGENT = grantsTable({ get branch() { return global.window.spirit.client.viewAt('spirit.app.agent').path('grant'); }, key: 'job_id', label: 'job',
+  watch: function (fn) { const v = global.window.spirit.client.viewAt('spirit.app.agent'); return v.watch('grant', function (whole, row) { fn(v.row(whole, 'grant'), row); }); } });
 
 // One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let SRC, required, loaded, armed, DATA, A, V, E;
 function noRow() { if (!A) return true; if (!E.search.grant.row || typeof E.search.grant.row.create !== 'function') return true; return false; }
 
-test.run('the grant row runs on a bare window, with the page\'s data set real', 0.2, async function () {
+test.run("the grant row runs on a bare window, with the page's data set real", 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
   SRC = fs.readFileSync(FILE, 'utf8').replace(/\/\/.*$/gm, '');
   required = [];
@@ -74,20 +73,18 @@ test.run('the grant row runs on a bare window, with the page\'s data set real', 
   global.spirit = global.window.spirit;
   // goal/G49.23: the store places nothing itself; run as the page's loader runs it, it stands at spirit.client, and is what it hands back.
   DATA = PAGE_LOAD.runAsPage('spirit/client/script.js');
-  // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks node.card, keeps the key and hands it to the data set.
-  const NODE_KEY = 'nOdE+key/one==';
-  global.window.spirit.nodeFacts = { key: NODE_KEY };
-  DATA.homeNode(NODE_KEY);
+  // The agent app's own client store, where the second table's rows stand (goal/G49.39, box v12: a branch's rows at its client).
+  global.window.spirit.app = { agent: { client: DATA.makeStore({}, 'spirit.app.agent', function () { return {}; }) } };
   // The grant branch's client, run from its path as its branch brings it (goal/G49.21): the Grants app requires
   // spirit/grant/script.js as it loads (spirit/element/search/grant/grantsPanel/script.js), and that script requires its client.
-  // goal/G49.23: run as the page's loader runs it, what the client puts out is the grant branch's client, placed at spirit.grant.client;
-  // its family is named by its branch's path, spirit.grant.
+  // goal/G49.23: run as the page's loader runs it, what the client puts out is the grant branch's client, placed at spirit.grant.client.
   // The client files into the data set requireScript('spirit/client/script.js') hands back, the store this window ran above.
   const pageAsk = global.window.spirit.requireScript;
   global.window.spirit.requireScript = function (p) { return p === 'spirit/client/script.js' ? Promise.resolve(DATA) : pageAsk(p); };
   try { A = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'grant', 'client', 'script.js')); } finally { global.window.spirit.requireScript = pageAsk; }
-  // The direct writes below are the grant client's own view of the home node, as it files them.
-  V = DATA.viewAt(null, 'spirit.grant');
+  // The client stands at its place, spirit.grant.client, where the store finds its rows; the direct writes below are its own view.
+  global.window.spirit.grant = Object.assign(global.window.spirit.grant || {}, { client: A });
+  V = { set: function (p, v) { const view = DATA.viewAt('spirit.grant'); if (view) view.set(p, v); } };
   const made = {};
   global.window.spirit.requireScript = function (p) { required.push(String(p)); if (!STANDS[p]) return Promise.resolve({}); if (!(p in made)) made[p] = STANDS[p](); return Promise.resolve(made[p]); };
   PAGE_LOAD.runAsPage(FILE);
@@ -98,7 +95,7 @@ test.run('the grant row runs on a bare window, with the page\'s data set real', 
   return true;
 }, test.limit.quick);
 
-test.run('the grant branch\'s data is on the page, and each table names a branch of its own', 0.2, function () {
+test.run("the grant branch's data is on the page, and each table names a table of its own", 0.2, function () {
   if (!DATA) return false;
   return !!A && typeof A.row === 'function' && typeof NODE.branch === 'string' && NODE.branch !== '' && typeof AGENT.branch === 'string' && AGENT.branch !== '' && NODE.branch !== AGENT.branch ? true
     : false;
