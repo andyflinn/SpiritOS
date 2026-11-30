@@ -948,3 +948,31 @@ test.run("no branch server but spirit.relay's empties its verbs on spirit.IS_REL
   walk(top, '');
   return asking.length === 0 || false;
 }, test.limit.quick);
+// THE RELAY IS THE ADD-ON (Andy: "if (!spirit.IS_RELAY) then then spirit/relay/processor.script is not even required, or loaded into
+// the process! the relay is the fucking add-on, NOT the node!"): outside spirit/relay and the test tools, no script asks for a
+// spirit/relay module unless that ask stands behind spirit.IS_RELAY, on its own line or within the three before it. A top-level
+// require of the relay in the node's server loads it on every node, and is what this check finds.
+test.run('no script outside spirit/relay loads a relay module unless spirit.IS_RELAY is true', 0.2, function () {
+  const top = path.join(RUN, 'spirit');
+  const loading = [];
+  const walk = function (dir, rel) {
+    let names = [];
+    try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    names.forEach(function (d) {
+      const sub = rel ? rel + '/' + d.name : d.name;
+      if (d.isDirectory()) {
+        if (d.name === 'test' || d.name === 'node_modules' || /^(relay|testicle)$/.test(sub)) return;
+        walk(path.join(dir, d.name), sub);
+        return;
+      }
+      if (!/\.js$/.test(d.name)) return;
+      const lines = fs.readFileSync(path.join(dir, d.name), 'utf8').split('\n');
+      lines.forEach(function (line, i) {
+        if (!/require\w*\(\s*['"]spirit\/relay\//.test(line)) return;
+        if (!/IS_RELAY/.test(lines.slice(Math.max(0, i - 3), i + 1).join('\n'))) loading.push(sub + ':' + (i + 1));
+      });
+    });
+  };
+  walk(top, '');
+  return loading.length === 0 || false;
+}, test.limit.quick);
