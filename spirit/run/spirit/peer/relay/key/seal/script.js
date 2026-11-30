@@ -123,10 +123,9 @@ function createAnswerer(opts) {
       .then(function (answer) {
         var key = answer && answer.relayPublicKey;
         if (typeof key !== 'string' || !key) return null;
-        if (!auth.relayKeySigned(key, answer.relaySealKey, answer.relayLabel, answer.keySig)) return null;
-        // The seal key is kept only once relayKey's pin check takes the key: a relay refused for a changed key has
-        // nothing to seal to, by its url or by its key.
-        return { key: key, seal: String(answer.relaySealKey) };
+        // VERIFIED WHERE IT WAS READ (goal/G49.37, box v8): the answer is the relay's node card, checked by spirit/nodeCard and
+        // signed by the key that answered (peer post's relayKey); its key is pinned below, its card kept on the relay's contact row.
+        return { key: key };
       });
   }
 

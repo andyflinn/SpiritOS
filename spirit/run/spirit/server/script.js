@@ -1606,15 +1606,13 @@ catch (e) {
   peerRouter = spirit.requireScript('spirit/peer/post/script.js').createPeerPost({
     rootDir: ROOT_DIR,
     onStatus: function (ev) { peerStatus.note(ev); },
-    // THE RELAY'S CARD ON ITS CONTACT ROW (goal/G49.37, box v7): each verified card read is written there, the cipher key every post
-    // to that relay seals to with it, so nothing of it lives in memory alone. Only for the key this node pinned for that address: a
-    // relay that answers a changed identity is refused by the pin (relayKeys.check), not kept here.
-    onRelayCard: function (url, card) {
+    // THE RELAY'S CARD ON ITS CONTACT ROW (goal/G49.37, box v7 and v8): each verified card read is kept there with setCard, as any
+    // contact's card is, the cipher key every post to that relay seals to with it, so nothing of it lives in memory alone. Only for
+    // the key this node pinned for that address: a relay that answers a changed identity is refused by the pin (relayKeys.check).
+    onRelayCard: function (url, cardText, key) {
       try {
         const pinned = relayKeys.pinned(ROOT_DIR, url) || '';
-        if (card && card.relayPublicKey && (!pinned || pinned === card.relayPublicKey)) {
-          spirit.requireScript('spirit/contact/engine/script.js').setRelayCard(ROOT_DIR, card.relayPublicKey, card);
-        }
+        if (cardText && key && (!pinned || pinned === key)) spirit.requireScript('spirit/contact/engine/script.js').setCard(ROOT_DIR, key, cardText);
       } catch (e) { /* a witness to the card, never a reason to lose the read */ }
       relayChanged(url);
     },
@@ -1661,9 +1659,9 @@ catch (e) {
     //
     //   a PERSON  — the card on their contact row (cycle 10's R3), which is why
     //               the card had to be kept before this could exist
-    //   a RELAY   — the signed statement on its card (cycle 10's R9; a card
-    //               ask on its one door since goal/G22.6), kept on its contact
-    //               row each time it is read and verified (goal/G49.37, box v7)
+    //   a RELAY   — its card, a node card since goal/G49.37 (box v8), asked on
+    //               its one door (goal/G22.6) and kept on its contact row each
+    //               time it is read and verified, as anyone's
     //
     // Read per post rather than captured, for the same reason `door`
     // is: a card can arrive, and a key can rotate, while the process

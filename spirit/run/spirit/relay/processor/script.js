@@ -1007,15 +1007,6 @@ function createRelay(rootDir, deps) {
     return (id && id.sealPublicKey) || null;
   }
 
-  // The statement a node pins, signed by the identity key it names. A key
-  // handed over unsigned is a key whoever handed it over chose — and this
-  // answer is now the one that says what to seal to.
-  function relayKeyStatement() {
-    var id = auth.loadIdentity(rootDir);
-    if (!id || !id.privateKey || !id.sealPublicKey) return null;
-    var label = relayLabel();
-    return auth.sign(id.privateKey, auth.relayKeyMessage(id.publicKey, id.sealPublicKey, label));
-  }
 
   // ── AND WHAT THIS RELAY CALLS ITSELF ────────────────────────────────
   //
@@ -2458,11 +2449,12 @@ function createRelay(rootDir, deps) {
     return {
       ok: true,
       status: 200,
-      relayPublicKey: relayPublicKey(),
-      relaySealKey: relaySealKey(),
-      keySig: relayKeyStatement(),
-      relayLabel: relayLabel(),
-      ownerKey: own.ownerKey,
+      // ITS CARD IS A NODE CARD (goal/G49.37, box v8; Andy: "the relay and the node OBVIOUSLY NEED TO USE THE EXACT SAME CARD
+      // LOGIC!!!!"): built and signed by spirit/nodeCard from this relay's identity and owner, as a node's is, its counter kept as
+      // a node keeps its own. Its key, its cipher key, its name (the relay's label) and its owner are the card's, read and verified
+      // as any node's card is; the relay's own signed key statement went with it.
+      card: nodeCard.describe(rootDir),
+      // What is the relay's alone, beside the card: its owner's label, how much it carries, and what it offers.
       ownerLabel: own.ownerLabel,
       payloadMax: limits.PAYLOAD_MAX,
       // WHAT THIS RELAY OFFERS (goal/G30.2): an object of switches, so the next one is a key and not a new card field.
@@ -4382,7 +4374,6 @@ function createRelay(rootDir, deps) {
     // because a signature over the cipher key alone could be lifted onto
     // another relay's answer.
     relaySealKey: relaySealKey,
-    relayKeyStatement: relayKeyStatement,
     // The other half of the pair. Carried on the relay's card
     // (relayCard); set through the `relayLabel` verb in answerSelf.
     relayLabel: relayLabel,

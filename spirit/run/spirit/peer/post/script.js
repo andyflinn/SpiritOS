@@ -1843,10 +1843,10 @@ function createPeerPost(opts) {
 
   // ── relayKey(url): THE RELAY'S CARD, LEARNT ON ITS ONE DOOR ────────────
   //
-  // The card ask, unsealed, to the empty target. Resolves the relay's signed
-  // key statement { relayPublicKey, relaySealKey, keySig, relayLabel,
-  // ownerKey, ownerLabel, payloadMax } — accepted only when the answer is
-  // signed by the key it names and the statement verifies (relayKeySigned).
+  // The card ask, unsealed, to the empty target. The relay answers its card, a NODE CARD (goal/G49.37, box v8; Andy: "the relay
+  // and the node OBVIOUSLY NEED TO USE THE EXACT SAME CARD LOGIC!!!!"), checked by spirit/nodeCard as any node's is, and accepted
+  // only when it is signed by the key that answered. Resolves { relayPublicKey, relaySealKey, relayLabel, ownerKey, ownerLabel,
+  // payloadMax, services, card }, read off the verified card and the relay-only facts beside it.
   // Self-signed, so it settles tampering, not introduction: the pin does the
   // rest (answerRelay.js, relayKeys.js).
   // WHAT EACH RELAY OFFERS, AS ITS LAST CARD SAID (goal/G30.2): kept here because peerPost owns every contact with a
@@ -1874,33 +1874,31 @@ function createPeerPost(opts) {
       var pkt = relayAnswer(got, '');
       var said = null;
       try { said = JSON.parse(pkt.text).body; } catch (e) { said = null; }
-      if (!said || said.ok === false || said.relayPublicKey !== pkt.from ||
-          !auth.relayKeySigned(said.relayPublicKey, said.relaySealKey, said.relayLabel, said.keySig)) {
-        throw new Error('that relay does not answer with a signed key — it may be running older code');
+      var card = said && said.ok !== false && typeof said.card === 'string' ? nodeCard.verify(said.card) : null;
+      if (!card || card.publicKey !== pkt.from) {
+        throw new Error('that relay does not answer with a signed card — it may be running older code');
       }
+      // The relay's identity is minted with the name `relay` (labWorld, install): a type, not a caption, so it labels nothing.
+      var label = card.name === 'relay' ? '' : card.name;
       var services = { sendMail: !!(said.services && said.services.sendMail === true), face: !!(said.services && said.services.face === true) };
       servicesByUrl[String(relayUrl || '').replace(/\/+$/, '')] = services;
-      labelByUrl[String(relayUrl || '').replace(/\/+$/, '')] = String(said.relayLabel || '');
+      labelByUrl[String(relayUrl || '').replace(/\/+$/, '')] = label;
       ownerLabelByUrl[String(relayUrl || '').replace(/\/+$/, '')] = String(said.ownerLabel || '');
-      ownerKeyByUrl[String(relayUrl || '').replace(/\/+$/, '')] = String(said.ownerKey || '');
-      // A card read: what it says goes on the relay's row (goal/G41.32), the signed statement itself with it, verified above, so the
-      // node keeps the relay's card on its contact row (goal/G49.37, box v7: "a relay's verified card, its cipher key with it, is
-      // written on its contact row whenever the node reads and verifies it").
-      if (typeof opts.onRelayCard === 'function') {
-        try {
-          opts.onRelayCard(String(relayUrl || '').replace(/\/+$/, ''), { relayPublicKey: String(said.relayPublicKey), relaySealKey: String(said.relaySealKey || ''), relayLabel: String(said.relayLabel || ''), keySig: String(said.keySig || '') });
-        } catch (e) { /* a witness */ }
-      }
+      ownerKeyByUrl[String(relayUrl || '').replace(/\/+$/, '')] = card.owner;
+      // A card read: what it says goes on the relay's row (goal/G41.32), the card itself with it, so the node keeps it on the
+      // relay's contact row as any contact's (goal/G49.37, box v8: "the node reads a relay's card as it reads a node's, and keeps
+      // it on the relay's contact row with setCard").
+      if (typeof opts.onRelayCard === 'function') { try { opts.onRelayCard(String(relayUrl || '').replace(/\/+$/, ''), said.card, card.publicKey); } catch (e) { /* a witness */ } }
       return {
-        relayPublicKey: String(said.relayPublicKey),
-        relaySealKey: String(said.relaySealKey || ''),
-        keySig: String(said.keySig || ''),
-        relayLabel: String(said.relayLabel || ''),
-        ownerKey: String(said.ownerKey || ''),
+        relayPublicKey: card.publicKey,
+        relaySealKey: card.sealKey,
+        relayLabel: label,
+        ownerKey: card.owner,
         ownerLabel: String(said.ownerLabel || ''),
         payloadMax: typeof said.payloadMax === 'number' ? said.payloadMax : undefined,
         // What the relay offers (goal/G30.2): only true switches are kept, so a missing or odd one reads as false.
         services: services,
+        card: said.card,
       };
     });
   }
