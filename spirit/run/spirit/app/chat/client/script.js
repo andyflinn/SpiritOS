@@ -2,7 +2,7 @@
 // spirit/run/spirit/app/chat/client/script.js
 // WHAT A CLIENT KNOWS OF THE CHATS, IN THE chat BRANCH'S OWN FOLDER (goal/G41.28; the branch is chat since goal/G43.31). Andy: "anything not using the
 // new spiritData.js and it's buddies clientCacheManager.js must do so in this item. no exceptions." A page loads it
-// through its api.js (spirit/app/chat/script.js), the one file that requires it; it keeps the chats' lines in that page's spirit.required.spirit.data, under the node that
+// through its branch script (spirit/app/chat/script.js), the one file that requires it; it keeps the chats' lines in that page's spirit.required.spirit.data, under the node that
 // served them.
 //
 // THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (Chatter's window and its search) asks
@@ -13,7 +13,7 @@
 // written line's mark) is kept as it came; a reader seats the lines a read or a search answered (keep). It asks nothing.
 (function family(given, out) {
   // WHAT IT PUTS OUT, ITS READS (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client, where the loader puts the
-  // branch's client/script.js by its path"; an old-shape data.js at <its folder>.data): the object is put out as the file runs, so
+  // branch's client/script.js by its path"): the object is put out as the file runs, so
   // the loader places it, and filled with what the store made once it has come back.
   var OUT = out || {};
   if (!out && typeof module !== 'undefined' && module) module.exports = OUT;

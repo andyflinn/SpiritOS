@@ -14,7 +14,7 @@ Chats with peers: the lines the owner writes to a peer and the lines a peer send
 - `line.receive`: A peer's line, posted by its chat server. Its file: `line.receive.json`.
 - `line.write`: The owner writes to a peer, named by its key (the chat server matches no label). Its file: `line.write.json`.
 
-Its interface, api.js, declares each verb's arguments; each <verb>.json describes it and lists them the same.
+Its interface, script.js, declares each verb's arguments; each <verb>.json describes it and lists them the same.
 
 ## For agents
 

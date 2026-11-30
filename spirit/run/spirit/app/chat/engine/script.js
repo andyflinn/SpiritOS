@@ -1,8 +1,8 @@
 'use strict';
 
 // spirit/run/spirit/app/chat/engine/script.js (goal/G43.31: the branch is chat, as its folder, Andy: "The BRANCH
-// name ... is motherfucking <name> in spirit/app/<name>...."). Loaded by ./chat.js in a node. Its contract and its test:
-// ./server/test/server.md and ./server/test/server.js.
+// name ... is motherfucking <name> in spirit/app/<name>...."). Loaded by ../server/script.js in a node. Its contract and its test:
+// ./test/script.md and ./test/script.js.
 // THE CHAT SERVER — goal/G4. Faceless and p2p: every node that takes part runs one, and each holds its own record of
 // the chats it is a party to. No server in the middle; no core module.
 //
@@ -85,7 +85,7 @@ function ownerOnly(caller) { if (!caller || caller.owner !== true) throw refused
 // THE NODE THROUGH THE ONE SPIRIT OBJECT (goal/G32.3, goal/G40.6): the family bound on it, then one call of it,
 // {status, body}, or {status: 0} when the node did not answer at all. The node is this VM's own (spirit.js).
 function onNode(api, call) {
-  // The branch's api.js, required by the caller by its full path, where its functions stand (goal/G49.6: spirit holds no branch), handed to the call
+  // The branch's script.js, required by the caller by its full path, where its functions stand (goal/G49.6: spirit holds no branch), handed to the call
   // (goal/G49.13; Andy: "NO FUCKING PATH TRANSLATORS FROM SINGLE BRANCH-WORD TO FUCKING BRANCH PATH").
   return spirit.callOutcome(Promise.resolve(api).then(function (api) { return call(api); }));
 }
