@@ -230,13 +230,19 @@ if (withScript.length) {
 
 // EVERY BRANCH HOLDS ITS AGENTS.md (goal/G49.31; Andy: "every BRANCH must hold AGENTS.md and <verb>.json files"): not empty;
 // what it says is the branch's own. An app that is no branch holds none (spirit/testicle/test/app/any/appTreeRules/script.js).
-test.run('every branch holds its AGENTS.md, and it is not empty', 0.4, function () {
-  return overAll(TARGETS, function (b) {
-    let t = '';
-    try { t = fs.readFileSync(path.join(RUN, b.dir, 'AGENTS.md'), 'utf8'); } catch (e) { return false; }
-    return t.trim().length > 0;
-  });
-}, test.limit.quick);
+// A branch is one that serves an interface: an old one with its api.js, a new one with script.js and client/script.js. An old
+// face-only app, its <name>.json alone (join, goal/G49.34), is counted by branchesOf but is no branch, and holds no AGENTS.md.
+const realBranches = TARGETS.filter(function (b) { return !!b.api || (has(b.dir + '/script.js') && has(b.dir + '/client/script.js')); });
+// Judged only where there is a branch, so a file of no branch judges nothing here rather than passing on nothing.
+if (realBranches.length) {
+  test.run('every branch holds its AGENTS.md, and it is not empty', 0.4, function () {
+    return overAll(realBranches, function (b) {
+      let t = '';
+      try { t = fs.readFileSync(path.join(RUN, b.dir, 'AGENTS.md'), 'utf8'); } catch (e) { return false; }
+      return t.trim().length > 0;
+    });
+  }, test.limit.quick);
+}
 
 // ── 1a. AN APP BRANCH'S DESCRIPTION─────────────────────────────────────────────────────────────────────────────────
 // AGENT.md, an app: "the app family's live at spirit/run/spirit/app/<name>/, each described by its own <name>/<name>.json

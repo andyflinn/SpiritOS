@@ -74,6 +74,12 @@ test.run('a branch holding its AGENTS.md keeps the AGENTS.md rule', 0.4, async f
 test.run('a branch with no AGENTS.md is red', 0.4, async function () {
   return (await verdict(NEW_BREAKS, AGENTS)) === false;
 }, test.limit.quick);
+// An old face-only app, its <name>.json alone and no interface (join, goal/G49.34), is no branch: the AGENTS.md rule does not judge it.
+const NOBRANCH = 'spirit/app/zznobranch';
+plant(NOBRANCH + '/zznobranch.json', JSON.stringify({ identity: { icon: 'n', label: 'No branch' } }));
+test.run('an old app with its <name>.json alone and no interface is no branch: the AGENTS.md rule does not judge it', 0.4, async function () {
+  return (await verdict(NOBRANCH, AGENTS)) === null;
+}, test.limit.quick);
 test.run('a new-shape app with a verb in its script.js and no <verb>.json is red', 0.4, async function () {
   return (await verdict(NEW_BREAKS, VERB_FILES)) === false;
 }, test.limit.quick);
@@ -89,7 +95,8 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
   const http = require('http');
   const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
   const RUNNER = path.join(RUN, 'spirit', 'testicle', 'run', 'node', 'script.js');
-  const SCRIPTS = ['spirit/app/desk/script.js', 'spirit/app/chat/script.js'];
+  // Two branches of the old shape (goal/G49.34: desk and chat are new-shape now, and the node part judges a branch by its api.js).
+  const SCRIPTS = ['spirit/app/icons/api.js', 'spirit/app/testicle/api.js'];
   const H = { node: null, proxy: null, base: '', reached: 0, out: '', bodies: '' };
   test.after(async function () {
     try { if (H.proxy) H.proxy.close(); } catch (e) { /* closed */ }
@@ -133,10 +140,10 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     return up === SCRIPTS.length || false;
   }, test.limit.quick);
   // Each script's own: a run where the first used the handed node and the second booted its own would still have reached it
-  // (cw's review), so each branch must be named in what reached it, desk's calls and chat's. Each named by its id, its
-  // folder in dots, spirit.app.desk (goal/G49.19).
-  test.run('each script uses the node it is handed, so calls naming spirit.app.desk and calls naming spirit.app.chat both reach it', 0.8, function () {
-    const named = ['spirit.app.desk', 'spirit.app.chat'].filter(function (b) { return new RegExp('"' + b.split('.').join('\\.') + '[".]').test(H.bodies); });
+  // (cw's review), so each branch must be named in what reached it, icons' calls and testicle's. Each named by its id, its
+  // folder in dots, spirit.app.icons (goal/G49.19).
+  test.run('each script uses the node it is handed, so calls naming spirit.app.icons and calls naming spirit.app.testicle both reach it', 0.8, function () {
+    const named = ['spirit.app.icons', 'spirit.app.testicle'].filter(function (b) { return new RegExp('"' + b.split('.').join('\\.') + '[".]').test(H.bodies); });
     return named.length === 2 || false;
   }, test.limit.quick);
 }
