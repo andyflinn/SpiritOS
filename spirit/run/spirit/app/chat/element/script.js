@@ -6,11 +6,11 @@
 // the branch spirit.requireScript hands back; it asks for no client"): each kept once loaded, its rows on it, a new-shape branch's
 // as client, an old-shape branch's as data.
 var KEPT_BRANCHES = {};
-if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/chat/api.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () { /* not there: no rows */ }); });
+if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/chat/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () { /* not there: no rows */ }); });
 // A new-shape branch carries its rows as client, an old-shape one as data.
 function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data || null : null; }
-// spirit/run/spirit/app/chat/element.js
-// THE CHAT APP'S ELEMENT (goal/G43.31; Andy: "the app-element must be spirit/app/chat/element.js", "all it's custom (app
+// spirit/run/spirit/app/chat/element/script.js
+// THE CHAT APP'S ELEMENT (goal/G43.31; Andy: "the app-element must be spirit/app/chat/element/script.js", "all it's custom (app
 // specific) elements go into spirit/app/chat/element/"), what was chatter.js, the face of this node's chat server
 // (./server/server.js), goal/G4.9 to G4.11. Its contract and its test: ./test/element.md and ./test/element.js.
 //
@@ -76,8 +76,8 @@ var chIconPart = window.spirit && typeof window.spirit.requireScript === 'functi
 // NEEDS"; spirit/testicle/test/browser/pageRules/script.js): chat's own, the node's (its card) and contacts' (the peers it lists), and
 // chat's cache manager; none is left to another part having loaded it first.
 var chInterfaces = window.spirit && typeof window.spirit.requireScript === 'function'
-  ? Promise.all(['spirit/app/chat/api.js', 'spirit/script.js', 'spirit/contact/script.js'].map(function (p) { return Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); })
-    .concat([typeof window.spirit.requireScript === 'function' ? Promise.resolve(keepAnswer('spirit/app/chat/api.js')).catch(function () {}) : null]))
+  ? Promise.all(['spirit/app/chat/script.js', 'spirit/script.js', 'spirit/contact/script.js'].map(function (p) { return Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); })
+    .concat([typeof window.spirit.requireScript === 'function' ? Promise.resolve(keepAnswer('spirit/app/chat/script.js')).catch(function () {}) : null]))
   : Promise.resolve();
 
 // THE LINES ARE THE chat BRANCH'S CACHE (goal/G41.28; Andy: "anything not using the new spiritData.js and it's
@@ -85,13 +85,13 @@ var chInterfaces = window.spirit && typeof window.spirit.requireScript === 'func
 // kept by the family's cache manager (spirit.required.spirit.data['spirit.app.chat'].data.keep), and every line the server publishes too; the window places
 // a line of the open chat from there (its watch), and an arrival (its published) is read, made current and scrolled to.
 // chLines holds the window's own elements, each with the line it paints.
-function chData() { return (window.spirit && keptRows('spirit/app/chat/api.js')) || null; }
+function chData() { return (window.spirit && keptRows('spirit/app/chat/script.js')) || null; }
 function chKeep(peer, lines) { var C = chData(); if (C && peer) C.keep(peer, lines); }
 
 // ITS SERVER THROUGH THE SPIRIT OBJECT (goal/G43.24): the chat branch, bound by the one loader; a refusal throws its code.
 function chAsk(verb, args) {
   var S = window.spirit;
-  return Promise.resolve(keepAnswer('spirit/app/chat/api.js')).then(function (b) { return b[verb](args || {}); }).then(function (body) {
+  return Promise.resolve(keepAnswer('spirit/app/chat/script.js')).then(function (b) { return b[verb](args || {}); }).then(function (body) {
     if (!body || body.ok === false) throw new Error((body && (body.code || body.error)) || 'the chat server did not answer');
     return body;
   }, function (e) { throw new Error((e && (e.code || e.message)) || 'the chat server did not answer'); });
@@ -602,7 +602,7 @@ function chMount(container) {
         actions: [],
       });
     }
-    Promise.all([keepAnswer('spirit/element/search/script.js'), keepAnswer('spirit/element/row/script.js'), keepAnswer('spirit/app/chat/api.js')]).then(function () {
+    Promise.all([keepAnswer('spirit/element/search/script.js'), keepAnswer('spirit/element/row/script.js'), keepAnswer('spirit/app/chat/script.js')]).then(function () {
       var C = chData();
       if (!C) return;
       chSearch = ANSWER['spirit/element/search/script.js'].create(chEl('ch-search'), {
@@ -620,7 +620,7 @@ function chMount(container) {
             return { status: 200, body: { items: items, more: !!(b && b.more) } };
           });
         },
-        api: 'spirit/app/chat/api.js',
+        api: 'spirit/app/chat/script.js',
         verb: 'chat.search',
         args: function (text, filters) { return { text: text, who: filters.who === 'both' ? '' : filters.who }; },
         columns: [{ field: 'at', label: 'When', sort: 'date' }, { field: 'who', label: '' }, { field: 'text', label: 'Line' }],
@@ -688,7 +688,7 @@ function chMount(container) {
     // contact list (goal/G43.32), whose rows paint each contact's dot from the contact family's cache themselves.
 
     // The lines as the chat branch's cache keeps them: placed in the open chat as they change, an arrival read.
-    Promise.resolve(keepAnswer('spirit/app/chat/api.js')).then(function () {
+    Promise.resolve(keepAnswer('spirit/app/chat/script.js')).then(function () {
       var C = chData();
       if (!C) return;
       chKeep(C.watch(function (peer, line) { if (peer && peer === chPeer) chUpsert(line); }));
@@ -697,7 +697,7 @@ function chMount(container) {
     // THE STREAM BACK AFTER A DROP (Andy: "this should work without a hickup"): spirit.required.spirit.data forgets what it kept on a
     // reconnect, and the chat branch's cache says so (forgot), so the chats and the open chat are asked again. The element
     // takes no stream of its own (only spirit.required.spirit.data does).
-    Promise.resolve(keepAnswer('spirit/app/chat/api.js')).then(function () {
+    Promise.resolve(keepAnswer('spirit/app/chat/script.js')).then(function () {
       var C = chData();
       if (C && typeof C.forgot === 'function') chKeep(C.forgot(function () { if (chPane) chPane.refresh(); chMarkChats(); if (chPeer) chOpen(chPeer); }));
     }, function () { /* nothing kept, nothing forgotten */ });

@@ -1,4 +1,4 @@
-# spirit/app/chat/data.js
+# spirit/app/chat/client/script.js
 
 What a page knows of its chats (goal/G4.9 on). goal/G43.31, the box: *"The branch name is the folder's: chat"* (Andy: *"The BRANCH name (FUCK THE TERM "Family"!!!!!!!!!!!!) is motherfucking <name> in spirit/app/<name>...."*), *"chatClerver goes everywhere: the cache is spirit.required.spirit.data.chat"*.
 

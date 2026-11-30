@@ -1,7 +1,7 @@
 'use strict';
 
-// spirit/run/spirit/app/chat/test/chat.js
-// The tests of spirit/app/chat/chat.js, and of no other module (spec: ./chat.md; goal/G43.31). The box: "chat.json:
+// spirit/run/spirit/app/chat/server/test/script.js
+// The tests of spirit/app/chat/server/script.js, and of no other module (spec: ./chat.md; goal/G43.31). The box: "chat.json:
 // identity icon 💬, label "Chat", not intrinsic; shell.mount true, with a tile; node.mount true, because the server runs on
 // the node (Andy: "app icon remains the same. manifest shows node:mount AND shell:mount")", and "chat.js is the one file the
 // node and the page load (Andy: "chat.js splits between browser and node.... the usual pattern"). In node it requires
@@ -11,7 +11,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -31,8 +31,8 @@ test.after(function () {
 });
 
 // ── chat.json: "app icon remains the same. manifest shows node:mount AND shell:mount" ──
-test.run('spirit/app/chat/chat.json is there', 0.2, function () {
-  X.own = json(path.join(APP, 'chat.json'));
+test.run('spirit/app/chat/manifest.json is there', 0.2, function () {
+  X.own = json(path.join(APP, 'manifest.json'));
   X.id = (X.own && X.own.identity) || {};
   return X.own ? true : false;
 }, test.limit.quick);
@@ -53,12 +53,12 @@ test.run('its node mount is true, so the server runs on the node', 0.2, function
 // Since goal/G43.32 a page loads the main element, element.js, itself (rule 4), and chat.js is the node's alone.
 // ── chat.js: the node's script; element.js: the page's (goal/G43.32, rule 4) ──
 test.run('chat.js names chat/server/server.js, for the node', 0.2, function () {
-  X.src = code(path.join(APP, 'chat.js'));
+  X.src = code(path.join(APP, 'server', 'script.js'));
   // The server's script is chat/server/server.js, as the title says (its old node script is gone; goal/G49.23).
   return (/spirit\/app\/chat\/server\/server\.js/).test(X.src) ? true : false;
 }, test.limit.quick);
 test.run('element.js stands beside chat.js for a page, and chat.js does not load it', 0.2, function () {
-  return fs.existsSync(path.join(APP, 'element.js')) && !/element\.js/.test(X.src) ? true : false;
+  return fs.existsSync(path.join(APP, 'element', 'script.js')) && !/element\.js/.test(X.src) ? true : false;
 }, test.limit.quick);
 test.run('chat.js draws nothing itself', 0.2, function () {
   return X.src !== '' && !/innerHTML|activateApp/.test(X.src) ? true : false;
@@ -79,7 +79,7 @@ test.run('its server answers spirit.app.chat.chats.search', 0.2, async function 
 }, test.limit.slow, { why: 'it starts a scratch node and asks its chat server' });
 const jobOf = async function () { return ((await X.call('spirit.job.get', { key: 'spirit.app.chat' })).body || {}).job || {}; };
 if (process.platform === 'linux') {
-  test.run('the process the node runs for it is spirit/app/chat/chat.js', 0.2, async function () {
+  test.run('the process the node runs for it is spirit/app/chat/server/script.js', 0.2, async function () {
     if (!X.call) return false;
     const job = await jobOf();
     const pid = Number((job.data && job.data.pid) || job.pid || 0);

@@ -1,4 +1,4 @@
-# spirit/type/string/chatWho/script.js
+# spirit/app/chat/type/string/chatWho/script.js
 
 The type spirit.type.string.chatWho: the side a Desk chat search keeps: one of '', me, them (goal/G48.4; its three options). Its test: `./script.js`.
 

@@ -1,6 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/app/chat/server/server.js (goal/G43.31: the branch is chat, as its folder, Andy: "The BRANCH
+// spirit/run/spirit/app/chat/engine/script.js (goal/G43.31: the branch is chat, as its folder, Andy: "The BRANCH
 // name ... is motherfucking <name> in spirit/app/<name>...."). Loaded by ./chat.js in a node. Its contract and its test:
 // ./server/test/server.md and ./server/test/server.js.
 // THE CHAT SERVER — goal/G4. Faceless and p2p: every node that takes part runs one, and each holds its own record of

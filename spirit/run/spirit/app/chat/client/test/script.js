@@ -1,7 +1,7 @@
 'use strict';
 
-// spirit/run/spirit/app/chat/test/data.js
-// The tests of spirit/app/chat/data.js, and of no other module (spec: ./data.md; goal/G43.31). The box: "The branch name
+// spirit/run/spirit/app/chat/client/test/script.js
+// The tests of spirit/app/chat/client/script.js, and of no other module (spec: ./data.md; goal/G43.31). The box: "The branch name
 // is the folder's: chat (Q1, Andy: "The BRANCH name (FUCK THE TERM "Family"!!!!!!!!!!!!) is motherfucking <name> in
 // spirit/app/<name>...."). chatClerver goes everywhere: the cache is spirit.data.chat". Written from reading data.js. The
 // translator runs as it does: in a window of its own beside the real store, spirit.client (spirit/client/script.js), which it writes into;
@@ -11,12 +11,12 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const FILE = path.join(__dirname, '..', 'data.js');
+const FILE = path.join(__dirname, '..', 'script.js');
 const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 
 // A peer's public key, base64 with a + and a / in it, as a node's key is.

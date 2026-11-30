@@ -89,7 +89,7 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
   const http = require('http');
   const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
   const RUNNER = path.join(RUN, 'spirit', 'testicle', 'run', 'node', 'script.js');
-  const SCRIPTS = ['spirit/app/desk/api.js', 'spirit/app/chat/api.js'];
+  const SCRIPTS = ['spirit/app/desk/api.js', 'spirit/app/chat/script.js'];
   const H = { node: null, proxy: null, base: '', reached: 0, out: '', bodies: '' };
   test.after(async function () {
     try { if (H.proxy) H.proxy.close(); } catch (e) { /* closed */ }

@@ -842,7 +842,7 @@ test.after(stopAll);
   const fieldText = function () { return c4.evaluate('(function () { var f = ' + barForm() + '; var b = f && f.querySelector("button[id$=\'field\']"); return b ? String(b.textContent || "") : ""; }())'); };
   test.run('before any pick the dropdown\'s field names the server remote answers as current', 0.2, async function () {
     if (W4.bar !== 'dropdown') return false;
-    W4.real = parsed(await c4.evaluate('spirit.requireScript("spirit/app/chat/api.js").then(function (f) { return f.remote({}); }).then(function (r) { return JSON.stringify(r); }, function () { return "null"; })')) || {};
+    W4.real = parsed(await c4.evaluate('spirit.requireScript("spirit/app/chat/script.js").then(function (f) { return f.remote({}); }).then(function (r) { return JSON.stringify(r); }, function () { return "null"; })')) || {};
     const c = (W4.real.items || []).filter(function (i) { return String(i.key) === String(W4.real.current); })[0];
     const label = c ? String(c.label || '') : '';
     if (!label) return false;
@@ -852,7 +852,7 @@ test.after(stopAll);
   // stands on the app's branch as its require hands it back, on its reads (its client, or its data for an old-shape api.js).
   test.run('chat\'s published remote row reaches the remote of the chat branch\'s reads, naming the same current', 0.2, async function () {
     if (W4.bar !== 'dropdown' || !W4.real || !W4.real.current) return false;
-    return (await until(function () { return c4.evaluate('spirit.requireScript("spirit/app/chat/api.js").then(function (f) { var t = f && (f.client || f.data); return !!(t && t.remote && String(t.remote.current) === ' + JSON.stringify(String(W4.real.current)) + '); }, function () { return false; })'); }, 15000)) ? true : false;
+    return (await until(function () { return c4.evaluate('spirit.requireScript("spirit/app/chat/script.js").then(function (f) { var t = f && (f.client || f.data); return !!(t && t.remote && String(t.remote.current) === ' + JSON.stringify(String(W4.real.current)) + '); }, function () { return false; })'); }, 15000)) ? true : false;
   }, test.limit.slow, { why: 'it waits for the remote row to reach the page' });
   test.run('a remote row landing in spirit.client[\'spirit.app.chat\'].remote is what the field then names', 0.2, async function () {
     if (W4.bar !== 'dropdown') return false;

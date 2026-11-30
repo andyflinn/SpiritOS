@@ -1,8 +1,8 @@
 'use strict';
 
-// spirit/run/spirit/app/chat/test/element.js
-// The tests of spirit/app/chat/element.js, and of no other module (spec: ./element.md; goal/G43.31). The box: "The app's
-// element is spirit/app/chat/element.js (Andy: "the app-element must be spirit/app/chat/element.js"):
+// spirit/run/spirit/app/chat/element/test/script.js
+// The tests of spirit/app/chat/element/script.js, and of no other module (spec: ./element.md; goal/G43.31). The box: "The app's
+// element is spirit/app/chat/element/script.js (Andy: "the app-element must be spirit/app/chat/element/script.js"):
 // spirit.app.chat.element.create(container, { open }). It is today's chatter.js, working as it does, made an element: no
 // activateApp and no handed api, the server through spirit itself, node.card through spirit.readyPromise." Written from reading
 // chatter.js: the contacts pane on the left (the contact search), one chat in the centre with its input (Enter sends,
@@ -12,12 +12,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-const FILE = path.join(__dirname, '..', 'element.js');
-const PLACE = 'spirit/app/chat/element.js';
+const FILE = path.join(__dirname, '..', 'script.js');
+const PLACE = 'spirit/app/chat/element/script.js';
 
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1'); } catch (e) { return ''; } }
 
