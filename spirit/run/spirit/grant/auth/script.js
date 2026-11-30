@@ -172,8 +172,9 @@ function createApiAuth(opts) {
     // every grant in the table's order. Each grant answers {key: key + newline + path, label: {name, key, path}},
     // bounded in bytes as every answer is.
     search: function (a) {
-      if (typeof a.text !== 'string') return refuse('bad-request');
-      const words = a.text.trim();
+      // NO WORDS IS EVERY GRANT (spirit/grant/search.json, its text optional in spirit/grant/script.js): an ask without text is
+      // the whole table, never refused.
+      const words = typeof a.text === 'string' ? a.text.trim() : '';
       const bucket = createProbabilityBucket(Infinity);
       let i = 0;
       for (const r of store().all()) {
