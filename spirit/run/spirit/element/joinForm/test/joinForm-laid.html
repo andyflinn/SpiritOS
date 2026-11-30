@@ -121,6 +121,13 @@ window.offers = function () {
       return wait(200);
     }).then(function () {
       out.mail = seen(both);
+      // The relays the email form offers: the options of the select that stands with the email field (goal/G49.37: a dropdown of the
+      // mail relays alone keeps the box as well as one that draws no email field for a relay without mail).
+      var em = both.querySelector('input[type=email]');
+      var sel = null;
+      for (var up = em; up && up !== both && !sel; up = up.parentElement) sel = up.querySelector('select');
+      out.emailOffers = sel ? Array.prototype.slice.call(sel.options).map(function (op) { return op.value; }) : [];
+      out.bareUrl = BARE.url;
       pick(both, BARE.url);
       return wait(200);
     }).then(function () {

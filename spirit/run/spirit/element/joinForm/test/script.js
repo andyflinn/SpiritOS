@@ -162,7 +162,9 @@ test.run('on a relay whose card says services.sendMail it draws the email form',
   return (!!o && !!o.mail && o.mail.email === 1) || false;
 }, test.limit.quick);
 test.run('on a relay that sends no mail it draws no email form', 0.4, function () {
-  return (!!o && !!o.bare && o.bare.email === 0) || false;
+  // Either shape keeps the box: the email form never offers that relay, or picked, it draws no email field.
+  const offered = !!o && Array.isArray(o.emailOffers) && o.emailOffers.some(function (v) { return String(v).indexOf(o.bareUrl) !== -1; });
+  return (!!o && !!o.bare && (!offered || o.bare.email === 0)) || false;
 }, test.limit.quick);
 test.run('on any relay it draws an invite field and its label, mail or not', 0.4, function () {
   // At least two fields besides the email: the invite and its label (the reused form adds the public name; goal/G49.37).
