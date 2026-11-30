@@ -136,5 +136,6 @@ A scratch node; an app branch switched on first (`app.active`), as its server mu
 - A handler reached by a call its own declaration refuses.
 - A manager the node does not serve at its path.
 - The AGENTS.md rule judges branches only, an old one with its `api.js` or a new one with `script.js` and `client/script.js`: an
-  old face-only app, its `<name>.json` alone (join, goal/G49.34), is no branch and is not judged. The node part runs on the
-  old-shape branches icons and testicle, since desk and chat moved to `script.js`.
+  old face-only app, its `<name>.json` alone (join, goal/G49.34), is no branch and is not judged. The node part runs on two
+  old-shape branches: testicle, the last in the tree (desk, chat and icons moved), and `spirit/zzoldshape/`, planted in a copy of
+  the tracked tree the runner judges and in the scratch node's tree before it starts (goal/G49.35).

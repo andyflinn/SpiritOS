@@ -94,9 +94,32 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
 {
   const http = require('http');
   const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-  const RUNNER = path.join(RUN, 'spirit', 'testicle', 'run', 'node', 'script.js');
-  // Two branches of the old shape (goal/G49.34: desk and chat are new-shape now, and the node part judges a branch by its api.js).
-  const SCRIPTS = ['spirit/app/icons/api.js', 'spirit/app/testicle/api.js'];
+  // Two branches of the old shape, the node part judging a branch by its api.js: testicle's, the last in the tree (goal/G49.35: icons
+  // moved too), and one planted, spirit/zzoldshape/, an api.js and its data.js. The runner judges its own tree, so it runs from a copy
+  // of the tracked tree with the plant in it, a git index of its own; the real tree is never written.
+  const COPY_ROUTE = 'spirit/testicle/test/branchRules/test/tree';
+  test.after(function () { try { fs.rmSync(tempFolder.path(COPY_ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+  const COPY = { run: '' };
+  const RUNNER = function () { return path.join(COPY.run, 'spirit', 'testicle', 'run', 'node', 'script.js'); };
+  const SCRIPTS = ['spirit/app/testicle/api.js', 'spirit/zzoldshape/api.js'];
+  const NAMES = ['spirit.app.testicle', 'zzoldshape'];
+  const ZZ_API = "'use strict';\nmodule.exports = { verbs: { ping: { word: 'spirit/type/string/word/script.js' } } };\n";
+  const ZZ_DATA = "'use strict';\nmodule.exports = {};\n";
+  test.run('a copy of the tracked tree is made, with an old-shape branch planted in it, in a git index of its own', 0.2, function () {
+    const root = tempFolder(COPY_ROUTE);
+    const REPO = path.resolve(RUN, '..', '..');
+    execFileSync('git', ['ls-files', '--', 'spirit/run'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
+      .filter(function (f) { return fs.existsSync(path.join(REPO, f)); })
+      .forEach(function (f) { const d = path.join(root, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(REPO, f), d); });
+    COPY.run = path.join(root, 'spirit', 'run');
+    const at = path.join(COPY.run, 'spirit', 'zzoldshape');
+    fs.mkdirSync(at, { recursive: true });
+    fs.writeFileSync(path.join(at, 'api.js'), ZZ_API);
+    fs.writeFileSync(path.join(at, 'data.js'), ZZ_DATA);
+    execFileSync('git', ['init', '-q'], { cwd: root, stdio: 'ignore' });
+    execFileSync('git', ['add', '-A'], { cwd: root, stdio: 'ignore' });
+    return (fs.existsSync(RUNNER()) && fs.existsSync(path.join(at, 'api.js'))) || false;
+  }, test.limit.long, { why: 'it copies every tracked file into a scratch tree' });
   const H = { node: null, proxy: null, base: '', reached: 0, out: '', bodies: '' };
   test.after(async function () {
     try { if (H.proxy) H.proxy.close(); } catch (e) { /* closed */ }
@@ -104,7 +127,14 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     try { if (H.node && typeof H.node.release === 'function') await H.node.release(); } catch (e) { /* freed as this process ends */ }
   });
   test.run('a scratch node comes up with an address in front of it that counts what reaches it', 0.2, async function () {
-    H.node = await LABH.scratchNode();
+    // The node serves the branches its tree holds when it starts: the planted branch stands there too, as in the copy the runner
+    // judges (scratchNode's before, run before its node starts).
+    H.node = await LABH.scratchNode({ before: function (run) {
+      const d = path.join(run, 'spirit', 'zzoldshape');
+      fs.mkdirSync(d, { recursive: true });
+      fs.writeFileSync(path.join(d, 'api.js'), ZZ_API);
+      fs.writeFileSync(path.join(d, 'data.js'), ZZ_DATA);
+    } });
     if (!H.node.up) return false;
     H.proxy = http.createServer(function (req, res) {
       H.reached += 1;
@@ -123,10 +153,10 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     return true;
   }, test.limit.slow, { why: 'it starts a scratch node' });
   test.run('the rule is run on two scripts in two branches, handed that node as testicle hands one', 0.2, async function () {
-    if (!H.base) return false;
+    if (!H.base || !COPY.run) return false;
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
     H.out = await new Promise(function (resolve) {
-      const kid = require('child_process').spawn(process.execPath, [RUNNER].concat(SCRIPTS), { cwd: RUN, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
+      const kid = require('child_process').spawn(process.execPath, [RUNNER()].concat(SCRIPTS), { cwd: COPY.run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
       let out = '';
       kid.stdout.on('data', function (d) { out += d; });
       kid.stderr.on('data', function (d) { out += d; });
@@ -140,10 +170,10 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     return up === SCRIPTS.length || false;
   }, test.limit.quick);
   // Each script's own: a run where the first used the handed node and the second booted its own would still have reached it
-  // (cw's review), so each branch must be named in what reached it, icons' calls and testicle's. Each named by its id, its
-  // folder in dots, spirit.app.icons (goal/G49.19).
-  test.run('each script uses the node it is handed, so calls naming spirit.app.icons and calls naming spirit.app.testicle both reach it', 0.8, function () {
-    const named = ['spirit.app.icons', 'spirit.app.testicle'].filter(function (b) { return new RegExp('"' + b.split('.').join('\\.') + '[".]').test(H.bodies); });
+  // (cw's review), so each branch must be named in what reached it, testicle's calls and the planted branch's. An app by its id, its
+  // folder in dots, spirit.app.testicle (goal/G49.19); a branch of the trunk by its name.
+  test.run('each script uses the node it is handed, so calls naming spirit.app.testicle and calls naming zzoldshape both reach it', 0.8, function () {
+    const named = NAMES.filter(function (b) { return new RegExp('"' + b.split('.').join('\\.') + '[".]').test(H.bodies); });
     return named.length === 2 || false;
   }, test.limit.quick);
 }
