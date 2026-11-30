@@ -116,6 +116,10 @@ window.offers = function () {
     J.mount(both, { relays: [MAIL, BARE] });
     var none = box();
     J.mount(none, { relays: [BARE] });
+    // Only relays that send mail (goal/G49.37; Andy: "Why offer a tedious method when a simple, more automatic options is available?"):
+    // the email form alone, no invite.
+    var onlyMail = box();
+    J.mount(onlyMail, { relays: [MAIL] });
     return wait(250).then(function () {
       pick(both, MAIL.url);
       return wait(200);
@@ -133,6 +137,7 @@ window.offers = function () {
     }).then(function () {
       out.bare = seen(both);
       out.none = seen(none);
+      out.onlyMail = seen(onlyMail);
       // The invite sent: each of its fields filled with a value of its own, and the button of the bubble that holds them pressed; what
       // contact.claim is handed then says which field is the invite and which its label.
       var others = inputs(none).filter(function (i) { return i.type !== 'email' && i.type !== 'hidden'; });

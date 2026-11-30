@@ -166,9 +166,14 @@ test.run('on a relay that sends no mail it draws no email form', 0.4, function (
   const offered = !!o && Array.isArray(o.emailOffers) && o.emailOffers.some(function (v) { return String(v).indexOf(o.bareUrl) !== -1; });
   return (!!o && !!o.bare && (!offered || o.bare.email === 0)) || false;
 }, test.limit.quick);
-test.run('on any relay it draws an invite field and its label, mail or not', 0.4, function () {
-  // At least two fields besides the email: the invite and its label (the reused form adds the public name; goal/G49.37).
-  return (!!o && [o.mail, o.bare].every(function (r) { return !!r && r.invite >= 2; })) || false;
+// THE SIMPLE WAY WHERE IT WORKS (goal/G49.37; Andy: "Why offer a tedious method when a simple, more automatic options is available?",
+// then "cw. box it, build it"): the email form where a relay sends mail, the invite form only where it sends none.
+test.run('on a relay that sends no mail it draws an invite field and its label', 0.4, function () {
+  // At least two fields besides the email: the invite and its label (the reused form adds the public name).
+  return (!!o && !!o.bare && o.bare.invite >= 2) || false;
+}, test.limit.quick);
+test.run('with only relays that send mail it draws the email form and no invite field', 0.4, function () {
+  return (!!o && !!o.onlyMail && o.onlyMail.email === 1 && o.onlyMail.invite === 0) || false;
 }, test.limit.quick);
 test.run('with no known relay that sends mail, the email form is not shown, and the invite field is', 0.4, function () {
   return (!!o && !!o.none && o.none.email === 0 && o.none.invite >= 2) || false;

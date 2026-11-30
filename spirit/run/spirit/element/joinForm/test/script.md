@@ -45,7 +45,9 @@ and the invite field is"*. The page (`./joinForm-laid.html`, `offers`) mounts th
 not, with `contact.claim` kept as it is called:
 
 - on the mail relay, the email form; on the other, none;
-- on both, an invite field and its label: at least two text fields besides the email (judged by what they do, below);
+- on the relay that sends no mail, an invite field and its label: at least two text fields besides the email (judged by what
+  they do, below); with only relays that send mail, the email form and no invite field (goal/G49.37; Andy: "Why offer a tedious
+  method when a simple, more automatic options is available?", "cw. box it, build it");
 - with only the relay that sends no mail, no email form, and the invite field;
 - the invite sent calls `contact.claim` with that relay's key, the invite and its label.
 
