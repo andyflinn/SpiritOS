@@ -21,7 +21,7 @@
 //                                           <folder>/test/script.js the folder it tests, any other file its own name. Every
 //                                           script and suite these words show is named by it.
 //
-// On a page it stands at spirit.required.spirit.app.testicle.words; on the node it is this module.
+// On a page it stands at spirit.required.spirit.element.testicleWords; on the node it is this module.
 (function (root) {
   function name(p) {
     const parts = String(p == null ? '' : p).split('\\').join('/').split('/');

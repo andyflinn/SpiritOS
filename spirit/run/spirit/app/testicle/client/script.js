@@ -34,6 +34,13 @@
   // THE DATA SET IT FILES INTO, REQUIRED BY ITSELF (goal/G47.1, box v182: "It is loaded by that path with spirit.requireScript,
   // data.js exactly as api.js"): on a page that has not loaded spirit/client/script.js yet, this file loads it and runs again.
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }
+  // THE NAMES ROWS ARE SORTED BY, BY THE ONE FUNCTION THE ROWS ARE SHOWN BY (goal/G49.36, box v11: "a product script by its folder ...,
+  // a suite by the folder it tests"): testicle's words' name, required here as on a page it loads; a row kept before it has loaded
+  // sorts by its path.
+  var WORDS = null;
+  Promise.resolve(typeof require === 'function' ? require('../../../script.js').requireScript('spirit/element/testicleWords/script.js') : window.spirit.requireScript('spirit/element/testicleWords/script.js'))
+    .then(function (w) { WORDS = w; }, function () { /* the paths stand */ });
+  function shown(p) { return WORDS ? WORDS.name(p) : String(p == null ? '' : p); }
   D.handOut(OUT, D.makeFamily('spirit.app.testicle', function () {
     var HOME = D.viewAt(null, 'spirit.app.testicle');
     // A TEST ROW KEPT WITH ITS FILE NAMES, scriptName and suiteName, the last part of each path: the testicle search shows and
@@ -41,12 +48,10 @@
     // column show the file name only, no path", "The list is sortable by all its columns").
     function kept(table, row) {
       if (table !== 'testicle') return row;
-      var last = function (p) { var s = String(p == null ? '' : p); return s.slice(s.lastIndexOf('/') + 1); };
       // A SCRIPT IN ITS OWN FOLDER IS NAMED BY THE FOLDER (goal/G49.27, box v4: "the script column in testicle's search shows the
       // folder name of a <folder>/script.js"; Andy: "the script column in testicle search needs to display the foldername in
       // <folder>/script.js"): spirit/contact/hub/script.js is hub, every other script its file name, as before.
-      var scriptShown = function (p) { var s = String(p == null ? '' : p); var parts = s.split('/'); return parts.length > 1 && parts[parts.length - 1] === 'script.js' ? parts[parts.length - 2] : last(s); };
-      return Object.assign({}, row, { scriptName: scriptShown(row.script), suiteName: last(row.suite) });
+      return Object.assign({}, row, { scriptName: shown(row.script), suiteName: shown(row.suite) });
     }
     // EVERY SUITE, EACH ONCE, KEPT FROM THE STREAM (goal/G47.1, the box: "Every element of testicle's face updates itself in
     // response to the server stream"): the rows suite.search answers with no script, keyed |suite, are made again from the

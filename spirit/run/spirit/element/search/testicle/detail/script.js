@@ -14,7 +14,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data |
 // tab when a test row of the testicle search is clicked (the box: "The testicle detail is a history of flips, and opens in a
 // closable tab when a test row is clicked").
 //
-//   spirit.required.spirit.app.testicle.element.search.testicle.detail.create(container, { script, suite, test }) -> { destroy() }
+//   spirit.required.spirit.element.search.testicle.detail.create(container, { script, suite, test }) -> { destroy() }
 //
 // The box: "testicle.search answers the current rows by default; given a valid test title, {script, suite, test, text}, it
 // answers every row matching that script, suite and title, current or not, newest first. A test's history in its detail

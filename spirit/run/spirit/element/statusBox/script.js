@@ -7,7 +7,7 @@
 // just spirit/app/testicle/element/<element-name>.js", "element/statusBox.js (the monitor row with its status box)"). It was
 // monitorRow in ../element.js. Its test: ./test/statusBox.js.
 //
-//   spirit.required.spirit.app.testicle.element.statusBox.create(container) -> { destroy() }
+//   spirit.required.spirit.element.statusBox.create(container) -> { destroy() }
 //
 // THE MONITOR ROW (goal/G47.1, the box: "testicle's face has a monitor row above the workbench. It shows first the busy status
 // in icon form, 🛌 idle (sleeping), 🚶‍➡️ working, as the server streams it ...; then the last change", "The row has a constant
@@ -100,7 +100,8 @@
     }
     function draw() {
       if (gone) return;
-      var m = ANSWER['spirit/app/testicle/script.js'].data.monitor.get();
+      // THE CLIENT STANDS AT .client OF THE APP'S OWN OBJECT (goal/G49.36: data.js became client/script.js; goal/G49.23, box v22).
+      var m = ANSWER['spirit/app/testicle/script.js'].client.monitor.get();
       var busy = !!(m && m.busy);
       var glyph = busy ? '🚶‍➡️' : '🛌';
       if (glyph !== shown && paint(icon, glyph)) shown = glyph;
@@ -129,7 +130,7 @@
     }
     parts.then(function () {
       if (gone) return;
-      var D = ANSWER['spirit/app/testicle/script.js'].data;
+      var D = ANSWER['spirit/app/testicle/script.js'].client;
       // The mode it stands at, asked once; the stream keeps it after.
       Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({})).then(function (p) { if (!gone) D.preferences.keep(p); }, function () {});
       draw();

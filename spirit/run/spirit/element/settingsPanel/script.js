@@ -14,7 +14,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data |
 // own, just spirit/app/testicle/element/<element-name>.js", "element/settingsPanel.js (the ⚙ settings panel)"). It was
 // configPanel in ../element.js. Its test: ./test/settingsPanel.js.
 //
-//   spirit.required.spirit.app.testicle.element.settingsPanel.create(container) -> { destroy() }
+//   spirit.required.spirit.element.settingsPanel.create(container) -> { destroy() }
 //
 // THE CONFIGURATION PANEL (goal/G47.1, box v79, 2): "this icon will open a panel in the left workbech pane, titled: \"⚙
 // Configuration\"", "the one switch it maintains in a rowForm is: interactive | auto where the default will be

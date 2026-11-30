@@ -51,7 +51,7 @@
     'spirit/app/testicle/script.js',
     // ITS OWN PARTS, EACH AN ELEMENT (goal/G47.1, box v134-135: "element.js keeps only the face: it mounts those elements and the
     // searches, nothing drawn of its own").
-    'spirit/element/scriptDetail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/settingsPanel/script.js'].map(function (p) { return window.spirit.requireScript(p); }));
+    'spirit/element/scriptDetail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/settingsPanel/script.js'].map(function (p) { return keepAnswer(p); }));
   // A NODE WITH NO TESTICLE refuses its interface: create says testicle could not be loaded; the refusal is never left
   // unhandled.
   parts.catch(function () {});
@@ -76,20 +76,21 @@
     var benchBox = container.querySelector('.testicle-bench');
     parts.then(function () {
       if (gone) return;
-      var T = module.exports;
-      monitor = T.statusBox.create(container.querySelector('.testicle-monitor'));
+      // ITS PARTS STAND IN spirit/element SINCE goal/G49.36 (box v11: "testicle's elements and searches move to spirit.element"): each
+      // as spirit.requireScript handed it back (goal/G49.9), never read at a place on the spirit object.
+      monitor = ANSWER['spirit/element/statusBox/script.js'].create(container.querySelector('.testicle-monitor'));
       bench = ANSWER['spirit/element/workBench/script.js'].create(benchBox, {
         // The left strip: the files, shown at start, then the configuration (box v79, 2); no right strip.
         left: [{ name: 'files', icon: '📁', title: 'Production scripts', mount: function (box) {
           box.className = 'fill';
           // goal/G47.1, the box: "testicle turns flat on.": the scripts, by path, no folders.
           list = ANSWER['spirit/element/search/file/script.js'].create(box, { face: 'pane', accept: production, flat: true, pick: function (row, key) { if (key) open(String(key)); } });
-        } }, { name: 'configuration', icon: '⚙', title: '⚙ Configuration', mount: function (box) { config = T.settingsPanel.create(box); } }],
+        } }, { name: 'configuration', icon: '⚙', title: '⚙ Configuration', mount: function (box) { config = ANSWER['spirit/element/settingsPanel/script.js'].create(box); } }],
         right: [],
       });
       // The centre: the testicle search first, never closed; then the file details and the test details, one tab each.
       tabs = ANSWER['spirit/element/tabContainer/script.js'].create(bench.center, { tabs: [{ name: 'testicle search', label: 'Testicle search', closable: false,
-        mount: function (box) { box.className = 'fill'; return T.search.testicle.create(box, { pick: function (row) { openTest(row); } }); } }] });
+        mount: function (box) { box.className = 'fill'; return ANSWER['spirit/element/search/testicle/script.js'].create(box, { pick: function (row) { openTest(row); } }); } }] });
     }, function () { if (!gone) container.textContent = 'testicle could not be loaded.'; });
     // A CLICK ON A PRODUCTION FILE: its tab opened and made active, at once; its detail asks script.get from there.
     function open(file) {

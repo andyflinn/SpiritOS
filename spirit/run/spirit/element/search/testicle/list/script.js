@@ -14,7 +14,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data |
 // testicle search (../script.js) draws in the first, non-closable tab of testicle's face. Its row is ../row/script.js; a
 // row clicked is handed to pick, and testicle's face opens its detail (../detail/script.js) in a closable tab.
 //
-//   spirit.required.spirit.app.testicle.element.search.testicle.list.create(container, { pick }) -> { destroy() }
+//   spirit.required.spirit.element.search.testicle.list.create(container, { pick }) -> { destroy() }
 //
 // The box: "The search has a script selector, unselected (all) the default", "The script selector: the file search as a
 // dropdown, production scripts only", "The search has a suite selector, unselected (all) the default", "The testicle

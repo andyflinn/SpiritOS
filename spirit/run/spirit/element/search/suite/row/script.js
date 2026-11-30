@@ -9,7 +9,7 @@
 // each row's button running its own suite", "The button is the busy button exactly as it is"): the first field, a busy button
 // in its cell asking testicle.run {script, suite} for the row's own script and suite; busy until run answers, nothing after.
 //
-//   spirit.required.spirit.app.testicle.element.search.suite.row.create(row) -> the row element
+//   spirit.required.spirit.element.search.suite.row.create(row) -> the row element
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
   var ANSWER = {};

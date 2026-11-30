@@ -15,7 +15,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data |
 // you're doing with this monolith style of coding, your avoiding precise quality control"). It was fileDetail in
 // ../element.js. Its test: ./test/scriptDetail.js.
 //
-//   spirit.required.spirit.app.testicle.element.scriptDetail.create(container, { script }) -> { destroy() }
+//   spirit.required.spirit.element.scriptDetail.create(container, { script }) -> { destroy() }
 //
 // THE FILE DETAIL (goal/G47.1, the UI cycle). The box: "The detail shows as title row the full file name, and below it a
 // standard testicle.suite.search", "The tab opens first, with its title line; then file.get runs, and below the title line it

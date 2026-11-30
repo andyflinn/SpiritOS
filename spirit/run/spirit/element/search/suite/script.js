@@ -4,7 +4,7 @@
 // over job/list.js. testicle's (goal/G47.1, the UI cycle, the box: "Since testicle is intrinsic, its elements go into
 // spirit/element/ in the standard way: the suite search is spirit/element/search/suite/script.js and its folder").
 //
-//   spirit.required.spirit.app.testicle.element.search.suite.create(container, { script, face, placeholder, all, pick }) -> { destroy() }
+//   spirit.required.spirit.element.search.suite.create(container, { script, face, placeholder, all, pick }) -> { destroy() }
 //     script   the production script whose suites it lists, scoped to run://
 //     face, placeholder, all, pick   handed to its list as they are (./list/script.js)
 (function () {

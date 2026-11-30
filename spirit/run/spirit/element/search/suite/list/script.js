@@ -13,7 +13,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data |
 // THE SUITE LIST, AN ELEMENT (goal/G47.1, the UI cycle): the suites of one production file, what testicle's file detail
 // draws through the suite selector (../script.js). Its row is ../row/script.js; no row opens a detail.
 //
-//   spirit.required.spirit.app.testicle.element.search.suite.list.create(container, { script, face, placeholder, all, pick }) -> { destroy() }
+//   spirit.required.spirit.element.search.suite.list.create(container, { script, face, placeholder, all, pick }) -> { destroy() }
 //     script   the production script whose suite rows it lists, scoped to run://; '' for every suite, each once (goal/G47.1,
 //              the box: "with the script selector blank (all scripts), the suite selector lists every suite, each once")
 //     face, placeholder, all, pick   handed to the search as they are: the testicle search's suite selector draws it as a
