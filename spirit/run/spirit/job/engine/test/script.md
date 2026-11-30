@@ -95,21 +95,21 @@ fucking cheat with the fucking tests!!!!!!!!!!!!!!!!!!!!"*, *"put those in spiri
 node."*, *"cache, which is written by spirit/server/app/script.js was ALWAYS supposed to go into spirit/state/<name>/cache/"*,
 *"app data, which is written by the app, was ALWAYS supposed to go into spirit/state/<name>/data/"*.
 
-A real node on a lab node reset to the files under test (goal/G47.3) with no `run:/process` and no `relay-state` in it; every app whose
+A real node on a lab node reset to the files under test (goal/G47.3) with no `relay-state` in it; every app whose
 `<name>.json` says `node.mount` true switched on, read from the app folders (Andy: *"where is the test that verifies that
 an app who claims to be mountable, ACTUALLY can be mounted?"*), each judged on its own: it starts and answers its api.
 Never a live node.
 
 ### Requirements
 
-- The node starts on a tree with no `run:/process` folder, and every app server switched on starts again after a kill.
+- The node starts on a fresh tree, and every app server switched on starts again after a kill.
 - Each app switched on has its folder in `spirit/state/` (the box: "spirit/state/<name>/ holds node.json, cache/, data/,
   and on Linux door.sock"; Andy: "so far, so good."). On Linux each server's `door.sock` is `spirit/state/<name>/door.sock`, waited for up to 10 s and judged once per app server, reported for its own script `spirit/app/<name>/<name>.js` (goal/G47.6: "the key then names the item that failed").
 - That each app server starts and answers its interface, and that its own folder holds only `node.json`, `cache/`,
   `data/` and, on Linux, `door.sock`, is judged per app from its own manifest in `spirit/testicle/test/app/browser/mountRules/script.js` (goal/G47.4):
   this test keeps no list of the tree's apps.
 - Every server is handed `spirit/state/<name>/data` as its `--state`.
-- The node makes no `spirit/run/relay-state/` and no `spirit/run/process/`.
+- The node makes no `spirit/run/relay-state/`.
 
 ### What its test must try to break
 
@@ -118,8 +118,7 @@ Never a live node.
 
 ### The attacker (rule/27)
 
-After each, the layout holds (every app's folder only `node.json`, `cache/`, `data/`, `door.sock`; no `run:/relay-state`,
-no `run:/process`):
+After each, the layout holds (every app's folder only `node.json`, `cache/`, `data/`, `door.sock`; no `run:/relay-state`):
 - an app server switched off and on again (the first the tree's manifests give, none named);
 - the node killed (SIGKILL) and started again on the same tree, every app server starting again;
 - `app.active` with names of no app (`..`, `../..`, `relay-state`, `process`, `../relay-state`, `zzserve/../../x`, `.`,

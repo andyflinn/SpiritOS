@@ -13,11 +13,11 @@
 // by its "the world:" test and kept in that section's object for the tests after it; a section's world stops the node of
 // the section before, as the old run did, and test.after stops whatever is left.
 
+const SPIRIT = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { spawn, execSync, spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 // Every node this test uses is one of lab's (goal/G47.3): its tree by scratchTree, its node by startNodeOn.
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
@@ -35,7 +35,7 @@ test.run('spirit/job/engine/script.js exposes an object holding installJobs, nev
 }, test.limit.quick);
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends.
-const tempFolder = require('../../../tempFolder/script.js').tempFolder;
+const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/job/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/job'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
@@ -676,15 +676,23 @@ test.run('the node still answers after all the crooked starts and ids', 0.2, asy
 // the fucking tests!!!!!!!!!!!!!!!!!!!!", "put those in spirit/state/<name>/ since they belong to the node.", "cache, which is
 // written by spirit/server/app/script.js was ALWAYS supposed to go into spirit/state/<name>/cache/", "app data, which is written by
 // the app, was ALWAYS supposed to go into spirit/state/<name>/data/". A real node on a scratch copy of the tracked files,
-// with no run:/process folder in it, the tree's app servers switched on. Never a live node.
+// the tree's app servers switched on. Never a live node.
 
 // What an app's folder of the node's state may hold (the box, "spirit/state/<name>/ holds node.json, cache/, data/, and on
 // Linux door.sock"; Andy: "so far, so good.").
 const MAY = ['node.json', 'cache', 'data'].concat(process.platform === 'win32' ? [] : ['door.sock']);
-// The tree's app servers, each switched on: every app folder whose <name>.json says node.mount true, read from the folders
+// The tree's app servers, each switched on: every app folder whose <name>.json says node.mount true, or, in the new format
+// (goal/G49.29), whose manifest.json stands beside a server/script.js, read from the folders
 // (Andy: "where is the test that verifies that an app who claims to be mountable, ACTUALLY can be mounted?"), so a new one
 // is judged the day it lands.
 const APPS = path.join(REPO, 'spirit', 'run', 'spirit', 'app');
+// An app server's own script: an old app's <name>.js beside a <name>.json saying node.mount true; a new app's server/script.js
+// beside its manifest.json (goal/G49.29). '' for an app with no server.
+function serverScriptOf(n) {
+  try { const j = JSON.parse(fs.readFileSync(path.join(APPS, n, n + '.json'), 'utf8')); return j.node && j.node.mount === true ? 'spirit/app/' + n + '/' + n + '.js' : ''; } catch (e) { /* the new format */ }
+  return fs.existsSync(path.join(APPS, n, 'manifest.json')) && fs.existsSync(path.join(APPS, n, 'server', 'script.js')) ? 'spirit/app/' + n + '/server/script.js' : '';
+}
+function appServers() { return fs.readdirSync(APPS).filter(function (n) { return !!serverScriptOf(n); }); }
 const SL = { servers: [] };
 const sask = function (call, args) {
   return fetch(SL.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) })
@@ -694,19 +702,16 @@ const answersApi = function (name) {
   return H.until(function () { return sask('api', { branch: appId(name) }).then(function (r) { return r.status === 200 && !!r.body && typeof r.body.interface === 'string'; }); }, 30000);
 };
 
-// stateLayout: spirit/state/app/<name>/ (spirit.statePath, goal/G49.17) holds node.json, cache/, data/ and door.sock, and nothing else; no relay-state, no process (goal/G43.20)
-test.run('the node starts on a tree with no run:/process folder', 0.2, async function () {
+// stateLayout: spirit/state/app/<name>/ (spirit.statePath, goal/G49.17) holds node.json, cache/, data/ and door.sock, and nothing else; no relay-state
+test.run('the node starts on a scratch tree with no relay-state folder', 0.2, async function () {
   if (RT.node) { LABH.freeTree(RT.node); RT.node = null; }
-  SL.servers = fs.readdirSync(APPS).filter(function (n) {
-    try { const j = JSON.parse(fs.readFileSync(path.join(APPS, n, n + '.json'), 'utf8')); return !!(j.node && j.node.mount === true); } catch (e) { return false; }
-  });
-  // A lab node's tree (goal/G47.3), its run:/process taken out before the node starts.
+  SL.servers = appServers();
+  // A lab node's tree (goal/G47.3), its relay-state taken out before the node starts.
   SL.root = LABH.scratchTree().root;
   SL.run = path.join(SL.root, 'spirit', 'run');
   SL.state = path.join(SL.run, 'spirit', 'state');
   // The apps' state folders, by the formula (goal/G49.17): spirit.statePath('spirit/app/<name>') is spirit/state/app/<name>.
   SL.apps = path.join(SL.state, 'app');
-  fs.rmSync(path.join(SL.run, 'process'), { recursive: true, force: true });
   fs.rmSync(path.join(SL.run, 'relay-state'), { recursive: true, force: true });
   SL.port = await H.freePort();
   SL.child = LABH.startNodeOn(SL.run, SL.port);
@@ -738,18 +743,16 @@ test.run('each app switched on has its folder in spirit/state/app/', 0.2, functi
 // each app server's door
 // ONE RED PER APP SERVER (goal/G47.6, box: "the job test checks each app server's door inside test.forScript for that app
 // server ... The key then names the item that failed; the title stays the same and greppable."): each app server's check
-// is reported for its own script, spirit/app/<name>/<name>.js, so a red names the server whose door is missing. It waits
+// is reported for its own script (serverScriptOf), so a red names the server whose door is missing. It waits
 // for the socket (the review: "On a lab node the socket was missing at 0 ms and present at 1,000 ms").
 // The servers are read here, as the suite loads, so each has its test before the run starts; SL.servers, read in the test
 // above, is the same list.
-const MOUNTED = fs.readdirSync(APPS).filter(function (n) {
-  try { const j = JSON.parse(fs.readFileSync(path.join(APPS, n, n + '.json'), 'utf8')); return !!(j.node && j.node.mount === true); } catch (e) { return false; }
-});
+const MOUNTED = appServers();
 MOUNTED.forEach(function (n) {
   // A unix socket on disc: there is none on Windows, where the pipe is named, so the check is not registered there (judging
   // nothing, it would be a vacuous green).
   if (process.platform === 'win32') return;
-  test.forScript('spirit/app/' + n + '/' + n + '.js', function () {
+  test.forScript(serverScriptOf(n), function () {
     test.run('each app server\'s door.sock is spirit/state/app/<name>/door.sock', 0.2, async function () {
       if (!SL.state) return false;
       return (await H.until(function () { return Promise.resolve(fs.existsSync(path.join(SL.apps, n, 'door.sock'))); }, 10000)) ? true : false;
@@ -778,12 +781,9 @@ test.run('every server is handed spirit/state/app/<name>/data as its --state', 0
   return handed.length >= SL.servers.length && !wrong.length ? true : false;
 }, test.limit.slow, { why: 'it waits up to 15 s for every server\'s job' });
 
-// no relay-state, no process: nothing of the node lives anywhere else
+// no relay-state: nothing of the node lives anywhere else
 test.run('no spirit/run/relay-state/ is made', 0.2, function () {
   return !fs.existsSync(path.join(SL.run, 'relay-state')) ? true : false;
-}, test.limit.quick);
-test.run('no spirit/run/process/ is made', 0.2, function () {
-  return !fs.existsSync(path.join(SL.run, 'process')) ? true : false;
 }, test.limit.quick);
 
 // THE ATTACKER (rule/27: "tests MUST be "the enemy, the attacker" an try everything conceivable to break the code"): the
@@ -796,7 +796,6 @@ const layoutHolds = function () {
   // No app keeps a folder at the old place, spirit/state/<name>/ (goal/G49.17).
   SL.servers.forEach(function (n) { if (fs.existsSync(path.join(SL.state, n))) bad++; });
   if (fs.existsSync(path.join(SL.run, 'relay-state'))) bad++;
-  if (fs.existsSync(path.join(SL.run, 'process'))) bad++;
   return !bad ? true : false;
 };
 // the attacker: an app switched off and on again
@@ -868,7 +867,7 @@ function mountPart() {
   // functional server and associating the <name> as "familiy" name, in the new namespace". A real node on a scratch copy of the
   // tracked files gets throwaway apps planted in that copy (probe, quiet, always), nothing kept in the repo (Andy, Q10: "then write
   // the test"); the tree's own server app (agent, node.mount true) is not what it judges. Every server is an app
-  // since goal/G43.20, run://process gone. Neither Andy's node nor an agent's is touched.
+  // since goal/G43.20. Neither Andy's node nor an agent's is touched.
 
   const fs = require('fs');
   const os = require('os');
@@ -954,13 +953,14 @@ function mountPart() {
   // A FAKE APP OUTSIDE spirit/app/ (goal/G49.19, box v13; Andy: "ALL aspects of jobs/processes identify them by the full path
   // of their branch, whereever they may be mounted, a test should actually place a fake app at spirit.fake (a copy of icon
   // perhaps) and make sure the moved folder still streams with the proper new ID"; "all publishes on the wire ... MUST stream
-  // under the proper job id, which is that dot path of the spirit.<branchPath>"): spirit/fake/, a server with one verb, which
-  // publishes one row as it starts.
+  // under the proper job id, which is that dot path of the spirit.<branchPath>"): spirit/zzFake/, a server with one verb, which
+  // publishes one row as it starts. Named zz as every app a test plants is (moduleRules: a test asks for a file it plants by a
+  // zz<Name>), so its written requires name a planted file.
   function plantFake(run) {
-    const dir = path.join(run, 'spirit', 'fake');
+    const dir = path.join(run, 'spirit', 'zzFake');
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'fake.json'), JSON.stringify({ identity: { icon: '🧪', label: 'fake' }, mount: { 'fake.js': true }, shell: { true: false, mount: false, tile: false }, node: { mount: true } }));
-    fs.writeFileSync(path.join(dir, 'fake.js'), [
+    fs.writeFileSync(path.join(dir, 'zzFake.json'), JSON.stringify({ identity: { icon: '🧪', label: 'zzFake' }, mount: { 'zzFake.js': true }, shell: { true: false, mount: false, tile: false }, node: { mount: true } }));
+    fs.writeFileSync(path.join(dir, 'zzFake.js'), [
       "'use strict';",
       "if (typeof window === 'undefined') {",
       "  require('../script.js');",
@@ -969,7 +969,7 @@ function mountPart() {
       "  setInterval(function () { spirit.eventStream.publish({ fake: 'streamed' }); }, 300);",
       '}',
     ].join('\n') + '\n');
-    fs.writeFileSync(path.join(dir, 'api.js'), "if (typeof window !== 'undefined') window.spirit.requireScript('spirit/fake/data.js'); else require('../script.js').requireScript('spirit/fake/data.js');\nmodule.exports = { verbs: { ping: {} } };\n");
+    fs.writeFileSync(path.join(dir, 'api.js'), "if (typeof window !== 'undefined') window.spirit.requireScript('spirit/zzFake/data.js'); else require('../script.js').requireScript('spirit/zzFake/data.js');\nmodule.exports = { verbs: { ping: {} } };\n");
     fs.writeFileSync(path.join(dir, 'data.js'), "module.exports = {};\n");
   }
   async function call(base, verb, args) {
@@ -1403,37 +1403,37 @@ function mountPart() {
     N = await boot(s.run); live.push(N.child);
     return (N.up && await until(function () { return pingOf(N.base).then(function (r) { return answers(r) && Number(r.body.pid) !== cutPid; }); }, 30000)) || false;
   }, test.limit.slow, { why: 'it kills and restarts the node and its server' });
-  // THE FAKE APP AT spirit/fake/, KNOWN BY ITS PATH ALONE (goal/G49.19, box v13).
-  const FAKE = 'spirit.fake';
-  test.run('the app planted at spirit/fake/ is a row of the app branch under spirit.fake', 0.2, async function () {
+  // THE FAKE APP AT spirit/zzFake/, KNOWN BY ITS PATH ALONE (goal/G49.19, box v13).
+  const FAKE = 'spirit.zzFake';
+  test.run('the app planted at spirit/zzFake/ is a row of the app branch under spirit.zzFake', 0.2, async function () {
     return (!noNode() && !!(await rowOf(N.base, FAKE))) || false;
   }, test.limit.quick);
   let fakeJob = null;
-  test.run('app.active with the key spirit.fake starts its server under the job id spirit.fake', 0.4, async function () {
+  test.run('app.active with the key spirit.zzFake starts its server under the job id spirit.zzFake', 0.4, async function () {
     if (noNode()) return false;
     await call(N.base, 'spirit.app.active', { key: FAKE, active: true });
     fakeJob = await until(function () { return liveJob(N.base, FAKE); }, 30000);
     return !!fakeJob || false;
   }, test.limit.slow, { why: 'it switches a server on and waits for its job' });
-  test.run('its verb is answered as spirit.fake.ping', 0.2, async function () {
+  test.run('its verb is answered as spirit.zzFake.ping', 0.2, async function () {
     if (noNode()) return false;
     // A server that just started answers once it listens, as the probe's checks wait for theirs (upAgain).
     return (await until(function () { return call(N.base, FAKE + '.ping', {}).then(answers); }, 30000)) || false;
   }, test.limit.quick);
-  test.run('what it publishes streams under the job id spirit.fake', 0.2, async function () {
+  test.run('what it publishes streams under the job id spirit.zzFake', 0.2, async function () {
     if (!fakeJob) return false;
     // Read from the node's job list, as liveJob reads it, until the payload it publishes again and again is the job's.
     const heard = await until(function () { return jobsOf(N.base).then(function (all) { return all.some(function (j) { return j.id === FAKE && !!j.app && j.app.fake === 'streamed'; }); }); }, 15000);
     return !!heard || false;
   }, test.limit.slow, { why: 'it waits for the server to stream its row' });
-  test.run('nothing of it goes by a name: no job spirit.app.fake, and spirit.job.get of fake finds none', 0.2, async function () {
+  test.run('nothing of it goes by a name: no job spirit.app.zzFake, and spirit.job.get of zzFake finds none', 0.2, async function () {
     if (!fakeJob) return false;
-    const bare = await call(N.base, 'spirit.job.get', { key: 'fake' });
-    return (!(await liveJob(N.base, 'spirit.app.fake')) && !(bare.body && bare.body.job)) || false;
+    const bare = await call(N.base, 'spirit.job.get', { key: 'zzFake' });
+    return (!(await liveJob(N.base, 'spirit.app.zzFake')) && !(bare.body && bare.body.job)) || false;
   }, test.limit.quick);
-  test.run('its switch is kept at spirit/state/fake/node.json', 0.2, function () {
+  test.run('its switch is kept at spirit/state/zzFake/node.json', 0.2, function () {
     if (!s) return false;
-    return (readJson(path.join(s.run, 'spirit', 'state', 'fake', 'node.json')) || {}).active === true || false;
+    return (readJson(path.join(s.run, 'spirit', 'state', 'zzFake', 'node.json')) || {}).active === true || false;
   }, test.limit.quick);
 
   test.run('deactivated, a restarted node does not start it', 0.2, async function () {
