@@ -136,7 +136,16 @@ function served(p) {
   // A NEW-FORMAT APP (goal/G49.29, box v15): no <name>.json; whether it has a server, its server/script.js, which the node's
   // fs does not serve, is on its app row (spirit.app.searchApp: nodeMount), as the app manager reads it (a cgi app has none,
   // goal/G49.31).
+  // IN A NODE PROCESS, BY ITS FOLDER ON DISC (goal/G49.33; wsl's find: run with no node, nothing answers the app search, and an app
+  // with a server was offered no remote and no DEBUG): its server/script.js there, as the app manager's appFacts reads it.
+  const onDisc = function () {
+    try {
+      const run = require('path').resolve(__dirname, '..', '..', '..');
+      return require('fs').existsSync(require('path').join(run, ...spirit.appParts(dir).server.split('/')));
+    } catch (e) { return null; }
+  };
   const fresh = function () {
+    if (typeof spirit.isNode === 'function' && spirit.isNode()) { const yes = onDisc(); if (yes !== null) return Promise.resolve(yes); }
     const key = 'spirit.' + p;
     return Promise.resolve(spirit.requireScript('spirit/app/script.js')).then(function () {
       return spirit.app.searchApp({ q: m[1] });
