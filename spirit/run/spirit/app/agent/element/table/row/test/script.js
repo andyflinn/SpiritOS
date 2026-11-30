@@ -86,15 +86,13 @@ function the(b, end) { const k = Object.keys(b.parts).filter(function (id) { ret
 
 // The world: the agent server's interface answering as rowTable.js does, the searches made, the icon selectors made.
 function world() {
-  const w = { calls: [], searches: [], icons: [], bundles: [], arming: [], required: [], answer: null };
+  const w = { calls: [], searches: [], icons: [], arming: [], required: [], answer: null };
   // Not a thenable: Promise.resolve hands the interface itself on.
-  w.family = new Proxy({}, { get: function (o, table) {
+  w.branch = new Proxy({}, { get: function (o, table) {
     if (table === 'then') return undefined;
-    // ITS ROWS ON THE BRANCH, AS THE LOADER HANDS AN OLD-SHAPE BRANCH BACK (goal/G49.23, box v22 Part 1: an api.js answer
-    // carries what its data.js put out, as data): the real data.js's, once it has run.
-    if (table === 'data') return w.agentRows;
-    // An old-shape branch has no client (goal/G49.23): the element reads its client before its data.
-    if (table === 'client') return undefined;
+    // ITS ROWS ON THE BRANCH, AT ITS CLIENT (goal/G49.38: no old-shape branch is left, so no .data; goal/G49.39: a branch's rows live at
+    // spirit.<branch path>.client): the real client/script.js's, once it has run.
+    if (table === 'client') return w.agentRows;
     return function (args) {
       w.calls.push({ table: table, args: args });
       const a = w.answer ? w.answer(table, args) : { id: 'KNEW' };
@@ -126,30 +124,17 @@ test.run('the shared element runs on a window of its own, over the real store, s
   // THE WINDOW AS THE PAGE NOW STARTS (goal/G41.28): the data set knows its home node, the page's own, from node.card,
   // kept as spirit.nodeFacts.key; the row element requires the agent branch's interface (spirit/app/agent/script.js), which brings
   // its data.js; the stand-in require below runs that data.js through the real one, which in node reads it from its own
-  // disk. The agent family's data.js (spirit/app/agent/client/script.js) keeps the tables' branches, <node>/spirit.app.agent/<table>, and answers them through
-  // what it put out, its reads (w.agentRows; goal/G49.23: the store hands out no family by name), the family named by the app's id (goal/G49.19).
+  // disk. The agent branch's data.js (spirit/app/agent/client/script.js) keeps the tables' branches, <node>/spirit.app.agent/<table>, and answers them through
+  // what it put out, its reads (w.agentRows; goal/G49.23: the store hands out no branch by name), the branch named by the app's id (goal/G49.19).
   global.window.spirit.nodeFacts = { key: HOME_KEY };
-  D.homeNode(HOME_KEY);
-  // A row's whole path in its table's branch, as the agent family's cache manager names it.
+  // A row's whole path in its table's branch, as the agent branch's cache manager names it.
   rowPath = function (table, id) { return w.agentRows.branch(table) + '/' + id; };
-  BRANCH = function (table) { return D.nodeId(HOME_KEY) + '/spirit.app.agent/' + table; };
-  // The node's bundles (spirit.bundle, the one dictionary of bundles; goal/G49.21, was auth.bundle {op}): get answers a bundle
-  // the node has, refuses one it has not; each ask kept, with its verb as call.
-  w.bundleAsks = [];
-  w.bundlesHeld = { 7: 'Reader', 9: 'Writer' };
-  // Asked by its path, spirit/bundle/script.js (goal/G49.6: never by a name; goal/G49.21).
-  w.bundleBranch = {
-    get: function (a) {
-      w.bundleAsks.push(Object.assign({ call: 'get' }, a));
-      return w.bundlesHeld[Number(a && a.id)] ? Promise.resolve({ id: Number(a.id), label: w.bundlesHeld[Number(a.id)] }) : Promise.reject(Object.assign(new Error('spirit.bundle has no row ' + (a && a.id)), { code: 'no-such-bundle' }));
-    },
-    search: function (a) { w.bundleAsks.push(Object.assign({ call: 'search' }, a)); return Promise.resolve({ items: [], more: false }); },
-  };
+  BRANCH = function (table) { return 'spirit.app.agent/' + table; };
   global.window.spirit.readyPromise = Promise.resolve(global.window.spirit);
   // EACH PART'S ANSWER IS requireScript's (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ... never by
   // writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a function... or
-  // fail/throw"): the agent family, the real shared element as it loaded, and stand-ins for the parts tested in their own folders
-  // (the are-you-sure button, the bundle selector, the search and the icon search, fieldInput); any other part an empty object.
+  // fail/throw"): the agent branch, the real shared element as it loaded, and stand-ins for the parts tested in their own folders
+  // (the are-you-sure button, the search and the icon search, fieldInput); any other part an empty object.
   w.fieldInput = { attach: function (el) { return el; } };
   const STANDS = {
     // The are-you-sure button (spirit/element/armingButton/script.js): its first press arms, its second runs, as the real one.
@@ -159,12 +144,6 @@ test.run('the shared element runs on a window of its own, over the real store, s
       button.addEventListener('click', function () { if (!a.armed) { a.armed = true; return; } a.armed = false; if (typeof a.opts.run === 'function') a.opts.run(); });
       return button;
     } },
-    // The bundle selector (goal/G41.21), keeping what it was handed.
-    'spirit/element/search/bundle/script.js': { create: function (c, opts) {
-      const sel = { value: '', row: null, opts: opts || {}, container: c, heard: {}, addEventListener: function (type, fn) { (sel.heard[type] = sel.heard[type] || []).push(fn); },
-        refresh: function () {}, destroy: function () { sel.destroyed = true; } };
-      w.bundles.push(sel); c.appendChild(sel); return sel;
-    } },
     'spirit/element/search/script.js': { create: function (host, o) {
       const s = { host: host, o: o, refreshed: 0, destroyed: false, value: '', row: null,
         refresh: function () { s.refreshed += 1; }, destroy: function () { s.destroyed = true; } };
@@ -173,14 +152,18 @@ test.run('the shared element runs on a window of its own, over the real store, s
     // The shell's element shape (goal/G41.19): create(container, options) appends the dropdown and answers it.
     'spirit/element/search/icon/script.js': { create: function (c, opts) { const sel = { value: (opts && opts.value) || '', opts: opts, container: c }; w.icons.push(sel); c.appendChild(sel); return sel; } },
     'spirit/element/fieldInput/script.js': w.fieldInput,
-    'spirit/bundle/script.js': w.bundleBranch,
   };
   global.window.spirit.requireScript = function (p) {
     w.required.push(String(p));
     // The agent branch's interface brings its data.js, as the real api.js does: run once, as the page runs it, into
     // this page's store (branch data).
-    if (p === AGENT && !w.agentData) { w.agentData = true; w.agentRows = load(path.join(RUN, 'spirit', 'app', 'agent', 'client', 'script.js')); }
-    if (p === AGENT) return Promise.resolve(w.family);
+    if (p === AGENT && !w.agentData) {
+      w.agentData = true; w.agentRows = load(path.join(RUN, 'spirit', 'app', 'agent', 'client', 'script.js'));
+      // AT ITS PLACE, AS THE PAGE'S LOADER PUTS IT (goal/G49.39, box v12: "a branch's rows live at spirit.<branch path>.client"): the store
+      // finds the agent branch's rows on the client object there.
+      const sp = global.window.spirit; sp.app = sp.app || {}; sp.app.agent = sp.app.agent || {}; sp.app.agent.client = w.agentRows;
+    }
+    if (p === AGENT) return Promise.resolve(w.branch);
     // The store, the real one run above (goal/G49.23: the elements and data.js keep it as handed back).
     if (p === 'spirit/client/script.js') return Promise.resolve(D);
     if (p === 'spirit/app/agent/element/table/tableElement/script.js') return Promise.resolve(w.shared || {});
@@ -602,7 +585,7 @@ test.run('a save of the row never sends the output field', 0.2, async function (
 // these words: "Not saved: agent.job: provider must be a peer's public key".... WTF!", and "that message could not be more
 // stupid, when the user just selected a key by label for the respective table!!!!!". The agent server here is the real
 // job, persona and provider tables on the scratch agent.db: a job whose provider and persona are not picked yet.
-const J = { ej: null, rj: null, before: 0, bBefore: 0, PZ: '', JZ: '' };
+const J = { ej: null, rj: null, before: 0, PZ: '', JZ: '' };
 const viaTables = function (table, a) {
   try { return N.sctx.tables[table].verb.handler(a); } catch (e) { return refused(String((e.extra && e.extra.why) || e.message)); }
 };
@@ -628,23 +611,13 @@ test.run('picking a persona, with the provider not picked yet, saves the job wit
   w.calls.length = 0;
   w.answer = viaTables;
   J.before = w.searches.length;
-  J.bBefore = w.bundles.length;
   J.ej = box('real-job');
   J.rj = E.agentRow.create(J.ej, { table: 'job', id: J.JZ, added: false, look: look, fields: [{ field: 'label', label: 'Label', kind: 'name' },
-    { field: 'bundle', label: 'Bundle', kind: 'bundle' }, { field: 'provider', label: 'Provider', kind: 'pick', pick: 'provider' }, { field: 'persona', label: 'Persona', kind: 'pick', pick: 'persona' }] });
+    { field: 'provider', label: 'Provider', kind: 'pick', pick: 'provider' }, { field: 'persona', label: 'Persona', kind: 'pick', pick: 'persona' }] });
   await settle(); await settle();
   const personaPicked = pickIn('persona', J.PZ); await settle(); await settle();
   const afterPersona = viaTables('job', { op: 'get', id: J.JZ });
   return personaPicked && afterPersona.persona === J.PZ && !/Not saved/.test(saidNow())
-    ? true : false;
-}, test.limit.quick);
-test.run('picking a bundle saves the job too, with the persona kept, and nothing says Not saved', 0.2, async function () {
-  if (!J.ej) return false;
-  const bsel = w.bundles.slice(J.bBefore).pop();
-  if (bsel) { bsel.value = 7; bsel.row = { id: 7, label: 'Reader' }; (bsel.heard.change || []).forEach(function (fn) { fn({ target: bsel }); }); }
-  await settle(); await settle();
-  const afterBundle = viaTables('job', { op: 'get', id: J.JZ });
-  return !!bsel && String(afterBundle.bundle) === '7' && afterBundle.persona === J.PZ && !/Not saved/.test(saidNow())
     ? true : false;
 }, test.limit.quick);
 test.run('picking a provider saves the job, and nothing says Not saved', 0.2, async function () {
@@ -656,88 +629,4 @@ test.run('picking a provider saves the job, and nothing says Not saved', 0.2, as
     ? true : false;
   J.rj.destroy();
   return verdict;
-}, test.limit.quick);
-
-// ── a bundle field: the bundle selector in dropdown mode (goal/G41.21) ──
-// Box v17: "The job's detail panel ... sets it with a bundleSelector in dropdown mode."
-const B = { ed4: null, r4: null, bsel: null };
-test.run('the editor loads the bundle selector itself', 0.2, async function () {
-  if (!E.agentRow) return false;
-  w.calls.length = 0;
-  w.answer = function (table, a) { return a.op === 'get' ? { id: 'KJ', icon: '', label: 'A job', bundle: '7' } : { id: 'KJ' }; };
-  B.ed4 = box('bundle');
-  B.r4 = E.agentRow.create(B.ed4, { table: 'job', id: 'KJ', added: false, look: look, fields: [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'bundle', label: 'Bundle', kind: 'bundle' }] });
-  await settle(); await settle();
-  B.bsel = w.bundles[w.bundles.length - 1];
-  return w.required.indexOf('spirit/element/search/bundle/script.js') !== -1 ? true : false;
-}, test.limit.quick);
-// Andy: "why would the bundle picker show "bundle 2" for it's selection instead of the fucking label?": the field says
-// the bundle by its label, as the node has it (spirit.bundle.get, goal/G49.21: 7 is Reader).
-test.run('the bundle field shows the job\'s bundle by its label, not its number', 0.2, function () {
-  if (!B.ed4) return false;
-  const bundleSays = B.bsel ? String((B.bsel.row && B.bsel.row.label) || B.bsel.opts.placeholder || '') : '';
-  return (/Reader/).test(bundleSays) && !/bundle\s*7/i.test(bundleSays) ? true : false;
-}, test.limit.quick);
-test.run('a bundle selector is made in the bundle field, in dropdown mode', 0.2, function () {
-  if (!B.ed4) return false;
-  return !!B.bsel && B.bsel.container === the(B.ed4, 'bundle') && B.bsel.opts.face !== 'pane'
-    ? true : false;
-}, test.limit.quick);
-// goal/G41.25, Andy, box: "so the bundle pickers in the persona and job details will always list ALL bundles": the
-// selector is mounted for no app server (spirit/element/search/bundle/script.js, options.family).
-test.run('the bundle field lists every bundle, as its selector is mounted for no app server', 0.2, function () {
-  if (!B.ed4) return false;
-  return !!B.bsel && (B.bsel.opts.family === undefined || B.bsel.opts.family === '') ? true : false;
-}, test.limit.quick);
-test.run('a bundle picked saves the whole row at once, asking job to set its id, label and bundle', 0.2, async function () {
-  if (!B.bsel) return false;
-  w.calls.length = 0;
-  B.bsel.value = 9; B.bsel.row = { id: 9, label: 'Reader' };
-  (B.bsel.heard.change || []).forEach(function (fn) { fn({ target: B.bsel }); });
-  await settle();
-  const set = w.calls.filter(function (c) { return c.args && c.args.op === 'set'; })[0];
-  return set && set.table === 'job' && String(set.args.bundle) === '9' && set.args.label === 'A job' ? true : false;
-}, test.limit.quick);
-// Andy: "persona detail: the bundle picker doesn not let me change values! (actually it does let me change it, i just
-// doesn't seem to hear the change from the server)": the row's bundle changed on the stream, the field says the new one.
-test.run('when the server changes the row\'s bundle, the field says the new one, Writer', 0.2, async function () {
-  if (!B.ed4) return false;
-  D.mergePath(rowPath('job', 'KJ'), { bundle: '9' }); await settle(); await settle();
-  const bsel2 = w.bundles[w.bundles.length - 1];
-  const bundleSays2 = bsel2 ? String((bsel2.row && bsel2.row.label) || bsel2.opts.placeholder || '') : '';
-  const verdict = /Writer/.test(bundleSays2) && !/Reader/.test(bundleSays2) ? true : false;
-  B.r4.destroy();
-  return verdict;
-}, test.limit.quick);
-
-// Box v17: "A bundle deleted while a job names it leaves that job with no grant, and the job says so in its detail
-// panel, never silently."
-const openedJob = async function (bundle) {
-  w.calls.length = 0;
-  w.bundleAsks.length = 0;
-  w.answer = function (table, a) { return a.op === 'get' ? { id: 'KG', icon: '', label: 'A job', bundle: bundle } : { id: 'KG' }; };
-  const ed5 = box('gone-' + bundle);
-  const r5 = E.agentRow.create(ed5, { table: 'job', id: 'KG', added: false, look: look, fields: [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'bundle', label: 'Bundle', kind: 'bundle' }] });
-  await settle(); await settle();
-  // Everything the editor shows: its markup and what it wrote into its parts since.
-  const said = ed5.innerHTML + Object.keys(ed5.parts).map(function (k) { return String(ed5.parts[k].innerHTML || '') + String(ed5.parts[k].textContent || ''); }).join(' ');
-  const asked = w.bundleAsks.slice();
-  r5.destroy();
-  return { said: said, asked: asked };
-};
-const G = { goneOne: null };
-// goal/G49.21: auth.bundle {op: 'get'} is spirit.bundle.get {id}, no op argument.
-test.run('a job naming a bundle asks the node for it with a spirit.bundle.get by its id', 0.2, async function () {
-  if (!E.agentRow) return false;
-  G.goneOne = await openedJob('5');
-  return G.goneOne.asked.some(function (a) { return a && a.call === 'get' && a.op === undefined && Number(a.id) === 5; }) ? true : false;
-}, test.limit.quick);
-test.run('a bundle the node no longer has is said in the detail panel, with the bundle and that the job has no grant', 0.2, function () {
-  if (!G.goneOne) return false;
-  return (/\b5\b/).test(G.goneOne.said) && /no grant/i.test(G.goneOne.said) ? true : false;
-}, test.limit.quick);
-test.run('a bundle the node has is said as no such thing', 0.2, async function () {
-  if (!E.agentRow) return false;
-  const heldOne = await openedJob('7');
-  return !/no grant/i.test(heldOne.said) ? true : false;
 }, test.limit.quick);
