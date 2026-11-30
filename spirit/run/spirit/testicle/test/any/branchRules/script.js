@@ -93,7 +93,9 @@ TARGETS.forEach(function (b) {
   b.verbs = b.mod && b.mod.verbs && typeof b.mod.verbs === 'object' && !Array.isArray(b.mod.verbs) ? b.mod.verbs : null;
   // Its name, as a client asks it: the folder's name (spirit/app/script.js is the branch app); an app's is its id, its folder's
   // path in dots, spirit.app.desk (goal/G49.19; Andy: "no 'desk' on the wire when it MUST be spirit.app.desk").
-  b.family = b.kind === 'app' ? SPIRIT.dottedPath(b.dir) : b.name;
+  // As the node keys its api tree (spirit/server/script.js loadBranches, goal/G49.35): an app, or a branch of the new shape, by its
+  // path in dots (spirit.app.agent, spirit.fs); an old-shape branch of the trunk, with its api.js, by its folder's name.
+  b.family = (b.kind === 'app' || !b.api) ? SPIRIT.dottedPath(b.dir) : b.name;
 });
 
 // On the node, in a process of its own: each api.js required as every script is (spirit.requireScript), and what that placed
@@ -457,6 +459,37 @@ const switched = served.filter(function (b) {
   const manifest = manifestOf(b);
   return !(manifest && manifest.identity && manifest.identity.intrinsic === true);
 });
+// NEW-SHAPE BRANCHES ON THE NODE TOO (goal/G49.35, wsl's gap: the part below judged only api.js branches, and every branch but
+// testicle is new-shape now): a branch of script.js and client/script.js (spirit.isBranchPath), its interface its script.js, its
+// verbs those script.js declares (withScript, above). An app among them that is no intrinsic one is switched on, as an api.js app.
+const servedNew = withScript.filter(function (b) { return !!b.sverbs; });
+const switchedNew = servedNew.filter(function (b) {
+  if (b.dir.indexOf('spirit/app/') !== 0) return false;
+  let j = null; try { j = JSON.parse(fs.readFileSync(path.join(RUN, b.dir, 'manifest.json'), 'utf8')); } catch (e) { j = null; }
+  return !!j && j.intrinsic !== true;
+});
+const onNode = served.concat(servedNew);
+const verbsOf = function (b) { return b.verbs || b.sverbs || {}; };
+// Required on the node as every script is (spirit.requireScript), a new-shape branch's script.js stands at its folder's path on the
+// spirit object (spirit/fs/script.js at spirit.fs; spirit/app/agent/script.js at spirit.app.agent), its verbs bound there.
+const PLACED_NEW = `
+const s = require(process.argv[1] + '/spirit/script.js');
+const out = {};
+(async function () {
+  for (const d of JSON.parse(process.argv[2])) {
+    try {
+      const fam = await s.requireScript(d + '/script.js');
+      let at = s; d.split('/').slice(1).forEach(function (k) { at = at && at[k]; });
+      const decl = (fam && fam.verbs) || {};
+      const names = (fam && fam.functions) || {};
+      out[d] = { placed: !!at && typeof at === 'object' && at === fam, verbs: Object.keys(decl).length,
+        unbound: Object.keys(decl).filter(function (v) { return !(at && typeof at[names[v] || v] === 'function'); }) };
+    } catch (e) { out[d] = { threw: true }; }
+  }
+  console.log(JSON.stringify(out));
+  process.exit(0);
+}());
+`;
 const N = { node: null, tree: null };
 function raw(call, args) {
   const c = new AbortController();
@@ -472,13 +505,13 @@ async function treeOf() {
   if (N.tree) return N.tree;
   let tree = {};
   await H.until(function () {
-    return raw('api', {}).then(function (r) { tree = r.body || {}; return served.every(function (b) { const t = tree[b.family]; return t && typeof t === 'object' && t.ok !== false && Object.keys(t).length > 0; }); });
+    return raw('api', {}).then(function (r) { tree = r.body || {}; return onNode.every(function (b) { const t = tree[b.family]; return t && typeof t === 'object' && t.ok !== false && Object.keys(t).length > 0; }); });
   }, 60000);
   N.tree = tree;
   return tree;
 }
 function branchIn(b) { const t = N.tree || {}; return t[b.family] && typeof t[b.family] === 'object' && t[b.family].ok !== false ? t[b.family] : null; }
-if (served.length) {
+if (onNode.length) {
   // THE NODE TESTICLE HANDS THE RUN (goal/G47.1; Andy: "are the tests not ordered in the general test so that all tests
   // requiring a scratch node can use the same one?"): handed a list, every part runs once a script, so a node of its own
   // would boot once a branch; the node testicle hands its run (shared: true, as -browser.js takes it) serves them all. Run
@@ -488,11 +521,11 @@ if (served.length) {
     return N.node.up || false;
   }, test.limit.slow, { why: 'it starts a scratch node' });
   // An app's branch is served once its server runs (the owner's app.active); the node's own are served by the node.
-  if (switched.length) {
+  if (switched.length || switchedNew.length) {
     test.run('its app is switched on', 0.2, async function () {
       if (!up()) return false;
       let ok = true;
-      for (const b of switched) {
+      for (const b of switched.concat(switchedNew)) {
         // The app branch's verbs by its id since goal/G49.20: spirit.app.active.
         const on = await raw('spirit.app.active', { key: b.family, active: true });
         if (on.status !== 200) ok = false;
@@ -503,7 +536,7 @@ if (served.length) {
   // required on the node
   // Required on the node, in a process of the scratch node's run root, so its spirit.js knows that node (its
   // environment.json): the test stands without a node of the checkout's own.
-  test.run('its api.js, required on the node, stands at its path on the spirit object with its verbs, and spirit holds no other branch of it', 0.4, async function () {
+  if (served.length) test.run('its api.js, required on the node, stands at its path on the spirit object with its verbs, and spirit holds no other branch of it', 0.4, async function () {
     if (!up()) return false;
     await treeOf();
     const sRun = path.join(N.node.root, 'spirit', 'run');
@@ -515,15 +548,27 @@ if (served.length) {
       return (!g.threw && g.placed && !g.unbound.length && g.same) ? true : false;
     });
   }, test.limit.long, { why: 'it spawns node to require each api.js' });
+  if (servedNew.length) test.run('its script.js, required on the node, stands at its folder\'s path on the spirit object with its verbs bound', 0.4, async function () {
+    if (!up()) return false;
+    await treeOf();
+    const sRun = path.join(N.node.root, 'spirit', 'run');
+    const ran = spawnSync(process.execPath, ['-e', PLACED_NEW, sRun, JSON.stringify(servedNew.map(function (b) { return b.dir; }))], { cwd: sRun, encoding: 'utf8', timeout: 120000 });
+    let placed = {};
+    try { placed = JSON.parse(String(ran.stdout || '').trim().split('\n').pop()); } catch (e) { placed = { threw: true }; }
+    return overAll(servedNew, function (b) {
+      const g = placed[b.dir] || { threw: true };
+      return (!g.threw && g.placed && g.verbs === Object.keys(b.sverbs).length && !g.unbound.length) ? true : false;
+    });
+  }, test.limit.long, { why: 'it spawns node to require each script.js' });
   // <branch>: on a node
   test.run('the node\'s api tree holds its branch', 0.4, async function () {
     if (!up()) return false;
     await treeOf();
-    return overAll(served, function (b) { return !!branchIn(b); });
+    return overAll(onNode, function (b) { return !!branchIn(b); });
   }, test.limit.quick);
   // The interface the node serves for it is its own api.js (goal/G43.27, requirement 2: server.js branchDir looks for
   // spirit/app/<name>/api.js, appServer.js withAgents takes the app folder itself as the family folder).
-  test.run('the interface the node serves is its api.js', 0.4, async function () {
+  if (served.length) test.run('the interface the node serves is its api.js', 0.4, async function () {
     if (!up()) return false;
     let ok = true;
     for (const b of served) {
@@ -535,13 +580,40 @@ if (served.length) {
     }
     return ok;
   }, test.limit.quick);
+  // A new-shape branch's: its own script.js, word for word, under its path in dots.
+  if (servedNew.length) test.run('the interface the node serves is its script.js', 0.4, async function () {
+    if (!up()) return false;
+    let ok = true;
+    for (const b of servedNew) {
+      if (!branchIn(b)) { ok = false; continue; }
+      const fam = await raw('api', { branch: b.family });
+      const iface = fam.body && typeof fam.body.interface === 'string' ? fam.body.interface.replace(/\r\n/g, '\n') : '';
+      const mine = fs.readFileSync(path.join(RUN, b.dir, 'script.js'), 'utf8').replace(/\r\n/g, '\n');
+      if (!(fam.status === 200 && iface === mine)) ok = false;
+    }
+    return ok;
+  }, test.limit.quick);
   // It serves exactly the verbs its own api.js declares (goal/G43.20; Andy: "IN THIS ONE, OR WE'LL NEVER GET FUCKING
   // DONE.", "WSL, NOTE AND ASSERT THIS IN YOUR TESTS, IN THE PROPER PLACE, DILIGENTLY WITHOUT FUCKING CHEATING."), no
   // FS set among them. Beyond an api.js only by decision: appServer's DEBUG on every server (desk/G2.5: "DEBUG
   // auto-verb supplied by appServer is approved."), and appServer's remote on every server (goal/G47.5, box v12: "it created an
   // auto-verb called \"remote\"") and its listener (Andy: "the listener must be an auto-verb of
   // spirit/server/app/script.js!"). Desk's item.rules verbs went with the rules (goal/G47.4, box v36).
-  test.run('it serves exactly the verbs of its api.js', 0.4, function () {
+  const exactly = function (b) {
+    const branch = branchIn(b);
+    if (!branch) return false;
+    const declared = Object.keys(verbsOf(b));
+    const offered = Object.keys(branch);
+    const decided = ['DEBUG', 'remote', 'listener', 'subscribe', 'unsubscribe'];
+    const extra = offered.filter(function (v) { return declared.indexOf(v) === -1 && decided.indexOf(v) === -1; });
+    const missing = declared.filter(function (v) { return offered.indexOf(v) === -1; });
+    return (!extra.length && !missing.length) ? true : false;
+  };
+  if (servedNew.length) test.run('it serves exactly the verbs of its script.js', 0.4, function () {
+    if (!up()) return false;
+    return overAll(servedNew, exactly);
+  }, test.limit.quick);
+  if (served.length) test.run('it serves exactly the verbs of its api.js', 0.4, function () {
     if (!up()) return false;
     return overAll(served, function (b) {
       const branch = branchIn(b);
@@ -556,7 +628,7 @@ if (served.length) {
   }, test.limit.quick);
   test.run('its branch carries no FS set', 0.4, function () {
     if (!up()) return false;
-    return overAll(served, function (b) {
+    return overAll(onNode, function (b) {
       const branch = branchIn(b);
       if (!branch) return false;
       const fs_ = Object.keys(branch).filter(function (v) { return /^FS\./.test(v); });
@@ -568,8 +640,8 @@ if (served.length) {
   // this item."; an app's in its own process, decided 9): from its declaration, a raw call over http, no spirit
   // object, breaks each verb's arguments three ways, an argument of the wrong type, a required one left out, one no
   // verb names; each must answer a 4xx with a code, before the handler runs.
-  const broken = function (b) { const asks = []; Object.keys(b.verbs).forEach(function (v) { asksFor(b.family, v, b.verbs[v]).forEach(function (a) { asks.push(a); }); }); return asks; };
-  const thrownAt = served.filter(function (b) { return broken(b).length > 0; });
+  const broken = function (b) { const asks = []; const vs = verbsOf(b); Object.keys(vs).forEach(function (v) { asksFor(b.family, v, vs[v]).forEach(function (a) { asks.push(a); }); }); return asks; };
+  const thrownAt = onNode.filter(function (b) { return broken(b).length > 0; });
   if (thrownAt.length) {
     test.run('every broken call to its branch on /spirit is refused at the door with a 4xx and a code', 0.4, async function () {
       if (!up()) return false;
@@ -605,6 +677,19 @@ if (served.length) {
 
   // EACH data.js FETCHED BY ITS PATH (goal/G47.1, box v182: "It is loaded by that path with spirit.requireScript, data.js exactly
   // as api.js"; a -general test opens no browser).
+  // A new-shape branch's client, client/script.js, fetched by its path as data.js is (goal/G49.23).
+  const clients = servedNew.filter(function (b) { return has(b.dir + '/client/script.js'); });
+  if (clients.length) {
+    test.run('the shell downloads its client/script.js', 0.4, async function () {
+      if (!up()) return false;
+      let ok = true;
+      for (const b of clients) {
+        const got = await fetch(N.node.base + '/' + b.dir + '/client/script.js').then(function (r) { return r.text().then(function (t) { return { status: r.status, text: t }; }); }, function () { return { status: 0, text: '' }; });
+        if (!(got.status === 200 && got.text.indexOf('.makeFamily(') !== -1)) ok = false;
+      }
+      return ok;
+    }, test.limit.quick);
+  }
   const found = served.filter(function (b) { return b.data; });
   if (found.length) {
     // The node serves each one, at its path, as a script that calls the store's makeFamily (spirit.client).

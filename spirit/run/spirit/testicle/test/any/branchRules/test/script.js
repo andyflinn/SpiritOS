@@ -101,10 +101,29 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
   test.after(function () { try { fs.rmSync(tempFolder.path(COPY_ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
   const COPY = { run: '' };
   const RUNNER = function () { return path.join(COPY.run, 'spirit', 'testicle', 'run', 'node', 'script.js'); };
-  const SCRIPTS = ['spirit/app/testicle/api.js', 'spirit/zzoldshape/api.js'];
+  const SCRIPTS = ['spirit/app/testicle/api.js', 'spirit/zzoldshape/api.js', 'spirit/zznewshape/script.js'];
   const NAMES = ['spirit.app.testicle', 'zzoldshape'];
   const ZZ_API = "'use strict';\nmodule.exports = { verbs: { ping: { word: 'spirit/type/string/word/script.js' } } };\n";
   const ZZ_DATA = "'use strict';\nmodule.exports = {};\n";
+  // A BRANCH OF THE NEW SHAPE TOO (goal/G49.35): the node part judges it by its script.js, spirit/zznewshape/, its interface, its
+  // client, its node work and its one verb's file, the same in the copy and on the node; a second copy declares a verb the node does not serve.
+  const ZZ_NEW = {
+    'script.js': "'use strict';\nif (typeof require === 'function') require('../script.js').requireScript('spirit/zznewshape/client/script.js'); else window.spirit.requireScript('spirit/zznewshape/client/script.js');\nmodule.exports = { verbs: { ping: { word: 'spirit/type/string/word/script.js' } } };\n",
+    'client/script.js': "'use strict';\n(function family(given, out) {\n  var OUT = out || {};\n  if (!out && typeof module !== 'undefined' && module) module.exports = OUT;\n  var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : given;\n  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }\n  D.handOut(OUT, D.makeFamily('spirit.zznewshape', function () { return {}; }));\n}());\n",
+    'ping.json': JSON.stringify({ description: 'Ping.', request: { word: 'spirit/type/string/word/script.js' } }),
+    // Its node work, as a trunk branch's (spirit/server/script.js loadBranches: the verbs a branch serves are its server's verbs(node)).
+    'server/script.js': "'use strict';\nfunction verbs(node) {\n  return { ping: { request: { word: '' }, reply: {}, handler: function (req, res) { node.readJsonBody(req).then(function () { res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }); res.end('{}'); }, function (e) { node.bodyRefused(req, res, e); }); } } };\n}\nmodule.exports = { verbs: verbs };\n",
+    'AGENTS.md': '# zznewshape\n\nA planted branch.\n',
+  };
+  const ZZ_WIDER = "'use strict';\nif (typeof require === 'function') require('../script.js').requireScript('spirit/zznewshape/client/script.js'); else window.spirit.requireScript('spirit/zznewshape/client/script.js');\nmodule.exports = { verbs: { ping: { word: 'spirit/type/string/word/script.js' }, pong: { word: 'spirit/type/string/word/script.js' } } };\n";
+  const plantNew = function (run, wider) {
+    Object.keys(ZZ_NEW).forEach(function (rel) { const at = path.join(run, 'spirit', 'zznewshape', ...rel.split('/')); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, ZZ_NEW[rel]); });
+    if (wider) {
+      fs.writeFileSync(path.join(run, 'spirit', 'zznewshape', 'script.js'), ZZ_WIDER);
+      fs.writeFileSync(path.join(run, 'spirit', 'zznewshape', 'pong.json'), JSON.stringify({ description: 'Pong.', request: { word: 'spirit/type/string/word/script.js' } }));
+    }
+  };
+  const COPY2 = { run: '' };
   test.run('a copy of the tracked tree is made, with an old-shape branch planted in it, in a git index of its own', 0.2, function () {
     const root = tempFolder(COPY_ROUTE);
     const REPO = path.resolve(RUN, '..', '..');
@@ -116,6 +135,7 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     fs.mkdirSync(at, { recursive: true });
     fs.writeFileSync(path.join(at, 'api.js'), ZZ_API);
     fs.writeFileSync(path.join(at, 'data.js'), ZZ_DATA);
+    plantNew(COPY.run, false);
     execFileSync('git', ['init', '-q'], { cwd: root, stdio: 'ignore' });
     execFileSync('git', ['add', '-A'], { cwd: root, stdio: 'ignore' });
     return (fs.existsSync(RUNNER()) && fs.existsSync(path.join(at, 'api.js'))) || false;
@@ -134,6 +154,7 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
       fs.mkdirSync(d, { recursive: true });
       fs.writeFileSync(path.join(d, 'api.js'), ZZ_API);
       fs.writeFileSync(path.join(d, 'data.js'), ZZ_DATA);
+      plantNew(run, false);
     } });
     if (!H.node.up) return false;
     H.proxy = http.createServer(function (req, res) {
@@ -152,7 +173,7 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     H.base = 'http://127.0.0.1:' + H.proxy.address().port;
     return true;
   }, test.limit.slow, { why: 'it starts a scratch node' });
-  test.run('the rule is run on two scripts in two branches, handed that node as testicle hands one', 0.2, async function () {
+  test.run('the rule is run on three scripts in three branches, handed that node as testicle hands one', 0.2, async function () {
     if (!H.base || !COPY.run) return false;
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
     H.out = await new Promise(function (resolve) {
@@ -176,4 +197,37 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     const named = NAMES.filter(function (b) { return new RegExp('"' + b.split('.').join('\\.') + '[".]').test(H.bodies); });
     return named.length === 2 || false;
   }, test.limit.quick);
+  // The verdict of a title in a run's printout: true for its ✅, false for its ❌, null when it was not printed.
+  const said = function (out, title) {
+    const l = out.split('\n').map(function (x) { return x.replace(/^\*+\s*/, '').trim(); }).filter(function (x) { return x.indexOf(title + ' ') === 0; })[0];
+    return !l ? null : /✅$/.test(l) ? true : /❌$/.test(l) ? false : null;
+  };
+  const NEW_TITLES = ['its script.js, required on the node, stands at its folder\'s path on the spirit object with its verbs bound',
+    'the interface the node serves is its script.js', 'it serves exactly the verbs of its script.js', 'the shell downloads its client/script.js'];
+  test.run('a new-shape branch the node serves as its script.js says keeps the node part: placed, its interface, its verbs, its client', 0.4, function () {
+    return NEW_TITLES.every(function (t) { return said(H.out, t) === true; }) || false;
+  }, test.limit.quick);
+  test.run('a copy is made whose new-shape branch declares a verb the node does not serve', 0.2, function () {
+    if (!COPY.run) return false;
+    const root2 = tempFolder(COPY_ROUTE + '2');
+    fs.cpSync(path.dirname(path.dirname(COPY.run)), root2, { recursive: true });
+    COPY2.run = path.join(root2, 'spirit', 'run');
+    plantNew(COPY2.run, true);
+    execFileSync('git', ['add', '-A'], { cwd: root2, stdio: 'ignore' });
+    return fs.readFileSync(path.join(COPY2.run, 'spirit', 'zznewshape', 'script.js'), 'utf8') === ZZ_WIDER || false;
+  }, test.limit.long, { why: 'it copies the planted tree' });
+  test.after(function () { try { fs.rmSync(tempFolder.path(COPY_ROUTE + '2'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+  test.run('judged against that node, its interface, its verbs and its placing are red', 0.4, async function () {
+    if (!H.base || !COPY2.run) return false;
+    const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
+    const out = await new Promise(function (resolve) {
+      const kid = require('child_process').spawn(process.execPath, [path.join(COPY2.run, 'spirit', 'testicle', 'run', 'node', 'script.js'), 'spirit/zznewshape/script.js'], { cwd: COPY2.run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
+      let o = '';
+      kid.stdout.on('data', function (d) { o += d; });
+      kid.stderr.on('data', function (d) { o += d; });
+      const timer = setTimeout(function () { try { kid.kill(); } catch (e) { /* gone */ } }, 280000);
+      kid.on('exit', function () { clearTimeout(timer); resolve(o); });
+    });
+    return (said(out, NEW_TITLES[0]) === false && said(out, NEW_TITLES[1]) === false && said(out, NEW_TITLES[2]) === false) || false;
+  }, test.limit.long, { why: 'it runs the node runner on the wider copy' });
 }

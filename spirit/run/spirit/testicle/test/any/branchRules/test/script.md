@@ -139,3 +139,15 @@ A scratch node; an app branch switched on first (`app.active`), as its server mu
   old face-only app, its `<name>.json` alone (join, goal/G49.34), is no branch and is not judged. The node part runs on two
   old-shape branches: testicle, the last in the tree (desk, chat and icons moved), and `spirit/zzoldshape/`, planted in a copy of
   the tracked tree the runner judges and in the scratch node's tree before it starts (goal/G49.35).
+
+## The node part on a new-shape branch (goal/G49.35)
+
+The node part judged only branches of an `api.js`; every branch but testicle is of the new shape now. It judges a branch of
+`script.js` and `client/script.js` too, by its `script.js`, under its path in dots as the node keys it (an old-shape trunk branch by
+its folder's name): its `script.js`, required on the node, stands at its folder's path with its verbs bound; the interface the node
+serves is its `script.js`, word for word; it serves exactly the verbs its `script.js` declares; the shell downloads its
+`client/script.js`. The tree holds, the FS set and the broken calls judge both shapes.
+
+This test plants `spirit/zznewshape/`, its `script.js`, `client/script.js`, `server/script.js` (the node work that serves its one verb),
+`ping.json` and `AGENTS.md`, the same in the runner's copy and on the node: the four checks are green on it. A second copy declares a
+verb, pong, the node does not serve: its placing, its interface and its verbs are red.
