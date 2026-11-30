@@ -22,10 +22,11 @@
   // display"; box v140; rule 26): testicle's api.js and its cache manager, data.js, which the page's one stream feeds; mounted
   // alone, on a page nothing else loaded them on, it has them.
   if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});
-  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});
   var S = window.spirit = window.spirit || {};
   keepAnswer('spirit/element/row/script.js');
   keepAnswer('spirit/element/busyButton/script.js');
+  // The suite's name, what tells it apart (goal/G49.36, box v11: "testicle names a script or a suite by what tells it apart: a product script by its folder (spirit/app/desk/server for spirit/app/desk/server/script.js), a suite by the folder it tests; no column shows script.js"): testicle's words, loaded as this file runs.
+  keepAnswer('spirit/element/testicleWords/script.js');
   // A node with no testicle refuses its interface: the row draws no run button (below); the refusal is never left unhandled.
   Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});
 
@@ -43,7 +44,7 @@
       row: r,
       fields: [
         { name: 'run', paint: function () { return ''; } },
-        { name: 'suite', paint: function (v) { return esc(v.suite); } },
+        { name: 'suite', paint: function (v) { return '<span title="' + esc(v.suite) + '">' + esc(ANSWER['spirit/element/testicleWords/script.js'].name(v.suite)) + '</span>'; } },
         // goal/G47.1, the box: "needs running", "still red" or "green", the server's word; green shown green, the others red.
         { name: 'status', paint: function (v) { return v.status ? '<span class="suite-status" style="color:' + (v.status === 'green' ? '#080' : '#c00') + '">' + esc(v.status) + '</span>' : ''; } },
       ],

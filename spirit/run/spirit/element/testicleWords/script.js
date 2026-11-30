@@ -17,15 +17,26 @@
 //                                           (goal/G48.4, Andy: "when idle, the status bar could show the most relevant
 //                                           information regarding these priorities")
 //   leadScript(n, script)                   ["<n>:", " <script>"], row 2 when idle: the script with the most reds
+//   name(path)                              what tells a script or a suite apart (goal/G49.36, box v11: "testicle names a script or a suite by what tells it apart: a product script by its folder (spirit/app/desk/server for spirit/app/desk/server/script.js), a suite by the folder it tests; no column shows script.js"): a <folder>/script.js its folder, a
+//                                           <folder>/test/script.js the folder it tests, any other file its own name. Every
+//                                           script and suite these words show is named by it.
 //
 // On a page it stands at spirit.required.spirit.app.testicle.words; on the node it is this module.
 (function (root) {
+  function name(p) {
+    const parts = String(p == null ? '' : p).split('\\').join('/').split('/');
+    const last = parts[parts.length - 1];
+    if (last === 'script.js' && parts.length > 2 && parts[parts.length - 2] === 'test') return parts[parts.length - 3];
+    if (last === 'script.js' && parts.length > 1) return parts[parts.length - 2];
+    return last;
+  }
   const W = {
+    name: name,
     result: function (ok) { return ok ? '✅' : '❌'; },
-    counted: function (n, file) { return [n + ':', ' ' + String(file || '')]; },
-    classified: function (n, total, script) { return [String(n), ' of ' + total + ': ' + String(script || '')]; },
-    leadTest: function (n, test, suite) { return [n + ':', ' ' + String(test || '') + ' (' + String(suite || '') + ')']; },
-    leadScript: function (n, script) { return [n + ':', ' ' + String(script || '')]; },
+    counted: function (n, file) { return [n + ':', ' ' + (file ? name(file) : '')]; },
+    classified: function (n, total, script) { return [String(n), ' of ' + total + ': ' + (script ? name(script) : '')]; },
+    leadTest: function (n, test, suite) { return [n + ':', ' ' + String(test || '') + ' (' + (suite ? name(suite) : '') + ')']; },
+    leadScript: function (n, script) { return [n + ':', ' ' + (script ? name(script) : '')]; },
   };
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = W;

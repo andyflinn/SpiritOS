@@ -29,12 +29,8 @@
   keepAnswer('spirit/element/testicleWords/script.js');
 
   function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }
-  function nameOf(p) { var s = String(p == null ? '' : p); return s.slice(s.lastIndexOf('/') + 1); }
-  function fileCell(p) { return '<span title="' + esc(p) + '">' + esc(nameOf(p)) + '</span>'; }
-  // A SCRIPT IN ITS OWN FOLDER SHOWS THE FOLDER (goal/G49.27, box v4: "the script column in testicle's search shows the folder name of
-  // a <folder>/script.js"): spirit/contact/hub/script.js shows hub, its full path in the tooltip; every other script its file name.
-  function scriptName(p) { var s = String(p == null ? '' : p); var parts = s.split('/'); return parts.length > 1 && parts[parts.length - 1] === 'script.js' ? parts[parts.length - 2] : nameOf(s); }
-  function scriptCell(p) { return '<span title="' + esc(p) + '">' + esc(scriptName(p)) + '</span>'; }
+  // WHAT TELLS IT APART, ITS FULL PATH IN THE TOOLTIP (goal/G49.27, box v4; goal/G49.36, box v11: "testicle names a script or a suite by what tells it apart: a product script by its folder (spirit/app/desk/server for spirit/app/desk/server/script.js), a suite by the folder it tests; no column shows script.js"): one function, testicle's words' name.
+  function nameCell(p) { return '<span title="' + esc(p) + '">' + esc(ANSWER['spirit/element/testicleWords/script.js'].name(p)) + '</span>'; }
 
   var index = null;
   function create(row) {
@@ -50,8 +46,8 @@
         { name: 'verified', paint: function (v) { return ANSWER['spirit/element/testicleWords/script.js'].result(!!v.verified); } },
         { name: 'severity', paint: function (v) { return esc((Number(v.severity) || 0).toFixed(2)); } },
         { name: 'test', paint: function (v) { return esc(v.test); } },
-        { name: 'script', paint: function (v) { return scriptCell(v.script); } },
-        { name: 'suite', paint: function (v) { return fileCell(v.suite); } },
+        { name: 'script', paint: function (v) { return nameCell(v.script); } },
+        { name: 'suite', paint: function (v) { return nameCell(v.suite); } },
       ],
       actions: [],
     });
