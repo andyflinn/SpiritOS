@@ -1,33 +1,31 @@
-# spirit/element/search/branch/row/script.js
+# spirit/element/search/bundle/entry/row/script.js
 
-`spirit/run/spirit/element/search/branch/row/script.js` is one branch as a row element (goal/G41.14), as
-`spirit/element/search/contact/row/script.js` is one contact. The branch list draws its rows with it. Its test is `./script.js`.
+`spirit/run/spirit/element/search/bundle/entry/row/script.js` is one bundle entry as a row element: a bundle and one path, a
+branch's (`spirit.fs`) or a branch's and one verb (`spirit.fs.read`) (goal/G41.14, the branch row; goal/G49.39, box v12). The entry
+list draws its rows with it. Its test is `./script.js`.
 
-Andy, box: *"branchSelector:pane, with table columns as follows: 1. Family (duh?) 2. Verb 3. armingButton 'Delete'"*,
-and *"A branch row with an empty verb shows as \"(ALL)\", as the filter does."*
+Andy: *"ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely and profoundly IDIOTIC"*, *"wsl wins, and it is
+equivalent to what exists without the fucking numbers"*.
 
 ## Requirements
 
-- It loads what it uses itself (rule/26): `spirit/element/row/script.js` and `spirit/element/armingButton/script.js`.
-- It registers `spirit.required.search.branch.row.create(row, opts)`: a row element of kind `branch`, keyed by the branch's id.
-  Its row is the branch as `auth.branch` answers it, `{ id, bundle, family, verb }`.
-- Its fields are `family`, `verb` and `delete`, in that order. Family and verb are drawn escaped; an empty verb shows as
-  `(ALL)`. Delete is a button naming its action.
-- It repaints from the data set (goal/G41.14): when its row in the auth family's branches (`spirit.required.spirit.data.auth.data.branches.row(<its id>)`; goal/G41.28,
-  `<node>/auth/branches/<id>` in `spirit.required.spirit.data`) changes, as the node's stream sets it,
-  its fields repaint; another branch's row changes nothing.
-- Mounted, its Delete is an `armingButton`: the first press asks nothing, the second asks
-  `auth.branch { op: 'delete', id }`.
-
-- The node's branch rows are taken from the stream by the auth family's data.js
-  (`spirit/run/spirit/auth/data.js`, goal/G41.28), which the auth family's interface brings; the row element requires
-  that interface itself (`spirit.requireScript('spirit/auth/api.js')`) and no data.js (G41.14 until then, its own translation), into `spirit.required.spirit.data.auth.data.branches`: the node publishes each changed row of its two
-  bundle tables on one permanent job of type `bundles`, `{ table, row }`, and `{ table, row: { id }, gone: true }`. A row
-  published is kept by its id, published again replaces it, gone takes it out; the other table's rows, another job's, and
-  a row with no id write nothing. It requires no data script.
+- It loads what it uses itself (rule/26): `spirit/element/row/script.js` and `spirit/element/armingButton/script.js`, and the
+  entry branch's interface, `spirit/bundle/entry/script.js`, which brings its client; no client script asked by itself.
+- It registers `spirit.element.search.bundle.entry.row.create(row)`: a row element of kind `entry`, keyed by its bundle's owner
+  and label and its path, newlines between; its row is `{ owner, label, path }`, no number.
+- Its fields are `path` and `delete`, in that order (Andy, box: *"armingButton 'Delete'"*). The path is drawn escaped; delete is
+  a button naming its action.
+- Mounted, its Delete is an arming button; its second press asks `spirit.bundle.entry.delete({ owner, label, path })` and nothing
+  else.
+- A row's bundle and path are its key and never change: another entry's row reaching the page changes nothing here.
+- The node's entry rows come on the entry branch's own job, `spirit.bundle.entry`, `{ row }` and `{ row, gone: true }`, taken by
+  its client: kept under owner, label and path, published again kept once, gone taken out; the bundle job's rows, another job's,
+  and a row missing its owner, label or path write nothing.
 
 ## What its test must try to break
 
 - A part counted on that the row did not load itself.
-- A verb drawn unescaped, or an empty verb drawn empty.
-- A Delete that asks on the first press, or deletes another branch.
+- A number in its key, its row or its delete.
+- A path drawn unescaped.
+- A Delete that asks before its second press, or asks anything but owner, label and path.
+- A row kept twice, kept from another job, or kept without its whole key.
