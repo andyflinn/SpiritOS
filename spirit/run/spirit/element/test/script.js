@@ -26,16 +26,13 @@ const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spi
 // each stopped when the next part's world starts, and all of them again at the end (test.after).
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 const FILE = path.join(RUN, 'spirit', 'element', 'script.js');
-// The planted apps: one that mounts, the one tile there must be, and every way of not saying shell.mount true.
+// The planted apps, in the one format left (goal/G49.38): one with a face, element/script.js, the one tile there must be, and two
+// apps with no face, a server app and a cgi app (goal/G49.29: "the shell will only display a tile for an app if the app has
+// <appFolder>/element/script.js"; the old json's shell.mount, and every way of not saying it, went with the old format).
 const PLANT = {
-  zzmounted: { label: 'Zz Mounted', shell: { true: false, mount: true, tile: true }, tile: true },
-  zzmountfalse: { label: 'Zz Mount False', shell: { true: false, mount: false, tile: true } },
-  zznoshell: { label: 'Zz No Shell' },
-  zznomount: { label: 'Zz No Mount', shell: { true: false, tile: true } },
-  zzstringmount: { label: 'Zz String Mount', shell: { true: false, mount: 'true', tile: true } },
-  zzonemount: { label: 'Zz One Mount', shell: { true: false, mount: 1, tile: true } },
-  zzshellnull: { label: 'Zz Shell Null', shell: null },
-  zzrunonly: { label: 'Zz Run Only', shell: { true: false, mount: false, tile: true }, run: true }
+  zzmounted: { label: 'Zz Mounted', kind: 'face', tile: true },
+  zzserveronly: { label: 'Zz Server Only', kind: 'server' },
+  zzcgionly: { label: 'Zz Cgi Only', kind: 'cgi' },
 };
 
 // Every scratch node and Chrome a part started, stopped whatever happened.
@@ -68,13 +65,15 @@ test.after(stopAll);
     LIVE.push({ node: node, chrome: chrome });
     if (!node.up || chrome.error) return false;
     // AN APP THE USER SWITCHES, OF THIS TEST'S OWN (goal/G43.15): Monitor was it until Andy's 7f6ebbbe made it intrinsic, so always on. A copy
-    // of its json as it was then, and its script, planted on the scratch node's disc; the app family reads the disc.
+    // of its manifest as it was then, and its face, planted on the scratch node's disc in the one format left (goal/G49.38); the app family
+    // reads the disc.
     if (!node.root) return false;
     const zz = path.join(node.root, 'spirit', 'run', 'spirit', 'app', 'hearing');
     fs.mkdirSync(zz, { recursive: true });
-    fs.writeFileSync(path.join(zz, 'hearing.json'), JSON.stringify({ identity: { icon: '🦻', label: 'Hearing', intrinsic: false }, mount: { 'element.js': true }, shell: { true: false, mount: true, tile: true }, node: { mount: false } }, null, 2));
-    // Monitor's main element, placed at the planted app's own path, as a tile asks for it (goal/G43.32, rule 4).
-    fs.writeFileSync(path.join(zz, 'element.js'), fs.readFileSync(path.join(RUN, 'spirit', 'app', 'monitor', 'element', 'script.js'), 'utf8').split('spirit/app/monitor/element/script.js').join('spirit/app/hearing/element.js'));
+    fs.writeFileSync(path.join(zz, 'manifest.json'), JSON.stringify({ icon: '🦻', label: 'Hearing', intrinsic: false }, null, 2));
+    // Monitor's main element, placed at the planted app's own face, element/script.js, as a tile asks for it (goal/G43.32, rule 4).
+    fs.mkdirSync(path.join(zz, 'element'), { recursive: true });
+    fs.writeFileSync(path.join(zz, 'element', 'script.js'), fs.readFileSync(path.join(RUN, 'spirit', 'app', 'monitor', 'element', 'script.js'), 'utf8').split('spirit/app/monitor/element/script.js').join('spirit/app/hearing/element/script.js'));
     await chrome.send('Page.navigate', { url: node.base + '/' });
     await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
     W1.up = true;
@@ -250,7 +249,7 @@ test.after(stopAll);
   // "titlebar rowForm: [app-icon] "<app-label> [x]"
   test.run('the panel shows the title bar and three forms', 0.2, async function () {
     if (!W1.up) return false;
-    disk = path.join(node.root, 'spirit', 'run', 'spirit', 'app', 'hearing', 'hearing.json');
+    disk = path.join(node.root, 'spirit', 'run', 'spirit', 'app', 'hearing', 'manifest.json');
     fileBefore = fs.readFileSync(disk, 'utf8');
     l = await forms();
     // Four: the Allow row went (goal/G43.18, box v29).
@@ -286,7 +285,7 @@ test.after(stopAll);
   test.run('it lands in spirit/state/app/hearing/node.json', 0.2, async function () {
     return (stateOf().icon === '🧪') ? true : false;
   }, test.limit.quick);
-  test.run('the changed icon is not written to hearing.json', 0.2, async function () {
+  test.run('the changed icon is not written to its manifest.json', 0.2, async function () {
     if (!disk) return false;
     return (fs.readFileSync(disk, 'utf8') === fileBefore) ? true : false;
   }, test.limit.quick);
@@ -301,7 +300,7 @@ test.after(stopAll);
   }, test.limit.slow, { why: 'it waits for the icon set back to reach the page' });
 
   // row 2: "if active: [🟢] "Deactivate <app-label> "face" ..." [🔴]", "if inactive: [🔴] "Activate ..." [🟢]"
-  // The words name what it mounts, read from hearing.json after the row is drawn: judged once that read has had its time,
+  // The words name what it mounts, read from its folders after the row is drawn: judged once that read has had its time,
   // as the rows below are, not on the panel's first look (goal/G43.32, the panel now opens before the read answers).
   const r2ok = function (x) { return x.icon.indexOf('🟢') !== -1 && x.words === 'Deactivate ' + monitorLabel + ' face' && x.button === '🔴'; };
   test.run('with Hearing active and mounting a face only, the third form shows 🟢, the words Deactivate Hearing face, and 🔴', 0.2, async function () {
@@ -338,7 +337,7 @@ test.after(stopAll);
     renamed = await until(function () { return Promise.resolve(stateOf().label === 'Renamed'); }, 5000);
     return (renamed) ? true : false;
   }, test.limit.slow, { why: 'it waits for the node to write the label' });
-  test.run('the changed label is not written to hearing.json', 0.2, async function () {
+  test.run('the changed label is not written to its manifest.json', 0.2, async function () {
     if (!disk) return false;
     return (fs.readFileSync(disk, 'utf8') === fileBefore) ? true : false;
   }, test.limit.quick);
@@ -367,20 +366,33 @@ test.after(stopAll);
     return (backAgain) ? true : false;
   }, test.limit.slow, { why: 'it waits for the panel to close and the list' });
 
-  // ""face" only displays if shell.mount==true", ""server" only displays if node.mount==true", ""and" is only displayed of both are true"
-  const rewrite = function (shellMount, nodeMount) { const j = JSON.parse(fileBefore); j.shell = Object.assign({}, j.shell, { mount: shellMount }); j.node = Object.assign({}, j.node, { mount: nodeMount }); fs.writeFileSync(disk, JSON.stringify(j)); };
-  test.run('with shell.mount and node.mount both true, the row says Deactivate Hearing face and server', 0.2, async function () {
+  // ""face" only displays if shell.mount==true", ""server" only displays if node.mount==true", ""and" is only displayed of both are true";
+  // since goal/G49.29 a face is element/script.js and a server server/script.js beside script.js and client/script.js.
+  const hearingDir = function () { return path.dirname(disk); };
+  const rewrite = function (face, server) {
+    const d = hearingDir();
+    const el = path.join(d, 'element'), away = path.join(d, 'zzElementAway');
+    if (face && fs.existsSync(away)) fs.renameSync(away, el);
+    if (!face && fs.existsSync(el)) fs.renameSync(el, away);
+    if (server) {
+      fs.mkdirSync(path.join(d, 'server'), { recursive: true }); fs.mkdirSync(path.join(d, 'client'), { recursive: true });
+      fs.writeFileSync(path.join(d, 'script.js'), "'use strict';\nmodule.exports = { verbs: { ping: {} } };\n");
+      fs.writeFileSync(path.join(d, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+      fs.writeFileSync(path.join(d, 'server', 'script.js'), "'use strict';\nrequire('../../../script.js');\nspirit.requireScript('spirit/server/app/script.js').serve({ ping: { request: {}, reply: {}, handler: function () { return {}; } } });\n");
+    } else ['script.js', 'client', 'server'].forEach(function (n) { fs.rmSync(path.join(d, n), { recursive: true, force: true }); });
+  };
+  test.run('with a face and a server, the row says Deactivate Hearing face and server', 0.2, async function () {
     if (!W1.up) return false;
     rewrite(true, true);
     await openPanel();
     const bothWords = await waitForm(3, function (x) { return x.words === 'Deactivate ' + monitorLabel + ' face and server'; });
     return (bothWords) ? true : false;
   }, test.limit.slow, { why: 'it waits for the panel to name both mounts' });
-  test.run('with both mounts true the panel has no Allow row', 0.2, async function () {
+  test.run('with a face and a server the panel has no Allow row', 0.2, async function () {
     if (!W1.up) return false;
     return ((await forms()).length === 4) ? true : false;
   }, test.limit.quick);
-  test.run('with node.mount alone true, the row says Deactivate Hearing server', 0.2, async function () {
+  test.run('with a server alone, the row says Deactivate Hearing server', 0.2, async function () {
     if (!W1.up) return false;
     await closePanel();
     rewrite(false, true);
@@ -388,13 +400,13 @@ test.after(stopAll);
     const serverWords = await waitForm(3, function (x) { return x.words === 'Deactivate ' + monitorLabel + ' server'; });
     return (serverWords) ? true : false;
   }, test.limit.slow, { why: 'it waits for the panel to name the server' });
-  test.run('with shell.mount false the panel has no Allow row', 0.2, async function () {
+  test.run('with no face the panel has no Allow row', 0.2, async function () {
     if (!W1.up) return false;
     try {
       return ((await forms()).length === 4) ? true : false;
     } finally {
       await closePanel();
-      fs.writeFileSync(disk, fileBefore);
+      rewrite(true, false);
     }
   }, test.limit.slow, { why: 'it waits for the panel to close' });
 
@@ -477,7 +489,7 @@ test.after(stopAll);
   // folders and makes sure that app search complies with the spec, and doesn't show tiles for ANY app with shell:mound:false?".
   // Every app is made active first, so "only activated apps" cannot be what keeps a tile away.
   {
-  let APPS, keys, r, runs, LABELS, flipped;
+  let APPS, keys, r, LABELS, flipped;
   test.run('the test\'s apps are planted', 0.2, async function () {
     if (!W1.up) return false;
     APPS = path.join(node.root, 'spirit', 'run', 'spirit', 'app');
@@ -486,17 +498,19 @@ test.after(stopAll);
       const p = PLANT[k];
       const dir = path.join(APPS, k);
       fs.mkdirSync(dir, { recursive: true });
-      const j = { identity: { icon: '🧪', label: p.label, intrinsic: false }, mount: {}, node: { mount: false } };
-      j.mount['element.js'] = true;
-      if ('shell' in p) j.shell = p.shell;
-      if (p.run) j.node.run = true;
-      fs.writeFileSync(path.join(dir, k + '.json'), JSON.stringify(j, null, 2));
-      fs.writeFileSync(path.join(dir, 'element.js'), monitor.split('spirit/app/monitor/element/script.js').join('spirit/app/' + k + '/element.js'));
+      fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧪', label: p.label, intrinsic: false }, null, 2));
+      const put = function (rel, text) { const at = path.join(dir, ...rel.split('/')); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); };
+      if (p.kind === 'face') put('element/script.js', monitor.split('spirit/app/monitor/element/script.js').join('spirit/app/' + k + '/element/script.js'));
+      if (p.kind === 'server' || p.kind === 'cgi') {
+        put('script.js', "'use strict';\nmodule.exports = { verbs: { ping: {} } };\n");
+        put('client/script.js', "'use strict';\nmodule.exports = {};\n");
+        put(p.kind + '/script.js', "'use strict';\nrequire('../../../script.js');\nspirit.requireScript('spirit/server/app/script.js').serve({ ping: { request: {}, reply: {}, handler: function () { return {}; } } });\n");
+      }
     });
     // THE TREE'S OWN APPS ARE JUDGED BY THEIR OWN MANIFESTS, in spirit/testicle/test/app/browser/mountRules/script.js (goal/G47.4; Andy: "THIS IS
     // something that belongs in fucking app-child-browser", "that fucking test is useless, it fucking assumes settings in
     // fucking spirit/app/<name>/<name>.json"): this test judges only the apps it plants.
-    return Object.keys(PLANT).every(function (k) { return fs.existsSync(path.join(APPS, k, k + '.json')); }) || false;
+    return Object.keys(PLANT).every(function (k) { return fs.existsSync(path.join(APPS, k, 'manifest.json')); }) || false;
   }, test.limit.quick);
 
   let loaded;
@@ -509,7 +523,7 @@ test.after(stopAll);
     return (loaded === 'loaded') ? true : false;
   }, test.limit.long, { why: 'it reloads the face page in Chrome' });
 
-  // EVERY APP ACTIVE, planted and the tree's: what keeps a tile away below can only be shell.mount. Each app's row and key is its
+  // EVERY APP ACTIVE, planted and the tree's: what keeps a tile away below can only be having no face. Each app's row and key is its
   // id, spirit.app.<name>, its switch in spirit.statePath of its folder (goal/G49.17, goal/G49.19).
   const rows = function () { return chrome.evaluate('(function () { var r = (spirit.app && spirit.app.client) ? spirit.app.client.rows() : {}; var out = {}; ' + JSON.stringify(keys) + '.forEach(function (k) { out[k] = r["spirit.app." + k] ? { active: r["spirit.app." + k].active === true } : null; }); return JSON.stringify(out); }())').then(function (s) { try { return JSON.parse(s); } catch (e) { return {}; } }); };
   test.run('every app, planted and the tree\'s, is made active', 0.2, async function () {
@@ -522,44 +536,22 @@ test.after(stopAll);
     const notYet = keys.filter(function (k) { return !(r[k] && r[k].active); });
     notYet.forEach(function (k) { const d = path.join(node.root, 'spirit', 'run', ...LOADER.statePath('spirit/app/' + k).split('/')); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'node.json'), JSON.stringify({ active: true })); });
     if (notYet.length) { await until(function () { return rows().then(function (x) { return notYet.every(function (k) { return x[k] && x[k].active; }); }); }, 10000); r = await rows(); }
-    // AN APP THAT SAYS node.run IS RUN, NEVER ACTIVE (goal/G43.21): it is a row, held inactive whatever its node.json says, so
-    // two things keep its tile away; for every other app only shell.mount can.
-    runs = Object.keys(PLANT).filter(function (k) { return PLANT[k].run; });
+    // Every planted app is switched on like any other (goal/G49.31: a cgi app too), so only having no face keeps a tile away.
     W1.rows = true;
     return true;
   }, test.limit.long, { why: 'it waits for the node to make every app active' });
-  // Each app written out, the planted ones and the tree's without shell.mount true, so that each check has a plain title.
+  // Each app written out, so that each check has a plain title.
   test.run('zzmounted is an active row', 0.2, async function () {
     if (!W1.rows) return false;
     return (!!(r['zzmounted'] && r['zzmounted'].active)) ? true : false;
   }, test.limit.quick);
-  test.run('zzmountfalse is an active row', 0.2, async function () {
+  test.run('zzserveronly is an active row', 0.2, async function () {
     if (!W1.rows) return false;
-    return (!!(r['zzmountfalse'] && r['zzmountfalse'].active)) ? true : false;
+    return (!!(r['zzserveronly'] && r['zzserveronly'].active)) ? true : false;
   }, test.limit.quick);
-  test.run('zznoshell is an active row', 0.2, async function () {
+  test.run('zzcgionly is an active row, a cgi app switched on like any other', 0.2, async function () {
     if (!W1.rows) return false;
-    return (!!(r['zznoshell'] && r['zznoshell'].active)) ? true : false;
-  }, test.limit.quick);
-  test.run('zznomount is an active row', 0.2, async function () {
-    if (!W1.rows) return false;
-    return (!!(r['zznomount'] && r['zznomount'].active)) ? true : false;
-  }, test.limit.quick);
-  test.run('zzstringmount is an active row', 0.2, async function () {
-    if (!W1.rows) return false;
-    return (!!(r['zzstringmount'] && r['zzstringmount'].active)) ? true : false;
-  }, test.limit.quick);
-  test.run('zzonemount is an active row', 0.2, async function () {
-    if (!W1.rows) return false;
-    return (!!(r['zzonemount'] && r['zzonemount'].active)) ? true : false;
-  }, test.limit.quick);
-  test.run('zzshellnull is an active row', 0.2, async function () {
-    if (!W1.rows) return false;
-    return (!!(r['zzshellnull'] && r['zzshellnull'].active)) ? true : false;
-  }, test.limit.quick);
-  test.run('zzrunonly is a row that is run only, never active', 0.2, async function () {
-    if (!W1.rows) return false;
-    return (!!r['zzrunonly']) ? true : false;
+    return (!!(r['zzcgionly'] && r['zzcgionly'].active)) ? true : false;
   }, test.limit.quick);
 
   const mount = function (opts) { return chrome.evaluate('(function () { var old = document.getElementById("faces"); if (old) { if (window.fsel) window.fsel.destroy(); old.remove(); } var c = document.createElement("div"); c.id = "faces"; c.style.cssText = "position:fixed;left:0;top:0;width:1200px;height:800px;display:flex;flex-direction:column;background:#111"; document.body.appendChild(c); window.fsel = spirit.element.create(c, ' + JSON.stringify(opts) + '); if (window.fsel.parentNode !== c) c.appendChild(window.fsel); return true; }())'); };
@@ -581,33 +573,18 @@ test.after(stopAll);
     if (!J) return false;
     return J.d.indexOf(PLANT[k].label) === -1;
   };
-  // Andy: "MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!": tiles from the start
-  test.run('on the tiles from the start, the app that says shell.mount true shows its tile', 0.2, async function () {
+  // Andy: "MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!" (since goal/G49.29 an app without a face): tiles from the start
+  test.run('on the tiles from the start, the app with a face shows its tile', 0.2, async function () {
     if (!W1.rows) return false;
     LABELS = Object.keys(PLANT).map(function (k) { return PLANT[k].label; });
     await mount({ face: 'tiles' });
     return look('tiles');
   }, test.limit.slow, { why: 'it waits for the tiles to draw, then 800 ms more' });
-  test.run('on the tiles from the start, zzmountfalse, whose shell.mount is false, shows no tile', 0.2, async function () {
-    return planted('tiles', 'zzmountfalse');
+  test.run('on the tiles from the start, zzserveronly, a server app with no face, shows no tile', 0.2, async function () {
+    return planted('tiles', 'zzserveronly');
   }, test.limit.quick);
-  test.run('on the tiles from the start, zznoshell, which has no shell part, shows no tile', 0.2, async function () {
-    return planted('tiles', 'zznoshell');
-  }, test.limit.quick);
-  test.run('on the tiles from the start, zznomount, which has no shell.mount, shows no tile', 0.2, async function () {
-    return planted('tiles', 'zznomount');
-  }, test.limit.quick);
-  test.run('on the tiles from the start, zzstringmount, whose shell.mount is the string true, shows no tile', 0.2, async function () {
-    return planted('tiles', 'zzstringmount');
-  }, test.limit.quick);
-  test.run('on the tiles from the start, zzonemount, whose shell.mount is 1, shows no tile', 0.2, async function () {
-    return planted('tiles', 'zzonemount');
-  }, test.limit.quick);
-  test.run('on the tiles from the start, zzshellnull, whose shell is null, shows no tile', 0.2, async function () {
-    return planted('tiles', 'zzshellnull');
-  }, test.limit.quick);
-  test.run('on the tiles from the start, zzrunonly, which is run only with shell.mount false, shows no tile', 0.2, async function () {
-    return planted('tiles', 'zzrunonly');
+  test.run('on the tiles from the start, zzcgionly, a cgi app with no face, shows no tile', 0.2, async function () {
+    return planted('tiles', 'zzcgionly');
   }, test.limit.quick);
 
   // the same, tiles reached by the toggle from the pane
@@ -618,84 +595,50 @@ test.after(stopAll);
     flipped = await chrome.evaluate('(function () { var bs = document.getElementById("faces").querySelectorAll("button"); for (var i = 0; i < bs.length; i++) if (String(bs[i].textContent).indexOf("\u25A6") !== -1) { bs[i].click(); return true; } return false; }())');
     return (flipped === true) ? true : false;
   }, test.limit.slow, { why: 'it waits for the pane to list the planted app' });
-  test.run('on the tiles reached by the toggle, the app that says shell.mount true shows its tile', 0.2, async function () {
+  test.run('on the tiles reached by the toggle, the app with a face shows its tile', 0.2, async function () {
     if (flipped !== true) return false;
     return look('toggled tiles');
   }, test.limit.slow, { why: 'it waits for the tiles to draw, then 800 ms more' });
-  test.run('on the tiles reached by the toggle, zzmountfalse, whose shell.mount is false, shows no tile', 0.2, async function () {
-    return planted('toggled tiles', 'zzmountfalse');
+  test.run('on the tiles reached by the toggle, zzserveronly, a server app with no face, shows no tile', 0.2, async function () {
+    return planted('toggled tiles', 'zzserveronly');
   }, test.limit.quick);
-  test.run('on the tiles reached by the toggle, zznoshell, which has no shell part, shows no tile', 0.2, async function () {
-    return planted('toggled tiles', 'zznoshell');
-  }, test.limit.quick);
-  test.run('on the tiles reached by the toggle, zznomount, which has no shell.mount, shows no tile', 0.2, async function () {
-    return planted('toggled tiles', 'zznomount');
-  }, test.limit.quick);
-  test.run('on the tiles reached by the toggle, zzstringmount, whose shell.mount is the string true, shows no tile', 0.2, async function () {
-    return planted('toggled tiles', 'zzstringmount');
-  }, test.limit.quick);
-  test.run('on the tiles reached by the toggle, zzonemount, whose shell.mount is 1, shows no tile', 0.2, async function () {
-    return planted('toggled tiles', 'zzonemount');
-  }, test.limit.quick);
-  test.run('on the tiles reached by the toggle, zzshellnull, whose shell is null, shows no tile', 0.2, async function () {
-    return planted('toggled tiles', 'zzshellnull');
-  }, test.limit.quick);
-  test.run('on the tiles reached by the toggle, zzrunonly, which is run only with shell.mount false, shows no tile', 0.2, async function () {
-    return planted('toggled tiles', 'zzrunonly');
+  test.run('on the tiles reached by the toggle, zzcgionly, a cgi app with no face, shows no tile', 0.2, async function () {
+    return planted('toggled tiles', 'zzcgionly');
   }, test.limit.quick);
 
   // the app app's own tiles, as boot.js mounts it: no options (goal/G43.32)
-  test.run('on the app app\'s own tiles, the app that says shell.mount true shows its tile', 0.2, async function () {
+  test.run('on the app app\'s own tiles, the app with a face shows its tile', 0.2, async function () {
     if (!W1.rows) return false;
     await mount();
     return look('the app app\'s tiles');
   }, test.limit.slow, { why: 'it waits for the tiles to draw, then 800 ms more' });
-  test.run('on the app app\'s own tiles, zzmountfalse, whose shell.mount is false, shows no tile', 0.2, async function () {
-    return planted('the app app\'s tiles', 'zzmountfalse');
+  test.run('on the app app\'s own tiles, zzserveronly, a server app with no face, shows no tile', 0.2, async function () {
+    return planted('the app app\'s tiles', 'zzserveronly');
   }, test.limit.quick);
-  test.run('on the app app\'s own tiles, zznoshell, which has no shell part, shows no tile', 0.2, async function () {
-    return planted('the app app\'s tiles', 'zznoshell');
-  }, test.limit.quick);
-  test.run('on the app app\'s own tiles, zznomount, which has no shell.mount, shows no tile', 0.2, async function () {
-    return planted('the app app\'s tiles', 'zznomount');
-  }, test.limit.quick);
-  test.run('on the app app\'s own tiles, zzstringmount, whose shell.mount is the string true, shows no tile', 0.2, async function () {
-    return planted('the app app\'s tiles', 'zzstringmount');
-  }, test.limit.quick);
-  test.run('on the app app\'s own tiles, zzonemount, whose shell.mount is 1, shows no tile', 0.2, async function () {
-    return planted('the app app\'s tiles', 'zzonemount');
-  }, test.limit.quick);
-  test.run('on the app app\'s own tiles, zzshellnull, whose shell is null, shows no tile', 0.2, async function () {
-    return planted('the app app\'s tiles', 'zzshellnull');
-  }, test.limit.quick);
-  test.run('on the app app\'s own tiles, zzrunonly, which is run only with shell.mount false, shows no tile', 0.2, async function () {
-    return planted('the app app\'s tiles', 'zzrunonly');
+  test.run('on the app app\'s own tiles, zzcgionly, a cgi app with no face, shows no tile', 0.2, async function () {
+    return planted('the app app\'s tiles', 'zzcgionly');
   }, test.limit.quick);
 
-  // never: an app that loses shell.mount on its disc loses its tile, no reload
-  let file, j;
-  test.run('its tile leaves the moment its json says shell.mount false', 0.2, async function () {
+  // never: an app that loses its face on its disc loses its tile, no reload (goal/G49.29: the face is element/script.js)
+  let el, away;
+  test.run('its tile leaves the moment its element/script.js goes', 0.2, async function () {
     if (!W1.rows) return false;
     await mount({ face: 'tiles' });
     await until(function () { return drawn().then(function (d) { return d.indexOf(PLANT.zzmounted.label) !== -1; }); }, 8000);
-    file = path.join(APPS, 'zzmounted', 'zzmounted.json');
-    j = JSON.parse(fs.readFileSync(file, 'utf8'));
-    j.shell.mount = false;
-    fs.writeFileSync(file, JSON.stringify(j, null, 2));
+    el = path.join(APPS, 'zzmounted', 'element');
+    away = path.join(APPS, 'zzmounted', 'zzElementAway');
+    fs.renameSync(el, away);
     const left = await until(function () { return drawn().then(function (d) { return d.indexOf(PLANT.zzmounted.label) === -1; }); }, 8000);
     return (left) ? true : false;
   }, test.limit.slow, { why: 'it waits for the tile to leave the page' });
-  test.run('with its shell part gone, its tile does not come back', 0.2, async function () {
-    if (!j) return false;
-    delete j.shell;
-    fs.writeFileSync(file, JSON.stringify(j, null, 2));
+  test.run('with its face still gone, its tile does not come back', 0.2, async function () {
+    if (!away) return false;
     await sleep(1500);
     return ((await drawn()).indexOf(PLANT.zzmounted.label) === -1) ? true : false;
   }, test.limit.slow, { why: 'it waits 1.5 s to see no tile comes back' });
-  test.run('saying shell.mount true again brings its tile back', 0.2, async function () {
-    if (!j) return false;
-    j.shell = { true: false, mount: true, tile: true };
-    fs.writeFileSync(file, JSON.stringify(j, null, 2));
+  test.run('its element/script.js put back brings its tile back', 0.2, async function () {
+    if (!away) return false;
+    fs.renameSync(away, el);
     const back = await until(function () { return drawn().then(function (d) { return d.indexOf(PLANT.zzmounted.label) !== -1; }); }, 8000);
     return (back) ? true : false;
   }, test.limit.slow, { why: 'it waits for the tile to come back' });
