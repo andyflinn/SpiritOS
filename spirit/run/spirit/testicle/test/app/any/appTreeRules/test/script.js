@@ -63,7 +63,7 @@ plant('spirit/app/zzother/manifest.json', JSON.stringify({ icon: 'z', label: 'Zz
 plant('spirit/app/zzother/script.js', "module.exports = { verbs: { b: { y: 'spirit/type/string/zzShared/script.js' } } };\n");
 plant('spirit/zztrunk/script.js', "module.exports = { verbs: { c: { z: 'spirit/type/string/zzTrunk/script.js' } } };\n");
 ['zzAlone', 'zzShared', 'zzTrunk', 'zzNobody', 'zzMixed', 'zzTrunkToo'].forEach(function (t) { plant('spirit/type/string/' + t + '/script.js', 'module.exports = {};\n'); });
-plant('spirit/app/zzold/helperTypes.json', JSON.stringify({ request: { m: 'spirit/type/string/zzMixed/script.js' } }));
+plant('spirit/app/zznew/helperTypes.json', JSON.stringify({ request: { m: 'spirit/type/string/zzMixed/script.js' } }));
 plant('spirit/app/zzother/more.json', JSON.stringify({ request: { m: 'spirit/type/string/zzMixed/script.js', t: 'spirit/type/string/zzTrunkToo/script.js' } }));
 plant('spirit/zztrunk/more.json', JSON.stringify({ request: { t: 'spirit/type/string/zzTrunkToo/script.js' } }));
 // AGENTS.md and <verb>.json (goal/G49.31; Andy: "every BRANCH must hold AGENTS.md and <verb>.json files, apps like job are NOT
@@ -101,8 +101,10 @@ test.run('the intrinsic rule judges the elements and types of intrinsic apps', 0
   V.i = await verdicts(INTRINSIC);
   return (!!V.i && 'spirit/app/zzfat/element/extra/script.js' in V.i) || false;
 }, test.limit.quick);
-test.run('an intrinsic app of the old format with its element.js alone keeps the rule', 0.4, function () {
-  return (!!V.i && V.i['spirit/app/zzold/element.js'] === true) || false;
+// NO OLD FORMAT (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support"): a folder holding its
+// <name>.json, intrinsic true in it, beside element.js, is no app, so nothing of it is judged as an intrinsic app's.
+test.run('a folder of the old format, its <name>.json saying intrinsic true, is no app: none of its files is judged', 0.4, function () {
+  return (!!V.i && !Object.keys(V.i).some(function (k) { return k.indexOf('spirit/app/zzold/') === 0; })) || false;
 }, test.limit.quick);
 test.run('an intrinsic app with its element/script.js alone keeps the rule', 0.4, function () {
   return (!!V.i && V.i['spirit/app/zznew/element/script.js'] === true) || false;

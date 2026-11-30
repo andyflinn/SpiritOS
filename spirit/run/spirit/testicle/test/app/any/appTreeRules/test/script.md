@@ -3,8 +3,8 @@
 The spec of `../script.js`, a rule module of the app general test (goal/G49.30). Andy: "so we need general rules for app
 branches", "they are new general rules", and why: "how else can apps ever ship separately???? from separate repos??".
 
-- An intrinsic app holds no `type/` folder, and no element but its face: `element/script.js`, or `element.js` while it is of the old
-  format. Its other scripts, a server, an engine, a client, its interface, are not judged here (goal/G49.36, Q1: rule 1 limits elements and
+- An intrinsic app holds no `type/` folder, and no element but its face, `element/script.js`. A folder of the old format, its
+  `<name>.json` beside `element.js`, is no app, and nothing of it is judged (goal/G49.38). Its other scripts, a server, an engine, a client, its interface, are not judged here (goal/G49.36, Q1: rule 1 limits elements and
   types only).
 - `spirit/type/` is the intrinsic type tree (goal/G49.36; Andy: *"a type that even multiple non-intrinsic apps share has still no
   business in the intrinsic type tree"*): a type of it named by non-intrinsic apps alone, one or several, is a red row where it

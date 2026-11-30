@@ -23,7 +23,7 @@ fs.mkdirSync(PLANT, { recursive: true });
 try { require('child_process').execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
 
 // What checks says for one path, kept and not reported; the verdict of one title, true, false, or null when it was not said.
-const RULE_TITLE = 'the app\'s manifest is valid';
+const RULE_TITLE = "the app's manifest is valid";
 async function verdict(scriptPath, title) {
   const kept = [];
   const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
@@ -39,19 +39,10 @@ test.run('it hands out appliesTo, its resource none, own false, its forbids and 
 test.run('the planted run is a git tree', 0.2, function () {
   return GIT.made || false;
 }, test.limit.quick);
-test.run('a planted app whose manifest says all it must keeps the rule', 0.4, async function () {
-  plant('spirit/app/zzgood/zzgood.json', '{"identity":{"icon":"z","label":"Zz","intrinsic":false},"mount":{},"shell":{"mount":false,"tile":false},"node":{"mount":false}}\n');
-  return (await verdict('spirit/app/zzgood/zzgood.json', RULE_TITLE)) === true;
-}, test.limit.quick);
-test.run('a planted app whose manifest has no label is red', 0.4, async function () {
-  plant('spirit/app/zzbad/zzbad.json', '{"identity":{"icon":"z","intrinsic":false},"mount":{},"shell":{"mount":false,"tile":false},"node":{"mount":false}}\n');
-  return (await verdict('spirit/app/zzbad/zzbad.json', RULE_TITLE)) === false;
-}, test.limit.quick);
-
 // THE NEW FORMAT (goal/G49.29, box v15; goal/G49.31): an app of <app>/manifest.json, its kind told by its folders. zznewgood's face,
 // element/script.js, is an element; zznewflat's is a script with no create. A new-format manifest that breaks its type makes the
 // folder no app at all (spirit.isAppPath), so it is not judged here.
-const THERE = 'the app\'s manifest is there';
+const THERE = "the app's manifest is there";
 const FACE = 'the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path';
 test.run('a new-format app with its manifest.json has its manifest there, valid', 0.4, async function () {
   plant('spirit/app/zznewgood/manifest.json', JSON.stringify({ icon: 'z', label: 'Zz New', intrinsic: false }));
@@ -67,9 +58,18 @@ test.run('a new-format app whose element/script.js has no create is red on the f
   return (await verdict('spirit/app/zznewflat/manifest.json', FACE)) === false;
 }, test.limit.quick);
 
+// NO OLD FORMAT (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support"): a folder whose <name>.json
+// says all an old manifest said (identity, mount, shell, node) has no manifest: its <name>.json is read as none, so the rule finds
+// the app's manifest not there.
+test.run('a planted folder of the old format, its <name>.json saying all an old manifest said, has no manifest there', 0.4, async function () {
+  plant('spirit/app/zzold/zzold.json', '{"identity":{"icon":"z","label":"Zz","intrinsic":false},"mount":{},"shell":{"mount":false,"tile":false},"node":{"mount":false}}\n');
+  plant('spirit/app/zzold/element.js', "'use strict';\nmodule.exports = { create: function () { return {}; } };\n");
+  return (await verdict('spirit/app/zzold/zzold.json', THERE)) === false;
+}, test.limit.quick);
+
 // A FILE OF THE APP BRANCH THAT IS NO APP'S (goal/G49.32, cw's find: spirit/app/manager/ was taken for an app): spirit/app/manager/
 // script.js is judged with every app, as the module says, never as an app of its own that has no manifest.
-test.run('a file of spirit/app/manager/, no app\'s folder, is judged with every app, and not as an app with no manifest', 0.4, async function () {
+test.run("a file of spirit/app/manager/, no app's folder, is judged with every app, and not as an app with no manifest", 0.4, async function () {
   plant('spirit/app/manager/script.js', "'use strict';\nmodule.exports = {};\n");
   const asked = await verdict('spirit/app/manager/script.js', 'the file asked about is in a sub-folder of spirit/app/ the tree holds');
   const there = await verdict('spirit/app/manager/script.js', THERE);

@@ -7,7 +7,9 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 ## Requirements
 
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `none`, own `false`.
-- On a planted git tree, asked about a file of an app whose manifest holds identity icon, label and intrinsic, mount, shell and node, *"the app's manifest is valid"* is green; asked about one whose manifest has no label, red.
+- On a planted git tree, a new-format app with its `manifest.json` has its manifest there and valid; its face rule judges
+  `element/script.js`. A folder of the old format, its `<name>.json` saying identity, mount, shell and node, has no manifest there:
+  its `<name>.json` is read as none (goal/G49.38).
 
 ## Its contract, as the old runner's spec said it (moved here, goal/G49.27, step 3: the runners of spirit/testicle/run/ have no part of their own); it holds the rules of singularRules and appAppRules too
 
