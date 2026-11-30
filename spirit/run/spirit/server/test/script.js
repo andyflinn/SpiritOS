@@ -283,11 +283,12 @@ test.run('no member-verb list: no product script names MEMBER_VERBS', 0.4, funct
 // THE PRESENCE MOVES (Andy, G49.25: "move ... spirit.presenceNode to spirit.contact.nodePresence"; "so presence belongs in
 // relay.presence ?", answered yes; "cw, box it like that."): each stands at its new path, nothing at its old one, and no product
 // script requires the old path.
-[['spirit/presence/script.js', 'spirit/relay/presence/script.js'], ['spirit/presenceNode/script.js', 'spirit/contact/nodePresence/script.js']].forEach(function (m) {
-  test.run(m[0] + ' moved to ' + m[1] + ', and nothing requires the old path', 0.4, function () {
-    return (fs.existsSync(path.join(RUN, m[1])) && !fs.existsSync(path.join(RUN, m[0])) && productHits(['-F', "'" + m[0] + "'"]).length === 0) || false;
-  }, test.limit.slow, { why: 'it runs git grep over the product scripts' });
-});
+test.run('spirit/presence/script.js moved to spirit/relay/presence/script.js, and nothing requires the old path', 0.4, function () {
+  return (fs.existsSync(path.join(RUN, 'spirit/relay/presence/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/presence/script.js')) && productHits(['-F', "'spirit/presence/script.js'"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('spirit/presenceNode/script.js moved to spirit/contact/nodePresence/script.js, and nothing requires the old path', 0.4, function () {
+  return (fs.existsSync(path.join(RUN, 'spirit/contact/nodePresence/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/presenceNode/script.js')) && productHits(['-F', "'spirit/presenceNode/script.js'"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
 
 // ══ THE HELPERS IT HANDS OUT (serveCommon's; goal/G49.25, box v16: "spirit.server.serveCommon goes: spirit/server/script.js
 // takes ALL of its jobs") ══
@@ -1030,8 +1031,8 @@ test.run('a GET of /spirit/element/../../../spirit/state/identity.json is answer
 test.run('a POST to /spirit/element/../../../spirit/state/identity.json is answered, and the node still answers', 0.2, function () { return door(41); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
 test.run('a GET of /spirit/../../spirit/state/node.json is answered, and the node still answers', 0.2, function () { return door(42); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
 test.run('a POST to /spirit/../../spirit/state/node.json is answered, and the node still answers', 0.2, function () { return door(43); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /\\..\\..\\relay-state is answered, and the node still answers', 0.2, function () { return door(44); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /\\..\\..\\relay-state is answered, and the node still answers', 0.2, function () { return door(45); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of a path climbing by backslashes to relay-state is answered, and the node still answers', 0.2, function () { return door(44); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to a path climbing by backslashes to relay-state is answered, and the node still answers', 0.2, function () { return door(45); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
 test.run('a GET of /?% is answered, and the node still answers', 0.2, function () { return door(46); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
 test.run('a POST to /?% is answered, and the node still answers', 0.2, function () { return door(47); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
 test.run('a GET of /#x is answered, and the node still answers', 0.2, function () { return door(48); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
@@ -1122,19 +1123,30 @@ test.after(function () {
 // go, puppet sender and all.") ── Gone: spirit/owner/ whole, spirit/ownerPost/, spirit/puppetStream/, spirit/fuckingGarbage/boxes.js;
 // no product script names the puppet sender, its receiver or the command signing (peerOwnerPost, puppetDoor, ownerCommandIn,
 // commandMessage). Stays: who owns a node, puppetMode's puppetIn.
-['spirit/owner', 'spirit/ownerPost', 'spirit/puppetStream'].forEach(function (d) {
-  test.run(d + '/ is gone, and no product script requires a file of it', 0.4, function () {
-    return (!fs.existsSync(path.join(RUN, d)) && productHits(['-F', "'" + d + '/']).length === 0) || false;
-  }, test.limit.slow, { why: 'it runs git grep over the product scripts' });
-});
+test.run('spirit/owner/ is gone, and no product script requires a file of it', 0.4, function () {
+  return (!fs.existsSync(path.join(RUN, 'spirit/owner')) && productHits(['-F', "'spirit/owner/"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('spirit/ownerPost/ is gone, and no product script requires a file of it', 0.4, function () {
+  return (!fs.existsSync(path.join(RUN, 'spirit/ownerPost')) && productHits(['-F', "'spirit/ownerPost/"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('spirit/puppetStream/ is gone, and no product script requires a file of it', 0.4, function () {
+  return (!fs.existsSync(path.join(RUN, 'spirit/puppetStream')) && productHits(['-F', "'spirit/puppetStream/"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/fuckingGarbage/boxes.js is gone, and no product script names it', 0.4, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit', 'fuckingGarbage', 'boxes.js')) && productHits(['-F', 'fuckingGarbage/boxes']).length === 0) || false;
 }, test.limit.slow, { why: 'it runs git grep over the product scripts' });
-['peerOwnerPost', 'puppetDoor', 'ownerCommandIn', 'commandMessage'].forEach(function (n) {
-  test.run('no product script names ' + n, 0.4, function () {
-    return productHits(['-w', n]).length === 0 || false;
-  }, test.limit.slow, { why: 'it runs git grep over the product scripts' });
-});
+test.run('no product script names peerOwnerPost', 0.4, function () {
+  return productHits(['-w', 'peerOwnerPost']).length === 0 || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('no product script names puppetDoor', 0.4, function () {
+  return productHits(['-w', 'puppetDoor']).length === 0 || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('no product script names ownerCommandIn', 0.4, function () {
+  return productHits(['-w', 'ownerCommandIn']).length === 0 || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('no product script names commandMessage', 0.4, function () {
+  return productHits(['-w', 'commandMessage']).length === 0 || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
 // puppetMode went too (Andy: "get rid of spirit.puppetMode, too."); who owns a node stays, read by relayAuth.loadOwner.
 test.run('spirit/puppetMode/ is gone, and no product script requires a file of it', 0.4, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit', 'puppetMode')) && productHits(['-F', "'spirit/puppetMode/"]).length === 0) || false;
@@ -1153,13 +1165,21 @@ test.run('who owns a node stays: relayAuth.loadOwner reads the key owner.json na
 // "spirit/peerRank/script.js --> spirit/relay/peerRank/script.js", "spirit/postQueue/script.js --> spirit/peer/post/queue/script.js",
 // "spirit/peer/api.js --> spirit/peer/script.js", "spirit/peer/data.js --> spirit/peer/client/script.js", "the verbs of course take the
 // names spirit.peer.<verb>", "all callers are adjusted for the updated peer branch."
-[['spirit/peerFile/script.js', 'spirit/peer/file/script.js'], ['spirit/peerRank/script.js', 'spirit/relay/peerRank/script.js'],
-  ['spirit/postQueue/script.js', 'spirit/peer/post/queue/script.js'], ['spirit/peer/api.js', 'spirit/peer/script.js'],
-  ['spirit/peer/data.js', 'spirit/peer/client/script.js']].forEach(function (m) {
-  test.run(m[0] + ' moved to ' + m[1] + ', and no product script requires the old path', 0.4, function () {
-    return (fs.existsSync(path.join(RUN, m[1])) && !fs.existsSync(path.join(RUN, m[0])) && productHits(['-F', "'" + m[0] + "'"]).length === 0) || false;
-  }, test.limit.slow, { why: 'it runs git grep over the product scripts' });
-});
+test.run('spirit/peerFile/script.js moved to spirit/peer/file/script.js, and no product script requires the old path', 0.4, function () {
+  return (fs.existsSync(path.join(RUN, 'spirit/peer/file/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/peerFile/script.js')) && productHits(['-F', "'spirit/peerFile/script.js'"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('spirit/peerRank/script.js moved to spirit/relay/peerRank/script.js, and no product script requires the old path', 0.4, function () {
+  return (fs.existsSync(path.join(RUN, 'spirit/relay/peerRank/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/peerRank/script.js')) && productHits(['-F', "'spirit/peerRank/script.js'"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('spirit/postQueue/script.js moved to spirit/peer/post/queue/script.js, and no product script requires the old path', 0.4, function () {
+  return (fs.existsSync(path.join(RUN, 'spirit/peer/post/queue/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/postQueue/script.js')) && productHits(['-F', "'spirit/postQueue/script.js'"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('spirit/peer/api.js moved to spirit/peer/script.js, and no product script requires the old path', 0.4, function () {
+  return (fs.existsSync(path.join(RUN, 'spirit/peer/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/peer/api.js')) && productHits(['-F', "'spirit/peer/api.js'"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('spirit/peer/data.js moved to spirit/peer/client/script.js, and no product script requires the old path', 0.4, function () {
+  return (fs.existsSync(path.join(RUN, 'spirit/peer/client/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/peer/data.js')) && productHits(['-F', "'spirit/peer/data.js'"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
 test.run('the peer branch hands out its verbs from spirit/peer/script.js: post and acquire', 0.4, function () {
   let b = null; try { b = require(path.join(RUN, 'spirit', 'peer', 'script.js')); } catch (e) { b = null; }
   const v = Object.keys((b && b.verbs) || {});
@@ -1171,13 +1191,21 @@ test.run('no product script calls a peer verb by its old name, peer.post or peer
 
 // ── THE RELAY'S OWN UNDER THE RELAY BRANCH (goal/G49.26, box v10, Q1; Andy: "cw, change the box for that"; "All, go!") ──
 // "Six serve a relay alone and move under it; relayAuth, relayRequest and relayUrl serve nodes too and stay in the trunk."
-[['spirit/relayConfig/script.js', 'spirit/relay/configHelper/script.js'], ['spirit/relayLimits/script.js', 'spirit/relay/limits/script.js'],
-  ['spirit/relayStore/script.js', 'spirit/relay/store/script.js'], ['spirit/relayStatus/script.js', 'spirit/relay/status/script.js'],
-  ['spirit/relayDump/script.js', 'spirit/relay/dump/script.js']].forEach(function (m) {
-  test.run(m[0] + ' moved to ' + m[1] + ', and no product script requires the old path', 0.4, function () {
-    return (fs.existsSync(path.join(RUN, m[1])) && !fs.existsSync(path.join(RUN, m[0])) && productHits(['-F', "'" + m[0] + "'"]).length === 0) || false;
-  }, test.limit.slow, { why: 'it runs git grep over the product scripts' });
-});
+test.run('spirit/relayConfig/script.js moved to spirit/relay/configHelper/script.js, and no product script requires the old path', 0.4, function () {
+  return (fs.existsSync(path.join(RUN, 'spirit/relay/configHelper/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/relayConfig/script.js')) && productHits(['-F', "'spirit/relayConfig/script.js'"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('spirit/relayLimits/script.js moved to spirit/relay/limits/script.js, and no product script requires the old path', 0.4, function () {
+  return (fs.existsSync(path.join(RUN, 'spirit/relay/limits/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/relayLimits/script.js')) && productHits(['-F', "'spirit/relayLimits/script.js'"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('spirit/relayStore/script.js moved to spirit/relay/store/script.js, and no product script requires the old path', 0.4, function () {
+  return (fs.existsSync(path.join(RUN, 'spirit/relay/store/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/relayStore/script.js')) && productHits(['-F', "'spirit/relayStore/script.js'"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('spirit/relayStatus/script.js moved to spirit/relay/status/script.js, and no product script requires the old path', 0.4, function () {
+  return (fs.existsSync(path.join(RUN, 'spirit/relay/status/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/relayStatus/script.js')) && productHits(['-F', "'spirit/relayStatus/script.js'"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('spirit/relayDump/script.js moved to spirit/relay/dump/script.js, and no product script requires the old path', 0.4, function () {
+  return (fs.existsSync(path.join(RUN, 'spirit/relay/dump/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/relayDump/script.js')) && productHits(['-F', "'spirit/relayDump/script.js'"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
 // "spirit/relaySelf/<verb>.json --> spirit/relay/<verb>.json beside the verbs they describe, its AGENTS.md to spirit/relay/AGENTS.md;
 // spirit/relaySelf/ goes": the verbs it described are read from git at the commit the box was written on, never listed here.
 const SELF_FILES = (function () {
@@ -1192,8 +1220,9 @@ test.run('relayAuth, relayRequest and relayUrl stay in the trunk', 0.4, function
 
 // ── SEARCH'S TWO SCRIPTS IN THEIR FOLDERS (goal/G49.26, box v12; Andy: "all, go!") ── "spirit/search/string.js -->
 // spirit/search/string/script.js", "spirit/search/object.js --> spirit/search/object/script.js".
-[['spirit/search/string.js', 'spirit/search/string/script.js'], ['spirit/search/object.js', 'spirit/search/object/script.js']].forEach(function (m) {
-  test.run(m[0] + ' moved to ' + m[1] + ', and no product script requires the old path', 0.4, function () {
-    return (fs.existsSync(path.join(RUN, m[1])) && !fs.existsSync(path.join(RUN, m[0])) && productHits(['-F', "'" + m[0] + "'"]).length === 0) || false;
-  }, test.limit.slow, { why: 'it runs git grep over the product scripts' });
-});
+test.run('spirit/search/string.js moved to spirit/search/string/script.js, and no product script requires the old path', 0.4, function () {
+  return (fs.existsSync(path.join(RUN, 'spirit/search/string/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/search/string.js')) && productHits(['-F', "'spirit/search/string.js'"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('spirit/search/object.js moved to spirit/search/object/script.js, and no product script requires the old path', 0.4, function () {
+  return (fs.existsSync(path.join(RUN, 'spirit/search/object/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/search/object.js')) && productHits(['-F', "'spirit/search/object.js'"]).length === 0) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
