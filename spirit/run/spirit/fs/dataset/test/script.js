@@ -1,4 +1,5 @@
 'use strict';
+require('../../../script.js');
 
 // spirit/run/spirit/fs/dataset/test/script.js
 // The tests of spirit/fs/dataset/script.js (spec: ./script.md; goal/G49.1, step 1, "migration scaffolding only"). The box: "spirit/fs/dataset/script.js is
@@ -32,26 +33,17 @@ test.after(async function () {
 // A caller in a child process of the scratch node: it requires spirit/fs/dataset/script.js and nothing else, and prints, every half second,
 // the rows asked about (null while there is none) and whether the tree is whole.
 // goal/G49.23: the store hands no family out by name; the fs family is named by its branch's path, spirit.fs.
-// AN OLD-SHAPE FOLDER, FOUND IN THE TREE (goal/G49.23: spirit/node, the old example, is gone, box v22 Part 2): the first folder
-// under spirit/ that holds api.js and data.js, and neither script.js nor its own <name>.json; none found, its check is red.
-function oldShapeFolder() {
-  const walk = function (rel) {
-    let names = [];
-    try { names = fs.readdirSync(path.join(RUN, rel), { withFileTypes: true }); } catch (e) { return null; }
-    const has = function (n) { return names.some(function (d) { return d.name === n; }); };
-    const base = rel.slice(rel.lastIndexOf('/') + 1);
-    if (has('api.js') && has('data.js') && !has('script.js') && !has(base + '.json')) return rel;
-    for (const d of names) {
-      if (!d.isDirectory() || d.name === 'test' || d.name === 'state' || d.name === 'node_modules' || d.name[0] === '.') continue;
-      const got = walk(rel + '/' + d.name);
-      if (got) return got;
-    }
-    return null;
-  };
-  return walk('spirit');
+// AN OLD-SHAPE FOLDER, PLANTED (goal/G49.23: spirit/node, the old example, is gone, box v22 Part 2; goal/G49.34: with desk moved, no
+// folder of the tree is of the old shape any more, so one is planted in the scratch node's tree before the caller asks): it holds
+// api.js and data.js, and neither script.js nor its own <name>.json.
+const OLD_SHAPE = 'spirit/zzoldshape';
+function plantOldShape(run) {
+  const d = path.join(run, 'spirit', 'zzoldshape');
+  fs.mkdirSync(d, { recursive: true });
+  fs.writeFileSync(path.join(d, 'api.js'), "'use strict';\nmodule.exports = { verbs: {} };\n");
+  fs.writeFileSync(path.join(d, 'data.js'), "'use strict';\nmodule.exports = {};\n");
 }
-const OLD_SHAPE = oldShapeFolder();
-const ASKED = ['spirit/app/desk', 'spirit/app/icons', 'spirit/app/job', 'spirit/fs', OLD_SHAPE || 'spirit/zznoOldShape', 'spirit/app/desk/server/script.js', 'spirit/zzfsflag', 'spirit/server/script.js', 'spirit/state'];
+const ASKED = ['spirit/app/desk', 'spirit/app/icons', 'spirit/app/job', 'spirit/fs', OLD_SHAPE, 'spirit/app/desk/server/script.js', 'spirit/zzfsflag', 'spirit/server/script.js', 'spirit/state'];
 function caller() {
   const script = [
     "require('./spirit/script.js');",
@@ -81,7 +73,7 @@ test.run('spirit/fs/dataset/script.js exists', 0.2, function () {
   return fs.existsSync(path.join(RUN, 'spirit', 'fs', 'dataset', 'script.js')) || false;
 }, test.limit.quick);
 test.run('a scratch node comes up', 0.2, async function () {
-  W.node = await H.scratchNode({});
+  W.node = await H.scratchNode({ before: plantOldShape });
   return (!!W.node && W.node.up) || false;
 }, test.limit.slow, { why: 'it starts a scratch node' });
 const up = function () { return !!W.node && W.node.up; };
@@ -105,19 +97,18 @@ test.run('spirit/app/desk, holding manifest.json, is a row with app true', 0.4, 
   return (!!r && r.app === true) || false;
 }, test.limit.quick);
 // THE OLD SHAPE AND THE NEW SIDE BY SIDE (goal/G49.15; Andy: "does not the interim cache handle both old and new"): spirit/fs
-// is a branch of the new shape since step 3; a folder of the old shape is found in the tree (oldShapeFolder, above).
+// is a branch of the new shape since step 3; a folder of the old shape is planted in the scratch tree (plantOldShape, above).
 test.run('spirit/fs, holding script.js and client/script.js and no manifest, is a row with branch true, api false and app false', 0.4, function () {
   const r = row('spirit/fs');
   return (!!r && r.branch === true && r.api === false && r.app === false) || false;
 }, test.limit.quick);
 test.run('a folder holding api.js and data.js, no script.js and no manifest, is a row with api true, branch false and app false', 0.4, function () {
-  if (!OLD_SHAPE) return false;
   const r = row(OLD_SHAPE);
   return (!!r && r.api === true && r.branch === false && r.app === false) || false;
 }, test.limit.quick);
-// Q1 (Andy: "yes. testicle already checks validity of an app.json"): a folder is app:true by its <name>.json alone; job has
-// job.json and no job.js.
-test.run('spirit/app/job, holding job.json and no job.js, is a row with app true', 0.4, function () {
+// Q1 (Andy: "yes. testicle already checks validity of an app.json"): a folder is app:true by its manifest; job holds manifest.json
+// since goal/G49.32 (it held job.json before), and no job.js.
+test.run('spirit/app/job, holding manifest.json and no job.js, is a row with app true', 0.4, function () {
   const r = row('spirit/app/job');
   return (!!r && r.app === true) || false;
 }, test.limit.quick);
