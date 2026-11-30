@@ -1,4 +1,6 @@
 'use strict';
+// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
+const LOADER = require('../../../../../script.js');
 
 // spirit/run/spirit/element/search/grant/grantsPanel/test/script.js
 // The tests of spirit/element/search/grant/grantsPanel/script.js, and of no other module (spec: ./script.md; goal/G41.16). The browser file
@@ -8,11 +10,10 @@
 // boody well know how to configure the damn grantsPanel element"); here a grants table shaped as the agent's is, so
 // nothing of the node's auth grants can be the panel's own. The node's bundles and api tree are stubs. It asks its verbs
 // through the spirit object (goal/G43.24; Andy: "every fucking element gets the interfaces it needs"), so no api.verb is
-// handed: the families stand as spirit.js binds them, each verb a function answering its body or throwing its refusal,
-// and every family's FS verbs under FS; the auth family on spirit.readyPromise, a server's family through
-// spirit.requireScript of its api.js path. Then the table it offers by name, grantsPanel.nodeGrants (moved here from the
-// Grants app), over the real grant branch's client, which its script requires (goal/G49.21: the auth tables are the branches
-// spirit.grant, spirit.bundle and spirit.branch).
+// handed: the branches stand as spirit.js binds them, each verb a function answering its body or throwing its refusal; the
+// node's own branches by their script paths, a server's through spirit.requireScript of its path. Then the table it offers by
+// name, grantsPanel.nodeGrants (moved here from the Grants app), over the real grant branch's client, which its script requires
+// (goal/G49.21; goal/G49.39: a bundle's entries are the spirit.bundle.entry branch's, by owner, label and path, no number).
 // This is the one test file of its script (spirit/test/TEST_SYSTEM.md): the authSource and noWarning parts, once files of
 // their own, are sections at its end, run after the checks above and counted with them. One test.run per test (goal/G47.2).
 
@@ -20,8 +21,6 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 // What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/element/search/grant/grantsPanel/script.js';
@@ -98,9 +97,9 @@ function config(w) {
   };
 }
 
-// A family as spirit.js binds it (spirit/script.js, bind): each verb a function of its args, answering the body on a 2xx or
-// throwing { status, body }. No FS set rides on a family (goal/G43.20).
-function family(w, name, verbs) {
+// A branch as spirit.js binds it (spirit/script.js, bind): each verb a function of its args, answering the body on a 2xx or
+// throwing { status, body }. No FS set rides on a branch (goal/G43.20).
+function bound(w, name, verbs) {
   const f = {};
   const call = function (verb, fn) { return function (args) {
     w.calls.push({ name: name + '.' + verb, args: args });
@@ -112,12 +111,13 @@ function family(w, name, verbs) {
 }
 
 function world() {
-  const w = { required: [], calls: [], bundles: [], ids: [], families: [], grantLists: [], grantAnswer: null, branchesOf: {}, treeAsked: 0, tree: null, busy: [], arming: [], grantRows: [], rowForms: [], grantWatchers: [], warnings: {}, confirms: [], confirmAnswer: true, ran: {} };
+  const w = { required: [], calls: [], bundles: [], ids: [], pickers: [], grantLists: [], grantAnswer: null, entriesOf: {}, treeAsked: 0, tree: null, busy: [], arming: [], grantRows: [], rowForms: [], grantWatchers: [], warnings: {}, confirms: [], confirmAnswer: true, ran: {} };
   const E = nestSearch({
     // The shell's element shape (goal/G41.19): create(container, options) appends the control and answers it.
     'search.bundle': { create: function (c, opts) { const b = node('bundle'); b.container = c; b.opts = opts; b.value = ''; b.row = null; w.bundles.push(b); c.appendChild(b); return b; } },
     'search.contact': { create: function (c, opts) { const x = node('contact'); x.container = c; x.opts = opts || {}; x.value = ''; x.row = null; w.ids.push(x); c.appendChild(x); return x; } },
-    'search.api': { create: function (c, opts) { const f = node('family'); f.container = c; f.opts = opts; f.family = ''; f.verb = ''; f.value = ''; w.families.push(f); c.appendChild(f); return f; } },
+    // The branch picker (goal/G49.39, box v12), tested in its own folder: its branch, its verb and its value by spirit path.
+    'search.branch': { create: function (c, opts) { const f = node('picker'); f.container = c; f.opts = opts; f.branch = ''; f.verb = ''; f.value = ''; w.pickers.push(f); c.appendChild(f); return f; } },
     // The busyButton (goal/G41.23), tested in its own folder: a stand-in that keeps the button and the request it is
     // handed, and runs the request on a press, keeping what it answers.
     busyButton: { attach: function (button, opts) {
@@ -150,26 +150,28 @@ function world() {
     } },
     'search.grant': { create: function (host, opts) { const l = { host: host, opts: opts || {}, redrawn: 0, list: { redraw: function () { l.redrawn += 1; } } }; w.grantLists.push(l); return l; } },
   });
-  // The node's own auth tables (goal/G49.21: the branches spirit.branch and spirit.grant, once the auth family's): the branch
-  // table, its bundles' branches, the one dictionary both kinds of grant are made from; and the grant table, the node's grants
-  // table, nodeGrants' (below).
-  const branchTable = family(w, 'spirit.branch', {
-    search: function (args) { return { status: 200, body: { items: (w.branchesOf[args && args.bundle] || []).map(function (b, i) { return { key: String(i + 1), label: JSON.stringify(Object.assign({ id: i + 1, bundle: args.bundle }, b)) }; }), more: false } }; },
+  // The node's own tables (goal/G49.21, G49.39): the entry branch, a bundle's entries by owner, label and path, the one dictionary
+  // both kinds of grant are made from; and the grant table, the node's grants table, nodeGrants' (below).
+  const entryTable = bound(w, 'spirit.bundle.entry', {
+    search: function (args) {
+      const k = String((args && args.owner) || '') + '\n' + String((args && args.label) || '');
+      return { status: 200, body: { items: (w.entriesOf[k] || []).map(function (p) { return { key: k + '\n' + p, label: JSON.stringify({ owner: args.owner, label: args.label, path: p }) }; }), more: false } };
+    },
   });
-  const grantTable = family(w, 'spirit.grant', {
+  const grantTable = bound(w, 'spirit.grant', {
     // spirit.grant.search answers whose grant it is as name (spirit/grant/auth/script.js search), the stream as label.
     search: function () { return { status: 200, body: { ok: true, items: [{ key: 'K1\nfs.search', label: JSON.stringify({ name: 'Bob', key: 'K1', path: 'fs.search' }) }, { key: 'K2\njobs.list', label: 'not json' }], more: true } }; },
     add: function (args) { return args.path === 'fs.search' ? { status: 409, body: { ok: false, code: 'already-granted', error: 'already granted' } } : { status: 200, body: { ok: true } }; },
     delete: function () { return { status: 200, body: { ok: true } }; },
   });
-  // The node's own families on spirit.readyPromise; a server's family (jobs here) bound through spirit.requireScript of spirit/app/<name>/api.js.
-  const families = { fs: family(w, 'fs', { search: function () { return { status: 200, body: {} }; } }) };
-  const servers = { jobs: family(w, 'jobs', { list: function () { return { status: 200, body: {} }; } }) };
+  // The node's own branches by their script paths; a server's (jobs here) bound through spirit.requireScript of its path.
+  const branches = { fs: bound(w, 'fs', { search: function () { return { status: 200, body: {} }; } }) };
+  const servers = { jobs: bound(w, 'jobs', { list: function () { return { status: 200, body: {} }; } }) };
   // ITS PARTS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ... never by
   // writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a function... or
   // fail/throw"): each element the panel draws with is the stand-in its path answers.
   const FILES = { 'spirit/element/search/bundle/script.js': function () { return E.search.bundle; }, 'spirit/element/search/contact/script.js': function () { return E.search.contact; },
-    'spirit/element/search/api/script.js': function () { return E.search.api; }, 'spirit/element/search/grant/script.js': function () { return E.search.grant; },
+    'spirit/element/search/branch/script.js': function () { return E.search.branch; }, 'spirit/element/search/grant/script.js': function () { return E.search.grant; },
     'spirit/element/busyButton/script.js': function () { return E.busyButton; }, 'spirit/element/rowForm/script.js': function () { return E.rowForm; },
     'spirit/element/armingButton/script.js': function () { return E.armingButton; } };
   // goal/G49.21: a branch of the new shape, spirit/<x>/script.js, has its client at spirit/<x>/client/script.js.
@@ -181,19 +183,20 @@ function world() {
     if (companion && !w.ran[companion] && fs.existsSync(path.join(RUN, companion))) { w.ran[companion] = true; pageRequire(companion); }
   };
   // goal/G49.23, box v22 Part 1: a branch carries what its client put out, its reads, as the loader's branch does, read at each use.
-  [['spirit.grant', 'grant'], ['spirit.branch', 'branch']].forEach(function (b) { Object.defineProperty(b[0] === 'spirit.grant' ? grantTable : branchTable, 'client', { get: function () { return (win.spirit[b[1]] || {}).client; } }); });
+  Object.defineProperty(grantTable, 'client', { get: function () { return (win.spirit.grant || {}).client; } });
+  Object.defineProperty(entryTable, 'client', { get: function () { return ((win.spirit.bundle || {}).entry || {}).client; } });
   const appApi = function (name) { return 'spirit/app/' + String(name || '') + '/api.js'; };
   const win = {
-    // The page knows its node: spirit.client files nothing before it does (goal/G41.28, Q10).
-    spirit: { nodeFacts: { key: 'KEY+GRANTS/PANEL==' },
+    // No node level in the store (goal/G49.39, box v12): a branch's rows stand on its client at its place.
+    spirit: {
       requireScript: function (p) {
         w.required.push(String(p));
         const server = Object.keys(servers).filter(function (k) { return appApi(k) === p; })[0];
         if (server) return Promise.resolve(servers[server]);
-        // The node's own branches by their script paths (goal/G49.6: never by a name): grant, branch (goal/G49.21), and fs.
-        if (p === 'spirit/fs/script.js') return Promise.resolve(families.fs);
+        // The node's own branches by their script paths (goal/G49.6: never by a name): grant, the bundle entries, and fs.
+        if (p === 'spirit/fs/script.js') return Promise.resolve(branches.fs);
         if (p === 'spirit/grant/script.js') { companionOf(p); return Promise.resolve(grantTable); }
-        if (p === 'spirit/branch/script.js') { companionOf(p); return Promise.resolve(branchTable); }
+        if (p === 'spirit/bundle/entry/script.js') { companionOf(p); return Promise.resolve(entryTable); }
         // A branch's api.js: its real companion data.js run once on this window over the real data set, as the real api.js
         // requires it (goal/G47.1), so the server jobs the test hands spirit.client reach the panel as the page's would, and
         // the grant table's grants reach nodeGrants.
@@ -222,7 +225,6 @@ function world() {
   vm.createContext(win);
   win.spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex.js');
   win.spirit.requireScript('spirit/client/script.js');
-  win.spirit.client.homeNode(win.spirit.nodeFacts.key);
   if (SRC) pageRequire(SUBJECT);
   w.win = win;
   return w;
@@ -232,7 +234,7 @@ function world() {
 function nestSearch(o) { Object.keys(o).forEach(function (k) { if (k !== 'search' && k.indexOf('search.') !== 0) return; var v = o[k]; delete o[k]; var ks = k.split('.'); var at = o; ks.slice(0, -1).forEach(function (p) { at = at[p] = at[p] || {}; }); var last = ks[ks.length - 1]; at[last] = Object.assign(at[last] || {}, v); }); return o; }
 
 // What the world and the tests make, for the tests after them.
-let w, E, GP, code, unset, box, cfg, rf, inSpan, filterId, filterApi, formId, gl, sels, D, dep, grantBtn, press, at0, gb, gbusy, gReq, gSettled, g, A, found;
+let w, E, GP, code, unset, box, cfg, rf, inSpan, filterId, filterPicker, formId, gl, sels, D, dep, grantBtn, press, at0, gb, gbusy, gReq, gSettled, g, A, found;
 const pass = function (r) { return sels.every(function (f) { return typeof f.test !== 'function' || f.test(r) > 0; }); };
 const NIGHT = { job_id: 'J1', path: 'fs.search', job: 'Night' };
 const DAY = { job_id: 'J2', path: 'gone.verb', job: 'Day' };
@@ -259,9 +261,10 @@ test.run('it requires spirit/element/search/bundle/script.js', 0.2, function () 
   if (!w) return false;
   return w.required.indexOf('spirit/element/search/bundle/script.js') !== -1 ? true : false;
 }, test.limit.quick);
-test.run('it requires spirit/element/search/api/script.js', 0.2, function () {
+// goal/G49.39, box v12: the branch picker takes the api picker's place in grants.
+test.run('it requires the branch picker, spirit/element/search/branch/script.js', 0.2, function () {
   if (!w) return false;
-  return w.required.indexOf('spirit/element/search/api/script.js') !== -1 ? true : false;
+  return w.required.indexOf('spirit/element/search/branch/script.js') !== -1 ? true : false;
 }, test.limit.quick);
 test.run('it requires spirit/element/search/grant/script.js', 0.2, function () {
   if (!w) return false;
@@ -271,8 +274,8 @@ test.run('it requires no data script', 0.2, function () {
   if (!w) return false;
   return !w.required.some(function (p) { return /data\.js$/.test(p); }) ? true : false;
 }, test.limit.quick);
-// The grants table and the ID table are its caller's; the node's bundles (spirit.bundle, spirit.branch) are the one
-// dictionary both kinds of grant are made from, so a bundle's branches are the panel's to read.
+// The grants table and the ID table are its caller's; the node's bundles and their entries (spirit.bundle, spirit.bundle.entry)
+// are the one dictionary both kinds of grant are made from, so a bundle's entries are the panel's to read.
 // The panel itself, create(): the node's grants table beside it (nodeGrants, below) is one its caller picks by name.
 // goal/G43.32: create() runs up to where the script places itself, as it ran up to E.grantsPanel = before.
 test.run('the panel names no grants or ID table: no grant table verb, not nodeGrants, no agent verb, no loopback location, no branch', 0.2, function () {
@@ -289,10 +292,11 @@ test.run('it asks its verbs through the spirit object, with no api.verb and no a
   return !/\.verb\s*\(|\bapi\.(verb|escapeHtml)\b/.test(code) ? true : false;
 }, test.limit.quick);
 // Since goal/G47.4 (no deprecated) it follows no server jobs, so the job branch's interface is not its to load (cw).
-// goal/G49.21: the auth branch's interface is now the grant branch's and the branch branch's.
-test.run('it requires the grant branch\'s interface, spirit/grant/script.js, and the branch branch\'s, spirit/branch/script.js, with its parts, and not the job branch\'s', 0.2, function () {
+// goal/G49.21, G49.39: the grant branch's interface and the entry branch's, whose entries a bundle's paths are; no spirit.branch.
+test.run("it requires the grant branch's interface, spirit/grant/script.js, and the entry branch's, spirit/bundle/entry/script.js, and not the job branch's or spirit/branch/script.js", 0.2, function () {
   if (!w) return false;
-  return w.required.indexOf('spirit/grant/script.js') !== -1 && w.required.indexOf('spirit/branch/script.js') !== -1 && w.required.indexOf('spirit/job/script.js') === -1 ? true : false;
+  return (w.required.indexOf('spirit/grant/script.js') !== -1 && w.required.indexOf('spirit/bundle/entry/script.js') !== -1 &&
+    w.required.indexOf('spirit/job/script.js') === -1 && w.required.indexOf('spirit/branch/script.js') === -1) || false;
 }, test.limit.quick);
 test.run('it registers spirit.element.search.grant.grantsPanel.create', 0.2, function () {
   if (!w) return false;
@@ -315,7 +319,7 @@ test.run('made without its ID table or its grants table, it throws nothing', 0.2
 }, test.limit.quick);
 test.run('it says, in one note, "not configured: " and the table it lacks, and draws nothing else', 0.2, function () {
   if (!unset) return false;
-  return unset.every(function (u) { return u.fits; }) && w.grantLists.length === 0 && w.bundles.length === 0 && w.ids.length === 0 && w.families.length === 0 ? true
+  return unset.every(function (u) { return u.fits; }) && w.grantLists.length === 0 && w.bundles.length === 0 && w.ids.length === 0 && w.pickers.length === 0 ? true
     : false;
 }, test.limit.quick);
 test.run('the unconfigured panel\'s destroy empties the host', 0.2, function () {
@@ -343,14 +347,14 @@ test.run('it makes one bundle selector, three ID selectors (form, filter, delete
   const inAForm = function (el) { return w.rowForms.some(function (f) { return f.span.kids.some(function (k) { return k === el || k === el.container || (k.kids || []).indexOf(el) !== -1; }); }); };
   // The filter's ID selector says every ID when none is chosen; the form's has no such choice.
   filterId = w.ids.filter(function (c) { return !!c.opts.all && !inAForm(c); })[0];
-  filterApi = w.families.filter(function (f) { return !inAForm(f); })[0];
+  filterPicker = w.pickers.filter(function (f) { return !inAForm(f); })[0];
   formId = w.ids.filter(function (c) { return c !== filterId && inSpan(c) !== -1; })[0];
-  // Since goal/G47.4 the delete row holds an ID selector and an api selector of its own.
-  return w.bundles.length === 1 && w.ids.length === 3 && w.families.length === 2 ? true : false;
+  // Since goal/G47.4 the delete row holds an ID selector and a branch picker of its own (goal/G49.39).
+  return w.bundles.length === 1 && w.ids.length === 3 && w.pickers.length === 2 ? true : false;
 }, test.limit.quick);
 test.run('each selector is made with a container of its own, by its create with that container and options', 0.2, function () {
   if (!box) return false;
-  const parts = w.bundles.concat(w.ids, w.families);
+  const parts = w.bundles.concat(w.ids, w.pickers);
   return parts.every(function (x) { return x.container && x.container.kids.indexOf(x) !== -1; }) ? true : false;
 }, test.limit.quick);
 test.run('both ID selectors search the ID table it was handed: its location, key and label fields', 0.2, function () {
@@ -383,12 +387,12 @@ test.run('the rowForm\'s button is the Grant, the grant its press', 0.2, functio
 // its selectors go into the search's 🪣 row: no filter line of its own (goal/G41.26)
 // Andy, on G41.26: "any searchSelector in our system must go into the probabilitySearch's selectorRow, so that the
 // user-can see, which elements belong to the search.", and "do it for all probabilitySearch object in the new
-// face-shell. go." The shape (cw, under that go): the grant panel hands its ID and family selectors to the 🪣 row, its
+// face-shell. go." The shape (cw, under that go): the grant panel hands its ID selector and branch picker to the 🪣 row, its
 // own filter line goes, and its deprecated becomes a plain 🗜 toggle.
 test.run('it draws no filter line of its own, and no deprecated button', 0.2, function () {
   if (!box) return false;
   const html = box.innerHTML;
-  return filterId && filterApi && !/data-grants="filters"/.test(html) && !/data-grants="deprecated"/.test(html) ? true : false;
+  return filterId && filterPicker && !/data-grants="filters"/.test(html) && !/data-grants="deprecated"/.test(html) ? true : false;
 }, test.limit.quick);
 // the list: the grant list, of the same grants table, the one box that fills (rule/16)
 test.run('one grant list, handed the grants table it was given, in a fill box', 0.2, function () {
@@ -410,7 +414,7 @@ test.run('nothing above the list fills: the heading, the form and the filters ta
 }, test.limit.quick);
 test.run('it hands the grant list its selectors: the ID filter, then the branch selector, each named with its test', 0.2, function () {
   if (!gl) return false;
-  return sels.length === 2 && sels[0].element === filterId && sels[1].element === filterApi && sels.every(function (x) { return typeof x.test === 'function' && !!x.name; }) ? true
+  return sels.length === 2 && sels[0].element === filterId && sels[1].element === filterPicker && sels.every(function (x) { return typeof x.test === 'function' && !!x.name; }) ? true
     : false;
 }, test.limit.quick);
 
@@ -429,18 +433,18 @@ test.run('the ID filter narrows to that ID\'s grants, read from the table\'s key
 }, test.limit.quick);
 test.run('the branch filter narrows to that branch\'s paths', 0.2, function () {
   if (!gl) return false;
-  const fam = filterApi;
-  if (!fam) return false;
-  fam.family = 'gone'; fam.value = 'gone'; fam.fire('change', { target: fam });
+  const pk = filterPicker;
+  if (!pk) return false;
+  pk.branch = 'gone'; pk.value = 'gone'; pk.fire('change', { target: pk });
   return !pass(NIGHT) && pass(DAY) ? true : false;
 }, test.limit.quick);
 test.run('a verb chosen narrows to that verb', 0.2, function () {
   if (!gl) return false;
-  const fam = filterApi;
-  if (!fam) return false;
-  fam.family = 'fs'; fam.verb = 'search'; fam.value = 'fs.search'; fam.fire('change', { target: fam });
+  const pk = filterPicker;
+  if (!pk) return false;
+  pk.branch = 'fs'; pk.verb = 'search'; pk.value = 'fs.search'; pk.fire('change', { target: pk });
   const r = pass(NIGHT) && !pass({ job_id: 'J1', path: 'fs.loadFile', job: 'Night' }) ? true : false;
-  fam.family = ''; fam.verb = ''; fam.value = ''; fam.fire('change', { target: fam });
+  pk.branch = ''; pk.verb = ''; pk.value = ''; pk.fire('change', { target: pk });
   return r;
 }, test.limit.quick);
 
@@ -472,18 +476,17 @@ test.run('grantsPanel.js names no deprecated', 0.2, function () {
   return !/deprecated/i.test(code || '') ? true : false;
 }, test.limit.quick);
 
-// the grants app, goal/G47.4 (box): "the dropdown filters are include ID (contact), branch (not fucking family) and verb (if a
+// the grants app, goal/G47.4 (box): "the dropdown filters are include ID (contact), branch and verb (if a
 // branch is selected)", "for any dropdown the default is (unselected==ALL)", "the search therefore must find any user that
 // has grants for any branch/verb combination", "every row still has a revoke button.", "sticky, at the bottom, a rowForm:
 // ❌ \"Delete all Grants you see\" [Delete-armingButton]". Andy, on its chat: "the more i modify the search, the more records
 // will be cached i'll be able to zero in on things i can delete.. if i delete the first few of your grants invisible ones
 // will become visible, right now i cant even fucking find ANYTHING." The verb half showing only once a branch is chosen is
-// the api selector's, tested in its own folder.
-test.run('its branch filter says every branch when none is chosen, and never branch', 0.2, function () {
-  const fam = filterApi;
-  if (!fam) return false;
-  const words = Object.keys(fam.opts || {}).map(function (k) { return fam.opts[k]; }).filter(function (v) { return typeof v === 'string'; });
-  return /\bevery branch\b/i.test(String(fam.opts.all || '')) && !words.some(function (v) { return /family/i.test(v); }) ? true : false;
+// the branch picker's, tested in its own folder.
+test.run('its branch filter says every branch when none is chosen, in its placeholder and its first row', 0.2, function () {
+  const pk = filterPicker;
+  if (!pk) return false;
+  return /\bevery branch\b/i.test(String(pk.opts.all || '')) && /\bevery branch\b/i.test(String(pk.opts.placeholder || '')) ? true : false;
 }, test.limit.quick);
 // The search must find any user (box): a filter chosen asks the grants table's search again, so what comes is cached and
 // the exact filter picks from it.
@@ -499,24 +502,24 @@ test.run('choosing an ID asks the grants table\'s search again, with that ID in 
   return searched.some(function (c) { return String(c.args).indexOf('J7') !== -1; }) ? true : false;
 }, test.limit.quick);
 test.run('choosing a branch asks the grants table\'s search again, with that branch in its text', 0.2, async function () {
-  const fam = filterApi;
-  if (!fam) return false;
+  const pk = filterPicker;
+  if (!pk) return false;
   const at = w.calls.length;
-  fam.family = 'desk'; fam.verb = ''; fam.value = 'desk'; fam.fire('change', { target: fam });
+  pk.branch = 'desk'; pk.verb = ''; pk.value = 'desk'; pk.fire('change', { target: pk });
   await settle();
   const s = w.calls.slice(at).filter(function (c) { return c.name === 'grants.search'; });
-  fam.family = ''; fam.value = ''; fam.fire('change', { target: fam });
+  pk.branch = ''; pk.value = ''; pk.fire('change', { target: pk });
   await settle();
   return s.some(function (c) { return String(c.args).indexOf('desk') !== -1; }) ? true : false;
 }, test.limit.quick);
 test.run('choosing a verb asks the grants table\'s search again, with its branch and that verb in its text', 0.2, async function () {
-  const fam = filterApi;
-  if (!fam) return false;
+  const pk = filterPicker;
+  if (!pk) return false;
   const at = w.calls.length;
-  fam.family = 'desk'; fam.verb = 'chat'; fam.value = 'desk.chat'; fam.fire('change', { target: fam });
+  pk.branch = 'desk'; pk.verb = 'chat'; pk.value = 'desk.chat'; pk.fire('change', { target: pk });
   await settle();
   const s = w.calls.slice(at).filter(function (c) { return c.name === 'grants.search'; });
-  fam.family = ''; fam.verb = ''; fam.value = ''; fam.fire('change', { target: fam });
+  pk.branch = ''; pk.verb = ''; pk.value = ''; pk.fire('change', { target: pk });
   await settle();
   return s.some(function (c) { const t = String(c.args); return t.indexOf('desk') !== -1 && t.indexOf('chat') !== -1; }) ? true : false;
 }, test.limit.quick);
@@ -526,10 +529,10 @@ test.run('choosing a verb asks the grants table\'s search again, with its branch
 // grant of that contact is revoked", "a contact and a branch selected: every grant of that branch is revoked for that
 // contact", "all three selected: only the one grant row for that contact, branch and verb.", "No new verb: the node revokes
 // one exact grant, so the panel searches the chosen contact, branch and verb, revokes each match, and asks again until none
-// is left." The branch and verb dropdowns are the api selector's two halves (its verb half shows once a branch is chosen).
+// is left." The branch and verb dropdowns are the branch picker's two halves (goal/G49.39; its verb half shows once a branch is chosen).
 // Here the grants table answers at most two rows at a time, saying more, and a revoked grant is gone from it, so one
 // search alone cannot find every grant of a contact.
-let del, delArm, delAt, delId, delApi;
+let del, delArm, delAt, delId, delPicker;
 const ROWS = [{ job_id: 'J1', path: 'fs.search', job: 'Night' }, { job_id: 'J1', path: 'jobs.list', job: 'Night' },
   { job_id: 'J2', path: 'fs.loadFile', job: 'Day' }, { job_id: 'J1', path: 'fs.loadFile', job: 'Night' }, { job_id: 'J1', path: 'gone.verb', job: 'Night' }];
 const revoked = function () { return w.calls.slice(delAt).filter(function (c) { return c.name === 'grants.revoke'; }).map(function (c) { return c.args.id + ' ' + c.args.path; }).sort(); };
@@ -539,14 +542,14 @@ const deleteWith = async function (id, branch, verb) {
   w.grantRows = ROWS.map(function (r) { return Object.assign({}, r); });
   w.searchCap = 2;
   delId.value = id; delId.row = id ? { key: id, name: id } : null; delId.fire('change', { target: delId });
-  delApi.family = branch; delApi.verb = verb; delApi.value = branch ? (verb ? branch + '.' + verb : branch) : ''; delApi.fire('change', { target: delApi });
+  delPicker.branch = branch; delPicker.verb = verb; delPicker.value = branch ? (verb ? branch + '.' + verb : branch) : ''; delPicker.fire('change', { target: delPicker });
   await settle();
   delAt = w.calls.length;
   del.button.fire('click', { target: del.button }); del.button.fire('click', { target: del.button });
   for (let i = 0; i < 5; i++) await settle();
   const r = revoked();
   w.grantRows = []; w.searchCap = 0;
-  delId.value = ''; delId.row = null; delApi.family = ''; delApi.verb = ''; delApi.value = '';
+  delId.value = ''; delId.row = null; delPicker.branch = ''; delPicker.verb = ''; delPicker.value = '';
   return r;
 };
 test.run('it makes a second rowForm, its icon ❌', 0.2, function () {
@@ -554,12 +557,12 @@ test.run('it makes a second rowForm, its icon ❌', 0.2, function () {
   del = w.rowForms.filter(function (f) { return f.opts.icon === '❌'; })[0];
   return !!del ? true : false;
 }, test.limit.quick);
-test.run('its span holds an ID selector of the ID table it was handed, then an api selector, its branch and verb dropdowns', 0.2, function () {
+test.run('its span holds an ID selector of the ID table it was handed, then a branch picker, its branch and verb dropdowns', 0.2, function () {
   if (!del) return false;
   delId = w.ids.filter(inDel)[0];
-  delApi = w.families.filter(inDel)[0];
+  delPicker = w.pickers.filter(inDel)[0];
   const at = function (el) { return del.span.kids.findIndex(function (k) { return k === el || k === el.container || (k.kids || []).indexOf(el) !== -1; }); };
-  return !!delId && !!delApi && delId.opts.table === cfg.ids.table && at(delId) < at(delApi) && del.span.kids.length === 2 ? true : false;
+  return !!delId && !!delPicker && delId.opts.table === cfg.ids.table && at(delId) < at(delPicker) && del.span.kids.length === 2 ? true : false;
 }, test.limit.quick);
 test.run('its button says Delete', 0.2, function () {
   if (!del) return false;
@@ -595,22 +598,22 @@ test.run('the first press arms it and revokes nothing', 0.2, async function () {
   return r ? true : false;
 }, test.limit.quick);
 test.run('only a contact chosen, the second press revokes every grant of that contact, past the first answer, and no other', 0.2, async function () {
-  if (!delArm || !delId || !delApi) return false;
+  if (!delArm || !delId || !delPicker) return false;
   const r = await deleteWith('J1', '', '');
   return JSON.stringify(r) === JSON.stringify(['J1 fs.loadFile', 'J1 fs.search', 'J1 gone.verb', 'J1 jobs.list']) ? true : false;
 }, test.limit.quick);
 test.run('a contact and a branch chosen, it revokes every grant of that branch for that contact, and no other', 0.2, async function () {
-  if (!delArm || !delId || !delApi) return false;
+  if (!delArm || !delId || !delPicker) return false;
   const r = await deleteWith('J1', 'fs', '');
   return JSON.stringify(r) === JSON.stringify(['J1 fs.loadFile', 'J1 fs.search']) ? true : false;
 }, test.limit.quick);
 test.run('all three chosen, it revokes only that one grant', 0.2, async function () {
-  if (!delArm || !delId || !delApi) return false;
+  if (!delArm || !delId || !delPicker) return false;
   const r = await deleteWith('J1', 'fs', 'search');
   return JSON.stringify(r) === JSON.stringify(['J1 fs.search']) ? true : false;
 }, test.limit.quick);
 test.run('it acts on what is chosen in it, not on what the list\'s filters choose', 0.2, async function () {
-  if (!delArm || !delId || !delApi || !filterId) return false;
+  if (!delArm || !delId || !delPicker || !filterId) return false;
   filterId.value = 'J2'; filterId.fire('change', { target: filterId });
   await settle();
   const r = await deleteWith('J1', 'fs', 'search');
@@ -629,20 +632,20 @@ test.run('with no bundle or no ID chosen, Grant asks nothing', 0.2, async functi
   press(); await settle();
   return !w.calls.slice(at0).some(function (c) { return c.name === 'grants.grant'; }) ? true : false;
 }, test.limit.quick);
-test.run('Grant reads the chosen bundle\'s branches by asking spirit.branch.search for that bundle', 0.2, async function () {
+// goal/G49.39, box v12: a bundle is known by its owner and label, an entry by its bundle and one path; no number.
+test.run("Grant reads the chosen bundle's entries by asking spirit.bundle.entry.search for that bundle's owner and label, no number", 0.2, async function () {
   if (!press) return false;
   if (!formId || !w.bundles[0]) return false;
-  w.bundles[0].value = 7; w.bundles[0].row = { id: 7, label: 'Reader' };
-  w.branchesOf[7] = [{ family: 'jobs', verb: 'list' }, { family: 'fs', verb: 'search' }, { family: 'desk', verb: '' }];
+  w.bundles[0].value = 'node\nReader'; w.bundles[0].row = { owner: 'node', label: 'Reader' };
+  w.entriesOf['node\nReader'] = ['jobs.list', 'fs.search', 'desk'];
   formId.value = 'J3'; formId.row = { key: 'J3', name: 'Cat' };
   w.grantAnswer = function (id, p) { return p === 'fs.search' ? { ok: false, code: 'already-granted', error: 'already granted' } : { ok: true }; };
   at0 = w.calls.length;
   press(); await settle();
-  // goal/G49.21: the op is the verb, spirit.branch.search.
-  const read = w.calls.slice(at0).filter(function (c) { return c.name === 'spirit.branch.search'; })[0];
-  return read && read.args.bundle === 7 ? true : false;
+  const read = w.calls.slice(at0).filter(function (c) { return c.name === 'spirit.bundle.entry.search'; })[0];
+  return (!!read && read.args.owner === 'node' && read.args.label === 'Reader' && !Object.keys(read.args).some(function (k) { return typeof read.args[k] === 'number'; })) || false;
 }, test.limit.quick);
-test.run('Grant grants each branch through the grants table it was handed, by id and path: branch.verb, or the branch alone for (ALL)', 0.2, function () {
+test.run("Grant grants each entry through the grants table it was handed, by id and the entry's path as it is", 0.2, function () {
   if (!press) return false;
   const grants = w.calls.slice(at0).filter(function (c) { return c.name === 'grants.grant'; });
   return grants.length === 3 && grants.every(function (c) { return c.args.id === 'J3'; }) && JSON.stringify(grants.map(function (c) { return c.args.path; }).sort()) === '["desk","fs.search","jobs.list"]' ? true
@@ -716,7 +719,7 @@ test.run('the grant goes out at once', 0.2, function () {
   if (conf0 === undefined) return false;
   const r = w.calls.slice(at0).some(function (c) { return c.name === 'grants.grant'; }) ? true : false;
   w.warnings = {};
-  if (w.bundles[0]) { w.bundles[0].value = 7; w.bundles[0].row = { id: 7, label: 'Reader' }; }
+  if (w.bundles[0]) { w.bundles[0].value = 'node\nReader'; w.bundles[0].row = { owner: 'node', label: 'Reader' }; }
   return r;
 }, test.limit.quick);
 test.run('grantsPanel.js holds no warning reading and no confirm', 0.2, function () {

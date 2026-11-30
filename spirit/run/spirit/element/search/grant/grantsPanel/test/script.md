@@ -18,9 +18,9 @@ boody well know how to configure the damn grantsPanel element"*.
   `watch(fn(id + newline + path, row))`, its cache manager's, answering its release (goal/G41.28);
 
 **What it needs, it gets itself** (goal/G43.24; Andy: *"every fucking element gets the interfaces it needs"*): it asks its
-verbs through the spirit object, `family.verb` called on that family as `spirit.readyPromise` holds it, or, for a server's
-family not there, as `spirit.requireScript(spirit.branchPath(name))` binds it; its answer read through `spirit.callOutcome`, and its
-markup escaped with `spirit.escapeHtml`. No `api.verb`, no `api.escapeHtml`, and no api handed on: its rows' arming buttons hear a click elsewhere themselves. No family carries an FS set (goal/G43.20).
+verbs through the spirit object, each branch's verb called on the branch `spirit.requireScript` of its script path binds; its answer
+read through `spirit.callOutcome`, and its markup escaped with `spirit.escapeHtml`. No `api.verb`, no `api.escapeHtml`, and no api
+handed on: its rows' arming buttons hear a click elsewhere themselves. No branch carries an FS set (goal/G43.20).
 
 Made without its ID table or its grants table, it throws nothing and says so (goal/G41.19, box v23: *"throws nothing
 even when unconfigured (it says it is not configured)"*): one note, `not configured: ` and the table it lacks, and
@@ -29,11 +29,13 @@ nothing else drawn; its `destroy()` empties the host. It never falls back to one
 ## Requirements
 
 - It loads what it uses itself (rule/26): `spirit/element/search/contact/script.js`, `spirit/element/search/bundle/script.js`,
-  `spirit/element/search/api/script.js`, `spirit/element/search/grant/script.js` and `spirit/element/rowForm/script.js`, and the auth branch's interface (`spirit.requireScript('spirit/auth/api.js')`, for nodeGrants), which alone requires its
-  data.js (goal/G47.1); no data script, and not the job branch's interface: since goal/G47.4 it follows no server jobs.
-- The panel (`create`) names no grants table and no ID table: no auth grant verb, not nodeGrants, no agent verb, no
-  loopback location, no branch. The node's bundles are the one dictionary both kinds of grant are made from, so reading a
-  bundle's branches (`auth.branch`) is its own.
+  the branch picker `spirit/element/search/branch/script.js` (goal/G49.39, in place of the api picker), `spirit/element/search/grant/script.js`
+  and `spirit/element/rowForm/script.js`, the grant branch's interface (`spirit/grant/script.js`, for nodeGrants) and the entry
+  branch's (`spirit/bundle/entry/script.js`), each bringing its own client; no data script, not `spirit/branch/script.js`, and not the
+  job branch's interface: since goal/G47.4 it follows no server jobs.
+- The panel (`create`) names no grants table and no ID table: no grant verb of its own, not nodeGrants, no agent verb, no
+  loopback location. The node's bundles and their entries are the one dictionary both kinds of grant are made from, so reading
+  a bundle's entries (`spirit.bundle.entry.search`) is its own.
 - Its selectors are made in the shell's element shape, `<name>.create(container, options)` (goal/G41.19), each in a
   container of its own, then set in the line it stands in.
 - **The grant form, a rowForm** (goal/G41.27; Andy: *"grantsPanel:\n\n➕ [choose an ID… ▾][choose a bundle… ▾][Grant]"*):
@@ -42,18 +44,17 @@ nothing else drawn; its `destroy()` empties the host. It never falls back to one
   of its own; the rowForm's button is the Grant, the grant its `press`. Both ID selectors (the form's and the filter) search the
   ID table it was handed: its location, key and label.
 - **Its selectors in the search's 🪣 row** (goal/G41.26; Andy: *"any searchSelector in our system must go into the probabilitySearch's selectorRow, so that the user-can see, which elements belong to the search."*): it draws no filter line of its own and no
-  deprecated button; it hands the grant list `selectors`, the ID filter then the family selector, each with a name and
-  a test.
+  deprecated button; it hands the grant list `selectors`, the ID filter then the branch picker, each with a name and a test.
 - **The list**: one grant list, handed the grants table it was given, in a `fill` box; nothing above it fills.
 - **The selectors narrow it**: nothing chosen, every grant passes; the ID filter by the grants table's own key field;
-  the family selector to that family's paths, and with a verb to that verb. Their change redraws the list, the search's
-  own work.
+  the branch picker to that branch's paths (the path itself or below it, never cut at its first dot), and with a verb to that
+  verb. Their change redraws the list, the search's own work.
 - **No deprecated** (goal/G47.4; Andy: *"get rid of that deprecated filter and the field in the database if it's there
   as well, what the hell is it even for?"*): no deprecated filter is handed to the list, nothing that judges whether a
   server serves a path, no api tree is read, a server job changing reads nothing, and grantsPanel.js names no deprecated.
-- **Grant**: with no bundle or no ID chosen, nothing is asked. Otherwise it reads the chosen bundle's branches
-  (`auth.branch { op: 'search', bundle }`) and grants each through the grants table it was handed, `grant(id, path)`:
-  `family.verb`, or the family alone for (ALL). Nothing is granted or read past that table. A path the ID holds already
+- **Grant**: with no bundle or no ID chosen, nothing is asked. Otherwise it reads the chosen bundle's entries by its owner and label,
+  no number (`spirit.bundle.entry.search { text, owner, label }`; goal/G49.39, box v12), and grants each through the grants table it
+  was handed, `grant(id, path)`, the entry's path as it is. Nothing is granted or read past that table. A path the ID holds already
   is counted done, never said as a refusal; any other refusal is said. No grant is read again: each new one arrives through
   the grants table's watch, and the panel says it arrived (rule/19).
 - **No warning before a grant** (goal/G43.27; Andy: *"compare that to giving a linux user root authority, he then can fuck up
@@ -66,16 +67,15 @@ Moved here from the Grants app (the box: *"Still its own: the panel's data sourc
 auth.revoke over the auth cache (GR_GRANTS). It moves into grantsPanel."*). The panel still knows no table of its own: a
 caller picks this one by name, `grants: grantsPanel.nodeGrants`, and the panel takes it as any grants table.
 
-- `branch` the auth family's cache, `spirit.required.spirit.data.auth.data.grants.branch` (goal/G41.28); keyed `key`, labelled `label`;
-  no `stream` of its own.
-- `search(text)` asks `auth.search { text }` and answers `{ items, more }`, each found grant carrying whose it is in the
-  label field, `label` (auth.search says it as `name`; found live by cw, goal/G41.16); a row it cannot read is handed on
-  as it came.
-- `grant(id, path)` asks `auth.grant { key, path }`, answering `{ ok: true }`, or a refusal as `{ ok: false, code,
-  error }` in the node's words (`already-granted` among them).
-- `revoke(id, path)` asks `auth.revoke { key, path }`, answering as grant does.
-- `watch(fn)`: a grant the auth family's manager keeps is heard as `<key>\n<path>` with its row, and once revoked with
-  none; its release ends it.
+- `branch` a handle on the grant client's rows (`spirit/grant/client/script.js`); keyed `key`, labelled `label`; no `stream` of its
+  own.
+- `search(text)` asks `spirit.grant.search { text }` and answers `{ items, more }`, each found grant carrying whose it is in the
+  label field, `label` (the node says it as `name`; found live by cw, goal/G41.16); a row it cannot read is handed on as it came.
+- `grant(id, path)` asks `spirit.grant.add { key, path }`, answering `{ ok: true }`, or a refusal as `{ ok: false, code, error }` in the
+  node's words (`already-granted` among them).
+- `revoke(id, path)` asks `spirit.grant.delete { key, path }`, answering as grant does.
+- `watch(fn)`: a grant the grant client keeps is heard as `<key>\n<path>` with its row, and once revoked with none; its release
+  ends it.
 
 ### Grant waits, busy (goal/G41.23, goal/G47.1)
 
@@ -92,7 +92,7 @@ what it answers.
 
 ### The grants app's filters and Delete all (goal/G47.4)
 
-Box: *"the dropdown filters are include ID (contact), branch (not fucking family) and verb (if a branch is selected)"*,
+Box: *"the dropdown filters are include ID (contact), branch and verb (if a branch is selected)"*,
 *"for any dropdown the default is (unselected==ALL)"*, *"the search therefore must find any user that has grants for any
 branch/verb combination"*, *"every row still has a revoke button."*, and *"sticky, at the bottom, a rowForm for delete: ❌
 [ID-dropdown] [branch-dropdown] [verb-dropdown] [Delete-armingButton]. It acts on what is chosen in it, not on what the
@@ -100,11 +100,11 @@ list shows"*: a contact alone revokes every grant of that contact, a contact and
 that contact, all three only that one grant; *"No new verb: the node revokes one exact grant, so the panel searches the
 chosen contact, branch and verb, revokes each match, and asks again until none is left."* Andy, on its chat: *"the more i
 modify the search, the more records will be cached"*. So the answer stays one packet, and each filter asks the node again.
-The verb half showing only once a branch is chosen is the api selector's, tested in its own folder.
+The verb half showing only once a branch is chosen is the branch picker's, tested in its own folder.
 
-- Its branch filter says *every branch* when none is chosen, and none of its words says family.
+- Its branch filter says *every branch* when none is chosen, in its placeholder and its first row.
 - Choosing an ID, a branch, or a branch and verb asks the grants table's search again, with what was chosen in its text.
-- A second rowForm, its icon ❌, its span an ID selector of the handed ID table then an api selector, its button Delete,
+- A second rowForm, its icon ❌, its span an ID selector of the handed ID table then a branch picker, its button Delete,
   an arming button (loaded by the panel itself), with no `press` of the rowForm; it stands last, below the grant list.
 - Its first press arms it and revokes nothing. The second revokes, through the grants table, exactly the grants the row's
   choice names, even when the table answers two rows at a time and says more, best first by the words of the text as the
@@ -119,10 +119,10 @@ node ranks them (a revoked grant gone from it): a contact
 - The form out of order, a filter line of its own, its selectors not handed to the search, a fill box above the list.
 - A filter that narrows by a key field the grants table did not name, or does not redraw the list.
 - Any deprecated filter, mark or tree read left in the panel.
-- A grant made past the grants table it was handed, or of anything but the bundle's branches.
+- A grant made past the grants table it was handed, or of anything but the bundle's entries, or a bundle asked by a number.
 - A Grant not handed to the rowForm as its press, a busyButton of its own on it, or a press that answers before the grants do.
 - A verb asked through an api instead of the spirit object.
-- nodeGrants asking anything but the node's auth verbs, losing a refusal, or a watch that goes on after its release.
+- nodeGrants asking anything but the node's grant verbs, losing a refusal, or a watch that goes on after its release.
 
 ## The authSource part: spirit/element/search/grant/grantsPanel/script.js: Grants' data source
 
@@ -132,7 +132,8 @@ Andy: *"i just moved them, didn't fix the manifest."*, *"no i want those apps to
 
 ### Requirements
 
-- Grants' data source moves into grantsPanel: `grantsPanel.js` asks auth.search, auth.grant and auth.revoke, over the auth cache.
+- Grants' data source moves into grantsPanel: `grantsPanel.js` asks spirit.grant.search, spirit.grant.add and spirit.grant.delete,
+  over the grant client's rows.
 
 ## The noWarning part: spirit/element/search/grant/grantsPanel/script.js: no warning on a grant
 
