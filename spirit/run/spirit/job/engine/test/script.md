@@ -11,9 +11,8 @@ node's door. Each thing asked to run would write a marker of its own, so whether
 - **Another program is refused, and never runs**, a 4xx with a `code`: `/bin/sh` with a command line, `sh` from the path,
   this node's own executable given `-e` code.
 - **This node's executable on a script that is not an app's own is refused, and never runs**: a script outside
-  `spirit/app/`, a path climbing out of it, an app whose json does not say `node.run` true, and a second script in a
-  node run app's folder (the box: *"A second script in an app folder is therefore never started."*).
-- **An app's own script, its json still saying `node.run` true, is refused `process-not-included`, and never runs** (goal/G49.32):
+  `spirit/app/`, a path climbing out of it, and a second script in a cgi app's folder (the box: *"A second script in an app folder is therefore never started."*).
+- **A cgi app's own script, `cgi/script.js`, is refused `process-not-included`, and never runs** (goal/G49.32):
   by this node's executable and its path, by plain `node` as the app detail's Run once sent it, and as this node's own
   `spirit/server/script.js`, then `--app`, then that script.
 
@@ -38,14 +37,13 @@ job, so the processes judged here are planted cgi apps, each switched on and run
 
 ## One-shot apps, registered by the node (goal/G43.19, box v16)
 
-The box, 2: *"a one-shot app is an app with api.js and data.js at its top, node mount false or missing, and switched on. icons is the first."*; 4: *"the node registers each one-shot app where it reads the manifests and starts the permanent ones ... Switched off, its row goes, and a call to it answers app-not-served"*.
+A cgi app (goal/G49.31, box v9; the one-shot kind's heir) is an app with `cgi/script.js` beside `script.js` and `client/script.js`, switched on. The box, 4: *"the node registers each one-shot app where it reads the manifests and starts the permanent ones ... Switched off, its row goes, and a call to it answers app-not-served"*.
 
-The apps judged are the test's own, planted in the scratch tree before the node starts (goal/G47.4; Andy: *"you make bloody well sure that such stupid hard-coded tests move"*): `zzshot`, a one-shot app (`api.js`, `data.js`, node mount false), and `zzserve`, a permanent server answering one verb. No app of the tree is named.
+The apps judged are the test's own, planted in the scratch tree before the node starts (goal/G47.4; Andy: *"you make bloody well sure that such stupid hard-coded tests move"*): `zzshot`, a cgi app, and `zzserve`, a permanent server answering one verb, both in the one format left (goal/G49.38): `manifest.json` and folders. No app of the tree is named.
 
-- The one-shot app, on in its `node.json` at boot, is in the api tree with no `app.active` asked, the planted server beside it.
+- The cgi app, on in its `node.json` at boot, is in the api tree with no `app.active` asked, the planted server beside it.
 - Switched off, a call to it answers `app-not-served` and the tree holds it no more; on again, it is back with no restart.
-- With no node part in its json, the one-shot app is still served.
-- The attacker: an app with `api.js` and no `data.js`, one with `data.js` and no `api.js`, and one with both never switched on are not served, and their script never runs (a marker on the disc).
+- The attacker: a `cgi/script.js` with `script.js` and no `client/script.js`, one with `client/script.js` and no `script.js`, and a cgi app never switched on are not served, and their script never runs (a marker on the disc).
 
 ## A job's id is a route
 
@@ -54,8 +52,8 @@ goal/G43.20, its box. Andy: *"they're supposed to identify a "route" in the spir
 (spirit.app.<name>)"*, *"a job cannot start if it is already running"*, and *"cw, box that only jobs in the app folder
 with node:run:true can be started with jobs.create"*.
 
-A real node on a lab node reset to the files under test (goal/G47.3), its planted server `zzserve` switched on; throwaway apps planted in that copy (`zzRun`, a run
-app; `zzMount`, an app without node run) and a script in no app folder. Never a live node.
+A real node on a lab node reset to the files under test (goal/G47.3), its planted server `zzserve` switched on; throwaway apps planted in that copy (`zzRun`, a cgi
+app; `zzMount`, a face app) and a script in no app folder. Never a live node.
 
 ### Requirements
 
@@ -64,8 +62,8 @@ app; `zzMount`, an app without node run) and a script in no app folder. Never a 
 - One job per family (Q1, Q2, the box): the node's own jobs (kind `permanent`) are exactly `spirit`, `spirit.app`,
   `spirit.auth`, `spirit.contact`, `spirit.fs`, each id of at most two parts.
 - A job carries no `type` field.
-- `spirit.job.create` refuses another script, an app's script whose json has no node run, and another command; since
-  goal/G49.32 it refuses a run app's own `spirit/app/<name>/<name>.js` too, `process-not-included`, and makes no job of its
+- `spirit.job.create` refuses another script, a face app's `element/script.js`, and another command; since
+  goal/G49.32 it refuses a cgi app's own `cgi/script.js` too, `process-not-included`, and makes no job of its
   route. The one job per route a start held is a cgi app's run now, a second refused already-running
   (`spirit/app/adapter/test/script.js`).
 
@@ -96,7 +94,7 @@ node."*, *"cache, which is written by spirit/server/app/script.js was ALWAYS sup
 *"app data, which is written by the app, was ALWAYS supposed to go into spirit/state/<name>/data/"*.
 
 A real node on a lab node reset to the files under test (goal/G47.3) with no `relay-state` in it; every app whose
-`<name>.json` says `node.mount` true switched on, read from the app folders (Andy: *"where is the test that verifies that
+`manifest.json` stands beside a `server/script.js` switched on, read from the app folders (Andy: *"where is the test that verifies that
 an app who claims to be mountable, ACTUALLY can be mounted?"*), each judged on its own: it starts and answers its api.
 Never a live node.
 
@@ -132,7 +130,7 @@ They left job for the fs branch (goal/G49.15, box v16): their checks are `spirit
 
 ## The mount part: the node starts a server from spirit/app/<name>/ (once in ./appServer.js, goal/G47.1)
 
-The node starts a server from `spirit/app/<name>/` (goal/G43.12). Its test, once `./appServer-mount.js`, is a section of `./appServer.js`. A real node runs on a lab node reset to the files under test (goal/G47.3), with throwaway apps planted in that copy (`probe`, `quiet` with `node.mount` false and no `data.js`, so no one-shot app either (goal/G43.19, box v16, 2), `always` intrinsic). The tree's own server app (`agent`) is not what it judges. Nothing is kept in the repo.
+The node starts a server from `spirit/app/<name>/` (goal/G43.12). Its test, once `./appServer-mount.js`, is a section of `./appServer.js`. A real node runs on a lab node reset to the files under test (goal/G47.3), with throwaway apps planted in that copy (`probe` with `server/script.js`, `quiet` a face alone, so neither a server nor a cgi app, `always` intrinsic with a server; all in the new format, goal/G49.38). The tree's own server app (`agent`) is not what it judges. Nothing is kept in the repo.
 
 Andy: *"JUST loading functional server and associating the <name> as "familiy" name, in the new namespace"*.
 
@@ -140,7 +138,7 @@ Andy: *"JUST loading functional server and associating the <name> as "familiy" n
 
 #### Starting and stopping
 
-- It starts only if `<name>.json` says `node.mount` true and `spirit/state/<name>/node.json` says `active` true. Neither alone starts it.
+- It starts only if its folder holds `server/script.js` and `spirit/state/<name>/node.json` says `active` true. Neither alone starts it.
 - `active` starts and stops it while the node runs, through `app.active`, with no restart of the node.
 - `active` is the one switch. `node.json` holds no `running`. A killed server comes back and `active` stays true.
 - `active` true starts it at every boot, after a clean stop and after a power cut that left its door behind. `active` false does not.

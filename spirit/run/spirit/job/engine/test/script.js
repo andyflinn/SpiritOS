@@ -2,10 +2,10 @@
 
 // spirit/run/spirit/job/engine/test/script.js
 // The tests of spirit/job/engine/script.js, and of no other module, in this one file (spec: ./script.md). Its sections, after its own
-// checks: a job's id is a route, what spirit/state/<name>/ holds, and the vendored libraries. Since goal/G43.19 it holds the one-shot apps the node
+// checks: a job's id is a route, what spirit/state/<name>/ holds, and the vendored libraries. Since goal/G43.19 it holds the cgi apps the node
 // registers (the box, 2 and 4). This file holds goal/G41.30, the review's RH1:
 // "jobs.create still spawns any program". Since goal/G43.20 (box: "jobs.create starts only an app's own script,
-// spirit/app/<name>/<name>.js, of an app whose <name>.json says node run true; anything else is refused"); since goal/G49.32 (box v7: "the
+// an app's own script, of an app that said node run true; anything else is refused"); since goal/G49.32 (box v7: "the
 // old run kind goes") it starts no app at all, a cgi app's verb run its Run. Raw calls over http to a scratch node's door,
 // no spirit object; neither Andy's node nor an agent's is touched. Each thing asked to run would write a marker of its
 // own, so "it ran" is read from the disk, not from the answer.
@@ -88,19 +88,18 @@ const refused = function (k) { return RC[k] ? (RC[k].refused ? true : false) : f
 const neverRan = function (k) { return RC[k] ? (!RC[k].ran ? true : false) : false; };
 
 // APPS OF ITS OWN (goal/G47.4; Andy: "you make bloody well sure that such stupid hard-coded tests move", of tests that took
-// the tree's real apps as their fixtures): a permanent server, zzserve, and a one-shot app, zzshot (the box, 2: "a one-shot
-// app is an app with api.js and data.js at its top, node mount false or missing"), planted in each scratch tree this test
-// boots, so no app of the tree coming or going ever changes what it judges.
+// the tree's real apps as their fixtures): a permanent server, zzserve, and a cgi app, zzshot (goal/G49.31: the one-shot kind
+// became a cgi app, its cgi/script.js run per call), planted in each scratch tree this test boots, so no app of the tree coming or
+// going ever changes what it judges. Both in the one format left (goal/G49.38): manifest.json and folders.
 const PLANTED = {
-  'zzserve/zzserve.json': JSON.stringify({ identity: { icon: 'Z', label: 'Zz Serve', intrinsic: false }, mount: { 'zzserve.js': true }, shell: { true: false, mount: false, tile: false }, node: { mount: true } }),
-  'zzserve/zzserve.js': ["'use strict';", "require('../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { ok: true }, handler: function () { return { ok: true }; } } });", ''].join('\n'),
-  // goal/G49.23: a page reads the store at its place, spirit.client (no spirit.required).
-  'zzserve/api.js': ["'use strict';", "if (typeof require === 'function') require('../../script.js').requireScript('spirit/app/zzserve/data.js'); else window.spirit.requireScript('spirit/app/zzserve/data.js');", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
-  'zzserve/data.js': ["'use strict';", "(function family() { var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeFamily('spirit.app.zzserve', function () { return {}; }); }());", ''].join('\n'),
-  'zzshot/zzshot.json': JSON.stringify({ identity: { icon: 'Z', label: 'Zz Shot', intrinsic: false }, mount: { 'zzshot.js': true }, shell: { true: false, mount: false, tile: false }, node: { mount: false } }),
-  'zzshot/zzshot.js': ["'use strict';", "require('../../script.js');", ''].join('\n'),
-  'zzshot/api.js': ["'use strict';", "if (typeof require === 'function') require('../../script.js').requireScript('spirit/app/zzshot/data.js'); else window.spirit.requireScript('spirit/app/zzshot/data.js');", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
-  'zzshot/data.js': ["'use strict';", "(function family() { var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeFamily('spirit.app.zzshot', function () { return {}; }); }());", ''].join('\n'),
+  'zzserve/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz Serve', intrinsic: false }),
+  'zzserve/server/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { ok: true }, handler: function () { return { ok: true }; } } });", ''].join('\n'),
+  'zzserve/script.js': ["'use strict';", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
+  'zzserve/client/script.js': ["'use strict';", "(function family() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeFamily('spirit.app.zzserve', function () { return {}; }); }());", ''].join('\n'),
+  'zzshot/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz Shot', intrinsic: false }),
+  'zzshot/cgi/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { shot: true }, handler: function () { return { shot: true }; } } });", ''].join('\n'),
+  'zzshot/script.js': ["'use strict';", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
+  'zzshot/client/script.js': ["'use strict';", "(function family() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeFamily('spirit.app.zzshot', function () { return {}; }); }());", ''].join('\n'),
   // A NEW APP SERVER (goal/G49.29, box v15: "if there is an <appFolder>/server/script.js, then there also must be an
   // <appFolder>/client/script.js AND an <appFolder>/script.js. this is a spirit.server.app"): its manifest.json, its branch's
   // script.js and client/script.js, and its server in server/script.js, serving as an app's server does.
@@ -117,9 +116,9 @@ const PLANTED = {
 function plantApps(run) {
   Object.keys(PLANTED).forEach(function (rel) { const p = path.join(run, 'spirit', 'app', rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, PLANTED[rel]); });
 }
-test.run('a scratch node comes up with its planted server and one-shot app switched on at boot', 0.2, async function () {
+test.run('a scratch node comes up with its planted server and cgi app switched on at boot', 0.2, async function () {
   J.marks = ownTemp('spirit-jobs-marks-');
-  // Its one-shot app switched on at boot beside its server, both planted in the scratch tree before the node starts.
+  // Its cgi app switched on at boot beside its server, both planted in the scratch tree before the node starts.
   J.node = await scratchNode({ servers: ['spirit.app.zzserve', 'spirit.app.zzshot', 'spirit.app.zznewsrv', 'spirit.app.zznewcgi'], before: plantApps });
   if (!J.node.up) return false;
   J.run = path.join(J.node.root, 'spirit', 'run');
@@ -161,35 +160,36 @@ test.run('a path climbing out of spirit/app is refused with a code', 0.8, async 
   return refused('climbed');
 }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
 test.run('a path climbing out of spirit/app never ran', 0.8, function () { return neverRan('climbed'); }, test.limit.quick);
-test.run('an app whose json does not say node run true is refused with a code', 0.8, async function () {
-  plant('spirit/app/zzNotRun/zzNotRun.js', mark('notRun'));
-  fs.writeFileSync(path.join(J.run, 'spirit/app/zzNotRun/zzNotRun.json'), JSON.stringify({ identity: { label: 'zz' } }));
-  RC.notRun = await refusedCase('an app whose json does not say node run true', mark('notRun'), { command: process.execPath, args: ['spirit/app/zzNotRun/zzNotRun.js'] });
-  return refused('notRun');
-}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('an app whose json does not say node run true never ran', 0.8, function () { return neverRan('notRun'); }, test.limit.quick);
+// An app with no node run in its json went with the old format (goal/G49.38); a face app's script is refused below (zznewface).
 
 // THE OLD RUN KIND IS GONE (goal/G49.32, box v7: "the old run kind goes", "the job engine's start of it" with it; a cgi app's verb run
-// is its Run): an app's own script, of an app whose json still says node run true, is refused process-not-included, with this node's
-// own executable or plain node as the app detail's Run once sent it, and never runs.
+// is its Run): a cgi app's own script, cgi/script.js, is refused process-not-included, with this node's own executable or plain node,
+// and never runs. zzRun is that cgi app, planted in the one format left (goal/G49.38).
+const plantRunApp = function (m) {
+  plant('spirit/app/zzRun/cgi/script.js', m);
+  fs.writeFileSync(path.join(J.run, 'spirit/app/zzRun/manifest.json'), JSON.stringify({ icon: 'Z', label: 'zz', intrinsic: false }));
+  fs.writeFileSync(path.join(J.run, 'spirit/app/zzRun/script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
+  fs.mkdirSync(path.join(J.run, 'spirit/app/zzRun/client'), { recursive: true });
+  fs.writeFileSync(path.join(J.run, 'spirit/app/zzRun/client/script.js'), "'use strict';\nmodule.exports = {};\n");
+  return 'spirit/app/zzRun/cgi/script.js';
+};
 const notIncluded = async function (k, m, args) {
   const a = await call(args);
   await sleep(WAIT_MS);
   RC[k] = { refused: a.status >= 400 && a.status < 500 && a.code === 'process-not-included', ran: fs.existsSync(m) };
   return refused(k);
 };
-test.run('an app\'s own spirit/app/<name>/<name>.js, its json saying node run true, is refused, process-not-included', 0.2, async function () {
-  plant('spirit/app/zzRun/zzRun.js', mark('run'));
-  fs.writeFileSync(path.join(J.run, 'spirit/app/zzRun/zzRun.json'), JSON.stringify({ identity: { label: 'zz' }, node: { run: true } }));
+test.run('a cgi app\'s own cgi/script.js is refused, process-not-included', 0.2, async function () {
+  const own = plantRunApp(mark('run'));
   await untilApp(J.node.base, 'zzRun');
-  return notIncluded('run', mark('run'), { command: process.execPath, args: ['spirit/app/zzRun/zzRun.js'] });
+  return notIncluded('run', mark('run'), { command: process.execPath, args: [own] });
 }, test.limit.slow, { why: 'it waits for the app list, then 1.5 s for a run' });
-test.run('an app\'s own script of the old node run kind never ran', 0.8, function () { return neverRan('run'); }, test.limit.quick);
-test.run('plain node with a node run app, as the old Run sent it, is refused, process-not-included', 0.2, async function () {
-  plant('spirit/app/zzRun/zzRun.js', mark('runPlain'));
-  return notIncluded('runPlain', mark('runPlain'), { command: 'node', args: ['spirit/app/zzRun/zzRun.js'] });
+test.run('a cgi app\'s own cgi/script.js never ran', 0.8, function () { return neverRan('run'); }, test.limit.quick);
+test.run('plain node with a cgi app\'s own cgi/script.js is refused, process-not-included', 0.2, async function () {
+  const own = plantRunApp(mark('runPlain'));
+  return notIncluded('runPlain', mark('runPlain'), { command: 'node', args: [own] });
 }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('plain node with a node run app never ran', 0.8, function () { return neverRan('runPlain'); }, test.limit.quick);
+test.run('plain node with a cgi app\'s own cgi/script.js never ran', 0.8, function () { return neverRan('runPlain'); }, test.limit.quick);
 // THE ONE-SHOT KIND GOES; A NEW CGI APP IS SERVED FROM ITS cgi/script.js (goal/G49.31, box v9, Andy's Go: "we abandon the one-shot
 // app type. it becomes a normal cgi type app"; "the job engine: starts a new cgi app from its cgi/script.js as it starts an old one
 // today; the start of a new app's run/script.js goes"; "the one-shot kind of G49.29, <app>/run/script.js started by Run, goes: no
@@ -250,56 +250,52 @@ test.run('a new app server whose manifest says remote false refuses remote, no-r
   return (r.status >= 400 && !!b && JSON.stringify(b).indexOf('no-remote-support') !== -1) || false;
 }, test.limit.quick);
 // A SECOND SCRIPT IN AN APP FOLDER IS NEVER STARTED (goal/G43.20, the box).
-test.run('a second script in a node run app\'s folder is refused with a code', 0.8, async function () {
+test.run('a second script in a cgi app\'s folder is refused with a code', 0.8, async function () {
   const helper = plant('spirit/app/zzRun/zzHelper.js', mark('helper'));
-  RC.helper = await refusedCase("a second script in a node run app's folder", mark('helper'), { command: process.execPath, args: [helper] });
+  RC.helper = await refusedCase("a second script in a cgi app's folder", mark('helper'), { command: process.execPath, args: [helper] });
   return refused('helper');
 }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('a second script in a node run app\'s folder never ran', 0.8, function () { return neverRan('helper'); }, test.limit.quick);
+test.run('a second script in a cgi app\'s folder never ran', 0.8, function () { return neverRan('helper'); }, test.limit.quick);
 // RH1 OPEN AGAIN (goal/G47.1, Andy's daily re-review): "A commit added a check that only looks at how the first argument
 // ends, and anyone who can call jobs.create can get arbitrary code past it. The fix is to require that argument to be
 // exactly the node's own spirit/server/app/script.js." Each first argument here ends in spirit/server/app/script.js and is not this
-// node's own; the app after it is a real node run app, so only the first argument can refuse it.
-const ownRunApp = function () {
-  plant('spirit/app/zzRun/zzRun.js', mark('runAgain'));
-  fs.writeFileSync(path.join(J.run, 'spirit/app/zzRun/zzRun.json'), JSON.stringify({ identity: { label: 'zz' }, node: { run: true } }));
-  return 'spirit/app/zzRun/zzRun.js';
-};
-test.run('a spirit/server/app/script.js outside this node\'s tree, given before a node run app, is refused with a code', 0.8, async function () {
+// node's own; the app after it is a real cgi app's own script, so only the first argument can refuse it.
+const ownRunApp = function () { return plantRunApp(mark('runAgain')); };
+test.run('a spirit/server/app/script.js outside this node\'s tree, given before the own script of a cgi app, is refused with a code', 0.8, async function () {
   const fake = path.join(J.marks, 'elsewhere', 'spirit', 'appServer.js');
   fs.mkdirSync(path.dirname(fake), { recursive: true });
   fs.writeFileSync(fake, script(mark('fakeOutside')));
   RC.fakeOutside = await refusedCase('a spirit/server/app/script.js outside this node\'s tree', mark('fakeOutside'), { command: process.execPath, args: [fake, ownRunApp()] });
   return refused('fakeOutside');
 }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('a spirit/server/app/script.js outside this node\'s tree, given before a node run app, never ran', 0.8, function () { return neverRan('fakeOutside'); }, test.limit.quick);
-test.run('a spirit/server/app/script.js planted inside an app folder of this node, given before a node run app, is refused with a code', 0.8, async function () {
+test.run('a spirit/server/app/script.js outside this node\'s tree, given before the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeOutside'); }, test.limit.quick);
+test.run('a spirit/server/app/script.js planted inside an app folder of this node, given before the own script of a cgi app, is refused with a code', 0.8, async function () {
   const fake = plant('spirit/app/zzRun/spirit/server/app/script.js', mark('fakeInside'));
   RC.fakeInside = await refusedCase('a spirit/server/app/script.js planted inside an app folder', mark('fakeInside'), { command: process.execPath, args: [fake, ownRunApp()] });
   return refused('fakeInside');
 }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('a spirit/server/app/script.js planted inside an app folder of this node, given before a node run app, never ran', 0.8, function () { return neverRan('fakeInside'); }, test.limit.quick);
+test.run('a spirit/server/app/script.js planted inside an app folder of this node, given before the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeInside'); }, test.limit.quick);
 // RH1 CARRIED OVER (goal/G48.5, the box: "the node starts a server process only as its own spirit/server/script.js, then --app, then
 // the script; any other server.js as the first argument is refused", "the start check carries over exactly ... (RH1)").
-test.run('this node\'s own spirit/server/script.js, then --app, then a node run app, is refused, process-not-included', 0.8, async function () {
+test.run('this node\'s own spirit/server/script.js, then --app, then the own script of a cgi app, is refused, process-not-included', 0.8, async function () {
   const app = ownRunApp();
   const own = path.join(J.run, 'spirit', 'server', 'script.js');
   return notIncluded('ownServer', mark('runAgain'), { command: process.execPath, args: [own, '--app', app] });
 }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('this node\'s own spirit/server/script.js, then --app, then a node run app, never ran', 0.8, function () { return neverRan('ownServer'); }, test.limit.quick);
-test.run('a spirit/server/script.js outside this node\'s tree, then --app, then a node run app, is refused with a code', 0.8, async function () {
+test.run('this node\'s own spirit/server/script.js, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('ownServer'); }, test.limit.quick);
+test.run('a spirit/server/script.js outside this node\'s tree, then --app, then the own script of a cgi app, is refused with a code', 0.8, async function () {
   const fake = path.join(J.marks, 'elsewhere2', 'spirit', 'server', 'script.js');
   fs.mkdirSync(path.dirname(fake), { recursive: true }); fs.writeFileSync(fake, script(mark('fakeServerOut')));
   RC.fakeServerOut = await refusedCase('a spirit/server/script.js outside this node\'s tree', mark('fakeServerOut'), { command: process.execPath, args: [fake, '--app', ownRunApp()] });
   return refused('fakeServerOut');
 }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('a spirit/server/script.js outside this node\'s tree, then --app, then a node run app, never ran', 0.8, function () { return neverRan('fakeServerOut'); }, test.limit.quick);
-test.run('a spirit/server/script.js planted inside an app folder of this node, then --app, then a node run app, is refused with a code', 0.8, async function () {
+test.run('a spirit/server/script.js outside this node\'s tree, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeServerOut'); }, test.limit.quick);
+test.run('a spirit/server/script.js planted inside an app folder of this node, then --app, then the own script of a cgi app, is refused with a code', 0.8, async function () {
   const fake = plant('spirit/app/zzRun/spirit/server/script.js', mark('fakeServerIn'));
   RC.fakeServerIn = await refusedCase('a spirit/server/script.js planted inside an app folder', mark('fakeServerIn'), { command: process.execPath, args: [fake, '--app', ownRunApp()] });
   return refused('fakeServerIn');
 }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('a spirit/server/script.js planted inside an app folder of this node, then --app, then a node run app, never ran', 0.8, function () { return neverRan('fakeServerIn'); }, test.limit.quick);
+test.run('a spirit/server/script.js planted inside an app folder of this node, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeServerIn'); }, test.limit.quick);
 
 // GOAL/G41.33. THE BOX: "Console output goes to null by default, at the source, for every process. Only DEBUG turns it
 // on. A crash is no exception: the exit code is enough to tell us to fix it, and we debug it by hand." Andy: "an
@@ -407,67 +403,56 @@ test.run('with DEBUG on, zzErrLine is in the job\'s log', 0.2, function () {
   return J.r4.said.indexOf('zzErrLine') !== -1 ? true : false;
 }, test.limit.quick);
 
-// ── ONE-SHOT APPS, REGISTERED BY THE NODE (goal/G43.19, box v16) ──
-// The box, 2: "a one-shot app is an app with api.js and data.js at its top, node mount false or missing, and switched
-// on. icons is the first."; 4: "the node registers each one-shot app where it reads the manifests and starts the
+// ── CGI APPS, REGISTERED BY THE NODE (goal/G43.19, box v16; goal/G49.31: the one-shot kind is a cgi app) ──
+// A cgi app is an app with cgi/script.js beside script.js and client/script.js, switched on (goal/G49.31, box v9). The box, 4: "the node registers each one-shot app where it reads the manifests and starts the
 // permanent ones ... Switched off, its row goes, and a call to it answers app-not-served". Each thing that would run
 // writes a marker, so "it ran" is read from the disc.
-// the box, 4: a one-shot app switched on at boot is registered with the permanent ones
+// the box, 4: a cgi app switched on at boot is registered with the permanent ones
 const branches = async function () { const t = await door('api', {}); return t.status === 200 && t.body ? Object.keys(t.body) : []; };
-test.run('the one-shot app\'s api.js names its verbs', 0.2, function () {
+test.run('the cgi app\'s script.js names its verbs', 0.2, function () {
   J.iconVerbs = [];
-  try { J.iconVerbs = Object.keys(require(path.join(J.run, 'spirit', 'app', 'zzshot', 'api.js')).verbs || {}); } catch (e) { J.iconVerbs = []; }
+  try { J.iconVerbs = Object.keys(require(path.join(J.run, 'spirit', 'app', 'zzshot', 'script.js')).verbs || {}); } catch (e) { J.iconVerbs = []; }
   return J.iconVerbs.length >= 1 ? true : false;
 }, test.limit.quick);
-test.run('the one-shot app, on in its node.json at boot, is in the api tree with no app.active asked', 0.2, async function () {
+test.run('the cgi app, on in its node.json at boot, is in the api tree with no app.active asked', 0.2, async function () {
   return (await branches()).indexOf(appId('zzshot')) !== -1 ? true : false;
 }, test.limit.quick);
-test.run('the planted server, a permanent one, is in the api tree beside the one-shot app', 0.2, async function () {
+test.run('the planted server, a permanent one, is in the api tree beside the cgi app', 0.2, async function () {
   return (await branches()).indexOf(appId('zzserve')) !== -1 ? true : false;
 }, test.limit.quick);
 
 // the box, 4: "Switched off, its row goes, and a call to it answers app-not-served"; on again, it is back
-test.run('the one-shot app is switched off', 0.2, async function () {
+test.run('the cgi app is switched off', 0.2, async function () {
   return (await door('spirit.app.active', { key: appId('zzshot'), active: false })).status === 200 ? true : false;
 }, test.limit.quick);
-test.run('switched off, a call to the one-shot app answers app-not-served', 0.2, async function () {
+test.run('switched off, a call to the cgi app answers app-not-served', 0.2, async function () {
   await sleep(WAIT_MS);
   const offCall = J.iconVerbs && J.iconVerbs.length ? await door(appId('zzshot') + '.' + J.iconVerbs[0], {}) : { text: '' };
   return /app-not-served/.test(offCall.text) ? true : false;
 }, test.limit.slow, { why: 'it waits 1.5 s for the switch-off to land' });
-test.run('switched off, the one-shot app is not in the api tree', 0.2, async function () {
+test.run('switched off, the cgi app is not in the api tree', 0.2, async function () {
   return (await branches()).indexOf(appId('zzshot')) === -1 ? true : false;
 }, test.limit.quick);
-test.run('the one-shot app is switched on again', 0.2, async function () {
+test.run('the cgi app is switched on again', 0.2, async function () {
   return (await door('spirit.app.active', { key: appId('zzshot'), active: true })).status === 200 ? true : false;
 }, test.limit.quick);
-test.run('switched on again, the one-shot app is back in the tree, no restart of the node', 0.2, async function () {
+test.run('switched on again, the cgi app is back in the tree, no restart of the node', 0.2, async function () {
   return (await until(function () { return branches().then(function (b) { return b.indexOf(appId('zzshot')) !== -1; }); }, 10000)) ? true : false;
 }, test.limit.quick);
 
-// the box, 2: "node mount false or missing": a one-shot app's json with no node part is still one-shot
-test.run('with node mount missing, the one-shot app is served', 0.2, async function () {
-  const shotJson = path.join(J.run, 'spirit', 'app', 'zzshot', 'zzshot.json');
-  const kept = fs.readFileSync(shotJson, 'utf8');
-  const noNode = JSON.parse(kept); delete noNode.node;
-  fs.writeFileSync(shotJson, JSON.stringify(noNode, null, 2));
-  try {
-    await door('spirit.app.active', { key: appId('zzshot'), active: false });
-    await sleep(WAIT_MS);
-    await door('spirit.app.active', { key: appId('zzshot'), active: true });
-    return (await until(function () { return branches().then(function (b) { return b.indexOf(appId('zzshot')) !== -1; }); }, 10000)) ? true : false;
-  } finally { fs.writeFileSync(shotJson, kept); }
-}, test.limit.slow, { why: 'it switches the app off and on, 1.5 s apart' });
+// node mount was the old json's (goal/G49.38): a cgi app is one by its folders alone, judged by the cases below.
 
-// the attacker: what is not a one-shot app is never run as one
+// the attacker: what is no cgi app is never run as one (goal/G49.31, box v9: a cgi/script.js beside script.js and client/script.js,
+// switched on; goal/G49.38: the folders alone say so). Each case's cgi/script.js writes a marker, so "it ran" is read from the disc.
 const notOneShot = async function (name, files) {
   const dir = path.join(J.run, 'spirit', 'app', name);
   fs.mkdirSync(dir, { recursive: true });
-  plant('spirit/app/' + name + '/' + name + '.js', mark(name));
-  fs.writeFileSync(path.join(dir, name + '.json'), JSON.stringify({ identity: { label: name, intrinsic: false }, shell: { true: false, mount: true, tile: true }, node: files.nodeMount === undefined ? { mount: false } : { mount: files.nodeMount } }));
-  if (files.api) fs.writeFileSync(path.join(dir, 'api.js'), 'module.exports = { verbs: { zz: {} } };\n');
-  if (files.data) fs.writeFileSync(path.join(dir, 'data.js'), '');
-  await untilApp(J.node.base, name);
+  plant('spirit/app/' + name + '/cgi/script.js', mark(name));
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: name, intrinsic: false }));
+  if (files.script) fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { zz: {} } };\n");
+  if (files.client) { fs.mkdirSync(path.join(dir, 'client'), { recursive: true }); fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n"); }
+  // Listed only when it is an app at all; a folder that is none is waited on as long as an app would be.
+  if (files.script && files.client) await untilApp(J.node.base, name); else await sleep(WAIT_MS);
   if (files.on !== false) await door('spirit.app.active', { key: appId(name), active: true });
   await sleep(WAIT_MS);
   const c = await door(appId(name) + '.zz', {});
@@ -479,21 +464,21 @@ const notOneShot = async function (name, files) {
 const NO = {};
 const notServed = function (k) { return NO[k] ? (NO[k].notServed ? true : false) : false; };
 const scriptNeverRan = function (k) { return NO[k] ? (NO[k].neverRan ? true : false) : false; };
-test.run('an app with api.js and no data.js is not served', 0.2, async function () {
-  NO.noData = await notOneShot('zzNoData', { api: true, data: false });
+test.run('a cgi/script.js with script.js and no client/script.js is not served', 0.2, async function () {
+  NO.noData = await notOneShot('zzNoData', { script: true, client: false });
   return notServed('noData');
-}, test.limit.slow, { why: 'it plants an app and waits 3 s for the node' });
-test.run('the script of an app with api.js and no data.js never ran', 0.8, function () { return scriptNeverRan('noData'); }, test.limit.quick);
-test.run('an app with data.js and no api.js is not served', 0.2, async function () {
-  NO.noApi = await notOneShot('zzNoApi', { api: false, data: true });
+}, test.limit.slow, { why: 'it plants a folder and waits 3 s for the node' });
+test.run('the cgi/script.js beside script.js and no client/script.js never ran', 0.8, function () { return scriptNeverRan('noData'); }, test.limit.quick);
+test.run('a cgi/script.js with client/script.js and no script.js is not served', 0.2, async function () {
+  NO.noApi = await notOneShot('zzNoApi', { script: false, client: true });
   return notServed('noApi');
-}, test.limit.slow, { why: 'it plants an app and waits 3 s for the node' });
-test.run('the script of an app with data.js and no api.js never ran', 0.8, function () { return scriptNeverRan('noApi'); }, test.limit.quick);
-test.run('an app with both api.js and data.js, never switched on, is not served', 0.2, async function () {
-  NO.off = await notOneShot('zzOff', { api: true, data: true, on: false });
+}, test.limit.slow, { why: 'it plants a folder and waits 3 s for the node' });
+test.run('the cgi/script.js beside client/script.js and no script.js never ran', 0.8, function () { return scriptNeverRan('noApi'); }, test.limit.quick);
+test.run('a cgi app never switched on is not served', 0.2, async function () {
+  NO.off = await notOneShot('zzOff', { script: true, client: true, on: false });
   return notServed('off');
 }, test.limit.slow, { why: 'it plants an app and waits 3 s for the node' });
-test.run('the script of an app with both api.js and data.js, never switched on, never ran', 0.8, function () { return scriptNeverRan('off'); }, test.limit.quick);
+test.run('the cgi/script.js of a cgi app never switched on never ran', 0.8, function () { return scriptNeverRan('off'); }, test.limit.quick);
 
 // The sections below, each folded in from a file of its own, run in order after the checks above.
 
@@ -508,12 +493,19 @@ const ROUTE = /^spirit(\.[A-Za-z][A-Za-z0-9]*)*$/;
 // tables, each a branch of its own since goal/G49.21 (box v24: the grant, bundle and branch tables each "a new branch", their
 // news on spirit.grant, spirit.bundle and spirit.branch; spirit.auth is gone).
 const OWN = ['spirit', 'spirit.app', 'spirit.branch', 'spirit.bundle', 'spirit.contact', 'spirit.fs', 'spirit.grant'];
-// A throwaway app of spirit/app/<name>/: its script waits ms and ends; run true makes it a run app (node run true).
-function plantApp(run, name, ms, nodeRun) {
+// A throwaway app of spirit/app/<name>/ in the one format left (goal/G49.38): manifest.json, script.js, client/script.js, and its own
+// script, which waits ms and ends: cgi/script.js for a cgi app (the run kind's heir, goal/G49.32), element/script.js for a face app.
+// Its own script's path is handed back.
+function plantApp(run, name, ms, cgi) {
   const dir = path.join(run, 'spirit', 'app', name);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, name + '.json'), JSON.stringify({ identity: { icon: '🧪', label: name, intrinsic: false }, node: nodeRun ? { mount: false, run: true } : { mount: false } }));
-  fs.writeFileSync(path.join(dir, name + '.js'), 'setTimeout(function () {}, ' + ms + ');\n');
+  const own = path.join(dir, cgi ? 'cgi' : 'element', 'script.js');
+  fs.mkdirSync(path.dirname(own), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧪', label: name, intrinsic: false }));
+  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
+  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(own, 'setTimeout(function () {}, ' + ms + ');\n');
+  return own;
 }
 const RT = {};
 const rask = function (call, args) {
@@ -577,19 +569,19 @@ test.run('a job has no type field any more: the id says what it is', 0.2, functi
   return own.length > 0 && !typed.length ? true : false;
 }, test.limit.quick);
 
-// "only jobs in the app folder with node:run:true can be started with spirit.job.create" (goal/G43.20); since goal/G49.32 none is.
+// "only jobs in the app folder with node:run:true can be started with spirit.job.create" (goal/G43.20); since goal/G49.32 none is:
+// zzRun is a cgi app, zzMount a face app (goal/G49.38: the new format).
 test.run('another script, in no app folder, is refused', 0.8, async function () {
-  plantApp(RT.run, 'zzRun', 4000, true);
-  plantApp(RT.run, 'zzMount', 4000, false);
+  RT.runApp = plantApp(RT.run, 'zzRun', 4000, true);
+  RT.mountApp = plantApp(RT.run, 'zzMount', 4000, false);
   fs.mkdirSync(path.join(RT.run, 'scratchScripts'), { recursive: true });
   fs.writeFileSync(path.join(RT.run, 'scratchScripts', 'zzOther.js'), 'setTimeout(function () {}, 100);\n');
-  RT.runApp = path.join(RT.run, 'spirit', 'app', 'zzRun', 'zzRun.js');
   await untilApp(RT.node.base, 'zzRun'); await untilApp(RT.node.base, 'zzMount');
   const other = await rask('spirit.job.create', { command: process.execPath, args: [path.join(RT.run, 'scratchScripts', 'zzOther.js')] });
   return other.status >= 400 ? true : false;
 }, test.limit.quick);
-test.run('an app\'s script whose json has no node run is refused', 0.8, async function () {
-  const mount = await rask('spirit.job.create', { command: process.execPath, args: [path.join(RT.run, 'spirit', 'app', 'zzMount', 'zzMount.js')] });
+test.run('a face app\'s element/script.js is refused', 0.8, async function () {
+  const mount = await rask('spirit.job.create', { command: process.execPath, args: [RT.mountApp] });
   return mount.status >= 400 ? true : false;
 }, test.limit.quick);
 test.run('another command is refused', 0.8, async function () {
@@ -599,42 +591,36 @@ test.run('another command is refused', 0.8, async function () {
 // SINCE goal/G49.32 (box v7: "the old run kind goes", "the job engine's start of it" with it) a run app's own script starts no job:
 // it is refused process-not-included, once and ten times at once, and no job of its route is made. The one job per route a start
 // used to hold is a cgi app's run now, a second refused already-running (spirit/app/adapter/test/script.js).
-test.run('a run app\'s own script is refused, process-not-included, and makes no job of its route', 0.2, async function () {
+test.run('a cgi app\'s own script is refused, process-not-included, and makes no job of its route', 0.2, async function () {
   const first = await rask('spirit.job.create', { command: process.execPath, args: [RT.runApp] });
   const g = await rask('spirit.job.get', { key: 'spirit.app.zzRun' });
   return (first.status >= 400 && first.status < 500 && !!first.body && first.body.code === 'process-not-included' && !(g.body && g.body.job)) || false;
 }, test.limit.quick);
 // THE ATTACKER (rule/27: "tests MUST be "the enemy, the attacker" an try everything conceivable to break the code").
-test.run('ten starts of a run app\'s script at the same moment: none gets in', 0.2, async function () {
+test.run('ten starts of a cgi app\'s own script at the same moment: none gets in', 0.2, async function () {
   const ten = await Promise.all(Array.from({ length: 10 }, function () { return rask('spirit.job.create', { command: process.execPath, args: [RT.runApp] }); }));
   return ten.every(function (r) { return r.status >= 400 && r.status < 500; }) || false;
 }, test.limit.quick);
 
 // the attacker: a run app's route reached by a crooked path, a link, a second script, a json that only looks right
-test.run('every crooked way to a run app\'s route is refused', 0.8, async function () {
+test.run('every crooked way to a cgi app\'s route is refused', 0.8, async function () {
   const run = RT.run;
   const runApp = RT.runApp;
   const app = function (n) { return path.join(run, 'spirit', 'app', n); };
   // A second script in the run app's own folder (the box: "A second script in an app folder is therefore never started").
   fs.writeFileSync(path.join(app('zzRun'), 'other.js'), 'setTimeout(function () {}, 100);\n');
-  // "run": "true", a string, not true.
-  plantApp(run, 'zzString', 4000, false);
-  fs.writeFileSync(path.join(app('zzString'), 'zzString.json'), JSON.stringify({ identity: { icon: '🧪', label: 'zzString', intrinsic: false }, node: { mount: false, run: 'true' } }));
-  // A run app's script with no json beside it.
-  fs.mkdirSync(app('zzBare'), { recursive: true });
-  fs.writeFileSync(path.join(app('zzBare'), 'zzBare.js'), 'setTimeout(function () {}, 100);\n');
-  await untilApp(RT.node.base, 'zzString');
+  // A cgi/script.js with no manifest beside it (goal/G49.38: the manifest and the folders alone make an app).
+  fs.mkdirSync(path.join(app('zzBare'), 'cgi'), { recursive: true });
+  fs.writeFileSync(path.join(app('zzBare'), 'cgi', 'script.js'), 'setTimeout(function () {}, 100);\n');
   // A link outside every app folder pointing at the run app's script, and the mount app reached through the run app's folder.
   const link = path.join(run, 'scratchScripts', 'zzLink.js');
   try { fs.symlinkSync(runApp, link); } catch (e) { /* no links here: the case is judged as not made */ }
-  // The mount app through the run app's folder (../), a second script in the run app's folder, an app whose json says
-  // run "true", a string, an app script with no json, a link elsewhere to the run app's script, the run app's script with
-  // a trailing slash, no script at all.
+  // The face app through the cgi app's folder (../), a second script in the cgi app's folder, a cgi/script.js with no manifest, a
+  // link elsewhere to the cgi app's script, the cgi app's script with a trailing slash, no script at all.
   const crooked = [
-    [path.join(app('zzRun'), '..', 'zzMount', 'zzMount.js')],
+    [path.join(app('zzRun'), '..', 'zzMount', 'element', 'script.js')],
     [path.join(app('zzRun'), 'other.js')],
-    [path.join(app('zzString'), 'zzString.js')],
-    [path.join(app('zzBare'), 'zzBare.js')],
+    [path.join(app('zzBare'), 'cgi', 'script.js')],
     [link],
     [runApp + '/'],
     [],
@@ -647,7 +633,7 @@ test.run('every crooked way to a run app\'s route is refused', 0.8, async functi
   }
   return !gotIn ? true : false;
 }, test.limit.quick);
-test.run('the run app\'s script under another command (/bin/sh) is refused', 0.8, async function () {
+test.run('the cgi app\'s own script under another command (/bin/sh) is refused', 0.8, async function () {
   const shell = await rask('spirit.job.create', { command: '/bin/sh', args: [RT.runApp] });
   return shell.status >= 400 ? true : false;
 }, test.limit.quick);
@@ -681,15 +667,13 @@ test.run('the node still answers after all the crooked starts and ids', 0.2, asy
 // What an app's folder of the node's state may hold (the box, "spirit/state/<name>/ holds node.json, cache/, data/, and on
 // Linux door.sock"; Andy: "so far, so good.").
 const MAY = ['node.json', 'cache', 'data'].concat(process.platform === 'win32' ? [] : ['door.sock']);
-// The tree's app servers, each switched on: every app folder whose <name>.json says node.mount true, or, in the new format
-// (goal/G49.29), whose manifest.json stands beside a server/script.js, read from the folders
+// The tree's app servers, each switched on: every app folder whose manifest.json stands beside a server/script.js (goal/G49.29;
+// goal/G49.38: the one format left), read from the folders
 // (Andy: "where is the test that verifies that an app who claims to be mountable, ACTUALLY can be mounted?"), so a new one
 // is judged the day it lands.
 const APPS = path.join(REPO, 'spirit', 'run', 'spirit', 'app');
-// An app server's own script: an old app's <name>.js beside a <name>.json saying node.mount true; a new app's server/script.js
-// beside its manifest.json (goal/G49.29). '' for an app with no server.
+// An app server's own script: its server/script.js beside its manifest.json (goal/G49.29). '' for an app with no server.
 function serverScriptOf(n) {
-  try { const j = JSON.parse(fs.readFileSync(path.join(APPS, n, n + '.json'), 'utf8')); return j.node && j.node.mount === true ? 'spirit/app/' + n + '/' + n + '.js' : ''; } catch (e) { /* the new format */ }
   return fs.existsSync(path.join(APPS, n, 'manifest.json')) && fs.existsSync(path.join(APPS, n, 'server', 'script.js')) ? 'spirit/app/' + n + '/server/script.js' : '';
 }
 function appServers() { return fs.readdirSync(APPS).filter(function (n) { return !!serverScriptOf(n); }); }
@@ -890,52 +874,53 @@ function mountPart() {
   // The old family folder's name: the decoy below.
   const OLD_FOLDER = 'family';
 
-  // THE THROWAWAY APP, written as the box describes one: one file, a split for the page and the node, its family at its top (goal/G43.27), its data.js
-  // beside it, and a <name>.json without the old kind and operated. Its family/ is a decoy: no family has one any more.
-  function plantApp(run, name, mount, intrinsic) {
+  // THE THROWAWAY APP, in the one format left (goal/G49.38): manifest.json, its interface script.js at the top of the app folder,
+  // its client/script.js, its face element/script.js, and with server true its server/script.js. Its family/ is a decoy: a script.js
+  // there names a verb no interface has, and is never read as one.
+  function plantApp(run, name, server, intrinsic) {
     const dir = path.join(run, 'spirit', 'app', name);
-    fs.mkdirSync(dir, { recursive: true });
-    fs.mkdirSync(path.join(dir, OLD_FOLDER), { recursive: true });
-    fs.writeFileSync(path.join(dir, name + '.json'), JSON.stringify({ identity: Object.assign({ icon: '🧪', label: name }, intrinsic === undefined ? {} : { intrinsic: intrinsic }), mount: { [name + '.js']: true }, shell: { true: false, mount: false, tile: false }, node: { mount: mount } }));
-    fs.writeFileSync(path.join(dir, name + '.js'), [
-      "'use strict';",
-      "if (typeof window !== 'undefined') { window.__appOnPage = '" + name + "'; } else {",
-      "  require('../../script.js');",
-      "  const fs = require('fs'), path = require('path');",
-      "  const STATE = process.argv[process.argv.indexOf('--state') + 1];",
-      "  fs.mkdirSync(STATE, { recursive: true });",
-      "  fs.writeFileSync(path.join(STATE, 'started.txt'), String(process.pid));",
-      "  require('../../server/app/script.js').serve({ ping: { request: {}, reply: {}, handler: function () { return { pid: process.pid, state: STATE }; } } }, {});",
-      '}',
-    ].join('\n') + '\n');
-    fs.writeFileSync(path.join(dir, 'helper.js'), "require('fs').writeFileSync(process.argv[2], 'ran');\n");
-    // Its api.js requires its companion data.js, the one script that does (goal/G47.1), on a page and in node.
-    fs.writeFileSync(path.join(dir, 'api.js'), INTERFACE + "\nif (typeof window !== 'undefined') window.spirit.requireScript('spirit/app/" + name + "/data.js'); else require('../../script.js').requireScript('spirit/app/" + name + "/data.js');\nmodule.exports = { verbs: { ping: {} } };\n");
-    fs.writeFileSync(path.join(dir, 'note.txt'), NOTE);
-    fs.writeFileSync(path.join(dir, OLD_FOLDER, 'api.js'), '// the decoy\nmodule.exports = { verbs: { decoy: {} } };\n');
-    fs.writeFileSync(path.join(dir, OLD_FOLDER, 'note.txt'), 'the decoy');
-    fs.writeFileSync(path.join(dir, 'data.js'), [
+    ['', OLD_FOLDER, 'client', 'element', 'server'].forEach(function (d) { fs.mkdirSync(path.join(dir, d), { recursive: true }); });
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(Object.assign({ icon: '🧪', label: name }, intrinsic === undefined ? { intrinsic: false } : { intrinsic: intrinsic })));
+    // Its interface requires its client, the one script that does (goal/G47.1), on a page and in node.
+    fs.writeFileSync(path.join(dir, 'script.js'), INTERFACE + "\nif (typeof window !== 'undefined') window.spirit.requireScript('spirit/app/" + name + "/client/script.js'); else require('../../script.js').requireScript('spirit/app/" + name + "/client/script.js');\nmodule.exports = { verbs: { ping: {} } };\n");
+    fs.writeFileSync(path.join(dir, 'client', 'script.js'), [
       '(function family() {',
       // goal/G49.23: in node the store by its path, spirit/client/script.js, through the spirit object.
-      "  var D = typeof window !== 'undefined' ? window.spirit.client : require('../../script.js').requireScript('spirit/client/script.js');",
+      "  var D = typeof window !== 'undefined' ? window.spirit.client : require('../../../script.js').requireScript('spirit/client/script.js');",
       "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(family); return; }",
-      "  D.makeFamily('" + appId(name) + "');",
+      "  var OUT = D.makeFamily('" + appId(name) + "', function () { return {}; });",
+      "  if (typeof module !== 'undefined' && module && typeof window === 'undefined') module.exports = OUT || {};",
       "  (typeof window !== 'undefined' ? window : global).__appData = '" + name + "';",
       '}());',
     ].join('\n') + '\n');
+    fs.writeFileSync(path.join(dir, 'element', 'script.js'), "'use strict';\nif (typeof window !== 'undefined') window.__appOnPage = '" + name + "';\nif (typeof module !== 'undefined' && module) module.exports = { create: function () { return { destroy: function () {} }; } };\n");
+    if (server) {
+      fs.writeFileSync(path.join(dir, 'server', 'script.js'), [
+        "'use strict';",
+        "require('../../../script.js');",
+        "const fs = require('fs'), path = require('path');",
+        "const STATE = process.argv[process.argv.indexOf('--state') + 1];",
+        "fs.mkdirSync(STATE, { recursive: true });",
+        "fs.writeFileSync(path.join(STATE, 'started.txt'), String(process.pid));",
+        "require('../../../server/app/script.js').serve({ ping: { request: {}, reply: {}, handler: function () { return { pid: process.pid, state: STATE }; } } }, {});",
+      ].join('\n') + '\n');
+    } else fs.rmSync(path.join(dir, 'server'), { recursive: true, force: true });
+    fs.writeFileSync(path.join(dir, 'helper.js'), "require('fs').writeFileSync(process.argv[2], 'ran');\n");
+    fs.writeFileSync(path.join(dir, 'note.txt'), NOTE);
+    fs.writeFileSync(path.join(dir, OLD_FOLDER, 'script.js'), '// the decoy\nmodule.exports = { verbs: { decoy: {} } };\n');
+    fs.writeFileSync(path.join(dir, OLD_FOLDER, 'note.txt'), 'the decoy');
   }
   function scratch() {
     const root = LABH.scratchTree().root;
     const run = path.join(root, 'spirit', 'run');
     plantApp(run, NAME, true);
     plantApp(run, 'quiet', false);
-    // NEITHER KIND (goal/G43.19, box v16, 2: "a one-shot app is an app with api.js and data.js at its top, node mount false or
-    // missing, and switched on"): with no data.js, quiet is no one-shot app either, so node.mount false still starts nothing.
-    fs.rmSync(path.join(run, 'spirit', 'app', 'quiet', 'data.js'), { force: true });
+    // NEITHER KIND (goal/G49.31: a server app holds server/script.js, a cgi app cgi/script.js): quiet holds neither, a face alone,
+    // so switched on it starts nothing.
     // goal/G43.14: a server app the development team made intrinsic.
     plantApp(run, 'always', true, true);
     // A follower of a sender's stream, with its cache on: what it kept comes back at its start only if the sender's family has a
-    // data.js on this node (appServer.js, familyApi), and its translator says so by a file. Named by its own script, as a server is.
+    // client on this node (appServer.js, familyApi), and its translator says so by a file. Named by its own script, as a server is.
     const follow = path.join(run, 'spirit', 'app', NAME);
     fs.writeFileSync(path.join(follow, 'followerRows.js'), [
       // goal/G49.23: the store is spirit/client/script.js, required by its path through the spirit object.
@@ -953,24 +938,24 @@ function mountPart() {
   // A FAKE APP OUTSIDE spirit/app/ (goal/G49.19, box v13; Andy: "ALL aspects of jobs/processes identify them by the full path
   // of their branch, whereever they may be mounted, a test should actually place a fake app at spirit.fake (a copy of icon
   // perhaps) and make sure the moved folder still streams with the proper new ID"; "all publishes on the wire ... MUST stream
-  // under the proper job id, which is that dot path of the spirit.<branchPath>"): spirit/zzFake/, a server with one verb, which
+  // under the proper job id, which is that dot path of the spirit.<branchPath>"): spirit/zzElsewhere/zzFake/, a server with one verb, which
   // publishes one row as it starts. Named zz as every app a test plants is (moduleRules: a test asks for a file it plants by a
   // zz<Name>), so its written requires name a planted file.
   function plantFake(run) {
-    const dir = path.join(run, 'spirit', 'zzFake');
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'zzFake.json'), JSON.stringify({ identity: { icon: '🧪', label: 'zzFake' }, mount: { 'zzFake.js': true }, shell: { true: false, mount: false, tile: false }, node: { mount: true } }));
-    fs.writeFileSync(path.join(dir, 'zzFake.js'), [
+    // One level under spirit/ (goal/G49.38): a folder right under spirit/ holding script.js and client/script.js is a trunk branch,
+    // its server/script.js loaded in the node as branch work, so an app planted there would be taken for one.
+    const dir = path.join(run, 'spirit', 'zzElsewhere', 'zzFake');
+    ['client', 'server'].forEach(function (d) { fs.mkdirSync(path.join(dir, d), { recursive: true }); });
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧪', label: 'zzFake', intrinsic: false }));
+    fs.writeFileSync(path.join(dir, 'server', 'script.js'), [
       "'use strict';",
-      "if (typeof window === 'undefined') {",
-      "  require('../script.js');",
-      "  require('../server/app/script.js').serve({ ping: { request: {}, reply: {}, handler: function () { return { pid: process.pid }; } } }, {});",
+      "require('../../../script.js');",
+      "require('../../../server/app/script.js').serve({ ping: { request: {}, reply: {}, handler: function () { return { pid: process.pid }; } } }, {});",
       // Published again and again: a job keeps its last payload, and the server's own announce replaces an earlier one.
-      "  setInterval(function () { spirit.eventStream.publish({ fake: 'streamed' }); }, 300);",
-      '}',
+      "setInterval(function () { spirit.eventStream.publish({ fake: 'streamed' }); }, 300);",
     ].join('\n') + '\n');
-    fs.writeFileSync(path.join(dir, 'api.js'), "if (typeof window !== 'undefined') window.spirit.requireScript('spirit/zzFake/data.js'); else require('../script.js').requireScript('spirit/zzFake/data.js');\nmodule.exports = { verbs: { ping: {} } };\n");
-    fs.writeFileSync(path.join(dir, 'data.js'), "module.exports = {};\n");
+    fs.writeFileSync(path.join(dir, 'script.js'), "if (typeof window !== 'undefined') window.spirit.requireScript('spirit/zzElsewhere/zzFake/client/script.js'); else require('../../script.js').requireScript('spirit/zzElsewhere/zzFake/client/script.js');\nmodule.exports = { verbs: { ping: {} } };\n");
+    fs.writeFileSync(path.join(dir, 'client', 'script.js'), "module.exports = {};\n");
   }
   async function call(base, verb, args) {
     try {
@@ -1080,17 +1065,17 @@ function mountPart() {
     return (!answers(await pingOf(N.base, 'always')) && !alive(alwaysPid)) || false;
   }, test.limit.slow, { why: 'it switches the server off and waits 3 s' });
 
-  // goal/G43.20, the box: "spirit.job.create starts only an app's own script, spirit/app/<name>/<name>.js, of an app whose
-  // <name>.json says node run true; anything else is refused"
+  // goal/G43.20, the box: "spirit.job.create starts only an app's own script ... anything else is refused"; since goal/G49.32
+  // it starts none: a helper and an app's server script are refused alike.
   test.run('a helper of an app is refused, and does not run', 0.8, async function () {
     if (noNode()) return false;
     const inactive = await startIt('spirit/app/' + NAME + '/helper.js', ranHelper);
     await sleep(1500);
     return (refused(inactive) && !fs.existsSync(ranHelper)) || false;
   }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-  test.run('its server script, its json saying node mount, not node run, is refused too, and does not run', 0.8, async function () {
+  test.run('its server script, server/script.js, is refused too, and does not run', 0.8, async function () {
     if (noNode()) return false;
-    const inactiveMain = await startIt('spirit/app/' + NAME + '/' + NAME + '.js');
+    const inactiveMain = await startIt('spirit/app/' + NAME + '/server/script.js');
     await sleep(1500);
     return (refused(inactiveMain) && !fs.existsSync(started())) || false;
   }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
@@ -1116,13 +1101,14 @@ function mountPart() {
   test.run('the same path in another tree is refused, and does not run', 0.8, function () { return outside(elsewhere); }, test.limit.slow, { why: 'it asks the node, then waits 1 s for a run' });
   test.run('a way out of an app\'s folder is refused, and does not run', 0.8, function () { return outside('spirit/app/' + NAME + '/../../../shell/planted.js'); }, test.limit.slow, { why: 'it asks the node, then waits 1 s for a run' });
 
-  // the box: "It starts one only if its <name>.json says node.mount true and spirit/state/<name>/node.json says active true"
-  test.run('an app with node.mount false is activated', 0.2, async function () {
+  // the box: "It starts one only if its <name>.json says node.mount true and spirit/state/<name>/node.json says active true"; since
+  // goal/G49.29 an app has a server by its server/script.js: quiet, a face alone, starts nothing switched on.
+  test.run('an app with no server/script.js is activated', 0.2, async function () {
     if (noNode()) return false;
     const quietOn = await call(N.base, 'spirit.app.active', { key: appId('quiet'), active: true });
     return quietOn.status === 200 || false;
   }, test.limit.quick);
-  test.run('an active app with node.mount false and no data.js has no server job', 0.2, async function () {
+  test.run('an active app with no server/script.js and no cgi/script.js has no server job', 0.2, async function () {
     if (noNode()) return false;
     await sleep(3000);
     return !(await liveJob(N.base, 'spirit.app.quiet')) || false;
@@ -1138,8 +1124,8 @@ function mountPart() {
 
   // That a member without a grant is refused and one granted <name>.ping reaches it is apiDoor's gate: ./apiDoor.js.
 
-  // the box: "data.js sits beside <name>.js ... and the lookups follow it": a client's cache
-  // What a client kept of a sender comes back only when that sender's family has a data.js here.
+  // the box: "data.js sits beside <name>.js ... and the lookups follow it": a client's cache; since goal/G49.38 a branch's client is
+  // its client/script.js. What a client kept of a sender comes back only when that sender's family has a client here.
   const SENDER = 'MCowBQYDK2VwAyEAgrEcBu0FkTzmGKs+oBS+OllzvZh+d/0Rr6fO/fXD+0c=';
   const kept = async function (family) {
     const folder = path.join(s.run, 'spirit', 'state', 'app', 'follower', 'cache');
@@ -1163,7 +1149,7 @@ function mountPart() {
     const keptOld = await kept('spirit.contact');
     return (!!keptOld && keptOld.kept === 'spirit.contact') || false;
   }, test.limit.quick);
-  test.run('a client gets back nothing of a branch with no data.js here', 0.2, async function () {
+  test.run('a client gets back nothing of a branch with no client here', 0.2, async function () {
     if (!s) return false;
     const keptNone = await kept('noSuchFamily');
     return !keptNone || false;
@@ -1200,10 +1186,10 @@ function mountPart() {
     tree = (await call(N.base, 'api')).body || {};
     return (!!tree[MODULE] && !!tree[MODULE].ping) || false;
   }, test.limit.quick);
-  test.run('its interface is the api.js at the top of the app folder', 0.2, async function () {
+  test.run('its interface is the script.js at the top of the app folder, never the decoy in family/', 0.2, async function () {
     if (noNode()) return false;
     const iface = (await call(N.base, 'api', { branch: MODULE })).body || {};
-    return String(iface.interface || '').indexOf(INTERFACE) !== -1 || false;
+    return (String(iface.interface || '').indexOf(INTERFACE) !== -1 && String(iface.interface || '').indexOf('decoy') === -1) || false;
   }, test.limit.quick);
   // No FS set (goal/G43.20; Andy: "those owner only FS verbs are no longer needed, because not the api ID ... ARE the path to
   // all those files"): the app folder's files are spirit.fs's, by the path its id names.
@@ -1224,11 +1210,12 @@ function mountPart() {
     return !!job || false;
   }, test.limit.quick);
 
-  // the box: "node.mount true means a server the node runs, with no arguments"
-  test.run('the probe app\'s <name>.json has neither kind nor operated, and it runs', 0.2, function () {
+  // the box: "node.mount true means a server the node runs, with no arguments"; since goal/G49.29 its server/script.js says so, and
+  // its manifest.json, flat, holds no kind and no operated.
+  test.run('the probe app\'s manifest.json has neither kind nor operated, and its server/script.js runs', 0.2, function () {
     if (!s) return false;
-    const own = readJson(path.join(s.run, 'spirit', 'app', NAME, NAME + '.json')) || {};
-    return (own.node && own.node.mount === true && !('kind' in own) && !('operated' in own)) || false;
+    const own = readJson(path.join(s.run, 'spirit', 'app', NAME, 'manifest.json')) || {};
+    return (fs.existsSync(path.join(s.run, 'spirit', 'app', NAME, 'server', 'script.js')) && !!own.label && !('kind' in own) && !('operated' in own) && !!job) || false;
   }, test.limit.quick);
   test.run('the node operates the probe server', 0.2, function () {
     return (!!job && job.data && job.data.operated === 'node') || false;
@@ -1283,10 +1270,9 @@ function mountPart() {
     return (refused(activeHelper) && !fs.existsSync(ranHelper)) || false;
   }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
 
-  // a page binds it by its name, and its api.js loads its data.js, on a page and in a process (the box: "A page changes
-  // nothing. It binds a family by its name, and the node finds the folder."; "data.js sits beside <name>.js ... and the
-  // lookups follow it"; goal/G47.1: "every api.js requires it's companion data.js, and is the only script to require that
-  // data.js")
+  // a page binds it by its path, and its script.js loads its client, on a page and in a process (the box: "A page changes
+  // nothing. It binds a family by its name, and the node finds the folder."; goal/G47.1: an interface requires its companion, the
+  // only script that does; goal/G49.38: the companion is client/script.js)
   const onPage = function (expr) { return chrome.evaluate('Promise.resolve().then(function () { return ' + expr + '; }).then(function (v) { return JSON.stringify({ v: v }); }, function () { return \'{}\'; })').then(parsed); };
   const noPage = function () { return !chrome || !!chrome.error; };
   test.run('Chrome is here and opens the node\'s page', 0.2, async function () {
@@ -1304,36 +1290,31 @@ function mountPart() {
   }, test.limit.quick);
   test.run('a page binds the new branch by its name, and its verb answers', 0.2, async function () {
     if (noPage()) return false;
-    const pinged = await onPage("spirit.readyPromise.then(function () { return spirit.requireScript('spirit/app/" + NAME + "/api.js'); }).then(function (f) { return f.ping({}); })");
+    const pinged = await onPage("spirit.readyPromise.then(function () { return spirit.requireScript('spirit/app/" + NAME + "/script.js'); }).then(function (f) { return f.ping({}); })");
     return (!!pinged && !!pinged.v && Number(pinged.v.pid) > 0) || false;
   }, test.limit.quick);
-  test.run('on a page, binding the branch by its api.js loads and runs the data.js beside <name>.js', 0.2, async function () {
+  test.run('on a page, binding the branch by its script.js loads and runs its client/script.js', 0.2, async function () {
     if (noPage()) return false;
-    const managed = await onPage("spirit.readyPromise.then(function () { return spirit.requireScript('spirit/app/" + NAME + "/api.js'); }).then(function () { return window.__appData; })");
+    const managed = await onPage("spirit.readyPromise.then(function () { return spirit.requireScript('spirit/app/" + NAME + "/script.js'); }).then(function () { return window.__appData; })");
     return (!!managed && managed.v === NAME) || false;
   }, test.limit.quick);
-  test.run('the one <name>.js also runs on a page, one file on the page and as the server', 0.2, async function () {
-    if (noPage()) return false;
-    const same = await onPage("spirit.requireScript('spirit/app/" + NAME + '/' + NAME + ".js').then(function () { return window.__appOnPage; })");
-    return (!!same && same.v === NAME) || false;
-  }, test.limit.quick);
+  // One file on the page and as the server went with the old format (goal/G49.38): the face is element/script.js, the server server/script.js.
   // The store at its place since goal/G49.23, spirit.client (no spirit.required).
-  // A process requires the family's api.js alone, and says whether its data.js then stands at its path, spirit.app.<name>.data (a
-  // client of the new shape at spirit.app.<name>.client; goal/G49.23: the store hands no family out by name), and what the planted
-  // data.js marked.
+  // A process requires the branch's script.js alone, and says whether its client then stands at spirit.app.<name>.client (goal/G49.23:
+  // the store hands no family out by name), and what the planted client marked.
   const inNode = function (family) {
-    const r = spawnSync(process.execPath, ['-e', "require('./spirit/script.js'); require(" + JSON.stringify('./spirit/app/' + family + '/api.js') + "); console.log(JSON.stringify({ stands: !!(global.spirit.app && global.spirit.app[" + JSON.stringify(family) + "] && (global.spirit.app[" + JSON.stringify(family) + "].client || global.spirit.app[" + JSON.stringify(family) + "].data)), mark: global.__appData || '' }));"], { cwd: s.run, encoding: 'utf8', timeout: 30000 });
+    const r = spawnSync(process.execPath, ['-e', "require('./spirit/script.js'); require(" + JSON.stringify('./spirit/app/' + family + '/script.js') + "); console.log(JSON.stringify({ stands: !!(global.spirit.app && global.spirit.app[" + JSON.stringify(family) + "] && (global.spirit.app[" + JSON.stringify(family) + "].client)), mark: global.__appData || '' }));"], { cwd: s.run, encoding: 'utf8', timeout: 30000 });
     return parsed(String(r.stdout || '').trim()) || {};
   };
-  test.run('in a process, requiring a tree app\'s api.js loads its data.js', 0.2, function () {
+  test.run('in a process, requiring a tree app\'s script.js loads its client', 0.2, function () {
     if (!s) return false;
-    // A tree app with an api.js, the first found, never named (goal/G47.4).
+    // A tree app with a script.js and a client/script.js, the first found, never named (goal/G47.4).
     const apps = path.join(RUN, 'spirit', 'app');
-    const one = fs.readdirSync(apps).filter(function (a) { return a !== 'test' && a !== NAME && fs.existsSync(path.join(apps, a, 'api.js')); })[0];
+    const one = fs.readdirSync(apps).filter(function (a) { return a !== 'test' && a !== NAME && fs.existsSync(path.join(apps, a, 'script.js')) && fs.existsSync(path.join(apps, a, 'client', 'script.js')); })[0];
     if (!one) return false;
     return inNode(one).stands === true || false;
   }, test.limit.quick);
-  test.run('in a process, requiring the new branch\'s api.js loads and runs its data.js', 0.2, function () {
+  test.run('in a process, requiring the new branch\'s script.js loads and runs its client', 0.2, function () {
     if (!s) return false;
     const found = inNode(NAME);
     return (found.stands === true && found.mark === NAME) || false;
@@ -1403,24 +1384,24 @@ function mountPart() {
     N = await boot(s.run); live.push(N.child);
     return (N.up && await until(function () { return pingOf(N.base).then(function (r) { return answers(r) && Number(r.body.pid) !== cutPid; }); }, 30000)) || false;
   }, test.limit.slow, { why: 'it kills and restarts the node and its server' });
-  // THE FAKE APP AT spirit/zzFake/, KNOWN BY ITS PATH ALONE (goal/G49.19, box v13).
-  const FAKE = 'spirit.zzFake';
-  test.run('the app planted at spirit/zzFake/ is a row of the app branch under spirit.zzFake', 0.2, async function () {
+  // THE FAKE APP AT spirit/zzElsewhere/zzFake/, KNOWN BY ITS PATH ALONE (goal/G49.19, box v13).
+  const FAKE = 'spirit.zzElsewhere.zzFake';
+  test.run('the app planted at spirit/zzElsewhere/zzFake/ is a row of the app branch under spirit.zzElsewhere.zzFake', 0.2, async function () {
     return (!noNode() && !!(await rowOf(N.base, FAKE))) || false;
   }, test.limit.quick);
   let fakeJob = null;
-  test.run('app.active with the key spirit.zzFake starts its server under the job id spirit.zzFake', 0.4, async function () {
+  test.run('app.active with the key spirit.zzElsewhere.zzFake starts its server under the job id spirit.zzElsewhere.zzFake', 0.4, async function () {
     if (noNode()) return false;
     await call(N.base, 'spirit.app.active', { key: FAKE, active: true });
     fakeJob = await until(function () { return liveJob(N.base, FAKE); }, 30000);
     return !!fakeJob || false;
   }, test.limit.slow, { why: 'it switches a server on and waits for its job' });
-  test.run('its verb is answered as spirit.zzFake.ping', 0.2, async function () {
+  test.run('its verb is answered as spirit.zzElsewhere.zzFake.ping', 0.2, async function () {
     if (noNode()) return false;
     // A server that just started answers once it listens, as the probe's checks wait for theirs (upAgain).
     return (await until(function () { return call(N.base, FAKE + '.ping', {}).then(answers); }, 30000)) || false;
   }, test.limit.quick);
-  test.run('what it publishes streams under the job id spirit.zzFake', 0.2, async function () {
+  test.run('what it publishes streams under the job id spirit.zzElsewhere.zzFake', 0.2, async function () {
     if (!fakeJob) return false;
     // Read from the node's job list, as liveJob reads it, until the payload it publishes again and again is the job's.
     const heard = await until(function () { return jobsOf(N.base).then(function (all) { return all.some(function (j) { return j.id === FAKE && !!j.app && j.app.fake === 'streamed'; }); }); }, 15000);
@@ -1431,9 +1412,9 @@ function mountPart() {
     const bare = await call(N.base, 'spirit.job.get', { key: 'zzFake' });
     return (!(await liveJob(N.base, 'spirit.app.zzFake')) && !(bare.body && bare.body.job)) || false;
   }, test.limit.quick);
-  test.run('its switch is kept at spirit/state/zzFake/node.json', 0.2, function () {
+  test.run('its switch is kept at spirit/state/zzElsewhere/zzFake/node.json', 0.2, function () {
     if (!s) return false;
-    return (readJson(path.join(s.run, 'spirit', 'state', 'zzFake', 'node.json')) || {}).active === true || false;
+    return (readJson(path.join(s.run, 'spirit', 'state', 'zzElsewhere', 'zzFake', 'node.json')) || {}).active === true || false;
   }, test.limit.quick);
 
   test.run('deactivated, a restarted node does not start it', 0.2, async function () {
