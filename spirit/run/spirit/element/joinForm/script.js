@@ -67,10 +67,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var list = Array.isArray(relays) ? relays : [];
     return o && o.fixed ? list.filter(function (r) { return r.url === o.fixed; }) : list;
   }
-  // WHAT A RELAY TAKES (goal/G49.37, the box: "a relay whose card says services.sendMail: the email form, as today"; "any relay: an
-  // invite field, the invite and its label, taking the seat through contact.claim"; "the email form knows each relay's mail support
-  // wherever it is drawn, in Join and in Info alike"): the email field only on a relay that sends mail, since one without it refuses
-  // a join by email ("this relay sends no mail, so it takes no join"); the invite form, the shell element inviteForm, on any.
+  // WHAT A RELAY TAKES (goal/G49.37, the box: "a relay whose card says services.sendMail: the email form, as today"; box v4: "a
+  // relay that sends no mail: an invite field", "a relay that sends mail: the email form alone"; "the email form knows each relay's
+  // mail support wherever it is drawn, in Join and in Info alike"): the email field on a relay that sends mail, since one without it
+  // refuses a join by email ("this relay sends no mail, so it takes no join"); the invite form, the shell element inviteForm, on one
+  // that does not.
   function sendsMail(r) { return !!(r && r.services && r.services.sendMail === true); }
 
   // The form drawn into box: the title, the rowForm, the line under it. relays are relay rows; o.fixed, o.picked the url
@@ -104,10 +105,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     if (!mail) f.button.hidden = true;
     var FI = ANSWER['spirit/element/fieldInput/script.js'];
     if (FI && mail) FI.attach(f.span.querySelector('.sp-join-email'), 'spirit/type/string/email/script.js');
-    // The invite form below it, on the relay the dropdown has picked, where this node holds no seat: a seat is had already, and the
-    // form is Change there. o.claimed, the mounter's, hears a seat taken.
+    // The invite form below it, on the relay the dropdown has picked, where it sends no mail and this node holds no seat (goal/G49.37,
+    // box v4: "a relay that sends mail: the email form alone, no invite field"; Andy: "Why offer a tedious method when a simple, more
+    // automatic options is available?"); a seat is had already where it is Change. o.claimed, the mounter's, hears a seat taken.
     var IF = ANSWER['spirit/element/inviteForm/script.js'];
-    if (IF && typeof IF.create === 'function' && !(picked.claimed || picked.owned)) IF.create(box.querySelector('.sp-join-invite'), { claimed: o.claimed, key: function () {
+    if (IF && typeof IF.create === 'function' && !mail && !(picked.claimed || picked.owned)) IF.create(box.querySelector('.sp-join-invite'), { claimed: o.claimed, key: function () {
       var u = (box.querySelector('.sp-join-relay') || {}).value;
       return (list.filter(function (r) { return r.url === u; })[0] || {}).key || '';
     } });
