@@ -1,4 +1,5 @@
 'use strict';
+require('../../../../../script.js');
 
 // spirit/run/spirit/element/search/contact/detail/test/script.js
 // The tests of spirit/element/search/contact/detail/script.js, and of no other module (spec: ./script.md;
@@ -1044,8 +1045,10 @@ test.run('no row carries a report', 0.2, function () {
 const LABEL = 'zzRenamed';
 test.run('the owner renames the relay', 0.2, async function () {
   if (!S.up) return false;
-  const rn = await home(S.N.base, 'peer.post', { to: S.key, text: JSON.stringify({ app: 'relay', body: { relayLabel: { label: LABEL } } }) });
-  return rn.status === 200 || false;
+  const rn = await home(S.N.base, 'spirit.peer.post', { to: S.key, text: JSON.stringify({ app: 'relay', body: { relayLabel: { label: LABEL } } }) });
+  // A PEER POST AS THE NODE ANSWERS IT SINCE goal/G49.28: spirit.peer.post answers 202 {hash} at once; the relay's answer comes on the
+  // node's spirit.peer stream, and the row's label after it (the next check).
+  return (rn.status === 202 && !!rn.body && typeof rn.body.hash === 'string' && rn.body.hash.length > 0) || false;
 }, test.limit.quick);
 test.run('the row says the new label', 0.2, async function () {
   if (!S.up) return false;
@@ -1150,7 +1153,7 @@ const NEW2 = 'zzNameTwo';
 test.run('While shown, the relay\'s detail paints a new label', 0.2, async function () {
   if (!S.chrome) return false;
   S.asked = asks();
-  await home(S.N.base, 'peer.post', { to: S.key, text: JSON.stringify({ app: 'relay', body: { relayLabel: { label: NEW1 } } }) });
+  await home(S.N.base, 'spirit.peer.post', { to: S.key, text: JSON.stringify({ app: 'relay', body: { relayLabel: { label: NEW1 } } }) });
   await until(function () { return panelText().then(function (t) { return t.indexOf(NEW1) !== -1; }); }, 8000);
   return (await panelText()).indexOf(NEW1) !== -1 || false;
 }, test.limit.slow, { why: 'it posts a new label and waits for the paint' });
@@ -1161,7 +1164,7 @@ test.run('The detail asked the node for no relay status or relay details to pain
 test.run('While hidden, the relay\'s detail paints a new label all the same', 0.2, async function () {
   if (!S.chrome) return false;
   await S.chrome.evaluate('document.getElementById("zzPanel").style.display = "none"; 1');
-  await home(S.N.base, 'peer.post', { to: S.key, text: JSON.stringify({ app: 'relay', body: { relayLabel: { label: NEW2 } } }) });
+  await home(S.N.base, 'spirit.peer.post', { to: S.key, text: JSON.stringify({ app: 'relay', body: { relayLabel: { label: NEW2 } } }) });
   await until(function () { return panelText().then(function (t) { return t.indexOf(NEW2) !== -1; }); }, 8000);
   const said = await panelText();
   await S.chrome.evaluate('document.getElementById("zzPanel").style.display = ""; 1');
@@ -1204,7 +1207,7 @@ test.run('it has a destroy', 0.2, async function () {
 }, test.limit.quick);
 test.run('a later change neither throws nor paints', 0.2, async function () {
   if (S.mark === undefined) return false;
-  await home(S.N.base, 'peer.post', { to: S.key, text: JSON.stringify({ app: 'relay', body: { relayLabel: { label: 'zzNameThree' } } }) });
+  await home(S.N.base, 'spirit.peer.post', { to: S.key, text: JSON.stringify({ app: 'relay', body: { relayLabel: { label: 'zzNameThree' } } }) });
   await sleep(1500);
   const threw = S.chrome.heard.slice(S.mark).filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });
   const now = await panelText();

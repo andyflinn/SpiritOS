@@ -70,7 +70,7 @@ This spec covers what goal/G41.9 asks of it: its four are-you-sure buttons are t
 **What it needs, it requires itself** (goal/G43.24; Andy: *"every element that accesses ANY api must require them themselves,
 (fast if an other element already required it), that way anybody can mount any element without knowing what it actually
 needs...."*): the node's verbs are `family.verb` on `spirit.readyPromise`; a post to the relay is `spirit.peerPost`, which puts
-its body in its packet envelope and posts it through the node's `peer.post` (goal/G43.24), the relay's answer read out
+its body in its packet envelope and posts it through the node's `spirit.peer.post` (goal/G43.24), the relay's answer read out
 of its envelope; the panel encodes no packet of its own. It is handed no api: `layer` is only the layer it is drawn in, `close()` and `setTitle(text)`, the contact
 row's; its title goes there.
 
