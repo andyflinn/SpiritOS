@@ -13,6 +13,8 @@ const SPIRIT = require('../../../../../script.js');
 //   2. a type of spirit/type/ that one app alone names, and nothing outside that app, is that app's own: it belongs in the app's
 //      type/ folder, and it is a red row of its own where it stands.
 //   3. an app that is no branch holds no AGENTS.md and no <verb>.json (goal/G49.31): each one holding either is a red row.
+//   4. an element of spirit/element/ that one non-intrinsic app alone names belongs in that app's element/ folder (goal/G49.33).
+//      Rules 2 and 4 spare an intrinsic app: it holds no type/ folder and no element but its face.
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -20,7 +22,7 @@ const { execFileSync } = require('child_process');
 // A file of an app judges the app rules, a type file the type rule; given nothing, every app and every type.
 function appliesTo(scriptPath) {
   const p = String(scriptPath || '').replace(/\\/g, '/').replace(/^\.\//, '').replace(/^spirit\/run\//, '');
-  return !p || p.indexOf('spirit/app/') === 0 || p.indexOf('spirit/type/') === 0;
+  return !p || p.indexOf('spirit/app/') === 0 || p.indexOf('spirit/type/') === 0 || p.indexOf('spirit/element/') === 0;
 }
 
 // checks(scriptPath, tools): tools { test, run, spirit }; scriptPath '' judges the whole tree.
@@ -73,13 +75,34 @@ function checks(scriptPath, tools) {
       return !asked || asked.indexOf('spirit/type/') !== 0 || asked === rel;
     });
   };
-  test.over('a type of spirit/type/ named by one app alone stands in that app\'s own type folder, not in spirit/type/', 0.4, typeFiles, function (rel) {
+  test.over('a type of spirit/type/ named by one non-intrinsic app alone stands in that app\'s own type folder', 0.4, typeFiles, function (rel) {
     const users = READERS.filter(function (f) { return textOf(f).indexOf(rel) !== -1; });
     if (!users.length) return true;
     const apps = users.map(appOf);
     const one = apps[0];
-    return !(one && apps.every(function (a) { return a === one; }));
+    // An intrinsic app holds no type/ folder (rule 1), so a type of its alone stays in spirit/type/.
+    return !(one && APPS[one] === false && apps.every(function (a) { return a === one; }));
   }, test.limit.slow, { why: 'it reads every script and json of the tree for the names of the types' });
+
+  // 4. Every element of spirit/element/, judged by who names its path: one non-intrinsic app alone, and nothing outside it, makes it
+  // that app's own, which belongs in the app's element/ folder (Andy: "non intrinsic app may use intrinsic elements and types, but must
+  // keep their own types in <app>/type/ and their own elements in <app>/element/"; goal/G49.33, the contactLabel element chat alone uses).
+  // An intrinsic app's extra elements stand in spirit/element/ (rule 1), so one of its alone keeps the rule.
+  const elementFiles = function () {
+    return TREE.filter(function (rel) {
+      if (!/^spirit\/element\/.+\/script\.js$/.test(rel) || inTest(rel)) return false;
+      return !asked || asked.indexOf('spirit/element/') !== 0 || asked === rel;
+    });
+  };
+  const ELEMENT_READERS = TREE.filter(function (rel) { return /\.(js|json|html)$/.test(rel) && !inTest(rel); });
+  test.over('an element of spirit/element/ named by one non-intrinsic app alone stands in that app\'s element folder', 0.4, elementFiles, function (rel) {
+    const dir = rel.replace(/\/script\.js$/, '');
+    const users = ELEMENT_READERS.filter(function (f) { return f.indexOf(dir + '/') !== 0 && textOf(f).indexOf(rel) !== -1; });
+    if (!users.length) return true;
+    const apps = users.map(appOf);
+    const one = apps[0];
+    return !(one && APPS[one] === false && apps.every(function (a) { return a === one; }));
+  }, test.limit.slow, { why: 'it reads every script of the tree for the paths of the elements' });
 
   // 3. An app that is no branch holds no AGENTS.md and no <verb>.json (goal/G49.31; Andy: "every BRANCH must hold AGENTS.md and
   // <verb>.json files, apps like job are NOT branches and won't hold those files"). A branch is what the system says one is,

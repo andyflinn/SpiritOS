@@ -23,7 +23,7 @@ try { require('child_process').execFileSync('git', ['init', '-q'], { cwd: PLANT,
 
 const INTRINSIC = 'an intrinsic app holds no type folder and no script but its face, element/script.js';
 const AGENTS = 'an app that is no branch holds no AGENTS.md and no <verb>.json';
-const OWN_TYPE = 'a type of spirit/type/ named by one app alone stands in that app\'s own type folder, not in spirit/type/';
+const OWN_TYPE = 'a type of spirit/type/ named by one non-intrinsic app alone stands in that app\'s own type folder';
 // What checks says, kept and not reported: for a title, each file the walk judged and its verdict.
 async function verdicts(title) {
   const kept = [];
@@ -66,6 +66,14 @@ plant('spirit/app/zzbranch/AGENTS.md', '# zzbranch\n');
 plant('spirit/app/zznew/AGENTS.md', '# zznew\n');
 plant('spirit/app/zzverb/manifest.json', JSON.stringify({ icon: 'v', label: 'Zz Verb', intrinsic: false }));
 plant('spirit/app/zzverb/go.json', JSON.stringify({ description: 'Go.', request: {} }));
+// Rules 2 and 4 spare an intrinsic app (goal/G49.33): zzIntr, a type named by zznew alone, keeps the type rule. Elements: zzElMine
+// named by zzmine alone is red; zzElIntr named by zznew alone, and zzElShared by zzmine and zzother, keep the element rule.
+plant('spirit/type/string/zzIntr/script.js', 'module.exports = {};\n');
+plant('spirit/app/zznew/element/script.js', "// face\nrequire('spirit/type/string/zzIntr/script.js'); require('spirit/element/zzElIntr/script.js');\n");
+['zzElMine', 'zzElIntr', 'zzElShared'].forEach(function (e) { plant('spirit/element/' + e + '/script.js', 'module.exports = { create: function () {} };\n'); });
+plant('spirit/app/zzmine/element/script.js', "// face\nrequire('spirit/element/zzElMine/script.js'); require('spirit/element/zzElShared/script.js');\n");
+plant('spirit/app/zzother/element/script.js', "// face\nrequire('spirit/element/zzElShared/script.js');\n");
+const ELEMENT = 'an element of spirit/element/ named by one non-intrinsic app alone stands in that app\'s element folder';
 const V = {};
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
@@ -122,4 +130,18 @@ test.run('an app that is no branch holding an AGENTS.md is red', 0.4, function (
 }, test.limit.quick);
 test.run('an app that is no branch holding a <verb>.json is red', 0.4, function () {
   return (!!V.a && V.a['spirit/app/zzverb'] === false) || false;
+}, test.limit.quick);
+test.run('a type named by one intrinsic app alone keeps the type rule: an intrinsic app holds no type folder', 0.4, async function () {
+  const v = await verdicts(OWN_TYPE);
+  return (!!v && v['spirit/type/string/zzIntr/script.js'] === true && v['spirit/type/string/zzAlone/script.js'] === false) || false;
+}, test.limit.quick);
+test.run('the element rule judges every element of spirit/element/', 0.4, async function () {
+  V.e = await verdicts(ELEMENT);
+  return (!!V.e && ['zzElMine', 'zzElIntr', 'zzElShared'].every(function (e) { return ('spirit/element/' + e + '/script.js') in V.e; })) || false;
+}, test.limit.quick);
+test.run('an element of spirit/element/ named by one non-intrinsic app alone is red', 0.4, function () {
+  return (!!V.e && V.e['spirit/element/zzElMine/script.js'] === false) || false;
+}, test.limit.quick);
+test.run('an element named by one intrinsic app alone, or by two apps, keeps the element rule', 0.4, function () {
+  return (!!V.e && V.e['spirit/element/zzElIntr/script.js'] === true && V.e['spirit/element/zzElShared/script.js'] === true) || false;
 }, test.limit.quick);
