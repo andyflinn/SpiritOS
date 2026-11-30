@@ -1,4 +1,5 @@
 'use strict';
+require('../../script.js');
 
 // spirit/run/spirit/element/test/script.js
 // One file for every test of its script (Andy: "there is ONE FUCKING test file in the test folder per script file, and every fucking

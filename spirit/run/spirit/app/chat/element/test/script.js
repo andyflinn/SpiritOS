@@ -1,4 +1,5 @@
 'use strict';
+require('../../../../script.js');
 
 // spirit/run/spirit/app/chat/element/test/script.js
 // The tests of spirit/app/chat/element/script.js, and of no other module (spec: ./element.md; goal/G43.31). The box: "The app's

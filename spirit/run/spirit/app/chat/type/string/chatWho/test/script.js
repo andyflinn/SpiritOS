@@ -1,4 +1,5 @@
 'use strict';
+require('../../../../../../script.js');
 
 // spirit/run/spirit/app/chat/type/string/chatWho/test/script.js
 // The tests of spirit/app/chat/type/string/chatWho/script.js, and of no other module (spec: ./script.md). goal/G48.4:

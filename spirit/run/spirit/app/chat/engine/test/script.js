@@ -1,4 +1,5 @@
 'use strict';
+require('../../../../script.js');
 
 // spirit/run/spirit/app/chat/engine/test/script.js
 // The tests of spirit/app/chat/engine/script.js, and of no other module (spec: ./server/server.md; goal/G43.31). The box:

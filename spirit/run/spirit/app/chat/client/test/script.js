@@ -1,4 +1,5 @@
 'use strict';
+require('../../../../script.js');
 
 // spirit/run/spirit/app/chat/client/test/script.js
 // The tests of spirit/app/chat/client/script.js, and of no other module (spec: ./data.md; goal/G43.31). The box: "The branch name
