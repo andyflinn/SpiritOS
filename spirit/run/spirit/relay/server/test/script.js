@@ -1,4 +1,5 @@
 'use strict';
+require('../../../script.js');
 
 // spirit/run/spirit/relay/server/test/script.js
 // The tests of spirit/relay/server/script.js, the relay's node work, run by the one server as a relay (spirit/server/script.js
@@ -803,3 +804,145 @@ test.after(function () {
   }
   if (BA.R) { try { BA.R.stop(); } catch (e) { /* gone */ } }
 });
+
+// ── A RELAY IS A NODE (goal/G49.37; Andy: "I SAID: GLUE RELAY ONTO NODE, AND NOT GLUE NODE ONTO RELAY", after "relays still don't
+// show me it's node interfaces on introspector") ── A relay answers the asks any node answers, as a node answers them: the plain card
+// ask with its node card in the receipt, and the plain api ask, the one introSpector sends any peer (spirit.peerPost(key, 'api',
+// 'api')), with a tree that holds a node's own branches and spirit.relay among them. A scratch node seated as the relay's owner asks.
+const NA = { a: null, relay: null, ka: '', rk: '', stream: null, card: null, own: null, relayTree: null };
+test.after(async function () {
+  try { if (NA.stream) NA.stream.close(); } catch (e) { /* gone */ }
+  for (const n of [NA.a, NA.relay]) { try { if (n) await n.release(); } catch (e) { /* gone */ } }
+});
+const nodeCard = LOADER.requireScript('spirit/nodeCard/script.js');
+const relayAuth = LOADER.requireScript('spirit/relayAuth/script.js');
+// A branch of an interface tree by its dotted name, the tree flat ({ 'spirit.relay': ... }) or nested ({ spirit: { relay: ... } }).
+const hasBranchNA = function (tree, name) {
+  if (!tree || typeof tree !== 'object') return false;
+  if (Object.prototype.hasOwnProperty.call(tree, name)) return true;
+  let at = tree;
+  for (const part of name.split('.')) {
+    if (!at || typeof at !== 'object' || !Object.prototype.hasOwnProperty.call(at, part)) return false;
+    at = at[part];
+  }
+  return true;
+};
+// The trunk of a node's own tree: every name under spirit but its apps (spirit.app), flat or nested.
+const trunkNA = function (tree) {
+  if (!tree || typeof tree !== 'object') return [];
+  const flat = Object.keys(tree).filter(function (k) { return /^spirit\./.test(k); });
+  const nested = tree.spirit && typeof tree.spirit === 'object' ? Object.keys(tree.spirit).map(function (k) { return 'spirit.' + k; }) : [];
+  return flat.concat(nested).filter(function (k) { return !/^spirit\.app(\.|$)/.test(k); });
+};
+const parsedNA = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
+async function askNA(n, call, args) {
+  if (!n || !n.up) return { status: 0, body: null };
+  try {
+    const r = await fetch(n.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
+    return { status: r.status, body: parsedNA(await r.text()) };
+  } catch (e) { return { status: 0, body: null }; }
+}
+// The node's spirit.subscribe, open: each event as { kind, data }.
+function listenNA(n) {
+  const out = { events: [], close: function () {} };
+  const ctl = new AbortController();
+  out.close = function () { ctl.abort(); };
+  fetch(n.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.subscribe', args: {} }), signal: ctl.signal })
+    .then(async function (r) {
+      const dec = new TextDecoder();
+      let buf = '';
+      for await (const chunk of r.body) {
+        buf += dec.decode(chunk, { stream: true });
+        let cut = buf.indexOf('\n\n');
+        while (cut !== -1) {
+          const block = buf.slice(0, cut);
+          buf = buf.slice(cut + 2);
+          const kind = (block.match(/^event: (.*)$/m) || [])[1];
+          const data = (block.match(/^data: (.*)$/m) || [])[1];
+          if (kind) out.events.push({ kind: kind, data: parsedNA(data) });
+          cut = buf.indexOf('\n\n');
+        }
+      }
+    }).catch(function () { /* closed */ });
+  return out;
+}
+test.run('a scratch node seated as the owner of a scratch relay comes up', 0.2, async function () {
+  // THE PARTS BEFORE LET THEIR RELAYS GO FIRST: the lab holds two relays (spirit/testicle/labNodes/script.js).
+  for (const k of ['R', 'R2']) { const r = HN[k]; HN[k] = null; try { if (r && r.release) await r.release(); else if (r && r.stop) await r.stop(); } catch (e) { /* gone */ } }
+  NA.a = await scratchNode();
+  if (!NA.a || !NA.a.up) return false;
+  NA.ka = relayAuth.loadIdentity(NA.a.run).publicKey;
+  NA.relay = await scratchRelay({ owner: relayAuth.loadIdentity(NA.a.run) });
+  if (!NA.relay || !NA.relay.up) return false;
+  NA.rk = relayAuth.loadIdentity(NA.relay.run).publicKey;
+  if ((await askNA(NA.a, 'spirit.contact.add', { url: NA.relay.base, label: 'Zz Relay' })).status !== 200) return false;
+  await NA.a.restart();
+  NA.stream = listenNA(NA.a);
+  await sleep(3000);
+  if ((await askNA(NA.a, 'spirit.contact.claim', { key: NA.rk, name: 'zzown' })).status !== 201) return false;
+  await sleep(1500);
+  NA.own = (await askNA(NA.a, 'api', {})).body;
+  return (!!NA.own && typeof NA.own === 'object') || false;
+}, test.limit.long, { why: 'it starts a scratch relay and a scratch node, restarts the node and seats it' });
+// The plain card ask, the one a node answers inside its receipt (spirit/peer/post/script.js, answerCard).
+test.run('the relay answers the plain card ask as a node does: its receipt carries its node card, signed by the relay', 0.4, async function () {
+  if (!NA.rk || !NA.stream) return false;
+  const r = await askNA(NA.a, 'spirit.peer.post', { to: NA.rk, text: JSON.stringify({ v: 1, body: { card: true } }) });
+  const hash = r.body && typeof r.body.hash === 'string' ? r.body.hash : '';
+  if (r.status !== 202 || !hash) return false;
+  const until = Date.now() + 15000;
+  let end = null;
+  while (Date.now() < until && !end) {
+    end = NA.stream.events.filter(function (e) { return e.kind === 'spirit.peer' && !!e.data && e.data.hash === hash && ['delivered', 'failed', 'expired'].indexOf(e.data.status) !== -1; })[0] || null;
+    if (!end) await sleep(100);
+  }
+  const fields = end && end.data.status === 'delivered' && typeof end.data.text === 'string' ? nodeCard.verify(end.data.text) : null;
+  return (!!fields && fields.publicKey === NA.rk) || false;
+}, test.limit.long, { why: 'it waits up to 15 s for the card post to end' });
+// The plain api ask, as introSpector sends it to any peer: the spirit object's own peerPost, in a process on the asking node's tree.
+test.run('the relay answers the plain api ask, as introSpector sends any peer, with an interface tree', 0.4, async function () {
+  if (!NA.rk || !NA.a) return false;
+  const code = 'const S = require(' + JSON.stringify(path.join(NA.a.run, 'spirit', 'script.js')) + ');' +
+    'Promise.resolve(S.peerPost(' + JSON.stringify(NA.rk) + ', "api", "api")).then(function (r) { process.stdout.write("\\n@@" + JSON.stringify(r || null) + "\\n"); process.exit(0); }, function () { process.stdout.write("\\n@@null\\n"); process.exit(0); });';
+  const out = await new Promise(function (resolve) {
+    const kid = require('child_process').spawn(process.execPath, ['-e', code], { cwd: NA.a.run, stdio: ['ignore', 'pipe', 'pipe'] });
+    let text = '';
+    kid.stdout.on('data', function (d) { text += d; });
+    const t = setTimeout(function () { try { kid.kill(); } catch (e) { /* gone */ } }, 25000);
+    kid.on('close', function () { clearTimeout(t); resolve(text); });
+  });
+  const m = /\n@@(.*)\n/.exec(out);
+  const got = m ? parsedNA(m[1]) : null;
+  // In a node process the spirit object resolves the answer's body itself; a refusal is { ok: false, code } (spirit/script.js, peerPost).
+  const body = got && typeof got === 'object' && !Array.isArray(got) && got.ok !== false ? got : null;
+  NA.relayTree = body;
+  return (!!body && Object.keys(body).length > 0) || false;
+}, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
+test.run('the relay\'s tree holds spirit.relay, one more branch beside a node\'s', 0.4, function () {
+  return hasBranchNA(NA.relayTree, 'spirit.relay') || false;
+}, test.limit.quick);
+test.run('the relay\'s tree holds every trunk branch a node\'s own tree holds, answered by the node\'s own code', 0.4, function () {
+  if (!NA.relayTree || !NA.own) return false;
+  const trunk = trunkNA(NA.own);
+  return (trunk.length > 0 && trunk.every(function (k) { return hasBranchNA(NA.relayTree, k); })) || false;
+}, test.limit.quick);
+// ONE BRANCH ONLY ACTIVATED FOR spirit.IS_RELAY (Andy: "THE RELAY IS A FUCKING NODE, WITH ONE BRANCH THAT'S ONLY ACTIVATED FOR
+// spirit.IS_RELAY"): no branch's server but spirit.relay's asks whether it runs on a relay, so each answers there as on any node.
+// The one server (spirit/server/script.js) and the spirit object, which switch the relay branch on, are not branch servers.
+test.run('no branch server but spirit.relay\'s asks spirit.IS_RELAY', 0.2, function () {
+  const top = path.join(RUN, 'spirit');
+  const asking = [];
+  const walk = function (dir, rel) {
+    let names = [];
+    try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    names.forEach(function (d) {
+      if (!d.isDirectory() || d.name === 'test') return;
+      const sub = rel ? rel + '/' + d.name : d.name;
+      const file = path.join(dir, d.name, 'server', 'script.js');
+      if (fs.existsSync(file) && !/^relay(\/|$)/.test(sub) && /IS_RELAY/.test(fs.readFileSync(file, 'utf8'))) asking.push(sub);
+      walk(path.join(dir, d.name), sub);
+    });
+  };
+  walk(top, '');
+  return asking.length === 0 || false;
+}, test.limit.quick);
