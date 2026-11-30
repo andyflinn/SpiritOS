@@ -14,7 +14,7 @@ little table". The members figure is the relay's own rule (Andy chose it, box v1
 ## Requirements
 
 - **summaryOf**: null without a capacity whose `relayAtRestRss` is a positive number. Members are
-  `relay.allowanceFor(512, relayAtRestRss in MB)` in seats of `relay.SEAT_STREAMS` (spirit/relay/processor/script.js); streams are
+  `limits.allowanceFor(512, relayAtRestRss in MB)` in seats of `limits.SEAT_STREAMS` (spirit/limits/script.js, the formula's one home since goal/G49.37); streams are
   members times SEAT_STREAMS; peers are 512 MB of disk over `perReachablePeerBytes`, 0 when that is not measured;
   `measuredAt` and `commit` carried as text, `''` when left out.
 - **write**: its README is judged where publishData writes it, in `./publishData.md` (goal/G47.1, box v170); its old

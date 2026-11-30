@@ -8,13 +8,13 @@
 // This is the one test file of its script (spirit/test/TEST_SYSTEM.md): the noSummary and run parts, once files of
 // their own, are sections at its end, run after the checks above and counted with them.
 
+const SP = require('../../../../script.js');
 const fs = require('fs');
 const os = require('os');
 const net = require('net');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const SP = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SP.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE DOOR (goal/G47.1, the box, no pollution: "One helper on the spirit object hands a process
 // its temp folder, made empty when asked; nothing else builds a temp path"): each under its suite's route, removed after.
@@ -408,8 +408,8 @@ test.run('the README\'s "## Summary" comes after the machine, with seven bullets
 test.run('the first summary bullet gives how many users a relay holds live streams for in 512 MB, within the relay\'s own rule', 0.2, function () {
   if (!SUM) return false;
   const m = /^- A SpiritOS relay given 512 Megabytes of RAM can hold live streams for ([\d,]+) simultaneously\.$/.exec(SUM[0] || '');
-  const relay = SP.requireScript('spirit/relay/processor/script.js');
-  const most = Math.floor(relay.allowanceFor(512, 0) / relay.SEAT_STREAMS);
+  const limits = SP.requireScript('spirit/limits/script.js');
+  const most = Math.floor(limits.allowanceFor(512, 0) / limits.SEAT_STREAMS);
   return (!!m && numberIn(m[1]) > 0 && numberIn(m[1]) <= most) || false;
 }, test.limit.quick);
 test.run('the second Summary bullet is "A SpiritOS node at rest uses <MB> MB of RAM."', 0.2, function () {
