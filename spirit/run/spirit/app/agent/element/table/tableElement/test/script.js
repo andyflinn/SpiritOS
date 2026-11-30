@@ -69,13 +69,11 @@ function the(b, end) { const k = Object.keys(b.parts).filter(function (id) { ret
 function world() {
   const w = { calls: [], searches: [], icons: [], bundles: [], arming: [], required: [], answer: null };
   // Not a thenable: Promise.resolve hands the interface itself on.
-  w.family = new Proxy({}, { get: function (o, table) {
+  w.branch = new Proxy({}, { get: function (o, table) {
     if (table === 'then') return undefined;
-    // ITS ROWS ON THE BRANCH, AS THE LOADER HANDS AN OLD-SHAPE BRANCH BACK (goal/G49.23, box v22 Part 1: an api.js answer
-    // carries what its data.js put out, as data): the real data.js's, once it has run.
-    if (table === 'data') return w.agentRows;
-    // An old-shape branch has no client (goal/G49.23): the element reads its client before its data.
-    if (table === 'client') return undefined;
+    // ITS ROWS ON THE BRANCH, AT ITS CLIENT (goal/G49.38: no old-shape branch is left, so no .data; goal/G49.39: a branch's rows live at
+    // spirit.<branch path>.client): the real client/script.js's, once it has run.
+    if (table === 'client') return w.agentRows;
     return function (args) {
       w.calls.push({ table: table, args: args });
       const a = w.answer ? w.answer(table, args) : { id: 'KNEW' };
@@ -103,18 +101,17 @@ test.run('the shared element runs on a window of its own, over the real store, s
   // THE STORE AS THE LOADER HANDS IT BACK (goal/G49.23: no spirit.required), and handed as requireScript's answer below.
   D = load(path.join(RUN, 'spirit', 'client', 'script.js'));
   // THE WINDOW AS THE PAGE NOW STARTS (goal/G41.28): the data set knows its home node, the page's own, from node.card,
-  // kept as spirit.nodeFacts.key; the agent family's api.js, asked of the stand-in require below, brings its companion data.js
+  // kept as spirit.nodeFacts.key; the agent branch's api.js, asked of the stand-in require below, brings its companion data.js
   // with it, the real file run once from disk, as the real api.js does. That data.js (spirit/app/agent/client/script.js) keeps the tables'
-  // branches, <node>/spirit.app.agent/<table>, and answers them through what it put out, its reads (w.agentRows; goal/G49.23: the store hands
-  // out no family by name), the family named by the app's id (goal/G49.19).
+  // branches, spirit.app.agent/<table>, and answers them through what it put out, its reads (w.agentRows; goal/G49.23: the store hands
+  // out no branch by name), the branch named by the app's id (goal/G49.19).
   global.window.spirit.nodeFacts = { key: HOME_KEY };
-  D.homeNode(HOME_KEY);
   const ran = {};
-  BRANCH = function (table) { return D.nodeId(HOME_KEY) + '/spirit.app.agent/' + table; };
+  BRANCH = function (table) { return 'spirit.app.agent/' + table; };
   global.window.spirit.readyPromise = Promise.resolve({});
   // EACH PART'S ANSWER IS requireScript's (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ... never by
   // writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a function... or
-  // fail/throw"): the agent family, and stand-ins for the parts tested in their own folders (the search, the icon search, the
+  // fail/throw"): the agent branch, and stand-ins for the parts tested in their own folders (the search, the icon search, the
   // bundle selector, the are-you-sure button); any other part, the icon element among them, an empty object, so a title row
   // draws its glyph as text, as it did before the icon loaded.
   const STANDS = {
@@ -141,17 +138,19 @@ test.run('the shared element runs on a window of its own, over the real store, s
   };
   global.window.spirit.requireScript = function (p) {
     w.required.push(String(p));
-    // The agent family's api.js requires its companion data.js, as the real one does: the real file, run once (branch data,
+    // The agent branch's api.js requires its companion data.js, as the real one does: the real file, run once (branch data,
     // read at its place until goal/G49.10).
-    if (p === AGENT && !ran[p]) { ran[p] = true; w.agentRows = load(path.join(RUN, 'spirit', 'app', 'agent', 'client', 'script.js')); }
-    if (p === AGENT) return Promise.resolve(w.family);
+    if (p === AGENT && !ran[p]) { ran[p] = true; w.agentRows = load(path.join(RUN, 'spirit', 'app', 'agent', 'client', 'script.js'));
+      // AT ITS PLACE, AS THE PAGE'S LOADER PUTS IT (goal/G49.39, box v12): the store finds the agent branch's rows on the client object there.
+      { const sp = global.window.spirit; sp.app = sp.app || {}; sp.app.agent = sp.app.agent || {}; sp.app.agent.client = w.agentRows; } }
+    if (p === AGENT) return Promise.resolve(w.branch);
     // The store, the real one run above (goal/G49.23: the elements and data.js keep it as handed back).
     if (p === 'spirit/client/script.js') return Promise.resolve(D);
     return Promise.resolve(Object.prototype.hasOwnProperty.call(STANDS, p) ? STANDS[p] : {});
   };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
   load(FILE);
-  // The element requires the agent family's api.js as it runs, and with it its data.js, once the element's tree has loaded.
+  // The element requires the agent branch's api.js as it runs, and with it its data.js, once the element's tree has loaded.
   await settle();
   // At its path on the spirit object itself (goal/G49.23: no spirit.required).
   AT = ((((global.window.spirit.app || {}).agent || {}).element || {}).table || {});
@@ -175,7 +174,7 @@ test.run('beside create it places titleRow, fieldLine, stretch, search, branchOf
     ? true : false;
 }, test.limit.quick);
 // goal/G41.16, Andy: "get rid of thos FUCKING data.js scripts"; goal/G47.1, Andy: "every api.js requires it's companion
-// data.js, and is the only script to require that data.js": the element requires the agent family's api.js, whose
+// data.js, and is the only script to require that data.js": the element requires the agent branch's api.js, whose
 // data.js (spirit/app/agent/client/script.js) takes the rows from the stream.
 test.run('as it loads, it requires the agent branch\'s interface, spirit/app/agent/script.js', 0.2, function () {
   if (!w || !w.loaded) return false;
@@ -209,11 +208,11 @@ test.run('fieldLine draws the label, a 1em gap, then the input to the right edge
   const rule = (/\.agent-line\s*\{([^}]*)\}/.exec(css) || [])[1] || '';
   return (/display:flex/).test(fl) && /class="agent-line"/.test(fl) && !/gap:/.test(fl) && /gap:\s*1em/.test(rule) && /flex:1 1 0/.test(fl) ? true : false;
 }, test.limit.quick);
-test.run('branchOf a table is the home node\'s <node>/spirit.app.agent/<table>, as the agent branch\'s cache names it', 0.2, function () {
+test.run('branchOf a table is spirit.app.agent/<table>, no node in it, as the agent branch\'s cache names it', 0.2, function () {
   if (!E.agentTable || !AD.titleRow) return false;
   return AD.branchOf('job') === BRANCH('job') ? true : false;
 }, test.limit.quick);
-// A page where the agent family's cache could not be loaded (its server not running on the node) is refused, saying
+// A page where the agent branch's cache could not be loaded (its server not running on the node) is refused, saying
 // why: never a list drawn with no branch.
 test.run('with no agent branch\'s cache on the page, branchOf refuses and says why', 0.2, function () {
   if (!E.agentTable || !AD.titleRow) return false;
@@ -269,7 +268,7 @@ test.run('its list is a probabilitySearch in its own box, searched as it is made
   T.list = w.searches[0];
   return T.list && T.list.host === the(T.left, 'list') && T.list.refreshed >= 1 ? true : false;
 }, test.limit.quick);
-test.run('it searches the agent server\'s provider verb, seated in the branch <node>/spirit.app.agent/provider of the store', 0.2, function () {
+test.run('it searches the agent server\'s provider verb, seated in the branch spirit.app.agent/provider of the store', 0.2, function () {
   if (!T.list) return false;
   // Seated through a handle on that branch, which the search watches (goal/G49.34: a path it cannot watch).
   return T.list.o.api === 'spirit/app/agent/script.js' && T.list.o.verb === 'provider' && !!T.list.o.data && typeof T.list.o.data.watch === 'function' && T.list.o.data.path === BRANCH('provider') ? true : false;

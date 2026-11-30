@@ -7,14 +7,17 @@
 // makes it, beside the provider table it names; the page files run in node on a window of their own, the shared
 // elements stubs that keep what they were handed.
 
+const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 require(path.join(RUN, 'spirit', 'script.js'));
+// A TABLE OF A BRANCH'S OWN STORE, BY ITS WHOLE PATH (goal/G49.39, box v12: "a branch's rows live at spirit.<branch path>.client, as
+// table and row"; no level per node): read through that branch's view, viewAt(branch path).branch(table).
+const tableAt = function (D, p) { const s = String(p); const i = s.lastIndexOf('/'); const v = D.viewAt(s.slice(0, i)); return v ? v.branch(s.slice(i + 1)) : {}; };
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 // IT EXPOSES AN OBJECT, NEVER A BARE FUNCTION (goal/G49.16, Andy: "A FUNCTION MUST ALWAYS BE INSTALLED INSIDE A CONTAINING
 // OBJECT. PERIOD!"; box v4: "spirit/app/agent/model/script.js { table }"): asked in a process of its own, spirit.requireScript answers an
@@ -185,7 +188,7 @@ const opened = [];
 const detail = { open: function (make) { opened.push(make); }, look: function (t2) { return { icon: '🧠', name: 'Model', title: 'Models', table: t2 }; } };
 test.run('elementTable.js and elementRow.js place the agent app\'s model list and model row elements on the spirit object', 0.2, function () {
   const made = X.made = { tables: [], rows: [], required: [], searches: [], busy: [], calls: [], answer: null, forms: [] };
-  made.family = new Proxy({}, { get: function (o, table) {
+  made.branch = new Proxy({}, { get: function (o, table) {
     if (table === 'then') return undefined;
     return function (args) { made.calls.push({ table: table, args: args }); const a = made.answer ? made.answer(table, args) : {}; return a instanceof Error ? Promise.reject(a) : Promise.resolve(a); };
   } });
@@ -238,7 +241,7 @@ test.run('elementTable.js and elementRow.js place the agent app\'s model list an
     // function... or fail/throw"): the agent branch's api.js, the search, rowForm and busyButton, the shared table and row
     // elements, the page files' own answers once they ran, an object for anything else. The stand-ins also stay at their
     // places above, since the shared table stand-in's search reads the search element there.
-    if (p === AGENT) return Promise.resolve(made.family);
+    if (p === AGENT) return Promise.resolve(made.branch);
     return Promise.resolve(Object.prototype.hasOwnProperty.call(ANSWERS, p) ? ANSWERS[p] : {});
   };
   // A page's spirit (spirit/testicle/headLessChrome/script.js pageSpirit), so each file is placed at its path as it runs.
@@ -248,7 +251,6 @@ test.run('elementTable.js and elementRow.js place the agent app\'s model list an
   // data.js is loaded by its api.js, through the stand-in above.
   STORE = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'client', 'script.js'));
   global.window.spirit.nodeFacts = { key: HOME_KEY };
-  STORE.homeNode(HOME_KEY);
   ['elementTable/script.js', 'elementRow/script.js'].forEach(function (f) { ANSWERS[path.relative(RUN, path.join(EL, f)).split(path.sep).join('/')] = PAGE_LOAD.runAsPage(path.join(EL, f)); });
   const T = global.window.spirit.app.agent.element.table.model || {};
   X.E = { modelTable: T.elementTable, modelRow: T.elementRow };
@@ -311,7 +313,7 @@ test.run('the Ask form\'s span holds the providerSelector:dropdown, showing Pick
   if (!X.made) return false;
   const rf = X.rf, drop = X.drop;
   const inSpan = !!rf && !!drop && (drop.host === rf.span || rf.span.children.indexOf(drop.host) !== -1) && rf.span.children.length <= 1;
-  return !!drop && drop.o.face === 'dropdown' && drop.o.server === 'agent' && drop.o.data === STORE.nodeId(HOME_KEY) + '/spirit.app.agent/provider' && drop.o.placeholder === 'Pick a provider' && inSpan
+  return !!drop && drop.o.face === 'dropdown' && drop.o.server === 'agent' && drop.o.data === 'spirit.app.agent/provider' && drop.o.placeholder === 'Pick a provider' && inSpan
     ? true : false;
 }, test.limit.quick);
 test.run('the word from is gone, and it draws no Ask button of its own', 0.2, function () {
@@ -402,10 +404,10 @@ test.run('the provider is picked from a search of the provider table', 0.2, func
 
 // ── elementRow.js requires the agent branch's api.js, whose data.js takes the model table's rows from the stream (goal/G41.16, G41.28) ──
 // Andy: "get rid of thos FUCKING data.js scripts, DIDN't WE INSIST on the PROPER way to do this shit?": what the stream
-// means for this table, spirit/app/agent/table/data.js until G41.16, is the agent family's data.js's
+// means for this table, spirit/app/agent/table/data.js until G41.16, is the agent branch's data.js's
 // (spirit/app/agent/client/script.js, goal/G41.28), which only its api.js requires (goal/G47.1); it files the rows under the
-// node that served them, and is read at its path, spirit.app.agent.client, the family named by the app's id (goal/G49.19; goal/G49.23: the store hands out no
-// family by name).
+// node that served them, and is read at its path, spirit.app.agent.client, the branch named by the app's id (goal/G49.19; goal/G49.23: the store hands out no
+// branch by name).
 const job = function (agent, module) { return { id: 'job-agent', module: module || 'spirit.app.agent', data: {}, app: { agent: agent } }; };
 test.run('its page files require no data script', 0.2, function () {
   if (!X.made) return false;
@@ -415,10 +417,10 @@ test.run('the page files require spirit/app/agent/script.js, and its model branc
   if (!X.made || X.made.required.indexOf('spirit/app/agent/script.js') === -1) return false;
   const DATA = STORE;
   const AD = X.AD = (((global.window.spirit || {}).app || {}).agent || {}).client;
-  X.BRANCH = DATA.nodeId(HOME_KEY) + '/spirit.app.agent/model';
+  X.BRANCH = 'spirit.app.agent/model';
   return !!AD && typeof AD.branch === 'function' && AD.branch('model') === X.BRANCH ? true : false;
 }, test.limit.quick);
-test.run('a model row on the stream lands at <node>/spirit.app.agent/model/<id>, and the branch\'s watcher hears it', 0.2, function () {
+test.run('a model row on the stream lands at spirit.app.agent/model/<id>, and the branch\'s watcher hears it', 0.2, function () {
   if (!X.AD) return false;
   const DATA = STORE, AD = X.AD, BRANCH = X.BRANCH;
   const heard = [];
@@ -437,16 +439,16 @@ test.run('a row removed, by its id, is gone', 0.2, function () {
   if (!X.AD) return false;
   const DATA = STORE, AD = X.AD;
   DATA.takeJob(job({ table: 'model', id: 'KT', removed: true }));
-  return !AD.row('model', 'KT') && !('KT' in DATA.branchAt(X.BRANCH)) ? true : false;
+  return !AD.row('model', 'KT') && !('KT' in tableAt(DATA, X.BRANCH)) ? true : false;
 }, test.limit.quick);
 test.run('another table\'s rows, another module\'s, and a row with no id write nothing here', 0.2, function () {
   if (!X.AD) return false;
   const DATA = STORE;
-  const before = JSON.stringify(DATA.branchAt(X.BRANCH));
+  const before = JSON.stringify(tableAt(DATA, X.BRANCH));
   DATA.takeJob(job({ table: 'job', row: { id: 'KO', label: 'another table' } }));
   DATA.takeJob(job({ table: 'model', row: { id: 'KX', label: 'from the desk' } }, 'spirit.app.desk'));
   DATA.takeJob(job({ table: 'model', row: { label: 'no id' } }));
-  return JSON.stringify(DATA.branchAt(X.BRANCH)) === before ? true : false;
+  return JSON.stringify(tableAt(DATA, X.BRANCH)) === before ? true : false;
 }, test.limit.quick);
 // ITS FOLDER GOES LAST, ITS DATABASE CLOSED FIRST (Andy, of the 0.7s: 'it leaves no temp folder behind' on his Windows node):
 // on Windows a folder holding an open database cannot be removed, so the database is closed, then the folder removed.
