@@ -8,13 +8,12 @@
 // (spirit.checkArgs). The server's source (testicle.js) and appServer.js are read as text only, to find each verb's handler.
 // One test.run per test (goal/G47.2).
 
+const S = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'api.js');
-require(path.join(RUN, 'spirit', 'script.js'));
 const spirit = globalThis.spirit;
 
 const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };
@@ -167,3 +166,71 @@ test.run('script.classify takes script, browserOnly and nodeOnly, and refuses on
   const bad = [{ browserOnly: false, nodeOnly: true }, { script: 'spirit/seal/script.js', nodeOnly: true }, { script: 'spirit/seal/script.js', browserOnly: false }, { script: 'spirit/seal/script.js', browserOnly: 'no', nodeOnly: true }];
   return (passes('script.classify', ok) && bad.every(function (b) { return !passes('script.classify', b); })) || false;
 }, test.limit.quick);
+
+// ── TESTICLE IN THE NEW APP SHAPE (goal/G49.36, box v11: "the new app shape, as the migrated apps have it: manifest.json, script.js
+// declaring the verbs, server/script.js, client/script.js, element/, a script per folder"; "testicle.js, the old start script that
+// only loads server/server.js, goes: the node starts server/script.js itself, and server/server.js becomes server/script.js"; "the
+// engine work in that server, the queue, the runner and the database, moves out to engine/script.js" (Andy: "yes to
+// engine/script.js"); "the npm test runner, testAll.js, moves into its own folder, testAll/script.js"; "the red-analysis tool stays
+// where it is, job/analyze/script.js") ── Read from the run folder, so this suite judges the same wherever it stands: test/api.js
+// moves to test/script.js. The status words, words.js, are judged with the elements (step 4).
+const TESTICLE = path.join(RUN, 'spirit', 'app', 'testicle');
+const at = function (rel) { try { return fs.statSync(path.join(TESTICLE, rel)).isFile(); } catch (e) { return false; } };
+// The box's moves, each from --> to, the tests moving with their scripts (one test file per module).
+const MOVED = [
+  ['api.js', 'script.js'],
+  ['data.js', 'client/script.js'],
+  ['server/server.js', 'server/script.js'],
+  ['element.js', 'element/script.js'],
+  ['testAll.js', 'testAll/script.js'],
+  ['test/api.js', 'test/script.js'], ['test/api.md', 'test/script.md'],
+  ['test/data.js', 'client/test/script.js'], ['test/data.md', 'client/test/script.md'],
+  ['server/test/server.js', 'server/test/script.js'], ['server/test/server.md', 'server/test/script.md'],
+  ['test/element.js', 'element/test/script.js'], ['test/element.md', 'element/test/script.md'],
+  ['test/testAll.js', 'testAll/test/script.js'], ['test/testAll.md', 'testAll/test/script.md'],
+];
+// What goes with nothing in its place: the start script and its test.
+const GONE = ['testicle.js', 'test/testicle.js', 'test/testicle.md'];
+// What is new: the engine, its test with it.
+const NEW = ['engine/script.js', 'engine/test/script.js', 'engine/test/script.md'];
+// What stays: the analysis tool, and the AGENTS.md of a branch.
+const STAY = ['job/analyze/script.js', 'AGENTS.md'];
+test.run("none of testicle's old files is left where it stood", 0.4, function () {
+  return MOVED.every(function (m) { return !at(m[0]); }) || false;
+}, test.limit.quick);
+test.run("each of testicle's files stands where the box moves it", 0.4, function () {
+  return MOVED.every(function (m) { return at(m[1]); }) || false;
+}, test.limit.quick);
+test.run('the old start script testicle.js and its test are gone', 0.4, function () {
+  return GONE.every(function (g) { return !at(g); }) || false;
+}, test.limit.quick);
+test.run("testicle's engine stands in engine/script.js, its test beside it", 0.4, function () {
+  return NEW.every(at) || false;
+}, test.limit.quick);
+test.run('the analysis tool job/analyze/script.js and the AGENTS.md stay where they are', 0.4, function () {
+  return STAY.every(at) || false;
+}, test.limit.quick);
+test.run('spirit.isAppPath takes testicle for a new-format app, and spirit.isBranchPath for a branch', 0.4, function () {
+  const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
+  const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
+  return (S.isAppPath('spirit/app/testicle', has, read) === true && !has('spirit/app/testicle/testicle.json') && S.isBranchPath('spirit/app/testicle', has) === true) || false;
+}, test.limit.quick);
+// "the node starts server/script.js itself": the app's facts, which the node reads to start a server, say a new-format app with a server.
+test.run("testicle's facts, as the node reads them to start it, say the new format and a server", 0.4, function () {
+  let facts = null;
+  try { facts = S.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(RUN, '..', '..'), 'spirit/app/testicle'); } catch (e) { return false; }
+  return (!!facts && facts.format === 'new' && facts.server === true && facts.face === true) || false;
+}, test.limit.quick);
+test.run("the engine's work is not left in the server: server/script.js requires engine/script.js", 0.4, function () {
+  let c = ''; try { c = fs.readFileSync(path.join(TESTICLE, 'server', 'script.js'), 'utf8'); } catch (e) { return false; }
+  return c.indexOf('spirit/app/testicle/engine/script.js') !== -1 || false;
+}, test.limit.quick);
+test.run("no production file of the tree names testicle's old paths", 0.4, function () {
+  let files = [];
+  try { files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (x) { return x.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
+  const olds = ['spirit/app/testicle/testicle.json', 'spirit/app/testicle/testicle.js', 'spirit/app/testicle/api.js', 'spirit/app/testicle/data.js', 'spirit/app/testicle/element.js', 'spirit/app/testicle/server/server.js', 'spirit/app/testicle/testAll.js'];
+  return files.filter(function (x) { return /\.(js|json|html|md)$/.test(x) && !/(^|\/)test\//.test(x) && fs.existsSync(path.join(RUN, x)); }).every(function (x) {
+    let t = ''; try { t = fs.readFileSync(path.join(RUN, x), 'utf8'); } catch (e) { return true; }
+    return olds.every(function (o) { return t.indexOf(o) === -1; });
+  }) || false;
+}, test.limit.slow, { why: 'it reads every file of the tree' });
