@@ -22,3 +22,16 @@ Its test is `./join.js`, on a bare window: joinList is a stand-in put on the pag
 - A step icon given as a key, drawn as nothing.
 - A wrapper that draws or asks anything of its own, or mounts through the old shell.
 - joinList made after destroy.
+
+## Join in the new format (goal/G49.37)
+
+The box: *"join is intrinsic, as join.json says, and an intrinsic app holds nothing but its face (G49.30's rule)"*. Judged from
+the run folder, so this suite says the same wherever it stands:
+
+- `join.json` moved to `manifest.json`, icon ✉️, label Join, intrinsic true, and nothing else; no `join.json` left;
+- `element.js` moved to `element/script.js`, its test with it;
+- its manifest holds no steps: they are the join list's own, judged in `spirit/element/joinList/test/script.js`;
+- `spirit.isAppPath` takes it for a new-format app, and it holds no script but its face;
+- no production file names its old paths.
+
+The face judged is `element/script.js` once it is there, `element.js` before; the manifest `manifest.json`, `join.json` before.
