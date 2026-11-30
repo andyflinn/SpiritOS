@@ -1252,8 +1252,18 @@ function calls() {
   return L.page.heard.filter(function (m) { return m.method === 'Network.requestWillBeSent' && /\/spirit$/.test(m.params.request.url) && m.params.request.postData; })
     .map(function (m) { try { return JSON.parse(m.params.request.postData); } catch (e) { return null; } }).filter(Boolean);
 }
+// AN OLD-SHAPE BRANCH OF ITS OWN (goal/G49.35: with icons moved, no branch of the tree the page leaves untouched is of the old shape,
+// so one is planted in this scratch node's tree before the node starts, as spirit/fs/dataset/test/script.js does): its api.js, naming
+// one verb and requiring its companion data.js, and that data.js; neither script.js nor a <name>.json.
+const PLANTED_OLD = 'spirit/zzoldshape';
+function plantOldShape(run) {
+  const d = path.join(run, 'spirit', 'zzoldshape');
+  fs.mkdirSync(d, { recursive: true });
+  fs.writeFileSync(path.join(d, 'api.js'), "'use strict';\nif (typeof require === 'function') require('../script.js').requireScript('spirit/zzoldshape/data.js'); else window.spirit.requireScript('spirit/zzoldshape/data.js');\nmodule.exports = { verbs: { zzping: {} } };\n");
+  fs.writeFileSync(path.join(d, 'data.js'), "'use strict';\nif (typeof module !== 'undefined' && module) module.exports = {};\n");
+}
 test.run('a scratch node comes up with a headless page on it', 0.2, async function () {
-  L.node = await H.scratchNode();
+  L.node = await H.scratchNode({ before: plantOldShape });
   L.page = L.node.up ? await H.chromePage(H.findChrome()) : null;
   if (!L.node.up || !L.page || L.page.error) { L.page = null; return false; }
   return true;
@@ -1382,7 +1392,9 @@ test.run('on a real page, no branch\'s api is asked twice', 0.2, function () {
 // is in the answer, never the title.
 test.run('an old-shape branch of the tree, by the system\'s own mark, is a branch the page has not used yet', 0.2, async function () {
   if (!L.atLoad) return false;
-  for (const b of oldShapeBranches(walk(RUN, RUN, []))) {
+  // The scratch node's own tree, where its old-shape branch is planted (plantOldShape, above).
+  const tree = L.node && L.node.run ? L.node.run : RUN;
+  for (const b of oldShapeBranches(walk(tree, tree, []))) {
     if (L.asked.indexOf(b.name) !== -1 || L.verbCalls.some(function (c) { return String(c.call).indexOf(b.name + '.') === 0; })) continue;
     const a = await door('api', { branch: b.name });
     if (a && a.status === 200 && a.body && typeof a.body.interface === 'string') { L.fresh = b.name; L.freshPath = b.api; break; }
