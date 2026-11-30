@@ -5,9 +5,10 @@ branches", "they are new general rules", and why: "how else can apps ever ship s
 
 - An intrinsic app holds no `type/` folder, and no script but its face: `element/script.js`, or `element.js` while it is of
   the old format. Every other script of it is a red row of its own. Its tests are not judged.
-- A type of `spirit/type/` that one app alone names, and nothing outside that app, is that app's own: it belongs in that app's
-  `type/` folder, and it is a red row of its own where it stands. A type named by two apps, by the trunk, or by nobody keeps
-  the rule.
+- `spirit/type/` is the intrinsic type tree (goal/G49.36; Andy: *"a type that even multiple non-intrinsic apps share has still no
+  business in the intrinsic type tree"*): a type of it named by non-intrinsic apps alone, one or several, is a red row where it
+  stands; one the trunk or an intrinsic app names, beside any other, keeps the rule, and so does one named by nobody. Where
+  non-intrinsic apps keep a type they share, and how many copies, is theirs.
 - An app that is no branch holds no `AGENTS.md` and no `<verb>.json` (goal/G49.31; Andy: *"every BRANCH must hold AGENTS.md
   and <verb>.json files, apps like job are NOT branches and won't hold those files"*). A branch is what `spirit.isBranchPath`
   says, or an old one with its `api.js`; its `AGENTS.md` is judged by branchRules. Each app breaking it is a red row of its own.

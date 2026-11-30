@@ -407,6 +407,23 @@ test.run('app.active false on an intrinsic app with a server is taken: its row s
   const r = await rowFor(idOf(INTRINSIC_SERVER));
   return (off.status === 200 && !!r && r.active === false && activeIn(INTRINSIC_SERVER) === false) || false;
 }, test.limit.quick);
+// TESTICLE TURNS INTRINSIC, OFF BY DEFAULT (goal/G49.36, box v11; Andy: "testicle will be installed, not removable, but off/inactive
+// by default"): its manifest.json, flat, says intrinsic true, its testicle.json is gone, and on the scratch node its row says
+// intrinsic true and not active before any press.
+const TESTICLE_MANIFEST = { icon: '🧑‍⚕️', label: 'Testicle', intrinsic: true };
+test.run('testicle holds its manifest.json, flat: its icon, its label and intrinsic true, and nothing else', 0.4, function () {
+  let j = null; try { j = JSON.parse(fs.readFileSync(path.join(FOLDER, 'testicle', 'manifest.json'), 'utf8')); } catch (e) { return false; }
+  return (!!j && JSON.stringify(Object.keys(j).sort()) === JSON.stringify(Object.keys(TESTICLE_MANIFEST).sort()) &&
+    Object.keys(TESTICLE_MANIFEST).every(function (k) { return j[k] === TESTICLE_MANIFEST[k]; })) || false;
+}, test.limit.quick);
+test.run('testicle holds no testicle.json any more', 0.4, function () {
+  return !fs.existsSync(path.join(FOLDER, 'testicle', 'testicle.json')) || false;
+}, test.limit.quick);
+test.run("on the scratch node testicle's row says intrinsic true and not active before any press", 0.4, async function () {
+  if (noNode()) return false;
+  const r = await rowFor(idOf('testicle'));
+  return (!!r && r.intrinsic === true && r.active === false && activeIn('testicle') === undefined) || false;
+}, test.limit.quick);
 
 // The box: "A key not in spirit/app is refused, so no path can be written through it."
 const refuses = async function (bad) {
