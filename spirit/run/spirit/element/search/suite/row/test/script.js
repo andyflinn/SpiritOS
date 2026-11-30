@@ -9,13 +9,13 @@
 // stand-in that keeps the spec it is handed, the busy button a stand-in that keeps what it was made with, testicle's
 // interface a recorder of the runs asked.
 
+const S = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 
@@ -53,11 +53,11 @@ test.run('the row runs on a bare window', 0.2, async function () {
   // The row's own answer, what the loader places at its place.
   const answer = PAGE_LOAD.runAsPage(FILE);
   await settle();
-  const TE = ((global.window.spirit.app || {}).testicle || {}).element || {};
+  const TE = global.window.spirit.element || {};
   R = TE.search && TE.search.suite && TE.search.suite.row === answer ? answer : null;
   return true;
 }, test.limit.quick);
-test.run('it places itself at spirit.app.testicle.element.search.suite.row, with a create', 0.2, function () {
+test.run('it places itself at spirit.element.search.suite.row, with a create', 0.2, function () {
   if (!required) return false;
   return (R && typeof R.create === 'function') || false;
 }, test.limit.quick);
@@ -78,9 +78,10 @@ test.run('its fields are the run button first, then the suite\'s filename, then 
   const names = s.fields.map(function (f) { return f.name; });
   return JSON.stringify(names) === JSON.stringify(['run', 'suite', 'status']) || false;
 }, test.limit.quick);
-test.run('the suite cell is the suite, escaped', 0.2, function () {
+// THE SUITE BY THE FOLDER IT TESTS (goal/G49.36, box v11, step 5: "a suite by the folder it tests; no column shows script.js").
+test.run('the suite cell names the suite by the folder it tests, escaped: spirit/<a> for spirit/<a>/test/script.js', 0.2, function () {
   if (!s) return false;
-  return paint('suite', { suite: 'spirit/zz/test/<a>.js' }) === 'spirit/zz/test/&lt;a&gt;.js' || false;
+  return paint('suite', { suite: 'spirit/<a>/test/script.js' }) === 'spirit/&lt;a&gt;' || false;
 }, test.limit.quick);
 // the box: "the filename AND its status \"needs running\", which will be shown as red in the UI"; "green" shown green
 test.run('the statuses "needs running" and "still red" are shown red, and "green" is shown green', 0.2, function () {

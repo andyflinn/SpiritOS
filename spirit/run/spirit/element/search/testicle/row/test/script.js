@@ -8,13 +8,13 @@
 // the other rows' tests do (spirit/element/search/job/row/test/script.js): the shared row element is a stand-in that keeps
 // the spec it is handed, so what is judged is what this file says a test row is.
 
+const SPIRIT = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 
@@ -45,11 +45,11 @@ test.run('the testicle row element runs on a bare window', 0.2, async function (
   // The row's own answer, what the loader places at its place.
   const answer = PAGE_LOAD.runAsPage(FILE);
   await settle();
-  const TE = ((global.window.spirit.app || {}).testicle || {}).element || {};
+  const TE = global.window.spirit.element || {};
   R = TE.search && TE.search.testicle && TE.search.testicle.row === answer ? answer : null;
   return true;
 }, test.limit.quick);
-test.run('it places itself at spirit.app.testicle.element.search.testicle.row, with a create', 0.2, function () {
+test.run('it places itself at spirit.element.search.testicle.row, with a create', 0.2, function () {
   if (!required) return false;
   return (R && typeof R.create === 'function') || false;
 }, test.limit.quick);

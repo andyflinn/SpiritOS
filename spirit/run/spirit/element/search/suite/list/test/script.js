@@ -6,16 +6,16 @@
 // production file, a view of testicle's suite rows, what testicle's file detail draws through the suite selector.
 //
 // The world of spirit/element/search/test/testicle.js, as it is: a real node on a scratch copy of the tracked files,
-// testicle turned on there, the general suites stubbed, tests of planted scripts set through testicle.testicle.set (which
+// testicle turned on there, the general suites stubbed, tests of planted scripts set through the testicle verb, op set (which
 // makes their script and suite rows), and the list mounted alone in a real Chrome on / (spirit/shell/face.html). Neither Andy's node nor an
 // agent's is touched.
 
+const S = require('../../../../../script.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawn, execSync, execFileSync } = require('child_process');
+const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 // Every node this test uses is one of lab's (goal/G47.3): its tree by scratchTree, its node by startNodeOn.
 const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
@@ -49,7 +49,7 @@ function scratch() {
   // judges and reports nothing.
   const gen = generalFor(run, A);
   execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
-    .filter(function (f) { return /(^|\/)test\/[^/]*-(sibling|child)-[^/]*\.js$/.test(f); })
+    .filter(function (f) { return /(^|\/)test\/[^/]*-(sibling|child)-[^/]*\.js$/.test(f) || /spirit\/testicle\/run\/(none|node|browser)\/script\.js$/.test(f); })
     .forEach(function (f) { fs.writeFileSync(path.join(root, f), '\'use strict\';\n// a stub in this scratch tree: it judges nothing\n'); });
   return { root: root, run: run, gen: gen };
 }
@@ -69,12 +69,16 @@ async function boot(run) {
   return { child: child, base: base, up: !!up };
 }
 function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
-// A general test that judges alpha, as the scratch tree's own testModule.js lists it.
+// A general suite that judges alpha: since goal/G49.27 the general tests are rule runners, one per resource ("one runner per
+// resource starts it once"); spirit/testicle/run/none/script.js judges every script, alpha among them.
 function generalFor(run, name) {
-  return execFileSync(process.execPath, [path.join(run, 'spirit', 'testicle', 'testModule', 'script.js')], { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
-    .map(function (l) { return l.split(' '); }).filter(function (p) { return p[1] === name && /-sibling-|-child-/.test(p[0]); }).map(function (p) { return p[0]; })[0] || '';
+  const rel = 'spirit/testicle/run/none/script.js';
+  return name && fs.existsSync(path.join(run, rel)) ? rel : '';
 }
-function base(p) { return p.slice(p.lastIndexOf('/') + 1); }
+// What a list shows for a script or a suite: testicleWords' name (goal/G49.36, box v11, step 5: "testicle names a script or a suite by
+// what tells it apart ... no column shows script.js"), judged itself in spirit/element/testicleWords/test/script.js.
+const WORDS = require(path.join(RUN, 'spirit', 'element', 'testicleWords', 'script.js'));
+function base(p) { return String(WORDS.name(p)); }
 
 // What the tests share, made by the tests in order.
 let s = null, N = null, c = null, made = '', planted = false, GEN = '';
@@ -90,7 +94,7 @@ const view = function (id) {
     ' rows: Array.prototype.filter.call(b.querySelectorAll("tr[data-key]"), seen).map(function (r) { return { key: r.getAttribute("data-key"), cells: Array.prototype.map.call(r.querySelectorAll("td"), function (td) { return String(td.innerText || "").trim(); }) }; }) }; }())');
 };
 const mount = function (id, opts) {
-  return c.evaluate('(function () { var E = (((((((window.spirit || {}).app || {}).testicle || {}).element || {}).search || {}).suite || {}).list); if (!E || typeof E.create !== "function") return false;' +
+  return c.evaluate('(function () { var E = (((((window.spirit || {}).element || {}).search || {}).suite || {}).list); if (!E || typeof E.create !== "function") return false;' +
     ' var b = document.createElement("div"); b.id = ' + JSON.stringify(id) + '; b.style.cssText = "width:1200px;height:500px;display:flex;"; document.body.appendChild(b); window.__picked = window.__picked || [];' +
     ' var o = ' + JSON.stringify(opts) + '; o.pick = function (row, key) { window.__picked.push(key); };' +
     ' window[' + JSON.stringify(id) + '] = E.create(b, o); return window[' + JSON.stringify(id) + '] && typeof window[' + JSON.stringify(id) + '].destroy === "function" ? "made" : false; }())');
@@ -120,7 +124,7 @@ test.run('tests of alpha and beta are set, each in its own suite and in one gene
   if (!GEN) return false;
   const out = [];
   for (const a of [{ script: A, suite: AS }, { script: A, suite: GEN }, { script: B, suite: BS }, { script: B, suite: GEN }]) {
-    out.push(await call(N.base, 'spirit.app.testicle.testicle.set', Object.assign({ test: 'a test of ' + a.script, verified: true, severity: 0.2 }, a)));
+    out.push(await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, Object.assign({ test: 'a test of ' + a.script, verified: true, severity: 0.2 }, a))));
   }
   planted = out.every(function (r) { return r.status === 200; });
   return planted || false;
@@ -169,14 +173,15 @@ test.run('its columns are the run button first with no sort, then Suite and Stat
 }, test.limit.quick);
 test.run('its rows are sorted by suite, ascending', 0.2, async function () {
   if (notMounted()) return false;
-  const suites = (((await view('zzBox')) || {}).rows || []).map(function (r) { return r.cells[1]; });
+  // By the suite itself, the row's key's second half: the cell shows its name (goal/G49.36, step 5), the order is the suite's.
+  const suites = (((await view('zzBox')) || {}).rows || []).map(function (r) { return String(r.key || '').split('|')[1] || ''; });
   const sorted = suites.slice().sort(function (a, b) { return a.localeCompare(b); });
   return (suites.length > 1 && JSON.stringify(suites) === JSON.stringify(sorted)) || false;
 }, test.limit.quick);
-test.run('each row shows its suite\'s file and its status, the server\'s word', 0.2, async function () {
+test.run("each row shows its suite as testicleWords names it and its status, the server's word", 0.2, async function () {
   if (notMounted()) return false;
   const row = (((await view('zzBox')) || {}).rows || []).filter(function (r) { return r.key === A + '|' + AS; })[0];
-  return (!!row && row.cells[1] === AS && ['needs running', 'still red', 'green'].indexOf(row.cells[2]) !== -1) || false;
+  return (!!row && row.cells[1] === base(AS) && ['needs running', 'still red', 'green'].indexOf(row.cells[2]) !== -1) || false;
 }, test.limit.quick);
 test.run('a row pressed is handed to pick, by its key', 0.2, async function () {
   if (notMounted()) return false;
@@ -219,7 +224,7 @@ test.run('a script with no suite row yet says no suite concerns it', 0.2, async 
 }, test.limit.slow, { why: 'it mounts a list and waits for its words' });
 test.run('a suite row written for the script shows by itself', 0.2, async function () {
   if (notMounted()) return false;
-  const r = await call(N.base, 'spirit.app.testicle.testicle.set', { script: C, suite: CS, test: 'gamma runs', verified: true, severity: 0.2 });
+  const r = await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: C, suite: CS, test: 'gamma runs', verified: true, severity: 0.2 }));
   if (r.status !== 200) return false;
   const ok = await until(function () { return view('zzGamma').then(function (v) { return keysOf(v).indexOf(C + '|' + CS) !== -1; }); }, 10000);
   return !!ok || false;
@@ -229,14 +234,14 @@ test.run('a suite row written for the script shows by itself', 0.2, async functi
 const statusIn = function (id, key) { return view(id).then(function (v) { const r = ((v && v.rows) || []).filter(function (x) { return x.key === key; })[0]; return r ? r.cells[2] : null; }); };
 test.run('a drawn row follows its suite row: when a success is reported for it, the row shows "green" by itself', 0.4, async function () {
   if (notMounted()) return false;
-  const r = await call(N.base, 'spirit.app.testicle.suite.success', { script: C, suite: CS, success: true });
+  const r = await call(N.base, 'spirit.app.testicle.suite', Object.assign({ op: 'set' }, { script: C, suite: CS, success: true }));
   if (r.status !== 200) return false;
   const ok = await until(function () { return statusIn('zzGamma', C + '|' + CS).then(function (t) { return t === 'green'; }); }, 10000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it reports a success and waits for the row' });
 test.run('when a failure is reported after that success, the same row shows "still red" by itself', 0.4, async function () {
   if (notMounted()) return false;
-  const r = await call(N.base, 'spirit.app.testicle.suite.success', { script: C, suite: CS, success: false });
+  const r = await call(N.base, 'spirit.app.testicle.suite', Object.assign({ op: 'set' }, { script: C, suite: CS, success: false }));
   if (r.status !== 200) return false;
   const ok = await until(function () { return statusIn('zzGamma', C + '|' + CS).then(function (t) { return t === 'still red'; }); }, 10000);
   const k = keysOf(await view('zzGamma')).filter(function (x) { return x === C + '|' + CS; });

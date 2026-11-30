@@ -11,18 +11,18 @@
 // file name only, no path; hovering over a script or a suite shows its full name as a tooltip", "The test title is shown in
 // full", "The columns, in this order: the result first, as an icon, ❌ for a failure, ✅ for a success; severity second; the
 // title third; then the script name (no path), then the suite name (no path)", "The search is the standard search over
-// testicle.testicle.search, a view of the testicle branch data.js keeps, the current rows shown".
+// the testicle verb, op search, a view of the testicle branch its client keeps, the current rows shown".
 //
 // A real node on a scratch copy of the tracked files, testicle turned on there, tests of planted scripts set on it through
-// testicle.testicle.set, and the search mounted alone in a real Chrome on / (spirit/shell/face.html). Neither Andy's node nor an agent's is
-// touched. Where it opens a test's detail is the face's (spirit/app/testicle/element/test/script.js).
+// the testicle verb, op set, and the search mounted alone in a real Chrome on / (spirit/shell/face.html). Neither Andy's node nor an agent's is
+// touched. Where it opens a test's detail is the face's (spirit/app/testicle/element/test/script.js, the face's own test).
 
+const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawn, execSync, execFileSync } = require('child_process');
+const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 // Every node this test uses is one of lab's (goal/G47.3): its tree by scratchTree, its node by startNodeOn.
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
@@ -33,7 +33,8 @@ function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); } catch (e) { return ''; } }
 
 const MODULE = path.join(RUN, 'spirit', 'element', 'search', 'testicle', 'script.js');
-const FOLDER = path.join(RUN, 'spirit', 'app', 'testicle', 'element', 'search', 'testicle');
+// Its folder in spirit/element since goal/G49.36, its row and its detail each a folder of their own.
+const FOLDER = path.join(RUN, 'spirit', 'element', 'search', 'testicle');
 // THE PLANTED SCRIPTS, under one folder of their own, each with its own test.
 const Z = 'spirit/zzTsearch/';
 const A = Z + 'alpha.js';
@@ -79,7 +80,7 @@ function scratch() {
   // test's name is its reach), and its contents become a stub that judges and reports nothing.
   const gen = generalFor(run, A);
   execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
-    .filter(function (f) { return /(^|\/)test\/[^/]*-(sibling|child)-[^/]*\.js$/.test(f); })
+    .filter(function (f) { return /(^|\/)test\/[^/]*-(sibling|child)-[^/]*\.js$/.test(f) || /spirit\/testicle\/run\/(none|node|browser)\/script\.js$/.test(f); })
     .forEach(function (f) { fs.writeFileSync(path.join(root, f), '\'use strict\';\n// a stub in this scratch tree: it judges nothing\n'); });
   return { root: root, run: run, gen: gen };
 }
@@ -99,12 +100,16 @@ async function boot(run) {
   return { child: child, base: base, up: !!up };
 }
 function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
-// A general test that judges alpha, as the scratch tree's own testModule.js lists it.
+// A general suite that judges alpha: since goal/G49.27 the general tests are rule runners, one per resource ("one runner per
+// resource starts it once"); spirit/testicle/run/none/script.js judges every script, alpha among them.
 function generalFor(run, name) {
-  return execFileSync(process.execPath, [path.join(run, 'spirit', 'testicle', 'testModule', 'script.js')], { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
-    .map(function (l) { return l.split(' '); }).filter(function (p) { return p[1] === name && /-sibling-|-child-/.test(p[0]); }).map(function (p) { return p[0]; })[0] || '';
+  const rel = 'spirit/testicle/run/none/script.js';
+  return name && fs.existsSync(path.join(run, rel)) ? rel : '';
 }
-function base(p) { return p.slice(p.lastIndexOf('/') + 1); }
+// What a list shows for a script or a suite: testicleWords' name (goal/G49.36, box v11, step 5: "testicle names a script or a suite by
+// what tells it apart ... no column shows script.js"), judged itself in spirit/element/testicleWords/test/script.js.
+const WORDS = require(path.join(RUN, 'spirit', 'element', 'testicleWords', 'script.js'));
+function base(p) { return String(WORDS.name(p)); }
 
 // THE PAGE'S HANDS: what shows in #zzBox. The list's rows are tr[data-key] outside the selector row; a cell is a td; a header
 // that sorts is th[data-sort] (spirit/element/search/script.js); a filter's choice is button[data-filter][data-value], drawn bold
@@ -154,13 +159,14 @@ test.after(async function () {
 test.run('spirit/element/search/testicle/script.js is there', 0.2, function () {
   return fs.existsSync(MODULE) || false;
 }, test.limit.quick);
-test.run('its folder spirit/app/testicle/element/search/testicle/ holds its row.js and its detail.js', 0.2, function () {
-  const held = fs.existsSync(FOLDER) ? fs.readdirSync(FOLDER) : [];
-  return (held.indexOf('row.js') !== -1 && held.indexOf('detail.js') !== -1) || false;
+test.run('its folder spirit/element/search/testicle/ holds its row and its detail, each its own script.js', 0.2, function () {
+  return (fs.existsSync(path.join(FOLDER, 'row', 'script.js')) && fs.existsSync(path.join(FOLDER, 'detail', 'script.js'))) || false;
 }, test.limit.quick);
 // the box: "The script selector: the file search as a dropdown"
 test.run('its script selector is the file search, spirit/element/search/file/script.js, which it loads', 0.2, function () {
-  const src = [MODULE].concat(fs.existsSync(FOLDER) ? fs.readdirSync(FOLDER).map(function (f) { return path.join(FOLDER, f); }) : []).map(code).join('\n');
+  // The module and its parts, each a folder of its own since goal/G49.36: list, row, detail.
+  const parts = fs.existsSync(FOLDER) ? fs.readdirSync(FOLDER).filter(function (d) { return d !== 'test'; }).map(function (d) { return path.join(FOLDER, d, 'script.js'); }).filter(function (p) { return fs.existsSync(p); }) : [];
+  const src = [MODULE].concat(parts).map(code).join('\n');
   return /['"]spirit\/element\/search\/file\/script\.js['"]/.test(src) || false;
 }, test.limit.quick);
 
@@ -182,10 +188,10 @@ test.run('tests of the planted scripts are set on the node', 0.2, async function
   // THE TESTICLE SERVER UP FIRST (goal/G49.23, cw's find): until it runs, a set answers 503 app-not-running. The first set,
   // asked again until the server takes it; a set of the same test replaces its row, so the asks before count for nothing.
   let first = null;
-  await until(function () { return call(N.base, 'spirit.app.testicle.testicle.set', sets[0]).then(function (r) { first = r; return r.status !== 503; }); }, 30000);
+  await until(function () { return call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, sets[0])).then(function (r) { first = r; return r.status !== 503; }); }, 30000);
   out.push(first);
-  for (const a of sets.slice(1)) { out.push(await call(N.base, 'spirit.app.testicle.testicle.set', a)); await sleep(20); }
-  out.push(await call(N.base, 'spirit.app.testicle.testicle.set', { script: A, suite: GEN, test: FLIPS, verified: false, severity: 0 }));
+  for (const a of sets.slice(1)) { out.push(await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, a))); await sleep(20); }
+  out.push(await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: A, suite: GEN, test: FLIPS, verified: false, severity: 0 })));
   planted = out.every(function (r) { return r.status === 200; });
   out.forEach(function (r, i) { const b = r.body || {}; if (r.status === 200 && b.key) current[i === 3 ? FLIPS : i === 0 ? LONG : i === 1 ? FAILS : 'replaced'] = b; });
   return planted || false;
@@ -195,7 +201,7 @@ test.run('gamma\'s 2 failed tests are set on the node before the page opens', 0.
   if (!N || !N.up) return false;
   let bad = 0;
   for (let i = 1; i <= GAMMA_REDS; i++) {
-    const r = await call(N.base, 'spirit.app.testicle.testicle.set', { script: G, suite: GS, test: 'gamma fails its question ' + i, verified: false, severity: 0.5 });
+    const r = await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: G, suite: GS, test: 'gamma fails its question ' + i, verified: false, severity: 0.5 }));
     if (r.status !== 200) bad += 1;
   }
   gammaPlanted = !bad;
@@ -211,13 +217,13 @@ test.run('the face page has its spirit', 0.2, async function () {
   return !!(await until(function () { return c.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
 }, test.limit.long, { why: 'it opens the face page in Chrome' });
 
-// its place: spirit.app.testicle.element.search.testicle, with a create
+// its place: spirit.element.search.testicle, with a create
 test.run('it loads through spirit.requireScript and mounts with create(container), answering destroy', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!c || c.error || !c.evaluate) return false;
   await c.evaluate(HANDS);
   made = await c.evaluate('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/element/search/testicle/script.js"); }).then(function () {' +
-    ' var E = ((((((window.spirit || {}).app || {}).testicle || {}).element || {}).search || {}).testicle); if (!E || typeof E.create !== "function") return false;' +
+    ' var E = ((((window.spirit || {}).element || {}).search || {}).testicle); if (!E || typeof E.create !== "function") return false;' +
     ' var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:1400px;height:800px;display:flex;"; document.body.appendChild(b);' +
     ' window.__made = E.create(b, {}); return window.__made && typeof window.__made.destroy === "function" ? "made" : false; }, function () { return false; })');
   return made === 'made' || false;
@@ -315,13 +321,13 @@ test.run('the third column is the title, shown in full', 0.2, function () {
   const t = (byTitle[LONG] || { cells: [] }).cells[2] || {};
   return (t.text === LONG && !t.clipped) || false;
 }, test.limit.quick);
-// the box: "The script column and the suite column show the file name only, no path"
-test.run('the fourth column is the script\'s file name, no path', 0.2, function () {
+// the box: "The script column and the suite column show the file name only, no path", since goal/G49.36 what tells it apart (step 5)
+test.run("the fourth column is the script as testicleWords names it", 0.2, function () {
   if (mounted()) return false;
   const got = [LONG, FAILS].map(function (t) { return ((byTitle[t] || { cells: [] }).cells[3] || {}).text; });
   return JSON.stringify(got) === JSON.stringify([base(A), base(B)]) || false;
 }, test.limit.quick);
-test.run('the fifth column is the suite\'s file name, no path', 0.2, function () {
+test.run("the fifth column is the suite as testicleWords names it", 0.2, function () {
   if (mounted()) return false;
   const got = [LONG, FLIPS].map(function (t) { return ((byTitle[t] || { cells: [] }).cells[4] || {}).text; });
   return JSON.stringify(got) === JSON.stringify([base(AS), base(GEN)]) || false;
@@ -509,7 +515,8 @@ test.run('with no script chosen, the suite selector lists the suites of every sc
 }, test.limit.slow, { why: 'it types in the selector and waits for the suites' });
 test.run('with no script chosen, a suite of two scripts is listed once', 0.2, async function () {
   if (mounted()) return false;
-  await T('typeSel(1, ' + JSON.stringify(path.posix.basename(GEN, '.js')) + ')');
+  // The general suite's own word, its folder: every suite's file is script.js since the flag-day moves (goal/G49.12).
+  await T('typeSel(1, ' + JSON.stringify(path.posix.basename(path.posix.dirname(GEN))) + ')');
   await waitFor('selRows(1).length > 0', 10000);
   await sleep(500);
   const keys = (await T('selRows(1)')) || [];
@@ -517,7 +524,7 @@ test.run('with no script chosen, a suite of two scripts is listed once', 0.2, as
 }, test.limit.slow, { why: 'it types in the selector and waits for its rows' });
 test.run('a suite chosen with no script shows that suite\'s tests of every script', 0.2, async function () {
   if (mounted()) return false;
-  const r = await call(N.base, 'spirit.app.testicle.testicle.set', { script: B, suite: GEN, test: 'beta holds the general rule', verified: true, severity: 0.2 });
+  const r = await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: B, suite: GEN, test: 'beta holds the general rule', verified: true, severity: 0.2 }));
   if (r.status !== 200) return false;
   const k = suiteKeysOf((await T('selRows(1)')) || [], GEN)[0];
   if (!k || !(await T('pickSel(1, ' + JSON.stringify(k) + ')'))) return false;
@@ -540,7 +547,7 @@ test.run('with the suite unselected and no script chosen, every script\'s tests 
 test.run('a test set on the node shows in the list with no press', 0.2, async function () {
   if (mounted()) return false;
   // A pass, so at 1, above the classifier's passes (see THE TESTS SET).
-  const r = await call(N.base, 'spirit.app.testicle.testicle.set', { script: B, suite: BS, test: 'beta answers later', verified: true, severity: 1 });
+  const r = await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: B, suite: BS, test: 'beta answers later', verified: true, severity: 1 }));
   if (r.status !== 200) return false;
   const ok = await until(function () { return T('cells()').then(function (rows) { return (rows || []).some(function (x) { return titleOf(x) === 'beta answers later'; }); }); }, 10000);
   return !!ok || false;
@@ -580,9 +587,9 @@ const reopened = function () { return !N || !N.up || !many || opened !== 'made';
 test.run('the node holds 110 passing tests of beta at severity 1, 25 failing tests of alpha at 0.3, and alpha\'s quiet pass at 0', 0.2, async function () {
   if (!N || !N.up) return false;
   const out = [];
-  for (let i = 0; i < 110; i++) out.push(await call(N.base, 'spirit.app.testicle.testicle.set', { script: B, suite: BS, test: LOUDB(i), verified: true, severity: 1 }));
-  for (let i = 0; i < 25; i++) out.push(await call(N.base, 'spirit.app.testicle.testicle.set', { script: A, suite: AS, test: REDA(i), verified: false, severity: 0.3 }));
-  out.push(await call(N.base, 'spirit.app.testicle.testicle.set', { script: A, suite: AS, test: QUOKKA, verified: true, severity: 0 }));
+  for (let i = 0; i < 110; i++) out.push(await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: B, suite: BS, test: LOUDB(i), verified: true, severity: 1 })));
+  for (let i = 0; i < 25; i++) out.push(await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: A, suite: AS, test: REDA(i), verified: false, severity: 0.3 })));
+  out.push(await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: A, suite: AS, test: QUOKKA, verified: true, severity: 0 })));
   many = out.every(function (r) { return r.status === 200; });
   return many || false;
 }, test.limit.long, { why: 'it sets 136 rows on the node one by one' });
@@ -593,7 +600,7 @@ test.run('a fresh page opens the search again with no words and no selector', 0.
   if (!(await until(function () { return c.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000))) return false;
   await c.evaluate(HANDS);
   opened = await c.evaluate('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/element/search/testicle/script.js"); }).then(function () {' +
-    ' var E = window.spirit.app.testicle.element.search.testicle;' +
+    ' var E = window.spirit.element.search.testicle;' +
     ' var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:1400px;height:800px;display:flex;"; document.body.appendChild(b);' +
     ' window.__made = E.create(b, {}); return window.__made && typeof window.__made.destroy === "function" ? "made" : false; }, function () { return false; })');
   if (opened !== 'made') return false;

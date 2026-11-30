@@ -4,10 +4,10 @@
 // real browser: a scratch node with its DEBUG on and testicle turned on, a Chrome page on the element's DEBUG page, the panel
 // mounted in a box of its own; its switch pressed both ways, and the preference read back from the node.
 
+const S = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const REL = 'spirit/element/settingsPanel/script.js';
@@ -20,7 +20,7 @@ const ask = function (verb, args) {
     .then(function (r) { return r.json(); }, function () { return null; });
 };
 const HANDS = '(function () { window.zz = {' +
-  ' mount: function () { var b = document.createElement("div"); b.id = "zzP"; b.style.cssText = "width:400px;height:300px"; document.body.appendChild(b); window.m_zzP = window.spirit.app.testicle.element.settingsPanel.create(b); return true; },' +
+  ' mount: function () { var b = document.createElement("div"); b.id = "zzP"; b.style.cssText = "width:400px;height:300px"; document.body.appendChild(b); window.m_zzP = window.spirit.element.settingsPanel.create(b); return true; },' +
   ' text: function () { var b = document.getElementById("zzP"); return b ? String(b.innerText || "").trim() : null; },' +
   ' press: function () { var b = document.querySelector("#zzP .testicle-config-form button, #zzP .testicle-config-form input"); if (!b) return false; b.click(); return true; },' +
   '}; return true; }())';
@@ -42,7 +42,7 @@ test.run('a page loads the element by itself, and the panel is mounted', 0.2, as
   W.page = await H.chromePage(W.chrome);
   if (W.page.error) return false;
   await W.page.send('Page.navigate', { url: W.node.base + '/DEBUG/' + REL.replace(/\.js$/, '') + '/headLessBrowser.html' });
-  W.ok = await H.until(function () { return ev('!!(window.spirit && window.spirit.app && window.spirit.app.testicle && window.spirit.app.testicle.element.settingsPanel)').then(function (v) { return v === true; }); }, H.WAIT);
+  W.ok = await H.until(function () { return ev('!!(window.spirit && window.spirit.element && window.spirit.element.settingsPanel)').then(function (v) { return v === true; }); }, H.WAIT);
   if (W.ok) { await ev(HANDS); await ev('window.zz.mount()'); }
   return !!W.ok || false;
 }, test.limit.slow, { why: 'it opens a page in Chrome' });

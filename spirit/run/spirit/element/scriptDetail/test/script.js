@@ -4,10 +4,10 @@
 // real browser: a scratch node with its DEBUG on and testicle turned on, a Chrome page on the element's DEBUG page, the
 // element mounted in boxes of its own: with no script, with a production script, with a name that is none.
 
+const S = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const REL = 'spirit/element/scriptDetail/script.js';
@@ -16,7 +16,7 @@ const W = {};
 const ev = function (expr) { return W.page.evaluate(expr).catch(function () { return false; }); };
 const HANDS = '(function () { window.zz = {' +
   ' mount: function (id, o) { var b = document.createElement("div"); b.id = id; b.style.cssText = "width:500px;height:300px;display:flex;flex-direction:column"; document.body.appendChild(b);' +
-  '   try { window["m_" + id] = window.spirit.app.testicle.element.scriptDetail.create(b, o); return true; } catch (e) { return false; } },' +
+  '   try { window["m_" + id] = window.spirit.element.scriptDetail.create(b, o); return true; } catch (e) { return false; } },' +
   ' title: function (id) { var t = document.querySelector("#" + id + " .testicle-title"); return t ? t.textContent : null; },' +
   ' below: function (id) { var t = document.querySelector("#" + id + " .testicle-below"); return t ? String(t.innerText || "").trim() : null; },' +
   ' list: function (id) { var t = document.querySelector("#" + id + " .testicle-below"); return t ? t.querySelectorAll("[id$=\\"list\\"]").length : -1; },' +
@@ -38,7 +38,7 @@ test.run('a page loads the element by itself', 0.2, async function () {
   W.page = await H.chromePage(W.chrome);
   if (W.page.error) return false;
   await W.page.send('Page.navigate', { url: W.node.base + '/DEBUG/' + REL.replace(/\.js$/, '') + '/headLessBrowser.html' });
-  W.ok = await H.until(function () { return ev('!!(window.spirit && window.spirit.app && window.spirit.app.testicle && window.spirit.app.testicle.element.scriptDetail)').then(function (v) { return v === true; }); }, H.WAIT);
+  W.ok = await H.until(function () { return ev('!!(window.spirit && window.spirit.element && window.spirit.element.scriptDetail)').then(function (v) { return v === true; }); }, H.WAIT);
   if (W.ok) await ev(HANDS);
   return !!W.ok || false;
 }, test.limit.slow, { why: 'it opens a page in Chrome' });

@@ -6,15 +6,15 @@
 // ./suite/list.js, which it loads itself.
 //
 // The world of ../../testicle/test/script.js, as it is: a real node on a scratch copy of the tracked files, testicle turned on there, the
-// general suites stubbed, tests of planted scripts set through testicle.testicle.set (which makes their script and suite
+// general suites stubbed, tests of planted scripts set through the testicle verb, op set (which makes their script and suite
 // rows), and the selector mounted alone in a real Chrome on / (spirit/shell/face.html). Neither Andy's node nor an agent's is touched.
 
+const S = require('../../../../script.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn, execSync, execFileSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 // Every node this test uses is one of lab's (goal/G47.3): its tree by scratchTree, its node by startNodeOn.
 const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
@@ -86,7 +86,7 @@ const view = function (id) {
     ' keys: Array.prototype.map.call(b.querySelectorAll("tr[data-key]"), function (r) { return r.getAttribute("data-key"); }) }; }())');
 };
 const mount = function (id, opts) {
-  return c.evaluate('(function () { var E = ((((((window.spirit || {}).app || {}).testicle || {}).element || {}).search || {}).suite); if (!E || typeof E.create !== "function") return false;' +
+  return c.evaluate('(function () { var E = ((((window.spirit || {}).element || {}).search || {}).suite); if (!E || typeof E.create !== "function") return false;' +
     ' var b = document.createElement("div"); b.id = ' + JSON.stringify(id) + '; b.style.cssText = "width:1200px;height:400px;display:flex;"; document.body.appendChild(b); window.__picked = window.__picked || [];' +
     ' var o = ' + JSON.stringify(opts) + '; o.pick = function (row, key) { window.__picked.push(key); };' +
     ' window[' + JSON.stringify(id) + '] = E.create(b, o); return window[' + JSON.stringify(id) + '] && typeof window[' + JSON.stringify(id) + '].destroy === "function" ? "made" : false; }())');
@@ -113,7 +113,7 @@ test.run('tests of alpha and beta are set, each in its own suite', 0.2, async fu
   if (!N || !N.up) return false;
   const out = [];
   for (const a of [{ script: A, suite: AS }, { script: B, suite: BS }]) {
-    out.push(await call(N.base, 'spirit.app.testicle.testicle.set', Object.assign({ test: 'a test of ' + a.script, verified: true, severity: 0.2 }, a)));
+    out.push(await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, Object.assign({ test: 'a test of ' + a.script, verified: true, severity: 0.2 }, a))));
   }
   planted = out.every(function (r) { return r.status === 200; });
   return planted || false;
@@ -145,7 +145,7 @@ test.run('create appends its own root to the container and answers it', 0.2, asy
 // "A THIN ELEMENT OVER ITS OWN LIST, ./suite/list.js, WHICH IT LOADS ITSELF (rule/26)"
 test.run('it loads its own list, spirit/element/search/suite/list/script.js', 0.2, async function () {
   if (notMounted()) return false;
-  const ok = await until(function () { return c.evaluate('!!((((((((window.spirit || {}).app || {}).testicle || {}).element || {}).search || {}).suite || {}).list || {}).create)'); }, 10000);
+  const ok = await until(function () { return c.evaluate('!!((((((window.spirit || {}).element || {}).search || {}).suite || {}).list || {}).create)'); }, 10000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it waits for its list to load' });
 test.run('its list in its root shows the suites of the script it is given, and of no other', 0.2, async function () {
@@ -189,7 +189,7 @@ test.run('destroy takes its root out of the container', 0.2, async function () {
 test.run('destroy lets its list go: a suite row written after draws nothing', 0.2, async function () {
   if (notMounted()) return false;
   const before = await c.evaluate('(function () { var r = window.zzBox; return r.innerHTML; }())');
-  const r = await call(N.base, 'spirit.app.testicle.testicle.set', { script: A, suite: AS, test: 'alpha later', verified: false, severity: 0.2 });
+  const r = await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: A, suite: AS, test: 'alpha later', verified: false, severity: 0.2 }));
   if (r.status !== 200) return false;
   await sleep(1500);
   const after = await c.evaluate('(function () { var r = window.zzBox; return r.innerHTML; }())');
