@@ -120,6 +120,11 @@ window.offers = function () {
     // the email form alone, no invite.
     var onlyMail = box();
     J.mount(onlyMail, { relays: [MAIL] });
+    // A relay this node owns whose card says no mail yet (goal/G49.37, box v6: "until then the owner's own node still gets the email
+    // form, so he can confirm"): its row says owned, as the node keeps it from the card's ownerKey.
+    var OWNED = { key: 'MCowBQYDK2VwAyEAzzjoinFormOwnAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', url: 'wss://own.example', label: 'Own', owned: true, services: { sendMail: false } };
+    var owner = box();
+    J.mount(owner, { relays: [OWNED] });
     return wait(250).then(function () {
       pick(both, MAIL.url);
       return wait(200);
@@ -138,6 +143,7 @@ window.offers = function () {
       out.bare = seen(both);
       out.none = seen(none);
       out.onlyMail = seen(onlyMail);
+      out.owner = seen(owner);
       // The invite sent: each of its fields filled with a value of its own, and the button of the bubble that holds them pressed; what
       // contact.claim is handed then says which field is the invite and which its label.
       var others = inputs(none).filter(function (i) { return i.type !== 'email' && i.type !== 'hidden'; });

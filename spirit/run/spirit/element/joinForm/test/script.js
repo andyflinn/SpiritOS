@@ -175,6 +175,11 @@ test.run('on a relay that sends no mail it draws an invite field and its label',
 test.run('with only relays that send mail it draws the email form and no invite field', 0.4, function () {
   return (!!o && !!o.onlyMail && o.onlyMail.email === 1 && o.onlyMail.invite === 0) || false;
 }, test.limit.quick);
+// THE OWNER CONFIRMS FIRST (goal/G49.37, box v6; Andy: "how is the email support verified?? -- when the owner has added his email to his
+// relay."): a relay says sendMail only once its owner's email is confirmed, so until then the owner's own node is offered the email form.
+test.run('on a relay this node owns whose card says no mail yet, it still draws the email form', 0.4, function () {
+  return (!!o && !!o.owner && o.owner.email === 1) || false;
+}, test.limit.quick);
 test.run('with no known relay that sends mail, the email form is not shown, and the invite field is', 0.4, function () {
   return (!!o && !!o.none && o.none.email === 0 && o.none.invite >= 2) || false;
 }, test.limit.quick);

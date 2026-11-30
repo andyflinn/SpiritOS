@@ -57,3 +57,5 @@ The invite's fields are judged by what they do, not by their names (goal/G49.37;
 invite form, its invite word, its token and the public name): the form draws at least two text fields besides the email on every
 relay, and, each filled with a value of its own and sent, `contact.claim` is handed the relay's key and two of those values, one
 as `invite` and the other as `inviteLabel`.
+- On a relay this node owns (its row says owned) whose card says no mail yet, the email form is still drawn, so the owner can
+  confirm his email, after which the relay says sendMail (goal/G49.37, box v6).
