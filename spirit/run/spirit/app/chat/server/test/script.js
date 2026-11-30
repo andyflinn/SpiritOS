@@ -2,11 +2,11 @@
 require('../../../../script.js');
 
 // spirit/run/spirit/app/chat/server/test/script.js
-// The tests of spirit/app/chat/server/script.js, and of no other module (spec: ./chat.md; goal/G43.31). The box: "chat.json:
+// The tests of spirit/app/chat/server/script.js, and of no other module (spec: ./script.md; goal/G43.31). The box: "chat.json:
 // identity icon 💬, label "Chat", not intrinsic; shell.mount true, with a tile; node.mount true, because the server runs on
 // the node (Andy: "app icon remains the same. manifest shows node:mount AND shell:mount")", and "chat.js is the one file the
 // node and the page load (Andy: "chat.js splits between browser and node.... the usual pattern"). In node it requires
-// chat/server/server.js. On a page it brings element.js and draws it." Its json and code read from the disc; then a scratch node of
+// chat/server/server.js. On a page it brings element.js and draws it." (since goal/G49.33: engine/script.js and element/script.js). Its json and code read from the disc; then a scratch node of
 // its own, the app switched on: the process the node runs for it, and its tile in a real Chrome, opened as a user opens it.
 // One test.run per test (goal/G47.2).
 
@@ -64,11 +64,11 @@ test.run('server/script.js loads chat\'s engine, spirit/app/chat/engine/script.j
 test.run('element/script.js stands for a page, and server/script.js does not load it', 0.2, function () {
   return fs.existsSync(path.join(APP, 'element', 'script.js')) && !/element\.js/.test(X.src) ? true : false;
 }, test.limit.quick);
-test.run('chat.js draws nothing itself', 0.2, function () {
+test.run('server/script.js draws nothing itself', 0.2, function () {
   return X.src !== '' && !/innerHTML|activateApp/.test(X.src) ? true : false;
 }, test.limit.quick);
 
-// ── switched on, the node runs chat.js, which serves the branch spirit.app.chat, its id (goal/G49.19) ──
+// ── switched on, the node runs server/script.js, which serves the branch spirit.app.chat, its id (goal/G49.19) ──
 test.run('its server answers spirit.app.chat.chats.search', 0.2, async function () {
   const node = X.node = await H.scratchNode();
   if (!node.up || !node.root) return false;
@@ -92,10 +92,10 @@ if (process.platform === 'linux') {
     return (/spirit\/app\/chat\/server\/script\.js/).test(cmd) ? true : false;
   }, test.limit.quick);
 } else {
-  test.run('the job the node runs for it names chat.js', 0.2, async function () {
+  test.run('the job the node runs for it names spirit/app/chat/server/script.js', 0.2, async function () {
     if (!X.call) return false;
     const job = await jobOf();
-    return (/chat\.js/).test(JSON.stringify(job)) ? true : false;
+    return (/spirit(\/|\\\\)app(\/|\\\\)chat(\/|\\\\)server(\/|\\\\)script\.js/).test(JSON.stringify(job)) ? true : false;
   }, test.limit.quick);
 }
 

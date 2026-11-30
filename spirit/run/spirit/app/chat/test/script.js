@@ -1,8 +1,8 @@
 'use strict';
 require('../../../script.js');
 
-// spirit/run/spirit/app/chat/test/api.js
-// The tests of spirit/app/chat/api.js, and of no other module (spec: ./api.md; goal/G43.31). The box: "chat/server/server.js ...
+// spirit/run/spirit/app/chat/test/script.js
+// The tests of spirit/app/chat/script.js, and of no other module (spec: ./script.md; goal/G43.31). The box: "chat/server/server.js ...
 // its verbs as api.js lists them", and "The branch name is the folder's: chat ... the verbs are chat.<verb>". Read from
 // the disc; then on a scratch node of its own with the app switched on, the node's own answer for the branch and every
 // verb it lists asked as the owner asks it. One test.run per test (goal/G47.2).
@@ -13,8 +13,8 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
-// The interface where it stands: script.js once chat is in the new format (goal/G49.33: api.js --> script.js), api.js before.
-const FILE = fs.existsSync(path.join(__dirname, '..', 'script.js')) ? path.join(__dirname, '..', 'script.js') : path.join(__dirname, '..', 'api.js');
+// The interface (goal/G49.33: api.js --> script.js).
+const FILE = path.join(__dirname, '..', 'script.js');
 
 // What the tests make, for the tests after them.
 const X = { verbs: null, node: null, call: null };
@@ -31,13 +31,11 @@ test.run('it lists its verbs', 0.2, function () {
 }, test.limit.quick);
 // AN INTERFACE AND ITS COMPANION DATA, NOTHING ELSE (goal/G47.1; Andy's rule, newer than this check's "requires no code": "every
 // api.js requires it's companion data.js, and is the only script to require that data.js"): every require it makes names
-// spirit.js or spirit/app/chat/data.js, and nothing else.
-// The interface as it stands (goal/G49.33: api.js --> script.js), and its companion (data.js --> client/script.js). spirit/script.js
+// spirit.js or its companion, spirit/app/chat/client/script.js (goal/G49.33: data.js --> client/script.js), and nothing else. spirit/script.js
 // is the spirit object (goal/G49.23), however its require is written: by a path relative to the file, or by its run path.
 test.run('it requires nothing but the spirit object and its companion client: it is an interface', 0.2, function () {
-  const fresh = /script\.js$/.test(FILE);
   const file = FILE;
-  const companion = fresh ? 'spirit/app/chat/client/script.js' : 'spirit/app/chat/data.js';
+  const companion = 'spirit/app/chat/client/script.js';
   const src = fs.readFileSync(file, 'utf8').replace(/\/\/.*$/gm, '');
   const names = (src.match(/require(?:Script)?\s*\(\s*['"][^'"]+['"]\s*\)/g) || []).map(function (r) { return r.replace(/^require(?:Script)?\s*\(\s*['"]|['"]\s*\)$/g, ''); });
   const asRun = function (n) { return /^\./.test(n) ? path.relative(RUN, path.resolve(path.dirname(file), n)).split(path.sep).join('/') : n; };

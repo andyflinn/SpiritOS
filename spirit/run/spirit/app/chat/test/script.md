@@ -8,7 +8,7 @@ Read from the disc; then on a scratch node of its own with the app switched on, 
 
 ## Requirements
 
-- It lists its verbs, `line.write`, `line.receive`, `chat.read`, `chat.search` and `chats.search` among them, and requires nothing but spirit.js and its companion data.js (Andy's rule: "every api.js requires it's companion data.js").
+- It lists its verbs, `line.write`, `line.receive`, `chat.read`, `chat.search` and `chats.search` among them, and requires nothing but spirit.js and its companion `client/script.js` (Andy's rule: "every api.js requires it's companion data.js").
 - `api {family: chat}` answers this file word for word; `api {family: chatClerver}` answers none.
 - Every verb it lists is a verb of the node as `chat.<verb>`: none answers no-such-verb.
 
@@ -31,5 +31,4 @@ this suite says the same wherever it stands:
 - its own type `chatWho` stands in `type/string/chatWho/`, with its test, and no longer in `spirit/type/`;
 - no production file names its old paths.
 
-The interface judged is `script.js` once it is there, `api.js` before; its requires are the spirit object, however written, and
-its companion client.
+The interface judged is `script.js`; its requires are the spirit object, however written, and its companion client.

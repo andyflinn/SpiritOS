@@ -2,7 +2,7 @@
 require('../../../../script.js');
 
 // spirit/run/spirit/app/chat/engine/test/script.js
-// The tests of spirit/app/chat/engine/script.js, and of no other module (spec: ./server/server.md; goal/G43.31). The box:
+// The tests of spirit/app/chat/engine/script.js, and of no other module (spec: ./script.md; goal/G43.31). The box:
 // "chat/server/server.js is today's chatClerver.js, working as it does, its verbs as api.js lists them. Its database is chat.db in
 // the node's state" (Andy: "how about calling the db chat.db ??????", and "that ruling is replaced."); "The branch name is
 // the folder's: chat"; "No old chat data is rescued" (Andy: "don't even THINK of rescuing any old chat data, that an

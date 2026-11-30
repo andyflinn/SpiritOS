@@ -2,7 +2,7 @@
 require('../../../../script.js');
 
 // spirit/run/spirit/app/chat/element/test/script.js
-// The tests of spirit/app/chat/element/script.js, and of no other module (spec: ./element.md; goal/G43.31). The box: "The app's
+// The tests of spirit/app/chat/element/script.js, and of no other module (spec: ./script.md; goal/G43.31). The box: "The app's
 // element is spirit/app/chat/element/script.js (Andy: "the app-element must be spirit/app/chat/element/script.js"):
 // spirit.app.chat.element.create(container, { open }). It is today's chatter.js, working as it does, made an element: no
 // activateApp and no handed api, the server through spirit itself, node.card through spirit.readyPromise." Written from reading
