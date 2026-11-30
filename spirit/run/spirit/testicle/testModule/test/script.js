@@ -1,4 +1,5 @@
 'use strict';
+require('../../../script.js');
 
 // spirit/run/spirit/testicle/testModule/test/script.js
 // THE GENERAL RULES JUDGE THE PRODUCT MODULES (goal/G43.23, item 4; spec: ./script.md). The box: "the general rules
@@ -15,7 +16,7 @@ const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends.
-const tempFolder = require('../../../tempFolder/script.js').tempFolder;
+const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/testicle/testModule/test/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/testicle/testModule/test'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
@@ -117,10 +118,20 @@ test.run('spirit/testicle/run/browser/script.js judges modules on the whole list
 // THE BRANCH RULES JUDGE A SCRIPT'S BRANCH FROM THE SCRIPT (goal/G47.1, box v94, 2: they are a rule module of the node runner,
 // spirit/testicle/run/node/script.js, which is one entry per module like every general test): no entry is a branch folder.
 const { branchesOf } = SPIRIT.requireScript('spirit/testicle/testModule/script.js');
+// EVERY BRANCH THE SYSTEM KNOWS (goal/G49.34: with desk moved, branchesOf finds the old shape alone, a handful; no count of the
+// tree's branches is written here, goal/G47.4): the old ones branchesOf finds, and every folder spirit.isBranchPath takes, its
+// script.js and client/script.js. There must be some, or the check judged nothing.
 test.run('no general test is handed a branch folder, on the whole list', 0.2, function () {
-  const dirs = branchesOf(RUN).map(function (b) { return b.dir; });
+  const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
+  const fresh = [];
+  (function walk(rel) {
+    let names = []; try { names = fs.readdirSync(path.join(RUN, rel), { withFileTypes: true }); } catch (e) { return; }
+    if (SPIRIT.isBranchPath(rel, has) === true) fresh.push(rel);
+    names.forEach(function (d) { if (d.isDirectory() && d.name !== 'test' && d.name !== 'state' && d.name !== 'node_modules' && d.name[0] !== '.') walk(rel + '/' + d.name); });
+  }('spirit'));
+  const dirs = branchesOf(RUN).map(function (b) { return b.dir; }).concat(fresh);
   const folders = all().filter(function (e) { return e.file && dirs.indexOf(e.file) !== -1; });
-  return (dirs.length >= 20 && !folders.length) || false;
+  return (fresh.length > 0 && dirs.length > 0 && !folders.length) || false;
 }, test.limit.quick);
 test.run('on the blast radius of spirit/app/desk/server/script.js, the node runner judges desk.js itself', 0.2, function () {
   const desk = testsFor('spirit/app/desk/server/script.js').filter(function (e) { return e.test === 'spirit/testicle/run/node/script.js'; }).map(function (e) { return e.file; });

@@ -20,7 +20,7 @@ The box: *"the general rules judge no module: testModule.js looks for ./spirit.j
   script or below it.
 - **The branch rules judge a script's branch from the script** (goal/G47.1, box v94, 2; their module
   `spirit/testicle/test/any/branchRules/script.js`, run by the node runner): no entry of the whole list hands a general test a
-  branch folder (`branchesOf()` reads twenty or more); on `spirit/app/desk/server/script.js`'s blast radius the node runner judges
+  branch folder, old-shape ones by `branchesOf()` and new ones by `spirit.isBranchPath` (some must be found; no count is written, goal/G49.34); on `spirit/app/desk/server/script.js`'s blast radius the node runner judges
   `desk.js` itself.
 - **The special general tests** (goal/G47.1, box v94, 1): `spirit/testicle/scriptClassify/script.js` is listed as no test and handed no
   module; testicle runs it itself.
