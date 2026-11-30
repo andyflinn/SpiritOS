@@ -59,8 +59,9 @@ app; `zzMount`, a face app) and a script in no app folder. Never a live node.
 
 - No job id is a minted number (`job_<n>`); every job id is a route, `spirit` then names, dot by dot; an app server's job
   is its route, `spirit.app.zzserve`.
-- One job per family (Q1, Q2, the box): the node's own jobs (kind `permanent`) are exactly `spirit`, `spirit.app`,
-  `spirit.auth`, `spirit.contact`, `spirit.fs`, each id of at most two parts.
+- One job per branch (Q1, Q2, the box): the node's own jobs (kind `permanent`) are exactly `spirit`, `spirit.app`,
+  `spirit.bundle`, `spirit.bundle.entry`, `spirit.contact`, `spirit.fs` and `spirit.grant`, each id the spirit path of a branch of the
+  tree (goal/G49.39).
 - A job carries no `type` field.
 - `spirit.job.create` refuses another script, a face app's `element/script.js`, and another command; since
   goal/G49.32 it refuses a cgi app's own `cgi/script.js` too, `process-not-included`, and makes no job of its
@@ -132,7 +133,7 @@ They left job for the fs branch (goal/G49.15, box v16): their checks are `spirit
 
 The node starts a server from `spirit/app/<name>/` (goal/G43.12). Its test, once `./appServer-mount.js`, is a section of `./appServer.js`. A real node runs on a lab node reset to the files under test (goal/G47.3), with throwaway apps planted in that copy (`probe` with `server/script.js`, `quiet` a face alone, so neither a server nor a cgi app, `always` intrinsic with a server; all in the new format, goal/G49.38). The tree's own server app (`agent`) is not what it judges. Nothing is kept in the repo.
 
-Andy: *"JUST loading functional server and associating the <name> as "familiy" name, in the new namespace"*.
+Andy: *"JUST loading functional server and associating the <name> as "branch" name, in the new namespace"*.
 
 ### Requirements
 
@@ -146,8 +147,8 @@ Andy: *"JUST loading functional server and associating the <name> as "familiy" n
 
 #### What it is in the node
 
-- `<name>` is its family in the flat table, and its verb answers through the node.
-- its family is at its top, `api.js` beside `<name>.js`, as `spirit/<family>/` has it (goal/G43.27). The interface reads the app folder, and so does `fs.load` of a path in it; the branch carries no FS set (goal/G43.20). A `family/` folder beside it is ignored.
+- `<name>` is its branch in the flat table, and its verb answers through the node.
+- its branch is at its top, `api.js` beside `<name>.js`, as `spirit/<branch>/` has it (goal/G43.27). The interface reads the app folder, and so does `fs.load` of a path in it; the branch carries no FS set (goal/G43.20). A `branch/` folder beside it is ignored.
 - `<name>.json` has no `kind` or `operated`. The node operates the server.
 - Its module id is `spirit.app.<name>`.
 - Its door is a socket in `spirit/state/<name>/`, on POSIX. None is in its `data/`.
@@ -155,9 +156,9 @@ Andy: *"JUST loading functional server and associating the <name> as "familiy" n
 
 #### Pages and processes
 
-- A page binds the family by its name, and its verb answers.
+- A page binds the branch by its name, and its verb answers.
 - `data.js` beside `<name>.js` is loaded and run by its api.js, the one script that requires it (goal/G47.1), on a page
-  (binding the family) and in a process (requiring the api.js; a tree app's too, the first with an api.js found, none named), and found for a client's cache: what a client kept of a sender in the new family comes back at its start, as it does for a node family (contact).
+  (binding the branch) and in a process (requiring the api.js; a tree app's too, the first with an api.js found, none named), and found for a client's cache: what a client kept of a sender in the new branch comes back at its start, as it does for a node branch (contact).
 - The one `<name>.js` also runs on a page.
 
 #### The start rule (goal/G43.20: "jobs.create starts only an app's own script, spirit/app/<name>/<name>.js, of an app whose <name>.json says node run true")

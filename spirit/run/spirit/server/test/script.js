@@ -172,11 +172,11 @@ test.run('the server mounts no branch by a name written in it but spirit and spi
 // "the fs watcher, when !spirit.IS_RELAY, will never mark spirit.relay as a branch, and spirit.relay will not be exposed as such:
 // a node does not serve it". And "spirit/<branch>/server/ is never served, as spirit/server/ and each app's server/ are not."
 function clientOf(name) {
-  return "'use strict';\n// its client (goal/G49.25's test)\n(function family(given, out) {\n  var OUT = out || {};\n" +
+  return "'use strict';\n// its client (goal/G49.25's test)\n(function branch(given, out) {\n  var OUT = out || {};\n" +
     "  if (!out && typeof module !== 'undefined' && module) module.exports = OUT;\n" +
     "  var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : given;\n" +
-    "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }\n" +
-    "  D.handOut(OUT, D.makeFamily('" + name + "', function () { return {}; }));\n}());\n";
+    "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) branch(got, OUT); }); return; }\n" +
+    "  D.makeStore(OUT, '" + name + "', function () { return {}; });\n}());\n";
 }
 function plantBranches(run) {
   const put = function (rel, text) { const f = path.join(run, rel); if (fs.existsSync(f)) return; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
@@ -191,11 +191,11 @@ function plantBranches(run) {
   put('spirit/zzOld/api.js', "'use strict';\n// a planted trunk branch, old shape (goal/G49.25's test)\n" +
     "if (typeof require === 'function') require('../script.js').requireScript('spirit/zzOld/data.js'); else window.spirit.requireScript('spirit/zzOld/data.js');\n" +
     "module.exports = { verbs: {} };\n");
-  put('spirit/zzOld/data.js', "'use strict';\n// its data (goal/G49.25's test)\n(function family(given, out) {\n  var OUT = out || {};\n" +
+  put('spirit/zzOld/data.js', "'use strict';\n// its data (goal/G49.25's test)\n(function branch(given, out) {\n  var OUT = out || {};\n" +
     "  if (!out && typeof module !== 'undefined' && module) module.exports = OUT;\n" +
     "  var D = typeof require === 'function' ? require('../script.js').requireScript('spirit/client/script.js') : given;\n" +
-    "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }\n" +
-    "  D.handOut(OUT, D.makeFamily('spirit.zzOld'));\n}());\n");
+    "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) branch(got, OUT); }); return; }\n" +
+    "  D.makeStore(OUT, 'spirit.zzOld', function () { return {}; });\n}());\n");
 }
 const PLANTED = { node: null, tree: null };
 function askNode(call, args) {
@@ -674,7 +674,7 @@ test.run('the page at "/" loads face.html\'s own scripts first', 0.2, async func
 // that attacker", and "what counts as passing: the server MUST not CRASH or HANG."
 //
 // HOW: a scratch copy of spirit/run on a node of its own (spirit/testicle/headLessChrome/script.js), its app servers turned on; neither
-// Andy's node nor an agent's is touched. What the node says about itself (its api answer) names every family's verbs and
+// Andy's node nor an agent's is touched. What the node says about itself (its api answer) names every branch's verbs and
 // the shape of their arguments; then garbage goes in raw, over HTTP and over a bare socket, never through spirit.js.
 
 // The app servers turned on on the scratch node, by active in spirit/state/<name>/node.json, which scratchNode writes for

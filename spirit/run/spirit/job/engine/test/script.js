@@ -95,17 +95,17 @@ const PLANTED = {
   'zzserve/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz Serve', intrinsic: false }),
   'zzserve/server/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { ok: true }, handler: function () { return { ok: true }; } } });", ''].join('\n'),
   'zzserve/script.js': ["'use strict';", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
-  'zzserve/client/script.js': ["'use strict';", "(function family() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeFamily('spirit.app.zzserve', function () { return {}; }); }());", ''].join('\n'),
+  'zzserve/client/script.js': ["'use strict';", "(function branch() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeStore(typeof module !== 'undefined' && module ? module.exports : {}, 'spirit.app.zzserve', function () { return {}; }); }());", ''].join('\n'),
   'zzshot/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz Shot', intrinsic: false }),
   'zzshot/cgi/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { shot: true }, handler: function () { return { shot: true }; } } });", ''].join('\n'),
   'zzshot/script.js': ["'use strict';", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
-  'zzshot/client/script.js': ["'use strict';", "(function family() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeFamily('spirit.app.zzshot', function () { return {}; }); }());", ''].join('\n'),
+  'zzshot/client/script.js': ["'use strict';", "(function branch() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeStore(typeof module !== 'undefined' && module ? module.exports : {}, 'spirit.app.zzshot', function () { return {}; }); }());", ''].join('\n'),
   // A NEW APP SERVER (goal/G49.29, box v15: "if there is an <appFolder>/server/script.js, then there also must be an
   // <appFolder>/client/script.js AND an <appFolder>/script.js. this is a spirit.server.app"): its manifest.json, its branch's
   // script.js and client/script.js, and its server in server/script.js, serving as an app's server does.
   'zznewsrv/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz New Server', intrinsic: false, remote: false }),
   'zznewsrv/script.js': ["'use strict';", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
-  'zznewsrv/client/script.js': ["'use strict';", "(function family() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeFamily('spirit.app.zznewsrv', function () { return {}; }); }());", ''].join('\n'),
+  'zznewsrv/client/script.js': ["'use strict';", "(function branch() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeStore(typeof module !== 'undefined' && module ? module.exports : {}, 'spirit.app.zznewsrv', function () { return {}; }); }());", ''].join('\n'),
   'zznewsrv/server/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { newServer: true }, handler: function () { return { newServer: true }; } } });", ''].join('\n'),
   // A NEW CGI APP (goal/G49.31): manifest.json, script.js, client/script.js and cgi/script.js, no server/script.js; switched on at boot.
   'zznewcgi/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz New Cgi', intrinsic: false }),
@@ -491,8 +491,10 @@ test.run('the cgi/script.js of a cgi app never switched on never ran', 0.8, func
 const ROUTE = /^spirit(\.[A-Za-z][A-Za-z0-9]*)*$/;
 // The node's own jobs, once each (Q1, Q2 and the box): the node's events, its files, its apps, its contacts, and its auth
 // tables, each a branch of its own since goal/G49.21 (box v24: the grant, bundle and branch tables each "a new branch", their
-// news on spirit.grant, spirit.bundle and spirit.branch; spirit.auth is gone).
-const OWN = ['spirit', 'spirit.app', 'spirit.branch', 'spirit.bundle', 'spirit.contact', 'spirit.fs', 'spirit.grant'];
+// news on spirit.grant, spirit.bundle and its entries' own branch; spirit.auth is gone).
+// spirit.branch went and spirit.bundle.entry came with goal/G49.39 (Andy: "wsl wins, and it is equivalent to what exists without the
+// fucking numbers"): a bundle's entries are a branch of its own under spirit.bundle.
+const OWN = ['spirit', 'spirit.app', 'spirit.bundle', 'spirit.bundle.entry', 'spirit.contact', 'spirit.fs', 'spirit.grant'];
 // A throwaway app of spirit/app/<name>/ in the one format left (goal/G49.38): manifest.json, script.js, client/script.js, and its own
 // script, which waits ms and ends: cgi/script.js for a cgi app (the run kind's heir, goal/G49.32), element/script.js for a face app.
 // Its own script's path is handed back.
@@ -547,8 +549,8 @@ test.run('the planted app server\'s job id is its route, spirit.app.zzserve', 0.
   return (RT.ids || []).indexOf('spirit.app.zzserve') !== -1 ? true : false;
 }, test.limit.quick);
 
-// one job per family (Q1, Q2): the node's own jobs, OWN above
-test.run('the node\'s own jobs are exactly spirit, spirit.app, spirit.branch, spirit.bundle, spirit.contact, spirit.fs and spirit.grant', 0.2, async function () {
+// one job per branch (Q1, Q2): the node's own jobs, OWN above
+test.run("the node's own jobs are exactly spirit, spirit.app, spirit.bundle, spirit.bundle.entry, spirit.contact, spirit.fs and spirit.grant", 0.2, async function () {
   RT.own = [];
   for (const id of RT.ids || []) {
     const g = await rask('spirit.job.get', { key: id });
@@ -559,9 +561,12 @@ test.run('the node\'s own jobs are exactly spirit, spirit.app, spirit.branch, sp
   RT.ownIds = RT.own.map(function (o) { return o.id; }).sort();
   return JSON.stringify(RT.ownIds) === JSON.stringify(OWN) ? true : false;
 }, test.limit.quick);
-test.run('the node\'s own ids have at most two parts', 0.2, function () {
+// A BRANCH IS NAMED BY ITS SPIRIT PATH (Andy: "ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely and profoundly
+// IDIOTIC"): each of the node's own job ids is the path of a branch of the tree, spirit.bundle.entry as much as spirit.fs; two
+// parts at most no longer holds since a branch may stand under another (goal/G49.39).
+test.run("each of the node's own job ids is the spirit path of a branch of the tree", 0.2, function () {
   const own = RT.own || [];
-  return own.length > 0 && own.every(function (o) { return o.id.split('.').length <= 2; }) ? true : false;
+  return own.length > 0 && own.every(function (o) { const at = path.join(RUN, ...o.id.split('.')); return fs.existsSync(path.join(at, 'script.js')) && fs.existsSync(path.join(at, 'client', 'script.js')); }) ? true : false;
 }, test.limit.quick);
 test.run('a job has no type field any more: the id says what it is', 0.2, function () {
   const own = RT.own || [];
@@ -848,7 +853,7 @@ test.run('with backup\'s app folder gone, the state layout holds with nothing ou
 function mountPart() {
   // Once spirit/run/spirit/test/appServer-mount.js.
   // The tests of the node starting a server from spirit/app/<name>/ (spec: ./appServer.md; goal/G43.12). Andy: "JUST loading
-  // functional server and associating the <name> as "familiy" name, in the new namespace". A real node on a scratch copy of the
+  // functional server and associating the <name> as "branch" name, in the new namespace". A real node on a scratch copy of the
   // tracked files gets throwaway apps planted in that copy (probe, quiet, always), nothing kept in the repo (Andy, Q10: "then write
   // the test"); the tree's own server app (agent, node.mount true) is not what it judges. Every server is an app
   // since goal/G43.20. Neither Andy's node nor an agent's is touched.
@@ -871,11 +876,11 @@ function mountPart() {
   const MODULE = 'spirit.app.' + NAME;
   const NOTE = 'what the app folder holds';
   const INTERFACE = '// the interface at the top of the app folder';
-  // The old family folder's name: the decoy below.
-  const OLD_FOLDER = 'family';
+  // The old branch folder's name: the decoy below.
+  const OLD_FOLDER = 'branch';
 
   // THE THROWAWAY APP, in the one format left (goal/G49.38): manifest.json, its interface script.js at the top of the app folder,
-  // its client/script.js, its face element/script.js, and with server true its server/script.js. Its family/ is a decoy: a script.js
+  // its client/script.js, its face element/script.js, and with server true its server/script.js. Its branch/ is a decoy: a script.js
   // there names a verb no interface has, and is never read as one.
   function plantApp(run, name, server, intrinsic) {
     const dir = path.join(run, 'spirit', 'app', name);
@@ -884,11 +889,11 @@ function mountPart() {
     // Its interface requires its client, the one script that does (goal/G47.1), on a page and in node.
     fs.writeFileSync(path.join(dir, 'script.js'), INTERFACE + "\nif (typeof window !== 'undefined') window.spirit.requireScript('spirit/app/" + name + "/client/script.js'); else require('../../script.js').requireScript('spirit/app/" + name + "/client/script.js');\nmodule.exports = { verbs: { ping: {} } };\n");
     fs.writeFileSync(path.join(dir, 'client', 'script.js'), [
-      '(function family() {',
+      '(function branch() {',
       // goal/G49.23: in node the store by its path, spirit/client/script.js, through the spirit object.
       "  var D = typeof window !== 'undefined' ? window.spirit.client : require('../../../script.js').requireScript('spirit/client/script.js');",
-      "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(family); return; }",
-      "  var OUT = D.makeFamily('" + appId(name) + "', function () { return {}; });",
+      "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(branch); return; }",
+      "  var OUT = D.makeStore({}, '" + appId(name) + "', function () { return {}; });",
       "  if (typeof module !== 'undefined' && module && typeof window === 'undefined') module.exports = OUT || {};",
       "  (typeof window !== 'undefined' ? window : global).__appData = '" + name + "';",
       '}());',
@@ -919,8 +924,8 @@ function mountPart() {
     // so switched on it starts nothing.
     // goal/G43.14: a server app the development team made intrinsic.
     plantApp(run, 'always', true, true);
-    // A follower of a sender's stream, with its cache on: what it kept comes back at its start only if the sender's family has a
-    // client on this node (appServer.js, familyApi), and its translator says so by a file. Named by its own script, as a server is.
+    // A follower of a sender's stream, with its cache on: what it kept comes back at its start only if the sender's branch has a
+    // client on this node (appServer.js, branchApi), and its translator says so by a file. Named by its own script, as a server is.
     const follow = path.join(run, 'spirit', 'app', NAME);
     fs.writeFileSync(path.join(follow, 'followerRows.js'), [
       // goal/G49.23: the store is spirit/client/script.js, required by its path through the spirit object.
@@ -1125,14 +1130,14 @@ function mountPart() {
   // That a member without a grant is refused and one granted <name>.ping reaches it is apiDoor's gate: ./apiDoor.js.
 
   // the box: "data.js sits beside <name>.js ... and the lookups follow it": a client's cache; since goal/G49.38 a branch's client is
-  // its client/script.js. What a client kept of a sender comes back only when that sender's family has a client here.
+  // its client/script.js. What a client kept of a sender comes back only when that sender's branch has a client here.
   const SENDER = 'MCowBQYDK2VwAyEAgrEcBu0FkTzmGKs+oBS+OllzvZh+d/0Rr6fO/fXD+0c=';
-  const kept = async function (family) {
+  const kept = async function (branch) {
     const folder = path.join(s.run, 'spirit', 'state', 'app', 'follower', 'cache');
     fs.rmSync(folder, { recursive: true, force: true });
     fs.mkdirSync(folder, { recursive: true });
     const id = spawnSync(process.execPath, ['-e', "process.stdout.write(require('./spirit/client/script.js').nodeId(" + JSON.stringify(SENDER) + "))"], { cwd: s.run, encoding: 'utf8' }).stdout;
-    fs.writeFileSync(path.join(folder, id + '.json'), JSON.stringify({ key: SENDER, family: family, run: 'r', n: 1, rows: [{ kept: family }] }));
+    fs.writeFileSync(path.join(folder, id + '.json'), JSON.stringify({ key: SENDER, branch: branch, run: 'r', n: 1, rows: [{ kept: branch }] }));
     const seen = path.join(s.root, 'row-seen.json');
     fs.rmSync(seen, { force: true });
     const pipe = require(path.join(s.run, 'spirit', 'app', 'adapter', 'script.js')).pipePathFor(s.root, 'spirit/app/follower', process.platform);
@@ -1151,7 +1156,7 @@ function mountPart() {
   }, test.limit.quick);
   test.run('a client gets back nothing of a branch with no client here', 0.2, async function () {
     if (!s) return false;
-    const keptNone = await kept('noSuchFamily');
+    const keptNone = await kept('noSuchBranch');
     return !keptNone || false;
   }, test.limit.slow, { why: 'it starts a follower that waits 6 s for a row' });
   test.run('a client gets back what it kept of the new branch', 0.2, async function () {
@@ -1178,15 +1183,15 @@ function mountPart() {
     return alive(Number(first.pid)) || false;
   }, test.limit.quick);
 
-  // the box: "<name> is its family name in the node's flat table", its family at the top of the app folder, as
-  // spirit/<family>/ has it (goal/G43.27)
+  // the box: "<name> is its branch name in the node's flat table", its branch at the top of the app folder, as
+  // spirit/<branch>/ has it (goal/G43.27)
   let tree = {};
   test.run('the flat table holds probe with its verb', 0.2, async function () {
     if (noNode()) return false;
     tree = (await call(N.base, 'api')).body || {};
     return (!!tree[MODULE] && !!tree[MODULE].ping) || false;
   }, test.limit.quick);
-  test.run('its interface is the script.js at the top of the app folder, never the decoy in family/', 0.2, async function () {
+  test.run('its interface is the script.js at the top of the app folder, never the decoy in branch/', 0.2, async function () {
     if (noNode()) return false;
     const iface = (await call(N.base, 'api', { branch: MODULE })).body || {};
     return (String(iface.interface || '').indexOf(INTERFACE) !== -1 && String(iface.interface || '').indexOf('decoy') === -1) || false;
@@ -1271,7 +1276,7 @@ function mountPart() {
   }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
 
   // a page binds it by its path, and its script.js loads its client, on a page and in a process (the box: "A page changes
-  // nothing. It binds a family by its name, and the node finds the folder."; goal/G47.1: an interface requires its companion, the
+  // nothing. It binds a branch by its name, and the node finds the folder."; goal/G47.1: an interface requires its companion, the
   // only script that does; goal/G49.38: the companion is client/script.js)
   const onPage = function (expr) { return chrome.evaluate('Promise.resolve().then(function () { return ' + expr + '; }).then(function (v) { return JSON.stringify({ v: v }); }, function () { return \'{}\'; })').then(parsed); };
   const noPage = function () { return !chrome || !!chrome.error; };
@@ -1301,9 +1306,9 @@ function mountPart() {
   // One file on the page and as the server went with the old format (goal/G49.38): the face is element/script.js, the server server/script.js.
   // The store at its place since goal/G49.23, spirit.client (no spirit.required).
   // A process requires the branch's script.js alone, and says whether its client then stands at spirit.app.<name>.client (goal/G49.23:
-  // the store hands no family out by name), and what the planted client marked.
-  const inNode = function (family) {
-    const r = spawnSync(process.execPath, ['-e', "require('./spirit/script.js'); require(" + JSON.stringify('./spirit/app/' + family + '/script.js') + "); console.log(JSON.stringify({ stands: !!(global.spirit.app && global.spirit.app[" + JSON.stringify(family) + "] && (global.spirit.app[" + JSON.stringify(family) + "].client)), mark: global.__appData || '' }));"], { cwd: s.run, encoding: 'utf8', timeout: 30000 });
+  // the store hands no branch out by name), and what the planted client marked.
+  const inNode = function (branch) {
+    const r = spawnSync(process.execPath, ['-e', "require('./spirit/script.js'); require(" + JSON.stringify('./spirit/app/' + branch + '/script.js') + "); console.log(JSON.stringify({ stands: !!(global.spirit.app && global.spirit.app[" + JSON.stringify(branch) + "] && (global.spirit.app[" + JSON.stringify(branch) + "].client)), mark: global.__appData || '' }));"], { cwd: s.run, encoding: 'utf8', timeout: 30000 });
     return parsed(String(r.stdout || '').trim()) || {};
   };
   test.run('in a process, requiring a tree app\'s script.js loads its client', 0.2, function () {

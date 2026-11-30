@@ -103,7 +103,7 @@ passing: the server MUST not CRASH or HANG."*
   The list names agent too, but agent is an app of `spirit/app/` now, started by `active` in its `node.json`, which a
   sidecar does not set. Neither Andy's node nor an agent's is touched.
 - **Introspect** (the box: *"introspect: each server's own api answer says its verbs and the shape of their
-  arguments"*): the node's own api answer, every family and verb with its request shape.
+  arguments"*): the node's own api answer, every branch and verb with its request shape.
 - **Then throw garbage**, raw: over a bare socket, never through `spirit.js`, the request as written.
 - It says up front how many asks it will make.
 
@@ -146,7 +146,7 @@ A body cut off, or shorter than it says, may be held by the node until its own t
 answer everybody else. Each failing verb and each failing raw request is its own check, named by the door.
 
 What it reports without judging (not a crash, so not red by the box's words): how many asks of garbage were answered
-200 by each family (a lenient check), and the verbs that answer a bad argument 502 or 503 rather than 400.
+200 by each branch (a lenient check), and the verbs that answer a bad argument 502 or 503 rather than 400.
 
 #### Beside it
 

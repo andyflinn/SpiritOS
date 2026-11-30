@@ -11,12 +11,12 @@ require('../../../script.js');
 // folder's row, whenever api.js, data.js or a manifest in it comes or goes".
 // On a scratch node of lab's; a child process of that node asks for the dataset as a caller would, by spirit/fs/dataset/script.js alone.
 
+const LOADER = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
@@ -32,7 +32,7 @@ test.after(async function () {
 
 // A caller in a child process of the scratch node: it requires spirit/fs/dataset/script.js and nothing else, and prints, every half second,
 // the rows asked about (null while there is none) and whether the tree is whole.
-// goal/G49.23: the store hands no family out by name; the fs family is named by its branch's path, spirit.fs.
+// goal/G49.23: the store hands no branch out by name; the fs branch is named by its branch's path, spirit.fs.
 // AN OLD-SHAPE FOLDER, PLANTED (goal/G49.23: spirit/node, the old example, is gone, box v22 Part 2; goal/G49.34: with desk moved, no
 // folder of the tree is of the old shape any more, so one is planted in the scratch node's tree before the caller asks): it holds
 // api.js and data.js, and neither script.js nor its own <name>.json.
@@ -51,7 +51,7 @@ function caller() {
     "Promise.resolve(spirit.requireScript('spirit/fs/dataset/script.js')).then(function () {",
     "  setInterval(function () {",
     "    let rows = null, ready = false;",
-    "    try { const V = spirit.client.viewAt(null, 'spirit.fs'); const b = V.branch('files') || {}; ready = V.ready('files') === true; rows = {}; asked.forEach(function (p) { rows[p] = b[p] || null; }); rows.count = Object.keys(b).length; } catch (e) { rows = null; }",
+    "    try { const V = spirit.client.viewAt('spirit.fs'); const b = V.branch('files') || {}; ready = V.ready('files') === true; rows = {}; asked.forEach(function (p) { rows[p] = b[p] || null; }); rows.count = Object.keys(b).length; } catch (e) { rows = null; }",
     "    process.stdout.write(JSON.stringify({ ready: ready, rows: rows }) + '\\n');",
     "  }, 500);",
     "});",
@@ -79,7 +79,7 @@ test.run('a scratch node comes up', 0.2, async function () {
 const up = function () { return !!W.node && W.node.up; };
 
 // ── one entry, the dataset behind it ──
-test.run('a child process that requires spirit/fs/dataset/script.js alone holds the whole tree in the spirit.fs family of spirit.client, marked complete', 0.4, async function () {
+test.run('a child process that requires spirit/fs/dataset/script.js alone holds the whole tree in the spirit.fs branch of spirit.client, marked complete', 0.4, async function () {
   if (!up()) return false;
   W.kid = caller();
   const whole = await until(function () { return !!W.last && W.last.ready && W.last.rows && W.last.rows.count > 100; }, 30000);
@@ -151,7 +151,7 @@ test.run('spirit.js knows nothing of fs streaming: it names neither followStream
 // Andy: "the shared dataset needs to be complete, period.", "it is at publish-to-clients time that !fileServable be the
 // filter.", "it would be weird to deny a node process like backup knowledge of all files", "the node knows if a browser is
 // the loopback client, that's really the only place where fileServable() should be used to filter the publish stream",
-// "only brosers can be efectively gated from file access", "go". A node process's spirit.fs family holds the server code and
+// "only brosers can be efectively gated from file access", "go". A node process's spirit.fs branch holds the server code and
 // the node's own state folder; a page's holds neither, while it holds a file a page may be served, so it was judged.
 // goal/G49.25: the node's server code is the one server, spirit/server/script.js; spirit/server/node/script.js is gone.
 test.run('a node process\'s dataset holds spirit/server/script.js, which no page may be served', 0.2, async function () {
@@ -164,9 +164,9 @@ test.run('a node process\'s dataset holds the node\'s own state folder, spirit/s
 }, test.limit.slow, { why: 'it waits for the child process dataset row' });
 const P = {};
 test.after(function () { try { if (P.chrome && P.chrome.kid) P.chrome.kid.kill(); } catch (e) { /* gone */ } });
-const PAGE_ROWS = "(function () { try { var V = window.spirit.client.viewAt(null, 'spirit.fs'); var b = V.branch('files') || {}; return JSON.stringify({ ready: V.ready('files') === true, count: Object.keys(b).length, desk: !!b['spirit/app/desk/element/script.js'], server: !!b['spirit/server/script.js'], state: Object.keys(b).some(function (k) { return k === 'spirit/state' || k.indexOf('spirit/state/') === 0; }) }); } catch (e) { return 'null'; } })()";
+const PAGE_ROWS = "(function () { try { var V = window.spirit.client.viewAt('spirit.fs'); var b = V.branch('files') || {}; return JSON.stringify({ ready: V.ready('files') === true, count: Object.keys(b).length, desk: !!b['spirit/app/desk/element/script.js'], server: !!b['spirit/server/script.js'], state: Object.keys(b).some(function (k) { return k === 'spirit/state' || k.indexOf('spirit/state/') === 0; }) }); } catch (e) { return 'null'; } })()";
 async function pageRows() { try { return JSON.parse(await P.chrome.evaluate(PAGE_ROWS)); } catch (e) { return null; } }
-test.run('a page on the node holds the whole servable tree in the spirit.fs family of its spirit.client', 0.4, async function () {
+test.run('a page on the node holds the whole servable tree in the spirit.fs branch of its spirit.client', 0.4, async function () {
   if (!up()) return false;
   P.chrome = await H.chromePage(H.findChrome());
   if (!P.chrome || P.chrome.error) return false;
