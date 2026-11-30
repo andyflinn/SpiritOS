@@ -35,16 +35,15 @@ async function ask(call, args) {
   try {
     const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
     const out = { status: r.status, body: parsed(await r.text()) };
-    // Every bundle an add made, whatever the test that asked it, for the search of every bundle.
-    if (call === NAME + '.add' && out.status === 200 && out.body && isId(out.body.id)) W.made.push(out.body.id);
+    // Every bundle an add made, whatever the test that asked it, for the search of every bundle: its label.
+    if (call === NAME + '.add' && out.status === 200) W.made.push(String((args || {}).label || ''));
     return out;
   } catch (e) { return { status: 0, body: null }; }
 }
 const refused = function (r) { return !!r && r.status >= 400 && r.status < 500 && !!r.body && r.body.ok === false; };
-const isId = function (v) { return typeof v === 'number' && v > 0 && Math.floor(v) === v; };
 const keysOf = function (r) { return ((r && r.body && r.body.items) || []).map(function (i) { return i.key; }); };
 
-const W = { declared: [], node: null, id: 0, other: 0, row: 0, made: [] };
+const W = { declared: [], node: null, made: [] };
 test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) { /* gone */ } });
 
 // ── WHAT IT HANDS ──
@@ -76,16 +75,23 @@ test.run('a scratch node comes up', 0.2, async function () {
   W.node = await scratchNode();
   return (!!W.node && W.node.up) || false;
 }, test.limit.long, { why: 'it starts a scratch node' });
-// add.json: "A new bundle ... {id}. Owned by node (an owner naming an app server is refused not-node-owned, an invalid one is
-// read as node); its label is never empty, unique among node's bundles (label-taken)".
-test.run('add makes a node-owned bundle, answering {id}', 0.2, async function () {
-  const r = await ask(NAME + '.add', { label: 'Zz Quokka Bundle' });
-  W.id = r.body && r.body.id;
-  return (r.status === 200 && isId(W.id) && same(Object.keys(r.body), ['id'])) || false;
+// add.json: "A new bundle ... {id}. Owned by node (an owner naming an app server is refused not-node-owned, an invalid// NO NUMBER NAMES A BUNDLE (goal/G49.39, box v12; Andy: "ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely and
+// profoundly IDIOTIC", "wsl wins, and it is equivalent to what exists without the fucking numbers"): a bundle is known by its owner
+// and its label, a label unique per owner; nothing asked or answered carries a number.
+const OWN = 'node';
+const LABEL = 'Zz Quokka Bundle';
+// A number anywhere in an answer: a value of type number, or a field named id.
+function numbered(v) {
+  if (typeof v === 'number') return true;
+  if (!v || typeof v !== 'object') return false;
+  return Object.keys(v).some(function (k) { return k === 'id' || numbered(v[k]); });
+}
+test.run('add makes a node-owned bundle known by owner and label, its answer carrying no number', 0.2, async function () {
+  const r = await ask(NAME + '.add', { label: LABEL });
+  return (r.status === 200 && !!r.body && !numbered(r.body)) || false;
 }, test.limit.quick);
-test.run('add of a label one of node\'s bundles has is refused label-taken', 0.2, async function () {
-  if (!W.id) return false;
-  const r = await ask(NAME + '.add', { label: 'Zz Quokka Bundle' });
+test.run('add of a label node already has is refused label-taken', 0.2, async function () {
+  const r = await ask(NAME + '.add', { label: LABEL });
   return (refused(r) && r.body.code === 'label-taken') || false;
 }, test.limit.quick);
 test.run('add with an empty label is refused', 0.2, async function () {
@@ -98,55 +104,45 @@ test.run('add naming an app server for its owner is refused not-node-owned', 0.2
   const r = await ask(NAME + '.add', { label: 'Zz Server Bundle', owner: server.key });
   return (refused(r) && r.body.code === 'not-node-owned') || false;
 }, test.limit.quick);
-test.run('add naming an owner that is no owner reads it as node', 0.2, async function () {
-  const r = await ask(NAME + '.add', { label: 'Zz Other Bundle', owner: 'zz.no.owner' });
-  W.other = r.body && r.body.id;
-  const g = isId(W.other) ? await ask(NAME + '.get', { id: W.other }) : null;
-  return (r.status === 200 && !!g && g.status === 200 && g.body.owner === 'node') || false;
+test.run('get asked by owner and label answers the bundle, owner and label, with no number', 0.2, async function () {
+  const r = await ask(NAME + '.get', { owner: OWN, label: LABEL });
+  return (r.status === 200 && !!r.body && r.body.owner === OWN && r.body.label === LABEL && !numbered(r.body)) || false;
 }, test.limit.quick);
-// get.json: "One bundle by its number: {id, label, owner}; no-such-bundle when the table does not hold it."
-test.run('get answers the bundle by its number, {id, label, owner}', 0.2, async function () {
-  if (!W.id) return false;
-  const r = await ask(NAME + '.get', { id: W.id });
-  return (r.status === 200 && same(r.body, { id: W.id, label: 'Zz Quokka Bundle', owner: 'node' })) || false;
+test.run('get by a number is refused: a number is no argument of it', 0.2, async function () {
+  const r = await ask(NAME + '.get', { id: 1 });
+  return (refused(r) && r.body.code === 'no-such-argument') || false;
 }, test.limit.quick);
-test.run('get of a number the table does not hold is refused no-such-bundle', 0.2, async function () {
-  const r = await ask(NAME + '.get', { id: 9999 });
+test.run('get of a label the owner has no bundle of is refused no-such-bundle', 0.2, async function () {
+  const r = await ask(NAME + '.get', { owner: OWN, label: 'Zz No Such Bundle' });
   return (refused(r) && r.body.code === 'no-such-bundle') || false;
 }, test.limit.quick);
-// search.json: "The node's bundles ranked by the words (text) over their labels, an owner narrowing it ...: {items, more}."
-test.run('search with no words answers every bundle as {items, more}, each label the bundle as get shows it', 0.2, async function () {
-  if (!W.id || !W.other) return false;
+test.run('search with no words answers every bundle as {items, more}, keyed and labelled without a number', 0.2, async function () {
+  await ask(NAME + '.add', { label: 'Zz Other Bundle' });
   const r = await ask(NAME + '.search', {});
   const items = (r.body && r.body.items) || [];
-  const mine = parsed((items.filter(function (i) { return i.key === String(W.id); })[0] || {}).label);
-  return (r.status === 200 && typeof r.body.more === 'boolean' && same(keysOf(r).sort(), W.made.map(String).sort()) &&
-    same(mine, { id: W.id, label: 'Zz Quokka Bundle', owner: 'node' })) || false;
+  const labels = items.map(function (i) { return (parsed(i.label) || {}).label; }).filter(Boolean);
+  return (r.status === 200 && typeof r.body.more === 'boolean' && W.made.every(function (l) { return labels.indexOf(l) !== -1; }) &&
+    items.every(function (i) { return !/^[0-9]+$/.test(String(i.key)) && !numbered(parsed(i.label)); })) || false;
 }, test.limit.quick);
 test.run('search by text ranks the bundle its words name first', 0.2, async function () {
-  if (!W.id) return false;
-  const k = keysOf(await ask(NAME + '.search', { text: 'Quokka' }));
-  return (k.length > 0 && k[0] === String(W.id)) || false;
+  const items = ((await ask(NAME + '.search', { text: 'Quokka' })).body || {}).items || [];
+  return (items.length > 0 && (parsed(items[0].label) || {}).label === LABEL) || false;
 }, test.limit.quick);
-test.run('search narrowed by an owner answers that owner\'s bundles alone', 0.2, async function () {
-  if (!W.id) return false;
-  const node = keysOf(await ask(NAME + '.search', { owner: 'node' }));
+test.run("search narrowed by an owner answers that owner's bundles alone", 0.2, async function () {
+  const node = ((await ask(NAME + '.search', { owner: OWN })).body || {}).items || [];
   const none = await ask(NAME + '.search', { owner: 'zzNoSuchOwner' });
-  return (node.indexOf(String(W.id)) !== -1 && none.status === 200 && same(keysOf(none), [])) || false;
+  return (node.length > 0 && node.every(function (i) { return (parsed(i.label) || {}).owner === OWN; }) && none.status === 200 && same(keysOf(none), [])) || false;
 }, test.limit.quick);
-// delete.json: "A node-owned bundle and every branch row that names it, in one step: {id}; no-such-bundle".
-test.run('delete takes the bundle and every branch row naming it, answering {id}', 0.2, async function () {
-  if (!W.id) return false;
-  const b = await ask('spirit.branch.add', { bundle: W.id, family: NAME });
-  W.row = b.body && b.body.id;
-  if (!isId(W.row)) return false;
-  const r = await ask(NAME + '.delete', { id: W.id });
-  const gone = await ask(NAME + '.get', { id: W.id });
-  const rowGone = await ask('spirit.branch.get', { id: W.row });
-  const kept = await ask(NAME + '.get', { id: W.other });
-  return (r.status === 200 && same(r.body, { id: W.id }) && refused(gone) && refused(rowGone) && kept.status === 200) || false;
+test.run('delete by owner and label takes the bundle and every entry of it, the other bundle kept', 0.2, async function () {
+  const e = await ask(NAME + '.entry.add', { owner: OWN, label: LABEL, path: NAME });
+  if (e.status !== 200) return false;
+  const r = await ask(NAME + '.delete', { owner: OWN, label: LABEL });
+  const gone = await ask(NAME + '.get', { owner: OWN, label: LABEL });
+  const entryGone = await ask(NAME + '.entry.get', { owner: OWN, label: LABEL, path: NAME });
+  const kept = await ask(NAME + '.get', { owner: OWN, label: 'Zz Other Bundle' });
+  return (r.status === 200 && refused(gone) && refused(entryGone) && kept.status === 200) || false;
 }, test.limit.quick);
-test.run('delete of a number the table does not hold is refused no-such-bundle', 0.2, async function () {
-  const r = await ask(NAME + '.delete', { id: 9999 });
+test.run('delete of a label the owner has no bundle of is refused no-such-bundle', 0.2, async function () {
+  const r = await ask(NAME + '.delete', { owner: OWN, label: 'Zz No Such Bundle' });
   return (refused(r) && r.body.code === 'no-such-bundle') || false;
 }, test.limit.quick);

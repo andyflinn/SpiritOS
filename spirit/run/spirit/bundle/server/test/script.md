@@ -12,15 +12,18 @@ description, `spirit/bundle/<verb>.json`. The app server it names is read from t
 - `spirit.requireScript` of its path hands back `{ verbs }` and nothing else.
 - On a node, `verbs(node)` hands an answer for each verb `spirit/bundle/script.js` declares and for no other, each with its
   reply, an object, and its handler, a function; on a relay (`spirit.IS_RELAY`) the same answers.
-- **add** (`add.json`): a node-owned bundle, `{ id }`. Refused: a label one of node's bundles has (label-taken), an empty label,
-  and an owner naming an app server (not-node-owned); an owner that is no owner is read as node.
-- **get** (`get.json`): the bundle by its number, `{ id, label, owner }`; a number not held is no-such-bundle.
-- **search** (`search.json`): with no words every bundle, `{ items, more }`, each label the bundle as get shows it; by text the
-  bundle its words name first; an owner narrows it to that owner's bundles.
-- **delete** (`delete.json`): the bundle and every branch row naming it (`spirit.branch.add`, `spirit.branch.get`), `{ id }`, the
-  other bundle kept; a number not held is no-such-bundle.
+- NO NUMBER NAMES A BUNDLE (goal/G49.39, box v12; Andy: *"wsl wins, and it is equivalent to what exists without the fucking
+  numbers"*): a bundle is known by its owner and its label, a label unique per owner and never changed (G41.26); nothing asked or
+  answered carries a number, and a number given is no argument (no-such-argument).
+- **add**: a node-owned bundle. Refused: a label node already has (label-taken), an empty label, an owner naming an app server
+  (not-node-owned).
+- **get** by owner and label: owner and label; a label the owner has none of is no-such-bundle.
+- **search**: with no words every bundle, `{ items, more }`, keyed and labelled without a number; by text the bundle its words name
+  first; an owner narrows it to that owner's bundles.
+- **delete** by owner and label: the bundle and every entry of it (`spirit.bundle.entry`), the other bundle kept; a label not held is
+  no-such-bundle.
 
 ## What its test must try to break
 
 - A verb of the branch with no answer, or an answer for a verb the branch does not declare; on a relay, an answer missing or one more than on a node.
-- An answer that does not do what its description says; a branch row left naming a deleted bundle.
+- An answer that does not do what its description says; a number anywhere; an entry left in a deleted bundle.
