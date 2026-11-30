@@ -528,9 +528,8 @@ test.run('no production file of the tree names a shell-only app\'s old element.j
     return olds.every(function (o) { return t.indexOf(o) === -1; });
   }) || false;
 }, test.limit.slow, { why: 'it reads every file of the tree' });
-test.run('the join app is left as it is: its join.json and its element.js stay', 0.4, function () {
-  return (isThere(appFile('join', 'join.json')) && isThere(appFile('join', 'element.js')) && !isThere(appFile('join', 'manifest.json'))) || false;
-}, test.limit.quick);
+// G49.32 left join out ("the join app is left out ... must be discussed separately"); goal/G49.37 moved it, and its layout is judged
+// by its own test, spirit/app/join/element/test/script.js.
 
 // ── THE ONE-SHOTS AS CGI APPS WITH A VERB run (goal/G49.32; Andy: "is it possible to migrate all remaining one-shot jobs to cgi
 // apps with a run verb, and have the app-ui provide a run button for cgi apps with a run verb??", "cw, add this to this box.") ──

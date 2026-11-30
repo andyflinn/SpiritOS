@@ -60,7 +60,6 @@ contact, file, grants, info, introSpector, job, media, monitor, starter and text
 - `spirit.isAppPath` takes it for a new-format app, and `spirit.isBranchPath` not for a branch;
 - its test moved with its script, `test/element.js` and `.md` to `element/test/script.js` and `.md`;
 - no production file of the tree names its old `element.js` or `<app>.json` (a test may, to judge it is gone);
-- join keeps its `join.json` and `element.js`.
 
 ## The one-shots as cgi apps with a verb run (goal/G49.32)
 

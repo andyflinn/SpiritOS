@@ -1,11 +1,12 @@
 'use strict';
+require('../../../script.js');
 
 // spirit/run/spirit/element/joinSteps/test/script.js
 // The tests of spirit/element/joinSteps/script.js, and of no other module (spec: ./script.md). Its own test, owed since the
 // rule "every production script has its own test" (goal/G47.1, box v72).
 //
 // The Join app's steps, decided in one place (goal/G30.1). Pure: the browser file runs in node on a window of its own, and
-// the steps are the Join app's own manifest, spirit/app/join/join.json, with the face steps its code still knows.
+// the steps are the join list's own (goal/G49.37), with the face steps its code still knows.
 
 const fs = require('fs');
 const path = require('path');
@@ -19,7 +20,12 @@ const SUBJECT = 'spirit/element/joinSteps/script.js';
 const FILE = path.join(RUN, SUBJECT);
 
 let J = null;
-const MANIFEST = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'join', 'join.json'), 'utf8')).steps;
+// THE STEPS, AS THIS MODULE IS HANDED THEM (goal/G49.37: they left join.json for the join list's own list, spirit/element/joinList/
+// script.js; this module is pure and only decides over the steps it is given): the join list's two, as they stand there.
+const MANIFEST = [
+  { until: 'email', name: 'Join', icon: '✉️', text: 'Join a relay with your email, or add your email to the relay you are on.' },
+  { until: 'contact', name: 'Find someone', icon: '🔍', optional: true, text: 'Find someone on the network and add them. You can skip this.' },
+];
 const FACE = [{ until: 'face', name: 'Your face' }, { until: 'opened', name: 'Open it' }];
 const STEPS = MANIFEST.concat(FACE);
 const facts = function (o) { return Object.assign({ seated: false, relayUrl: '', contact: false, face: '', faceUrl: '', opened: false }, o || {}); };
