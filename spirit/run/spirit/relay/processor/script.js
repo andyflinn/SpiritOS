@@ -1800,6 +1800,10 @@ function createRelay(rootDir, deps) {
       return { id: ownerKey, label: ownerLabel(), publicKey: ownerKey, owner: true };
     }
     if (!t) return null;
+    // THE NODE THIS RELAY IS (goal/G49.37; Andy: "THE RELAY IS A FUCKING NODE"): it posts and receipts under the relay's own key, as
+    // a member does under its own, each signed by that key, whose private half only this process holds. No row: see routePost.
+    var mine = relayPublicKey();
+    if (mine && t === mine) return { id: mine, label: relayLabel(), publicKey: mine, owner: false, self: true };
 
     var peer = findByKey(t);
     if (!peer || !peer.publicKey) return null;
@@ -2330,11 +2334,15 @@ function createRelay(rootDir, deps) {
   // a disc seek on every single answer, which `diskClient.js` catches by
   // counting reads and is right to.
   function memberSealKey(publicKey) {
+    var card = memberCard(publicKey);
+    return (card && card.sealKey) || '';
+  }
+  // A MEMBER'S CARD, VERIFIED AS IT IS READ, or null (goal/G49.37): the node this relay is knows its members by it.
+  function memberCard(publicKey) {
     var row = findByKey(publicKey);
-    if (!row || !row.card) return '';
+    if (!row || !row.card) return null;
     var card = nodeCard.verify(row.card);
-    if (!card || card.publicKey !== publicKey) return '';
-    return card.sealKey || '';
+    return card && card.publicKey === publicKey ? card : null;
   }
 
   // `how.plain`: the card ask's answer, the one plaintext exception (Andy's
@@ -3113,7 +3121,11 @@ function createRelay(rootDir, deps) {
     // does not know the relay's key yet."
     var selfAddressed = to === '' || postedToSelf(to);
     // ONE SHAPE (goal/G49.25): a post goes to a member, and the relay itself is asked by its verb's own call.
-    if (selfAddressed && !named) return { ok: false, status: 400, error: 'a relay is asked by its verb: call spirit.relay.<verb>, not a post to it' };
+    // A POST TO THE RELAY'S KEY THAT NAMES NO RELAY VERB IS THE NODE'S (goal/G49.37, box v10: "the card ask and api answered by the
+    // node's code"; Andy: "THE RELAY IS A FUCKING NODE"): handed to the node this relay is, below, which answers it as any node
+    // answers a post (spirit/peer/post, onRequest). An empty target stays the relay's own.
+    var toNode = selfAddressed && !named && to !== '' && typeof deps.toNode === 'function';
+    if (selfAddressed && !named && !toNode) return { ok: false, status: 400, error: 'a relay is asked by its verb: call spirit.relay.<verb>, not a post to it' };
     if (named && !selfAddressed) return { ok: false, status: 400, error: 'a verb of this relay is addressed to this relay' };
     var target = selfAddressed ? null : senderIdentity(to);
 
@@ -3212,6 +3224,23 @@ function createRelay(rootDir, deps) {
     // Checked before senderIdentity is asked about the target, because
     // the relay's own key is deliberately not a row and never will be —
     // publishing it as one would put it in every roll.
+    // THE NODE'S POST (goal/G49.37): routed as a post to a member is, its route open for the node's receipt, and handed to the
+    // node as a member's stream would hand it, on the next turn, so this answer is never held by the node's work.
+    if (toNode) {
+      if (typeof text !== 'string' || !text) return { ok: false, status: 400, error: 'text required' };
+      if (Buffer.byteLength(text, 'utf8') > MAX_ROUTED_TEXT) return { ok: false, status: 413, error: 'too big' };
+      var nodeHash = auth.requestHash(signed);
+      var forNode = routes.open(nodeHash, who.id, mineKey(),
+        function () { return true; },
+        null, { kind: routerTable.MEMBER, ttlMs: budgetMs });
+      if (!forNode || !forNode.ok) return forNode;
+      meterNote(text.length);
+      var nodeKey = mineKey();
+      setImmediate(function () {
+        try { deps.toNode({ from: who.id, to: nodeKey, text: text, sig: sig }); } catch (e) { /* the asker's post expires, as one to a member gone */ }
+      });
+      return withStatus(forNode, nodeHash);
+    }
     if (selfAddressed) {
       var selfSigned = signed;
       if (typeof text !== 'string' || !text) {
@@ -4414,6 +4443,7 @@ function createRelay(rootDir, deps) {
     // it directly.
     routePost: routePost,
     routeReply: routeReply,
+    memberCard: memberCard,
     routes: routes,
     streamOpen: streamOpen,
     streamClose: streamClose,

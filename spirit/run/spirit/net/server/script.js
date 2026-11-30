@@ -35,7 +35,6 @@ const https = require('https');
 const netFence = spirit.requireScript('spirit/net/fence/script.js');
 
 function verbs(node) {
-  if (spirit.IS_RELAY) return {};
   const readJsonBody = node.readJsonBody;
   return {
     // The target's own body and status come back, whatever they are. WIRE: it reaches the internet, so being offline fails it.

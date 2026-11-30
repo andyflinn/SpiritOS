@@ -189,11 +189,15 @@ function statusAfter(code, gone) {
     "setTimeout(function () { process.exit(0); }, 12000);",
   ].join('\n'), path.join(RUN, 'vendoredFolders-gone-test'));
 }
-['EPERM', 'ENOENT', 'EBUSY'].forEach(function (code) {
-  test.run('an ' + code + ' on a file already gone leaves spirit.fs running', 0.2, function () {
-    return statusAfter(code, true) === 'STATUS running' || false;
-  }, test.limit.slow, { why: 'it runs a watcher child process' });
-});
+test.run('an EPERM on a file already gone leaves spirit.fs running', 0.2, function () {
+  return statusAfter('EPERM', true) === 'STATUS running' || false;
+}, test.limit.slow, { why: 'it runs a watcher child process' });
+test.run('an ENOENT on a file already gone leaves spirit.fs running', 0.2, function () {
+  return statusAfter('ENOENT', true) === 'STATUS running' || false;
+}, test.limit.slow, { why: 'it runs a watcher child process' });
+test.run('an EBUSY on a file already gone leaves spirit.fs running', 0.2, function () {
+  return statusAfter('EBUSY', true) === 'STATUS running' || false;
+}, test.limit.slow, { why: 'it runs a watcher child process' });
 test.run('an EPERM on a file still there marks spirit.fs failed', 0.2, function () {
   return statusAfter('EPERM', false) === 'STATUS failed' || false;
 }, test.limit.slow, { why: 'it runs a watcher child process' });

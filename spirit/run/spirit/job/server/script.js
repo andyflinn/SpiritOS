@@ -13,7 +13,6 @@
 require('../../script.js');
 
 function verbs(node) {
-  if (spirit.IS_RELAY) return {};
   const jobs = node.jobs;
   const readJsonBody = node.readJsonBody;
   const bodyRefused = node.bodyRefused;

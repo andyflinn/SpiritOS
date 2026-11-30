@@ -9,7 +9,7 @@
 // it starts nothing and hands out its helpers, below. Started, it is the launcher (goal/G48.5):
 //
 //   node spirit/server/script.js [--node] [args]        a personal node, startNode() below
-//   node spirit/server/script.js --relay [args]         a public relay, startRelay() below
+//   node spirit/server/script.js --relay [args]         a public relay: startNode() too, relayPart() mounted on it (goal/G49.37)
 //   node spirit/server/script.js --app <script> [args]  one server process, spirit/server/app/script.js, the app's script after it
 //
 // THE START COMMANDS IN USE STAY VALID (goal/G48.5: "no Flag Day"): a node starts with "node spirit/server/script.js", a relay with
@@ -624,8 +624,9 @@ function launch() {
     if (unknown.length) refuse('no such mode or option: ' + unknown.join(' '));
     // The mode word itself is the launcher's; the module reads the rest as it always read its arguments.
     if (modes.length) process.argv.splice(2 + args.indexOf(modes[0]), 1);
-    if (modes[0] === '--relay') startRelay();
-    else startNode();
+    // ONE BOOT FOR BOTH (goal/G49.37; Andy: "THE RELAY IS A FUCKING NODE, WITH ONE BRANCH THAT'S ONLY ACTIVATED FOR
+    // spirit.IS_RELAY"): --relay set spirit.IS_RELAY above, and startNode mounts the relay's part on top of the node.
+    startNode();
   }
 }
 
@@ -668,6 +669,27 @@ const ownerBadge = spirit.requireScript('spirit/contact/ownerBadge/script.js');
 // Checked before verifyStartupCwd below, on purpose — --help should work
 // regardless of which directory this was launched from, not get refused
 // alongside every other startup mistake.
+// A RELAY IS THIS NODE WITH ONE BRANCH MORE (goal/G49.37): spirit.relay, its door from outside and its store, mounted by
+// relayPart below. Its port is not a node's: Caddy proxies :443 to 127.0.0.1:65430 on spirit-3 (bash/caddy/Caddyfile,
+// bash/lib.sh), so a bare `node spirit/server/script.js --relay` lands where Caddy looks (Andy, 2026-09-19).
+const IS_RELAY = spirit.IS_RELAY === true;
+const DEFAULT_RELAY_PORT = 65430;
+if (IS_RELAY && (process.argv.includes('--help') || process.argv.includes('-h'))) {
+  console.log(
+    'Usage: node spirit/server/script.js --relay [--port <number>] [--ram <MB>] [--disc <MB>]\n\n' +
+    '  Runs a public relay: a node with the spirit.relay branch mounted on it. From outside\n' +
+    '  it answers only its one door, POST /spirit, the calls of spirit.relay (post, reply,\n' +
+    '  stream and the rest), the faces\' files and the address Caddy asks (/face/allowed);\n' +
+    '  a post to the relay itself is answered by the node, as any node answers one.\n' +
+    '  Binds 0.0.0.0 (not loopback) and accepts any Host, since a relay is meant\n' +
+    '  to be reached from the internet; loopback with its own Host is the owner\'s, as on a node.\n\n' +
+    '  --port <number>   Listen on this port instead of the default (' + DEFAULT_RELAY_PORT + ').\n' +
+    '                    Same effect as the PORT environment variable; --port wins if both are given.\n' +
+    '  --help, -h        Show this message and exit.\n\n' +
+    'Must be run from spirit/run/ (this directory\'s parent must be named "spirit").'
+  );
+  process.exit(0);
+}
 if (process.argv.includes('--help') || process.argv.includes('-h')) {
   console.log(
     'Usage: node spirit/server/script.js [--port <number>] [--email <address>]\n\n' +
@@ -696,7 +718,7 @@ const ROOT_DIR = fileSystem.ROOT_DIR;
 
 const hub =spirit.requireScript('spirit/contact/hub/script.js').createHub(ROOT_DIR);
 
-const port = common.portFromArgs(process.argv.slice(2)) || process.env.PORT || spirit.DEFAULT_SPIRIT_PORT;
+const port = common.portFromArgs(process.argv.slice(2)) || process.env.PORT || (IS_RELAY ? DEFAULT_RELAY_PORT : spirit.DEFAULT_SPIRIT_PORT);
 // This node's port into spirit/state/environment.json, before any server process starts (goal/G40.6: serveCommon writes
 // it, nothing else).
 common.writeEnvironment(ROOT_DIR, port);
@@ -1038,7 +1060,7 @@ function peekCall(req) {
 // A relay's listeners live in a presence registry, keyed by identity and
 // rate limited. A node's listener is its own browser, which has no identity
 // and needs none — so it is a plain Set, and the only thing the two books
-// share is what gets SAID to them on the way out (presence.sayGoingAway).
+// share is what gets SAID to them on the way out (streamSink.sayGoingAway).
 //
 // Existing only so the shutdown handler has somebody to tell. Nothing else
 // reads it, and a stream removes itself in teardown below.
@@ -1154,11 +1176,46 @@ function fromAnotherSite(req) {
   return site === 'cross-site' || site === 'same-site';
 }
 
+// THE RELAY'S PART, on a relay only (relayPart below), and its own door's address on this machine, where this node answers the
+// posts its relay hands it (goal/G49.37). leaveNode is the goodbye, set where the signals are armed.
+let relayAt = null;
+let leaveNode = null;
+function selfUrl() { return 'http://127.0.0.1:' + port; }
+// WHO THIS NODE KNOWS: its contacts, and on a relay its members too, each by the card its seat holds (goal/G49.37), so a
+// member's post to the relay is answered as a contact's post is. A member is no contact row: its card is the relay's.
+function memberCardOf(key) { return relayAt ? relayAt.relay.memberCard(key) : null; }
+function frontDoorOf(key) {
+  const said = spirit.requireScript('spirit/contact/hub/script.js').frontDoor(ROOT_DIR, key);
+  return said !== 'known' && memberCardOf(key) ? 'known' : said;
+}
+function memberSealKey(key) { const card = memberCardOf(key); return (card && card.sealKey) || ''; }
+// THE RELAY'S OWNER HOLDS EVERY PATH OF IT (goal/G49.25, box v25: "The owner, by the relay's owner key, holds every verb"), its
+// node's among them since the relay is a node (goal/G49.37); every other key holds what its grants say, as on any node.
+let servedApps = function () { return []; };
+function ownersAuth(auth) {
+  if (!IS_RELAY) return auth;
+  const ownerKey = function () { try { return String(spirit.requireScript('spirit/relayAuth/script.js').loadOwner(ROOT_DIR) || ''); } catch (e) { return ''; } };
+  return Object.assign(Object.create(auth), {
+    pathsOf: function (key) {
+      if (key && key === ownerKey()) return loopbackVerbs.namespaces().map(function (n) { return n.namespace; }).concat(servedApps());
+      // A MEMBER HOLDS THE MEMBER BUNDLE WHILE ON THE ROLL (goal/G49.25, box v25: "granted to each key on the relay's member roll
+      // as it joins and revoked as it leaves"), beside what this node granted it.
+      const own = auth.pathsOf(key) || [];
+      return memberCardOf(key) ? own.concat(relayAt.memberPaths()) : own;
+    },
+  });
+}
 const server = http.createServer((req, res) => {
   // Both halves of this gate are what make this a PERSONAL node: the
-  // connection must come from this machine, and name it. A relay has no
-  // such gate and is a different startup module (relayServer.js, cycle 0).
-  if (!isLoopbackAddress(req.socket.remoteAddress) || !isValidHost(req.headers.host)) {
+  // connection must come from this machine, and name it.
+  // ON A RELAY, EVERY OTHER REQUEST IS THE RELAY'S (goal/G49.37): the internet's, and Caddy's, which proxies from loopback
+  // with the relay's own name as its Host. What it answers is the relay's one door, its faces and /face/allowed (relayPart).
+  // And on a relay, from loopback too, what only the relay answers: a home node's upload, named in its header, and the address
+  // Caddy asks before a face's certificate (/face/allowed), which Caddy asks at 127.0.0.1.
+  const owners = isLoopbackAddress(req.socket.remoteAddress) && isValidHost(req.headers.host);
+  const relays = !!relayAt && (!owners || !!req.headers['x-spirit-call'] || String(req.url || '').split('?')[0] === '/face/allowed');
+  if (relays) { relayAt.handle(req, res); return; }
+  if (!owners) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Forbidden: this server only accepts connections from localhost');
     return;
@@ -1448,8 +1505,11 @@ const server = http.createServer((req, res) => {
 // isLoopbackAddress and get rejected with a 403 — this just makes it fail
 // at the TCP level instead, with the same net result. That is the whole
 // reason a phone on the same wifi cannot reach :65432, and it stays true.
-// (A relay binds 0.0.0.0, in relayServer.js.)
-const BIND_HOST = '127.0.0.1';
+// A RELAY BINDS 0.0.0.0 (goal/G49.37, this same server): it is the one node that genuinely needs to be reachable from
+// another machine, required by every platform that health-checks the port it assigned (Heroku, Fly, a plain VPS). Bind
+// loopback there and the health check fails, and it reads as "SpiritOS is broken" rather than as a bind mistake. The
+// loopback gate above still holds for the owner's door; everything else is the relay's (relayAt.handle).
+const BIND_HOST = IS_RELAY ? '0.0.0.0' : '127.0.0.1';
 
 // A failed listen() — most commonly EADDRINUSE — answered loud and clear,
 // not as a Node internals stack trace. See serveCommon.js.
@@ -1509,8 +1569,7 @@ catch (e) {
 
 // CONTACTS ARE ROWS OF THE ONE TABLE (goal/G40.11), and a row's flags are its marks.
 
-// THE PERSONAL NODE'S BOOT. It read `if (!relayMode)` until cycle 0; a
-// relay is booted by relayServer.js now, so this block always runs.
+// THE NODE'S BOOT, a relay's too (goal/G49.37): on a relay the relay's part is made first, inside it.
 {
   // ── A NODE THAT HAS NEVER BEEN DESCRIBED DESCRIBES ITSELF ──────────
   //
@@ -1531,12 +1590,20 @@ catch (e) {
   // lines below, and a node that answered blank once has already made the
   // impression this exists to prevent.
   //
-  // Personal mode only, which is what this block is. A relay's
-  // identity.json holds its public label and it answers `answerSelf`; it
-  // has no card and must not grow one by accident.
+  // On a relay the relay's own first run stands in for it (relayPart, kind relay): its caption is the relay's rule.
   // THE IDENTITY is relayAuth.js's, ensured on its first load (goal/G22.5); an old one is never mended there.
-  try { module.exports.ensureFirstRun(ROOT_DIR, { kind: 'node' }); }
-  catch (e) { /* a caption must never be the reason a node will not boot */ }
+  // A RELAY'S OWN PART FIRST (goal/G49.37): its store, its figures and its processor, made before any branch is mounted, its
+  // first-run caption its own (kind relay). A post addressed to the relay that names no relay verb is handed to this node's
+  // peer post, which answers it as any node answers a member's post; its answer goes back through the relay's own door.
+  if (IS_RELAY) {
+    relayAt = relayPart(port, {
+      leave: function (why) { if (leaveNode) leaveNode(why); },
+      request: function (body) { if (peerRouter) peerRouter.onRequest(selfUrl(), body); },
+    });
+  } else {
+    try { module.exports.ensureFirstRun(ROOT_DIR, { kind: 'node' }); }
+    catch (e) { /* a caption must never be the reason a node will not boot */ }
+  }
 
   // ── AND A NODE WITH NO RELAY LIST GETS ONE ─────────────────────────
   //
@@ -1560,8 +1627,11 @@ catch (e) {
   // NODE STATE since goal/G16.3, so no app decides where this node talks;
   // a relay row of node.db's one table since goal/G40.11, where this asserts
   // the one seed row, noderoutes.net, by key.
-  try { ownerBadge.ensureRelays(ROOT_DIR); }
-  catch (e) { /* nor a relay list */ }
+  // NOT ON A RELAY (goal/G49.37): a relay is the relay, and dials none.
+  if (!IS_RELAY) {
+    try { ownerBadge.ensureRelays(ROOT_DIR); }
+    catch (e) { /* nor a relay list */ }
+  }
 
   // THE BOOT-TIME ROSTER SWEEP STOOD HERE (hub.syncMembers). It read every
   // owned relay's roll roster, which no relay may return any more; see
@@ -1631,9 +1701,7 @@ catch (e) {
     // Read per request rather than captured: the address book changes
     // while the process runs, and a node that acquired somebody an hour
     // ago must hear them now.
-    door: function (from) {
-      return spirit.requireScript('spirit/contact/hub/script.js').frontDoor(ROOT_DIR, from);
-    },
+    door: function (from) { return frontDoorOf(from); },
     // WHERE A VERIFIED CARD IS KEPT (cycle 10, R3). peerPost checks the
     // signature — pure, and correct in a relay as in a node — and hands
     // the writing here, because the contact book is node-only and a relay
@@ -1670,7 +1738,8 @@ catch (e) {
       var row = spirit.requireScript('spirit/contact/engine/script.js').byPublicKey(ROOT_DIR, toKey);
       // FROM THE ROW ALONE (goal/G49.37, box v7: "a post to anyone seals from the card on that row, read in one place"): a node's
       // card or a relay's, each verified as it is read (contact/engine sealKeyOf); the in-memory map of relay cipher keys is gone.
-      return (row && spirit.requireScript('spirit/contact/engine/script.js').sealKeyOf(row)) || '';
+      // ON A RELAY, ITS MEMBERS' TOO (goal/G49.37): the card each member's seat holds, verified as it is read (relay.memberCard).
+      return (row && spirit.requireScript('spirit/contact/engine/script.js').sealKeyOf(row)) || memberSealKey(toKey);
     },
     // And what to write down about a stranger who got through the floor.
     // Separate from the judgement on purpose: the verdict is decided
@@ -1717,6 +1786,7 @@ catch (e) {
     // No app named like a node family: they sit side by side in one flat table (goal/G30.4).
     reserved: function () { return loopbackVerbs.namespaces().map(function (n) { return n.namespace; }); },
   });
+  servedApps = function () { return appClient.apps(); };
   pageConnectedTo = function () {
     let key = '';
     try { key = String(spirit.requireScript('spirit/relayAuth/script.js').loadIdentity(ROOT_DIR).publicKey || ''); } catch (e) { key = ''; }
@@ -1786,10 +1856,10 @@ catch (e) {
       // `how` carries a background answer's mark to the queue (fileTransfer goal/G1.3).
       post: function (relayUrl, toKey, text, how) { return peerRouter.post(relayUrl, toKey, text, how); },
       encode: wire.encode,
-      isKnown: function (key) { return spirit.requireScript('spirit/contact/hub/script.js').frontDoor(ROOT_DIR, key) === 'known'; },
+      isKnown: function (key) { return frontDoorOf(key) === 'known'; },
       // THE GATE'S GRANTS (apiAuth/G1.2, G1.3): a member's paths from node.db, read through apiAuth.js;
       // a store that cannot be read throws, and the gate fails closed.
-      auth: spirit.requireScript('spirit/grant/auth/script.js').createApiAuth({ rootDir: ROOT_DIR }),
+      auth: ownersAuth(spirit.requireScript('spirit/grant/auth/script.js').createApiAuth({ rootDir: ROOT_DIR })),
       log: function (line) { console.log(line); },
     }));
 
@@ -2146,11 +2216,24 @@ catch (e) {
     LIST: LIST,
     JOB: JOB,
   };
+  // ON A RELAY, WHAT THE RELAY BRANCH'S NODE WORK READS BESIDE (goal/G49.37): the processor's relay and the helpers its door
+  // answers with (relayPart's branchNode).
+  if (relayAt) Object.keys(relayAt.branchNode).forEach(function (k) { if (!(k in branchNode)) branchNode[k] = relayAt.branchNode[k]; });
+  // THE RELAY BRANCH IS MOUNTED AS ANY BRANCH, and once more where the relay's door from outside finds it (goal/G49.37, box v10:
+  // "spirit.relay is mounted on top as one branch"); its arguments are checked by the relay's own rule, which never reads an upload.
+  const RELAY_BRANCH = 'spirit.relay';
+  const mountBranch = function (name, dir, verbs) {
+    loopbackVerbs.mount(name, dir, verbs);
+    if (relayAt && name === RELAY_BRANCH) relayAt.mount(name, verbs);
+  };
+  const checkBranch = function (name, branch, verbs) {
+    return relayAt && name === RELAY_BRANCH ? relayAt.check(name, branch, verbs) : checkedVerbs(name, branch, verbs);
+  };
   // THE BRANCHES LOAD THEMSELVES (goal/G49.25, box v10: "serveCommon will load the spirit.fs branch explicitly, then load all trunk
   // branches, using the fs-cache"; "the existing logic is used to identify both old and new branches and apps"): the trunk's own
   // verbs first (Andy: "spirit is always loaded"), then every spirit/<name> the fs cache marks, old shape or new, each mounted by
   // its name and, when new, checked by its own script; the door below looks every call up in what was mounted.
-  common.loadBranches({ rootDir: ROOT_DIR, node: branchNode, mount: loopbackVerbs.mount, check: checkedVerbs, root: rootVerbs });
+  common.loadBranches({ rootDir: ROOT_DIR, node: branchNode, mount: mountBranch, check: checkBranch, root: rootVerbs });
 }
 
 // ── A RELAY THAT KNOWS IT IS GOING SAYS SO ───────────────────────────
@@ -2193,10 +2276,10 @@ catch (e) {
     let told = 0;
     // The browser's EventSource honours `retry:` natively, so telling the
     // page costs no client code at all.
-    try { told += spirit.requireScript('spirit/relay/presence/script.js').sayGoingAway(Array.from(pageStreams), 3000); }
+    try { told += spirit.requireScript('spirit/streamSink/script.js').sayGoingAway(Array.from(pageStreams), 3000); }
     catch (e) { /* no page open */ }
-    // The relay half of this goodbye — its members' streams —
-    // is relayServer.js since cycle 0. Same sayGoingAway, same three seconds.
+    // THE RELAY HALF OF THIS GOODBYE, on a relay (goal/G49.37): its members' streams told the same three seconds, its store closed.
+    if (relayAt) told += relayAt.goodbye();
     console.log(`${signal} — told ${told} stream(s) to come back in 3s`);
     // The sockets are closed by sayGoingAway, so what is left is this
     // process. Exit rather than waiting for the default handler, which
@@ -2204,6 +2287,7 @@ catch (e) {
     try { server.close(); } catch (e) { /* not listening */ }
     process.exit(0);
   };
+  leaveNode = goodbye;
   process.on('SIGTERM', function () { goodbye('SIGTERM'); });
   process.on('SIGINT', function () { goodbye('SIGINT'); });
 }
@@ -2213,7 +2297,12 @@ catch (e) {
 const startEmail = common.emailFromArgs(process.argv.slice(2));
 // A request Node cannot parse is answered 400, never a reset (goal/G41.30, serveCommon.answerClientErrors).
 common.answerClientErrors(server);
+// NO REQUEST TIMEOUT ON A RELAY (goal/G30.10; Andy: "lift the 5 minute limit."): faceStream's live upload stays open as long as
+// the face does; the limit on headers stays, and every other body is still bounded by refuseTooBig.
+if (relayAt) server.requestTimeout = 0;
 server.listen(port, BIND_HOST, () => {
+  // A RELAY JOINS NOTHING AT START (goal/G49.37): it is the relay.
+  if (relayAt) { relayAt.listening(BIND_HOST); return; }
   hub.joinAtStart(startEmail, { router: peerRouter, port: Number(port) || spirit.DEFAULT_SPIRIT_PORT, probe: spirit.requireScript('spirit/contact/hub/script.js').relayKeyAsk(peerRouter) })
     .catch(function (e) { return { lines: ['The join at start broke: ' + ((e && e.message) || e) + '. Join from Contacts instead.'] }; })
     .then(function (r) {
@@ -2240,18 +2329,30 @@ server.listen(port, BIND_HOST, () => {
 // cycle 3 — a relay needs a persistent disc and SSH.)
 //
 // What a relay IS stays in relay.js. This file is only the HTTP in front
-// of it: the one door and the members' stream, the bind, and the goodbye.
-// The relay's whole start, run by launch() for --relay.
-function startRelay() {
-const http = require('http');
+// of it: the one door and the members' stream, and the goodbye.
+//
+// THE RELAY IS GLUED ONTO THE NODE (goal/G49.37, box v10; Andy: "GLUE THE RELAY ONTO THE NODE, NOT THE OTHER WAY AROUND", "THE
+// RELAY IS A FUCKING NODE, WITH ONE BRANCH THAT'S ONLY ACTIVATED FOR spirit.IS_RELAY"): --relay runs startNode, the node's whole
+// boot, and startNode mounts this part on top of it. It is no server of its own: what it answers from outside is handle(req, res),
+// which the node's server calls for every request that is not its own loopback owner's; its verbs are the spirit.relay branch,
+// mounted with the node's other branches.
+//   relayPart(port, hooks) -> { relay, branchNode, check(name, branch, verbs), mount(name, verbs), handle(req, res),
+//                               goodbye(), listening(host) }
+//   hooks: { leave(why) } the node's goodbye, run when the owner asks a restart; { request(body) } a post addressed to the
+//          relay that names no relay verb, handed to the node, which answers it as any node answers a member's post.
+function relayPart(port, hooks) {
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const relayConfig = spirit.requireScript('spirit/relay/configHelper/script.js');
-const relayLimits = spirit.requireScript('spirit/relay/limits/script.js');
+// THE RELAY'S MODULES, ON A RELAY ONLY (Andy: "if (!spirit.IS_RELAY) then then spirit/relay/processor.script is not even required,
+// or loaded into the process! the relay is the fucking add-on, NOT the node!"): startNode calls this part only then, and each
+// load says so where it stands.
+if (!spirit.IS_RELAY) throw new Error('the relay part runs on a relay only');
+const relayConfig = spirit.IS_RELAY ? spirit.requireScript('spirit/relay/configHelper/script.js') : null;
+const relayLimits = spirit.IS_RELAY ? spirit.requireScript('spirit/relay/limits/script.js') : null;
+const createRelay = spirit.IS_RELAY ? spirit.requireScript('spirit/relay/processor/script.js') : null;
 // The node's file system: the files of the run folder and what may be served or written (goal/G40.6).
 const fileSystem = spirit.requireScript('spirit/fs/fileSystem/script.js');
-const createRelay = spirit.requireScript('spirit/relay/processor/script.js');
 // The build stamp for GET /api/version stood here; that route is closed
 // (goal/G22.6), and a relay's VERSION reaches its owner in relay-status;
 // the product reads no build stamp (goal/G49.13).
@@ -2262,12 +2363,6 @@ const spiritErrors = spirit.requireScript('spirit/error/script.js');
 const readJsonBody = common.readJsonBody;
 const nodeRefusal = common.nodeRefusal;
 
-// THE RELAY'S PORT, which is not the node's (65432). Caddy proxies :443 to
-// 127.0.0.1:65430 on spirit-3 (bash/caddy/Caddyfile, bash/lib.sh), so a
-// bare `node spirit/server/script.js --relay` lands where Caddy looks. Andy, 2026-09-19.
-// --port and PORT still override it, and every deploy script passes one.
-const DEFAULT_RELAY_PORT = 65430;
-
 // How long a stream refused for being FULL is told to wait. The allowance
 // is fixed at boot now (cycle 8), so it frees only when somebody leaves:
 // half a minute is a guess at that, not a Governor's tick any more.
@@ -2277,28 +2372,7 @@ const FULL_RETRY_S = 30;
 // HERE. A relay posts to nobody since partnering went (Andy's decision,
 // goal/G22.6).
 
-// Checked before verifyStartupCwd, on purpose — --help should work
-// regardless of which directory this was launched from.
-if (process.argv.includes('--help') || process.argv.includes('-h')) {
-  console.log(
-    'Usage: node spirit/server/script.js --relay [--port <number>]\n\n' +
-    '  Runs a public relay: answers only its one door, POST /spirit, the calls of\n' +
-    '  spirit.relay (post, reply, stream and the rest), the faces\' files and the\n' +
-    '  address Caddy asks (/face/allowed), and 404s everything else.\n' +
-    '  Binds 0.0.0.0 (not loopback) and accepts any Host, since a relay is meant\n' +
-    '  to be reached from the internet. A personal node is spirit/server/script.js.\n\n' +
-    '  --port <number>   Listen on this port instead of the default (' + DEFAULT_RELAY_PORT + ').\n' +
-    '                    Same effect as the PORT environment variable; --port wins if both are given.\n' +
-    '  --help, -h        Show this message and exit.\n\n' +
-    'Must be run from spirit/run/ (this directory\'s parent must be named "spirit").'
-  );
-  process.exit(0);
-}
-
-common.verifyStartupCwd('spirit/server/script.js');
-
 const ROOT_DIR = fileSystem.ROOT_DIR;
-const port = common.portFromArgs(process.argv.slice(2)) || process.env.PORT || DEFAULT_RELAY_PORT;
 
 // ── ONE EXIT CODE FOR EVERY REFUSAL TO START (cycle 3, Part B) ───────
 //
@@ -2323,8 +2397,8 @@ function refuseToStart(why) {
 // through node:sqlite (relayStore.js), and RAM is its client — there is
 // no in-memory copy to fall back on. A Node too old to load the driver
 // (floor 22.13) cannot be a relay, and says so now rather than on the
-// first claim. The node never loads this module.
-const relayStore = spirit.requireScript('spirit/relay/store/script.js');
+// first claim. A plain node never loads this module (spirit.IS_RELAY).
+const relayStore = spirit.IS_RELAY ? spirit.requireScript('spirit/relay/store/script.js') : null;
 if (!relayStore.available()) {
   refuseToStart('node:sqlite is not available in Node ' +
     process.version + ' — a relay needs 22.13 or later (relayStore.js)');
@@ -2496,6 +2570,8 @@ console.log(mailSender ? 'mail: sent through the ' + mailSender.driver + ' drive
 const relay = createRelay.createRelay(undefined, {
   config: CONFIG,
   sendMail: mailSender ? mailSender.send : null,
+  // A post to the relay that names no relay verb, handed to the node this relay is (goal/G49.37).
+  toNode: hooks && typeof hooks.request === 'function' ? hooks.request : null,
 
   // ── THE OWNER'S `config` VERB NEEDS HANDS (cycle 9) ───────────────
   //
@@ -2605,46 +2681,36 @@ spirit.requireScript('spirit/relayAuth/script.js').nameIdentity(ROOT_DIR, 'relay
 try { module.exports.ensureFirstRun(ROOT_DIR, { kind: 'relay' }); }
 catch (e) { /* a caption must never be the reason a relay will not boot */ }
 
-// THE BRANCHES, AS THE NODE LOADS THEM (goal/G49.25, box v10: "the both relay and node boot: serveCommon will load the spirit.fs
-// branch explicitly, then load all trunk branches, using the fs-cache"; Andy: "the relay fucking loads them all, that fucking
-// happens when you fucking move the shit to serveCommon"): spirit.fs first, its cache holding branch and app folders only, since
-// spirit.IS_RELAY is true here (a relay keeps no job table, so nothing of it is published); then every trunk branch it marks. A
-// branch's node work answers nothing on a relay but the spirit.relay branch's, its verbs (spirit/relay/server/script.js): what the
-// relay's server hands it is relayNode, and what it hands back is mounted in relayVerbs, each call checked by spirit/relay/script.js.
-// THE RELAY'S PORT, WRITTEN AS A NODE WRITES ITS OWN (goal/G49.19, spirit/state/environment.json): a relay is a node too, and the
-// spirit object a branch's script loads through reads its port there.
-common.writeEnvironment(ROOT_DIR, port);
-common.loadFs(ROOT_DIR, null);
+// THE spirit.relay BRANCH, MOUNTED BY THE NODE WITH ITS OTHER BRANCHES (goal/G49.37, box v10: "spirit.relay is mounted on top as one
+// branch"): the node's branchNode carries what this branch's node work reads (relayNode), the node's loadBranches hands it in, and
+// what comes back is mounted both in the node's own table, where its api and loopback owner find it, and in relayVerbs, the verbs
+// the door from outside answers. Only spirit.relay is: a node's other branches are never reached from outside but through a post.
 // THE HOME NODE'S UPLOADS (Q10, Andy: "i agree with your recommendation."): named in a header, X-Spirit-Call, the raw upload the
 // body, so it is never read whole and never held to the packet's bound.
 const UPLOADS = ['spirit.relay.faceAnswer', 'spirit.relay.faceFeed'];
 const relayVerbs = Object.create(null);
 const relayNode = { relay: relay, readJsonBody: readJsonBody, clientKeyFor: common.clientKeyFor, nodeRefusal: nodeRefusal, spiritErrors: spiritErrors, streamSink: streamSink, FULL_RETRY_S: FULL_RETRY_S };
-common.loadBranches({
-  rootDir: ROOT_DIR,
-  node: relayNode,
-  mount: function (name, dir, verbs) { Object.keys(verbs || {}).forEach(function (v) { relayVerbs[name + '.' + v] = verbs[v].handler; }); },
-  // A call's arguments checked by its branch's own script before its handler, refused 400 with the check's code; an upload's body
-  // is its file, never read here.
-  check: function (name, branch, verbs) {
-    const out = {};
-    Object.keys(verbs).forEach(function (v) {
-      const handler = verbs[v].handler;
-      out[v] = Object.assign({}, verbs[v], { handler: UPLOADS.indexOf(name + '.' + v) !== -1 ? handler : function (req, res) {
-        return readJsonBody(req).then(function (args) {
-          const bad = spirit.checkArgs(name + '.' + v, (branch.verbs && branch.verbs[v]) || {}, args && typeof args === 'object' && !Array.isArray(args) ? args : {});
-          if (bad) {
-            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-            res.end(JSON.stringify({ ok: false, code: bad.code, error: bad.message, argument: bad.argument }));
-            return null;
-          }
-          return handler(req, res);
-        });
-      } });
-    });
-    return out;
-  },
-});
+function mount(name, verbs) { Object.keys(verbs || {}).forEach(function (v) { relayVerbs[name + '.' + v] = verbs[v].handler; }); }
+// A call's arguments checked by its branch's own script before its handler, refused 400 with the check's code; an upload's body
+// is its file, never read here.
+function check(name, branch, verbs) {
+  const out = {};
+  Object.keys(verbs).forEach(function (v) {
+    const handler = verbs[v].handler;
+    out[v] = Object.assign({}, verbs[v], { request: (branch.verbs && branch.verbs[v]) || verbs[v].request, handler: UPLOADS.indexOf(name + '.' + v) !== -1 ? handler : function (req, res) {
+      return readJsonBody(req).then(function (args) {
+        const bad = spirit.checkArgs(name + '.' + v, (branch.verbs && branch.verbs[v]) || {}, args && typeof args === 'object' && !Array.isArray(args) ? args : {});
+        if (bad) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: false, code: bad.code, error: bad.message, argument: bad.argument }));
+          return null;
+        }
+        return handler(req, res);
+      });
+    } });
+  });
+  return out;
+}
 
 // handleDeviceOffer (POST /spirit/relay/device) STOOD HERE, removed by
 // goal/G16.2 with the device enrolment.
@@ -2706,7 +2772,8 @@ function relayApiTree() {
   return { relay: out };
 }
 
-const server = http.createServer((req, res) => {
+// EVERY REQUEST FROM OUTSIDE (goal/G49.37): the node's server hands this each request that is not its loopback owner's.
+function handle(req, res) {
   // NO LOOPBACK OR HOST GATE, which is the node's first line and not this one's: a relay is meant to be reached from the internet.
   // What stands in for that gate is the one door, each of its verbs gated by its own proof.
   // THE DEBUG TEST ROUTES FIRST (goal/G41.19, spirit/DEBUG/test/script.md): with DEBUG off they answer nothing. The relay's api tree
@@ -2743,17 +2810,8 @@ const server = http.createServer((req, res) => {
   }
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
   res.end('Not found');
+}
 
-});
-
-// A relay binds 0.0.0.0: it is the one server that genuinely needs to be
-// reachable from another machine — required by every platform that
-// health-checks the port it assigned (Heroku, Fly, a plain VPS). Bind
-// loopback there and the health check fails, the dyno is killed, and it
-// reads as "SpiritOS is broken" rather than as a bind mistake.
-const BIND_HOST = '0.0.0.0';
-
-common.refuseListenError(server, port, 'spirit/server/script.js --relay');
 
 // ── A RELAY THAT KNOWS IT IS GOING SAYS SO ───────────────────────────
 //
@@ -2768,7 +2826,7 @@ common.refuseListenError(server, port, 'spirit/server/script.js --relay');
 // backoff, which is where it would have been anyway.
 //
 // The node's own goodbye (server.js) tells its browser pages the same
-// thing, through the same presence.sayGoingAway.
+// thing, through the same streamSink.sayGoingAway.
 // WHAT SYSTEMD WOULD DO IF THIS PROCESS EXITED CLEANLY.
 //
 // The unit's own name is not handed to a service, so it is read from the
@@ -2849,44 +2907,24 @@ function setServiceCap(mb) {
   }
 }
 
-// The owner's `config` verb asks for this one by name (relay.js
-// reconfigure), so it is reachable from outside the block that arms the
-// signal handlers. One goodbye, three ways in: SIGTERM, SIGINT, and an
-// owner who asked.
-let goodbyeFn = null;
+// The owner's `config` verb asks for this one by name (relay.js reconfigure): the node's goodbye, handed in as hooks.leave.
 function restartNow() {
-  if (goodbyeFn) goodbyeFn('the owner asked for a restart');
+  if (hooks && typeof hooks.leave === 'function') hooks.leave('the owner asked for a restart');
 }
 
-{
-  let leaving = false;
-  const goodbye = function (signal) {
-    if (leaving) return;
-    leaving = true;
-    let told = 0;
-    try { told += relay.presence.goingAway(3000); }
-    catch (e) { /* nothing to tell, or already gone */ }
-    console.log(`${signal} — told ${told} stream(s) to come back in 3s`);
-    try { server.close(); } catch (e) { /* not listening */ }
-    // Every commit is already on disc (synchronous=FULL); closing is so
-    // the journal is gone before the next process opens the file.
-    try { relayStore.closeAll(); } catch (e) { /* never opened */ }
-    process.exit(0);
-  };
-  goodbyeFn = goodbye;
-  process.on('SIGTERM', function () { goodbye('SIGTERM'); });
-  process.on('SIGINT', function () { goodbye('SIGINT'); });
+// THE RELAY'S HALF OF THE NODE'S GOODBYE (goal/G49.37): its members told to come back, its store closed. Every commit is already
+// on disc (synchronous=FULL); closing is so the journal is gone before the next process opens the file. Answers the streams told.
+function goodbye() {
+  let told = 0;
+  try { told += relay.presence.goingAway(3000); }
+  catch (e) { /* nothing to tell, or already gone */ }
+  try { relayStore.closeAll(); } catch (e) { /* never opened */ }
+  return told;
 }
 
-// NO REQUEST TIMEOUT (goal/G30.10; Andy: "lift the 5 minute limit."). Node ends any request whose body is still
-// arriving after 5 minutes, and faceStream's live upload stays open as long as the face does. The limit on headers
-// (headersTimeout) stays, and every body but the face uploads is still bounded by refuseTooBig.
-server.requestTimeout = 0;
-// A request Node cannot parse is answered 400, never a reset (goal/G41.30, serveCommon.answerClientErrors).
-common.answerClientErrors(server);
-
-server.listen(port, BIND_HOST, () => {
-  console.log(`Relay listening on ${BIND_HOST}:${port} — PUBLIC, no loopback or Host restriction`);
+// What the relay says once the node's server listens.
+function listening(host) {
+  console.log(`Relay listening on ${host}:${port} — PUBLIC, no loopback or Host restriction`);
   // THE RELAY'S OWN MEMORY AT REST, measured at the end of boot and kept until the next start (goal/G30.15; Andy: "i
   // think measuring at end-of-boot is fair, then using that number as a constant until the next startup."): the
   // allowance is the owner's RAM less this.
@@ -2947,7 +2985,13 @@ server.listen(port, BIND_HOST, () => {
     console.log(`    FULL: the roll is at its disc limit — no new claims until discLimitMB is raised ` +
       `or members are removed. Nobody has been evicted.`);
   }
-});
+}
+
+// The member bundle as paths (spirit/relay/server/script.js, MEMBER), what a member's grant holds on this node.
+const MEMBER_VERBS = spirit.IS_RELAY ? spirit.requireScript('spirit/relay/server/script.js').MEMBER : [];
+function memberPaths() { return MEMBER_VERBS.map(function (v) { return 'spirit.relay.' + v; }); }
+
+return { relay: relay, branchNode: relayNode, check: check, mount: mount, handle: handle, goodbye: goodbye, listening: listening, memberPaths: memberPaths };
 }
 
 // Started, it launches; required, it only hands out its helpers.

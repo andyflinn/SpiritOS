@@ -304,12 +304,11 @@ function start(rootDir, jobs) {
 // spirit/<branch>/server/script.js, handing its verbs' answers to the scan"): verbs(node) -> { <verb>: { reply, handler } }, the
 // answers the node server held until this item, moved whole. serveCommon's scan mounts them under spirit.fs, each call checked by
 // spirit/fs/script.js first. node is what the node server hands every branch (spirit/server/script.js, branchNode). A relay
-// answers none of them here: its file verbs are its processor's.
+// answers them as any node does (goal/G49.37: a relay is a node).
 //
 // THE GATE IS NOT IN HERE, and that is the point of this branch. Every one of these goes through fileSystem.js, which asks
 // fileWritable or fileServable about the path.
 function verbs(node) {
-  if (spirit.IS_RELAY) return {};
   const readJsonBody = node.readJsonBody;
   const bodyRefused = node.bodyRefused;
   function writeFsResult(res, result) {

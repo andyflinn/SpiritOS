@@ -21,44 +21,9 @@ require('../../script.js');
 
 var DEFAULT_PER_MIN = 6;
 
-// ── TELLING WHOEVER IS LISTENING THAT THIS PROCESS IS GOING ───────────
-//
-//   Andy: "node and relay must have these safeguards, from the same
-//   code?"
-//
-// Yes, and this is that code — outside `createRegistry` on purpose. A
-// RELAY's listeners are members, held in a registry keyed by identity. A
-// NODE's listeners are its own pages' streams (server.js pageStreams), plain
-// responses in a Set with no identity, no rate limit and no presence.
-// Two very different books, one thing to say when the lights go out, so
-// the saying is a function over sinks and not a method on either book.
-//
-// `retry:` is SSE's own field for when to reconnect. The browser's
-// EventSource honours it with no code of ours at all, and sseClient
-// honours it for a node — so one write serves every
-// listener this system has.
-//
-// Bounded the same way the parser bounds what it will accept, because the
-// two numbers have to agree about what is sayable.
-function sayGoingAway(sinkList, backInMs) {
-  var ms = Math.max(0, Math.min(3600000, Math.round(backInMs || 0)));
-  var told = 0;
-  (sinkList || []).forEach(function (sink) {
-    if (!sink || typeof sink.write !== 'function') return;
-    try {
-      sink.write('retry: ' + ms + '\n\n');
-      told += 1;
-    } catch (e) { /* already gone, and nothing to do about it */ }
-  });
-  // CLOSED HERE rather than left to the process exiting, so the FIN is
-  // this process's decision and arrives BEHIND the hint. A socket the
-  // kernel reaps on exit would race the write.
-  (sinkList || []).forEach(function (sink) {
-    if (!sink || typeof sink.close !== 'function') return;
-    try { sink.close(); } catch (e) { /* already gone */ }
-  });
-  return told;
-}
+// TELLING WHOEVER IS LISTENING THAT THIS PROCESS IS GOING: sayGoingAway is spirit/streamSink/script.js's since goal/G49.37,
+// where a plain node finds it without loading a relay module (Andy: "the relay is the fucking add-on, NOT the node!").
+var sayGoingAway = spirit.requireScript('spirit/streamSink/script.js').sayGoingAway;
 
 function createRegistry(opts) {
   opts = opts || {};
@@ -286,6 +251,5 @@ function createRegistry(opts) {
 
 module.exports = {
   createRegistry: createRegistry,
-  sayGoingAway: sayGoingAway,
   DEFAULT_PER_MIN: DEFAULT_PER_MIN,
 };

@@ -13,7 +13,6 @@
 require('../../script.js');
 
 function verbs(node) {
-  if (spirit.IS_RELAY) return {};
   const auth = node.apiAuth;
   return {
     'search': { reply: node.LIST, handler: node.authVerb(auth.search) },

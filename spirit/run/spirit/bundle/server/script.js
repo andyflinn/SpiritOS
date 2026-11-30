@@ -12,7 +12,6 @@
 require('../../script.js');
 
 function verbs(node) {
-  if (spirit.IS_RELAY) return {};
   const auth = node.apiAuth;
   const op = function (name) { return node.authVerb(function (b) { return auth.bundle(Object.assign({}, b, { op: name })); }); };
   return {

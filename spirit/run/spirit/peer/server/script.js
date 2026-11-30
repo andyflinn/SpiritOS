@@ -18,7 +18,6 @@
 require('../../script.js');
 
 function verbs(node) {
-  if (spirit.IS_RELAY) return {};
   return {
     // goal/G49.28: no via; it answers 202 { hash } at once, the post's life on the spirit.peer stream.
     'post': { request: { to: '', text: '', patienceMs: 0, kind: '' }, reply: { hash: '' }, handler: function (rq, rs) {

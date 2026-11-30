@@ -14,7 +14,6 @@
 require('../../script.js');
 
 function verbs(node) {
-  if (spirit.IS_RELAY) return {};
   const hub = node.hub;
   const readJsonBody = node.readJsonBody;
   const router = node.router;

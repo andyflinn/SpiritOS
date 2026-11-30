@@ -13,7 +13,6 @@
 require('../../script.js');
 
 function verbs(node) {
-  if (spirit.IS_RELAY) return {};
   const apps = node.appFamily;
   return {
     'search': { reply: node.LIST, handler: node.proxyVerb(function (b) { return apps.search(b); }) },

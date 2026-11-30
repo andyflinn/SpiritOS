@@ -15,7 +15,7 @@
 // decide (Andy: "the user sees what he's allowed to use/call").
 //   - self: the node's api answer (spirit.apiTree), and a call through the family spirit.requireScript binds;
 //   - a peer node: api by spirit.peerPost, which that node answers cut to the grants it gave this node;
-//   - a relay: api by spirit.peerPost to its key, which the relay answers for every member, cut to the caller's verbs.
+//   - a relay: a node, asked as a peer node is; its spirit.relay verbs called as the relay's own, by spirit.peerPost to its key.
 // No families back: the dropdowns hide and the input pane says so. The party is the contacts list as a dropdown.
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
@@ -79,9 +79,8 @@
   function family(p) { return S.requireScript(p); }
   // The tree a peer or a relay answers to api (self's is this node's own, which the family list reads itself).
   function treeOf(party) {
-    // A RELAY IS ASKED BY ITS ROW'S PUBLIC KEY like any party (goal/G49.11, box v9); it still answers its tree as 'relay api'
-    // until the relay answers api like any peer (goal/G49.10's relay shape).
-    if (party.kind === 'relay') return S.peerPost(party.key, 'relay', 'api').then(bodyOf);
+    // A RELAY IS A NODE (goal/G49.37; Andy: "relays still don't show me it's node interfaces on introspector"): asked by its row's
+    // public key for api like any party, it answers its node's tree, spirit.relay among its branches, cut to the caller's grants.
     return S.peerPost(party.key, 'api', 'api').then(bodyOf);
   }
   function call(party, fam, verb, args) {
@@ -94,7 +93,8 @@
       return o.body !== undefined && o.body !== null ? o.body : o;
     });
     var body = {};
-    if (party.kind === 'relay') {
+    // THE RELAY BRANCH'S VERBS ARE ASKED AS THE RELAY'S OWN (spirit.relay.<verb>, its signed post), every other branch as any node's.
+    if (party.kind === 'relay' && fam === 'spirit.relay') {
       body[verb] = args;
       return S.peerPost(party.key, 'relay', body).then(bodyOf);
     }
