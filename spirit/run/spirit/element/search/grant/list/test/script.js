@@ -7,14 +7,13 @@
 // row element a stand-in that keeps what it was handed. The grants table is the caller's, handed in as a configuration
 // (goal/G41.16), each search recorded.
 
+// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
+const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'grant', 'list', 'script.js');
 
@@ -77,8 +76,8 @@ test.run('made with no grants table, it is refused, and draws nothing', 0.2, fun
 test.run('it draws one probabilitySearch into its host, and fills it as soon as it is drawn', 0.2, async function () {
   if (noList()) return false;
   searched = [];
-  // Its branch a whole spirit.client path, node/family/branch (goal/G41.28), the node's key in base64url.
-  AGENT = { branch: 'nOdE-key_one/agent/grant', key: 'job_id', label: 'job',
+  // Its branch a whole store path, the branch's path then its table (goal/G49.39, box v12: no node level).
+  AGENT = { branch: 'spirit.app.agent/grant', key: 'job_id', label: 'job',
     search: function (text) { searched.push(text); return Promise.resolve({ items: [{ key: 'J1\nfs.search', label: JSON.stringify({ job_id: 'J1', path: 'fs.search', job: 'Night' }) }], more: false }); },
     revoke: function () { return Promise.resolve({}); }, watch: function () { return function () {}; } };
   const host = {};
@@ -93,9 +92,9 @@ test.run('it draws one probabilitySearch into its host, and fills it as soon as 
   if (l) o = l.o;
   return !!l && l.host === host && l.refreshes === 1 ? true : false;
 }, test.limit.quick);
-test.run('it is a view of the branch its table names, here nOdE-key_one/agent/grant', 0.2, function () {
+test.run('it is a view of the table its grants table names, here spirit.app.agent/grant', 0.2, function () {
   if (!l) return false;
-  return o.data === 'nOdE-key_one/agent/grant' ? true : false;
+  return o.data === 'spirit.app.agent/grant' ? true : false;
 }, test.limit.quick);
 // WHAT IT NEEDS, IT REQUIRES ITSELF (goal/G43.24): its own data source is the search's options.search, never an api.
 test.run('it hands its search a data source of its own as options.search, and no api', 0.2, function () {
@@ -148,7 +147,7 @@ test.run("it is a pane unless told otherwise; given face dropdown, a dropdown, i
 
 // an empty list holds its first grant (goal/G41.16), its cache manager's (goal/G41.28)
 // Found by cw live: a list with no rows drawn never heard its first grant. Since goal/G41.28 a table's rows are its
-// family's cache manager's from the page's start: here the real data set and the grant branch's client (goal/G49.21: the
+// branch's client's from the page's start: here the real data set and the grant branch's client (goal/G49.21: the
 // auth branch's grant table is spirit.grant, its client spirit/grant/client/script.js), a list made for the node's grants with
 // no row drawn, and its first grant taken by spirit.client on the job spirit.grant. goal/G49.23: the table's branch is a handle
 // on the client's rows, as grantsPanel.nodeGrants hands it.
@@ -156,15 +155,14 @@ test.run('a list made with no row drawn is a view of the branch its first grant 
   if (noList()) return false;
   // goal/G49.23: the store places nothing itself; run as the page's loader runs it, it stands at spirit.client, and is what it hands back.
   const DATA = PAGE_LOAD.runAsPage('spirit/client/script.js');
-  // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks node.card, keeps the key and hands it to the data set.
-  global.window.spirit.nodeFacts = { key: 'nOdE+key/one==' };
-  DATA.homeNode('nOdE+key/one==');
   // The grant client files into what spirit/client/script.js hands back, the store run above.
   const was = global.window.spirit.requireScript;
   global.window.spirit.requireScript = function (q) { return q === 'spirit/client/script.js' ? Promise.resolve(DATA) : was(q); };
   const C = PAGE_LOAD.runAsPage('spirit/grant/client/script.js');
   await settle();
   global.window.spirit.requireScript = was;
+  // The client stands at its place, spirit.grant.client, where the store finds its rows (goal/G49.39, box v12: no node level).
+  global.window.spirit.grant = Object.assign(global.window.spirit.grant || {}, { client: C });
   if (!C || typeof C.handle !== 'function') return false;
   const GRANTS = { get branch() { return C.handle('rows'); }, key: 'key', label: 'label', search: function () { return Promise.resolve({ items: [], more: false }); },
     revoke: function () { return Promise.resolve({}); }, watch: function (fn) { return C.watch(fn); } };

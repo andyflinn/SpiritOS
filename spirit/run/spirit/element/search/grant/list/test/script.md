@@ -12,8 +12,8 @@ hands it (goal/G41.16). The grants panel draws it. Its test is `./grant.js`.
   with no grants table, it throws nothing and draws only a note that it is not configured.
 - It draws one probabilitySearch pane into `host`, and fills it as soon as it is drawn; given `face: 'dropdown'`, a closed
   field opening to the same list instead, `placeholder` and `pick` its own (box v123: every search has both).
-- It is a view of the branch its table names (`grants.branch`, a whole `spirit.required.spirit.data` path, goal/G41.28), which the
-  table's cache manager keeps: a grant landing there before any row is drawn is in the list.
+- It is a view of the table its grants table names (`grants.branch`, the branch's path then its table, `spirit.app.agent/grant`; no
+  node level, goal/G49.39), which that branch's client keeps: a grant landing there before any row is drawn is in the list.
 - Its search is the table's `search(text)`, the text trimmed, answered as a reply, handed to the probabilitySearch as
   its own data source (`options.search`), never as an api (goal/G43.24).
 - Its columns are `name` (whose grant), `path` and `revoke`, Revoke the rightmost. Each row is a grant row element (`spirit/element/search/grant/row/script.js`), handed
