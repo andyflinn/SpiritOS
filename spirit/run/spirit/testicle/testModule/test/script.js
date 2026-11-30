@@ -1,5 +1,4 @@
 'use strict';
-require('../../../script.js');
 
 // spirit/run/spirit/testicle/testModule/test/script.js
 // THE GENERAL RULES JUDGE THE PRODUCT MODULES (goal/G43.23, item 4; spec: ./script.md). The box: "the general rules
@@ -9,10 +8,10 @@ require('../../../script.js');
 // folder (spirit-<child|sibling>-<general|node|browser>.js, named after spirit.js, which is at spirit/script.js since goal/G43.18) are
 // handed a module under spirit/run/spirit/ as the file they judge, on the module's blast radius and on the whole list.
 
+const SPIRIT = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends.
@@ -118,6 +117,8 @@ test.run('spirit/testicle/run/browser/script.js judges modules on the whole list
 // THE BRANCH RULES JUDGE A SCRIPT'S BRANCH FROM THE SCRIPT (goal/G47.1, box v94, 2: they are a rule module of the node runner,
 // spirit/testicle/run/node/script.js, which is one entry per module like every general test): no entry is a branch folder.
 const { branchesOf } = SPIRIT.requireScript('spirit/testicle/testModule/script.js');
+// Vendored folders left out as the fs cache leaves them (spirit/fs/fileSystem/script.js).
+const VENDORED = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
 // EVERY BRANCH THE SYSTEM KNOWS (goal/G49.34: with desk moved, branchesOf finds the old shape alone, a handful; no count of the
 // tree's branches is written here, goal/G47.4): the old ones branchesOf finds, and every folder spirit.isBranchPath takes, its
 // script.js and client/script.js. There must be some, or the check judged nothing.
@@ -127,11 +128,35 @@ test.run('no general test is handed a branch folder, on the whole list', 0.2, fu
   (function walk(rel) {
     let names = []; try { names = fs.readdirSync(path.join(RUN, rel), { withFileTypes: true }); } catch (e) { return; }
     if (SPIRIT.isBranchPath(rel, has) === true) fresh.push(rel);
-    names.forEach(function (d) { if (d.isDirectory() && d.name !== 'test' && d.name !== 'state' && d.name !== 'node_modules' && d.name[0] !== '.') walk(rel + '/' + d.name); });
+    names.forEach(function (d) { if (d.isDirectory() && d.name !== 'test' && d.name !== 'state' && !VENDORED.holds(rel + '/' + d.name) && d.name[0] !== '.') walk(rel + '/' + d.name); });
   }('spirit'));
   const dirs = branchesOf(RUN).map(function (b) { return b.dir; }).concat(fresh);
   const folders = all().filter(function (e) { return e.file && dirs.indexOf(e.file) !== -1; });
   return (fresh.length > 0 && dirs.length > 0 && !folders.length) || false;
+}, test.limit.quick);
+// NO OLD FORMAT, NO OLD BRANCH SHAPE (goal/G49.38; Andy: "I'm talking about removing ALL legacy app AND branch support"): on a root
+// of its own, branchesOf finds a branch by its script.js and client/script.js and an app by its manifest.json, and neither a folder of
+// the old branch shape (api.js and data.js) nor one of the old app format (its own <name>.json).
+const BRANCHES_ROOT = (function () {
+  const root = tempFolder('spirit/testicle/testModule/test/branches');
+  const put = function (rel, text) { const p = path.join(root, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); };
+  put('spirit/zzoldbranch/api.js', "'use strict';\nmodule.exports = { verbs: {} };\n");
+  put('spirit/zzoldbranch/data.js', "'use strict';\n");
+  put('spirit/app/zzold/zzold.json', JSON.stringify({ identity: { icon: 'o', label: 'Zz Old', intrinsic: false }, shell: { mount: true }, node: { mount: true } }));
+  put('spirit/app/zzold/zzold.js', "'use strict';\n");
+  put('spirit/zznewbranch/script.js', "'use strict';\nmodule.exports = { verbs: {} };\n");
+  put('spirit/zznewbranch/client/script.js', "'use strict';\n");
+  put('spirit/app/zznew/manifest.json', JSON.stringify({ icon: 'n', label: 'Zz New', intrinsic: false }));
+  put('spirit/app/zznew/element/script.js', "'use strict';\n");
+  return root;
+}());
+test.run('branchesOf finds no folder of the old branch shape and none of the old app format', 0.2, function () {
+  const dirs = branchesOf(BRANCHES_ROOT).map(function (b) { return b.dir; });
+  return (dirs.indexOf('spirit/zzoldbranch') === -1 && dirs.indexOf('spirit/app/zzold') === -1) || false;
+}, test.limit.quick);
+test.run('branchesOf finds a branch by its script.js and client/script.js, and an app by its manifest.json', 0.2, function () {
+  const dirs = branchesOf(BRANCHES_ROOT).map(function (b) { return b.dir; });
+  return (dirs.indexOf('spirit/zznewbranch') !== -1 && dirs.indexOf('spirit/app/zznew') !== -1) || false;
 }, test.limit.quick);
 test.run('on the blast radius of spirit/app/desk/server/script.js, the node runner judges desk.js itself', 0.2, function () {
   const desk = testsFor('spirit/app/desk/server/script.js').filter(function (e) { return e.test === 'spirit/testicle/run/node/script.js'; }).map(function (e) { return e.file; });
