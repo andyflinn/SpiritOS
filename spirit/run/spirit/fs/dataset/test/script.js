@@ -88,9 +88,9 @@ test.run('a child process that requires spirit/fs/dataset/script.js alone holds 
 
 // ── the two flags on every row ──
 // Testicle is of the new shape since goal/G49.36: a branch and an app, no api mark.
-test.run('spirit/app/testicle, holding script.js, client/script.js and manifest.json, is a row with app true, branch true and api false', 0.4, function () {
+test.run('spirit/app/testicle, holding script.js, client/script.js and manifest.json, is a row with app true and branch true, and no api field', 0.4, function () {
   const r = row('spirit/app/testicle');
-  return (!!r && r.app === true && r.branch === true && r.api === false) || false;
+  return (!!r && r.app === true && r.branch === true && !('api' in r)) || false;
 }, test.limit.quick);
 test.run('spirit/app/desk, holding manifest.json, is a row with app true', 0.4, function () {
   const r = row('spirit/app/desk');
@@ -98,15 +98,15 @@ test.run('spirit/app/desk, holding manifest.json, is a row with app true', 0.4, 
 }, test.limit.quick);
 // THE OLD SHAPE AND THE NEW SIDE BY SIDE (goal/G49.15; Andy: "does not the interim cache handle both old and new"): spirit/fs
 // is a branch of the new shape since step 3; a folder of the old shape is planted in the scratch tree (plantOldShape, above).
-test.run('spirit/fs, holding script.js and client/script.js and no manifest, is a row with branch true, api false and app false', 0.4, function () {
+test.run('spirit/fs, holding script.js and client/script.js and no manifest, is a row with branch true and app false, and no api field', 0.4, function () {
   const r = row('spirit/fs');
-  return (!!r && r.branch === true && r.api === false && r.app === false) || false;
+  return (!!r && r.branch === true && !('api' in r) && r.app === false) || false;
 }, test.limit.quick);
 // NO OLD BRANCH SHAPE (goal/G49.38; Andy: "I'm talking about removing ALL legacy app AND branch support"): the old shape's api mark
 // went; a folder holding api.js and data.js is marked nothing.
-test.run('a folder holding api.js and data.js, no script.js and no manifest, is a row with api false, branch false and app false', 0.4, function () {
+test.run('a folder holding api.js and data.js, no script.js and no manifest, is a row with branch false and app false, and no api field (goal/G49.38: the api mark went)', 0.4, function () {
   const r = row(OLD_SHAPE);
-  return (!!r && r.api === false && r.branch === false && r.app === false) || false;
+  return (!!r && !('api' in r) && r.branch === false && r.app === false) || false;
 }, test.limit.quick);
 // Q1 (Andy: "yes. testicle already checks validity of an app.json"): a folder is app:true by its manifest; job holds manifest.json
 // since goal/G49.32 (it held job.json before), and no job.js.
@@ -114,9 +114,9 @@ test.run('spirit/app/job, holding manifest.json and no job.js, is a row with app
   const r = row('spirit/app/job');
   return (!!r && r.app === true) || false;
 }, test.limit.quick);
-test.run('a file, spirit/app/desk/server/script.js, is a row with api false and app false', 0.4, function () {
+test.run('a file, spirit/app/desk/server/script.js, is a row with app false and no api field', 0.4, function () {
   const r = row('spirit/app/desk/server/script.js');
-  return (!!r && r.api === false && r.app === false) || false;
+  return (!!r && !('api' in r) && r.app === false) || false;
 }, test.limit.quick);
 // "whenever ... comes or goes": a folder planted while the caller follows, its branch mark by its script.js and client/script.js
 // (the api mark went with goal/G49.38).

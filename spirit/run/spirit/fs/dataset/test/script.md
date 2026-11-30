@@ -13,14 +13,14 @@ On a scratch node of lab's. A caller in a child process of that node requires sp
 
 - spirit/fs/dataset/script.js exists;
 - the caller holds the whole tree in spirit.required.spirit.data.fs, marked complete, without calling followStream itself;
-- spirit/app/testicle (script.js, client/script.js and manifest.json since goal/G49.36) is a row with app true, branch true and api false;
+- spirit/app/testicle (script.js, client/script.js and manifest.json since goal/G49.36) is a row with app true and branch true, and no api field (goal/G49.38: the api mark went);
 - spirit/app/desk (manifest.json, since goal/G49.34) is a row with app true;
-- spirit/fs (script.js and client/script.js, no manifest) is a row with branch true, api false and app false;
+- spirit/fs (script.js and client/script.js, no manifest) is a row with branch true and app false, and no api field;
 - a folder of the old shape, api.js and data.js with no script.js and no manifest, planted in the scratch tree since none is left in
-  the real one (goal/G49.34), is a row with api false, branch false and app false: the old shape's api mark went (goal/G49.38);
+  the real one (goal/G49.34), is a row with branch false and app false, and no api field: the old shape's api mark went (goal/G49.38);
 - spirit/app/job (manifest.json since goal/G49.32, no job.js) is a row with app true: a folder is an app by its manifest alone (Q1, Andy:
   *"yes. testicle already checks validity of an app.json"*);
-- a file, spirit/app/desk/server/script.js, is a row with api false and app false;
+- a file, spirit/app/desk/server/script.js, is a row with app false and no api field;
 - a folder planted while the caller follows, gaining script.js and client/script.js, turns branch true in its dataset, and
   turns branch false again when its client/script.js goes;
 - job.js keeps no tree of its own (no fsTree in its code);

@@ -39,9 +39,9 @@ const stateRead = function (k) { try { return JSON.parse(fs.readFileSync(stateFi
 // answers and app.active, app.label and app.icon take is one.
 const idOf = function (n) { return 'spirit.app.' + n; };
 // An intrinsic shell-only app is always active (goal/G43.14; an intrinsic app server is off by default, goal/G49.36), so it is no app the user set. id: the app's id, its manifest in its folder.
-// An app's own file (goal/G49.29, G49.32): a new-format app's manifest.json, flat; an old one's <name>.json, under identity.
-const identityIn = function (dir, name) { try { return JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')); } catch (e) { /* the old format */ } try { return JSON.parse(fs.readFileSync(path.join(dir, name + '.json'), 'utf8')).identity || null; } catch (e) { return null; } };
-const intrinsicApp = function (id) { const dir = SPIRIT.slashedPath(id).split('/'); const own = identityIn(path.join(W.node.root, 'spirit', 'run', ...dir), dir[dir.length - 1]); return !!own && own.intrinsic === true; };
+// An app's own file (goal/G49.29, G49.32): its manifest.json, flat; the old <name>.json is read no more (goal/G49.38).
+const identityIn = function (dir) { try { return JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')); } catch (e) { return null; } };
+const intrinsicApp = function (id) { const dir = SPIRIT.slashedPath(id).split('/'); const own = identityIn(path.join(W.node.root, 'spirit', 'run', ...dir)); return !!own && own.intrinsic === true; };
 
 test.run("spirit/app/manager/script.js is there, the branch's core module", 0.2, function () { return fs.existsSync(FILE) || false; }, test.limit.quick);
 test.run('spirit/app/script.js is there, as in every core branch', 0.2, function () { return fs.existsSync(path.join(FOLDER, 'script.js')) || false; }, test.limit.quick);
@@ -71,7 +71,7 @@ test.run('search takes one optional search string, q, and no filters', 0.2, func
 // server on the node.
 const SERVER = path.join(FOLDER, 'text');
 // Its manifest.json since goal/G49.32 (flat: icon, label, intrinsic).
-const identity = identityIn(SERVER, 'text');
+const identity = identityIn(SERVER);
 const label = identity && typeof identity.label === 'string' ? identity.label : '';
 const icon = identity && typeof identity.icon === 'string' ? identity.icon : '';
 
@@ -270,34 +270,36 @@ test.run('spirit/app/manager/script.js scans no folder on disc: no readdirSync a
   const c = appCode();
   return (c.length > 0 && !/\breaddirSync\b|\breaddir\b|\bexistsSync\b/.test(c)) || false;
 }, test.limit.quick);
-// AN APP ROW'S api IS THE CACHE'S FLAG (goal/G49.2, Q1: "may an app row's api become the cache's flag (api.js AND data.js),
-// where today it is api.js alone?"; Andy: "sure, retrofit that where we would have put the flag in 49.1"). On the scratch
-// node an app folder with its <name>.json and an api.js but no data.js has a row with api false; once data.js comes, true.
+// AN APP ROW'S api IS THE CACHE'S FLAG (goal/G49.2, Q1; Andy: "sure, retrofit that where we would have put the flag in 49.1"): since
+// goal/G49.38 the old api mark went, so the flag is the branch mark, script.js beside client/script.js. On the scratch node an app
+// of the new format with its face alone has a row with api false; once its script.js and client/script.js come, true.
 async function apiOf(key) {
   const row = (rows(await ask(W.node.base, 'spirit.app.search', { q: '' })) || []).filter(function (i) { return i.key === key; })[0];
   return row ? (parsed(row.label) || {}).api : undefined;
 }
-test.run('an app with api.js and no data.js has a row with api false', 0.2, async function () {
+test.run('an app with its face alone, no script.js and client/script.js, has a row with api false', 0.2, async function () {
   if (noNode()) return false;
   const dir = scratchApp('zzapiflag');
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'zzapiflag.json'), JSON.stringify({ identity: { icon: '🧩', label: 'Zz Api Flag' } }));
-  fs.writeFileSync(path.join(dir, 'api.js'), "'use strict';\nmodule.exports = { verbs: {} };\n");
+  fs.mkdirSync(path.join(dir, 'element'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧩', label: 'Zz Api Flag', intrinsic: false }));
+  fs.writeFileSync(path.join(dir, 'element', 'script.js'), "'use strict';\n");
   const listed = await until(function () { return apiOf(idOf('zzapiflag')).then(function (a) { return a !== undefined; }); }, 5000);
   return (listed && (await apiOf(idOf('zzapiflag'))) === false) || false;
 }, test.limit.slow, { why: 'it plants an app and waits for the app list' });
-test.run('once its data.js comes, the same row says api true', 0.2, async function () {
+test.run('once its script.js and client/script.js come, the same row says api true', 0.2, async function () {
   if (noNode()) return false;
-  fs.writeFileSync(path.join(scratchApp('zzapiflag'), 'data.js'), "'use strict';\n");
+  fs.mkdirSync(path.join(scratchApp('zzapiflag'), 'client'), { recursive: true });
+  fs.writeFileSync(path.join(scratchApp('zzapiflag'), 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(scratchApp('zzapiflag'), 'script.js'), "'use strict';\nmodule.exports = { verbs: {} };\n");
   const flipped = await until(function () { return apiOf(idOf('zzapiflag')).then(function (a) { return a === true; }); }, 5000);
   fs.rmSync(scratchApp('zzapiflag'), { recursive: true, force: true });
   return flipped || false;
-}, test.limit.slow, { why: 'it writes data.js and waits for the app list' });
+}, test.limit.slow, { why: 'it writes the branch files and waits for the app list' });
 
 // ── app.active (goal/G43.9) ──
 // The box: "spirit.app gains a verb: "active"", "app.active { key, active } sets it; only the owner may."
 const V = require(path.join(RUN, 'spirit', 'app', 'script.js')).verbs || {};
-test.run('api.js names the verb with key and active', 0.2, function () {
+test.run('spirit/app/script.js names the verb with key and active', 0.2, function () {
   return (!!V.active && 'key' in V.active && 'active' in V.active) || false;
 }, test.limit.quick);
 test.run('the verb has its file, active.json', 0.2, function () {
