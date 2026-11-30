@@ -34,10 +34,13 @@ function scratch() {
   const root = LABH.scratchTree().root;
   const run = path.join(root, 'spirit', 'run');
   const dir = path.join(run, 'spirit', 'app', NAME);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, NAME + '.json'), JSON.stringify({ identity: { icon: '🧪', label: NAME, intrinsic: false }, mount: { [NAME + '.js']: true }, shell: { true: false, mount: false, tile: false }, node: { mount: true } }));
-  fs.writeFileSync(path.join(dir, NAME + '.js'), "'use strict';\nif (typeof window === 'undefined') {\n  require('../../script.js');\n  const n =" + SIZE + ";\n  require('../../server/app/script.js').serve({ big: { request: {}, reply: {}, handler: function () { return { text: Array.from({ length: n }, function (x, i) { return String.fromCharCode(97 + (i % 26)); }).join('') }; } } }, {});\n}\n");
-  fs.writeFileSync(path.join(dir, 'api.js'), 'module.exports = { verbs: { big: {} } };\n');
+  // An app server of the one format (goal/G49.38): its manifest.json, its interface script.js, its client and its server/script.js.
+  fs.mkdirSync(path.join(dir, 'server'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧪', label: NAME, intrinsic: false }));
+  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(dir, 'server', 'script.js'), "'use strict';\nif (typeof window === 'undefined') {\n  require('../../../script.js');\n  const n =" + SIZE + ";\n  require('../../../server/app/script.js').serve({ big: { request: {}, reply: {}, handler: function () { return { text: Array.from({ length: n }, function (x, i) { return String.fromCharCode(97 + (i % 26)); }).join('') }; } } }, {});\n}\n");
+  fs.writeFileSync(path.join(dir, 'script.js'), 'module.exports = { verbs: { big: {} } };\n');
   // Its state where spirit.statePath puts an app's, spirit/state/app/<name>/ (goal/G49.17).
   const state = path.join(run, 'spirit', 'state', 'app', NAME);
   fs.mkdirSync(state, { recursive: true });
@@ -132,7 +135,7 @@ test.run('icons\'s interface, its script.js, names its verbs', 0.2, function () 
   try { verbs = Object.keys(require(path.join(W.s.run, 'spirit', 'app', 'icons', 'script.js')).verbs || {}); } catch (e) { verbs = []; }
   return verbs.length >= 1 || false;
 }, test.limit.quick);
-test.run('the process list finds the permanent zzbig.js running, once', 0.2, async function () {
+test.run('the process list finds the permanent zzbig server running, once', 0.2, async function () {
   if (noNode()) return false;
   await H.sleep(1500);
   return runsOf(W.s.root, NAME).length === 1 || false;
@@ -197,7 +200,7 @@ if (process.platform === 'linux') {
   test.run('the permanent zzbig runs as spirit/server/app/script.js with its path', 0.2, function () {
     if (noNode()) return false;
     const perm = runsOf(W.s.root, NAME).map(cmdOf).filter(Boolean);
-    return (perm.length === 1 && /spirit[\\/]server[\\/]script\.js\s+--app\s/.test(perm[0]) && perm[0].indexOf(path.join('spirit', 'app', NAME, NAME + '.js')) > perm[0].indexOf('--app')) || false;
+    return (perm.length === 1 && /spirit[\\/]server[\\/]script\.js\s+--app\s/.test(perm[0]) && perm[0].indexOf(path.join('spirit', 'app', NAME, 'server', 'script.js')) > perm[0].indexOf('--app')) || false;
   }, test.limit.quick);
   test.run('a call that breaks icons\'s api.js, with op 42 instead of an id, is refused 400', 0.2, async function () {
     if (noNode()) return false;
