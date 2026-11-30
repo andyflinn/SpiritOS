@@ -44,7 +44,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data |
     return a;
   }
   // What it reads, it asks for itself, as it runs (goal/G49.9; rule/26).
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/contactLabel/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/app/chat/element/contactLabel/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/fieldInput/script.js');
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13; Andy: "The UI elements need to know which spirit/type
   // their fields are and require that type"): the types fieldInput holds its fields to.
@@ -287,7 +287,7 @@ function chOpen(key) {
   var slot = chEl('ch-title-name');
   if (slot) {
     slot.innerHTML = '';
-    ANSWER['spirit/element/contactLabel/script.js'].create(slot, { key: key, editable: true });
+    ANSWER['spirit/app/chat/element/contactLabel/script.js'].create(slot, { key: key, editable: true });
   }
   // The count is said once, as the chat opens ("Andy: 35 new messages"), and the chat is then read.
   var row = chData() ? chData().chat(key) : null;
@@ -396,7 +396,7 @@ function chApplyStyle() {
 
 // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): the contact selector (its peer pane) and the contact label, before it
 // mounts, so no shell has to have put them on the page.
-var chElements = Promise.all(['spirit/element/search/contact/script.js', 'spirit/element/contactLabel/script.js', 'spirit/element/fieldInput/script.js'].map(function (p) { return keepAnswer(p); }));
+var chElements = Promise.all(['spirit/element/search/contact/script.js', 'spirit/app/chat/element/contactLabel/script.js', 'spirit/element/fieldInput/script.js'].map(function (p) { return keepAnswer(p); }));
 
 // AN ELEMENT (goal/G43.31): made in the pane the app selector's tile hands it; no old shell's activateApp.
 function chCreate(container) {

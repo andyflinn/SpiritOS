@@ -1,6 +1,6 @@
-# spirit/element/contactLabel/script.js
+# spirit/app/chat/element/contactLabel/script.js
 
-The contact label: a contact's name by key, as a shell element (`spirit.required.contactLabel`). What it shows
+The contact label: a contact's name by key, as a shell element (`spirit.app.chat.element.contactLabel`, chat's own element, goal/G49.33). What it shows
 is the node's caption for the key, never a rule of its own.
 
 ## API

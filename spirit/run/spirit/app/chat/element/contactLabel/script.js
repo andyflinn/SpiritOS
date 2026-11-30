@@ -1,5 +1,5 @@
 'use strict';
-// spirit/run/spirit/element/contactLabel/script.js
+// spirit/run/spirit/app/chat/element/contactLabel/script.js
 // ONE SHELL ELEMENT: the contact label, a contact's name by key.
 //
 //   Andy, 2026-10-02 (goal/G2.14): "i can guarantee you: there will be many" —

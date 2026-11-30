@@ -1,18 +1,16 @@
 'use strict';
 
-// spirit/run/spirit/element/contactLabel/test/script.js
-// The tests of spirit/element/contactLabel/script.js, and of no other module: a contact's name by key, in both modes (spec:
+// spirit/run/spirit/app/chat/element/contactLabel/test/script.js
+// The tests of spirit/app/chat/element/contactLabel/script.js, and of no other module: a contact's name by key, in both modes (spec:
 // ./script.md). The browser file runs in node on a window and a document of its own, the document a small stub
 // of the few DOM calls the label makes, and the node behind spirit.readyPromise a recorder.
 
-const fs = require('fs');
+// spirit.js, the loader, first and alone by node's require; every other file of the tree through it, by its path (goal/G49.6;
+// goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
+const LOADER = require('../../../../../script.js');
 const path = require('path');
-const vm = require('vm');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 
 const FILE = path.join(__dirname, '..', 'script.js');
@@ -73,10 +71,10 @@ const rename = function (detail) { doc.fire('contact.rename', { detail: detail }
 
 // What the tests make, shared by the tests after them.
 let box, boxed, plain, edit, b1, b2, b3, a2, unknown, failed, placed, waiting, listening, input, n, lab;
-test.run('it registers spirit.element.contactLabel with a create, and createContactLabel no more', 0.2, function () {
+test.run('it registers spirit.app.chat.element.contactLabel with a create, and createContactLabel no more', 0.2, function () {
   // the element
   made = PAGE_LOAD.runAsPage(FILE);
-  return (made && typeof made.create === 'function' && (window.spirit.element || {}).contactLabel === made && !('createContactLabel' in window.spirit)) ? true : false;
+  return (made && typeof made.create === 'function' && (((window.spirit.app || {}).chat || {}).element || {}).contactLabel === made && !('createContactLabel' in window.spirit)) ? true : false;
 }, test.limit.quick);
 test.run('create appends the label to the container it is given and answers it', 0.2, function () {
   box = node('div');

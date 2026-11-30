@@ -601,7 +601,7 @@ select option { background: var(--shell-pane); color: #eee; }
 .contact-selector { position: relative; }
 .contact-selector-face-dropdown { display: inline-block; }
 
-/* The contact label (spirit/element/contactLabel/script.js, goal/G4.13). It takes
+/* The contact label (spirit/app/chat/element/contactLabel/script.js, goal/G4.13). It takes
    the style of its container, so nothing here sets its face or size;
    only the editable one says it can be clicked, and a refusal shows
    beside it. */
