@@ -8,19 +8,22 @@
 // the real store, spirit.client (spirit/client/script.js), which it writes into. In node it comes with its branch's interface,
 // spirit/app/backup/script.js (goal/G49.31: api.js --> script.js), the one script that requires it. One test.run per test (goal/G47.2).
 
+const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 
 // The node's public key, base64 with a + and a / in it, as a node's key is.
 const HOME_KEY = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
+// THE ROWS A CLIENT HOLDS, ON ITS OWN STORE (goal/G49.39, box v12: "a branch's rows live at spirit.<branch path>.client, as table and
+// row"; no level per node): every row of every table of the store the client object carries, -1 when it carries none.
+const rowsHeld = function (X) { const d = X && Object.getOwnPropertyDescriptor(X, '_store'); const T = d && d.value ? d.value.tables : null; return T ? Object.keys(T).reduce(function (n, t) { return n + Object.keys(T[t]).length; }, 0) : -1; };
 
 // A window of its own, the real store in it, then this file.
 function world() {
@@ -32,9 +35,8 @@ function world() {
   // answer, at once, to the client that asks for it.
   const D = PAGE_LOAD.runAsPage(SPIRIT_DATA, win);
   PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': D });
-  D.homeNode(HOME_KEY);
   PAGE_LOAD.runAsPage(FILE, win);
-  // The family is the app's id (goal/G49.19), its branch at <node>/spirit.app.backup/; its reads at its client's path,
+  // The branch is the app's id (goal/G49.19), its branch at <node>/spirit.app.backup/; its reads at its client's path,
   // spirit.app.backup.client, where the page's loader puts a new app's client/script.js (goal/G49.23, box v22 Part 1: "they stand at
   // <branch path>.client"; goal/G49.31: data.js --> client/script.js).
   const B = (((win.spirit || {}).app || {}).backup || {}).client;
@@ -56,12 +58,11 @@ test.run('its code names no backupStatus and no status.get', 0.2, function () {
   const own = fs.readFileSync(FILE, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
   return (own.indexOf('backupStatus') === -1 && own.indexOf('status.get') === -1) || false;
 }, test.limit.quick);
-test.run('it writes nothing: after it loads and a job of the backup on the stream, <node>/spirit.app.backup holds nothing', 0.2, function () {
+test.run('it writes nothing: after it loads and a job of the backup on the stream, its client\'s store holds nothing', 0.2, function () {
   if (!W.B) return false;
   const w = world();
   w.D.takeJob({ id: 'j1', module: 'spirit.app.backup', data: {}, app: { backup: { status: STATUS } } }, HOME_KEY);
-  const kept = w.D.branchAt(w.D.nodeId(HOME_KEY) + '/spirit.app.backup') || {};
-  return Object.keys(kept).length === 0 || false;
+  return rowsHeld(w.B) === 0 || false;
 }, test.limit.quick);
 
 // ── in node, brought by its branch's interface, the one script that requires it ──
@@ -69,7 +70,7 @@ test.run('in node, requiring the interface spirit/app/backup/script.js brings it
   require(path.join(RUN, 'spirit', 'script.js'));
   const s = globalThis.spirit;
   try { await Promise.resolve(s.requireScript('spirit/app/backup/script.js')); } catch (e) { return false; }
-  // Its client/script.js where the loader placed it (goal/G49.23: the store hands out no family by name).
+  // Its client/script.js where the loader placed it (goal/G49.23: the store hands out no branch by name).
   const B = s.app && s.app.backup && s.app.backup.client;
   return (!!B && typeof B === 'object') || false;
 }, test.limit.quick);
