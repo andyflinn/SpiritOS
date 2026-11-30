@@ -543,7 +543,25 @@ function letGo(r) {
 const NOBODY = 'MCowBQYDK2VwAyEA' + 'zzStarNobodyzzStarNobodyzzStarNobodyzzStarNob'.slice(0, 43) + '=';
 const OWNER = { call: 'owner.command', args: { to: NOBODY, command: 'zzNothing' } };
 const SAVED = 'spirit/app/zzStar/saved.txt';
-const JOB = { call: 'spirit.job.create', args: { command: process.execPath, args: JSON.stringify(['spirit/app/zzStar/zzStar.js', 'fromTheFace']) } };
+// A face call that runs an app (goal/G49.32: spirit.job.create starts nothing any more; a cgi app's verb run is its Run).
+const JOB = { call: 'spirit.app.zzStar.run', args: {} };
+// A CGI APP OF THE TEST'S OWN (goal/G49.32; goal/G49.38: the new format alone): manifest.json, script.js naming run, client/script.js,
+// and cgi/script.js serving run, whose body is work. Switched on, the node keeps one job for it, spirit.app.<name>.
+function plantCgi(run, name, work) {
+  const dir = path.join(run, 'spirit', 'app', name);
+  fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: name, intrinsic: false }));
+  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
+  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), [
+    "'use strict';",
+    "require('../../../script.js');",
+    "const JOB = spirit.requireScript('spirit/job/processJob/script.js');",
+    'function work() { ' + work + ' }',
+    "spirit.requireScript('spirit/server/app/script.js').serve({ run: { request: {}, reply: { started: true }, handler: function () { setImmediate(work); return { started: true }; } } });",
+    ''].join('\n'));
+}
 const SAVE = { call: 'spirit.fs.save', args: { path: SAVED, content: 'from the face' } };
 const face = function (req) { return page(S.R, 'harbour', 'spirit.relay.faceCall', { request: req }, S.L.sid); };
 // 😏 as the row says it (goal/G47.4, box v33: "😏 is the row field faceable").
@@ -577,15 +595,14 @@ test.run('the node says its key', 0.2, async function () {
   const card = await home(N.base, 'spirit.card');
   S.me = card.body && card.body.publicKey;
   if (!S.me) return false;
-  // An app this node runs (its json says node run true, goal/G43.20): it leaves a mark only when started with the word a
-  // face call gives it. Not intrinsic, so a file of its folder may be saved.
+  // A cgi app this node runs (goal/G49.32), switched on: it leaves a mark when its run is called, as a face call calls it. Not
+  // intrinsic, so a file of its folder may be saved.
   S.mark = path.join(S.marks, 'ran');
-  const script = path.join(run, 'spirit/app/zzStar/zzStar.js');
-  fs.mkdirSync(path.dirname(script), { recursive: true });
-  fs.writeFileSync(script, 'if (process.argv[2] === "fromTheFace") require("fs").writeFileSync(' + JSON.stringify(S.mark) + ', "ran");\n');
-  fs.writeFileSync(path.join(run, 'spirit/app/zzStar/zzStar.json'), JSON.stringify({ identity: { label: 'zz', intrinsic: false }, node: { run: true } }));
+  plantCgi(run, 'zzStar', "require('fs').writeFileSync(" + JSON.stringify(S.mark) + ", 'ran'); setTimeout(function () { process.exit(0); }, 50);");
   S.savedAt = path.join(run, SAVED);
-  return true;
+  await until(function () { return home(N.base, 'spirit.app.search', { q: 'zzStar' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzStar'; }); }); }, 30000);
+  const on = await home(N.base, 'spirit.app.active', { key: 'spirit.app.zzStar', active: true });
+  return on.status === 200 || false;
 }, test.limit.slow, { why: 'it starts a scratch node and asks its card' });
 
 // A RELAY OF SOMEBODY ELSE'S, A FACE THIS NODE ASKED FOR.
@@ -628,12 +645,12 @@ test.run('spirit.fs.save from the face writes the file', 0.2, async function () 
   const s1 = await face(SAVE);
   return (s1.status >= 200 && s1.status < 300 && fs.existsSync(S.savedAt)) || false;
 }, test.limit.quick);
-test.run('spirit.job.create of an included process runs it', 0.2, async function () {
+test.run('a cgi app\'s run called from the face runs it', 0.2, async function () {
   if (!loggedIn()) return false;
   const j1 = await face(JOB);
   await until(function () { return fs.existsSync(S.mark); }, 5000);
-  return (j1.status === 201 && fs.existsSync(S.mark)) || false;
-}, test.limit.quick);
+  return (j1.status === 200 && fs.existsSync(S.mark)) || false;
+}, test.limit.slow, { why: 'it waits up to 5 s for the run to leave its mark' });
 test.run('spirit.job.create of /bin/sh is still refused, starred or not', 0.8, async function () {
   if (!loggedIn()) return false;
   const shMark = path.join(S.marks, 'sh');
@@ -677,11 +694,15 @@ test.run('the star put back opens nothing, because the face is gone, not hidden'
 const hears = function (word) { return S.got.some(function (l) { return l.indexOf(word) !== -1; }); };
 const heardEvent = function (kind, id) { return S.got.some(function (l) { const v = parsed(l); return !!v && v.event === kind && (kind === 'job-deleted' ? v.data === id : !!v.data && v.data.id === id); }); };
 const streamUp = function () { return !!(S.LS && S.LS.sid && S.got); };
-// One failed job, to delete: a process that ends with an exit code of its own stays until it is deleted.
+// One failed job, to delete: a cgi app's run fails its job (spirit/job/processJob/script.js), and a failed job stays until it is
+// deleted (goal/G49.32: no process is started by spirit.job.create any more).
 const runOne = async function () {
-  const c = await home(S.N.base, 'spirit.job.create', { command: process.execPath, args: JSON.stringify(['spirit/app/zzStream/zzStream.js']) });
-  const id = c.body && c.body.id;
-  if (!id) return {};
+  const id = 'spirit.app.zzStream';
+  const on = await home(S.N.base, 'spirit.app.active', { key: id, active: true });
+  if (on.status !== 200) return {};
+  await until(function () { return home(S.N.base, 'spirit.job.get', { key: id }).then(function (a) { return !!(a.body && a.body.job); }); }, 8000);
+  const ran = await home(S.N.base, id + '.run', {});
+  if (ran.status !== 200) return {};
   await until(function () { return home(S.N.base, 'spirit.job.get', { key: id }).then(function (a) { const j = a.body && a.body.job; return !!j && j.status === 'failed'; }); }, 8000);
   const d = await home(S.N.base, 'spirit.job.delete', { id: id });
   return d.status < 300 ? { id: id } : {};
@@ -711,10 +732,8 @@ test.run('the star is put on at home', 0.2, async function () {
 }, test.limit.quick);
 test.run('the stream opens and carries the node\'s file tree', 0.2, async function () {
   if (!S.LS || !S.LS.sid) return false;
-  const script2 = path.join(S.run, 'spirit/app/zzStream/zzStream.js');
-  fs.mkdirSync(path.dirname(script2), { recursive: true });
-  fs.writeFileSync(script2, 'setTimeout(function () { process.exit(4); }, 300);\n');
-  fs.writeFileSync(path.join(S.run, 'spirit/app/zzStream/zzStream.json'), JSON.stringify({ identity: { label: 'zz', intrinsic: false }, node: { run: true } }));
+  plantCgi(S.run, 'zzStream', "Promise.resolve(JOB.fail('zzStream failed on purpose')).then(function () { process.exit(4); }, function () { process.exit(4); });");
+  await until(function () { return home(S.N.base, 'spirit.app.search', { q: 'zzStream' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzStream'; }); }); }, 30000);
   S.got = [];
   let heldStream = '';
   const opening = JSON.stringify({ call: 'spirit.relay.faceEvents', args: {} });
