@@ -3,7 +3,7 @@
 // spirit/run/spirit/app/chat/client/test/script.js
 // The tests of spirit/app/chat/client/script.js, and of no other module (spec: ./data.md; goal/G43.31). The box: "The branch name
 // is the folder's: chat (Q1, Andy: "The BRANCH name (FUCK THE TERM "Family"!!!!!!!!!!!!) is motherfucking <name> in
-// spirit/app/<name>...."). chatClerver goes everywhere: the cache is spirit.data.chat". Written from reading data.js. The
+// spirit/app/<name>...."). chatClerver goes everywhere: the cache is spirit.data.chat". Written from reading data.js (now client/script.js, goal/G49.33). The
 // translator runs as it does: in a window of its own beside the real store, spirit.client (spirit/client/script.js), which it writes into;
 // the server's lines are handed in as the node's stream hands them, jobs of module spirit.app.chat.
 // One test.run per test (goal/G47.2).
@@ -31,15 +31,16 @@ function world() {
   win.spirit = {};
   vm.createContext(win);
   // THE STORE AS THE PAGE'S LOADER HANDS IT BACK (goal/G49.23: no spirit.required), and handed as spirit.requireScript's
-  // answer, at once, to the data.js that asks for it.
+  // answer, at once, to the client that asks for it.
   const D = PAGE_LOAD.runAsPage(SPIRIT_DATA, win);
   PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': D });
   // The page's one data set, its node known, as spirit.startPage leaves it before any app runs.
   D.homeNode(HOME);
   PAGE_LOAD.runAsPage(FILE, win);
   let n = 0;
-  // The family is the app's id (goal/G49.19); its reads at its data.js's path, where the page's loader places it (goal/G49.23: the store hands out no family by name).
-  return { win: win, D: D, C: (((win.spirit || {}).app || {}).chat || {}).data,
+  // The family is the app's id (goal/G49.19); its reads at its client's path, spirit.app.chat.client, where the page's loader puts a new
+  // app's client/script.js (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client"; goal/G49.33: data.js --> client/script.js).
+  return { win: win, D: D, C: (((win.spirit || {}).app || {}).chat || {}).client,
     // A line the server published, as the stream hands it: a job of module spirit.app.chat whose app holds the line.
     job: function (line, module) { D.takeJob({ id: 'j' + (++n), module: module || 'spirit.app.chat', data: {}, app: { line: line } }, HOME); } };
 }
@@ -48,8 +49,8 @@ const line = function (peer, sent, seq, at, text) { return { peer: peer, sent: s
 // What the tests make, for the tests after them.
 const X = { w: null, told: [], off: null };
 
-// ── the branch is the app's id (goal/G49.19), its reads at spirit.app.chat.data ──
-test.run('it makes the spirit.app.chat branch in the store, its reads on its data', 0.2, function () {
+// ── the branch is the app's id (goal/G49.19), its reads at spirit.app.chat.client ──
+test.run('it makes the spirit.app.chat branch in the store, its reads at its client, spirit.app.chat.client', 0.2, function () {
   X.w = world();
   const w = X.w;
   return !!w.C && typeof w.C.lines === 'function' ? true : false;

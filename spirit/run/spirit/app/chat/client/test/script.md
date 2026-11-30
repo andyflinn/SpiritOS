@@ -8,7 +8,7 @@ In a window of its own beside the real spirit.required.spirit.data (`spirit/clie
 
 ## Requirements
 
-- **The branch is chat**: it makes `spirit.required.spirit.data.chat`, its reads on `.data`, and no `spirit.required.spirit.data.chatClerver`; its lines live on a branch named chat.
+- **The branch is chat**: it makes the `spirit.app.chat` branch in the store, its reads at its client's path, `spirit.app.chat.client` (goal/G49.33: `data.js` to `client/script.js`), and no chatClerver branch; its lines live on a branch named chat.
 - **A published line is kept** under its peer: `lines(peer)` oldest first, `line(peer, sent, seq)` finds one; its readers (`published(fn)`) are told after it is kept, fresh the first time; the same line again is told not fresh and kept once; a reader that went is told nothing more.
 - **chats.search's answer** is kept by `keepChats`: one row per peer, found by `chat(peer)`.
 

@@ -30,10 +30,10 @@ test.after(function () {
   try { if (node && node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* left */ }
 });
 
-// ── chat.json: "app icon remains the same. manifest shows node:mount AND shell:mount" ──
+// ── its manifest.json, flat (goal/G49.33; goal/G49.29, box v15: icon, label, intrinsic, remote; what kind of app it is, its folders say) ──
 test.run('spirit/app/chat/manifest.json is there', 0.2, function () {
   X.own = json(path.join(APP, 'manifest.json'));
-  X.id = (X.own && X.own.identity) || {};
+  X.id = X.own || {};
   return X.own ? true : false;
 }, test.limit.quick);
 // WHICH ICON IS ANDY'S, AND IT CHANGES (goal/G47.1, Andy: "I'm not sure if it's worth testing for specific icons.. hey will
@@ -41,23 +41,26 @@ test.run('spirit/app/chat/manifest.json is there', 0.2, function () {
 test.run('it has an icon', 0.2, function () { return typeof X.id.icon === 'string' && X.id.icon.trim() !== '' ? true : false; }, test.limit.quick);
 test.run('its label is Chat', 0.2, function () { return X.id.label === 'Chat' ? true : false; }, test.limit.quick);
 test.run('it is not intrinsic', 0.2, function () { return !!X.own && X.id.intrinsic !== true ? true : false; }, test.limit.quick);
-test.run('its shell mount is true, with a tile', 0.2, function () {
-  const own = X.own;
-  return own && own.shell && own.shell.mount === true && own.shell.tile === true ? true : false;
+// "manifest shows node:mount AND shell:mount" (Andy, of the old format): in the new one its folders say both (spirit.appParts).
+const PARTS = SPIRIT.appParts('spirit/app/chat');
+const isPart = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
+test.run('its face is element/script.js, so the shell mounts it', 0.2, function () {
+  return !!X.own && isPart(PARTS.face) && !('shell' in X.own) ? true : false;
 }, test.limit.quick);
-test.run('its node mount is true, so the server runs on the node', 0.2, function () {
-  const own = X.own;
-  return own && own.node && own.node.mount === true ? true : false;
+test.run('its server is server/script.js, with its interface and client, so the node runs it', 0.2, function () {
+  const has = function (rel) { return isPart(rel); };
+  const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
+  return !!X.own && isPart(PARTS.server) && isPart(PARTS.script) && isPart(PARTS.client) && !('node' in X.own) && SPIRIT.isAppPath('spirit/app/chat', has, read) === true ? true : false;
 }, test.limit.quick);
 
-// Since goal/G43.32 a page loads the main element, element.js, itself (rule 4), and chat.js is the node's alone.
-// ── chat.js: the node's script; element.js: the page's (goal/G43.32, rule 4) ──
-test.run('chat.js names chat/server/server.js, for the node', 0.2, function () {
+// Since goal/G43.32 a page loads the main element itself (rule 4), and the server script is the node's alone.
+// ── server/script.js: the node's script; element/script.js: the page's (goal/G43.32, rule 4; goal/G49.33) ──
+test.run('server/script.js loads chat\'s engine, spirit/app/chat/engine/script.js, for the node', 0.2, function () {
   X.src = code(path.join(APP, 'server', 'script.js'));
-  // The server's script is chat/server/server.js, as the title says (its old node script is gone; goal/G49.23).
-  return (/spirit\/app\/chat\/server\/server\.js/).test(X.src) ? true : false;
+  // goal/G49.33: server/server.js --> engine/script.js, chat.js --> server/script.js.
+  return (/spirit\/app\/chat\/engine\/script\.js/).test(X.src) ? true : false;
 }, test.limit.quick);
-test.run('element.js stands beside chat.js for a page, and chat.js does not load it', 0.2, function () {
+test.run('element/script.js stands for a page, and server/script.js does not load it', 0.2, function () {
   return fs.existsSync(path.join(APP, 'element', 'script.js')) && !/element\.js/.test(X.src) ? true : false;
 }, test.limit.quick);
 test.run('chat.js draws nothing itself', 0.2, function () {
@@ -85,7 +88,7 @@ if (process.platform === 'linux') {
     const pid = Number((job.data && job.data.pid) || job.pid || 0);
     let cmd = '';
     try { cmd = pid ? fs.readFileSync('/proc/' + pid + '/cmdline', 'utf8').split('\0').join(' ') : ''; } catch (e) { cmd = ''; }
-    return (/spirit\/app\/chat\/chat\.js/).test(cmd) ? true : false;
+    return (/spirit\/app\/chat\/server\/script\.js/).test(cmd) ? true : false;
   }, test.limit.quick);
 } else {
   test.run('the job the node runs for it names chat.js', 0.2, async function () {

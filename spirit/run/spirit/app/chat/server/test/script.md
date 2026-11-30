@@ -4,16 +4,16 @@ The chat app, laid out as Desk is. goal/G43.31, the box: *"chat.json: identity i
 
 ## How it is tested
 
-Its json and code read from the disc; then a scratch node of its own with the app switched on: the process the node runs for its job, and its tile in a real Chrome, opened as a user opens it.
+Its json and code read from the disc; then a scratch node of its own with the app switched on: the process the node runs for its job, `spirit/app/chat/server/script.js`, and its tile in a real Chrome, opened as a user opens it.
 
 ## Requirements
 
-- `chat.json`: an icon, today 💬 (an icon; which one is Andy's and not tested, goal/G47.1), label Chat, not intrinsic; `shell.mount` true with a tile; `node.mount` true.
-- `chat.js` names `chat/server/server.js` for the node and `element.js` for a page, and draws nothing itself.
+- `manifest.json`, flat (goal/G49.33): an icon, today 💬 (an icon; which one is Andy's and not tested, goal/G47.1), label Chat, not intrinsic, and no `shell` or `node`: its folders say what it is (`spirit.appParts`): `element/script.js` its face, so the shell mounts it; `server/script.js` its server, with its `script.js` and `client/script.js`, so the node runs it, and `spirit.isAppPath` takes it.
+- `server/script.js` loads `spirit/app/chat/engine/script.js` for the node, `element/script.js` stands for a page, and the server script draws nothing itself.
 - Switched on, its server answers `chat.chats.search`, and the process the node runs for the job `spirit.app.chat` is `spirit/app/chat/server/script.js`.
 - Its tile shows Chat and 💬, and opens the chat with its input; the page throws nothing.
 
 ## What its test must try to break
 
-- A manifest that loses its icon or either mount; a chat.js that draws itself or reaches the old shell.
+- A manifest that loses its icon, or a face or server that is not there; a server script that draws itself or reaches the old shell.
 - A node that runs some other file for the app; a tile that opens nothing.
