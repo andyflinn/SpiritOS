@@ -44,9 +44,8 @@ function createAnswerer(opts) {
   // so the request is treated as a stranger's and receipted rather than
   // acted on. That is the safe direction for a lookup that can fail.
   var keyOf = Object.create(null);
-  // And what a post to that relay is sealed to (cycle 10, R9), learned
-  // in the same answer as the identity above and never on its own.
-  var sealOf = Object.create(null);
+  // What a post to that relay is sealed to is on the relay's contact row (goal/G49.37, box v7: "the in-memory map of relay cipher
+  // keys goes"): written there by the node on each verified card read (server/script.js onRelayCard), read there by its sealKeyFor.
 
   // AND THE PIN THAT OUTLIVES THE PROCESS. This cache used to be the
   // whole of it: forgotten on restart, believing whatever answered next
@@ -131,30 +130,6 @@ function createAnswerer(opts) {
       });
   }
 
-  // What a post addressed to this relay is sealed to, learned in the same
-  // breath as its identity and never separately — a cipher key fetched on
-  // its own is a cipher key somebody could answer for.
-  function relaySealKey(url) {
-    return sealOf[url] || '';
-  }
-
-  // The same answer, asked the other way round: a post is addressed by
-  // KEY, not by URL, so the one thing sealing needs is "what does the box
-  // with this identity seal to". Both halves came from one signed
-  // statement, so a match here means that relay said both about itself.
-  //
-  // Only relays this node has already pinned are in here, which is the
-  // right bound: a relay nobody has spoken to is a relay with no stream,
-  // and there is nothing to address a post to.
-  function relaySealKeyByKey(publicKey) {
-    if (!publicKey) return '';
-    var urls = Object.keys(keyOf);
-    for (var i = 0; i < urls.length; i += 1) {
-      if (keyOf[urls[i]] === publicKey) return sealOf[urls[i]] || '';
-    }
-    return '';
-  }
-
   function relayKey(url) {
     if (keyOf[url]) return Promise.resolve(keyOf[url]);
 
@@ -195,14 +170,13 @@ function createAnswerer(opts) {
         }
         if (verdict === 'new') relayKeys.accept(rootDir, url, key);
 
-        sealOf[url] = got.seal;
         keyOf[url] = key;
         return key;
       })
       .catch(function () { return ''; });
   }
 
-  return { relayKey: relayKey, relaySealKey: relaySealKey, relaySealKeyByKey: relaySealKeyByKey };
+  return { relayKey: relayKey };
 }
 
 module.exports = { createAnswerer: createAnswerer };

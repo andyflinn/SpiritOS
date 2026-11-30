@@ -1883,8 +1883,14 @@ function createPeerPost(opts) {
       labelByUrl[String(relayUrl || '').replace(/\/+$/, '')] = String(said.relayLabel || '');
       ownerLabelByUrl[String(relayUrl || '').replace(/\/+$/, '')] = String(said.ownerLabel || '');
       ownerKeyByUrl[String(relayUrl || '').replace(/\/+$/, '')] = String(said.ownerKey || '');
-      // A card read: what it says goes on the relay's row (goal/G41.32).
-      if (typeof opts.onRelayCard === 'function') { try { opts.onRelayCard(String(relayUrl || '').replace(/\/+$/, '')); } catch (e) { /* a witness */ } }
+      // A card read: what it says goes on the relay's row (goal/G41.32), the signed statement itself with it, verified above, so the
+      // node keeps the relay's card on its contact row (goal/G49.37, box v7: "a relay's verified card, its cipher key with it, is
+      // written on its contact row whenever the node reads and verifies it").
+      if (typeof opts.onRelayCard === 'function') {
+        try {
+          opts.onRelayCard(String(relayUrl || '').replace(/\/+$/, ''), { relayPublicKey: String(said.relayPublicKey), relaySealKey: String(said.relaySealKey || ''), relayLabel: String(said.relayLabel || ''), keySig: String(said.keySig || '') });
+        } catch (e) { /* a witness */ }
+      }
       return {
         relayPublicKey: String(said.relayPublicKey),
         relaySealKey: String(said.relaySealKey || ''),

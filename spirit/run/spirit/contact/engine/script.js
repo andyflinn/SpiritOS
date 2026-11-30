@@ -177,11 +177,36 @@ function cardOf(row) {
   return fields && fields.publicKey === row.publicKey ? fields : null;
 }
 
+// A RELAY'S CARD, ON ITS ROW AS A NODE'S IS (goal/G49.37, box v7; Andy: "NO row should enter contacts as full contact, if not its
+// card has motherfucking been verified"): the relay's signed key statement { relayPublicKey, relaySealKey, relayLabel, keySig },
+// verified from its own bytes every time it is read, as a node's card is, and only when it names the row's own key.
+function relayCardOf(row) {
+  if (!row || !row.card) return null;
+  let s = null;
+  try { s = JSON.parse(row.card); } catch (e) { return null; }
+  if (!s || typeof s !== 'object' || s.relayPublicKey !== row.publicKey) return null;
+  return auth.relayKeySigned(s.relayPublicKey, s.relaySealKey, s.relayLabel, s.keySig) ? s : null;
+}
+
 // The key a message to this contact is sealed to, or null — which is the sender's refusal (cycle 10's R5): no card,
-// no post.
+// no post. A node's card names its seal key; a relay's names its relaySealKey.
 function sealKeyOf(row) {
   const card = cardOf(row);
-  return (card && card.sealKey) || null;
+  if (card && card.sealKey) return card.sealKey;
+  const relay = relayCardOf(row);
+  return (relay && relay.relaySealKey) || null;
+}
+
+// THE ONE DOOR THAT WRITES A RELAY'S CARD (goal/G49.37, box v7): the statement the relay signed, kept on its row once it verifies
+// and names that key; refused, and nothing kept, when it does not. A relay's card has no counter: a newer statement replaces the
+// one held, the relay's key pin (relayKeys) refusing a changed identity before it gets here.
+function setRelayCard(rootDir, publicKey, statement) {
+  const s = statement || {};
+  if (!s.relayPublicKey || s.relayPublicKey !== publicKey) return { ok: false, why: 'wrong key' };
+  if (!auth.relayKeySigned(s.relayPublicKey, s.relaySealKey, s.relayLabel, s.keySig)) return { ok: false, why: 'not a card' };
+  const card = JSON.stringify({ relayPublicKey: String(s.relayPublicKey), relaySealKey: String(s.relaySealKey || ''), relayLabel: String(s.relayLabel || ''), keySig: String(s.keySig || '') });
+  seen(rootDir).set(publicKey, { card: card, relay: true });
+  return { ok: true };
 }
 
 // ── AND THE ONE DOOR THAT WRITES IT ──────────────────────────────────
@@ -226,6 +251,8 @@ module.exports = {
   noteLabel: noteLabel,
   setCard: setCard,
   cardOf: cardOf,
+  setRelayCard: setRelayCard,
+  relayCardOf: relayCardOf,
   sealKeyOf: sealKeyOf,
   setMyLabel: setMyLabel,
   byMyLabel: byMyLabel,

@@ -1606,7 +1606,18 @@ catch (e) {
   peerRouter = spirit.requireScript('spirit/peer/post/script.js').createPeerPost({
     rootDir: ROOT_DIR,
     onStatus: function (ev) { peerStatus.note(ev); },
-    onRelayCard: function (url) { relayChanged(url); },
+    // THE RELAY'S CARD ON ITS CONTACT ROW (goal/G49.37, box v7): each verified card read is written there, the cipher key every post
+    // to that relay seals to with it, so nothing of it lives in memory alone. Only for the key this node pinned for that address: a
+    // relay that answers a changed identity is refused by the pin (relayKeys.check), not kept here.
+    onRelayCard: function (url, card) {
+      try {
+        const pinned = relayKeys.pinned(ROOT_DIR, url) || '';
+        if (card && card.relayPublicKey && (!pinned || pinned === card.relayPublicKey)) {
+          spirit.requireScript('spirit/contact/engine/script.js').setRelayCard(ROOT_DIR, card.relayPublicKey, card);
+        }
+      } catch (e) { /* a witness to the card, never a reason to lose the read */ }
+      relayChanged(url);
+    },
     request: spirit.requireScript('spirit/contact/hub/script.js').relayRequest,
     // THE QUEUE OUTLIVES THE PROCESS (cycle R16). This is the one peerPost
     // the tree builds; a relay builds none since partnering went (goal/G22.6).
@@ -1646,24 +1657,22 @@ catch (e) {
     },
     // ── WHAT A POST TO THAT KEY IS SEALED TO (cycle 10, R5) ──────────
     //
-    // Two sources, because a node addresses two kinds of box and both
-    // publish a cipher key in the place you would already have looked:
+    // One source, the contact row, for both kinds of box a node addresses:
     //
     //   a PERSON  — the card on their contact row (cycle 10's R3), which is why
     //               the card had to be kept before this could exist
     //   a RELAY   — the signed statement on its card (cycle 10's R9; a card
-    //               ask on its one door since goal/G22.6),
-    //               learned when the relay's identity was pinned and
-    //               never separately
+    //               ask on its one door since goal/G22.6), kept on its contact
+    //               row each time it is read and verified (goal/G49.37, box v7)
     //
     // Read per post rather than captured, for the same reason `door`
     // is: a card can arrive, and a key can rotate, while the process
     // runs. Empty means the post is refused — never sent plain.
     sealKeyFor: function (toKey) {
       var row = spirit.requireScript('spirit/contact/engine/script.js').byPublicKey(ROOT_DIR, toKey);
-      var fromCard = row && spirit.requireScript('spirit/contact/engine/script.js').sealKeyOf(row);
-      if (fromCard) return fromCard;
-      return answerer.relaySealKeyByKey ? answerer.relaySealKeyByKey(toKey) : '';
+      // FROM THE ROW ALONE (goal/G49.37, box v7: "a post to anyone seals from the card on that row, read in one place"): a node's
+      // card or a relay's, each verified as it is read (contact/engine sealKeyOf); the in-memory map of relay cipher keys is gone.
+      return (row && spirit.requireScript('spirit/contact/engine/script.js').sealKeyOf(row)) || '';
     },
     // And what to write down about a stranger who got through the floor.
     // Separate from the judgement on purpose: the verdict is decided
