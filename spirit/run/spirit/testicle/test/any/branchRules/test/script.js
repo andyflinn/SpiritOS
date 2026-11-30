@@ -57,11 +57,13 @@ test.run('it hands out appliesTo, its resource node, own false, its forbids and 
 test.run('the planted run is a git tree', 0.2, function () {
   return GIT.made || false;
 }, test.limit.quick);
-test.run('a planted app branch whose manifest has no kind or operated keeps the rule', 0.4, async function () {
-  return (await verdict(KEEPS, RULE_TITLE)) === true;
+// NO OLD FORMAT (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support"): a folder whose own
+// <name>.json says identity, a kind or none, is no branch, so the old manifest's kind rule judges neither.
+test.run('a folder of the old format, its <name>.json naming no kind, is not judged by the old manifest rule', 0.4, async function () {
+  return (await verdict(KEEPS, RULE_TITLE)) === null;
 }, test.limit.quick);
-test.run('a planted app branch whose manifest names a kind is red', 0.4, async function () {
-  return (await verdict(BREAKS, RULE_TITLE)) === false;
+test.run('a folder of the old format, its <name>.json naming a kind, is not judged by the old manifest rule', 0.4, async function () {
+  return (await verdict(BREAKS, RULE_TITLE)) === null;
 }, test.limit.quick);
 const VERB_FILES = 'each verb of its script.js has its <verb>.json, each .json a verb but manifest.json, with the same arguments and rules';
 test.run('a new-shape app whose script.js verbs each have their <verb>.json keeps the verb file rule', 0.4, async function () {
@@ -74,10 +76,10 @@ test.run('a branch holding its AGENTS.md keeps the AGENTS.md rule', 0.4, async f
 test.run('a branch with no AGENTS.md is red', 0.4, async function () {
   return (await verdict(NEW_BREAKS, AGENTS)) === false;
 }, test.limit.quick);
-// An old face-only app, its <name>.json alone and no interface (join, goal/G49.34), is no branch: the AGENTS.md rule does not judge it.
+// A folder of the old format, its <name>.json alone and no interface, is no branch: the AGENTS.md rule does not judge it.
 const NOBRANCH = 'spirit/app/zznobranch';
 plant(NOBRANCH + '/zznobranch.json', JSON.stringify({ identity: { icon: 'n', label: 'No branch' } }));
-test.run('an old app with its <name>.json alone and no interface is no branch: the AGENTS.md rule does not judge it', 0.4, async function () {
+test.run('a folder of the old format with its <name>.json alone and no interface is no branch: the AGENTS.md rule does not judge it', 0.4, async function () {
   return (await verdict(NOBRANCH, AGENTS)) === null;
 }, test.limit.quick);
 test.run('a new-shape app with a verb in its script.js and no <verb>.json is red', 0.4, async function () {
@@ -94,17 +96,16 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
 {
   const http = require('http');
   const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-  // Two branches of the old shape, the node part judging a branch by its api.js: testicle's, the last in the tree (goal/G49.35: icons
-  // moved too), and one planted, spirit/zzoldshape/, an api.js and its data.js. The runner judges its own tree, so it runs from a copy
-  // of the tracked tree with the plant in it, a git index of its own; the real tree is never written.
+  // Two branches of the new shape, the node part judging a branch by its script.js: bundle's, a trunk branch every node serves (testicle,
+  // here before, starts off since goal/G49.36), and one planted,
+  // spirit/zznewshape/; the old shape went with goal/G49.38. The runner judges its own tree, so it runs from a copy of the tracked
+  // tree with the plant in it, a git index of its own; the real tree is never written.
   const COPY_ROUTE = 'spirit/testicle/test/branchRules/test/tree';
   test.after(function () { try { fs.rmSync(tempFolder.path(COPY_ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
   const COPY = { run: '' };
   const RUNNER = function () { return path.join(COPY.run, 'spirit', 'testicle', 'run', 'node', 'script.js'); };
-  const SCRIPTS = ['spirit/app/testicle/script.js', 'spirit/zzoldshape/api.js', 'spirit/zznewshape/script.js'];
-  const NAMES = ['spirit.app.testicle', 'zzoldshape'];
-  const ZZ_API = "'use strict';\nmodule.exports = { verbs: { ping: { word: 'spirit/type/string/word/script.js' } } };\n";
-  const ZZ_DATA = "'use strict';\nmodule.exports = {};\n";
+  const SCRIPTS = ['spirit/bundle/script.js', 'spirit/zznewshape/script.js'];
+  const NAMES = ['spirit.bundle', 'spirit.zznewshape'];
   // A BRANCH OF THE NEW SHAPE TOO (goal/G49.35): the node part judges it by its script.js, spirit/zznewshape/, its interface, its
   // client, its node work and its one verb's file, the same in the copy and on the node; a second copy declares a verb the node does not serve.
   const ZZ_NEW = {
@@ -124,21 +125,18 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     }
   };
   const COPY2 = { run: '' };
-  test.run('a copy of the tracked tree is made, with an old-shape branch planted in it, in a git index of its own', 0.2, function () {
+  test.run('a copy of the tracked tree is made, with a branch planted in it, in a git index of its own', 0.2, function () {
     const root = tempFolder(COPY_ROUTE);
     const REPO = path.resolve(RUN, '..', '..');
     execFileSync('git', ['ls-files', '--', 'spirit/run'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
       .filter(function (f) { return fs.existsSync(path.join(REPO, f)); })
       .forEach(function (f) { const d = path.join(root, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(REPO, f), d); });
     COPY.run = path.join(root, 'spirit', 'run');
-    const at = path.join(COPY.run, 'spirit', 'zzoldshape');
-    fs.mkdirSync(at, { recursive: true });
-    fs.writeFileSync(path.join(at, 'api.js'), ZZ_API);
-    fs.writeFileSync(path.join(at, 'data.js'), ZZ_DATA);
+    const at = path.join(COPY.run, 'spirit', 'zznewshape');
     plantNew(COPY.run, false);
     execFileSync('git', ['init', '-q'], { cwd: root, stdio: 'ignore' });
     execFileSync('git', ['add', '-A'], { cwd: root, stdio: 'ignore' });
-    return (fs.existsSync(RUNNER()) && fs.existsSync(path.join(at, 'api.js'))) || false;
+    return (fs.existsSync(RUNNER()) && fs.existsSync(path.join(at, 'script.js'))) || false;
   }, test.limit.long, { why: 'it copies every tracked file into a scratch tree' });
   const H = { node: null, proxy: null, base: '', reached: 0, out: '', bodies: '' };
   test.after(async function () {
@@ -150,10 +148,6 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     // The node serves the branches its tree holds when it starts: the planted branch stands there too, as in the copy the runner
     // judges (scratchNode's before, run before its node starts).
     H.node = await LABH.scratchNode({ before: function (run) {
-      const d = path.join(run, 'spirit', 'zzoldshape');
-      fs.mkdirSync(d, { recursive: true });
-      fs.writeFileSync(path.join(d, 'api.js'), ZZ_API);
-      fs.writeFileSync(path.join(d, 'data.js'), ZZ_DATA);
       plantNew(run, false);
     } });
     if (!H.node.up) return false;
@@ -173,7 +167,7 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     H.base = 'http://127.0.0.1:' + H.proxy.address().port;
     return true;
   }, test.limit.slow, { why: 'it starts a scratch node' });
-  test.run('the rule is run on three scripts in three branches, handed that node as testicle hands one', 0.2, async function () {
+  test.run('the rule is run on two scripts in two branches, handed that node as testicle hands one', 0.2, async function () {
     if (!H.base || !COPY.run) return false;
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
     H.out = await new Promise(function (resolve) {
@@ -191,9 +185,9 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     return up === SCRIPTS.length || false;
   }, test.limit.quick);
   // Each script's own: a run where the first used the handed node and the second booted its own would still have reached it
-  // (cw's review), so each branch must be named in what reached it, testicle's calls and the planted branch's. An app by its id, its
-  // folder in dots, spirit.app.testicle (goal/G49.19); a branch of the trunk by its name.
-  test.run('each script uses the node it is handed, so calls naming spirit.app.testicle and calls naming zzoldshape both reach it', 0.8, function () {
+  // (cw's review), so each branch must be named in what reached it, bundle's calls and the planted branch's, each a branch of the trunk by
+  // its folder in dots (goal/G49.19).
+  test.run('each script uses the node it is handed, so calls naming spirit.bundle and calls naming spirit.zznewshape both reach it', 0.8, function () {
     const named = NAMES.filter(function (b) { return new RegExp('"' + b.split('.').join('\\.') + '[".]').test(H.bodies); });
     return named.length === 2 || false;
   }, test.limit.quick);

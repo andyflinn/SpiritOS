@@ -8,16 +8,17 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `node`, own `false` (it uses the run's one shared scratch node).
 - The planted run is a git tree, since the module reads the tree from git.
-- On it, an app branch whose manifest has no `kind` or `operated` keeps *"its manifest has no kind or operated: the node operates the server"*; one whose manifest names a `kind` is red on it. Neither has an `api.js`, so no node is asked.
+- On it, a folder of the old format, its own `<name>.json` naming a `kind` or none, is no branch: the old manifest rule
+  (*"its manifest has no kind or operated: the node operates the server"*) judges neither (goal/G49.38).
 
 ## The branch part uses the node its run is handed
 
 goal/G47.1; folded here from `spirit/test/test/spirit-sibling-general.js` (goal/G49.27: one test file per module). It runs the runner, the old -general runner of spirit/test/, and stands here because the part being run is this module's. Andy: *"are the tests not ordered in the general test so that all tests requiring a scratch node can use the same one?"*, then *"fix it, with red and code"*. Handed a list, the runner runs every part once a script; its branch part booted a node of its own for each.
 
-The runner is run on `spirit/app/backup/api.js` and `spirit/app/chat/script.js`, handed a node as testicle hands one (`SPIRIT_MOUNT_BASE`, `SPIRIT_MOUNT_RUN`): an address in front of a real scratch node that counts what reaches it.
+The runner is run on `spirit/bundle/script.js` and `spirit/zznewshape/script.js`, handed a node as testicle hands one (`SPIRIT_MOUNT_BASE`, `SPIRIT_MOUNT_RUN`): an address in front of a real scratch node that counts what reaches it.
 
 - The scratch node of each script's run comes up.
-- Each script uses the node it is handed, so calls naming `spirit.app.backup` and calls naming `spirit.app.chat` both reach it.
+- Each script uses the node it is handed, so calls naming `spirit.bundle` and calls naming `spirit.zznewshape` both reach it.
 
 ## Its contract, as the old runner's spec said it (moved here, goal/G49.27, step 3: the runners of spirit/testicle/run/ have no part of their own)
 
@@ -135,18 +136,16 @@ A scratch node; an app branch switched on first (`app.active`), as its server mu
 - A branch the node does not serve, serves from another file, serves with a verb more or less, or with an FS set.
 - A handler reached by a call its own declaration refuses.
 - A manager the node does not serve at its path.
-- The AGENTS.md rule judges branches only, an old one with its `api.js` or a new one with `script.js` and `client/script.js`: an
-  old face-only app, its `<name>.json` alone (join, goal/G49.34), is no branch and is not judged. The node part runs on two
-  old-shape branches: testicle, the last in the tree (desk, chat and icons moved), and `spirit/zzoldshape/`, planted in a copy of
-  the tracked tree the runner judges and in the scratch node's tree before it starts (goal/G49.35).
+- The AGENTS.md rule judges branches only, a folder with `script.js` and `client/script.js`: a folder of the old format, its
+  `<name>.json` alone, is no branch and is not judged. The node part runs on two new-shape branches: bundle, a trunk branch every
+  node serves, and `spirit/zznewshape/`, planted in a copy of the tracked tree the runner judges and in the scratch node's tree
+  before it starts; the old shape went with goal/G49.38.
 
 ## The node part on a new-shape branch (goal/G49.35)
 
-The node part judged only branches of an `api.js`; every branch but testicle is of the new shape now. It judges a branch of
-`script.js` and `client/script.js` too, by its `script.js`, under its path in dots as the node keys it (an old-shape trunk branch by
-its folder's name): its `script.js`, required on the node, stands at its folder's path with its verbs bound; the interface the node
+The node part judges a branch of `script.js` and `client/script.js` by its `script.js`, under its path in dots as the node keys it: its `script.js`, required on the node, stands at its folder's path with its verbs bound; the interface the node
 serves is its `script.js`, word for word; it serves exactly the verbs its `script.js` declares; the shell downloads its
-`client/script.js`. The tree holds, the FS set and the broken calls judge both shapes.
+`client/script.js`. The tree holds, the FS set and the broken calls judge it too.
 
 This test plants `spirit/zznewshape/`, its `script.js`, `client/script.js`, `server/script.js` (the node work that serves its one verb),
 `ping.json` and `AGENTS.md`, the same in the runner's copy and on the node: the four checks are green on it. A second copy declares a
