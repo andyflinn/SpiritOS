@@ -1,10 +1,11 @@
 'use strict';
 
 // spirit/run/spirit/element/search/api/list/test/script.js
-// The tests of spirit/element/search/api/list/script.js, the family list, the app-server selector of search/api.js until
+// The tests of spirit/element/search/api/list/script.js, the branch list, the app-server selector of search/api.js until
 // goal/G43.32, and of no other module (spec: ./script.md; goal/G41.5). The browser file runs in node on a window of their own: probabilitySearch is a
 // stub that keeps every list it was asked to make, and the node's api tree is the spirit object's answer.
 
+const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -12,7 +13,6 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SERVER_FILE = path.join(__dirname, '..', 'script.js');
 const SERVER_SRC = fs.readFileSync(SERVER_FILE, 'utf8');
@@ -79,7 +79,6 @@ function world() {
   pageData = win.spirit.client;
   // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks spirit.card, keeps the key and hands it to the data set.
   win.spirit.nodeFacts = { key: 'nOdE+key/one==' };
-  pageData.homeNode('nOdE+key/one==');
   win.spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex.js');
   PAGE_LOAD.runAsPage(SERVER_FILE, win, SERVER_SRC);
   w.E = win.spirit.element;
@@ -108,7 +107,7 @@ test.run('it loads probabilitySearch itself', 0.2, function () {
   return w.required.indexOf('spirit/element/search/script.js') !== -1 ? true : false;
 }, test.limit.quick);
 
-// the server half: a probabilitySearch dropdown of the node's families
+// the server half: a probabilitySearch dropdown of the node's branches
 test.run('it places itself at spirit.element.search.api.list, with a create, and createAppServerSelector no more', 0.2, function () {
   if (!w) return false;
   made = w.E.search.api.list;

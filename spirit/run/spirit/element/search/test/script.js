@@ -8,6 +8,7 @@ require('../../../script.js');
 // Chrome on a scratch node: bubblePart (the bubble's rows laid out),
 // popupPart (the dropdown's list floats) and tilesPart (the face tiles). The one test file of search.js.
 
+const LOADER = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const test = require(path.join(path.resolve(__dirname, '..', '..', '..', '..'), 'spirit', 'testicle', 'testReport', 'script.js'));
@@ -22,7 +23,6 @@ const RUN = path.join(__dirname, '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const FILE = path.join(__dirname, '..', 'script.js');
 const SHELL_CSS = fs.existsSync(path.join(RUN, 'spirit', 'shell', 'shell.css')) ? fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'shell.css'), 'utf8') : '';
 const docHeard = [];
@@ -114,7 +114,15 @@ let PS = null;
 // of the real spirit.client (spirit/client/script.js, which runs in node), and the rows it shows are written into that branch.
 // branchOf(rows) makes a branch holding them; fill(branch, rows) makes it hold those rows, in that order, and no other.
 // goal/G49.23: the store places nothing itself; run as the page's loader runs it, it stands at spirit.client.
-function loadData() { PAGE_LOAD.runAsPage('spirit/client/script.js'); return window.spirit.client; }
+// A STORE PATH IS <branch path>/<table>/<row> (goal/G49.39), and a store stands only at its client: the tables the search reads are
+// tables of one planted client, spirit.zzsearch.client, kept with makeStore as a branch's client keeps its rows.
+const STORE_NAME = 'spirit.zzsearch';
+function loadData() {
+  PAGE_LOAD.runAsPage('spirit/client/script.js');
+  window.spirit.zzsearch = { client: {} };
+  window.spirit.client.makeStore(window.spirit.zzsearch.client, STORE_NAME, function () { return {}; });
+  return window.spirit.client;
+}
 let REAL_DATA = loadData();
 let BRANCHES = 0;
 function rowOf(r) { const v = Object.assign({}, r); delete v.key; return v; }
@@ -122,7 +130,7 @@ function fill(h, rows) {
   const b = h && typeof h === 'object' ? h.path : h;
   const D = window.spirit.client;
   const want = (rows || []).map(function (r) { return String(r.key); });
-  const had = Object.keys(D.branchAt(b) || {});
+  const had = Object.keys(D.getPath(b) || {});
   had.filter(function (k) { return want.indexOf(k) === -1; }).forEach(function (k) { D.delPath(b + '/' + k); });
   // A branch keeps its rows in the order they were first written: rows already there are rewritten in place when the order
   // still holds, else every row is written anew, in order.
@@ -135,20 +143,21 @@ function fill(h, rows) {
 // watch(fn), ready(now) }, here over the page's data set at each call, so a test that swaps it is read: the search is handed it.
 function handleOf(b) {
   const D = function () { return window.spirit.client; };
-  return { get path() { return b; }, rows: function () { return D().rowsOf(b); }, whole: function () { return D().branchAt(b); },
+  return { get path() { return b; }, rows: function () { return D().rowsOf(b); }, whole: function () { return D().getPath(b); },
     seat: function (items) { D().seatRows(b, items); }, watch: function (fn) { return D().watchPath(b, fn); }, ready: function (now) { return D().readyBranch(b, now); } };
 }
-function branchOf(rows) { const b = 'searchTest/search/b' + (++BRANCHES); fill(b, rows); return handleOf(b); }
+function branchOf(rows) { const b = STORE_NAME + '/b' + (++BRANCHES); fill(b, rows); return handleOf(b); }
 // The same two on a page, over the page's own spirit.client (spirit.js loads spirit/client/script.js as it gets ready): window.__fill and
 // window.__branchOf, put on the page before a search is made there.
 const PAGE_DATA = 'window.__nb = window.__nb || 0; ' +
-  'window.__handleOf = function (b) { var D = function () { return window.spirit.client; }; return { get path() { return b; }, rows: function () { return D().rowsOf(b); }, whole: function () { return D().branchAt(b); }, ' +
+  'if (!window.spirit.zzsearch) { window.spirit.zzsearch = { client: {} }; window.spirit.client.makeStore(window.spirit.zzsearch.client, "spirit.zzsearch", function () { return {}; }); } ' +
+  'window.__handleOf = function (b) { var D = function () { return window.spirit.client; }; return { get path() { return b; }, rows: function () { return D().rowsOf(b); }, whole: function () { return D().getPath(b); }, ' +
   'seat: function (items) { D().seatRows(b, items); }, watch: function (fn) { return D().watchPath(b, fn); }, ready: function (now) { return D().readyBranch(b, now); } }; }; ' +
   'window.__fill = function (h, rows) { var b = h && typeof h === "object" ? h.path : h; var D = window.spirit.client; var want = (rows || []).map(function (r) { return String(r.key); }); ' +
-  'var had = Object.keys(D.branchAt(b) || {}); had.filter(function (k) { return want.indexOf(k) === -1; }).forEach(function (k) { D.delPath(b + "/" + k); }); ' +
+  'var had = Object.keys(D.getPath(b) || {}); had.filter(function (k) { return want.indexOf(k) === -1; }).forEach(function (k) { D.delPath(b + "/" + k); }); ' +
   'var kept = had.filter(function (k) { return want.indexOf(k) !== -1; }); if (kept.join("|") !== want.slice(0, kept.length).join("|")) kept.forEach(function (k) { D.delPath(b + "/" + k); }); ' +
   '(rows || []).forEach(function (r) { var v = Object.assign({}, r); delete v.key; D.setPath(b + "/" + r.key, v); }); return h; }; ' +
-  'window.__branchOf = function (rows) { window.__nb += 1; return window.__fill(window.__handleOf("searchTest/search/p" + window.__nb), rows); }; ';
+  'window.__branchOf = function (rows) { window.__nb += 1; return window.__fill(window.__handleOf("spirit.zzsearch/p" + window.__nb), rows); }; ';
 
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 
@@ -972,10 +981,10 @@ test.run('with data its rows are the branch\'s, drawn at once', 0.2, function ()
   watched = [];
   seatedIn = [];
   unwatched = 0;
-  // The branch as spirit/client/script.js holds it, id -> fields: the search reads a view's rows by branchAt (goal/G47.4), each filed
+  // The branch as spirit/client/script.js holds it, id -> fields: the search reads a view's rows by getPath (goal/G47.4), each filed
   // by its id there.
   REAL_DATA = window.spirit.client;
-  window.spirit.client = { branchAt: function (type) { return type === 'people' ? { p1: { name: 'pia' } } : {}; },
+  window.spirit.client = { getPath: function (type) { return type === 'people' ? { p1: { name: 'pia' } } : {}; },
     seatRows: function (type, items) { seatedIn.push([type, items]); },
     watchPath: function (type, fn) { watched.push([type, fn]); return function () { unwatched += 1; }; } };
   c7 = container();
@@ -994,7 +1003,7 @@ test.run('an answer is seated into the branch, not into the list\'s own cache', 
   return (seatedIn.length === 1 && seatedIn[0][0] === 'people' && seatedIn[0][1][0].key === 'p2' && c7.shown().indexOf('p2') === -1) ? true : false;
 }, test.limit.quick);
 test.run('a write to the branch redraws the list', 0.2, function () {
-  window.spirit.client.branchAt = function () { return { p1: { name: 'pia' }, p2: { name: 'per' } }; };
+  window.spirit.client.getPath = function () { return { p1: { name: 'pia' }, p2: { name: 'per' } }; };
   watched[0][1]('people/p2', {});
   return (c7.shown().length === 2) ? true : false;
 }, test.limit.quick);
@@ -1003,7 +1012,7 @@ test.run('destroy drops the watch', 0.2, function () {
   return (unwatched === 1) ? true : false;
 }, test.limit.quick);
 // EVERY ROW OF THE BRANCH ITS OWN LINE, WHATEVER ITS FIELDS (goal/G47.4; Andy: "i want to see every single fucking grant row
-// that matches the fucking search, and not only one of many for a fucking family when the fucking verbs were fucking
+// that matches the fucking search, and not only one of many for a fucking branch when the fucking verbs were fucking
 // granted separetely."). Over the real spirit.client (spirit/client/script.js): a grant row's key field is its contact's key, so two
 // grants of one contact, filed apart in the branch by key and path, share that field; the list draws them as two rows.
 let c7b = null;
@@ -1018,16 +1027,17 @@ test.run('over the real spirit.client, two rows filed apart in the branch but sh
   const hadRequire = Object.prototype.hasOwnProperty.call(window.spirit, 'requireScript') ? window.spirit.requireScript : undefined;
   window.spirit.requireScript = function (p) { return p === 'spirit/client/script.js' ? Promise.resolve(window.spirit.client) : Promise.reject(new Error('no stand-in for ' + p)); };
   // goal/G49.23: run as the page's loader runs it, what the grant client puts out is that branch's client, its reads; the store
-  // hands out no family by a short name. Whatever this window held at spirit.grant is put back after.
+  // hands out no branch by a short name. Whatever this window held at spirit.grant is put back after.
   let ranGrant = true, X = null;
   const hadGrant = Object.prototype.hasOwnProperty.call(window.spirit, 'grant') ? window.spirit.grant : undefined;
   try { X = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'grant', 'client', 'script.js')); } catch (e) { ranGrant = false; }
-  if (hadGrant === undefined) delete window.spirit.grant; else window.spirit.grant = hadGrant;
+  // Its store stands at its client's place, spirit.grant.client (goal/G49.39), as the loader puts it, for as long as this check runs.
+  window.spirit.grant = { client: X };
   await tick();
   if (hadRequire === undefined) delete window.spirit.requireScript; else window.spirit.requireScript = hadRequire;
-  if (!ranGrant) return false;
+  if (!ranGrant) { if (hadGrant === undefined) delete window.spirit.grant; else window.spirit.grant = hadGrant; return false; }
   const D = window.spirit.client;
-  if (!X || typeof D.takeJob !== 'function') return false;
+  if (!X || typeof D.takeJob !== 'function') { if (hadGrant === undefined) delete window.spirit.grant; else window.spirit.grant = hadGrant; return false; }
   const K = 'MCowBQYDK2VwAyEAsearchTestContactKey0123456789abcdefghijk=';
   const NODE = 'MCowBQYDK2VwAyEAsearchTestNodeKey0123456789abcdefghijklmn=';
   ['desk.chat', 'jobs.list'].forEach(function (p) { D.takeJob({ id: 'spirit.grant', data: { row: { key: K, path: p, name: 'Ubu' } } }, NODE); });
@@ -1038,6 +1048,7 @@ test.run('over the real spirit.client, two rows filed apart in the branch but sh
   const shown = c7b.shown().length;
   L.destroy();
   window.spirit.client = REAL_DATA;
+  if (hadGrant === undefined) delete window.spirit.grant; else window.spirit.grant = hadGrant;
   return (shown === 2) ? true : false;
 }, test.limit.quick);
 test.run('a dropdown starts shut, its list not drawn', 0.2, function () {
@@ -1696,7 +1707,9 @@ async function tilesPart() {
     return (at('a.txt').path === 'files[0].name') ? true : false;
   }, test.limit.quick);
   test.run('the object match still scores with the scan', 0.2, function () {
-    return (match.probabilityStringObjectMatch('Nest', { label: 'Nest' }) > 0) ? true : false;
+    // A whole row, as a table hands it (searchRules: a search takes the row whole, never fields written out on the spot).
+    const row = { label: 'Nest' };
+    return (match.probabilityStringObjectMatch('Nest', row) > 0) ? true : false;
   }, test.limit.quick);
   test.run('a scratch node and a Chrome page come up for the tiles', 0.2, async function () {
     await freeWorlds();

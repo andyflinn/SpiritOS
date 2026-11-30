@@ -2,15 +2,16 @@
 
 // spirit/run/spirit/element/search/api/test/script.js
 // The tests of spirit/element/search/api/script.js, and of no other module (spec: ./script.md; goal/G41.14). It was
-// apiBranchSelector.js, renamed (Andy: "apiBranchSelector.js will be RENAMED apiFamilySelector.js, which is the proper
-// name for it"), its verb half kept (Andy: "apiFamiliySelector.js will use apiVerbSelector as part of itself, because
-// the verb selector NEEDs the family selector to have any meaning at all."). The browser file runs in node on a BARE
-// window (rule/26): its two halves, the family list search/api/list.js and the verb half search/api/verb.js, are put there real once required;
+// apiBranchSelector.js, renamed (Andy: "apiBranchSelector.js will be RENAMED apiBranchSelector.js, which is the proper
+// name for it"), its verb half kept (Andy: "apiBranchSelector.js will use apiVerbSelector as part of itself, because
+// the verb selector NEEDs the branch selector to have any meaning at all."). The browser file runs in node on a BARE
+// window (rule/26): its two halves, the branch list search/api/list.js and the verb half search/api/verb.js, are put there real once required;
 // probabilitySearch is a stand-in that keeps every list it was asked to make; the node's api tree is the spirit
 // object's answer, kept by the spirit branch's client, spirit/client/script.js (goal/G41.28; goal/G49.23 Part 2: the node
 // branch's reads are the spirit branch's), as a page's spirit.requireScript('spirit/script.js') hands it, the page's node known as spirit.startPage makes it known (spirit.nodeFacts.key, then
-// data.homeNode). One test.run per test (goal/G47.2).
+// its own client's store). One test.run per test (goal/G47.2).
 
+const LOADER = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -18,7 +19,6 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 // ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers";
 // Andy: "spirit.requireScript must allways return either an object or a function... or fail/throw"): a script answers what
@@ -64,7 +64,7 @@ function world() {
   const STANDS = {
     'spirit/element/search/script.js': function (win) { const at = win.spirit.element; at.search = Object.assign(at.search || {}, { create: function (host, opts) { const l = { host: host, opts: opts, redrawn: 0, value: '', row: null,
       redraw: function () { l.redrawn += 1; }, refresh: function () {}, destroy: function () {} }; w.lists.push(l); return l; } }); },
-    // Its two halves (goal/G43.32): the family list, search/api/list.js, and the verb half, search/api/verb.js.
+    // Its two halves (goal/G43.32): the branch list, search/api/list.js, and the verb half, search/api/verb.js.
     'spirit/element/search/api/list/script.js': real('search/api/list/script.js'),
     'spirit/element/search/api/verb/script.js': real('search/api/verb/script.js'),
   };
@@ -95,7 +95,6 @@ function world() {
   pageData = win.spirit.client;
   // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks spirit.card, keeps the key and hands it to the data set.
   win.spirit.nodeFacts = { key: 'nOdE+key/one==' };
-  pageData.homeNode('nOdE+key/one==');
   win.spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex.js');
   win.spirit.requireScript(SUBJECT);
   w.E = win.spirit.element;
@@ -131,7 +130,7 @@ test.run('it registers apiBranchSelector with a create, and createApiBranchSelec
   w = world();
   await settle();
   made = w.E.search.api;
-  return made && typeof made.create === 'function' && !('createApiFamilySelector' in w.E) && !('createApiBranchSelector' in w.E) ? true : false;
+  return made && typeof made.create === 'function' && !('createApiBranchSelector' in w.E) && !('createApiBranchSelector' in w.E) ? true : false;
 }, test.limit.quick);
 test.run('it loads its two halves itself, the branch list search/api/list.js and the verb selector', 0.2, function () {
   if (!made || typeof made.create !== 'function') return false;
@@ -143,12 +142,12 @@ test.run('its halves require the spirit branch, spirit/script.js, and no data sc
   return w.required.indexOf('spirit/script.js') !== -1 && !w.required.some(function (p) { return /data\.js$/.test(p); }) ? true : false;
 }, test.limit.quick);
 
-// the family, then its verb, side by side
+// the branch, then its verb, side by side
 // Box v23: "every element gets a container and appends itself".
 test.run('create appends the control to the container it is given and answers it', 0.2, function () {
   if (!made || typeof made.create !== 'function') return false;
   box = node('div');
-  fam = made.create(box, { all: 'every family' });
+  fam = made.create(box, { all: 'every branch' });
   seen = [];
   fam.addEventListener('change', function () { seen.push(fam.value); });
   return box.kids.length === 1 && box.kids[0] === fam ? true : false;
@@ -167,7 +166,7 @@ test.run('it has BRANCH half and a verb half', 0.2, function () {
 }, test.limit.quick);
 test.run('the option all is what the branch half reads when nothing is chosen', 0.2, function () {
   if (!vl || !fl) return false;
-  return fl.opts.all === 'every family' ? true : false;
+  return fl.opts.all === 'every branch' ? true : false;
 }, test.limit.quick);
 test.run('its branches are the tree\'s, one that did not answer left out', 0.2, function () {
   if (!vl || !fl) return false;
@@ -175,12 +174,12 @@ test.run('its branches are the tree\'s, one that did not answer left out', 0.2, 
 }, test.limit.quick);
 test.run('with nothing chosen, the verb half is hidden and branch, verb and value are empty', 0.2, function () {
   if (!vl || !fl) return false;
-  return verbBox.hidden === true && fam.family === '' && fam.verb === '' && fam.value === '' ? true : false;
+  return verbBox.hidden === true && fam.branch === '' && fam.verb === '' && fam.value === '' ? true : false;
 }, test.limit.quick);
 test.run('a branch pick sets branch to it and value to the branch alone, with one change', 0.2, function () {
   if (!vl || !fl) return false;
   fl.opts.pick({ key: 'fs', name: 'fs' }, 'fs');
-  return fam.family === 'fs' && fam.verb === '' && fam.value === 'fs' && seen[seen.length - 1] === 'fs' ? true : false;
+  return fam.branch === 'fs' && fam.verb === '' && fam.value === 'fs' && seen[seen.length - 1] === 'fs' ? true : false;
 }, test.limit.quick);
 test.run('after a branch pick the verb half shows its verbs, DEBUG among them', 0.2, function () {
   if (!vl || !fl) return false;
@@ -201,21 +200,21 @@ test.run('All Verbs picks the empty verb, and value is the branch again', 0.2, f
 test.run('another branch clears the verb and lists its own verbs', 0.2, function () {
   if (!vl || !fl) return false;
   fl.opts.pick({ key: 'jobs', name: 'jobs' }, 'jobs');
-  return fam.family === 'jobs' && fam.verb === '' && short(names(vl)) === short(['list']) ? true : false;
+  return fam.branch === 'jobs' && fam.verb === '' && short(names(vl)) === short(['list']) ? true : false;
 }, test.limit.quick);
 // introSpector's deferral, the box: "the only exception is introspector, deferred for network-scope design reasons."
 test.run('load lists another party\'s tree, clears the choice and hides the verb half', 0.2, async function () {
   if (!vl || !fl) return false;
   await fam.load(function () { return Promise.resolve(OTHER); }); await settle();
-  // The family list is made again for the party's source (its rows, not the node's branch); the newest one is the one drawn.
+  // The branch list is made again for the party's source (its rows, not the node's branch); the newest one is the one drawn.
   const flNow = w.lists.filter(function (l) { return l !== vl; }).pop();
-  return fam.family === '' && fam.value === '' && verbBox.hidden === true && short(names(flNow)) === short(['relay']) ? true : false;
+  return fam.branch === '' && fam.value === '' && verbBox.hidden === true && short(names(flNow)) === short(['relay']) ? true : false;
 }, test.limit.quick);
 
 // AND A PANE (box v123: "every search supports both pane and dropdown; a selector with only one is red (today testicle.js,
 // pane only, and api.js, dropdown only)").
 let pane, paneList, paneSeen;
-test.run("given face pane, it draws the family list alone, as a pane filling its box, and no verb half", 0.2, async function () {
+test.run("given face pane, it draws the branch list alone, as a pane filling its box, and no verb half", 0.2, async function () {
   if (!made || typeof made.create !== 'function') return false;
   const n = w.lists.length;
   const host = node('div');
@@ -227,10 +226,10 @@ test.run("given face pane, it draws the family list alone, as a pane filling its
   paneList = mine[0] || null;
   return host.kids[0] === pane && mine.length === 1 && paneList.opts.face === 'pane' && / fill( |$)/.test(pane.className) && pane.style.overflow === 'hidden' ? true : false;
 }, test.limit.quick);
-test.run("in the pane, a family pressed is its family and its value, with one change", 0.2, function () {
+test.run("in the pane, a branch pressed is its branch and its value, with one change", 0.2, function () {
   if (!paneList) return false;
   paneList.opts.pick({ key: 'fs', name: 'fs' }, 'fs');
-  return pane.family === 'fs' && pane.value === 'fs' && paneSeen.length === 1 && paneSeen[0] === 'fs' ? true : false;
+  return pane.branch === 'fs' && pane.value === 'fs' && paneSeen.length === 1 && paneSeen[0] === 'fs' ? true : false;
 }, test.limit.quick);
 test.run("the pane, destroyed, leaves its box", 0.2, function () {
   if (!pane) return false;

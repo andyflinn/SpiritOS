@@ -5,12 +5,12 @@
 // file runs in node on a window of its own: probabilitySearch is a stub that keeps every list it was asked to make; the
 // tree index is the real one (spirit/fuckingGarbage/apiTreeIndex.js).
 
+const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 // What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/element/search/api/verb/script.js';
@@ -89,7 +89,6 @@ test.run('it adds apiVerbSelector with a create to window.spirit.element.search.
   // The page's one data set, its node known (goal/G41.28, Q10), as spirit.startPage leaves it before any element runs.
   win.spirit.requireScript('spirit/client/script.js');
   win.spirit.nodeFacts = { key: 'KEY+VERB/SELECTOR==' };
-  win.spirit.client.homeNode(win.spirit.nodeFacts.key);
   made = await pageRequire(SUBJECT);
   await settle();
   // goal/G43.32, G49.23: it stands at its path on the spirit object, spirit.element.search.api.verb, and is its require's answer.
@@ -132,7 +131,7 @@ test.run('show, given the tree and a server, lists that server\'s verbs, DEBUG a
   if (!l) return false;
   // goal/G49.25: DEBUG is offered as any verb (Andy: "the only thing i'd hard-code protect from is ownership change, and the node
   // has no verbs for that", "they go now"; spirit/fuckingGarbage/apiTreeIndex.js offers every verb).
-  // what the family list does when that party answers its tree: keep it under the party's node
+  // what the branch list does when that party answers its tree: keep it under the party's node
   win.spirit.client.keepTree(TREE, win.spirit.fuckingGarbage.apiTreeIndex, PARTY);
   verbs.show(TREE, 'fs');
   return verbs.hidden === false && short(rows()) === short(['DEBUG', 'loadFile', 'search']) ? true : false;
@@ -154,7 +153,7 @@ test.run('show with no server hides it and clears the choice', 0.2, function () 
   return verbs.hidden === true && verbs.value === '' && rows().length === 0 ? true : false;
 }, test.limit.quick);
 
-// this node's own verbs are the node family's cache (goal/G41.28; Andy, Q7: "the family, verb and app-server selectors
+// this node's own verbs are the node branch's cache (goal/G41.28; Andy, Q7: "the branch, verb and app-server selectors
 // draw from it")
 test.run('it requires spirit/script.js and no data.js, and its list is a view of the spirit branch\'s verbs, no rows of its own', 0.2, async function () {
   if (!made || typeof made.create !== 'function') return false;
@@ -172,7 +171,7 @@ test.run('show, given the tree and a server, narrows the kept verbs to that bran
   N.keepTree(TREE, win.spirit.fuckingGarbage.apiTreeIndex);
   mine.show(TREE, 'fs');
   const kept = win.spirit.client.getPath(N.verbsBranch) || {};
-  const fam = (m.opts.filters || []).filter(function (x) { return x.name === 'family'; })[0];
+  const fam = (m.opts.filters || []).filter(function (x) { return x.name === 'branch'; })[0];
   const shown = Object.keys(kept).filter(function (k) { return fam && fam.test(kept[k]); }).map(function (k) { return kept[k].name; }).sort();
   return !!fam && short(shown) === short(['DEBUG', 'loadFile', 'search']) && mine.hidden === false ? true : false;
 }, test.limit.quick);

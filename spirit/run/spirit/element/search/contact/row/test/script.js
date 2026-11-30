@@ -3,12 +3,13 @@
 // spirit/run/spirit/element/search/contact/row/test/script.js
 // The tests of spirit/element/search/contact/row/script.js, and of no other module: one contact as a row element (spec:
 // ./script.md). The browser file runs in node on a window of its own, over the shared row.js and the
-// faceless layer it reads, with the contact family's data.js (goal/G41.28) loaded as a page's
+// faceless layer it reads, with the contact branch's data.js (goal/G41.28) loaded as a page's
 // spirit.requireScript('spirit/contact/script.js') brings it, the page's node known as spirit.startPage makes it known (spirit.nodeFacts.key, then
 // data.homeNode); the node behind spirit.readyPromise is a recorder. After it, the parts once files of their own: noHeld (the
 // row offers no heldActions, its code read) and relayOnFace (a relay's row opens the relay on a real face, in a real
 // Chrome). The one test file of contact/row.js.
 
+const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -17,7 +18,6 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, scratchFaceRelay, chromePage, findChrome, sleep, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
@@ -79,7 +79,6 @@ test.run('the contact row runs on a window of its own, with the data set and the
   // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks node.card, keeps the key and hands it to the data set.
   const NODE_KEY = 'nOdE+key/one==';
   window.spirit.nodeFacts = { key: NODE_KEY };
-  window.spirit.client.homeNode(NODE_KEY);
   load(path.join(JS, 'row', 'script.js'));
   load(path.join(JS, 'search', 'contact', 'row', 'script.js'));
   // goal/G49.23: the contact client files into the data set once requireScript('spirit/client/script.js') has handed it back,
@@ -91,9 +90,9 @@ test.run('the contact row runs on a window of its own, with the data set and the
   CD = BRANCHES.contact.client;
   // What the row asked as it loaded; the runner's own asks after this test are not the row's.
   loaded = required.slice();
-  // The direct writes below are the contact family's own view of the home node, as its manager files them.
-  // goal/G49.23: the contact family is named by its branch's path, spirit.contact.
-  V = D.viewAt(null, 'spirit.contact');
+  // The direct writes below are the contact branch's own view of the home node, as its manager files them.
+  // goal/G49.23: the contact branch is named by its branch's path, spirit.contact.
+  V = D.viewAt('spirit.contact');
   return true;
 }, test.limit.quick);
 
@@ -284,7 +283,7 @@ test.run('a row not in the book and a relay expand to nothing, asking nothing', 
 // ── WHAT THE STREAM MEANS FOR CONTACTS, IN THE TYPE'S OWN ELEMENT (goal/G41.16; Andy: "get rid of thos FUCKING data.js
 // scripts, DIDN't WE INSIST on the PROPER way to do this shit?"). The contacts' translation, spirit/element/search/contact/data.js
 // until then, was the row element's (G30.18: "rowElements carry the listeners and painters a subject needs for real-time
-// updates"), and is since goal/G41.28 the contact family's cache manager's (spirit/contact/client/script.js), which only its api.js
+// updates"), and is since goal/G41.28 the contact branch's cache manager's (spirit/contact/client/script.js), which only its api.js
 // requires: the row element requires no data script.
 // the type's own element takes the contacts' stream: no data script
 test.run('as it loads, the contact row element requires no data script', 0.2, function () {
@@ -325,10 +324,10 @@ test.run('the item\'s label is merged into its row, by key', 0.2, function () {
 }, test.limit.quick);
 test.run('a peer-search update with no item seats nothing', 0.2, function () {
   if (!CD) return false;
-  const seated = JSON.stringify(D.branchAt(CD.branch));
+  const seated = JSON.stringify(D.getPath(CD.branch));
   D.takeJob({ id: 'spirit.contact', data: { q: 'be' } });
   // The branch read is the one the rows are in (KE just seated there), so an equal answer judges something.
-  return 'KE' in D.branchAt(CD.branch) && JSON.stringify(D.branchAt(CD.branch)) === seated ? true : false;
+  return 'KE' in D.getPath(CD.branch) && JSON.stringify(D.getPath(CD.branch)) === seated ? true : false;
 }, test.limit.quick);
 test.run('a label that is not JSON seats nothing', 0.2, function () {
   if (!CD) return false;
@@ -351,9 +350,9 @@ test.run('a rename of a key never seen makes its row, the caption as text', 0.2,
 // other jobs are not contacts' business
 test.run('a job of another type changes no contact', 0.2, function () {
   if (!CD) return false;
-  const beforeC = JSON.stringify(D.branchAt(CD.branch));
+  const beforeC = JSON.stringify(D.getPath(CD.branch));
   D.takeJob({ id: 'spirit.fs', data: { presence: { KZ: { present: true } }, item: { key: 'KZ', label: '{"name":"z"}' } } });
-  return 'KE' in D.branchAt(CD.branch) && JSON.stringify(D.branchAt(CD.branch)) === beforeC ? true : false;
+  return 'KE' in D.getPath(CD.branch) && JSON.stringify(D.getPath(CD.branch)) === beforeC ? true : false;
 }, test.limit.quick);
 
 // ── THE PARTS ONCE FILES OF THEIR OWN (row-noHeld.js, row-relayOnFace.js): one test file per script

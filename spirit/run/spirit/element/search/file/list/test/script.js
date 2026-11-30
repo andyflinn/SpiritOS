@@ -4,10 +4,11 @@
 // The tests of spirit/element/search/file/list/script.js, and of no other module (spec: ./script.md; goal/G30.20, goal/G41.16).
 // The browser file runs in node on a BARE window (rule/26): nothing is on the page until the list requires it. Then the
 // search element is a recorder in its place, so this tests the list and not the search under it; the row element and
-// the file viewer are stand-ins; the page's data set is real, and so is the fs family's data.js (goal/G41.28),
-// loaded with the fs family's api.js, as a page's spirit.requireScript('spirit/fs/script.js') loads it, the page's node known as spirit.startPage makes it known
-// (spirit.nodeFacts.key, then data.homeNode). The node's fs family is the spirit object's.
+// the file viewer are stand-ins; the page's data set is real, and so is the fs branch's data.js (goal/G41.28),
+// loaded with the fs branch's api.js, as a page's spirit.requireScript('spirit/fs/script.js') loads it, the page's node known as spirit.startPage makes it known
+// (spirit.nodeFacts.key). The node's fs branch is the spirit object's.
 
+const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -15,7 +16,6 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'file', 'list', 'script.js');
 
@@ -40,7 +40,7 @@ test.run('the file list runs on a bare window, with the page\'s data set real', 
   required = [];
   lists = [];
   asked = [];
-  const fsFamily = { search: function (a) { asked.push(a); return Promise.resolve({ items: [{ key: 'docs/a.md', label: JSON.stringify({ path: 'docs/a.md', score: 0.9, line: 3 }) }, { key: 'docs/', label: JSON.stringify({ path: 'docs/', score: 0.2 }) }], more: false }); } };
+  const fsBranch = { search: function (a) { asked.push(a); return Promise.resolve({ items: [{ key: 'docs/a.md', label: JSON.stringify({ path: 'docs/a.md', score: 0.9, line: 3 }) }, { key: 'docs/', label: JSON.stringify({ path: 'docs/', score: 0.2 }) }], more: false }); } };
   // ITS PARTS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ... never
   // by writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a function... or
   // fail/throw"): the search element keeping each list, the file row, and fstat; any other part answers an empty object.
@@ -65,17 +65,16 @@ test.run('the file list runs on a bare window, with the page\'s data set real', 
   // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks node.card, keeps the key and hands it to the data set.
   const NODE_KEY = 'nOdE+key/one==';
   global.window.spirit.nodeFacts = { key: NODE_KEY };
-  D.homeNode(NODE_KEY);
-  // The fs family's api.js requires its companion data.js, as the real one does: the real file run once, attaching
+  // The fs branch's api.js requires its companion data.js, as the real one does: the real file run once, attaching
   // itself to the data set. It answers the fs branch by that path (goal/G49.6: never by a name), carrying what the client put out as
   // its client (goal/G49.23, box v22 Part 1), which the element reads.
   let ran = false;
-  global.window.spirit.requireScript = function (p) { required.push(String(p)); if (p === 'spirit/fs/script.js' && !ran) { ran = true; fsFamily.client = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'fs', 'client', 'script.js')); } if (p === 'spirit/fs/script.js') return Promise.resolve(fsFamily); if (!STANDS[p]) return Promise.resolve({}); if (!(p in made)) made[p] = STANDS[p](); return Promise.resolve(made[p]); };
+  global.window.spirit.requireScript = function (p) { required.push(String(p)); if (p === 'spirit/fs/script.js' && !ran) { ran = true; fsBranch.client = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'fs', 'client', 'script.js')); } if (p === 'spirit/fs/script.js') return Promise.resolve(fsBranch); if (!STANDS[p]) return Promise.resolve({}); if (!(p in made)) made[p] = STANDS[p](); return Promise.resolve(made[p]); };
   PAGE_LOAD.runAsPage(FILE);
   await settle();
   E = global.window.spirit.element || {};
   // goal/G49.23: the file tree read from the fs branch's client, never from the store by a short name.
-  F = fsFamily.client;
+  F = fsBranch.client;
   // What was asked as it loaded, kept apart from what this process asks later (the runner's own reports go through the
   // same window.spirit.requireScript).
   loaded = required.slice();
@@ -87,7 +86,7 @@ test.run('it requires its row element, the search element and the file viewer', 
   if (!required) return false;
   return ['spirit/element/search/file/row/script.js', 'spirit/element/search/script.js', 'spirit/element/fstat/script.js'].every(function (p) { return required.indexOf(p) !== -1; }) ? true : false;
 }, test.limit.quick);
-// goal/G41.16, Andy: "get rid of thos FUCKING data.js scripts": what the stream means for the file tree is the fs family's
+// goal/G41.16, Andy: "get rid of thos FUCKING data.js scripts": what the stream means for the file tree is the fs branch's
 // data.js's (goal/G41.28), which only the fs api.js requires (goal/G47.1).
 test.run('as it loads, it requires no data script, as only an api.js requires its data.js', 0.2, function () {
   if (!loaded) return false;

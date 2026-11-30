@@ -3,10 +3,11 @@
 // spirit/run/spirit/element/search/file/row/test/script.js
 // The tests of spirit/element/search/file/row/script.js, and of no other module (spec: ./script.md; goal/G30.18, goal/G41.16).
 // The browser file runs in node on a BARE window (rule/26): nothing is on the page until the row requires it. The shared
-// row element and the page's data set are real, and so is the fs family's data.js (goal/G41.28), brought by the fs
-// family's api.js the row requires, the page's node known as spirit.startPage makes it known (spirit.nodeFacts.key, then
-// data.homeNode); the node's fs family is the spirit object's, each call recorded.
+// row element and the page's data set are real, and so is the fs branch's data.js (goal/G41.28), brought by the fs
+// branch's api.js the row requires, the page's node known as spirit.startPage makes it known (spirit.nodeFacts.key, then
+// its own client's store); the node's fs branch is the spirit object's, each call recorded.
 
+const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -14,7 +15,6 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'file', 'row', 'script.js');
 
@@ -32,7 +32,7 @@ test.run('the row runs on a bare window, with the page\'s real data set', 0.2, a
   if (!fs.existsSync(FILE)) return false;
   asked = [];
   required = [];
-  const fsFamily = {
+  const fsBranch = {
     delete: function (a) { asked.push({ verb: 'fs.delete', args: a }); return Promise.resolve({ ok: true }); },
     stat: function (a) { asked.push({ verb: 'fs.stat', args: a }); return Promise.resolve({ size: 9 }); },
     annotations: function (a) { asked.push({ verb: 'fs.annotations', args: a }); return Promise.resolve({ note: 'n' }); },
@@ -66,7 +66,6 @@ test.run('the row runs on a bare window, with the page\'s real data set', 0.2, a
   // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks node.card, keeps the key and hands it to the data set.
   const NODE_KEY = 'nOdE+key/one==';
   global.window.spirit.nodeFacts = { key: NODE_KEY };
-  D.homeNode(NODE_KEY);
   // A branch's api.js brings its companion data.js, as the real api.js does (goal/G47.1: "every api.js requires it's
   // companion data.js"): the stand-in runs that data.js once, attaching itself to the data set. A data.js asked for
   // directly is only recorded.
@@ -77,14 +76,14 @@ test.run('the row runs on a bare window, with the page\'s real data set', 0.2, a
     const neu = (/^(spirit\/(?:app\/)?[^/]+)\/script\.js$/.exec(p) || [])[1];
     const f = old ? path.join(RUN, old, 'data.js') : neu ? path.join(RUN, neu, 'client', 'script.js') : '';
     // goal/G49.23, box v22 Part 1: what the fs client puts out is the fs branch's client, on the branch its require answers.
-    if (f && !ran[f] && fs.existsSync(f)) { ran[f] = true; const out = PAGE_LOAD.runAsPage(f); if (/\/fs\/client\//.test(f)) fsFamily.client = out; }
+    if (f && !ran[f] && fs.existsSync(f)) { ran[f] = true; const out = PAGE_LOAD.runAsPage(f); if (/\/fs\/client\//.test(f)) fsBranch.client = out; }
   };
-  global.window.spirit.requireScript = function (p) { required.push(String(p)); dataScript(String(p)); if (p === 'spirit/fs/script.js') return Promise.resolve(fsFamily); if (!STANDS[p]) return Promise.resolve({}); if (!(p in made)) made[p] = STANDS[p](); return Promise.resolve(made[p]); };
+  global.window.spirit.requireScript = function (p) { required.push(String(p)); dataScript(String(p)); if (p === 'spirit/fs/script.js') return Promise.resolve(fsBranch); if (!STANDS[p]) return Promise.resolve({}); if (!(p in made)) made[p] = STANDS[p](); return Promise.resolve(made[p]); };
   PAGE_LOAD.runAsPage(FILE);
   await settle();
   E = global.window.spirit.element || {};
   // goal/G49.23: the file tree read from the fs branch's client, never from the store by a short name.
-  F = fsFamily.client;
+  F = fsBranch.client;
   // What the file required as it ran, kept apart from what the runner asks of the page later.
   loaded = required.slice();
   return true;
@@ -107,7 +106,7 @@ test.run('it registers its create on the spirit object at its own path, spirit.e
 // what the fs-watcher's stream means for data.files, in the type's own element (goal/G41.16)
 // Andy: "get rid of thos FUCKING data.js scripts, DIDN't WE INSIST on the PROPER way to do this shit?": the file tree's
 // translation, spirit/element/search/file/data.js until G41.16, was this element's (G30.18), and is since goal/G41.28 the
-// fs family's data.js's, which the fs api.js it requires brings.
+// fs branch's data.js's, which the fs api.js it requires brings.
 test.run('before the tree is whole, data.files is not ready', 0.2, function () {
   if (noRow()) return false;
   return F.ready() !== true ? true : false;
@@ -275,8 +274,8 @@ test.run('a scratch node comes up with its DEBUG on, and Chrome opens the words 
   await page.send('Page.navigate', { url: node.base + '/DEBUG/spirit/element/search/file/row/test/row-words.html' });
   await H.until(function () { return page.evaluate('typeof window.ready === "function" && !!window.spirit').then(Boolean); }, H.WAIT);
   await page.evaluate('window.ready()');
-  // The families these rows are coloured by are on the page the normal way: spirit.app and spirit.contact, each by
-  // requiring its api.js (which brings its data.js). This page requires nothing else, and a family no file required is
+  // The branches these rows are coloured by are on the page the normal way: spirit.app and spirit.contact, each by
+  // requiring its api.js (which brings its data.js). This page requires nothing else, and a branch no file required is
   // not on the spirit object.
   await page.evaluate('Promise.all([window.spirit.requireScript("spirit/app/script.js"), window.spirit.requireScript("spirit/contact/script.js")]).then(function () { return true; }, function () { return false; })');
   row = async function (p, kind) { try { return JSON.parse(await page.evaluate('window.row(' + JSON.stringify(p) + ', ' + JSON.stringify(kind || 'folder') + ')')); } catch (e) { return {}; } };

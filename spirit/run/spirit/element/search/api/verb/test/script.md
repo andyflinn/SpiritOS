@@ -1,8 +1,8 @@
 # spirit/element/search/api/verb/script.js
 
-The verb dropdown (goal/G41.5; Andy: "the Dropdowns for family and verb MUST be new or updated shell elements for those
-data types. including test folders."): one shell element, the verbs of one family of an api tree. Since goal/G41.14
-it is the verb half of the family selector, `spirit/element/search/api/script.js`.
+The verb dropdown (goal/G41.5; Andy: "the Dropdowns for branch and verb MUST be new or updated shell elements for those
+data types. including test folders."): one shell element, the verbs of one branch of an api tree. Since goal/G41.14
+it is the verb half of the branch selector, `spirit/element/search/api/script.js`.
 
 ## Requirements
 
@@ -14,14 +14,14 @@ it is the verb half of the family selector, `spirit/element/search/api/script.js
 - Its root carries `value`, the chosen verb. Its first option, at the top, reads `All Verbs`: a valid choice whose value is the
   empty string, every verb (Andy, goal/G41.14: *"the apiVerbSelector element MUST offer a (valid) \"All Verbs\" option at the
   top, which results in an empty string as \"value\""*).
-- `root.show(tree, server)` lists that family's verbs, `apiTreeIndex.verbs(tree, server)`, DEBUG among them
+- `root.show(tree, server)` lists that branch's verbs, `apiTreeIndex.verbs(tree, server)`, DEBUG among them
   (goal/G49.25; Andy: *"the only thing i'd hard-code protect from is ownership change"*, *"they go now"*)
   (DEPENDENCIES is gone, goal/G41.24), and shows the root; with no server it hides, lists nothing, and clears the choice.
 - A pick sets `value` and fires a bubbling `change`.
 
-- **This node's own verbs are the node family's cache** (goal/G41.28; Andy, Q7: *"the family, verb and app-server
+- **This node's own verbs are the node branch's cache** (goal/G41.28; Andy, Q7: *"the branch, verb and app-server
   selectors draw from it"*): it requires the node branch's interface `spirit/node/api.js`, which brings its data.js, and no data.js itself; its list is a view of `spirit.required.spirit.data.node.data.verbsBranch`,
-  no rows of its own, and `show(tree, server)` narrows it to that family's verbs, DEBUG among them.
+  no rows of its own, and `show(tree, server)` narrows it to that branch's verbs, DEBUG among them.
 - **Another party's tree** (`own: false`) is listed from that tree: introSpector's deferral (the box: *"the only
   exception is introspector, deferred for network-scope design reasons."*).
 

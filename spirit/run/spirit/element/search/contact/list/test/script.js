@@ -5,9 +5,10 @@
 // create hands the search element, a row's button and a pressed row (spec: ./script.md).
 // The browser file runs in node on a window of its own; probabilitySearch is a recorder in its place, so this tests the
 // list and not the search under it; the rows are the real contact row element (search/contact/row.js), over the real data set
-// and the contact family's data.js (goal/G41.28), loaded by its api.js as a page's spirit.requireScript('spirit/contact/script.js') loads it,
-// the page's node known as spirit.startPage makes it known (spirit.nodeFacts.key, then data.homeNode).
+// and the contact branch's data.js (goal/G41.28), loaded by its api.js as a page's spirit.requireScript('spirit/contact/script.js') loads it,
+// the page's node known as spirit.startPage makes it known (spirit.nodeFacts.key).
 
+const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -15,7 +16,6 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 
 const JS = path.join(__dirname, '..', '..', '..', '..');
@@ -37,6 +37,8 @@ let L = null, F = null, dataSubscribed = 0, pane = null, o = null, CD = null, el
 test.run('the contacts list runs on a window of its own, with its row element and the data set real', 0.2, function () {
   global.window = { spirit: {} };
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit);
+  // A branch path into its folder, as the real spirit object turns it (spirit.slashedPath), for the tables the list asks.
+  window.spirit.slashedPath = LOADER.slashedPath;
   global.spirit = window.spirit;
   window.spirit.readyPromise = Promise.resolve({
     // goal/G49.22: the contact branch in the new shape, spirit.contact.<verb>.
@@ -93,20 +95,19 @@ test.run('the contacts list runs on a window of its own, with its row element an
       // goal/G49.23, box v22 Part 1: the branch carries what its client put out, its reads, as the loader's branch does.
       return Promise.resolve(window.spirit.readyPromise).then(function (f) { const b = ns.at.reduce(function (o, k) { return o == null ? undefined : o[k]; }, f); if (!b) throw new Error('not-found ' + p); if (!b.client) b.client = ran[ns.client]; return b; });
     }
-    const m = /^spirit\/(.+)\/api\.js$/.exec(String(p));
-    const companion = m ? 'spirit/' + m[1] + '/data.js' : '';
-    if (companion && !ran[companion] && fs.existsSync(path.join(JS, '..', '..', companion))) { ran[companion] = true; load(path.join(JS, '..', '..', companion)); }
-    // A branch by its api.js path (goal/G49.6: never by a name): the stand-in node's branch of that name, refused when it has
-    // none.
-    const b = /^spirit\/(?:app\/)?([^/]+)\/api\.js$/.exec(String(p));
-    if (b) return Promise.resolve(window.spirit.readyPromise).then(function (f) { if (!f || !f[b[1]]) throw new Error('not-found ' + p); return f[b[1]]; });
+    // A branch by its interface's path, spirit/<name>/script.js or spirit/app/<name>/script.js (goal/G49.6: never by a name; the old
+    // api.js went with goal/G49.38): the stand-in node's branch of that name, refused when it has none.
+    const b = /^spirit\/(?:app\/)?([^/]+)\/script\.js$/.exec(String(p));
     // ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers";
     // Andy: "spirit.requireScript must allways return either an object or a function... or fail/throw"): a script answers what
     // stands at its place, a stand-in above or a real file loaded, and a path with nothing there is refused.
     const keys = String(p).replace(/\.js$/, '').split('/');
     if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop();
     const at = keys.slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, window.spirit); // goal/G49.23: on the spirit object itself
-    return at && (typeof at === 'object' || typeof at === 'function') ? Promise.resolve(at) : Promise.reject(new Error('no stand-in for ' + p));
+    const placed = at && (typeof at === 'object' || typeof at === 'function') ? at : null;
+    // A branch the stand-in node serves answers as that branch (its verbs recorded); else what stands at the place; else refused.
+    if (b) return Promise.resolve(window.spirit.readyPromise).then(function (f) { if (f && f[b[1]]) return f[b[1]]; if (placed) return placed; throw new Error('not-found ' + p); });
+    return placed ? Promise.resolve(placed) : Promise.reject(new Error('no stand-in for ' + p));
   };
   // The page's stream, a recorder: who subscribes to it (goal/G41.28: no client but spirit.client takes it itself).
   window.spirit.eventStream = { subscribe: function (h) { subscribers.push(h); return function () {}; } };
@@ -114,7 +115,6 @@ test.run('the contacts list runs on a window of its own, with its row element an
   // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks node.card, keeps the key and hands it to the data set.
   const NODE_KEY = 'nOdE+key/one==';
   window.spirit.nodeFacts = { key: NODE_KEY };
-  window.spirit.client.homeNode(NODE_KEY);
   load(path.join(JS, 'row', 'script.js'));
   load(path.join(JS, 'search', 'contact', 'row', 'script.js'));
   dataSubscribed = subscribers.length;
@@ -147,7 +147,7 @@ test.run('one filter of choices holds the kinds, so only one is active at a time
   kindF = withChoices.length === 1 ? F[withChoices[0]] : null;
   return !!kindF ? true : false;
 }, test.limit.quick);
-// Its title names the kinds in words: the family icon holds an invisible joiner, which the description rule refuses in a
+// Its title names the kinds in words: the branch icon holds an invisible joiner, which the description rule refuses in a
 // test title (goal/G47.4, spirit/fieldRules/script.js).
 test.run('its choices are People, Puppets, Relays and Blocked, in that order', 0.2, function () {
   const c = choicesOf();
@@ -334,7 +334,7 @@ test.run('a table names its branch and verb, has no contact filters, nothing to 
   window.spirit.readyPromise = Promise.resolve({ agent: { job: function (b) { tableAsked.push(b); return Promise.resolve({ items: [{ key: 'row1', label: JSON.stringify({ id: 'KJ', title: 'Night job' }) }] }); } },
     spirit: { contact: { search: function (b) { tableAsked.push({ contact: b }); return Promise.resolve({ items: [] }); } } } });
   global.spirit = window.spirit;
-  L.create({ isConnected: true, addEventListener: function () {} }, { table: 'loopback://api/agent/job', key: 'id', label: 'title', face: 'dropdown' });
+  L.create({ isConnected: true, addEventListener: function () {} }, { table: 'loopback://api/spirit.app.agent/job', key: 'id', label: 'title', face: 'dropdown' });
   to = made.opts;
   return typeof to.search === 'function' && to.filters.length === 0 && to.details === undefined && to.columns.map(function (c) { return c.field; }).join(',') === 'label'
     ? true : false;
@@ -363,7 +363,7 @@ test.run('naming the contacts\' own table is the same as naming none', 0.2, func
   return res;
 }, test.limit.quick);
 
-// the one table is the contact family's cache, and the list takes no stream itself (goal/G41.28)
+// the one table is the contact branch's cache, and the list takes no stream itself (goal/G41.28)
 // Andy, the box: "anything not using the new spiritData.js and it's buddies clientCacheManager.js must do so in this
 // item. no exceptions."
 test.run('loaded and created, the list subscribes to no stream of its own', 0.2, function () {

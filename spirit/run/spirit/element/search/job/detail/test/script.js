@@ -32,12 +32,12 @@ function plantCgi(run, name, work) {
     'module.exports = { verbs: { run: {} } };', ''].join('\n'));
   fs.writeFileSync(path.join(dir, 'client', 'script.js'), [
     "'use strict';",
-    '(function family(given, out) {',
+    '(function branch(given, out) {',
     '  var OUT = out || {};',
     "  if (!out && typeof module !== 'undefined' && module) module.exports = OUT;",
     "  var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;",
-    "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }",
-    "  D.handOut(OUT, D.makeFamily('spirit.app." + name + "', function () { return {}; }));",
+    "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) branch(got, OUT); }); return; }",
+    "  D.makeStore(OUT, 'spirit.app." + name + "', function () { return {}; });",
     '}());', ''].join('\n'));
   fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), [
     "'use strict';",

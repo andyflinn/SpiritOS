@@ -3,20 +3,20 @@
 `spirit/run/spirit/element/search/file/row/script.js` is one file or folder as a row element (goal/G30.18). From goal/G41.16
 to goal/G41.28 it was also what the fs-watcher's stream means for the page's mirror of the node's tree. Its test is `./script.js`.
 
-Since goal/G41.28 the tree is the fs family's cache: its translator and its branch are
+Since goal/G41.28 the tree is the fs branch's cache: its translator and its branch are
 `spirit/run/spirit/fs/client/script.js`'s, filed in `spirit.required.spirit.data` under the serving node
-(`<node>/fs/files/<path>`), and read through `spirit.required.spirit.data.fs.data`. The element requires the fs family's interface
+(`<node>/fs/files/<path>`), and read through `spirit.required.spirit.data.fs.data`. The element requires the fs branch's interface
 (`spirit.requireScript('spirit/fs/script.js')`), which brings that data.js (goal/G47.1: *"every api.js requires it's companion
 data.js"*); the test brings it as a page does, the page's node known (`spirit.nodeFacts.key`, `data.homeNode`).
 
 Andy, goal/G41.16: *"get rid of thos FUCKING data.js scripts, DIDN't WE INSIST on the PROPER way to do this shit?"*: the
 file tree's translation, `spirit/element/search/file/data.js` until G41.16, was this element's (G30.18: rowElements carry the listeners
-a subject needs), and is since goal/G41.28 the fs family's data.js's, which the fs api.js it requires brings.
+a subject needs), and is since goal/G41.28 the fs branch's data.js's, which the fs api.js it requires brings.
 
 ## Requirements
 
 - It loads what it uses itself (rule/26): `spirit/element/row/script.js`, `spirit/element/icon/script.js`, `spirit/word/script.js`,
-  `spirit/element/fstat/script.js` and the fs family's interface, `spirit/fs/script.js`; no data script, since only an api.js
+  `spirit/element/fstat/script.js` and the fs branch's interface, `spirit/fs/script.js`; no data script, since only an api.js
   requires its data.js.
 - It registers `spirit.required.search.file.row.create(row)`.
 - **What the stream means for the file tree** (`spirit.required.spirit.data.fs.data`) (fs-watcher jobs, `data.command { op, path, size, modified, core }`):
@@ -45,8 +45,8 @@ a subject needs), and is since goal/G41.28 the fs family's data.js's, which the 
 
 goal/G43.18, Andy: *"file app: please change the green colored paths/files in light blue instead."*, then *"ALL, ONLY REPLACE RED WITH LIGHT PURPLE, KEEP THE BLUE!!!!!!!!!!!!!!!!"*: G43.4's green is light blue, its red light purple, and no red is left.
 
-`./row-words.html` shows real rows on a scratch node. The families the rows are coloured by, `spirit.app` and
-`spirit.contact`, are bound first, each by requiring its `api.js`; a family is bound lazily, so one no file asked for is
+`./row-words.html` shows real rows on a scratch node. The branches the rows are coloured by, `spirit.app` and
+`spirit.contact`, are bound first, each by requiring its `api.js`; a branch is bound lazily, so one no file asked for is
 not on the spirit object. Each path element is its own element, so its colour is its own:
 
 - `spirit` is light blue. `spirit/app`, `spirit/element` and `spirit/contact` are light blue, as a folder row and in the path of a file inside.
