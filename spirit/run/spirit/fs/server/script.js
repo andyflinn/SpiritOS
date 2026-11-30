@@ -29,7 +29,6 @@ require('../../script.js');
 const fs = require('fs');
 const path = require('path');
 const fileSystem = spirit.requireScript('spirit/fs/fileSystem/script.js');
-const FLAG_API = spirit.requireScript('spirit/fs/filter/api/script.js').api;
 // A branch's and an app's mark are the spirit object's two functions (goal/G49.27; Andy: "all exeptions are kept to one sincle script").
 const FLAG_BRANCH = spirit.isBranchPath;
 const FLAG_APP = spirit.isAppPath;
@@ -59,25 +58,19 @@ const RELAY_BRANCH = 'spirit/relay';
 // weight."): an app whose manifest, its manifest.json or its old <name>.json, says node mount carries neither mark there. CGI-STYLE
 // SERVERS STAY (Andy: "when spirit.IS_RELAY cgi-style servers like spirit.app.icon will still be allowed."): an app that is run per
 // request and ends, node run, keeps its marks.
-// A NEW APP'S SERVER IS ITS FOLDER'S server/script.js (goal/G49.29, box v15: "no more \"node\" section"); an old app's, its
-// <name>.json's node.mount.
+// AN APP'S SERVER IS ITS FOLDER'S server/script.js (goal/G49.29, box v15: "no more \"node\" section"); the old format is read no more
+// (goal/G49.38).
 function appServer(dir, read) {
-  const name = dir.slice(dir.lastIndexOf('/') + 1);
-  const old = read(dir + '/' + name + '.json');
-  if (old == null) return read(dir + '/manifest.json') != null && read(dir + '/server/script.js') != null;
-  let m = null;
-  try { m = JSON.parse(String(old)); } catch (e) { m = null; }
-  const node = m && m.node && typeof m.node === 'object' ? m.node : {};
-  return node.mount === true;
+  return read(dir + '/manifest.json') != null && read(dir + '/server/script.js') != null;
 }
 function folderFlags(dir, has, read) {
   const relayHidden = !spirit.IS_RELAY && dir === RELAY_BRANCH;
   const app = FLAG_APP(dir, has, read);
   const heavy = spirit.IS_RELAY && app && appServer(dir, read);
-  return { api: !relayHidden && FLAG_API(dir, has), branch: !relayHidden && !heavy && FLAG_BRANCH(dir, has), app: app && !heavy, live: FLAG_LIVE(dir, read) };
+  return { branch: !relayHidden && !heavy && FLAG_BRANCH(dir, has), app: app && !heavy, live: FLAG_LIVE(dir, read) };
 }
 function sameFlags(a, row) {
-  return a.api === (row.api === true) && a.branch === (row.branch === true) && a.app === (row.app === true) && a.live === (row.live === true);
+  return a.branch === (row.branch === true) && a.app === (row.app === true) && a.live === (row.live === true);
 }
 // ON A RELAY, BRANCH AND APP FOLDERS ONLY (goal/G49.25, box v10: "if spirit.IS_RELAY, the fs cache will cache branch and app folders
 // only."; "the existing logic is used to identify both old and new branches and apps"; Q6, "does the cache hold only spirit/<branch>/
@@ -90,7 +83,7 @@ function sameFlags(a, row) {
 // servers."): an app server's folder, and everything under it, is no row on a relay, though its parent spirit/app is a home.
 // serverAt(dir): whether that folder is an app server's.
 function isHome(p, held) {
-  return !!held && held.kind === 'folder' && ((/^spirit\/[^/]+$/.test(p) && (held.api === true || held.branch === true)) || held.app === true);
+  return !!held && held.kind === 'folder' && ((/^spirit\/[^/]+$/.test(p) && held.branch === true) || held.app === true);
 }
 function kept(p, held, homeAt, serverAt) {
   if (!spirit.IS_RELAY) return true;

@@ -39,7 +39,6 @@ function CommandOf(op, p, at, row) {
   if (row && row.size !== undefined) c.size = row.size;
   if (row && row.modified !== undefined) c.modified = row.modified;
   if (row && row.core === true) c.core = true;
-  if (row && row.api === true) c.api = true;
   if (row && row.branch === true) c.branch = true;
   if (row && row.app === true) c.app = true;
   if (row && row.live === true) c.live = true;

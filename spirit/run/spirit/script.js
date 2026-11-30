@@ -111,16 +111,13 @@
   function isBranchPath(dir, has) {
     return !!dir && branchParts(dir).every(function (q) { return has(q); });
   }
-  // AN APP, OF EITHER FORMAT, while apps move one by one (goal/G49.20, box v31; Andy: "the fs-cache needs to support both the old
-  // and the new, so that we can migrate one after the other"). A NEW-FORMAT APP (goal/G49.29, box v15): it holds
-  // <appFolder>/manifest.json, valid by spirit/type/object/manifest/script.js (icon, label, intrinsic, remote, nothing else), and
-  // no <name>/<name>.json; what kind of app it is, its folders say (the box): <appFolder>/element/script.js is its face ("the new
+  // AN APP (goal/G49.29, box v15): it holds <appFolder>/manifest.json, valid by spirit/type/object/manifest/script.js (icon, label,
+  // intrinsic, remote, nothing else); what kind of app it is, its folders say (the box): <appFolder>/element/script.js is its face ("the new
   // shell:mount:true"); a <appFolder>/server/script.js needs <appFolder>/client/script.js AND <appFolder>/script.js ("this is a
   // spirit.server.app"); a <appFolder>/cgi/script.js needs <appFolder>/script.js AND <appFolder>/client/script.js, and NO
   // <appFolder>/server/script.js (a cgi app, started once per call of its verbs; goal/G49.31, box v9: "we abandon the one-shot
-  // app type. it becomes a normal cgi type app", which supersedes G49.29's run/script.js). A folder that breaks one of those is no app. AN OLD APP (goal/G49.15,
-  // box v16: "app (<name>/<name>.json)"; Andy, box v31: "an old app is know as old app because it satifies the current checks for
-  // what-is-an app. after all apps are migrated, this won't matter."): a folder <name> holding <name>/<name>.json, unchecked.
+  // app type. it becomes a normal cgi type app", which supersedes G49.29's run/script.js). A folder that breaks one of those is no app. THE OLD
+  // FORMAT, <name>/<name>.json, IS NO APP (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support").
   // The manifest's type is read where the fs cache is written, in node.
   // A NEW-FORMAT APP'S PARTS, NAMED IN THIS ONE SCRIPT (goal/G49.29, box v15; Andy: "all exeptions are kept to one sincle script"):
   // { manifest, face, server, cgi, script, client }, each its run path under the app's folder; what isAppPath judges, and what a
@@ -131,11 +128,9 @@
   }
   function isAppPath(dir, has, read) {
     var d = String(dir || '');
-    var name = d.slice(d.lastIndexOf('/') + 1);
-    if (!name) return false;
-    var old = has(d + '/' + name + '.json');
+    if (!d.slice(d.lastIndexOf('/') + 1)) return false;
     var parts = appParts(d);
-    if (old || !read || !has(parts.manifest)) return old;
+    if (!read || !has(parts.manifest)) return false;
     try { requireOne('spirit/type/object/manifest/script.js').isValid(JSON.parse(String(read(parts.manifest)))); } catch (e) { return false; }
     var server = has(parts.server);
     var cgi = has(parts.cgi);
@@ -295,7 +290,7 @@
     var m = { exports: {} };
     var outer = collecting;
     var tree = collecting = [];
-    try { new Function('module', 'exports', String(source) + '\n//# sourceURL=spirit-interface/' + name + '/api.js')(m, m.exports); } finally { collecting = outer; }
+    try { new Function('module', 'exports', String(source) + '\n//# sourceURL=spirit-interface/' + name + '/script.js')(m, m.exports); } finally { collecting = outer; }
     return Promise.all(tree.map(function (p) { return Promise.resolve(p).then(null, function () {}); })).then(function () { return m.exports; });
   }
 
@@ -452,8 +447,8 @@
     }
     // ONE RUN (goal/G49.23; Andy: "don't you think the double run needs fixing now?", "agreed, then this gets done now"): a branch
     // of the new shape whose script.js this page has run connects from what that run put out; the node is not asked for its
-    // interface a second time, so the interface is not run again, and its connect needs nothing below it. A branch of the old
-    // shape, its api.js never run on the page, still comes from the node's copy.
+    // interface a second time, so the interface is not run again, and its connect needs nothing below it. One this page has not
+    // run comes from the node's copy.
     if (scriptDefs[fam]) return Promise.resolve(scriptDefs[fam]);
     return Promise.resolve(post('api', { branch: fam })).then(function (got) {
       if (!got || got.status !== 200 || !got.body || typeof got.body.interface !== 'string') throw refusal('no-interface', 'no interface for the branch ' + fam);
@@ -524,16 +519,7 @@
     Object.keys(m).forEach(function (k) { if (!(k in api)) api[k] = m[k]; });
     // The copy carries its path too, as every object the loader hands out (goal/G49.20, box v31).
     markPath(api, p);
-    // AN OLD-SHAPE BRANCH CARRIES ITS CLIENT'S READS (goal/G49.23, box v22 Part 1: "an element reads a branch's rows from the branch
-    // spirit.requireScript hands back"; "an old-shape branch's data.js stands at <app>.data the same way, until its own move"): its
-    // api.js's companion data.js, which the api.js requires itself, put its reads out at <its folder>.data; the branch handed back
-    // answers them as data. Not enumerable, so the branch's own names are listed as they were.
-    if (/\/api\.js$/.test(p) && !Object.prototype.hasOwnProperty.call(api, 'data')) {
-      var dataPath = p.replace(/api\.js$/, 'data.js');
-      try {
-        Object.defineProperty(api, 'data', { enumerable: false, configurable: true, get: function () { return placedAt(dataPath); } });
-      } catch (e) { /* frozen: no reads on it */ }
-    }
+    // THE OLD SHAPE'S data.js READS AT <branch>.data WENT WITH goal/G49.38: a branch's client stands at <branch>.client by its path.
     standAt(required, p, api);
     return api;
   }
@@ -634,14 +620,6 @@
   // file of the tree in node by its run path here and nowhere else; spirit.requireScript is the way for everybody else.
   function nodeLoad(p) { return require(require('path').join(RUN_ROOT, p)); }
   function nodeFiles() { return nodeLoad('spirit/fs/fileSystem/script.js'); }
-  function interfaceName(p) {
-    // An app's branch sits at the top of its folder, spirit/app/<name>/api.js (goal/G43.27), and is named by that folder's path
-    // in dots, spirit.app.desk (goal/G49.19; Andy: "no 'desk' on the wire when it MUST be spirit.app.desk"). A trunk branch of the
-    // old shape keeps its word until its own turn.
-    if (/^spirit\/app\/[^/]+\/api\.js$/.test(p)) return dottedPath(p.slice(0, -'/api.js'.length));
-    var m = /^spirit\/([^/]+)\/api\.js$/.exec(p);
-    return m ? m[1] : '';
-  }
   // A COMPONENT IS REQUIRED ONCE, AND ITS TREE WITH IT (goal/G41.3). Andy: "spirit.js require() require implementation
   // MUST, like a node.js require, de-dupe the require, it a script was already loaded", and "lazy-load, is a tree....".
   // A path required twice is fetched and run once, every caller getting the same answer; a script the boot loaded counts
@@ -840,7 +818,7 @@
       if (collecting) collecting.push(both.then(null, function () {}));
       return both;
     }
-    var fam = interfaceName(p) || nodeBranchName(p);
+    var fam = nodeBranchName(p);
     // A BRANCH'S api.js STANDS AT spirit.required.spirit.<branch-path>.api (goal/G43.32; Andy: "i agree: thing
     // spirit.required.spirit.<branch-path>.api is where it should land"): on the node it is the file as it is, loaded and
     // placed at once, before the branch is bound, so an app server checks its calls by it without asking a node.

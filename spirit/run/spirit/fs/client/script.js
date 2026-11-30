@@ -46,10 +46,10 @@
           Object.keys(V.branch(FILES)).forEach(function (k) { if (k.indexOf(p + '/') === 0) V.del(FILES + '/' + k); });
         } else {
           var was = V.branch(FILES)[p] || {};
-          // core: the node's word that the file is core (goal/G30.21), painted yellow by its row. api and app: the node's
-          // word that a folder holds api.js and data.js, or <name>.json and <name>.js (goal/G49.1); branch and live: a new-shape branch, and an
-          // app the owner switched on (goal/G49.15, spirit/fs/filter/); a file's are all false.
-          V.set(FILES + '/' + p, { kind: cmd.op === 'createDirectory' ? 'folder' : was.kind || 'file', size: cmd.size, modified: cmd.modified, core: cmd.core === true, api: cmd.api === true, branch: cmd.branch === true, app: cmd.app === true, live: cmd.live === true });
+          // core: the node's word that the file is core (goal/G30.21), painted yellow by its row. branch, app and live: the node's word
+          // that a folder is a branch (script.js and client/script.js), an app (its manifest.json), and an app the owner switched on
+          // (goal/G49.15, spirit/fs/filter/); a file's are all false. The old api mark is gone (goal/G49.38).
+          V.set(FILES + '/' + p, { kind: cmd.op === 'createDirectory' ? 'folder' : was.kind || 'file', size: cmd.size, modified: cmd.modified, core: cmd.core === true, branch: cmd.branch === true, app: cmd.app === true, live: cmd.live === true });
         }
       },
     });

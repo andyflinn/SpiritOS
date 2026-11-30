@@ -33,9 +33,9 @@ const createProbabilityBucket = spirit.requireScript('spirit/listLimiter/script.
 
 const ROOM = limits.PLAINTEXT_MAX - Buffer.byteLength(JSON.stringify({ ok: true, items: [], more: false }), 'utf8');
 // A plugin's own manifest, or its folder: what changes the table. A folder is a plugin by the fs cache's app flag
-// (spirit.isAppPath: dir/<its own name>.json), anywhere in the tree (goal/G49.19).
-// A new-format app's is its manifest.json (goal/G49.29, box v15: "the manifest file stands at <appFolder>/manifest.json").
-function isManifest(p) { const parts = String(p).split('/'); return parts.length > 1 && (parts[parts.length - 1] === parts[parts.length - 2] + '.json' || parts[parts.length - 1] === 'manifest.json'); }
+// (spirit.isAppPath), anywhere in the tree (goal/G49.19); its manifest is its manifest.json (goal/G49.29, box v15: "the manifest
+// file stands at <appFolder>/manifest.json"), the old <name>.json no more (goal/G49.38).
+function isManifest(p) { const parts = String(p).split('/'); return parts.length > 1 && parts[parts.length - 1] === 'manifest.json'; }
 
 // goal/G43.6, Andy, box: "spirit.app also holds the family's verb, search, so no app may take the name of a verb."
 // The branch's interface through spirit.requireScript (goal/G43.32; since goal/G49.20 spirit/app/script.js, a branch of the new
@@ -82,12 +82,12 @@ function createApp(opts) {
       // A CGI APP OF THE NEW FORMAT (goal/G49.31, box v9: "the app manager's rows: cgi in place of run; runOnly goes"): its folder's
       // cgi/script.js; switched on like any other app. No row says run any more: the old node.run kind has no app left (goal/G49.32).
       cgi: facts.cgi === true,
-      // A FACE ON THE SHELL (goal/G43.20; Andy: "MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!"): its <name>.json's shell.mount, the one thing
-      // that gives it a tile.
+      // A FACE ON THE SHELL (goal/G43.20; Andy: "MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!"): its element/script.js,
+      // the one thing that gives it a tile (goal/G49.29).
       shellMount: facts.face === true,
-      // A FAMILY OF ITS OWN (goal/G43.27; Andy: "an app must have an api.js"): its folder's api.js is there, so a page finds its
-      // data.js beside it. goal/G49.2, Q1 (Andy: "sure, retrofit that"): the folder's own api flag in the dataset.
-      api: ((tree().file(dir) || {}).api) === true };
+      // A BRANCH OF ITS OWN (goal/G43.27; Andy: "an app must have an api.js"): since goal/G49.15 its script.js and client/script.js, the
+      // folder's branch mark in the dataset (goal/G49.2, Q1: "sure, retrofit that"); the old api mark is gone (goal/G49.38).
+      api: ((tree().file(dir) || {}).branch) === true };
   }
   // THE APP FOLDERS FROM THE ONE FS DATASET, NEVER FROM THE DISC (goal/G49.2; goal/G49.19): every folder the dataset flags app,
   // wherever it stands. One directly in spirit/app/ may not take a verb's name (goal/G43.6).

@@ -620,14 +620,8 @@ define('answer-too-large', {
 define('app-intrinsic', {
   status: 409, presence: NONE, retry: 'no', fault: 'caller',
   texts: ['the app is intrinsic: it is always active'],
-  note: 'goal/G43.15: app.active on an app whose <name>.json says identity.intrinsic true. Its development team keeps it on; ' +
-    'nothing is written.',
-});
-define('app-run-only', {
-  status: 409, presence: NONE, retry: 'no', fault: 'caller',
-  texts: ['the app is only run: it has nothing to activate'],
-  note: 'goal/G43.21: app.active on an app whose <name>.json says node.run and neither node.mount nor shell.mount. It is ' +
-    'started by Run in its detail and ends; nothing is written.',
+  note: 'goal/G43.15: app.active on an app whose manifest.json says intrinsic true and that has no server (goal/G49.36). Its ' +
+    'development team keeps it on; nothing is written.',
 });
 define('app-not-served', {
   status: 404, presence: NONE, retry: 'no', fault: 'caller',

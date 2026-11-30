@@ -73,12 +73,8 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || b.data |
         // file search's detail, which draws it (goal/G43.32).
         if (!opener) return ANSWER['spirit/element/search/file/detail/script.js'].create(pane, { path: key });
         // A NEW OPENER APP BY ITS element/script.js (goal/G49.29, box v15: "the file app opens a new opener app the same way"): one
-        // whose folder the fs cache holds a manifest.json for; an old one by its element.js.
-        var parts = S.appParts(opener);
-        return Promise.resolve(S.requireScript('spirit/fs/script.js')).then(function (b) {
-          var F = b && b.client;
-          return F && typeof F.file === 'function' && F.file(parts.manifest) ? parts.face : opener + '/element.js';
-        }, function () { return opener + '/element.js'; }).then(function (face) { return S.requireScript(face); }).then(function (made) {
+        // whose folder the fs cache holds a manifest.json for (the old element.js is opened no more, goal/G49.38).
+        return Promise.resolve(S.requireScript(S.appParts(opener).face)).then(function (made) {
           if (closed()) return null;
           // The opener's main element at the place of the file just loaded (goal/G43.32, rule 4).
           return made.create(pane, { path: key, words: words, line: line, title: title });

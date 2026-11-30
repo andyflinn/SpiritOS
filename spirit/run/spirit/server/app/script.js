@@ -458,14 +458,12 @@ function cacheFile(key) { return path.join(cacheDir(), dataSet().nodeId(key) + '
 function familyApi(family) {
   if (!family || !/^[A-Za-z]\w*(\.[A-Za-z]\w*)*$/.test(String(family))) return null;
   // An app's id, spirit.app.desk, names its folder by spirit.slashedPath (goal/G49.19; Andy: "it just a formatting of a whole
-  // path"): its data.js beside its api.js. A trunk branch of the old shape still names itself by its word (contact), its
-  // data.js in spirit/<word>/ (wsl's red, goal/G49.12), until its own turn.
+  // path"): its client/script.js in it.
   // Run paths, required as they are (goal/G49.13; Andy: "Why would you fucking have that resolve shit on requireScript()").
   // A BRANCH OF THE NEW SHAPE HOLDS ITS CLIENT AS client/script.js (goal/G49.22, wsl's find: spirit.contact's was never found, so a
-  // client kept no cache of it): looked for first, then the old data.js beside an api.js.
-  const dir = String(family).indexOf('spirit.') === 0 ? spirit.slashedPath(String(family)) : 'spirit/' + String(family);
-  const file = [dir + '/client/script.js', dir + '/data.js'].filter(function (f) { return fs.existsSync(path.join(RUN_ROOT, f)); })[0];
-  if (!file) return null;
+  // client kept no cache of it); the old data.js is read no more (goal/G49.38).
+  const file = spirit.slashedPath(String(family)) + '/client/script.js';
+  if (!fs.existsSync(path.join(RUN_ROOT, file))) return null;
   try { return spirit.requireScript(file); } catch (e) { return null; }
 }
 function senderOf(key, family) {
@@ -693,14 +691,12 @@ const LOG_MAX = 1000;
 const RUN_ID = crypto.randomBytes(8).toString('hex');
 let published = 0;
 const log = [];                  // { run, n, row }, oldest first, bounded by publisher.logMax
-// AN APP SERVER'S api.js, BY ITS PATH (goal/G49.6; Andy: "ASKING FOR THE API BY FUCKING NAME MUST BE FUCKING FORBIDDEN",
-// "spirit.branchPath() must die."): every server this file runs is an app's, its api.js at spirit/app/<name>/api.js; the name
-// is what the wire carries (a subscriber's, a remote's), and the server is asked by that path.
-// AN APP'S api.js BY ITS ID (goal/G49.19): spirit.app.desk's is spirit/app/desk/script.js, its folder by spirit.slashedPath.
-// A NEW APP'S INTERFACE IS ITS script.js (goal/G49.30; box v15 of goal/G49.29: a new app is one whose folder holds a manifest.json).
+// AN APP SERVER'S INTERFACE, BY ITS PATH (goal/G49.6; Andy: "ASKING FOR THE API BY FUCKING NAME MUST BE FUCKING FORBIDDEN",
+// "spirit.branchPath() must die."): the name is what the wire carries (a subscriber's, a remote's), and the server is asked by
+// that path. BY ITS ID (goal/G49.19): spirit.app.desk's is spirit/app/desk/script.js, its folder by spirit.slashedPath (goal/G49.30;
+// the old api.js is read no more, goal/G49.38).
 function appApiPath(id) {
-  const dir = spirit.slashedPath(String(id));
-  return fs.existsSync(path.join(RUN_ROOT, spirit.appParts(dir).manifest)) ? dir + '/script.js' : dir + '/api.js';
+  return spirit.slashedPath(String(id)) + '/script.js';
 }
 // ONE AT A TIME TO EACH PEER (goal/G49.28, the box: "one open post per peer: while a client has a post open to a peer, it never
 // sends a second peerPost to that peer"; "each starting when the one before has ended"; wsl's finds on his node: this server's own
@@ -907,21 +903,18 @@ const AUTO_RULES = {
   remote: { id: 'spirit/type/string/IDNew/script.js?' },
 };
 function withChecked(verbs, script) {
-  // The app's folder is its script's, by its run path: <dir>/<the folder's own name>.js (goal/G49.19, any app folder).
+  // AN APP'S SERVER IS <app>/server/script.js, ITS INTERFACE <app>/script.js (goal/G49.30; box v15 of goal/G49.29), a cgi app's
+  // cgi/script.js the same (goal/G49.31, box v9): the app is the folder above, the one holding its manifest.json. Any other script is
+  // checked by nothing here (the old <name>.js and its api.js went with goal/G49.38).
   const rel = path.relative(RUN_ROOT, path.resolve(String(script || ''))).split(path.sep).join('/');
-  // A NEW APP'S SERVER IS <app>/server/script.js, ITS INTERFACE <app>/script.js (goal/G49.30; box v15 of goal/G49.29): the app is
-  // the folder above, the one holding its manifest.json.
-  // A new cgi app's cgi/script.js the same (goal/G49.31, box v9).
-  const up = /\/(server|cgi)\/script\.js$/.test(rel) ? rel.slice(0, rel.lastIndexOf('/', rel.length - '/script.js'.length - 1)) : '';
-  const isNew = !!up && rel.indexOf('..') !== 0 && fs.existsSync(path.join(RUN_ROOT, spirit.appParts(up).manifest));
-  const dir = isNew ? up : rel.slice(0, rel.lastIndexOf('/'));
-  if (!isNew && (!dir || rel.indexOf('..') === 0 || rel !== dir + '/' + dir.slice(dir.lastIndexOf('/') + 1) + '.js')) return verbs;
-  const apiPath = isNew ? dir + '/script.js' : dir + '/api.js';
+  const dir = /\/(server|cgi)\/script\.js$/.test(rel) ? rel.slice(0, rel.lastIndexOf('/', rel.length - '/script.js'.length - 1)) : '';
+  if (!dir || rel.indexOf('..') === 0 || !fs.existsSync(path.join(RUN_ROOT, spirit.appParts(dir).manifest))) return verbs;
+  const apiPath = dir + '/script.js';
   // The branch a refusal names: the app's id, its folder in dots (goal/G49.19).
   const branch = spirit.dottedPath(dir);
   if (!fs.existsSync(path.join(RUN_ROOT, apiPath))) return verbs;
   // THE DEFINITION AS THE REQUIRE HANDS IT BACK (goal/G49.23; Andy: "if you know a branches path, you know how to load the
-  // branches ./script.js"): spirit.requireScript of the app's api.js by its path answers the branch, its verbs each with its
+  // branches ./script.js"): spirit.requireScript of the app's script.js by its path answers the branch, its verbs each with its
   // argument rules; never read at a place on the spirit object (goal/G49.9). A call waits for that answer, then is checked.
   // One that cannot be had leaves every call refused, never unchecked.
   const NO_VERBS = {};

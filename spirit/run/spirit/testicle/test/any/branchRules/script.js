@@ -85,46 +85,8 @@ if (handed && !home) return;
 const asked = home ? home.dir : '';
 const TARGETS = asked ? ALL.filter(function (b) { return b.dir === asked; }) : ALL;
 
-// What each branch is made of.
-TARGETS.forEach(function (b) {
-  b.api = has(b.dir + '/api.js') ? b.dir + '/api.js' : '';
-  b.data = has(b.dir + '/data.js') ? b.dir + '/data.js' : '';
-  try { b.mod = b.api ? require(path.join(RUN, b.api)) : null; } catch (e) { b.mod = { threw: true }; }
-  b.verbs = b.mod && b.mod.verbs && typeof b.mod.verbs === 'object' && !Array.isArray(b.mod.verbs) ? b.mod.verbs : null;
-  // Its name, as a client asks it: the folder's name (spirit/app/script.js is the branch app); an app's is its id, its folder's
-  // path in dots, spirit.app.desk (goal/G49.19; Andy: "no 'desk' on the wire when it MUST be spirit.app.desk").
-  // As the node keys its api tree (spirit/server/script.js loadBranches, goal/G49.35): an app, or a branch of the new shape, by its
-  // path in dots (spirit.app.agent, spirit.fs); an old-shape branch of the trunk, with its api.js, by its folder's name.
-  b.family = (b.kind === 'app' || !b.api) ? SPIRIT.dottedPath(b.dir) : b.name;
-});
-
-// On the node, in a process of its own: each api.js required as every script is (spirit.requireScript), and what that placed
-// and bound. Decided 8 (the box): "A branch's api.js is placed at spirit.required.spirit.<branch-path>.api and also binds
-// the branch." Its place since goal/G49.23 is on the spirit object itself, spirit.<branch-path>.api (no spirit.required); a
-// branch at the top, spirit/fs/api.js, has its folder's place spirit.fs, which is its path, no second branch of that name.
-// node -e: the arguments start at argv[1].
-const PLACED = `
-const s = require(process.argv[1] + '/spirit/script.js');
-const out = {};
-(async function () {
-  for (const f of JSON.parse(process.argv[2])) {
-    try {
-      const fam = await s.requireScript(f);
-      let at = s; f.replace(/\\.js$/, '').split('/').slice(1).forEach(function (k) { at = at && at[k]; });
-      const decl = (at && at.verbs) || {};
-      const names = (at && at.functions) || {};
-      const name = f.split('/').slice(-2, -1)[0];
-      const atTop = f.split('/').length === 3;
-      out[f] = { placed: !!at && typeof at === 'object', verbs: Object.keys(decl).length,
-        unbound: Object.keys(decl).filter(function (v) { return !(fam && typeof fam[names[v] || v] === 'function'); }),
-        // One place (goal/G49.6): the require answers the api.js object at its path, and spirit holds no branch of that name.
-        same: at === fam && (atTop ? s[name] && s[name].api === fam : !Object.prototype.hasOwnProperty.call(s, name)) };
-    } catch (e) { out[f] = { threw: true }; }
-  }
-  console.log(JSON.stringify(out));
-  process.exit(0);
-}());
-`;
+// Its name, as the node keys its api tree (spirit/server/script.js loadBranches): its folder's path in dots (goal/G49.19).
+TARGETS.forEach(function (b) { b.family = SPIRIT.dottedPath(b.dir); });
 
 // A rule judged on every branch it applies to: each judge answers true when its branch keeps it, false when it breaks it.
 function overAll(list, judge) {
@@ -132,9 +94,7 @@ function overAll(list, judge) {
   list.forEach(function (b) { if (!judge(b)) ok = false; });
   return ok;
 }
-const withApi = TARGETS.filter(function (b) { return !!b.api; });
 const apps = TARGETS.filter(function (b) { return b.kind === 'app'; });
-const withData = TARGETS.filter(function (b) { return !!b.data; });
 
 // the branches
 if (asked) {
@@ -152,61 +112,10 @@ TARGETS.forEach(function (b) {
 // ── 1. RECOGNIZED, AND ITS INTERFACE ────────────────────────────────────────────────────────────────────────────────
 // A BRANCH IS ITS FOLDER'S PATH, NEVER A NAME TRANSLATED TO ONE (goal/G49.13; Andy: "WSL, general test: NO FUCKING translated old
 // branch names! PATHS!!!!"): no index of api.js files by a name, and no guess of where a name's api.js may stand.
-if (withApi.length) {
-  // <branch>: its interface
-  // Decided 7 (the box): "Verb rules live in api.js". Each verb a declaration of its arguments, each argument's rule.
-  test.run('its api.js loads, and declares each verb\'s arguments and their rules', 0.4, function () {
-    return overAll(withApi, function (b) {
-      const odd = b.verbs ? Object.keys(b.verbs).filter(function (v) { const d = b.verbs[v]; return !d || typeof d !== 'object' || Array.isArray(d) || Object.keys(d).some(function (k) { return typeof d[k] !== 'string' && !(d[k] && typeof d[k] === 'object'); }); }) : [];
-      return !!b.mod && !b.mod.threw && !!b.verbs && !odd.length;
-    });
-  }, test.limit.quick);
-  // ITS VERBS AND THEIR .json FILES MATCH ONE TO ONE (goal/G47.4; Andy: "api.js and <verb>.json files match precisely", "loads
-  // the api.js file and then makes sure that api.js and verb.json files match one-to-one, including defined arguments", "I
-  // noticed some garbage test that hardcoded verbs that belong into it's <verb>.json collection.... BE SMARTER THAN THAT!",
-  // "MAKE IT HAPPEN!!!"; taken in the sitting as cw's way: each <verb>.json's request lists every argument with its rule
-  // exactly as api.js writes it). Every verb has its <verb>.json beside api.js, every .json there is a verb's, except the
-  // branch's own <name>.json, which describes the branch; a verb with no arguments may leave its request out.
-  test.run('each verb of its api.js has its <verb>.json, each .json a verb, with the same arguments and rules', 0.4, function () {
-    return overAll(withApi, function (b) {
-      if (!b.verbs) return false;
-      const verbs = Object.keys(b.verbs);
-      let files = [];
-      try { files = fs.readdirSync(path.join(RUN, b.dir)).filter(function (f) { return /\.json$/.test(f) && f !== b.name + '.json'; }).map(function (f) { return f.slice(0, -5); }); } catch (e) { return false; }
-      if (files.some(function (f) { return verbs.indexOf(f) === -1; })) return false;
-      return verbs.every(function (v) {
-        let j = null;
-        try { j = JSON.parse(fs.readFileSync(path.join(RUN, b.dir, v + '.json'), 'utf8')); } catch (e) { return false; }
-        if (!j || typeof j !== 'object' || Array.isArray(j)) return false;
-        const sorted = function (o) { const out = {}; Object.keys(o || {}).sort().forEach(function (k) { out[k] = o[k] && typeof o[k] === 'object' ? sorted(o[k]) : o[k]; }); return out; };
-        return JSON.stringify(sorted(j.request || {})) === JSON.stringify(sorted(b.verbs[v] || {}));
-      });
-    });
-  }, test.limit.quick);
-  // EVERY ARGUMENT NAMES ITS TYPE (goal/G48.4, the box): "a verb's arguments would name types: \"type.string.label\", the full
-  // path of a fucking type under spirit"; "a type identifier is ALWAYS spirit.type.*"; "\"text\" dies. unlimited strings are
-  // forbidden in SpiritOS."; "\"flags\" must be booleans". An argument's rule is spirit.type.<...>, a trailing ? making it
-  // optional, and its type file spirit/type/<...>/script.js is there (goal/G49.13: a type is its folder's script.js).
-  // BY ITS FILE'S PATH, NEVER A NAME MADE INTO ONE (goal/G49.13; Andy: "FIX THE FUCKING DYNAMICALLY CREATED spirit/type/* SHIT"):
-  // the rule is the type file's run path written out, 'spirit/type/string/label/script.js', a trailing ? making it optional.
-  test.run('each argument of its api.js names its type file by its full path, spirit/type/<...>/script.js, and that file is there', 0.4, function () {
-    return overAll(withApi, function (b) {
-      if (!b.verbs) return false;
-      return Object.keys(b.verbs).every(function (v) {
-        const args = b.verbs[v] || {};
-        return Object.keys(args).every(function (a) {
-          const rule = String(args[a]).replace(/\?$/, '');
-          if (!/^spirit\/([A-Za-z][A-Za-z0-9]*\/)*type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(rule)) return false;
-          return fs.existsSync(path.join(RUN, rule));
-        });
-      });
-    });
-  }, test.limit.quick);
-}
 // THE NEW SHAPE'S VERBS AND THEIR .json FILES MATCH TOO (goal/G49.31; Andy: "is there no general test that asserts that all
 // verbs in <app>/script.js have their corresponding verb.json"): a branch with no api.js whose script.js declares the verbs
 // keeps the same rule, one to one, its arguments the same; its manifest.json is no verb's.
-const withScript = TARGETS.filter(function (b) { return !b.api && has(b.dir + '/script.js'); }).filter(function (b) {
+const withScript = TARGETS.filter(function (b) { return has(b.dir + '/script.js'); }).filter(function (b) {
   try { b.smod = require(path.join(RUN, b.dir, 'script.js')); } catch (e) { b.smod = { threw: true }; }
   b.sverbs = b.smod && b.smod.verbs && typeof b.smod.verbs === 'object' && !Array.isArray(b.smod.verbs) ? b.smod.verbs : null;
   return !!b.sverbs || !!b.smod.threw;
@@ -217,7 +126,7 @@ if (withScript.length) {
       if (!b.sverbs) return false;
       const verbs = Object.keys(b.sverbs);
       let files = [];
-      try { files = fs.readdirSync(path.join(RUN, b.dir)).filter(function (f) { return /\.json$/.test(f) && f !== 'manifest.json' && f !== b.name + '.json'; }).map(function (f) { return f.slice(0, -5); }); } catch (e) { return false; }
+      try { files = fs.readdirSync(path.join(RUN, b.dir)).filter(function (f) { return /\.json$/.test(f) && f !== 'manifest.json'; }).map(function (f) { return f.slice(0, -5); }); } catch (e) { return false; }
       if (files.some(function (f) { return verbs.indexOf(f) === -1; })) return false;
       return verbs.every(function (v) {
         let j = null;
@@ -234,7 +143,7 @@ if (withScript.length) {
 // what it says is the branch's own. An app that is no branch holds none (spirit/testicle/test/app/any/appTreeRules/script.js).
 // A branch is one that serves an interface: an old one with its api.js, a new one with script.js and client/script.js. An old
 // face-only app, its <name>.json alone (join, goal/G49.34), is counted by branchesOf but is no branch, and holds no AGENTS.md.
-const realBranches = TARGETS.filter(function (b) { return !!b.api || (has(b.dir + '/script.js') && has(b.dir + '/client/script.js')); });
+const realBranches = TARGETS.filter(function (b) { return has(b.dir + '/script.js') && has(b.dir + '/client/script.js'); });
 // Judged only where there is a branch, so a file of no branch judges nothing here rather than passing on nothing.
 if (realBranches.length) {
   test.run('every branch holds its AGENTS.md, and it is not empty', 0.4, function () {
@@ -251,16 +160,16 @@ if (realBranches.length) {
 // (goal/G43.2)"; Andy, box: "containing identity:icon and identity:label", and "spirit.app also holds the family's verb,
 // search, so no app may take the name of a verb." (goal/G43.6); ./appServer.md: "<name>.json has no kind or
 // operated. The node operates the server."
+// ITS manifest.json, FLAT (goal/G49.29, box v15: icon, label, intrinsic, remote); the old <name>.json is read no more (goal/G49.38).
 function manifestOf(b) {
-  try { return JSON.parse(fs.readFileSync(path.join(RUN, b.dir + '/' + b.name + '.json'), 'utf8')); } catch (e) { return { threw: true }; }
+  try { return JSON.parse(fs.readFileSync(path.join(RUN, b.dir + '/manifest.json'), 'utf8')); } catch (e) { return { threw: true }; }
 }
 if (apps.length) {
   // <branch>: its description
-  test.run('its manifest names identity.icon and identity.label', 0.4, function () {
+  test.run('its manifest names its icon and its label', 0.4, function () {
     return overAll(apps, function (b) {
       const j = manifestOf(b);
-      const id = j && j.identity && typeof j.identity === 'object' ? j.identity : {};
-      return !!j && !j.threw && typeof id.icon === 'string' && !!id.icon && typeof id.label === 'string' && !!id.label;
+      return !!j && !j.threw && typeof j.icon === 'string' && !!j.icon && typeof j.label === 'string' && !!j.label;
     });
   }, test.limit.quick);
   test.run('its manifest has no kind or operated: the node operates the server', 0.4, function () {
@@ -275,139 +184,6 @@ if (apps.length) {
     try { familyVerbs = fs.readdirSync(path.join(RUN, 'spirit', 'app')).filter(function (f) { if (!/\.json$/.test(f) || f === 'app.json') return false; try { const j = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', f), 'utf8')); return !!j && typeof j.description === 'string'; } catch (e) { return false; } }).map(function (f) { return f.slice(0, -5); }); } catch (e) { familyVerbs = []; }
     return overAll(apps, function (b) {
       return familyVerbs.length > 0 && familyVerbs.indexOf(b.name) === -1;
-    });
-  }, test.limit.quick);
-}
-
-// ── 2. ITS CACHE (was data-caches.js, goal/G41.28) ──────────────────────────────────────────────────────────────────
-// Andy, on G41.28: "WSL, make sure you assert that every family in the api tree HAS a clientCacheManager, AND the a
-// node.js Process like DeskClient uses the Exact same code as the browser for the cache management. The only difference
-// is the appServer serializes the cache to disk."
-const DATA = path.join(RUN, 'spirit', 'client', 'script.js');
-// Every branch with an interface has its data.js in its own folder.
-if (withApi.length) {
-  // <branch>: its cache
-  test.run('its data.js is there', 0.4, function () {
-    return overAll(withApi, function (b) { return !!b.data; });
-  }, test.limit.quick);
-}
-if (withData.length) {
-  // Each data.js read once, comments left out, and the name it hands makeFamily.
-  withData.forEach(function (b) {
-    b.src = code(path.join(RUN, b.data));
-    const named = /makeFamily\(\s*['"]([^'"]+)['"]/.exec(b.src);
-    b.made = named ? named[1] : '';
-    // Its branches, the strings it gives its names to (var ITEMS = 'desk').
-    b.owned = []; const re = /\bvar\s+[A-Z][A-Z_]*\s*=\s*'([a-zA-Z]\w*)'\s*;/g; let x;
-    while ((x = re.exec(b.src))) if (b.owned.indexOf(x[1]) === -1) b.owned.push(x[1]);
-  });
-  const owning = withData.filter(function (b) { return b.owned.length > 0; });
-  // Its branches, the strings it gives its names to (var ITEMS = 'desk'), are named by it alone: no other file hands a
-  // path of them to a reader or writer (D.get('desk/' + id), a watch on such a path).
-  // <branch>: its branch <name>
-  if (owning.length) test.run('the branch is named by its data.js alone; every other file asks it', 0.4, function () {
-    const managers = tracked.filter(function (f) { return /\/data\.js$/.test(f) && f !== 'spirit/client/script.js' && !/\/test\//.test(f); });
-    const readers = tracked.filter(function (f) { return /\.js$/.test(f) && !/\/test\/|\/vendor\//.test(f) && !VENDORED_FOLDERS.holds(f) && managers.indexOf(f) === -1; });
-    const readerCode = readers.map(function (f) { return { f: f, c: code(path.join(RUN, f)) }; });
-    return overAll(owning, function (b) {
-      return b.owned.every(function (name) {
-        const pathOf = new RegExp('\\b(?:D|data)\\.(?:get|set|merge|del|watch|rows|branch|seat)\\(\\s*[\'"]' + name + '(?:/|[\'"])');
-        return !readerCode.some(function (r) { return pathOf.test(r.c); });
-      });
-    });
-  }, test.limit.quick);
-  // <branch>: its cache, the rest
-  // ONE PATTERN (goal/G43.7, the box: "ALL ... files will be converted to "data.js" files", "using the module
-  // spirit/client/script.js", "with the SAME pattern"; from ./data-families.js): the guard, the attach
-  // and the write on spirit are spirit/client/script.js's, none of it rolled by the family by hand.
-  test.run('its data.js rolls none of it by hand', 0.4, function () {
-    return overAll(withData, function (b) { return !/Symbol\.for|function attach|\.spirit\s*=|spirit\.[A-Za-z]+Data\s*=/.test(b.src); });
-  }, test.limit.quick);
-  // The one difference is the disk: no manager touches a file or the browser's storage.
-  test.run('its data.js touches no file and no browser storage', 0.4, function () {
-    return overAll(withData, function (b) {
-      const disk = /require(?:Script)?\(\s*['"](fs|node:fs|path)['"]\s*\)|\b(writeFile|readFile|appendFile|localStorage|sessionStorage|indexedDB)\b/.exec(b.src);
-      return !disk;
-    });
-  }, test.limit.quick);
-  // One contract: required, it stands at spirit.client.<name> through spirit.client.makeFamily (the store at its place since
-  // goal/G49.23), the name it hands
-  // makeFamily, never guessed from its folder.
-  // EVERY BRANCH IS NAMED AS ITS FOLDER (goal/G43.31; Andy: "The BRANCH name (FUCK THE TERM "Family"!!!!!!!!!!!!) is
-  // motherfucking <name> in spirit/app/<name>....", and "make sure, IN THIS ITEM that family names MATCH folder names").
-  test.run('its data.js makes the branch its folder is named', 0.4, function () {
-    // The name the wire knows it by, an app's its id (goal/G49.19: makeFamily('spirit.app.desk')); a trunk branch's its path too
-    // since goal/G49.23 (b313ce7eb: makeFamily('spirit.config')), so the family is named by the folder's path in dots.
-    return overAll(withData, function (b) { return b.made === SPIRIT.dottedPath(b.dir); });
-  }, test.limit.quick);
-  // Andy (goal/G47.1): "every api.js requires it's companion data.js, and is the only script to require that data.js".
-  const apiAndData = withData.filter(function (b) { return !!b.api; });
-  // The data.js paths its api.js requires by their written path, comments left out (this part's own reader: the one the
-  // tree-wide check uses lives in another part's function and is not in reach here).
-  const requiresData = function (rel) { const out = []; const re = /\brequire(?:Script)?\s*\(\s*['"`](spirit\/[^'"`]+\/data\.js)['"`]/g; const c = code(path.join(RUN, rel)); let m; while ((m = re.exec(c))) out.push(m[1]); return out; };
-  if (apiAndData.length) test.run('its api.js requires the data.js beside it', 0.4, function () {
-    return overAll(apiAndData, function (b) { return requiresData(b.api).indexOf(b.data) !== -1; });
-  }, test.limit.quick);
-  test.run('its data.js loads, and exports its cache rules if it has any', 0.4, function () {
-    return overAll(withData, function (b) {
-      let mod = null;
-      try { mod = require(path.join(RUN, b.data)); } catch (e) { mod = { threw: true }; }
-      return (!!mod && !mod.threw && (mod.cache === undefined || (mod.cache && typeof mod.cache === 'object'))) ? true : false;
-    });
-  }, test.limit.quick);
-  // goal/G49.23: the store hands no family out by name. Its data is what the data.js exports, placed at its path on the spirit
-  // object (spirit.config.data), the reads handed out onto it; its cache is the store's, under the family it made, which the
-  // handle it hands out names in each branch's whole path (<node>/<family>/<branch>).
-  function familyOf(b) {
-    try {
-      if (!b.made) return null;
-      const reads = SPIRIT.requireScript(b.data);
-      let at = SPIRIT; b.data.replace(/\.js$/, '').split('/').slice(1).forEach(function (k) { at = at && at[k]; });
-      const h = reads && typeof reads.handle === 'function' ? reads.handle('x') : null;
-      const filed = !!h && String(h.path).split('/')[1] === b.made;
-      return { data: at === reads ? reads : null, cache: filed ? h : null };
-    } catch (e) { return null; }
-  }
-  test.run('in node its data stands at its path, and its cache in the store under its branch, for clients to ask', 0.4, function () {
-    return overAll(withData, function (b) {
-      const f = familyOf(b);
-      return (!!f && !!f.data && typeof f.data === 'object' && !!f.cache && typeof f.cache === 'object') ? true : false;
-    });
-  }, test.limit.quick);
-  // A BRANCH'S WATCH IS CALLED watch (Andy, goal/G43.32: "that's a decision: a BRANCHE's what is called "watch"", "the
-  // branch is already implied in it's containing object.", "wsl, assert this in a test for branches."): every object
-  // its reads hold is a branch, its watch the member named watch and no other (watchFile, watchApp, watchRow are the
-  // names it replaces), never told which branch: it takes the function, and at most the row it narrows to.
-  function watchesOf(b) {
-    const f = familyOf(b);
-    if (!f || !f.data || typeof f.data !== 'object') return null;
-    const others = []; const told = []; const seen = [];
-    (function walk(o, at, depth) {
-      if (!o || typeof o !== 'object' || depth > 4 || seen.indexOf(o) !== -1) return;
-      seen.push(o);
-      Object.keys(o).forEach(function (k) {
-        let v;
-        try { v = o[k]; } catch (e) { return; }
-        const here = at ? at + '.' + k : k;
-        if (/^watch./.test(k)) others.push(here);
-        if (k === 'watch' && typeof v === 'function') { if (v.length > 2) told.push(here); }
-        if (v && typeof v === 'object' && !Array.isArray(v)) walk(v, here, depth + 1);
-      });
-    }(f.data, '', 0));
-    return { others: others, told: told };
-  }
-  test.run('no branch of its data names its watch other than watch', 0.4, function () {
-    return overAll(withData, function (b) {
-      const w = watchesOf(b);
-      if (!w) return false;
-      return !w.others.length;
-    });
-  }, test.limit.quick);
-  test.run('no watch of its data is told its branch: each takes the function and at most its row', 0.4, function () {
-    return overAll(withData, function (b) {
-      const w = watchesOf(b);
-      if (!w) return false;
-      return !w.told.length;
     });
   }, test.limit.quick);
 }
@@ -451,25 +227,17 @@ function asksFor(fam, verb, decl) {
   return out;
 }
 
-const served = TARGETS.filter(function (b) { return b.api && b.verbs; });
-const switched = served.filter(function (b) {
-  if (b.kind !== 'app') return false;
-  // An intrinsic app is always active and the node refuses to switch it (app-intrinsic, 409): its server runs by itself,
-  // and the wait below for its branch judges that it does (goal/G47.1: testicle, the first intrinsic app with a server).
-  const manifest = manifestOf(b);
-  return !(manifest && manifest.identity && manifest.identity.intrinsic === true);
-});
 // NEW-SHAPE BRANCHES ON THE NODE TOO (goal/G49.35, wsl's gap: the part below judged only api.js branches, and every branch but
 // testicle is new-shape now): a branch of script.js and client/script.js (spirit.isBranchPath), its interface its script.js, its
-// verbs those script.js declares (withScript, above). An app among them that is no intrinsic one is switched on, as an api.js app.
+// verbs those script.js declares (withScript, above). An app among them is switched on, but an intrinsic one with no server.
 const servedNew = withScript.filter(function (b) { return !!b.sverbs; });
 const switchedNew = servedNew.filter(function (b) {
   if (b.dir.indexOf('spirit/app/') !== 0) return false;
   let j = null; try { j = JSON.parse(fs.readFileSync(path.join(RUN, b.dir, 'manifest.json'), 'utf8')); } catch (e) { j = null; }
-  return !!j && j.intrinsic !== true;
+  return !!j && !(j.intrinsic === true && !has(b.dir + '/server/script.js'));
 });
-const onNode = served.concat(servedNew);
-const verbsOf = function (b) { return b.verbs || b.sverbs || {}; };
+const onNode = servedNew;
+const verbsOf = function (b) { return b.sverbs || {}; };
 // Required on the node as every script is (spirit.requireScript), a new-shape branch's script.js stands at its folder's path on the
 // spirit object (spirit/fs/script.js at spirit.fs; spirit/app/agent/script.js at spirit.app.agent), its verbs bound there.
 const PLACED_NEW = `
@@ -521,11 +289,11 @@ if (onNode.length) {
     return N.node.up || false;
   }, test.limit.slow, { why: 'it starts a scratch node' });
   // An app's branch is served once its server runs (the owner's app.active); the node's own are served by the node.
-  if (switched.length || switchedNew.length) {
+  if (switchedNew.length) {
     test.run('its app is switched on', 0.2, async function () {
       if (!up()) return false;
       let ok = true;
-      for (const b of switched.concat(switchedNew)) {
+      for (const b of switchedNew) {
         // The app branch's verbs by its id since goal/G49.20: spirit.app.active.
         const on = await raw('spirit.app.active', { key: b.family, active: true });
         if (on.status !== 200) ok = false;
@@ -536,18 +304,6 @@ if (onNode.length) {
   // required on the node
   // Required on the node, in a process of the scratch node's run root, so its spirit.js knows that node (its
   // environment.json): the test stands without a node of the checkout's own.
-  if (served.length) test.run('its api.js, required on the node, stands at its path on the spirit object with its verbs, and spirit holds no other branch of it', 0.4, async function () {
-    if (!up()) return false;
-    await treeOf();
-    const sRun = path.join(N.node.root, 'spirit', 'run');
-    const ran = spawnSync(process.execPath, ['-e', PLACED, sRun, JSON.stringify(served.map(function (b) { return b.api; }))], { cwd: sRun, encoding: 'utf8', timeout: 120000 });
-    let placed = {};
-    try { placed = JSON.parse(String(ran.stdout || '').trim().split('\n').pop()); } catch (e) { placed = { threw: true }; }
-    return overAll(served, function (b) {
-      const g = placed[b.api] || { threw: true };
-      return (!g.threw && g.placed && !g.unbound.length && g.same) ? true : false;
-    });
-  }, test.limit.long, { why: 'it spawns node to require each api.js' });
   if (servedNew.length) test.run('its script.js, required on the node, stands at its folder\'s path on the spirit object with its verbs bound', 0.4, async function () {
     if (!up()) return false;
     await treeOf();
@@ -565,20 +321,6 @@ if (onNode.length) {
     if (!up()) return false;
     await treeOf();
     return overAll(onNode, function (b) { return !!branchIn(b); });
-  }, test.limit.quick);
-  // The interface the node serves for it is its own api.js (goal/G43.27, requirement 2: server.js branchDir looks for
-  // spirit/app/<name>/api.js, appServer.js withAgents takes the app folder itself as the family folder).
-  if (served.length) test.run('the interface the node serves is its api.js', 0.4, async function () {
-    if (!up()) return false;
-    let ok = true;
-    for (const b of served) {
-      if (!branchIn(b)) { ok = false; continue; }
-      const fam = await raw('api', { branch: b.family });
-      const iface = fam.body && typeof fam.body.interface === 'string' ? fam.body.interface.replace(/\r\n/g, '\n') : '';
-      const mine = fs.readFileSync(path.join(RUN, b.api), 'utf8').replace(/\r\n/g, '\n');
-      if (!(fam.status === 200 && iface === mine)) ok = false;
-    }
-    return ok;
   }, test.limit.quick);
   // A new-shape branch's: its own script.js, word for word, under its path in dots.
   if (servedNew.length) test.run('the interface the node serves is its script.js', 0.4, async function () {
@@ -612,19 +354,6 @@ if (onNode.length) {
   if (servedNew.length) test.run('it serves exactly the verbs of its script.js', 0.4, function () {
     if (!up()) return false;
     return overAll(servedNew, exactly);
-  }, test.limit.quick);
-  if (served.length) test.run('it serves exactly the verbs of its api.js', 0.4, function () {
-    if (!up()) return false;
-    return overAll(served, function (b) {
-      const branch = branchIn(b);
-      if (!branch) return false;
-      const declared = Object.keys(b.verbs);
-      const offered = Object.keys(branch);
-      const decided = ['DEBUG', 'remote', 'listener', 'subscribe', 'unsubscribe'];
-      const extra = offered.filter(function (v) { return declared.indexOf(v) === -1 && decided.indexOf(v) === -1; });
-      const missing = declared.filter(function (v) { return offered.indexOf(v) === -1; });
-      return (!extra.length && !missing.length) ? true : false;
-    });
   }, test.limit.quick);
   test.run('its branch carries no FS set', 0.4, function () {
     if (!up()) return false;
@@ -685,19 +414,6 @@ if (onNode.length) {
       let ok = true;
       for (const b of clients) {
         const got = await fetch(N.node.base + '/' + b.dir + '/client/script.js').then(function (r) { return r.text().then(function (t) { return { status: r.status, text: t }; }); }, function () { return { status: 0, text: '' }; });
-        if (!(got.status === 200 && got.text.indexOf('.makeFamily(') !== -1)) ok = false;
-      }
-      return ok;
-    }, test.limit.quick);
-  }
-  const found = served.filter(function (b) { return b.data; });
-  if (found.length) {
-    // The node serves each one, at its path, as a script that calls the store's makeFamily (spirit.client).
-    test.run('the shell downloads its data.js', 0.4, async function () {
-      if (!up()) return false;
-      let ok = true;
-      for (const b of found) {
-        const got = await fetch(N.node.base + '/' + b.data).then(function (r) { return r.text().then(function (t) { return { status: r.status, text: t }; }); }, function () { return { status: 0, text: '' }; });
         if (!(got.status === 200 && got.text.indexOf('.makeFamily(') !== -1)) ok = false;
       }
       return ok;

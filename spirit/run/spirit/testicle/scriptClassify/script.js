@@ -85,9 +85,9 @@ function loadOnNode(run, rel) {
 }
 
 // THE APPS WITH A SERVER, FOUND IN THE TREE BY THE APP FILTER (goal/G49.27, Q8; Andy: the tools find the apps themselves): each
-// folder of spirit/app/ the spirit object marks an app (spirit.isAppPath, either format, the fs cache's own mark), testicle's left
-// out (it would classify again inside this one), whose own manifest (manifest.json, or the old <its folder's name>.json, found
-// among its own files) says node mount. Answers their run paths, spirit/app/<name>, each as the walk found it.
+// folder of spirit/app/ the spirit object marks an app (spirit.isAppPath, the fs cache's own mark), testicle's left out (it would
+// classify again inside this one), that holds a server/script.js (goal/G49.29: what kind of app it is, its folders say; the old
+// <name>.json's node mount is read no more, goal/G49.38). Answers their run paths, spirit/app/<name>, each as the walk found it.
 const IS_APP = SPIRIT.isAppPath;
 function serverApps(run) {
   const apps = path.join(run, 'spirit', 'app');
@@ -98,12 +98,7 @@ function serverApps(run) {
   return found.map(function (d) { return path.join(apps, d.name); }).filter(function (full) {
     const rel = posix(path.relative(run, full));
     if (!IS_APP(rel, has, read)) return false;
-    let own = [];
-    try { own = fs.readdirSync(full); } catch (e) { return false; }
-    const file = own.indexOf('manifest.json') !== -1 ? 'manifest.json' : own.filter(function (n) { return n === path.basename(full) + '.json'; })[0];
-    let manifest = null;
-    try { manifest = JSON.parse(fs.readFileSync(path.join(full, file), 'utf8')); } catch (e) { return false; }
-    return !!(manifest && manifest.node && manifest.node.mount === true);
+    return has(SPIRIT.appParts(rel).server);
   }).map(function (full) { return posix(path.relative(run, full)); });
 }
 

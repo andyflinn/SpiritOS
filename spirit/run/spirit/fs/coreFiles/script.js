@@ -22,40 +22,28 @@ const path = require('path');
 const DEFAULT_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // THE CODED INTRINSIC LIST IS GONE (goal/G43.30): it named shell/ app folders, and shell/ is gone (Andy: "can we delete
 // run://shell/"). Every app of spirit/app/ says whether it is intrinsic in its own <name>.json.
-// AN APP OF spirit/app/ SAYS IT ITSELF (goal/G43.14; Andy: "i think in spirit/app/<name>/<name>.json
-// (identity:intrinsic:true|false)", and Q2: "anything in spirit/app/ is core unless spirit/app/<name>/<name>.json says it's not
-// intrinsic."): what its <name>.json says of identity.intrinsic, read on disc ("no dependency on git"), undefined when it
-// says nothing or there is none.
+// AN APP OF spirit/app/ SAYS IT ITSELF (goal/G43.14; Andy, Q2: "anything in spirit/app/ is core unless [its manifest] says it's not
+// intrinsic."): what its manifest.json says of intrinsic, read on disc ("no dependency on git"), undefined when it says nothing or
+// there is none.
 // dir: the app's folder by its run path, spirit/app/desk (goal/G49.19: an app is known by its folder's path, never by a name).
 function appIntrinsic(root, dir) {
   const facts = appFacts(root, dir);
   return facts ? facts.intrinsic : undefined;
 }
-// AN APP'S FACTS, OLD FORMAT OR NEW, READ IN ONE PLACE (goal/G49.29, box v15: "every reader of an old app's <name>.json reads a new
-// app's manifest.json and folders too"; "an old app keeps working through all of it, until it moves"): null when the folder holds
-// neither, else { format, label, icon, intrinsic, face, server, cgi, remote }. An old app's from its <name>.json: identity's label,
-// icon and intrinsic, shell.mount its face, node.mount its server (an old node.run is read no more: goal/G49.32), node.remote false refusing remote. A new app's
-// from its manifest.json (label, icon, intrinsic, remote) and its folders (the box): element/script.js its face, server/script.js
-// its server, cgi/script.js its cgi (goal/G49.31: a new app has no run kind; a cgi app's verb run is a call like its others).
+// AN APP'S FACTS, READ IN ONE PLACE (goal/G49.29, box v15): null when the folder holds no manifest.json, else { label, icon,
+// intrinsic, face, server, cgi, remote }, from its manifest.json (label, icon, intrinsic, remote) and its folders (the box):
+// element/script.js its face, server/script.js its server, cgi/script.js its cgi (goal/G49.31). THE OLD FORMAT, <name>.json, IS READ
+// NO MORE (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support").
 // root is the repository's root, dir the app's folder by its run path.
 function appFacts(root, dir) {
   const fsys = require('fs');
   const d = String(dir || '');
-  const base = d.slice(d.lastIndexOf('/') + 1);
   const at = path.join(root, 'spirit', 'run', ...d.split('/'));
-  let own = null;
-  try { own = JSON.parse(fsys.readFileSync(path.join(at, base + '.json'), 'utf8')); } catch (e) { own = null; }
-  if (own && typeof own === 'object') {
-    const id = own.identity && typeof own.identity === 'object' ? own.identity : {};
-    const node = own.node && typeof own.node === 'object' ? own.node : {};
-    const shell = own.shell && typeof own.shell === 'object' ? own.shell : {};
-    return { format: 'old', label: id.label, icon: id.icon, intrinsic: id.intrinsic, face: shell.mount === true, server: node.mount === true, cgi: false, remote: node.remote !== false };
-  }
   let m = null;
   try { m = JSON.parse(fsys.readFileSync(path.join(at, 'manifest.json'), 'utf8')); } catch (e) { return null; }
   if (!m || typeof m !== 'object') return null;
   const there = function (rel) { return fsys.existsSync(path.join(at, ...rel.split('/'))); };
-  return { format: 'new', label: m.label, icon: m.icon, intrinsic: m.intrinsic, face: there('element/script.js'), server: there('server/script.js'), cgi: there('cgi/script.js'), remote: m.remote !== false };
+  return { label: m.label, icon: m.icon, intrinsic: m.intrinsic, face: there('element/script.js'), server: there('server/script.js'), cgi: there('cgi/script.js'), remote: m.remote !== false };
 }
 // The shell's frame: every app is loaded and drawn by these (goal/G6.7).
 // spirit.js at the run root is the one spirit object (goal/G40.1): core.
@@ -85,11 +73,11 @@ function isCore(repoPath, repoRoot) {
   // test/ folder beside a core file, named after it (test/<name>.js, test/<name>.md), is core with it.
   const companion = /^(.*)\/test\/([^/]+)\.(js|md)$/.exec(p);
   if (companion && ['.js', '.css', '.html'].some(function (ext) { return isCore(companion[1] + '/' + companion[2] + ext, repoRoot); })) return true;
-  // A FILE OF AN APP IN spirit/app/<name>/ (goal/G43.14): its <name>.json is always core, whatever it says, so turning intrinsic
-  // off needs his grant; the rest of its folder is core unless that json says intrinsic false. Every json says intrinsic since
-  // goal/G43.32 (rule 2), so a missing value is no case left; the one folder with no json, the app branch's own test/, stays core.
+  // A FILE OF AN APP IN spirit/app/<name>/ (goal/G43.14): its manifest.json is always core, whatever it says, so turning intrinsic
+  // off needs his grant; the rest of its folder is core unless that manifest says intrinsic false. Every manifest says intrinsic
+  // (spirit/type/object/manifest), so a missing value is no case left; a folder with no manifest, the app branch's own, stays core.
   const own = /^spirit\/run\/(spirit\/app\/([^/]+))\/(.+)$/.exec(String(repoPath || '').replace(/\\/g, '/').replace(/^\.\//, ''));
-  if (own) return own[3].toLowerCase() === own[2].toLowerCase() + '.json' || appIntrinsic(repoRoot || DEFAULT_ROOT, own[1]) !== false;
+  if (own) return own[3] === 'manifest.json' || appIntrinsic(repoRoot || DEFAULT_ROOT, own[1]) !== false;
   if (p.indexOf('spirit/run/spirit/') === 0) return true;
   // WHAT THE PAGE LOADS ON EVERY BOOT IS CORE TOO (goal/G41.30; the review, H5): CodeMirror lives in spirit/element/codeMirror/
   // since goal/G43.5, so the line above holds it, and so with the progress bar.

@@ -8,8 +8,7 @@ const SPIRIT = require('../../../../../script.js');
 // A rule module hands out { appliesTo, resource, own, forbids, checks } (spirit/testicle/test/any/typeRules/script.js says each).
 // Its own test: ./test/script.js. Judged on disc, from the files git keeps or has not been told to ignore: no node is started.
 //
-//   1. an intrinsic app holds no type/ folder, and no element but its face, element/script.js (element.js while it is of the old
-//      format): every other element and every type file of it is a red row of its own; its server parts are not judged.
+//   1. an intrinsic app holds no type/ folder, and no element but its face, element/script.js: every other element and every type file of it is a red row of its own; its server parts are not judged.
 //   2. a type of spirit/type/ is named by the trunk or an intrinsic app: one named by non-intrinsic apps alone, one or several, is a
 //      red row of its own where it stands (goal/G49.36).
 //   3. an app that is no branch holds no AGENTS.md and no <verb>.json (goal/G49.31): each one holding either is a red row.
@@ -39,14 +38,14 @@ function checks(scriptPath, tools) {
       .split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(isFile);
   } catch (e) { TREE = []; }
   const inTest = function (rel) { return /(^|\/)test\//.test(rel); };
-  // The app folders: each sub-folder of spirit/app/ holding its <name>.json or its manifest.json; its intrinsic as that file says it.
+  // The app folders: each sub-folder of spirit/app/ holding its manifest.json; its intrinsic as that file says it (the old <name>.json
+  // is read no more, goal/G49.38).
   const APPS = {};
   TREE.forEach(function (rel) {
-    const m = /^spirit\/app\/([^/]+)\/([^/]+)\.json$/.exec(rel);
-    if (!m || (m[2] !== 'manifest' && m[2] !== m[1])) return;
+    const m = /^spirit\/app\/([^/]+)\/manifest\.json$/.exec(rel);
+    if (!m) return;
     const j = readJson(rel);
-    const own = j && (m[2] === 'manifest' ? j : j.identity);
-    APPS['spirit/app/' + m[1]] = !!(own && own.intrinsic === true);
+    APPS['spirit/app/' + m[1]] = !!(j && j.intrinsic === true);
   });
   const appOf = function (rel) { const m = /^(spirit\/app\/[^/]+)\//.exec(rel); return m && Object.prototype.hasOwnProperty.call(APPS, m[1]) ? m[1] : ''; };
   const asked = String(scriptPath || '').replace(/\\/g, '/').replace(/^\.\//, '').replace(/^spirit\/run\//, '');
@@ -59,12 +58,12 @@ function checks(scriptPath, tools) {
       const app = appOf(rel);
       if (!app || APPS[app] !== true || inTest(rel)) return false;
       if (asked && appOf(asked) !== app) return false;
-      return (/\.js$/.test(rel) && (rel.indexOf(app + '/element/') === 0 || rel === app + '/element.js')) || rel.indexOf(app + '/type/') === 0;
+      return (/\.js$/.test(rel) && rel.indexOf(app + '/element/') === 0) || rel.indexOf(app + '/type/') === 0;
     });
   };
   test.over('an intrinsic app holds no type folder and no element but its face, element/script.js', 0.4, intrinsicFiles, function (rel) {
     const app = appOf(rel);
-    return rel === app + '/element/script.js' || rel === app + '/element.js';
+    return rel === app + '/element/script.js';
   }, test.limit.slow, { why: 'it reads the tree from git' });
 
   // 2. Every type of spirit/type/, judged by who names its path: one app alone, and nothing outside it, makes it that app's own.

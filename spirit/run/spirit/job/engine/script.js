@@ -302,33 +302,28 @@ function installJobs(port) {
   // ── WHAT spirit.job.create STARTS (goal/G43.20) ─────────────────────────────
   //
   // Andy: "cw, box that only jobs in the app folder with node:run:true can be started with jobs.create". Its command is
-  // this node's executable (the word node, all a page can say, is read as it), its script an app's own
-  // spirit/app/<name>/<name>.js of this node's tree, and that app's <name>.json says node run true. Anything else is refused
-  // before anything runs: another command or another script, not-a-process; an app without node run, process-not-included.
+  // this node's executable (the word node, all a page can say, is read as it), its script an app's own server/script.js or
+  // cgi/script.js of this node's tree (the run kind went with goal/G49.32, the old <name>.js with goal/G49.38). Anything else is
+  // refused before anything runs: another command or another script, not-a-process; an app it may not start, process-not-included.
   // Its job's id is the app's route, spirit.app.<name>, so a second start while one runs or waits is refused (createJob).
   // AN APP OF spirit/app/ (goal/G43.12). Andy: "active is exactly that: "running"", and "that's how the node knows, at
   // re-boot time, which servers it must autostart." active in spirit/state/app/<name>/node.json is the one switch for its server;
-  // node.mount in spirit/app/<name>/<name>.json says it has a server at all.
+  // its server/script.js says it has a server at all.
   // AN APP'S STATE FOLDER, BY spirit.statePath (goal/G49.17, box v5: spirit/state/app/<name>/): its node.json, its data/ handed
   // over as --state. The app path is built from the name here, as all of the job's app paths are until the job's turn (Andy,
   // goal/G49.17: "we'll fix all of job when it's turn after fs finally starts").
   function appState(root, dir) { return path.join(root, ...spirit.statePath(dir).split('/')); }
   // AN APP IS KNOWN BY ITS FOLDER (goal/G49.19, box: "ALL aspects of jobs/processes identify them by the full path of their
   // branch, whereever they may be mounted"; "all translation from name to path or back is NOT PERMITTED"): dir is its folder's
-  // run path, spirit/app/desk; its id the same path in dots, spirit.app.desk, its job's id and its name on the wire; its own
-  // files are <dir>/<the folder's own name>.json and .js.
+  // run path, spirit/app/desk; its id the same path in dots, spirit.app.desk, its job's id and its name on the wire.
   function idOf(dir) { return spirit.dottedPath(dir); }
-  function baseOf(dir) { const d = String(dir); return d.slice(d.lastIndexOf('/') + 1); }
-  function manifestOf(root, dir) { try { return JSON.parse(fs.readFileSync(path.join(root, ...dir.split('/'), baseOf(dir) + '.json'), 'utf8')); } catch (e) { return null; } }
-  // AN APP'S FACTS, OLD FORMAT OR NEW (goal/G49.29, box v15: "every reader of an old app's <name>.json reads a new app's
-  // manifest.json and folders too"), from the one reader, coreFiles' appFacts; root is the run root.
+  // AN APP'S FACTS (goal/G49.29, box v15), from the one reader, coreFiles' appFacts; root is the run root. The old format is read no
+  // more (goal/G49.38).
   function factsOf(root, dir) { return spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(root, '..', '..'), dir); }
-  // AN APP'S SCRIPT A PROCESS STARTS: an old app's <dir>/<base>.js; a new app's server <dir>/server/script.js and its cgi script
-  // <dir>/cgi/script.js (goal/G49.31, box v9: "we abandon the one-shot app type. it becomes a normal cgi type app"; G49.29's
-  // run/script.js is gone), the script a start names (appOf).
-  function scriptOf(dir) { return dir + '/' + baseOf(dir) + '.js'; }
-  function serverScriptOf(root, dir) { const f = factsOf(root, dir); return f && f.format === 'new' ? dir + '/server/script.js' : scriptOf(dir); }
-  function cgiScriptOf(root, dir) { const f = factsOf(root, dir); return f && f.format === 'new' ? dir + '/cgi/script.js' : scriptOf(dir); }
+  // AN APP'S SCRIPT A PROCESS STARTS: its server <dir>/server/script.js and its cgi script <dir>/cgi/script.js (goal/G49.31, box v9:
+  // "we abandon the one-shot app type. it becomes a normal cgi type app"), the script a start names (appOf).
+  function serverScriptOf(root, dir) { return dir + '/server/script.js'; }
+  function cgiScriptOf(root, dir) { return dir + '/cgi/script.js'; }
   function appActive(root, dir) {
     // An intrinsic shell-only app is always active (goal/G43.14); one with a server is off until its user turns it on, by its
     // node.json as any app (goal/G49.36, Andy: "that the rule from now on", "testicle will be installed, not removable, but off/inactive by default").
@@ -361,21 +356,20 @@ function installJobs(port) {
   }
   // Andy: "The node starts every app server, one-shot and long-running alike, as appServer.js with the app's path" (the box,
   // decided 9), through the launcher since goal/G48.5: spirit/server/app/script.js requires the app's script and checks each call by
-  // its api.js, in the app's own process.
+  // its script.js, in the app's own process.
   function appServerArgs(rootDir, script) { return [LAUNCHER, '--app', script]; }
-  // An app's own script, read as {root, dir}: <root>/<dir>/<base>.js where dir is an app folder of this node's tree and base
-  // its own last name; null for anything else, a helper beside it included (goal/G49.19: any app folder, not only spirit/app/).
+  // An app's own script, read as {root, dir}: <root>/<dir>/server/script.js or <root>/<dir>/cgi/script.js where dir is an app folder
+  // of this node's tree; null for anything else, a helper beside it included (goal/G49.19: any app folder, not only spirit/app/).
   function appOf(script, cwd) {
     if (typeof script !== 'string' || !/\.js$/.test(script)) return null;
     const abs = path.resolve(cwd || process.cwd(), script);
     const root = path.resolve(__dirname, '..', '..', '..');
     const rel = path.relative(root, abs).split(path.sep).join('/');
     if (!rel || rel.indexOf('..') === 0 || path.isAbsolute(rel)) return null;
-    // A new app's server/script.js or cgi/script.js names the folder two up; an old app's <base>.js the folder it stands in.
+    // Its server/script.js or cgi/script.js names the folder two up.
     const m = /^(.+)\/(server|cgi)\/script\.js$/.exec(rel);
-    const dir = m && ((fsDataset().file(m[1]) || {}).app === true) && (factsOf(root, m[1]) || {}).format === 'new' ? m[1] : rel.slice(0, rel.lastIndexOf('/'));
-    if (!dir || (rel !== scriptOf(dir) && rel !== dir + '/server/script.js' && rel !== dir + '/cgi/script.js') || !((fsDataset().file(dir) || {}).app === true)) return null;
-    if (rel !== scriptOf(dir) && (factsOf(root, dir) || {}).format !== 'new') return null;
+    const dir = m ? m[1] : '';
+    if (!dir || !((fsDataset().file(dir) || {}).app === true)) return null;
     return { root: root, dir: dir };
   }
   function refused(code, text, name) {
@@ -395,21 +389,18 @@ function installJobs(port) {
 
   // ── THE APPS' SERVERS (goal/G43.12) ───────────────────────────────────
   //
-  // Every app whose <name>.json says node mount true and which is switched on is started with the node, and kept
+  // Every app with a server/script.js which is switched on is started with the node, and kept
   // running. THE NODE NAMES ITS PIPE (desk/G1.6, appPair D15): each server starts with --pipe <the name the node chose>, and
   // is registered with `client` (appClient) so 'api' and calls reach it. ITS JOB KEPT BY NAME: at boot, and again whenever
   // its active is written (followApp, below). The node it runs on is the one startNodeServers was handed.
   const nodeServers = new Map();   // an app's folder -> its server job
   let serverHost = null;            // { rootDir, client }, from startNodeServers
-  // ONE APP'S SERVER: spirit/app/<name>/<name>.js. ITS ARGUMENTS ARE ITS <name>.json's DEFAULTS; none without.
+  // ONE APP'S SERVER: <app>/server/script.js. A flat manifest holds no argument defaults (goal/G49.29), so it is handed none.
   function startAppServer(rootDir, client, dir) {
-    // The app's script by its run path, as the app server requires it, as it is (goal/G49.13: no resolve): a new app's
-    // server/script.js, an old app's <base>.js.
+    // The app's script by its run path, as the app server requires it, as it is (goal/G49.13: no resolve).
     const script = serverScriptOf(rootDir, dir);
     if (!inTree(script)) return null;
-    const own = manifestOf(rootDir, dir);
     const values = {};
-    ((own && Array.isArray(own.args)) ? own.args : []).forEach(function (a) { if (a && a.name) values[a.name] = a.default; });
     const pipe = spirit.requireScript('spirit/app/adapter/script.js').pipePathFor(rootDir, dir, process.platform);
     // ITS STATE IS THE NODE'S TO NAME (desk/G1 D5): spirit/state/app/<name>/data/ (goal/G43.10), handed over as --state, so a
     // process never works out its own folder. Its folder, spirit/state/app/<name>/, holds node.json, cache/, data/ and on Linux
@@ -459,23 +450,17 @@ function installJobs(port) {
   // Andy: "for apps with only shell:mount:true and node:mount:false or missing, BUT with a api.js and data.js, the node must
   // execute spirit/app/<name>/<name>.js with the request, instead of routing it to a server, like a cgi-script, and that
   // process lives only as long as the request.", "there will simply be two kinds, permanent or one-shot processes."
-  // 2: a one-shot app has api.js and data.js at its top, node mount false or missing, and is switched on. 4: it is
+  // 2: since goal/G49.31 a cgi app, its cgi/script.js beside script.js and client/script.js, switched on. 4: it is
   // registered with the permanent ones, here; switched off it is remembered and not served (Andy: "the appClient is supposed
   // to fucking remember the icons app, because it will find it when it scans for appServers."): a call to it answers
   // app-not-served, and the scan at boot remembers one that is off too. 10: the node keeps one job for it,
   // spirit.app.<name>, open while it is on, and hands that id to every run, so a run publishes on it before it ends.
   const oneShots = new Map();   // an app's folder -> its job
-  // Whether the app is a one-shot app, by its folder and its <name>.json; switched on as well unless anyState.
-  // A NEW APP'S CGI KIND BY ITS FOLDER (goal/G49.31, box v9): a cgi/script.js beside script.js and client/script.js, no server, served
-  // as an old one is, while switched on.
+  // Whether the app is a cgi app, by its folder (goal/G49.31, box v9): a cgi/script.js beside script.js and client/script.js, no
+  // server; switched on as well unless anyState.
   function appOneShot(root, dir, anyState) {
     const facts = factsOf(root, dir);
-    if (facts && facts.format === 'new') return facts.cgi === true && (anyState === true || appActive(root, dir));
-    const own = manifestOf(root, dir);
-    if (!own) return false;
-    if (own.node && own.node.mount === true) return false;
-    if (!inTree(scriptOf(dir)) || !inTree(dir + '/api.js') || !inTree(dir + '/data.js')) return false;
-    return anyState === true || appActive(root, dir);
+    return !!facts && facts.cgi === true && (anyState === true || appActive(root, dir));
   }
   function startOneShot(rootDir, client, dir) {
     if (!client || typeof client.registerOneShot !== 'function') return null;
@@ -518,12 +503,12 @@ function installJobs(port) {
   function rememberOneShot(rootDir, client, dir) {
     if (!client || typeof client.registerOneShot !== 'function') return;
     const pipe = spirit.requireScript('spirit/app/adapter/script.js').pipePathFor(rootDir, dir, process.platform);
-    if (client.registerOneShot(idOf(dir), pipe, function () { return null; }, path.join(rootDir, ...dir.split('/'), 'api.js'))) client.serve(idOf(dir), false);
+    if (client.registerOneShot(idOf(dir), pipe, function () { return null; })) client.serve(idOf(dir), false);
   }
 
   // THE APPS FROM THE ONE FS DATASET, NEVER FROM THE DISC (goal/G49.2, "No more scanning folders outside new system"; Andy:
   // "fix job.js"): the folders directly in spirit/app/ and the files in them, as this process's spirit.required.spirit.data.fs holds them
-  // (spirit/fs/dataset/script.js), fed by the watcher the node starts first (spirit/fs/server/script.js). A <name>.json is still read for what it says.
+  // (spirit/fs/dataset/script.js), fed by the watcher the node starts first (spirit/fs/server/script.js).
   function inTree(rel) { return !!fsDataset().file(rel); }
   // EVERY APP FOLDER OF THE TREE (goal/G49.19): the folders the dataset flags app, wherever they stand, by their run paths.
   function appFolders() {

@@ -67,10 +67,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     }, function () { /* no jobs, no server to show */ });
     var offRow = readsOf('spirit/app/script.js').watch(key, function () { paint(); readServes(); });
     // WHETHER IT SERVES, FROM ITS ROW, OLD FORMAT OR NEW (goal/G49.29, box v15): the app manager's nodeMount, from an old app's
-    // <name>.json or a new app's server/script.js. A new app's server is a branch, bound by its folder; an old one's by its api.js.
+    // server/script.js. Its server is a branch, bound by its folder (the old api.js is asked no more, goal/G49.38).
     function bound() {
-      var dir = S.slashedPath(key);
-      return Promise.resolve(S.requireScript(dir)).then(null, function () { return S.requireScript(dir + '/api.js'); });
+      return Promise.resolve(S.requireScript(S.slashedPath(key)));
     }
     function readServes() {
       var A = readsOf('spirit/app/script.js');

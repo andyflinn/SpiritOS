@@ -12,4 +12,4 @@ keep its answer on the row, each naming the relay by its row's public key; `get`
 `forget` takes a relay off the list first, with the refusals removing a relay always had. These reach the relay, so for
 them an offline box fails the call.
 
-Every verb has its <verb>.json beside api.js, its arguments as api.js declares them (goal/G47.4; Andy: "api.js and <verb>.json files match precisely"). Which verbs an agent may call is no longer said by a file being there or not: the agent app gates branches and verbs for agents, not the node (Andy, goal/G47.4).
+Every verb has its <verb>.json beside script.js, its arguments as script.js declares them (goal/G47.4; Andy: "api.js and <verb>.json files match precisely"). Which verbs an agent may call is no longer said by a file being there or not: the agent app gates branches and verbs for agents, not the node (Andy, goal/G47.4).

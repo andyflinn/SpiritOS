@@ -27,18 +27,15 @@ const RUN = NONE.RUN;
 // The servers the scripts handed stand on, by their ids, an app's folder in dots (goal/G49.19): the agent's, and each app's
 // whose manifest mounts a server.
 // THE APP'S FOLDER IS TAKEN WHOLE FROM THE SCRIPT'S PATH (goal/G49.27: no app path made from a name): spirit/app/<name> as the path
-// handed holds it; its manifest and its server are found among that folder's own files, <its folder's name>.json and .js.
+// handed holds it; its manifest.json and its server/script.js are found in that folder (the old <name>.json and <name>.js are
+// read no more, goal/G49.38).
 function serversFor(given) {
   const mounted = function (dir) {
-    const base = path.posix.basename(dir);
     let own = [];
     try { own = fs.readdirSync(path.join(RUN, dir)); } catch (e) { return false; }
     // A NEW-FORMAT APP SAYS IT BY ITS FOLDERS (goal/G49.29, box v15: "what kind of app it is, its folders say"; goal/G49.34, desk
     // moved): its manifest.json beside a server/script.js is an app whose server the node runs (spirit.appParts).
-    if (own.indexOf('manifest.json') !== -1) return fs.existsSync(path.join(RUN, ...SPIRIT.appParts(dir).server.split('/')));
-    const manifest = own.filter(function (n) { return n === base + '.json'; })[0];
-    const server = own.filter(function (n) { return n === base + '.js'; })[0];
-    try { const m = JSON.parse(fs.readFileSync(path.join(RUN, dir, manifest), 'utf8')); return !!(m && m.node && m.node.mount === true) && !!server; } catch (e) { return false; }
+    return own.indexOf('manifest.json') !== -1 && fs.existsSync(path.join(RUN, ...SPIRIT.appParts(dir).server.split('/')));
   };
   const servers = ['spirit.app.agent'];
   given.forEach(function (one) {

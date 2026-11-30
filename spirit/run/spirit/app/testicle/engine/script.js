@@ -1134,6 +1134,9 @@ function apply(changed, P) {
         concerned.forEach(function (file) { if (!Q.script.get(file)) scriptUp(file); if (suiteChanged(file, rel)) suiteUp(file, rel); });
         return;
       }
+      // IN DEBUG MODE THE CLASSIFIER IS USED, NEVER JUDGED (box v143: "still used, but in debug mode only called with scripts in
+      // spirit/app/testicle/"; wsl's red, goal/G49.36): it is there for its suite's sake (inScope), and gets no script row of its own.
+      if (DEBUG && rel === CLASSIFY) return;
       const known = Q.script.get(rel);
       if (!there(rel) || !known || known.deleted) shaped = true;
       if (!there(rel)) { before('script|' + rel, function () { return Q.script.get(rel); }); Q.goneScript.run(rel, now); files.add(rel); Q.suitesOfScript.all(rel).forEach(function (r) { touched(r.script, r.suite); }); Q.goneSuitesOfScript.run(now, rel); return; }

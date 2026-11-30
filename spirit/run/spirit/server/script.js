@@ -521,11 +521,11 @@ function writeEnvironment(rootDir, port) {
 //
 //   loadFs(rootDir, jobs)  spirit.fs first, by name: the branch, then its watcher started, which fills the fs cache the scan
 //                          reads. jobs is the node's job table, null on a relay (it keeps none). Answers the watcher's job.
-//   loadBranches(o)        every trunk branch the fs cache marks, spirit/<name> with the new branch mark or the old api one,
-//                          spirit.fs first: its node work, spirit/<name>/server/script.js's verbs(o.node) (Q5, Andy: "WHY THE FUCK
-//                          WOULD IT NOT???"), mounted by o.mount(name, folder, verbs). A new-shape branch is named by its path,
-//                          spirit.<name>, and its verbs pass o.check(name, branch, verbs), its own script.js's arguments; an old-
-//                          shape one keeps its own word, <name>, unchecked, as before. A branch with no node work is mounted with
+//   loadBranches(o)        every trunk branch the fs cache marks, spirit/<name> with the branch mark (the old api mark is read no
+//                          more, goal/G49.38), spirit.fs first: its node work, spirit/<name>/server/script.js's verbs(o.node) (Q5,
+//                          Andy: "WHY THE FUCK WOULD IT NOT???"), mounted by o.mount(name, folder, verbs). A branch is named by its
+//                          path, spirit.<name>, and its verbs pass o.check(name, branch, verbs), its own script.js's arguments. A
+//                          branch with no node work is mounted with
 //                          none, so its interface is still found by its folder. Answers a promise of the names mounted.
 //     o: { rootDir, node, mount(name, folder, verbs), check(name, branch, verbs), root }; root is the trunk's own verbs, mounted
 //     first under spirit (Andy: "spirit is always loaded"). A relay hands no node and no mount.
@@ -537,9 +537,9 @@ function trunkBranches() {
   const files = spirit.requireScript('spirit/fs/dataset/script.js').files();
   return Object.keys(files).filter(function (p) {
     const row = files[p];
-    return /^spirit\/[^/]+$/.test(p) && !!row && row.kind === 'folder' && (row.branch === true || row.api === true);
+    return /^spirit\/[^/]+$/.test(p) && !!row && row.kind === 'folder' && row.branch === true;
   }).sort(function (a, b) { return a === 'spirit/fs' ? -1 : b === 'spirit/fs' ? 1 : (a < b ? -1 : (a > b ? 1 : 0)); }).map(function (p) {
-    return { dir: p, isNew: files[p].branch === true };
+    return { dir: p };
   });
 }
 function loadBranches(opts) {
@@ -550,8 +550,7 @@ function loadBranches(opts) {
     o.mount('spirit', path.join(o.rootDir, 'spirit'), typeof o.check === 'function' ? o.check('spirit', { verbs: spirit.verbs }, o.root) : o.root);
   }
   return Promise.all(trunkBranches().map(function (t) {
-    const word = t.dir.slice(t.dir.lastIndexOf('/') + 1);
-    const name = t.isNew ? spirit.dottedPath(t.dir) : word;
+    const name = spirit.dottedPath(t.dir);
     // The folder arrives whole from the fs cache (goal/G49.23, Q7: "a path that arrives whole at run time may be held in a
     // name"); its node work and its script are the two files every branch names the same.
     const workPath = t.dir + '/server/script.js';
@@ -559,8 +558,8 @@ function loadBranches(opts) {
     return Promise.resolve().then(function () {
       const work = fs.existsSync(path.join(o.rootDir, workPath)) ? spirit.requireScript(workPath) : null;
       const declared = work && typeof work.verbs === 'function' && o.node ? work.verbs(o.node) : {};
-      return Promise.resolve(t.isNew ? spirit.requireScript(scriptPath) : null).then(function (branch) {
-        const verbs = t.isNew && typeof o.check === 'function' ? o.check(name, branch, declared) : declared;
+      return Promise.resolve(spirit.requireScript(scriptPath)).then(function (branch) {
+        const verbs = typeof o.check === 'function' ? o.check(name, branch, declared) : declared;
         if (typeof o.mount === 'function') o.mount(name, path.join(o.rootDir, t.dir), verbs);
         return name;
       });
@@ -897,14 +896,8 @@ const loopbackVerbs = (function nodeBranches() {
       const served = apps && typeof apps.apps === 'function' && apps.apps().indexOf(fam) !== -1;
       const dir = folders[fam] || (served ? branchDirOf(fam) : '');
       let text = null;
-      // A new-shape branch's interface is its script.js, beside its client/script.js (goal/G49.15); an old one's its api.js.
-      // Which shape is the fs cache's branch flag on the folder's row, never a look at the disc (goal/G49.2: "FROM THE ONE
-      // FS DATASET, NEVER FROM THE DISC").
-      const fileOf = function (d) {
-        const row = spirit.requireScript('spirit/fs/dataset/script.js').file(path.relative(ROOT_DIR, d).split(path.sep).join('/'));
-        return row && row.branch === true ? 'script.js' : 'api.js';
-      };
-      if (dir) { try { text = require('fs').readFileSync(path.join(dir, fileOf(dir)), 'utf8'); } catch (e) { text = null; } }
+      // A branch's interface is its script.js, beside its client/script.js (goal/G49.15); no api.js is read any more (goal/G49.38).
+      if (dir) { try { text = require('fs').readFileSync(path.join(dir, 'script.js'), 'utf8'); } catch (e) { text = null; } }
       if (text === null) return Promise.resolve({ status: 404, body: { ok: false, code: 'no-interface', error: 'no interface for the branch ' + fam } });
       return Promise.resolve({ status: 200, body: { branch: fam, interface: text } });
     }
@@ -2988,8 +2981,8 @@ function listening(host) {
 }
 
 // The member bundle as paths (spirit/relay/server/script.js, MEMBER), what a member's grant holds on this node.
-const MEMBER_VERBS = spirit.IS_RELAY ? spirit.requireScript('spirit/relay/server/script.js').MEMBER : [];
-function memberPaths() { return MEMBER_VERBS.map(function (v) { return 'spirit.relay.' + v; }); }
+const memberBundle = spirit.IS_RELAY ? spirit.requireScript('spirit/relay/server/script.js').MEMBER : [];
+function memberPaths() { return memberBundle.map(function (v) { return 'spirit.relay.' + v; }); }
 
 return { relay: relay, branchNode: relayNode, check: check, mount: mount, handle: handle, goodbye: goodbye, listening: listening, memberPaths: memberPaths };
 }

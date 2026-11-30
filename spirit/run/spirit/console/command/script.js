@@ -97,12 +97,11 @@ function pathCommand(s, arg) {
 // spirit.requireScript; its verbs are its own verbs table. One verb is its <verb>.json as the node's fs load serves it, with usage
 /// added last: the line a person types, each argument a placeholder named by its rule in the branch's own verbs table, an
 // optional one in brackets.
-// A BRANCH'S INTERFACE, IN EITHER SHAPE (goal/G49.22: fs, job, app, grant, bundle, branch and contact are of the new shape): its
-// script.js where it is a branch of the new shape, else its old api.js. The console asked api.js alone, and reached none of them.
+// A BRANCH'S INTERFACE (goal/G49.22): its script.js; the old api.js is asked no more (goal/G49.38).
 // A PATH'S FOLDER: spirit/<its folders>, the root's spirit itself (goal/G49.23, box v22 Part 2: the spirit branch is the root's).
 function dirOf(p) { return p ? spirit.slashedPath('spirit.' + p) : 'spirit'; }
 // At the root the spirit branch, spirit/script.js, which spirit.requireScript hands back bound with its seven verbs.
-function apiFiles(p) { const dir = dirOf(p); return p ? [dir + '/script.js', dir + '/api.js'] : [dir + '/script.js']; }
+function apiFiles(p) { return [dirOf(p) + '/script.js']; }
 // THE BRANCH'S INTERFACE AT A PATH, or null: its verbs, and the functions it may name for them (spirit.js, def.functions).
 function apiAt(p) {
   const files = apiFiles(p);
@@ -125,15 +124,14 @@ function apiAt(p) {
 // called from it"): remote and DEBUG, which spirit.js binds by hand on every branch and no api.js lists (spirit/server/app/script.js
 // serves them on every app server, goal/G47.5 and desk/G2.5), offered beside the api.js verbs of an app's branch when the
 // app has a server, and only then (wsl's rule 8 of app-child-general: "the auto-verbs only where the manifest says
-// node.mount"): its spirit/app/<name>/<name>.json, read through the node's fs as everything of the tree is.
+// node.mount"): since goal/G49.29 its server/script.js, the old <name>.json read no more (goal/G49.38).
 const AUTO_VERBS = { remote: { id: 'spirit/type/string/ID/script.js?' }, DEBUG: { on: 'spirit/type/boolean/script.js?' } };
 function served(p) {
   const m = /^app\.([A-Za-z0-9_-]+)$/.exec(p);
   if (!m) return Promise.resolve(false);
-  // Its folder by spirit.slashedPath of the whole path (goal/G49.19), its manifest its own name's .json.
+  // Its folder by spirit.slashedPath of the whole path (goal/G49.19).
   const dir = spirit.slashedPath('spirit.' + p);
-  const file = dir + '/' + m[1] + '.json';
-  // A NEW-FORMAT APP (goal/G49.29, box v15): no <name>.json; whether it has a server, its server/script.js, which the node's
+  // AN APP (goal/G49.29, box v15; its old <name>.json read no more, goal/G49.38): whether it has a server, its server/script.js, which the node's
   // fs does not serve, is on its app row (spirit.app.searchApp: nodeMount), as the app manager reads it (a cgi app has none,
   // goal/G49.31).
   // IN A NODE PROCESS, BY ITS FOLDER ON DISC (goal/G49.33; wsl's find: run with no node, nothing answers the app search, and an app
@@ -156,13 +154,7 @@ function served(p) {
       return !!(o && o.nodeMount === true);
     }, function () { return false; });
   };
-  return spirit.requireScript('spirit/fs/script.js').then(function (f) {
-    return f.load({ path: file }).then(function (r) {
-      let manifest = null;
-      try { manifest = JSON.parse(String((r && r.text) || '')); } catch (e) { manifest = null; }
-      return manifest ? !!(manifest.node && manifest.node.mount === true) : fresh();
-    }, function () { return fresh(); });
-  }, function () { return false; });
+  return fresh();
 }
 function verbsAt(p) {
   return apiAt(p).then(function (at) {
@@ -179,7 +171,7 @@ function usageOf(verb, request) {
 }
 function apiCommand(s, verb, line) {
   return verbsAt(s.path).then(function (verbs) {
-    if (!verbs) return refused(s, 'no-branch', 'no branch here: ' + shown(s.path) + ' has no api.js');
+    if (!verbs) return refused(s, 'no-branch', 'no branch here: ' + shown(s.path) + ' has no script.js');
     if (!verb) { logged(s, line); return { ok: true, out: JSON.stringify(Object.keys(verbs).sort(), null, 2), path: s.path }; }
     if (!Object.prototype.hasOwnProperty.call(verbs, verb)) return refused(s, 'no-such-verb', 'no such verb at ' + shown(s.path) + ': ' + verb);
     const file = dirOf(s.path) + '/' + verb + '.json';

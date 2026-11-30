@@ -76,8 +76,10 @@ function branchesOf(root) {
   const entries = function (rel) { try { return fs.readdirSync(path.join(at, rel), { withFileTypes: true }); } catch (e) { return []; } };
   const dirs = function (rel) { return entries(rel).filter(function (d) { return d.isDirectory() && SKIP.indexOf(d.name) === -1 && d.name !== 'test'; }).map(function (d) { return rel + '/' + d.name; }); };
   const files = function (rel) { return entries(rel).filter(function (d) { return d.isFile(); }).map(function (d) { return d.name; }); };
-  dirs('spirit').forEach(function (dir) { const own = files(dir); if (own.indexOf('api.js') !== -1 && own.indexOf('data.js') !== -1) out.push({ dir: dir, name: path.posix.basename(dir), kind: 'system' }); });
-  dirs('spirit/app').forEach(function (dir) { const n = path.posix.basename(dir); if (files(dir).indexOf(n + '.json') !== -1) out.push({ dir: dir, name: n, kind: 'app' }); });
+  // A BRANCH BY ITS script.js AND client/script.js, AN APP BY ITS manifest.json (goal/G49.38: the old api.js and data.js, and the old
+  // <name>.json, are read no more).
+  dirs('spirit').forEach(function (dir) { const own = files(dir); if (own.indexOf('script.js') !== -1 && fs.existsSync(path.join(at, dir, 'client', 'script.js'))) out.push({ dir: dir, name: path.posix.basename(dir), kind: 'system' }); });
+  dirs('spirit/app').forEach(function (dir) { const n = path.posix.basename(dir); if (files(dir).indexOf('manifest.json') !== -1) out.push({ dir: dir, name: n, kind: 'app' }); });
   return out.sort(function (x, y) { return x.dir < y.dir ? -1 : 1; });
 }
 function under(p, dir) { return dir === '' || p.indexOf(dir + '/') === 0; }

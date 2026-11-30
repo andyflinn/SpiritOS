@@ -58,17 +58,13 @@ const TARGETS = askedApp && askedApp !== BRANCH_TESTS ? APPS.filter(function (n)
 // AN ELEMENT HANDS OUT create (goal/G49.36: testicle's engine, its Object.create(null), is no element): create as a word of its own,
 // never one read off an object (Object.create) nor one called.
 function isElement(rel) { const c = code(rel); return /\bmodule\.exports\s*=/.test(c) && /(^|[^.\w])create\b(?!\s*\()|function\s+create\s*\(/.test(c); }
-// THE NEW FORMAT BESIDE THE OLD (goal/G49.29, box v15; goal/G49.31): <app>/manifest.json, flat, valid by
-// spirit/type/object/manifest/script.js; what kind of app it is, its folders say. The old <name>/<name>.json while apps move.
+// THE APP FORMAT (goal/G49.29, box v15; goal/G49.31): <app>/manifest.json, flat, valid by spirit/type/object/manifest/script.js;
+// what kind of app it is, its folders say. The old <name>/<name>.json is read no more (goal/G49.38).
 function manifestOf(n) {
-  const fresh = 'spirit/app/' + n + '/manifest.json';
-  if (isFile(fresh)) { try { return { rel: fresh, fresh: true, j: JSON.parse(fs.readFileSync(path.join(RUN, fresh), 'utf8')) }; } catch (e) { return { rel: fresh, fresh: true, threw: true }; } }
-  const rel = 'spirit/app/' + n + '/' + n + '.json';
+  const rel = 'spirit/app/' + n + '/manifest.json';
   if (!isFile(rel)) return { rel: rel, missing: true };
   try { return { rel: rel, j: JSON.parse(fs.readFileSync(path.join(RUN, rel), 'utf8')) }; } catch (e) { return { rel: rel, threw: true }; }
 }
-function isBool(v) { return v === true || v === false; }
-function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
 
 // ── 1 TO 6, FOR EACH SUB-FOLDER ──────────────────────────────────────────────────────────────────────────────────────
 // One test per rule, judging every sub-folder judged here (one, when asked about a file): its title is the rule's, its
@@ -79,30 +75,17 @@ function factsOf(n) {
   const dir = 'spirit/app/' + n;
   const m = manifestOf(n);
   const j = m.j || {};
-  const id = m.fresh ? j : (isObj(j.identity) ? j.identity : {});
-  // A new-format app (the box): element/script.js is its face, server/script.js its server, cgi/script.js its run per call;
-  // script.js its interface, client/script.js its client.
-  if (m.fresh) {
-    return {
-      n: n, dir: dir, m: m, j: j, id: id,
-      files: TREE.filter(function (f) { return f.indexOf(dir + '/') === 0 && f.indexOf(dir + '/test/') !== 0; }),
-      face: isFile(dir + '/element/script.js'),
-      server: isFile(dir + '/server/script.js'),
-      run: isFile(dir + '/cgi/script.js'),
-      main: dir + '/element/script.js',
-      api: dir + '/script.js',
-      data: dir + '/client/script.js',
-    };
-  }
+  // The app (the box): element/script.js is its face, server/script.js its server, cgi/script.js its run per call; script.js its
+  // interface, client/script.js its client.
   return {
-    n: n, dir: dir, m: m, j: j, id: id,
+    n: n, dir: dir, m: m, j: j, id: j,
     files: TREE.filter(function (f) { return f.indexOf(dir + '/') === 0 && f.indexOf(dir + '/test/') !== 0; }),
-    face: isObj(j.shell) && j.shell.mount === true,
-    server: isObj(j.node) && j.node.mount === true,
-    run: isObj(j.node) && j.node.run === true,
-    main: dir + '/element.js',
-    api: dir + '/api.js',
-    data: dir + '/data.js',
+    face: isFile(dir + '/element/script.js'),
+    server: isFile(dir + '/server/script.js'),
+    run: isFile(dir + '/cgi/script.js'),
+    main: dir + '/element/script.js',
+    api: dir + '/script.js',
+    data: dir + '/client/script.js',
   };
 }
 // The folders a rule judges, each answering true or false: true when none breaks it.
@@ -112,18 +95,18 @@ function each(list, judge) {
   return !broken.length ? true : false;
 }
 // A BRANCH'S VERBS ARE ITS <verb>.json FILES (goal/G49.27, Q4; Andy: "is there not a category for reading script files", "are not
-// api.js file moribound"): read from the folder, never by loading its code; the folder's own <name>.json describes the folder, and a .json with no description is data, no verb (spirit/iconSet.json).
+// api.js file moribound"): read from the folder, never by loading its code; its manifest.json describes the folder, and a .json with no
+// description is data, no verb (spirit/iconSet.json). A verb's .json may take the folder's own name (testicle.json, goal/G49.36).
 function verbFiles(dir) {
-  try { return fs.readdirSync(path.join(RUN, dir)).filter(function (f) { return f !== path.basename(dir) + '.json'; }).filter(function (n) { if (!/\.json$/.test(n)) return false; try { const j = JSON.parse(fs.readFileSync(path.join(RUN, dir, n), 'utf8')); return !!j && typeof j.description === 'string'; } catch (e) { return false; } }).map(function (f) { return f.slice(0, -5); }).sort(); } catch (e) { return null; }
+  try { return fs.readdirSync(path.join(RUN, dir)).filter(function (f) { return f !== 'manifest.json'; }).filter(function (n) { if (!/\.json$/.test(n)) return false; try { const j = JSON.parse(fs.readFileSync(path.join(RUN, dir, n), 'utf8')); return !!j && typeof j.description === 'string'; } catch (e) { return false; } }).map(function (f) { return f.slice(0, -5); }).sort(); } catch (e) { return null; }
 }
 function apiVerbs(f) {
   const v = verbFiles(path.dirname(f.api));
   return v && v.length ? v : null;
 }
 function appRules(all) {
-  // Rules 1 and 2: "sub folders of this folder are meant for plugin-applications." "a manifest called
-  // run://spirit/app/[name]/[name].json must exists ..., and it must be valid." Valid (the box, decided): it says
-  // identity.intrinsic, true or false.
+  // Rules 1 and 2: "sub folders of this folder are meant for plugin-applications." "a manifest ... must exists ..., and it must be
+  // valid": since goal/G49.29 its manifest.json, valid by spirit/type/object/manifest/script.js.
   test.run('the app\'s manifest is there', 0.4, function () {
     return each(all, function (f) { return !f.m.missing ? true : false; });
   }, test.limit.quick);
@@ -131,21 +114,8 @@ function appRules(all) {
   if (!have.length) return;
   test.run('the app\'s manifest is valid', 0.4, function () {
     return each(have, function (f) {
-      const j = f.j, id = f.id, m = f.m;
-      if (m.fresh) {
-        if (m.threw) return false;
-        try { return SPIRIT.requireScript('spirit/type/object/manifest/script.js').isValid(j) === true; } catch (e) { return false; }
-      }
-      let bad = 0;
-      if (m.threw) bad += 1;
-      if (typeof id.icon !== 'string' || !id.icon) bad += 1;
-      if (typeof id.label !== 'string' || !id.label) bad += 1;
-      if (!isBool(id.intrinsic)) bad += 1;
-      if (!isObj(j.mount)) bad += 1;
-      // shell.true went with goal/G49.4 (box v15: "the app manifests shell:true goes"); mount and tile stay.
-      if (!isObj(j.shell) || !isBool(j.shell.mount) || !isBool(j.shell.tile)) bad += 1;
-      if (!isObj(j.node) || !isBool(j.node.mount) || (j.node.run !== undefined && !isBool(j.node.run))) bad += 1;
-      return !bad ? true : false;
+      if (f.m.threw) return false;
+      try { return SPIRIT.requireScript('spirit/type/object/manifest/script.js').isValid(f.j) === true; } catch (e) { return false; }
     });
   }, test.limit.quick);
   // Rule 3: "these manifests describe an app: does it have a face? a server? Is it a persistent server process that lives
@@ -213,9 +183,8 @@ function appRules(all) {
   if (served.length) {
     test.run('the app with a server has it at spirit/app/<name>/server/server.js, its <name>.js loading it there', 0.4, function () {
       return each(served, function (f) {
-        // A new-format app's server is its server/script.js (goal/G49.29), the node starting it by its path.
-        if (f.m.fresh) return isFile(f.dir + '/server/script.js') && isFile(f.data) && isFile(f.api);
-        return (isFile(f.dir + '/server/server.js') && /server\/server\.js/.test(code(f.dir + '/' + f.n + '.js'))) ? true : false;
+        // Its server is its server/script.js (goal/G49.29), the node starting it by its path, beside its client and interface.
+        return isFile(f.dir + '/server/script.js') && isFile(f.data) && isFile(f.api);
       });
     }, test.limit.quick);
   }
@@ -245,7 +214,7 @@ function appRules(all) {
 // No count of the tree's apps is written here (goal/G47.4; Andy: "you make bloody well sure that such stupid hard-coded
 // tests move"): the app folders are judged each from its own manifest, however many there are.
 test.run('spirit/app/test/ is the app branch\'s own test folder, the one sub-folder with no manifest', 0.4, function () {
-  return (isDir('spirit/app/' + BRANCH_TESTS) && !isFile('spirit/app/' + BRANCH_TESTS + '/' + BRANCH_TESTS + '.json')) ? true : false;
+  return (isDir('spirit/app/' + BRANCH_TESTS) && !isFile('spirit/app/' + BRANCH_TESTS + '/manifest.json')) ? true : false;
 }, test.limit.quick);
 if (askedApp && askedApp !== BRANCH_TESTS) {
   test.run('the file asked about is in a sub-folder of spirit/app/ the tree holds', 0.2, function () {
