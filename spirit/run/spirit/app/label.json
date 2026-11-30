@@ -4,5 +4,5 @@
     "key": "spirit/type/string/word/script.js",
     "label": "spirit/type/string/labelSelect/script.js"
   },
-  "parameters": "key is the app's folder name, label its new label; an empty label goes back to <key>.json's, its own label taken out of node.json: no empty label is kept."
+  "parameters": "key is the app's folder name, label its new label; an empty label goes back to <key>.json's, which node.json then holds: node.json always holds a valid label, never an empty one."
 }

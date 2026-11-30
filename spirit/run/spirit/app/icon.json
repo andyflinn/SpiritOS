@@ -4,5 +4,5 @@
     "key": "spirit/type/string/word/script.js",
     "icon": "spirit/type/string/glyphSelect/script.js"
   },
-  "parameters": "key is the app's folder name, icon the glyph; an empty icon goes back to <key>.json's, its own icon taken out of node.json: no empty icon is kept."
+  "parameters": "key is the app's folder name, icon the glyph; an empty icon goes back to <key>.json's, which node.json then holds: never an empty one."
 }
