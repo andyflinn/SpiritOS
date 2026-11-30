@@ -9,25 +9,20 @@
 // it is loaded by its api.js (spirit/job/script.js), the one script that requires it. The reads alone are read, never a
 // branch.
 
+const LOADER = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 // What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/job/client/script.js';
-const FILE = path.join(RUN, SUBJECT);
 const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 
 const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
-// The nodes a family keeps rows for (goal/G49.23: the store hands no family, and so no cache, out by name): read off every
-// branch it holds, <node>/<family>/<branch>.
-const nodesOf = function (D, fam) { const out = []; D.allBranches().forEach(function (p) { const s = p.split('/'); if (s[1] === fam && out.indexOf(s[0]) < 0) out.push(s[0]); }); return out; };
 // Two nodes' public keys, base64 with a + and a / in them, as a node's key is.
 const SENDER = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
-const OTHER = 'Zy+x/WvU9876543210zyxwvutsrqponmlkjihgfedcb=';
 
 // The store at its place since goal/G49.23, spirit.client (no spirit.required).
 // A window of its own: the real spirit.client, then the file, as a page loads them. Each translator the file adds is kept,
@@ -44,28 +39,11 @@ function world() {
   const add = D.addTranslator;
   D.addTranslator = function (t) { translators.push(t); return add(t); };
   win.spirit.requireScript(SUBJECT);
-  // goal/G49.23: the store hands no family out by name; the reads stand at the client's path, spirit.job.client, and its rows
-  // are the store's under the family spirit.job.
+  // goal/G49.23: the store hands no branch out by name; the reads stand at the client's path, spirit.job.client, and its rows
+  // are the store's under the branch spirit.job.
   const X = win.spirit.job && win.spirit.job.client;
   return { win: win, D: D, X: X, translators: translators,
-    job: function (job, from) { D.takeJob(job, from || SENDER); },
-    nodes: function () { return nodesOf(D, 'spirit.job'); } };
-}
-
-// The same on a page: spirit.isBrowser() true and the page's node known (spirit.nodeFacts.key, as node.card answered it), so
-// a row another node served is filed under the node that served it while the reads stay the page's own node's.
-function pageWorld() {
-  const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, Date: Date, unescape: unescape, encodeURIComponent: encodeURIComponent };
-  win.window = win;
-  win.spirit = { isBrowser: function () { return true; }, nodeFacts: { key: SENDER } };
-  vm.createContext(win);
-  LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: ['spirit/client/script.js', SUBJECT] });
-  win.spirit.requireScript('spirit/client/script.js');
-  win.spirit.requireScript(SUBJECT);
-  const D = win.spirit.client;
-  // goal/G49.23: the reads at the client's path, the rows under the family spirit.job.
-  const X = win.spirit.job && win.spirit.job.client;
-  return { D: D, X: X, job: function (job, from) { D.takeJob(job, from || SENDER); }, nodes: function () { return nodesOf(D, 'spirit.job'); } };
+    job: function (job, from) { D.takeJob(job, from || SENDER); } };
 }
 
 // What the tests make, each in order, read by the tests after it.
@@ -77,7 +55,7 @@ test.run('in node, loaded by requiring its api.js, spirit/job/script.js, it stan
   let threw = null;
   // By its path, as a client loads it (goal/G49.6): bound from the api.js on this disc, its companion data.js with it.
   try { await S.requireScript('spirit/job/script.js'); } catch (e) { threw = e; }
-  // goal/G49.23: a client stands at its path, spirit.job.client; the store hands no family out by name.
+  // goal/G49.23: a client stands at its path, spirit.job.client; the store hands no branch out by name.
   const X = S.job && S.job.client;
   return (!threw && !!X && typeof X === 'object') || false;
 }, test.limit.quick);
@@ -180,21 +158,10 @@ test.run('a job the stream deletes goes, and its events with it', 0.2, function 
   off();
   return (w.X.job('j1') === null && same(w.X.events('j1'), []) && same(heard, [undefined]) && !!w.X.job('j2')) || false;
 }, test.limit.quick);
-test.run('branch is the jobs\' whole path, under the node that served them', 0.2, function () {
+// NO NODE IN A PATH (goal/G49.39, box v12: "no per-peer level in memory"; Andy: "WE FUCKING ABANDONED IN-MEMORY PER-PEER CACHING."):
+// a table's whole path is the branch's path, then the table.
+test.run('branch is the jobs\' whole path, spirit.job/ and its table, no node in it', 0.2, function () {
   if (!w) return false;
-  const pre = w.D.nodeId(SENDER) + '/spirit.job/';   // goal/G49.23: the family is named by its branch's path
+  const pre = 'spirit.job/';
   return (typeof w.X.branch === 'string' && w.X.branch.indexOf(pre) === 0 && w.X.branch.length > pre.length) || false;
-}, test.limit.quick);
-test.run('on a page, a job another node served is filed under that node, never among the page\'s own node\'s jobs', 0.2, function () {
-  let p; try { p = pageWorld(); } catch (e) { return false; }
-  p.job({ id: 'mine', kind: 'transient' });
-  p.job({ id: 'theirs', kind: 'transient' }, OTHER);
-  return (same(p.nodes().sort(), [p.D.nodeId(SENDER), p.D.nodeId(OTHER)].sort()) && p.X.job('theirs') === null && !!p.X.job('mine')) || false;
-}, test.limit.quick);
-test.run('in a process, a job from another node is filed under that node, never among the first node\'s jobs', 0.2, function () {
-  if (!w) return false;
-  w.job({ id: 'theirs', kind: 'transient' }, OTHER);
-  const there = w.X.job('theirs');
-  w.job({ id: 'mine', kind: 'transient' });
-  return (same(w.nodes().sort(), [w.D.nodeId(SENDER), w.D.nodeId(OTHER)].sort()) && !!there && w.X.job('theirs') === null) || false;
 }, test.limit.quick);
