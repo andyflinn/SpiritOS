@@ -116,3 +116,18 @@ Vendored libraries' scripts are no production scripts either; the fs family's mi
 - The monitor row's first icon is the mode, 🖖 interactive or 🤖 auto, ahead of the busy icon 🛌 or 🚶‍➡️.
 - Its test must try to break: a Save to press or a select; a press that sends nothing until another; a switch drawn from
   the click instead of the stream; a mode icon missing, behind the busy icon, or not following a set made elsewhere.
+
+## Testicle's elements move to spirit.element (goal/G49.36, box v11)
+
+*"testicle's elements and searches move to spirit.element (scriptDetail, settingsPanel, statusBox, the suite and the test
+searches with their lists, rows and detail)"*; *"the shared status words, words.js, go with the elements that show them, into
+spirit.element"*. Testicle turns intrinsic, and an intrinsic app holds no element but its face.
+
+- Under testicle's element/ there is nothing but element/script.js and its test.
+- scriptDetail, settingsPanel and statusBox each stand once under spirit/element/, by name, a folder with its script.js and
+  its test.
+- The suite search stands under spirit/element/ with its list and row, the test search (named testicle) with its list, row
+  and detail, each with its test.
+- The status words stand under spirit/element/ (a folder whose name ends in words), with their test; words.js and its test
+  are gone from the app root.
+- No production file names the old element paths or words.js.

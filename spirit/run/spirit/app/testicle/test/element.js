@@ -9,12 +9,12 @@
 // of every kind the filter must tell apart, and the face mounted in a real Chrome on / (spirit/shell/face.html). Neither Andy's node nor an
 // agent's is touched.
 
+const SPIRIT = require('../../../script.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '../../../..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 // Every node this test uses is one of lab's (goal/G47.3): its tree by scratchTree, its node by startNodeOn.
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
@@ -849,3 +849,70 @@ test.run('destroy leaves its container empty', 0.2, async function () {
   const after = await c.evaluate('(function () { window.__made.destroy(); var b = document.getElementById("zzBox"); return b ? b.innerHTML : "gone"; }())');
   return (after === '' || after === 'gone') || false;
 }, test.limit.quick);
+
+// ── TESTICLE'S ELEMENTS MOVE TO spirit.element (goal/G49.36, box v11: "testicle's elements and searches move to spirit.element
+// (scriptDetail, settingsPanel, statusBox, the suite and the test searches with their lists, rows and detail)"; "the shared status
+// words, words.js, go with the elements that show them, into spirit.element"; testicle turns intrinsic, and an intrinsic app holds
+// no element but its face, element/script.js) ── The box names no exact paths: each is looked for by its name anywhere under
+// spirit/element/, a folder holding its script.js, and its test with it (one test file per module). Read from the run folder, so
+// this suite judges the same wherever it stands: test/element.js moves to element/test/script.js.
+const EL_ROOT = path.join(RUN, 'spirit', 'element');
+const isFileAt = function (p) { try { return fs.statSync(p).isFile(); } catch (e) { return false; } };
+// Every folder under spirit/element/ holding a script.js, by its path from spirit/element/.
+const elementFolders = function () {
+  const out = [];
+  (function walk(dir, rel) {
+    let names = [];
+    try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    if (rel && isFileAt(path.join(dir, 'script.js'))) out.push(rel);
+    names.forEach(function (d) { if (d.isDirectory() && d.name !== 'test') walk(path.join(dir, d.name), rel ? rel + '/' + d.name : d.name); });
+  })(EL_ROOT, '');
+  return out;
+};
+const folderNamed = function (name) { return elementFolders().filter(function (rel) { return rel.split('/').pop() === name; }); };
+const withTest = function (rel) { return isFileAt(path.join(EL_ROOT, rel, 'test', 'script.js')) && isFileAt(path.join(EL_ROOT, rel, 'test', 'script.md')); };
+test.run('testicle holds no element but its face: nothing under element/ but element/script.js and its test', 0.4, function () {
+  const left = [];
+  (function walk(dir, rel) {
+    let names = [];
+    try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    names.forEach(function (d) {
+      const r = rel ? rel + '/' + d.name : d.name;
+      if (d.isDirectory()) walk(path.join(dir, d.name), r); else left.push(r);
+    });
+  })(path.join(APP, 'element'), '');
+  return (left.indexOf('script.js') !== -1 && left.every(function (r) { return r === 'script.js' || r === 'test/script.js' || r === 'test/script.md'; })) || false;
+}, test.limit.quick);
+test.run('scriptDetail stands under spirit/element, its test with it', 0.4, function () {
+  const at = folderNamed('scriptDetail');
+  return (at.length === 1 && withTest(at[0])) || false;
+}, test.limit.quick);
+test.run('settingsPanel stands under spirit/element, its test with it', 0.4, function () {
+  const at = folderNamed('settingsPanel');
+  return (at.length === 1 && withTest(at[0])) || false;
+}, test.limit.quick);
+test.run('statusBox stands under spirit/element, its test with it', 0.4, function () {
+  const at = folderNamed('statusBox');
+  return (at.length === 1 && withTest(at[0])) || false;
+}, test.limit.quick);
+test.run('the suite search stands under spirit/element with its list and its row, each with its test', 0.4, function () {
+  const at = folderNamed('suite');
+  return (at.length === 1 && withTest(at[0]) && ['list', 'row'].every(function (p) { return isFileAt(path.join(EL_ROOT, at[0], p, 'script.js')) && withTest(at[0] + '/' + p); })) || false;
+}, test.limit.quick);
+test.run('the test search stands under spirit/element with its list, its row and its detail, each with its test', 0.4, function () {
+  const at = folderNamed('testicle').filter(function (rel) { return ['list', 'row', 'detail'].every(function (p) { return isFileAt(path.join(EL_ROOT, rel, p, 'script.js')); }); });
+  return (at.length === 1 && withTest(at[0]) && ['list', 'row', 'detail'].every(function (p) { return withTest(at[0] + '/' + p); })) || false;
+}, test.limit.quick);
+test.run('the status words stand under spirit/element, not at the app root, their test with them', 0.4, function () {
+  const at = elementFolders().filter(function (rel) { return /words$/i.test(rel.split('/').pop()); });
+  return (!isFileAt(path.join(APP, 'words.js')) && !isFileAt(path.join(APP, 'test', 'words.js')) && at.length === 1 && withTest(at[0])) || false;
+}, test.limit.quick);
+test.run("no production file of the tree names testicle's old element paths or words.js", 0.4, function () {
+  let files = [];
+  try { files = execSync('git ls-files --cached --others --exclude-standard', { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (x) { return x.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
+  const olds = ['spirit/app/testicle/element/scriptDetail.js', 'spirit/app/testicle/element/statusBox.js', 'spirit/app/testicle/element/settingsPanel.js', 'spirit/app/testicle/element/search/', 'spirit/app/testicle/words.js'];
+  return files.filter(function (x) { return /\.(js|json|html|md)$/.test(x) && !/(^|\/)test\//.test(x) && fs.existsSync(path.join(RUN, x)); }).every(function (x) {
+    let t = ''; try { t = fs.readFileSync(path.join(RUN, x), 'utf8'); } catch (e) { return true; }
+    return olds.every(function (o) { return t.indexOf(o) === -1; });
+  }) || false;
+}, test.limit.slow, { why: 'it reads every file of the tree' });
