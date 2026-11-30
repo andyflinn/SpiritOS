@@ -1,4 +1,5 @@
 'use strict';
+require('../../../../../script.js');
 
 // spirit/run/spirit/peer/relay/key/seal/test/script.js
 // The tests of spirit/peer/relay/key/seal/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
@@ -15,7 +16,7 @@ const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends.
-const tempFolder = require('../../../../../tempFolder/script.js').tempFolder;
+const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/answerRelay/' + name + tempAsked); }
 // ITS STORES CLOSED BEFORE ITS FOLDER GOES (goal/G48.4; Andy, of the 0.7s: "it leaves no temp folder behind"): on Windows a
@@ -40,9 +41,11 @@ const { createAnswerer } = S.requireScript('spirit/peer/relay/key/seal/script.js
 const auth = S.requireScript('spirit/relayAuth/script.js');
 const relayKeys = S.requireScript('spirit/peer/relay/key/script.js');
 
-// A relay's key statement, signed by the identity it names, over both keys and the label (cycle 10, R9).
+// A RELAY'S CARD AS THE READER HANDS IT (goal/G49.37, box v9, cw's b6963d2a1): peer post's relayKey reads the relay's node card, verifies it
+// with spirit/nodeCard and answers its key, its cipher key, its label and the card; that verified answer is what askKey hands here.
+const nodeCard = S.requireScript('spirit/nodeCard/script.js');
 function statement(id, label) {
-  return { relayPublicKey: id.publicKey, relaySealKey: id.sealPublicKey, relayLabel: label, keySig: auth.sign(id.privateKey, auth.relayKeyMessage(id.publicKey, id.sealPublicKey, label)) };
+  return { relayPublicKey: id.publicKey, relaySealKey: id.sealPublicKey, relayLabel: label, ownerKey: '', card: nodeCard.cardFrom(Object.assign({}, id, { name: label, owner: '', cardAt: 1 })) };
 }
 // An answerer on root whose relay answers what `answers[url]` holds (a function may reject), counting each ask.
 function answerer(root, answers, extra) {
@@ -64,7 +67,7 @@ const B = auth.generateIdentity('relay-b');
 // ── first use: the key, pinned ──
 let W = null;
 let got = null;
-test.run('a relay never met before answers its signed key statement', 0.2, async function () {
+test.run('a relay never met before answers its card', 0.2, async function () {
   W = answerer(ROOT, { [URL_A]: statement(A, 'a'), [URL_B]: statement(B, 'b') });
   got = await W.a.relayKey(URL_A);
   return W.asked.length === 1 || false;
@@ -86,21 +89,15 @@ test.run('one fetch per run: asked again, it answers the same key without asking
 // contact row ... the in-memory map of relay cipher keys goes"): relaySealKey and relaySealKeyByKey went with the map, and keeping and
 // reading that card is judged in spirit/contact/engine/test/script.js (setRelayCard, relayCardOf, sealKeyOf).
 
-// ── an answer that does not verify yields no key at all ──
-test.run('a statement whose seal key was swapped after signing yields no key and no pin', 0.2, async function () {
+// ── an answer that names no key yields no key at all ──
+// A CARD THAT DOES NOT VERIFY never reaches here since goal/G49.37, box v9: the reader, peer post's relayKey, verifies the relay's node card
+// and refuses one whose signature fails; that refusal is judged in spirit/peer/post/test/script.js ("a relay's node card whose signature
+// fails is not kept on its row"). What this module still judges is the key it is handed.
+test.run('an answer naming no key yields no key and no pin', 0.2, async function () {
   const root = ownTemp('spirit-answerrelay-');
-  const forged = Object.assign(statement(A, 'a'), { relaySealKey: B.sealPublicKey });
-  const s = answerer(root, { [URL_A]: forged });
-  const k = await s.a.relayKey(URL_A);
-  return (k === '' && !relayKeys.pinned(root, URL_A)) || false;
-}, test.limit.quick);
-test.run('an unsigned statement, one with its label changed, and one with no key each yield no key', 0.2, async function () {
-  const root = ownTemp('spirit-answerrelay-');
-  const unsigned = statement(A, 'a'); delete unsigned.keySig;
-  const relabelled = Object.assign(statement(A, 'a'), { relayLabel: 'not-a' });
-  const s = answerer(root, { 'https://u.example': unsigned, 'https://l.example': relabelled, 'https://n.example': { ok: true } });
-  const r = [await s.a.relayKey('https://u.example'), await s.a.relayKey('https://l.example'), await s.a.relayKey('https://n.example')];
-  return r.every(function (x) { return x === ''; }) || false;
+  const s = answerer(root, { 'https://n.example': { ok: true }, 'https://e.example': { relayPublicKey: '' } });
+  const r = [await s.a.relayKey('https://n.example'), await s.a.relayKey('https://e.example')];
+  return (r.every(function (x) { return x === ''; }) && !relayKeys.pinned(root, 'https://n.example') && !relayKeys.pinned(root, 'https://e.example')) || false;
 }, test.limit.quick);
 test.run('a relay that does not answer, its key ask rejecting or throwing, yields no key, and relayKey never rejects', 0.2, async function () {
   const root = ownTemp('spirit-answerrelay-');

@@ -53,6 +53,8 @@ function scratchRelay(noMail) {
     .forEach(function (f) { const d = path.join(home, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(RUN, f), d); });
   // The tree's own relayAuth, handed this home: the copy's would load the copy's spirit object and take the global one (goal/G49.37).
   const planted = S.requireScript('spirit/relayAuth/script.js');
+  // Its identity, written at install as a relay's is (nameIdentity names one that is there, and makes none): its card is signed by it.
+  planted.saveIdentity(home, planted.generateIdentity('relay'));
   planted.nameIdentity(home, 'relay');
   // Its owner, written at install as a relay's is: a relay with none seats nobody.
   planted.writeOwner(home, planted.generateIdentity('owner').publicKey);
@@ -380,6 +382,9 @@ test.run('after an exchange the relay sends the answerer no route event', 0.2, f
 // (joinConfirm, emailVerified)"; Andy: "how is the email support verified?? -- when the owner has added his email to his relay.") ──
 // A relay of its own, its mail kept; the owner, then another member, confirm an email through the real join and its code.
 const MS = { R: null, owner: '' };
+// THE OWNER IS THE CARD'S (goal/G49.37, box v9): read through nodeCard.verify of the card the relay answers, never off a field of its own.
+const cardText = function (c) { return typeof c === 'string' ? c : (c && typeof c === 'object' ? JSON.stringify(c) : ''); };
+const ownerOfCard = function (R) { try { const f = S.requireScript('spirit/nodeCard/script.js').verify(cardText((R.relay.relayCard() || {}).card)); return f ? String(f.owner || '') : ''; } catch (e) { return ''; } };
 const sendsMail = function (R) { try { const c = R.relay.relayCard(); return !!(c && c.services && c.services.sendMail === true); } catch (e) { return null; } };
 const confirmed = function (R, key, email) {
   R.later(2 * 60 * 1000);
@@ -392,7 +397,7 @@ const confirmed = function (R, key, email) {
 };
 test.run('with a mail driver and the owner\'s email not yet confirmed, the relay\'s card says no sendMail', 0.4, function () {
   MS.R = scratchRelay();
-  MS.owner = String((MS.R.relay.relayCard() || {}).ownerKey || '');
+  MS.owner = ownerOfCard(MS.R);
   return (!!MS.owner && sendsMail(MS.R) === false) || false;
 }, test.limit.slow, { why: 'it plants a scratch relay, a copy of the tree' });
 test.run('another member confirming his email does not make the card say sendMail', 0.4, function () {
@@ -406,7 +411,7 @@ test.run('once the owner has confirmed his email through its link, the card says
 }, test.limit.quick);
 test.run('with no mail driver loaded the card says no sendMail, whatever the owner\'s row holds', 0.4, function () {
   const R = scratchRelay(true);
-  const owner = String((R.relay.relayCard() || {}).ownerKey || '');
+  const owner = ownerOfCard(R);
   let set = false;
   try { set = S.requireScript('spirit/relay/store/script.js').open(R.home).members.setEmail(owner, 'owner@example.org'); } catch (e) { set = false; }
   MS.noMail = R;
@@ -434,13 +439,9 @@ test.after(function () {
 // LOGIC!!!!") ── "the relay answers the card ask it already takes with a node card, built and signed by spirit/nodeCard, its counter kept
 // as a node keeps its own: its name its label, its owner its ownerKey, its sealKey its cipher key". The node card is looked for in the
 // relay's card answer as a whole or in any of its values, so no field name is chosen here.
+// The relay's card is a node card, at its answer's card (goal/G49.37, box v9, cw's b6963d2a1).
 const nodeCardOf = function (answer) {
-  const nodeCard = S.requireScript('spirit/nodeCard/script.js');
-  const tries = [];
-  if (typeof answer === 'string') tries.push(answer);
-  else if (answer && typeof answer === 'object') { tries.push(JSON.stringify(answer)); Object.keys(answer).forEach(function (k) { if (typeof answer[k] === 'string') tries.push(answer[k]); }); }
-  for (const t of tries) { const f = nodeCard.verify(t); if (f) return f; }
-  return null;
+  try { return S.requireScript('spirit/nodeCard/script.js').verify(cardText((answer || {}).card)) || null; } catch (e) { return null; }
 };
 const NC = {};
 test.run('the relay\'s card answer carries a node card that nodeCard.verify accepts', 0.4, function () {
@@ -451,8 +452,10 @@ test.run('the relay\'s card answer carries a node card that nodeCard.verify acce
 }, test.limit.slow, { why: 'it plants a scratch relay, a copy of the tree' });
 test.run('that node card is the relay\'s: its identity, its cipher key, its owner and its label', 0.4, function () {
   if (!NC.first) return false;
-  const c = NC.card;
-  return (NC.first.publicKey === c.relayPublicKey && NC.first.sealKey === c.relaySealKey && NC.first.owner === String(c.ownerKey || '') && NC.first.name === c.relayLabel) || false;
+  // The relay's own identity on its disc, its owner as the relay knows it, and its label.
+  let id = null; try { id = S.requireScript('spirit/relayAuth/script.js').loadIdentity(NC.R.home); } catch (e) { id = null; }
+  let owner = ''; try { owner = String(S.requireScript('spirit/relayAuth/script.js').loadOwner(NC.R.home) || ''); } catch (e) { owner = ''; }
+  return (!!id && NC.first.publicKey === id.publicKey && NC.first.sealKey === id.sealPublicKey && NC.first.owner === owner && NC.first.name === NC.R.relay.relayLabel()) || false;
 }, test.limit.quick);
 test.run('after a label change the relay\'s node card names the new label, its counter higher', 0.4, function () {
   if (!NC.first) return false;
