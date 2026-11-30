@@ -19,11 +19,8 @@ const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/bundle/client/script.js';
 
 const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
-// The nodes a family keeps rows for: read off every branch the store holds, <node>/<family>/<branch>.
-const nodesOf = function (D, fam) { const out = []; D.allBranches().forEach(function (p) { const s = p.split('/'); if (s[1] === fam && out.indexOf(s[0]) < 0) out.push(s[0]); }); return out; };
 // Two nodes' public keys, base64 with a + and a / in them, as a node's key is.
 const SENDER = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
-const OTHER = 'Zy+x/WvU9876543210zyxwvutsrqponmlkjihgfedcb=';
 
 // A window of its own: the real spirit.client, then the file, as a page loads them. page true: spirit.isBrowser() true and
 // the page's node known (spirit.nodeFacts.key), so a row another node served is filed under that node.
@@ -36,9 +33,9 @@ function world(page) {
   win.spirit.requireScript('spirit/client/script.js');
   win.spirit.requireScript(SUBJECT);
   const D = win.spirit.client;
-  // goal/G49.23: the reads stand at the client's path, spirit.bundle.client; its rows are the store's under the family spirit.bundle.
+  // goal/G49.23: the reads stand at the client's path, spirit.bundle.client; its rows are the store's under the branch spirit.bundle.
   const X = win.spirit.bundle && win.spirit.bundle.client;
-  return { D: D, X: X, job: function (job, from) { D.takeJob(job, from || SENDER); }, nodes: function () { return nodesOf(D, 'spirit.bundle'); } };
+  return { D: D, X: X, job: function (job, from) { D.takeJob(job, from || SENDER); } };
 }
 const job = function (data) { return { id: 'spirit.bundle', data: data }; };
 
@@ -56,66 +53,55 @@ test.run('run beside spirit.client, it makes its reads there', 0.2, function () 
   try { w = world(false); } catch (e) { w = null; return false; }
   return (!!w.X && typeof w.X.row === 'function' && typeof w.X.rows === 'function' && typeof w.X.watch === 'function') || false;
 }, test.limit.quick);
-// goal/G41.25: the owner as the node said it.
-test.run('a row of the spirit.bundle job is kept by its id, as { id, label, owner }', 0.2, function () {
+// A BUNDLE IS KNOWN BY ITS OWNER AND LABEL, NO NUMBER (goal/G49.39, box v12: "a bundle is known by its owner and its label"; Andy: "ANY
+// REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely and profoundly IDIOTIC"): a row is kept under keyOf, owner, a newline
+// and the label, as { owner, label }, and nothing else of what the job carried.
+const K = function (owner, label) { return owner + '\n' + label; };
+test.run('a row of the spirit.bundle job is kept by its owner and label, as { owner, label }, nothing else of it', 0.2, function () {
   if (!w) return false;
-  w.job(job({ row: { id: '3', label: 'friends', owner: 42, extra: 'dropped' } }));
-  return same(w.X.row(3), { id: 3, label: 'friends', owner: '42' }) || false;
+  w.job(job({ row: { owner: 'node', label: 'friends', id: 3, extra: 'dropped' } }));
+  return same(w.X.row(K('node', 'friends')), { owner: 'node', label: 'friends' }) || false;
 }, test.limit.quick);
-test.run('a row that names no owner keeps none, and no label keeps it empty', 0.2, function () {
+test.run('keyOf names a row by its owner, a newline and its label', 0.2, function () {
   if (!w) return false;
-  w.job(job({ row: { id: 4 } }));
-  const r = w.X.row(4);
-  return (same(r, { id: 4, label: '' }) && !('owner' in r)) || false;
+  return (typeof w.X.keyOf === 'function' && w.X.keyOf({ owner: 'node', label: 'friends' }) === K('node', 'friends')) || false;
 }, test.limit.quick);
-test.run('a row changed replaces the one kept', 0.2, function () {
+test.run('a row that names no owner, or no label, keeps nothing', 0.2, function () {
   if (!w) return false;
-  w.job(job({ row: { id: 4, label: 'family', owner: 'node' } }));
-  return same(w.X.row(4), { id: 4, label: 'family', owner: 'node' }) || false;
+  w.job(job({ row: { label: 'no owner' } }));
+  w.job(job({ row: { owner: 'node' } }));
+  return same(Object.keys(w.X.rows()), [K('node', 'friends')]) || false;
 }, test.limit.quick);
 test.run('a row gone is let go', 0.2, function () {
   if (!w) return false;
-  w.job(job({ row: { id: 5, label: 'gone soon' } }));
-  const had = !!w.X.row(5);
-  w.job(job({ row: { id: 5 }, gone: true }));
-  return (had && w.X.row(5) === null) || false;
+  w.job(job({ row: { owner: 'node', label: 'gone soon' } }));
+  const had = !!w.X.row(K('node', 'gone soon'));
+  w.job(job({ row: { owner: 'node', label: 'gone soon' }, gone: true }));
+  return (had && w.X.row(K('node', 'gone soon')) === null) || false;
 }, test.limit.quick);
-test.run('a row with no id, or a job of another id, keeps nothing', 0.2, function () {
+test.run('a job of another id keeps nothing', 0.2, function () {
   if (!w) return false;
-  w.job(job({ row: { label: 'no id' } }));
-  w.job({ id: 'spirit.branch', data: { row: { id: 6, label: 'not mine' } } });
-  return (same(Object.keys(w.X.rows()).sort(), ['3', '4']) && w.X.row(6) === null) || false;
+  w.job({ id: 'spirit.bundle.entry', data: { row: { owner: 'node', label: 'not mine' } } });
+  return (w.X.row(K('node', 'not mine')) === null && same(Object.keys(w.X.rows()), [K('node', 'friends')])) || false;
 }, test.limit.quick);
-test.run('row of no id answers null', 0.2, function () {
+test.run('row of no key answers null', 0.2, function () {
   if (!w) return false;
-  return (w.X.row(null) === null && w.X.row('') === null && w.X.row(404) === null) || false;
+  return (w.X.row(null) === null && w.X.row('') === null && w.X.row(K('node', 'never')) === null) || false;
 }, test.limit.quick);
-test.run('watch hears each change by the row\'s id, undefined once gone, and nothing once released', 0.2, function () {
+test.run('watch hears each change by the row\'s key, undefined once gone, and nothing once released', 0.2, function () {
   if (!w) return false;
   const heard = [];
-  const off = w.X.watch(function (id, r) { heard.push([id, r ? r.label : r]); });
-  w.job(job({ row: { id: 7, label: 'heard' } }));
-  w.job(job({ row: { id: 7 }, gone: true }));
+  const off = w.X.watch(function (key, r) { heard.push([key, r ? r.label : r]); });
+  w.job(job({ row: { owner: 'node', label: 'heard' } }));
+  w.job(job({ row: { owner: 'node', label: 'heard' }, gone: true }));
   off();
-  w.job(job({ row: { id: 8, label: 'not heard' } }));
-  return (typeof off === 'function' && same(heard, [['7', 'heard'], ['7', undefined]])) || false;
+  w.job(job({ row: { owner: 'node', label: 'not heard' } }));
+  return (typeof off === 'function' && same(heard, [[K('node', 'heard'), 'heard'], [K('node', 'heard'), undefined]])) || false;
 }, test.limit.quick);
-test.run('branch is the rows\' whole path, under the node that served them', 0.2, function () {
+// NO NODE IN A PATH (goal/G49.39, box v12: "no per-peer level in memory"; Andy: "WE FUCKING ABANDONED IN-MEMORY PER-PEER CACHING."):
+// a table's whole path is the branch's path, then the table.
+test.run('branch is the rows\' whole path, spirit.bundle/ and its table, no node in it', 0.2, function () {
   if (!w) return false;
-  const pre = w.D.nodeId(SENDER) + '/spirit.bundle/';
+  const pre = 'spirit.bundle/';
   return (typeof w.X.branch === 'string' && w.X.branch.indexOf(pre) === 0 && w.X.branch.length > pre.length) || false;
-}, test.limit.quick);
-// In a process the reads are of the node whose rows it last took (spirit/client/script.js, homeNode; the reads are a view of node null).
-test.run('in a process, a row from another node is filed under that node, never among the first node\'s rows', 0.2, function () {
-  if (!w) return false;
-  w.job(job({ row: { id: 13, label: 'theirs' } }), OTHER);
-  const there = w.X.row(13);
-  w.job(job({ row: { id: 14, label: 'mine' } }), SENDER);
-  return (same(w.nodes().sort(), [w.D.nodeId(SENDER), w.D.nodeId(OTHER)].sort()) && !!there && w.X.row(13) === null && !!w.X.row(3)) || false;
-}, test.limit.quick);
-test.run('on a page, a row another node served is filed under that node, never among the page\'s own node\'s rows', 0.2, function () {
-  let p; try { p = world(true); } catch (e) { return false; }
-  p.job(job({ row: { id: 1, label: 'mine' } }));
-  p.job(job({ row: { id: 2, label: 'theirs' } }), OTHER);
-  return (same(p.nodes().sort(), [p.D.nodeId(SENDER), p.D.nodeId(OTHER)].sort()) && p.X.row(2) === null && !!p.X.row(1)) || false;
 }, test.limit.quick);
