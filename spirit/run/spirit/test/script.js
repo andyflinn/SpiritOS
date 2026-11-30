@@ -1,4 +1,5 @@
 'use strict';
+require('../script.js');
 
 // spirit/run/spirit/test/script.js
 // THE RED OF spirit/run/spirit/script.js (goal/G40.6; the module moved from the run root, goal/G43.18, and its test with it,
@@ -24,7 +25,7 @@ const RUN = path.join(__dirname, '..', '..');
 const test = require(path.join(RUN, 'spirit', 'testicle', 'testReport', 'script.js'));
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends.
-const tempFolder = require('../tempFolder/script.js').tempFolder;
+const tempFolder = require('../script.js').requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/spirit/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/spirit'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
@@ -2035,11 +2036,14 @@ function trackedNaming(text) {
   try { out = require('child_process').execFileSync('git', ['grep', '-l', '-F', text, '--', 'spirit/run'], { cwd: REPO_, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { out = ''; }
   return out.split('\n').filter(Boolean);
 }
-TOOLS.forEach(function (n) {
-  test.run('the tool ' + n + ' stands at spirit/testicle/' + n + '/script.js, nothing at spirit/test/' + n + '.js, and no tracked file names the old path', 0.4, function () {
-    return (fs.existsSync(path.join(RUN, 'spirit', 'testicle', n, 'script.js')) && !fs.existsSync(path.join(RUN, 'spirit', 'test', n + '.js')) && trackedNaming('spirit/test/' + n + '.js').length === 0) || false;
-  }, test.limit.slow, { why: 'it runs git grep over the tracked tree' });
-});
+// One plain title each (titleRules: "every title is one plain string, nothing built into it").
+function toolMoved(n) {
+  return (fs.existsSync(path.join(RUN, 'spirit', 'testicle', n, 'script.js')) && !fs.existsSync(path.join(RUN, 'spirit', 'test', n + '.js')) && trackedNaming('spirit/test/' + n + '.js').length === 0) || false;
+}
+test.run('the tool headLessChrome stands at spirit/testicle/headLessChrome/script.js, nothing is left at its old place in spirit/test, and no tracked file names it', 0.4, function () { return toolMoved('headLessChrome'); }, test.limit.slow, { why: 'it runs git grep over the tracked tree' });
+test.run('the tool testModule stands at spirit/testicle/testModule/script.js, nothing is left at its old place in spirit/test, and no tracked file names it', 0.4, function () { return toolMoved('testModule'); }, test.limit.slow, { why: 'it runs git grep over the tracked tree' });
+test.run('the tool testReport stands at spirit/testicle/testReport/script.js, nothing is left at its old place in spirit/test, and no tracked file names it', 0.4, function () { return toolMoved('testReport'); }, test.limit.slow, { why: 'it runs git grep over the tracked tree' });
+test.run('the tool scriptClassify stands at spirit/testicle/scriptClassify/script.js, nothing is left at its old place in spirit/test, and no tracked file names it', 0.4, function () { return toolMoved('scriptClassify'); }, test.limit.slow, { why: 'it runs git grep over the tracked tree' });
 test.run('spirit/test/test/ is gone, and each tool that had a test there has it at spirit/testicle/<name>/test/script.js', 0.4, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit', 'test', 'test')) && ['headLessChrome', 'testModule', 'testReport'].every(function (n) { return fs.existsSync(path.join(RUN, 'spirit', 'testicle', n, 'test', 'script.js')); })) || false;
 }, test.limit.quick);
