@@ -115,13 +115,26 @@
   function seated(S, path, value) {
     var make = rowBucket();
     if (!make) return;
-    if (!S.bucket) S.bucket = make(cacheMax());
-    var entry = { path: path, seen: SEEN, job: SEEN ? seenJobs.get(SEEN) : null, toJSON: function () { return [path, value]; } };
-    S.last.set(path, entry);
+    if (!S.bucket) { S.bucket = make(cacheMax()); S.seated = 0; }
     var p = 1;
     var weigh = S.reads && typeof S.reads.probability === 'function' ? S.reads.probability : null;
     if (weigh && JOB) { try { p = Number(weigh(JOB)); } catch (e) { p = 1; } if (!(p >= 0 && p <= 1)) p = 1; }
-    var out = S.bucket.seatFor(p, entry);
+    var entry = { path: path, p: p, seen: SEEN, job: SEEN ? seenJobs.get(SEEN) : null, toJSON: function () { return [path, value]; } };
+    S.last.delete(path);
+    S.last.set(path, entry);
+    seatEntry(S, entry);
+    // A ROW WRITTEN AGAIN LEAVES ITS OLD WRITE IN THE BUCKET, still weighed (goal/G49.39, wsl's red: spirit.fs's event list, written
+    // again with every file, filled the job store's 1 MB and pushed the other jobs out). Once the bucket holds twice what is live, it
+    // is seated again from the live writes alone, oldest first, each at its own probability: still the bucket that weighs each row.
+    if (S.seated > 2 * S.last.size + 64) {
+      S.bucket = make(cacheMax());
+      S.seated = 0;
+      Array.from(S.last.values()).forEach(function (e) { seatEntry(S, e); });
+    }
+  }
+  function seatEntry(S, entry) {
+    S.seated += 1;
+    var out = S.bucket.seatFor(entry.p, entry);
     (out === false ? [entry] : out).forEach(function (gone) { dropped(S, gone); });
   }
   function dropped(S, gone) {
@@ -220,6 +233,7 @@
     if (!S) return;
     Object.keys(S.tables).forEach(function (t) { Object.keys(S.tables[t]).forEach(function (k) { delIn(S, split(S.name + '/' + t + '/' + k)); }); });
     S.bucket = null;
+    S.seated = 0;
     S.last = new Map();
   }
 
