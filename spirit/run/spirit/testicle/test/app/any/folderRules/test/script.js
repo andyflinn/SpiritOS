@@ -59,12 +59,12 @@ test.run('a new-format app whose element/script.js has no create is red on the f
 }, test.limit.quick);
 
 // NO OLD FORMAT (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support"): a folder whose <name>.json
-// says all an old manifest said (identity, mount, shell, node) has no manifest: its <name>.json is read as none, so the rule finds
-// the app's manifest not there.
-test.run('a planted folder of the old format, its <name>.json saying all an old manifest said, has no manifest there', 0.4, async function () {
+// says all an old manifest said (identity, mount, shell, node) is no app: spirit.isAppPath takes it for none, so the rules judge none
+// of it, and no rule of this module runs for it.
+test.run('a planted folder of the old format, its <name>.json saying all an old manifest said, is no app: no rule of the module is run for it', 0.4, async function () {
   plant('spirit/app/zzold/zzold.json', '{"identity":{"icon":"z","label":"Zz","intrinsic":false},"mount":{},"shell":{"mount":false,"tile":false},"node":{"mount":false}}\n');
   plant('spirit/app/zzold/element.js', "'use strict';\nmodule.exports = { create: function () { return {}; } };\n");
-  return (await verdict('spirit/app/zzold/zzold.json', THERE)) === false;
+  return (await verdict('spirit/app/zzold/zzold.json', THERE)) === null;
 }, test.limit.quick);
 
 // A FILE OF THE APP BRANCH THAT IS NO APP'S (goal/G49.32, cw's find: spirit/app/manager/ was taken for an app): spirit/app/manager/
