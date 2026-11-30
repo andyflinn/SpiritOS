@@ -114,29 +114,11 @@ var WORD = spirit.requireScript('spirit/type/string/word/script.js');
 var EMAIL = spirit.requireScript('spirit/type/string/email/script.js');
 function problemOf(T, v) { try { T.isValid(v); return ''; } catch (e) { return (e && e.message) || 'not valid'; } }
 
-// ── HOW MANY STREAMS THE OWNER'S RAM ALLOWS (cycle 8) ────────────────────
-//
-// The Governor's ceiling, kept as the whole rule now that nothing moves it:
-// streams per megabyte of the RAM the owner configured. 16 was declared as
-// a placeholder in cycle 1; R15 then measured ~58-63 KB a stream on Windows
-// and ~42 KB on Linux in the process alone, i.e. 16-24 a megabyte — so 16
-// holds, on the careful side.
-var STREAMS_PER_MB = 16;
-
-// A SEAT IS THREE STREAMS (goal/G30.15, Andy: "we want to be as sure as possible that we can serve all our members
-// simultaneouly."): a member with an open face holds its home node's stream, its face's stream and its home node's
-// upload feeding that face, so a seat reserves three of the allowance's streams.
-var SEAT_STREAMS = 3;
-
-// THE RAM LEFT AFTER THE RELAY ITSELF (goal/G30.15): the owner's figure less the relay's own memory at rest, measured
-// at the end of boot (atRest, below) and kept until the next start. Before boot ends, and in every in-process suite
-// that never sets it, it is zero.
-function allowanceFor(ramLimitMB, atRestMB) {
-  var mb = Number(ramLimitMB);
-  if (!(mb > 0)) return null;
-  var rest = Number(atRestMB) > 0 ? Number(atRestMB) : 0;
-  return Math.max(1, Math.floor((mb - rest) * STREAMS_PER_MB));
-}
+// HOW MANY STREAMS THE OWNER'S RAM ALLOWS, AND A SEAT'S THREE: spirit/limits/script.js's since goal/G49.37, the one formula.
+var LIMITS = spirit.requireScript('spirit/limits/script.js');
+var STREAMS_PER_MB = LIMITS.STREAMS_PER_MB;
+var SEAT_STREAMS = LIMITS.SEAT_STREAMS;
+var allowanceFor = LIMITS.allowanceFor;
 
 // ── STRANGERS ARE HELD BY ONE TABLE OF REQUESTING ADDRESSES (goal/G22.6) ──
 //
@@ -4491,5 +4473,4 @@ function streamSignatureFrom(querySig, headers) {
 
 // goal/G33.5 (box v11, Andy's choice): the admission rule is exported as it is, so the generated documentation states
 // what this relay admits and can never drift from it. Nothing about its behaviour changes.
-module.exports = { createRelay: createRelay, streamSignatureFrom: streamSignatureFrom,
-  allowanceFor: allowanceFor, SEAT_STREAMS: SEAT_STREAMS, STREAMS_PER_MB: STREAMS_PER_MB };
+module.exports = { createRelay: createRelay, streamSignatureFrom: streamSignatureFrom };

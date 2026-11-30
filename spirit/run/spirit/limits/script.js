@@ -318,7 +318,33 @@ function boundedGet(answer, maxBytes) {
   return { ok: false, status: 413, code: 'answer-too-large', bytes: bytes, error: 'answer too large for a packet' };
 }
 
+// ── HOW MANY STREAMS A RELAY'S RAM ALLOWS, AND HOW MANY MEMBERS THAT SEATS (goal/G49.37) ──
+//
+// Moved here whole from spirit/relay/processor/script.js, so the one formula is reached by the relay and by whatever only
+// computes it (publishData's readme script), without loading a relay (Andy: "that number IS only a fucking compute"; "that
+// doesn't mean that i want the fucking compute in two fucking places"; "good." to this home for it).
+//
+// The Governor's ceiling (cycle 8): streams per megabyte of the RAM the owner configured. 16 was declared as a placeholder in
+// cycle 1; R15 then measured ~58-63 KB a stream on Windows and ~42 KB on Linux in the process alone, i.e. 16-24 a megabyte, so
+// 16 holds, on the careful side.
+var STREAMS_PER_MB = 16;
+// A SEAT IS THREE STREAMS (goal/G30.15, Andy: "we want to be as sure as possible that we can serve all our members
+// simultaneouly."): a member with an open face holds its home node's stream, its face's stream and its home node's upload
+// feeding that face, so a seat reserves three of the allowance's streams.
+var SEAT_STREAMS = 3;
+// THE RAM LEFT AFTER THE RELAY ITSELF (goal/G30.15): the owner's figure less the relay's own memory at rest, in streams; null
+// with no figure, never below one.
+function allowanceFor(ramLimitMB, atRestMB) {
+  var mb = Number(ramLimitMB);
+  if (!(mb > 0)) return null;
+  var rest = Number(atRestMB) > 0 ? Number(atRestMB) : 0;
+  return Math.max(1, Math.floor((mb - rest) * STREAMS_PER_MB));
+}
+
 var limitsApi = {
+  STREAMS_PER_MB: STREAMS_PER_MB,
+  SEAT_STREAMS: SEAT_STREAMS,
+  allowanceFor: allowanceFor,
   boundedGet: boundedGet,
   PAYLOAD_MAX: PAYLOAD_MAX,
   PLAINTEXT_MAX: PLAINTEXT_MAX,
