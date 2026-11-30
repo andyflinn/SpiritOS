@@ -7,13 +7,14 @@ require('../../../../script.js');
 // app asked of them, and the stream is a function the test calls as the page's data set would. There is no shell on this window:
 // a tile hands the app only its container. One test.run per test (goal/G47.2).
 
+// spirit.js first (goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
+const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 
 const DIR = path.join(__dirname, '..', '..');
@@ -1092,12 +1093,13 @@ async function paneFills(t) {
     return (all.length >= 4 && !bad.length) ? true : false;
   }, test.limit.quick);
   // ── each list pane is a view of its table in the agent family's cache (goal/G41.28) ──
-  test.run('every list pane is handed its table\'s branch of the agent branch\'s cache', 0.2, async function () {
+  test.run('every list pane is handed a handle on its table\'s branch of the agent branch\'s cache', 0.2, async function () {
     if (STOP) return false;
 
-    // The branch's reads at its data.js's path on the page (goal/G49.23: the store hands out no family by name).
+    // The branch's reads at its client's path on the page (goal/G49.23: the store hands out no family by name). A handle, which the
+    // search watches, at the table's branch (goal/G49.34: a path it cannot watch, and a saved row never reached the list).
     AD = (((w.win.spirit || {}).app || {}).agent || {}).client;
-    off = all.filter(function (p) { return !AD || !p.o.data || p.o.data !== AD.branch(p.o.verb); });
+    off = all.filter(function (p) { return !AD || !p.o.data || typeof p.o.data.watch !== 'function' || p.o.data.path !== AD.branch(p.o.verb); });
     return (!!AD && all.length >= 4 && !off.length) ? true : false;
   }, test.limit.quick);
 }

@@ -8,13 +8,14 @@
 // One test.run per test (goal/G47.2): each test does its step and judges it; what the steps make is kept below for the
 // tests after them.
 
+// spirit.js first (goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
+const S = require('../../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 
 const FILE = path.join(__dirname, '..', 'script.js');
@@ -270,7 +271,8 @@ test.run('its list is a probabilitySearch in its own box, searched as it is made
 }, test.limit.quick);
 test.run('it searches the agent server\'s provider verb, seated in the branch <node>/spirit.app.agent/provider of the store', 0.2, function () {
   if (!T.list) return false;
-  return T.list.o.api === 'spirit/app/agent/script.js' && T.list.o.verb === 'provider' && T.list.o.data === BRANCH('provider') ? true : false;
+  // Seated through a handle on that branch, which the search watches (goal/G49.34: a path it cannot watch).
+  return T.list.o.api === 'spirit/app/agent/script.js' && T.list.o.verb === 'provider' && !!T.list.o.data && typeof T.list.o.data.watch === 'function' && T.list.o.data.path === BRANCH('provider') ? true : false;
 }, test.limit.quick);
 test.run('its search asks for op search with the text', 0.2, function () {
   if (!T.list) return false;

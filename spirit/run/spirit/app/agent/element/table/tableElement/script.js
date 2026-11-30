@@ -89,6 +89,13 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     if (!keptRows('spirit/app/agent/script.js')) throw new Error('the agent family\'s cache manager is not on this page: the agent server does not run on this node');
     return keptRows('spirit/app/agent/script.js').branch(table);
   }
+  // THE LIST'S BRANCH AS A HANDLE, NOT A PATH (goal/G49.23: "a generic element, the search ... is handed this instead of a path";
+  // goal/G49.34, a provider saved through Add never reached the left list): the search follows a view it can watch, and a path
+  // it cannot, so a row the stream brought was in the branch and never drawn.
+  function handleOf(table) {
+    if (!keptRows('spirit/app/agent/script.js')) throw new Error('the agent family\'s cache manager is not on this page: the agent server does not run on this node');
+    return keptRows('spirit/app/agent/script.js').handle(table);
+  }
 
   // EVERY PANE'S LOOK, IN THIS ONE PLACE (Andy, on G41.4: "is it possible to organize the code so that my changes so far
   // are only done in one place?"; "both the list pane and detail pane should have similarly styled title areas ... these
@@ -144,7 +151,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     var columns = o.columns || columnsOf(o.table);
     var s = ANSWER['spirit/element/search/script.js'].create(host, Object.assign({
       // WHAT IT NEEDS, THE SEARCH REQUIRES ITSELF (goal/G43.24): it asks agent.<table> through the spirit object; no api.
-      api: 'spirit/app/agent/script.js', verb: o.table, data: branchOf(o.table),
+      api: 'spirit/app/agent/script.js', verb: o.table, data: handleOf(o.table),
       args: function (text) { return { op: 'search', text: text }; },
       columns: columns,
       name: function (r) { return nameOf(r, columns); },
