@@ -68,8 +68,8 @@ function testicleBase() {
 async function newestTested(base, script) {
   try {
     const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' },
-      // testicle's branch is its id, spirit.app.testicle (goal/G49.19).
-      body: JSON.stringify({ call: 'spirit.app.testicle.testicle.search', args: { script: script, suite: 'spirit/testicle/run/browser/script.js', text: '' } }) });
+      // testicle's branch is its id, spirit.app.testicle (goal/G49.19); its test table is the testicle verb, op search (goal/G49.36).
+      body: JSON.stringify({ call: 'spirit.app.testicle.testicle', args: { op: 'search', script: script, suite: 'spirit/testicle/run/browser/script.js', text: '' } }) });
     const b = await r.json();
     return ((b && b.items) || []).map(function (i) { try { return Number(JSON.parse(i.label).tested) || 0; } catch (e) { return 0; } }).reduce(function (a, c) { return Math.max(a, c); }, 0);
   } catch (e) { return 0; }
