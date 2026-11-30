@@ -7,17 +7,46 @@
 // server, never a node's own job; Delete once the job is terminal, the screen going with the job; the job's last events,
 // live, a click putting one into the Extract box as JSON.stringify(object, null, 2); a job no longer there said so.
 // spirit.element.search.job.detail.create(host, { id, close }) mounted alone in a box of a real Chrome on a scratch node's face
-// page; a running process from a planted node.run app, started as Run starts one. One test.run per test (goal/G47.2).
+// page; a running job and a failed one from two planted cgi apps (goal/G49.32, G49.38), switched on, one run. One test.run per test (goal/G47.2).
 
+const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+// A CGI APP OF THE TEST'S OWN (goal/G49.32: the one-shot kind is a cgi app with a verb run; goal/G49.38: the new format alone):
+// manifest.json, script.js naming run, client/script.js, and cgi/script.js serving run, whose body is work. Switched on, the
+// node keeps one job for it, spirit.app.<name>, running; a run publishes on that job (spirit/job/processJob/script.js).
+function plantCgi(run, name, work) {
+  const dir = path.join(run, 'spirit', 'app', name);
+  fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧪', label: name, intrinsic: false }));
+  fs.writeFileSync(path.join(dir, 'script.js'), [
+    "'use strict';",
+    "if (typeof require === 'function') require('../../script.js').requireScript('spirit/app/" + name + "/client/script.js'); else window.spirit.requireScript('spirit/app/" + name + "/client/script.js');",
+    'module.exports = { verbs: { run: {} } };', ''].join('\n'));
+  fs.writeFileSync(path.join(dir, 'client', 'script.js'), [
+    "'use strict';",
+    '(function family(given, out) {',
+    '  var OUT = out || {};',
+    "  if (!out && typeof module !== 'undefined' && module) module.exports = OUT;",
+    "  var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;",
+    "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) family(got, OUT); }); return; }",
+    "  D.handOut(OUT, D.makeFamily('spirit.app." + name + "', function () { return {}; }));",
+    '}());', ''].join('\n'));
+  fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), [
+    "'use strict';",
+    "require('../../../script.js');",
+    "const JOB = spirit.requireScript('spirit/job/processJob/script.js');",
+    'function work() { ' + work + ' }',
+    "spirit.requireScript('spirit/server/app/script.js').serve({ run: { request: {}, reply: { started: true }, handler: function () { setImmediate(work); return { started: true }; } } });",
+    ''].join('\n'));
+}
 
 // What the world and the tests make, for the tests after them.
 let node, chrome, call, jobOf, loaded, mount, text, buttons, press, t1, heard;
@@ -33,14 +62,8 @@ test.run('a scratch node of its own comes up with two planted apps, and Chrome o
   chrome = await chromePage(findChrome());
   if (!node.up || chrome.error || !node.root) return false;
   const run = path.join(node.root, 'spirit', 'run');
-  const dir = path.join(run, 'spirit', 'app', 'zzSleep');
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'zzSleep.json'), JSON.stringify({ identity: { icon: '🧪', label: 'zzSleep', intrinsic: false }, node: { run: true } }));
-  fs.writeFileSync(path.join(dir, 'zzSleep.js'), 'setTimeout(function () {}, 60000);\n');
-  const failDir = path.join(run, 'spirit', 'app', 'zzFail');
-  fs.mkdirSync(failDir, { recursive: true });
-  fs.writeFileSync(path.join(failDir, 'zzFail.json'), JSON.stringify({ identity: { icon: '🧪', label: 'zzFail', intrinsic: false }, node: { run: true } }));
-  fs.writeFileSync(path.join(failDir, 'zzFail.js'), 'process.exit(3);\n');
+  plantCgi(run, 'zzSleep', 'setTimeout(function () {}, 60000);');
+  plantCgi(run, 'zzFail', "Promise.resolve(JOB.fail('zzFail failed on purpose')).then(function () { process.exit(3); }, function () { process.exit(3); });");
   call = async function (name, args) {
     const r = await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) });
     const t = await r.text(); let b = null; try { b = JSON.parse(t); } catch (e) { b = null; }
@@ -118,39 +141,33 @@ test.run('a click puts the event line into the Extract box, written out as JSON 
   return pretty ? true : false;
 }, test.limit.slow, { why: 'it waits for the Extract box to fill' });
 
-// a running process: Cancel; the node then removes it (G29.16), and the screen stays and says so
-test.run('zzSleep is started', 0.2, async function () {
+// A RUNNING CGI APP'S JOB IS THE NODE'S (goal/G49.32: no process and no user-operated server can be started any more, so the old
+// Cancel path has nothing to cancel): switched on, its job runs, and it offers neither Cancel nor Delete, as spirit.fs offers none.
+test.run('zzSleep is switched on', 0.2, async function () {
   if (!call) return false;
-  const started = await call('spirit.job.create', { command: 'node', args: JSON.stringify(['spirit/app/zzSleep/zzSleep.js']) });
-  return started.status >= 200 && started.status < 300 ? true : false;
-}, test.limit.slow, { why: 'it asks the node to start a job' });
-test.run('a running job offers Cancel and no Delete', 0.2, async function () {
+  await until(function () { return call('spirit.app.search', { q: 'zzSleep' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzSleep'; }); }); }, 30000);
+  const on = await call('spirit.app.active', { key: 'spirit.app.zzSleep', active: true });
+  return on.status === 200 ? true : false;
+}, test.limit.slow, { why: 'it waits for the app list, then switches the app on' });
+test.run('a running cgi app\'s job offers neither Cancel nor Delete', 0.2, async function () {
   if (loaded !== 'loaded') return false;
-  await until(function () { return jobOf('spirit.app.zzSleep').then(function (j) { return !!j && j.status === 'running'; }); }, 10000);
+  const running = await until(function () { return jobOf('spirit.app.zzSleep').then(function (j) { return !!j && j.status === 'running'; }); }, 10000);
+  if (!running) return false;
   await mount('spirit.app.zzSleep');
-  return (await until(function () { return buttons().then(function (b) { return b.indexOf('Cancel') !== -1 && b.indexOf('Delete') === -1; }); }, 10000)) ? true : false;
-}, test.limit.long, { why: 'it waits for the job to run and its buttons to show' });
-// spirit/job/engine/script.js: a process the owner cancels removes itself (goal/G29.16, "jobs cancelled by me are also removed").
-test.run('Cancel ends the job on the node, which then removes it', 0.2, async function () {
-  if (loaded !== 'loaded') return false;
-  await press('Cancel');
-  return (await until(function () { return jobOf('spirit.app.zzSleep').then(function (j) { return !j; }); }, 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits for the node to remove the job' });
-test.run('after Cancel the screen stays and says the job is no longer listed, with no reload', 0.2, async function () {
-  if (loaded !== 'loaded') return false;
-  return (await until(function () { return text().then(function (t) { return /no longer listed/i.test(t); }); }, 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits for the detail to say the job is gone' });
-test.run('Cancel does not close the screen', 0.2, async function () {
-  if (loaded !== 'loaded') return false;
-  return (await chrome.evaluate('window.closes.length === 0')) ? true : false;
-}, test.limit.quick);
+  const shown = await until(function () { return text().then(function (t) { return t.indexOf('zzSleep') !== -1 && /running/.test(t); }); }, 10000);
+  const b = await buttons();
+  return (!!shown && b.indexOf('Cancel') === -1 && b.indexOf('Delete') === -1) ? true : false;
+}, test.limit.long, { why: 'it waits for the job to run and the detail to show it' });
 
 // a failed process stays (G29.16): Delete and no Cancel; Delete, and the screen goes with the job
-test.run('zzFail is started', 0.2, async function () {
+test.run('zzFail is switched on and run', 0.2, async function () {
   if (!call) return false;
-  const failed = await call('spirit.job.create', { command: 'node', args: JSON.stringify(['spirit/app/zzFail/zzFail.js']) });
-  return failed.status >= 200 && failed.status < 300 ? true : false;
-}, test.limit.slow, { why: 'it asks the node to start a job' });
+  await until(function () { return call('spirit.app.search', { q: 'zzFail' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzFail'; }); }); }, 30000);
+  const on = await call('spirit.app.active', { key: 'spirit.app.zzFail', active: true });
+  await until(function () { return jobOf('spirit.app.zzFail').then(function (j) { return !!j; }); }, 15000);
+  const ran = await call('spirit.app.zzFail.run', {});
+  return on.status === 200 && ran.status === 200 ? true : false;
+}, test.limit.slow, { why: 'it waits for the app list, switches the app on and runs it' });
 test.run('zzFail fails and stays listed', 0.2, async function () {
   if (!call) return false;
   return (await until(function () { return jobOf('spirit.app.zzFail').then(function (j) { return !!j && j.status === 'failed'; }); }, 10000)) ? true : false;
