@@ -1,0 +1,375 @@
+# spirit/app/testicle/engine/script.js: its own test
+
+testicle's engine (goal/G47.1, the server cycle; out of the server since goal/G49.36, box v11: "the engine work in that server, the
+queue, the runner and the database, moves out to engine/script.js"): it keeps the tables of testicle.db in sync with run:// by itself.
+It runs only inside testicle's server, so its test, `./script.js`, judges it through the verbs that server serves for it: script,
+suite and testicle, each op get, set or search, and run, busy and preferences. The tables' columns are goal/G45.1's box.
+
+## Requirements
+
+The box, in Andy's words where he gave them:
+
+- *"The server mounts beside the face (testicle.json: node.mount true); testicle.db sits in testicle's state folder"*:
+  `node.mount` true, `mount` naming `testicle.js` beside `element.js`; `spirit/state/app/testicle/data/testicle.db`.
+- *"The testicle server will serve one first verb, "busy": it returns true if it is doing any work, false if it is
+  idle."*: the node lists `testicle.busy`; idle it answers false; asked over and over in the second after a general
+  test changes, it answers true at least once; once that work is done, false again.
+- *"A product file or a suite that has not changed has no row in the database yet: nothing is read at start."*
+- *"on any change of a product file it makes sure that file has its row, and a suite row for every suite that concerns
+  it"*. A `file` row: `name` (the path in run://), `hash`, `deleted` false, `changed` a numeric UTC timestamp. A `suite`
+  row: `file`, `suite`, `test` flagged, `hash` the suite file's own, `deleted` false, `outcome` empty (nothing runs a
+  suite this cycle), `changed`.
+- *"The suites that concern a file: its own test/<name>.js, and the general tests that would include that production
+  file if they were run without a file argument"*, taken from `testModule.js` run as its own process with no file.
+- *"When a suite or a product file is changed or added, the server adjusts the two tables file and suite by itself"*: a
+  changed file gets its new hash and `changed`; a changed or added suite its new hash on its rows, flagged `test`, and a
+  row for each file it concerns, that file's own row with it; a changed general test a row for every file it judges.
+- *"A removed file's row is marked deleted"*, its suite rows with it.
+- *"Any change in files is reflected in the database 1 second after it occurs; the tests ensure it"*: every check reads
+  the tables exactly one second after the change.
+
+- **testicle.script.get** (goal/G47.1, the verbs cycle; named file.get until the rename), its argument the script row's key, `name`: a file that is no
+  production script, a `.md` or a script in a test folder, answers the error *"not a production script"*; a production
+  script not on disc *"no such file"*; a production script with no rows gets its file row and a suite row for every
+  suite that concerns it, flagged needs testing, *"with the same code the server uses when it discovers a file change"*,
+  and the answer is that file row; a file with rows answers its row as it stands.
+- **testicle.suite.search** {script, text}: *"A standard table search response"*, `{items: [{key, label}], more}`, each
+  label the row; *"The file row owns its suite rows ... So suite.search takes the production file and answers that file's
+  suite rows only, each suite once, with its filename and its status; the words narrow among them"*: with no words the
+  file's suites exactly; every suite a file whose final folder is `test`; each with its status, needs running; words
+  narrow them; another file's search answers none of the first's. Given no script, *"suite.search given no script
+  answers that list"*, every suite, each once: the suites of every script, none twice, and a suite of two scripts once.
+- **The queue** (goal/G47.1): *"The flags are the queue ... nothing is queued twice"*, *"One runner: one suite process at a
+  time, never two. It starts 1 second after the last file change event; a new event pushes the start back"*, *"General tests
+  first"*, both hashes on every result taken at the run's start, a change mid-run not killing the job and the suite coming
+  round again, *"A job that runs past 2 minutes is killed"*, the 🏃‍♂️'s testicle.run to the head of the queue, and rows
+  flagged at start run 1 s after the server starts. These are auto's (goal/G47.1, box v79, 2: *"auto: the default mode until
+  now: the server auto-processes everything"*): the scratch node's preferences.json says interactive false, so the runner
+  picks flagged suites by itself. Planted suites log their start and end to runlog.txt in the scratch
+  root: nu and xi run by themselves, not before 1 s after the second change, never overlapping, nu once; nu.js's general
+  results all before nu's own start; nu's row holds its script's and suite's hashes; pi changed mid-run keeps its start
+  hash, ends, and runs again after; tau asked by testicle.run starts before omicron's own suite and beside no other run;
+  upsilon flagged, the node restarted, runs by itself; rho killed past 2 minutes, its first test failed, its suite still
+  red; sigma, hung before any test, still red.
+- **A suite's status**, the server's alone, from its own table (goal/G47.1): *"needs running"* when it never ran (zeta's own
+  suite), *"green"* when every test of it passed (mu's general suite, after its run), *"still red"* when it ran with a failed
+  test for the script (kappa's own suite, after its run), and *"needs running"* again once the script changed (mu.js
+  changed). Andy: *"the suites have NO business changing the "needs running" flag on the suite rows!"*
+
+- **The rename** (goal/G47.1, the cycle "the test table renamed testicle"): *"The testicle test table is renamed
+  \"testicle\": the table in testicle.db, its index, and the branch data.js keeps it under. The stream carries it as the
+  table testicle."*; *"test.set becomes testicle.set, test.search becomes testicle.search, their json files with them;
+  red stays red."* After start testicle.db holds the table testicle and its index on it. The node lists testicle.set and
+  testicle.search. Every check above calls the new names.
+- **A test's history** (goal/G47.1, the cycle "the testicle search"; the old ruling amended, Andy: *"test.search will return
+  only current test rows by default, unless a valid test-Title is supplied, in which case all rows will be show that
+  match: \"script, suite AND title\""*): theta's first question, set passing, failing and passing, answers its three rows,
+  one current, newest first, none of another test; without a title, its current row alone.
+- **run** (goal/G47.1, the cycle "run a suite from the script tab"): *"A new testicle verb, run {script, suite,
+  testicle}"*, *"For this cycle the server answers run at once"*, *"testicle given: the suite runs up to that test ... testicle
+  missing ... the whole suite"*, *"A general test is started with the script as its argument; a script's own test with
+  none"*. The scratch tree plants kappa (its own test waits three seconds, then passes one, fails one, and checks it was
+  started with no argument), lambda (three tests) and mu (a -child- general test checking it was given mu.js). The node
+  lists run; run of kappa answers within 2.5 s with none of its rows yet; then all four rows come, with their results;
+  run of lambda given its second test makes rows for the first and second, none for the third; run of mu makes mu's row,
+  passing.
+  The branch and the stream are judged in the face test; the reporter's call in its own test (`spirit/testicle/testReport/test/script.js`).
+  - *"test.search will only return \"current\" test rows for the script/suite combination supplied ... no script in the
+    search query searches tests for any script; the same for suite"*: `{items, more}`, the current rows only, one per
+    test; with no script, that suite's for any script; with no suite, that script's in any suite; with neither, all.
+    *"Most severe first applies to all test searches."*, since *"Every test search answers its failed tests first, then by
+    severity"*: theta's two failed tests, 0.9 then 0.3, before its passed one. *"Red, green, the script and the suite go
+    to the server with the words, so the server narrows before it cuts an answer"*: result red answers the failed alone,
+    green the passed alone, any other result is refused; No `from`: an answer never comes in parts (Andy: no paging; goal/G47.1,
+    Q17), and one with `from` is refused. Cut, the answer with neither holds the failed first.
+  - *"The verb red is testicle.red"*, *"search all failed, current tests, most severe first"*: every failed current test,
+    no other, most severe first.
+  - The search fix (goal/G47.1, the box: *"Every test search answers its failed tests first, then by severity. Red,
+    green, the script and the suite go to the server with the words, so the server narrows before it cuts an answer"*;
+    the field `result`, `red` or `green`, left out for both): theta's three in the order failed 0.9, failed 0.3, passed
+    0.6. 40 passing tests of gamma at 1 and theta's quiet pass (quokka) and quiet failure (wombat) at 0 are set: with
+    nothing chosen the answer is cut, no pass comes before a failure, and the quiet failure comes before the passes;
+    `result: red` answers failures only, `green` passes only, left out both; theta, or theta's suite, with `green` finds
+    the quiet pass; "quokka" finds it; "quokka" with `red` does not; "wombat" with `red` finds the quiet failure.
+  - Every variation of every search (Andy: *"every variation of search returns ALL matching records, or AT LEAST
+    abucket full!! FOR ALL SEARCHES"*): testicle.search with nothing, a script, a suite, both, result red or green, and
+    typed words, alone and together; testicle.red; suite.search with and without a script and words; the runner idle.
+    A row matches when it is current, of the script, suite and result asked, and each word is in its title, script or
+    suite, in any case. Not cut, the answer holds every matching row; cut, it is full (the room of one answer cannot hold
+    one more of its rows) and holds matching rows first, never a row outside the script, suite or result.
+- **The preferences** (goal/G47.1, box v79, 2 and 4): kept in `spirit/state/app/testicle/data/preferences.json`; the one
+  preference *"testicle.preferences.interactive (true by default)"*, a missing or unreadable file the default. The verb
+  preferences: `{}` answers them all; `{interactive: <bool>}` sets it, writes the file, streams `{testicle: {preferences}}`
+  and answers them all; an unknown name or a value of the wrong type is refused. *"interactive: all actions and runs are
+  controlled by the user through the UI or through api calls"*: the runner runs only what testicle.run puts at the head of
+  the queue, the flagged suites wait; *"auto"*: it runs every flagged suite by itself, and set to auto the waiting ones run.
+  *"the server will flag changed suites AND scripts always, in both modes."*
+- **Three fields on the script table** (goal/G47.1, box v79, 3): reClassify, browserOnly and nodeOnly, booleans, served
+  on every script row. *"a script seen for the first time starts with reClassify true"*, browserOnly and nodeOnly false;
+  *"when the server (always) processes file changes, and the hash of the
+  script changes, \"reClassify\" must be set to \"true\""*. Only classification sets it false (below).
+- **Classification** (goal/G47.1, box v94, 1; the classifier's own contract: `spirit/testicle/scriptClassify/script.md`):
+  - the verb `script.classify {script, browserOnly, nodeOnly}` sets the script row's two flags and clears its reClassify,
+    unless a classifying run under way started on other bytes of it; both flags true is refused (bad-request), a name that
+    is no script (not a .js, outside run://, or ignored) answers "not a production script", a script with no row "no such file"; a
+    script in a test folder with a row of its own (a tool of the test system with a test of its own) is classified like
+    any; it answers the row.
+  - *"continues classifying until all scripts are classified before moving to actual testing"*, *"interactive or not
+    (auto)"*: while any script row has reClassify set, the runner's next job is `spirit/testicle/scriptClassify/script.js`, handed
+    every such script, and no other suite starts, a pressed one included.
+  - *"That row prevents it from being tested in any other way"*: no suite, pressed or flagged, starts for a script whose
+    current `classifyable` row is red.
+  - a classifying run ended: each script of it unchanged since it started has its reClassify cleared; one it reported
+    nothing for is failed `classifyable` at 0.8; one changed meanwhile keeps reClassify, and *"another classifying run will
+    start"*.
+  - Andy: *"scriptClassify NEVER runs as a normal, general TEST."*, *"ANYTIME A FUCKING FILE IS CHANGED, NO MORE TEST
+    ACTIVITY TAKES PLACE, any suite running is waited for, and then AND THE FUCKING scriptClassify runs on ALL
+    unclassified scripts IMMEDIATELY."*, *"THIS FUCKING HAPPENS ANDY-FUCKING-TIME a script or the Classifier changes."*:
+    the runner never runs the classifier as a suite; in interactive mode as in auto, a change owes a class and the runner
+    takes the classifier next, after the suite running. Its row in the script tab stays (Andy: *"I LIKE SEING THAT TEST
+    FUCKING LISTED IN THE SCRIPT TAG AND SEEING IT GREEN"*): made or given the classifier's bytes when a result of it
+    comes, judged green or still red from it; a `run` of it for a script (its 🏃‍♂️) owes that script a class, and the
+    runner classifies it next.
+  - the classifier itself changed (its bytes not those its `classifyable` rows were judged with, their suiteHash, or not
+    those its script-tab row holds), at a change or at start: every such script has reClassify set again and its row
+    flagged with the bytes as they are, so no class and no red of an older classifier stands.
+  - the runner says on its stderr when it starts classifying (with the mode), and while scripts are owed a class, each
+    time it waits and why, a reason once until it changes; a failed write of a moment is said there too. No file keeps
+    what it says: there is no testicle.err (goal/G47.1, Q16).
+- **What it is doing** (goal/G47.1, Andy: *"do that"*): every message carries `doing` beside `busy`: `classifying <n> of <m>` while a classifying run goes (n the scripts it has told the class of so far), `running <suite file> for <script>` while a suite runs, `` when no job runs; told again whenever it changes.
+- **Which kind judges which script** (goal/G47.1, box v94, 2: *"node only scripts are tested by -general AND -node general
+  tests. browser only scripts are tested by -general and -browser general tests. if a script is NOT browser only AND NOT
+  node only, it will be tested by all 3 categories."*): the runner never starts a `-node` general test for a browser-only
+  script, nor a `-browser` one for a node-only script, and no such row is shown (Andy: *"why do you display -sibling-node
+  suites for elements? just so they disappear when touched?"*): the moment a script is classified (`script.classify`), its
+  rows its class rules out are marked deleted and streamed, their test rows current no more; a write makes none for a
+  script whose class rules it out; at start every classified script is swept once; the runner drops one it meets. The
+  script's next change brings them back, and the class then standing decides again.
+- **The tables never stale** (goal/G47.1, box v95, 5; it replaces the server cycle's *"nothing is read at start"*): *"the
+  testicle server is non-intrinsic: it is NOT always on"*, *"the server MUST do everything it can to reflect the current
+  state of the tree"*. At start every `.js` of the tree it watches, every script its script table holds and every suite its
+  suite table holds is taken as changed, once, by the same write a change makes, before any job: a script or suite new or
+  changed while it was down gets its rows, flagged (a script reClassify true); one gone is marked deleted. *"prune suites
+  that no longer exist (mark as deleted, and not show them again), including all their test results"*: every current test
+  row of a suite row deleted is current no more, so no search shows it. *"all these adjustments streamed"*: each row
+  written is published, as a change's are.
+
+## What its test must try to break
+
+- A row made at start, or for a file never changed; a row for a file that is no product script.
+- A missing suite, or one too many, for a file; a general test's change not reaching every file it judges.
+- A hash that does not move with the file; a removal left unmarked.
+- A script.get that makes no rows, makes them unflagged, or answers anything but the file row; an error worded otherwise.
+- A suite.search answering another file's rows, a suite twice, or a suite without its status.
+- A second row on no flip, a flip without a new row or with its old row lost, a lower severity applied, a search
+  answering an old row or another script's or suite's, a passed test before a failed one, an order other than most severe
+  first among each, a result filter answering the other result, a search taking from, a red holding a passing test; a cut made before the result,
+  the script, the suite or the words narrowed, so a quiet row beneath louder ones is never answered.
+- Anything later than one second; a busy that never says true while it works, or stays true once idle.
+
+## Box v79, 2 to 4: interactive and auto, the script columns, preferences
+
+- **The script columns** (3): the script table has `reClassify`, `browserOnly` and `nodeOnly`. A script seen for the first time starts with `reClassify` true; a change of its hash sets it true again, in
+  both modes; classification never sets both `browserOnly` and `nodeOnly`.
+- **The verb `preferences`** (4): listed by the node; `{}` answers them all, `interactive` true by default; an unknown name
+  or a wrong type is refused and sets nothing; `{interactive: false}` sets it, answers them all, and is kept in
+  `spirit/state/app/testicle/data/preferences.json`.
+- **Interactive** (2), the default: a changed script gets its row and its suite is flagged "needs running", and nothing
+  runs by itself (five seconds idle, no test rows); a press (`testicle.run`) runs that suite and only it.
+- **Auto**: set by the verb, the server processes everything by itself: a suite flagged while interactive is run.
+- Its test must try to break: a run started by itself while interactive; a changed hash leaving `reClassify` false; an
+  unknown preference or a wrong type taken; the preference not kept in its file; auto that leaves a flagged suite unrun.
+
+## Box v94: classification, and which general tests judge which scripts
+
+- **The verb** `testicle.script.classify` is listed; it sets a script's `browserOnly` and `nodeOnly`.
+- **By itself, in both modes:** six scripts written with their own tests are each classified by the server, `reClassify`
+  false on each. A changed script reads `reClassify` true within its quiet second, before the classifier clears it.
+- **By loading, the reasons read:** loads on the node, crashes in the page for lack of `require`: node-only. Crashes on the
+  node for lack of `document`, loads in the page: browser-only. Loads in both: neither. Exits on the node with nothing
+  thrown (as an app server does without `--state`): it has loaded there, so node-only. A syntax error, and a load that does
+  not finish in 3 s: not classifyable, a red `classifyable` row of `spirit/testicle/scriptClassify/script.js`, severity 0.8. A script
+  classified has no red row; each has a suite row of the classifier.
+- **Classified first:** each one's own suite reports only after its `reClassify` cleared; a script whose `classifyable` row
+  is red is tested in no other way.
+- **The kinds:** a node-only script is judged by `-general` and `-node` general tests, no `-browser` one; a browser-only by
+  `-general` and `-browser`, no `-node`; one that is neither by all three.
+- Its test must try to break: a script left unclassified; the flags taken from the code instead of the loads; an exit read
+  as a crash; a hang that never counts; a broken script still tested; a suite run before its script was classified; a
+  general test of the wrong kind judging a script.
+
+## Box v95, 5: the tables are never stale
+
+- At start (it replaces "nothing is read at start"): every product script on disc has a live row; a planted script's own
+  suite has its suite row.
+- While the node is down a script and its own test are written, a script changed, a suite and a script removed. After the
+  start: the new script has its row and its suite its suite row; the changed script holds its new hash; the removed suite
+  is marked deleted with no current result, and the search shows none; the removed script is marked deleted.
+- Its test must try to break: a start that reads nothing; a vanished suite whose results still show; a changed hash left
+  stale; a removed script still live.
+- **Only the suites that apply show** (Andy: *"WSL, MAKE SURE SUITES DON'T SHOW UP WHEN THEY'RE NO APPLICATBLE TO A
+  SCRIPT. NOW!!!!"*): read as the script tab reads them, `suite.search` for the script, at once after it is classified: a
+  browser-only script shows no `-node` suite, a node-only one no `-browser` suite; and the same after a restart. The kinds
+  checks read only live suite rows.
+- **The classifier changed, every script classified again** (Andy, on a script left red by the classifier before its fix:
+  *"wsl, note that and make sure this doesn't happen again."*): after a change of `spirit/testicle/scriptClassify/script.js` a
+  script classified before reads `reClassify` true again; a script that failed is tried again though it did not change
+  (its `classifyable` row tested anew); each of the six is classified again.
+- **After a start, interactive, suites waiting** (Andy: *"wsl, make double sure you catch this with a test."*): with
+  chi's and psi's suites flagged and unrun, the node restarts, interactive kept; chi, changed while it was down, is
+  classified with no press; psi, changed after the start, within 30 s, no press. And while interactive before the restart,
+  chi written is classified with no press, its classifier suite row no longer flagged.
+- **A start, interactive and nothing pressed**: every live script is classified.
+- **Turned off and on, every table** (Andy: *"WSL, make sure that testicle related test take into account that testicle
+  can be de-activated and restarted with a database out of sync with the file-tree, this affect not only scriptClassifier,
+  it affects every single table in testicle."*): testicle turned off by `app.active` with the node up; while it is off
+  zzdA's own suite loses one of its two tests, zzdB and its suite are written, zzdC and its suite removed. Turned on:
+  the script table has zzdB and zzdC deleted; the suite table has zzdB's suite, zzdA's new hash, zzdC's suite deleted; the
+  testicle table holds no current result of zzdC, and once zzdA's suite has run again, the test it lost is not current.
+- **The classifier changed while the node was down** (Andy: *"ON STARTUP THAT IS. IT MUST FUCKING START FUCKING
+  CLASSIFYING IN ANY MODE, RIGHT AT STARTUP, AND IT FUCKING DOES NOT!"*): `spirit/testicle/scriptClassify/script.js` changed while
+  down; after the start every live script's `classifyable` row is tested again.
+- **Interactive mid-classifying** (Andy: *"AND IT FUCKING STOPS CLASSIFYING WHEN I GO BACK TO FUCKING ITERACTIVE
+  MODE!!!!!!!!!!!!!!!!!!!"*): the classifier changed, the server is switched to interactive while it classifies again;
+  every one of the six is still classified, nothing pressed.
+- **Every general test takes a list** (box v94, 2: *"else it will process all scripts listed in the arguments that fit"*;
+  Andy: *"general tests ALL must accept a list as an argument, RIGHT?"*): two scripts that each break the rules are written;
+  `testicle-sibling-general.js`, `-node.js` and `-browser.js`, each handed both, name both in their failures (one fixed
+  title per check, its answer naming each script that breaks it, goal/G47.2).
+- **The server hands a general test a list** (Andy: *"WSL, write the reds for the server half of passing a list to
+  general tests."*): a planted folder `spirit/zzBatch/` with its own `-general`, `-node` and `-browser` tests (each logging
+  the scripts it was handed) and three scripts, one browser-only, one node-only, one both. Changed in one quiet second: the
+  `-general` test runs once, handed all three; `-node` once, handed the two that run on the node; `-browser` once, handed
+  the two that run in a page. One changed later: one run, that one. A press in a script tab still runs it for one script.
+
+## Debug mode (goal/G47.1, box v143)
+
+Andy: *"the testicle tests set the testicle server to \"debug\". in debug mode, the testicle server limits its scope to
+\"run://spirit/app/testicle/ and only operates as if that were ALL the testables in the whole node"*.
+
+- The test writes `{ debug: true }` into its scratch node's `spirit/state/app/testicle/data/preferences.json` before the node
+  starts; no verb sets it, and Andy's own testicle, with no debug set, sees the whole tree as before.
+- `spirit/app/testicle/test/testicle-sibling-general.js`, `-node.js` and `-browser.js` are there, each with a test: in debug
+  mode the only general tests testicle sees, beside the planted worlds' own.
+- In debug mode, once the start is worked off, testicle's scripts are only those under `spirit/app/testicle/`, and the
+  classifier judged only those.
+- Every planted world lives under the git-ignored `spirit/app/testicle/temp/` (`.gitignore` keeps it out, git holds nothing
+  there); no `spirit/zz...` or `spirit/aa...` folder is in the tree.
+- The suites that concern a file, in the checks, are only those under `spirit/app/testicle/` (and the classifier's).
+
+## A run killed at its time limit (goal/G47.1, box v154)
+
+Andy: *"make sure that a run aborted due to time-limit does not mark ALL assiciated suites as failed, andmust recompute the run."*, *"I was talking about the 120 minute RUN limit. that is NOT the same as a hang in a test"*, *"I'd agree to failing the suite currently running"*, and *"A suite that succeeds against a script and it's hash, MUST remain as success in the suite table. otherwise the run exceeding 120 minutes will NEVER pass"*.
+
+Its world is its own: a scratch copy whose testicle.js has a run limit of 60 s in place of 120 minutes (the one `JOB_LIMIT_MS` line, changed in the copy alone), three planted scripts under `temp/zzLimit/` that one run of the `-general` test is handed in order, and a copy of that test in which `bHang.js`'s test works on past the run limit, inside its own test limit (5 minutes), so the run limit fires first and it is no hang in a test.
+
+- `aOk.js`, reported before the kill: its suite row stays green on the same hash, and each of its test rows still passed.
+- `bHang.js`, the suite running at the kill: red.
+- `cLater.js`, never reached: its suite row is not red after the kill, no test row of it is failed, and a new run is computed for it, its suite row turning green.
+
+## The run folder holds spirit and nothing else (goal/G47.1, the box, no pollution)
+
+Andy: *"name-space pollution is 0.7"*; the box: *"Guard: after each suite, testicle finds nothing new in the run folder; red on the suite that made it"*; Andy: *"on your own NODE, you obviously OWN the run:// folder"*, so what is there already is never judged. The run folder's names are taken when a run starts; each time the run says a script is through (`suite.success`), what is new there since is that script's and that suite's: its test *"it leaves nothing new in the run folder"* is red at 0.7, else green. The names are taken again then, so the next script of a general run is not blamed for the same folder. A classifying run is not judged. Its test plants litter, whose own suite leaves a folder in the run folder and reports green: red there; lambda's suite, which leaves nothing: green.
+
+## A test's temp folder is gone after it (goal/G47.1, the box, no pollution)
+
+The box: *"A temp folder is cleaned by its owner: ... a test's in its own after. Guard: after each suite, testicle finds its temp folder gone; red if not"*; Q31 (Andy): the tests take their temp folders from `spirit/tempFolder/script.js`. A suite's folder is the helper's for its route, the suite's path without `.js`, on this node. When a run of one script's suite has ended, after hooks and all, that folder still there turns that script's and suite's test *"it leaves no temp folder behind"* red at 0.7, else green. A general suite's run over many scripts is not judged: its one folder is the suite's, and blaming each script for it would be wrong. Its test plants stray, whose suite leaves its folder: red; lambda's suite, which leaves none: green.
+
+## A red that reached no verdict says so (goal/G47.6, box point 1)
+
+The box: *"A crash or a hang stays a red on the script. The suite table is not mended; it gains one field, reason, shown as
+the explanation of a suite's red: crashed or hung when no verdict was reached."* A scratch copy with three planted scripts
+and a copy of testicle's -general test in which aCrash.js's test throws, bHung.js's never answers within its limit, and
+cFalse.js's answers false; in auto mode each suite row ends red: aCrash.js's with the reason crashed, bHung.js's with hung,
+cFalse.js's with no reason.
+
+## The classifier compiles first (goal/G47.6, box point 3)
+
+The box: *"The classifier compiles a changed script first, before it boots a scratch node; a script that does not compile is
+a red on the script."* cw: *"'not charged' must leave the compiling script waiting to run, not green, since nothing judged
+it."* A scratch copy whose classifier can get no scratch node, with a planted script that does not compile and one that
+does: in auto mode the one that does not compile is red on its "it loads, so it can be classified"; the one that compiles
+has no such row, red or green, and is still waiting to be classified.
+
+## Dependencies are watched, and a change re-runs what depends on it (goal/G47.6, box point 3)
+
+The box: *"a changed file re-runs the own suites of every script that depends on it, at any depth"*; *"the classifier loads
+each script alone in its own process and records everything that load pulled in, the whole chain; a require that happens
+only later, inside a function, is recorded while the script's own suite runs. They are kept in a new table of testicle's,
+dependency, one row per script and each file in its chain."* A scratch copy in auto mode with four planted scripts and their
+own tests: user.js requires lib.js as it loads, lazy.js requires lazyLib.js only inside a function its own test calls. Once
+their own suites ran green, the dependency table links user.js to lib.js and lazy.js to lazyLib.js; a change to lib.js
+re-runs user.js's own suite, which ends green again. The table's field names are the builder's.
+
+## A suite leaves no process behind (goal/G47.6)
+
+Andy: *"what about having reds for proccesses that are def dangling by aborted suites????"*; cw: *"once a suite run has ended,
+killed or not, testicle looks for processes that run started that are still alive a few seconds later; if there are any,
+the suite is red on a test like 'it leaves no process behind', and they are ended"*, *"The kill itself takes the whole
+tree"*. A scratch copy with two planted scripts and their own suites: aLeft.js's starts a detached process that would sleep
+120 s and answers at once; pressed, its suite is red on "it leaves no process behind", and that process is ended.
+bKilled.js's starts a process and never answers; stopped by a press of another suite, the process it started ends with it.
+A stopped run cleans up (goal/G48.4; Andy: *"WHY THE FUCK ARE TEST RUNS STILL LITTERING SHIT ALL OVER THE PLACE"*):
+testicle asks it to stop before it kills, so stopped for a top red, zzLong's suite runs its test.after and logs its end
+before its 40 s are up and before zzRed's suite starts.
+
+## Classifying reconciles all four tables with the tree (goal/G47.1)
+
+Andy: *"classification must bring with it a complete reconciliation of the dataset in its tables."*, and *"yes. that's what i
+say."* to: whenever testicle classifies, all four tables are brought into line with the tree, nothing left behind; only
+existing files live in the script table; suite rows only for a live script and a suite that exists; test results current
+only under a live suite row; dependencies only between existing files, a script's list replaced whole each time it is
+learned. A scratch copy in auto mode: aR.js and cR.js pull in bR.js, each with its own test; once green and linked, cR.js
+and its test are deleted and aR.js stops pulling in bR.js. Then cR.js's suite rows are deleted and none of its results is
+current; no dependency row names cR.js on either side; aR.js no longer lists bR.js; aR.js and bR.js keep their live rows.
+
+## testicle cleans its lab before a run (goal/G47.1)
+
+Andy: *"there ONE test process, it can bloody well clean up after itself and if neccessary before itself, it's NOT fucking
+negotiating with any other process for fucking lab nodes"*, *"testicle can double ensure that no fucking lab nodes or
+headless chromes are loitering about before AND after ever fucking run."* A scratch copy with a planted script and its own
+test, and a stray process left running in one of the copy's lab node folders, written down in the lab's own record of the
+node started there (`lab/node/<name>.pid`), as an aborted run leaves one: a press of the suite ends the stray before
+the run goes on, and the suite then runs green.
+
+Before every suite's run, not only before a busy stretch's first: on Andy's lab on 2026-11-19, classifiers stopped
+mid-run held four of its six nodes for hours, because the runner stayed busy and never swept again, and testicle's own
+suite starved on the lab. Set to auto, two planted suites of 25 seconds each run one after the other, the runner busy
+throughout. A stray left on a lab node while the first runs is ended before the second goes on. Each suite marks its
+start with a file in the copy's root, since no verb says which suite runs now.
+
+## A completed run sheds the titles it did not report (goal/G47.4)
+
+The box: *"titles that did not report for a completed run of a script/suite combination, will be completely erased from
+the data base. no point keeping history for something that unstable"*, *"killed or crashed run of a script/suite deletes no
+testicle rows."* It replaces goal/G47.1's retiring of such a title (its rows kept, current no more). A planted
+`temp/zzStale/` whose own suite reports "stale one" green and "stale two" red. A run of "stale one" alone (a title) touches
+nothing. Rewritten to report "stale one" and then a test whose body throws, its run ends crashed: "stale two" keeps its
+rows. Rewritten to report "stale one" alone, its run completes: "stale two" and "stale boom" have no row at all, and the
+suite shows green.
+
+## The whole-tree runs, and their success erasing old reds (goal/G49.27)
+
+The decision (Andy's "ok" to cw's line, Desk G49.27): *"testicle runs each runner once with nothing handed, whenever the tree
+changed and its queue is idle"*, *"that run's success is what erases the old reds"*; box v8: *"when a whole-tree run's success
+comes, under the suite's own script, testicle erases that suite's rows under every other script not reported since the run
+began, so a file that turned green loses its old red. A run handed one file erases that file's rows only, never the other
+files'."* In debug mode the runners are stand-ins its test plants at the same paths under `temp/`, each logging its start
+and what it was handed; the none stand-in's whole-tree check fails a file of `temp/zzWhole/` holding ZZBAD or with a
+`<name>.bad` beside it. Planted with a.js and b.js failing, the tree changed and the queue idle, the three run once each
+with no argument, none, node, browser; an unchanged tree starts none. Its run set a red under a.js and b.js. b.js fixed by
+taking `b.js.bad` away (b.js itself unchanged, so no run is handed it), the runners run again, and b.js has no row of that
+check left, a.js its red. A run of the none stand-in handed c.js alone (a flagged row made by a testicle.set) follows
+no whole-tree run, and a.js keeps the very same red row.
+
+## testicle.title renames a test (goal/G47.4)
+
+The box: *"a new verb testicle.title will change a testicle title, the script, suite AND oldTitle arguments must match an
+existing row exactly, and the new title must be valid and not exceed max_title_length"*, *"testicle will refuse a title
+change if it would lead to a duplicate within the suite, or if the string can not be found excatcly once as a literal in
+the suite file"*, *"the title will be naturally replaced in the suite file itself"*, *"testicle will update all testicle
+rows for that suite/title (for all scripts)"*, *"the changes in the suite file, if successfull will immediatelly pushed to
+Origin"*. Refusals: `no-such-test`, `bad-title` (the description rule's words in `why`), `same-title`, `duplicate-title`,
+`not-found-once`, `suite-has-edits` (the suite or its spec has edits of its own), `push-failed` (the file, its spec and the
+rows put back). The suite and its spec are committed alone, by path; origin moved meanwhile is taken first, then pushed
+again. Owed here: a world with a local bare origin (the lab's repo has none, so a push from a lab node fails safely).
