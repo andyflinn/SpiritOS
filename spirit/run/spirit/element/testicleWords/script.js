@@ -18,16 +18,16 @@
 //                                           information regarding these priorities")
 //   leadScript(n, script)                   ["<n>:", " <script>"], row 2 when idle: the script with the most reds
 //   name(path)                              the folder's path, what tells a script or a suite apart (goal/G49.36, box v11: "testicle names a script or a suite by what tells it apart: a product script by its folder (spirit/app/desk/server for spirit/app/desk/server/script.js), a suite by the folder it tests; no column shows script.js"): a <folder>/script.js its folder, a
-//                                           <folder>/test/script.js the folder it tests, each by its path; any other file its path. Every
+//                                           <folder>/test/script.js the folder it tests, each by its path; any other file its own name. Every
 //                                           script and suite these words show is named by it.
 //
 // On a page it stands at spirit.required.spirit.element.testicleWords; on the node it is this module.
 (function (root) {
   // The folder's path, as Andy wrote it: spirit/app/desk/server for spirit/app/desk/server/script.js and for its suite,
-  // spirit/app/desk/server/test/script.js; any other file its own path.
+  // spirit/app/desk/server/test/script.js; any other file its own name.
   function name(p) {
     const s = String(p == null ? '' : p).split('\\').join('/');
-    if (!/(^|\/)script\.js$/.test(s)) return s;
+    if (!/(^|\/)script\.js$/.test(s)) return s.slice(s.lastIndexOf('/') + 1);
     const folder = s.slice(0, Math.max(0, s.length - '/script.js'.length));
     return /(^|\/)test$/.test(folder) ? folder.slice(0, Math.max(0, folder.length - '/test'.length)) : folder;
   }

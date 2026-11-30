@@ -37,10 +37,11 @@
   // THE NAMES ROWS ARE SORTED BY, BY THE ONE FUNCTION THE ROWS ARE SHOWN BY (goal/G49.36, box v11: "a product script by its folder ...,
   // a suite by the folder it tests"): testicle's words' name, required here as on a page it loads; a row kept before it has loaded
   // sorts by its path.
+  // In node it is there at once; on a page once it has loaded.
   var WORDS = null;
-  Promise.resolve(typeof require === 'function' ? require('../../../script.js').requireScript('spirit/element/testicleWords/script.js') : window.spirit.requireScript('spirit/element/testicleWords/script.js'))
-    .then(function (w) { WORDS = w; }, function () { /* the paths stand */ });
-  function shown(p) { return WORDS ? WORDS.name(p) : String(p == null ? '' : p); }
+  var asked = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/element/testicleWords/script.js') : window.spirit.requireScript('spirit/element/testicleWords/script.js');
+  if (asked && typeof asked.then === 'function') asked.then(function (w) { WORDS = w; }, function () { /* the paths stand */ }); else WORDS = asked;
+  function shown(p) { return WORDS && typeof WORDS.name === 'function' ? WORDS.name(p) : String(p == null ? '' : p); }
   D.handOut(OUT, D.makeFamily('spirit.app.testicle', function () {
     var HOME = D.viewAt(null, 'spirit.app.testicle');
     // A TEST ROW KEPT WITH ITS FILE NAMES, scriptName and suiteName, the last part of each path: the testicle search shows and
