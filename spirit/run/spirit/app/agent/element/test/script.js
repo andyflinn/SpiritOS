@@ -1,4 +1,5 @@
 'use strict';
+require('../../../../script.js');
 
 // spirit/run/spirit/app/agent/element/test/script.js
 // The tests of spirit/app/agent/element/script.js, and of no other module (spec: ./browserAgent.md; goal/G41.1, goal/G43.13). The
