@@ -51,6 +51,10 @@ const asked = ARGS[0] ? String(ARGS[0]).replace(/\\/g, '/').replace(/^\.\//, '')
 // A sub-folder that is no app (spirit/app/manager/, goal/G49.32, cw's find) is no app asked about: judged with every app.
 const askedFolder = (/^spirit\/app\/([^/]+)\//.exec(asked) || [])[1] || '';
 const askedApp = askedFolder && (askedFolder === BRANCH_TESTS || APPS.indexOf(askedFolder) !== -1) ? askedFolder : '';
+// A SUB-FOLDER THAT IS NOTHING (goal/G49.38, wsl's red): no app, and no code of the app branch's own (those hold their script.js, as
+// spirit/app/manager/ does) - a folder of the old format, say, which spirit.isAppPath takes for none. Asked about a file in it, no
+// rule of this module is run.
+const askedNothing = !!askedFolder && !askedApp && !isFile('spirit/app/' + askedFolder + '/script.js');
 const TARGETS = askedApp && askedApp !== BRANCH_TESTS ? APPS.filter(function (n) { return n === askedApp; }) : APPS;
 
 // An element script: its module.exports is a factory with a create, which the loader places by the script's path (goal/G43.32,
@@ -221,7 +225,7 @@ if (askedApp && askedApp !== BRANCH_TESTS) {
     return TARGETS.length ? true : false;
   }, test.limit.quick);
 }
-appRules(TARGETS.filter(function (n) { return n !== BRANCH_TESTS; }).map(factsOf));
+if (!askedNothing) appRules(TARGETS.filter(function (n) { return n !== BRANCH_TESTS; }).map(factsOf));
 }
 
 // The names its checks look for: none (goal/G49.27, Andy: "All, cw's way").
