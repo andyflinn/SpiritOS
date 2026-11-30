@@ -12,15 +12,15 @@
 // ONE test.run PER CHECK (goal/G47.2): the tests run in order and share W, what earlier ones made; a test whose world is
 // missing fails, saying so, never skips. A refusal that keeps a relay out is a security check, 0.8.
 
+const SPIRIT = require('../../../script.js');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends.
-const tempFolder = require('../../../tempFolder/script.js').tempFolder;
+const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/faceHome/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/faceHome'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
@@ -218,12 +218,12 @@ test.run('a quiet face stream carries a beat each second: no gap of more than 1.
   return worst <= 1500 || false;
 }, test.limit.slow, { why: 'it listens to the face stream for 4 seconds' });
 
-// Every verb the families declare, from their own declarations.
+// Every verb the trunk's branches declare, from their own script.js: each folder of spirit/ that spirit.isBranchPath takes, by its
+// script.js and client/script.js (goal/G49.38: the old api.js families are gone), called spirit.<folder>.<verb>.
 const allFamilies = function () {
-  // A test folder is no family: spirit/app/test/script.js is the app family's own test, not a branch.
-  const dirs = function (d) { return fs.readdirSync(path.join(RUN, d), { withFileTypes: true }).filter(function (e) { return e.isDirectory() && e.name !== 'test'; }).map(function (e) { return e.name; }); };
-  return dirs('spirit').filter(function (n) { return fs.existsSync(path.join(RUN, 'spirit', n, 'api.js')); })
-    .concat(dirs('spirit/app').filter(function (n) { return fs.existsSync(path.join(RUN, 'spirit', 'app', n, 'api.js')) && !fs.existsSync(path.join(RUN, 'spirit', n, 'api.js')); }));
+  const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
+  return fs.readdirSync(path.join(RUN, 'spirit'), { withFileTypes: true }).filter(function (e) { return e.isDirectory() && e.name !== 'test' && SPIRIT.isBranchPath('spirit/' + e.name, has) === true; })
+    .map(function (e) { return ['spirit.' + e.name, 'spirit/' + e.name + '/script.js']; });
 };
 const verbsOf = function (file) { return Object.keys(require(path.join(RUN, file)).verbs); };
 
@@ -413,8 +413,9 @@ test.run('the queue\'s levels are as they were', 0.2, function () {
 test.run('every verb of every branch reaches the door, unsealed and sealed', 0.2, async function () {
   const free = lazy('free', starredWorld);
   let shut = 0;
-  // goal/G49.22: the contact branch has no api.js any more; its verbs are spirit/contact/script.js's, called spirit.contact.<verb>.
-  const families = allFamilies().map(function (fam) { const inSpirit = fs.existsSync(path.join(RUN, 'spirit', fam, 'api.js')); return [fam, inSpirit ? 'spirit/' + fam + '/api.js' : 'spirit/app/' + fam + '/api.js']; }).concat([['spirit.contact', 'spirit/contact/script.js']]);
+  // goal/G49.22: the contact branch's verbs are spirit/contact/script.js's, called spirit.contact.<verb>; it is no branch by its folders
+  // (it holds no client/script.js), so it is named here.
+  const families = allFamilies().filter(function (x) { return x[0] !== 'spirit.contact'; }).concat([['spirit.contact', 'spirit/contact/script.js']]);
   for (const [fam, file] of families) {
     for (const v of verbsOf(file)) {
       if (fam + '.' + v === 'spirit.contact.faceable') continue;
