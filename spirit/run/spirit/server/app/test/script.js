@@ -12,6 +12,7 @@
 // appServer-agentsFile.js, appServer-mount.js and appServer-stateCache.js, are sections of it, run after its own checks
 // and never in a --child process.
 
+const LOADER = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -19,7 +20,6 @@ const Module = require('module');
 const { spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 // Every node this test uses is one of lab's (goal/G47.3): its tree by scratchTree, its node by startNodeOn.
 const LABH = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 // What it judges, by its run-root path, the one place it is named (goal/G49.6).
@@ -39,15 +39,16 @@ const idOf = function (n) { return LOADER.dottedPath('spirit/app/' + n); };
 const FAMILY_ID = idOf(FAMILY);
 // The translator by its run path, as the app server requires it since goal/G49.13 ("the app server requires its app's script and a
 // stream's translator by the run path it is handed").
-const TRANSLATOR = 'spirit/app/' + FAMILY + '/data.js';
-// The planted files' requires are relative to where each is planted, under spirit/app/<name>/ (the move tool of goal/G49.12
-// rewrote them as if they stood beside this test; set right by hand).
+const TRANSLATOR = 'spirit/app/' + FAMILY + '/client/script.js';
+// The planted files' requires are relative to where each is planted, under spirit/app/<name>/client/ (the move tool of goal/G49.12
+// rewrote them as if they stood beside this test; set right by hand). Each is an app of the new format, its manifest.json, its
+// interface script.js and its client client/script.js (goal/G49.38: the old format is read no more).
 function plantFamilies() {
-  const at = function (n) { const d = path.join(RUN, 'spirit', 'app', n); fs.mkdirSync(d, { recursive: true }); return d; };
+  const at = function (n) { const d = path.join(RUN, 'spirit', 'app', n); fs.mkdirSync(path.join(d, 'client'), { recursive: true }); fs.mkdirSync(path.join(d, 'element'), { recursive: true }); fs.writeFileSync(path.join(d, 'manifest.json'), JSON.stringify({ icon: '🧪', label: 'Zz ' + n, intrinsic: false })); fs.writeFileSync(path.join(d, 'element', 'script.js'), "'use strict';\n// its face, so the folder is an app of one kind at least (goal/G49.31)\n"); return d; };
   const head = "'use strict';\n// Planted by spirit/server/app/test/script.js for its stream checks, and removed when it ends.\n";
-  fs.writeFileSync(path.join(at(FAMILY), 'api.js'), head + 'module.exports = { verbs: {} };\n');
-  fs.writeFileSync(path.join(at(FAMILY), 'data.js'), head + [
-    "const D = require('../../script.js').requireScript('spirit/client/script.js');",
+  fs.writeFileSync(path.join(at(FAMILY), 'script.js'), head + 'module.exports = { verbs: {} };\n');
+  fs.writeFileSync(path.join(at(FAMILY), 'client', 'script.js'), head + [
+    "const D = require('../../../script.js').requireScript('spirit/client/script.js');",
     // goal/G49.23: the store hands no family out by name; its reads are put out on what the file exports, as a client's are.
     "module.exports = D.handOut({}, D.makeFamily('" + FAMILY_ID + "', function () {",
     "  const HOME = D.viewAt(null, '" + FAMILY_ID + "');",
@@ -58,8 +59,8 @@ function plantFamilies() {
     "  return { item: function (id) { return id ? HOME.get('rows/' + id) || null : null; } };",
     "}));",
   ].join('\n') + '\n');
-  fs.writeFileSync(path.join(at(SHED_FAMILY), 'api.js'), head + 'module.exports = { verbs: {} };\n');
-  fs.writeFileSync(path.join(at(SHED_FAMILY), 'data.js'), head + [
+  fs.writeFileSync(path.join(at(SHED_FAMILY), 'script.js'), head + 'module.exports = { verbs: {} };\n');
+  fs.writeFileSync(path.join(at(SHED_FAMILY), 'client', 'script.js'), head + [
     "module.exports = { cache: { shed: function (rows, limit, bytes) {",
     "  const kept = rows.slice();",
     "  while (kept.length > 1 && bytes(kept) > limit) kept.pop();",
@@ -71,7 +72,7 @@ function removeFamilies() { [FAMILY, SHED_FAMILY].forEach(function (n) { try { f
 const test = CHILD ? null : LOADER.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends (by the parent; a child is handed its folder).
-const tempFolder = require('../../../tempFolder/script.js').tempFolder;
+const tempFolder = LOADER.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/appServer/' + name + tempAsked); }
 if (test) test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/appServer'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
@@ -138,19 +139,19 @@ const fake = {
       });
     }
     // A server family under a key (the publisher's, as the client subscribes; the client's, as the publisher delivers),
-    // at its app's api.js path (appApiPath): routing only, this test writes no family path of its own.
+    // at its app's interface path, its script.js (appApiPath): routing only, this test writes no family path of its own.
     // The node's contacts, as the background check of remote asks them (goal/G47.5): one that lets this node in, one whose
     // server refuses it, one that stays silent.
     if (/spirit\/contact\/script\.js$/.test(q)) {
       return Promise.resolve({ search: function () { return Promise.resolve({ items: [{ key: 'KEY-PEER', name: 'Peer' }, { key: 'KEY-NOGRANT', name: 'No grant' }, { key: 'KEY-SILENT', name: 'Silent' }], more: false }); } });
     }
-    if (key === 'KEY-SILENT' && /\/api\.js$/.test(q)) return Promise.reject(Object.assign(new Error('no answer'), { status: 0 }));
-    if (key === 'KEY-NOGRANT' && /\/api\.js$/.test(q)) {
+    if (key === 'KEY-SILENT' && /\/script\.js$/.test(q)) return Promise.reject(Object.assign(new Error('no answer'), { status: 0 }));
+    if (key === 'KEY-NOGRANT' && /\/script\.js$/.test(q)) {
       const no = function () { return Promise.reject({ status: 403, body: { ok: false, code: 'not-granted' } }); };
       return Promise.resolve({ ping: no, subscribe: no, remote: no });
     }
     // A sibling down for a while (goal/G47.5, reconnect): its first subscribe is not taken, every later one is.
-    if (key === 'KEY-FLAKY' && /\/api\.js$/.test(q)) {
+    if (key === 'KEY-FLAKY' && /\/script\.js$/.test(q)) {
       return Promise.resolve({
         subscribe: function (a) { flaky.push(a); return flaky.length === 1 ? Promise.reject({ status: 0, body: { ok: false, code: 'no-answer' } }) : Promise.resolve({ subscribed: true }); },
         listener: function (a) { return deliver(a.json); },
@@ -158,7 +159,7 @@ const fake = {
         remote: function () { return Promise.reject({ status: 403, body: { ok: false, code: 'owner-only' } }); },
       });
     }
-    if (key && /^spirit\/(?:app\/)?[^/]+\/api\.js$/.test(q)) {
+    if (key && /^spirit\/(?:app\/)?[^/]+\/script\.js$/.test(q)) {
       return Promise.resolve({
         subscribe: function (a) { asked.push({ verb: 'subscribe', key: key, args: a }); return post('subscribe', a, SELF).then(function (r) { return r.body; }); },
         listener: function (a) { return deliver(a.json); },
@@ -175,7 +176,9 @@ const fake = {
       });
     }
     // goal/G43.32, decided 3: on the node spirit.requireScript is a path-translating wrapper, a script's module at once.
-    if (!/\/api\.js$/.test(q)) return require(path.join(RUN, q));
+    // A script of the tree is required as it is; an app's interface this test planted no file for is an empty answer (goal/G49.38: an
+    // app's interface is its script.js, never an api.js).
+    if (fs.existsSync(path.join(RUN, q))) return require(path.join(RUN, q));
     return Promise.resolve({});
   },
   // A refusal keeps its status and body, as spirit.callOutcome does (the code is what the remote check reads, goal/G47.5).
@@ -626,6 +629,9 @@ function stateCachePart() {
   const FAMILY = 'zzkept';
   // The family a kept file names is the app's id, spirit.app.zzkept (goal/G49.19).
   const KEPT_ID = LOADER.dottedPath('spirit/app/' + FAMILY);
+  // A sender's family of the old shape, api.js and data.js and no client/script.js (goal/G49.38): no cache rules are read of it.
+  const OLD_FAMILY = 'zzoldkept';
+  const OLD_KEPT_ID = LOADER.dottedPath('spirit/app/' + OLD_FAMILY);
 
   // appServer-stateCache: appServer reads and writes its cache in spirit/state/<name>/cache/, and nowhere else (goal/G43.20)
   let root = '', run = '', id = '', state = '', cache = '';
@@ -636,10 +642,10 @@ function stateCachePart() {
     if (root) { try { fs.rmSync(root, { recursive: true, force: true }); } catch (e) { /* scratch */ } }
   });
   // One start of the follower over a kept file planted at where: what came back, and what it saved.
-  const startWith = async function (where) {
+  const startWith = async function (where, family) {
     fs.rmSync(state, { recursive: true, force: true });
     fs.mkdirSync(where, { recursive: true });
-    fs.writeFileSync(path.join(where, id + '.json'), JSON.stringify({ key: SENDER, family: KEPT_ID, run: 'r', n: 1, rows: [{ kept: where }] }));
+    fs.writeFileSync(path.join(where, id + '.json'), JSON.stringify({ key: SENDER, family: family || KEPT_ID, run: 'r', n: 1, rows: [{ kept: where }] }));
     const seen = path.join(root, 'seen-' + kids.length + '.json');
     const saved = path.join(root, 'saved-' + kids.length + '.json');
     // A door of its own in a short temp folder: under the scratch tree's spirit/state/app/follower/ the path passes the
@@ -666,8 +672,14 @@ function stateCachePart() {
     fs.mkdirSync(app, { recursive: true });
     const fam = path.join(run, 'spirit', 'app', FAMILY);
     fs.mkdirSync(fam, { recursive: true });
-    fs.writeFileSync(path.join(fam, 'api.js'), 'module.exports = { verbs: {} };\n');
-    fs.writeFileSync(path.join(fam, 'data.js'), 'module.exports = {};\n');
+    fs.mkdirSync(path.join(fam, 'client'), { recursive: true });
+    fs.writeFileSync(path.join(fam, 'manifest.json'), JSON.stringify({ icon: '🧪', label: 'Zz Kept', intrinsic: false }));
+    fs.writeFileSync(path.join(fam, 'script.js'), 'module.exports = { verbs: {} };\n');
+    fs.writeFileSync(path.join(fam, 'client', 'script.js'), 'module.exports = {};\n');
+    const oldFam = path.join(run, 'spirit', 'app', OLD_FAMILY);
+    fs.mkdirSync(oldFam, { recursive: true });
+    fs.writeFileSync(path.join(oldFam, 'api.js'), 'module.exports = { verbs: {} };\n');
+    fs.writeFileSync(path.join(oldFam, 'data.js'), 'module.exports = {};\n');
     // The follower: a server of spirit/app/ following a stream with its cache on. Its translator says by a file what came
     // back; once read back, it saves its caches (saveCaches) and says which files it wrote.
     fs.writeFileSync(path.join(app, 'rows.js'), [
@@ -706,6 +718,13 @@ function stateCachePart() {
     const top = fs.existsSync(state) ? fs.readdirSync(state).filter(function (f) { return /\.json$/.test(f) && f !== 'node.json'; }) : [];
     return !top.length || false;
   }, test.limit.quick);
+  // NO OLD FORMAT (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support"): a sender's family of the old
+  // shape, its data.js beside an api.js and no client/script.js, gives no cache rules, so what was kept of it does not come back.
+  test.run('a kept file of a family of the old shape, api.js and data.js and no client/script.js, does not come back at the start', 0.2, async function () {
+    if (noTree()) return false;
+    const old = await startWith(cache, OLD_KEPT_ID);
+    return (Array.isArray(old.saved) && !old.seen) || false;
+  }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
 
 
   // THE ATTACKER (rule/27: "tests MUST be "the enemy, the attacker" an try everything conceivable to break the code").
@@ -760,17 +779,24 @@ function stateCachePart() {
 
 // ── its own checks: one stream protocol for every server (goal/G41.11, goal/G41.12) ─────────────────────────────────────
 function ownPart() {
-  // An app server's api.js by its path (goal/G49.6; Andy: "spirit.branchPath() must die."): appServer asks every server it
-  // reaches by its app's api.js path, spirit/app/<name>/api.js.
+  // An app server's interface by its path (goal/G49.6; Andy: "spirit.branchPath() must die."): appServer asks every server it
+  // reaches by its app's interface, spirit/app/<name>/script.js (goal/G49.30); no app's is api.js any more (goal/G49.38).
   test.run('appServer exports appApiPath', 0.2, function () {
     const A0 = LOADER.requireScript(SUBJECT);
     return typeof A0.appApiPath === 'function' || false;
   }, test.limit.quick);
-  test.run('the appApiPath of an app by its id spirit.app.<name> is spirit/app/<name>/api.js', 0.2, function () {
+  test.run('the appApiPath of an app by its id spirit.app.<name> is spirit/app/<name>/script.js', 0.2, function () {
     const A0 = LOADER.requireScript(SUBJECT);
     // The planted family, an app of spirit/app/ for this run (goal/G47.4: no app of the tree named as a fixture).
     const fp = typeof A0.appApiPath === 'function' ? A0.appApiPath(FAMILY_ID) : null;
-    return fp === 'spirit/app/' + FAMILY + '/api.js' || false;
+    return fp === 'spirit/app/' + FAMILY + '/script.js' || false;
+  }, test.limit.quick);
+  // NO OLD FORMAT (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support"): a folder with no
+  // manifest.json is never asked by an api.js.
+  test.run('the appApiPath of an id whose folder holds no manifest.json is still its script.js, never an api.js', 0.2, function () {
+    const A0 = LOADER.requireScript(SUBJECT);
+    const fp = typeof A0.appApiPath === 'function' ? A0.appApiPath(idOf('zzNoManifest')) : null;
+    return fp === 'spirit/app/zzNoManifest/script.js' || false;
   }, test.limit.quick);
   // Apps of spirit/app/ since goal/G43.27: the family's interface at the top of the app folder, no family/ left. Every
   // app folder of the tree, read from the folder, so a new one is judged the day it lands.
