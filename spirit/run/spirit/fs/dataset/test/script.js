@@ -87,10 +87,10 @@ test.run('a child process that requires spirit/fs/dataset/script.js alone holds 
 }, test.limit.slow, { why: 'it waits for a child process to hold the tree' });
 
 // ── the two flags on every row ──
-// An old-shape app (goal/G49.34: desk is new-shape now; the testicle app still holds api.js and data.js).
-test.run('spirit/app/testicle, holding api.js and data.js, is a row with api true', 0.4, function () {
+// Testicle is of the new shape since goal/G49.36: a branch and an app, no api mark.
+test.run('spirit/app/testicle, holding script.js, client/script.js and manifest.json, is a row with app true, branch true and api false', 0.4, function () {
   const r = row('spirit/app/testicle');
-  return (!!r && r.api === true) || false;
+  return (!!r && r.app === true && r.branch === true && r.api === false) || false;
 }, test.limit.quick);
 test.run('spirit/app/desk, holding manifest.json, is a row with app true', 0.4, function () {
   const r = row('spirit/app/desk');
@@ -102,9 +102,11 @@ test.run('spirit/fs, holding script.js and client/script.js and no manifest, is 
   const r = row('spirit/fs');
   return (!!r && r.branch === true && r.api === false && r.app === false) || false;
 }, test.limit.quick);
-test.run('a folder holding api.js and data.js, no script.js and no manifest, is a row with api true, branch false and app false', 0.4, function () {
+// NO OLD BRANCH SHAPE (goal/G49.38; Andy: "I'm talking about removing ALL legacy app AND branch support"): the old shape's api mark
+// went; a folder holding api.js and data.js is marked nothing.
+test.run('a folder holding api.js and data.js, no script.js and no manifest, is a row with api false, branch false and app false', 0.4, function () {
   const r = row(OLD_SHAPE);
-  return (!!r && r.api === true && r.branch === false && r.app === false) || false;
+  return (!!r && r.api === false && r.branch === false && r.app === false) || false;
 }, test.limit.quick);
 // Q1 (Andy: "yes. testicle already checks validity of an app.json"): a folder is app:true by its manifest; job holds manifest.json
 // since goal/G49.32 (it held job.json before), and no job.js.
@@ -116,21 +118,22 @@ test.run('a file, spirit/app/desk/server/script.js, is a row with api false and 
   const r = row('spirit/app/desk/server/script.js');
   return (!!r && r.api === false && r.app === false) || false;
 }, test.limit.quick);
-// "whenever api.js, data.js or a manifest in it comes or goes": a folder planted while the caller follows.
-test.run('a folder that gains api.js and data.js turns api true in the caller\'s dataset', 0.4, async function () {
+// "whenever ... comes or goes": a folder planted while the caller follows, its branch mark by its script.js and client/script.js
+// (the api mark went with goal/G49.38).
+test.run("a folder that gains script.js and client/script.js turns branch true in the caller's dataset", 0.4, async function () {
   if (!up() || !W.kid) return false;
   const dir = path.join(W.node.run, 'spirit', 'zzfsflag');
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'api.js'), "'use strict';\nmodule.exports = { verbs: {} };\n");
-  fs.writeFileSync(path.join(dir, 'data.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: {} };\n");
+  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
   W.dir = dir;
-  const on = await until(function () { const r = row('spirit/zzfsflag'); return !!r && r.api === true; }, 15000);
+  const on = await until(function () { const r = row('spirit/zzfsflag'); return !!r && r.branch === true; }, 15000);
   return on || false;
 }, test.limit.slow, { why: 'it waits for the watcher to see the new files' });
-test.run('the same folder losing its data.js turns api false again', 0.4, async function () {
+test.run('the same folder losing its client/script.js turns branch false again', 0.4, async function () {
   if (!W.dir) return false;
-  fs.rmSync(path.join(W.dir, 'data.js'), { force: true });
-  const off = await until(function () { const r = row('spirit/zzfsflag'); return !!r && r.api === false; }, 15000);
+  fs.rmSync(path.join(W.dir, 'client', 'script.js'), { force: true });
+  const off = await until(function () { const r = row('spirit/zzfsflag'); return !!r && r.branch === false; }, 15000);
   return off || false;
 }, test.limit.slow, { why: 'it waits for the watcher to see the file gone' });
 
