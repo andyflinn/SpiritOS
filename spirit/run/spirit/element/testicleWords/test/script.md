@@ -5,5 +5,11 @@ goal/G47.1. Andy: *"why is the formatting of the status messages etc not shared 
 ## Requirements
 
 - `spirit/element/testicleWords/script.js` is there.
-- No other script of testicle builds a result icon (✅, ❌) or a status phrase itself: "<x> of <n> reported", "running <suite> for <script>", "classifying <n> of <m>", the words success and failure.
-- The status box (`element/statusBox.js`) and the result row (`element/search/testicle/row.js`) each require `words.js`. The server words nothing since the doing text went (goal/G47.4, the box: *"the doing text goes: nothing reads it"*).
+- No other script of testicle, its elements in spirit/element among them, builds a result icon (✅, ❌) or a status phrase itself: "<x> of <n> reported", "running <suite> for <script>", "classifying <n> of <m>", the words success and failure.
+- The status box (`spirit/element/statusBox/script.js`) and the result row (`spirit/element/search/testicle/row/script.js`) each require `spirit/element/testicleWords/script.js`. The server words nothing since the doing text went (goal/G47.4, the box: *"the doing text goes: nothing reads it"*).
+
+- **name** (goal/G49.36, box v11, step 5): a product script is named by its folder, spirit/app/desk/server for
+
+  spirit/app/desk/server/script.js; a suite by the folder it tests, spirit/app/desk/server for spirit/app/desk/server/test/script.js;
+
+  no name ends in script.js.
