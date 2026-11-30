@@ -1,4 +1,5 @@
 'use strict';
+require('../../../script.js');
 
 // spirit/run/spirit/contact/hub/test/script.js
 // HUB.JS DECODES NO PACKET ITSELF (goal/G43.23, item 8; spec: ./script.md). The box: "hub.js decodes packets
@@ -16,7 +17,7 @@ require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends.
-const tempFolder = require('../../../tempFolder/script.js').tempFolder;
+const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/hub/' + name + tempAsked); }
 // THE DATABASES IT OPENS ARE CLOSED BEFORE ITS TEMP FOLDER GOES (goal/G47.1, no pollution; testicle's "it leaves no temp
@@ -246,3 +247,43 @@ test.run('forgetting a plain relay, with noderoutes.net still listed, takes it o
   const a = await forgetRelay(W.plainRelay);
   return (a.status === 200 && listedKeys().indexOf(W.plainRelay) === -1 && listedKeys().indexOf(W.kept) !== -1) || false;
 }, test.limit.quick);
+
+// ── THE OWNER'S OWN NODE LETS HIS JOIN BY EMAIL THROUGH (goal/G49.37, box v6: "the owner's own node lets his join by email through: its
+// own check, which refuses a join on a relay whose card says no sendMail ("this relay sends no mail, so it takes no join",
+// spirit/contact/hub/script.js), passes the owner, known by the card's ownerKey, as the form does") ── A node of its own, seated on
+// no relay; its router a stand-in that answers the relay's card and keeps every join it is asked for.
+const J = { hub: null, me: '' };
+function joinWith(ownerKey) {
+  const joins = [];
+  const router = {
+    relayKey: function () { return Promise.resolve({ ownerKey: ownerKey, services: { sendMail: false, face: true } }); },
+    join: function (url, email, link, code) { joins.push({ url: url, email: email }); return Promise.resolve({ ok: true, status: 200 }); },
+  };
+  return Promise.resolve(J.hub.joinAtStart('owner@example.org', { router: router, keptUrl: 'https://relay.example', port: 65432 })).then(function (r) {
+    return { lines: (r && r.lines) || [], joins: joins };
+  }, function () { return { lines: [], joins: joins }; });
+}
+test.run('on a scratch node seated on no relay, its own key known', 0.2, function () {
+  try {
+    J.home = ownTemp('ownerJoin');
+    fs.mkdirSync(path.join(J.home, 'spirit', 'state'), { recursive: true });
+    const relayAuth = SPIRIT.requireScript('spirit/relayAuth/script.js');
+    const id = relayAuth.generateIdentity();
+    relayAuth.saveIdentity(J.home, id);
+    J.me = id.publicKey;
+    J.hub = require(HUB).createHub(J.home);
+  } catch (e) { return false; }
+  return (!!J.hub && typeof J.hub.joinAtStart === 'function' && !!J.me) || false;
+}, test.limit.quick);
+test.run('a card saying no sendMail whose ownerKey is this node\'s own lets its join by email through to the relay', 0.4, async function () {
+  if (!J.hub) return false;
+  const r = await joinWith(J.me);
+  return (r.joins.length === 1 && r.joins[0].email === 'owner@example.org' && !r.lines.some(function (l) { return /sends no mail/.test(l); })) || false;
+}, test.limit.quick);
+test.run('the same card with another ownerKey is still refused: this relay sends no mail, so it takes no join', 0.4, async function () {
+  if (!J.hub) return false;
+  const other = SPIRIT.requireScript('spirit/relayAuth/script.js').generateIdentity().publicKey;
+  const r = await joinWith(other);
+  return (r.joins.length === 0 && r.lines.some(function (l) { return /this relay sends no mail, so it takes no join/.test(l); })) || false;
+}, test.limit.quick);
+test.after(function () { try { if (J.home) fs.rmSync(J.home, { recursive: true, force: true }); } catch (e) { /* scratch */ } });

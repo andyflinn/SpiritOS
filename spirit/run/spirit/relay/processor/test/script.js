@@ -1,4 +1,5 @@
 'use strict';
+require('../../../script.js');
 
 // spirit/run/spirit/relay/processor/test/script.js
 // The tests of spirit/relay/processor/script.js, and of no other module (spec: ./script.md). This file holds goal/G41.29: the join mail
@@ -12,7 +13,7 @@ const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends.
-const tempFolder = require('../../../tempFolder/script.js').tempFolder;
+const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/relay/' + name + tempAsked); }
 // ITS STORES CLOSED BEFORE ITS FOLDER GOES (goal/G48.4; Andy, of the 0.7s: "it leaves no temp folder behind"): on Windows a
@@ -40,7 +41,8 @@ function closeStoresUnder(top) {
 
 // A relay on a scratch folder: its identity planted as the relay keeps it (relayAuth beside it), its face domain
 // relay.example, its mail kept.
-function scratchRelay() {
+// noMail: a relay with no mail driver loaded (goal/G49.37).
+function scratchRelay(noMail) {
   const home = ownTemp('spirit-relay-');
   const js = path.join(home, 'spirit');
   fs.mkdirSync(js, { recursive: true });
@@ -49,7 +51,8 @@ function scratchRelay() {
   require('child_process').execFileSync('git', ['ls-files', '--', 'spirit'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
     .filter(function (f) { return fs.existsSync(path.join(RUN, f)); })
     .forEach(function (f) { const d = path.join(home, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(RUN, f), d); });
-  const planted = require(path.join(js, 'relayAuth.js'));
+  // The tree's own relayAuth, handed this home: the copy's would load the copy's spirit object and take the global one (goal/G49.37).
+  const planted = S.requireScript('spirit/relayAuth/script.js');
   planted.nameIdentity(home, 'relay');
   // Its owner, written at install as a relay's is: a relay with none seats nobody.
   planted.writeOwner(home, planted.generateIdentity('owner').publicKey);
@@ -57,10 +60,9 @@ function scratchRelay() {
   fs.writeFileSync(path.join(home, 'spirit', 'state', 'face.json'), JSON.stringify({ domain: 'relay.example' }));
   const mails = [];
   let now = Date.now();
-  const relay = S.requireScript('spirit/relay/processor/script.js').createRelay(home, {
-    now: function () { return now; },
-    sendMail: function (m) { mails.push(m); return Promise.resolve({ ok: true }); },
-  });
+  const deps = { now: function () { return now; } };
+  if (!noMail) deps.sendMail = function (m) { mails.push(m); return Promise.resolve({ ok: true }); };
+  const relay = S.requireScript('spirit/relay/processor/script.js').createRelay(home, deps);
   return { home: home, relay: relay, mails: mails, auth: planted, later: function (ms) { now += ms; } };
 }
 
@@ -373,9 +375,48 @@ test.run('after an exchange the relay sends the answerer no route event', 0.2, f
   return !/event: route/.test(RX.after.B) || false;
 }, test.limit.quick);
 
+// ── THE CARD SAYS sendMail ONLY ONCE THE OWNER'S EMAIL IS CONFIRMED (goal/G49.37, box v6: "the relay's card says services.sendMail only
+// when a mail driver is loaded and the owner's own member row holds an email confirmed through its link; the confirm already writes it
+// (joinConfirm, emailVerified)"; Andy: "how is the email support verified?? -- when the owner has added his email to his relay.") ──
+// A relay of its own, its mail kept; the owner, then another member, confirm an email through the real join and its code.
+const MS = { R: null, owner: '' };
+const sendsMail = function (R) { try { const c = R.relay.relayCard(); return !!(c && c.services && c.services.sendMail === true); } catch (e) { return null; } };
+const confirmed = function (R, key, email) {
+  R.later(2 * 60 * 1000);
+  const before = R.mails.length;
+  R.relay.join(key, email, NODE, '');
+  const mail = R.mails.length > before ? R.mails[R.mails.length - 1] : null;
+  const code = ((/[?&]join=([A-Za-z0-9_-]+)/.exec((mail || {}).text || '')) || [])[1] || '';
+  const out = code ? R.relay.joinConfirm(key, code, '') : null;
+  return !!(out && out.ok && out.emailVerified === true);
+};
+test.run('with a mail driver and the owner\'s email not yet confirmed, the relay\'s card says no sendMail', 0.4, function () {
+  MS.R = scratchRelay();
+  MS.owner = String((MS.R.relay.relayCard() || {}).ownerKey || '');
+  return (!!MS.owner && sendsMail(MS.R) === false) || false;
+}, test.limit.quick);
+test.run('another member confirming his email does not make the card say sendMail', 0.4, function () {
+  if (!MS.R) return false;
+  const other = auth.generateIdentity('zzmember');
+  return (confirmed(MS.R, other.publicKey, 'member@example.org') && sendsMail(MS.R) === false) || false;
+}, test.limit.quick);
+test.run('once the owner has confirmed his email through its link, the card says sendMail', 0.4, function () {
+  if (!MS.R || !MS.owner) return false;
+  return (confirmed(MS.R, MS.owner, 'owner@example.org') && sendsMail(MS.R) === true) || false;
+}, test.limit.quick);
+test.run('with no mail driver loaded the card says no sendMail, whatever the owner\'s row holds', 0.4, function () {
+  const R = scratchRelay(true);
+  const owner = String((R.relay.relayCard() || {}).ownerKey || '');
+  let set = false;
+  try { set = S.requireScript('spirit/relay/store/script.js').open(R.home).members.setEmail(owner, 'owner@example.org'); } catch (e) { set = false; }
+  MS.noMail = R;
+  return (!!owner && set === true && sendsMail(R) === false) || false;
+}, test.limit.quick);
+
 test.after(function () {
   if (RX.home) { try { fs.rmSync(RX.home, { recursive: true, force: true }); } catch (e) { /* scratch */ } }
   if (W.R) { try { fs.rmSync(W.R.home, { recursive: true, force: true }); } catch (e) { /* scratch */ } }
+  [MS.R, MS.noMail].forEach(function (r) { if (r) { try { fs.rmSync(r.home, { recursive: true, force: true }); } catch (e) { /* scratch */ } } });
   if (LS.home) { try { fs.rmSync(LS.home, { recursive: true, force: true }); } catch (e) { /* scratch */ } }
   F.opened.forEach(function (f) { try { f.req.destroy(); } catch (e) { /* gone */ } });
   if (F.R && F.R.stop) F.R.stop();

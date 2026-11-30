@@ -60,3 +60,12 @@ On a real scratch relay (spirit/testicle/headLessChrome/script.js `scratchFaceRe
 *"The relay sends no route event after an exchange. Its announcement of a member stays for what the node still uses of
 it, the member's label and presence"*. Two members of a scratch relay on their streams; A posts to B, B answers: from
 the answer on, neither stream hears a route event.
+
+## The card says sendMail only once the owner's email is confirmed (goal/G49.37)
+
+The box: *"the relay's card says services.sendMail only when a mail driver is loaded and the owner's own member row holds an email
+confirmed through its link"*. On a relay of its own, its mail kept: with a driver and the owner unconfirmed the card says no
+sendMail; another member confirming his email changes nothing; once the owner has confirmed his through the real join and its
+code, it says sendMail; with no driver loaded it says no, whatever the owner's row holds.
+
+The scratch relay is planted with the tree's own relayAuth, handed its home: the copy's would load the copy's spirit object.

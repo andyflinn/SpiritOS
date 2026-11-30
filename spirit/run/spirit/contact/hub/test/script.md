@@ -35,3 +35,10 @@ a seated relay, a relay with no seat, and two nodes whose signed cards name this
 - the relay with no seat, and a node (even one whose card names this node), are refused 😏 (a 4xx);
 - 😏 always comes off;
 - the node whose card names this node has the star with no verb asked; the one whose card names nobody has none.
+
+## The owner's own node lets his join by email through (goal/G49.37)
+
+The box: *"the owner's own node lets his join by email through: its own check ... passes the owner, known by the card's
+ownerKey"*. On a node seated on no relay, its router a stand-in: a card saying no sendMail whose ownerKey is this node's own lets
+the join through to the relay; the same card with another ownerKey is still refused, "this relay sends no mail, so it takes no
+join".
