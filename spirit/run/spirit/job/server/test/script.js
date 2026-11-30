@@ -80,22 +80,24 @@ test.run('search with no q answers the node\'s jobs as a bounded list, each keye
   return (r.status === 200 && typeof r.body.more === 'boolean' && W.items.length > 0 && W.items.every(function (i) { return typeof i.key === 'string' && !!i.key && typeof i.label === 'string'; })) || false;
 }, test.limit.quick);
 // get.json: "One job by its id (key): {ok, key, job: {id, kind, type, status, createdAt, updatedAt, log, data, module?, app?}}".
-test.run('get answers a job by its id, {ok, key, job}, the job with its id, kind, type, status, createdAt, updatedAt, log and data', 0.2, async function () {
+// A JOB HAS NO TYPE (goal/G43.20; spirit/job/search.json: "a job has no type, its id says what it is").
+test.run('get answers a job by its id, {ok, key, job}, the job with its id, kind, status, createdAt, updatedAt, log and data, and no type', 0.2, async function () {
   const first = W.items[0];
   if (!first) return false;
   const r = await ask(NAME + '.get', { key: first.key });
   const j = r.body && r.body.job;
   return (r.status === 200 && r.body.ok === true && r.body.key === first.key && !!j && j.id === first.key &&
-    ['id', 'kind', 'type', 'status', 'createdAt', 'updatedAt', 'log', 'data'].every(function (k) { return Object.prototype.hasOwnProperty.call(j, k); })) || false;
+    ['id', 'kind', 'status', 'createdAt', 'updatedAt', 'log', 'data'].every(function (k) { return Object.prototype.hasOwnProperty.call(j, k); }) &&
+    !Object.prototype.hasOwnProperty.call(j, 'type')) || false;
 }, test.limit.quick);
-test.run('each job search lists is labelled with its type and its status, as get answers them', 0.2, async function () {
+test.run('each job search lists is labelled with its id and its status, as get answers them', 0.2, async function () {
   if (!W.items.length) return false;
   let all = true;
   for (const i of W.items) {
     const j = ((await ask(NAME + '.get', { key: i.key })).body || {}).job;
     // The last running permanent job is the one the last two tests end.
     if (j && j.status === 'running' && j.kind === 'permanent') W.running = j;
-    if (!j || i.label !== j.type + ' (' + j.status + ')') all = false;
+    if (!j || i.label !== j.id + ' (' + j.status + ')') all = false;
   }
   return all;
 }, test.limit.quick);
@@ -119,12 +121,13 @@ test.run('create of a script that is no app\'s own is refused 403 not-a-process'
   return refusedAs(await ask(NAME + '.create', { command: 'node', args: JSON.stringify([BRANCH]) }), 403, 'not-a-process') || false;
 }, test.limit.quick);
 // An app's own script is spirit/app/<name>/<name>.js; one with a server is mounted by the node, never run by it.
-test.run('create of an app this node does not run is refused 403 process-not-included', 0.2, async function () {
+// NO APP RUNS AS A JOB OF ITS OWN (goal/G49.32, box v7: "the old run kind goes"): a cgi app's own script is refused, naming the
+// app; its verb run is what runs it.
+test.run("create of a cgi app's own script is refused 403 process-not-included, naming the app", 0.2, async function () {
   const apps = await ask('spirit.app.search', {});
-  const one = ((apps.body && apps.body.items) || []).map(function (i) { return parsed(i.label); }).filter(function (a) { return a && a.nodeMount === true && a.run === false; })[0];
+  const one = ((apps.body && apps.body.items) || []).map(function (i) { return parsed(i.label); }).filter(function (a) { return a && a.cgi === true; })[0];
   if (!one) return false;
-  const dir = globalThis.spirit.slashedPath(one.key);
-  const script = dir + '/' + dir.slice(dir.lastIndexOf('/') + 1) + '.js';
+  const script = globalThis.spirit.slashedPath(one.key) + '/cgi/script.js';
   const r = await ask(NAME + '.create', { command: 'node', args: JSON.stringify([script]) });
   return (refusedAs(r, 403, 'process-not-included') && r.body.process === one.key) || false;
 }, test.limit.quick);

@@ -160,11 +160,13 @@ test.run('label sets your own name for a key, answering {publicKey, myLabel, cap
   const r = await ask(NAME + '.label', { publicKey: PERSON, myLabel: 'Zz Mine' });
   return (r.status === 200 && same(r.body, { publicKey: PERSON, myLabel: 'Zz Mine', caption: 'Zz Mine' })) || false;
 }, test.limit.quick);
-test.run('label empty clears your name, the caption back to the key\'s own label', 0.2, async function () {
+// NO EMPTY LABEL IS KEPT (goal/G49.37; Andy: "agreed as long as no empty label is persisted, anywhere", and "a peers public label is
+// the default for our own label for that peer"): an empty name asked writes the peer's public label as yours.
+test.run("label empty writes the peer's public label as your name for it, the caption the same", 0.2, async function () {
   const r = await ask(NAME + '.label', { publicKey: PERSON, myLabel: '' });
-  return (r.status === 200 && same(r.body, { publicKey: PERSON, myLabel: '', caption: 'Zz Person' })) || false;
+  return (r.status === 200 && same(r.body, { publicKey: PERSON, myLabel: 'Zz Person', caption: 'Zz Person' })) || false;
 }, test.limit.quick);
-test.run('label of this node\'s own key is refused 400', 0.2, async function () {
+test.run("label of this node's own key is refused 400", 0.2, async function () {
   return ((await ask(NAME + '.label', { publicKey: W.own, myLabel: 'Zz' })).status === 400) || false;
 }, test.limit.quick);
 // faceable.json: "Answers {key, faceable}. ... only when switching it on, 403 not-a-relay for a row that is not a relay and

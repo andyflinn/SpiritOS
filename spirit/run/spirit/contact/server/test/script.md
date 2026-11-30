@@ -20,8 +20,8 @@ The people are keys made by the test; the relay is a scratch relay (`scratchRela
 - **search**: `{ ok, items, more }`, each label the row as JSON with its name and its flags, booleans; the relay and blocked
   yes-filters answer those rows alone.
 - **unblock**: the block off and nothing more, a person never added staying out of the contacts; **accept**: kept and
-  unblocked; **label**: `{ publicKey, myLabel, caption }`, the caption the name, an empty one clearing it back to the key's own
-  label. Each refuses this node's own key, 400.
+  unblocked; **label**: `{ publicKey, myLabel, caption }`, the caption the name, an empty one writing the
+  peer's public label as yours (goal/G49.37: no empty label is kept). Each refuses this node's own key, 400.
 - **faceable**: on, 403 not-a-relay for a person's row and 403 no-seat for a relay with no seat; off, `{ key, faceable: false }`.
 - **claim**: on the relay's row, the relay's own answer under its status, with `mine`; a key naming no relay row is 503.
 - **face**: on the relay's row, the relay's refusal for a node it holds no email of; a key naming no relay on the list is 404.

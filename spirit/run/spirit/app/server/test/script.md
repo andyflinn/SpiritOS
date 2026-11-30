@@ -18,7 +18,7 @@ node's own, read from its search.
   app's own; a key that is no app is refused 404.
 - **icon** (`icon.json`): as label, for the icon; a key that is no app is refused.
 - **active** (`active.json`): switches an app on and off, in its `node.json` in its state folder and as search shows it, and
-  answers no rows; a key that is no app is refused 404; an intrinsic app and one that is only run are refused 409.
+  answers no rows; a key that is no app is refused 404; an intrinsic app is refused 409 (the run-only app went with goal/G49.32: every app is switched on like any other).
 
 ## What its test must try to break
 

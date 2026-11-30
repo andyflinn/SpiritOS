@@ -47,7 +47,7 @@ async function rowOf(key) {
   return one ? one.row : null;
 }
 
-const W = { declared: [], node: null, rows: [], plain: null, intrinsic: null, runOnly: null };
+const W = { declared: [], node: null, rows: [], plain: null, intrinsic: null };
 test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) { /* gone */ } });
 
 // ── WHAT IT HANDS ──
@@ -83,9 +83,8 @@ test.run('a scratch node comes up', 0.2, async function () {
 test.run('search with no q answers the node\'s apps as {ok, items, more}, each label its row as JSON under the item\'s key', 0.2, async function () {
   const r = await ask(NAME + '.search', {});
   W.rows = rowsOf(r);
-  W.plain = (W.rows.filter(function (x) { return x.row && !x.row.intrinsic && !x.row.nodeMount && !x.row.run && !x.row.runOnly; })[0] || {}).row || null;
+  W.plain = (W.rows.filter(function (x) { return x.row && !x.row.intrinsic && !x.row.nodeMount; })[0] || {}).row || null;
   W.intrinsic = (W.rows.filter(function (x) { return x.row && x.row.intrinsic === true; })[0] || {}).row || null;
-  W.runOnly = (W.rows.filter(function (x) { return x.row && x.row.runOnly === true && !x.row.intrinsic; })[0] || {}).row || null;
   return (r.status === 200 && r.body.ok === true && typeof r.body.more === 'boolean' && W.rows.length > 0 &&
     W.rows.every(function (x) { return !!x.row && x.row.key === x.key && typeof x.row.label === 'string'; })) || false;
 }, test.limit.quick);
@@ -152,8 +151,4 @@ test.run('active of a key that is no app is refused 404', 0.2, async function ()
 test.run('active of an intrinsic app is refused 409', 0.2, async function () {
   if (!W.intrinsic) return false;
   return refused(await ask(NAME + '.active', { key: W.intrinsic.key, active: false }), 409) || false;
-}, test.limit.quick);
-test.run('active of an app that is only run is refused 409', 0.2, async function () {
-  if (!W.runOnly) return false;
-  return refused(await ask(NAME + '.active', { key: W.runOnly.key, active: true }), 409) || false;
 }, test.limit.quick);
