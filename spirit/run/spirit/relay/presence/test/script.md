@@ -1,6 +1,6 @@
 # spirit/relay/presence/script.js — its own test
 
-`createRegistry(opts)` and `sayGoingAway(sinks, backInMs)`: who is connected to this relay, right now, in RAM. The
+`createRegistry(opts)`: who is connected to this relay, right now, in RAM. The
 connection is the presence; a sink is anything with `write` and `close`. Owed since the rule *"every production script
 has its own test"* (goal/G47.1, box v72). Each test plants recording sinks and a clock.
 
@@ -15,11 +15,9 @@ has its own test"* (goal/G47.1, box v72). Each test plants recording sinks and a
   open, sparing whom `spare` names; answers the ids closed.
 - `send`: one SSE event, data JSON; false for an absent id. `broadcast`: to everybody or those `keep` keeps, dropping a
   sink that will not take a write.
-- `sayGoingAway`: a `retry:` hint to each sink, then a close of each (the FIN behind the hint), counting those told;
-  bounded 0 to an hour. `goingAway` tells every member and empties the book; `reset` closes all and forgets the rate.
+- `goingAway` (through `spirit/streamSink`'s `sayGoingAway`) tells every member and empties the book; `reset` closes all and forgets the rate.
 
 ## What its test must try to break
 
 A reconnect measured against the allowance (a member locked out by its own corpse); a late teardown evicting the new
-connection; a dead sink kept present forever (the relay lying); a full relay dropping someone already here; the hint
-written after the close, or unbounded.
+connection; a dead sink kept present forever (the relay lying); a full relay dropping someone already here.

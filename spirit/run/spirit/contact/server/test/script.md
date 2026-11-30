@@ -2,7 +2,7 @@
 
 The spirit.contact branch's node work (goal/G49.25, Q5; Andy: *"WHY THE FUCK WOULD IT NOT???"* to *"Does a branch's node work
 live at spirit/<branch>/server/script.js, handing its verbs' answers to the scan"*): `verbs(node)`, an answer `{ reply, handler }`
-for each verb of `spirit/contact/script.js`, over this node's one table, its hub and its router; none on a relay. Owed since the
+for each verb of `spirit/contact/script.js`, over this node's one table, its hub and its router; the same on a relay, which is a node (goal/G49.37). Owed since the
 rule *"every production script has its own test"* (goal/G47.1, box v72). The verbs are read from the branch's script; what each
 answer does is judged on a scratch node, at its one door, against the verb's own description, `spirit/contact/<verb>.json`.
 The people are keys made by the test; the relay is a scratch relay (`scratchRelay`), put on the node's list by its own add.
@@ -11,7 +11,7 @@ The people are keys made by the test; the relay is a scratch relay (`scratchRela
 
 - `spirit.requireScript` of its path hands back `{ verbs }` and nothing else.
 - On a node, `verbs(node)` hands an answer for each verb `spirit/contact/script.js` declares and for no other, each with its
-  reply, an object, and its handler, a function; on a relay (`spirit.IS_RELAY`) none.
+  reply, an object, and its handler, a function; on a relay (`spirit.IS_RELAY`) the same answers.
 - **add**: the scratch relay by its url once its card answers, `{ ok, url, relayKey }`, the key the relay's own; a url whose
   relay gives no card is 502.
 - **block**: a key with no row gets one, named by publicLabel, `{ publicKey, keep, blocked: true }`; this node's own key is 400.
@@ -32,7 +32,7 @@ The people are keys made by the test; the relay is a scratch relay (`scratchRela
 
 ## What its test must try to break
 
-- A verb of the branch with no answer, or an answer for a verb the branch does not declare; an answer on a relay.
+- A verb of the branch with no answer, or an answer for a verb the branch does not declare; on a relay, an answer missing or one more than on a node.
 - An answer that does not do what its description says; this node's own key blocked, forgotten or relabelled.
 
 ## Known

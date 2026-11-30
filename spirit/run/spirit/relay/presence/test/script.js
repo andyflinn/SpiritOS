@@ -7,9 +7,7 @@
 // Who is connected to this relay, right now, in RAM: the connection is the presence. A sink is anything with write and
 // close, so each test plants sinks that record what they were told, and a planted clock.
 
-const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
+const S = require('../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const P = S.requireScript('spirit/relay/presence/script.js');
 
@@ -145,19 +143,6 @@ test.run('broadcast reaches everybody, or those keep() keeps, and drops a sink t
 }, test.limit.quick);
 
 // ── going away ──
-test.run('sayGoingAway writes a retry hint to each sink, then closes each, and counts those told', 0.2, function () {
-  const order = [];
-  const s = { write: function (t) { order.push('write ' + t); }, close: function () { order.push('close'); } };
-  const s2 = sink({ writeThrows: true });
-  const told = P.sayGoingAway([s, s2, null, {}], 3000);
-  return (told === 1 && short(order) === short(['write retry: 3000\n\n', 'close']) && s2.closed === 1) || false;
-}, test.limit.quick);
-test.run('the retry hint is bounded: never below zero, never above an hour', 0.2, function () {
-  const said = [];
-  const s = { write: function (t) { said.push(t); }, close: function () {} };
-  P.sayGoingAway([s], -5); P.sayGoingAway([s], 1e9); P.sayGoingAway([s]);
-  return short(said) === short(['retry: 0\n\n', 'retry: 3600000\n\n', 'retry: 0\n\n']) || false;
-}, test.limit.quick);
 test.run('goingAway tells every member and empties the book', 0.2, function () {
   const { r } = planted();
   const a = sink(); const b = sink();

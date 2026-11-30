@@ -4,7 +4,7 @@
 // The tests of spirit/grant/server/script.js, the spirit.grant branch's node work, and of no other module (spec: ./script.md).
 // Its own test, owed since the rule "every production script has its own test" (goal/G47.1, box v72); the file is goal/G49.25's
 // (Q5, Andy: "WHY THE FUCK WOULD IT NOT???" to "Does a branch's node work live at spirit/<branch>/server/script.js").
-// verbs(node) -> { <verb>: { reply, handler } }: an answer for each verb the branch's script declares, none on a relay. What
+// verbs(node) -> { <verb>: { reply, handler } }: an answer for each verb the branch's script declares, the same on a relay. What
 // it hands is judged in this process against spirit/grant/script.js's verbs, read from it; what each answer does, on a scratch
 // node at its one door, against that verb's own description, spirit/grant/<verb>.json. The member is a key made here, the
 // paths it is granted the node's own branches, read from the scripts that declare them.
@@ -59,9 +59,12 @@ test.run('each answer it hands holds its reply, an object, and its handler, a fu
   const verbs = Object.keys(got);
   return (verbs.length > 0 && verbs.every(function (v) { return !!got[v] && !!got[v].reply && typeof got[v].reply === 'object' && typeof got[v].handler === 'function'; })) || false;
 }, test.limit.quick);
-test.run('on a relay it hands no answer', 0.2, function () {
+// A RELAY IS A NODE (goal/G49.37; Andy: "THE RELAY IS A FUCKING NODE, WITH ONE BRANCH THAT'S ONLY ACTIVATED FOR spirit.IS_RELAY"):
+// on a relay this branch hands the very answers it hands on a node.
+test.run('on a relay it hands the same answers as on a node', 0.2, function () {
   const got = handed(true);
-  return (!!got && same(Object.keys(got), []) && Object.keys(handed(false) || {}).length > 0) || false;
+  const node = Object.keys(handed(false) || {}).sort();
+  return (!!got && node.length > 0 && same(Object.keys(got).sort(), node)) || false;
 }, test.limit.quick);
 
 // ── WHAT EACH ANSWER DOES, ON A SCRATCH NODE ──

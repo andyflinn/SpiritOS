@@ -12,8 +12,11 @@ The held response is a hand that keeps what is done to it; its unread backlog (`
   says so, `onStall` is not called inside the write but once on the next turn with the backlog, and a later write throws
   and writes nothing.
 - With no cap given the cap is `limits.STREAM_BACKLOG_MAX`: at it nothing is cut, one byte past it is.
+- `sayGoingAway(sinks, backInMs)`: a `retry:` hint to each sink, then a close of each (the FIN behind the hint), counting
+  those told; bounded 0 to an hour (here since goal/G49.37, so a plain node loads no relay module to say it).
 
 ## What its test must try to break
 
 A head written before the first write, or twice; a goodbye written to a reader that stopped; a cut on the cap itself
-rather than past it; `onStall` called inside the delivery that tripped it, or more than once; a cut sink that writes on.
+rather than past it; `onStall` called inside the delivery that tripped it, or more than once; a cut sink that writes on; the goodbye hint written after
+the close, or unbounded.

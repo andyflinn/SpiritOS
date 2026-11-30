@@ -8,11 +8,9 @@
 // createStreamSink(res, opts) is the sink a relay hands relay.js for one held stream. Here res is a hand that keeps what
 // is done to it, and its writableLength is set by the test, so a reader that stops reading is planted, not waited for.
 
-const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
+const S = require('../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { createStreamSink } = S.requireScript('spirit/streamSink/script.js');
+const { createStreamSink, sayGoingAway } = S.requireScript('spirit/streamSink/script.js');
 
 // A held response, as the relay holds one: what was written, its head, whether it was destroyed or ended.
 function res() {
@@ -99,4 +97,20 @@ test.run('with no cap given, the cap is the stream backlog maximum set in limits
   C.writableLength = max + 1;
   try { c.write('y'); } catch (e) { over = e; }
   return (!at && !!over) || false;
+}, test.limit.quick);
+
+// GOING AWAY: sayGoingAway moved here from spirit/relay/presence (goal/G49.37), so a plain node loads no relay module to say it.
+function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
+test.run('sayGoingAway writes a retry hint to each sink, then closes each, and counts those told', 0.2, function () {
+  const order = [];
+  const s = { write: function (t) { order.push('write ' + t); }, close: function () { order.push('close'); } };
+  const s2 = { closed: 0, write: function () { throw new Error('gone'); }, close: function () { s2.closed += 1; } };
+  const told = sayGoingAway([s, s2, null, {}], 3000);
+  return (told === 1 && short(order) === short(['write retry: 3000\n\n', 'close']) && s2.closed === 1) || false;
+}, test.limit.quick);
+test.run('the retry hint is bounded: never below zero, never above an hour', 0.2, function () {
+  const said = [];
+  const s = { write: function (t) { said.push(t); }, close: function () {} };
+  sayGoingAway([s], -5); sayGoingAway([s], 1e9); sayGoingAway([s]);
+  return short(said) === short(['retry: 0\n\n', 'retry: 3600000\n\n', 'retry: 0\n\n']) || false;
 }, test.limit.quick);

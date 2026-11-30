@@ -63,9 +63,12 @@ test.run('each answer it hands holds its request and its reply, objects, and its
     return !!got[v] && !!got[v].request && typeof got[v].request === 'object' && !!got[v].reply && typeof got[v].reply === 'object' && typeof got[v].handler === 'function';
   })) || false;
 }, test.limit.quick);
-test.run('on a relay it hands no answer', 0.2, function () {
+// A RELAY IS A NODE (goal/G49.37; Andy: "THE RELAY IS A FUCKING NODE, WITH ONE BRANCH THAT'S ONLY ACTIVATED FOR spirit.IS_RELAY"):
+// on a relay this branch hands the very answers it hands on a node.
+test.run('on a relay it hands the same answers as on a node', 0.2, function () {
   const got = handed(true);
-  return (!!got && same(Object.keys(got), []) && Object.keys(handed(false) || {}).length > 0) || false;
+  const node = Object.keys(handed(false) || {}).sort();
+  return (!!got && node.length > 0 && same(Object.keys(got).sort(), node)) || false;
 }, test.limit.quick);
 
 // ── WHAT EACH ANSWER DOES, ON A SCRATCH NODE ──
