@@ -82,27 +82,17 @@ test.run('one fetch per run: asked again, it answers the same key without asking
   const again = await W.a.relayKey(URL_A);
   return (again === A.publicKey && W.asked.length === 1) || false;
 }, test.limit.quick);
-test.run('relaySealKey answers the key a post to that relay is sealed to, from the same signed answer', 0.2, function () {
-  if (!W) return false;
-  return W.a.relaySealKey(URL_A) === A.sealPublicKey || false;
-}, test.limit.quick);
-test.run('relaySealKeyByKey answers the same seal key, asked by the relay\'s identity', 0.2, function () {
-  if (!W) return false;
-  return W.a.relaySealKeyByKey(A.publicKey) === A.sealPublicKey || false;
-}, test.limit.quick);
-test.run('a seal key is never learned on its own: a relay not yet asked, an unknown key and no key answer nothing', 0.2, function () {
-  if (!W) return false;
-  const r = [W.a.relaySealKey(URL_B), W.a.relaySealKeyByKey(B.publicKey), W.a.relaySealKeyByKey(''), W.a.relaySealKeyByKey(null)];
-  return r.every(function (x) { return x === ''; }) || false;
-}, test.limit.quick);
+// THE SEAL KEY LIVES ON THE RELAY'S CONTACT ROW (goal/G49.37, box v7: "a relay's verified card, its cipher key with it, is written on its
+// contact row ... the in-memory map of relay cipher keys goes"): relaySealKey and relaySealKeyByKey went with the map, and keeping and
+// reading that card is judged in spirit/contact/engine/test/script.js (setRelayCard, relayCardOf, sealKeyOf).
 
 // ── an answer that does not verify yields no key at all ──
-test.run('a statement whose seal key was swapped after signing yields no key, no pin and no seal key', 0.2, async function () {
+test.run('a statement whose seal key was swapped after signing yields no key and no pin', 0.2, async function () {
   const root = ownTemp('spirit-answerrelay-');
   const forged = Object.assign(statement(A, 'a'), { relaySealKey: B.sealPublicKey });
   const s = answerer(root, { [URL_A]: forged });
   const k = await s.a.relayKey(URL_A);
-  return (k === '' && !relayKeys.pinned(root, URL_A) && s.a.relaySealKey(URL_A) === '' && s.a.relaySealKeyByKey(A.publicKey) === '') || false;
+  return (k === '' && !relayKeys.pinned(root, URL_A)) || false;
 }, test.limit.quick);
 test.run('an unsigned statement, one with its label changed, and one with no key each yield no key', 0.2, async function () {
   const root = ownTemp('spirit-answerrelay-');
@@ -145,19 +135,13 @@ test.run('a refusal never moves the pin: only a deliberate accept does', 0.2, fu
   if (!R) return false;
   return relayKeys.pinned(ROOT, URL_A) === A.publicKey || false;
 }, test.limit.quick);
-test.run('a refused relay stays refused: asked again, still no key, and nothing to seal to by its key', 0.2, async function () {
+test.run('a refused relay stays refused: asked again, still no key', 0.2, async function () {
   if (!R) return false;
   const again = await R.a.relayKey(URL_A);
-  const seal = [R.a.relaySealKeyByKey(A2.publicKey), R.a.relaySealKeyByKey(A.publicKey)];
-  return (again === '' && seal.every(function (x) { return x === ''; })) || false;
+  return again === '' || false;
 }, test.limit.quick);
 // The seal key is kept only once relayKey's pin check takes the key: a relay refused for a changed key has no seal key
 // answered by url either.
-test.run('a refused relay has nothing to seal to by its url either: relaySealKey answers no key for it', 0.2, function () {
-  if (!R) return false;
-  const k = R.a.relaySealKey(URL_A);
-  return k === '' || false;
-}, test.limit.quick);
 test.run('onKeyChanged is a witness, never a participant: one that throws changes nothing', 0.2, async function () {
   if (!W) return false;
   const s = answerer(ROOT, { [URL_A]: statement(A2, 'a') }, { onKeyChanged: function () { throw new Error(); } });
