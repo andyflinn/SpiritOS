@@ -25,3 +25,14 @@ Q24?"*): a marked row in the jobs or the contacts cannot change the steps it dra
 - A join that changes on the spirit job and leaves the steps as they were.
 - A redraw for a job that is not the spirit job.
 - A watch kept after destroy.
+
+## Its own steps (goal/G49.37)
+
+The box: the steps *"leave the manifest"* and *"go into spirit/element/joinList/script.js, the one file that reads them, as its own
+list: Join, then Find someone, each with its name, icon, text and the fact that ends it, as join.json holds them today"*. So:
+
+- the list names no `spirit/app/join/join.json`, and its world hands it no file: what it draws is its own list;
+- it draws Join ✉️ then Find someone 🔍, the open step Join with its text, Find someone marked optional;
+- seated, Join (its fact `email`, a seat) is done and Find someone (its fact `contact`) is the open step, its text shown.
+
+The expected steps are written in the test, as join.json held them on the day of the box.

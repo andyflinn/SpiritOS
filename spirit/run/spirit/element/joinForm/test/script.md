@@ -36,3 +36,18 @@ Asked of a real browser, the real rowForm composed: `./joinForm-laid.html`, open
 
 - A form of its own instead of a rowForm; an icon that does not follow the mode; the words left in the bubble.
 - More than the dropdown and the email in the span; the title in the bubble, or the line of what was sent.
+
+## What Join offers, per relay (goal/G49.37)
+
+The box: *"a relay whose card says services.sendMail: the email form, as today (contact.join)"*; *"any relay: an invite field, the
+invite and its label, taking the seat through contact.claim"*; *"with no known relay that sends mail, the email form is not shown,
+and the invite field is"*. The page (`./joinForm-laid.html`, `offers`) mounts the form on a relay that sends mail and one that does
+not, with `contact.claim` kept as it is called:
+
+- on the mail relay, the email form; on the other, none;
+- on both, an invite field and its label, found by what they say they are (name, placeholder, aria-label, title or class naming
+  invite, and label);
+- with only the relay that sends no mail, no email form, and the invite field;
+- the invite sent calls `contact.claim` with that relay's key, the invite and its label.
+
+The relays of the older modes say they send mail, as the email form is now for those alone.

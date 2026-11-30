@@ -1,4 +1,5 @@
 'use strict';
+require('../../../script.js');
 
 // spirit/run/spirit/element/joinList/test/script.js
 // The tests of spirit/element/joinList/script.js, and of no other module (spec: ./script.md). joinList holds all of Join
@@ -19,7 +20,14 @@ const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 // What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/element/joinList/script.js';
 const FILE = path.join(RUN, SUBJECT);
-const STEPS = path.join(RUN, 'spirit', 'app', 'join', 'join.json');
+// THE STEPS ARE ITS OWN (goal/G49.37, the box: "they leave the manifest", "they go into spirit/element/joinList/script.js, the one
+// file that reads them, as its own list: Join, then Find someone, each with its name, icon, text and the fact that ends it, as join.json
+// holds them today"): what join.json held on the day of the box, the list it must draw with no join.json handed to it.
+const EXPECTED = [
+  { until: 'email', name: 'Join', icon: '✉️', text: 'Join a relay with your email, or add your email to the relay you are on.' },
+  { until: 'contact', name: 'Find someone', icon: '🔍', optional: true, text: 'Find someone on the network and add them. You can skip this.' },
+];
+const OLD_STEPS = 'spirit/app/join/join.json';
 const SRC = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : '';
 
 const settle = async function () { for (let i = 0; i < 20; i++) await new Promise(function (r) { setImmediate(r); }); };
@@ -53,11 +61,11 @@ function world(join) {
     readyPromise: Promise.resolve({}),
     // The parts it draws with: joinSteps the real one, run in this window; the forms and the icon are not judged here. The job
     // branch is a stand-in: its client's reads are the jobs above (goal/G49.23, box v22 Part 1: the element reads them from
-    // the branch spirit.requireScript hands back). So is the fs branch, which hands join.json's steps (goal/G49.23: the element
-    // loads them through spirit/fs/script.js's loadFile, no longer through the ready promise's fs).
+    // the branch spirit.requireScript hands back). So is the fs branch, which hands no file: the steps are the list's own
+    // (goal/G49.37), so a list still reading join.json gets nothing to draw.
     requireScript: function (p) {
       if (p === 'spirit/job/script.js') return Promise.resolve({ client: jobs });
-      if (p === 'spirit/fs/script.js') return Promise.resolve({ loadFile: function () { return Promise.resolve(fs.readFileSync(STEPS, 'utf8')); } });
+      if (p === 'spirit/fs/script.js') return Promise.resolve({ loadFile: function () { return Promise.reject(new Error('no file is handed to the join list')); } });
       return Promise.resolve({});
     },
   };
@@ -75,10 +83,11 @@ let steps, w, c, made, first, second, late, lc;
 test.run('spirit/element/joinList/script.js is there', 0.2, function () {
   return (!!SRC) ? true : false;
 }, test.limit.quick);
-test.run('join.json has its steps', 0.2, function () {
-  steps = [];
-  try { steps = JSON.parse(fs.readFileSync(STEPS, 'utf8')).steps || []; } catch (e) { steps = []; }
-  return (steps.length > 1) ? true : false;
+// "they leave the manifest": nothing of the list names join.json any more.
+test.run('the join list reads no join.json: its steps are its own', 0.2, function () {
+  steps = EXPECTED;
+  const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
+  return (!!code && code.indexOf(OLD_STEPS) === -1) ? true : false;
 }, test.limit.quick);
 test.run('it stands at spirit.element.joinList with create', 0.2, function () {
   // it places itself, and draws the steps the spirit job says
@@ -90,10 +99,15 @@ test.run('until the job is read it says it waits for the node', 0.2, function ()
   made = w.L.create(c, {});
   return (/Waiting for this node/.test(c.innerHTML)) ? true : false;
 }, test.limit.quick);
-test.run('each step is drawn with its name and its icon as join.json gives it', 0.2, async function () {
+// "Join, then Find someone, each with its name, icon, text": drawn with no join.json handed, in that order.
+test.run('each step is drawn from its own list, Join then Find someone, with its name and its icon', 0.2, async function () {
   await settle();
   first = c.host.innerHTML;
-  return (steps.every(function (s) { return first.indexOf(s.icon) !== -1 && first.indexOf(s.name) !== -1; })) ? true : false;
+  const at = steps.map(function (s) { return first.indexOf(s.name); });
+  return (steps.every(function (s) { return first.indexOf(s.icon) !== -1 && first.indexOf(s.name) !== -1; }) && at[0] < at[1]) ? true : false;
+}, test.limit.quick);
+test.run('the open step, Join, shows its text, and Find someone says it is optional', 0.2, function () {
+  return (first.indexOf(steps[0].text) !== -1 && /Find someone\s*<span[^>]*>\(optional\)/.test(first)) ? true : false;
 }, test.limit.quick);
 test.run('with nothing done, every step is marked ⬜', 0.2, function () {
   return (first.indexOf('⬜') !== -1 && first.indexOf('☑️') === -1) ? true : false;
@@ -107,6 +121,10 @@ test.run('a new join on the spirit job, taken into the client of the job branch,
   await settle();
   second = c.host.innerHTML;
   return (second !== first && second.indexOf('☑️') !== -1) ? true : false;
+}, test.limit.quick);
+// "the fact that ends it": Join ends on its fact email (a seat), so with a seat Find someone is the open step, its text shown.
+test.run('seated, Join is done and Find someone is the open step, its text shown', 0.2, function () {
+  return (second.indexOf(steps[1].text) !== -1 && second.indexOf(steps[0].text) === -1) ? true : false;
 }, test.limit.quick);
 test.run('another job\'s change draws nothing', 0.2, async function () {
   w.publish('spirit.app.other', { id: 'spirit.app.other', data: { join: { seated: false } } });

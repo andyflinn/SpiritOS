@@ -26,7 +26,8 @@ window.laid = function () {
     var out = { made: !!J && typeof J.mount === 'function' };
     if (!out.made) return JSON.stringify(out);
     // Each relay with the key of its row, as contact names a relay (goal/G49.11, box v9: "names the relay by its row's public key").
-    var RELAYS = [{ key: 'MCowBQYDK2VwAyEAzzjoinFormAlphaAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', url: 'wss://a.example', label: 'Alpha' }, { key: 'MCowBQYDK2VwAyEAzzjoinFormBetaAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', url: 'wss://b.example', label: 'Beta', claimed: true }];
+    // Both relays send mail (goal/G49.37: the email form is for "a relay whose card says services.sendMail"), so these modes judge it.
+    var RELAYS = [{ key: 'MCowBQYDK2VwAyEAzzjoinFormAlphaAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', url: 'wss://a.example', label: 'Alpha', services: { sendMail: true } }, { key: 'MCowBQYDK2VwAyEAzzjoinFormBetaAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', url: 'wss://b.example', label: 'Beta', claimed: true, services: { sendMail: true } }];
     function box() { var b = document.createElement('div'); b.style.cssText = 'width:600px;margin:10px'; document.body.appendChild(b); return b; }
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     // What a box shows now: its one bubble (a rowForm root still on the page in it), its icon, span and button.
@@ -82,6 +83,66 @@ window.laid = function () {
       });
     }).then(function () {
       out.fixed = seen(b2);
+      return JSON.stringify(out);
+    });
+  });
+};
+
+// goal/G49.37 (the box, "what Join offers"): "a relay whose card says services.sendMail: the email form, as today (contact.join)";
+// "any relay: an invite field, the invite and its label, taking the seat through contact.claim"; "with no known relay that sends mail,
+// the email form is not shown, and the invite field is". Relays with and without mail, mounted; contact.claim kept as it is called.
+window.offers = function () {
+  var claims = [];
+  return spirit.requireScript('spirit/contact/script.js').then(function (C) {
+    if (C) C.claim = function (a) { claims.push(a || {}); return Promise.resolve({ ok: true }); };
+    return spirit.requireScript('spirit/element/joinForm/script.js');
+  }).catch(function () { return null; }).then(function (J) {
+    var out = { made: !!J && typeof J.mount === 'function' };
+    if (!out.made) return JSON.stringify(out);
+    var MAIL = { key: 'MCowBQYDK2VwAyEAzzjoinFormMailAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', url: 'wss://mail.example', label: 'Mail', services: { sendMail: true } };
+    var BARE = { key: 'MCowBQYDK2VwAyEAzzjoinFormBareAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', url: 'wss://bare.example', label: 'Bare', services: { sendMail: false } };
+    function box() { var b = document.createElement('div'); b.style.cssText = 'width:600px;margin:10px'; document.body.appendChild(b); return b; }
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    // An invite field and its label, found by what they say they are: the box's words, invite and label.
+    function said(el) { return [el.name, el.placeholder, el.getAttribute('aria-label'), el.title, el.className].join(' ').toLowerCase(); }
+    function inputs(b) { return Array.prototype.slice.call(b.querySelectorAll('input')).filter(function (i) { return i.offsetParent !== null || i.getClientRects().length; }); }
+    function seen(b) {
+      var all = inputs(b);
+      var invite = all.filter(function (i) { return /invite/.test(said(i)) && !/label/.test(said(i)); });
+      var label = all.filter(function (i) { return /invite/.test(said(i)) && /label/.test(said(i)) || (/label/.test(said(i)) && i.type !== 'email'); });
+      return { email: all.filter(function (i) { return i.type === 'email'; }).length, invite: invite.length, inviteLabel: label.length };
+    }
+    function pick(b, url) { var sel = b.querySelector('select'); if (sel) { sel.value = url; sel.dispatchEvent(new Event('change', { bubbles: true })); } }
+    var both = box();
+    J.mount(both, { relays: [MAIL, BARE] });
+    var none = box();
+    J.mount(none, { relays: [BARE] });
+    return wait(250).then(function () {
+      pick(both, MAIL.url);
+      return wait(200);
+    }).then(function () {
+      out.mail = seen(both);
+      pick(both, BARE.url);
+      return wait(200);
+    }).then(function () {
+      out.bare = seen(both);
+      out.none = seen(none);
+      // The invite sent: its field and label filled, and the button of the bubble that holds it pressed.
+      var all = inputs(none);
+      var invite = all.filter(function (i) { return /invite/.test(said(i)) && !/label/.test(said(i)); })[0];
+      var label = all.filter(function (i) { return i !== invite && /label/.test(said(i)) && i.type !== 'email'; })[0];
+      if (invite) invite.value = 'zzToken';
+      if (label) label.value = 'zzLabel';
+      var button = null;
+      for (var at = invite; at && at !== none && !button; at = at.parentElement) {
+        var bs = Array.prototype.slice.call(at.querySelectorAll('button'));
+        if (bs.length) button = bs[0];
+      }
+      if (button) button.click();
+      return wait(300);
+    }).then(function () {
+      out.claims = claims;
+      out.noneKey = BARE.key;
       return JSON.stringify(out);
     });
   });

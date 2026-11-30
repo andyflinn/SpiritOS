@@ -1,4 +1,5 @@
 'use strict';
+require('../../../script.js');
 
 // spirit/run/spirit/element/joinForm/test/script.js
 // The tests of spirit/element/joinForm/script.js, and of no other module (spec: ./script.md; goal/G41.27): its form, a rowForm,
@@ -143,4 +144,33 @@ test.run('pressed with no email, it says why on a line below the bubble, not in 
 test.run('the join form requires spirit/fuckingGarbage/joinLink/script.js and reads no spirit.shell', 0.2, function () {
   const c = fs.readFileSync(path.join(RUN, 'spirit', 'element', 'joinForm', 'script.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
   return (/(?:requireScript|keepAnswer)\(\s*['"]spirit\/fuckingGarbage\/joinLink\/script\.js['"]/.test(c) && !/\bshell\s*\.\s*joinLink|spirit\.shell\b/.test(c)) || false;
+}, test.limit.quick);
+
+// ── WHAT JOIN OFFERS, PER RELAY (goal/G49.37, the box) ──
+// "a relay whose card says services.sendMail: the email form, as today (contact.join)"; "any relay: an invite field, the invite and
+// its label, taking the seat through contact.claim, a verb the node already has"; "with no known relay that sends mail, the email
+// form is not shown, and the invite field is". The page plants a relay that sends mail and one that does not (./joinForm-laid.html,
+// offers), contact.claim kept as it is called.
+let o = null;
+test.run('the page mounts the form on a relay that sends mail and on one that does not', 0.2, async function () {
+  if (!W.page || W.page.error) return false;
+  const s = await W.page.evaluate('window.offers()').catch(function () { return ''; });
+  try { o = JSON.parse(s); } catch (e) { o = null; }
+  return (!!o && o.made) || false;
+}, test.limit.slow, { why: 'it mounts the form in Chrome and waits for it' });
+test.run('on a relay whose card says services.sendMail it draws the email form', 0.4, function () {
+  return (!!o && !!o.mail && o.mail.email === 1) || false;
+}, test.limit.quick);
+test.run('on a relay that sends no mail it draws no email form', 0.4, function () {
+  return (!!o && !!o.bare && o.bare.email === 0) || false;
+}, test.limit.quick);
+test.run('on any relay it draws an invite field and its label, mail or not', 0.4, function () {
+  return (!!o && [o.mail, o.bare].every(function (r) { return !!r && r.invite >= 1 && r.inviteLabel >= 1; })) || false;
+}, test.limit.quick);
+test.run('with no known relay that sends mail, the email form is not shown, and the invite field is', 0.4, function () {
+  return (!!o && !!o.none && o.none.email === 0 && o.none.invite >= 1 && o.none.inviteLabel >= 1) || false;
+}, test.limit.quick);
+test.run('sent, the invite takes the seat through contact.claim, with the relay\'s key, the invite and its label', 0.4, function () {
+  const c = o && Array.isArray(o.claims) ? o.claims[0] : null;
+  return (!!c && c.key === o.noneKey && c.invite === 'zzToken' && c.inviteLabel === 'zzLabel') || false;
 }, test.limit.quick);
