@@ -1,19 +1,18 @@
 'use strict';
-// spirit/run/spirit/branch/server/script.js
-// THE spirit.branch BRANCH'S NODE WORK (goal/G49.25, Q5; Andy: "WHY THE FUCK WOULD IT NOT???" to "Does a branch's node work live
-// at spirit/<branch>/server/script.js, handing its verbs' answers to the scan"): the answers the node server held until this item,
-// moved whole. serveCommon's scan mounts them under spirit.branch, each call checked against spirit/branch/script.js first.
+// spirit/run/spirit/bundle/entry/server/script.js
+// THE spirit.bundle.entry BRANCH'S NODE WORK (goal/G49.39; as every branch's, goal/G49.25, Q5): serveCommon's scan mounts these
+// answers under spirit.bundle.entry, each call checked against spirit/bundle/entry/script.js first.
 //
 //   verbs(node) -> { <verb>: { reply, handler } }; node is what the node server hands every branch (spirit/server/script.js,
 //                  branchNode): here the owner's allow-table, spirit/grant/auth/script.js's, which takes one operation per verb.
-//                  A relay keeps no branch table: none there.
+//                  A relay keeps no bundles: none there.
 //
 // THE AUTH TABLES, A BRANCH EACH (goal/G49.21, box v24): search, get, add and delete. Local (wire: false).
-require('../../script.js');
+require('../../../script.js');
 
 function verbs(node) {
   const auth = node.apiAuth;
-  const op = function (name) { return node.authVerb(function (b) { return auth.branch(Object.assign({}, b, { op: name })); }); };
+  const op = function (name) { return node.authVerb(function (b) { return auth.entry(Object.assign({}, b, { op: name })); }); };
   return {
     'search': { reply: node.LIST, handler: op('search') },
     'get': { reply: {}, handler: op('get') },

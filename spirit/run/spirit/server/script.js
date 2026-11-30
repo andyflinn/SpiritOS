@@ -521,8 +521,8 @@ function writeEnvironment(rootDir, port) {
 //
 //   loadFs(rootDir, jobs)  spirit.fs first, by name: the branch, then its watcher started, which fills the fs cache the scan
 //                          reads. jobs is the node's job table, null on a relay (it keeps none). Answers the watcher's job.
-//   loadBranches(o)        every trunk branch the fs cache marks, spirit/<name> with the branch mark (the old api mark is read no
-//                          more, goal/G49.38), spirit.fs first: its node work, spirit/<name>/server/script.js's verbs(o.node) (Q5,
+//   loadBranches(o)        every trunk branch the fs cache marks, spirit/<name> with the branch mark, and any branch below one
+//                          (spirit/bundle/entry, goal/G49.39), spirit.fs first, a parent before its children: its node work, spirit/<name>/server/script.js's verbs(o.node) (Q5,
 //                          Andy: "WHY THE FUCK WOULD IT NOT???"), mounted by o.mount(name, folder, verbs). A branch is named by its
 //                          path, spirit.<name>, and its verbs pass o.check(name, branch, verbs), its own script.js's arguments. A
 //                          branch with no node work is mounted with
@@ -539,7 +539,9 @@ function trunkBranches() {
     const row = files[p];
     // AN APP IS NO TRUNK BRANCH (goal/G49.38, wsl's red): an app planted right under spirit/ carries the branch mark too (its
     // script.js and client/script.js), and its server/script.js is its own process, never branch work loaded in the node.
-    return /^spirit\/[^/]+$/.test(p) && !!row && row.kind === 'folder' && row.branch === true && row.app !== true;
+    // A BRANCH BELOW A TRUNK BRANCH IS ONE TOO (goal/G49.39, box v12: "spirit.bundle.entry (Andy: \"wsl wins\")"): any folder
+    // under spirit/ with the branch mark, at any depth, outside spirit/app/, where the apps stand.
+    return /^spirit\/[^/]+(\/[^/]+)*$/.test(p) && p.indexOf('spirit/app/') !== 0 && !!row && row.kind === 'folder' && row.branch === true && row.app !== true;
   }).sort(function (a, b) { return a === 'spirit/fs' ? -1 : b === 'spirit/fs' ? 1 : (a < b ? -1 : (a > b ? 1 : 0)); }).map(function (p) {
     return { dir: p };
   });
@@ -1435,7 +1437,8 @@ const server = http.createServer((req, res) => {
         // family verb keeps its handler, 'api' is the door's flat table, family.verb reaches the app that serves it.
         const run = nodeDoor ? nodeDoor.handlerFor(verb) : null;        if (!run) {
           res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-          res.end(JSON.stringify({ error: 'no such verb: ' + verb }));
+          // A REFUSAL HAS ITS CODE (goal/G49.39, wsl's red: a verb gone, spirit.branch's, is refused as every refusal is, ok false and its code).
+          res.end(JSON.stringify({ ok: false, code: 'no-such-verb', error: 'no such verb: ' + verb }));
           return;
         }
         // A HANDLER THAT FAILS IS ANSWERED, NEVER LEFT HANGING: the later failure was never caught here either: a handler whose promise
@@ -2049,9 +2052,9 @@ catch (e) {
   // tables' rows, the table names which.
   try {
     // EACH AUTH TABLE'S ROWS ARE NEWS OF ITS OWN BRANCH (goal/G49.21, box v24: the grant, bundle and branch tables each "a new
-    // branch"): a change of the grant table on the job spirit.grant, of the bundle table on spirit.bundle, of the branch table on
-    // spirit.branch, { table, row, gone }, as each branch's client reads it.
-    const TABLE_JOBS = { grant: 'spirit.grant', bundle: 'spirit.bundle', branch: 'spirit.branch' };
+    // branch"): a change of the grant table on the job spirit.grant, of the bundle table on spirit.bundle, of the entry table on
+    // spirit.bundle.entry (goal/G49.39), { table, row, gone }, as each branch's client reads it.
+    const TABLE_JOBS = { grant: 'spirit.grant', bundle: 'spirit.bundle', entry: 'spirit.bundle.entry' };
     Object.keys(TABLE_JOBS).forEach(function (t) { jobs.ownJob(TABLE_JOBS[t]); });
     apiAuth.onChange(function (change) {
       // EVERY FIELD, EVERY TIME: a job's update merges into what the job holds (jobs.updateJob), so a field left out

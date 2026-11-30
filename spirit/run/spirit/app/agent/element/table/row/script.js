@@ -38,7 +38,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/icon/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/codeMirror.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/bundle/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/armingButton/script.js');
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): the tables' shared element, whose helpers it uses.
   keepAnswer('spirit/app/agent/element/table/tableElement/script.js');
@@ -79,18 +78,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     var editors = {};
     var picks = {};
     var icons = {};
-    var bundles = {};
     // A PICK NARROWED TO THIS ROW (goal/G41.21; f.of): how many rows of its table hold this row's id, asked once an
     // editor opens; while none do, its line is hidden (Andy, box v17: "The Model field is hidden while the model table
     // holds no model of this provider.").
     var narrowCount = {};
-    // A BUNDLE GONE (Andy, box v17: "A bundle deleted while a job names it leaves that job with no grant, and the job says
-    // so in its detail panel, never silently."): the bundle named is asked of the node once (spirit.bundle.get); false while
-    // the node has no such bundle. Both are kept by the bundle's id, so a bundle the stream sets is asked for in its turn
-    // (Andy: "the bundle picker doesn not let me change values! (actually it does let me change it, i just doesn't seem to
-    // hear the change from the server)").
-    var bundleHeld = {};
-    var bundleLabel = {};
     var pickAsked = {};
     // ITS ROWS ARE THIS ROW'S ONLY (Andy: "the model picker in provider details of course shows models at all, when it
     // must show models from that provider"): a list that is a view of its table's whole branch draws every row the page
@@ -128,8 +119,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       var id = pre + f.field;
       if (f.kind === 'bool') return '<input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '>';
       if (f.kind === 'secret') return '<input type="password" id="' + id + '" style="' + STRETCH + '" autocomplete="off" placeholder="' + (row[f.field + 'Set'] ? 'set; type to replace' : 'not set') + '">';
-      if (f.kind === 'bundle' && bundleHeld[v] === false) return '<div id="' + id + '"></div><div>Bundle ' + esc(v) + ' is gone from this node: this ' + esc(o.table) + ' has no grant.</div>';
-      if (f.kind === 'pick' || f.kind === 'icon' || f.kind === 'bundle') return '<div id="' + id + '"></div>';
+      if (f.kind === 'pick' || f.kind === 'icon') return '<div id="' + id + '"></div>';
       // AN OUTPUT FIELD IS SHOWN, NEVER PICKED OR SENT (Andy: "In model, the fucking <provider> field is OUTPUT ONLY. I NEVER
       // ordered a fucking picker for that............."): the other table's row by its icon and label, as the branch holds it.
       if (f.kind === 'output') {
@@ -147,8 +137,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       if (gone) return;
       Object.keys(picks).forEach(function (k) { picks[k].destroy(); });
       picks = {};
-      Object.keys(bundles).forEach(function (k) { if (bundles[k] && typeof bundles[k].destroy === 'function') bundles[k].destroy(); });
-      bundles = {};
       editors = {};
       // Each icon picker lets its watches go too (goal/G47.1, -browser: "destroyed, it lets every subscription it made go").
       dropIcons();
@@ -182,8 +170,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         else if (FI && el && el.tagName === 'INPUT' && el.type === 'text') FI.attach(el, 'spirit/type/string/label/script.js');
         // A FIELD CHANGED SAVES THE ROW (Andy: "and why the fuck does a row not automatically save when i make a change to a
         // field?"; on Q2: "yes, send the whole row for update. it costs nothing, and we don't need more fucking verbs than
-        // necessary."): an input's change, a pick, a bundle picked; there is no Save.
-        if (el && f.kind !== 'pick' && f.kind !== 'icon' && f.kind !== 'bundle' && f.kind !== 'code') el.addEventListener('change', save);
+        // necessary."): an input's change, a pick; there is no Save.
+        if (el && f.kind !== 'pick' && f.kind !== 'icon' && f.kind !== 'code') el.addEventListener('change', save);
         // The row's icon, or its table's while it has none.
         if (f.kind === 'icon') {
           needs(['spirit/element/search/icon/script.js']).then(function () {
@@ -236,33 +224,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
             });
           }
         }
-        // A BUNDLE FIELD (goal/G41.21; Andy, box v17: "sets it with a bundleSelector in dropdown mode"): the shell's bundle
-        // selector, loaded here (rule/26); only a new pick is saved, as for a pick field.
-        if (f.kind === 'bundle') {
-          needs(['spirit/element/search/bundle/script.js']).then(function () {
-            if (gone || !(ANSWER['spirit/element/search/script.js'] && ANSWER['spirit/element/search/bundle/script.js'] && ANSWER['spirit/element/search/bundle/script.js'].create)) return;
-            // The bundle by its label, as the node has it (Andy: "why would the bundle picker show \"bundle 2\" for it's
-            // selection instead of the fucking label?"); its number only once the node has no such bundle.
-            var says = !row[f.field] ? 'Pick a bundle' : bundleLabel[row[f.field]] !== undefined ? bundleLabel[row[f.field]] : bundleHeld[row[f.field]] === false ? 'bundle ' + row[f.field] : '…';
-            bundles[f.field] = ANSWER['spirit/element/search/bundle/script.js'].create(el, { placeholder: says });
-            if (bundles[f.field] && typeof bundles[f.field].addEventListener === 'function') bundles[f.field].addEventListener('change', save);
-          });
-          if (row[f.field] && bundleHeld[row[f.field]] === undefined) {
-            bundleHeld[row[f.field]] = true;
-            var named = row[f.field];
-            Promise.resolve(spirit.readyPromise).then(function () { return keepAnswer('spirit/bundle/script.js'); }).then(function (s) { return s.get({ id: Number(named) }); }).then(function (got) {
-              if (gone || String(row[f.field]) !== String(named)) return;
-              bundleLabel[named] = String((got && got.label) || named);
-              paint();
-            }, function (e) {
-              // The node's word for it (no-such-bundle); any other refusal says nothing of the bundle.
-              var code = String((e && (e.code || (e.body && e.body.code))) || '');
-              if (gone || !/^no-such-/.test(code) || String(row[f.field]) !== String(named)) return;
-              bundleHeld[named] = false;
-              paint();
-            });
-          }
-        }
       });
       // DELETE ASKS ARE-YOU-SURE (Andy: "and why are the 'Delete' buttons in the detail panels not armingButtons?"): the
       // shell's arming button, loaded here (rule/26); the first press arms, the second deletes.
@@ -274,7 +235,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       });
     }
     // THE WHOLE ROW, as the verb takes it (Andy, Q2: "yes, send the whole row for update"): every field as the editor shows
-    // it, a pick or a bundle not picked again as the row holds it; a secret only when typed, so an untyped key is kept.
+    // it, a pick not picked again as the row holds it; a secret only when typed, so an untyped key is kept.
     function changes() {
       var out = { op: 'set', id: o.id };
       fields.forEach(function (f) {
@@ -283,7 +244,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         if (f.kind === 'bool') v = !!(el && el.checked);
         else if (f.kind === 'code') v = editors[f.field] ? editors[f.field].value() : row[f.field];
         else if (f.kind === 'pick') v = picks[f.field] && picks[f.field].value ? picks[f.field].value : row[f.field];
-        else if (f.kind === 'bundle') v = bundles[f.field] && bundles[f.field].value !== '' && bundles[f.field].value != null ? String(bundles[f.field].value) : row[f.field];
         else if (f.kind === 'icon') v = icons[f.field] && icons[f.field].value ? String(icons[f.field].value) : row[f.field];
         // A list goes as JSON, one string (goal/G48.4, Q6, Andy: lists are "spirit.type.string.json").
         else if (f.kind === 'list') v = JSON.stringify(String((el && el.value) || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean));
@@ -291,10 +251,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         if (f.kind === 'output') return;
         if (f.kind === 'secret' && !v) return;
         if (f.kind === 'url' && !v) return;
-        // A pick or a bundle never picked holds no key, so it is not sent (Andy: "when i pick a persona, provider, or a
+        // A pick never picked holds no key, so it is not sent (Andy: "when i pick a persona, provider, or a
         // bundle, the UI responds to ALL three of those picker changes with exactly these words: \"Not saved: agent.job:
         // provider must be a peer's public key\"").
-        if ((f.kind === 'pick' || f.kind === 'bundle') && (v === '' || v == null)) return;
+        if (f.kind === 'pick' && (v === '' || v == null)) return;
         if (v !== undefined && v !== null) out[f.field] = v;
       });
       return out;
@@ -365,7 +325,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     });
     }
     if (adding) { row = {}; paint(); } else attach();
-    return { destroy: function () { gone = true; unwatch(); dropIcons(); Object.keys(picks).forEach(function (k) { picks[k].destroy(); }); Object.keys(bundles).forEach(function (k) { if (bundles[k] && typeof bundles[k].destroy === 'function') bundles[k].destroy(); }); container.innerHTML = ''; } };
+    return { destroy: function () { gone = true; unwatch(); dropIcons(); Object.keys(picks).forEach(function (k) { picks[k].destroy(); }); container.innerHTML = ''; } };
   }
 
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).

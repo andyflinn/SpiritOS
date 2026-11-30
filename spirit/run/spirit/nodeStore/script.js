@@ -350,28 +350,28 @@ function open(rootDir, opts) {
       PRIMARY KEY (peer_id, path)
     );
   `);
-  // THE BUNDLES (goal/G41.14; Andy, box: "The node keeps TWO bundle tables, in node.db"). bundle: "a hidden numeric
-  // key, and a label", "a dictionary". branch: "a hidden numeric key", "an indexed numeric reference, bundle", "a
-  // mandatory family field" and "an optional verb field", '' meaning all of the family. Deleting a bundle deletes its
-  // branches (apiAuth.js does both in one transaction). The tables of goal/G41.13 are not read: "any bundle lost during
-  // these changes are LOST. OOS."
+  // THE BUNDLES, WITH NO NUMBER (goal/G49.39, box v12: "a branch is referenced by its spirit path only, never by a number";
+  // "a bundle is known by owner and label (label unique per owner)"; "an entry is known by bundle and one path"). bundle: its
+  // owner ("node", or the app server's path that made it, goal/G41.25) and its label. entry: the bundle's owner and label, and
+  // one path, a branch's (spirit.fs, the whole branch) or a branch's and one verb (spirit.fs.read). Deleting a bundle deletes
+  // its entries, in one transaction.
+  // BUILT FROM SCRATCH (box v12: "both tables rebuilt from scratch"; Andy, its remark: "any data in branch and bundle table is
+  // considered 100% expendable ... so nothing is lost building those tables from scratch"): the numbered tables of goal/G41.14,
+  // a bundle table holding an id and the branch table, are dropped once, when found; nothing of them is read.
+  if (db.prepare("SELECT 1 FROM pragma_table_info('bundle') WHERE name = 'id'").get()) db.exec('DROP TABLE bundle; DROP TABLE IF EXISTS branch;');
   db.exec(`
     CREATE TABLE IF NOT EXISTS bundle (
-      id    INTEGER PRIMARY KEY,
+      owner TEXT NOT NULL,
       label TEXT NOT NULL,
-      owner TEXT NOT NULL DEFAULT 'node'
+      PRIMARY KEY (owner, label)
     );
-    CREATE TABLE IF NOT EXISTS branch (
-      id     INTEGER PRIMARY KEY,
-      bundle INTEGER NOT NULL,
-      family TEXT NOT NULL,
-      verb   TEXT NOT NULL DEFAULT ''
+    CREATE TABLE IF NOT EXISTS entry (
+      owner TEXT NOT NULL,
+      label TEXT NOT NULL,
+      path  TEXT NOT NULL,
+      PRIMARY KEY (owner, label, path)
     );
-    CREATE INDEX IF NOT EXISTS branch_bundle ON branch (bundle);
   `);
-  // A BUNDLE'S OWNER (goal/G41.25; Andy, box: "the bundle table gains 1 field: \"owner\", which can contains either
-  // \"node\" (default), or the name of an appServer"): in the table as it is made; no node.db from before is mended
-  // (goal/G41.30; Andy: "let's get rid of those \"rescue operations\"").
 
   const q = {
     get: db.prepare('SELECT * FROM seen WHERE publicKey = ?'),
@@ -410,19 +410,16 @@ function open(rootDir, opts) {
     aGranted: db.prepare('SELECT 1 FROM grants WHERE peer_id = ? LIMIT 1'),
     aGrantPut: db.prepare('INSERT INTO grants (peer_id, path) VALUES (?, ?)'),
     aGrantDel: db.prepare('DELETE FROM grants WHERE peer_id = ? AND path = ?'),
-    // goal/G41.14: the bundles, by id; all of them in label order. Their branches, by id or by bundle.
-    bundleGet: db.prepare('SELECT id, label, owner FROM bundle WHERE id = ?'),
-    bundleAll: db.prepare('SELECT id, label, owner FROM bundle ORDER BY label, id'),
-    bundlePut: db.prepare('INSERT INTO bundle (label, owner) VALUES (?, ?)'),
-    bundleSet: db.prepare('UPDATE bundle SET label = ? WHERE id = ?'),
-    bundleDel: db.prepare('DELETE FROM bundle WHERE id = ?'),
-    branchGet: db.prepare('SELECT id, bundle, family, verb FROM branch WHERE id = ?'),
-    branchAll: db.prepare('SELECT id, bundle, family, verb FROM branch ORDER BY bundle, family, verb, id'),
-    branchSame: db.prepare('SELECT id FROM branch WHERE bundle = ? AND family = ? AND verb = ? AND id != ?'),
-    branchPut: db.prepare('INSERT INTO branch (bundle, family, verb) VALUES (?, ?, ?)'),
-    branchSet: db.prepare('UPDATE branch SET family = ?, verb = ? WHERE id = ?'),
-    branchDel: db.prepare('DELETE FROM branch WHERE id = ?'),
-    branchDelOf: db.prepare('DELETE FROM branch WHERE bundle = ?'),
+    // goal/G49.39: the bundles by owner and label, in label order; their entries by bundle and path.
+    bundleGet: db.prepare('SELECT owner, label FROM bundle WHERE owner = ? AND label = ?'),
+    bundleAll: db.prepare('SELECT owner, label FROM bundle ORDER BY label, owner'),
+    bundlePut: db.prepare('INSERT INTO bundle (owner, label) VALUES (?, ?)'),
+    bundleDel: db.prepare('DELETE FROM bundle WHERE owner = ? AND label = ?'),
+    entryGet: db.prepare('SELECT owner, label, path FROM entry WHERE owner = ? AND label = ? AND path = ?'),
+    entryAll: db.prepare('SELECT owner, label, path FROM entry ORDER BY owner, label, path'),
+    entryPut: db.prepare('INSERT INTO entry (owner, label, path) VALUES (?, ?, ?)'),
+    entryDel: db.prepare('DELETE FROM entry WHERE owner = ? AND label = ? AND path = ?'),
+    entryDelOf: db.prepare('DELETE FROM entry WHERE owner = ? AND label = ?'),
     // GREEDY, IN ONE STATEMENT. A field is written when the caller has one
     // and left alone when it does not — the callers do not all know the
     // same things, and a search that taught a label must not have it
@@ -903,28 +900,25 @@ function open(rootDir, opts) {
       revoke: function (key, p) { return q.aGrantDel.run(String(key), String(p)).changes > 0; },
     },
 
-    // goal/G41.14's two tables, for apiAuth.js alone: the bundles and their branches, each keyed by a number.
+    // goal/G49.39's two tables, for spirit/grant/auth/script.js alone: the bundles by owner and label, their entries by
+    // bundle and path. No number anywhere (box v12).
     bundles: {
-      get: function (id) { const r = q.bundleGet.get(Number(id)); return r ? { id: Number(r.id), label: r.label, owner: r.owner } : null; },
-      all: function () { return q.bundleAll.all().map(function (r) { return { id: Number(r.id), label: r.label, owner: r.owner }; }); },
+      get: function (owner, label) { const r = q.bundleGet.get(String(owner), String(label)); return r ? { owner: r.owner, label: r.label } : null; },
+      all: function () { return q.bundleAll.all().map(function (r) { return { owner: r.owner, label: r.label }; }); },
       // The owner is set here once; nothing sets it after (goal/G41.25: "the owner field can never be changed").
-      add: function (label, owner) { return Number(q.bundlePut.run(String(label), String(owner || 'node')).lastInsertRowid); },
-      set: function (id, label) { return q.bundleSet.run(String(label), Number(id)).changes > 0; },
-      // A bundle goes with every branch that names it, in one transaction.
-      del: function (id) {
+      add: function (owner, label) { q.bundlePut.run(String(owner), String(label)); return { owner: String(owner), label: String(label) }; },
+      // A bundle goes with every entry that names it, in one transaction.
+      del: function (owner, label) {
         db.exec('BEGIN');
-        try { q.branchDelOf.run(Number(id)); const gone = q.bundleDel.run(Number(id)).changes > 0; db.exec('COMMIT'); return gone; }
+        try { q.entryDelOf.run(String(owner), String(label)); const gone = q.bundleDel.run(String(owner), String(label)).changes > 0; db.exec('COMMIT'); return gone; }
         catch (e) { db.exec('ROLLBACK'); throw e; }
       },
     },
-    branches: {
-      get: function (id) { const r = q.branchGet.get(Number(id)); return r ? { id: Number(r.id), bundle: Number(r.bundle), family: r.family, verb: r.verb } : null; },
-      all: function () { return q.branchAll.all().map(function (r) { return { id: Number(r.id), bundle: Number(r.bundle), family: r.family, verb: r.verb }; }); },
-      // Another branch of the same bundle naming the same family and verb (id: the branch itself, left out).
-      same: function (bundle, family, verb, id) { return !!q.branchSame.get(Number(bundle), String(family), String(verb), Number(id || 0)); },
-      add: function (bundle, family, verb) { return Number(q.branchPut.run(Number(bundle), String(family), String(verb)).lastInsertRowid); },
-      set: function (id, family, verb) { return q.branchSet.run(String(family), String(verb), Number(id)).changes > 0; },
-      del: function (id) { return q.branchDel.run(Number(id)).changes > 0; },
+    entries: {
+      get: function (owner, label, p) { const r = q.entryGet.get(String(owner), String(label), String(p)); return r ? { owner: r.owner, label: r.label, path: r.path } : null; },
+      all: function () { return q.entryAll.all().map(function (r) { return { owner: r.owner, label: r.label, path: r.path }; }); },
+      add: function (owner, label, p) { q.entryPut.run(String(owner), String(label), String(p)); return { owner: String(owner), label: String(label), path: String(p) }; },
+      del: function (owner, label, p) { return q.entryDel.run(String(owner), String(label), String(p)).changes > 0; },
     },
 
     transaction: function (fn) {

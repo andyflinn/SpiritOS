@@ -38,7 +38,6 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 //       code                            a CodeMirror editor (spirit/element/codeMirror.js)
 //       pick                            a row of another table, from a dropdown search of it (pick: that table)
 //       output                          a row of another table (pick: that table), shown by its icon and label, never sent
-//       bundle                          a bundle of the node, from the shell's bundle selector in dropdown mode
 //
 // EVERY ELEMENT LISTENS BY ITSELF, THROUGH THE ONE FRAMEWORK (Andy, on G41.4: "make sure that all element LISTEN to what
 // needs listening to, by themselves, automatically. This should also be a general implementation. if those table

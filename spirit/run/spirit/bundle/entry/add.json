@@ -1,0 +1,8 @@
+{
+  "description": "One path into a node-owned bundle, a branch's (all of it) or a branch's and one verb: {owner, label, path}. The path must be served by this node (no-such-branch, no-such-verb); one a wider entry of the bundle covers is refused (already-in-bundle), and a wider one takes out the narrower ones it covers; no-such-bundle, or not-node-owned for an app server's.",
+  "request": {
+    "owner": "spirit/type/string/word/script.js",
+    "label": "spirit/type/string/label/script.js",
+    "path": "spirit/type/string/word/script.js"
+  }
+}

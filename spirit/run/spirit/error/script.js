@@ -709,12 +709,13 @@ define('owner-only', { status: 403, texts: ['the owner\'s alone'] });
 define('client-mode', { status: 409, texts: ['this server is in client mode: it serves its own node alone'] });
 define('unknown-path', { status: 404, texts: ['no server serves that path, and no grant names it'] });
 define('not-a-path', { status: 400, texts: ['not an app or app.verb path'] });
-// goal/G41.14: spirit.bundle's and spirit.branch's (once auth.bundle's and auth.branch's). A bundle or branch id its table does not hold; a branch's family the
-// node's api tree does not serve (a verb the family does not serve is no-such-verb); a family and verb the bundle holds.
+// goal/G41.14, G49.39: spirit.bundle's and spirit.bundle.entry's. A bundle its table does not hold (by owner and label); a path no
+// branch of the node's api tree holds (a verb its branch does not serve is no-such-verb); a path the bundle holds, itself or by a
+// wider entry; a path the bundle does not hold. No number names any of them (box v12).
 define('no-such-bundle', { status: 404, texts: ['no such bundle'] });
-define('no-such-branch', { status: 404, texts: ['no such branch'] });
-define('no-such-family', { status: 404, texts: ['no such family on this node'] });
-define('already-in-bundle', { status: 409, texts: ['that family and verb are in the bundle already'] });
+define('no-such-branch', { status: 404, texts: ['no branch of this node serves that path'] });
+define('already-in-bundle', { status: 409, texts: ['the bundle holds that path already'] });
+define('not-in-bundle', { status: 404, texts: ['the bundle does not hold that path'] });
 define('store-unavailable', { status: 503, texts: ['the grants cannot be read'], fault: 'node' });
 define('no-governor', { status: 404, texts: ['no Governor'] });
 define('no-such-request', { status: 404, texts: ['no such request'] });

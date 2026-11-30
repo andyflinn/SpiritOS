@@ -1,6 +1,7 @@
 {
-  "description": "A node-owned bundle and every branch row that names it, in one step: {id}; no-such-bundle, or not-node-owned for an app server's.",
+  "description": "A node-owned bundle and every entry of it, in one step: {owner, label}; no-such-bundle, or not-node-owned for an app server's.",
   "request": {
-    "id": "spirit/type/number/integer/script.js"
+    "owner": "spirit/type/string/word/script.js",
+    "label": "spirit/type/string/label/script.js"
   }
 }

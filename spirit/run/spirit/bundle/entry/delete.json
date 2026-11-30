@@ -1,0 +1,8 @@
+{
+  "description": "That entry alone: {owner, label, path}; not-in-bundle when the bundle does not hold the path, no-such-bundle, or not-node-owned when its bundle is an app server's.",
+  "request": {
+    "owner": "spirit/type/string/word/script.js",
+    "label": "spirit/type/string/label/script.js",
+    "path": "spirit/type/string/word/script.js"
+  }
+}

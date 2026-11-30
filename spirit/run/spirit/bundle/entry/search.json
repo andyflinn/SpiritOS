@@ -1,0 +1,9 @@
+{
+  "description": "What the bundles hold, one row per bundle and path: {items, more}, ranked by the words (text) and narrowed by each filter given, a bundle's owner and label, and a path (that path and the paths below it).",
+  "request": {
+    "text": "spirit/type/string/descriptionSelect/script.js?",
+    "owner": "spirit/type/string/word/script.js?",
+    "label": "spirit/type/string/label/script.js?",
+    "path": "spirit/type/string/word/script.js?"
+  }
+}
