@@ -6,10 +6,10 @@
 // then), and the node it starts (spirit/server/node/script.js until goal/G49.25, its test spirit/server/node/test/script.js then):
 // box v16, "spirit/server/script.js is THE server, for node and relay alike"; one test file per module.
 
+const S = require('../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
@@ -166,8 +166,9 @@ test.run('the server mounts no branch by a name written in it but spirit and spi
   return (/\.mount\(/.test(c) && named.every(function (n) { return n === 'spirit' || n === 'spirit.fs'; })) || false;
 }, test.limit.quick);
 // A scratch node whose tree holds trunk branches nobody names: spirit/zzLoaded, new shape (script.js and client/script.js, the
-// mark of spirit.isBranchPath), spirit/zzOld, old shape (api.js and data.js, spirit/fs/filter/api/script.js's), and
-// spirit/relay with the new mark. Its api tree, asked as a page asks it, holds the first two beside spirit.fs, and not spirit.relay:
+// mark of spirit.isBranchPath), spirit/zzOld, a folder of the old shape (api.js and data.js, no script.js), and
+// spirit/relay with the new mark. Its api tree, asked as a page asks it, holds spirit.zzLoaded beside spirit.fs, and neither zzOld
+// (goal/G49.38: the old shape is no branch) nor spirit.relay:
 // "the fs watcher, when !spirit.IS_RELAY, will never mark spirit.relay as a branch, and spirit.relay will not be exposed as such:
 // a node does not serve it". And "spirit/<branch>/server/ is never served, as spirit/server/ and each app's server/ are not."
 function clientOf(name) {
@@ -197,14 +198,12 @@ function plantBranches(run) {
     "  D.handOut(OUT, D.makeFamily('spirit.zzOld'));\n}());\n");
 }
 const PLANTED = { node: null, tree: null };
-// An old-shape branch is named in the tree as the node names net, owner and peer today: by its folder alone, or by its path.
-function oldIn(t) { const b = t && (t['spirit.zzOld'] || t.zzOld); return b && typeof b === 'object' && b.ok !== false ? b : null; }
 function askNode(call, args) {
   return fetch(PLANTED.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) })
     .then(function (r) { return r.json().then(function (b) { return b; }, function () { return null; }); }, function () { return null; });
 }
 function statusOf(rel) { return fetch(PLANTED.node.base + '/' + rel).then(function (r) { return r.status; }, function () { return 0; }); }
-test.run('a scratch node comes up on a tree with planted trunk branches: spirit/zzLoaded, spirit/zzOld and a marked spirit/relay', 0.4, async function () {
+test.run('a scratch node comes up on a tree with planted trunk branches: spirit/zzLoaded, a folder of the old shape spirit/zzOld, and a marked spirit/relay', 0.4, async function () {
   PLANTED.node = await H.scratchNode({ own: true, before: plantBranches });
   L.kids.push({ kill: function () { try { PLANTED.node.release(); } catch (e) { /* the lab frees it */ } } });
   if (!PLANTED.node || !PLANTED.node.up) return false;
@@ -212,7 +211,7 @@ test.run('a scratch node comes up on a tree with planted trunk branches: spirit/
   while (Date.now() < end) {
     const t = await askNode('api', {});
     PLANTED.tree = t;
-    if (t && t['spirit.fs'] && t['spirit.zzLoaded'] && oldIn(t)) break;
+    if (t && t['spirit.fs'] && t['spirit.zzLoaded']) break;
     await new Promise(function (r) { setTimeout(r, 500); });
   }
   return !!(PLANTED.tree && PLANTED.tree['spirit.fs']) || false;
@@ -221,8 +220,12 @@ test.run('its api tree holds spirit.zzLoaded, the new-shape branch no script nam
   const t = PLANTED.tree || {};
   return (!!t['spirit.zzLoaded'] && t['spirit.zzLoaded'].ok !== false) || false;
 }, test.limit.quick);
-test.run('its api tree holds spirit.zzOld, the old-shape branch no script names', 0.4, function () {
-  return !!oldIn(PLANTED.tree) || false;
+// NO OLD BRANCH SHAPE (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support", "I'm talking about removing
+// ALL legacy app AND branch support"): a folder holding api.js and data.js and no script.js is no branch; the node mounts nothing
+// for it, under its word or its path.
+test.run('its api tree holds no zzOld: a folder of the old branch shape, api.js and data.js and no script.js, is no branch', 0.4, function () {
+  const t = PLANTED.tree;
+  return (!!t && !!t['spirit.fs'] && !('spirit.zzOld' in t) && !('zzOld' in t)) || false;
 }, test.limit.quick);
 test.run('its api tree holds no spirit.relay: a node does not serve the relay branch', 0.4, function () {
   const t = PLANTED.tree;
