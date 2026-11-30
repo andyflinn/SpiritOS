@@ -1,4 +1,5 @@
 'use strict';
+require('../../../script.js');
 
 // spirit/run/spirit/app/adapter/test/script.js
 // The tests of spirit/app/adapter/script.js, the node's client of its app servers, and of no other module (spec: ./script.md).
@@ -124,10 +125,11 @@ test.run('the owner\'s big answer, larger than one answer may be, comes back who
 // spirit/app/<name>/<name>.js with the request, instead of routing it to a server, like a cgi-script, and that process
 // lives only as long as the request." Icons is the first one-shot app; its verbs are its own api.js's.
 // The box, 3: a one-shot row, the script spirit/app/<name>/<name>.js started per call; 8: the api tree asks it too.
-test.run('icons\'s api.js names its verbs', 0.2, function () {
+// Icons is a cgi app since goal/G49.35: its interface is its script.js (api.js before).
+test.run('icons\'s interface, its script.js, names its verbs', 0.2, function () {
   if (noNode()) return false;
   let verbs = [];
-  try { verbs = Object.keys(require(path.join(W.s.run, 'spirit', 'app', 'icons', 'api.js')).verbs || {}); } catch (e) { verbs = []; }
+  try { verbs = Object.keys(require(path.join(W.s.run, 'spirit', 'app', 'icons', 'script.js')).verbs || {}); } catch (e) { verbs = []; }
   return verbs.length >= 1 || false;
 }, test.limit.quick);
 test.run('the process list finds the permanent zzbig.js running, once', 0.2, async function () {
@@ -135,7 +137,7 @@ test.run('the process list finds the permanent zzbig.js running, once', 0.2, asy
   await H.sleep(1500);
   return runsOf(W.s.root, NAME).length === 1 || false;
 }, test.limit.slow, { why: 'it waits 1.5 s, then lists the processes' });
-test.run('icons is switched on and no permanent process runs icons.js', 0.2, function () {
+test.run('icons is switched on and no permanent process runs its cgi script', 0.2, function () {
   if (noNode()) return false;
   return runsOf(W.s.root, 'icons').length === 0 || false;
 }, test.limit.quick);
@@ -163,16 +165,16 @@ test.run('of six trees asked at once, each holds the icons branch', 0.2, async f
   W.watched = await watch.stop();
   return many.every(function (r) { return r.status === 200 && !!(r.body && r.body['spirit.app.icons']); }) || false;
 }, test.limit.slow, { why: 'it asks the node six trees at once' });
-test.run('runs of icons.js were seen while the trees were answered', 0.2, function () {
+test.run('runs of icons\' cgi script were seen while the trees were answered', 0.2, function () {
   if (!W.watched) return false;
   const { seen, pids } = W.watched;
   return (seen >= 1 || pids >= 2) || false;
 }, test.limit.quick);
-test.run('there are never two runs of icons.js at once', 0.2, function () {
+test.run('there are never two runs of icons\' cgi script at once', 0.2, function () {
   if (!W.watched) return false;
   return W.watched.most <= 1 || false;
 }, test.limit.quick);
-test.run('no run of icons.js is left running after the six trees', 0.2, async function () {
+test.run('no run of icons\' cgi script is left running after the six trees', 0.2, async function () {
   if (noNode()) return false;
   return (await H.until(function () { return Promise.resolve(runsOf(W.s.root, 'icons').length === 0); }, 3000)) || false;
 }, test.limit.slow, { why: 'it waits for the icons runs to end' });
