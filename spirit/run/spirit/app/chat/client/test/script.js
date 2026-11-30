@@ -3,19 +3,19 @@ require('../../../../script.js');
 
 // spirit/run/spirit/app/chat/client/test/script.js
 // The tests of spirit/app/chat/client/script.js, and of no other module (spec: ./data.md; goal/G43.31). The box: "The branch name
-// is the folder's: chat (Q1, Andy: "The BRANCH name (FUCK THE TERM "Family"!!!!!!!!!!!!) is motherfucking <name> in
+// is the folder's: chat (Q1, Andy: "The BRANCH name (FUCK THE TERM "Branch"!!!!!!!!!!!!) is motherfucking <name> in
 // spirit/app/<name>...."). chatClerver goes everywhere: the cache is spirit.data.chat". Written from reading data.js (now client/script.js, goal/G49.33). The
 // translator runs as it does: in a window of its own beside the real store, spirit.client (spirit/client/script.js), which it writes into;
 // the server's lines are handed in as the node's stream hands them, jobs of module spirit.app.chat.
 // One test.run per test (goal/G47.2).
 
+const S = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
@@ -23,7 +23,7 @@ const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 // A peer's public key, base64 with a + and a / in it, as a node's key is.
 const PEER = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
 const OTHER = 'Zz+y/XwV9876543210zyxwvutsrqponmlkjihgfedcb=';
-// This page's home node: the jobs its stream hands come from it, and the store keeps them as its own.
+// The node whose stream hands the jobs (no level per node in the store since goal/G49.39).
 const HOME = 'Hh+o/MeN0de0123456789abcdefghijklmnopqrstu=';
 
 function world() {
@@ -35,11 +35,9 @@ function world() {
   // answer, at once, to the client that asks for it.
   const D = PAGE_LOAD.runAsPage(SPIRIT_DATA, win);
   PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': D });
-  // The page's one data set, its node known, as spirit.startPage leaves it before any app runs.
-  D.homeNode(HOME);
   PAGE_LOAD.runAsPage(FILE, win);
   let n = 0;
-  // The family is the app's id (goal/G49.19); its reads at its client's path, spirit.app.chat.client, where the page's loader puts a new
+  // The branch is the app's id (goal/G49.19); its reads at its client's path, spirit.app.chat.client, where the page's loader puts a new
   // app's client/script.js (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client"; goal/G49.33: data.js --> client/script.js).
   return { win: win, D: D, C: (((win.spirit || {}).app || {}).chat || {}).client,
     // A line the server published, as the stream hands it: a job of module spirit.app.chat whose app holds the line.
@@ -58,7 +56,7 @@ test.run('it makes the spirit.app.chat branch in the store, its reads at its cli
 }, test.limit.quick);
 test.run('it makes no chatClerver branch in the store', 0.2, function () {
   if (!X.w) return false;
-  // Nothing at the old name's path (goal/G49.23: the store hands out no family by name, so the page's spirit.app is where one would stand).
+  // Nothing at the old name's path (goal/G49.23: the store hands out no branch by name, so the page's spirit.app is where one would stand).
   return !(X.w.D && X.w.D.chatClerver) && !((X.w.win.spirit || {}).app || {}).chatClerver ? true : false;
 }, test.limit.quick);
 
