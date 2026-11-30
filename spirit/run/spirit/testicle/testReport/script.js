@@ -102,6 +102,9 @@ const test = {
   // The completion line, the one the readers parse, and the exit code saying the same.
   reportSuccessFailureCount: function () {
     console.log('\n');
+    // A SUITE THAT JUDGED NOTHING IS RED (Andy's rule: nothing to judge is a red; wsl's find on goal/G49.37: joinSteps' test threw
+    // at load once join.json was gone, ran no test, and ended "Test completed." with exit 0): it says so, and counts as one failure.
+    if (this.successCount === 0 && this.failureCount === 0) { this.failureCount = 1; titleLine('nothing was judged ' + ICON.ERROR); }
     let result = 'Test completed.  ';
     if (this.successCount > 0) result += ICON.SUCCESS + ':' + this.successCount;
     if (this.successCount > 0 && this.failureCount > 0) result += '  ';
@@ -324,6 +327,14 @@ function thrown() {
 }
 process.on('uncaughtException', thrown);
 process.on('unhandledRejection', thrown);
+// A SUITE THAT NEVER RAN A TEST ENDS RED (Andy's rule: nothing to judge is a red; wsl's find on goal/G49.37): a test file that asked
+// for no test.run, its checks lost to a throw it caught itself, never starts the run, so its process would end with nothing said
+// and exit 0. At its natural end it says the suite judged nothing, counted as one failure.
+process.on('beforeExit', function () {
+  if (started) return;
+  started = true;
+  test.reportSuccessFailureCount();
+});
 // ASKED TO STOP, IT CLEANS UP AND ENDS BY ITSELF (goal/G48.4; Andy: "WHY THE FUCK ARE TEST RUNS STILL LITTERING SHIT ALL OVER
 // THE PLACE!!!???", then "step 1 for now. and we continue."): its test.after cleanups run, then it ends, so what it started
 // goes with it and nothing is left for the kill that follows. Asked by a stop message on its channel ({ stop: true }, the
