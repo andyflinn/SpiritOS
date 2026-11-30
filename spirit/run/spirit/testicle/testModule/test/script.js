@@ -122,9 +122,9 @@ test.run('no general test is handed a branch folder, on the whole list', 0.2, fu
   const folders = all().filter(function (e) { return e.file && dirs.indexOf(e.file) !== -1; });
   return (dirs.length >= 20 && !folders.length) || false;
 }, test.limit.quick);
-test.run('on the blast radius of spirit/app/desk/desk.js, the node runner judges desk.js itself', 0.2, function () {
-  const desk = testsFor('spirit/app/desk/desk.js').filter(function (e) { return e.test === 'spirit/testicle/run/node/script.js'; }).map(function (e) { return e.file; });
-  return desk.join() === 'spirit/app/desk/desk.js' || false;
+test.run('on the blast radius of spirit/app/desk/server/script.js, the node runner judges desk.js itself', 0.2, function () {
+  const desk = testsFor('spirit/app/desk/server/script.js').filter(function (e) { return e.test === 'spirit/testicle/run/node/script.js'; }).map(function (e) { return e.file; });
+  return desk.join() === 'spirit/app/desk/server/script.js' || false;
 }, test.limit.quick);
 // A -CHILD- TEST BESIDE A FOLDER HOLDING SCRIPT.JS (goal/G49.5, box v5: "the test system's rule widens by one case, so they
 // still count: a -child- test is a general test beside ./<name>.js, or beside a folder ./<name>/ holding script.js; it judges

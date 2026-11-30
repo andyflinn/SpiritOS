@@ -33,6 +33,9 @@ function serversFor(given) {
     const base = path.posix.basename(dir);
     let own = [];
     try { own = fs.readdirSync(path.join(RUN, dir)); } catch (e) { return false; }
+    // A NEW-FORMAT APP SAYS IT BY ITS FOLDERS (goal/G49.29, box v15: "what kind of app it is, its folders say"; goal/G49.34, desk
+    // moved): its manifest.json beside a server/script.js is an app whose server the node runs (spirit.appParts).
+    if (own.indexOf('manifest.json') !== -1) return fs.existsSync(path.join(RUN, ...SPIRIT.appParts(dir).server.split('/')));
     const manifest = own.filter(function (n) { return n === base + '.json'; })[0];
     const server = own.filter(function (n) { return n === base + '.js'; })[0];
     try { const m = JSON.parse(fs.readFileSync(path.join(RUN, dir, manifest), 'utf8')); return !!(m && m.node && m.node.mount === true) && !!server; } catch (e) { return false; }

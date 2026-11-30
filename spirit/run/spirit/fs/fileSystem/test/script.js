@@ -40,7 +40,7 @@ const CLOSED_READ = [
   ['spirit/app/desk/spirit/state/identity.json', 'an app server\'s private key, at depth'],
   ['spirit/server/script.js', 'a server script'],
   ['spirit/DEBUG/garbageArguments/script.js', 'the DEBUG folder'],
-  ['spirit/app/desk/element/desk/desk.js.sidecar.json', 'a sidecar\'s own path'],
+  ['spirit/app/desk/element/desk/script.js.sidecar.json', 'a sidecar\'s own path'],
 ];
 function cases(p) {
   const up = p.toUpperCase();
@@ -61,7 +61,8 @@ test.run('fileServable refuses every file under an app\'s server/ folder: its se
   return APP_SERVER_FILES.every(function (p) { return ask('fileServable', p) === false && cases(p).every(function (c) { return ask('fileServable', c) === false; }); }) || false;
 }, test.limit.quick);
 test.run('fileServable still serves an app\'s own <name>.js, the loader, and spirit/server/script.js stays refused', 0.4, function () {
-  return (ask('fileServable', 'spirit/app/desk/desk.js') === true && ask('fileServable', 'spirit/server/script.js') === false) || false;
+  // An old-shape app's loader, the Icons app's (goal/G49.34: desk's moved to server/script.js, under server/, which no page is served).
+  return (ask('fileServable', 'spirit/app/icons/icons.js') === true && ask('fileServable', 'spirit/server/script.js') === false) || false;
 }, test.limit.quick);
 
 // fileServable: what it refuses, it refuses in every case.
@@ -78,7 +79,7 @@ test.run('fileServable refuses Spirit/Server/Script.js, a server script in anoth
 test.run('fileServable refuses spirit/DEBUG/garbageArguments/script.js, in the DEBUG folder, as written', 0.8, function () { return (ask('fileServable', 'spirit/DEBUG/garbageArguments/script.js') === false) ? true : false; }, test.limit.quick);
 test.run('fileServable refuses SPIRIT/DEBUG/GARBAGEARGUMENTS.JS, in the DEBUG folder in another letter case', 0.8, function () { return (ask('fileServable', 'SPIRIT/DEBUG/GARBAGEARGUMENTS.JS') === false) ? true : false; }, test.limit.quick);
 test.run('fileServable refuses Spirit/DEBUG/GarbageArguments.js, in the DEBUG folder in another letter case', 0.8, function () { return (ask('fileServable', 'Spirit/DEBUG/GarbageArguments.js') === false) ? true : false; }, test.limit.quick);
-test.run('fileServable refuses spirit/app/desk/element/desk/desk.js.sidecar.json, a sidecar\'s own path, as written', 0.8, function () { return (ask('fileServable', 'spirit/app/desk/element/desk/desk.js.sidecar.json') === false) ? true : false; }, test.limit.quick);
+test.run('fileServable refuses spirit/app/desk/element/desk/script.js.sidecar.json, a sidecar\'s own path, as written', 0.8, function () { return (ask('fileServable', 'spirit/app/desk/element/desk/script.js.sidecar.json') === false) ? true : false; }, test.limit.quick);
 test.run('fileServable refuses SPIRIT/APP/DESK/ELEMENT/DESK/DESK.JS.SIDECAR.JSON, a sidecar\'s own path in another letter case', 0.8, function () { return (ask('fileServable', 'SPIRIT/APP/DESK/ELEMENT/DESK/DESK.JS.SIDECAR.JSON') === false) ? true : false; }, test.limit.quick);
 test.run('fileServable refuses Spirit/App/Desk/Element/Desk/Desk.js.sidecar.json, a sidecar\'s own path in another letter case', 0.8, function () { return (ask('fileServable', 'Spirit/App/Desk/Element/Desk/Desk.js.sidecar.json') === false) ? true : false; }, test.limit.quick);
 
@@ -88,7 +89,7 @@ const CLOSED_WRITE = [
   ['spirit/state/new.json', 'anything under spirit/state'],
   ['spirit/server/script.js', 'a core file'],
   ['spirit/element/icon/script.js', 'a core file under spirit/element'],
-  ['spirit/app/desk/element/desk/desk.js.sidecar.json', 'a sidecar\'s own path'],
+  ['spirit/app/desk/element/desk/script.js.sidecar.json', 'a sidecar\'s own path'],
 ];
 // Each path written out, as it stands and in its other cases, so that each check has a plain title of its own.
 test.run('fileWritable refuses spirit/state/identity.json, the node\'s private key, as written', 0.8, function () { return (ask('fileWritable', 'spirit/state/identity.json') === false) ? true : false; }, test.limit.quick);
@@ -103,7 +104,7 @@ test.run('fileWritable refuses Spirit/Server/Script.js, a core file in another l
 test.run('fileWritable refuses spirit/element/icon/script.js, a core file under spirit/element, as written', 0.8, function () { return (ask('fileWritable', 'spirit/element/icon/script.js') === false) ? true : false; }, test.limit.quick);
 test.run('fileWritable refuses SPIRIT/ELEMENT/ICON.JS, a core file under spirit/element in another letter case', 0.8, function () { return (ask('fileWritable', 'SPIRIT/ELEMENT/ICON.JS') === false) ? true : false; }, test.limit.quick);
 test.run('fileWritable refuses Spirit/Element/Icon.js, a core file under spirit/element in another letter case', 0.8, function () { return (ask('fileWritable', 'Spirit/Element/Icon.js') === false) ? true : false; }, test.limit.quick);
-test.run('fileWritable refuses spirit/app/desk/element/desk/desk.js.sidecar.json, a sidecar\'s own path, as written', 0.8, function () { return (ask('fileWritable', 'spirit/app/desk/element/desk/desk.js.sidecar.json') === false) ? true : false; }, test.limit.quick);
+test.run('fileWritable refuses spirit/app/desk/element/desk/script.js.sidecar.json, a sidecar\'s own path, as written', 0.8, function () { return (ask('fileWritable', 'spirit/app/desk/element/desk/script.js.sidecar.json') === false) ? true : false; }, test.limit.quick);
 test.run('fileWritable refuses SPIRIT/APP/DESK/ELEMENT/DESK/DESK.JS.SIDECAR.JSON, a sidecar\'s own path in another letter case', 0.8, function () { return (ask('fileWritable', 'SPIRIT/APP/DESK/ELEMENT/DESK/DESK.JS.SIDECAR.JSON') === false) ? true : false; }, test.limit.quick);
 test.run('fileWritable refuses Spirit/App/Desk/Element/Desk/Desk.js.sidecar.json, a sidecar\'s own path in another letter case', 0.8, function () { return (ask('fileWritable', 'Spirit/App/Desk/Element/Desk/Desk.js.sidecar.json') === false) ? true : false; }, test.limit.quick);
 

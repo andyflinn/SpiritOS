@@ -696,7 +696,7 @@ const log = [];                  // { run, n, row }, oldest first, bounded by pu
 // AN APP SERVER'S api.js, BY ITS PATH (goal/G49.6; Andy: "ASKING FOR THE API BY FUCKING NAME MUST BE FUCKING FORBIDDEN",
 // "spirit.branchPath() must die."): every server this file runs is an app's, its api.js at spirit/app/<name>/api.js; the name
 // is what the wire carries (a subscriber's, a remote's), and the server is asked by that path.
-// AN APP'S api.js BY ITS ID (goal/G49.19): spirit.app.desk's is spirit/app/desk/api.js, its folder by spirit.slashedPath.
+// AN APP'S api.js BY ITS ID (goal/G49.19): spirit.app.desk's is spirit/app/desk/script.js, its folder by spirit.slashedPath.
 // A NEW APP'S INTERFACE IS ITS script.js (goal/G49.30; box v15 of goal/G49.29: a new app is one whose folder holds a manifest.json).
 function appApiPath(id) {
   const dir = spirit.slashedPath(String(id));
@@ -1236,7 +1236,7 @@ function serve(verbs, opts) {
   // THE NAME FIRST, because this server's own codes wear it (goal/G16.11), and its cache folder is named by it
   // (goal/G41.12); the declaration lands before anything listens so a malformed one stops the start.
   // ITS ID IS ITS FOLDER'S PATH IN DOTS (goal/G49.19; box: "ALL aspects of jobs/processes identify them by the full path of
-  // their branch"): the folder of its script, spirit/app/desk/desk.js's, is spirit.app.desk, by spirit.dottedPath.
+  // their branch"): the folder of its script, spirit/app/desk/server/script.js's, is spirit.app.desk, by spirit.dottedPath.
   // A NEW APP'S SERVER OR CGI SCRIPT STANDS ONE FOLDER DOWN (goal/G49.29, box v15: <appFolder>/server/script.js; goal/G49.31, box v9:
   // <appFolder>/cgi/script.js, the one-shot kind's run/script.js gone): its app is the folder above, the one holding its manifest.json.
   let ownDir = path.dirname(path.resolve(String(argv[1] || '')));

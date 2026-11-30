@@ -1177,7 +1177,7 @@ details.stat-tile > summary {
 .ch-meta { margin-left: 8px; }
 .ch-style-plain .ch-line { gap: 8px; }
 .ch-style-bubbles .ch-meta { margin-left: 0; }
-/* spirit/app/desk/element/desk/desk.js: its tab strip (goal/G47.1, box v109, as above). */
+/* spirit/app/desk/element/desk/script.js: its tab strip (goal/G47.1, box v109, as above). */
 #desk-tabs { gap: 12px; }
 /* spirit/app/agent/element/table/: a table's or a row's title, a field's line and a block under it (goal/G47.1, box v109). */
 .agent-title { gap: 1em; }

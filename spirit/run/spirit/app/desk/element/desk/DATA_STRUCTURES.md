@@ -1,11 +1,11 @@
 # Desk — data structures
 
 Desk keeps nothing in its own folder. Its record is the desk server's
-(`spirit/run/spirit/app/desk/desk.js`), in the node's state and never in
+(`spirit/run/spirit/app/desk/server/script.js`), in the node's state and never in
 git (desk/G1 D5: *"any appServer state is none of git's business"*). The
 page reaches it by the server's verbs, `desk.<verb>`, on the flat apiDoor,
 and hears every change as the server's publish, which the desk family's
-cache manager (`spirit/run/spirit/app/desk/data.js`) keeps in
+cache manager (`spirit/run/spirit/app/desk/client/script.js`) keeps in
 `spirit.required.spirit.data['spirit.app.desk'].data`. Andy, 2026-09-28: *"this IS the official project
 governance. NOW."*
 

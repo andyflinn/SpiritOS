@@ -16,7 +16,7 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 The search rule of a module (goal/G41.28), judged in its code. It runs once per file, the file its argument, as
 `./script-sibling-generalRules.js` does:
 
-    node spirit/test/script-sibling-searchRules.js spirit/app/desk/desk.js
+    node spirit/test/script-sibling-searchRules.js spirit/app/desk/server/script.js
 
 **Its name is its reach** (`./TEST_SYSTEM.md`): a `-sibling-` test beside `spirit.js` judges every module in
 `spirit/run/` and below, a server and a page alike, with its own test or without (goal/G47.1). Given no file, it judges every module

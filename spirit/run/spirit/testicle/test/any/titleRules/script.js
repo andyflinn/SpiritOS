@@ -31,7 +31,7 @@ const test = tools.test;
 // its description, nothing else"), so a title that changes from run to run makes a new test each run.
 //
 //   node spirit/test/script-sibling-titleRules.js spirit/app/desk          every suite under that folder
-//   node spirit/test/script-sibling-titleRules.js spirit/app/desk/desk.js  that production file's own suite
+//   node spirit/test/script-sibling-titleRules.js spirit/app/desk/server/script.js  that production file's own suite
 //   node spirit/test/script-sibling-titleRules.js spirit/client/test/script.js      that suite (a file in a test/ folder)
 //   node spirit/test/script-sibling-titleRules.js                          every suite of the tree
 //

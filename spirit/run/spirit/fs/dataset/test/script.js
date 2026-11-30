@@ -51,7 +51,7 @@ function oldShapeFolder() {
   return walk('spirit');
 }
 const OLD_SHAPE = oldShapeFolder();
-const ASKED = ['spirit/app/desk', 'spirit/app/job', 'spirit/fs', OLD_SHAPE || 'spirit/zznoOldShape', 'spirit/app/desk/desk.js', 'spirit/zzfsflag', 'spirit/server/script.js', 'spirit/state'];
+const ASKED = ['spirit/app/desk', 'spirit/app/icons', 'spirit/app/job', 'spirit/fs', OLD_SHAPE || 'spirit/zznoOldShape', 'spirit/app/desk/server/script.js', 'spirit/zzfsflag', 'spirit/server/script.js', 'spirit/state'];
 function caller() {
   const script = [
     "require('./spirit/script.js');",
@@ -95,11 +95,12 @@ test.run('a child process that requires spirit/fs/dataset/script.js alone holds 
 }, test.limit.slow, { why: 'it waits for a child process to hold the tree' });
 
 // ── the two flags on every row ──
-test.run('spirit/app/desk, holding api.js and data.js, is a row with api true', 0.4, function () {
-  const r = row('spirit/app/desk');
+// An old-shape app (goal/G49.34: desk is new-shape now; the Icons app still holds api.js and data.js).
+test.run('spirit/app/icons, holding api.js and data.js, is a row with api true', 0.4, function () {
+  const r = row('spirit/app/icons');
   return (!!r && r.api === true) || false;
 }, test.limit.quick);
-test.run('spirit/app/desk, holding desk.json and desk.js, is a row with app true', 0.4, function () {
+test.run('spirit/app/desk, holding manifest.json, is a row with app true', 0.4, function () {
   const r = row('spirit/app/desk');
   return (!!r && r.app === true) || false;
 }, test.limit.quick);
@@ -120,8 +121,8 @@ test.run('spirit/app/job, holding job.json and no job.js, is a row with app true
   const r = row('spirit/app/job');
   return (!!r && r.app === true) || false;
 }, test.limit.quick);
-test.run('a file, spirit/app/desk/desk.js, is a row with api false and app false', 0.4, function () {
-  const r = row('spirit/app/desk/desk.js');
+test.run('a file, spirit/app/desk/server/script.js, is a row with api false and app false', 0.4, function () {
+  const r = row('spirit/app/desk/server/script.js');
   return (!!r && r.api === false && r.app === false) || false;
 }, test.limit.quick);
 // "whenever api.js, data.js or a manifest in it comes or goes": a folder planted while the caller follows.
@@ -169,7 +170,7 @@ test.run('a node process\'s dataset holds the node\'s own state folder, spirit/s
 }, test.limit.slow, { why: 'it waits for the child process dataset row' });
 const P = {};
 test.after(function () { try { if (P.chrome && P.chrome.kid) P.chrome.kid.kill(); } catch (e) { /* gone */ } });
-const PAGE_ROWS = "(function () { try { var V = window.spirit.client.viewAt(null, 'spirit.fs'); var b = V.branch('files') || {}; return JSON.stringify({ ready: V.ready('files') === true, count: Object.keys(b).length, desk: !!b['spirit/app/desk/desk.js'], server: !!b['spirit/server/script.js'], state: Object.keys(b).some(function (k) { return k === 'spirit/state' || k.indexOf('spirit/state/') === 0; }) }); } catch (e) { return 'null'; } })()";
+const PAGE_ROWS = "(function () { try { var V = window.spirit.client.viewAt(null, 'spirit.fs'); var b = V.branch('files') || {}; return JSON.stringify({ ready: V.ready('files') === true, count: Object.keys(b).length, desk: !!b['spirit/app/desk/element/script.js'], server: !!b['spirit/server/script.js'], state: Object.keys(b).some(function (k) { return k === 'spirit/state' || k.indexOf('spirit/state/') === 0; }) }); } catch (e) { return 'null'; } })()";
 async function pageRows() { try { return JSON.parse(await P.chrome.evaluate(PAGE_ROWS)); } catch (e) { return null; } }
 test.run('a page on the node holds the whole servable tree in the spirit.fs family of its spirit.client', 0.4, async function () {
   if (!up()) return false;

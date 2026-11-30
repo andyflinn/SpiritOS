@@ -663,7 +663,7 @@ test.run('the branch is bound by requiring its api.js path through the spirit ob
 test.run('a dotted verb is a path into the branch', 0.2, async function () {
   Lo.destroy();
   cd = container();
-  Ld = PS.create(cd, { api: 'spirit/app/desk/api.js', verb: 'items.search', data: branchOf([]), columns: [{ field: 'name' }] });
+  Ld = PS.create(cd, { api: 'spirit/app/desk/script.js', verb: 'items.search', data: branchOf([]), columns: [{ field: 'name' }] });
   cd.type('g');
   await tick();
   await tick();

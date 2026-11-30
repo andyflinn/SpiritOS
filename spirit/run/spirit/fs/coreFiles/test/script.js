@@ -41,7 +41,7 @@ test.run('spirit/run/spirit/shell/tokens.css is core, as part of the frame in sp
 test.run('spirit/run/spirit/shell/shell.css is core, as part of the frame in spirit/', 0.2, function () { return (core.isCore('spirit/run/spirit/shell/shell.css') === true) ? true : false; }, test.limit.quick);
 test.run('spirit/run/spirit/shell/ghost.svg is core, as part of the frame in spirit/', 0.2, function () { return (core.isCore('spirit/run/spirit/shell/ghost.svg') === true) ? true : false; }, test.limit.quick);
 test.run('spirit/run/spirit/app/grants/element/script.js is core, as an intrinsic app\'s code', 0.2, function () { return (core.isCore('spirit/run/spirit/app/grants/element/script.js') === true) ? true : false; }, test.limit.quick);
-test.run('spirit/run/spirit/app/desk/element/desk/desk.js is not core, because its app is not intrinsic', 0.2, function () { return (core.isCore('spirit/run/spirit/app/desk/element/desk/desk.js') === false) ? true : false; }, test.limit.quick);
+test.run('spirit/run/spirit/app/desk/element/desk/script.js is not core, because its app is not intrinsic', 0.2, function () { return (core.isCore('spirit/run/spirit/app/desk/element/desk/script.js') === false) ? true : false; }, test.limit.quick);
 // goal/G43.30: THE CODED LIST WENT WITH shell/ (Andy: "can we delete run://shell/"): coreFiles answers no list and no intrinsic().
 test.run('coreFiles.js holds no coded intrinsic list any more', 0.2, function () { return (!('INTRINSIC' in core) && !('intrinsic' in core)) ? true : false; }, test.limit.quick);
 
@@ -51,8 +51,8 @@ test.run('spirit/run/spirit/shell/boot/test/script.md is core, as a companion of
 test.run('spirit/run/spirit/shell/seal/test/script.js is core, as a companion of the boot', 0.2, function () { return (core.isCore('spirit/run/spirit/shell/seal/test/script.js') === true) ? true : false; }, test.limit.quick);
 test.run('spirit/run/spirit/shell/seal/test/script.md is core, as a companion of the boot', 0.2, function () { return (core.isCore('spirit/run/spirit/shell/seal/test/script.md') === true) ? true : false; }, test.limit.quick);
 test.run('spirit/run/spirit/app/grants/element/test/script.md is core, as a companion of an intrinsic app', 0.2, function () { return (core.isCore('spirit/run/spirit/app/grants/element/test/script.md') === true) ? true : false; }, test.limit.quick);
-test.run('spirit/run/spirit/app/desk/element/desk/test/desk.js is not core, because it is a test named after no core file', 0.2, function () { return (core.isCore('spirit/run/spirit/app/desk/element/desk/test/desk.js') === false) ? true : false; }, test.limit.quick);
-test.run('spirit/run/spirit/app/desk/element/desk/test/desk.md is not core, because it is a test named after no core file', 0.2, function () { return (core.isCore('spirit/run/spirit/app/desk/element/desk/test/desk.md') === false) ? true : false; }, test.limit.quick);
+test.run('spirit/run/spirit/app/desk/element/desk/test/script.js is not core, because it is a test named after no core file', 0.2, function () { return (core.isCore('spirit/run/spirit/app/desk/element/desk/test/script.js') === false) ? true : false; }, test.limit.quick);
+test.run('spirit/run/spirit/app/desk/element/desk/test/script.md is not core, because it is a test named after no core file', 0.2, function () { return (core.isCore('spirit/run/spirit/app/desk/element/desk/test/script.md') === false) ? true : false; }, test.limit.quick);
 
 
 // goal/G43.14: <name>.json says whether an app of spirit/app/ is intrinsic.

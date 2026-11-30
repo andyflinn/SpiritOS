@@ -24,7 +24,7 @@ changes no other suite."* A title is what failed when a test is red, and the key
 key is its description, nothing else"*): a title that changes from run to run is a new test each run.
 
     node spirit/test/script-sibling-titleRules.js spirit/app/desk          every suite under that folder
-    node spirit/test/script-sibling-titleRules.js spirit/app/desk/desk.js  that production file's own suite
+    node spirit/test/script-sibling-titleRules.js spirit/app/desk/server/script.js  that production file's own suite
     node spirit/test/script-sibling-titleRules.js spirit/client/test/script.js      that suite
     node spirit/test/script-sibling-titleRules.js                          every suite of the tree
 

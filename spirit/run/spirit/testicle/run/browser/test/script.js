@@ -85,6 +85,6 @@ test.run('handed several scripts, each module draws them one after the other, an
   return (apart && c[0].name === c[1].name && c[0].path === 'spirit/zzA.js' && c[1].path === 'spirit/zzB.js' && c.every(function (x) { return x.batch === true; })) || false;
 }, test.limit.quick);
 test.run('the servers of a script of an app whose manifest mounts one are turned on with the agent\'s', 0.4, function () {
-  const s = BROWSER.serversFor(['spirit/app/desk/desk.js', 'spirit/fs/script.js']);
+  const s = BROWSER.serversFor(['spirit/app/desk/server/script.js', 'spirit/fs/script.js']);
   return (s[0] === 'spirit.app.agent' && s.indexOf('spirit.app.desk') !== -1 && s.length === 2) || false;
 }, test.limit.quick);

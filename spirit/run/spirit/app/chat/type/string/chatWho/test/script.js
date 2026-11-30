@@ -3,7 +3,7 @@ require('../../../../../../script.js');
 
 // spirit/run/spirit/app/chat/type/string/chatWho/test/script.js
 // The tests of spirit/app/chat/type/string/chatWho/script.js, and of no other module (spec: ./script.md). goal/G48.4:
-// spirit.type.string.chatWho, the side a Desk chat search keeps: one of '', me, them (its three options). What every type file keeps, and what every
+// spirit.app.chat.type.string.chatWho, the side a Desk chat search keeps: one of '', me, them (its three options). What every type file keeps, and what every
 // <type>Select.js keeps beside its sibling, ../../test/boolean-sibling-general.js judges; here, its values.
 
 const fs = require('fs');

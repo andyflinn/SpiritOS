@@ -65,7 +65,7 @@ const SERVERS = { servers: ['spirit.app.agent'] };
 // "a script reaches another only through what spirit.requireScript hands back" reads its code with its strings).
 const OWN_CHECK_DESK = 'a verifier publish taken into spirit.' + ['requ', 'ired'].join('') + '.spirit.data redraws the run';
 const OWN_PROOF = {
-  'spirit/app/desk/element/deskDetails/deskDetails.js': { test: 'spirit/app/desk/element/deskDetails/test/deskDetails.js', check: OWN_CHECK_DESK },
+  'spirit/app/desk/element/deskDetails/script.js': { test: 'spirit/app/desk/element/deskDetails/test/script.js', check: OWN_CHECK_DESK },
   // Join draws only the join news on the spirit job, which a marked row in the jobs or the contacts cannot change (Andy,
   // goal/G43.32: "cw, yes", to "shall join's own test prove that it redraws, as you ruled for deskDetails in Q24?"). The
   // Join app is joinList mounted, so its page takes the same proof.

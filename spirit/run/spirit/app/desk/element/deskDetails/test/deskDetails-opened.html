@@ -26,10 +26,10 @@ var api = {
   escapeHtml: function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); },
   setScreenTitle: function () {}, closeDialog: function () {}, onPublished: function () { return function () {}; }, armUntilElsewhere: function () {},
   // The page's way to the node takes the branch by its api.js path, then the verb (goal/G49.6: no branch by its name), so
-  // a desk read is ('spirit/app/desk/api.js', 'item.get', args); each call is kept by its verb on the desk branch.
+  // a desk read is ('spirit/app/desk/script.js', 'item.get', args); each call is kept by its verb on the desk branch.
   verb: function (branch, n, a) {
-    window.asked.push({ name: branch === 'spirit/app/desk/api.js' ? n : branch + ' ' + n, args: a });
-    if (branch !== 'spirit/app/desk/api.js') return Promise.resolve({ status: 200, body: { ok: false, code: 'no-such-branch' } });
+    window.asked.push({ name: branch === 'spirit/app/desk/script.js' ? n : branch + ' ' + n, args: a });
+    if (branch !== 'spirit/app/desk/script.js') return Promise.resolve({ status: 200, body: { ok: false, code: 'no-such-branch' } });
     var b = { ok: true };
     if (n === 'item.get') b = { item: JSON.stringify(facts), version: 1, change: 1 };
     if (n === 'item.chat') b = { chat: lines };
@@ -63,7 +63,7 @@ function faceCodeMirror() {
 window.opened = function () {
   var out = {};
   // The element (goal/G43.27, requirement 23), as the Desk page makes it in a layer: handed the page's way to the node.
-  return faceCodeMirror().then(function () { return spirit.requireScript('spirit/app/desk/element/deskDetails/deskDetails.js'); }).then(function (E) {
+  return faceCodeMirror().then(function () { return spirit.requireScript('spirit/app/desk/element/deskDetails/script.js'); }).then(function (E) {
     // The element as spirit.requireScript handed it back (goal/G49.23: no spirit.required).
     E.create(document.getElementById('app-content'), { id: facts.id, via: api });
   }).then(function () { return wait(1500); }).then(function () {

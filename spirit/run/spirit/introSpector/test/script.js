@@ -17,7 +17,7 @@ const { scratchNode, sleep } = S.requireScript('spirit/testicle/headLessChrome/s
 const CORE = [
   { family: 'contact', path: 'api.js', run: 'spirit/contact/script.js' },
   { family: 'app', path: 'api.js', run: 'spirit/app/script.js' },
-  { family: 'desk', path: 'desk.json', run: 'spirit/app/desk/desk.json' },
+  { family: 'desk', path: 'manifest.json', run: 'spirit/app/desk/manifest.json' },
 ];
 
 // The scratch node, made by the world's test, asked by the later ones.

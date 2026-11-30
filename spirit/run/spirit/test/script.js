@@ -1432,7 +1432,7 @@ test.run('on a real page, the Desk element opens on the page that loaded before 
   if (L.up !== '200') return false;
   const mark = L.page.heard.length;
   const drawn = await L.page.evaluate("(function () { var d = document.createElement('div'); document.body.appendChild(d);" +
-    " return Promise.resolve(window.spirit.requireScript('spirit/app/desk/element.js')).then(function (el) { el.create(d, {});" +
+    " return Promise.resolve(window.spirit.requireScript('spirit/app/desk/element/script.js')).then(function (el) { el.create(d, {});" +
     " return new Promise(function (r) { setTimeout(function () { r(JSON.stringify({ text: d.innerText, nodes: d.querySelectorAll('*').length })); }, 8000); }); }," +
     " function () { return JSON.stringify({ refused: true }); }); })()");
   let got = {};
