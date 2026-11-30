@@ -124,7 +124,7 @@ test.run('the shared element runs on a window of its own, over the real store, s
   // THE WINDOW AS THE PAGE NOW STARTS (goal/G41.28): the data set knows its home node, the page's own, from node.card,
   // kept as spirit.nodeFacts.key; the row element requires the agent branch's interface (spirit/app/agent/script.js), which brings
   // its data.js; the stand-in require below runs that data.js through the real one, which in node reads it from its own
-  // disk. The agent branch's data.js (spirit/app/agent/client/script.js) keeps the tables' branches, <node>/spirit.app.agent/<table>, and answers them through
+  // disk. The agent branch's data.js (spirit/app/agent/client/script.js) keeps the tables' branches, spirit.app.agent/<table>, and answers them through
   // what it put out, its reads (w.agentRows; goal/G49.23: the store hands out no branch by name), the branch named by the app's id (goal/G49.19).
   global.window.spirit.nodeFacts = { key: HOME_KEY };
   // A row's whole path in its table's branch, as the agent branch's cache manager names it.
