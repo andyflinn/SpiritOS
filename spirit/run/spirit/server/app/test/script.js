@@ -4,7 +4,7 @@
 // The tests of spirit/server/app/script.js, and of no other module (spec: ./script.md; goal/G41.11, goal/G41.12). The real
 // appServer serves one server on a pipe of its own in a temp folder, publishing a stream and following it: its client
 // half subscribes to its own publisher half, and the publisher hands its rows back over the same pipe, to its own
-// streamListener. The one spirit object is a stand-in, so nothing reaches a real node: the families answer by posting to
+// streamListener. The one spirit object is a stand-in, so nothing reaches a real node: the branches answer by posting to
 // that pipe, and a delivery can be held back, or refused, until the test says otherwise. A restart is a second process:
 // this file run with --child <mode>, printing one RESULT line.
 // The one test file of appServer.js: the agentsFile part (AGENTS.md through spirit.fs.loadFile), the mount part (the
@@ -27,40 +27,39 @@ const SUBJECT = 'spirit/server/app/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const SELF_FILE = __filename;
 const CHILD = process.argv[2] === '--child' ? String(process.argv[3] || '') : '';
-// THE FAMILIES IT FOLLOWS ARE ITS OWN, PLANTED IN THE TREE FOR THE RUN AND REMOVED AFTER (goal/G47.4; Andy: "you make
+// THE BRANCHES IT FOLLOWS ARE ITS OWN, PLANTED IN THE TREE FOR THE RUN AND REMOVED AFTER (goal/G47.4; Andy: "you make
 // bloody well sure that such stupid hard-coded tests move"; wsl: the desk's own rules are judged in the desk's own test,
-// "keep there only what is the app server's own, on your planted family"). zzstream: a translator filing each row's item
+// "keep there only what is the app server's own, on your planted branch"). zzstream: a translator filing each row's item
 // by its id, and no cache rules, so the app server's own default sheds (the oldest rows first). zzshed: a cache rule of its
-// own, a shed that drops the newest rows instead, so the family's own shed is seen to be the one asked.
-const FAMILY = 'zzstream';
-const SHED_FAMILY = 'zzshed';
+// own, a shed that drops the newest rows instead, so the branch's own shed is seen to be the one asked.
+const BRANCH = 'zzstream';
+const SHED_BRANCH = 'zzshed';
 // Each app by its id, its folder's path in dots, as the wire and its data set know it (goal/G49.19): spirit.app.zzstream.
 const idOf = function (n) { return LOADER.dottedPath('spirit/app/' + n); };
-const FAMILY_ID = idOf(FAMILY);
+const BRANCH_ID = idOf(BRANCH);
 // The translator by its run path, as the app server requires it since goal/G49.13 ("the app server requires its app's script and a
 // stream's translator by the run path it is handed").
-const TRANSLATOR = 'spirit/app/' + FAMILY + '/client/script.js';
+const TRANSLATOR = 'spirit/app/' + BRANCH + '/client/script.js';
 // The planted files' requires are relative to where each is planted, under spirit/app/<name>/client/ (the move tool of goal/G49.12
 // rewrote them as if they stood beside this test; set right by hand). Each is an app of the new format, its manifest.json, its
 // interface script.js and its client client/script.js (goal/G49.38: the old format is read no more).
-function plantFamilies() {
+function plantBranches() {
   const at = function (n) { const d = path.join(RUN, 'spirit', 'app', n); fs.mkdirSync(path.join(d, 'client'), { recursive: true }); fs.mkdirSync(path.join(d, 'element'), { recursive: true }); fs.writeFileSync(path.join(d, 'manifest.json'), JSON.stringify({ icon: '🧪', label: 'Zz ' + n, intrinsic: false })); fs.writeFileSync(path.join(d, 'element', 'script.js'), "'use strict';\n// its face, so the folder is an app of one kind at least (goal/G49.31)\n"); return d; };
   const head = "'use strict';\n// Planted by spirit/server/app/test/script.js for its stream checks, and removed when it ends.\n";
-  fs.writeFileSync(path.join(at(FAMILY), 'script.js'), head + 'module.exports = { verbs: {} };\n');
-  fs.writeFileSync(path.join(at(FAMILY), 'client', 'script.js'), head + [
+  fs.writeFileSync(path.join(at(BRANCH), 'script.js'), head + 'module.exports = { verbs: {} };\n');
+  fs.writeFileSync(path.join(at(BRANCH), 'client', 'script.js'), head + [
     "const D = require('../../../script.js').requireScript('spirit/client/script.js');",
-    // goal/G49.23: the store hands no family out by name; its reads are put out on what the file exports, as a client's are.
-    "module.exports = D.handOut({}, D.makeFamily('" + FAMILY_ID + "', function () {",
-    "  const HOME = D.viewAt(null, '" + FAMILY_ID + "');",
+    // goal/G49.39: a client keeps its rows on its own store, made with makeStore on what it puts out (box v12), its reads on it.
+    "module.exports = D.makeStore({}, '" + BRANCH_ID + "', function (V) {",
     "  D.addTranslator({ onJob: function (job) {",
-    "    if (!(job && job.module === '" + FAMILY_ID + "' && job.app && job.app.item && job.app.item.id)) return;",
-    "    D.viewAt(job.fromNode || null, '" + FAMILY_ID + "').set('rows/' + job.app.item.id, job.app.item);",
+    "    if (!(job && job.module === '" + BRANCH_ID + "' && job.app && job.app.item && job.app.item.id)) return;",
+    "    V.set('rows/' + job.app.item.id, job.app.item);",
     "  } });",
-    "  return { item: function (id) { return id ? HOME.get('rows/' + id) || null : null; } };",
-    "}));",
+    "  return { item: function (id) { return id ? V.get('rows/' + id) || null : null; } };",
+    "});",
   ].join('\n') + '\n');
-  fs.writeFileSync(path.join(at(SHED_FAMILY), 'script.js'), head + 'module.exports = { verbs: {} };\n');
-  fs.writeFileSync(path.join(at(SHED_FAMILY), 'client', 'script.js'), head + [
+  fs.writeFileSync(path.join(at(SHED_BRANCH), 'script.js'), head + 'module.exports = { verbs: {} };\n');
+  fs.writeFileSync(path.join(at(SHED_BRANCH), 'client', 'script.js'), head + [
     "module.exports = { cache: { shed: function (rows, limit, bytes) {",
     "  const kept = rows.slice();",
     "  while (kept.length > 1 && bytes(kept) > limit) kept.pop();",
@@ -68,7 +67,7 @@ function plantFamilies() {
     "} } };",
   ].join('\n') + '\n');
 }
-function removeFamilies() { [FAMILY, SHED_FAMILY].forEach(function (n) { try { fs.rmSync(path.join(RUN, 'spirit', 'app', n), { recursive: true, force: true }); } catch (e) { /* none */ } }); }
+function removeBranches() { [BRANCH, SHED_BRANCH].forEach(function (n) { try { fs.rmSync(path.join(RUN, 'spirit', 'app', n), { recursive: true, force: true }); } catch (e) { /* none */ } }); }
 const test = CHILD ? null : LOADER.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends (by the parent; a child is handed its folder).
@@ -126,7 +125,7 @@ const asked = [];
 // How long the sibling takes to answer its ping (goal/G49.28); 0 unless a check says otherwise.
 const sibling = { slowMs: 0 };
 // spirit.js loads the data set as it is required, onto the real spirit object; it is let go again, so appServer's own load of it
-// puts it on the stand-in, where the planted family's translator finds it.
+// puts it on the stand-in, where the planted branch's translator finds it.
 delete require.cache[require.resolve(path.join(RUN, 'spirit', 'client', 'script.js'))];
 const fake = {
   requireScript: function (p, key) {
@@ -138,8 +137,8 @@ const fake = {
         search: function () { return Promise.resolve({ items: [], more: false }); },
       });
     }
-    // A server family under a key (the publisher's, as the client subscribes; the client's, as the publisher delivers),
-    // at its app's interface path, its script.js (appApiPath): routing only, this test writes no family path of its own.
+    // A server branch under a key (the publisher's, as the client subscribes; the client's, as the publisher delivers),
+    // at its app's interface path, its script.js (appApiPath): routing only, this test writes no branch path of its own.
     // The node's contacts, as the background check of remote asks them (goal/G47.5): one that lets this node in, one whose
     // server refuses it, one that stays silent.
     if (/spirit\/contact\/script\.js$/.test(q)) {
@@ -214,7 +213,7 @@ process.argv = [process.argv[0], path.join(RUN, 'spirit', 'app', NAME, NAME + '.
 
 let bootstrap = [];
 let bootstraps = 0;
-// The planted family's rows: an item each, filed by its id. Group a (a1, a2 ...) and group b, for a cache holding two.
+// The planted branch's rows: an item each, filed by its id. Group a (a1, a2 ...) and group b, for a cache holding two.
 const GOAL = { id: 'head', title: 'the head row' };
 const item = function (n, extra, group) { return Object.assign({ id: (group || 'a') + n, title: 'item ' + n }, extra || {}); };
 const row = function (f) { return { item: f }; };
@@ -238,15 +237,15 @@ function start(streamOpts, publisherOpts) {
   // whoami answers what the server was told of its caller (goal/G47.5, Q8: the shared server code tells a server loopback beside owner).
   const s = A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } },
     whoami: { request: {}, reply: { owner: false, loopback: false }, handler: function (a, caller) { return { owner: !!(caller && caller.owner === true), loopback: !!(caller && caller.loopback === true) }; } } }, {
-    stream: Object.assign({ module: FAMILY_ID, translator: TRANSLATOR }, streamOpts || {}),
-    publisher: Object.assign({ family: NAME, bootstrap: function () { bootstraps += 1; return bootstrap.slice(); }, waitMs: 5000 }, publisherOpts || {}),
+    stream: Object.assign({ module: BRANCH_ID, translator: TRANSLATOR }, streamOpts || {}),
+    publisher: Object.assign({ bootstrap: function () { bootstraps += 1; return bootstrap.slice(); }, waitMs: 5000 }, publisherOpts || {}),
   });
   return { A: A, s: s, D: A.data };
 }
-// What the client's cache holds, asked of the family's data.js, which alone names its branches (goal/G41.28; Andy:
-// "the client manager should keep that cache"): the store's <family>.data, attached by appServer to the process's spirit.
+// What the client's cache holds, asked of the branch's data.js, which alone names its branches (goal/G41.28; Andy:
+// "the client manager should keep that cache"): the store's <branch>.data, attached by appServer to the process's spirit.
 // goal/G49.23: the store as spirit.requireScript hands it back (no spirit.required; the store places nothing itself).
-// goal/G49.23: the reads the translator put out, as spirit.requireScript hands it back by its run path (the store hands no family
+// goal/G49.23: the reads the translator put out, as spirit.requireScript hands it back by its run path (the store hands no branch
 // out by name).
 const kept = function () { const K = fake.requireScript(TRANSLATOR); return (K && typeof K.item === 'function') ? K : null; };
 const itemOf = function (id) { const K = kept(); return K ? K.item(id) : null; };
@@ -270,7 +269,7 @@ const allOf = function (list) { return Array.isArray(list) && ['head', 'a1', 'a2
 // ── a child: one process of a restart, or of a cache switch ────────────────────────────────────────────────────────
 async function child(mode) {
   const out = {};
-  const FAM = idOf(childArgv[6] || FAMILY);
+  const FAM = idOf(childArgv[6] || BRANCH);
   if (mode === 'first') {
     // Cache on: the first run of a client, its push landed.
     const { s, D } = start({ cache: true });
@@ -289,9 +288,10 @@ async function child(mode) {
     await tick(400);
     out.title = itemOf('a1') && itemOf('a1').title;
     out.two = hasIn(D, 2);
-  } else if (mode === 'off' || mode === 'nofamily') {
-    // off: no cache switch; nofamily: the switch on, but the sender's branch has no folder on this node.
-    const { s } = start(mode === 'off' ? {} : { cache: true });
+  } else if (mode === 'off' || mode === 'nobranch') {
+    // off: no cache switch; nobranch: the switch on, but the branch it follows has no folder on this node. The branch a cache is
+    // kept for is the stream's module (goal/G49.39, b43c5da1b: one cache, the one it hears, for the branch it follows).
+    const { s } = start(mode === 'off' ? {} : { cache: true, module: FAM });
     await tick(100);
     bootstrap = [row(GOAL), row(item(1))];
     out.subscribed = await s.subscribe(PUBLISHER, FAM);
@@ -311,18 +311,19 @@ async function child(mode) {
     out.a = []; out.b = [];
     for (let i = 1; i <= 3; i++) { if (itemOf('a' + i)) out.a.push(i); if (itemOf('b' + i)) out.b.push(i); }
   } else if (mode === 'limit') {
-    // Ten rows of group a, then ten of group b: together past the limit, the newest alone within it. The family it follows
-    // (FAM) sheds: zzstream has no cache rules, so the app server's own default sheds the oldest first; zzshed's own shed
-    // drops the newest. What stays is read from the cache file, which holds the kept rows, the family's translator or not.
-    const { A, s } = start({ cache: { limit: 3500 } });
+    // Eighty rows of group a, then eighty of group b, some 8 KB each (one row a body the listener takes, under limits' BODY_MAX): together past the one cap, 1 MB (goal/G49.39, limits'
+    // CACHE_MAX; Andy: "THE CAP WILL BE REDUCED TO 1 MEGABYTE."), no limit of the client's own. The branch it follows (FAM) sheds:
+    // zzstream has no cache rules, so the app server's own default sheds the oldest first; zzshed's own shed drops the newest.
+    // What stays is read from the cache file, which holds the kept rows.
+    const { A, s } = start({ cache: true, module: FAM });
     await tick(100);
     bootstrap = [row(GOAL)];
     out.subscribed = await s.subscribe(PUBLISHER, FAM);
     await tick(200);
-    const long = function (n) { return 'a row long enough to fill a small cache quickly, number ' + n + ' '.repeat(140) + '.'; };
-    for (let i = 1; i <= 10; i++) { await tick(10); A.publish(row(item(i, { title: long(i) }))); }
+    const long = function (n) { return 'a row long enough to fill the cache, number ' + n + ' '.repeat(8000) + '.'; };
+    for (let i = 1; i <= 80; i++) { await tick(5); A.publish(row(item(i, { title: long(i) }))); }
     await tick(300);
-    for (let i = 1; i <= 10; i++) { await tick(10); A.publish(row(item(i, { title: long(i) }, 'b'))); }
+    for (let i = 1; i <= 80; i++) { await tick(5); A.publish(row(item(i, { title: long(i) }, 'b'))); }
     await tick(1500);
     let file = null;
     try { file = JSON.parse(fs.readFileSync(cacheFile(NAME), 'utf8')); } catch (e) { file = null; }
@@ -333,10 +334,10 @@ async function child(mode) {
     // are now, but also published to its own faces"; Andy, 2026-11-21: "it was ALWAYS obvious the me that a
     // spirit/server/app/script.js in client mode automatically caches the servers's state the way it always did", "deskClient
     // produces the EXACT same cache file as your own desk in client-mode"). A server with a publisher alone, as the desk is,
-    // named for a family with a folder here, switched by its owner to the sibling, then sent a push and a row by it.
+    // named for a branch with a folder here, switched by its owner to the sibling, then sent a push and a row by it.
     globalThis.spirit.nodeFacts = Object.assign({}, globalThis.spirit.nodeFacts || {}, { key: SELF, label: 'this node' });
     const A = LOADER.requireScript(SUBJECT);
-    A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, { publisher: { family: NAME, bootstrap: function () { return []; }, waitMs: 5000 } });
+    A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, { publisher: { bootstrap: function () { return []; }, waitMs: 5000 } });
     await tick(300);
     const owner = function (body) {
       return new Promise(function (resolve) {
@@ -361,8 +362,8 @@ async function child(mode) {
   if (mode === 'remoteSwitch') {
     // ONE REMOTE'S ROWS IN MEMORY, SAVED BY ITS ID (goal/G49.39, box v12: "an app server keeps only that cache, saved as
     // cache/<current remote id>.json, reloaded on a remote switch; its per-sender map and sibling copy go"; Andy: "IT SIMPLY SAVES
-    // THE CACHE TO STATE BASED ON THE CURRENT MOTHERFUCKING REMOTE-ID"). A server following the planted family is switched to the
-    // publisher and sent a row, then to a second sibling and sent another, then back again; what its family's client holds is read
+    // THE CACHE TO STATE BASED ON THE CURRENT MOTHERFUCKING REMOTE-ID"). A server following the planted branch is switched to the
+    // publisher and sent a row, then to a second sibling and sent another, then back again; what its branch's client holds is read
     // after each step, and the files at the end.
     globalThis.spirit.nodeFacts = Object.assign({}, globalThis.spirit.nodeFacts || {}, { key: SELF, label: 'this node' });
     const { A } = start({ cache: true });
@@ -389,9 +390,7 @@ async function child(mode) {
     await tick(300);
     out.secondPush = await pushFrom('KEY-PEER', 'q1', [row(item(7, {}, 'p'))]);
     await tick(800);
-    // How many serving nodes the store holds the family's rows for: one in memory, the current remote's, whatever a read names.
-    const nodesHeld = function () { const D = A.data; const all = D && typeof D.allBranches === 'function' ? D.allBranches() : []; return all.filter(function (b) { return b.split('/')[1] === FAMILY_ID; }).map(function (b) { return b.split('/')[0]; }).filter(function (n, i, l) { return l.indexOf(n) === i; }).length; };
-    out.second = { a1: !!itemOf('a1'), p7: !!itemOf('p7'), nodes: nodesHeld() };
+    out.second = { a1: !!itemOf('a1'), p7: !!itemOf('p7') };
     out.toBack = await owner({ remote: { id: PUBLISHER } });
     await tick(800);
     out.back = { a1: !!itemOf('a1'), p7: !!itemOf('p7') };
@@ -410,7 +409,7 @@ async function child(mode) {
     // The same in server mode: its push is its bootstrap.
     globalThis.spirit.nodeFacts = Object.assign({}, globalThis.spirit.nodeFacts || {}, { key: SELF, label: 'this node' });
     const A = LOADER.requireScript(SUBJECT);
-    A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, { publisher: { family: NAME, bootstrap: function () { return [row(GOAL), row(item(1)), row(item(2))]; }, waitMs: 5000 } });
+    A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, { publisher: { bootstrap: function () { return [row(GOAL), row(item(1)), row(item(2))]; }, waitMs: 5000 } });
     await tick(300);
     Object.assign(out, await selfSubscribe());
   }
@@ -419,7 +418,7 @@ async function child(mode) {
     // deskClient is. It reports the verbs its api tree names.
     const A = LOADER.requireScript(SUBJECT);
     const one = mode === 'publisherOnly'
-      ? { publisher: { family: NAME, bootstrap: function () { return []; }, waitMs: 5000 } }
+      ? { publisher: { bootstrap: function () { return []; }, waitMs: 5000 } }
       : { stream: { module: FAM, translator: TRANSLATOR } };
     A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, one);
     await tick(300);
@@ -437,13 +436,13 @@ async function child(mode) {
   process.exit(0);
 }
 function runChild(mode, name, fam) {
-  const r = spawnSync(process.execPath, [SELF_FILE, '--child', mode, TMP, name, fam || FAMILY], { encoding: 'utf8', timeout: 30000 });
+  const r = spawnSync(process.execPath, [SELF_FILE, '--child', mode, TMP, name, fam || BRANCH], { encoding: 'utf8', timeout: 30000 });
   const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('RESULT ') === 0; })[0];
   try { return JSON.parse(line.slice(7)); } catch (e) { return {}; }
 }
 function clearCache(name) { [stateOf(name)].forEach(function (d) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) { /* none */ } }); }
 
-// ── the tree: one family path, a folder per server (box v15, Family folders) ─────────────────────────────────────────────
+// ── the tree: one branch path, a folder per server (box v15, Branch folders) ─────────────────────────────────────────────
 function jsonFiles(dir, out) {
   let names = [];
   try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }
@@ -620,7 +619,7 @@ function putBackTheRealSpirit() {
 function agentsFilePart() {
   // Once spirit/run/spirit/test/appServer-agentsFile.js.
   // THE AGENT'S AGENTS.md THROUGH spirit.fs.loadFile AT ITS PATH (goal/G43.27, requirement 8; spec: ./script.md),
-  // not through the family's FS: appServer.js's AGENTS paragraph. Andy: "easily changed, no?". appServer.js read as it is.
+  // not through the branch's FS: appServer.js's AGENTS paragraph. Andy: "easily changed, no?". appServer.js read as it is.
 
   const fs = require('fs');
   const path = require('path');
@@ -639,7 +638,7 @@ function agentsFilePart() {
   }, test.limit.quick);
   // spirit/fs/script.js stands at spirit.fs since goal/G49.23 (box v21 Part 1, no spirit.required), its loadFile at spirit.fs.loadFile.
   test.run('it says AGENTS.md is read with spirit.fs.loadFile at its path', 0.2, function () {
-    return (/spirit\.fs\.loadFile/.test(block) && !/family's FS|FS\.loadFile \{path: "AGENTS\.md"\}/.test(block)) || false;
+    return (/spirit\.fs\.loadFile/.test(block) && !/branch's FS|FS\.loadFile \{path: "AGENTS\.md"\}/.test(block)) || false;
   }, test.limit.quick);
 }
 
@@ -664,15 +663,12 @@ function stateCachePart() {
 
   function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
   const NAME = 'follower';
-  // A sender whose family has a data.js on the node, so what is kept of it comes back: zzkept, planted in the scratch tree
+  // A sender whose branch has a data.js on the node, so what is kept of it comes back: zzkept, planted in the scratch tree
   // beside the follower (goal/G47.4: a test names no app of the tree as its fixture).
   const SENDER = 'MCowBQYDK2VwAyEAgrEcBu0FkTzmGKs+oBS+OllzvZh+d/0Rr6fO/fXD+0c=';
-  const FAMILY = 'zzkept';
-  // The family a kept file names is the app's id, spirit.app.zzkept (goal/G49.19).
-  const KEPT_ID = LOADER.dottedPath('spirit/app/' + FAMILY);
-  // A sender's family of the old shape, api.js and data.js and no client/script.js (goal/G49.38): no cache rules are read of it.
-  const OLD_FAMILY = 'zzoldkept';
-  const OLD_KEPT_ID = LOADER.dottedPath('spirit/app/' + OLD_FAMILY);
+  const BRANCH = 'zzkept';
+  // The branch a kept file names is the app's id, spirit.app.zzkept (goal/G49.19).
+  const KEPT_ID = LOADER.dottedPath('spirit/app/' + BRANCH);
 
   // appServer-stateCache: appServer reads and writes its cache in spirit/state/<name>/cache/, and nowhere else (goal/G43.20)
   let root = '', run = '', id = '', state = '', cache = '';
@@ -683,10 +679,10 @@ function stateCachePart() {
     if (root) { try { fs.rmSync(root, { recursive: true, force: true }); } catch (e) { /* scratch */ } }
   });
   // One start of the follower over a kept file planted at where: what came back, and what it saved.
-  const startWith = async function (where, family) {
+  const startWith = async function (where) {
     fs.rmSync(state, { recursive: true, force: true });
     fs.mkdirSync(where, { recursive: true });
-    fs.writeFileSync(path.join(where, id + '.json'), JSON.stringify({ key: SENDER, family: family || KEPT_ID, run: 'r', n: 1, rows: [{ kept: where }] }));
+    fs.writeFileSync(path.join(where, id + '.json'), JSON.stringify({ key: SENDER, run: 'r', n: 1, rows: [{ kept: where }] }));
     const seen = path.join(root, 'seen-' + kids.length + '.json');
     const saved = path.join(root, 'saved-' + kids.length + '.json');
     // A door of its own in a short temp folder: under the scratch tree's spirit/state/app/follower/ the path passes the
@@ -711,17 +707,13 @@ function stateCachePart() {
     run = path.join(root, 'spirit', 'run');
     const app = path.join(run, 'spirit', 'app', NAME);
     fs.mkdirSync(app, { recursive: true });
-    const fam = path.join(run, 'spirit', 'app', FAMILY);
+    const fam = path.join(run, 'spirit', 'app', BRANCH);
     fs.mkdirSync(fam, { recursive: true });
     fs.mkdirSync(path.join(fam, 'client'), { recursive: true });
     fs.writeFileSync(path.join(fam, 'manifest.json'), JSON.stringify({ icon: '🧪', label: 'Zz Kept', intrinsic: false }));
     fs.writeFileSync(path.join(fam, 'script.js'), 'module.exports = { verbs: {} };\n');
     fs.writeFileSync(path.join(fam, 'client', 'script.js'), 'module.exports = {};\n');
-    const oldFam = path.join(run, 'spirit', 'app', OLD_FAMILY);
-    fs.mkdirSync(oldFam, { recursive: true });
-    fs.writeFileSync(path.join(oldFam, 'api.js'), 'module.exports = { verbs: {} };\n');
-    fs.writeFileSync(path.join(oldFam, 'data.js'), 'module.exports = {};\n');
-    // The follower: a server of spirit/app/ following a stream with its cache on. Its translator says by a file what came
+        // The follower: a server of spirit/app/ following a stream with its cache on. Its translator says by a file what came
     // back; once read back, it saves its caches (saveCaches) and says which files it wrote.
     fs.writeFileSync(path.join(app, 'rows.js'), [
       // goal/G49.23: the store is spirit/client/script.js, required by its path through the spirit object.
@@ -732,7 +724,7 @@ function stateCachePart() {
       "require('../../script.js');",
       "const path = require('path');",
       "const S = require('../../server/app/script.js');",
-      "S.serve({}, { stream: { translator: 'spirit/app/" + NAME + "/rows.js', cache: true, module: 'a.test' } });",
+      "S.serve({}, { stream: { translator: 'spirit/app/" + NAME + "/rows.js', cache: true, module: '" + KEPT_ID + "' } });",
       "setTimeout(function () { require('fs').writeFileSync(process.env.SAVED, JSON.stringify(S.saveCaches())); }, 1500);",
     ].join('\n') + '\n');
     const nodeId = spawnSync(process.execPath, ['-e', "process.stdout.write(require('./spirit/client/script.js').nodeId(" + JSON.stringify(SENDER) + "))"], { cwd: run, encoding: 'utf8' }).stdout;
@@ -759,13 +751,7 @@ function stateCachePart() {
     const top = fs.existsSync(state) ? fs.readdirSync(state).filter(function (f) { return /\.json$/.test(f) && f !== 'node.json'; }) : [];
     return !top.length || false;
   }, test.limit.quick);
-  // NO OLD FORMAT (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support"): a sender's family of the old
-  // shape, its data.js beside an api.js and no client/script.js, gives no cache rules, so what was kept of it does not come back.
-  test.run('a kept file of a family of the old shape, api.js and data.js and no client/script.js, does not come back at the start', 0.2, async function () {
-    if (noTree()) return false;
-    const old = await startWith(cache, OLD_KEPT_ID);
-    return (Array.isArray(old.saved) && !old.seen) || false;
-  }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
+  // The check of a kept file naming a branch of the old shape went with goal/G49.39: a cache file names no branch, its folder does.
 
 
   // THE ATTACKER (rule/27: "tests MUST be "the enemy, the attacker" an try everything conceivable to break the code").
@@ -791,13 +777,13 @@ function stateCachePart() {
   // the attacker: a file named for one sender, holding another's key
   test.run('a cache file named for one sender but holding another\'s key is not read, because a file is read only under its own sender\'s name', 0.8, async function () {
     if (noTree()) return false;
-    const swapped = await spoiled(function () { fs.writeFileSync(path.join(cache, id + '.json'), JSON.stringify({ key: OTHER, family: KEPT_ID, run: 'r', n: 1, rows: [{ kept: 'swapped' }] })); });
+    const swapped = await spoiled(function () { fs.writeFileSync(path.join(cache, id + '.json'), JSON.stringify({ key: OTHER, run: 'r', n: 1, rows: [{ kept: 'swapped' }] })); });
     return (swapped.up && !swapped.seen) || false;
   }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
   // the attacker: only a half-written .tmp, as a kill leaves it
   test.run('a .tmp is never read back', 0.2, async function () {
     if (noTree()) return false;
-    const half = await spoiled(function () { fs.writeFileSync(path.join(cache, id + '.json.tmp'), JSON.stringify({ key: SENDER, family: KEPT_ID, run: 'r', n: 1, rows: [{ kept: 'half' }] })); });
+    const half = await spoiled(function () { fs.writeFileSync(path.join(cache, id + '.json.tmp'), JSON.stringify({ key: SENDER, run: 'r', n: 1, rows: [{ kept: 'half' }] })); });
     return (half.up && !half.seen) || false;
   }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
   // the attacker: a cache file that is no JSON, and one that is JSON of the wrong shape
@@ -808,7 +794,7 @@ function stateCachePart() {
   }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
   test.run('with cached rows that are no list, nothing is read back and the server saves on', 0.2, async function () {
     if (noTree()) return false;
-    const shape = await spoiled(function () { fs.writeFileSync(path.join(cache, id + '.json'), JSON.stringify({ key: SENDER, family: KEPT_ID, run: 7, n: -3, rows: 'not a list' })); });
+    const shape = await spoiled(function () { fs.writeFileSync(path.join(cache, id + '.json'), JSON.stringify({ key: SENDER, run: 7, n: -3, rows: 'not a list' })); });
     return (shape.up && !shape.seen && Array.isArray(shape.saved)) || false;
   }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
   test.run('after all of it spirit/state/follower/ holds nothing beside cache/ and its socket', 0.2, function () {
@@ -828,9 +814,9 @@ function ownPart() {
   }, test.limit.quick);
   test.run('the appApiPath of an app by its id spirit.app.<name> is spirit/app/<name>/script.js', 0.2, function () {
     const A0 = LOADER.requireScript(SUBJECT);
-    // The planted family, an app of spirit/app/ for this run (goal/G47.4: no app of the tree named as a fixture).
-    const fp = typeof A0.appApiPath === 'function' ? A0.appApiPath(FAMILY_ID) : null;
-    return fp === 'spirit/app/' + FAMILY + '/script.js' || false;
+    // The planted branch, an app of spirit/app/ for this run (goal/G47.4: no app of the tree named as a fixture).
+    const fp = typeof A0.appApiPath === 'function' ? A0.appApiPath(BRANCH_ID) : null;
+    return fp === 'spirit/app/' + BRANCH + '/script.js' || false;
   }, test.limit.quick);
   // NO OLD FORMAT (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support"): a folder with no
   // manifest.json is never asked by an api.js.
@@ -839,33 +825,21 @@ function ownPart() {
     const fp = typeof A0.appApiPath === 'function' ? A0.appApiPath(idOf('zzNoManifest')) : null;
     return fp === 'spirit/app/zzNoManifest/script.js' || false;
   }, test.limit.quick);
-  // Apps of spirit/app/ since goal/G43.27: the family's interface at the top of the app folder, no family/ left. Every
+  // Apps of spirit/app/ since goal/G43.27: the branch's interface at the top of the app folder, no branch/ left. Every
   // app folder of the tree, read from the folder, so a new one is judged the day it lands.
   test.run('no app folder of spirit/app/ holds a branch/ folder', 0.2, function () {
     const apps = path.join(RUN, 'spirit', 'app');
     let names = [];
     try { names = fs.readdirSync(apps, { withFileTypes: true }).filter(function (d) { return d.isDirectory(); }).map(function (d) { return d.name; }); } catch (e) { names = []; }
-    return (names.length > 0 && !names.some(function (n) { return fs.existsSync(path.join(apps, n, 'family')); })) || false;
+    return (names.length > 0 && !names.some(function (n) { return fs.existsSync(path.join(apps, n, 'branch')); })) || false;
   }, test.limit.quick);
   // Andy, goal/G41.28: "all, KILL deskAgent!". The server goes, its folder and every file that names it.
   test.run('no file names the deskAgent server', 0.2, function () {
     const namers = codeFiles(RUN, []).filter(function (f) { return f !== FILE && f !== SELF_FILE && /['"]deskAgent\/|deskAgent\.js\b/.test(fs.readFileSync(f, 'utf8')); });
     return namers.length === 0 || false;
   }, test.limit.quick);
-  // No file but appServer writes a family path: no <name>.family, no family/api.js, no join onto 'family'. This file
-  // routes by the pattern and is left out; so are appServer.js and spirit.js: the browser cannot load appServer, so
-  // spirit.js holds the function and appServer hands out the same one (cw, goal/G41.12 Q3).
-  // A join onto 'family' is a path; a bare 'family' is no path since goal/G41.14, where it names a column and a field
-  // (Andy: "these four following NAMES will be used in SpiritOS: bundle > branch > family > verb").
-  const FAMILY_PATH_WRITTEN = [/\.family(?=['"`\/\\]|$)/m, /(^|[^\\])\/?family\/api\.js/, /join\([^)]*['"`]family['"`]\s*[),]/];
-  test.run('no file but appServer and spirit.js writes a family path', 0.2, function () {
-    const SPIRIT_JS = path.join(RUN, 'spirit', 'script.js');
-    const writers = codeFiles(RUN, []).filter(function (f) { return f !== FILE && f !== SELF_FILE && f !== SPIRIT_JS; }).filter(function (f) {
-      const t = fs.readFileSync(f, 'utf8');
-      return FAMILY_PATH_WRITTEN.some(function (re) { return re.test(t); });
-    });
-    return writers.length === 0 || false;
-  }, test.limit.quick);
+  // The check that no file writes a path of the old word went with goal/G49.39: spirit/testicle/test/any/branchWordRules fails the word
+  // in any file, in any case.
 
   // goal/G41.24: DEPENDENCIES is gone
   // Andy, box: "DEPENDENCIES will be killed, eradicated, from all code where it appears, and from the desk folder
@@ -892,7 +866,7 @@ function ownPart() {
   // wsl at 2b6b8b30), not here.
 
   // ── one process: a client following its own publisher ──────────────────────────────────────────────────────────
-  // goal/G41.24: a stream's translator is its family's data.js; the stream checks below follow the planted family's.
+  // goal/G41.24: a stream's translator is its branch's data.js; the stream checks below follow the planted branch's.
   const O = { A: null, s: null, D: null };
   const has = function (n) { return hasIn(O.D, n); };
   const noServer = function () { return !O.D || !O.s || typeof O.s.subscribe !== 'function'; };
@@ -1073,7 +1047,7 @@ function ownPart() {
   // ── remote: one server, two modes (goal/G47.5, box v12; Andy: "for a always-on server it would always run in one of two
   // modes. by default it runs in server mode.", "go") ────────────────────────────────────────────────────────────
   // The auto-verb remote, asked of the server above on its pipe: by its owner over loopback, and by a peer. This node is
-  // SELF; the sibling it switches to is PUBLISHER, whose family under its key answers ping as the sibling.
+  // SELF; the sibling it switches to is PUBLISHER, whose branch under its key answers ping as the sibling.
   const R = {};
   const asOwner = function (verb, args) {
     return new Promise(function (resolve) {
@@ -1281,9 +1255,9 @@ function ownPart() {
   // in spirit/state/<server>/cache/<sender>.json, with the sibling's run, its place and every row it sent.
   const SELFSUB = {};
   test.run('a desk-shaped server in client mode keeps the sibling\'s rows as spirit/state/<server>/cache/<sibling>.json', 0.2, function () {
-    clearCache(FAMILY);
-    const r = SELFSUB.client = runChild('clientCache', FAMILY);
-    clearCache(FAMILY);
+    clearCache(BRANCH);
+    const r = SELFSUB.client = runChild('clientCache', BRANCH);
+    clearCache(BRANCH);
     const f = r.file || {};
     return (r.switched === 200 && r.pushed === 200 && r.streamed === 200 && f.key === PUBLISHER && f.run === 'r1' && f.n === 3
       && Array.isArray(f.ids) && ['head', 'a1', 'a2'].every(function (id) { return f.ids.indexOf(id) !== -1; })) || false;
@@ -1291,16 +1265,16 @@ function ownPart() {
   // ONE REMOTE'S ROWS IN MEMORY, SAVED BY ITS ID (goal/G49.39, box v12; see the child's remoteSwitch): Andy, "WHY THE FUCK WOULD THE
   // APP SERVER HOLD PER PEER SHIT IN MEMORY???? IT SIMPLY SAVES THE CACHE TO STATE BASED ON THE CURRENT MOTHERFUCKING REMOTE-ID".
   const SW = {};
-  test.run("switched to a remote and sent a row, the server holds that row in its family's client", 0.2, function () {
+  test.run("switched to a remote and sent a row, the server holds that row in its branch's client", 0.2, function () {
     clearCache('zzSwitchProbe');
-    SW.r = runChild('remoteSwitch', 'zzSwitchProbe', FAMILY);
+    SW.r = runChild('remoteSwitch', 'zzSwitchProbe', BRANCH);
     clearCache('zzSwitchProbe');
     const r = SW.r || {};
     return (r.toFirst === 200 && r.firstPush === 200 && !!r.first && r.first.a1 === true) || false;
   }, test.limit.slow, { why: 'it runs the server in a child process' });
   test.run("switched to a second remote, the server holds only that remote's rows: the first remote's row is gone from memory", 0.2, function () {
     const r = SW.r || {};
-    return (r.toSecond === 200 && r.secondPush === 200 && !!r.second && r.second.p7 === true && r.second.a1 === false && r.second.nodes <= 1) || false;
+    return (r.toSecond === 200 && r.secondPush === 200 && !!r.second && r.second.p7 === true && r.second.a1 === false) || false;
   }, test.limit.quick);
   test.run("switched back, the first remote's rows come back from its cache file and the second remote's leave memory", 0.2, function () {
     const r = SW.r || {};
@@ -1312,9 +1286,9 @@ function ownPart() {
     return (namesSender(name.replace(/\.json$/, '')) && Array.isArray(f.publisher) && f.publisher.indexOf('a1') !== -1 && f.publisher.indexOf('p7') === -1 &&
       Array.isArray(f.peer) && f.peer.indexOf('p7') !== -1 && f.peer.indexOf('a1') === -1) || false;
   }, test.limit.quick);
-  test.run('a cache file holds no family field: its folder already names the branch', 0.2, function () {
+  test.run('a cache file holds no branch field: its folder already names the branch', 0.2, function () {
     const f = (SW.r || {}).files || {};
-    return (Array.isArray(f.fields) && f.fields.length > 0 && f.fields.indexOf('family') === -1) || false;
+    return (Array.isArray(f.fields) && f.fields.length > 0 && f.fields.indexOf('branch') === -1) || false;
   }, test.limit.quick);
   // goal/G47.5, part 2 (see selfSubscribe): this node's own subscribe is its pages', in both modes.
   test.run('in client mode a subscribe under this node\'s own key publishes the cache to its pages, none by peerPost', 0.2, function () {
@@ -1359,7 +1333,7 @@ function ownPart() {
   }, test.limit.quick);
   test.run('a sender whose branch has no folder on this node is not cached', 0.2, function () {
     clearCache('cacheNoFam');
-    runChild('nofamily', 'cacheNoFam', 'noSuchServer');
+    runChild('nobranch', 'cacheNoFam', 'noSuchServer');
     return !fs.existsSync(cacheFile('cacheNoFam')) || false;
   }, test.limit.quick);
   test.run('within the limit the cache keeps every row the sender sends, no filtering on the client side', 0.2, function () {
@@ -1367,33 +1341,34 @@ function ownPart() {
     const every = runChild('every', 'cacheEvery');
     return (Array.isArray(every.a) && every.a.length === 3 && Array.isArray(every.b) && every.b.length === 3) || false;
   }, test.limit.slow, { why: 'it runs the server in a child process' });
-  test.run('the cache keeps to the limit the client sets', 0.2, function () {
+  test.run('the cache keeps to the one cap, 1 MB, past it rows go', 0.2, function () {
     clearCache('cacheLimit');
     C.full = runChild('limit', 'cacheLimit');
     let size = -1;
     try { size = fs.statSync(cacheFile('cacheLimit')).size; } catch (e) { size = -1; }
-    return (size > 0 && size <= 3500) || false;
+    const kept = Array.isArray(C.full.kept) ? C.full.kept : [];
+    return (size > 0 && size <= 1024 * 1024 && kept.length > 1 && kept.length < 161) || false;
   }, test.limit.slow, { why: 'it runs the server in a child process' });
-  // The family's own rules do the shedding (Andy, Q2: "it sits at the receiving end of the stream, it owns the cache ...
+  // The branch's own rules do the shedding (Andy, Q2: "it sits at the receiving end of the stream, it owns the cache ...
   // IT DOESN't HAVE ASK OR TELL ANYBODY HOW IT's JOB IS DONE"); the desk's are judged in the desk's own test (goal/G47.4).
-  // A family with none: the oldest rows go first (appServer's shedOldest). The rows kept are the newest, in order, and
+  // A branch with none: the oldest rows go first (appServer's shedOldest). The rows kept are the newest, in order, and
   // the last row sent is among them.
-  const tail = function (kept, last) { return kept.length > 1 && kept.length < 21 && kept[kept.length - 1] === last && kept.indexOf('head') === -1; };
+  const tail = function (kept, last) { return kept.length > 1 && kept.length < 161 && kept[kept.length - 1] === last && kept.indexOf('head') === -1; };
   test.run('past the limit, a branch with no cache rules of its own loses its oldest rows first, and the newest stay', 0.2, function () {
     const kept = Array.isArray((C.full || {}).kept) ? C.full.kept : [];
-    return (tail(kept, 'b10') && kept.indexOf('b1') !== -1) || false;
+    return (tail(kept, 'b80') && kept.indexOf('b1') !== -1) || false;
   }, test.limit.quick);
   test.run('past the limit, a branch with a shed of its own is shed by it, never by the app server\'s default', 0.2, function () {
     clearCache('cacheShed');
-    const shed = runChild('limit', 'cacheShed', SHED_FAMILY);
+    const shed = runChild('limit', 'cacheShed', SHED_BRANCH);
     const kept = Array.isArray(shed.kept) ? shed.kept : [];
     // zzshed drops the newest: what stays is the first rows sent, in order, from the head row on, and the last row sent is
     // not among them. The app server's default would have kept the last and lost the head.
     const sent = ['head'];
-    for (let i = 1; i <= 10; i++) sent.push('a' + i);
-    for (let i = 1; i <= 10; i++) sent.push('b' + i);
+    for (let i = 1; i <= 80; i++) sent.push('a' + i);
+    for (let i = 1; i <= 80; i++) sent.push('b' + i);
     const prefix = kept.length > 1 && kept.length < sent.length && kept.every(function (id, i) { return id === sent[i]; });
-    return (prefix && kept.indexOf('b10') === -1) || false;
+    return (prefix && kept.indexOf('b80') === -1) || false;
   }, test.limit.slow, { why: 'it runs the server in a child process' });
 }
 
@@ -1401,9 +1376,9 @@ if (CHILD) {
   child(CHILD).catch(function () { process.stdout.write('RESULT ' + JSON.stringify({}) + '\n'); process.exit(1); });
 } else {
   // appServer.js: one stream protocol for every server (goal/G41.11, goal/G41.12). Its own checks first, then the parts.
-  plantFamilies();
+  plantBranches();
   test.after(function () {
-    removeFamilies();
+    removeBranches();
     ['cacheProbe', 'cacheOff', 'cacheNoFam', 'cacheEvery', 'cacheLimit', 'cacheShed'].forEach(clearCache);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { /* a temp folder left is no failure */ }
   });

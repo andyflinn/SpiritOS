@@ -7,16 +7,12 @@ stream"); Desk and deskClient move onto it.
 
 ## Requirements
 
-### The family path (goal/G41.12)
+### The branch path
 
-- **One function, `branchPath(name)`, exported by appServer**, answers a family's own `api.js`: an app's
-  `spirit/app/<name>/api.js`, the node's own `spirit/<name>/api.js` (goal/G43.20). Every caller uses it; no other file writes a family path: no `<name>.family`, no `family/api.js`, no join onto `'family'`.
-  spirit.js holds the function, since the browser cannot load appServer, and appServer hands out the same one (cw,
-  goal/G41.12 Q3); it is the one other file that writes the path.
-- **A script of `spirit/app/<name>/` has its family at its top instead**, `api.js` and one `<verb>.json` per verb beside `<name>.js`, as
-  `spirit/<family>/` has it (goal/G43.27). A client's cache finds such a family's `data.js` beside `<name>.js`. Specified in `./appServerMount.md`.
-- **run://process is gone** (goal/G43.20): every server is an app of `spirit/app/`, its family at the top of its folder
-  (backup, desk, deskClient); no `family/` folder is left.
+- **An app's interface by its id** (goal/G49.19): `appApiPath('spirit.app.<name>')` is `spirit/app/<name>/script.js`, never an
+  `api.js`, whatever the folder holds. The old word for a branch is judged in every file by
+  `spirit/testicle/test/any/branchWordRules` (goal/G49.39), so the check of a path written with it went.
+- **run://process is gone** (goal/G43.20): every server is an app of `spirit/app/`.
 - **deskAgent is killed** (Andy, goal/G41.28: *"all, KILL deskAgent!"*): no file names the server.
 
 ### Bundles (goal/G41.12)
@@ -49,36 +45,32 @@ stream"); Desk and deskClient move onto it.
 
 ### The cache (goal/G41.12)
 
-- **Only a client caches, by one switch**: `serve(verbs, { stream: { cache: true } })`, or `{ cache: { limit } }`
-  with a limit in bytes (4 MB per sender when not given). Without it no cache file is kept.
-- **Per sender, under the run root** (where spirit.js sits; goal/G41.28, box v19: *"this way an appServer in
-  client-mode can derive the name of it's ./relay-state/<appServerName>/<server-public-key-in-base64>.json"*):
-  `spirit/state/<client server>/cache/<sender key>.json` (goal/G43.20: *"cache, which is written by spirit/server/app/script.js was
-  ALWAYS supposed to go into spirit/state/<name>/cache/"*), saved as it changes and read back into the data set at start,
-  before any subscribe. The key is written in base64url (Andy, on G41.28: *"Shall the server key in spirit.required.spirit.data and in the
-  cache file name be base64url (- for +, _ for /), since a plain base64 / splits both?"* *"yes"*): no `+`, no `/`,
-  and it reads back to the sender's key.
+- **Only a client caches, by one switch**: `serve(verbs, { stream: { cache: true, module } })`, for the branch it follows,
+  its `module`, which has a `client/script.js` on this node. Without it no cache file is kept.
+- **One cap, 1 MB** (goal/G49.39, limits' `CACHE_MAX`; Andy: *"THE CAP WILL BE REDUCED TO 1 MEGABYTE."*): no limit of the client's own.
+- **Under its state folder**: `spirit/state/<client server>/cache/<remote id>.json` (goal/G43.20), the id in base64url, saved as it
+  changes, `{ key, run, n, rows }`.
 - **One remote's rows in memory, saved by its id** (goal/G49.39, box v12: *"an app server keeps only that cache, saved as
   cache/<current remote id>.json, reloaded on a remote switch; its per-sender map and sibling copy go"*; Andy: *"WE FUCKING ABANDONED
-  IN-MEMORY PER-PEER CACHING."*): switched to a remote and sent a row, the server holds it in its family's client; switched to a
+  IN-MEMORY PER-PEER CACHING."*): switched to a remote and sent a row, the server holds it in its branch's client; switched to a
   second remote, it holds only that remote's rows, the store holding one serving node's; switched back, the first remote's rows come
-  back from its file and the second's leave memory; each remote's rows are in the file named by its id, and no file holds a family field.
+  back from its file and the second's leave memory; each remote's rows are in the file named by its id, and no file holds a field naming its branch.
 - **It keeps every goal the sender sends**, no filtering on the client side, within its limit.
 - **A sender whose branch has no folder on this node** (`branchPath` of it resolved from the run root) is not cached.
-- **The cache keeps to its limit, and the sender's family api.js on the client's node does the shedding**, declaring
-  nothing (Andy, Q2: "it sits at the receiving end of the stream, it owns the cache, it knows the default cache limit,
-  IT DOESN't HAVE ASK OR TELL ANYBODY HOW IT's JOB IS DONE"). **A family with a shed of its own is shed by it**; **a
-  family with none loses its oldest rows first**, the app server's default. The desk's own rules (the goal untouched
-  longest goes whole, then items, then the oldest chat lines) are judged in the desk's own test, not here (goal/G47.4).
+- **The cache keeps to the 1 MB cap, and the branch's own client does the shedding** (Andy, Q2: "it sits at the receiving end of
+  the stream, it owns the cache"). **A branch with a shed of its own is shed by it**; **one with none loses its oldest rows first**,
+  the app server's default. Some 160 rows of 8 KB pass the cap.
+- **Started again, it reads its cache back before it subscribes**, and **a follower reads back what it kept at its start**: red on
+  cw's b43c5da1b, where a file is read back only once the remote is heard (its id is the file's name).
 
 ### Its fixtures are its own (goal/G47.4)
 
 - **No app of the tree is a fixture** (Andy: *"you make bloody well sure that such stupid hard-coded tests move"*; wsl:
-  *"keep there only what is the app server's own, on your planted family"*). The stream checks follow two families
+  *"keep there only what is the app server's own, on your planted branch"*). The stream checks follow two branches
   planted in `spirit/app/` for the run and removed after: `zzstream`, a translator filing each row's item by its id
-  and no cache rules; `zzshed`, a shed of its own that drops the newest rows. The family path is judged on `zzstream`;
-  "no `family/` folder is left" over every app folder of the tree, read from the folder. The stateCache part plants
-  `zzkept` in its scratch tree as the sender's family.
+  and no cache rules; `zzshed`, a shed of its own that drops the newest rows. The branch path is judged on `zzstream`;
+  "no `branch/` folder is left" over every app folder of the tree, read from the folder. The stateCache part plants
+  `zzkept` in its scratch tree as the sender's branch.
 
 ### What goes (goal/G41.12)
 
@@ -86,7 +78,7 @@ stream"); Desk and deskClient move onto it.
 
 ### Kept from goal/G41.11
 
-- A subscribe follows the publisher's key and asks its family to subscribe this server; the first push lands in the
+- A subscribe follows the publisher's key and asks its branch to subscribe this server; the first push lands in the
   data set.
 
 ### goal/G41.24: no DEPENDENCIES
@@ -102,7 +94,7 @@ stream"); Desk and deskClient move onto it.
 
 ## Not asserted yet, and why
 
-- **The client's query of its cache through the family api.js, and `includeServer`**, and **the client bundling its
+- **The client's query of its cache through the branch api.js, and `includeServer`**, and **the client bundling its
   requests**: the box names no verb for them; the build names them, and the verify asserts them.
 
 ## The shared gate (asserted, the test's first section)
@@ -122,12 +114,12 @@ stream"); Desk and deskClient move onto it.
 ## What its test must try to break
 
 - The gate letting an extra key through, or a value of another type.
-- A family path written anywhere but `branchPath`, or a `<name>.family` folder left.
+- A branch path written anywhere but `branchPath`, or a `<name>.branch` folder left.
 - A delivery that is not an array, or one peerPost per backed-up row.
 - A subscribe again answered with a bootstrap, a cache swept by it, missed rows not handed, a row naming another key
   in its `to` left out, or a full push that leaves old rows.
-- A cache file missing, misnamed, not read back, kept without the switch or for a sender with no family folder, or
-  past its limit; a family's own shed passed over, or the default shedding the newest.
+- A cache file missing, misnamed, not read back, kept without the switch or for a sender with no branch folder, or
+  past its limit; a branch's own shed passed over, or the default shedding the newest.
 
 ## The agentsFile part: AGENTS.md through spirit.required.spirit.fs.api.loadFile
 
@@ -138,7 +130,7 @@ Andy: "easily changed, no?"
 ### Requirements
 
 - **8. AGENTS.md through `spirit.required.spirit.fs.api.loadFile`.** appServer.js's AGENTS paragraph says AGENTS.md is read with
-  `spirit.required.spirit.fs.api.loadFile` at its path, not through the family's FS.
+  `spirit.required.spirit.fs.api.loadFile` at its path, not through the branch's FS.
 
 ## The mount part: moved
 
@@ -150,7 +142,7 @@ goal/G43.20, its box. Its test, once `./appServer-stateCache.js`, is a section o
 spirit/state/<name>/cache/"*, and *"NO FUCKING RESCUE CODE, MOVE YOUR OWN deskClient cache where it belongs."*
 
 A throwaway follower app planted in a lab node reset to the files under test (goal/G47.3), run as the node runs a server: a stream with
-its cache on, following a sender whose family has a data.js here (`zzkept`, planted beside it). What it kept is read back at its start; then its
+its cache on, following a sender whose branch has a data.js here (`zzkept`, planted beside it). What it kept is read back at its start; then its
 `saveCaches` (deskClient's `cache.dump`) writes it again. Never a live node.
 
 ### Requirements
@@ -174,7 +166,7 @@ Each case spoils `cache/` before the follower starts, and it must still start an
 ## remote: one server, two modes (goal/G47.5, box v12)
 
 Andy: *"for a always-on server it would always run in one of two modes. by default it runs in server mode."*, *"go"*.
-Asked of the one-process server on its pipe, this node SELF, the sibling PUBLISHER (whose family under its key answers
+Asked of the one-process server on its pipe, this node SELF, the sibling PUBLISHER (whose branch under its key answers
 ping as the sibling):
 
 - remote is an auto-verb: the api tree names it.
@@ -197,7 +189,7 @@ ping as the sibling):
   (not-granted), and one that stays silent. After an empty call and a wait, the list holds this node and the first alone,
   and remote.json keeps the first and not the refusing one. Loading a peer's interface is not being let in.
 - The listen verb is listener (Andy: *"PLEASE call the damn thing jus \"listener\", we won't start using camelCase on
-  intrinsic verbs"*): the test's deliveries post listener, and the stand-in's families answer listener.
+  intrinsic verbs"*): the test's deliveries post listener, and the stand-in's branches answer listener.
 - The listener and the publisher's verbs are auto-verbs of every appServer (Andy: *"they're both auto-verbs. MUST BE."*):
   a server with a publisher only (as the desk is) and one with a stream only (as deskClient is), each a child process,
   name listener, subscribe, unsubscribe and remote, and no listener.
@@ -207,7 +199,7 @@ ping as the sibling):
 The box: *"the replies and reply stream data are cached as they are now"*; Andy, 2026-11-21: *"it was ALWAYS obvious the me
 that a spirit/server/app/script.js in client mode automatically caches the servers's state the way it always did"*, *"deskClient
 produces the EXACT same cache file as your own desk in client-mode"*. A child process: a server with a publisher only, as
-the desk is, named for a family with a folder on this node, switched by its owner to the sibling, which sends it a push and
+the desk is, named for a branch with a folder on this node, switched by its owner to the sibling, which sends it a push and
 a row. It keeps them as `spirit/state/<server>/cache/<sibling>.json`, the file a following server keeps, with the sibling's
 key, its run, its place and every row it sent.
 
