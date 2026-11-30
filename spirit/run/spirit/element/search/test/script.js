@@ -1,4 +1,5 @@
 'use strict';
+require('../../../script.js');
 
 // spirit/run/spirit/element/search/test/script.js
 // The tests of spirit/element/search/script.js, and of no other module (spec: ./script.md). The browser file runs
@@ -1124,7 +1125,7 @@ test.run('it requires spirit/search/string/script.js, spirit/search/object/scrip
         // Each answer is what its file exposes (goal/G49.9, box v5; Andy: "spirit.requireScript must allways return either an object
         // or a function... or fail/throw"): the three files run as the page's loader runs them, fieldInput a stand-in, any other {}.
         // goal/G49.23: the list limiter is spirit/listLimiter/script.js (goal/G49.5's move), no longer spirit/listLimiter.js.
-        if (/^spirit\/(search\/(string|object)\.js|listLimiter\/script\.js)$/.test(rel)) resolve(PAGE_LOAD.runAsPage(path.join(RUN, rel)));
+        if (/^spirit\/(search\/(string|object)\/script\.js|listLimiter\/script\.js)$/.test(rel)) resolve(PAGE_LOAD.runAsPage(path.join(RUN, rel)));
         // THE DATA SET IS requireScript's ANSWER TOO (goal/G49.23): the one the page holds at each read, as above.
         else if (rel === 'spirit/client/script.js') resolve(new Proxy({}, { get: function (t, k) { const D = window.spirit.client; return D ? D[k] : undefined; } }));
         else resolve(rel === 'spirit/element/fieldInput/script.js' ? { attach: function () {} } : {});
