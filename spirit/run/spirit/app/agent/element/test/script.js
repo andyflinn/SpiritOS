@@ -3,7 +3,7 @@ require('../../../../script.js');
 
 // spirit/run/spirit/app/agent/element/test/script.js
 // The tests of spirit/app/agent/element/script.js, and of no other module (spec: ./browserAgent.md; goal/G41.1, goal/G43.13). The
-// browser file runs in node on a window of its own: the workBench element and the server's family are stubs that keep what the
+// browser file runs in node on a window of its own: the workBench element and the server's branch are stubs that keep what the
 // app asked of them, and the stream is a function the test calls as the page's data set would. There is no shell on this window:
 // a tile hands the app only its container. One test.run per test (goal/G47.2).
 
@@ -19,8 +19,8 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 
 const DIR = path.join(__dirname, '..', '..');
 const FILE = path.join(DIR, 'element', 'script.js');
-// The agent server's family, as the one family path function names it (goal/G41.12).
-const AGENT_FAMILY = 'spirit/app/agent/script.js';
+// The agent server's branch, as the one branch path function names it (goal/G41.12).
+const AGENT_BRANCH = 'spirit/app/agent/script.js';
 // The tables of agent.db, in the order of their left tools (goal/G41.4, box v22).
 // goal/G41.21 (box v17): "agent.grant is removed altogether: its table, its server, and the Grants tool in the left strip".
 const TABLES = ['provider', 'model', 'persona', 'job'];
@@ -109,13 +109,13 @@ function world() {
   // function... or fail/throw"): by path, what the app's requires answer; anything else answers an object.
   w.stands = { 'spirit/element/workBench/script.js': w.workBench, 'spirit/element/tabContainer/script.js': w.tabContainer };
   w.provider = [];
-  w.family = { debug: function (args) { w.calls.push(args); return Promise.resolve({ debug: !!(args && args.on) }); },
+  w.branch = { debug: function (args) { w.calls.push(args); return Promise.resolve({ debug: !!(args && args.on) }); },
     provider: function (args) { w.provider.push(args); return Promise.resolve({ ok: true, items: [{ key: 'KP', label: '{}' }], more: false }); } };
   // ITS ROWS ON THE BRANCH, AS THE LOADER HANDS AN OLD-SHAPE BRANCH BACK (goal/G49.23, box v22 Part 1: an api.js answer carries
   // what its data.js put out, as data, not enumerable): the real data.js's, once the stand-in below has run it.
   w.rows = {};
-  Object.defineProperty(w.family, 'data', { enumerable: false, get: function () { return w.rows[AGENT_FAMILY] || null; } });
-  // The server's job as the node's stream hands it to the page's store (spirit.client), which the jobs family's cache keeps.
+  Object.defineProperty(w.branch, 'data', { enumerable: false, get: function () { return w.rows[AGENT_BRANCH] || null; } });
+  // The server's job as the node's stream hands it to the page's store (spirit.client), which the jobs branch's cache keeps.
   w.stream = function (debug) { w.store.takeJob({ id: 'job-agent', module: 'spirit.app.agent', app: { agent: { debug: debug } } }); };
   return w;
 }
@@ -130,17 +130,16 @@ function load(w) {
       const m = /^spirit\/(.+)\/api\.js$/.exec(String(p));
       const companion = m ? 'spirit/' + m[1] + '/data.js' : '';
       if (companion && fs.existsSync(path.join(RUN, companion))) w.rows[p] = PAGE_LOAD.runAsPage(path.join(RUN, companion));
-      if (p === AGENT_FAMILY) return Promise.resolve(w.family);
+      if (p === AGENT_BRANCH) return Promise.resolve(w.branch);
       return Promise.resolve(Object.prototype.hasOwnProperty.call(w.stands, p) ? w.stands[p] : {});
     } } };
-  global.window.spirit.readyPromise = Promise.resolve(Object.assign(Object.create(global.window.spirit), { agent: w.family }));
+  global.window.spirit.readyPromise = Promise.resolve(Object.assign(Object.create(global.window.spirit), { agent: w.branch }));
   global.spirit = global.window.spirit;
   w.win = global.window;
   // The page's one data set, its node known (goal/G41.28, Q10), as spirit.startPage leaves it before any app runs.
   // The store as the page's loader hands it back (goal/G49.23: no spirit.required), and handed as requireScript's answer.
   w.store = w.stands['spirit/client/script.js'] = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'client', 'script.js'));
   global.window.spirit.nodeFacts = { key: 'KEY+AGENT/APP==' };
-  w.store.homeNode(global.window.spirit.nodeFacts.key);
   global.document = { createElement: function () { return box('made'); }, addEventListener: function () {}, removeEventListener: function () {} };
   // A page's spirit (spirit/testicle/headLessChrome/script.js pageSpirit), so the app is placed at its path as it runs.
   SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
@@ -518,8 +517,8 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
     if (STOP) return false;
     if (!(P && P.body && P.body.id)) { STOP = true; return false; }
     M = await home('spirit.app.agent.model', { op: 'add', icon: ICON.model, label: 'zzModel', providerId: P.body.id });
-    Pe = await home('spirit.app.agent.persona', { op: 'add', icon: ICON.persona, label: 'zzPersona', persona: 'zz', bundle: 'zz', provider: P.body.id });
-    J = await home('spirit.app.agent.job', { op: 'add', icon: ICON.job, label: 'zzJob', job: 'zz', bundle: 'zz', provider: P.body.id, persona: Pe.body && Pe.body.id });
+    Pe = await home('spirit.app.agent.persona', { op: 'add', icon: ICON.persona, label: 'zzPersona', persona: 'zz', provider: P.body.id });
+    J = await home('spirit.app.agent.job', { op: 'add', icon: ICON.job, label: 'zzJob', job: 'zz', provider: P.body.id, persona: Pe.body && Pe.body.id });
     return (M.status === 200 && Pe.status === 200 && J.status === 200) ? true : false;
   }, test.limit.quick);
   test.run('a bundle of the node\'s is added', 0.2, async function () {
@@ -626,8 +625,8 @@ async function tabOpens(kind, row) {
     if (STOP) return false;
 
     // Who listens, listens once: a press on a row that has its tab adds no second listener, and closing a tab lets go of its own.
-    // A row's listeners are counted where the tab and its editor ask for them: the agent family's cache, its table's watch(id, fn) (goal/G43.32:
-    // a reader asks its family's cache, which alone names its addresses), its reads at spirit.app.agent.client (goal/G49.23).
+    // A row's listeners are counted where the tab and its editor ask for them: the agent branch's cache, its table's watch(id, fn) (goal/G43.32:
+    // a reader asks its branch's cache, which alone names its addresses), its reads at spirit.app.agent.client (goal/G49.23).
     await c.evaluate('(function () { var A = window.spirit.app.agent.client; window.__live = 0; window.__rowPath = ' + JSON.stringify('/' + P.body.id) + '; A.tables.forEach(function (t) { var B = A[t]; var made = B.watch; B.watch = function (id, fn) { var mine = typeof id === "string" && "/" + id === window.__rowPath; var off = made.call(B, id, fn); if (!mine) return off; window.__live++; var done = false; return function () { if (!done) { done = true; window.__live--; } return off(); }; }; }); return true; }())');
     for (let i = 0; i < 3; i++) { await pressRow('zzProvider'); await sleep(250); }
     stacked = await c.evaluate('window.__live');
@@ -725,8 +724,8 @@ async function tabOpens(kind, row) {
   test.run('the bundle\'s tab closes itself too when its bundle is deleted', 0.2, async function () {
     if (STOP) return false;
     hadBundle = (await tabOf('zzNodeBundle')).length === 1;
-    // goal/G49.21: auth.bundle {op: 'delete'} is spirit.bundle.delete.
-    await home('spirit.bundle.delete', { id: B.body.id });
+    // goal/G49.39: a bundle is known by its owner and label, no number (box v12).
+    await home('spirit.bundle.delete', { owner: 'node', label: 'zzNodeBundle' });
     await until(function () { return tabOf('zzNodeBundle').then(function (t) { return !t.length; }); }, 5000);
     return (hadBundle && (await tabOf('zzNodeBundle')).length === 0) ? true : false;
   }, test.limit.quick);
@@ -922,7 +921,7 @@ async function tabOpens(kind, row) {
     win.window = win;
     // The agent server: every verb answers an empty table. Its rows, client, are what its client/script.js put out, as the loader
     // hands a new-format branch back (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client"; goal/G49.30).
-    const family = new Proxy({}, { get: function (o, verb) { if (verb === 'then') return undefined; if (verb === 'client') return loaded['spirit/app/agent/client/script.js'] || null; if (verb === 'data') return undefined; return function () { return Promise.resolve({ items: [], more: false }); }; } });
+    const branch = new Proxy({}, { get: function (o, verb) { if (verb === 'then') return undefined; if (verb === 'client') return loaded['spirit/app/agent/client/script.js'] || null; if (verb === 'data') return undefined; return function () { return Promise.resolve({ items: [], more: false }); }; } });
     // A selector stand-in in the shell's element shape (goal/G41.19): create(container, options) appends it and answers it.
     const selector = { create: function (c) { const s = document.createElement('span'); c.appendChild(s); return s; } };
     // THE STAND-INS BY THEIR PATH, HANDED AS requireScript's ANSWERS (goal/G49.23: no spirit.required; the elements keep what the
@@ -953,7 +952,7 @@ async function tabOpens(kind, row) {
         if (rel === 'spirit/app/agent/script.js') {
           const cl = 'spirit/app/agent/client/script.js';
           if (!loaded[cl]) loaded[cl] = PAGE_LOAD.runAsPage(path.join(RUN, cl), win);
-          return Promise.resolve(family);
+          return Promise.resolve(branch);
         }
         // WHAT IT REQUIRES, requireScript ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers";
         // Andy: "spirit.requireScript must allways return either an object or a function... or fail/throw"): a real file its
@@ -970,9 +969,8 @@ async function tabOpens(kind, row) {
     SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit);
     vm.createContext(win);
     loaded['spirit/client/script.js'] = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit/client/script.js'), win);
-    // Its node known (goal/G41.28, Q10), as spirit.startPage leaves it before any app runs.
+    // Its node known (goal/G41.28, Q10), as spirit.startPage leaves it before any app runs; the store keeps no node level (goal/G49.39).
     win.spirit.nodeFacts = { key: 'KEY+AGENT/BOXES==' };
-    loaded['spirit/client/script.js'].homeNode(win.spirit.nodeFacts.key);
     // The app's own answer, what it set as module.exports (goal/G49.9).
     const appAnswer = PAGE_LOAD.runAsPage(FILE, win);
     return { document: document, win: win, panes: panes, app: appAnswer, store: loaded['spirit/client/script.js'] };
@@ -1092,11 +1090,11 @@ async function paneFills(t) {
     bad = all.filter(function (p) { return gaps(p.host, app).length; });
     return (all.length >= 4 && !bad.length) ? true : false;
   }, test.limit.quick);
-  // ── each list pane is a view of its table in the agent family's cache (goal/G41.28) ──
+  // ── each list pane is a view of its table in the agent branch's cache (goal/G41.28) ──
   test.run('every list pane is handed a handle on its table\'s branch of the agent branch\'s cache', 0.2, async function () {
     if (STOP) return false;
 
-    // The branch's reads at its client's path on the page (goal/G49.23: the store hands out no family by name). A handle, which the
+    // The branch's reads at its client's path on the page (goal/G49.23: the store hands out no branch by name). A handle, which the
     // search watches, at the table's branch (goal/G49.34: a path it cannot watch, and a saved row never reached the list).
     AD = (((w.win.spirit || {}).app || {}).agent || {}).client;
     off = all.filter(function (p) { return !AD || !p.o.data || typeof p.o.data.watch !== 'function' || p.o.data.path !== AD.branch(p.o.verb); });
