@@ -15,3 +15,20 @@ A scratch node with Icons switched on, raw calls and a real Chrome on its face p
 ## What its test must try to break
 
 - A verb it does not name, an argument it does not name, a glyph that is no text, keywords that are no list, an op that is no id: each refused by a run of the app (a new pid), not by the node.
+
+## Icons in the new format, a cgi app (goal/G49.35)
+
+The box: *"icons runs once per call, a cgi-style app since G43.19: it moves into the new format as a cgi app, as pushOrigin did
+(G49.32)."* Judged from the run folder, so this suite says the same wherever it stands:
+
+- each of the box's moves done, nothing left at its old place: `icons.json` to `manifest.json`, `server/server.js` to
+  `engine/script.js`, `icons.js` to `cgi/script.js`, `data.js` to `client/script.js`, `api.js` to `script.js`, `element.js` to
+  `element/script.js`, and each test with its script;
+- `icon.json` and `AGENTS.md` stay; its `manifest.json` is icon 😄, label Icons, intrinsic false, and nothing else;
+- it is a cgi app with a face and no server folder, `spirit.isAppPath` taking it and `spirit.isBranchPath` taking it for a branch;
+- the icon selector stays at `spirit/element/search/icon/`, with its list and its row;
+- the shared format is the new type `spirit/type/object/iconRow/script.js`, with its test, named by icons' engine and by the
+  selector's list;
+- no production file names its old paths.
+
+The interface judged is `script.js` once it is there, `api.js` before, and its companion `client/script.js`, `data.js` before.

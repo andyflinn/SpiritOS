@@ -1,4 +1,5 @@
 'use strict';
+require('../../../script.js');
 
 // spirit/run/spirit/app/icons/test/api.js
 // The tests of spirit/app/icons/api.js, and of no other module (spec: ./api.md; goal/G43.19, box v16). The box, 7: "api.js is
@@ -15,7 +16,11 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
-const FILE = path.join(__dirname, '..', 'api.js');
+// The interface and its companion where they stand (goal/G49.35: api.js --> script.js, data.js --> client/script.js).
+const FRESH = fs.existsSync(path.join(__dirname, '..', 'script.js'));
+const FILE = path.join(__dirname, '..', FRESH ? 'script.js' : 'api.js');
+const IFACE = FRESH ? 'spirit/app/icons/script.js' : 'spirit/app/icons/api.js';
+const COMPANION = FRESH ? 'spirit/app/icons/client/script.js' : 'spirit/app/icons/data.js';
 // The branch is the app's id, its folder's path in dots (goal/G49.19): spirit.app.icons, its calls spirit.app.icons.<verb>.
 const ID = 'spirit.app.icons';
 
@@ -38,7 +43,7 @@ const call = async function (name, args) {
 };
 const lastRun = async function () { const j = await call('spirit.job.get', { key: 'spirit.app.icons' }); return j.body && j.body.job && j.body.job.data ? String(j.body.job.data.pid || '') : ''; };
 
-test.run('the icons api.js names its verbs', 0.2, function () {
+test.run('the icons interface names its verbs', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
   let api = null;
   try { api = require(FILE); } catch (e) { api = null; }
@@ -57,12 +62,12 @@ test.run('each argument of the icon verb carries a rule', 0.2, function () {
 }, test.limit.quick);
 // goal/G47.1, Andy: "every api.js requires it's companion data.js, and is the only script to require that data.js": the one
 // path it asks for, in node and on a page, is spirit/app/icons/data.js (spirit.js itself, its door in node, aside).
-test.run('the icons api.js handles nothing: it requires only its companion data.js', 0.2, function () {
+test.run('the icons interface handles nothing: it requires only its companion client', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
   const code = fs.readFileSync(FILE, 'utf8').replace(/\/\/.*$/gm, '');
   const asked = (code.match(/require(?:Script)?\s*\(\s*['"][^'"]+['"]\s*\)/g) || []).map(function (r) { return /['"]([^'"]+)['"]/.exec(r)[1]; })
     .filter(function (p) { return path.resolve(path.dirname(FILE), p) !== path.join(RUN, 'spirit', 'script.js'); });
-  return asked.length > 0 && asked.every(function (p) { return p === 'spirit/app/icons/data.js'; }) || false;
+  return asked.length > 0 && asked.every(function (p) { return p === COMPANION; }) || false;
 }, test.limit.quick);
 
 test.run('a scratch node comes up with Icons switched on, and a Chrome page opens', 0.2, async function () {
@@ -74,7 +79,7 @@ test.run('a scratch node comes up with Icons switched on, and a Chrome page open
 }, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
 
 // the node finds it at the app's top: api {family: icons} answers this file
-test.run('the api verb asked for the icons branch answers spirit/app/icons/api.js, word for word', 0.2, async function () {
+test.run('the api verb asked for the icons branch answers its interface file, word for word', 0.2, async function () {
   if (!W.up) return false;
   const fam = await call('api', { branch: ID });
   return fam.status === 200 && fam.body && fam.body.interface === fs.readFileSync(FILE, 'utf8') ? true : false;
@@ -132,20 +137,83 @@ test.run('an op that is no id is refused', 0.2, async function () {
 test.run('an op that is no id is refused by a run of the app, not by the node', 0.2, byRun, test.limit.quick);
 
 // "a page binds by" it: its verbs on a page are what spirit.requireScript('spirit/app/icons/api.js') answers (goal/G49.9)
-test.run('on a page, spirit.requireScript(\'spirit/app/icons/api.js\') answers icon as a function', 0.2, async function () {
+test.run('on a page, spirit.requireScript of its interface answers icon as a function', 0.2, async function () {
   if (!W.up) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
   await until(function () { return W.chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
-  const bound = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'spirit/app/icons/api.js\'); }).then(function (api) { return typeof (api && api[' + JSON.stringify(W.v) + ']); }, function () { return false; })');
+  const bound = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'' + IFACE + '\'); }).then(function (api) { return typeof (api && api[' + JSON.stringify(W.v) + ']); }, function () { return false; })');
   return bound === 'function' || false;
 }, test.limit.quick);
 test.run('on a page, that icon answers a search', 0.2, async function () {
   if (!W.up) return false;
-  const answered = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'spirit/app/icons/api.js\'); }).then(function (api) { return api[' + JSON.stringify(W.v) + ']({ op: "search", text: "" }); }).then(function (b) { return JSON.stringify({ items: Array.isArray(b && b.items) }); }, function () { return false; })');
+  const answered = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'' + IFACE + '\'); }).then(function (api) { return api[' + JSON.stringify(W.v) + ']({ op: "search", text: "" }); }).then(function (b) { return JSON.stringify({ items: Array.isArray(b && b.items) }); }, function () { return false; })');
   return answered === '{"items":true}' || false;
 }, test.limit.quick);
 test.run('an argument the icons api does not name is refused on the page too', 0.2, async function () {
   if (!W.up) return false;
-  const pageBad = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'spirit/app/icons/api.js\'); }).then(function (api) { if (typeof api[' + JSON.stringify(W.v) + '] !== "function") return "no verb"; return Promise.resolve(api[' + JSON.stringify(W.v) + ']({ op: "search", zzExtra: 1 })).then(function () { return false; }, function () { return "refused"; }); }, function () { return "no api"; })');
+  const pageBad = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'' + IFACE + '\'); }).then(function (api) { if (typeof api[' + JSON.stringify(W.v) + '] !== "function") return "no verb"; return Promise.resolve(api[' + JSON.stringify(W.v) + ']({ op: "search", zzExtra: 1 })).then(function () { return false; }, function () { return "refused"; }); }, function () { return "no api"; })');
   return pageBad === 'refused' || false;
 }, test.limit.quick);
+
+// ── ICONS IN THE NEW FORMAT, A CGI APP (goal/G49.35, box v3: "icons runs once per call, a cgi-style app since G43.19: it moves into
+// the new format as a cgi app, as pushOrigin did (G49.32)") ── Read from the run folder, so this suite judges the same wherever it
+// stands: test/api.js moves to test/script.js.
+const ICONS = path.join(RUN, 'spirit', 'app', 'icons');
+const at = function (rel) { try { return fs.statSync(path.join(ICONS, rel)).isFile(); } catch (e) { return false; } };
+// The box's moves, each from --> to.
+const MOVED = [
+  ['icons.json', 'manifest.json'],
+  ['server/server.js', 'engine/script.js'],
+  ['icons.js', 'cgi/script.js'],
+  ['data.js', 'client/script.js'],
+  ['api.js', 'script.js'],
+  ['element.js', 'element/script.js'],
+  ['server/test/server.js', 'engine/test/script.js'], ['server/test/server.md', 'engine/test/script.md'],
+  ['test/icons.js', 'cgi/test/script.js'], ['test/icons.md', 'cgi/test/script.md'],
+  ['test/data.js', 'client/test/script.js'], ['test/data.md', 'client/test/script.md'],
+  ['test/api.js', 'test/script.js'], ['test/api.md', 'test/script.md'],
+  ['test/element.js', 'element/test/script.js'], ['test/element.md', 'element/test/script.md'],
+];
+// "the verb file icon.json and AGENTS.md stay where they are"
+const STAY = ['icon.json', 'AGENTS.md'];
+test.run('none of icons\' old files is left where it stood', 0.4, function () {
+  return MOVED.every(function (m) { return !at(m[0]); }) || false;
+}, test.limit.quick);
+test.run('each of icons\' files stands where the box moves it', 0.4, function () {
+  return MOVED.every(function (m) { return at(m[1]); }) || false;
+}, test.limit.quick);
+test.run('icons\' verb file icon.json and its AGENTS.md stay where they are', 0.4, function () {
+  return STAY.every(at) || false;
+}, test.limit.quick);
+test.run('icons\' manifest.json is the box\'s: icon, label and intrinsic false, and nothing else', 0.4, function () {
+  let j = null; try { j = JSON.parse(fs.readFileSync(path.join(ICONS, 'manifest.json'), 'utf8')); } catch (e) { return false; }
+  return (JSON.stringify(Object.keys(j).sort()) === '["icon","intrinsic","label"]' && j.icon === '😄' && j.label === 'Icons' && j.intrinsic === false) || false;
+}, test.limit.quick);
+test.run('icons is a cgi app with a face, no server, and a branch', 0.4, function () {
+  const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
+  const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
+  const p = S.appParts('spirit/app/icons');
+  return (has(p.cgi) && has(p.face) && !has(p.server) && !fs.existsSync(path.join(ICONS, 'server')) && S.isAppPath('spirit/app/icons', has, read) === true &&
+    !has('spirit/app/icons/icons.json') && S.isBranchPath('spirit/app/icons', has) === true) || false;
+}, test.limit.quick);
+// "it stays intrinsic, where it is: spirit/element/search/icon/script.js, with its list and its row"
+test.run('the icon selector stays where it is, with its list and its row', 0.4, function () {
+  return ['script.js', 'list/script.js', 'row/script.js'].every(function (f) { return fs.existsSync(path.join(RUN, 'spirit', 'element', 'search', 'icon', f)); }) || false;
+}, test.limit.quick);
+// "spirit/type/object/iconRow/script.js, new, intrinsic ... the icons app's engine and the selector's list each check a row they read with iconRow"
+test.run('the shared format is the type spirit/type/object/iconRow/script.js, with its test', 0.4, function () {
+  return (fs.existsSync(path.join(RUN, 'spirit', 'type', 'object', 'iconRow', 'script.js')) && fs.existsSync(path.join(RUN, 'spirit', 'type', 'object', 'iconRow', 'test', 'script.js'))) || false;
+}, test.limit.quick);
+test.run('icons\' engine and the selector\'s list each name the type iconRow', 0.4, function () {
+  const named = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8').indexOf('spirit/type/object/iconRow/script.js') !== -1; } catch (e) { return false; } };
+  return (named('spirit/app/icons/engine/script.js') && named('spirit/element/search/icon/list/script.js')) || false;
+}, test.limit.quick);
+test.run('no production file of the tree names icons\' old paths', 0.4, function () {
+  let files = [];
+  try { files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
+  const olds = ['spirit/app/icons/icons.json', 'spirit/app/icons/icons.js', 'spirit/app/icons/data.js', 'spirit/app/icons/api.js', 'spirit/app/icons/element.js', 'spirit/app/icons/server/'];
+  return files.filter(function (f) { return /\.(js|json|html|md)$/.test(f) && !/(^|\/)test\//.test(f) && fs.existsSync(path.join(RUN, f)); }).every(function (f) {
+    let t = ''; try { t = fs.readFileSync(path.join(RUN, f), 'utf8'); } catch (e) { return true; }
+    return olds.every(function (o) { return t.indexOf(o) === -1; });
+  }) || false;
+}, test.limit.slow, { why: 'it reads every file of the tree' });
