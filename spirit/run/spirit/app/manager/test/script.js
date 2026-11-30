@@ -5,10 +5,10 @@
 // skeleton core-api-family, not a separate server, precisely the OLD way, the new family is called \"app\"". Raw calls over
 // http to a scratch node's door; neither Andy's node nor an agent's is touched.
 
+const SPIRIT = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 // Up here, before the first result: under the verifier testReport.js loads spirit.js for its records with the global
@@ -38,7 +38,7 @@ const stateRead = function (k) { try { return JSON.parse(fs.readFileSync(stateFi
 // AN APP IS KNOWN BY ITS ID (goal/G49.19): its folder's path in dots, spirit.app.agent for spirit/app/agent; every key app.search
 // answers and app.active, app.label and app.icon take is one.
 const idOf = function (n) { return 'spirit.app.' + n; };
-// An intrinsic app is always active (goal/G43.14), so it is no app the user set. id: the app's id, its manifest in its folder.
+// An intrinsic shell-only app is always active (goal/G43.14; an intrinsic app server is off by default, goal/G49.36), so it is no app the user set. id: the app's id, its manifest in its folder.
 // An app's own file (goal/G49.29, G49.32): a new-format app's manifest.json, flat; an old one's <name>.json, under identity.
 const identityIn = function (dir, name) { try { return JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')); } catch (e) { /* the old format */ } try { return JSON.parse(fs.readFileSync(path.join(dir, name + '.json'), 'utf8')).identity || null; } catch (e) { return null; } };
 const intrinsicApp = function (id) { const dir = SPIRIT.slashedPath(id).split('/'); const own = identityIn(path.join(W.node.root, 'spirit', 'run', ...dir), dir[dir.length - 1]); return !!own && own.intrinsic === true; };
@@ -372,6 +372,40 @@ test.run('app.active false does not switch it off: its row still says active', 0
   if (noNode()) return false;
   const c1 = await rowFor(idOf('contact'));
   return (!!c1 && c1.active === true) || false;
+}, test.limit.quick);
+// AN INTRINSIC APP SERVER IS INSTALLED BUT OFF BY DEFAULT (goal/G49.36; Andy: "I'm considering making intrinsic shell-only apps
+// always-on. I'm not so sure about intrinsic app-servers, because that is also a resource (RAM) issue", then "that the rule from
+// now on", "testicle will be installed, not removable, but off/inactive by default"). Contact above is the intrinsic shell-only
+// app, always on; zzintrinsicserver, planted here, is an intrinsic app with a server of its own: off until its user switches it,
+// and switched on and off by app.active as any other app.
+const INTRINSIC_SERVER = 'zzintrinsicserver';
+test.run('an intrinsic app with a server of its own is found, its row intrinsic true and its server said', 0.2, async function () {
+  if (noNode()) return false;
+  const dir = scratchApp(INTRINSIC_SERVER);
+  ['element/script.js', 'server/script.js', 'client/script.js', 'script.js'].forEach(function (p) {
+    const file = path.join(dir, ...p.split('/'));
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, "'use strict';\nmodule.exports = {};\n");
+  });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧫', label: 'Zz Intrinsic Server', intrinsic: true }));
+  await until(function () { return rowFor(idOf(INTRINSIC_SERVER)).then(function (r) { return !!r; }); }, 5000);
+  const r = W.is0 = await rowFor(idOf(INTRINSIC_SERVER));
+  return (!!r && r.intrinsic === true && r.nodeMount === true) || false;
+}, test.limit.slow, { why: 'it plants an app and waits for the app list' });
+test.run('an intrinsic app with a server is off by default: its row says not active before any press', 0.2, function () {
+  return (!!W.is0 && W.is0.active === false && activeIn(INTRINSIC_SERVER) === undefined) || false;
+}, test.limit.quick);
+test.run('app.active true on an intrinsic app with a server is taken: its row says active and its node.json active true', 0.2, async function () {
+  if (noNode() || !W.is0) return false;
+  const on = await ask(W.node.base, 'spirit.app.active', { key: idOf(INTRINSIC_SERVER), active: true });
+  const r = await rowFor(idOf(INTRINSIC_SERVER));
+  return (on.status === 200 && !!r && r.active === true && activeIn(INTRINSIC_SERVER) === true) || false;
+}, test.limit.quick);
+test.run('app.active false on an intrinsic app with a server is taken: its row says not active and its node.json active false', 0.2, async function () {
+  if (noNode() || !W.is0) return false;
+  const off = await ask(W.node.base, 'spirit.app.active', { key: idOf(INTRINSIC_SERVER), active: false });
+  const r = await rowFor(idOf(INTRINSIC_SERVER));
+  return (off.status === 200 && !!r && r.active === false && activeIn(INTRINSIC_SERVER) === false) || false;
 }, test.limit.quick);
 
 // The box: "A key not in spirit/app is refused, so no path can be written through it."
