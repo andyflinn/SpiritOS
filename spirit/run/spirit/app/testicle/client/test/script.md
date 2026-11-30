@@ -1,12 +1,12 @@
 # spirit/app/testicle/client/script.js — its own test
 
 What a client knows of testicle's server (goal/G41.28, goal/G47.1): its three tables, `script`, `suite` and `testicle`,
-each a branch under the node that served it, and the monitor's one row. Owed since the rule *"every production script
+kept in its own store at its client (goal/G49.39, no level per serving node), and the monitor's one row. Owed since the rule *"every production script
 has its own test"* (goal/G47.1, box v72). It runs in a window of its own beside the real `spirit/client/script.js`, the rows
 handed in as the stream hands them; in node it is loaded with its interface, `spirit/app/testicle/script.js`, when the branch is asked for by its folder (goal/G49.27).
 
 - It stands at `spirit.app.testicle.client`, on its interface (goal/G49.36); its `tables` are script, suite, testicle; `branch(table)` is
-  `<node>/testicle/<table>`, `''` for any other.
+  `spirit.app.testicle/<table>`, `''` for any other.
 - The translator (the box: *"the server, of course, publishes changes"*): a script row kept at `script/<name>`, a
   suite row at `suite/<key>` (or `script|suite`), a test row at `testicle/<key>` with `scriptName`, the script named by its folder, and `suiteName`, the suite by the folder it
   tests (goal/G49.36, box v11: *"no column shows script.js"*); a row published again is merged. Another

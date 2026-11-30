@@ -3,8 +3,8 @@
 // spirit/run/spirit/app/testicle/client/test/script.js
 // The tests of spirit/app/testicle/client/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
 // "every production script has its own test" (goal/G47.1, box v72).
-// What a client knows of testicle's server (goal/G41.28, goal/G47.1): its three tables, script, suite and testicle, each
-// a branch under the node that served it, the rows the server publishes merged in, every suite made once from its rows,
+// What a client knows of testicle's server (goal/G41.28, goal/G47.1): its three tables, script, suite and testicle, kept in
+// its own store at spirit.app.testicle.client (goal/G49.39: no level per serving node), the rows the server publishes merged in, every suite made once from its rows,
 // and the monitor's one row. It runs as a page runs it: in a window of its own beside the real store, spirit.client
 // (spirit/client/script.js), which it writes into; the rows are handed in as the stream hands them, jobs of module
 // spirit.app.testicle. In node it is loaded with its interface, spirit/app/testicle/script.js, when the branch is asked for by its folder.
@@ -20,34 +20,40 @@ const PAGE_LOAD = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 
-const HOME_KEY = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
 const TABLES = ['script', 'suite', 'testicle'];
 
 const W = {};
 let n = 0;
 // A row as the stream hands it: a job of module spirit.app.testicle whose app is testicle's publish (testicle.js).
-const job = function (app, module, from) { W.D.takeJob({ id: 'j' + (++n), module: module || 'spirit.app.testicle', data: {}, app: app }, from || HOME_KEY); };
-// The family is the app's id (goal/G49.19), its rows under <node>/spirit.app.testicle/; its reads at spirit.app.testicle.client, the client standing on its interface (goal/G49.36, the new app shape).
-const FAMILY = 'spirit.app.testicle';
-const at = function (table, key, from) { return W.D.getPath(W.D.nodeId(from || HOME_KEY) + '/' + FAMILY + '/' + table + '/' + key); };
+const job = function (app, module) { W.D.takeJob({ id: 'j' + (++n), module: module || 'spirit.app.testicle', data: {}, app: app }); };
+// The branch is the app's id (goal/G49.19); a row's path is <branch path>/<table>/<row> in the store at its client (goal/G49.39, box v12),
+// spirit.app.testicle.client, the client standing on its interface (goal/G49.36, the new app shape).
+const BRANCH = 'spirit.app.testicle';
+const at = function (table, key) { return W.D.getPath(BRANCH + '/' + table + '/' + key); };
+// The three tables as they stand, to tell that nothing was written.
+const snapshot = function () { return JSON.stringify(TABLES.map(function (t) { return W.D.getPath(BRANCH + '/' + t); })); };
 const suiteRow = function (script, suite, more) { return Object.assign({ key: script + '|' + suite, script: script, suite: suite, test: false, status: 'green', deleted: false, outcome: 'green', changed: 1 }, more || {}); };
 
-test.run('in a window, beside the real store, it stands at its path, spirit.app.testicle.client', 0.2, function () {
+test.run('in a window, beside the real store, it stands at its path, spirit.app.testicle.client', 0.2, async function () {
   const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, Date: Date, unescape: unescape, encodeURIComponent: encodeURIComponent };
   win.window = win;
-  // A page's window: the data set knows it is on a page, so its home is the page's node, whatever node a row came from.
+  // A page's window: the store knows it is on a page.
   win.spirit = { isBrowser: function () { return true; } };
   try {
     vm.createContext(win);
+    // THE PAGE'S LOADER FIRST, AS ON A REAL PAGE, where spirit.js stands before any part loads: testicleWords, which names a row's
+    // script and suite (goal/G49.36), and the store's own bucket and limits (goal/G49.39, its 1 MB) load as they are.
+    const REAL = ['spirit/element/testicleWords/script.js', 'spirit/listLimiter/script.js', 'spirit/limits/script.js'];
+    PAGE_LOAD.pageSpirit(win.spirit, {}, { real: REAL, window: win });
     // THE STORE AS THE PAGE'S LOADER HANDS IT BACK (goal/G49.23: no spirit.required), and handed as spirit.requireScript's
     // answer, at once, to the client that asks for it.
     W.D = PAGE_LOAD.runAsPage(SPIRIT_DATA, win);
-    // testicleWords, which names a row's script and suite (goal/G49.36), loads as it is, as on a real page.
-    PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': W.D }, { real: ['spirit/element/testicleWords/script.js'], window: win });
-    W.D.homeNode(HOME_KEY);
+    PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': W.D }, { real: REAL, window: win });
     PAGE_LOAD.runAsPage(FILE, win);
   } catch (e) { return false; }
-  // At the client's path, where the page's loader places it (goal/G49.23: the store hands out no family by name).
+  // What the store and the client asked for lands.
+  for (let i = 0; i < 5; i++) await new Promise(function (r) { setImmediate(r); });
+  // At the client's path, where the page's loader places it (goal/G49.23: the store hands out no branch by name).
   const T = (((win.spirit || {}).app || {}).testicle || {}).client;
   W.T = T && typeof T.keep === 'function' ? T : null;
   return !!W.T || false;
@@ -56,9 +62,9 @@ test.run('its tables are script, suite and testicle', 0.2, function () {
   if (!W.T) return false;
   return JSON.stringify(W.T.tables) === JSON.stringify(TABLES) || false;
 }, test.limit.quick);
-test.run('the branch of a table is the table\'s whole path, <node>/spirit.app.testicle/<table>, and the empty string for any other', 0.2, function () {
+test.run("the branch of a table is the table's whole path, spirit.app.testicle/<table>, and the empty string for any other", 0.2, function () {
   if (!W.T) return false;
-  const wrong = TABLES.filter(function (t) { return W.T.branch(t) !== W.D.nodeId(HOME_KEY) + '/' + FAMILY + '/' + t; });
+  const wrong = TABLES.filter(function (t) { return W.T.branch(t) !== BRANCH + '/' + t; });
   return (wrong.length === 0 && W.T.branch('monitor') === '') || false;
 }, test.limit.quick);
 test.run('before the stream has said anything, the monitor\'s get answers an empty object', 0.2, function () {
@@ -98,11 +104,11 @@ test.run('a row published again is merged: the fields it did not carry stay', 0.
 }, test.limit.quick);
 test.run('another module\'s rows, another table\'s, and a row with no key write nothing', 0.2, function () {
   if (!W.T) return false;
-  const before = JSON.stringify(W.D.branchAt(W.D.nodeId(HOME_KEY) + '/testicle'));
+  const before = snapshot();
   job({ testicle: { table: 'script', row: { name: 'spirit/x.js' } } }, 'spirit.app.desk');
   job({ testicle: { table: 'bundle', row: { name: 'b' } } });
   job({ testicle: { table: 'script', row: { hash: 'nameless' } } });
-  const after = JSON.stringify(W.D.branchAt(W.D.nodeId(HOME_KEY) + '/testicle'));
+  const after = snapshot();
   return after === before || false;
 }, test.limit.quick);
 
@@ -178,11 +184,11 @@ test.run('keep merges the rows a verb answered into that table\'s branch, a test
 }, test.limit.quick);
 test.run('keep of a table it has not, or of rows that are no list, writes nothing', 0.2, function () {
   if (!W.T) return false;
-  const before = JSON.stringify(W.D.branchAt(W.D.nodeId(HOME_KEY) + '/testicle'));
+  const before = snapshot();
   W.T.keep('bundle', [{ name: 'b' }]);
   W.T.keep('script', 'not a list');
   W.T.keep('script', [null, { hash: 'no name' }]);
-  return JSON.stringify(W.D.branchAt(W.D.nodeId(HOME_KEY) + '/testicle')) === before || false;
+  return snapshot() === before || false;
 }, test.limit.quick);
 test.run('a watch on the suite table is told the key and the row on every change of that table, and of no other', 0.2, function () {
   if (!W.T || !W.T.suite) return false;
