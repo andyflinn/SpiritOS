@@ -212,6 +212,16 @@
     };
   }
   function at(name) { var S = storeOf(name); return S ? viewOn(S) : null; }
+  // A CLIENT'S OWN STORE, BY THE CLIENT ITSELF (goal/G49.39, wsl's red): what a process holds a client by, its view and its emptying,
+  // whether or not the loader placed it where a path finds it.
+  function storeView(client) { var S = client && client[STORE]; return S ? viewOn(S) : null; }
+  function clearStore(client) {
+    var S = client && client[STORE];
+    if (!S) return;
+    Object.keys(S.tables).forEach(function (t) { Object.keys(S.tables[t]).forEach(function (k) { delIn(S, split(S.name + '/' + t + '/' + k)); }); });
+    S.bucket = null;
+    S.last = new Map();
+  }
 
   // ── THE TRANSLATORS ARE THE TYPES' (goal/G30.20) ─────────────────────────────────────────────────────────────
   // Each branch's client registers here what it makes of the stream's events: addTranslator({ onJob(job, D), onRename(d, D),
@@ -333,7 +343,7 @@
   // A HELPER'S NAME HOLDS A CAPITAL, so it is no word and no branch's verb can land on it (goal/G43.7; Andy: "all the helperFunctions
   // in objects like spirit.data should potential "words" the should have a capital in it"). A view viewAt() hands back is no such object.
   var api = { makeStore: makeStore, getPath: get, setPath: set, mergePath: merge, delPath: del, watchPath: watch, rowsOf: rows, seatRows: seat,
-    addTranslator: translate, setQuietly: quietly, readyBranch: ready, byteCap: cap, recordPaths: recording, nodeId: nodeId, viewAt: at,
+    addTranslator: translate, setQuietly: quietly, readyBranch: ready, byteCap: cap, recordPaths: recording, nodeId: nodeId, viewAt: at, storeView: storeView, clearStore: clearStore,
     // For a suite: the stream's events fed by hand.
     takeJob: onJob, takeRename: onRename };
   // A BRANCH'S STORE, ON ITS CLIENT (box v12): set on out, the object the client puts out, which the loader places at the branch's

@@ -457,6 +457,13 @@ function clientOf(branch) {
   if (!fs.existsSync(path.join(RUN_ROOT, file))) return null;
   try { return spirit.requireScript(file); } catch (e) { return null; }
 }
+// The client's own store, held by the client itself (goal/G49.39): its view, and a whole path this server recorded let go through it.
+function storeOfBranch() { return dataSet().storeView(clientOf(cacheBranch())); }
+function drop(p) {
+  const v = storeOfBranch();
+  const pre = cacheBranch() + '/';
+  if (v && String(p).indexOf(pre) === 0) v.del(String(p).slice(pre.length)); else dataSet().delPath(p);
+}
 function rules() { const c = clientOf(cacheBranch()); return c && c.cache && typeof c.cache === 'object' ? c.cache : null; }
 function caching() { return !!clientOf(cacheBranch()) && (clientMode() || !!(following && following.cache)); }
 // A row into the client's store through its translator, answering the paths it wrote.
@@ -469,8 +476,8 @@ function take(key) {
   const k = String(key || '');
   if (C.key === k) return C;
   if (C.key) { if (C.saving) { clearTimeout(C.saving); C.saving = null; } try { if (caching()) saveCache(); } catch (e) { /* kept as it was */ } }
-  const D = dataSet();
-  C.rows.forEach(function (r) { r.paths.forEach(function (p) { D.delPath(p); }); });
+  // Every row of the branch's store goes, whoever wrote it (wsl's red: a row the node's own stream wrote again stayed).
+  dataSet().clearStore(clientOf(cacheBranch()));
   C = blank(k);
   if (k && caching()) restoreCache();
   return C;
@@ -519,11 +526,10 @@ function keepRow(rec) {
   C.rows = kept;
 }
 function rewrite(kept, gone) {
-  const D = dataSet();
   const lost = new Set();
   gone.forEach(function (r) { r.paths.forEach(function (p) { lost.add(p); }); });
   if (!lost.size) return;
-  lost.forEach(function (p) { D.delPath(p); });
+  lost.forEach(drop);
   kept.forEach(function (r) { if (r.paths.some(function (p) { return lost.has(p); })) r.paths = written(r.row); });
 }
 // THE PUSH HAS LANDED WHOLE: its rows take precedence over what was kept, and nothing kept is dropped (goal/G41.15; Andy: "make
@@ -558,6 +564,18 @@ function restoreCache() {
   C.n = Number.isInteger(kept.n) && kept.n >= 0 ? kept.n : 0;
   kept.rows.filter(isPlain).forEach(function (row) { C.rows.push({ row: row, paths: written(row) }); });
 }
+// The key of the remote heard last: the key held in the newest cache file, '' with none.
+function lastHeard() {
+  let best = null;
+  try {
+    fs.readdirSync(cacheDir()).filter(function (f) { return /^[A-Za-z0-9_-]+\.json$/.test(f); }).forEach(function (f) {
+      const at = fs.statSync(path.join(cacheDir(), f)).mtimeMs;
+      if (!best || at > best.at) best = { f: f, at: at };
+    });
+  } catch (e) { return ''; }
+  if (!best) return '';
+  try { const kept = JSON.parse(fs.readFileSync(path.join(cacheDir(), best.f), 'utf8')); return isPlain(kept) && typeof kept.key === 'string' ? kept.key : ''; } catch (e) { return ''; }
+}
 // One entry of a bundle, taken from the one it hears.
 function heard(from, e) {
   take(from);
@@ -591,6 +609,8 @@ function withStreamListener(verbs, stream, followed, name) {
     cache: cache,
     name: String(name || 'server'),
   };
+  // READ BACK AT START, BEFORE ANY SUBSCRIBE (box v15; wsl's red): the cache of the remote it heard last, its newest file.
+  if (cache) take(lastHeard());
   const all = Object.assign({}, verbs);
   all.listener = {
     request: { json: '' }, reply: { heard: true },
@@ -1255,7 +1275,7 @@ function serve(verbs, opts) {
   s.cached = function (key, verb, args) {
     const R = rules();
     if (C.key !== String(key || '') || !R || typeof R.answer !== 'function') return null;
-    try { return R.answer(String(verb), args || {}, dataSet().viewAt(cacheBranch()), ANSWER_ROOM) || null; } catch (e) { return null; }
+    try { return R.answer(String(verb), args || {}, storeOfBranch(), ANSWER_ROOM) || null; } catch (e) { return null; }
   };
   s.query = function (key, verb, args, how) {
     const k = String(key || '');
@@ -1271,7 +1291,7 @@ function serve(verbs, opts) {
     }).then(function (r) {
       if (r.status !== 200 || !isPlain(r.body)) return null;
       const R = rules();
-      if (R && typeof R.took === 'function') { try { R.took(v, args || {}, r.body, dataSet().viewAt(cacheBranch())); } catch (e) { /* the answer stands */ } }
+      if (R && typeof R.took === 'function') { try { R.took(v, args || {}, r.body, storeOfBranch()); } catch (e) { /* the answer stands */ } }
       return r.body;
     });
   };
