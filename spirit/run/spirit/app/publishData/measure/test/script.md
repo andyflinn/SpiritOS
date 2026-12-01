@@ -37,3 +37,16 @@ its test is `./measure.js`.
 - Its answer holds atOnce.pairs, case 1 (A to B while C to D, 100 card requests each: 200 posts), and atOnce.three, case 2 (A, B and C
   each posting 50 to both others: 300 posts), each { ms, posts, refused }: the run timed whole, its posts counted, and every post that
   failed or was tried more than once counted as refused. Judged by shape, not by its times.
+
+## The 120/720 measurement (goal/G49.40, box v16, v17)
+
+- One lab relay, the lab's six personal nodes. Group 1: one pair, then two pairs at once, then three pairs at once, each pair sending one
+  way. Group 2: rounds of 3, 4, 5 and 6 nodes, each node sending to every other.
+- Every sender sends 720 requests divided by the divisor, split evenly over its peers; the divisor is 4 unless given (box v17: "the
+  default divisor is 4"; Andy, Q5: "configurable"), so 180 a sender: 90, 60, 45 and 36 to each peer in group 2.
+- Its answer holds `rounds: { divisor, pairs: { '1', '2', '3' }, mesh: { '3', '4', '5', '6' } }`, each round `{ nodes, senders,
+  perSender, perPeer, posts, slowest, fastest, average, refused }`, the three figures per request in ms (box: "slowest, fastest,
+  average"). No list, as the rest of the answer holds none.
+- `measure(say, { divisor })` takes the divisor. `plan(divisor)` answers the same rounds without figures, the counts a run with
+  that divisor makes; the default is judged on `plan()` with no lab. The lab run is handed 12 (60 a sender), not the default, which
+  would spend some 6 minutes sending (goal/G49.41: a test in a minute; the 10-minute run limit).

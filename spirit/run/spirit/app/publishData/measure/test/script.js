@@ -40,7 +40,9 @@ test.run('rssOf answers 0 for a process that has ended', 0.2, function () {
 // measure(): once, whole.
 test.run('measure answers, run on lab nodes and a lab relay', 0.2, async function () {
   if (!M.mod) return false;
-  try { M.got = await M.mod.measure(function () { M.said.push(true); }); } catch (e) { M.threw = true; }
+  // HANDED DIVISOR 12 (60 requests a sender), not the default 4: the default would spend some 6 minutes sending, against goal/G49.41's minute
+  // and near the 10-minute run limit; the default itself is judged on plan() below, with no lab.
+  try { M.got = await M.mod.measure(function () { M.said.push(true); }, { divisor: 12 }); } catch (e) { M.threw = true; }
   return (!!M.got && !M.threw) || false;
 }, test.limit.long, { why: 'it measures on lab nodes and a lab relay' });
 test.run('a node at rest is measured as a figure in MB, above 0 and below this machine\'s RAM', 0.2, function () {
@@ -78,6 +80,55 @@ test.run('two pairs posting at once are timed whole: 200 posts, a time above 0 a
 test.run('three members each posting 50 to both others are timed whole: 300 posts, a time above 0 and the refused ones counted', 0.2, function () {
   if (!M.got) return false;
   return runOk((M.got.atOnce || {}).three, 300) || false;
+}, test.limit.quick);
+// THE 120/720 MEASUREMENT (goal/G49.40, box v16, Andy's "about performance measurements, THE 120/720 measurement concept"; Andy:
+// "i'm extremely interested in these numbers and degradation curves with increasing numbers of nodes"). One lab relay, the lab's six
+// personal nodes. GROUP 1, on the same relay, not conflicting: round 1 one pair (node1 to node2), round 2 two pairs at once (and node3
+// to node4), round 3 three pairs at once (and node5 to node6). GROUP 2: rounds of 3, 4, 5 and 6 nodes, each node sending to every other.
+// Every sender sends 720 requests divided by the divisor, split evenly over its peers ("all the above test-durations could be scaled by
+// dividing the number of requests by 2,3,4,6 or 12"); the divisor is 4 unless given (Andy, Q5: "default 12, configurable", then box v17:
+// "the default divisor is 4"). "data each measurement outlined here: slowest, fastest, average", per request, in ms; and its refused
+// posts, counted as in the throughput runs.
+// THE ANSWER'S SHAPE (wsl's, for cw to build to; no list, as the answer holds none): rounds: { divisor, pairs: { '1', '2', '3' },
+// mesh: { '3', '4', '5', '6' } }, each round { nodes, senders, perSender, perPeer, posts, slowest, fastest, average, refused }.
+// plan(divisor) answers the same rounds without figures, the counts a run with that divisor makes, so the default is judged with no lab.
+// The run above was handed 12: 60 a sender, 30, 20, 15 and 12 to each peer in group 2.
+const RQ = function () { return (M.got && M.got.rounds) || null; };
+const keysAre = function (o, want) { return !!o && typeof o === 'object' && JSON.stringify(Object.keys(o).sort()) === JSON.stringify(want.slice().sort()); };
+const countsOk = function (q, per) {
+  if (!q || !keysAre(q.pairs, ['1', '2', '3']) || !keysAre(q.mesh, ['3', '4', '5', '6'])) return false;
+  const g1 = ['1', '2', '3'].every(function (k) { const r = q.pairs[k], n = Number(k); return !!r && r.nodes === 2 * n && r.senders === n && r.perSender === per && r.perPeer === per && r.posts === per * n; });
+  const g2 = ['3', '4', '5', '6'].every(function (k) { const r = q.mesh[k], n = Number(k); return !!r && r.nodes === n && r.senders === n && r.perSender === per && r.perPeer === per / (n - 1) && r.posts === per * n; });
+  return g1 && g2;
+};
+const PLAN = function (d) { try { return M.mod && typeof M.mod.plan === 'function' ? M.mod.plan(d) : null; } catch (e) { return null; } };
+test.run('handed no divisor, the 120/720 measurement divides by 4', 0.2, function () {
+  const p = PLAN();
+  return (!!p && p.divisor === 4) || false;
+}, test.limit.quick);
+test.run('handed no divisor, every sender sends 720 / 4 = 180 requests: 180 to its one peer in group 1, 90, 60, 45 and 36 to each peer in group 2', 0.2, function () {
+  return countsOk(PLAN(), 180) || false;
+}, test.limit.quick);
+test.run('the run handed divisor 12 says so in its rounds', 0.2, function () {
+  return (!!RQ() && RQ().divisor === 12) || false;
+}, test.limit.quick);
+test.run('group 1 has a round of one pair, one of two pairs and one of three pairs, all at once on the one relay', 0.2, function () {
+  return (!!RQ() && keysAre(RQ().pairs, ['1', '2', '3'])) || false;
+}, test.limit.quick);
+test.run('group 2 has rounds of 3, 4, 5 and 6 nodes, each node sending to every other', 0.2, function () {
+  return (!!RQ() && keysAre(RQ().mesh, ['3', '4', '5', '6'])) || false;
+}, test.limit.quick);
+test.run('handed divisor 12, every sender sends 60 requests: 60 to its one peer in group 1, 30, 20, 15 and 12 to each peer in group 2, a round of n senders posting 60 n', 0.2, function () {
+  return countsOk(RQ(), 60) || false;
+}, test.limit.quick);
+const allRounds = function () { const q = RQ(); if (!q || !q.pairs || !q.mesh) return []; return Object.keys(q.pairs).map(function (k) { return q.pairs[k]; }).concat(Object.keys(q.mesh).map(function (k) { return q.mesh[k]; })); };
+test.run('every round of both groups has its slowest, fastest and average request in ms, slowest at least the average, the average at least the fastest, above 0', 0.2, function () {
+  const all = allRounds();
+  return (all.length === 7 && all.every(function (r) { return r.fastest > 0 && r.average >= r.fastest && r.slowest >= r.average; })) || false;
+}, test.limit.quick);
+test.run('every round of both groups counts its refused posts, a whole number from 0 to its posts', 0.2, function () {
+  const all = allRounds();
+  return (all.length === 7 && all.every(function (r) { return Number.isInteger(r.refused) && r.refused >= 0 && r.refused <= r.posts; })) || false;
 }, test.limit.quick);
 test.run('its answer holds no raw numbers: no list of the iterations', 0.2, function () {
   if (!M.got) return false;

@@ -37,3 +37,10 @@ little table". The members figure is the relay's own rule (Andy chose it, box v1
 - write puts "Two pairs posting at once through a relay, 100 card requests each, take <s> s; three members each posting 50 to both others
   take <s> s; <n> posts refused." in the Summary: both runs' times in seconds, one decimal, and the refused posts of both added.
 - Judged on planted numbers only; no measured value is checked here.
+
+## The 120/720 measurement's lines (goal/G49.40, box v16)
+
+- write() on planted rounds gives each round a line of its own, naming its pairs (group 1) or its nodes (group 2) and carrying its
+  slowest, fastest and average request; the seven lines run in round order, group 1 then group 2, so the degradation curve reads down
+  the page (Andy: "i'm extremely interested in these numbers and degradation curves with increasing numbers of nodes"). The words around
+  the figures are not judged.

@@ -112,6 +112,39 @@ test.run('write puts the two throughput runs in the Summary: both times in secon
   return SUM.text.split('\n').indexOf(line) !== -1 || false;
 }, test.limit.quick);
 
+// THE 120/720 MEASUREMENT IN THE README (goal/G49.40, box v16; Andy: "i'm extremely interested in these numbers and degradation curves with
+// increasing numbers of nodes"): write() on planted rounds, measure's answer as its test states it (rounds: { divisor, pairs: { '1', '2',
+// '3' }, mesh: { '3', '4', '5', '6' } }, each { nodes, senders, perSender, perPeer, posts, slowest, fastest, average, refused }). Each round
+// has a line of its own naming its pairs or its nodes and carrying its slowest, fastest and average request, and the seven lines run in
+// round order, group 1 then group 2, so the curve reads down the page. The words around the figures are not judged; the figures are whole
+// milliseconds below 1000, each planted once, so a line is known by them.
+const ROUND = function (nodes, senders, perPeer, slowest, fastest, average) { return { nodes: nodes, senders: senders, perSender: 60, perPeer: perPeer, posts: 60 * senders, slowest: slowest, fastest: fastest, average: average, refused: 0 }; };
+const ROUNDS = { divisor: 12,
+  pairs: { 1: ROUND(2, 1, 60, 411, 101, 201), 2: ROUND(4, 2, 60, 422, 102, 212), 3: ROUND(6, 3, 60, 433, 103, 223) },
+  mesh: { 3: ROUND(3, 3, 30, 544, 104, 234), 4: ROUND(4, 4, 20, 655, 105, 245), 5: ROUND(5, 5, 15, 766, 106, 256), 6: ROUND(6, 6, 12, 877, 107, 267) } };
+const ORDER = [['pairs', '1', /\b1 pair\b/], ['pairs', '2', /\b2 pairs\b/], ['pairs', '3', /\b3 pairs\b/], ['mesh', '3', /\b3 nodes\b/], ['mesh', '4', /\b4 nodes\b/], ['mesh', '5', /\b5 nodes\b/], ['mesh', '6', /\b6 nodes\b/]];
+const RD = { lines: null };
+const hasFig = function (line, n) { return new RegExp('(^|[^0-9.,])' + n + '([^0-9.,]|$)').test(line); };
+const lineOf = function (lines, r) { return lines.findIndex(function (l) { return hasFig(l, r.slowest) && hasFig(l, r.fastest) && hasFig(l, r.average); }); };
+test.run('write gives each round of group 1 a line naming its pairs with its slowest, fastest and average request', 0.2, function () {
+  if (!R) return false;
+  const out = path.join(ownTemp('rounds'), 'wsl');
+  fs.mkdirSync(out, { recursive: true });
+  const summary = Object.assign({}, R.summaryOf(CAP), { nodeAtRestMB: 60, loop: { median: 1, max: 2 }, relayed: { median: 3, max: 4, crypto: 1 }, atOnce: AT_ONCE, rounds: ROUNDS });
+  try { R.write(out, 'wsl', { at: new Date('2026-12-01T10:00:00Z'), commit: 'abcdef1234567', summary: summary, details: [] }); } catch (e) { return false; }
+  try { RD.lines = fs.readFileSync(path.join(out, 'README.md'), 'utf8').split('\n'); } catch (e) { return false; }
+  return ORDER.slice(0, 3).every(function (o) { const i = lineOf(RD.lines, ROUNDS[o[0]][o[1]]); return i !== -1 && o[2].test(RD.lines[i]); }) || false;
+}, test.limit.quick);
+test.run('write gives each round of group 2 a line naming its nodes with its slowest, fastest and average request', 0.2, function () {
+  if (!RD.lines) return false;
+  return ORDER.slice(3).every(function (o) { const i = lineOf(RD.lines, ROUNDS[o[0]][o[1]]); return i !== -1 && o[2].test(RD.lines[i]); }) || false;
+}, test.limit.quick);
+test.run('the seven round lines run in round order, group 1 by its pairs then group 2 by its nodes, so the curve reads down the page', 0.2, function () {
+  if (!RD.lines) return false;
+  const at = ORDER.map(function (o) { return lineOf(RD.lines, ROUNDS[o[0]][o[1]]); });
+  return (at.every(function (i) { return i !== -1; }) && at.every(function (i, k) { return k === 0 || i > at[k - 1]; })) || false;
+}, test.limit.quick);
+
 // write's README is judged where publishData writes it, in ./publishData.js (goal/G47.1, box v170: the platform's README,
 // its title, the machine, Summary and Details in that order); its old layout (the agent's name, Machine Description,
 // Measurements, Studies) went with that box.
