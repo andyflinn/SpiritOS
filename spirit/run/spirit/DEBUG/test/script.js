@@ -82,7 +82,9 @@ function named(p) { return p.indexOf('/DEBUG/') === 0 ? p.slice('/DEBUG'.length)
 const PAGE = '/DEBUG/spirit/element/workBench/headLessBrowser.html';
 // A server whose api the node serves: testicle, an app of spirit/app/, turned on in the scratch copy (goal/G43.20: every
 // server is an app, and none runs until its owner turns it on).
-const GARBAGE = '/DEBUG/spirit/app/testicle/testicle/garbageArguments.json';
+// Its module is its folder, spirit/app/testicle, whose script.js DEBUG reads (spirit.appParts): the old <name>/<name>.js address
+// went with goal/G49.38, and spirit/app/testicle/testicle/ is now the testicle table's own folder (goal/G49.36).
+const GARBAGE = '/DEBUG/spirit/app/testicle/garbageArguments.json';
 // Its branch on the wire is its id, its folder's path in dots (goal/G49.19).
 const TESTICLE = 'spirit.app.testicle';
 
