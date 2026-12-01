@@ -736,18 +736,26 @@ test.run('once the server is back to listening, the monitor shows 🛌', 0.2, as
 // spirit/element/statusBox/script.js): its check "after the icon, the message shows the last change" with it. A script
 // with a long name is classified by itself, so the bar's second row names it while it is.
 const LONGFILE = Z + 'zzMonitor' + 'Long'.repeat(60) + '.js';
+// THE BAR FED BY A FAKE PUBLISHER (goal/G49.41; Andy: "a test-owner publisher streams every scenario to browser elements you want
+// tested"): what testicle streams while it works is published here in its own shape (spirit/app/testicle/client/script.js, onJob: the
+// job's app.testicle), on the scratch node's testicle job, through spirit/testicle/headLessChrome/script.js publisher; no testicle
+// classifies or runs anything for these checks, the face is judged on what lands. The classifier's file as testicle streams it.
+const PUB = function () { return LABH.publisher(N, 'spirit.app.testicle'); };
+const CLASSIFIER_FILE = 'spirit/testicle/scriptClassify/script.js';
+const RUNNING = function (o) { return JSON.stringify(o); };
+const IDLE = { app: { testicle: { busy: false, running: '', owed: { suites: 0, classifications: 0 } } } };
 let monitorBefore = null, barLong = null;
 test.run('a long script name in the status bar leaves the row\'s height as it was', 0.2, async function () {
   if (!face()) return false;
   monitorBefore = await T('monitor()');
   if (!monitorBefore || !(await T('recordBar()'))) return false;
-  fs.writeFileSync(path.join(s.run, LONGFILE), '\'use strict\';\n// a script with a long name, for the monitor\n');
   const long = function (b) { return (b.rows || []).some(function (r) { return r.text.indexOf('LongLongLong') !== -1; }); };
-  await until(function () { return T('bars_seen()').then(function (all) { return (all || []).some(long); }); }, 55000);
+  await PUB().play([{ app: { testicle: { busy: true, owed: { suites: 0, classifications: 0 }, running: RUNNING({ classifier: CLASSIFIER_FILE, total: 1, classified: 1, script: LONGFILE }) } },
+    landed: function () { return T('bars_seen()').then(function (all) { return (all || []).some(long); }); } }, IDLE]);
   // Read as it was drawn, while the long name showed: the bar is recorded on each change, so a short moment is caught too.
   barLong = ((await T('bars_seen()')) || []).filter(long)[0] || null;
   return (!!barLong && Math.abs(barLong.height - monitorBefore.height) < 0.5) || false;
-}, test.limit.slow, { why: 'it writes a script and waits for the bar' });
+}, test.limit.slow, { why: 'it publishes a step and waits for the bar' });
 test.run('a long name in the status bar is ellipsed, never wrapped', 0.2, function () {
   if (!face()) return false;
   const r = barLong ? barLong.rows.filter(function (x) { return x.text.indexOf('LongLongLong') !== -1; })[0] : null;
@@ -838,37 +846,38 @@ const rowsSeen = function () { return T('bars_seen()').then(function (all) { ret
 // THIRTY SCRIPTS PLANTED AT ONCE ARE CLASSIFIED AS ONE BATCH (goal/G49.40): in debug mode a live change of the classifier set off no
 // classifying the bar could show (seen on WSL: no bar after it in 55 s), so the batch is made of new scripts, as statusBox's test
 // makes its own; enough that it lasts seconds and the bar counts up.
-const BATCH = Array.from({ length: 30 }, function (x, i) { return Z + 'zzBatch' + (i + 1) + '.js'; });
-test.run('the monitor row\'s messages are recorded, and thirty scripts are planted at once to be classified', 0.2, async function () {
+test.run('the monitor row\'s messages are recorded', 0.2, async function () {
   if (!face()) return false;
   msgsAt = (await T('recordBar()')) === true;
-  BATCH.forEach(function (f) { fs.writeFileSync(path.join(s.run, f), '\'use strict\';\n// planted for the status bar while it classifies\n'); });
   return msgsAt || false;
 }, test.limit.quick);
 test.run('while it classifies, the status bar names the classifier in row 1 and says "<n> of <total>: <script>" in row 2, n counting up', 0.2, async function () {
   if (!msgsAt) return false;
   const counting = function (rs) { return rs.length === 2 && rs[0].indexOf(CLASSIFIER) !== -1 && /^\d+ of \d+: \S/.test(rs[1]); };
-  await until(function () { return rowsSeen().then(function (all) { return all.filter(counting).length >= 2; }); }, 55000);
+  // Five scripts of thirty classified, each step published once the one before has shown, then idle.
+  await PUB().play([1, 2, 3, 4, 5].map(function (n) {
+    return { app: { testicle: { busy: true, owed: { suites: 0, classifications: 30 - n }, running: RUNNING({ classifier: CLASSIFIER_FILE, total: 30, classified: n, script: Z + 'zzC' + n + '.js' }) } },
+      landed: function () { return rowsSeen().then(function (all) { return all.some(function (rs) { return rs.length === 2 && new RegExp('^' + n + ' of 30').test(rs[1]); }); }); } };
+  }).concat([IDLE]));
   const seen = (await rowsSeen()).filter(counting);
   const ns = seen.map(function (rs) { return Number(/^(\d+) of/.exec(rs[1])[1]); });
   const up = ns.length >= 2 && ns.every(function (n, i) { return i === 0 || n >= ns[i - 1]; });
   return up || false;
-}, test.limit.slow, { why: 'it waits for the classifier to count' });
+}, test.limit.slow, { why: 'it publishes five steps and waits for each' });
 test.run('while it runs a suite, the status bar names the suite in row 1 and its script in row 2', 0.2, async function () {
   if (!msgsAt) return false;
-  fs.mkdirSync(path.join(s.run, Z, 'test'), { recursive: true });
-  fs.writeFileSync(path.join(s.run, ZMS), "'use strict';\nconst S = require('../../../../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\ntest.run('zzMonitorRun waits a moment', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 3000); }); }, test.limit.quick);\n");
-  fs.writeFileSync(path.join(s.run, ZM), "'use strict';\n// zzMonitorRun\n");
-  await until(function () { return call(N.base, 'spirit.app.testicle.suite', Object.assign({ op: 'search' }, { script: ZM, text: '' })).then(function (r) { return !!(r.body && (r.body.items || []).length); }); }, 50000);
-  await call(N.base, 'spirit.app.testicle.run', { script: ZM, suite: ZMS });
+  // Its own suite running, as testicle streams a run: { suite, scripts, started, tested, script }.
+  const sent = await PUB().send({ testicle: { busy: true, owed: { suites: 1, classifications: 0 }, running: RUNNING({ suite: ZMS, scripts: 1, started: Date.now(), tested: 0, script: ZM }) } });
+  if (!sent) return false;
   // Its own test is run: row 1 its suite, row 2 its script, each after its number.
   // Each named as testicleWords names it (goal/G49.36, step 5).
   const W5 = SPIRIT.requireScript('spirit/element/testicleWords/script.js');
   const after = function (t, file) { const m = /^(\d+:\s*)?(\S+)$/.exec(t); return !!m && m[2] === String(W5.name(file)); };
   const running = function (rs) { return rs.length === 2 && after(rs[0], ZMS) && after(rs[1], ZM); };
-  const ok = await until(function () { return rowsSeen().then(function (all) { return all.some(running); }); }, 50000);
+  const ok = await until(function () { return rowsSeen().then(function (all) { return all.some(running); }); }, 10000);
+  await PUB().send(IDLE.app);
   return !!ok || false;
-}, test.limit.long, { why: 'it plants a suite and waits for its run' });
+}, test.limit.slow, { why: 'it publishes a run and waits for the bar' });
 
 // destroy
 test.run('destroy leaves its container empty', 0.2, async function () {
