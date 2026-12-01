@@ -154,6 +154,29 @@ test.run('a round with no refused post shows its refused count as a plain 0', 0.
   const c = roundRow('mesh', '4');
   return (!!c && c[c.length - 1] === '0') || false;
 }, test.limit.quick);
+// THE TWO MISSING COLUMNS, AND ONE-WORD HEADINGS (goal/G49.40; Andy: "the two missing columns in the table, total requests and total
+// runtime, and shorten the columns headings to one word."): each round's row carries its requests in all (posts) and its whole run time
+// (ms, given here in whole milliseconds and planted once each, read as written or in seconds to one decimal); every heading is one word.
+const TOTAL_MS = { pairs: { 1: 12340, 2: 23450, 3: 34560 }, mesh: { 3: 45670, 4: 56780, 5: 67890, 6: 78910 } };
+Object.keys(TOTAL_MS).forEach(function (g) { Object.keys(TOTAL_MS[g]).forEach(function (k) { ROUNDS[g][k].ms = TOTAL_MS[g][k]; }); });
+const shownTime = function (cells, ms) { return cells.some(function (c) { return c.indexOf(String(ms)) !== -1 || c.indexOf((ms / 1000).toFixed(1)) !== -1 || c.indexOf(Number(ms).toLocaleString('en-US')) !== -1; }); };
+test.run("each round's row carries its requests in all", 0.2, function () {
+  if (!RD.lines) return false;
+  return ORDER.every(function (o) { const c = roundRow(o[0], o[1]); const posts = ROUNDS[o[0]][o[1]].posts; return !!c && c.some(function (x) { return x.replace(/[^0-9]/g, '') === String(posts); }); }) || false;
+}, test.limit.quick);
+test.run("each round's row carries its whole run time", 0.2, function () {
+  if (!RD.lines) return false;
+  return ORDER.every(function (o) { const c = roundRow(o[0], o[1]); return !!c && shownTime(c, TOTAL_MS[o[0]][o[1]]); }) || false;
+}, test.limit.quick);
+test.run("every heading of the rounds' table is one word", 0.2, function () {
+  if (!RD.lines) return false;
+  const first = lineOf(RD.lines, ROUNDS.pairs['1']);
+  let h = first - 1;
+  while (h >= 0 && /^\s*\|[\s:|-]+\|\s*$/.test(RD.lines[h])) h -= 1;
+  if (h < 0 || !/^\s*\|/.test(RD.lines[h])) return false;
+  const heads = cellsOf(RD.lines[h]);
+  return (heads.length > 1 && heads.every(function (x) { return /^\S+$/.test(x); })) || false;
+}, test.limit.quick);
 
 // write's README is judged where publishData writes it, in ./publishData.js (goal/G47.1, box v170: the platform's README,
 // its title, the machine, Summary and Details in that order); its old layout (the agent's name, Machine Description,
