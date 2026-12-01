@@ -4,6 +4,8 @@
 // The tests of spirit/app/publishData/measure/script.js, and of no other module (spec: ./measure.md; goal/G47.1, box v170). rssOf is
 // asked of this process and of one that has ended; measure() runs once, whole, on lab nodes and a lab relay, as publishData
 // runs it, and its answer is judged.
+// ITS TIME IS THE WORK (goal/G49.41, "Done when": a test over a minute "says in its file why it cannot"): measure() starts lab
+// nodes and lab relays and times real posts through them; a run of it cannot be shorter than what it measures.
 
 const S = require('../../../../script.js');
 const fs = require('fs');
