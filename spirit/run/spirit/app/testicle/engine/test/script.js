@@ -1676,7 +1676,9 @@ test.run('with rows flagged when the server starts, the runner runs them by itse
 test.run('after the start, the classifier having changed while down, every live script is classified again, right away', 0.2, async function () {
   if (!down) return false;
   let left = [];
-  const ok = await until(function () { const t = tables(DB); left = t.script.filter(function (r) { if (!no(r.deleted)) return false; const c = classifyRowAt(t, r.name); return !c || Number(c.tested) < down.at; }); return Promise.resolve(left.length === 0); }, 280000);
+  // 90 S, NOT 280 (goal/G49.40, the 10-minute run limit): classifying the scratch copy's ~50 scripts in debug mode takes some
+  // 35 s (the run-limit world below), so a wait that has not ended by 90 s will not; red, it no longer holds the suite 4 minutes more.
+  const ok = await until(function () { const t = tables(DB); left = t.script.filter(function (r) { if (!no(r.deleted)) return false; const c = classifyRowAt(t, r.name); return !c || Number(c.tested) < down.at; }); return Promise.resolve(left.length === 0); }, 90000);
   return !!ok || false;
 }, test.limit.long, { why: 'it waits for every script to be classified' });
 test.run('after the start, a script written while it was down has its row, and its own suite its suite row', 0.2, async function () {
@@ -2046,7 +2048,8 @@ test.run('when the classifier changes, a script classified before reads reClassi
 }, test.limit.slow, { why: 'it waits for idle, then for the reclassify flag' });
 test.run('when the classifier changes, a script that failed is tried again, though it did not change: its classifyable row is tested anew', 0.2, async function () {
   if (!reTold) return false;
-  const ok = await until(function () { const r = classifyRow(tables(DB), ZC.broken); return Promise.resolve(!!r && Number(r.tested) >= reTold); }, 240000);
+  // 90 S, NOT 240 (goal/G49.40): the classifier's whole pass over the copy takes some 35 s.
+  const ok = await until(function () { const r = classifyRow(tables(DB), ZC.broken); return Promise.resolve(!!r && Number(r.tested) >= reTold); }, 90000);
   return !!ok || false;
 }, test.limit.long, { why: 'it waits for the classifier to try again' });
 // Switched to interactive while that classifying goes on (Andy: "AND IT FUCKING STOPS CLASSIFYING WHEN I GO BACK TO FUCKING
