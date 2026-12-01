@@ -504,12 +504,14 @@ async function join(N, R) {
   if (done.status >= 300) return false;
   return true;
 }
-// spirit.contact.face at home; the first ask may still be waiting for the relay's card. True when the face is set.
+// spirit.contact.face at home; the first ask may still be waiting for the relay's card. True when the face is set. Asked every quarter
+// second for up to 20 s (goal/G49.41: it was every 2 s, ten times, so a card landing just after an ask cost the rest of the 2 s).
 async function setFace(N, R, name) {
-  for (let i = 0; i < 10; i++) {
+  const end = Date.now() + 20000;
+  while (Date.now() < end) {
     const f = await home(N.base, 'spirit.contact.face', { key: R.relayKey, name: name });
     if (f.status === 200) return true;
-    await sleep(2000);
+    await sleep(250);
   }
   return false;
 }
