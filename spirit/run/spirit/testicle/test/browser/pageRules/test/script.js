@@ -74,7 +74,12 @@ async function newestTested(base, script) {
     return ((b && b.items) || []).map(function (i) { try { return Number(JSON.parse(i.label).tested) || 0; } catch (e) { return 0; } }).reduce(function (a, c) { return Math.max(a, c); }, 0);
   } catch (e) { return 0; }
 }
-test.after(function () { try { fs.rmSync(path.join(RUN, HANG), { force: true }); } catch (e) { /* scratch */ } });
+// A PLANT LIVES ONLY AS LONG AS THE RUN THAT JUDGES IT (cw's find, goal/G49.40: zzBrowserHang.js stayed untracked in Andy's
+// spirit/element/ folder): each plant is taken away the moment its run has ended, and one a killed run left behind is taken away
+// when this test starts; test.after alone never runs when the test itself is killed by its time limit.
+function unplant(rel) { try { fs.rmSync(path.join(RUN, rel), { force: true }); } catch (e) { /* gone */ } }
+unplant(HANG);
+test.after(function () { unplant(HANG); });
 
 test.run('a script that never ends is planted', 0.2, function () {
   const f = path.join(RUN, HANG);
@@ -106,6 +111,7 @@ test.run('the general test runs on six elements with the hung script among them,
     try { kid.kill('SIGKILL'); } catch (e) { /* gone */ }
     await done;
   }
+  unplant(HANG);
   W.ms = W.endAt - W.startAt;
   W.list = list;
   // What each element reported, read from testicle once the run is over: the newest of its rows, tested after the run began.
@@ -116,6 +122,9 @@ test.run('the general test runs on six elements with the hung script among them,
 
 // box v144: "spirit/test/script-sibling-browser.js and spirit/test/app-child-browser.js run on one node and one Chrome for
 // the whole run"
+test.run('the planted script is taken away once its run has ended', 0.4, function () {
+  return (!!W.list && !fs.existsSync(path.join(RUN, HANG))) || false;
+}, test.limit.quick);
 test.run('the run ends by itself, within four minutes', 0.4, function () {
   return (!!W.list && !W.hung) || false;
 }, test.limit.quick);
@@ -167,7 +176,8 @@ test.run('the browser runner holds no fixed sleep, nor the page modules it runs'
 // nothing can redraw"). A planted element draws a row that holds one true or false field and nothing else; the probe
 // flips it, so the element's redraw is seen.
 const FLAG = 'spirit/element/zzBrowserFlag.js';
-test.after(function () { try { fs.rmSync(path.join(RUN, FLAG), { force: true }); } catch (e) { /* scratch */ } });
+unplant(FLAG);
+test.after(function () { unplant(FLAG); });
 test.run('a change written into a row of true or false fields alone redraws the element that draws it', 0.4, async function () {
   fs.writeFileSync(path.join(RUN, FLAG), [
     '\'use strict\';',
@@ -194,6 +204,7 @@ test.run('a change written into a row of true or false fields alone redraws the 
   kid.stdout.on('data', function (d) { out += d; });
   kid.stderr.on('data', function (d) { out += d; });
   await new Promise(function (r) { kid.on('close', r); });
+  unplant(FLAG);
   return out.split('\n').some(function (l) { return l.indexOf('a change written into what it watches redraws it \u2705') !== -1; }) || false;
 }, test.limit.long, { why: 'it runs the browser runner on a planted element' });
 
@@ -201,7 +212,8 @@ test.run('a change written into a row of true or false fields alone redraws the 
 // three planted elements, alike but for what they leave on the window: a top-level var, a top-level const, and the same
 // code wrapped in one function. The first two are red, the wrapped one green.
 const LEAK = 'spirit/element/zzBrowserLeak.js';
-test.after(function () { try { fs.rmSync(path.join(RUN, LEAK), { force: true }); } catch (e) { /* scratch */ } });
+unplant(LEAK);
+test.after(function () { unplant(LEAK); });
 const POLLUTE = 'it does not pollute the window namespace: no name of its own lands on the window';
 function planted(top, wrapped) {
   const body = [
@@ -219,6 +231,7 @@ async function judged(src) {
   kid.stdout.on('data', function (d) { out += d; });
   kid.stderr.on('data', function (d) { out += d; });
   await new Promise(function (r) { kid.on('close', r); });
+  unplant(LEAK);
   return out.split('\n').filter(function (l) { return l.indexOf(POLLUTE) !== -1; }).map(function (l) { return /✅\s*$/.test(l) ? 'green' : /❌\s*$/.test(l) ? 'red' : ''; })[0] || '';
 }
 test.run('an element that declares a var outside any function is judged red for polluting the window', 0.4, async function () {

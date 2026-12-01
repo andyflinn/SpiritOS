@@ -67,7 +67,12 @@ async function newestTested(base, script) {
     return ((b && b.items) || []).map(function (i) { try { return Number(JSON.parse(i.label).tested) || 0; } catch (e) { return 0; } }).reduce(function (a, c) { return Math.max(a, c); }, 0);
   } catch (e) { return 0; }
 }
-test.after(function () { try { fs.rmSync(path.join(RUN, HANG), { force: true }); } catch (e) { /* scratch */ } });
+// A PLANT LIVES ONLY AS LONG AS THE RUN THAT JUDGES IT (cw's find, goal/G49.40: pageRules' zzBrowserHang.js stayed untracked in
+// Andy's tree, and this test plants the same way): taken away the moment its run has ended, and one a killed run left behind is
+// taken away when this test starts; test.after alone never runs when the test itself is killed by its time limit.
+function unplant(rel) { try { fs.rmSync(path.join(RUN, rel), { force: true }); } catch (e) { /* gone */ } }
+unplant(HANG);
+test.after(function () { unplant(HANG); });
 
 test.run('a script that never ends is planted', 0.2, function () {
   const f = path.join(RUN, HANG);
@@ -99,6 +104,7 @@ test.run('the general test is run on six elements, the hang among them, and watc
     try { kid.kill('SIGKILL'); } catch (e) { /* gone */ }
     await done;
   }
+  unplant(HANG);
   W.ms = W.endAt - W.startAt;
   W.list = list;
   // What each element reported, read from testicle once the run is over: the newest of its rows, tested after the run began.
@@ -109,6 +115,9 @@ test.run('the general test is run on six elements, the hang among them, and watc
 
 // box v144: "spirit/test/script-sibling-browser.js and spirit/test/app-child-browser.js run on one node and one Chrome for
 // the whole run"
+test.run('the planted script is taken away once its run has ended', 0.4, function () {
+  return (!!W.list && !fs.existsSync(path.join(RUN, HANG))) || false;
+}, test.limit.quick);
 test.run('the run ends by itself, within four minutes', 0.4, function () {
   return (!!W.list && !W.hung) || false;
 }, test.limit.quick);
