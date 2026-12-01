@@ -8,13 +8,13 @@
 // stand-in handed as spirit.requireScript's answer, keeping what it was handed. The same world
 // as the other tables' elementRow tests. One test.run per test (goal/G47.2).
 
+const S = require('../../../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const ROW = 'spirit/app/agent/element/table/row/script.js';
@@ -101,15 +101,10 @@ test.run('the title row\'s look is the detail pane\'s look of the job table', 0.
   if (!E.m) return false;
   return (looks.indexOf('job') !== -1 && !!E.m.o.look && E.m.o.look.name === 'the job look') || false;
 }, test.limit.quick);
-test.run('its fields are the job table\'s: label, loop, job, bundle, provider, persona', 0.2, function () {
+// NO BUNDLE (goal/G49.39, box v12: "the agent's persona and job bundle field is dropped").
+test.run('its fields are the job table\'s: label, loop, job, provider, persona, and no bundle', 0.2, function () {
   if (!E.m) return false;
-  return JSON.stringify(plain(E.m.o.fields)) === JSON.stringify([{'field': 'label', 'kind': 'name'}, {'field': 'loop', 'kind': 'bool'}, {'field': 'job', 'kind': 'code'}, {'field': 'bundle', 'kind': 'bundle'}, {'field': 'provider', 'kind': 'pick', 'pick': 'provider'}, {'field': 'persona', 'kind': 'pick', 'pick': 'persona'}]) || false;
-}, test.limit.quick);
-// goal/G41.21, box v17: the bundle "with a bundleSelector in dropdown mode" (kind bundle), "That bundle is the job's grant".
-test.run('its bundle, the job\'s grant, is chosen by the bundle selector, a field of kind bundle', 0.2, function () {
-  if (!E.m) return false;
-  const f = fieldOf('bundle');
-  return (!!f && f.kind === 'bundle') || false;
+  return JSON.stringify(plain(E.m.o.fields)) === JSON.stringify([{'field': 'label', 'kind': 'name'}, {'field': 'loop', 'kind': 'bool'}, {'field': 'job', 'kind': 'code'}, {'field': 'provider', 'kind': 'pick', 'pick': 'provider'}, {'field': 'persona', 'kind': 'pick', 'pick': 'persona'}]) || false;
 }, test.limit.quick);
 // goal/G41.21, box v17: "the provider and the persona each by a pick field of its table".
 test.run('its provider and its persona are each a pick field of its own table', 0.2, function () {

@@ -6,11 +6,11 @@
 // folder, and asked through the pipe. It is
 // started without a job id, so what it publishes reaches no node. One test.run per test (goal/G47.2).
 
+const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE DOOR (goal/G47.1, the box, no pollution: "One helper on the spirit object hands a process
 // its temp folder, made empty when asked; nothing else builds a temp path"): each under its suite's route, removed after.
@@ -133,8 +133,8 @@ const WANT = {
   provider: KEYSET.concat([/^url$/, /^apiKey$/, /^model$/]),
   model: KEYSET.concat([/^providerId$/, /^capabilities$/]),
   // goal/G41.26, Andy, box: "agent.persona gains a provider field".
-  persona: KEYSET.concat([/^persona$/, /^bundle$/, /^provider$/]),
-  job: KEYSET.concat([/^loop$/, /^job$/, /^bundle$/, /^provider$/, /^persona$/]),
+  persona: KEYSET.concat([/^persona$/, /^provider$/]),
+  job: KEYSET.concat([/^loop$/, /^job$/, /^provider$/, /^persona$/]),
 };
 // One table at a time, each check its own plain title (goal/G45.6: a title has no value built into it).
 function tableSays(name) {
@@ -157,9 +157,9 @@ test.run('there is a provider table, with its keys, label, url, apiKey and model
 test.run('the provider table is keyed by its id alone', 0.2, function () { return keyedTable('provider'); }, test.limit.quick);
 test.run('there is a model table, with its keys, label, providerId and capabilities', 0.2, function () { return hasTable('model'); }, test.limit.quick);
 test.run('the model table is keyed by its id alone', 0.2, function () { return keyedTable('model'); }, test.limit.quick);
-test.run('there is a persona table, with its keys, label, persona, bundle and provider', 0.2, function () { return hasTable('persona'); }, test.limit.quick);
+test.run('there is a persona table, with its keys, label, persona and provider', 0.2, function () { return hasTable('persona'); }, test.limit.quick);
 test.run('the persona table is keyed by its id alone', 0.2, function () { return keyedTable('persona'); }, test.limit.quick);
-test.run('there is a job table, with its keys, label, loop, job, bundle, provider and persona', 0.2, function () { return hasTable('job'); }, test.limit.quick);
+test.run('there is a job table, with its keys, label, loop, job, provider and persona', 0.2, function () { return hasTable('job'); }, test.limit.quick);
 test.run('the job table is keyed by its id alone', 0.2, function () { return keyedTable('job'); }, test.limit.quick);
 test.after(function () { try { if (T.look) T.look.close(); } catch (e) { /* closed */ } });
 
@@ -252,12 +252,12 @@ test.run('adding a job and adding a persona each answer a key of their own', 0.2
   R.personaId = personaAdd.body && personaAdd.body.id;
   return isKey(R.jid) && isKey(R.personaId) ? true : false;
 }, test.limit.quick);
-// goal/G41.21: a job's grant is its bundle, and it names its provider and its persona; no grant verb is asked.
-test.run('setting a job\'s bundle, provider and persona keeps the job\'s bundle, its provider and its persona', 0.2, async function () {
+// goal/G41.21: a job names its provider and its persona; no bundle since goal/G49.39 (box v12).
+test.run('setting a job\'s provider and persona keeps them, and the job holds no bundle', 0.2, async function () {
   if (!isKey(R.jid)) return false;
-  const jSet = await ask('job', { op: 'set', id: R.jid, bundle: '7', provider: R.pid, persona: R.personaId });
+  const jSet = await ask('job', { op: 'set', id: R.jid, provider: R.pid, persona: R.personaId });
   const jrow = rowOf(tableOf('job'), R.jid);
-  return jSet.status === 200 && jrow && String(jrow.bundle) === '7' && jrow.provider === R.pid && jrow.persona === R.personaId ? true : false;
+  return jSet.status === 200 && jrow && !('bundle' in jrow) && jrow.provider === R.pid && jrow.persona === R.personaId ? true : false;
 }, test.limit.quick);
 test.run('getting a provider answers the row without its secrets, with apiKeySet true in place of the key', 0.8, async function () {
   if (!isKey(R.pid)) return false;

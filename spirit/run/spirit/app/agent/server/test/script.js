@@ -10,12 +10,12 @@
 
 // One test.run per test (goal/G47.2): each part is a block of its own, its tests in order; a step that leaves nothing to
 // judge sets the part's STOP, and every later test of that part fails saying so.
+const S = require('../../../../script.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 // Every node this test uses is one of lab's (goal/G47.3): its tree by scratchTree, its node by startNodeOn.
 const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
@@ -161,8 +161,8 @@ function filesUnder(dir) {
     // Rows for the tables to show, made by the server's verbs as they ever were.
     P = await call(N.base, MODULE + '.provider', { op: 'add', icon: '🧪', label: ROWS.provider, url: 'http://192.0.2.1:9/' });
     M = await call(N.base, MODULE + '.model', { op: 'add', icon: '🧬', label: ROWS.model, providerId: P.body && P.body.id });
-    Pe = await call(N.base, MODULE + '.persona', { op: 'add', icon: '🧙', label: ROWS.persona, persona: 'zz', bundle: 'zz', provider: P.body && P.body.id });
-    J = await call(N.base, MODULE + '.job', { op: 'add', icon: '🧰', label: ROWS.job, job: 'zz', bundle: 'zz', provider: P.body && P.body.id, persona: Pe.body && Pe.body.id });
+    Pe = await call(N.base, MODULE + '.persona', { op: 'add', icon: '🧙', label: ROWS.persona, persona: 'zz', provider: P.body && P.body.id });
+    J = await call(N.base, MODULE + '.job', { op: 'add', icon: '🧰', label: ROWS.job, job: 'zz', provider: P.body && P.body.id, persona: Pe.body && Pe.body.id });
     return ([P, M, Pe, J].every(function (r) { return r.status === 200 && r.body && r.body.id; })) ? true : false;
   }, test.limit.quick);
   // ── the box: "The Agent's tile opens, its tables work, and its rows are there" ──
