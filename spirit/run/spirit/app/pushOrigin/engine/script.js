@@ -29,13 +29,19 @@ function pushOrigin(args) {
   if (!a.repo) return push(a);
   const head = function () { return (spawnSync('git', ['rev-parse', 'HEAD'], { cwd: a.repo, encoding: 'utf8' }).stdout || '').trim(); };
   const before = head();
+  // What the owner had staged, as a tree, so a failed push puts the index back exactly (wsl's find: a mixed reset un-staged it).
+  const staged = (spawnSync('git', ['write-tree'], { cwd: a.repo, encoding: 'utf8' }).stdout || '').trim();
   const refused = commitAll(a.repo);
   if (refused) return Promise.resolve({ ok: false, reason: refused });
   const committed = head() !== before;
   // A PUSH THAT FAILS LEAVES THE CLONE AS IT WAS (Andy: "push/pull Origin may only fail if a file needs actual merging"; wsl's red:
-  // "its HEAD, its edit in the file"): the commit this run made is taken back, its edits left in the files, unstaged.
+  // "its HEAD, its edit in the file"): the commit this run made is taken back, the files untouched, and the index set back to what
+  // the owner had staged before the run.
   return push({ repo: a.repo, to: 'master' }).then(function (r) {
-    if (!(r && r.ok) && committed && before) spawnSync('git', ['reset', '-q', '--mixed', before], { cwd: a.repo });
+    if (!(r && r.ok) && committed && before) {
+      spawnSync('git', ['reset', '-q', '--soft', before], { cwd: a.repo });
+      if (staged) spawnSync('git', ['read-tree', staged], { cwd: a.repo });
+    }
     return r;
   });
 }
