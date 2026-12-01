@@ -90,6 +90,11 @@ behaviour, which is its own module's.
   andy-ubuntu's): the clone's base lists only the other platform, and the origin has moved on to a third platform's
   folder and its line; published, it exits 0, and the origin's platform/README.md lists every platform folder the origin
   holds.
+- The member figure goes to the clone it publishes (goal/G49.40, box v6: *"publishData writes the measured idle cost of a
+  member into spirit/limits as a figure, committed with its run"*; a run handed this test's scratch clone once wrote it into the
+  real tree it ran from): the scratch clone holds the tree's limits file; after a whole run the real tree's file is byte for byte
+  as it was, the clone's holds this platform's figure (a stream's cost for each of a seat's streams), and the commit carries it.
+  If a run changed the real file, the test puts it back after.
 
 ## Box v170: the platform's README, and platform/README.md (goal/G47.1)
 

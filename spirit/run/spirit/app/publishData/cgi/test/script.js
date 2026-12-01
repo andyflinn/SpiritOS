@@ -203,13 +203,23 @@ function setup() {
     git(c, ['config', 'user.name', 'publishData test']); git(c, ['config', 'user.email', 'publishdata@test.invalid']); git(c, ['config', 'commit.gpgsign', 'false']);
   });
   fs.writeFileSync(path.join(CLONE, 'README.md'), 'scratch\n');
+  // The clone's own limits file, the tree's as it is (goal/G49.40): the file a whole run writes its member figure into.
+  fs.mkdirSync(path.dirname(path.join(CLONE, LIMITS_REL)), { recursive: true });
+  fs.writeFileSync(path.join(CLONE, LIMITS_REL), REAL_LIMITS);
   fs.writeFileSync(path.join(CLONE, '.gitignore'), 'spirit/run/spirit/state/\n');
-  git(CLONE, ['add', 'README.md', '.gitignore']);
+  git(CLONE, ['add', 'README.md', '.gitignore', LIMITS_REL]);
   git(CLONE, ['commit', '-q', '-m', 'the first']);
   git(CLONE, ['push', '-q', '-u', 'origin', 'master']);
   git(BARE_CLONE, ['pull', '-q', 'origin', 'master']);
   trafficLog(CLONE, ROWS);
 }
+// THE LIMITS FILE (goal/G49.40, box v6: "publishData writes the measured idle cost of a member into spirit/limits as a figure,
+// committed with its run"; a run handed this test's scratch clone wrote the figure into the real tree it ran from, "wsl: 66774"):
+// the real tree's file, as it stood when this suite loaded, put back after if a run changed it.
+const LIMITS_REL = 'spirit/run/spirit/limits/script.js';
+const REAL_LIMITS_FILE = path.join(RUN, 'spirit', 'limits', 'script.js');
+const REAL_LIMITS = fs.readFileSync(REAL_LIMITS_FILE);
+test.after(function () { try { if (!fs.readFileSync(REAL_LIMITS_FILE).equals(REAL_LIMITS)) fs.writeFileSync(REAL_LIMITS_FILE, REAL_LIMITS); } catch (e) { /* put back as well as it can */ } });
 // The run part's world, made by its world test.
 const WR = {};
 test.after(function () { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { /* scratch */ } });
@@ -623,10 +633,26 @@ test.run('the commit carries the standing grant\'s message', 0.2, function () {
   return (git(CLONE, ['log', '-1', '--format=%s', head]).out.indexOf('publish: ' + PLATFORM + ' at ' + WR.COMMIT + ' (platform/' + PLATFORM + '/') === 0) ? true : false;
 }, test.limit.quick);
 // Box v170: "on the platform it runs on, it adds that platform's folder and files, and its line in platform/README.md".
-test.run('the commit\'s files all lie in platform/<platform>/, but for platform/README.md, and none in a folder named after the agent', 0.2, function () {
+test.run('the commit\'s files all lie in platform/<platform>/, but for platform/README.md and the limits file, and none in a folder named after the agent', 0.2, function () {
   if (!WR.ready) return false;
   files = git(CLONE, ['diff-tree', '--no-commit-id', '--name-only', '-r', head]).out.split('\n').filter(Boolean);
-  return (files.length > 0 && files.every(function (f) { return f.indexOf('platform/' + PLATFORM + '/') === 0 || f === 'platform/README.md'; })) ? true : false;
+  return (files.length > 0 && files.every(function (f) { return f.indexOf('platform/' + PLATFORM + '/') === 0 || f === 'platform/README.md' || f === LIMITS_REL; })) ? true : false;
+}, test.limit.quick);
+// THE MEMBER FIGURE GOES TO THE CLONE IT PUBLISHES (goal/G49.40): this platform's idle cost of a member, a stream's measured cost
+// for each of a seat's streams, into the clone's limits file and committed with the run; the tree it runs from untouched.
+test.run('a whole run leaves the limits file of the tree it runs from as it was, byte for byte', 0.4, function () {
+  if (!WR.ready || !w) return false;
+  return fs.readFileSync(REAL_LIMITS_FILE).equals(REAL_LIMITS) || false;
+}, test.limit.quick);
+test.run('a whole run writes this platform\'s member figure into the limits file of the clone it publishes', 0.4, function () {
+  if (!WR.ready || !w) return false;
+  const want = MEASURED.member.perStream * SP.requireScript('spirit/limits/script.js').SEAT_STREAMS;
+  const line = /^var MEMBER_IDLE_BYTES = \{([^}\n]*)\};$/m.exec(fs.readFileSync(path.join(CLONE, LIMITS_REL), 'utf8'));
+  return (!!line && new RegExp('\\b' + PLATFORM + ':\\s*' + want + '\\b').test(line[1])) || false;
+}, test.limit.quick);
+test.run('the clone\'s limits file is committed with the run', 0.4, function () {
+  if (!WR.ready || !files) return false;
+  return files.indexOf(LIMITS_REL) !== -1 || false;
 }, test.limit.quick);
 test.run('the commit\'s files include packets, platform and README', 0.2, function () {
   if (!WR.ready) return false;
