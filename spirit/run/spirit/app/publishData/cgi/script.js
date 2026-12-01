@@ -362,7 +362,12 @@ async function main() {
   }
   let measured = null;
   let failed = null;
-  try { measured = await spirit.requireScript('spirit/app/publishData/measure/script.js').measure(say, divide ? { divisor: divide } : {}); }
+  // WHERE THE MEASURING IS AT, ON THE JOB (goal/G49.40; Andy: "the USER wants to see which test-round is running with how many
+  // iterations... I don't want a message per second, put informative updates that tell me where publishData is at"): each stage the
+  // measuring names (a lab node, the relay, each of the seven rounds with its requests, the member cost) is step 3's progress text, as it
+  // begins; nothing between.
+  const measuring = function (text) { say(text); return step(3, 'measuring on lab nodes: ' + text); };
+  try { measured = await spirit.requireScript('spirit/app/publishData/measure/script.js').measure(measuring, divide ? { divisor: divide } : {}); }
   catch (e) { failed = e; }
   if (!wasInteractive) await ask('testicle.preferences', { interactive: false });
   if (failed) end(1, 'publishData: the measurements failed: ' + ((failed && failed.message) || failed));

@@ -194,13 +194,13 @@ async function round(senders, perPeer, packet) {
 async function rounds(nodes, divisor, packet, tell) {
   const p = plan(divisor);
   for (let k = 1; k <= 3; k++) {
-    tell('group 1, ' + k + ' pair' + (k > 1 ? 's' : '') + ' at once, ' + p.pairs[k].perSender + ' requests a sender');
+    tell('round ' + k + ' of 7: ' + k + ' pair' + (k > 1 ? 's' : '') + ' at once, ' + p.pairs[k].perSender + ' requests a sender, ' + p.pairs[k].posts + ' in all');
     const senders = [];
     for (let i = 0; i < k; i++) senders.push({ from: nodes[2 * i], to: [nodes[2 * i + 1]] });
     Object.assign(p.pairs[k], await round(senders, p.pairs[k].perPeer, packet));
   }
   for (let n = 3; n <= 6; n++) {
-    tell('group 2, ' + n + ' nodes each to all the others, ' + p.mesh[n].perSender + ' requests a sender');
+    tell('round ' + (n + 1) + ' of 7: ' + n + ' nodes each to all the others, ' + p.mesh[n].perSender + ' requests a sender, ' + p.mesh[n].posts + ' in all');
     const some = nodes.slice(0, n);
     Object.assign(p.mesh[n], await round(some.map(function (x) { return { from: x, to: some.filter(function (y) { return y !== x; }) }; }), p.mesh[n].perPeer, packet));
   }
@@ -283,7 +283,7 @@ async function memberCost(lab, ownerKey, tell) {
     if (!up) throw new Error('the memory lab relay did not come up');
     const relayKey = auth.loadIdentity(got.run).publicKey;
     insp = await inspectorOf(inspect);
-    tell('a lab relay at rest, then ' + MEMBERS_STEP + ' members more at a time, up to ' + MEMBERS_STEPS * MEMBERS_STEP);
+    tell('what a member costs: a lab relay of its own, ' + MEMBERS_STEP + ' members more at a time, up to ' + MEMBERS_STEPS * MEMBERS_STEP);
     await sleep(SETTLE_MS);
     const atRest = await insp.memory();
     const reads = [];
