@@ -114,6 +114,10 @@ const ROUNDS = { divisor: 12,
 // Each round's whole run time, planted before the README is written (the checks run as they are met).
 const TOTAL_MS = { pairs: { 1: 12340, 2: 23450, 3: 34560 }, mesh: { 3: 45670, 4: 56780, 5: 67890, 6: 78910 } };
 Object.keys(TOTAL_MS).forEach(function (g) { Object.keys(TOTAL_MS[g]).forEach(function (k) { ROUNDS[g][k].runtime = TOTAL_MS[g][k]; }); });
+// Each round's queue wait and flight (Andy: "yes, lets extract high-quality info."), averages planted once each, whole ms no other
+// figure of the table holds: waits 71 to 77, flights 81 to 87, in round order.
+const PARTS = [['pairs', '1'], ['pairs', '2'], ['pairs', '3'], ['mesh', '3'], ['mesh', '4'], ['mesh', '5'], ['mesh', '6']];
+PARTS.forEach(function (p, i) { ROUNDS[p[0]][p[1]].wait = 71 + i; ROUNDS[p[0]][p[1]].flight = 81 + i; });
 const ORDER = [['pairs', '1', /\b1 pair\b/], ['pairs', '2', /\b2 pairs\b/], ['pairs', '3', /\b3 pairs\b/], ['mesh', '3', /\b3 nodes\b/], ['mesh', '4', /\b4 nodes\b/], ['mesh', '5', /\b5 nodes\b/], ['mesh', '6', /\b6 nodes\b/]];
 const RD = { lines: null };
 const hasFig = function (line, n) { return new RegExp('(^|[^0-9.,])' + n + '([^0-9.,]|$)').test(line); };
@@ -177,6 +181,17 @@ test.run("every heading of the rounds' table is one word", 0.2, function () {
   if (h < 0 || !/^\s*\|/.test(RD.lines[h])) return false;
   const heads = cellsOf(RD.lines[h]);
   return (heads.length > 1 && heads.every(function (x) { return /^\S+$/.test(x); })) || false;
+}, test.limit.quick);
+// WHERE A REQUEST WAITS, IN THE TABLE (Andy: "yes, lets extract high-quality info."): each round's row shows its average queue wait and its
+// average flight, under one-word headings as every other column.
+const cellHas = function (cells, n) { return cells.some(function (c) { return hasFig(c, n); }); };
+test.run("each round's row shows its average queue wait", 0.2, function () {
+  if (!RD.lines) return false;
+  return ORDER.every(function (o) { const c = roundRow(o[0], o[1]); return !!c && cellHas(c, ROUNDS[o[0]][o[1]].wait); }) || false;
+}, test.limit.quick);
+test.run("each round's row shows its average flight", 0.2, function () {
+  if (!RD.lines) return false;
+  return ORDER.every(function (o) { const c = roundRow(o[0], o[1]); return !!c && cellHas(c, ROUNDS[o[0]][o[1]].flight); }) || false;
 }, test.limit.quick);
 
 // write's README is judged where publishData writes it, in ./publishData.js (goal/G47.1, box v170: the platform's README,

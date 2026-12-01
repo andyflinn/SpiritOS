@@ -44,3 +44,6 @@ its test is `./measure.js`.
 - `measure(say, { divisor })` takes the divisor. `plan(divisor)` answers the same rounds without figures, the counts a run with
   that divisor makes; the default is judged on `plan()` with no lab. The lab run is handed 12 (60 a sender), not the default, which
   would spend some 6 minutes sending (goal/G49.41: a test in a minute; the 10-minute run limit).
+- Where a request waits, apart (Andy: "yes, lets extract high-quality info."; built 95f80f54f): each round carries `wait`, its senders'
+  posts' average queue wait, and `flight`, their average ms less that wait, both in ms. Being parts of the round's request, together
+  they are at most its average, with 10 % and 5 ms allowed, as the node's record and the measuring's clock start and stop a hair apart.

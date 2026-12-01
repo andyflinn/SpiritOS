@@ -46,3 +46,5 @@ little table". The members figure is the relay's own rule (Andy chose it, box v1
 - Reds and greens marked with glyphs (Andy: "i like red and green marked with glyphs, because those draw the eye to the faults",
   then "go"): a round with refused posts starts its row with ❌ and shows its refused count as `❌ <n>`; a round with none starts with
   ✅ and shows a plain 0. The planted 2-pairs round has 7 refused.
+- Where a request waits (Andy: "yes, lets extract high-quality info."): each round's row shows its average queue wait and its
+  average flight, planted as `wait` and `flight` (95f80f54f), under one-word headings.
