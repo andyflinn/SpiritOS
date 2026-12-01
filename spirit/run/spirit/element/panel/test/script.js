@@ -273,7 +273,7 @@ test.run('after a reload Files opens with no words', 0.2, async function () {
   await waitFor('tiles().indexOf("spirit.app.file") !== -1', 10000);
   await T('press("spirit.app.file")');
   return (await waitFor('rows().indexOf("zzFiles") !== -1', 10000) && (await T('words()')) === '') ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it reloads the page and waits for Files to list its rows' });
 test.run('the pane lists the Agent', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
