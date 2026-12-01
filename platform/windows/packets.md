@@ -1,10 +1,10 @@
 # Packets: windows
 
-20 read-only testicle asks of this node at `90a7785c1`, 2026-11-21T15:02:47.566Z, timed by its own traffic log.
+20 read-only testicle asks of this node at `9fbf0dc02`, 2026-12-01T12:55:36.356Z, timed by its own traffic log.
 
 | | median | worst |
 |---|---|---|
-| queue wait (ms) | 234 | 234 |
-| flight (ms) | 282 | 282 |
+| queue wait (ms) | 0 | 0 |
+| flight (ms) | 0 | 0 |
 
-1 posts, 0 needed more than one try, refusals: none.
+0 posts, 0 needed more than one try, refusals: none.
