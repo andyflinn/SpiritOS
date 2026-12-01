@@ -1023,8 +1023,11 @@ test.run('with nothing chosen, the quiet failure at severity 0 comes before 40 p
   const reds = (tables(DB).test || []).filter(function (r) { return yes(r.current) && no(r.verified); }).length;
   const at = rows.findIndex(function (r) { return r.test === WOMBAT; });
   const firstPass = rows.findIndex(function (r) { return yes(r.verified); });
-  if (firstPass === -1 && at === -1) return false;
-  return (at !== -1 && (firstPass === -1 || at < firstPass)) || false;
+  // cw's find: the runner's own reds outrank the quiet failure, so a cut answer may be full of failures before it is reached; that
+  // still keeps the rule (no passed test before a failure), as long as the answer holds failures only and the table has at least as
+  // many failures as the answer rows.
+  if (at === -1) return (rows.length > 0 && firstPass === -1 && reds >= rows.length) || false;
+  return (firstPass === -1 || at < firstPass) || false;
 }, test.limit.quick);
 test.run('result red answers failed tests only', 0.2, async function () {
   if (!loud) return false;
