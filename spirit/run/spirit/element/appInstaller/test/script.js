@@ -61,6 +61,8 @@ function world(rows) {
     // The one loader, a recorder: every path it is asked for.
     requireScript: function (p) { w.required.push(String(p)); return Promise.resolve(BRANCHES[String(p)] || true); },
     escapeHtml: function (s) { return String(s); },
+    // The real path helpers every page has (spirit.js): an app is keyed by its dotted path (goal/G49.19).
+    dottedPath: LOADER.dottedPath, slashedPath: LOADER.slashedPath,
   }, setTimeout: setTimeout, Promise: Promise, JSON: JSON, console: { log: function () {}, error: function () {} } };
   win.window = win;
   // goal/G43.32: appInstaller.js places itself at its path as it runs (spirit/testicle/headLessChrome/script.js pageSpirit).
