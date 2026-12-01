@@ -489,6 +489,14 @@ async function main() {
 // A CGI APP'S RUN, OR BY HAND (goal/G49.32, box v7: publishData "becomes a cgi app", "its work started by run"): the node starts
 // this with its pipe for a call of run, which answers started at once and works on, its steps on the app's job; started by hand
 // (no pipe) it works at once, as it always did.
+// A CRASH IS AN END WITH ITS REASON TOO (goal/G49.40; Andy's runs on Windows and WSL died with exit 1 and nothing on the job): a
+// throw outside main's own chain, an unhandled rejection or an uncaught exception, ends the job failed with its message.
+function crashed(e) {
+  if (e === ENDED) return;
+  try { end(1, 'publishData crashed: ' + ((e && e.stack) || e)); } catch (x) { /* ENDED: the job is being told */ }
+}
+process.on('uncaughtException', crashed);
+process.on('unhandledRejection', crashed);
 function work() {
   return main().catch(function (e) {
     if (e === ENDED) return;
