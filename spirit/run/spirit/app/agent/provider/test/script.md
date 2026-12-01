@@ -81,8 +81,8 @@ Andy: *"the model picker for anthropic simply shows: "Nothing matches.", no if t
 *"make sure that the picker is filled, from the beginning, with the result of the default search (empty search input)"*,
 and *"tests are not there to confirm what the fucking code does, they're there to assert what the user/designer
 wants"*. What he sees, asserted where he sees it: the real provider and model servers on a scratch agent.db, two
-providers, two models of one and one of the other; `./server-picker.html`, opened at
-`/DEBUG/spirit/app/agent/provider/test/server-picker.html` on a scratch node with its DEBUG on
+providers, two models of one and one of the other; `./provider-picker.html`, opened at
+`/DEBUG/spirit/app/agent/provider/test/provider-picker.html` on a scratch node with its DEBUG on
 (`spirit/testicle/headLessChrome/script.js`), draws that provider's detail with the real row element, the real shared table element and
 the real dropdown, the agent server a stand-in answering what the real tables answered for each call. The page starts as
 the Agent app's does (`spirit.startPage()`: the data set, its home node from `node.card`), and 
