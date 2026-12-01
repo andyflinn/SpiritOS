@@ -49,10 +49,10 @@ function roundLines(r) {
   if (!r || !r.pairs || !r.mesh) return [];
   // Marked as the reports mark green and red (goal/G49.40, Andy: "i like red and green marked with glyphs"): a round with refused requests
   // starts with ❌, one with none ✅, and its refused count above 0 reads ❌ <n>.
-  const row = function (x, what) { const bad = Number(x.refused) > 0; return '| ' + (bad ? '❌ ' : '✅ ') + what + ' | ' + n(x.perSender) + ' | ' + n(x.posts) + ' | ' + secs(x.runtime) + ' s | ' + ms(x.slowest) + ' ms | ' + ms(x.fastest) + ' ms | ' + ms(x.average) + ' ms | ' + (bad ? '❌ ' : '') + n(x.refused) + ' |'; };
+  const row = function (x, what) { const bad = Number(x.refused) > 0; return '| ' + (bad ? '❌ ' : '✅ ') + what + ' | ' + n(x.perSender) + ' | ' + n(x.posts) + ' | ' + secs(x.runtime) + ' s | ' + ms(x.slowest) + ' ms | ' + ms(x.fastest) + ' ms | ' + ms(x.average) + ' ms | ' + ms(x.wait) + ' ms | ' + ms(x.flight) + ' ms | ' + (bad ? '❌ ' : '') + n(x.refused) + ' |'; };
   const rows = ['1', '2', '3'].filter(function (k) { return r.pairs[k]; }).map(function (k) { return row(r.pairs[k], k + (k === '1' ? ' pair' : ' pairs') + ' at once'); })
     .concat(['3', '4', '5', '6'].filter(function (k) { return r.mesh[k]; }).map(function (k) { return row(r.mesh[k], k + ' nodes each to all the others'); }));
-  return rows.length ? ['', 'Through one relay, a request:', '', '| Round | Per-sender | Total | Runtime | Slowest | Fastest | Average | Refused |', '|---|---|---|---|---|---|---|---|'].concat(rows).concat(['']) : [];
+  return rows.length ? ['', 'Through one relay, a request:', '', '| Round | Per-sender | Total | Runtime | Slowest | Fastest | Average | Wait | Flight | Refused |', '|---|---|---|---|---|---|---|---|---|---|'].concat(rows).concat(['']) : [];
 }
 
 function summaryOf(cap) {

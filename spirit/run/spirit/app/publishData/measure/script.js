@@ -21,7 +21,7 @@
 //
 //   measure(say, { divisor }?) -> { nodeAtRestMB, relayAtRestRss, loop: {median, max}, relayed: {median, max, crypto},
 //                     rounds: { divisor, pairs: { 1, 2, 3 }, mesh: { 3, 4, 5, 6 } }, each { nodes, senders, perSender, perPeer, posts,
-//                               slowest, fastest, average, refused, runtime },
+//                               slowest, fastest, average, refused, runtime, wait, flight },
 //                     member: { atRest, perStream, n, steps } }
 //   plan(divisor?) -> the rounds a divisor makes, their counts without figures; the default divisor when none
 //   memberCost(lab, ownerKey, say) -> that member part alone
@@ -196,7 +196,25 @@ function plan(divisor) {
   return { divisor: d, pairs: pairs, mesh: mesh };
 }
 // One round: every sender at once, each its perPeer requests to each of its peers in turn, one after the other; each request timed.
+// WHERE A REQUEST'S TIME SITS, FROM THE SENDERS' OWN RECORD (goal/G49.40; Andy: "yes, lets extract high-quality info."): each node logs
+// every post's queue wait and its time from the queue to its end (goal/G4.32, traffic rows, extra.waitMs, ms); a round reads its
+// senders' rows written since it began, the replies that closed a post, and answers the average wait and the average flight (its ms
+// less its wait). Read only, from the node's own node.db.
+function trafficOf(node, sinceIso) {
+  const file = path.join(node.lab.run, 'spirit', 'state', 'node.db');
+  if (!fs.existsSync(file)) return [];
+  const { DatabaseSync } = require('node:sqlite');
+  let db = null;
+  try {
+    db = new DatabaseSync(file, { readOnly: true });
+    return db.prepare("SELECT ms, extra FROM traffic WHERE at >= ? AND dir = 'in' AND kind = 'reply'").all(sinceIso).map(function (r) {
+      let x = {}; try { x = r.extra ? JSON.parse(r.extra) : {}; } catch (e) { x = {}; }
+      return { ms: Number(r.ms) || 0, wait: Number(x.waitMs) || 0 };
+    }).filter(function (r) { return r.ms > 0; });
+  } catch (e) { return []; } finally { try { if (db) db.close(); } catch (e) { /* closed */ } }
+}
 async function round(senders, perPeer, packet) {
+  const sinceIso = new Date().toISOString();
   let slowest = 0, fastest = Infinity, sum = 0, n = 0, refused = 0;
   // ITS RUNTIME, the round whole, first request out to last answer in (Andy: "the two missing columns in the table, total requests and
   // total runtime").
@@ -212,7 +230,13 @@ async function round(senders, perPeer, packet) {
       }
     }
   }));
-  return { slowest: slowest, fastest: n ? fastest : 0, average: n ? sum / n : 0, refused: refused, runtime: Number(process.hrtime.bigint() - began) / 1e6 };
+  const runtime = Number(process.hrtime.bigint() - began) / 1e6;
+  // The senders' record a moment after the last answer, so its closing rows are written.
+  await sleep(500);
+  const rows = [].concat.apply([], senders.map(function (p) { return trafficOf(p.from, sinceIso); }));
+  const mean = function (a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; };
+  return { slowest: slowest, fastest: n ? fastest : 0, average: n ? sum / n : 0, refused: refused, runtime: runtime,
+    wait: mean(rows.map(function (r) { return r.wait; })), flight: mean(rows.map(function (r) { return Math.max(0, r.ms - r.wait); })) };
 }
 async function rounds(nodes, divisor, packet, tell) {
   const p = plan(divisor);
