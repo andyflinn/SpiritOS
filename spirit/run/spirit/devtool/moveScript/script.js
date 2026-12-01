@@ -209,7 +209,7 @@ function batchOf(folder) {
   const root = posix(folder).replace(/^\.?\//, '').replace(/\/$/, '');
   return treeFiles().filter(function (f) {
     return f.indexOf(root + '/') === 0 && /\.js$/.test(f) && path.posix.basename(f) !== 'script.js' && !/(^|\/)test\//.test(f);
-  }).map(function (f) { return [f, f.replace(/\.js$/, '') + '/script.js']; })
+  }).map(function (f) { return [f, spirit.appParts(f.replace(/\.js$/, '')).script]; })
     // A loader whose new place would be inside a vendored folder stays (spirit/element/codeMirror.js beside codeMirror/).
     .filter(function (m) { return !SKIP.test(m[1]); })
     // The deepest first, so a folder's own scripts have moved out of it (search/api.js to search/api/script.js) before

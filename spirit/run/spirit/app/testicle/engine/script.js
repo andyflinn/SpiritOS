@@ -50,7 +50,7 @@ if (!STATE) {
 fs.mkdirSync(STATE, { recursive: true });
 // run://, the tree it keeps: three folders above this one.
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const TEST_MODULE = path.join(RUN, 'spirit', 'testicle', 'testModule', 'script.js');
+const TEST_MODULE = path.join(RUN, 'spirit/testicle/testModule/script.js');
 
 // THE TWO TABLES OF testicle.db (goal/G45.1's box), script and suite. A boolean is 0 or 1; changed is a numeric UTC timestamp.
 // NO TABLE MADE BEFORE IS MENDED: none is renamed, and no column is added, dropped or renamed (Andy, goal/G47.1: "old
@@ -295,7 +295,7 @@ if (DEBUG) console.error('testicle: debug mode, its scope ' + DEBUG_SCOPE);
 // change of the tree: wholeAt keeps, per runner, the tree's change time (treeChangedAt) its last whole run started on, and a
 // runner is owed one only when the tree changed since; a server just started knows no last run, so each is owed one.
 // In debug mode the runners are stand-ins its own test plants, the same paths under spirit/app/testicle/temp/.
-const WHOLE_RUNNERS = ['none', 'node', 'browser'].map(function (r) { return (DEBUG ? DEBUG_SCOPE + 'temp/' : '') + 'spirit/testicle/run/' + r + '/script.js'; });
+const WHOLE_RUNNERS = ['spirit/testicle/run/none/script.js', 'spirit/testicle/run/node/script.js', 'spirit/testicle/run/browser/script.js'].map(function (p) { return (DEBUG ? DEBUG_SCOPE + 'temp/' : '') + p; });
 const wholeAt = Object.create(null);
 function wholeOwed() {
   for (const r of WHOLE_RUNNERS) if (wholeAt[r] !== treeChangedAt && there(r)) return { whole: true, script: r, suite: r, title: '' };

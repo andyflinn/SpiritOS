@@ -101,7 +101,8 @@ function pathCommand(s, arg) {
 // A PATH'S FOLDER: spirit/<its folders>, the root's spirit itself (goal/G49.23, box v22 Part 2: the spirit branch is the root's).
 function dirOf(p) { return p ? spirit.slashedPath('spirit.' + p) : 'spirit'; }
 // At the root the spirit branch, spirit/script.js, which spirit.requireScript hands back bound with its seven verbs.
-function apiFiles(p) { return [dirOf(p) + '/script.js']; }
+// Its interface as the spirit object names a folder's parts (spirit.appParts), never '/script.js' glued on (fullPathRules).
+function apiFiles(p) { return [spirit.appParts(dirOf(p)).script]; }
 // THE BRANCH'S INTERFACE AT A PATH, or null: its verbs, and the functions it may name for them (spirit.js, def.functions).
 function apiAt(p) {
   const files = apiFiles(p);

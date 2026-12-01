@@ -42,7 +42,9 @@ function partsOf(route) {
 }
 function pathOf(route, opts) {
   const run = (opts && opts.run) || RUN;
-  return path.join.apply(path, [os.tmpdir(), 'spirit', nodeName(run)].concat(partsOf(route)));
+  // Under the system's temp folder, its spirit folder, then this node's (no branch path: a temp place).
+  const top = os.tmpdir() + path.sep + 'spirit';
+  return path.join.apply(path, [top, nodeName(run)].concat(partsOf(route)));
 }
 // IT LEAVES NO GARBAGE (goal/G49.23, Q8; Andy: "make sure spirit/tempFolder/ leaves NO garbage", "yes." to: "Shall tempFolder
 // mark each spot it hands out with the asking process and remove the spots of processes that are gone"): a process killed by
@@ -51,7 +53,7 @@ function pathOf(route, opts) {
 // Andy's), and every hand-out removes the spots whose process is gone. A live process's spots, its own among them, stay.
 function ownersOf(opts) {
   const run = (opts && opts.run) || RUN;
-  return path.join(os.tmpdir(), 'spirit', nodeName(run), '.owners');
+  return path.join(os.tmpdir() + path.sep + 'spirit', nodeName(run), '.owners');
 }
 function alive(pid) {
   if (!Number.isInteger(pid) || pid <= 0) return false;

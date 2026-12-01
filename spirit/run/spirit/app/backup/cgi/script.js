@@ -148,9 +148,11 @@ async function run() {
   fs.mkdirSync(dest, { recursive: true });
   const nodeJson = JSON.stringify({ name: String(NODE.name || ''), publicKey: String(NODE.publicKey) }, null, 2) + '\n';
   if (readText(path.join(dest, 'node.json')) !== nodeJson) fs.writeFileSync(path.join(dest, 'node.json'), nodeJson);
+  // The copy keeps the state folder's own layout under the backup's folder.
+  const stateCopy = path.join(dest, 'spirit/state');
   for (const rel of sourceFiles()) {
     const src = path.join(SOURCE, rel);
-    const to = path.join(dest, 'spirit', 'state', ...rel.split('/'));
+    const to = path.join(stateCopy, ...rel.split('/'));
     const print = fingerprint(src);
     // A missing destination is a change (Andy, O5), so a new home copies all.
     if (seen[rel] === print && fs.existsSync(to)) continue;

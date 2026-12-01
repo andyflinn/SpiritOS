@@ -131,9 +131,10 @@ function make(o) {
     // An app is in the tree by its id, its folder in dots, spirit.app.testicle (goal/G49.19): the longest of the module's
     // folders the tree names (its module spirit/app/testicle/testicle is no id itself; wsl's find); a trunk branch of the old
     // shape by its last word, until its own turn.
-    const parts = String(o.module).split('/');
+    // The module's whole path in dots once, then each of its leading names (fullPathRules: dottedPath is handed one path held whole).
+    const dotted = spirit.dottedPath(String(o.module)).split('.');
     let id = '';
-    for (let n = parts.length; n > 0 && !id; n--) { const d = spirit.dottedPath(parts.slice(0, n).join('/')); if (tree && tree[d]) id = d; }
+    for (let n = dotted.length; n > 0 && !id; n--) { const d = dotted.slice(0, n).join('.'); if (tree && tree[d]) id = d; }
     const branch = o.server.kind === 'relay' && groups.length === 1 ? groups[0] : (id || named);
     const verbs = tree && tree[branch] && typeof tree[branch] === 'object' ? tree[branch] : null;
     if (!verbs || !Object.keys(verbs).length) return null;
