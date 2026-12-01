@@ -24,6 +24,9 @@ Andy, the box: *"the apps and plugin system goes."*, *"there will only be goals,
 
 ### Requirements
 
+- IT PRINTS NOTHING (Andy: *"console in DEBUG mode is acceptable, nothing else. logs go through spirit.publish"*): a whole run, a look
+  and a failed run write nothing to stdout or stderr with DEBUG off; every line it has to say is its job's (progress, log, its end).
+
 - Andy: *"publishData summary is no longer needed, i only check on github."*: publishData posts nothing to the desk.
 
 ## The run part: spirit/app/publishData/cgi/script.js, run whole
@@ -39,8 +42,8 @@ check's standing grant for `platform/<platform>/`.
 
 ### Requirements
 
-- Without a positive whole port, given first or handed by the node that starts it (`SPIRIT_CALLBACK_URL`, goal/G43.21), it exits 2 with its usage. Outside a git clone (from the working folder): exit 1, `not
-  in a git clone`. A clone with no `spirit/run/spirit/state/node.db`: exit 1, naming where it looked.
+- Without a positive whole port, given first or handed by the node that starts it (`SPIRIT_CALLBACK_URL`, goal/G43.21), it exits 2 (its usage printed in DEBUG mode only). Outside a git clone (from the working folder): exit 1, its job
+  failed with `not in a git clone`. A clone with no `spirit/run/spirit/state/node.db`: exit 1, its job naming where it looked.
 - The output folder is `--out`, else `<clone>/platform/<platform>/`; the commit is the short HEAD of the tree the script
   runs from.
 - **1, gone**: the harness step went with the old harness (Andy's commit "KILL!", e9c6cb8c, removed
@@ -57,8 +60,8 @@ check's standing grant for `platform/<platform>/`.
   like publishData should"*): each step is published as `spirit.processJob.progress(done, 4, text)`, in order, the words the app
   detail's task row shows while it runs: the asks, the test state, the lab measurements, and, on a publish, the commit and
   push. A look publishes the first three. Started by hand, with no job, a progress the node refuses never stops a step.
-- With `--only packets` or `--out` it stops there: exit 0, `written to <out>`, nothing committed, nothing posted.
-- **4, otherwise**: zero posts is published too, and said; of `platform/<platform>/` only the files it wrote are committed, never a tool of his in that folder (`git commit --only`,
+- With `--only packets` or `--out` it stops there: exit 0, its job saying `written to <out>`, nothing committed, nothing posted.
+- **4, otherwise**: zero posts is published too, and said on its job; of `platform/<platform>/` only the files it wrote are committed, never a tool of his in that folder (`git commit --only`,
   so what he had staged stays staged and uncommitted), message `publish: <platform> at <commit> (platform/<platform>/,
   the standing grant of goal/G4.33)`; pushed through pushOrigin; nothing posted to Desk (goal/G43.22: Andy, *"publishData
   summary is no longer needed, i only check on github."*); exit 0.
