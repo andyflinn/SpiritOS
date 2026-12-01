@@ -508,6 +508,9 @@ async function join(N, R) {
 // second for up to 20 s (goal/G49.41: it was every 2 s, ten times, so a card landing just after an ask cost the rest of the 2 s).
 async function setFace(N, R, name) {
   const end = Date.now() + 20000;
+  // FIRST UNTIL THE NODE HOLDS THE RELAY'S STREAM, its row's status 200 (goal/G49.41): a face asked before that waits 5 s for the
+  // relay and answers 504, then the next ask lands at once; asked after it, the first ask lands.
+  await until(function () { return home(N.base, 'spirit.contact.get', { key: R.relayKey }).then(function (g) { return !!(g.body && g.body.relay && g.body.relay.status === 200); }); }, 15000);
   while (Date.now() < end) {
     const f = await home(N.base, 'spirit.contact.face', { key: R.relayKey, name: name });
     if (f.status === 200) return true;
@@ -608,14 +611,23 @@ test.run('the node says its key', 0.2, async function () {
 }, test.limit.slow, { why: 'it starts a scratch node and asks its card' });
 
 // A RELAY OF SOMEBODY ELSE'S, A FACE THIS NODE ASKED FOR.
+// THE STREAM PART'S RELAY STARTS BESIDE THIS ONE, AND IS JOINED AS SOON AS THIS ONE IS (goal/G49.41): the lab holds two relays
+// and these two parts use them at once anyway, so its join runs while this part's checks do; its own check below judges what it
+// got. NOT TWO JOINS AT ONCE: asked together, the node took the second join's ask 2 s late, and its confirm came back 502, "no answer
+// from that relay: too early — wait 64000 ms" (seen 2026-12-01).
 test.run('a real relay comes up', 0.2, async function () {
-  const R = S.R = await scratchFaceRelay({ members: [] });
-  S.relays.push(R);
+  const both = await Promise.all([scratchFaceRelay({ members: [] }), scratchFaceRelay({ members: [] })]);
+  const R = S.R = both[0];
+  S.S = both[1];
+  S.relays.push(R, S.S);
   return R.up || false;
-}, test.limit.slow, { why: 'it starts a scratch face relay' });
+}, test.limit.slow, { why: 'it starts two scratch face relays' });
 test.run('the node joins it by its mail and sets a face', 0.2, async function () {
   if (!S.me || !S.R || !S.R.up) return false;
-  return (await join(S.N, S.R) && await setFace(S.N, S.R, 'harbour')) || false;
+  const St = S.S;
+  const mine = await join(S.N, S.R) && await setFace(S.N, S.R, 'harbour');
+  S.joinS = (async function () { return !!St.up && await join(S.N, St) && await setFace(S.N, St, 'stream'); }());
+  return mine || false;
 }, test.limit.long, { why: 'it joins the relay and sets a face on it' });
 test.run('the face logs in by the mailed token', 0.2, async function () {
   if (!S.me || !S.R || !S.R.up) return false;
@@ -714,12 +726,10 @@ const bundle = function (label) { return home(S.N.base, 'spirit.bundle.add', { l
 const sface = function (req) { return page(S.S, 'stream', 'spirit.relay.faceCall', { request: req }, S.LS.sid); };
 
 test.run('a relay for the stream is joined and a face is set on it', 0.2, async function () {
-  if (!S.me) return false;
-  const St = S.S = await scratchFaceRelay({ members: [] });
-  S.relays.push(St);
-  S.ok4 = !!St.up && await join(S.N, St) && await setFace(S.N, St, 'stream');
+  if (!S.me || !S.joinS) return false;
+  S.ok4 = (await S.joinS) === true;
   return S.ok4 || false;
-}, test.limit.long, { why: 'it starts a relay, joins it and sets a face' });
+}, test.limit.long, { why: 'it waits for the relay started and joined beside the first' });
 test.run('the face logs in', 0.2, async function () {
   if (!S.S || S.ok4 !== true) return false;
   S.LS = await logIn(S.S, 'stream');
@@ -824,9 +834,13 @@ test.run('on the real stream, the node holds no face on that relay any more', 0.
 test.run('a relay whose owner mark is this node\'s key is joined and a face is set on it', 0.2, async function () {
   if (!S.me) return false;
   letGo(S.R); letGo(S.S);
-  const O = S.O = await scratchFaceRelay({ members: [] });
-  S.relays.push(O);
+  // The third relay's part starts beside this one, and is joined once this one is (goal/G49.41; not two joins at once, as above).
+  const both = await Promise.all([scratchFaceRelay({ members: [] }), scratchFaceRelay({ members: [] })]);
+  const O = S.O = both[0];
+  const D = S.D = both[1];
+  S.relays.push(O, D);
   let ok2 = !!O.up && await join(S.N, O) && await setFace(S.N, O, 'mine');
+  S.joinD = (async function () { return !!D.up && await join(S.N, D); }());
   if (ok2 && !(await O.becomeOwned(S.me))) ok2 = false;
   S.ok2 = ok2;
   return ok2 || false;
@@ -851,13 +865,11 @@ test.run('owner.command from that face is refused, because the relay\'s word ope
 
 // A RELAY WHERE THIS NODE SET NO FACE gets nothing, whatever it does.
 test.run('a third relay is joined and no face is asked for', 0.2, async function () {
-  if (!S.me) return false;
+  if (!S.me || !S.joinD) return false;
   letGo(S.O);
-  const D = S.D = await scratchFaceRelay({ members: [] });
-  S.relays.push(D);
-  S.ok3 = !!D.up && await join(S.N, D);
+  S.ok3 = (await S.joinD) === true;
   return S.ok3 || false;
-}, test.limit.slow, { why: 'it starts a third relay and joins it' });
+}, test.limit.slow, { why: 'it waits for the third relay started and joined beside the owner one' });
 test.run('the relay has made a face this node never asked for, and logged in to it', 0.2, async function () {
   if (!S.D || S.ok3 !== true) return false;
   // The dishonest relay: it gives the member a face on its own, so it can send this node face events.
@@ -912,17 +924,10 @@ function appsPage(relay, call, args) {
     q.end(b);
   });
 }
-// A real join, a real face, a real login; answers the session, or none.
+// A real join, a real face, a real login; answers the session, or none. The join and the face are the star part's own join and
+// setFace (goal/G49.41: the face was asked every 2 s, so a card landing just after an ask cost the rest of the 2 s).
 async function faceOf(N, R) {
-  await home(N.base, 'spirit.contact.add', { url: R.base, label: 'scratch' });
-  await home(N.base, 'spirit.contact.join', { key: R.relayKey, email: MAIL });
-  await until(function () { return R.mailed.length > 0; }, 5000);
-  const code = R.mailed[0] && ((/[?&]join=([A-Za-z0-9_-]+)/.exec(R.mailed[0].text)) || [])[1];
-  if (!code) return {};
-  await home(N.base, 'spirit.contact.join', { key: R.relayKey, email: MAIL, code: code });
-  let f = null;
-  for (let i = 0; i < 10; i++) { f = await home(N.base, 'spirit.contact.face', { key: R.relayKey, name: NAME }); if (f.status === 200) break; await sleep(2000); }
-  if (!f || f.status !== 200) return {};
+  if (!(await join(N, R)) || !(await setFace(N, R, NAME))) return {};
   await until(function () { return appsPage(R, 'spirit.relay.faceState', {}).then(function (s) { return s.status === 200; }); }, 15000);
   const from = R.mailed.length;
   await appsPage(R, 'spirit.relay.faceLogin', { text: MAIL });
@@ -933,13 +938,22 @@ async function faceOf(N, R) {
   const sid = ((/spirit_face=([^;]+)/.exec(done.cookie)) || [])[1];
   return sid ? { sid: sid } : {};
 }
-// The names on a desktop, as it reads: icon and name line by line, the name lines only.
-async function desktop(chrome, url) {
+// The names on a desktop, as it reads: icon and name line by line, the name lines only. With ready(names), read as soon as ready says
+// the desktop is drawn, and the names have stood still for a second (goal/G49.41: a fixed 6 s each); still DRAWN_MS at most. Without
+// it, a desktop judged for what it does NOT draw, the whole DRAWN_MS: nothing seen early proves nothing.
+const linesOf = function (text) { return String(text).split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return /[A-Za-z]/.test(l); }); };
+async function desktop(chrome, url, ready) {
   await chrome.send('Page.navigate', { url: url });
   await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.eventStream)'); }, 20000);
-  await sleep(DRAWN_MS);
-  const text = String(await chrome.evaluate('document.body.innerText'));
-  return text.split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return /[A-Za-z]/.test(l); });
+  if (!ready) { await sleep(DRAWN_MS); return linesOf(await chrome.evaluate('document.body.innerText')); }
+  const end = Date.now() + DRAWN_MS;
+  let last = null; let since = Date.now();
+  for (;;) {
+    const now = linesOf(await chrome.evaluate('document.body.innerText'));
+    if (JSON.stringify(now) !== JSON.stringify(last)) { last = now; since = Date.now(); }
+    if (Date.now() >= end || (ready(now) && Date.now() - since >= 1000)) return now;
+    await sleep(100);
+  }
 }
 // The first tile is the home's own, and is named apart on each ("Spirit" at home, "Your home node" on a face).
 const OWN = ['Spirit', 'Your home node'];
@@ -954,16 +968,16 @@ test.after(function () {
   try { if (chrome && chrome.sock) chrome.sock.close(); if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) { /* gone */ }
   try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) { /* scratch */ }
   try { if (A.R) A.R.stop(); } catch (e) { /* gone */ }
-  try { if (A.N && A.N.child) A.N.child.kill(); } catch (e) { /* gone */ }
-  try { if (A.N && A.N.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(A.N); } catch (e) { /* scratch */ }
 });
 
 // faceHome-starApps: a star shows every app on the face (goal/G41.33, Q9).
 test.run('a real node has a real face, logged in', 0.2, async function () {
   letGo(S.D);
-  A.N = await scratchNode();
+  // THE STAR PART'S NODE, NOT A NODE OF ITS OWN (goal/G49.41, box: "where a node is truly needed, ONE node shared by its checks"):
+  // the desktops below are judged against each other on this node, whatever apps the star part planted on it.
+  A.N = S.N;
   A.R = await scratchFaceRelay({ members: [], faceDomain: DOMAIN });
-  if (!A.N.up || !A.R.up) return false;
+  if (!A.N || !A.N.up || !A.R.up) return false;
   // TEXT EDITOR AND MEDIA VIEWER SWITCHED ON AT HOME, as an owner would: since goal/G43.17 they are apps of their own, not
   // intrinsic, so a fresh node shows them only once they are active.
   const on = async function (key) {
@@ -988,7 +1002,8 @@ test.run('the browser holds the login', 0.2, async function () {
 }, test.limit.quick);
 test.run('at home the desktop shows Text Editor and Media Viewer', 0.2, async function () {
   if (!browsing()) return false;
-  A.atHome = await desktop(A.chrome, A.N.base + '/');
+  const both = function (names) { return names.indexOf('Text Editor') !== -1 && names.indexOf('Media Viewer') !== -1; };
+  A.atHome = await desktop(A.chrome, A.N.base + '/', both);
   return (A.atHome.indexOf('Text Editor') !== -1 && A.atHome.indexOf('Media Viewer') !== -1) || false;
 }, test.limit.slow, { why: 'it opens the home desktop in Chrome, waits 6 s' });
 
@@ -1004,7 +1019,7 @@ test.run('the star is put on at home to check every app', 0.2, async function ()
 }, test.limit.quick);
 test.run('every app on the home desktop is on the starred face', 0.2, async function () {
   if (!browsing() || !A.atHome) return false;
-  A.starred = await desktop(A.chrome, A.FACE);
+  A.starred = await desktop(A.chrome, A.FACE, function (names) { return names.length > 0 && !missing(A.atHome, names).length; });
   const gap = missing(A.atHome, A.starred);
   return (A.starred.length > 0 && !gap.length) || false;
 }, test.limit.slow, { why: 'it opens the face desktop in Chrome, waits 6 s' });
