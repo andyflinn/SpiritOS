@@ -74,7 +74,13 @@ function end(code, text) {
   }
   throw ENDED;
 }
-function say(text) { console.log('publishData: ' + text); }
+// WHAT IT SAYS GOES ON ITS JOB, THE CONSOLE ONLY BESIDE IT (goal/G49.40; Andy: "who reads the fucking console?", "did i not complain at
+// length about fucking console output that nobody reads"): every line is the job's log too (processJob's log, streamed on
+// spirit.publish), so nothing a user waits on is said to a console alone. Started by hand, with no job, the console is what remains.
+function say(text) {
+  console.log('publishData: ' + text);
+  Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').log('publishData: ' + text)).then(null, function () { /* not started as a job */ });
+}
 // ITS STEPS ARE ITS JOB'S PROGRESS (goal/G47.1; Andy: "if \"one-shot-script-apps\" (node:run:true) actually publish what
 // they're doing, like publishData should"): each step published as spirit/job/processJob/script.js's progress(done, STEPS, text), the text the
 // app detail's task row (spirit/element/monitor/task/script.js) shows while it runs. Started by hand, with no job, the node
