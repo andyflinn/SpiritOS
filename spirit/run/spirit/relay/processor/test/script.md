@@ -73,3 +73,10 @@ The scratch relay is planted with the tree's own relayAuth, handed its home: the
 - One card logic for relay and node (goal/G49.37, box v9): the relay's card answer carries a node card nodeCard.verify accepts, found
   in the answer as a whole or in any of its values (no field name chosen): its publicKey the relay's identity, its sealKey the relay's
   cipher key, its owner the ownerKey, its name the label; after a label change, it names the new label and its counter is higher.
+
+## The relay admits only the members it can serve at full blast (goal/G49.40, box v6)
+
+Andy: *"the relay must assume all members running full blast to compute how many members it allows, otherwise there can't be a
+guarantee"*. A relay given a RAM figure and a memory at rest seats floor((RAM - at rest) / (idle cost + 3 x STREAM_BACKLOG_MAX))
+members, its owner counted in the roll, and refuses the next, by its mint or its claim. The RAM figure is chosen from the limits' own
+numbers, so the check holds whatever idle cost publishData measures.

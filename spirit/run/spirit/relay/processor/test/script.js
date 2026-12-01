@@ -427,6 +427,41 @@ test.after(function () {
   if (F.R && F.R.stop) F.R.stop();
 });
 
+// THE RELAY ADMITS ONLY THE MEMBERS IT CAN SERVE AT FULL BLAST (goal/G49.40, box v6; Andy: "the relay must assume all members running
+// full blast to compute how many members it allows, otherwise there can't be a guarantee"). A relay given a small RAM figure and a
+// known memory at rest seats floor((RAM - at rest) / (idle cost + 3 x STREAM_BACKLOG_MAX)) members, the roll counted with its owner, and
+// refuses the next. The RAM figure is chosen from the limits' own numbers, so it judges the rule whatever idle cost is measured.
+const AD = { R: null, want: null, seated: 0, refused: false };
+test.run('a relay with a small RAM figure admits as many members as it serves with every stream full, and refuses the next', 0.2, function () {
+  const L = S.requireScript('spirit/limits/script.js');
+  if (!(L.MEMBER_IDLE_BYTES > 0) || !(L.STREAM_BACKLOG_MAX > 0)) return false;
+  const MB = 1024 * 1024;
+  const busy = L.MEMBER_IDLE_BYTES + 3 * L.STREAM_BACKLOG_MAX;
+  const rest = 1;
+  const ram = rest + Math.ceil(3.5 * busy / MB);
+  AD.want = Math.floor((ram - rest) * MB / busy);
+  const home = ownTemp('spirit-relay-admit-');
+  fs.mkdirSync(path.join(home, 'spirit', 'state'), { recursive: true });
+  auth.saveIdentity(home, auth.generateIdentity('relay'));
+  const owner = auth.generateIdentity('owner');
+  auth.writeOwner(home, owner.publicKey);
+  const box = AD.R = S.requireScript('spirit/relay/processor/script.js').createRelay(home, { config: { ramLimitMB: ram, discLimitMB: 64 } });
+  box.atRest(rest);
+  const own = box.claim('owner', auth.sign(owner.privateKey, auth.claimMessage('owner')), owner.publicKey);
+  if (!own || own.ok === false) return false;
+  AD.seated = 1;
+  // Seated one by one, an invite of the owner's each, until the relay refuses the mint or the claim.
+  for (let i = 0; i < AD.want + 3; i++) {
+    const name = 'seat' + i;
+    const id = auth.generateIdentity(name);
+    const minted = box.mint('owner', name, 7, '');
+    if (!minted || minted.ok === false || !minted.invite) { AD.refused = true; break; }
+    const c = box.claim(name, auth.sign(id.privateKey, auth.claimMessage(name)), id.publicKey, null, minted.invite.token, name);
+    if (!c || c.ok === false) { AD.refused = true; break; }
+    AD.seated += 1;
+  }
+  return (AD.want >= 3 && AD.refused && AD.seated === AD.want && (box.capacity() || {}).members === AD.want) || false;
+}, test.limit.slow, { why: 'it seats members one by one, each signed, until the relay refuses' });
 // THE FOLDER GOES LAST (goal/G48.4): registered after every other after hook, so the relays are shut and their stores
 // closable before the folder is removed.
 test.after(function () {
