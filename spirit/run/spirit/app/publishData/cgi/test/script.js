@@ -540,6 +540,69 @@ test.run('a second linked document, after that one, lists each production script
   const o = firstDocWith(ownLine);
   return (g > 0 && o > g) || false;
 }, test.limit.quick);
+// EACH GENERAL TEST'S FIGURES IN generalTests.md (goal/G49.40; Andy: "generalTests.md for a general test i'd like to know - reach:
+// how many script files tested - slowest, fastest, average. - reds, greens, ratio", and "ratio expressed as probability of
+// failure"). Judged on each general suite of the testState.json the run wrote, its line found by its path in backticks:
+// - reach N: the scripts it tested, its rows in testState.json;
+// - slowest, fastest and average X s: its run per script, the ms testicle keeps on each script's suite row, in seconds to one
+//   decimal; judged only on suites with at least one timed script, and at least one such suite must be there;
+// - N green, N red: its checks' counts;
+// - probability of failure P: reds / (reds + greens), as a fraction (0.011) or a percentage (1.1 %), to its shown precision.
+const GT = { suites: null, ms: null };
+const generalDocLines = function () { return linkedDoc('generalTests.md'); };
+const lineOf = function (suite) { return generalDocLines().filter(function (l) { return l.indexOf('`' + suite + '`') !== -1; })[0] || ''; };
+const numAfter = function (l, re) { const m = re.exec(l); return m ? Number(String(m[1]).replace(/,/g, '')) : NaN; };
+function generalSuites() {
+  if (GT.suites) return GT.suites;
+  if (!ts || !Array.isArray(ts.suites)) return null;
+  const by = Object.create(null);
+  ts.suites.filter(function (s) { return GENERAL_SUITE.test(s.suite); }).forEach(function (s) {
+    const g = by[s.suite] || (by[s.suite] = { suite: s.suite, scripts: [], green: 0, red: 0 });
+    g.scripts.push(s.script); g.green += s.green; g.red += s.red;
+  });
+  let ms = Object.create(null);
+  try {
+    const { DatabaseSync } = require('node:sqlite');
+    const db = new DatabaseSync(TESTICLE_DB, { readOnly: true });
+    try { db.exec('PRAGMA busy_timeout = 5000'); db.prepare('SELECT script, suite, ms FROM suite WHERE deleted = 0').all().forEach(function (r) { ms[r.script + '|' + r.suite] = Number(r.ms) || 0; }); } finally { db.close(); }
+  } catch (e) { ms = Object.create(null); }
+  Object.keys(by).forEach(function (k) { const g = by[k]; g.times = g.scripts.map(function (s) { return ms[s + '|' + g.suite] || 0; }).filter(function (n) { return n > 0; }); });
+  GT.suites = Object.keys(by).map(function (k) { return by[k]; });
+  return GT.suites;
+}
+const sec = function (msv) { return Number((msv / 1000).toFixed(1)); };
+// Which general tests are listed is not judged here (testicle's dummies are left off, goal/G49.40): each one listed is judged, and
+// at least one must be.
+const listed = function () { return (generalSuites() || []).filter(function (g) { return !!lineOf(g.suite); }); };
+const eachGeneral = function (judge) { const all = listed(); return (all.length > 0 && all.every(function (g) { return judge(g, lineOf(g.suite)); })) || false; };
+const eachTimed = function (judge) { const all = listed().filter(function (g) { return g.times.length > 0; }); return (all.length > 0 && all.every(function (g) { return judge(g, lineOf(g.suite)); })) || false; };
+test.run('generalTests.md gives each general test its reach, the number of script files it tested', 0.2, function () {
+  return eachGeneral(function (g, l) { return numAfter(l, /\breach (\d[\d,]*)/) === g.scripts.length; });
+}, test.limit.quick);
+test.run('generalTests.md gives each timed general test its slowest run on one script, in seconds', 0.2, function () {
+  return eachTimed(function (g, l) { return numAfter(l, /\bslowest (\d+(?:\.\d+)?) s\b/) === sec(Math.max.apply(null, g.times)); });
+}, test.limit.quick);
+test.run('generalTests.md gives each timed general test its fastest run on one script, in seconds', 0.2, function () {
+  return eachTimed(function (g, l) { return numAfter(l, /\bfastest (\d+(?:\.\d+)?) s\b/) === sec(Math.min.apply(null, g.times)); });
+}, test.limit.quick);
+test.run('generalTests.md gives each timed general test its average run per script, in seconds', 0.2, function () {
+  return eachTimed(function (g, l) { return numAfter(l, /\baverage (\d+(?:\.\d+)?) s\b/) === sec(g.times.reduce(function (a, b) { return a + b; }, 0) / g.times.length); });
+}, test.limit.quick);
+test.run('generalTests.md gives each general test its green count', 0.2, function () {
+  return eachGeneral(function (g, l) { return numAfter(l, /\b(\d[\d,]*) green\b/) === g.green; });
+}, test.limit.quick);
+test.run('generalTests.md gives each general test its red count', 0.2, function () {
+  return eachGeneral(function (g, l) { return numAfter(l, /\b(\d[\d,]*) red\b/) === g.red; });
+}, test.limit.quick);
+test.run('generalTests.md gives each general test its probability of failure, reds over reds and greens', 0.2, function () {
+  return eachGeneral(function (g, l) {
+    const m = /\bprobability of failure (\d+(?:\.\d+)?)\s*(%?)/.exec(l);
+    if (!m || !(g.green + g.red > 0)) return false;
+    const shown = Number(m[1]) / (m[2] ? 100 : 1);
+    const places = (m[1].split('.')[1] || '').length + (m[2] ? 2 : 0);
+    return Math.abs(shown - g.red / (g.green + g.red)) <= 0.5 * Math.pow(10, -places) + 1e-12;
+  });
+}, test.limit.quick);
 // "testState.md starts with the ten scripts with the most severe reds, the most severe first, each one line: the script,
 // its most severe red (severity, test and suite) and its count of reds." Judged against the reds its testState.json holds.
 test.run('testState.md starts with the ten scripts with the most severe reds, the most severe first', 0.2, function () {

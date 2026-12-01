@@ -125,6 +125,12 @@ The box, in Andy's words, judged on what a run writes:
 - `## Details`, after Summary, its bullets links to documents beside the README: the first `testState.md`, then a document
   of the general tests (each general suite, the number of production files it judges, its green and red counts), and below
   it a document of the own suites (each production script with its own suite, its green and red counts).
+- `generalTests.md` gives each general test (goal/G49.40; Andy: "reach: how many script files tested - slowest, fastest,
+  average. - reds, greens, ratio", "ratio expressed as probability of failure"), its line found by its path in backticks:
+  `reach N`, the scripts it tested; `slowest`, `fastest` and `average X s`, its run per script from the ms testicle keeps on
+  each script's suite row, in seconds to one decimal, judged on suites with at least one timed script (at least one must be
+  there); `N green` and `N red`; and `probability of failure P`, reds over reds and greens, as a fraction or a percentage, to
+  its shown precision. Names and which suites are listed are not judged here.
 - `testState.md` starts with the ten scripts with the most severe reds (fewer when fewer have reds), the most severe first,
   no script twice, none left out that has a more severe red than one listed; each line the script, its most severe red
   (severity, test and suite) and its count of reds. Judged against the reds its `testState.json` holds.
