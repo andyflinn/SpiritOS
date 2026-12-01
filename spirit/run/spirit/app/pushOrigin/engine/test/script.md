@@ -29,3 +29,13 @@ not judged: Andy never named them.
 - An ignored file (`.gitignore`) is not committed, judged on a run that committed the others.
 - From a clone on another branch it puts its changes on origin's master, and makes no such branch on origin (judged on a run that
   reached origin's master).
+
+## It fails only on a file that needs merging (goal/G49.40)
+
+Andy: *"push/pull Origin may only fail if a file needs actual merging.."*. A second clone pushes origin's side.
+
+- Behind origin by a commit of another file, with unsaved edits, it ends ok, and origin's master then holds both origin's commit and
+  the clone's edit.
+- On a detached HEAD it ends ok, and puts the clone's changes on origin's master.
+- Where origin changed the same line of a file the clone changed, it ends not ok, its reason names that file, and the clone is left as
+  it was: its HEAD, its edit in the file, no rebase or merge in progress.

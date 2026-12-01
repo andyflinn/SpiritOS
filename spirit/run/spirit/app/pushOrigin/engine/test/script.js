@@ -157,3 +157,62 @@ test.run('pushOrigin from a clone on another branch makes no such branch on orig
   const heads = (git(['for-each-ref', '--format=%(refname)', 'refs/heads'], B.w.origin).stdout || '').trim();
   return heads === 'refs/heads/master' || false;
 }, test.limit.quick);
+
+// ── IT FAILS ONLY ON A FILE THAT NEEDS MERGING (goal/G49.40) ──
+// Andy: "push/pull Origin may only fail if a file needs actual merging..". Being behind origin, unsaved edits and a detached HEAD
+// are no reason to fail; a file both sides changed on the same lines is, and then its reason names that file and the clone is left as
+// it was. A second clone, other, pushes origin's side.
+function behind(file, text) {
+  const w = world('');
+  if (!w) return null;
+  w.other = path.join(w.tmp, 'other');
+  git(['clone', '-q', '-c', 'core.autocrlf=false', w.origin, w.other], w.tmp);
+  if (!fs.existsSync(path.join(w.other, '.git'))) return null;
+  git(['config', 'user.email', 'test@example.invalid'], w.other); git(['config', 'user.name', 'other'], w.other); git(['config', 'commit.gpgsign', 'false'], w.other);
+  fs.writeFileSync(path.join(w.other, file), text);
+  git(['add', file], w.other); git(['commit', '-q', '-m', 'theirs'], w.other);
+  if (git(['push', '-q', 'origin', 'master'], w.other).status !== 0) return null;
+  return w;
+}
+const K = {};
+test.run('pushOrigin behind origin by a commit of another file, with unsaved edits, ends ok', 0.4, async function () {
+  const m = lib(); if (!m) return false;
+  K.w = behind('theirs.txt', 'theirs\n');
+  if (!K.w) return false;
+  try { K.r = await m.pushOrigin({ repo: K.w.clone }); } catch (e) { K.r = null; }
+  return (!!K.r && K.r.ok === true) || false;
+}, test.limit.slow, { why: 'it makes two git clones with a bare origin and pushes' });
+test.run("pushOrigin behind origin: origin master then holds both origin's commit and the clone's edit", 0.4, function () {
+  return (!!K.w && onMaster(K.w, 'theirs.txt') === 'theirs\n' && onMaster(K.w, 'tracked.txt') === 'line one, edited\n') || false;
+}, test.limit.quick);
+const D = {};
+test.run('pushOrigin on a detached HEAD ends ok', 0.4, async function () {
+  const m = lib(); if (!m) return false;
+  D.w = world('');
+  if (!D.w) return false;
+  git(['checkout', '-q', '--detach'], D.w.clone);
+  try { D.r = await m.pushOrigin({ repo: D.w.clone }); } catch (e) { D.r = null; }
+  return (!!D.r && D.r.ok === true) || false;
+}, test.limit.slow, { why: 'it makes a git clone with a bare origin and pushes' });
+test.run("pushOrigin on a detached HEAD puts the clone's changes on origin master", 0.4, function () {
+  return (!!D.w && onMaster(D.w, 'new.txt') === 'new\n' && onMaster(D.w, 'tracked.txt') === 'line one, edited\n') || false;
+}, test.limit.quick);
+const M = {};
+test.run('pushOrigin where origin changed the same line of a file the clone changed ends not ok', 0.4, async function () {
+  const m = lib(); if (!m) return false;
+  M.w = behind('tracked.txt', 'line one, theirs\n');
+  if (!M.w) return false;
+  M.head = (git(['rev-parse', 'HEAD'], M.w.clone).stdout || '').trim();
+  try { M.r = await m.pushOrigin({ repo: M.w.clone }); } catch (e) { M.r = null; }
+  return (!!M.r && M.r.ok === false) || false;
+}, test.limit.slow, { why: 'it makes two git clones with a bare origin and pushes' });
+test.run('pushOrigin where a file needs merging names that file in its reason', 0.4, function () {
+  return (!!M.r && M.r.ok === false && typeof M.r.reason === 'string' && M.r.reason.indexOf('tracked.txt') !== -1) || false;
+}, test.limit.quick);
+test.run('pushOrigin where a file needs merging leaves the clone as it was: its HEAD, its edit in the file, nothing in progress', 0.4, function () {
+  if (!M.w || !M.head) return false;
+  const head = (git(['rev-parse', 'HEAD'], M.w.clone).stdout || '').trim();
+  let text = null; try { text = fs.readFileSync(path.join(M.w.clone, 'tracked.txt'), 'utf8'); } catch (e) { text = null; }
+  const busy = ['rebase-merge', 'rebase-apply', 'MERGE_HEAD'].some(function (p) { return fs.existsSync(path.join(M.w.clone, '.git', p)); });
+  return (head === M.head && text === 'line one, edited\n' && !busy) || false;
+}, test.limit.quick);
