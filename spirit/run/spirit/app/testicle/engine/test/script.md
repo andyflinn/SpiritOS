@@ -5,6 +5,45 @@ queue, the runner and the database, moves out to engine/script.js"): it keeps th
 It runs only inside testicle's server, so its test, `./script.js`, judges it through the verbs that server serves for it: script,
 suite and testicle, each op get, set or search, and run, busy and preferences. The tables' columns are goal/G45.1's box.
 
+## How its test judges: three fakes, no real runs (goal/G49.41)
+
+Andy: *"why the fuck can it not be done with 3 scripts?? a browser one a node one and \"none\" one??????"*, *"testing testicle is
+not about using fucking real tests. use 3 tests that are flaky and see how testicle manages the fucking results"*, *"you can have
+one test flaking in a timeout of 1 second"*, *"i do expect every behaviour to be verified in permutations, but thorough means. the
+permutations are deliberate, conscious choices"*. The test judges testicle's bookkeeping only; its UI elements are judged on a
+fake stream in their own tests, and its production scripts by every general test on a real node.
+
+- **A scratch node, testicle on in debug mode** (box v143). Since goal/G49.41 (cw, 3c10aa123, ab2cbd8a0, 624e5edbb) debug mode runs
+  nothing real: the classifier and the general tests are stand-ins the test plants under `spirit/app/testicle/temp/`, at their own
+  paths (`temp/spirit/testicle/scriptClassify/script.js`, `temp/spirit/test/script-sibling-{general,node,browser}.js`); no node and
+  Chrome are handed; a run's limit is 3 s, above a test's own 1 s.
+- **The three fakes:** `temp/spirit/script.js` (none: neither browser nor node only; the module the general stand-ins stand
+  beside, so all three are in their reach), `temp/spirit/browser/script.js`, `temp/spirit/node/script.js`, each with its own fake
+  test. The fake classifier classifies them browser only, node only and neither.
+- **What a fake reports** it reads as it starts from one control file outside the tree: its tests green, red, slow or hanging; a
+  crash before any report; a process left behind; a script it cannot classify. Each logs its start, what it was handed and its
+  end to `runlog.txt` beside it. A fake is written once and never changed.
+
+Judged now, each by the permutation named: interactive the default, and the start classifying and running nothing else; the three
+classes; the suites each script gets (the -node test only where it runs on the node, the -browser test only in a page); a change
+shown one second later, its row's bytes new and its suites flagged; auto set by the verb, every owed suite run until testicle
+rests; the -general test run once, handed all three, -node and -browser handed only theirs; general tests before own tests; each
+result on its row, a general test's under each script handed; a suite row red or green and no longer owed; a suite's time on its
+row; the tree's own general tests never run in debug mode; a flip, the red row retired and a new green one current; a top red's
+own test first after a change (box v128), and among greens the quicker first; a hang red at its test's 1 s and testicle resting
+again; a crash erasing nothing; a completed run erasing a title it no longer reports; a process left behind red and ended; a
+script not classifyable red, its own test not run; the search (reds only, one script and suite, a bad result refused), script get
+and "no such file"; the hold (refusals, ask, hold, release, expiry); a deleted file's rows deleted one second later; the index and
+the testHash column; client mode refused.
+
+Not judged by it yet, the requirements below that the old test judged with real runs; each comes back as a chosen permutation on
+the fakes, or goes, as Andy decides: a press stopping the running suite; a result arriving after its file is gone; testicle.suite
+success; an aborted run re-assembled; the classifier changed, every script classified again; testicle turned off and on, its
+tables out of step with the tree; a dependency's change re-running what depends on it; a result of a suite that does not apply
+refused; every variation of every search; a red that reached no verdict saying so; the whole-tree runs; testicle.title; the run
+folder and temp folder left clean. Gone with debug mode's stand-ins, being real tools' work: the handed node and Chrome, the
+classifier compiling first, a general test killed at its minute, the lab cleaned before a run.
+
 ## Requirements
 
 The box, in Andy's words where he gave them:
