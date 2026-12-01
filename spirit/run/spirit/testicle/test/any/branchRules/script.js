@@ -388,6 +388,11 @@ if (onNode.length || relayHere.length) {
       for (const b of thrownAt) {
         if (!branchIn(b)) { ok = false; continue; }
         const asks = broken(b);
+        // A SERVER JUST SWITCHED ON ANSWERS FIRST (cw's find on testicle: busy right after its switch, it left calls unanswered past
+        // the three tries, and those counted wrong though its door refused each one rightly): the branch is waited for until it
+        // answers one of the calls, any answer, up to a minute; only then are the calls judged.
+        const first = asks.filter(function (x) { return !x.unjudged; })[0];
+        if (first) await H.until(function () { return raw(first.fam + '.' + first.verb, first.args).then(function (r) { return r.status !== 0; }); }, 60000);
         let wrong = 0;
         let seen = 0;
         for (let i = 0; i < asks.length; i += BATCH) {
