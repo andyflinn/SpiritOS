@@ -138,6 +138,13 @@ test.run("every round's average request is its average wait plus its average fli
   const all = allRounds();
   return (all.length === 7 && all.every(function (r) { return partOk(r.wait) && partOk(r.flight) && Math.abs(r.average - (r.wait + r.flight)) <= 1; })) || false;
 }, test.limit.quick);
+// THE RELAY'S OWN PROCESSOR TIME (goal/G49.40; Andy: "do it. i wonder.", on cw's proposal: the relay process's processor time read from
+// the operating system before and after each round, the table one column of it per request in ms): each round carries relayCpu, the
+// relay's processor time over the round divided by its posts, in ms, above 0. (The name is a suggestion; cw may rename it.)
+test.run("every round carries the relay's processor time per request in ms, above 0", 0.2, function () {
+  const all = allRounds();
+  return (all.length === 7 && all.every(function (r) { return typeof r.relayCpu === 'number' && isFinite(r.relayCpu) && r.relayCpu > 0; })) || false;
+}, test.limit.quick);
 test.run('its answer holds no raw numbers: no list of the iterations', 0.2, function () {
   if (!M.got) return false;
   const lists = function (v) { return Array.isArray(v) || (!!v && typeof v === 'object' && Object.keys(v).some(function (k) { return lists(v[k]); })); };

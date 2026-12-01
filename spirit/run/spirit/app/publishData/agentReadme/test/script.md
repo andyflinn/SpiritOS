@@ -48,3 +48,12 @@ little table". The members figure is the relay's own rule (Andy chose it, box v1
   ✅ and shows a plain 0. The planted 2-pairs round has 7 refused.
 - Where a request waits (Andy: "yes, lets extract high-quality info."): each round's row shows its average queue wait and its
   average flight, planted as `wait` and `flight` (95f80f54f), under one-word headings.
+
+## The relay's processor time and what a core carries (goal/G49.40)
+
+Andy: *"do it. i wonder."*, on cw's proposal: one column, the relay's processor time per request in ms, and one Summary line, the
+requests a second one relay could carry on a full core. Planted `relayCpu` 1.1 to 1.6 ms, the 6-node round 2.5 ms:
+
+- each round's row shows its `relayCpu`;
+- the rounds table has eleven columns, its heading one word with its fine print (the heading and legend checks judge it);
+- a Summary bullet names 1000 / 2.5 = 400, the requests a second of the round with the most senders; its wording is not judged.
