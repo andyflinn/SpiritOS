@@ -764,6 +764,36 @@ test.run('the origin\'s platform/README.md then lists every platform folder the 
   return (want.length === 3 && JSON.stringify(listOnOrigin()) === JSON.stringify(want)) ? true : false;
 }, test.limit.quick);
 
+// PUBLISHDATA PUSHES TO MASTER (goal/G49.40; Andy: "publishData must push to master"): its clone on another branch, a whole run
+// still lands its publish commit on the origin's master, makes no branch of that name on the origin, and leaves the clone on its branch.
+let ws = null;
+const SIDE = { before: '' };
+test.run('published from a clone on another branch, publishData exits 0', 0.2, function () {
+  if (!w3) return false;
+  git(CLONE, ['pull', '-q', '--rebase', '--autostash', 'origin', 'master']);
+  SIDE.before = git(ORIGIN, ['rev-parse', 'refs/heads/master']).out;
+  if (git(CLONE, ['checkout', '-q', '-b', 'side']).status !== 0) return false;
+  try { ws = publish(CLONE, ['45440', '--asks', '1'], STOOD_IN); }
+  finally { SIDE.branch = git(CLONE, ['rev-parse', '--abbrev-ref', 'HEAD']).out; git(CLONE, ['checkout', '-q', 'master']); }
+  return (ws.status === 0) ? true : false;
+}, test.limit.slow, { why: 'it runs publishData from a branch, its measurement stood in' });
+test.run('the origin\'s master then holds the publish commit made on the other branch', 0.2, function () {
+  if (!ws || !SIDE.before) return false;
+  const now = git(ORIGIN, ['rev-parse', 'refs/heads/master']).out;
+  const subject = git(ORIGIN, ['log', '-1', '--format=%s', 'refs/heads/master']).out;
+  return (now !== SIDE.before && /^publish:/.test(subject)) ? true : false;
+}, test.limit.quick);
+test.run('the origin holds no branch named after the clone\'s other branch', 0.2, function () {
+  // A run that failed pushed nothing and judged nothing: only a run that published is judged here.
+  if (!ws || ws.status !== 0) return false;
+  return (git(ORIGIN, ['rev-parse', '--verify', '--quiet', 'refs/heads/side']).status !== 0) ? true : false;
+}, test.limit.quick);
+test.run('the clone is still on its other branch when the run ends', 0.2, function () {
+  // A run that failed pushed nothing and judged nothing: only a run that published is judged here.
+  if (!ws || ws.status !== 0) return false;
+  return (SIDE.branch === 'side') ? true : false;
+}, test.limit.quick);
+
 // goal/G43.22, Andy: "publishData summary is no longer needed, i only check on github.": nothing is posted to the desk.
 // ITS STEPS ARE ITS JOB'S PROGRESS (goal/G47.1; Andy: "if \"one-shot-script-apps\" (node:run:true) actually publish what
 // they're doing, like publishData should"; the task row, spirit/element/monitor/task/script.js, shows the text its job last

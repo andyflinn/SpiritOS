@@ -99,6 +99,9 @@ behaviour, which is its own module's.
   real tree it ran from): the scratch clone holds the tree's limits file; after a whole run the real tree's file is byte for byte
   as it was, the clone's holds this platform's figure (a stream's cost for each of a seat's streams), and the commit carries it.
   If a run changed the real file, the test puts it back after.
+- To master, whatever branch its clone is on (goal/G49.40; Andy: *"publishData must push to master"*): the scratch clone on a
+  branch `side`, a whole run exits 0, the origin's master then holds its `publish:` commit, the origin holds no `side`
+  branch, and the clone is still on `side` when the run ends; the last two judge only a run that published. The test puts the clone back on master after.
 
 ## Box v170: the platform's README, and platform/README.md (goal/G47.1)
 
