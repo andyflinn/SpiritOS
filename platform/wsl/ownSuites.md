@@ -510,7 +510,7 @@
 - `spirit/seal/script.js`, its suite `spirit/seal/test/script.js`: 19 green, 0 red
 - `spirit/search/object/script.js`, its suite `spirit/search/object/test/script.js`: 25 green, 0 red
 - `spirit/search/string/script.js`, its suite `spirit/search/string/test/script.js`: 24 green, 0 red
-- `spirit/seenPeers/script.js`, its suite `spirit/seenPeers/test/script.js`: 28 green, 2 red
+- `spirit/seenPeers/script.js`, its suite `spirit/seenPeers/test/script.js`: 29 green, 1 red
 - `spirit/sendMail/mailgun/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/sendMail/script.js`, its suite `spirit/sendMail/test/script.js`: 13 green, 0 red
 - `spirit/sendMail/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
@@ -596,7 +596,7 @@
 - `spirit/testicle/test/app/browser/mountRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/testicle/test/app/browser/mountRules/script.js`, its suite `spirit/testicle/test/app/browser/mountRules/test/script.js`: 9 green, 6 red
 - `spirit/testicle/test/browser/pageRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
-- `spirit/testicle/test/browser/pageRules/script.js`, its suite `spirit/testicle/test/browser/pageRules/test/script.js`: 13 green, 5 red
+- `spirit/testicle/test/browser/pageRules/script.js`, its suite `spirit/testicle/test/browser/pageRules/test/script.js`: 13 green, 6 red
 - `spirit/testicle/test/browser/placeRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/testicle/test/browser/placeRules/script.js`, its suite `spirit/testicle/test/browser/placeRules/test/script.js`: 7 green, 0 red
 - `spirit/testicle/test/node/placeRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
