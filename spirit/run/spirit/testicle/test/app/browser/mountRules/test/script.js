@@ -15,7 +15,6 @@ const path = require('path');
 const { spawn, execFileSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
-const SUBJECT = path.join(RUN, 'spirit', 'testicle', 'run', 'browser', 'script.js');
 const SUITE = 'spirit/testicle/run/browser/script.js';
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 
@@ -53,37 +52,53 @@ function descendants(pid) {
 // One run of the general test on a list, watched: the nodes and Chromes it started, its output, its time, and the first
 // moment the first script's result stood in testicle.
 const W = { nodes: new Set(), chromes: new Set(), out: '', ms: 0, firstAt: 0, endAt: 0, startAt: 0 };
-function testicleBase() {
-  // The node this checkout reports to: its environment, as spirit.js reads it.
-  try { const env = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'state', 'environment.json'), 'utf8')); if (env && env.PORT) return "http://127.0.0.1:" + env.PORT; } catch (e) { /* none */ }
-  return '';
+// EVERY PLANT IN A SCRATCH COPY OF THE TREE, NEVER IN THE REAL ONE (goal/G49.41; Andy: no test writes into his repo, and the
+// zzBrowserHang.js planted beside his scripts was judged by his testicle as a product script): the runner runs in a lab tree
+// (LABH.scratchTree, freed after), the plant is written there, and its reports go to a stand-in testicle this test listens with,
+// named in that tree's environment, so neither the real tree nor the real node's testicle ever sees the plant.
+const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const http = require('http');
+const SCR = { tree: null, run: '', subject: '', server: null, sets: [] };
+function gitStatus() { try { return execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: RUN, encoding: 'utf8' }); } catch (e) { return null; } }
+const STATUS_BEFORE = gitStatus();
+async function scratch() {
+  if (SCR.tree) return true;
+  SCR.server = http.createServer(function (req, res) {
+    let body = '';
+    req.on('data', function (d) { body += d; });
+    req.on('end', function () {
+      let j = null; try { j = JSON.parse(body); } catch (e) { j = null; }
+      if (j && /\.testicle$|\.suite$/.test(String(j.call || '')) && j.args && j.args.op === 'set') SCR.sets.push({ at: Date.now(), args: j.args });
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ ok: true }));
+    });
+  });
+  await new Promise(function (r) { SCR.server.listen(0, '127.0.0.1', r); });
+  SCR.tree = LABH.scratchTree();
+  SCR.run = SCR.tree.run;
+  SCR.subject = path.join(SCR.run, 'spirit', 'testicle', 'run', 'browser', 'script.js');
+  fs.mkdirSync(path.join(SCR.run, 'spirit', 'state'), { recursive: true });
+  fs.writeFileSync(path.join(SCR.run, 'spirit', 'state', 'environment.json'), JSON.stringify({ PORT: SCR.server.address().port }));
+  return fs.existsSync(SCR.subject);
 }
-async function newestTested(base, script) {
-  try {
-    const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' },
-      // testicle's branch is its id, spirit.app.testicle (goal/G49.19); its test table is the testicle verb, op search (goal/G49.36).
-      body: JSON.stringify({ call: 'spirit.app.testicle.testicle', args: { op: 'search', script: script, suite: SUITE, text: '' } }) });
-    const b = await r.json();
-    return ((b && b.items) || []).map(function (i) { try { return Number(JSON.parse(i.label).tested) || 0; } catch (e) { return 0; } }).reduce(function (a, c) { return Math.max(a, c); }, 0);
-  } catch (e) { return 0; }
+test.after(function () { try { if (SCR.tree) LABH.freeTree(SCR.tree); } catch (e) { /* freed when this process ends */ } try { if (SCR.server) SCR.server.close(); } catch (e) { /* gone */ } });
+// The newest report of a script, as the stand-in testicle received it.
+function newestTested(script) {
+  return SCR.sets.filter(function (x) { return x.args.script === script; }).reduce(function (a, x) { return Math.max(a, x.at); }, 0);
 }
-// A PLANT LIVES ONLY AS LONG AS THE RUN THAT JUDGES IT (cw's find, goal/G49.40: pageRules' zzBrowserHang.js stayed untracked in
-// Andy's tree, and this test plants the same way): taken away the moment its run has ended, and one a killed run left behind is
-// taken away when this test starts; test.after alone never runs when the test itself is killed by its time limit.
-function unplant(rel) { try { fs.rmSync(path.join(RUN, rel), { force: true }); } catch (e) { /* gone */ } }
-unplant(HANG);
-test.after(function () { unplant(HANG); });
 
-test.run('a script that never ends is planted', 0.2, function () {
-  const f = path.join(RUN, HANG);
+test.run('a script that never ends is planted, in a scratch copy of the tree', 0.2, async function () {
+  if (!(await scratch())) return false;
+  const f = path.join(SCR.run, ...HANG.split('/'));
+  fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, '\'use strict\';\n// planted by spirit/testicle/test/app/browser/mountRules/test/script.js: it never ends\nfor (;;) { /* hang */ }\n');
   return fs.existsSync(f) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it takes a lab tree and starts a stand-in testicle' });
 test.run('the general test is run on six elements, the hang among them, and watched from outside', 0.2, async function () {
   const list = ELEMENTS.slice(0, 2).concat([HANG]).concat(ELEMENTS.slice(2));
-  const base = testicleBase();
+  if (!SCR.tree) return false;
   W.startAt = Date.now();
-  const kid = spawn(process.execPath, [SUBJECT].concat(list), { cwd: RUN, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/test/app/browser/mountRules' }) });
+  const kid = spawn(process.execPath, [SCR.subject].concat(list), { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/test/app/browser/mountRules' }) });
   kid.stdout.on('data', function (d) { W.out += d; });
   kid.stderr.on('data', function (d) { W.out += d; });
   let ended = false;
@@ -95,7 +110,7 @@ test.run('the general test is run on six elements, the hang among them, and watc
       // One Chrome is its browser process; its zygotes, renderers and utilities carry --type=.
       if (/chrome/.test(p.args) && /--headless/.test(p.args) && /--user-data-dir=/.test(p.args) && !/--type=/.test(p.args)) W.chromes.add(p.pid);
     });
-    if (base && !W.firstAt && (await newestTested(base, ELEMENTS[0])) > W.startAt) W.firstAt = Date.now();
+    if (!W.firstAt && newestTested(ELEMENTS[0]) > W.startAt) W.firstAt = Date.now();
     await sleep(250);
   }
   if (!ended) {
@@ -104,19 +119,18 @@ test.run('the general test is run on six elements, the hang among them, and watc
     try { kid.kill('SIGKILL'); } catch (e) { /* gone */ }
     await done;
   }
-  unplant(HANG);
   W.ms = W.endAt - W.startAt;
   W.list = list;
   // What each element reported, read from testicle once the run is over: the newest of its rows, tested after the run began.
   W.tested = {};
-  if (base) for (const f of ELEMENTS) W.tested[f] = await newestTested(base, f);
+  for (const f of ELEMENTS) W.tested[f] = newestTested(f);
   return true;
 }, test.limit.long, { why: 'it runs the browser runner on six elements' });
 
 // box v144: "spirit/test/script-sibling-browser.js and spirit/test/app-child-browser.js run on one node and one Chrome for
 // the whole run"
-test.run('the planted script is taken away once its run has ended', 0.4, function () {
-  return (!!W.list && !fs.existsSync(path.join(RUN, HANG))) || false;
+test.run('the real tree holds no plant after the run: the planted path is not there', 0.4, function () {
+  return (!!W.list && !fs.existsSync(path.join(RUN, ...HANG.split('/')))) || false;
 }, test.limit.quick);
 test.run('the run ends by itself, within four minutes', 0.4, function () {
   return (!!W.list && !W.hung) || false;
@@ -132,7 +146,6 @@ test.run('the whole run starts one Chrome', 0.4, function () {
 // box v144: "only a hung page is reloaded: a main page that does not answer within 1 s is hung; a script's load waits as
 // long as the page still answers."
 test.run('every element after the hung script is judged, its results standing in testicle from this run', 0.4, function () {
-  if (!testicleBase()) return false;
   if (!W.tested) return false;
   const after = ELEMENTS.slice(2).filter(function (f) { return !(W.tested[f] > W.startAt); });
   return after.length === 0 || false;
@@ -144,7 +157,6 @@ test.run('the hung script is judged red', 0.4, function () {
 }, test.limit.quick);
 // box v144: "every result reaches testicle the moment the page knows it"
 test.run('the first element\'s result stands in testicle while the run still goes', 0.4, function () {
-  if (!testicleBase()) return false;
   return (W.firstAt > 0 && W.firstAt < W.endAt) || false;
 }, test.limit.quick);
 // box v144: "the target: at least 80% less test time"
@@ -165,3 +177,8 @@ test.run('no fixed sleep in the browser runner or in the mount rules', 0.4, func
   });
   return bad.length === 0 || false;
 }, test.limit.quick);
+// THE REAL TREE UNTOUCHED (Andy: no test writes into his repo): its git status after the run is what it was before this test began.
+test.run('the real tree\'s git status is as it was before this test began', 0.4, function () {
+  const now = gitStatus();
+  return (STATUS_BEFORE !== null && now === STATUS_BEFORE) || false;
+}, test.limit.slow, { why: 'it asks git for the whole tree\'s status' });
