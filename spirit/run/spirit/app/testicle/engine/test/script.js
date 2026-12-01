@@ -2506,7 +2506,7 @@ test.run('suite set with success false is what turns zzSucc red', 0.4, async fun
 // same for both.
 const ENVA = Z + 'zzEnvA.js', ENVAS = Z + 'test/zzEnvA.js', ENVB = Z + 'zzEnvB.js', ENVBS = Z + 'test/zzEnvB.js';
 const envSuite = function (name) {
-  return SUITE_HEAD + "require(path.join(__dirname, '..', '..', '..', '..', '..', 'test', 'headLessChrome.js'));\n" +
+  return SUITE_HEAD + "require(path.join(__dirname, '..', '..', '..', '..', '..', 'testicle', 'headLessChrome', 'script.js'));\n" +
     // OUTSIDE THE TREE, beside runlog.txt (goal/G49.8): since goal/G49.5 a change in the tree lets the handed node and Chrome go
     // at the next run, so a note written in the tree gave the second suite a new pair and ended the first's before it was asked.
     "require('fs').writeFileSync(path.join(__dirname, '..', '..', '..', '..', '..', '..', '..', '..', '" + name + ".env.json'), JSON.stringify({ base: process.env.SPIRIT_MOUNT_BASE || '', chrome: process.env.SPIRIT_CHROME_PORT || '' }));\n" +
