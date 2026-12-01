@@ -39,16 +39,17 @@ function n(x) { return Number(x || 0).toLocaleString('en-US'); }
 function mbOf(bytes) { return n(Math.round(Number(bytes || 0) / 1048576)) + ' MB'; }
 function ms(x) { return String(Math.round(Number(x || 0) * 10) / 10); }
 // The rounds of one group, each its size and its request's slowest, fastest and average, then the refused of them all.
-// THE ROUNDS AS A TABLE (goal/G49.40; Andy: "reports in table format?", then "go!"): a row a round, group 1 then group 2, so the
+// THE ROUNDS AS A TABLE (goal/G49.40; Andy: "reports in table format?", then "go!"; and its requests in all, Andy: "nice if the table
+// showed total requests as well, like the new (nice) status messages, it will hint at where the relays concurrent work happens"): a row a round, group 1 then group 2, so the
 // curve reads down a column; an empty list when the run measured none.
 function roundLines(r) {
   if (!r || !r.pairs || !r.mesh) return [];
   // Marked as the reports mark green and red (goal/G49.40, Andy: "i like red and green marked with glyphs"): a round with refused requests
   // starts with ❌, one with none ✅, and its refused count above 0 reads ❌ <n>.
-  const row = function (x, what) { const bad = Number(x.refused) > 0; return '| ' + (bad ? '❌ ' : '✅ ') + what + ' | ' + n(x.perSender) + ' | ' + ms(x.slowest) + ' ms | ' + ms(x.fastest) + ' ms | ' + ms(x.average) + ' ms | ' + (bad ? '❌ ' : '') + n(x.refused) + ' |'; };
+  const row = function (x, what) { const bad = Number(x.refused) > 0; return '| ' + (bad ? '❌ ' : '✅ ') + what + ' | ' + n(x.perSender) + ' | ' + n(x.posts) + ' | ' + ms(x.slowest) + ' ms | ' + ms(x.fastest) + ' ms | ' + ms(x.average) + ' ms | ' + (bad ? '❌ ' : '') + n(x.refused) + ' |'; };
   const rows = ['1', '2', '3'].filter(function (k) { return r.pairs[k]; }).map(function (k) { return row(r.pairs[k], k + (k === '1' ? ' pair' : ' pairs') + ' at once'); })
     .concat(['3', '4', '5', '6'].filter(function (k) { return r.mesh[k]; }).map(function (k) { return row(r.mesh[k], k + ' nodes each to all the others'); }));
-  return rows.length ? ['', 'Through one relay, a request:', '', '| round | requests a sender | slowest | fastest | average | refused |', '|---|---|---|---|---|---|'].concat(rows).concat(['']) : [];
+  return rows.length ? ['', 'Through one relay, a request:', '', '| round | requests a sender | requests in all | slowest | fastest | average | refused |', '|---|---|---|---|---|---|---|'].concat(rows).concat(['']) : [];
 }
 
 function summaryOf(cap) {
