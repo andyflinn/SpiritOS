@@ -1709,8 +1709,8 @@ test.run('after the start, a script removed while it was down is marked deleted'
   return (!!r && yes(r.deleted)) || false;
 }, test.limit.quick);
 
-// A HANG FAILS AT ITS TEST'S OWN LIMIT (goal/G47.1: testicle's job limit is 120 minutes, cw's 3cf0379b on Andy's "make the
-// limit 120 minutes"; Andy: "a single test still has the same limit!"): rho reports its first test, then hangs; sigma's
+// A HANG FAILS AT ITS TEST'S OWN LIMIT (goal/G47.1, Andy: "a single test still has the same limit!"; testicle's job limit is
+// 10 minutes, goal/G49.40): rho reports its first test, then hangs; sigma's
 // first test hangs while its process is kept alive. Each hang has the quick limit (10 s): the reporter fails it there, long
 // before testicle's own limit.
 test.run('rho.js and sigma.js change', 0.2, async function () {
@@ -2562,13 +2562,16 @@ function MICRO_GENERAL(body) {
 // Andy: "make sure that a run aborted due to time-limit does not mark ALL assiciated suites as failed, andmust recompute the
 // run.", "I was talking about the 120 minute RUN limit. that is NOT the same as a hang in a test", "I'd agree to failing the
 // suite currently running", and "A suite that succeeds against a script and it's hash, MUST remain as success in the suite
-// table. otherwise the run exceeding 120 minutes will NEVER pass". A world of its own: a scratch copy whose engine/script.js has a
-// run limit of 60 s in place of 120 minutes (the one line, JOB_LIMIT_MS, changed in the copy alone), three planted scripts
+// table. otherwise the run exceeding 120 minutes will NEVER pass" (said of the limit then; it is 10 minutes since goal/G49.40). A
+// world of its own: a scratch copy whose engine/script.js has a run limit of 60 s in place of 10 minutes (the one line,
+// JOB_LIMIT_MS, changed in the copy alone), three planted scripts
 // that one general run is handed in their order, and a copy of testicle's own -general test in which the second, bHang.js,
 // has a test that works on, inside its own test limit (test.limit.long, 5 minutes), past the run's 60 s: the run limit fires
 // first, so it is no hang in a test (cw). aOk.js reports before it; cLater.js is never reached.
 {
-  const LIMIT_LINE = 'const JOB_LIMIT_MS = 120 * 60 * 1000;';
+  // ONE LIMIT OF 10 MINUTES FOR ANY ONE RUN (goal/G49.40; Andy: "i agree that 10 minutes for any one run is plenty. that needs to
+  // change"; the longest run that passed on his Windows table took 6 min 21 s).
+  const LIMIT_LINE = 'const JOB_LIMIT_MS = 10 * 60 * 1000;';
   // 60 S AGAIN, NOT 15 (goal/G49.23): the limit holds every run of the copy, its first classifying too, and a classifying run
   // killed at it fails every script it had not classified yet (server.js killJob), aOk.js among them, which then never runs.
   // Classifying the copy's ~50 scripts in debug mode takes some 35 s; bHang.js's test still works on for 240 s, past it.
@@ -2587,6 +2590,11 @@ function MICRO_GENERAL(body) {
     L.N = null; L.s = null;
   };
   test.after(letGoL);
+  test.run('testicle holds one job limit of 10 minutes for any one run', 0.2, function () {
+    let src = '';
+    try { src = fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'engine', 'script.js'), 'utf8'); } catch (e) { src = ''; }
+    return (src.split('\n').filter(function (l) { return /^const JOB_LIMIT_MS = /.test(l); }).join('\n') === LIMIT_LINE) || false;
+  }, test.limit.quick);
   test.run('a scratch copy is set up with a 60-second run limit and a general test running past it on the second of three scripts', 0.2, async function () {
     const root = LABH.scratchTree().root;
     const run = path.join(root, 'spirit', 'run');
