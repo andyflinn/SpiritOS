@@ -24,6 +24,10 @@ plant('spirit/zz/test/script.md', '# zz\n');
 const KEEPS = plant('spirit/zz/test/script.js', "'use strict';\n");
 // A test named after no module beside its folder.
 const BREAKS = plant('spirit/zz/test/orphan.js', "'use strict';\n");
+// A LAID PAGE OF A MODULE OF THE NEW SHAPE (goal/G49.29: a module is its folder's script.js, the folder naming it): a fixture
+// named after the folder, zz-laid.html, belongs to it; one named after nothing beside it is garbage.
+const LAID = plant('spirit/zz/test/zz-laid.html', '<div></div>\n');
+const STRAY = plant('spirit/zz/test/nothing-laid.html', '<div></div>\n');
 
 // What checks says for one path, kept and not reported; the verdict of one title, every title before it run first (they
 // read the files it judges), true, false, or null when it was not said.
@@ -48,6 +52,12 @@ test.run('a planted test of the module beside its folder, its spec with it, keep
 }, test.limit.quick);
 test.run('a planted test named after no module is red', 0.4, async function () {
   return (await verdict(BREAKS, RULE_TITLE)) === false;
+}, test.limit.quick);
+test.run('a laid page named after the folder of a script.js module keeps the rule', 0.4, async function () {
+  return (await verdict(LAID, RULE_TITLE)) === true;
+}, test.limit.quick);
+test.run('a laid page named after no module nor folder is red', 0.4, async function () {
+  return (await verdict(STRAY, RULE_TITLE)) === false;
 }, test.limit.quick);
 
 // THE RUNNER JUDGING THE GARBAGE RULE IN A SCRATCH TREE (goal/G47.1, the cycle "missing tests reported", the box:

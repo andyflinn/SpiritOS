@@ -101,7 +101,10 @@ function garbage(rel) {
   }
   // 6. A laid page or a fixture, named after a module beside the folder.
   const owner = modules.filter(function (n) { return file.indexOf(n + '-') === 0; })[0];
-  return !owner;
+  // A MODULE OF THE NEW SHAPE IS ITS FOLDER'S script.js (goal/G49.29): its laid pages are named after the folder, <folder>-<what>.
+  const folder = dir.slice(dir.lastIndexOf('/') + 1);
+  const ofFolder = modules.indexOf('script') !== -1 && !!folder && file.indexOf(folder + '-') === 0;
+  return !owner && !ofFolder;
 }
 
 const tracked = function () {
