@@ -242,9 +242,15 @@ const JOB_LIMIT_MS = 10 * 60 * 1000;
 // gets its verdict, so one script that hangs is killed a minute after the last verdict, called hung, and the rest run on.
 const GENERAL_SCRIPT_LIMIT_MS = 60 * 1000;
 // (Re)starts a job's clock: a general test's for its next script, any other run's for the whole run.
+// IN DEBUG MODE EVERY LIMIT IS A SECOND (goal/G49.41; Andy: "you can have one test flaking in a timeout of 1 second, not ten fucking
+// fake scripts failing a timeout of 5 fucking minutes", then "GO!" to cw's two debug-mode changes): testicle's own test judges the
+// kill with a fake that hangs, and its stand-ins answer in well under a second. Read at each use, as DEBUG is set further down.
+const DEBUG_LIMIT_MS = 1000;
+function jobLimitMs() { return DEBUG ? DEBUG_LIMIT_MS : JOB_LIMIT_MS; }
+function generalLimitMs() { return DEBUG ? DEBUG_LIMIT_MS : GENERAL_SCRIPT_LIMIT_MS; }
 function armLimit(j, ms) {
   if (j.timer) clearTimeout(j.timer);
-  j.limitMs = ms || (j.batch ? GENERAL_SCRIPT_LIMIT_MS : JOB_LIMIT_MS);
+  j.limitMs = ms || (j.batch ? generalLimitMs() : jobLimitMs());
   j.timer = setTimeout(function () { j.timedOut = true; killJob(j); }, j.limitMs);
 }
 const flaggedRows = db.prepare('SELECT script, suite, outcome, ms FROM suite WHERE test = 1 AND deleted = 0');
@@ -288,8 +294,9 @@ function inScope(rel) { return !DEBUG || rel === CLASSIFY || String(rel).indexOf
 // suite again, and hold the node and a lab node busy for an hour.
 function ownSuite(suite) {
   const s = String(suite || '');
-  return DEBUG && s.indexOf(DEBUG_SCOPE) === 0 && s.indexOf(DEBUG_SCOPE + 'temp/') !== 0 && /(^|\/)test\//.test(s) &&
-    !/^spirit\/app\/testicle\/test\/script-sibling-(general|node|browser)\.js$/.test(s);
+  // Testicle's three general tests in the tree among them since goal/G49.41: in debug mode the general tests are the stand-ins its
+  // test plants under temp/ (temp/spirit/test/script-sibling-*.js), so no real general test runs in it (Andy: "GO!").
+  return DEBUG && s.indexOf(DEBUG_SCOPE) === 0 && s.indexOf(DEBUG_SCOPE + 'temp/') !== 0 && /(^|\/)test\//.test(s);
 }
 // The classifier too, and the folders on the way to it (goal/G47.1, found by testicle.js's "when the classifier changes, a
 // script classified before reads reClassify true again"): inScope counts it in, but in debug mode its change was never heard,
@@ -325,7 +332,9 @@ function soon() {
 // gets an error row in the testicle table: script the script, suite spirit/testicle/scriptClassify/script.js, test \"classifyable\",
 // failed. That row prevents it from being tested in any other way: the runner starts no other suite for a script whose
 // classifyable row is red. No flag on the script row."
-const CLASSIFY = 'spirit/testicle/scriptClassify/script.js';
+// IN DEBUG MODE THE CLASSIFIER IS A STAND-IN (goal/G49.41, Andy: "GO!"): its test plants it under temp/ at the classifier's own
+// path, as the whole-tree runners are (WHOLE_RUNNERS), so no real classifying runs in testicle's own test.
+const CLASSIFY = (DEBUG ? DEBUG_SCOPE + 'temp/' : '') + 'spirit/testicle/scriptClassify/script.js';
 // The classifier's one test title (spirit/testicle/scriptClassify/script.js), a plain sentence (goal/G47.1, Andy: "THE TITLE HAS TO BE
 // COMPREHENSIBLE FUCKING ENGLISH").
 const CLASSIFYABLE = 'it loads, so it can be classified';
@@ -578,7 +587,7 @@ function nextJob() {
   };
   handWorld().then(function (w) { launch(w.env); }, function () { launch(null); });
   // The whole run's ten minutes from now, the world's boot inside them; a general test's clock is set again at its launch.
-  armLimit(j, JOB_LIMIT_MS);
+  armLimit(j, jobLimitMs());
 }
 // THE NODE AND THE CHROME TESTICLE HANDS ITS RUNS: booted at the first suite run, the two side by side, and let go when the
 // runner has nothing left to choose, so a lab node is held only while testicle works.
@@ -665,7 +674,7 @@ function killJob(j) {
         .forEach(function (r) { setResult(at, j.suite, r.test, false, Number(r.severity) || 0, scriptHash, j.suiteHash); });
     } catch (e) { logError('killJob: failing ' + at + ' ' + j.suite, e); }
   }
-  logError('runner: killed ' + j.suite + (j.batch ? ' (' + j.scripts.length + ' scripts) at ' + (at || 'no script') : ' for ' + j.script) + ' past ' + (j.limitMs || JOB_LIMIT_MS) + ' ms', null);
+  logError('runner: killed ' + j.suite + (j.batch ? ' (' + j.scripts.length + ' scripts) at ' + (at || 'no script') : ' for ' + j.script) + ' past ' + (j.limitMs || jobLimitMs()) + ' ms', null);
   // The scripts not yet through, built into a new run from the flags (batchOf), behind what is queued.
   if (j.batch) front.push({ resume: true, script: '', suite: j.suite, title: '' });
   if (j.kid) killTree(j, 'killJob');
