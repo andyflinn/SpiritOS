@@ -77,15 +77,21 @@ const call = async function (args) {
 const script = function (m) { return 'require("fs").writeFileSync(' + JSON.stringify(m) + ',"ran");'; };
 const plant = function (rel, m) { const f = path.join(J.run, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, script(m)); return f; };
 const mark = function (n) { return path.join(J.marks, n); };
+// ONE SETTLE FOR ALL THE REFUSED STARTS (goal/G49.41: a wait of WAIT_MS after each of thirteen refused starts made 20 s of this
+// file): a refused start is asked and judged refused at once, its mark kept; whether it ran is judged by its "never ran" check, once
+// WAIT_MS has passed since the start, so the checks after it run meanwhile and the waits overlap.
 const refusedCase = async function (name, m, args) {
   const a = await call(args);
-  await sleep(WAIT_MS);
-  const ran = fs.existsSync(m);
-  return { refused: a.status >= 400 && a.status < 500 && typeof a.code === 'string' && !!a.code, ran: ran };
+  return { refused: a.status >= 400 && a.status < 500 && typeof a.code === 'string' && !!a.code, mark: m, at: Date.now() };
 };
 const RC = {};
 const refused = function (k) { return RC[k] ? (RC[k].refused ? true : false) : false; };
-const neverRan = function (k) { return RC[k] ? (!RC[k].ran ? true : false) : false; };
+const neverRan = async function (k) {
+  if (!RC[k]) return false;
+  const left = RC[k].at + WAIT_MS - Date.now();
+  if (left > 0) await sleep(left);
+  return !fs.existsSync(RC[k].mark);
+};
 
 // APPS OF ITS OWN (goal/G47.4; Andy: "you make bloody well sure that such stupid hard-coded tests move", of tests that took
 // the tree's real apps as their fixtures): a permanent server, zzserve, and a cgi app, zzshot (goal/G49.31: the one-shot kind
@@ -133,18 +139,15 @@ test.after(function () {
 test.run('/bin/sh with a command line is refused with a code', 0.8, async function () {
   RC.sh = await refusedCase('/bin/sh with a command line', mark('sh'), { command: '/bin/sh', args: ['-c', 'echo pwned > ' + mark('sh')] });
   return refused('sh');
-}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('/bin/sh with a command line never ran', 0.8, function () { return neverRan('sh'); }, test.limit.quick);
+}, test.limit.slow, { why: 'it asks the node' });
 test.run('sh, found on the path, is refused with a code', 0.8, async function () {
   RC.sh2 = await refusedCase('sh, found on the path', mark('sh2'), { command: 'sh', args: ['-c', 'echo pwned > ' + mark('sh2')] });
   return refused('sh2');
-}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('sh, found on the path, never ran', 0.8, function () { return neverRan('sh2'); }, test.limit.quick);
+}, test.limit.slow, { why: 'it asks the node' });
 test.run('this node\'s own executable given code to run with -e is refused with a code', 0.8, async function () {
   RC.dashE = await refusedCase('this node\'s own executable given code to run (-e)', mark('dashE'), { command: process.execPath, args: ['-e', script(mark('dashE'))] });
   return refused('dashE');
-}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('this node\'s own executable given code to run with -e never ran', 0.8, function () { return neverRan('dashE'); }, test.limit.quick);
+}, test.limit.slow, { why: 'it asks the node' });
 
 // this node's executable, on a script that is not its process, is refused
 test.run('a script outside spirit/app is refused with a code', 0.8, async function () {
@@ -152,14 +155,12 @@ test.run('a script outside spirit/app is refused with a code', 0.8, async functi
   fs.writeFileSync(outside, script(mark('outside')));
   RC.outside = await refusedCase('a script outside spirit/app', mark('outside'), { command: process.execPath, args: [outside] });
   return refused('outside');
-}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('a script outside spirit/app never ran', 0.8, function () { return neverRan('outside'); }, test.limit.quick);
+}, test.limit.slow, { why: 'it asks the node' });
 test.run('a path climbing out of spirit/app is refused with a code', 0.8, async function () {
   plant('zz-climbed.js', mark('climbed'));
   RC.climbed = await refusedCase('a path climbing out of spirit/app', mark('climbed'), { command: process.execPath, args: ['spirit/app/zzserve/../../../zz-climbed.js'] });
   return refused('climbed');
-}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('a path climbing out of spirit/app never ran', 0.8, function () { return neverRan('climbed'); }, test.limit.quick);
+}, test.limit.slow, { why: 'it asks the node' });
 // An app with no node run in its json went with the old format (goal/G49.38); a face app's script is refused below (zznewface).
 
 // THE OLD RUN KIND IS GONE (goal/G49.32, box v7: "the old run kind goes", "the job engine's start of it" with it; a cgi app's verb run
@@ -175,21 +176,18 @@ const plantRunApp = function (m) {
 };
 const notIncluded = async function (k, m, args) {
   const a = await call(args);
-  await sleep(WAIT_MS);
-  RC[k] = { refused: a.status >= 400 && a.status < 500 && a.code === 'process-not-included', ran: fs.existsSync(m) };
+  RC[k] = { refused: a.status >= 400 && a.status < 500 && a.code === 'process-not-included', mark: m, at: Date.now() };
   return refused(k);
 };
 test.run('a cgi app\'s own cgi/script.js is refused, process-not-included', 0.2, async function () {
   const own = plantRunApp(mark('run'));
   await untilApp(J.node.base, 'zzRun');
   return notIncluded('run', mark('run'), { command: process.execPath, args: [own] });
-}, test.limit.slow, { why: 'it waits for the app list, then 1.5 s for a run' });
-test.run('a cgi app\'s own cgi/script.js never ran', 0.8, function () { return neverRan('run'); }, test.limit.quick);
+}, test.limit.slow, { why: 'it waits for the app list' });
 test.run('plain node with a cgi app\'s own cgi/script.js is refused, process-not-included', 0.2, async function () {
   const own = plantRunApp(mark('runPlain'));
   return notIncluded('runPlain', mark('runPlain'), { command: 'node', args: [own] });
-}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('plain node with a cgi app\'s own cgi/script.js never ran', 0.8, function () { return neverRan('runPlain'); }, test.limit.quick);
+}, test.limit.slow, { why: 'it asks the node' });
 // THE ONE-SHOT KIND GOES; A NEW CGI APP IS SERVED FROM ITS cgi/script.js (goal/G49.31, box v9, Andy's Go: "we abandon the one-shot
 // app type. it becomes a normal cgi type app"; "the job engine: starts a new cgi app from its cgi/script.js as it starts an old one
 // today; the start of a new app's run/script.js goes"; "the one-shot kind of G49.29, <app>/run/script.js started by Run, goes: no
@@ -222,16 +220,14 @@ test.run('a new run/script.js is refused as a start with a code', 0.8, async fun
   if (!RC.controlSeen) return false;
   RC.newRun = await refusedCase('a new run/script.js', mark('newRun'), { command: process.execPath, args: ['spirit/app/zznewrun/run/script.js'] });
   return refused('newRun');
-}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('a new run/script.js never ran', 0.8, function () { return neverRan('newRun'); }, test.limit.quick);
+}, test.limit.slow, { why: 'it asks the node' });
 test.run('a new app with a face and no run/script.js has nothing to start: its element/script.js is refused with a code', 0.8, async function () {
   plant('spirit/app/zznewface/element/script.js', mark('newFace'));
   fs.writeFileSync(path.join(J.run, 'spirit/app/zznewface/manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz New Face', intrinsic: false }));
   if (!(await untilApp(J.node.base, 'zznewface'))) return false;
   RC.newFace = await refusedCase('a new app\'s element/script.js', mark('newFace'), { command: process.execPath, args: ['spirit/app/zznewface/element/script.js'] });
   return refused('newFace');
-}, test.limit.slow, { why: 'it plants a new app, waits for the app list, then 1.5 s for a run' });
-test.run('a new app\'s element/script.js never ran', 0.8, function () { return neverRan('newFace'); }, test.limit.quick);
+}, test.limit.slow, { why: 'it plants a new app and waits for the app list' });
 // A NEW APP SERVER, SWITCHED ON AT BOOT, IS STARTED FROM ITS server/script.js (goal/G49.29, box v15: "the job engine that starts app
 // servers and one-shot jobs" reads a new app's manifest.json and folders too): its call answers from that server.
 test.run('a new app server switched on at boot answers its call from its server/script.js', 0.2, async function () {
@@ -254,8 +250,7 @@ test.run('a second script in a cgi app\'s folder is refused with a code', 0.8, a
   const helper = plant('spirit/app/zzRun/zzHelper.js', mark('helper'));
   RC.helper = await refusedCase("a second script in a cgi app's folder", mark('helper'), { command: process.execPath, args: [helper] });
   return refused('helper');
-}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('a second script in a cgi app\'s folder never ran', 0.8, function () { return neverRan('helper'); }, test.limit.quick);
+}, test.limit.slow, { why: 'it asks the node' });
 // RH1 OPEN AGAIN (goal/G47.1, Andy's daily re-review): "A commit added a check that only looks at how the first argument
 // ends, and anyone who can call jobs.create can get arbitrary code past it. The fix is to require that argument to be
 // exactly the node's own spirit/server/app/script.js." Each first argument here ends in spirit/server/app/script.js and is not this
@@ -267,35 +262,47 @@ test.run('a spirit/server/app/script.js outside this node\'s tree, given before 
   fs.writeFileSync(fake, script(mark('fakeOutside')));
   RC.fakeOutside = await refusedCase('a spirit/server/app/script.js outside this node\'s tree', mark('fakeOutside'), { command: process.execPath, args: [fake, ownRunApp()] });
   return refused('fakeOutside');
-}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('a spirit/server/app/script.js outside this node\'s tree, given before the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeOutside'); }, test.limit.quick);
+}, test.limit.slow, { why: 'it asks the node' });
 test.run('a spirit/server/app/script.js planted inside an app folder of this node, given before the own script of a cgi app, is refused with a code', 0.8, async function () {
   const fake = plant('spirit/app/zzRun/spirit/server/app/script.js', mark('fakeInside'));
   RC.fakeInside = await refusedCase('a spirit/server/app/script.js planted inside an app folder', mark('fakeInside'), { command: process.execPath, args: [fake, ownRunApp()] });
   return refused('fakeInside');
-}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('a spirit/server/app/script.js planted inside an app folder of this node, given before the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeInside'); }, test.limit.quick);
+}, test.limit.slow, { why: 'it asks the node' });
 // RH1 CARRIED OVER (goal/G48.5, the box: "the node starts a server process only as its own spirit/server/script.js, then --app, then
 // the script; any other server.js as the first argument is refused", "the start check carries over exactly ... (RH1)").
 test.run('this node\'s own spirit/server/script.js, then --app, then the own script of a cgi app, is refused, process-not-included', 0.8, async function () {
   const app = ownRunApp();
   const own = path.join(J.run, 'spirit', 'server', 'script.js');
   return notIncluded('ownServer', mark('runAgain'), { command: process.execPath, args: [own, '--app', app] });
-}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('this node\'s own spirit/server/script.js, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('ownServer'); }, test.limit.quick);
+}, test.limit.slow, { why: 'it asks the node' });
+test.run('this node\'s own spirit/server/script.js, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('ownServer'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
 test.run('a spirit/server/script.js outside this node\'s tree, then --app, then the own script of a cgi app, is refused with a code', 0.8, async function () {
   const fake = path.join(J.marks, 'elsewhere2', 'spirit', 'server', 'script.js');
   fs.mkdirSync(path.dirname(fake), { recursive: true }); fs.writeFileSync(fake, script(mark('fakeServerOut')));
   RC.fakeServerOut = await refusedCase('a spirit/server/script.js outside this node\'s tree', mark('fakeServerOut'), { command: process.execPath, args: [fake, '--app', ownRunApp()] });
   return refused('fakeServerOut');
-}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('a spirit/server/script.js outside this node\'s tree, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeServerOut'); }, test.limit.quick);
+}, test.limit.slow, { why: 'it asks the node' });
 test.run('a spirit/server/script.js planted inside an app folder of this node, then --app, then the own script of a cgi app, is refused with a code', 0.8, async function () {
   const fake = plant('spirit/app/zzRun/spirit/server/script.js', mark('fakeServerIn'));
   RC.fakeServerIn = await refusedCase('a spirit/server/script.js planted inside an app folder', mark('fakeServerIn'), { command: process.execPath, args: [fake, '--app', ownRunApp()] });
   return refused('fakeServerIn');
-}, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
-test.run('a spirit/server/script.js planted inside an app folder of this node, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeServerIn'); }, test.limit.quick);
+}, test.limit.slow, { why: 'it asks the node' });
+// WHETHER EACH REFUSED START RAN, JUDGED TOGETHER (goal/G49.41): each waits only what is left of WAIT_MS since its own start, so
+// after the first the rest are judged at once. The own-server case stays beside its start: later cases plant the same cgi app.
+test.run('/bin/sh with a command line never ran', 0.8, function () { return neverRan('sh'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
+test.run('sh, found on the path, never ran', 0.8, function () { return neverRan('sh2'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
+test.run('this node\'s own executable given code to run with -e never ran', 0.8, function () { return neverRan('dashE'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
+test.run('a script outside spirit/app never ran', 0.8, function () { return neverRan('outside'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
+test.run('a path climbing out of spirit/app never ran', 0.8, function () { return neverRan('climbed'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
+test.run('a cgi app\'s own cgi/script.js never ran', 0.8, function () { return neverRan('run'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
+test.run('plain node with a cgi app\'s own cgi/script.js never ran', 0.8, function () { return neverRan('runPlain'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
+test.run('a new run/script.js never ran', 0.8, function () { return neverRan('newRun'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
+test.run('a new app\'s element/script.js never ran', 0.8, function () { return neverRan('newFace'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
+test.run('a second script in a cgi app\'s folder never ran', 0.8, function () { return neverRan('helper'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
+test.run('a spirit/server/app/script.js outside this node\'s tree, given before the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeOutside'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
+test.run('a spirit/server/app/script.js planted inside an app folder of this node, given before the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeInside'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
+test.run('a spirit/server/script.js outside this node\'s tree, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeServerOut'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
+test.run('a spirit/server/script.js planted inside an app folder of this node, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeServerIn'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
 
 // GOAL/G41.33. THE BOX: "Console output goes to null by default, at the source, for every process. Only DEBUG turns it
 // on. A crash is no exception: the exit code is enough to tell us to fix it, and we debug it by hand." Andy: "an
@@ -462,20 +469,33 @@ const notOneShot = async function (name, files) {
   return { notServed: served, neverRan: !fs.existsSync(mark(name)) };
 };
 const NO = {};
+// THE THREE CASES PLANTED AT ONCE (goal/G49.41: each waits 3 s or more for the node, one after another 13 s of this file): the first
+// check starts all three, each in a folder of its own, and every check awaits its own case.
+const NO_RUNS = {};
+const startNotOneShot = function () {
+  if (NO_RUNS.started) return;
+  NO_RUNS.started = true;
+  NO_RUNS.noData = notOneShot('zzNoData', { script: true, client: false });
+  NO_RUNS.noApi = notOneShot('zzNoApi', { script: false, client: true });
+  NO_RUNS.off = notOneShot('zzOff', { script: true, client: true, on: false });
+};
 const notServed = function (k) { return NO[k] ? (NO[k].notServed ? true : false) : false; };
 const scriptNeverRan = function (k) { return NO[k] ? (NO[k].neverRan ? true : false) : false; };
 test.run('a cgi/script.js with script.js and no client/script.js is not served', 0.2, async function () {
-  NO.noData = await notOneShot('zzNoData', { script: true, client: false });
+  startNotOneShot();
+  NO.noData = await NO_RUNS.noData;
   return notServed('noData');
 }, test.limit.slow, { why: 'it plants a folder and waits 3 s for the node' });
 test.run('the cgi/script.js beside script.js and no client/script.js never ran', 0.8, function () { return scriptNeverRan('noData'); }, test.limit.quick);
 test.run('a cgi/script.js with client/script.js and no script.js is not served', 0.2, async function () {
-  NO.noApi = await notOneShot('zzNoApi', { script: false, client: true });
+  startNotOneShot();
+  NO.noApi = await NO_RUNS.noApi;
   return notServed('noApi');
 }, test.limit.slow, { why: 'it plants a folder and waits 3 s for the node' });
 test.run('the cgi/script.js beside client/script.js and no script.js never ran', 0.8, function () { return scriptNeverRan('noApi'); }, test.limit.quick);
 test.run('a cgi app never switched on is not served', 0.2, async function () {
-  NO.off = await notOneShot('zzOff', { script: true, client: true, on: false });
+  startNotOneShot();
+  NO.off = await NO_RUNS.off;
   return notServed('off');
 }, test.limit.slow, { why: 'it plants an app and waits 3 s for the node' });
 test.run('the cgi/script.js of a cgi app never switched on never ran', 0.8, function () { return scriptNeverRan('off'); }, test.limit.quick);
@@ -526,9 +546,10 @@ test.run('the scratch node for the job routes comes up', 0.2, async function () 
 test.after(function () { if (RT.node && RT.node.child) RT.node.child.kill(); });
 test.run('the planted app server is switched on', 0.2, async function () {
   const on = await rask('spirit.app.active', { key: appId('zzserve'), active: true });
-  await H.sleep(5000);
+  // Until its job is listed (goal/G49.41: in place of a fixed 5 s; the checks after it read the job list).
+  await H.until(function () { return rask('spirit.job.search', { q: '' }).then(function (l) { return ((l.body && l.body.items) || []).some(function (i) { return String(i.key).indexOf('zzserve') !== -1; }); }); }, 15000);
   return on.status === 200 ? true : false;
-}, test.limit.slow, { why: 'it switches a server on and waits 5 s' });
+}, test.limit.slow, { why: 'it switches a server on and waits for its job' });
 test.run('the node lists five or more jobs', 0.2, async function () {
   const list = await rask('spirit.job.search', { q: '' });
   RT.ids = ((list.body && list.body.items) || []).map(function (i) { return String(i.key); });
@@ -1078,13 +1099,13 @@ function mountPart() {
     const inactive = await startIt('spirit/app/' + NAME + '/helper.js', ranHelper);
     await sleep(1500);
     return (refused(inactive) && !fs.existsSync(ranHelper)) || false;
-  }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
+  }, test.limit.slow, { why: 'it asks the node' });
   test.run('its server script, server/script.js, is refused too, and does not run', 0.8, async function () {
     if (noNode()) return false;
     const inactiveMain = await startIt('spirit/app/' + NAME + '/server/script.js');
     await sleep(1500);
     return (refused(inactiveMain) && !fs.existsSync(started())) || false;
-  }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
+  }, test.limit.slow, { why: 'it asks the node' });
   // Outside the two places: a script of the shell, a file at the top of spirit/app, the same path in another tree, and a way out by dots.
   test.run('the scripts outside the two places are planted', 0.2, function () {
     if (!s) return false;
@@ -1275,7 +1296,7 @@ function mountPart() {
     const activeHelper = await startIt('spirit/app/' + NAME + '/helper.js', ranHelper);
     await sleep(1500);
     return (refused(activeHelper) && !fs.existsSync(ranHelper)) || false;
-  }, test.limit.slow, { why: 'it asks the node, then waits 1.5 s for a run' });
+  }, test.limit.slow, { why: 'it asks the node' });
 
   // a page binds it by its path, and its script.js loads its client, on a page and in a process (the box: "A page changes
   // nothing. It binds a branch by its name, and the node finds the folder."; goal/G47.1: an interface requires its companion, the
