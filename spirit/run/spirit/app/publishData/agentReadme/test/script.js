@@ -111,6 +111,9 @@ const ROUND = function (nodes, senders, perPeer, slowest, fastest, average) { re
 const ROUNDS = { divisor: 12,
   pairs: { 1: ROUND(2, 1, 60, 411, 101, 201), 2: Object.assign(ROUND(4, 2, 60, 422, 102, 212), { refused: 7 }), 3: ROUND(6, 3, 60, 433, 103, 223) },
   mesh: { 3: ROUND(3, 3, 30, 544, 104, 234), 4: ROUND(4, 4, 20, 655, 105, 245), 5: ROUND(5, 5, 15, 766, 106, 256), 6: ROUND(6, 6, 12, 877, 107, 267) } };
+// Each round's whole run time, planted before the README is written (the checks run as they are met).
+const TOTAL_MS = { pairs: { 1: 12340, 2: 23450, 3: 34560 }, mesh: { 3: 45670, 4: 56780, 5: 67890, 6: 78910 } };
+Object.keys(TOTAL_MS).forEach(function (g) { Object.keys(TOTAL_MS[g]).forEach(function (k) { ROUNDS[g][k].runtime = TOTAL_MS[g][k]; }); });
 const ORDER = [['pairs', '1', /\b1 pair\b/], ['pairs', '2', /\b2 pairs\b/], ['pairs', '3', /\b3 pairs\b/], ['mesh', '3', /\b3 nodes\b/], ['mesh', '4', /\b4 nodes\b/], ['mesh', '5', /\b5 nodes\b/], ['mesh', '6', /\b6 nodes\b/]];
 const RD = { lines: null };
 const hasFig = function (line, n) { return new RegExp('(^|[^0-9.,])' + n + '([^0-9.,]|$)').test(line); };
@@ -157,9 +160,7 @@ test.run('a round with no refused post shows its refused count as a plain 0', 0.
 // THE TWO MISSING COLUMNS, AND ONE-WORD HEADINGS (goal/G49.40; Andy: "the two missing columns in the table, total requests and total
 // runtime, and shorten the columns headings to one word."): each round's row carries its requests in all (posts) and its whole run time
 // (ms, given here in whole milliseconds and planted once each, read as written or in seconds to one decimal); every heading is one word.
-const TOTAL_MS = { pairs: { 1: 12340, 2: 23450, 3: 34560 }, mesh: { 3: 45670, 4: 56780, 5: 67890, 6: 78910 } };
-Object.keys(TOTAL_MS).forEach(function (g) { Object.keys(TOTAL_MS[g]).forEach(function (k) { ROUNDS[g][k].ms = TOTAL_MS[g][k]; }); });
-const shownTime = function (cells, ms) { return cells.some(function (c) { return c.indexOf(String(ms)) !== -1 || c.indexOf((ms / 1000).toFixed(1)) !== -1 || c.indexOf(Number(ms).toLocaleString('en-US')) !== -1; }); };
+const shownTime = function (cells, ms) { return cells.some(function (c) { return c.indexOf(String(ms)) !== -1 || c.indexOf(String(Math.round(ms / 100) / 10)) !== -1 || c.indexOf(Number(ms).toLocaleString('en-US')) !== -1; }); };
 test.run("each round's row carries its requests in all", 0.2, function () {
   if (!RD.lines) return false;
   return ORDER.every(function (o) { const c = roundRow(o[0], o[1]); const posts = ROUNDS[o[0]][o[1]].posts; return !!c && c.some(function (x) { return x.replace(/[^0-9]/g, '') === String(posts); }); }) || false;
