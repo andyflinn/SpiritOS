@@ -351,7 +351,8 @@ async function main() {
   // No answer (a testicle that keeps no preferences): measured as it stands, nothing set and nothing to set back.
   const wasInteractive = !prefsBefore || !(prefsBefore.body && prefsBefore.body.interactive === false);
   if (!wasInteractive) {
-    say('testicle set interactive for the measuring, its run in progress let end');
+    // SAID ON THE JOB, NOT ONLY ITS CONSOLE (Andy: "publishData is telling me nothing, no: waiting for testicle run to end or anything").
+    await step(3, 'measuring on lab nodes: testicle set to interactive; waiting for its run in progress to end (ten minutes at most)');
     await ask('testicle.preferences', { interactive: true });
     const until = Date.now() + TESTICLE_IDLE_MS;
     while (Date.now() < until) {

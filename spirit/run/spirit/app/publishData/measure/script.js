@@ -69,8 +69,16 @@ function rssOf(pid) {
 }
 
 // A LAB NODE, its tree reset to the files under test, its node started on a free port until it answers.
+// A LAB NODE OR RELAY HELD BY ANOTHER (a testicle suite, a world) MAKES THE MEASURING WAIT, SAID ONCE (Andy: "publishData is telling me
+// nothing"): after three seconds without one, the say it was handed hears it.
+let WAIT_SAY = function () {};
+async function handOutSaying(lab, kind) {
+  let said = false;
+  const timer = setTimeout(function () { said = true; WAIT_SAY('waiting for a free lab ' + kind + ': a test holds them'); }, 3000);
+  try { return await lab.handOut(kind); } finally { clearTimeout(timer); if (said) WAIT_SAY('got a lab ' + kind); }
+}
 async function labNode(lab) {
-  const got = await lab.handOut('node');
+  const got = await handOutSaying(lab, 'node');
   const port = await freePort();
   // Its backups stay in its own tree (spirit/state/config.json's spiritHome), as every lab node's do.
   const cfgFile = path.join(got.run, 'spirit', 'state', 'config.json');
@@ -89,7 +97,7 @@ async function labNode(lab) {
 // A LAB RELAY, its owner the node named, the one server started as a relay (goal/G49.25: spirit/server/script.js --relay) on a
 // free port until it answers.
 async function labRelay(lab, ownerKey) {
-  const got = await lab.handOut('relay');
+  const got = await handOutSaying(lab, 'relay');
   const auth = spirit.requireScript('spirit/relayAuth/script.js');
   auth.writeOwner(got.run, ownerKey);
   const port = await freePort();
@@ -265,7 +273,7 @@ async function memberStream(base, relayKey, id, auth) {
 
 async function memberCost(lab, ownerKey, tell) {
   const auth = spirit.requireScript('spirit/relayAuth/script.js');
-  const got = await lab.handOut('relay');
+  const got = await handOutSaying(lab, 'relay');
   auth.writeOwner(got.run, ownerKey);
   // The seats, written before the relay opens its store.
   const ids = [];
@@ -327,6 +335,7 @@ async function measure(say, options) {
   const divisor = Number(options && options.divisor) > 0 ? Number(options.divisor) : DIVISOR;
   const perSender = plan(divisor).pairs[1].perSender;
   const tell = typeof say === 'function' ? say : function () {};
+  WAIT_SAY = tell;
   // The lab's tool, by its path (goal/G49.27: once repo://lab/labNodes.js, outside the tree); its data stays in repo://lab/.
   const lab = spirit.requireScript('spirit/testicle/labNodes/script.js');
   const held = [];
