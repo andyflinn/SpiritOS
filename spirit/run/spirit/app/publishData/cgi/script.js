@@ -40,6 +40,8 @@ const { spawnSync } = require('child_process');
 
 const USAGE = 'usage: node spirit/run/spirit/app/publishData/cgi/script.js [<port of its node>] [--asks N] [--only packets] [--out <dir>]';
 const NODE_WAIT_MS = 20000;
+// How long testicle's run in progress is let end before the measuring: its one job limit, ten minutes, and a little.
+const TESTICLE_IDLE_MS = 11 * 60 * 1000;
 const DEFAULT_ASKS = 20;
 // Tries at the push to origin master when another publish moved it meanwhile (below, step 5).
 const LIST_TRIES = 3;
@@ -84,14 +86,14 @@ function step(done, text) {
 }
 function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'utf8', windowsHide: true }); }
 
+
+// ONE ASK OF TESTICLE, through the spirit object (goal/G32.3): the verb by its name, as {status, body}; one testicle does not answer
+// (switched off, refused, too slow) is null, never the end of the run (goal/G49.40, Andy: "incomplete data has value, too, and is
+// always better than no data."): the run goes on with what it has.
 function ask(verb, args) {
-  let timer = null;
-  const late = new Promise(function (resolve, reject) { timer = setTimeout(function () { reject(new Error('no answer in ' + NODE_WAIT_MS / 1000 + ' s')); }, NODE_WAIT_MS); });
-  // Through the spirit object (goal/G32.3): the verb by its name, as {status, body}.
-  // Every ask here is a testicle verb: its branch bound on the one spirit object (goal/G40.6).
-  const asked = spirit.callOutcome(spirit.requireScript('spirit/app/testicle/script.js').then(function (c) { return c[String(verb).split('.').slice(1).join('.')](args); }));
-  return Promise.race([asked, late]).then(function (r) { clearTimeout(timer); return r || {}; },
-    function (e) { clearTimeout(timer); end(1, 'publishData: the node on port ' + port + ' did not answer ' + verb + ': ' + ((e && e.message) || e)); });
+  const asked = spirit.callOutcome(spirit.requireScript('spirit/app/testicle/script.js').then(function (c) { const fn = c[String(verb).split('.').slice(1).join('.')]; return typeof fn === 'function' ? fn(args) : null; }));
+  const late = new Promise(function (resolve) { setTimeout(function () { resolve(null); }, NODE_WAIT_MS); });
+  return Promise.race([asked, late]).then(function (r) { return r && r.status === 200 ? r : null; }, function () { return null; });
 }
 
 function median(a) { if (!a.length) return 0; const s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
@@ -333,9 +335,29 @@ async function main() {
   } catch (e) { say('testState not written: ' + ((e && e.message) || e)); }
   // 4. THE SUMMARY'S FIGURES, on lab nodes and a lab relay (measure.js), then the README.
   await step(3, 'measuring on lab nodes');
+  // TESTICLE HELD BACK WHILE IT MEASURES (goal/G49.40; Andy: "is it possible that publishData can check if testicle is running, and if
+  // testicle is running, shut it down for the duration??? (free all lab nodes?)", then "go"): not shut down, as its results are
+  // read and it is asked; set interactive, in which it starts no run by itself (goal/G47.1), its run in progress let end (at most its
+  // ten minutes), so it lets its lab node go; set back as it was after, whatever the measuring did.
+  const prefsBefore = await ask('testicle.preferences', {});
+  // No answer (a testicle that keeps no preferences): measured as it stands, nothing set and nothing to set back.
+  const wasInteractive = !prefsBefore || !(prefsBefore.body && prefsBefore.body.interactive === false);
+  if (!wasInteractive) {
+    say('testicle set interactive for the measuring, its run in progress let end');
+    await ask('testicle.preferences', { interactive: true });
+    const until = Date.now() + TESTICLE_IDLE_MS;
+    while (Date.now() < until) {
+      const b = await ask('testicle.busy', {});
+      if (!b || b.body === false) break;
+      await new Promise(function (r) { setTimeout(r, 2000); });
+    }
+  }
   let measured = null;
+  let failed = null;
   try { measured = await spirit.requireScript('spirit/app/publishData/measure/script.js').measure(say); }
-  catch (e) { end(1, 'publishData: the measurements failed: ' + ((e && e.message) || e)); }
+  catch (e) { failed = e; }
+  if (!wasInteractive) await ask('testicle.preferences', { interactive: false });
+  if (failed) end(1, 'publishData: the measurements failed: ' + ((failed && failed.message) || failed));
   writeIndex(out, platform, commit, measured, state);
   const memberIdleBytes = (Number(measured.member && measured.member.perStream) || 0) * limits.SEAT_STREAMS;
   say('packets: ' + packets.posts + ' posts, wait ' + packets.waitMs.median + '/' + packets.waitMs.max + ' ms, flight ' + packets.flight.median + '/' + packets.flight.max + ' ms, ' + packets.retried + ' retried');
