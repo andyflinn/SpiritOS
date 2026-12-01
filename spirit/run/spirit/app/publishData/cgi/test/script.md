@@ -100,12 +100,15 @@ The box, in Andy's words, judged on what a run writes:
   (the run's day, the commit of the tree it runs from); `## The Machine the Measurements come from` with six bullets,
   `- **<label>**: <value>`, each from node.js's system info: OS/Platform, OS Version, Node.js Version, Total RAM (MB or GB,
   within 5% of `os.totalmem()`), CPU (its model and its number of cores), Architecture (`os.arch()`).
-- `## Summary`, four bullets in this order: *"A SpiritOS relay given 512 Megabytes of RAM can hold live streams for
-  <number-of-users> simultaneously."* (by the relay's own rule: more than 0, and no more than `relay.allowanceFor(512, 0)` in
-  seats of `SEAT_STREAMS`); *"A SpiritOS node at rest uses <MB> MB of RAM."*; *"A call to a node on its own machine answers in
+- `## Summary`, in this order (goal/G49.40, box v6): *"A SpiritOS relay given 512 MB of RAM serves at least <busy> members with
+  every stream full, and up to <idle> idle ones."* (by the relay's own rule: the busy count more than 0 and no more than 512 MB
+  holds of a seat's `SEAT_STREAMS` full backlogs alone, the idle count above it); *"A SpiritOS node at rest uses <MB> MB of RAM."*; *"A call to a node on its own machine answers in
   <ms> ms, the slowest in <ms> ms."* (the median no more than the slowest); *"A card request through a relay takes <ms> ms,
   the slowest <ms> ms; sealing and signing take <ms> ms of it."* (the sealing and signing more than 0 and no more than the
-  median).
+  median); *"Two pairs posting at once through a relay, 100 card requests each, take <s> s; three members each posting 50 to
+  both others take <s> s; <n> posts refused."* (both times above 0, no more refused than the 500 posts); then the outstanding
+  issues and, when any, the leading module and the leading suite (a test file, or a runner of `spirit/testicle/run/`): eight
+  bullets, six with nothing red.
 - No raw numbers: no json it writes holds a list of 100 numbers or more.
 - `## Details`, after Summary, its bullets links to documents beside the README: the first `testState.md`, then a document
   of the general tests (each general suite, the number of production files it judges, its green and red counts), and below
@@ -116,13 +119,17 @@ The box, in Andy's words, judged on what a run writes:
 - A publish commits `platform/README.md` beside its folder, and nothing else outside it: its title *"Measurements exists for
   the following platforms"*, then one bullet per platform folder, `- [<name>](<name>/README.md)`, and nothing else. The
   test plants another platform's folder, published before, and both are listed.
-- A run starts its own lab nodes and a lab relay, so the runs have the long limit.
+- Every run is handed its measurement (`PD_MEASURED`, the stub below): `measure.js` has its own suite on the lab, and its lab
+  run alone took past the long limit on WSL; what publishData writes of the figures is judged, and each run stays within the
+  slow limit; the scratch clone's setup makes a bare origin and two clones with git, so it has the slow limit.
 
 ## Its stub (goal/G49.32)
 
 Since goal/G49.12, `spirit/script.js` fills the one spirit object it finds and sets its `requireScript` and `callOutcome` on it,
 so a stub laid before it is overwritten (the stub had stood unused since). The test's stub is laid once the cgi script has
-required `spirit/script.js`: the testicle branch answers `busy` and logs each ask, `spirit/job/processJob/script.js`'s progress is
-logged in order, every other script is the real one. The test state is judged against testicle's figures as they stood just
+required `spirit/script.js`: the testicle branch, asked by its path `spirit/app/testicle/script.js`, answers `busy` and logs each ask, `spirit/job/processJob/script.js`'s progress is
+logged in order, with `PD_MEASURED` set the measurement is that figure, every other script is the real one. The test's git runs
+with every `GIT_*` variable removed, and sets its user only on a clone whose own `.git` it made (on ubuntu a run under a hook's
+variables set it on Andy's real clone). The test state is judged against testicle's figures as they stood just
 before the publish or as they stand now, since the node's testicle may write between the two; a testState.md line's script is the
 one it names first, in backticks.

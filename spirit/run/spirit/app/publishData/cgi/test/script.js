@@ -112,7 +112,11 @@ const BARE_CLONE = path.join(TMP, 'nolog');
 const PLATFORM = process.platform === 'win32' ? 'windows' : (function () { try { return /microsoft/i.test(fs.readFileSync('/proc/version', 'utf8')) ? 'wsl' : 'ubuntu'; } catch (e) { return 'ubuntu'; } }());
 // The spirit object it runs under, its helpers under their names (goal/G49.6).
 const SPIRIT = path.join(RUN, 'spirit', 'script.js');
-function git(cwd, args) { const r = spawnSync('git', args, { cwd: cwd, encoding: 'utf8', windowsHide: true }); return { status: r.status, out: String(r.stdout || '').trim() }; }
+// GIT IN ITS OWN SCRATCH ONLY (goal/G49.40: on ubuntu a run under a hook's GIT_* variables set this test's user on Andy's real
+// clone, and his commit cc69a21f5 went out as "publishData test"): every GIT_* variable is removed, so git works on the folder
+// it is given and on nothing else.
+const gitEnv = function () { const e = Object.assign({}, process.env); Object.keys(e).forEach(function (k) { if (/^GIT_/.test(k)) delete e[k]; }); return e; };
+function git(cwd, args) { const r = spawnSync('git', args, { cwd: cwd, encoding: 'utf8', windowsHide: true, env: gitEnv() }); return { status: r.status, out: String(r.stdout || '').trim() }; }
 
 // THE STUB, LAID ON THE SPIRIT OBJECT ONCE spirit/script.js HAS MADE IT (spirit.js fills the one spirit object it finds and sets its
 // requireScript, callOutcome and the rest on it, goal/G49.12; a stub set before it is overwritten): when publishData's cgi script has
@@ -139,7 +143,10 @@ const STUB = [
   "    const s = globalThis.spirit;",
   "    const real = s.requireScript;",
   "    s.requireScript = function (p) {",
-  "      if (/\\/api\\.js$/.test(p)) { log({ require: p }); return Promise.resolve(branch); }",
+  // The testicle branch, by its path as publishData asks it (goal/G41.12); once matched as an api.js that no longer exists.
+  "      if (p === 'spirit/app/testicle/script.js') { log({ require: p }); return Promise.resolve(branch); }",
+  // THE MEASUREMENT, STOOD IN (goal/G49.40): with PD_MEASURED set, measure.js answers that figure (its own suite measures on the lab).
+  "      if (p === 'spirit/app/publishData/measure/script.js' && process.env.PD_MEASURED) { const m = JSON.parse(process.env.PD_MEASURED); return { measure: function () { return Promise.resolve(m); } }; }",
   // Its job, as spirit/job/processJob/script.js: each progress it publishes is logged, in order.
   "      if (p === 'spirit/job/processJob/script.js') return { progress: function (done, total, text) { log({ progress: { done: done, total: total, text: String(text) } }); return Promise.resolve(true); } };",
   "      return real.apply(this, arguments);",
@@ -150,11 +157,11 @@ const STUB = [
   "};",
 ].join('\n');
 
-function publish(cwd, args) {
+function publish(cwd, args, extraEnv) {
   try { fs.unlinkSync(LOG); } catch (e) { /* none */ }
   // THE TEST'S OWN WORLD (goal/G43.21): run under a node, as the verifier runs it, this suite has the node's address and job in
   // its env, which publishData would take for its own; the script is handed neither, only what each case gives it.
-  const ownWorld = function () { const e = Object.assign({}, process.env, { PD_LOG: LOG }); delete e.SPIRIT_CALLBACK_URL; delete e.SPIRIT_JOB_ID; return e; };
+  const ownWorld = function () { const e = Object.assign({}, process.env, { PD_LOG: LOG }, extraEnv || {}); delete e.SPIRIT_CALLBACK_URL; delete e.SPIRIT_JOB_ID; return e; };
   const r = spawnSync(process.execPath, ['-r', PRELOAD, FILE].concat(args), { cwd: cwd, encoding: 'utf8', windowsHide: true, timeout: 280000,
     env: ownWorld() });
   let asks = [];
@@ -191,6 +198,8 @@ function setup() {
   git(TMP, ['init', '-q', '--bare', '-b', 'master', ORIGIN]);
   [CLONE, BARE_CLONE].forEach(function (c) {
     git(TMP, ['clone', '-q', ORIGIN, c]);
+    // Its user only on a clone of its own: no .git of its own there, and the setup fails rather than touch another repository.
+    if (!fs.existsSync(path.join(c, '.git'))) throw new Error('the scratch clone was not made: ' + c);
     git(c, ['config', 'user.name', 'publishData test']); git(c, ['config', 'user.email', 'publishdata@test.invalid']); git(c, ['config', 'commit.gpgsign', 'false']);
   });
   fs.writeFileSync(path.join(CLONE, 'README.md'), 'scratch\n');
@@ -213,7 +222,7 @@ test.run('a scratch clone is made with a bare origin beside it and a traffic log
   WR.COMMIT = git(__dirname, ['rev-parse', '--short', 'HEAD']).out;
   WR.ready = fs.existsSync(PRELOAD) && fs.existsSync(path.join(CLONE, 'README.md')) && !!WR.COMMIT;
   return WR.ready || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it makes a bare origin and two clones with git, and commits and pushes in one' });
 
 let u, nogit, nolog, OUT, headBefore, r, pg, p, pmd, plat, ts, tsmd, readmeMd, origDb, rowsNow, before, w, head, files, post;
 
@@ -234,15 +243,22 @@ test.run('in a clone with no traffic log, publishData exits 1 naming where it lo
   return (nolog.status === 1 && nolog.err.indexOf('publishData: no traffic log at ' + path.join(BARE_CLONE, 'spirit', 'run', 'spirit', 'state', 'node.db')) === 0) ? true : false;
 }, test.limit.slow, { why: 'it runs publishData as a process' });
 
+// THE MEASUREMENT, STOOD IN (goal/G49.40): measure.js has its own suite on the lab (spirit/app/publishData/measure/test); on WSL
+// its lab run alone took past the long limit. Here every run is handed these figures, in measure.js's answer's shape, and what
+// publishData writes of them is judged.
+const MEASURED = { member: { perStream: 20000, n: 100, steps: 4 }, nodeAtRestMB: 80, relayAtRestRss: 90000000,
+  loop: { median: 1, max: 2 }, relayed: { median: 10, max: 20, crypto: 1 },
+  atOnce: { pairs: { posts: 200, ms: 30000, refused: 0 }, three: { posts: 300, ms: 31000, refused: 0 } } };
+const STOOD_IN = { PD_MEASURED: JSON.stringify(MEASURED) };
 // --only packets --out: N read-only testicle asks, timed by the node's own traffic log
 test.run('run with --only packets and --out, publishData exits 0 saying it wrote to the out folder', 0.2, function () {
   if (!WR.ready) return false;
   OUT = path.join(TMP, 'look');
   headBefore = git(CLONE, ['rev-parse', 'HEAD']).out;
   WR.before = testicleCounts();
-  r = publish(CLONE, ['45440', '--only', 'packets', '--out', OUT, '--asks', '3']);
+  r = publish(CLONE, ['45440', '--only', 'packets', '--out', OUT, '--asks', '3'], STOOD_IN);
   return (r.status === 0 && r.out.split('\n').pop() === 'publishData: written to ' + OUT) ? true : false;
-}, test.limit.long, { why: 'it runs publishData as a process' });
+}, test.limit.slow, { why: 'it runs publishData as a process, its measurement stood in' });
 test.run('publishData names its platform, and its commit by the tree it runs from', 0.2, function () {
   if (!WR.ready) return false;
   return (r.out.indexOf('publishData: platform ' + PLATFORM + ', commit ' + WR.COMMIT + ', into ' + OUT) !== -1) ? true : false;
@@ -255,7 +271,7 @@ test.run('publishData asks testicle busy 3 times, read-only, and asks nothing el
 }, test.limit.quick);
 test.run('every ask goes through the testicle branch, on the spirit object', 0.2, function () {
   if (!WR.ready) return false;
-  return (r.required.every(function (a) { return a.require === WR.BRANCH; })) ? true : false;
+  return (r.required.length > 0 && r.required.every(function (a) { return a.require === WR.BRANCH; })) ? true : false;
 }, test.limit.quick);
 test.run('packets.json names the platform, no agent, the commit, the asks and when', 0.2, function () {
   if (!WR.ready) return false;
@@ -393,24 +409,30 @@ test.run('Architecture is node.js\'s (x64, arm64)', 0.2, function () {
   if (!MACH) return false;
   return String(MACH.Architecture || '').trim() === os.arch() || false;
 }, test.limit.quick);
-// "## Summary", its four lines in the box's order, and nothing else: "no raw numbers".
+// "## Summary", its lines in the box's order, and nothing else: "no raw numbers".
 let SUM = null;
-// goal/G48.5, Andy: "in that document's \"Summary\" section, we can list add the following 3 bullets": seven bullets since, or
+// goal/G48.5, Andy: "in that document's \"Summary\" section, we can list add the following 3 bullets": seven bullets then, or
 // five when nothing is red, the two leader lines left out (cw, as built: "With nothing red, the two leader lines are left out").
+// THE THROUGHPUT LINE (goal/G49.40, box v6, "throughput": "The README's Summary gives both times and the refused posts"): a fifth
+// bullet before the issues, so eight bullets, six when nothing is red.
+const ISSUES_AT = 5;
 const issuesIn = function (b) { const m = /^- The product tree, right now, has (\d[\d,]*) outstanding issues in the test database\.$/.exec(b || ''); return m ? Number(m[1].replace(/,/g, '')) : null; };
-test.run('the README\'s "## Summary" comes after the machine, with seven bullets, five when nothing is red', 0.2, function () {
+test.run('the README\'s "## Summary" comes after the machine, with eight bullets, six when nothing is red', 0.2, function () {
   if (!RL.length) return false;
   SUM = bulletsUnder('## Summary');
-  const n = SUM ? issuesIn(SUM[4]) : null;
-  return (!!SUM && RL.indexOf('## Summary') > RL.indexOf('## The Machine the Measurements come from') && n !== null && SUM.length === (n > 0 ? 7 : 5)) || false;
+  const n = SUM ? issuesIn(SUM[ISSUES_AT]) : null;
+  return (!!SUM && RL.indexOf('## Summary') > RL.indexOf('## The Machine the Measurements come from') && n !== null && SUM.length === (n > 0 ? 8 : 6)) || false;
 }, test.limit.quick);
-// "computed by the relay's own rule": no more than the relay allows in 512 MB with nothing of it at rest, in seats.
-test.run('the first summary bullet gives how many users a relay holds live streams for in 512 MB, within the relay\'s own rule', 0.2, function () {
+// EVERY MEMBER AT FULL BLAST, AND IDLE (goal/G49.40, box v6, "what is published"; Andy: "the relay must assume all members running
+// full blast to compute how many members it allows"): "A SpiritOS relay given 512 MB of RAM serves at least <busy> members with
+// every stream full, and up to <idle> idle ones." The run's own idle cost is measured on a lab relay, so the test holds the busy
+// count to the relay's rule with nothing at rest and no idle cost, its streams' buffers full alone, and the idle count above it.
+test.run('the first summary bullet gives the members a 512 MB relay serves with every stream full, and idle, within the relay\'s own rule', 0.2, function () {
   if (!SUM) return false;
-  const m = /^- A SpiritOS relay given 512 Megabytes of RAM can hold live streams for ([\d,]+) simultaneously\.$/.exec(SUM[0] || '');
+  const m = /^- A SpiritOS relay given 512 MB of RAM serves at least ([\d,]+) members with every stream full, and up to ([\d,]+) idle ones\.$/.exec(SUM[0] || '');
   const limits = SP.requireScript('spirit/limits/script.js');
-  const most = Math.floor(limits.allowanceFor(512, 0) / limits.SEAT_STREAMS);
-  return (!!m && numberIn(m[1]) > 0 && numberIn(m[1]) <= most) || false;
+  const most = Math.floor(512 * 1048576 / (limits.SEAT_STREAMS * limits.STREAM_BACKLOG_MAX));
+  return (!!m && numberIn(m[1]) > 0 && numberIn(m[1]) <= most && numberIn(m[2]) > numberIn(m[1])) || false;
 }, test.limit.quick);
 test.run('the second Summary bullet is "A SpiritOS node at rest uses <MB> MB of RAM."', 0.2, function () {
   if (!SUM) return false;
@@ -431,24 +453,32 @@ test.run('the fourth summary bullet gives a card request\'s time through a relay
 // database.", "The leading module responsible for that count is <full-module-name>.", "The leading test suite contributing to the
 // error count is <full-suite-name>."): the module and the suite named by their full paths, each a file the tree holds.
 const tracked = function (rel) { return /^spirit\/[\w./-]+\.js$/.test(rel) && fs.existsSync(path.join(RUN, rel)); };
-test.run('the fifth Summary bullet is "The product tree, right now, has <number> outstanding issues in the test database."', 0.4, function () {
+// THE THROUGHPUT LINE (goal/G49.40, box v6, "throughput": case 1, a to b while c to d, 100 card requests each; case 2, a, b and c
+// each posting 50 to both others; each run timed whole, the refused posts of both added).
+test.run('the fifth Summary bullet gives both runs of members posting at once, each timed whole, and the posts refused', 0.4, function () {
   if (!SUM) return false;
-  return /^- The product tree, right now, has \d[\d,]* outstanding issues in the test database\.$/.test(SUM[4] || '') || false;
+  const m = /^- Two pairs posting at once through a relay, 100 card requests each, take ([\d.]+) s; three members each posting 50 to both others take ([\d.]+) s; (\d[\d,]*) posts refused\.$/.exec(SUM[4] || '');
+  return (!!m && Number(m[1]) > 0 && Number(m[2]) > 0 && numberIn(m[3]) <= 500) || false;
+}, test.limit.quick);
+test.run('the sixth Summary bullet is "The product tree, right now, has <number> outstanding issues in the test database."', 0.4, function () {
+  if (!SUM) return false;
+  return /^- The product tree, right now, has \d[\d,]* outstanding issues in the test database\.$/.test(SUM[ISSUES_AT] || '') || false;
 }, test.limit.quick);
 // Andy: "fix my bullets to also reflect the errors contributed by the leading script and suite": each leader with its own count.
-test.run('the sixth Summary bullet names the leading module, a script of the tree, with its count of the issues', 0.4, function () {
+test.run('the seventh Summary bullet names the leading module, a script of the tree, with its count of the issues', 0.4, function () {
   if (!SUM) return false;
-  if (issuesIn(SUM[4]) === 0) return SUM.length === 5 || false;
-  const m = /^- The leading module responsible for that count is (\S+), with (\d[\d,]*) of them\.$/.exec(SUM[5] || '');
+  if (issuesIn(SUM[ISSUES_AT]) === 0) return SUM.length === 6 || false;
+  const m = /^- The leading module responsible for that count is (\S+), with (\d[\d,]*) of them\.$/.exec(SUM[ISSUES_AT + 1] || '');
   const n = m ? Number(m[2].replace(/,/g, '')) : 0;
-  return (!!m && tracked(m[1]) && n > 0 && n <= issuesIn(SUM[4])) || false;
+  return (!!m && tracked(m[1]) && n > 0 && n <= issuesIn(SUM[ISSUES_AT])) || false;
 }, test.limit.quick);
-test.run('the seventh Summary bullet names the leading test suite, a suite of the tree, with its count of the issues', 0.4, function () {
+test.run('the eighth Summary bullet names the leading test suite, a suite of the tree, with its count of the issues', 0.4, function () {
   if (!SUM) return false;
-  if (issuesIn(SUM[4]) === 0) return SUM.length === 5 || false;
-  const m = /^- The leading test suite contributing to the error count is (\S+), with (\d[\d,]*) of them\.$/.exec(SUM[6] || '');
+  if (issuesIn(SUM[ISSUES_AT]) === 0) return SUM.length === 6 || false;
+  const m = /^- The leading test suite contributing to the error count is (\S+), with (\d[\d,]*) of them\.$/.exec(SUM[ISSUES_AT + 2] || '');
   const n = m ? Number(m[2].replace(/,/g, '')) : 0;
-  return (!!m && tracked(m[1]) && /(^|\/)test\//.test(m[1]) && n > 0 && n <= issuesIn(SUM[4])) || false;
+  // A suite is a test file, or a runner of spirit/testicle/run/ (the general suites, GENERAL_SUITE below; goal/G49.27).
+  return (!!m && tracked(m[1]) && (/(^|\/)test\//.test(m[1]) || /^spirit\/testicle\/run\/[^/]+\/script\.js$/.test(m[1])) && n > 0 && n <= issuesIn(SUM[ISSUES_AT])) || false;
 }, test.limit.quick);
 // "no raw numbers: no iteration of a measurement is published, only these lines": no file it wrote holds a list of 100
 // numbers or more.
@@ -566,9 +596,9 @@ test.run('the whole run exits 0 saying it published platform/<platform>/', 0.2, 
   git(CLONE, ['add', 'platform/' + OTHER + '/README.md']);
   git(CLONE, ['commit', '-q', '--only', '-m', 'the other platform', '--', 'platform/' + OTHER + '/README.md']);
   before = git(CLONE, ['rev-parse', 'HEAD']).out;
-  w = publish(CLONE, ['45440', '--asks', '2']);
+  w = publish(CLONE, ['45440', '--asks', '2'], STOOD_IN);
   return (w.status === 0 && w.out.split('\n').pop() === 'publishData: published platform/' + PLATFORM + '/') ? true : false;
-}, test.limit.long, { why: 'it runs publishData and git as processes' });
+}, test.limit.slow, { why: 'it runs publishData and git as processes, its measurement stood in' });
 // NO HARNESS STEP: it went with the old harness (Andy's commit "KILL!", e9c6cb8c, removed spirit/test/measurePlatform.js).
 test.run('the whole run has no harness step, so nothing runs measurePlatform', 0.2, function () {
   if (!WR.ready) return false;
@@ -649,9 +679,9 @@ test.run('another clone pushes a commit of its own to the origin', 0.2, function
 }, test.limit.slow, { why: 'it pulls, commits and pushes with git' });
 test.run('published again, publishData exits 0 though the origin moved on', 0.2, function () {
   if (!moved) return false;
-  w2 = publish(CLONE, ['45440', '--asks', '1']);
+  w2 = publish(CLONE, ['45440', '--asks', '1'], STOOD_IN);
   return (w2.status === 0) ? true : false;
-}, test.limit.long, { why: 'it runs publishData as a process' });
+}, test.limit.slow, { why: 'it runs publishData as a process, its measurement stood in' });
 test.run('the origin then holds the new commit on top of the other clone\'s', 0.2, function () {
   if (!w2) return false;
   const top = git(ORIGIN, ['rev-parse', 'refs/heads/master']).out;
@@ -685,9 +715,9 @@ test.run('published while another machine pushed its platform\'s line to platfor
   git(BARE_CLONE, ['add', 'platform/' + THIRD + '/README.md', 'platform/README.md']);
   git(BARE_CLONE, ['commit', '-q', '-m', 'publish: ' + THIRD]);
   git(BARE_CLONE, ['push', '-q', 'origin', 'master']);
-  w3 = publish(CLONE, ['45440', '--asks', '1']);
+  w3 = publish(CLONE, ['45440', '--asks', '1'], STOOD_IN);
   return (w3.status === 0) ? true : false;
-}, test.limit.long, { why: 'it pushes with git and runs publishData' });
+}, test.limit.slow, { why: 'it pushes with git and runs publishData, its measurement stood in' });
 test.run('the origin\'s platform/README.md then lists every platform folder the origin holds', 0.2, function () {
   if (!w3) return false;
   const want = foldersOnOrigin();
