@@ -278,7 +278,8 @@ test.run('a scratch node comes up', 0.2, async function () {
 
 // ── DEBUG MODE (goal/G47.1, box v143): "in it testicle operates as if run://spirit/app/testicle/ were ALL the testables of the
 // whole node", "its general tests there: spirit/app/testicle/test/testicle-sibling-general.js, testicle-sibling-node.js and
-// testicle-sibling-browser.js, each with a dumb test or two; in debug mode these are the only general tests testicle sees",
+// testicle-sibling-browser.js, each with a dumb test or two; in debug mode these are the only general tests testicle sees" (renamed
+// script-sibling-*.js with goal/G49.36),
 // "the classifier (spirit/testicle/scriptClassify/script.js) is still used, but in debug mode only called with scripts in
 // spirit/app/testicle/", "the planted scripts go to a .gitignored run://spirit/app/testicle/temp/". Andy: "that sounds to
 // my like an almost 10x speedup....".
