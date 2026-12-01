@@ -176,9 +176,9 @@ function writeTestState(out, platform, commit) {
     .concat(top.length ? [''] : [])
     .concat([
     '**Written ' + report.measuredAt.slice(0, 10) + ' by publishData at `' + report.commit + '`, from this node\'s testicle.db; no suite was re-run.**', '',
-    report.tests + ' tests, ' + report.green + ' green, ' + report.red + ' red.' + (report.note ? ' ' + report.note + '.' : ''), '',
-    '| script | suite | tests | green | red | newest |', '|---|---|---|---|---|---|']
-    .concat(report.suites.map(function (x) { return '| ' + x.script + ' | ' + x.suite + ' | ' + x.tests + ' | ' + x.green + ' | ' + x.red + ' | ' + x.newestAt + ' |'; }))
+    report.tests + ' tests, ' + report.green + ' green, ' + report.red + ' red.' + (report.note ? ' ' + report.note + '.' : '')]
+    // ITS PER-SUITE TABLE WENT (goal/G49.40; Andy: "the only table in the whole publishData is completely and utterly useless with no
+    // information that is not implicit in the test details below", then "go!").
     .concat(['', '## Red', ''])
     .concat(reds.length ? reds.map(function (r) { return '- `' + r.script + '` `' + r.suite + '` ' + r.title + ' (severity ' + r.severity + ', ' + r.at + ')'; }) : ['none'])
     .concat(['']));
@@ -208,14 +208,16 @@ function writeSuiteDocs(out, report) {
   const gl = Object.keys(general).sort().map(function (k) {
     const g = general[k];
     const t = g.times;
-    const timing = t.length ? 'slowest ' + secondsOf(Math.max.apply(null, t)) + ', fastest ' + secondsOf(Math.min.apply(null, t)) + ', average ' + secondsOf(t.reduce(function (a, b) { return a + b; }, 0) / t.length)
-      : 'no run timed';
+    // AS A TABLE (goal/G49.40; Andy: "reports in table format?", then "go!"): a row a general test.
+    const timing = t.length ? secondsOf(Math.max.apply(null, t)) + ' | ' + secondsOf(Math.min.apply(null, t)) + ' | ' + secondsOf(t.reduce(function (a, b) { return a + b; }, 0) / t.length)
+      : '- | - | -';
     const all = g.green + g.red;
     // THE RATIO AS A PROBABILITY OF FAILURE (Andy: "ratio expressed as probability of failure...."): reds over all checks, 0 to 1.
-    const ratio = all ? 'probability of failure ' + (Math.round(g.red / all * 1000) / 1000) : 'no checks';
-    return '- `' + g.suite + '`: reach ' + g.scripts + ' scripts; ' + timing + '; ' + g.green + ' green, ' + g.red + ' red, ' + ratio;
+    const ratio = all ? String(Math.round(g.red / all * 1000) / 1000) : '-';
+    return '| `' + g.suite + '` | ' + g.scripts + ' | ' + timing + ' | ' + g.green + ' | ' + g.red + ' | ' + ratio + ' |';
   });
-  fs.writeFileSync(path.join(out, SUITE_DOCS[0].file), ['# The general tests', ''].concat(gl.length ? gl : ['none run yet']).concat(['']).join('\n'));
+  const table = ['| test | reach | slowest | fastest | average | green | red | probability of failure |', '|---|---|---|---|---|---|---|---|'].concat(gl);
+  fs.writeFileSync(path.join(out, SUITE_DOCS[0].file), ['# The general tests', ''].concat(gl.length ? table : ['none run yet']).concat(['']).join('\n'));
   const ol = own.map(function (s) { return '- `' + s.script + '`, its suite `' + s.suite + '`: ' + s.green + ' green, ' + s.red + ' red'; });
   fs.writeFileSync(path.join(out, SUITE_DOCS[1].file), ['# The own suites', ''].concat(ol.length ? ol : ['none run yet']).concat(['']).join('\n'));
 }
