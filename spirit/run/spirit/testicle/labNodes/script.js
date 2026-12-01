@@ -269,4 +269,14 @@ function handOutSync(kind) {
   }
 }
 
-module.exports = { handOut: handOut, handOutSync: handOutSync, snapshot: snapshot, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };
+// SEATS WRITTEN ON A LAB RELAY BEFORE IT STARTS (goal/G49.40; publishData's member measurement, Andy chose B: "the seats are written
+// into the lab relay's members table before it starts"): each { publicKey, publicLabel } a member of the relay whose tree is run,
+// through the relay's own store; a lab tool's work, so no product script outside spirit/relay loads a relay module (the relay
+// server's rule). Answers how many it wrote.
+function seatMembers(run, rows) {
+  const store = spirit.requireScript('spirit/relay/store/script.js').open(run);
+  const at = new Date().toISOString();
+  (rows || []).forEach(function (r) { store.members.put({ publicKey: r.publicKey, publicLabel: r.publicLabel || '', claimedAt: at }); });
+  return (rows || []).length;
+}
+module.exports = { handOut: handOut, handOutSync: handOutSync, snapshot: snapshot, seatMembers: seatMembers, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };

@@ -237,8 +237,7 @@ async function memberCost(lab, ownerKey, tell) {
   // The seats, written before the relay opens its store.
   const ids = [];
   for (let i = 0; i < MEMBERS_STEPS * MEMBERS_STEP; i++) ids.push(auth.generateIdentity('m' + i));
-  const store = spirit.requireScript('spirit/relay/store/script.js').open(got.run);
-  ids.forEach(function (id, i) { store.members.put({ publicKey: id.publicKey, publicLabel: 'm' + i, claimedAt: new Date().toISOString() }); });
+  lab.seatMembers(got.run, ids.map(function (id, i) { return { publicKey: id.publicKey, publicLabel: 'm' + i }; }));
   const port = await freePort();
   const inspect = await freePort();
   const child = spawn(process.execPath, ['--inspect=127.0.0.1:' + inspect, 'spirit/server/script.js', '--relay', '--port', String(port)], { cwd: got.run, stdio: 'ignore', windowsHide: true });
