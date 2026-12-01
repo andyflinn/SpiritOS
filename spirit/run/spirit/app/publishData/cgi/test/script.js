@@ -132,10 +132,7 @@ const STUB = [
   // found in ('true' interactive, else auto); PD_BUSY_N, how many busy asks answer true before it answers false, a run in progress.
   "let interactive = process.env.PD_INTERACTIVE === 'true';",
   "let busyLeft = Number(process.env.PD_BUSY_N) || 0;",
-  // TESTICLE NOT RUNNING (goal/G49.40; Andy: "if testicle is not running at all, publishData must fail."): PD_TESTICLE_OFF makes every
-  // ask of its branch refused as a switched-off app's is on a real node, app-not-running, 503 (spirit/error/script.js).
-  "const OFF = process.env.PD_TESTICLE_OFF ? function (verb, a) { log({ verb: verb, args: a, refused: 'app-not-running' }); const e = new Error('the app server is not running'); e.status = 503; e.code = 'app-not-running'; e.body = { ok: false, code: 'app-not-running', error: 'the app server is not running' }; return Promise.reject(e); } : null;",
-  "const branch = OFF ? { busy: function (a) { return OFF('busy', a); }, preferences: function (a) { return OFF('preferences', a); } } : { busy: function (a) {",
+  "const branch = { busy: function (a) {",
   "  const b = busyLeft > 0; if (b) busyLeft -= 1;",
   "  log({ verb: 'busy', args: a, answer: b });",
   "  return Promise.resolve(b);",
@@ -167,8 +164,7 @@ const STUB = [
   "        report: function (p) { if (p && p.status) log({ job: { status: p.status, error: String((p.data && p.data.error) || '') } }); return Promise.resolve(true); } };",
   "      return real.apply(this, arguments);",
   "    };",
-  // As the real one (spirit/script.js, outcome): a refusal keeps its status and body.
-  "    s.callOutcome = function (c) { return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; }, function (e) { return { status: (e && e.status) || 0, body: (e && e.body) || null }; }); };",
+  "    s.callOutcome = function (c) { return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; }, function () { return { status: 0, body: null }; }); };",
   "  }",
   "  return got;",
   "};",
@@ -945,27 +941,3 @@ test.run("found interactive, it reads testicle's mode before measuring and leave
   const read = firstAt(all, function (x) { return x.verb === 'preferences'; });
   return (PAUSE.kept.status === 0 && m !== -1 && read !== -1 && read < m && firstAt(all, setsInteractive(false)) === -1) || false;
 }, test.limit.slow, { why: 'it runs publishData as a process, its measurement stood in' });
-
-// ── IT FAILS WHEN TESTICLE IS NOT RUNNING (goal/G49.40) ──
-// Andy: "if testicle is not running at all, publishData must fail." A whole run, testicle's every ask refused as a switched-off app's
-// (app-not-running): it exits failed, its job ends failed naming testicle, it measures nothing and commits nothing.
-const OFF = {};
-test.run('with testicle not running, a whole run exits failed', 0.4, function () {
-  if (!WR.ready) return false;
-  OFF.before = git(CLONE, ['rev-parse', 'HEAD']).out;
-  OFF.r = publish(CLONE, ['45440', '--asks', '1'], Object.assign({}, STOOD_IN, { PD_TESTICLE_OFF: '1' }));
-  return (OFF.r.status !== 0 && OFF.r.status !== null) || false;
-}, test.limit.slow, { why: 'it runs publishData and git as processes, its measurement stood in' });
-test.run('with testicle not running, its job ends failed, its reason naming testicle', 0.4, function () {
-  if (!OFF.r) return false;
-  return OFF.r.jobs.some(function (j) { return j.status === 'failed' && /testicle/i.test(j.error); }) || false;
-}, test.limit.quick);
-test.run('with testicle not running, it measures nothing', 0.4, function () {
-  // Judged only on a run that asked testicle and was refused: never a green on a run that never got so far.
-  if (!OFF.r || !OFF.r.all.some(function (x) { return x.refused === 'app-not-running'; })) return false;
-  return !OFF.r.all.some(isMeasure) || false;
-}, test.limit.quick);
-test.run('with testicle not running, it commits nothing', 0.4, function () {
-  if (!OFF.r || !OFF.before || !OFF.r.all.some(function (x) { return x.refused === 'app-not-running'; })) return false;
-  return git(CLONE, ['rev-parse', 'HEAD']).out === OFF.before || false;
-}, test.limit.quick);

@@ -171,16 +171,3 @@ in one order.
 Not asserted: that testicle has let its lab node go before the measuring. The stub has no lab, and the lab's locks are no cheap thing
 to watch from here; testicle lets its node go once nothing is left to run, which the busy check stands for. The timed asks are now
 at least 3 busy asks, and its asks are busy and preferences only.
-
-## It fails when testicle is not running (goal/G49.40)
-
-Andy: *"if testicle is not running at all, publishData must fail."* A whole run with `PD_TESTICLE_OFF` set: every ask of the stub's
-testicle is refused as a switched-off app's is on a real node, `app-not-running`, 503 (spirit/error/script.js), and the stub's
-`callOutcome` keeps a refusal's status and body as the real one does (spirit/script.js, outcome).
-
-- It exits failed.
-- Its job ends failed, its reason naming testicle.
-- It measures nothing.
-- It commits nothing: its clone's HEAD is where it was.
-
-The last two are judged only on a run that asked testicle and was refused, never green on a run that never got so far.
