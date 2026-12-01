@@ -161,14 +161,12 @@ var BODY_MAX = PAYLOAD_MAX + WIRE_HEADROOM;
 //   Andy: "if the output buffer goes past 2x MAX_FULL_PACKET, shouldn't
 //   the relay just send a disconnect, then cut the connection loose?"
 //
-// PAYLOAD_MAX counts UTF-16 units before the relay writes the packet into
-// an event, and the event is JSON again: a text of control characters
-// comes out as `\u0001`, six BYTES per unit, and nothing refuses such a
-// text (the relay checks its length, not its alphabet). So the largest
-// thing one packet can put in a socket's buffer is six times the payload,
-// plus the scaffolding. Measured against a built worst case in
-// test/stalledReader.js, so the six is checked rather than believed.
-var STREAM_EVENT_MAX = 6 * PAYLOAD_MAX + WIRE_HEADROOM;
+// PAYLOADS ARE LIMITED BY BYTES, NEVER BY CHARACTERS (goal/G49.40; Andy: "I HAVE BEEN ABUNDANTLY CLEAR THAT PAYLOADS ARE
+// LIMITED BY MOTHERFUCKING BYTES"): a packet is refused past SEALED_MAX sealed bytes (spirit/peer/packet/script.js), a
+// published object past PAYLOAD_MAX bytes of its JSON (spirit/job/engine/script.js), and a sealed packet is base64, which
+// JSON writes as it is. So one event puts at most a payload's bytes and its scaffolding in a socket's buffer; the six-times
+// case of a character count went with it.
+var STREAM_EVENT_MAX = PAYLOAD_MAX + WIRE_HEADROOM;
 
 // TWO OF THEM, and the two are not arbitrary: one full packet may sit in
 // the buffer while an honest, slow reader drains it, and the second is
@@ -196,11 +194,13 @@ var STREAM_BACKLOG_MAX = 2 * STREAM_EVENT_MAX;
 // relay.js does not check this. peerPost still does at compose when
 // server.js turns checkTunnel on, a bound stricter than the one door needs
 // (peerPost.js says so where it reads it).
+// In bytes, as every size is (goal/G49.40).
+function bytesOfJson(v) { return Buffer.byteLength(JSON.stringify(v), 'utf8'); }
 function fitsWrapped(text, from, to, sig) {
-  return JSON.stringify({
+  return bytesOfJson({
     v: 1,
     body: { forward: { from: String(from || ''), to: String(to || ''), text: String(text || ''), sig: String(sig || '') } },
-  }).length <= PAYLOAD_MAX;
+  }) <= PAYLOAD_MAX;
 }
 
 // AND THE SAME ON THE WAY BACK (also partnering's, gone with goal/G22.6).
@@ -212,10 +212,10 @@ function fitsWrapped(text, from, to, sig) {
 // still measures every reply this way when checkTunnel is on (server.js),
 // and sends a too-big one as an empty receipt.
 function fitsWrappedReply(text, from, sig) {
-  return JSON.stringify({
+  return bytesOfJson({
     v: 1,
     body: { ok: true, status: 200, forwarded: { from: String(from || ''), text: String(text || ''), sig: String(sig || '') } },
-  }).length <= PAYLOAD_MAX;
+  }) <= PAYLOAD_MAX;
 }
 
 // ── THE SEALED CEILING, DERIVED RATHER THAN WRITTEN DOWN ─────────────
