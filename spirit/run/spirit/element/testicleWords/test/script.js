@@ -56,19 +56,23 @@ test.run('the status box and the result row each require testicleWords', 0.8, fu
   return not.length === 0 || false;
 }, test.limit.quick);
 
-// WHAT TELLS A SCRIPT OR A SUITE APART (goal/G49.36, box v11, step 5: "testicle names a script or a suite by what tells it apart: a
-// product script by its folder (spirit/app/desk/server for spirit/app/desk/server/script.js), a suite by the folder it tests; no
-// column shows script.js"). Every script and suite testicle shows is named by testicleWords' name.
+// THE LAST NAME (goal/G49.41; Andy: "in a column the name to display, is the final ..../*.js name, and if that is script.js, display
+// the fucking folder name that comes before it", replacing G49.36 box v11's whole folder path): any other file its own name; a script.js
+// its folder's name; a suite at <folder>/test/script.js the name of the folder it tests. Every script and suite testicle shows is named by
+// testicleWords' name.
 const WORDS = (function () { try { return require(path.join(RUN, REL)); } catch (e) { return null; } })();
 const nameOf = function (p) { try { return String(WORDS.name(p)); } catch (e) { return null; } };
 test.run('testicleWords hands out name, a function', 0.4, function () {
   return (!!WORDS && typeof WORDS.name === 'function') || false;
 }, test.limit.quick);
-test.run('a product script is named by its folder: spirit/app/desk/server for spirit/app/desk/server/script.js', 0.4, function () {
-  return nameOf('spirit/app/desk/server/script.js') === 'spirit/app/desk/server' || false;
+test.run('a product script.js is named by its folder alone: server for spirit/app/desk/server/script.js', 0.4, function () {
+  return nameOf('spirit/app/desk/server/script.js') === 'server' || false;
 }, test.limit.quick);
-test.run('a suite is named by the folder it tests: spirit/app/desk/server for spirit/app/desk/server/test/script.js', 0.4, function () {
-  return nameOf('spirit/app/desk/server/test/script.js') === 'spirit/app/desk/server' || false;
+test.run('a suite is named by the folder it tests alone: server for spirit/app/desk/server/test/script.js', 0.4, function () {
+  return nameOf('spirit/app/desk/server/test/script.js') === 'server' || false;
+}, test.limit.quick);
+test.run('any other file is named by its own file name: zzLeak.js for spirit/element/zzLeak.js', 0.4, function () {
+  return nameOf('spirit/element/zzLeak.js') === 'zzLeak.js' || false;
 }, test.limit.quick);
 test.run('no name ends in script.js, for a script or a suite at any depth', 0.4, function () {
   const paths = ['spirit/script.js', 'spirit/test/script.js', 'spirit/app/desk/script.js', 'spirit/app/desk/test/script.js', 'spirit/element/search/testicle/row/script.js', 'spirit/element/search/testicle/row/test/script.js'];
