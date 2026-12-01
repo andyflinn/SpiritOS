@@ -83,11 +83,10 @@
   }
   function call(party, fam, verb, args) {
     // Self: the answer's body, a refusal's own body when the node sent one.
-    // A branch named by its path in dots (spirit.fs, spirit.app.desk) is its folder by spirit.slashedPath (goal/G49.19), its
-    // interface that folder's script.js; a branch named by its word (contact) is spirit/<word>/, its script.js there (the old
-    // api.js is asked no more, goal/G49.38).
-    var where = fam.indexOf('spirit.') === 0 ? S.slashedPath(fam) : 'spirit/' + fam;
-    if (party.kind === 'self') return S.callOutcome(Promise.resolve(S.readyPromise).then(function () { return S.requireScript(where + '/script.js'); }).then(function (f) { return f[verb](args); })).then(function (o) {
+    // A branch is named by its path in dots (spirit.fs, spirit.app.desk), its folder by spirit.slashedPath (goal/G49.19), its interface
+    // that folder's script.js, as the spirit object names a folder's parts in one place (spirit.appParts; Andy: "all exeptions are kept to one sincle script"), so no path is glued here (fullPathRules). No branch is named by a word any more.
+    var face = S.appParts(S.slashedPath(fam)).script;
+    if (party.kind === 'self') return S.callOutcome(Promise.resolve(S.readyPromise).then(function () { return S.requireScript(face); }).then(function (f) { return f[verb](args); })).then(function (o) {
       return o.body !== undefined && o.body !== null ? o.body : o;
     });
     var body = {};

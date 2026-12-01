@@ -557,8 +557,10 @@ function loadBranches(opts) {
     const name = spirit.dottedPath(t.dir);
     // The folder arrives whole from the fs cache (goal/G49.23, Q7: "a path that arrives whole at run time may be held in a
     // name"); its node work and its script are the two files every branch names the same.
-    const workPath = t.dir + '/server/script.js';
-    const scriptPath = t.dir + '/script.js';
+    // Both as the spirit object names a folder's parts in one place (spirit.appParts; Andy: "all exeptions are kept to one sincle script"), so no path is glued here (fullPathRules).
+    const parts = spirit.appParts(t.dir);
+    const workPath = parts.server;
+    const scriptPath = parts.script;
     return Promise.resolve().then(function () {
       const work = fs.existsSync(path.join(o.rootDir, workPath)) ? spirit.requireScript(workPath) : null;
       const declared = work && typeof work.verbs === 'function' && o.node ? work.verbs(o.node) : {};
@@ -901,7 +903,7 @@ const loopbackVerbs = (function nodeBranches() {
       const dir = folders[fam] || (served ? branchDirOf(fam) : '');
       let text = null;
       // A branch's interface is its script.js, beside its client/script.js (goal/G49.15); no api.js is read any more (goal/G49.38).
-      if (dir) { try { text = require('fs').readFileSync(path.join(dir, 'script.js'), 'utf8'); } catch (e) { text = null; } }
+      if (dir) { try { text = require('fs').readFileSync(spirit.appParts(dir).script, 'utf8'); } catch (e) { text = null; } }
       if (text === null) return Promise.resolve({ status: 404, body: { ok: false, code: 'no-interface', error: 'no interface for the branch ' + fam } });
       return Promise.resolve({ status: 200, body: { branch: fam, interface: text } });
     }

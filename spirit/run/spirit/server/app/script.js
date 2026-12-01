@@ -453,7 +453,8 @@ function cacheBranch() { return following && following.module ? following.module
 // Andy: "deskClient can get it form its own disc"), named by spirit.slashedPath (goal/G49.19).
 function clientOf(branch) {
   if (!branch || !/^[A-Za-z]\w*(\.[A-Za-z]\w*)*$/.test(String(branch))) return null;
-  const file = spirit.slashedPath(String(branch)) + '/client/script.js';
+  // Its client's path as the spirit object names a folder's parts in one place (spirit.appParts; Andy: "all exeptions are kept to one sincle script"), so no path is glued here (fullPathRules).
+  const file = spirit.appParts(spirit.slashedPath(String(branch))).client;
   if (!fs.existsSync(path.join(RUN_ROOT, file))) return null;
   try { return spirit.requireScript(file); } catch (e) { return null; }
 }
@@ -601,7 +602,7 @@ function withStreamListener(verbs, stream, followed, name) {
   if (!stream || typeof stream !== 'object' || Object.prototype.hasOwnProperty.call(verbs, 'listener')) return verbs;
   dataSet();
   // A branch's client/script.js stands on this server's data set as it is required (goal/G41.24, goal/G43.7).
-  if (stream.translator) spirit.requireScript(String(stream.translator));
+  if (stream.translator) spirit.requireScript(stream.translator);
   const cache = stream.cache === true || isPlain(stream.cache);
   following = {
     module: String(stream.module || ''),
@@ -695,7 +696,13 @@ const log = [];                  // { run, n, row }, oldest first, bounded by pu
 // that path. BY ITS ID (goal/G49.19): spirit.app.desk's is spirit/app/desk/script.js, its folder by spirit.slashedPath (goal/G49.30;
 // the old api.js is read no more, goal/G49.38).
 function appApiPath(id) {
-  return spirit.slashedPath(String(id)) + '/script.js';
+  const parts = spirit.appParts(spirit.slashedPath(String(id)));
+  return parts.script;
+}
+// A PEER'S INTERFACE, BOUND UNDER ITS KEY: the interface's whole path held in a name, as the loader takes it (fullPathRules).
+function peerFace(id, key) {
+  const face = appApiPath(id);
+  return spirit.requireScript(face, key);
 }
 // ONE AT A TIME TO EACH PEER (goal/G49.28, the box: "one open post per peer: while a client has a post open to a peer, it never
 // sends a second peerPost to that peer"; "each starting when the one before has ended"; wsl's finds on his node: this server's own
@@ -728,7 +735,7 @@ function onePerPeer(key, ask) {
 function deliver(key, q, bundle) {
   // The subscriber's branch, bound by the one spirit object under its key (goal/G40.6), one post at a time to that peer.
   return onePerPeer(key, function () {
-    return spirit.requireScript(appApiPath(q.branch), key).then(function (branch) {
+    return peerFace(q.branch, key).then(function (branch) {
       if (!branch || typeof branch.listener !== 'function') return null;
       return spirit.callOutcome(branch.listener({ json: JSON.stringify(bundle) }));
     });
@@ -907,7 +914,7 @@ function withChecked(verbs, script) {
   const rel = path.relative(RUN_ROOT, path.resolve(String(script || ''))).split(path.sep).join('/');
   const dir = /\/(server|cgi)\/script\.js$/.test(rel) ? rel.slice(0, rel.lastIndexOf('/', rel.length - '/script.js'.length - 1)) : '';
   if (!dir || rel.indexOf('..') === 0 || !fs.existsSync(path.join(RUN_ROOT, spirit.appParts(dir).manifest))) return verbs;
-  const apiPath = dir + '/script.js';
+  const apiPath = spirit.appParts(dir).script;
   // The branch a refusal names: the app's id, its folder in dots (goal/G49.19).
   const branch = spirit.dottedPath(dir);
   if (!fs.existsSync(path.join(RUN_ROOT, apiPath))) return verbs;
@@ -1012,7 +1019,7 @@ function refreshRemote() {
       try { named = typeof p.label === 'string' ? JSON.parse(p.label) : null; } catch (e) { named = null; }
       const row = { key: String(p.key), label: String((named && (named.myLabel || named.name || named.publicLabel)) || p.name || '') };
       return onePerPeer(row.key, function () {
-        return spirit.callOutcome(Promise.resolve(spirit.requireScript(appApiPath(remote.name), row.key)).then(function (branch) {
+        return spirit.callOutcome(Promise.resolve(peerFace(remote.name, row.key)).then(function (branch) {
           if (!branch || typeof branch.remote !== 'function') throw Object.assign(new Error('no remote'), { status: 0 });
           return branch.remote({});
         }));
@@ -1071,7 +1078,7 @@ function listenToSibling() {
     const position = C.run ? { branch: remote.name, run: C.run, since: C.n } : { branch: remote.name };
     asked = spirit.callOutcome(Promise.resolve(spirit.requireScript('spirit/grant/script.js')).then(function (grant) { return grant.add({ key: key, path: remote.name + '.listener' }); })).then(function () {
       return onePerPeer(key, function () {
-        return spirit.callOutcome(Promise.resolve(spirit.requireScript(appApiPath(remote.name), key)).then(function (p) {
+        return spirit.callOutcome(Promise.resolve(peerFace(remote.name, key)).then(function (p) {
           if (!p || typeof p.subscribe !== 'function') throw Object.assign(new Error('the sibling takes no subscribe'), { status: 0 });
           return p.subscribe(position);
         }));
@@ -1137,7 +1144,7 @@ function gateRemote(verb, args, caller) {
   const key = String((caller && caller.key) || '');
   if (caller && caller.owner === true) {
     return onePerPeer(remote.current, function () {
-      return spirit.callOutcome(Promise.resolve(spirit.requireScript(appApiPath(remote.name), remote.current)).then(function (p) {
+      return spirit.callOutcome(Promise.resolve(peerFace(remote.name, remote.current)).then(function (p) {
         if (!p || typeof p[verb] !== 'function') throw Object.assign(new Error('the sibling serves no verb ' + verb), { code: 'no-such-verb' });
         return p[verb](args);
       }));
@@ -1248,7 +1255,7 @@ function serve(verbs, opts) {
     return s.follow(k).catch(function () { return false; }).then(function () {
       // The publisher's branch, bound by the one spirit object under its key (goal/G40.6), with its own wait.
       return onePerPeer(k, function () {
-        return spirit.callOutcome(spirit.requireScript(appApiPath(fam), k).then(function (p) {
+        return spirit.callOutcome(peerFace(fam, k).then(function (p) {
           if (!p || typeof p.subscribe !== 'function') return { ok: false };
           return p.subscribe(position);
         }));
@@ -1284,7 +1291,7 @@ function serve(verbs, opts) {
     if (C.key !== k || !cacheBranch()) return Promise.resolve(null);
     const v = String(verb);
     return onePerPeer(k, function () {
-      return spirit.callOutcome(spirit.requireScript(appApiPath(cacheBranch()), k).then(function (p) {
+      return spirit.callOutcome(peerFace(cacheBranch(), k).then(function (p) {
         if (!p || typeof p[v] !== 'function') throw Object.assign(new Error('the sender serves no verb ' + v), { code: 'no-such-verb' });
         return p[v](args || {});
       }));

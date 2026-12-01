@@ -69,7 +69,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     // WHETHER IT SERVES, FROM ITS ROW (goal/G49.29, box v15): the app manager's nodeMount, from its server/script.js (the old
     // <name>.json's node.mount is read no more, goal/G49.38). Its server is a branch, bound by its folder (the old api.js is asked no more, goal/G49.38).
     function bound() {
-      return Promise.resolve(S.requireScript(S.slashedPath(key)));
+      // Its interface as the spirit object names a folder's parts in one place (spirit.appParts; Andy: "all exeptions are kept to one sincle script"), so no path is glued here (fullPathRules).
+      var file = S.appParts(S.slashedPath(key)).script;
+      return Promise.resolve(S.requireScript(file));
     }
     function readServes() {
       var A = readsOf('spirit/app/script.js');

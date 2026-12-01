@@ -149,7 +149,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     // A branch named by its path in dots (spirit.app.desk) is its folder by spirit.slashedPath (goal/G49.19); a trunk branch of
     // its script.js (the old api.js is asked no more, goal/G49.38).
     function tableApi(t) {
-      return spirit.requireScript(spirit.slashedPath(t.name) + '/script.js');
+      // Its interface as the spirit object names a folder's parts in one place (spirit.appParts; Andy: "all exeptions are kept to one sincle script"), so no path is glued here (fullPathRules).
+      var file = spirit.appParts(spirit.slashedPath(t.name)).script;
+      return spirit.requireScript(file);
     }
     // THE SOURCE: the one table (contact.search, goal/G40.11), people and relays alike; or the ID table it was handed.
     function search(args) {

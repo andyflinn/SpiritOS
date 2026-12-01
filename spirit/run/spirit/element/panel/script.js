@@ -93,7 +93,9 @@
           // A NEW APP'S BRANCH BY ITS script.js (goal/G49.30; box v15 of goal/G49.29: a new app is one whose folder the fs cache
           // holds a manifest.json for), as the shell opens its face.
           // Its interface is its script.js (goal/G49.29); the old api.js is asked no more (goal/G49.38).
-          var branchFile = Promise.resolve(S.slashedPath(server) + '/script.js');
+          // Its interface as the spirit object names a folder's parts in one place (spirit.appParts; Andy: "all exeptions are kept to one sincle script"), so no path is glued here (fullPathRules).
+          var serverFile = S.appParts(S.slashedPath(server)).script;
+          var branchFile = Promise.resolve(serverFile);
           var fam = function () { return branchFile.then(function (p) { return S.requireScript(p); }); };
           fam().then(function (f) {
             var reads = f && f.client;
@@ -113,7 +115,7 @@
                 return { status: 200, body: { ok: true, items: items, more: !!(r && r.more) } };
               });
             },
-            api: S.slashedPath(server) + '/script.js', verb: 'remote',
+            api: serverFile, verb: 'remote',
             args: function () { return {}; },
             name: function (row) { return String((row && (row.label || row.key)) || ''); },
             columns: [{ field: 'label', label: 'Remote', sort: 'text' }],
