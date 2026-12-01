@@ -15,7 +15,11 @@
 // No raw numbers leave here: the medians and the worst only (the box: "no iteration of a measurement is published").
 // The lab is spirit/testicle/labNodes/script.js's (goal/G47.3; in the tree since goal/G49.27); no production module loads a test file.
 //
-//   measure(say) -> { nodeAtRestMB, relayAtRestRss, loop: {median, max}, relayed: {median, max, crypto} }
+// And members posting at once (goal/G49.40, box v6): four lab nodes; two pairs at once, then three members each posting to
+// the other two, CALLS posts a sender in both; each run timed whole, its refused posts counted.
+//
+//   measure(say) -> { nodeAtRestMB, relayAtRestRss, loop: {median, max}, relayed: {median, max, crypto},
+//                     atOnce: { pairs: {ms, posts, refused}, three: {ms, posts, refused} } }
 //   rssOf(pid)   -> that process's resident memory in bytes, 0 when there is no such process
 // Its contract and its test: ./test/measure.md and ./test/measure.js.
 
@@ -103,6 +107,7 @@ async function peerAsk(node, to, app, body, packet) {
   const reader = stream.body.getReader();
   const dec = new TextDecoder();
   const ends = {};
+  const tries = {};
   let buf = '';
   const reading = (async function () {
     try {
@@ -116,6 +121,7 @@ async function peerAsk(node, to, app, body, packet) {
           const ev = /event: (.*)/.exec(block); const da = /data: (.*)/.exec(block);
           if (!ev || ev[1] !== 'spirit.peer' || !da) continue;
           let d = null; try { d = JSON.parse(da[1]); } catch (e) { d = null; }
+          if (d && d.hash && d.status === 'try') tries[d.hash] = Math.max(tries[d.hash] || 0, Number(d.try) || 0);
           if (d && d.hash && ['delivered', 'failed', 'expired'].indexOf(d.status) !== -1) ends[d.hash] = d;
         }
       }
@@ -127,9 +133,43 @@ async function peerAsk(node, to, app, body, packet) {
   if (hash) await until(function () { end = ends[hash] || null; return Promise.resolve(!!end); }, PEER_END_MS);
   ctrl.abort();
   await reading;
-  if (!end || end.status !== 'delivered') return { ok: false, body: null, card: null, error: (end && (end.why || end.status)) || (r.body && r.body.error) || ('the node answered ' + r.status) };
+  // Its tries, as the node's queue told them ('try', goal/G4.32): more than one is a refusal the node sent again.
+  const tried = (hash && tries[hash]) || 1;
+  if (!end || end.status !== 'delivered') return { ok: false, body: null, card: null, tries: tried, error: (end && (end.why || end.status)) || (r.body && r.body.error) || ('the node answered ' + r.status) };
   const back = typeof end.text === 'string' && end.text ? packet.decode(end.text) : null;
-  return { ok: true, body: back ? back.body : null, card: end.card || null, error: '' };
+  return { ok: true, body: back ? back.body : null, card: end.card || null, tries: tried, error: '' };
+}
+
+// A SEAT ON THE LAB RELAY for a node a invites: a mints the invite (the relay's own verb, through a's peer.post), the node
+// adds the relay and claims its seat with it.
+async function seatInvited(a, r, node, name, packet) {
+  let invite = null;
+  await until(function () { return peerAsk(a, r.key, 'relay', { invite: { label: name, days: 1 } }, packet).then(function (x) { invite = x; return !!(x.body && x.body.invite && x.body.invite.token); }); }, 20000);
+  const token = invite && invite.body && invite.body.invite && invite.body.invite.token;
+  if (!token) throw new Error('the lab relay minted no invite: ' + ((invite && invite.error) || JSON.stringify(invite && invite.body)).slice(0, 200));
+  const add = await call(node.base, 'spirit.contact.add', { url: r.base, label: 'lab' });
+  const claim = await call(node.base, 'spirit.contact.claim', { key: (add.body && add.body.relayKey) || '', name: name, invite: token, inviteLabel: name });
+  if (claim.status < 200 || claim.status >= 300) throw new Error('lab node ' + name + ' could not take its seat: ' + JSON.stringify(claim.body).slice(0, 200));
+}
+
+// MEMBERS POSTING AT ONCE (goal/G49.40, Andy: "prove it by measuring it for publishData"): each sender of the plan posts CALLS
+// card requests to each of its peers, taking its peers in turn, one post after the other (a node has one post in flight per
+// relay, decision 0016); every sender at once. The whole run timed, its posts counted, and every post that failed or was
+// tried more than once counted as refused.
+async function postingAtOnce(plan, packet) {
+  let refused = 0;
+  let posts = 0;
+  const t = process.hrtime.bigint();
+  await Promise.all(plan.map(async function (p) {
+    for (let i = 0; i < CALLS / p.to.length; i++) {
+      for (const to of p.to) {
+        const got = await peerAsk(p.from, to.key, '', { card: true }, packet);
+        posts++;
+        if (!got.ok || got.tries > 1) refused++;
+      }
+    }
+  }));
+  return { ms: Number(process.hrtime.bigint() - t) / 1e6, posts: posts, refused: refused };
 }
 
 // SEALING AND SIGNING, TIMED APART: what a card request's two hops seal and sign (the ask and the answer), each the same
@@ -178,13 +218,7 @@ async function measure(say) {
     const claimA = await call(a.base, 'spirit.contact.claim', { key: (addA.body && addA.body.relayKey) || '', name: 'a' });
     if (claimA.status < 200 || claimA.status >= 300) throw new Error('the lab node could not take its seat: ' + JSON.stringify(claimA.body).slice(0, 200));
     // The seat taken, its stream opens a moment later: the mint is asked until the relay is reached.
-    let invite = null;
-    await until(function () { return peerAsk(a, r.key, 'relay', { invite: { label: 'b', days: 1 } }, packet).then(function (x) { invite = x; return !!(x.body && x.body.invite && x.body.invite.token); }); }, 20000);
-    const token = invite && invite.body && invite.body.invite && invite.body.invite.token;
-    if (!token) throw new Error('the lab relay minted no invite: ' + (invite.error || JSON.stringify(invite.body)).slice(0, 200));
-    const addB = await call(b.base, 'spirit.contact.add', { url: r.base, label: 'lab' });
-    const claimB = await call(b.base, 'spirit.contact.claim', { key: (addB.body && addB.body.relayKey) || '', name: 'b', invite: token, inviteLabel: 'b' });
-    if (claimB.status < 200 || claimB.status >= 300) throw new Error('the second lab node could not take its seat: ' + JSON.stringify(claimB.body).slice(0, 200));
+    await seatInvited(a, r, b, 'b', packet);
     // Both streams open before the first ask is timed: the first ask, which also fetches b's card, is not counted.
     await until(function () { return peerAsk(a, b.key, '', { card: true }, packet).then(function (x) { return x.ok; }); }, 30000);
     const relayedMs = [];
@@ -197,10 +231,27 @@ async function measure(say) {
       if (!askText) { askText = packet.encode('', { card: true }).text; answerText = JSON.stringify({ v: 1, body: got.body || {} }); }
     }
     const crypto = cryptoShare(askText, answerText);
+    // 4. MEMBERS POSTING AT ONCE (goal/G49.40, box v6, "throughput"): two more lab nodes, invited by a as b is.
+    tell('four lab nodes on the lab relay, posting at once');
+    const c = await labNode(lab); held.push(c);
+    const d = await labNode(lab); held.push(d);
+    await seatInvited(a, r, c, 'c', packet);
+    await seatInvited(a, r, d, 'd', packet);
+    // Every pair used asks once first, so each sender holds its peer's card; not counted.
+    const pairs = [[a, b], [c, d], [a, c], [b, a], [b, c], [c, a], [c, b]];
+    for (const p of pairs) {
+      const ok = await until(function () { return peerAsk(p[0], p[1].key, '', { card: true }, packet).then(function (x) { return x.ok; }); }, 30000);
+      if (!ok) throw new Error('a lab pair could not reach each other through the lab relay');
+    }
+    // Case 1: a to b while c to d. Case 2: a, b and c each to the other two in turn, CALLS a sender as in case 1 (Andy: "that
+    // way the numbers stand straight against each other").
+    const pairsAtOnce = await postingAtOnce([{ from: a, to: [b] }, { from: c, to: [d] }], packet);
+    const threeAtOnce = await postingAtOnce([{ from: a, to: [b, c] }, { from: b, to: [a, c] }, { from: c, to: [a, b] }], packet);
     return {
       nodeAtRestMB: nodeAtRestMB, relayAtRestRss: relayAtRestRss,
       loop: { median: median(loopMs), max: max(loopMs) },
       relayed: { median: median(relayedMs), max: max(relayedMs), crypto: crypto },
+      atOnce: { pairs: pairsAtOnce, three: threeAtOnce },
     };
   } finally {
     for (const h of held.reverse()) { try { await h.release(); } catch (e) { /* lab frees it when this process ends */ } }

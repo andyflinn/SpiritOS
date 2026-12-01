@@ -201,7 +201,7 @@ function writeIndex(out, platform, commit, measured, state) {
   const reds = (state && state.reds) || [];
   README.write(out, platform, {
     at: new Date(), commit: commit,
-    summary: { members: members, nodeAtRestMB: measured.nodeAtRestMB, loop: measured.loop, relayed: measured.relayed,
+    summary: { members: members, nodeAtRestMB: measured.nodeAtRestMB, loop: measured.loop, relayed: measured.relayed, atOnce: measured.atOnce,
       issues: state ? { count: reds.length, module: leaderOf(reds, 'script'), suite: leaderOf(reds, 'suite') } : null },
     details: [{ label: 'The test state', file: 'testState.md' }].concat(SUITE_DOCS),
   });

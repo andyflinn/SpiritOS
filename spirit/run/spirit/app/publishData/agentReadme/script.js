@@ -7,7 +7,8 @@ require('../../../script.js');
 //   the title "# Info and Measurements on <platform-name>"
 //   "Measurements were taken on **<Weekday>, <Month> <day-number-in-month>, <four-digit-year>, <hh:mm> UTC** for repository commit **<commit-id>**"
 //   "## The Machine the Measurements come from", six bullets, each value node.js's system info
-//   "## Summary": the members a 512 MB relay serves, a node at rest, a call on its own machine, a card request through a relay
+//   "## Summary": the members a 512 MB relay serves, a node at rest, a call on its own machine, a card request through a relay,
+//     members posting at once through a relay (goal/G49.40)
 //   "## Details": links to documents beside it, testState.md first
 // No raw numbers: only these lines (the box: "no iteration of a measurement is published, only these lines").
 //
@@ -16,7 +17,8 @@ require('../../../script.js');
 // measured it on its lab relay (relayAtRestRss), in seats of SEAT_STREAMS streams.
 //
 //   write(out, platform, facts)   writes out/README.md; facts: { at (a Date), commit, machine?, summary }, summary
-//                                 { members, nodeAtRestMB, loop: {median, max}, relayed: {median, max, crypto} }, details
+//                                 { members, nodeAtRestMB, loop: {median, max}, relayed: {median, max, crypto},
+//                                 atOnce: { pairs: {ms, refused}, three: {ms, refused} } }, details
 //                                 [{ label, file }]; machine defaults to machineOf(), this machine now
 //   writeList(platformDir)        writes platformDir/README.md: its title and one link per platform folder holding a README.md
 //   summaryOf(capacity)           { members, ramMB, perMember, streams, peers, diskMB, measuredAt, commit } or null
@@ -35,6 +37,8 @@ const PLATFORMS = ['windows', 'wsl', 'ubuntu'];
 function n(x) { return Number(x || 0).toLocaleString('en-US'); }
 function mbOf(bytes) { return n(Math.round(Number(bytes || 0) / 1048576)) + ' MB'; }
 function ms(x) { return String(Math.round(Number(x || 0) * 10) / 10); }
+// Milliseconds as seconds, one decimal.
+function secs(x) { return String(Math.round(Number(x || 0) / 100) / 10); }
 
 function summaryOf(cap) {
   if (!cap || !(Number(cap.relayAtRestRss) > 0)) return null;
@@ -109,6 +113,10 @@ function write(out, platform, facts) {
     '- A call to a node on its own machine answers in ' + ms(s.loop && s.loop.median) + ' ms, the slowest in ' + ms(s.loop && s.loop.max) + ' ms.',
     '- A card request through a relay takes ' + ms(s.relayed && s.relayed.median) + ' ms, the slowest ' + ms(s.relayed && s.relayed.max) +
       ' ms; sealing and signing take ' + ms(s.relayed && s.relayed.crypto) + ' ms of it.',
+    // goal/G49.40, box v6, "throughput": both runs timed whole, their refused posts added.
+    '- Two pairs posting at once through a relay, 100 card requests each, take ' + secs(s.atOnce && s.atOnce.pairs && s.atOnce.pairs.ms) +
+      ' s; three members each posting 50 to both others take ' + secs(s.atOnce && s.atOnce.three && s.atOnce.three.ms) + ' s; ' +
+      n(((s.atOnce && s.atOnce.pairs && s.atOnce.pairs.refused) || 0) + ((s.atOnce && s.atOnce.three && s.atOnce.three.refused) || 0)) + ' posts refused.',
   ].concat(issuesOf(s.issues)).concat(['', '## Details', ''])
     .concat((f.details || []).map(function (d) { return '- [' + d.label + '](' + d.file + ')'; })).concat(['']);
   fs.writeFileSync(path.join(out, 'README.md'), lines.join('\n'));
