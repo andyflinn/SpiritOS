@@ -185,7 +185,7 @@ function writeTestState(out, platform, commit) {
     .concat(top.map(function (b) { return '- `' + b.script + '`: ' + b.count + ' reds, the worst `' + b.worst.suite + '` ' + b.worst.title + ' (severity ' + b.worst.severity + ')'; }))
     .concat(top.length ? [''] : [])
     .concat([
-    '**Written ' + report.measuredAt.slice(0, 10) + ' by publishData at `' + report.commit + '`, from this node\'s testicle.db; no suite was re-run.**', '',
+    '**Written ' + README.dayOf(new Date(report.measuredAt)) + ' by publishData at `' + report.commit + '`, from this node\'s testicle.db; no suite was re-run.**', '',
     report.tests + ' tests, ' + report.green + ' green, ' + report.red + ' red.' + (report.note ? ' ' + report.note + '.' : '')]
     // ITS PER-SUITE TABLE WENT (goal/G49.40; Andy: "the only table in the whole publishData is completely and utterly useless with no
     // information that is not implicit in the test details below", then "go!").
@@ -220,6 +220,9 @@ const GENERAL_NOTES = [
   'probability of failure: red checks over all its checks, from 0 to 1.',
 ];
 function secondsOf(ms) { const n = Number(ms) || 0; return n >= 10000 ? Math.round(n / 1000) + ' s' : (Math.round(n / 100) / 10) + ' s'; }
+// EVERY DOCUMENT SAYS THE DAY AND THE UTC MINUTE IT WAS MADE (goal/G49.40; Andy: "still just a date on the published documents and no
+// time...."), in the README's own words (agentReadme dayOf).
+function stampOf(verb, iso, commit) { return '**' + verb + ' ' + README.dayOf(new Date(iso)) + ' by publishData at `' + commit + '`.**'; }
 function writeSuiteDocs(out, report) {
   const general = Object.create(null);
   const own = [];
@@ -243,9 +246,9 @@ function writeSuiteDocs(out, report) {
     return '| ' + marked(g.red) + ' `' + g.suite + '` | ' + g.scripts + ' | ' + timing + ' | ' + g.green + ' | ' + redCount(g.red) + ' | ' + ratio + ' |';
   });
   const table = ['| test | reach | slowest | fastest | average | green | red | probability of failure |', '|---|---|---|---|---|---|---|---|'].concat(gl);
-  fs.writeFileSync(path.join(out, SUITE_DOCS[0].file), ['# The general tests', ''].concat(gl.length ? table.concat(['']).concat(README.fine(GENERAL_NOTES)) : ['none run yet']).concat(['']).join('\n'));
+  fs.writeFileSync(path.join(out, SUITE_DOCS[0].file), ['# The general tests', '', stampOf('Written', report.measuredAt, report.commit), ''].concat(gl.length ? table.concat(['']).concat(README.fine(GENERAL_NOTES)) : ['none run yet']).concat(['']).join('\n'));
   const ol = own.map(function (s) { return '- `' + s.script + '`, its suite `' + s.suite + '`: ' + s.green + ' green, ' + s.red + ' red'; });
-  fs.writeFileSync(path.join(out, SUITE_DOCS[1].file), ['# The own suites', ''].concat(ol.length ? ol : ['none run yet']).concat(['']).join('\n'));
+  fs.writeFileSync(path.join(out, SUITE_DOCS[1].file), ['# The own suites', '', stampOf('Written', report.measuredAt, report.commit), ''].concat(ol.length ? ol : ['none run yet']).concat(['']).join('\n'));
 }
 
 // platform/<platform>/README.md, written by agentReadme.js (goal/G47.1, box v170): the title, the measured-on line, the
@@ -267,7 +270,7 @@ function writeIndex(out, platform, commit, measured, state) {
   // THE MEMBERS FIGURES' DETAILS (goal/G49.40, box v6: "the details: at rest, the measured idle cost of a member, the computed
   // buffer ceiling, and N").
   fs.writeFileSync(path.join(out, 'relayMemory.md'), [
-    '# What a member costs a relay: ' + platform, '',
+    '# What a member costs a relay: ' + platform, '', stampOf('Measured', new Date().toISOString(), commit), '',
     '- the relay at rest: ' + Math.round(Number(measured.relayAtRestRss || 0) / 1048576) + ' MB',
     '- an idle member: ' + Math.round(Number(sum.memberIdleBytes || 0) / 1024) + ' KB, measured: one node stream\'s cost, the slope fitted through ' +
       (Number(member.n) || 0) + ' to ' + (Number(member.n) || 0) * (Number(member.steps) || 0) + ' members on a lab relay, a garbage collection forced before each read, times its ' + limits.SEAT_STREAMS + ' streams',
@@ -342,7 +345,7 @@ async function main() {
   fs.writeFileSync(path.join(out, 'packets.json'), JSON.stringify(packets, null, 2) + '\n');
   fs.writeFileSync(path.join(out, 'packets.md'), [
     '# Packets: ' + platform, '',
-    asks + ' read-only testicle asks of this node at `' + commit + '`, ' + packets.measuredAt + ', timed by its own traffic log.', '',
+    asks + ' read-only testicle asks of this node at `' + commit + '`, ' + README.dayOf(new Date(packets.measuredAt)) + ', timed by its own traffic log.', '',
     '| | median | worst |', '|---|---|---|',
     '| queue wait (ms) | ' + packets.waitMs.median + ' | ' + packets.waitMs.max + ' |',
     '| flight (ms) | ' + packets.flight.median + ' | ' + packets.flight.max + ' |', '',
@@ -350,7 +353,7 @@ async function main() {
   ].join('\n'));
   {
     fs.writeFileSync(path.join(out, 'platform.md'), [
-      '# ' + platform, '', '**Measured ' + packets.measuredAt.slice(0, 10) + ', against `' + commit + '`.**', '',
+      '# ' + platform, '', '**Measured ' + README.dayOf(new Date(packets.measuredAt)) + ', against `' + commit + '`.**', '',
       '| | |', '|---|---|',
       '| platform | ' + process.platform + ' ' + os.release() + ' |', '| node | ' + process.version + ' |',
       '| cpus | ' + os.cpus().length + ' |', '| ram | ' + Math.round(os.totalmem() / 1048576) + ' MB |', '',

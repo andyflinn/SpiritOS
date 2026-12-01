@@ -172,4 +172,4 @@ function listOf(platforms) {
   return ['# Measurements exists for the following platforms', ''].concat(have.map(function (p) { return '- [' + p + '](' + p + '/README.md)'; })).concat(['']).join('\n');
 }
 
-module.exports = { fine: fine, write: write, writeList: writeList, listOf: listOf, summaryOf: summaryOf, machineOf: machineOf };
+module.exports = { dayOf: dayOf, fine: fine, write: write, writeList: writeList, listOf: listOf, summaryOf: summaryOf, machineOf: machineOf };
