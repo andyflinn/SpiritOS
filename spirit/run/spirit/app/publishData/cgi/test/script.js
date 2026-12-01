@@ -252,6 +252,8 @@ test.run('a scratch clone is made with a bare origin beside it and a traffic log
   return WR.ready || false;
 }, test.limit.slow, { why: 'it makes a bare origin and two clones with git, and commits and pushes in one' });
 
+// When the whole run began and ended, for its documents' times (below).
+const WHEN = { start: 0, end: 0 };
 let u, nogit, nolog, OUT, headBefore, r, pg, p, pmd, plat, ts, tsmd, readmeMd, origDb, rowsNow, before, w, head, files, post;
 
 // its usage, and what it needs
@@ -763,9 +765,29 @@ test.run('the whole run exits 0 saying it published platform/<platform>/', 0.2, 
   git(CLONE, ['add', 'platform/' + OTHER + '/README.md']);
   git(CLONE, ['commit', '-q', '--only', '-m', 'the other platform', '--', 'platform/' + OTHER + '/README.md']);
   before = git(CLONE, ['rev-parse', 'HEAD']).out;
+  WHEN.start = Date.now();
   w = publish(CLONE, ['45440', '--asks', '2'], STOOD_IN);
+  WHEN.end = Date.now();
   return (w.status === 0 && onJob(w, 'published platform/' + PLATFORM + '/')) ? true : false;
 }, test.limit.slow, { why: 'it runs publishData and git as processes, its measurement stood in' });
+// EVERY DOCUMENT SAYS WHEN IT WAS MADE, TO THE MINUTE, IN UTC (goal/G49.40; Andy: "still just a date on the published documents and no
+// time...."; the README's form, goal/G49.5: "<Weekday>, <Month> <day>, <year>, <hh:mm> UTC"): each document the whole run wrote
+// into platform/<platform>/ holds the day and the minute of a moment within the run, in that form.
+function dayOf(at) { return at.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) + ', ' + at.toISOString().slice(11, 16) + ' UTC'; }
+function saysWhen(name) {
+  if (!WR.ready || !w || !(WHEN.end >= WHEN.start) || !WHEN.start) return false;
+  let text = '';
+  try { text = fs.readFileSync(path.join(CLONE, 'platform', PLATFORM, name), 'utf8'); } catch (e) { return false; }
+  for (let t = Math.floor(WHEN.start / 60000) * 60000; t <= WHEN.end; t += 60000) { if (text.indexOf(dayOf(new Date(t))) !== -1) return true; }
+  return false;
+}
+test.run('README.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('README.md'); }, test.limit.quick);
+test.run('packets.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('packets.md'); }, test.limit.quick);
+test.run('platform.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('platform.md'); }, test.limit.quick);
+test.run('testState.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('testState.md'); }, test.limit.quick);
+test.run('generalTests.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('generalTests.md'); }, test.limit.quick);
+test.run('ownSuites.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('ownSuites.md'); }, test.limit.quick);
+test.run('relayMemory.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('relayMemory.md'); }, test.limit.quick);
 // NO HARNESS STEP: it went with the old harness (Andy's commit "KILL!", e9c6cb8c, removed spirit/test/measurePlatform.js).
 test.run('the whole run has no harness step, so nothing runs measurePlatform', 0.2, function () {
   if (!WR.ready) return false;

@@ -24,6 +24,11 @@ Andy, the box: *"the apps and plugin system goes."*, *"there will only be goals,
 
 ### Requirements
 
+- EVERY DOCUMENT SAYS WHEN (Andy: *"still just a date on the published documents and no time...."*): each document a whole run
+  writes into `platform/<platform>/` (README.md, packets.md, platform.md, testState.md, generalTests.md, ownSuites.md,
+  relayMemory.md) holds the day and the minute of a moment within the run, in UTC, in the README's form:
+  `<Weekday>, <Month> <day>, <year>, <hh:mm> UTC`.
+
 - IT PRINTS NOTHING (Andy: *"console in DEBUG mode is acceptable, nothing else. logs go through spirit.publish"*): a whole run, a look
   and a failed run write nothing to stdout or stderr with DEBUG off; every line it has to say is its job's (progress, log, its end).
 
