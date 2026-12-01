@@ -38,4 +38,5 @@ Andy: *"push/pull Origin may only fail if a file needs actual merging.."*. A sec
   the clone's edit.
 - On a detached HEAD it ends ok, and puts the clone's changes on origin's master.
 - Where origin changed the same line of a file the clone changed, it ends not ok, its reason names that file, and the clone is left as
-  it was: its HEAD, its edit in the file, no rebase or merge in progress.
+  it was: its HEAD, its edit in the file, no rebase or merge in progress, and staged exactly what its owner had staged before the run
+  (the new file, not the edited one).

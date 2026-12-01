@@ -203,6 +203,9 @@ test.run('pushOrigin where origin changed the same line of a file the clone chan
   M.w = behind('tracked.txt', 'line one, theirs\n');
   if (!M.w) return false;
   M.head = (git(['rev-parse', 'HEAD'], M.w.clone).stdout || '').trim();
+  // Its owner had staged the new file, and not the edited one, before the run (wsl's find on 332579d4e: a failed push un-staged it).
+  git(['add', 'new.txt'], M.w.clone);
+  M.stagedBefore = (git(['diff', '--cached', '--name-only'], M.w.clone).stdout || '').trim();
   try { M.r = await m.pushOrigin({ repo: M.w.clone }); } catch (e) { M.r = null; }
   return (!!M.r && M.r.ok === false) || false;
 }, test.limit.slow, { why: 'it makes two git clones with a bare origin and pushes' });
@@ -215,4 +218,8 @@ test.run('pushOrigin where a file needs merging leaves the clone as it was: its 
   let text = null; try { text = fs.readFileSync(path.join(M.w.clone, 'tracked.txt'), 'utf8'); } catch (e) { text = null; }
   const busy = ['rebase-merge', 'rebase-apply', 'MERGE_HEAD'].some(function (p) { return fs.existsSync(path.join(M.w.clone, '.git', p)); });
   return (head === M.head && text === 'line one, edited\n' && !busy) || false;
+}, test.limit.quick);
+test.run('pushOrigin where a file needs merging leaves staged exactly what its owner had staged: the new file, not the edited one', 0.4, function () {
+  if (!M.w || M.stagedBefore !== 'new.txt') return false;
+  return ((git(['diff', '--cached', '--name-only'], M.w.clone).stdout || '').trim() === 'new.txt') || false;
 }, test.limit.quick);
