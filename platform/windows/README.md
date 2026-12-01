@@ -1,6 +1,6 @@
 # Info and Measurements on windows
 
-Measurements were taken on **Tuesday, December 1, 2026, 15:15 UTC** for repository commit **a41700170**
+Measurements were taken on **Tuesday, December 1, 2026, 15:23 UTC** for repository commit **201e4bbc0**
 
 ## The Machine the Measurements come from
 
@@ -13,22 +13,22 @@ Measurements were taken on **Tuesday, December 1, 2026, 15:15 UTC** for reposito
 
 ## Summary
 
-- A SpiritOS relay given 512 MB of RAM serves at least 1,895 members with every stream full, and up to 5,436 idle ones.
-- A SpiritOS node at rest uses 99 MB of RAM.
-- A call to a node on its own machine answers in 8.1 ms, the slowest in 17.4 ms.
-- A card request through a relay takes 24.7 ms, the slowest 47.3 ms; sealing and signing take 1.1 ms of it.
+- A SpiritOS relay given 512 MB of RAM serves at least 1,960 members with every stream full, and up to 5,980 idle ones.
+- A SpiritOS node at rest uses 100 MB of RAM.
+- A call to a node on its own machine answers in 15.1 ms, the slowest in 22.2 ms.
+- A card request through a relay takes 23.5 ms, the slowest 79.9 ms; sealing and signing take 1.1 ms of it.
 
 Through one relay, a request:
 
 | Round | Per-sender | Total | Runtime | Slowest | Fastest | Average | Wait | Flight | Refused |
 |---|---|---|---|---|---|---|---|---|---|
-| ✅ 1 pair at once | 180 | 180 | 4.9 s | 32 ms | 5 ms | 7.1 ms | 1 ms | 6.1 ms | 0 |
-| ✅ 2 pairs at once | 180 | 360 | 4.5 s | 49 ms | 5 ms | 6.6 ms | 0.8 ms | 5.8 ms | 0 |
-| ✅ 3 pairs at once | 180 | 540 | 4.9 s | 55 ms | 5 ms | 6.7 ms | 0.9 ms | 5.7 ms | 0 |
-| ✅ 3 nodes each to all the others | 180 | 540 | 5.2 s | 42 ms | 4 ms | 8.5 ms | 0.9 ms | 7.6 ms | 0 |
-| ✅ 4 nodes each to all the others | 180 | 720 | 5.6 s | 123 ms | 4 ms | 9.5 ms | 1.1 ms | 8.4 ms | 0 |
-| ✅ 5 nodes each to all the others | 180 | 900 | 6.4 s | 207 ms | 4 ms | 10.7 ms | 1.1 ms | 9.6 ms | 0 |
-| ✅ 6 nodes each to all the others | 180 | 1,080 | 7.3 s | 206 ms | 4 ms | 11.7 ms | 1.5 ms | 10.2 ms | 0 |
+| ✅ 1 pair at once | 180 | 180 | 4.9 s | 26 ms | 5 ms | 7 ms | 0.9 ms | 6.1 ms | 0 |
+| ✅ 2 pairs at once | 180 | 360 | 4.7 s | 138 ms | 5 ms | 7.6 ms | 1.4 ms | 6.3 ms | 0 |
+| ✅ 3 pairs at once | 180 | 540 | 5.1 s | 125 ms | 5 ms | 7.8 ms | 1.2 ms | 6.6 ms | 0 |
+| ✅ 3 nodes each to all the others | 180 | 540 | 5.9 s | 417 ms | 5 ms | 11.5 ms | 1.1 ms | 10.5 ms | 0 |
+| ✅ 4 nodes each to all the others | 180 | 720 | 6.4 s | 227 ms | 4 ms | 12.1 ms | 1.7 ms | 10.3 ms | 0 |
+| ✅ 5 nodes each to all the others | 180 | 900 | 7 s | 188 ms | 4 ms | 13.3 ms | 1.8 ms | 11.5 ms | 0 |
+| ✅ 6 nodes each to all the others | 180 | 1,080 | 8.9 s | 289 ms | 4 ms | 20.3 ms | 2.5 ms | 17.8 ms | 0 |
 
 <sub>Round: who sends at the same time.</sub><br>
 <sub>Per-sender: requests each sender sends.</sub><br>
@@ -41,9 +41,9 @@ Through one relay, a request:
 <sub>Flight: on average, from leaving to its answer, so Average less Wait, in milliseconds.</sub><br>
 <sub>Refused: requests the relay turned away, or that needed a second try.</sub><br>
 
-- The product tree, right now, has 19 outstanding issues in the test database.
-- The leading module responsible for that count is spirit/relay/processor/script.js, with 17 of them.
-- The leading test suite contributing to the error count is spirit/relay/processor/test/script.js, with 17 of them.
+- The product tree, right now, has 469 outstanding issues in the test database.
+- The leading module responsible for that count is spirit/app/desk/element/deskDetails/script.js, with 76 of them.
+- The leading test suite contributing to the error count is spirit/testicle/run/none/script.js, with 82 of them.
 
 ## Details
 
