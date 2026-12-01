@@ -1,12 +1,14 @@
 # The general tests
 
-| test | reach | slowest | fastest | average | green | red | probability of failure |
-|---|---|---|---|---|---|---|---|
-| ✅ `spirit/app/testicle/test/script-sibling-browser.js` | 3 | 0.3 s | 0.1 s | 0.2 s | 9 | 0 | 0 |
-| ✅ `spirit/app/testicle/test/script-sibling-general.js` | 7 | 0.3 s | 0.1 s | 0.1 s | 21 | 0 | 0 |
-| ❌ `spirit/app/testicle/test/script-sibling-node.js` | 6 | 0.3 s | 0.1 s | 0.2 s | 12 | ❌ 6 | 0.333 |
-| ❌ `spirit/element/test/search-child-browser.js` | 52 | 141 s | 0 s | 2.8 s | 179 | ❌ 9 | 0.048 |
-| ❌ `spirit/element/test/search-child-general.js` | 41 | 5.6 s | 0.5 s | 2.7 s | 572 | ❌ 2 | 0.003 |
-| ❌ `spirit/testicle/run/browser/script.js` | 170 | 27 s | 0.1 s | 1.9 s | 2255 | ❌ 51 | 0.022 |
-| ✅ `spirit/testicle/run/node/script.js` | 96 | 5.8 s | 0.2 s | 0.6 s | 544 | 0 | 0 |
-| ❌ `spirit/testicle/run/none/script.js` | 163 | 13 s | 0.3 s | 2.8 s | 8893 | ❌ 82 | 0.009 |
+- `spirit/app/testicle/test/testicle-sibling-browser.js`: 14 production files, 42 green, 0 red
+- `spirit/app/testicle/test/testicle-sibling-general.js`: 17 production files, 51 green, 0 red
+- `spirit/app/testicle/test/testicle-sibling-node.js`: 6 production files, 18 green, 0 red
+- `spirit/element/test/search-child-browser.js`: 45 production files, 157 green, 0 red
+- `spirit/element/test/search-child-general.js`: 45 production files, 721 green, 0 red
+- `spirit/test/app-child-browser.js`: 55 production files, 123 green, 0 red
+- `spirit/test/app-child-general.js`: 82 production files, 1864 green, 0 red
+- `spirit/test/script-sibling-browser.js`: 216 production files, 2858 green, 0 red
+- `spirit/test/script-sibling-general.js`: 163 production files, 7837 green, 3 red
+- `spirit/test/script-sibling-node.js`: 189 production files, 391 green, 0 red
+- `spirit/test/test/script-sibling-general.js`: 1 production files, 19 green, 0 red
+- `spirit/type/test/boolean-sibling-general.js`: 45 production files, 285 green, 0 red
