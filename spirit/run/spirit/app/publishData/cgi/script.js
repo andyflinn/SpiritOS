@@ -207,6 +207,15 @@ const SUITE_DOCS = [{ label: 'The general tests', file: 'generalTests.md' }, { l
 // faults....", then "go" to wsl's: a row with reds above 0 starts with ❌, a row with none ✅, a red count above 0 shown as ❌ <n>).
 function marked(reds) { return Number(reds) > 0 ? '❌' : '✅'; }
 function redCount(reds) { return Number(reds) > 0 ? '❌ ' + reds : String(reds); }
+// WHAT EACH COLUMN MEANS, IN FINE PRINT BELOW THE TABLE (goal/G49.40; Andy: "annotate the meanings of columns in fine-print below
+// table?", then "go" to both tables): one line a column, what it measures and in what unit.
+const GENERAL_NOTES = [
+  'test: the general test; ✅ when none of its checks is red.',
+  'reach: how many script files it tested.',
+  'slowest, fastest, average: its run time on one script file, in seconds.',
+  'green, red: its checks that passed and that failed, all files together.',
+  'probability of failure: red checks over all its checks, from 0 to 1.',
+];
 function secondsOf(ms) { const n = Number(ms) || 0; return n >= 10000 ? Math.round(n / 1000) + ' s' : (Math.round(n / 100) / 10) + ' s'; }
 function writeSuiteDocs(out, report) {
   const general = Object.create(null);
@@ -231,7 +240,7 @@ function writeSuiteDocs(out, report) {
     return '| ' + marked(g.red) + ' `' + g.suite + '` | ' + g.scripts + ' | ' + timing + ' | ' + g.green + ' | ' + redCount(g.red) + ' | ' + ratio + ' |';
   });
   const table = ['| test | reach | slowest | fastest | average | green | red | probability of failure |', '|---|---|---|---|---|---|---|---|'].concat(gl);
-  fs.writeFileSync(path.join(out, SUITE_DOCS[0].file), ['# The general tests', ''].concat(gl.length ? table : ['none run yet']).concat(['']).join('\n'));
+  fs.writeFileSync(path.join(out, SUITE_DOCS[0].file), ['# The general tests', ''].concat(gl.length ? table.concat(['']).concat(README.fine(GENERAL_NOTES)) : ['none run yet']).concat(['']).join('\n'));
   const ol = own.map(function (s) { return '- `' + s.script + '`, its suite `' + s.suite + '`: ' + s.green + ' green, ' + s.red + ' red'; });
   fs.writeFileSync(path.join(out, SUITE_DOCS[1].file), ['# The own suites', ''].concat(ol.length ? ol : ['none run yet']).concat(['']).join('\n'));
 }
