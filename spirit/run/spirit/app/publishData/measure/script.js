@@ -21,7 +21,7 @@
 //
 //   measure(say, { divisor }?) -> { nodeAtRestMB, relayAtRestRss, loop: {median, max}, relayed: {median, max, crypto},
 //                     rounds: { divisor, pairs: { 1, 2, 3 }, mesh: { 3, 4, 5, 6 } }, each { nodes, senders, perSender, perPeer, posts,
-//                               slowest, fastest, average, refused },
+//                               slowest, fastest, average, refused, runtime },
 //                     member: { atRest, perStream, n, steps } }
 //   plan(divisor?) -> the rounds a divisor makes, their counts without figures; the default divisor when none
 //   memberCost(lab, ownerKey, say) -> that member part alone
@@ -198,6 +198,9 @@ function plan(divisor) {
 // One round: every sender at once, each its perPeer requests to each of its peers in turn, one after the other; each request timed.
 async function round(senders, perPeer, packet) {
   let slowest = 0, fastest = Infinity, sum = 0, n = 0, refused = 0;
+  // ITS RUNTIME, the round whole, first request out to last answer in (Andy: "the two missing columns in the table, total requests and
+  // total runtime").
+  const began = process.hrtime.bigint();
   await Promise.all(senders.map(async function (p) {
     for (let i = 0; i < perPeer; i++) {
       for (const to of p.to) {
@@ -209,7 +212,7 @@ async function round(senders, perPeer, packet) {
       }
     }
   }));
-  return { slowest: slowest, fastest: n ? fastest : 0, average: n ? sum / n : 0, refused: refused };
+  return { slowest: slowest, fastest: n ? fastest : 0, average: n ? sum / n : 0, refused: refused, runtime: Number(process.hrtime.bigint() - began) / 1e6 };
 }
 async function rounds(nodes, divisor, packet, tell) {
   const p = plan(divisor);
