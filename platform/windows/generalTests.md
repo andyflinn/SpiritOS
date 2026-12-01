@@ -1,6 +1,6 @@
 # The general tests
 
-**Written Tuesday, December 1, 2026, 15:29 UTC by publishData at `233a1fd25`.**
+**Written Tuesday, December 1, 2026, 15:42 UTC by publishData at `5da5242f5`.**
 
 | test | reach | slowest | fastest | average | green | red | probability of failure |
 |---|---|---|---|---|---|---|---|

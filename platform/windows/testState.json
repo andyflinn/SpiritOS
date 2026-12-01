@@ -1,7 +1,7 @@
 {
   "platform": "windows",
-  "measuredAt": "2026-12-01T15:29:13.348Z",
-  "commit": "233a1fd25",
+  "measuredAt": "2026-12-01T15:42:04.402Z",
+  "commit": "5da5242f5",
   "from": "testicle.db: the current result of each test this node's testicle keeps; no suite was run for this report",
   "note": "",
   "tests": 22076,
@@ -8150,7 +8150,7 @@
       "tests": 1,
       "green": 1,
       "red": 0,
-      "newestAt": "2026-12-01T15:23:56.051Z",
+      "newestAt": "2026-12-01T15:32:09.730Z",
       "ms": 0
     },
     {

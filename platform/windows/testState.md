@@ -11,7 +11,7 @@
 - `spirit/app/grants/element/script.js`: 34 reds, the worst `spirit/app/grants/element/test/script.js` one press of the Delete row only arms it, and the bundle stays (severity 0.7)
 - `spirit/app/icons/element/script.js`: 29 reds, the worst `spirit/app/icons/element/test/script.js` a change of the icon's keywords writes them (severity 0.7)
 
-**Written Tuesday, December 1, 2026, 15:29 UTC by publishData at `233a1fd25`, from this node's testicle.db; no suite was re-run.**
+**Written Tuesday, December 1, 2026, 15:42 UTC by publishData at `5da5242f5`, from this node's testicle.db; no suite was re-run.**
 
 22076 tests, 21607 green, 469 red.
 
