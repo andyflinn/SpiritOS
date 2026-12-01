@@ -120,8 +120,7 @@ test.run('every round of both groups counts its refused posts, a whole number fr
 }, test.limit.quick);
 // WHERE A REQUEST WAITS, APART (goal/G49.40; Andy: "yes, lets extract high-quality info.", on cw's proposal to read each post's queue
 // wait and flight, which the node logs apart, goal/G4.32; built 95f80f54f): each round carries wait, its senders' posts' average queue
-// wait, and flight, their average ms less that wait, both in ms. They are parts of the round's request: together at most its average,
-// allowed 10 % and 5 ms beyond it, as the node's record and the measuring's own clock start and stop a hair apart.
+// wait, and flight, their average ms less that wait, both in ms.
 const partOk = function (v) { return typeof v === 'number' && isFinite(v) && v >= 0; };
 test.run('every round carries its average queue wait in ms, 0 or more', 0.2, function () {
   const all = allRounds();
@@ -131,9 +130,13 @@ test.run('every round carries its average flight in ms, above 0', 0.2, function 
   const all = allRounds();
   return (all.length === 7 && all.every(function (r) { return partOk(r.flight) && r.flight > 0; })) || false;
 }, test.limit.quick);
-test.run("every round's average wait and average flight together are at most its average request", 0.2, function () {
+// ONE CLOCK FOR A REQUEST, THE NODES' OWN LOG (goal/G49.40; Andy: "go" to cw's proposal: each round's slowest, fastest and average come
+// from the nodes' log beside wait and flight, the outside clock only for the round's runtime): a round's average request is its average
+// wait and its average flight, within 1 ms of rounding; the outside clock added some 30 ms. (Its fastest, average and slowest stay in
+// order, judged above. A slowest flight is not in the answer, so slowest is not set against it.)
+test.run("every round's average request is its average wait plus its average flight, within 1 ms", 0.2, function () {
   const all = allRounds();
-  return (all.length === 7 && all.every(function (r) { return partOk(r.wait) && partOk(r.flight) && r.wait + r.flight <= r.average * 1.1 + 5; })) || false;
+  return (all.length === 7 && all.every(function (r) { return partOk(r.wait) && partOk(r.flight) && Math.abs(r.average - (r.wait + r.flight)) <= 1; })) || false;
 }, test.limit.quick);
 test.run('its answer holds no raw numbers: no list of the iterations', 0.2, function () {
   if (!M.got) return false;
