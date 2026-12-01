@@ -75,7 +75,7 @@ function under(n) { const out = []; (function walk(x) { x.nodes.concat(x.kids).f
 function words(host) { return under(host).map(function (k) { return k.innerHTML; }).join(' ').replace(/<[^>]*>/g, ' ').replace(/&#39;/g, '\'').replace(/\s+/g, ' '); }
 
 // The world: a bare window (rule/26), the arming button put on the page only once the element requires it; the spirit
-// object's escapeHtml and outcome as spirit.js has them, and its node family's rotateCipher, which records every call.
+// object's escapeHtml and outcome as spirit.js has them, and its node branch's rotateCipher, which records every call.
 function world(answer) {
   const w = { required: [], calls: [], listening: 0, attached: [], release: null };
   const win = {

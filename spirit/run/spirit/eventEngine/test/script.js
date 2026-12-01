@@ -198,7 +198,7 @@ function selfSubTree() {
     "const path = require('path');",
     "const SEEN = path.join(__dirname, '..', '..', '..', 'state', 'app', '" + SELFSUB + "', 'seen.json');",
     "spirit.requireScript('spirit/server/app/script.js').serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, {",
-    "  publisher: { family: '" + SELFSUB + "', waitMs: 5000, bootstrap: function (key) {",
+    "  publisher: { branch: '" + SELFSUB + "', waitMs: 5000, bootstrap: function (key) {",
     "    if (spirit.nodeFacts && key && key === spirit.nodeFacts.key) { try { fs.appendFileSync(SEEN, 'self\\n'); } catch (e) { /* judged by its absence */ } }",
     "    return [];",
     "  } },",

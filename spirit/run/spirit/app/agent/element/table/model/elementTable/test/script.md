@@ -4,7 +4,7 @@ The model table in the page (goal/G41.4): a model of a provider, its rows in the
 (`../tableElement.js`, tested in its own folder), a row picked opening in its editor (`./elementRow.js`), and the Ask
 form at the top (goal/G41.26, goal/G41.27). Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72). It runs in node on a window of its own, its container a small tree
 of nodes, since it moves its form in under the shared table's title row; the shared element, the row editor, the
-rowForm, the busyButton and the agent family are stand-ins that keep what they were handed. The same world as the other
+rowForm, the busyButton and the agent branch are stand-ins that keep what they were handed. The same world as the other
 tables' `elementTable` tests, with the Ask form's parts.
 
 - Before it runs there is no `spirit.required.spirit.app.agent.element.table.model.elementTable`; once it has, it stands

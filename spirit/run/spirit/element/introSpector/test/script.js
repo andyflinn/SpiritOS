@@ -4,10 +4,10 @@
 // The tests of spirit/element/introSpector/script.js, and of no other module (spec: ./script.md; goal/G43.29, box v3): what
 // introSpector draws, moved out of shell/introSpector/introSpector.js. The box: "Each works exactly as the old one", "the
 // old apps' code moves there". Written from reading the old module (Andy, of it: "this all happens because i want to SEE"):
-// one line, [party, self by default] [family] [verb]; the chosen verb's form, one field per key of its request typed by the
+// one line, [party, self by default] [branch] [verb]; the chosen verb's form, one field per key of its request typed by the
 // prototype's value, and a call button; the reply, read-only, in CodeMirror. JSON that does not parse is refused with the
 // field's name. spirit.element.introSpector.create(container) mounted alone in a box of a real Chrome on a scratch node's
-// face page, the party self. The family and the verb are picked by setting each half's value and saying change, as a
+// face page, the party self. The branch and the verb are picked by setting each half's value and saying change, as a
 // pick in its dropdown does, so what introSpector does with a choice is judged, not the dropdowns' own drawing.
 
 const fs = require('fs');
@@ -50,17 +50,17 @@ test.run('the party is self (this node) until a pick', 0.2, async function () {
   text = function () { return chrome.evaluate('String((document.getElementById("box") || {}).innerText || "")'); };
   html = function () { return chrome.evaluate('String((document.getElementById("box") || {}).innerHTML || "")'); };
   reply = function () { return chrome.evaluate('(function () { var cm = document.querySelector("#box .CodeMirror"); return cm && cm.CodeMirror ? cm.CodeMirror.getValue() : null; }())'); };
-  SEL = 'document.querySelector("#box .api-family-selector")';
-  // one line: [party, self by default] [family] [verb]; the form says what to choose
+  SEL = 'document.querySelector("#box .api-branch-selector")';
+  // one line: [party, self by default] [branch] [verb]; the form says what to choose
   return (await until(function () { return html().then(function (h) { return /self \(this node\)/.test(h); }); }, 10000)) ? true : false;
 }, test.limit.quick);
 test.run('the branch and verb selector stands on the line', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
-  return (await until(function () { return chrome.evaluate('!!(' + SEL + ' && ' + SEL + '.families)'); }, 10000)) ? true : false;
+  return (await until(function () { return chrome.evaluate('!!(' + SEL + ' && ' + SEL + '.branches)'); }, 10000)) ? true : false;
 }, test.limit.quick);
 test.run('the form says choose a branch', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
-  return (await until(function () { return text().then(function (t) { return /choose a family/.test(t); }); }, 10000)) ? true : false;
+  return (await until(function () { return text().then(function (t) { return /choose a branch/.test(t); }); }, 10000)) ? true : false;
 }, test.limit.quick);
 test.run('the reply is a CodeMirror view', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
@@ -69,15 +69,15 @@ test.run('the reply is a CodeMirror view', 0.2, async function () {
 test.run('self\'s tree is this node\'s, with spirit.job.search in it', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
   // goal/G49.23: a branch of the tree is named by its path in dots, spirit.job, no longer by its word.
-  tree = JSON.parse(await chrome.evaluate('(function () { var s = ' + SEL + '; return JSON.stringify((s && (s.tree || (s.families && s.families.tree))) || null); }())') || 'null');
+  tree = JSON.parse(await chrome.evaluate('(function () { var s = ' + SEL + '; return JSON.stringify((s && (s.tree || (s.branches && s.branches.tree))) || null); }())') || 'null');
   return (!!tree && !!tree['spirit.job'] && !!tree['spirit.job'].search) ? true : false;
 }, test.limit.quick);
 test.run('once a branch is chosen, the form says choose a verb', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
-  pick = function (family, verb) {
-      return chrome.evaluate('(function () { var s = ' + SEL + '; s.families.value = ' + JSON.stringify(family) + '; s.families.dispatchEvent(new Event("change", { bubbles: true })); ' + (verb ? 's.verbs.value = ' + JSON.stringify(verb) + '; s.verbs.dispatchEvent(new Event("change", { bubbles: true })); ' : '') + 'return s.value; }())');
+  pick = function (branch, verb) {
+      return chrome.evaluate('(function () { var s = ' + SEL + '; s.branches.value = ' + JSON.stringify(branch) + '; s.branches.dispatchEvent(new Event("change", { bubbles: true })); ' + (verb ? 's.verbs.value = ' + JSON.stringify(verb) + '; s.verbs.dispatchEvent(new Event("change", { bubbles: true })); ' : '') + 'return s.value; }())');
     };
-  // a family chosen, then a verb: its form, one field per key of its request, and call
+  // a branch chosen, then a verb: its form, one field per key of its request, and call
   await pick('spirit.job');
   return (await until(function () { return text().then(function (t) { return /choose a verb/.test(t); }); }, 5000)) ? true : false;
 }, test.limit.quick);
@@ -112,7 +112,7 @@ test.run('this node has a verb with a JSON field', 0.2, function () {
         const req = (tree[f][v] || {}).request;
         if (!req || typeof req !== 'object') return false;
         const k = Object.keys(req).filter(function (x) { return req[x] !== null && typeof req[x] === 'object' || req[x] === null; })[0];
-        if (k) jsonCase = { family: f, verb: v, key: k };
+        if (k) jsonCase = { branch: f, verb: v, key: k };
         return !!k;
       });
     });
@@ -120,7 +120,7 @@ test.run('this node has a verb with a JSON field', 0.2, function () {
 }, test.limit.quick);
 test.run('the reply says the JSON field is not JSON, and nothing is called', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
-  await pick(jsonCase.family, jsonCase.verb);
+  await pick(jsonCase.branch, jsonCase.verb);
   await until(function () { return chrome.evaluate('!!document.getElementById("is-f-' + jsonCase.key + '") || Array.prototype.some.call(document.querySelectorAll("#box textarea"), function (t) { return t.getClientRects().length; })'); }, 5000);
   await chrome.evaluate('(function () { var t = Array.prototype.filter.call(document.querySelectorAll("#box textarea"), function (x) { return x.getClientRects().length; })[0]; if (t) { t.value = "{not json"; t.dispatchEvent(new Event("input", { bubbles: true })); } var b = Array.prototype.filter.call(document.querySelectorAll("#box button"), function (x) { return String(x.textContent).trim() === "call"; })[0]; if (b) b.click(); return !!t && !!b; }())');
   return (await until(function () { return reply().then(function (r) { return String(r).indexOf(jsonCase.key + ' is not JSON') !== -1; }); }, 5000)) ? true : false;

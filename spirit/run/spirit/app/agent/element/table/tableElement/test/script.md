@@ -19,8 +19,8 @@ the table)"*.
   - `fieldLine(label, input)`: the label at its own width, 1em, then the input to the pane's right edge (*"with only the
     1em between the inputs label and the input itself"*).
   - `search(host, o, more)`: the one table search, for lists and pickers alike.
-  - `branchOf(table)` is the home node's `<node>/agent/<table>`, as the agent family's data.js names it
-    (`spirit.required.spirit.data.agent.data.branch`, goal/G41.28). With no agent family's cache on the page (its server not running on the
+  - `branchOf(table)` is the home node's `<node>/agent/<table>`, as the agent branch's data.js names it
+    (`spirit.required.spirit.data.agent.data.branch`, goal/G41.28). With no agent branch's cache on the page (its server not running on the
     node) it refuses and says why: no list is drawn without its branch.
   - `whyOf(refusal)` is the server's own reason (its `extra.why`), else the refusal's words, else `refused`.
 - **A table**, `agentTable.create(container, { table, detail, row, add, matched, buttons, columns })`, handed no api: its list asks
@@ -45,7 +45,7 @@ the table)"*.
   - Unconfigured (no `table`), it says it is not configured and throws nothing; its `destroy` empties the box
     (goal/G41.19).
 
-- It requires the agent family's interface, `spirit/app/agent/script.js`, and no data script (goal/G41.16; goal/G47.1:
+- It requires the agent branch's interface, `spirit/app/agent/script.js`, and no data script (goal/G41.16; goal/G47.1:
   only an api.js requires its companion data.js): that api.js brings `spirit/app/agent/client/script.js` (goal/G41.28), which
   takes the tables' rows from the stream into `<node>/agent/<table>`.
 
@@ -60,7 +60,7 @@ Only when all fields, including icon, are filled, will the "Add" button not resp
 
 ## What its test must try to break
 
-- agentRow registered by this file; a branch answered when the agent family's cache is not on the page; an
+- agentRow registered by this file; a branch answered when the agent branch's cache is not on the page; an
   unconfigured table that throws or says nothing.
 
 - A list that waits for a click before it shows, or shows more than icon and label when its table hands no columns.

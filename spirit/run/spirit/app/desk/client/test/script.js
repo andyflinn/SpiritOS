@@ -32,12 +32,12 @@ function world() {
   PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': D });
   PAGE_LOAD.runAsPage(FILE, win);
   let n = 0;
-  // The family is the app's id (goal/G49.19); its reads at its client's path, spirit.app.desk.client, where the page's loader places
-  // it (goal/G49.34: data.js --> client/script.js; goal/G49.23: the store hands out no family by name).
+  // The branch is the app's id (goal/G49.19); its reads at its client's path, spirit.app.desk.client, where the page's loader places
+  // it (goal/G49.34: data.js --> client/script.js; goal/G49.23: the store hands out no branch by name).
   const X = (((win.spirit || {}).app || {}).desk || {}).client;
   // THE ROWS UNDER THE NODE THAT SERVED THEM (goal/G41.28; Andy, the box: "The RAM-CACHE-is organized BY SERVER-NODE-ID at
   // it's lowest level."): a row comes as appServer hands it, with its sender's key (take(job, key)); every read is
-  // the store's desk family's, which alone names the desk's branches.
+  // the store's desk branch's, which alone names the desk's branches.
   return { win: win, D: D, X: X,
     // A row as the stream hands it: a job of module spirit/app/desk whose app is the desk's publish, from SENDER.
     job: function (app, module) { D.takeJob({ id: 'j' + (++n), module: module || 'spirit.app.desk', data: {}, app: app }, SENDER); },

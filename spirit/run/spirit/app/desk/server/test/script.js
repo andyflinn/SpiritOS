@@ -5,7 +5,7 @@ require('../../../../script.js');
 // The tests of spirit/app/desk/server/script.js, and of no other module (spec: ./script.md; goal/G41.11). The desk runs as it
 // runs on a node: a process on its own pipe and a state folder of its own, seeded with a goal before it starts. A
 // pretend node stands where Andy's node is: it keeps what the desk publishes for his pages and what it sends each
-// subscribed desk in client mode, and answers a family's interface the way a node's door does.
+// subscribed desk in client mode, and answers a branch's interface the way a node's door does.
 
 const fs = require('fs');
 const path = require('path');
@@ -101,7 +101,7 @@ function plantOldRules(stateDir) {
 function interfaceOf(body) {
   if (!body || !body.api || typeof body.api.branch !== 'string' || !/^[A-Za-z]\w*(\.[A-Za-z]\w*)*$/.test(body.api.branch)) return null;
   const f = body.api.branch;
-  // A node family's, or an app's by its id, its folder's path in dots (spirit.app.desk is spirit/app/desk/script.js; goal/G49.19).
+  // A node branch's, or an app's by its id, its folder's path in dots (spirit.app.desk is spirit/app/desk/script.js; goal/G49.19).
   // A new-shape branch's is its script.js (goal/G49.34: api.js --> script.js), an old-shape one's its api.js.
   const tried = [path.join(RUN, ...SPIRIT.slashedPath(f).split('/'), 'script.js'), path.join(RUN, 'spirit', f, 'api.js'), path.join(RUN, ...SPIRIT.slashedPath(f).split('/'), 'api.js')];
   for (const file of tried) if (fs.existsSync(file)) return { branch: f, interface: fs.readFileSync(file, 'utf8') };
@@ -110,7 +110,7 @@ function interfaceOf(body) {
 function entriesOf(got) { return Array.isArray(got) ? got : got && Array.isArray(got.rows) ? got.rows : got ? [got] : []; }
 // ANDY'S NODE AS THE DESK SEES IT, on its one door (POST /spirit {verb, ...}): his pages' publishes
 // (spirit.publish, the row as app; goal/G49.23 Part 2: event.* are spirit.*) into pages; the event stream peerPost reads its answers on (spirit.subscribe); a
-// family's interface (api {family}); each post to a subscriber's desk listener (peer.post) into posts as {to, json},
+// branch's interface (api {branch}); each post to a subscriber's desk listener (peer.post) into posts as {to, json},
 // every row of it into sent as {to, row}.
 // A job (spirit.job.create {command, args}) is started for real, as a node starts it, and kept in jobs with its exit.
 function pretendNode() {

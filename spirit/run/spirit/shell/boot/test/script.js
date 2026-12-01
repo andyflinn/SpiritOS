@@ -83,8 +83,8 @@ test.run('it reads no component but its own: spirit\'s libraries, the sheets and
       p === 'spirit/element/search/file/row/script.js' ||
       // THE ONE SHELL (goal/G49.4, box v15: "spirit/element/script.js becomes the hard-coded only shell there is in SpiritOS").
       p === 'spirit/element/script.js' ||
-      // A FAMILY'S INTERFACE, which brings its data with it (goal/G47.1; Andy's rule: "every api.js requires it's companion
-      // data.js, and is the only script to require that data.js"): boot reads the jobs it streams from the job family's.
+      // A BRANCH'S INTERFACE, which brings its data with it (goal/G47.1; Andy's rule: "every api.js requires it's companion
+      // data.js, and is the only script to require that data.js"): boot reads the jobs it streams from the job branch's.
       /^spirit\/[\w-]+\/api\.js$/.test(p) ||
       // A BRANCH OF THE NEW SHAPE, its interface its script.js (goal/G49.19, box v13, the job branch; goal/G49.22, box v16, the
       // contact branch): boot reads the jobs and the relays from them.

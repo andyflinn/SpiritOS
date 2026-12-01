@@ -29,7 +29,7 @@ test.run('isValid answers true, the boolean, for the empty string, the default o
   if (!T) return false;
   try { return T.isValid('') === true; } catch (e) { return false; }
 }, test.limit.quick);
-test.run('isValid answers true for one glyph as glyph takes it: a bed, a letter, a joined runner and a joined family', 0.4, function () {
+test.run('isValid answers true for one glyph as glyph takes it: a bed, a letter, a joined runner and a joined branch', 0.4, function () {
   if (!T) return false;
   try { return ['🛌', 'a', '🏃‍♂️', '👨‍👩‍👧‍👦'].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }
 }, test.limit.quick);

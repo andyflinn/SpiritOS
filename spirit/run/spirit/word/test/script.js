@@ -7,16 +7,16 @@
 // contradict", and "the red generated from this will point us toward the next steps in restructuring the namespace. live
 // with it." So this suite is red on purpose while a reserved word has no home.
 
+const LOADER = require('../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '../../..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends.
-const tempFolder = require('../../tempFolder/script.js').tempFolder;
+const tempFolder = LOADER.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/word/test/script/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/word/test/script'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
@@ -325,7 +325,7 @@ test.run('no word stands twice along a path', 0.2, function () {
 // the tree: "node-side a word 'abc' reservers any 'abc.js' or 'abc/' or 'abc.anything'": nothing below may take a word reserved above it
 // Q11, Andy: "the word is defined ONCE, at the "largest" scope", and "spirit/app/client/script.js is "plugin" of spirit/client/script.js": a file
 // below that borrows from the word is no second definition. Only data has a way to show it: the file calls the one helper.
-const BORROWS = { data: /\.makeFamily\(/ };
+const BORROWS = { data: /\.makeStore\(/ };
 function borrows(e) { const re = BORROWS[stem(e.name)]; return !!re && !e.dir && re.test(fs.readFileSync(path.join(SPIRIT, e.rel), 'utf8')); }
 test.run('no folder or file below takes a word reserved above it', 0.2, function () {
   const taken = [];

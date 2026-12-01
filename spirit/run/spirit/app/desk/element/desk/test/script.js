@@ -18,7 +18,7 @@ const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
-// The desk is known by its id, its folder's path in dots (goal/G49.19): its key, its family, and its calls, spirit.app.desk.<verb>.
+// The desk is known by its id, its folder's path in dots (goal/G49.19): its key, its branch, and its calls, spirit.app.desk.<verb>.
 const ID = 'spirit.app.desk';
 
 
@@ -218,8 +218,8 @@ function deskWorld(goal, items) {
     console: { log: function () {}, error: function () {}, warn: function () {} }, localStorage: { getItem: function () { return null; }, setItem: function () {} },
     location: { hash: '' }, addEventListener: function () {} };
   win.window = win;
-  // The page's caches are the desk and backup families' data.js, over the one store (goal/G41.28): each comes with
-  // its family's api.js, as the real api.js requires its companion data.js (goal/G47.1), and runs as it is, so the List is
+  // The page's caches are the desk and backup branches' data.js, over the one store (goal/G41.28): each comes with
+  // its branch's api.js, as the real api.js requires its companion data.js (goal/G47.1), and runs as it is, so the List is
   // a search of what the cache holds; anything else is answered and not run.
   const REAL = { 'spirit/client/script.js': 'spirit/client/script.js', 'spirit/app/desk/script.js': 'spirit/app/desk/client/script.js', 'spirit/app/backup/api.js': 'spirit/app/backup/data.js' };
   const ran = {};
@@ -252,7 +252,7 @@ function deskWorld(goal, items) {
     },
     // THE PAGE GETS WHAT IT NEEDS ITSELF (goal/G43.27, requirement 23): no api is handed to it. A branch's verb is asked of the
     // branch its api.js path binds (requireScript above: every desk.<verb> reaches the recorder), its answer through outcome, and
-    // the desk's publishes through its family's data.js, the real spirit/app/desk/client/script.js, which comes with its api.js.
+    // the desk's publishes through its branch's data.js, the real spirit/app/desk/client/script.js, which comes with its api.js.
     readyPromise: Promise.resolve({}),
     callOutcome: function (p) { return p; } };
   // A page's spirit (spirit/testicle/headLessChrome/script.js pageSpirit), so each element is placed at its path as it runs.
@@ -280,7 +280,7 @@ function deskWorld(goal, items) {
     // THE GOAL PUSHED, AS THE STREAM PUSHES IT (goal/G41.28): the current goal is the cache's, named by its own current row
     // (goal/G49.8: "the \"current\" selection is just another streamed item"); the page reads it from there, never from a
     // search answer.
-    // Its reads are what the desk's data.js put out, as it ran (goal/G49.23: the store hands out no family by name).
+    // Its reads are what the desk's data.js put out, as it ran (goal/G49.23: the store hands out no branch by name).
     const K = ran['spirit/app/desk/client/script.js'] !== true ? ran['spirit/app/desk/client/script.js'] : null;
     if (K && typeof K.published === 'function') { [goal].concat(items).forEach(function (r) { K.published({ verb: 'goal.whole', item: r, change: 1 }); }); K.published({ change: 1, current: goal.id }); await settle(); }
     // The List's rows, drawn by the page's own element into the List's box, where its click listener hears them.

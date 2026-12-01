@@ -1,8 +1,8 @@
 'use strict';
 require('../../../script.js');
 
-// spirit/run/spirit/app/desk/test/script.js: the test of the desk server's family interface
-// The tests of the desk server's family interface, spirit/app/desk/script.js (goal/G43.27), and of no other module (spec: ./script.md; goal/G41.11). The interface
+// spirit/run/spirit/app/desk/test/script.js: the test of the desk server's branch interface
+// The tests of the desk server's branch interface, spirit/app/desk/script.js (goal/G43.27), and of no other module (spec: ./script.md; goal/G41.11). The interface
 // is required as the node reads it, and every verb is checked by spirit.js's own check (spirit.checkArgs, its rules list
 // spirit.ruleNames), the one the spirit object runs before a call leaves. The server's source is read as text only, to find
 // each verb's handler.
@@ -35,7 +35,7 @@ test.run('the desk\'s api.js loads', 0.2, function () {
   return true;
 }, test.limit.quick);
 
-// its shape: verbs, each argument with its rule, no family name of its own
+// its shape: verbs, each argument with its rule, no branch name of its own
 test.run('api.js exports a table of verbs, with at least one verb in it', 0.2, function () {
   return (!!W.api && isPlain(W.verbs) && W.names.length > 0) || false;
 }, test.limit.quick);

@@ -3,9 +3,9 @@
 // spirit/run/spirit/app/test/script.js
 // The tests of spirit/app/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule "every
 // production script has its own test" (goal/G47.1, box v72).
-// The app family on the spirit object (goal/G43.2): the node's apps, four verbs, and the page's functions that implement them
+// The app branch on the spirit object (goal/G43.2): the node's apps, four verbs, and the page's functions that implement them
 // (goal/G43.7). Required as the node reads it; every verb is checked by spirit.js's own check (spirit.checkArgs), the one the
-// spirit object runs before a call leaves. The node's mount of the family (server.js) is read as text only.
+// spirit object runs before a call leaves. The node's mount of the branch (server.js) is read as text only.
 // One test.run per test (goal/G47.2).
 
 const fs = require('fs');
@@ -34,7 +34,7 @@ test.run('the app branch\'s api.js loads', 0.2, function () {
 }, test.limit.quick);
 
 // ── its shape ──
-// "It names no family of its own: the node maps it (goal/G32.3)".
+// "It names no branch of its own: the node maps it (goal/G32.3)".
 test.run('it exports its verbs and their functions, and nothing else: it names no branch of its own', 0.2, function () {
   if (!W.api) return false;
   return Object.keys(W.api).sort().join() === 'functions,verbs' || false;
@@ -58,7 +58,7 @@ test.run('its verbs are search, active, label and icon', 0.2, function () {
   if (!W.api) return false;
   return W.names.slice().sort().join() === 'active,icon,label,search' || false;
 }, test.limit.quick);
-// "A verb added to the family is added here, in the same commit": the node mounts what this file lists, and no more.
+// "A verb added to the branch is added here, in the same commit": the node mounts what this file lists, and no more.
 test.run('each verb is one the node mounts for the app BRANCH in spirit/server/node/script.js, with the same arguments', 0.2, function () {
   if (!W.api) return false;
   const src = fs.readFileSync(path.join(RUN, 'spirit', 'server', 'node', 'script.js'), 'utf8');

@@ -57,7 +57,7 @@ test.run('the row form shows ✏️, the word Label, and a Change button', 0.2, 
   return /✏/.test(v0.text) && /Label/.test(v0.text) && v0.button === 'Change' ? true : false;
 }, test.limit.quick);
 
-// the box: "writing through the app family's labelApp"
+// the box: "writing through the app branch's labelApp"
 test.run('Change writes the new label, and the app\'s row says it', 0.2, async function () {
   if (made !== true) return false;
   try { busyAt = JSON.parse(await chrome.evaluate('(function () { var i = document.querySelector("#l input"); i.value = "Zz Renamed"; i.dispatchEvent(new Event("input", { bubbles: true })); var b = document.querySelector("#l button"); b.click(); return new Promise(function (r) { setTimeout(r, 0); }).then(function () { return JSON.stringify({ disabled: b.disabled, mark: !!b.querySelector(".shell-busy") }); }); }())')); } catch (e) { busyAt = null; }

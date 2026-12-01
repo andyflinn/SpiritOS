@@ -65,7 +65,7 @@ test.after(stopAll);
     LIVE.push({ node: node, chrome: chrome });
     if (!node.up || chrome.error) return false;
     // AN APP THE USER SWITCHES, OF THIS TEST'S OWN (goal/G43.15): Monitor was it until Andy's 7f6ebbbe made it intrinsic, so always on. A copy
-    // of its manifest as it was then, and its face, planted on the scratch node's disc in the one format left (goal/G49.38); the app family
+    // of its manifest as it was then, and its face, planted on the scratch node's disc in the one format left (goal/G49.38); the app branch
     // reads the disc.
     if (!node.root) return false;
     const zz = path.join(node.root, 'spirit', 'run', 'spirit', 'app', 'hearing');
@@ -792,7 +792,7 @@ test.after(stopAll);
     if (!label) return false;
     return (await fieldText()).indexOf(label) !== -1 || false;
   }, test.limit.slow, { why: 'it asks the chat server for remote from the page' });
-  // goal/G49.23, box v22 Part 1 (cw's 66e1d112a, b313ce7eb): the store hands out no family by name; the published remote row
+  // goal/G49.23, box v22 Part 1 (cw's 66e1d112a, b313ce7eb): the store hands out no branch by name; the published remote row
   // stands on the app's branch as its require hands it back, on its reads (its client, or its data for an old-shape api.js).
   test.run('chat\'s published remote row reaches the remote of the chat branch\'s reads, naming the same current', 0.2, async function () {
     if (W4.bar !== 'dropdown' || !W4.real || !W4.real.current) return false;

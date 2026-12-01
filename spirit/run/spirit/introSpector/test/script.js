@@ -1,8 +1,8 @@
 'use strict';
 
 // spirit/run/spirit/introSpector/test/script.js
-// A family's folder is not written through the family (spec: ./script.md). goal/G43.23, item 1, closed the
-// hole of a family's FS.saveFile overwriting a core file; goal/G43.20 took the FS set off every branch altogether (Andy:
+// A branch's folder is not written through the branch (spec: ./script.md). goal/G43.23, item 1, closed the
+// hole of a branch's FS.saveFile overwriting a core file; goal/G43.20 took the FS set off every branch altogether (Andy:
 // "those owner only FS verbs are no longer needed, because not the api ID spirit.fs or spirit.api.desk ARE the path to all
 // those files"). A real node on a scratch copy of the tracked files, asked as the owner at its own loopback door.
 
@@ -13,11 +13,11 @@ const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
-// A node family's api.js, and an app's own <name>.json, core whatever it says (goal/G43.14). The desk app is turned on.
+// A node branch's api.js, and an app's own <name>.json, core whatever it says (goal/G43.14). The desk app is turned on.
 const CORE = [
-  { family: 'contact', path: 'api.js', run: 'spirit/contact/script.js' },
-  { family: 'app', path: 'api.js', run: 'spirit/app/script.js' },
-  { family: 'desk', path: 'manifest.json', run: 'spirit/app/desk/manifest.json' },
+  { branch: 'contact', path: 'api.js', run: 'spirit/contact/script.js' },
+  { branch: 'app', path: 'api.js', run: 'spirit/app/script.js' },
+  { branch: 'desk', path: 'manifest.json', run: 'spirit/app/desk/manifest.json' },
 ];
 
 // The scratch node, made by the world's test, asked by the later ones.
@@ -50,7 +50,7 @@ test.run('no branch of the node\'s tree holds a file system verb', 0.2, async fu
   return (Object.keys(tree).length > 0 && withFs.length === 0) || false;
 }, test.limit.quick);
 
-// The box of goal/G43.23: "a family's FS.saveFile / deleteFile ... can overwrite any api.js or app code".
+// The box of goal/G43.23: "a branch's FS.saveFile / deleteFile ... can overwrite any api.js or app code".
 function before(c) { const disk = path.join(W.run, c.run); return fs.existsSync(disk) ? fs.readFileSync(disk, 'utf8') : null; }
 function there(c) { if (noNode()) return false; return before(c) !== null || false; }
 async function refused(c) {
@@ -58,8 +58,8 @@ async function refused(c) {
   const disk = path.join(W.run, c.run);
   const was = before(c);
   if (was === null) return false;
-  const saved = await post(c.family + '.FS.saveFile', { path: c.path, content: '// overwritten by introSpector.js\n' });
-  const deleted = await post(c.family + '.FS.deleteFile', { path: c.path });
+  const saved = await post(c.branch + '.FS.saveFile', { path: c.path, content: '// overwritten by introSpector.js\n' });
+  const deleted = await post(c.branch + '.FS.deleteFile', { path: c.path });
   const after = fs.existsSync(disk) ? fs.readFileSync(disk, 'utf8') : null;
   const kept = saved.status >= 400 && deleted.status >= 400 && after === was;
   if (after !== was) { try { fs.writeFileSync(disk, was); } catch (e) { /* scratch */ } }

@@ -2,7 +2,7 @@
 
 // spirit/run/spirit/element/appInstaller/test/script.js
 // The tests of spirit/element/appInstaller/script.js, and of no other module (spec: ./script.md; goal/G41.1, box v14). The
-// browser file runs in node on a window of its own: the spirit object's app family and the app family's cache
+// browser file runs in node on a window of its own: the spirit object's app branch and the app branch's cache
 // (the app branch's client, on the branch requireScript answers; goal/G43.9, G49.23) are stubs that keep what the element asked of them, and the test plays the node's
 // answers and the cache's changes.
 
@@ -80,7 +80,7 @@ test.run('it registers spirit.element.appInstaller.create', 0.2, function () {
   return (w0.E.appInstaller && typeof w0.E.appInstaller.create === 'function') ? true : false;
 }, test.limit.quick);
 test.run('it requires the app branch\'s interface, spirit/app/script.js, and no data script', 0.2, async function () {
-  // an app in spirit/app: on while its row says active, by the app family's cache (goal/G43.9)
+  // an app in spirit/app: on while its row says active, by the app branch's cache (goal/G43.9)
   PATH = 'spirit/app/zz/zz.js';
   w = world({ zz: { key: 'zz', active: false } });
   h = host();

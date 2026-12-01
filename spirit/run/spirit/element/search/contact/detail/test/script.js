@@ -4,7 +4,7 @@ require('../../../../../script.js');
 // spirit/run/spirit/element/search/contact/detail/test/script.js
 // The tests of spirit/element/search/contact/detail/script.js, and of no other module (spec: ./script.md;
 // goal/G41.9). The browser file runs in node on a window of its own, on a small DOM (markup parsed into a tree,
-// selectors, clicks that bubble); the navigation, the node behind the page's api, the relay family and the armingButton
+// selectors, clicks that bubble); the navigation, the node behind the page's api, the relay branch and the armingButton
 // element are recorders. After it, the parts once files of their own: relayPart (a relay's details, what relayPanel.js
 // drew, on the same small DOM) and relayRowStreamPart (who paints, listens: a real scratch node and relay, and a real
 // Chrome). The one test file of contact/detail.js.
@@ -36,11 +36,11 @@ const settle = async function () {
 const NEW_SHAPE = { 'spirit/contact/script.js': 'spirit.contact' };
 // goal/G49.23, box v22 Part 1: the branch carries its client, its reads, as the loader's branch does: the world's w.client, read at
 // each use, so a test plants its rows there.
-function branchAt(families, p, w) {
+function branchAt(branches, p, w) {
   const at = String(p).replace(/^\/+/, '');
   const m = NEW_SHAPE[at] ? [at, NEW_SHAPE[at]] : /^spirit\/(?:app\/)?([^/]+)\/api\.js$/.exec(at);
   if (!m) return null;
-  const b = families[m[1]];
+  const b = branches[m[1]];
   return new Proxy({}, { get: function (t, k) { return k === 'then' ? undefined : k === 'client' ? (w && w.client) || undefined : b[k]; } });
 }
 function makeDom() {
@@ -172,9 +172,9 @@ function makeDom() {
 function personWorld(person, relayRows) {
   const document = makeDom();
   const w = { required: [], calls: [], posts: [], armings: [], closed: 0, statusAsked: 0, document: document };
-  // THE NODE BEHIND THE SPIRIT OBJECT (goal/G43.24): every family.verb the panel asks is recorded; contact.get answers the
-  // person. A verb answering a refusal rejects, as a family's call does, with the node's status and body.
-  const families = new Proxy({}, { get: function (t, fam) {
+  // THE NODE BEHIND THE SPIRIT OBJECT (goal/G43.24): every branch.verb the panel asks is recorded; contact.get answers the
+  // person. A verb answering a refusal rejects, as a branch's call does, with the node's status and body.
+  const branches = new Proxy({}, { get: function (t, fam) {
     if (fam === 'then') return undefined;
     return new Proxy({}, { get: function (t2, verb) {
       return function (body) {
@@ -204,7 +204,7 @@ function personWorld(person, relayRows) {
     // answer would be taken for the part itself (fieldInput's attach, the face form's offers); an answer still on its way leaves
     // it out, as a part the page has not loaded yet, and refuses nothing the detail asks without a catch.
     requireScript: function (p) { const at = String(p).replace(/^\/+/, ''); w.required.push(at); if (at === 'spirit/element/armingButton/script.js') return Promise.resolve(ARMING); if (at === 'spirit/fuckingGarbage/factRow/script.js') return Promise.resolve({ factRow: win.spirit.shell.factRow }); /* goal/G49.23: factRow as its require's answer */
-      const b = branchAt(families, p, w); return b ? Promise.resolve(b) : new Promise(function () {}); },
+      const b = branchAt(branches, p, w); return b ? Promise.resolve(b) : new Promise(function () {}); },
     readyPromise: Promise.resolve({}),
     relay: { status: function () { w.statusAsked += 1; w.statusAt = w.calls.length; return Promise.resolve({ body: { rows: relayRows || [] } }); } },
   };
@@ -237,7 +237,7 @@ const ALLOC = { ok: true, onFile: { ramLimitMB: 256, discLimitMB: 2048 }, runnin
 function relayWorld(rows, relayStatus) {
   const document = makeDom();
   const w = { required: [], calls: [], posts: [], armings: [], closed: 0, document: document };
-  // THE NODE BEHIND THE SPIRIT OBJECT (goal/G43.24): every family.verb the panel asks is recorded (w.calls), and each
+  // THE NODE BEHIND THE SPIRIT OBJECT (goal/G43.24): every branch.verb the panel asks is recorded (w.calls), and each
   // packet it posts to a relay through peer.post is read out of its envelope (w.posts), the relay's answer put in one.
   const P = LOADER.requireScript('spirit/peer/packet/script.js');
   const relayAnswer = function (body) {
@@ -246,12 +246,12 @@ function relayWorld(rows, relayStatus) {
     if (body && body.revoke) return { ok: true, revoked: 1 };
     return { ok: true };
   };
-  const families = new Proxy({}, { get: function (t, fam) {
+  const branches = new Proxy({}, { get: function (t, fam) {
     if (fam === 'then') return undefined;
     // THE RELAYS FROM THE CONTACT BRANCH (goal/G49.11, box v9: "The contact detail asks relay.status for its relay panel, and
     // relay.join, relay.claim, relay.leave and relay.remove from its panels: contact.get, contact.join, contact.claim, contact.leave
     // and contact.forget"): contact.search lists the rows' keys, contact.get answers each row as relay.get did, with its report.
-    // Its other verbs recorded, as every family's are below; forget answers forgotten, as the node's does.
+    // Its other verbs recorded, as every branch's are below; forget answers forgotten, as the node's does.
     // goal/G49.22: the contact branch is spirit.contact, its calls spirit.contact.<verb>.
     if (fam === 'spirit.contact') return new Proxy({}, { get: function (t2, verb) {
       if (verb === 'search') return function () { return Promise.resolve({ ok: true, items: rows.map(function (r) { return { key: r.key }; }), more: false }); };
@@ -289,7 +289,7 @@ function relayWorld(rows, relayStatus) {
     // The stream, for its report on the relay event (goal/G41.32).
     eventStream: { subscribe: function (h) { (w.streams = w.streams || []).push(h); return function () {}; } },
     // The node's stream through the data set (goal/G43.5): what a translator keeps of a relay's events, as the page's.
-    // The contact family's cache (goal/G41.28): the contact api.js brings its data.js, as the real one does (goal/G47.1:
+    // The contact branch's cache (goal/G41.28): the contact api.js brings its data.js, as the real one does (goal/G47.1:
     // "every api.js requires it's companion data.js"); here that data stands in as the contact branch's client (goal/G49.23), whose
     // rows the page watches and whose hear hands it the relay events. A data.js asked for directly is only recorded.
     requireScript: function (p) {
@@ -300,7 +300,7 @@ function relayWorld(rows, relayStatus) {
       // A part with no stand-in never arrives, as in the person's world; the owner badge's removal rule is its stand-in here.
       if (at === 'spirit/element/armingButton/script.js') return Promise.resolve(ARMING); if (at === 'spirit/fuckingGarbage/factRow/script.js') return Promise.resolve({ factRow: win.spirit.shell.factRow }); /* goal/G49.23: factRow as its require's answer */
       if (at === 'spirit/contact/ownerBadge/script.js') return Promise.resolve({ removalRefusal: function () { return ''; } });
-      const b = branchAt(families, at, w);
+      const b = branchAt(branches, at, w);
       return b ? Promise.resolve(b) : new Promise(function () {});
     },
     readyPromise: Promise.resolve({}),
@@ -309,7 +309,7 @@ function relayWorld(rows, relayStatus) {
     peerPost: function (peer, app, body, how) {
       const PK = P;
       const made = PK.encode(app, body);
-      return Promise.resolve(families).then(function (f) { return f.peer.post({ to: String(peer), text: made.text }); }).then(function (said) {
+      return Promise.resolve(branches).then(function (f) { return f.peer.post({ to: String(peer), text: made.text }); }).then(function (said) {
         const text = said && typeof said.text === 'string' ? said.text : '';
         const got = text ? PK.decode(text).body : null;
         const yes = !got || got.ok === undefined || !!got.ok;
@@ -596,7 +596,7 @@ test.run('On a face, a relay\'s contact detail draws no 😏 button', 0.2, async
 
 // WHAT IT NEEDS, IT REQUIRES ITSELF (goal/G43.24; Andy: "anybody can mount any element without knowing what it actually
 // needs...."): it asks the node through the spirit object, is handed no api, and draws with its key alone.
-// An api handed in is what is forbidden (goal/G43.24); a branch's api.js required by its path is how it reaches a family.
+// An api handed in is what is forbidden (goal/G43.24); a branch's api.js required by its path is how it reaches a branch.
 test.run('its code names no api', 0.2, function () {
   return !/\bapi\b(?!\.js)/.test(CODE) || false;
 }, test.limit.quick);
@@ -622,7 +622,7 @@ test.run('a verb the node refuses says its status and words', 0.2, async functio
 }, test.limit.quick);
 
 // GOAL/G43.32 (Andy: "the contact list already knows the difference between contact types. so should the detail panel."): told
-// the row is a relay, or holding a relay's row in the contact family's cache, it draws that relay's details itself (what
+// the row is a relay, or holding a relay's row in the contact branch's cache, it draws that relay's details itself (what
 // relayPanel.js drew, in this file now: the relay part below (once ./detail-relay.js) judges them), and asks nothing of a
 // person's details.
 // it knows the contact's type: a relay's details for a relay
@@ -886,8 +886,8 @@ test.run('A relay\'s detail sends its title to the layer it is drawn in', 0.2, f
 }, test.limit.quick);
 
 // ONE DETAIL FOR EVERY KIND OF CONTACT (goal/G43.32; Andy: "the contact list already knows the difference between contact
-// types. so should the detail panel."): not told, the contact family's cache says what the row is.
-// it knows the contact's type, from the contact family's cache when not told
+// types. so should the detail panel."): not told, the contact branch's cache says what the row is.
+// it knows the contact's type, from the contact branch's cache when not told
 const held = function (wx, relay) { wx.client = Object.assign({}, wx.client, { contact: function (k) { return { key: k, relay: relay }; }, watch: function () { return function () {}; } }); };
 test.run('Holding a relay\'s row in the cache, the detail draws the relay\'s details and does not ask for a person\'s row', 0.2, async function () {
   const wr = relayWorld(OWNED, OWNED_SAID);

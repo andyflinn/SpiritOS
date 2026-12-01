@@ -35,7 +35,7 @@ const SERVABLE = SPIRIT.requireScript('spirit/fs/fileSystem/script.js');
 // failed for want of node's own names or modules.
 const LACKS_NODE = /answered 404|\b(require|process|module|exports|__dirname|__filename|Buffer|global) is not defined\b|Cannot find module|\bfs\b.*not defined/;
 const WAIT = 20000;
-// THE SERVERS ITS PAGES STAND ON, TURNED ON (goal/G41.28): the agent tables' pages draw the agent family's cache, which
+// THE SERVERS ITS PAGES STAND ON, TURNED ON (goal/G41.28): the agent tables' pages draw the agent branch's cache, which
 // is there only while the agent server runs. Its owner turns it on; so does the scratch node, so its pages are judged
 // as they are used, not refused: scratchNode turns it on by active in spirit/state/app/agent/node.json (spirit/job/engine/script.js).
 const SERVERS = { servers: ['spirit.app.agent'] };

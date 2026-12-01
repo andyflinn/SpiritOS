@@ -19,7 +19,7 @@ box leaves open is guessed. What is written is read from the disc, what runs fro
 - **Its files** (the box; Q5, Q6): `api.js` at the app's top with no `api/` folder, `data.js`, `icons.js`,
   `icons/server/server.js`, `browserIcons.js`. `icons.json` keeps node mount false and shell mount true (the box, 1).
 - **One file the node and the page load** (the box, 7): `icons.js`, run in node, does `require('./server/server.js')`.
-  Neither `icons.js` nor `browserIcons.js` mounts through `spirit.shell.activateApp`, nor writes through the fs family.
+  Neither `icons.js` nor `browserIcons.js` mounts through `spirit.shell.activateApp`, nor writes through the fs branch.
 - **No process of its own** (the box, 1): switched on and idle, nothing runs `icons.js`; after the api tree, an Add, or
   five Adds, its run has ended.
 - **The api tree asks it** (the box, 8): the tree holds the icons branch, naming every verb of `api.js`.

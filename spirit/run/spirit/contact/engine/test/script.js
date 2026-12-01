@@ -80,7 +80,7 @@ const call = async function (name, args) {
 };
 // The star, as the list reads it: contact.search with its yes-filter, whatever else the row is.
 const starred = async function (key) { const g = await call('spirit.contact.search', { q: '', mine: true }); return ((g.body && g.body.items) || []).some(function (i) { return i.key === key; }); };
-const refused = function (r) { return r.status >= 400 && r.status < 500 && !!(r.body && r.body.code) && r.body.code !== 'no-such-verb' && r.body.code !== 'no-such-family'; };
+const refused = function (r) { return r.status >= 400 && r.status < 500 && !!(r.body && r.body.code) && r.body.code !== 'no-such-verb' && r.body.code !== 'no-such-branch'; };
 function noNode() { return !(W.node && W.node.up); }
 test.run('the scratch node comes up', 0.2, async function () {
   W.node = await scratchNode();

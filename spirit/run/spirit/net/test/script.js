@@ -3,8 +3,8 @@
 // spirit/run/spirit/net/test/script.js
 // The tests of spirit/net/script.js, and of no other module (spec: ./api.md). Its own test, owed since the rule "every
 // production script has its own test" (goal/G47.1, box v72).
-// The net family: a fetch the node makes for the page (goal/G32.1).
-// The interface is run as spirit.js runs the text api {family} answers (loadInterface: the text, with module and exports
+// The net branch: a fetch the node makes for the page (goal/G32.1).
+// The interface is run as spirit.js runs the text api {branch} answers (loadInterface: the text, with module and exports
 // alone), each call checked by spirit.js's own check (spirit.checkArgs, its rules spirit.ruleNames), the one the spirit object
 // runs before a call leaves. The table the node mounts is the one
 // server's, spirit/server/script.js, its loadBranches run as the node boots (goal/G49.25).
@@ -88,7 +88,7 @@ test.run('the one server, spirit/server/script.js, mounts the net branch it find
   return mounted('spirit.net').then(function (m) { W.mounted = m; return !!W.mounted || false; }, function () { return false; });
 }, test.limit.quick);
 
-// its shape: verbs, each argument with its rule, no family name of its own (goal/G32.3: the node maps it)
+// its shape: verbs, each argument with its rule, no branch name of its own (goal/G32.3: the node maps it)
 test.run('it exports its table of verbs and nothing else: it names no branch of its own', 0.2, function () {
   if (!W.api) return false;
   return Object.keys(W.api).join() === 'verbs' || false;
@@ -110,7 +110,7 @@ test.run('every verb\'s arguments are a plain object, each rule one of spirit.js
   return bad.length === 0 || false;
 }, test.limit.quick);
 
-// "every verb the node mounts for this family, each argument with its rule": the declaration and the table are one
+// "every verb the node mounts for this branch, each argument with its rule": the declaration and the table are one
 test.run('it declares every verb the node mounts for the branch, and no other', 0.2, function () {
   if (!W.api) return false;
   if (!W.mounted) return false;

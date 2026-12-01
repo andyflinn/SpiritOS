@@ -25,7 +25,7 @@ const { freePort, until, sleep, chromePage, findChrome } = S.requireScript('spir
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 
-// The app is known by its id, its folder's path in dots (goal/G49.19): its job's module, its key, its calls and its data family.
+// The app is known by its id, its folder's path in dots (goal/G49.19): its job's module, its key, its calls and its data branch.
 const MODULE = 'spirit.app.agent';
 const ROWS = { provider: 'zzProvider', model: 'zzModel', persona: 'zzPersona', job: 'zzJob' };
 
@@ -203,14 +203,14 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
   test.run('the server adds one more provider', 0.2, async function () {
     if (STOP) return false;
 
-    // The server publishes a row on its job, under its module id; the family's client/script.js on the page takes it into the store, read at spirit.app.agent.client (goal/G49.23).
+    // The server publishes a row on its job, under its module id; the branch's client/script.js on the page takes it into the store, read at spirit.app.agent.client (goal/G49.23).
     added = await call(N.base, MODULE + '.provider', { op: 'add', icon: '🧪', label: 'zzLive', url: 'http://192.0.2.2:9/' });
     liveId = added.body && added.body.id;
     return (!!liveId) ? true : false;
   }, test.limit.quick);
   test.run('it reaches the page\'s agent branch, its reads at spirit.app.agent.client, with no reload', 0.2, async function () {
     if (STOP) return false;
-    // The branch's reads at its data.js's path (goal/G49.23: the store hands out no family by name).
+    // The branch's reads at its data.js's path (goal/G49.23: the store hands out no branch by name).
     onPage = function () { return c.evaluate('(function () { var r = spirit.app && spirit.app.agent && spirit.app.agent.client && typeof spirit.app.agent.client.row === \"function\" && spirit.app.agent.client.row("provider", ' + JSON.stringify(String(liveId)) + '); return r ? r.label : ""; }())'); };
     return (!!liveId && await until(function () { return onPage().then(function (l) { return l === 'zzLive'; }); }, 8000)) ? true : false;
   }, test.limit.quick);

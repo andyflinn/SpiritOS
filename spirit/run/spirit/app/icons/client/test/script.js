@@ -33,7 +33,7 @@ function world() {
   PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': D });
   PAGE_LOAD.runAsPage(FILE, win);
   let n = 0;
-  // The family is the app's id (goal/G49.19); its reads at its data.js's path, where the page's loader places it (goal/G49.23: the store hands out no family by name).
+  // The branch is the app's id (goal/G49.19); its reads at its data.js's path, where the page's loader places it (goal/G49.23: the store hands out no branch by name).
   // At its client's path since goal/G49.35 (data.js --> client/script.js): spirit.app.icons.client.
   const I = (((win.spirit || {}).app || {}).icons || {}).client;
   return { D: D, I: I,

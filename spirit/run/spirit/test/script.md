@@ -11,7 +11,7 @@ first and does everything through it. A module whose first require is not spirit
 ## Its role
 
 The one door. It is the only place that tells a page from node, it reaches the node by one post and one get, it puts
-the node's families on itself, and it loads every other component. Everything is a client of the core and gets in
+the node's branches on itself, and it loads every other component. Everything is a client of the core and gets in
 through this file, the node server and the relay server too, for the version, the MIME table, the debug switch and the
 default port.
 
@@ -21,8 +21,8 @@ There is one spirit object per JavaScript VM. On a page it is `window.spirit`; i
 spirit.js, and every module that requires it gets that same object. Before anything else, spirit.js sets the global;
 a global spirit already there is the one it fills. Nothing makes a second object: there is no factory.
 
-Every loaded or required module inserts its own api functions into that one instance: a node family's `api.js`, run
-by spirit.js, becomes `spirit.<family>`.
+Every loaded or required module inserts its own api functions into that one instance: a node branch's `api.js`, run
+by spirit.js, becomes `spirit.<branch>`.
 
 ## Where it runs
 
@@ -52,25 +52,25 @@ by the address it is handed. The red counts five fetches, two of them at `/spiri
 
 | | |
 |---|---|
-| `post(verb, args, how)` | sends `{ call: verb, args }` to the node's `/spirit` (goal/G41.15), or on a face through `window.spirit.transport`; answers `{status, text, body}`. With `how.stream` it answers the response itself, read as it comes (the events family's subscribe); `how.headers` are sent along |
+| `post(verb, args, how)` | sends `{ call: verb, args }` to the node's `/spirit` (goal/G41.15), or on a face through `window.spirit.transport`; answers `{status, text, body}`. With `how.stream` it answers the response itself, read as it comes (the events branch's subscribe); `how.headers` are sent along |
 | `get(path)` | fetches a file of the node's run root by its path; answers `{status, type, bytes}` |
 
 Every member function checks its arguments and then calls one of the two.
 
-## The node's families: `spirit.<family>.<verb>(args)`
+## The node's branches: `spirit.<branch>.<verb>(args)`
 
-- **args**: one plain object, its keys the arguments the family's `api.js` declares for that verb, each by its rule
+- **args**: one plain object, its keys the arguments the branch's `api.js` declares for that verb, each by its rule
   (below). Left out, it is `{}`.
 - **Answers** a promise of the node's reply body.
 - **Before it leaves**, every argument is checked: one the verb does not name refuses `no-such-argument`; a missing
   one, or one breaking its rule, `bad-request`. The node checks everything again.
 - **A refusal from the node** rejects with its code, its own words (its error, else the first line of a plain-text
   answer) and its status.
-- A dotted verb is also there in camel case (`line.write` as `lineWrite`). Each family has the names its own
+- A dotted verb is also there in camel case (`line.write` as `lineWrite`). Each branch has the names its own
   `api.js` adds, and no FS set (goal/G43.20; Andy: *"those owner only FS verbs are no longer needed, because not the
-  api ID spirit.fs or spirit.api.desk ARE the path to all those files"*): a family's files are `spirit.fs`'s, by path.
+  api ID spirit.fs or spirit.api.desk ARE the path to all those files"*): a branch's files are `spirit.fs`'s, by path.
 
-A caller that holds a verb's name in a variable writes `spirit[family][verb](args)`. There is no `spirit.call`.
+A caller that holds a verb's name in a variable writes `spirit[branch][verb](args)`. There is no `spirit.call`.
 
 ## The one loader: `spirit.requireScript(path, key, how)`
 
@@ -78,14 +78,14 @@ The one function that loads every other component: on a page it answers once the
 node at once (below).
 
 - **path**: a run-root path, '/'-separated; a leading '/' is dropped.
-- **key**: left out or null for this VM's own node; a peer's public key for that peer's family (an interface path only).
+- **key**: left out or null for this VM's own node; a peer's public key for that peer's branch (an interface path only).
 - **how**: with a key, in node, handed to `spirit.peerPost` as its `how` (below).
 
 | path | in node | on a page |
 |---|---|---|
 | a component | required from the run root, its `module.exports` | got by `get` and run as a plain script, with no module box, so a file written for both node and a page takes its page branch and puts itself on the page (every shell element does; CodeMirror and its mode files too, goal/G41.7); a stylesheet is put on the page as a style; answers an empty object; `not-found` when it is not there |
-| an interface: `spirit/app/<name>/api.js` or `spirit/<name>/api.js` (`spirit.branchPath(name)`) | binds `spirit.<name>` from its node and answers it, asked once by any number of callers at once; `no-interface` for a family the node lacks, `no-node` with no port | the same |
-| an interface with `key` | the peer's family, through `spirit.peerPost` with `how`; held under the key, not on the instance | the peer's family, through the home node's `spirit.peer.post` |
+| an interface: `spirit/app/<name>/api.js` or `spirit/<name>/api.js` (`spirit.branchPath(name)`) | binds `spirit.<name>` from its node and answers it, asked once by any number of callers at once; `no-interface` for a branch the node lacks, `no-node` with no port | the same |
+| an interface with `key` | the peer's branch, through `spirit.peerPost` with `how`; held under the key, not on the instance | the peer's branch, through the home node's `spirit.peer.post` |
 
 **`spirit.required.<path>`** (goal/G43.32; Andy: *"spirit.requireScript() both on the node, AND on the browser should simply
 install every script required, at the following point: spirit.required.<path.of.fucking.script>. - no name collisions -
@@ -111,10 +111,10 @@ bound by asking a node, so it stays a promise.
 Asks another node and waits for its answer.
 
 - **peer**: the other node's public key, the ID it is reached by.
-- **app**: what on that node takes the post. `'api'` is its spirit door, its families and their verbs; another word
+- **app**: what on that node takes the post. `'api'` is its spirit door, its branches and their verbs; another word
   names one app on it.
-- **body**: what is asked, a plain object. For `'api'`: `{ <family>: { <verb>: args } }`, or `{ api: { family } }`
-  for a family's interface.
+- **body**: what is asked, a plain object. For `'api'`: `{ <branch>: { <verb>: args } }`, or `{ api: { branch } }`
+  for a branch's interface.
 - **how**, all optional: `waitMs`, how long to wait for the answer (30 s by default); `patienceMs`, how long the node
   keeps retrying a busy relay; `kind: 'background'`, a post that may wait behind others. It always posts through this
   VM's own node.
@@ -127,7 +127,7 @@ Asks another node and waits for its answer.
 
 ### `check(name, spec, args)`
 
-- **name**: the verb's full name, `'<family>.<verb>'`, used in the refusal's words.
+- **name**: the verb's full name, `'<branch>.<verb>'`, used in the refusal's words.
 - **spec**: the verb's declaration, `{ <argument>: '<rule>' }`; `'<rule>?'` makes the argument optional.
 - **args**: the arguments, a plain object.
 - **Answers** null when they pass, else the refusal (an Error with `code` and `argument`): `no-such-argument`, or
@@ -159,7 +159,7 @@ The names of the rules a declaration may use:
 
 ### `tree()`
 
-No arguments. Answers the node's api as it stands: `{ <family>: { <verb>: ... } }`, every family and verb this
+No arguments. Answers the node's api as it stands: `{ <branch>: { <verb>: ... } }`, every branch and verb this
 caller may call.
 
 ### `error(text)`, `formatBytes(bytes, decimals)`, `escapeHtml(text)`
@@ -187,8 +187,8 @@ The node's and the relay's too, in node and on a page alike:
 
 ### `events`: `subscribe(handlers)`, `publish(obj)`
 
-The node's events family, its one dispatcher (Andy, 2026-10-25: "two verbs on events - publish - subscribe", and
-"ONE path for everybody to publish events"). spirit.js holds both members itself; binding the family adds nothing
+The node's events branch, its one dispatcher (Andy, 2026-10-25: "two verbs on events - publish - subscribe", and
+"ONE path for everybody to publish events"). spirit.js holds both members itself; binding the branch adds nothing
 over them.
 
 - **`subscribe(handlers)`**: the VM's one stream of the node's events, shared by every subscriber. handlers, all
@@ -211,9 +211,9 @@ again at once. A unit that throws does not end the reading. **Answers** `{ stop(
 ### On a page only: `start()`, `ready`
 
 `start()` asks no api (goal/G43.27, Q1; Andy: *"shouldn't it work without making a call, since the elements will trigger
-the necessary calls?"*, *"Q1: clear"*). The only family it calls is node, for `node.card`, and that family's api is asked
-then. `ready` is that promise. It answers the instance, seen so that any family named on it stands there and binds the
-first time it is called. A call to a family with no interface is refused `no-interface`. `window.spirit` itself stays
+the necessary calls?"*, *"Q1: clear"*). The only branch it calls is node, for `node.card`, and that branch's api is asked
+then. `ready` is that promise. It answers the instance, seen so that any branch named on it stands there and binds the
+first time it is called. A call to a branch with no interface is refused `no-interface`. `window.spirit` itself stays
 the plain instance. The face shell calls `start()` once its link is up, the home page at load.
 
 **An app switched on after the page loaded works with no reload** (section 9): desk, off at load, is switched on from
@@ -221,8 +221,8 @@ the page. The Desk element, opened on that same page, asks `desk.items.search` i
 
 **No api up front** (goal/G43.27; Andy: *"MAKE SURE spirit.js doesn't load every fucking api upfront!!!!!!!!!!!!!!"*).
 The red loads the home page in a real browser (headless Chrome) on a scratch node and counts every call to the node's
-door (section 9): the page never asks for the whole api (`api` with no family); a family's api is asked only when the
-page calls one of its verbs, and never twice; a family the page has not touched, required later, costs one `api` call
+door (section 9): the page never asks for the whole api (`api` with no branch); a branch's api is asked only when the
+page calls one of its verbs, and never twice; a branch the page has not touched, required later, costs one `api` call
 then and none on the next. A check that finds nothing to judge is red.
 
 **No file it does not need yet** (goal/G43.27; Andy: *"all, spirit.js still seems to be loading all sorts of shit that it
@@ -254,7 +254,7 @@ spirit.js hands out no `spirit.core`: what a server needs is spirit.js's own.
 | `spirit.jobs.end(result)` | a result, or an Error | closes the job |
 | `spirit.jobs.report(patch)`, `log(text)`, `complete(data)`, `fail(error)` | | the job's own state and its three common forms; `no-job` outside a job |
 
-  start, progress and end resolve once the node has them, so awaited calls arrive in order. When the jobs family is
+  start, progress and end resolve once the node has them, so awaited calls arrive in order. When the jobs branch is
   bound (`spirit.requireScript('spirit/jobs/api.js')`), its verbs are added to the same `spirit.jobs`.
 - **How a face gets it** (goal/G41.19; Andy: "LOAD IT WITH A FUCKING SCRIPT TAG!"): `face.html` loads it by one tag,
   `<script src="/spirit.js"></script>`, and no other script. The node and the relay serve `face.html` byte for byte as
@@ -268,7 +268,7 @@ spirit.js hands out no `spirit.core`: what a server needs is spirit.js's own.
 - A second spirit: requiring it again, or after something else set a global spirit; a factory or a `call` on it.
 - Anything but `isNode()` and `isBrowser()` asking where it runs; more than one post and one get.
 - Every rule, with a good value and a bad one; an unknown argument, a missing one, arguments not an object.
-- A family asked by two callers at once being asked twice; a family the node lacks.
+- A branch asked by two callers at once being asked twice; a branch the node lacks.
 - No port in `environment.json`: no default guessed.
 - A component that is not there, in node and on a page; the same component answering differently in the two.
 - A module that requires something before spirit.js.
@@ -310,7 +310,7 @@ Andy's box: *"The relay serves a logged-out face one plain page, the one-field f
 ## No old format, no old branch shape (goal/G49.38)
 
 Andy: *"eliminate ALL support and documentation for legacy app support"*, *"I'm talking about removing ALL legacy app AND branch
-support"*. The family finder over `api.js` (goal/G43.27) and its duplicate went with it.
+support"*. The branch finder over `api.js` (goal/G43.27) and its duplicate went with it.
 
 - A folder of the old app format, `<name>.json` beside `<name>.js`, `api.js`, `data.js` and `element.js`, is no app to `spirit.isAppPath`;
   a `<name>.json` beside an invalid `manifest.json` makes no app either: the manifest and the folders alone decide.
@@ -318,11 +318,11 @@ support"*. The family finder over `api.js` (goal/G43.27) and its duplicate went 
   is no branch: the node hands no interface for it.
 - `spirit/app/contact/` is an app folder with no api.js.
 
-### goal/G43.20: a family's path in a process
+### goal/G43.20: a branch's path in a process
 
-The box: *"a family is found as spirit/<name>/api.js or spirit/app/<name>/api.js, a job is named by its route, and nothing
-falls back to process/js/<name>"*. In a process, `spirit.branchPath` gives a system family's own `spirit/<name>/api.js`
-(fs), an app's `spirit/app/<name>/api.js` (desk, agent), and no path it gives names `process/js`, a name of no family's
+The box: *"a branch is found as spirit/<name>/api.js or spirit/app/<name>/api.js, a job is named by its route, and nothing
+falls back to process/js/<name>"*. In a process, `spirit.branchPath` gives a system branch's own `spirit/<name>/api.js`
+(fs), an app's `spirit/app/<name>/api.js` (desk, agent), and no path it gives names `process/js`, a name of no branch's
 included.
 
 - A stream with no event for 5 s is reset (box v148): the page reaches the node through a go-between of the test that stops reading what the node sends (the socket open, nothing arriving, on Windows as on Linux), and the page opens a new event.subscribe by itself within 6.5 s; it cancels the silent one first (the old request ended before the new one was sent); and it says the stream is down (onConnection false).

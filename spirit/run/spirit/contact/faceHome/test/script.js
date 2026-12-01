@@ -219,8 +219,8 @@ test.run('a quiet face stream carries a beat each second: no gap of more than 1.
 }, test.limit.slow, { why: 'it listens to the face stream for 4 seconds' });
 
 // Every verb the trunk's branches declare, from their own script.js: each folder of spirit/ that spirit.isBranchPath takes, by its
-// script.js and client/script.js (goal/G49.38: the old api.js families are gone), called spirit.<folder>.<verb>.
-const allFamilies = function () {
+// script.js and client/script.js (goal/G49.38: the old api.js branches are gone), called spirit.<folder>.<verb>.
+const allBranches = function () {
   const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
   return fs.readdirSync(path.join(RUN, 'spirit'), { withFileTypes: true }).filter(function (e) { return e.isDirectory() && e.name !== 'test' && SPIRIT.isBranchPath('spirit/' + e.name, has) === true; })
     .map(function (e) { return ['spirit.' + e.name, 'spirit/' + e.name + '/script.js']; });
@@ -415,8 +415,8 @@ test.run('every verb of every branch reaches the door, unsealed and sealed', 0.2
   let shut = 0;
   // goal/G49.22: the contact branch's verbs are spirit/contact/script.js's, called spirit.contact.<verb>; it is no branch by its folders
   // (it holds no client/script.js), so it is named here.
-  const families = allFamilies().filter(function (x) { return x[0] !== 'spirit.contact'; }).concat([['spirit.contact', 'spirit/contact/script.js']]);
-  for (const [fam, file] of families) {
+  const branches = allBranches().filter(function (x) { return x[0] !== 'spirit.contact'; }).concat([['spirit.contact', 'spirit/contact/script.js']]);
+  for (const [fam, file] of branches) {
     for (const v of verbsOf(file)) {
       if (fam + '.' + v === 'spirit.contact.faceable') continue;
       const c = { call: fam + '.' + v, args: {} };

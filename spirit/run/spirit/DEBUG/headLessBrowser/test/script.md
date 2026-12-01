@@ -12,7 +12,7 @@ read as text, and its one inline script is run on a window of its own with a pla
 - An element: the one at `spirit.required.<its path>`, created with the box alone, no options (box v23); `window.spiritMount`
   says `mounted`, holds the box, and its `destroy` is the element's.
 - An app (`spirit.shell.activateApp`): mounted into the box with an api, rendered, said mounted; the api's `verb` asks the
-  spirit object's family and refuses a verb that is not there with `no-such-verb`.
+  spirit object's branch and refuses a verb that is not there with `no-such-verb`.
 - A file that places nothing: `failed`, the error naming where it looked.
 
 ## What its test must try to break

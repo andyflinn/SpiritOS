@@ -96,7 +96,7 @@ test.run('publishData posts nothing to the desk', 0.2, function () {
 // ./publishData.md, section "run"; the box's red is ./publishData.js; goal/G41.11). The
 // script runs as Andy's Run starts it, its own process, in a scratch clone of the test's own with a bare origin beside it
 // and a traffic log (spirit/state/node.db) the test writes. A preload of the test's own stands in for the spirit object:
-// its testicle family answers busy and logs every ask. No harness step runs (it went
+// its testicle branch answers busy and logs every ask. No harness step runs (it went
 // with the old harness). No node, no port, no real remote.
 const { DatabaseSync } = require('node:sqlite');
 // Its scratch folder is outside the tree (Andy: "an empty folder keeps showing up in my run:// folder"): under run/test
@@ -116,7 +116,7 @@ function git(cwd, args) { const r = spawnSync('git', args, { cwd: cwd, encoding:
 
 // THE STUB, LAID ON THE SPIRIT OBJECT ONCE spirit/script.js HAS MADE IT (spirit.js fills the one spirit object it finds and sets its
 // requireScript, callOutcome and the rest on it, goal/G49.12; a stub set before it is overwritten): when publishData's cgi script has
-// required spirit/script.js, its testicle family answers busy and logs each ask, its job's progress is logged in order, and every
+// required spirit/script.js, its testicle branch answers busy and logs each ask, its job's progress is logged in order, and every
 // other script is the real one.
 const STUB = [
   "'use strict';",
@@ -124,7 +124,7 @@ const STUB = [
   "const path = require('path');",
   "const Module = require('module');",
   "const log = function (x) { fs.appendFileSync(process.env.PD_LOG, JSON.stringify(x) + '\\n'); };",
-  "const family = { busy: function (a) {",
+  "const branch = { busy: function (a) {",
   "  log({ verb: 'busy', args: a });",
   "  return Promise.resolve({ busy: false });",
   "} };",
@@ -139,7 +139,7 @@ const STUB = [
   "    const s = globalThis.spirit;",
   "    const real = s.requireScript;",
   "    s.requireScript = function (p) {",
-  "      if (/\\/api\\.js$/.test(p)) { log({ require: p }); return Promise.resolve(family); }",
+  "      if (/\\/api\\.js$/.test(p)) { log({ require: p }); return Promise.resolve(branch); }",
   // Its job, as spirit/job/processJob/script.js: each progress it publishes is logged, in order.
   "      if (p === 'spirit/job/processJob/script.js') return { progress: function (done, total, text) { log({ progress: { done: done, total: total, text: String(text) } }); return Promise.resolve(true); } };",
   "      return real.apply(this, arguments);",
@@ -207,8 +207,8 @@ test.after(function () { try { fs.rmSync(TMP, { recursive: true, force: true });
 
 // run: one measurement run per platform
 test.run('a scratch clone is made with a bare origin beside it and a traffic log', 0.2, function () {
-  // The testicle family as the one family path function names it (goal/G41.12).
-  WR.FAMILY = 'spirit/app/testicle/script.js';
+  // The testicle branch as the one branch path function names it (goal/G41.12).
+  WR.BRANCH = 'spirit/app/testicle/script.js';
   setup();
   WR.COMMIT = git(__dirname, ['rev-parse', '--short', 'HEAD']).out;
   WR.ready = fs.existsSync(PRELOAD) && fs.existsSync(path.join(CLONE, 'README.md')) && !!WR.COMMIT;
@@ -255,7 +255,7 @@ test.run('publishData asks testicle busy 3 times, read-only, and asks nothing el
 }, test.limit.quick);
 test.run('every ask goes through the testicle branch, on the spirit object', 0.2, function () {
   if (!WR.ready) return false;
-  return (r.required.every(function (a) { return a.require === WR.FAMILY; })) ? true : false;
+  return (r.required.every(function (a) { return a.require === WR.BRANCH; })) ? true : false;
 }, test.limit.quick);
 test.run('packets.json names the platform, no agent, the commit, the asks and when', 0.2, function () {
   if (!WR.ready) return false;

@@ -24,7 +24,7 @@ require('../../../script.js');
 //
 // HOW IT IS TRIED: a scratch run tree under the system's temporary folder holds a copy of this tree's spirit/ (its state
 // and test folders left out) and of spirit/testicle/testReport/script.js, with planted suites that use it. Its environment.json names
-// the port of a fake node this test stands up, which answers api {family: testicle} with testicle's real api.js and keeps
+// the port of a fake node this test stands up, which answers api {branch: testicle} with testicle's real api.js and keeps
 // every testicle.testicle (op set) it is sent. Neither Andy's node nor an agent's is touched.
 
 const fs = require('fs');

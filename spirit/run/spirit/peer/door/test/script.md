@@ -11,7 +11,7 @@ Andy: *"those owner only FS verbs are no longer needed, because not the api ID s
 to all those files, that's why they are now completely redundant."*
 
 - `apiDoor.js` names no `FS.` verb.
-- A member granted a family reaches its verbs, and is served its tree.
+- A member granted a branch reaches its verbs, and is served its tree.
 
 ### No verb is hard-coded the owner's (goal/G49.25)
 

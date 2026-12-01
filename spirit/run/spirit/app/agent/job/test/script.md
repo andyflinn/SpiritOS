@@ -24,9 +24,9 @@ for the model, for the agent-app), and a codeMirror-field for the job-descriptio
   - Its fields are the label, the loop flag as a checkbox, the job in a CodeMirror editor, then the bundle, the provider
     and the persona (goal/G41.21, below).
 
-- **elementRow.js requires the agent family's api.js, whose data.js takes the job table's rows from the stream** (goal/G41.16;
+- **elementRow.js requires the agent branch's api.js, whose data.js takes the job table's rows from the stream** (goal/G41.16;
   Andy: *"get rid of thos FUCKING data.js scripts"*; goal/G41.28): its page files require no data script; they require
-  the agent family's interface, `spirit.requireScript('spirit/app/agent/script.js')`, which brings its data.js (goal/G47.1:
+  the agent branch's interface, `spirit.requireScript('spirit/app/agent/script.js')`, which brings its data.js (goal/G47.1:
   *"every api.js requires it's companion data.js"*), and `spirit.required.spirit.data.agent.data.branch('job')` is the home node's `<node>/agent/job`; a row
   of the agent stream (`{ agent: { table: 'job', row } }`, module `spirit.app.agent`) lands at `<node>/agent/job/<id>`,
   read through `spirit.required.spirit.data.agent.data.row`, and the branch's watcher hears it; a changed row is merged; one

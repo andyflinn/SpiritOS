@@ -1,8 +1,8 @@
 'use strict';
 
 // spirit/run/spirit/app/manager/test/script.js
-// The tests of spirit/app/manager/script.js and its family, and of no other module (spec: ./script.md; goal/G43.2). Andy, box: "we build a
-// skeleton core-api-family, not a separate server, precisely the OLD way, the new family is called \"app\"". Raw calls over
+// The tests of spirit/app/manager/script.js and its branch, and of no other module (spec: ./script.md; goal/G43.2). Andy, box: "we build a
+// skeleton core-api-branch, not a separate server, precisely the OLD way, the new branch is called \"app\"". Raw calls over
 // http to a scratch node's door; neither Andy's node nor an agent's is touched.
 
 const SPIRIT = require('../../../script.js');
@@ -25,7 +25,7 @@ async function ask(base, call, args) {
 function rows(r) { return r && r.status === 200 && r.body && Array.isArray(r.body.items) ? r.body.items : null; }
 function holds(items, words) { return !!items && items.some(function (i) { return JSON.stringify(i).indexOf(words) !== -1; }); }
 
-// What the tests share: the scratch node, the family's api and what the steps before a test found.
+// What the tests share: the scratch node, the branch's api and what the steps before a test found.
 const W = {};
 const FILE = path.join(RUN, 'spirit', 'app', 'manager', 'script.js');
 const FOLDER = path.join(RUN, 'spirit', 'app');
@@ -96,8 +96,8 @@ test.after(function () {
   try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
 });
 
-// IT GIVES THE NODE ITS API (Andy, box: "sit nicely beside all other families").
-const inTree = function (name) { const b = (W.tree && W.tree.body) || {}; return !!(b[name] || (b.api && b.api[name]) || (b.families && b.families[name])); };
+// IT GIVES THE NODE ITS API (Andy, box: "sit nicely beside all other branches").
+const inTree = function (name) { const b = (W.tree && W.tree.body) || {}; return !!(b[name] || (b.api && b.api[name]) || (b.branches && b.branches[name])); };
 test.run("the node's api names jobs, so this question can answer", 0.2, async function () {
   if (noNode()) return false;
   W.tree = await ask(W.node.base, 'api', {});
@@ -179,7 +179,7 @@ function plantApp(name, label) {
   fs.writeFileSync(path.join(dir, 'element', 'script.js'), "'use strict';\nmodule.exports = { create: function () { return {}; } };\n");
   return dir;
 }
-// goal/G43.6; Andy, box: "spirit.app also holds the family's verb, search, so no app may take the name of a verb."
+// goal/G43.6; Andy, box: "spirit.app also holds the branch's verb, search, so no app may take the name of a verb."
 test.run("a folder named after the branch's verb is no app", 0.2, async function () {
   if (noNode()) return false;
   const verbNamed = plantApp('search', 'Verb Named Label');
@@ -605,7 +605,7 @@ test.run("no production file of the tree names a shell-only app's old element.js
 
 // ── THE ONE-SHOTS AS CGI APPS WITH A VERB run (goal/G49.32; Andy: "is it possible to migrate all remaining one-shot jobs to cgi
 // apps with a run verb, and have the app-ui provide a run button for cgi apps with a run verb??", "cw, add this to this box.") ──
-// The box: each "a flat manifest.json, script.js declaring the one verb run, client/script.js (a family with no reads),
+// The box: each "a flat manifest.json, script.js declaring the one verb run, client/script.js (a branch with no reads),
 // cgi/script.js serving run ..., a run.json and an AGENTS.md, since a cgi app is a branch"; run takes nothing; "the push itself
 // ... moves out of both apps into a trunk module, spirit/git/push/script.js ..., so no app requires another"; the tests move with
 // their scripts.
@@ -648,10 +648,10 @@ test.run('each one-shot has its run.json, describing run, taking nothing, and it
     return !!j && typeof j.description === 'string' && !!j.description && JSON.stringify(j.request || {}) === '{}' && a.trim().length > 0;
   }) || false;
 }, test.limit.quick);
-test.run("each one-shot's client/script.js keeps nothing: a family with no reads", 0.4, function () {
+test.run("each one-shot's client/script.js keeps nothing: a branch with no reads", 0.4, function () {
   return C3.every(function (n) {
     const c = codeOf('spirit/app/' + n + '/client/script.js');
-    return c !== null && /makeFamily\(\s*'spirit\.app\.\w+'\s*,\s*function\s*\(\)\s*\{\s*return\s*\{\s*\}\s*;?\s*\}\s*\)/.test(c);
+    return c !== null && /makeStore\(\s*\w+\s*,\s*'spirit\.app\.\w+'\s*,\s*function\s*\(\)\s*\{\s*return\s*\{\s*\}\s*;?\s*\}\s*\)/.test(c);
   }) || false;
 }, test.limit.quick);
 test.run("pullOrigin's and pushOrigin's work stands in engine/script.js, exporting pullOrigin and pushOrigin", 0.4, function () {

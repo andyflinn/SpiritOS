@@ -2,7 +2,7 @@
 
 // spirit/run/spirit/app/starter/element/test/script.js
 // The tests of spirit/app/starter/element/script.js, and of no other module (spec: ./starter.md; goal/G43.27). The browser file
-// runs in node on a bare window: the node's family is a stand-in that answers spirit.card (goal/G49.23 Part 2: node.* are spirit.*), and spirit.callOutcome wraps an
+// runs in node on a bare window: the node's branch is a stand-in that answers spirit.card (goal/G49.23 Part 2: node.* are spirit.*), and spirit.callOutcome wraps an
 // answer as spirit.js's does ({status, body}).
 
 const fs = require('fs');
@@ -43,7 +43,7 @@ function world(card, hold) {
   };
   win.window = win;
   vm.createContext(win);
-  const family = { card: function (args) {
+  const branch = { card: function (args) {
     w.asked.push({ verb: 'spirit.card', args: args });
     const answer = card instanceof Error ? Promise.reject(card) : Promise.resolve(card);
     return hold ? hold.then(function () { return answer; }) : answer;
@@ -55,7 +55,7 @@ function world(card, hold) {
         function (e) { return { status: 500, body: { ok: false, error: e.message } }; });
     },
     // The spirit branch by its path, spirit/script.js (goal/G49.23 Part 2: the node branch's verbs are the spirit branch's).
-    requireScript: function (p) { w.required.push(String(p)); return Promise.resolve(String(p) === 'spirit/script.js' ? family : {}); },
+    requireScript: function (p) { w.required.push(String(p)); return Promise.resolve(String(p) === 'spirit/script.js' ? branch : {}); },
   };
   // goal/G43.32: a page's spirit (spirit/testicle/headLessChrome/script.js pageSpirit), so starter.js is placed at
   // spirit.app.starter.element as it runs (goal/G49.23: on the spirit object itself).

@@ -60,7 +60,7 @@ which will never reach the browser or any place outside of the agent process exc
   - It builds on `agentRow` with the row's id, added, and the provider table's look.
   - Its fields are the label (name), the url, the API key as a secret, and the Model pick (goal/G41.21, below).
 
-- **elementRow.js requires the agent family's api.js, whose data.js takes the provider table's rows from the stream**
+- **elementRow.js requires the agent branch's api.js, whose data.js takes the provider table's rows from the stream**
   (goal/G41.16; Andy: *"get rid of thos FUCKING data.js scripts"*; goal/G41.28; goal/G47.1: only an api.js requires its
   companion data.js): its page files require no data script; the row element requires
   `spirit.requireScript('spirit/app/agent/script.js')`, which brings `spirit/app/agent/client/script.js`, and `spirit.required.spirit.data.agent.data.branch('provider')` is the home node's `<node>/agent/provider`; a row
@@ -86,7 +86,7 @@ providers, two models of one and one of the other; `./server-picker.html`, opene
 (`spirit/testicle/headLessChrome/script.js`), draws that provider's detail with the real row element, the real shared table element and
 the real dropdown, the agent server a stand-in answering what the real tables answered for each call. The page starts as
 the Agent app's does (`spirit.startPage()`: the data set, its home node from `node.card`), and 
-the family's `api.js`, required by the row element, loads its real `data.js` (goal/G41.28, goal/G47.1).
+the branch's `api.js`, required by the row element, loads its real `data.js` (goal/G41.28, goal/G47.1).
 
 - The provider's detail shows its Model field, the provider having models.
 - Pressed, it opens its dropdown.

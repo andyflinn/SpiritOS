@@ -4,7 +4,7 @@ require('../../../script.js');
 // spirit/run/spirit/app/adapter/test/script.js
 // The tests of spirit/app/adapter/script.js, the node's client of its app servers, and of no other module (spec: ./script.md).
 // It runs a scratch node and asks it as the owner, on loopback, as a page on that machine does (POST /spirit). The
-// family asked is a throwaway app server planted in the scratch copy, whose one verb answers a text past ANSWER_MAX.
+// branch asked is a throwaway app server planted in the scratch copy, whose one verb answers a text past ANSWER_MAX.
 // (No branch carries an FS set since goal/G43.20, so no server's folder is read through one.)
 
 const fs = require('fs');

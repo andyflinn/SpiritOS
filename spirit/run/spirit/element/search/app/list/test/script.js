@@ -5,7 +5,7 @@
 // since the rule "every production script has its own test" (goal/G47.1, box v72); until now it was judged only through
 // its selector (../../test/script.js). Here it is mounted alone.
 //
-// The app list, a drop-in element (goal/G43.2): a view of the app family's cache, asked of app.search. A real Chrome on a
+// The app list, a drop-in element (goal/G43.2): a view of the app branch's cache, asked of app.search. A real Chrome on a
 // scratch node's face page, the world of ../../test/script.js; neither Andy's node nor an agent's is touched. What each face
 // must list is read from the tree: each spirit/app/<name>/<name>.json.
 

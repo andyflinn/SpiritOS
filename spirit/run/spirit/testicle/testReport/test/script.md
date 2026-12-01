@@ -59,7 +59,7 @@ process, its exit code 1 when a test failed.
 ## How it is tried
 
 A scratch run tree under the system's temporary folder holds a copy of `spirit/` and of `../script.js`, planted suites
-using it, and an `environment.json` naming a fake node this test stands up: it answers `api {family: testicle}` with
+using it, and an `environment.json` naming a fake node this test stands up: it answers `api {branch: testicle}` with
 testicle's real `api.js` and keeps every `testicle.testicle.set`. A second scratch tree has no `environment.json`. No live
 node is touched.
 

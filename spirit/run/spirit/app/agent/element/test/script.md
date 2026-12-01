@@ -126,7 +126,7 @@ Andy: *"i the left side models panel: the title row \"🧠Models\" must come bef
 Andy, the box: *"anything not using the new spiritData.js and it's buddies clientCacheManager.js must do so in this
 item. no exceptions."*
 
-- Every list pane the app drew is a view of its table in the agent family's cache: it is handed that table's branch,
+- Every list pane the app drew is a view of its table in the agent branch's cache: it is handed that table's branch,
   `spirit.required.spirit.data.agent.data.branch(table)`. The page runs the real data set, its node known, and each branch's data.js,
   which only its api.js requires (`spirit.requireScript('spirit/app/agent/script.js')`, goal/G47.1).
 

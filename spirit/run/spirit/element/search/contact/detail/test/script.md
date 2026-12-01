@@ -8,14 +8,14 @@ This spec covers what goal/G41.9 asks of it: its two are-you-sure buttons are th
 
 **What it needs, it requires itself** (goal/G43.24; Andy: *"every element that accesses ANY api must require them themselves,
 (fast if an other element already required it), that way anybody can mount any element without knowing what it actually
-needs...."*): every verb it asks is `family.verb` on `spirit.readyPromise`, a refusal said with the node's status and words; it
+needs...."*): every verb it asks is `branch.verb` on `spirit.readyPromise`, a refusal said with the node's status and words; it
 escapes with `spirit.escapeHtml`. It is handed no api: `layer` is only the layer it is drawn in, `close()` and
 `setTitle(text)`, the mounter's (`search/contact/row.js`). Mounted with its key alone it reads the row and draws it.
 
 ## Requirements (goal/G41.9)
 
 - **It knows the contact's type** (goal/G43.32; Andy: *"the contact list already knows the difference between contact types.
-  so should the detail panel."*): told `relay: true`, or holding a relay's row in the contact family's cache, it draws that
+  so should the detail panel."*): told `relay: true`, or holding a relay's row in the contact branch's cache, it draws that
   relay's details, what `relayPanel.js` drew until then and this file draws now (judged in its relay section below); a
   person's are the rest. It loads no `relayPanel.js`.
 
@@ -69,7 +69,7 @@ This spec covers what goal/G41.9 asks of it: its four are-you-sure buttons are t
 
 **What it needs, it requires itself** (goal/G43.24; Andy: *"every element that accesses ANY api must require them themselves,
 (fast if an other element already required it), that way anybody can mount any element without knowing what it actually
-needs...."*): the node's verbs are `family.verb` on `spirit.readyPromise`; a post to the relay is `spirit.peerPost`, which puts
+needs...."*): the node's verbs are `branch.verb` on `spirit.readyPromise`; a post to the relay is `spirit.peerPost`, which puts
 its body in its packet envelope and posts it through the node's `spirit.peer.post` (goal/G43.24), the relay's answer read out
 of its envelope; the panel encodes no packet of its own. It is handed no api: `layer` is only the layer it is drawn in, `close()` and `setTitle(text)`, the contact
 row's; its title goes there.

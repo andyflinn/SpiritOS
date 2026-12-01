@@ -1,7 +1,7 @@
 'use strict';
 
 // spirit/run/spirit/app/agent/test/script.js
-// The tests of spirit/app/agent/script.js, and of no other module (spec: ./api.md): the agent's family at the app's top, one
+// The tests of spirit/app/agent/script.js, and of no other module (spec: ./api.md): the agent's branch at the app's top, one
 // <verb>.json beside it for each verb, and no file naming the folder it left (goal/G43.27, requirements 1, 3 and 4). Andy:
 // "spirit/app/<name>/ folders are now ALMOST the same shape as spirit/jobs/ and other system api-branches, EXCEPT, api.js
 // sits in a folder ./api.js", "i think the shape needs alignment.". The tree read as it is, comments stripped.
@@ -35,7 +35,7 @@ test.run('the tracked files on disk are read', 0.2, function () {
   return X.tracked.length > 100 ? true : false;
 }, test.limit.quick);
 
-// ── 1. the agent's family at the app's top ──
+// ── 1. the agent's branch at the app's top ──
 const top = path.join(RUN, 'spirit', 'app', 'agent', 'script.js');
 // The four tables' verbs, and the publisher's subscribe and unsubscribe (goal/G43.32; Andy: "for now, it needs to declare
 // them in api.js").

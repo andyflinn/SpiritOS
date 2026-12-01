@@ -61,11 +61,11 @@ test.run('it loads the api tree reader itself', 0.2, function () {
   return required.indexOf('spirit/fuckingGarbage/apiTreeIndex.js') !== -1 ? true : false;
 }, test.limit.quick);
 
-// a family's verbs, read from the tree it is handed
+// a branch's verbs, read from the tree it is handed
 test.run('it lists each verb the branch serves, as its path, sorted', 0.2, async function () {
   if (!D || typeof D.create !== 'function') return false;
   host = node('div');
-  made = D.create(host, { family: 'fs', tree: TREE });
+  made = D.create(host, { branch: 'fs', tree: TREE });
   await settle();
   const box = host.children[0];
   html = box ? box.innerHTML : '';
@@ -88,15 +88,15 @@ test.run('it asks nothing: what it shows is the tree it is handed', 0.2, functio
 test.run('a branch that did not answer shows it has no verbs', 0.2, async function () {
   if (!D || typeof D.create !== 'function') return false;
   none = node('div');
-  D.create(none, { family: 'broken', tree: TREE });
-  D.create(node('div'), { family: 'gone', tree: null });
+  D.create(none, { branch: 'broken', tree: TREE });
+  D.create(node('div'), { branch: 'gone', tree: null });
   await settle();
   return none.children[0] && /no verbs/.test(none.children[0].innerHTML) ? true : false;
 }, test.limit.quick);
 test.run('what it paints is escaped', 0.2, async function () {
   if (!D || typeof D.create !== 'function') return false;
   odd = node('div');
-  D.create(odd, { family: '<b>', tree: { '<b>': { 'x<y': { request: {} } } } });
+  D.create(odd, { branch: '<b>', tree: { '<b>': { 'x<y': { request: {} } } } });
   await settle();
   return odd.children[0] && !/<b>/.test(odd.children[0].innerHTML) ? true : false;
 }, test.limit.quick);
@@ -110,7 +110,7 @@ test.run('destroy takes it out of its host', 0.2, function () {
 test.run('a detail destroyed before it drew draws nothing', 0.2, async function () {
   if (!D || typeof D.create !== 'function') return false;
   const late = node('div');
-  const gone = D.create(late, { family: 'fs', tree: TREE });
+  const gone = D.create(late, { branch: 'fs', tree: TREE });
   gone.destroy();
   await settle();
   return late.children.length === 0 ? true : false;

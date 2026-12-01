@@ -1,6 +1,6 @@
 # spirit/element/search/app/list/script.js — its own test
 
-The app list, a drop-in element (goal/G43.2), the list the app selector (`../app.js`) draws: a view of the app family's
+The app list, a drop-in element (goal/G43.2), the list the app selector (`../app.js`) draws: a view of the app branch's
 cache, asked of `app.search`. Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72);
 until now judged only through its selector (`../../test/script.js`). Mounted alone in a real Chrome on a scratch node's face
 page; what each face must list is read from each `spirit/app/<name>/<name>.json`.

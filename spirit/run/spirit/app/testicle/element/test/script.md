@@ -101,7 +101,7 @@ suite search is spirit/element/search/suite/script.js and its folder"*.
 - A flip whose replaced row never reaches the page, or a test row kept under a key without its flipped, the old row
   overwritten by the new.
 
-Vendored libraries' scripts are no production scripts either; the fs family's mirror never holds them
+Vendored libraries' scripts are no production scripts either; the fs branch's mirror never holds them
 (`spirit/fs/fileSystem/script.js`, `VENDORED_FOLDERS`), so the list cannot show them and the test does not ask.
 
 ## Box v79/v80, 2 and 4: the ⚙ Configuration panel, and the mode in the monitor row

@@ -2,7 +2,7 @@
 
 // spirit/run/spirit/element/search/icon/list/test/script.js
 // The icons list reads one file (spec: ./script.md; goal/G43.11). Andy: "run://spirit/iconSet.json IS the system set now.";
-// since goal/G43.32 the fs family's, followed: "It obviously must require the fs interface so it can listen to changes in the
+// since goal/G43.32 the fs branch's, followed: "It obviously must require the fs interface so it can listen to changes in the
 // file it loads for it's icon list....". A real Chrome on a scratch node's page, and on a real face through a real relay,
 // the file read as a page reads it; and the file itself, and every reader, from the tree. One test.run per test (goal/G47.2).
 
@@ -188,7 +188,7 @@ test.run('it reads that file and no other, through spirit.fs.api.loadFile', 0.2,
 
 // goal/G43.32, Andy: "It obviously must require the fs interface so it can listen to changes in the file it loads for
 // it's icon list....": no longer a constant.
-// the fs family's: kept in its cache, the file followed, read once for every list
+// the fs branch's: kept in its cache, the file followed, read once for every list
 test.run('the list watches the file\'s row, and the fs tree for a reconnect', 0.2, function () {
   if (!atHome) return false;
   return JSON.stringify(atHome.watches.slice().sort()) === JSON.stringify([SET, 'the tree']) ? true : false;

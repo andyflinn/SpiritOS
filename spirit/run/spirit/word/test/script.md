@@ -26,7 +26,7 @@ Andy, box: *"i will track nameSpace claims."*
 *"the test for word will go red if the word system and the tree contradict."* Held against this checkout, leaving out `test` folders and `state`:
 
 - The same word defined twice along a path is red.
-- A folder or file below the root named after a word reserved above it is red (*"a word 'abc' reservers any 'abc.js' or 'abc/' or 'abc.anything'"*). A file that borrows from the word is no second definition, Q11: *"the word is defined ONCE, at the \"largest\" scope"*. Only `data` can show it today: its `data.js` calls `makeFamily`. A `data.js` that does not stays red.
+- A folder or file below the root named after a word reserved above it is red (*"a word 'abc' reservers any 'abc.js' or 'abc/' or 'abc.anything'"*). A file that borrows from the word is no second definition, Q11: *"the word is defined ONCE, at the \"largest\" scope"*. Only `data` can show it today: its `data.js` calls `makeStore`. A `data.js` that does not stays red.
 - A hard-coded word needs no folder at `spirit/` and no object on the spirit object (Andy, Q34: *"no."*, superseding his answer to cw's Q2).
 - `spirit` is exempt: *"in tests it is exempt from discrepancy rules."*
 

@@ -4,12 +4,12 @@ What the desk knows of its own rows at the receiving end, in the page and in a s
 translator into spirit.required.spirit.data (`spirit/client/script.js`, goal/G33.3, goal/G33.4) and its cache rules. Its test runs
 it beside the real spirit.required.spirit.data, as the module runs.
 
-**Where it lives** (goal/G41.24): in the desk's own folder, above its `family/api.js`, so it works in the browser and
+**Where it lives** (goal/G41.24): in the desk's own folder, above its `branch/api.js`, so it works in the browser and
 in an appServer that subscribes, which reads it from its own disc.
 
 - It is `spirit/app/desk/client/script.js`.
 - Required in node, as the subscribing appServer requires it from its own disc, it answers `cache { keep, shed, answer }`:
-  the cache rules of `family/cacheRules.js`, which it requires in node alone; `family/api.js` holds the verbs alone.
+  the cache rules of `branch/cacheRules.js`, which it requires in node alone; `branch/api.js` holds the verbs alone.
 - deskClient's stream names it as its translator. The page loads it from the node that served it, with `spirit.requireScript`.
 - The cache file it fills stays appServer's: `spirit/state/<client appServerName>/<the sender's key in base64url>.json`,
   one per server followed (appServer.js, goal/G41.28).
@@ -18,7 +18,7 @@ in an appServer that subscribes, which reads it from its own disc.
 
 It registers a translator on `spirit.required.spirit.data` (its `onJob` reads jobs of module `spirit/app/desk` whose `app` is an
 object) and answers `spirit.required.spirit.data.desk.data = { published(o), took(verb, args, answer), item, items, part, current, change,
-... }`. Without `spirit.required.spirit.data` it does nothing. It writes only through `set`, `merge` and `del`, into the desk family's
+... }`. Without `spirit.required.spirit.data` it does nothing. It writes only through `set`, `merge` and `del`, into the desk branch's
 view of the node that served the row (goal/G41.28, Andy, the box: *"The RAM-CACHE-is organized BY SERVER-NODE-ID at
 it's lowest level."*): a row comes with its job's `fromNode`, appServer's sender. Its branches are its own and only it
 names them; the test reads through `spirit.required.spirit.data.desk.data`: `item(id)` an item's facts, `items()` every one, `part(id)` the

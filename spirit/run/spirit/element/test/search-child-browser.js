@@ -60,7 +60,7 @@ const OPTIONS = { suite: { script: 'spirit/script.js' } };
 const VIA_LIST = { api: true };
 // A ROW'S SHAPE WHERE THE SCRATCH NODE HOLDS NONE TO COPY (its branches and suite rows are empty on a fresh node): the fields
 // each row element reads, every text one of them the long value when planted.
-const SHAPES = { branch: { family: 'zzfamily', verb: 'zzverb' }, suite: { script: 'spirit/script.js', suite: 'spirit/test/zz.js', status: '' },
+const SHAPES = { branch: { branch: 'zzbranch', verb: 'zzverb' }, suite: { script: 'spirit/script.js', suite: 'spirit/test/zz.js', status: '' },
   testicle: { script: 'spirit/script.js', suite: 'spirit/test/zz.js', test: 'zz', current: true, verified: false, severity: 0.4 } };
 // The fields a list filters its rows by, kept as they are when a row is planted (suite shows the rows of its script alone).
 const KEEP = { suite: ['script'] };
@@ -154,7 +154,7 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
       R.data = m ? m.data : '';
       var list = m ? m.host : (mine[0] ? mine[0].host : null);
       // The list: the box the probabilitySearch draws its rows in (its id ends in list), whether it scrolls or not.
-      // NOT A FILTER'S OWN LIST (cw: "the branch list has a selector row (🪣) on top of its own list, and in it the family
+      // NOT A FILTER'S OWN LIST (cw: "the branch list has a selector row (🪣) on top of its own list, and in it the branch
       // selector, a search of its own with its own list. the test takes the first [id$=\"list\"] under the host"): the list
       // outside every probsearch-N-selectors row.
       var L = list ? Array.prototype.filter.call(list.querySelectorAll('[id$="list"]'), function (x) { return !x.closest('[id$="-selectors"]'); })[0] || null : null;
@@ -164,7 +164,7 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
       R.listBefore = { h: before.height, w: before.width };
       var keysBefore = L.querySelectorAll('[data-key]').length;
       if (!R.data || !S.client || typeof S.client.setPath !== 'function') { R.noData = true; return R; }
-      // A ROW OF ITS OWN SHAPE FIRST: a list whose rows read fields of their own (branch: family and verb) draws no row
+      // A ROW OF ITS OWN SHAPE FIRST: a list whose rows read fields of their own (branch: branch and verb) draws no row
       // made of label, name, title and text alone; so the server's first answer is waited for, up to 8 s, and copied.
       function heldRow() { return (S.client.rowsOf(R.data) || []).filter(function (r) { return r && typeof r === 'object' && !/^zz-plant-/.test(String(r.key)); })[0] || null; }
       var t0 = Date.now();

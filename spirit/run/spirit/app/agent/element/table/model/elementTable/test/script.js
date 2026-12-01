@@ -7,7 +7,7 @@
 // folder), a row picked opening in its editor (./elementRow.js), and the Ask form at the top (goal/G41.26, goal/G41.27):
 // ❓ [providerSelector:dropdown] [Ask], which updates the model table. The browser file runs in node on a window of its
 // own, its container a small tree of nodes (it moves its form in under the shared table's title row); the shared element,
-// the row editor, the rowForm, the busyButton and the agent family are stand-ins that keep what they were handed, placed
+// the row editor, the rowForm, the busyButton and the agent branch are stand-ins that keep what they were handed, placed
 // as their own files place them. The same world as the other tables' elementTable tests, with the Ask form's parts.
 // One test.run per test (goal/G47.2).
 
@@ -72,14 +72,14 @@ function matches(n, s) { return s.charAt(0) === '#' ? n.id === s.slice(1) : s.ch
 // ── the world ──
 // W.tables: each shared table made { container, o, refreshed, destroyed }; W.rows: each row editor made; W.forms: each
 // rowForm { container, o, span, button }; W.busy: each busyButton { button, o }; W.drops: each provider dropdown
-// { host, o, face, value, destroyed }; W.asks: each ask of the agent family; W.answer: what it answers.
+// { host, o, face, value, destroyed }; W.asks: each ask of the agent branch; W.answer: what it answers.
 const W = { required: [], tables: [], rows: [], forms: [], busy: [], drops: [], asks: [], answer: null, held: null };
 function world() {
   global.window = { spirit: { elements: {}, get element() { return this.elements; }, set element(v) { this.elements = v; }, isBrowser: function () { return false; } } };
   global.spirit = global.window.spirit;
   // ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ...
   // never by writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a
-  // function... or fail/throw"): each part for its path, the agent family for the agent branch's interface, any other {}.
+  // function... or fail/throw"): each part for its path, the agent branch for the agent branch's interface, any other {}.
   const STANDS = {};
   STANDS[SHARED] = {
     // The shared table draws its title row first in its container (../tableElement.js), then its list.
@@ -97,11 +97,11 @@ function world() {
     W.forms.push(f); return f;
   } };
   STANDS['spirit/element/busyButton/script.js'] = { attach: function (button, o) { W.busy.push({ button: button, o: o }); return button; } };
-  // The agent server's family: provider(args), each ask kept, answering W.answer.
-  W.family = { provider: function (a) { W.asks.push(a); const r = W.answer; return r instanceof Error ? Promise.reject(r) : Promise.resolve(r || {}); } };
+  // The agent server's branch: provider(args), each ask kept, answering W.answer.
+  W.branch = { provider: function (a) { W.asks.push(a); const r = W.answer; return r instanceof Error ? Promise.reject(r) : Promise.resolve(r || {}); } };
   global.window.spirit.requireScript = function (p) {
     W.required.push(String(p));
-    const answer = p === AGENT ? W.family : Object.prototype.hasOwnProperty.call(STANDS, p) ? STANDS[p] : {};
+    const answer = p === AGENT ? W.branch : Object.prototype.hasOwnProperty.call(STANDS, p) ? STANDS[p] : {};
     if (W.held) return W.held.promise.then(function () { return answer; });
     return Promise.resolve(answer);
   };

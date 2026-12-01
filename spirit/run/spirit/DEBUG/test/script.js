@@ -71,7 +71,7 @@ async function startRelay(run, debug) {
 async function stop(server) { if (server && server.release) { try { await server.release(); } catch (e) { /* gone */ } return; } if (server && server.child) { try { server.child.kill(); } catch (e) { /* gone */ } await sleep(500); } }
 function outsideAddress() {
   const all = os.networkInterfaces();
-  for (const name of Object.keys(all)) for (const a of all[name] || []) if (a.family === 'IPv4' && !a.internal) return a.address;
+  for (const name of Object.keys(all)) for (const a of all[name] || []) if (net.isIPv4(a.address) && !a.internal) return a.address;
   return '';
 }
 

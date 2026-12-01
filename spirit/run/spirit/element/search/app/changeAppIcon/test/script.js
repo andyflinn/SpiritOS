@@ -65,7 +65,7 @@ test.run('the app\'s icon stays 🤖', 0.2, async function () {
   return (await iconOf(AGENT)) === '🤖' ? true : false;
 }, test.limit.slow, { why: 'it presses Change and waits 1.5 s' });
 
-// the box: "writing through the app family's iconApp": a glyph picked, then Change
+// the box: "writing through the app branch's iconApp": a glyph picked, then Change
 test.run('the dropdown opens on the icon set', 0.2, async function () {
   if (made !== true) return false;
   // The dropdown's own field opens it; a row of the set picks its glyph.

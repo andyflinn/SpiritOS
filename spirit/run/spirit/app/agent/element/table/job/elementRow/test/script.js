@@ -69,7 +69,7 @@ test.run('it places spirit.app.agent.element.table.job.elementRow, with create',
   E.row = at('spirit.app.agent.element.table.job.elementRow');
   return (!!E.row && typeof E.row.create === 'function') || false;
 }, test.limit.quick);
-// "Its table's rows are the agent family's cache (goal/G41.28) ... it is loaded here, with this element."
+// "Its table's rows are the agent branch's cache (goal/G41.28) ... it is loaded here, with this element."
 test.run('as it loads, it requires the agent branch\'s interface, spirit/app/agent/script.js, and no data.js', 0.2, function () {
   if (!W.up) return false;
   const own = W.required.slice(W.from);

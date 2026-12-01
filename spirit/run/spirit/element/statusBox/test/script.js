@@ -43,7 +43,7 @@ const idle = function (ms) {
 };
 // The page's hands: mount the box alone, record every pair of rows and every busy icon it shows, in order, and whether the
 // monitor the stream fills ever held a doing text.
-// The monitor read at the testicle client's path, spirit.app.testicle.client (the client stands on the interface since goal/G49.36) (goal/G49.23: the store hands out no family by name).
+// The monitor read at the testicle client's path, spirit.app.testicle.client (the client stands on the interface since goal/G49.36) (goal/G49.23: the store hands out no branch by name).
 // While a row reads anything it records how the number heading it is drawn: the row's first element, its width against its
 // own em, its alignment, its text and whether it can be seen; each way it was drawn kept once, however often it shows.
 const HANDS = '(function () { window.zz = { rows: [], icons: [], doing: false, nums: [], numsSeen: {},' +

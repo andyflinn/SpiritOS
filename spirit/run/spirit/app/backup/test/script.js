@@ -34,7 +34,7 @@ test.run('the node\'s path for the interface of spirit.app.backup finds this scr
   try { p = S.requireScript('spirit/server/app/script.js').appApiPath('spirit.app.backup'); } catch (e) { return false; }
   return path.join(RUN, p) === FILE || false;
 }, test.limit.quick);
-// "The node answers this text to api {family} without the server hearing of it, and maps it to its name: it names no family of its own."
+// "The node answers this text to api {branch} without the server hearing of it, and maps it to its name: it names no branch of its own."
 test.run('it exports a table of verbs and nothing else: it names no branch of its own', 0.2, function () {
   if (!W.api) return false;
   return (Object.keys(W.api).join() === 'verbs' && isPlain(W.verbs)) || false;

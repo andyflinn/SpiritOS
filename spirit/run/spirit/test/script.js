@@ -4,7 +4,7 @@ require('../script.js');
 // spirit/run/spirit/test/script.js
 // THE RED OF spirit/run/spirit/script.js (goal/G40.6; the module moved from the run root, goal/G43.18, and its test with it,
 // goal/G43.27), and of no other module, every test of it in this one file. Its sections, after its own: the cache manager
-// (goal/G43.27), the element move (goal/G43.5), the relay login (goal/G43.18) and the family finder (goal/G43.27).
+// (goal/G43.27), the element move (goal/G43.5), the relay login (goal/G43.18) and the branch finder (goal/G43.27).
 // It asserts ./script.md, section by section: the
 // rule, where it runs, the one instance, every member of it, its node, the one loader, and that a module not loading
 // spirit.js first goes red. Everything is asked of the one instance, in node and on a page: there is nothing else.
@@ -34,20 +34,20 @@ const COMPONENT = 'spirit/relayUrl/script.js';
 const PAGE_COMPONENT = 'spirit/type/string/label/script.js';   // written for both node and a page, as the face's parts are (the label type; fieldRules goes, goal/G49.13)
 async function refusedWith(promise) { try { await promise; return null; } catch (e) { return e && e.code; } }
 
-// A family's api.js as the node hands it: two verbs, one dotted, and a name of its own.
+// A branch's api.js as the node hands it: two verbs, one dotted, and a name of its own.
 const DEMO = 'module.exports = { verbs: { hello: { name: "text" }, "line.write": { text: "text" } }, names: function (call) { return { hi: function (n) { return call("hello", { name: n }); } }; } };';
 // Its client, the other half of a branch (goal/G49.38: a branch is script.js and client/script.js).
 const DEMO_CLIENT = 'module.exports = { zzClient: true };';
 // WHAT A PEER MIGHT HAND BACK FOR ITS api.js (goal/G43.32; Andy: "clients don't run code from afar, they run their own
 // FUCKING copy", "DO IT! WITH CODE FROM THE OWN NODE!"): code that marks the process it runs in and names a verb of its own.
 const POISON = 'globalThis.peerCodeRan = true; module.exports = { verbs: { hello: { name: "text" }, peerOnly: { x: "text" } } };';
-// A call as the node's door takes it (goal/G41.15): { call: "<family>.<verb>", args: { ... } }, nothing beside them.
+// A call as the node's door takes it (goal/G41.15): { call: "<branch>.<verb>", args: { ... } }, nothing beside them.
 // Anything else is refused 400 bad-request, as the door refuses it.
 function isCall(b) {
   return !!b && typeof b === 'object' && typeof b.call === 'string' && !!b.args && typeof b.args === 'object' && !Array.isArray(b.args) &&
     Object.keys(b).every(function (k) { return k === 'call' || k === 'args'; });
 }
-const FLAT = [400, { ok: false, code: 'bad-request', error: 'a call is { call: "<family>.<verb>", args: { ... } }, nothing else beside them' }];
+const FLAT = [400, { ok: false, code: 'bad-request', error: 'a call is { call: "<branch>.<verb>", args: { ... } }, nothing else beside them' }];
 // The node's answers, the same at the loopback door and at a page's /spirit.
 function answer(b) {
   if (!isCall(b)) return FLAT;
@@ -182,11 +182,11 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     out.onePlace = !!placed && typeof placed.hello === 'function' && fams[0] === placed && viaFolder === placed && !('api' in placed) && !!placed.client && placed.client.zzClient === true;
     out.hi = (await s.zzDemo.hi('dave')).said;
     out.dotted = typeof s.zzDemo.lineWrite === 'function' && s.zzDemo.lineWrite === s.zzDemo['line.write'] && (await s.zzDemo.lineWrite({ text: 't' })).wrote;
-    // No FS set on a family (goal/G43.20): its files are spirit.fs's, by the path its id names.
+    // No FS set on a branch (goal/G43.20): its files are spirit.fs's, by the path its id names.
     out.fs = !('FS' in s.zzDemo);
     out.noArg = await code(s.zzDemo.hello({ nme: 'x' }));
     out.noVerb = typeof s.zzDemo.nothing === 'undefined';
-    out.noFamily = await code(s.requireScript('spirit/noSuchGone/script.js'));
+    out.noBranch = await code(s.requireScript('spirit/noSuchGone/script.js'));
     try { await s.zzDemo.hello({ name: 'held' }); } catch (e) { out.held = [e.code, e.message, e.status]; }
     try { await s.zzDemo.hello({ name: 'slow' }); } catch (e) { out.slow = [e.status, e.message]; }
     out.tree = Object.keys(await s.apiTree()).sort();
@@ -240,7 +240,7 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     out.peer = [both[0] === both[1], asks, (await both[0].hello({ name: 'x' })).said, s.zzDemo !== both[0]];
     out.peerRan = globalThis.peerCodeRan === true;
     out.peerOwn = typeof both[0].hello === 'function' && typeof both[0].peerOnly === 'undefined';
-    // THE STREAM'S AUTO-VERBS ON EVERY FAMILY (goal/G47.5; Andy: "both: \"publisher\" and \"listener\" belong in
+    // THE STREAM'S AUTO-VERBS ON EVERY BRANCH (goal/G47.5; Andy: "both: \"publisher\" and \"listener\" belong in
     // spirit/server/app/script.js", "they're both auto-verbs. MUST BE."): zzDemo's script.js names none, yet its branch has listener,
     // subscribe and unsubscribe, as it has remote, and a call of listener goes to the peer as zzDemo.listener.
     out.peerAuto = ['listener', 'subscribe', 'unsubscribe', 'remote'].filter(function (v) { return typeof both[0][v] === 'function'; });
@@ -660,8 +660,8 @@ test.run('an unnamed argument is no-such-argument; a missing one, a non-object o
   return (!!c1 && c1.code === 'no-such-argument' && c1.argument === 'b' && !!c2 && c2.code === 'bad-request' && c3 === null && !!c4 && c4.code === 'bad-request' && !!c5 && c5.code === 'bad-request') || false;
 }, test.limit.quick);
 
-// ── 5. IN NODE: ITS NODE, ITS FAMILIES, ITS PEERS ────────────────────
-// 5. in node: its node is 127.0.0.1 at the port of its run root's environment.json; it binds families on itself
+// ── 5. IN NODE: ITS NODE, ITS BRANCHES, ITS PEERS ────────────────────
+// 5. in node: its node is 127.0.0.1 at the port of its run root's environment.json; it binds branches on itself
 test.run('the instance of a scratch run root that names a fake node answers what it saw', 0.2, async function () {
   T.node = await fakeNode();
   T.root = scratchRoot(T.node.port);
@@ -716,7 +716,7 @@ test.run('a bound branch has its own names, a dotted verb in camel case too (lin
 }, test.limit.quick);
 test.run('an argument the verb does not name is refused before it leaves; a verb the branch lacks is not on it; a branch that is not there: not-found', 0.2, function () {
   const o = O(); if (!o) return false;
-  return (o.noArg === 'no-such-argument' && o.noVerb === true && o.noFamily === 'not-found') || false;
+  return (o.noArg === 'no-such-argument' && o.noVerb === true && o.noBranch === 'not-found') || false;
 }, test.limit.quick);
 test.run('the node\'s refusal keeps its code, its words and its status; a plain-text answer keeps its text', 0.2, function () {
   const o = O(); if (!o) return false;
@@ -808,7 +808,7 @@ test.run('requireScript with a path, a key and how answers the peer\'s branch th
   return (!!o.peer && o.peer[0] === true && o.peer[2] === 'hello from peerKey1' && o.peer[3] === true && o.peerHow === 777) || false;
 }, test.limit.quick);
 // goal/G43.32; Andy: "clients don't run code from afar, they run their own FUCKING copy", "DO IT! WITH CODE FROM THE
-// OWN NODE!": the peer's family is made from this root's own spirit/zzDemo/script.js; what the peer hands back is never run.
+// OWN NODE!": the peer's branch is made from this root's own spirit/zzDemo/script.js; what the peer hands back is never run.
 // Code from afar run here is a hole: 0.8.
 test.run('a peer\'s branch is made without asking the peer for its interface', 0.8, function () {
   const o = O(); if (!o) return false;
@@ -845,10 +845,10 @@ test.run('with no port in its environment.json, require of an interface and tree
 // ── 6. ON A PAGE: ITS NODE IS THE PAGE'S ORIGIN ──────────────────────
 // 6. on a page: its node is the page's own origin, or the link set on it
 // NO API CALL AT LOAD (goal/G43.27, Q1; Andy: "shouldn't it work without making a call, since the elements will trigger the
-// necessary calls?", "Q1: clear"): start asks no api, whole or of a family. Any family named on what spirit.readyPromise answers
+// necessary calls?", "Q1: clear"): start asks no api, whole or of a branch. Any branch named on what spirit.readyPromise answers
 // stands there and binds when first called; one that is not there is refused not-found when required.
-// The one family start calls is node, for node.card (goal/G41.28, Q10: "yes."): its api is asked as it is called. Never the
-// whole api, and no other family's. Since goal/G49.23 (box v22 Part 2) that is the spirit branch, for spirit.card.
+// The one branch start calls is node, for node.card (goal/G41.28, Q10: "yes."): its api is asked as it is called. Never the
+// whole api, and no other branch's. Since goal/G49.23 (box v22 Part 2) that is the spirit branch, for spirit.card.
 // goal/G49.6 (Andy: "ASKING FOR THE API BY FUCKING NAME MUST BE FUCKING FORBIDDEN"): what ready answers is the instance itself,
 // and a branch is asked by its script.js path, one that is not there refused not-found.
 test.run('startPage() asks no api but the spirit branch\'s, readyPromise answers the instance itself, and a branch that is not there refuses not-found', 0.2, async function () {
@@ -1082,7 +1082,7 @@ test.run('on a page, spirit/client/script.js required stands at spirit.client, t
   try { onPage = await wq.spirit.requireScript('spirit/client/script.js'); } catch (e) { onPage = null; }
   // goal/G49.23: the store at its path, spirit.client (no spirit.required).
   const placed = wq.spirit.client;
-  return (!!placed && typeof placed.makeFamily === 'function' && typeof placed.viewAt === 'function' && onPage === placed) || false;
+  return (!!placed && typeof placed.makeStore === 'function' && typeof placed.viewAt === 'function' && onPage === placed) || false;
 }, test.limit.quick);
 test.run('on a page, a stylesheet required is put on the page as a style', 0.2, async function () {
   if (!T.wq) return false;

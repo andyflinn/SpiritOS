@@ -100,9 +100,9 @@ is the appServer serializes the cache to disk."*
 - **It touches no file and no browser storage**: no `fs` or `path`, no file read or written, no browser storage.
 - **It makes the branch of its folder's name** (goal/G43.31; Andy: *"The BRANCH name (FUCK THE TERM "Branch"!!!!!!!!!!!!) is
   motherfucking <name> in spirit/app/<name>...."*, *"make sure, IN THIS ITEM that branch names MATCH folder names"*):
-  `makeBranch('<name>')`, `<name>` its folder's (from `./script-sibling-generalRules.js`).
+  `makeStore('<name>')`, `<name>` its folder's (from `./script-sibling-generalRules.js`).
 - **One contract**: it loads, exports cache rules only as an object, and stands at `spirit.required.spirit.data.<name>` through
-  `spirit.required.spirit.data.makeBranch`, the name it hands `makeBranch`.
+  `spirit.required.spirit.data.makeStore`, the name it hands `makeStore`.
 - **A branch's watch is called `watch`** (Andy: *"that's a decision: a BRANCHE's what is called "watch""*, *"the branch is
   already implied in it's containing object."*, *"wsl, assert this in a test for branches."*): every object its reads hold
   names no member `watch` and more (`watchFile`, `watchApp`, `watchRow` are the names it replaces), and no `watch` takes
@@ -123,7 +123,7 @@ A scratch node; an app branch switched on first (`app.active`), as its server mu
   the wrong type, a required one left out, one the verb does not name; each answers a 4xx with a `code`, never a 2xx, a
   5xx, a handler failed, or no answer within 8 s. A branch that declares no verb has no call to break, and says so.
 - **Its `data.js` served at its path** (box v182: a branch file is loaded by its path, `data.js` exactly as `api.js`):
-  **the node serves it as a script that calls `makeBranch`**. No page is opened: a -general test runs no browser.
+  **the node serves it as a script that calls `makeStore`**. No page is opened: a -general test runs no browser.
 
 #### What its test must try to break
 

@@ -77,7 +77,7 @@ function checks(scriptPath, tools) {
     E.said = true;
     // A COPY OF THE TREE WITH A NODE OF ITS OWN (goal/G47.1, cleaning, Andy's testicle's first red: spirit/app/backup/api.js
     // "does not load on the node: this VM has no node: spirit/state/environment.json names no port"): an app's api.js binds its
-    // family through the node, so the copy is a scratch node's tree, the apps of the scripts handed turned on (every app, handed
+    // branch through the node, so the copy is a scratch node's tree, the apps of the scripts handed turned on (every app, handed
     // none), its environment naming that node's port, as on a VM that runs one.
     const { scratchNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
     test.run('a copy of the tree with a node of its own is made to require the scripts in', 0.2, async function () {

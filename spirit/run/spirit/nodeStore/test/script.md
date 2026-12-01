@@ -73,7 +73,7 @@ the module's own functions.
   `null` for a key with no grant, else its myLabel, else its label, else `''`. `revoke` says whether it went;
   `relabel` refuses a key with no grant.
 - `bundles.add(label, owner)` answers a number id, owner `'node'` when not given; `get`, `all` in label order, `set`
-  renames, `del` takes its branches with it. `branches.add/get/all/set/del`; `same(bundle, family, verb, id)` finds
+  renames, `del` takes its branches with it. `branches.add/get/all/set/del`; `same(bundle, branch, verb, id)` finds
   another branch of the bundle naming the same, the branch itself left out.
 - `transaction(fn)` answers what fn answers, and rolls every write back when fn throws.
 

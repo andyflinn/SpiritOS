@@ -10,5 +10,5 @@ every <type>Select.js keeps beside its sibling, is judged by `spirit/testicle/te
 ## What its test judges
 
 It exists and loads; isValid answers true for ""; isValid answers true for one glyph as glyph takes it (a bed, a letter, a
-joined runner, a joined family); isValid throws an error for a blank, two letters, two beds, one glyph of 41 bytes, 5 and
+joined runner, a joined branch); isValid throws an error for a blank, two letters, two beds, one glyph of 41 bytes, 5 and
 null, as glyph does; defaultValue is "" and isValid takes it.

@@ -30,7 +30,7 @@ test.after(async function () {
   try { if (chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) { /* scratch */ }
 });
 const ask = async function (verb, args) { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) }); try { return { status: r.status, body: JSON.parse(await r.text()) }; } catch (e) { return { status: r.status, body: null }; } };
-// The app family's reads at its client's path, spirit.app.client (goal/G49.23: the store hands out no family by name).
+// The app branch's reads at its client's path, spirit.app.client (goal/G49.23: the store hands out no branch by name).
 const held = function () { return W.chrome.evaluate('JSON.stringify(spirit.app.client.rows())').then(function (t) { try { return JSON.parse(t) || {}; } catch (e) { return {}; } }); };
 // Each run-only app of the tree written out, so that each check has a plain title of its own.
 const rowsOf = function (K) {

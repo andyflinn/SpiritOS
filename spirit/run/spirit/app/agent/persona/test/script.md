@@ -54,7 +54,7 @@ Andy, box: *"agent.persona gains a provider field, it's detail provides the same
 mode, that the job detail panel provides for the agent.job.provider"*.
 
 - The persona table gains a column, `provider`, the key of a provider row; a persona keeps it, its bundle and text as
-  they were. The agent family declares the persona's `provider` as it declares the job's.
+  they were. The agent branch declares the persona's `provider` as it declares the job's.
 - Its detail sets it with the providerSelector in dropdown mode, the job's own field (`{ field: 'provider', kind:
   'pick', pick: 'provider' }`), after the bundle. It is not mandatory, as the job's is not.
 

@@ -102,7 +102,7 @@ test.run('fetch of 0.0.0.0 and of :: is refused 403 this-machine, and nothing is
 }, test.limit.quick);
 test.run('fetch of one of this machine\'s own interface addresses is refused 403 this-machine, and nothing is sent', 0.8, async function () {
   const own = [];
-  Object.values(os.networkInterfaces()).forEach(function (list) { (list || []).forEach(function (a) { if (a.family === 'IPv4' && !a.internal) own.push(a.address); }); });
+  Object.values(os.networkInterfaces()).forEach(function (list) { (list || []).forEach(function (a) { if (require('net').isIPv4(a.address) && !a.internal) own.push(a.address); }); });
   if (!own.length) return false;
   const before = W.reached;
   const r = await ask(NAME + '.fetch', { url: 'http://' + own[0] + ':' + W.port + '/' });

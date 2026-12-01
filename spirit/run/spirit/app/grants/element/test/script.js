@@ -313,12 +313,12 @@ test.run('three bundles of the node\'s are added', 0.2, async function () {
 // which every spirit.bundle read reads.
 test.run('a server\'s bundle is planted in the node\'s database', 0.2, async function () {
   if (!B.up) return false;
-  await home('spirit.branch.add', { bundle: B.one && B.one.body && B.one.body.id, family: 'node', verb: 'card' });
+  await home('spirit.branch.add', { bundle: B.one && B.one.body && B.one.body.id, branch: 'node', verb: 'card' });
   try {
     const db = new (require('node:sqlite').DatabaseSync)(path.join(B.s.run, 'spirit', 'state', 'node.db'));
     db.exec('PRAGMA busy_timeout = 5000');
     const made = db.prepare("INSERT INTO bundle (label, owner) VALUES ('zzDeskOwned', 'desk')").run();
-    db.prepare("INSERT INTO branch (bundle, family, verb) VALUES (?, 'desk', 'item.get')").run(Number(made.lastInsertRowid));
+    db.prepare("INSERT INTO branch (bundle, branch, verb) VALUES (?, 'desk', 'item.get')").run(Number(made.lastInsertRowid));
     db.close();
   } catch (e) { return false; }
   const all = await home('spirit.bundle.search', { text: '' });

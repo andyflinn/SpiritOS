@@ -23,7 +23,7 @@ and the desk-owner mark went with them, and the seeded items carry no blocks.
   every chat line, lowercased, goes into its to, checked against nothing"*: *"agreed, no punctuation."*): his lines
   "wsl, look here", "all: your thoughts?", "cw (a) leaves it clean" and "The plainest rule" are published, to his pages
   and to a subscriber, with `to` wsl, all, cw and the.
-- A subscriber is another node's desk in client mode (`subscribe {family: desk}`, its deliveries to `desk.listener`),
+- A subscriber is another node's desk in client mode (`subscribe {branch: desk}`, its deliveries to `desk.listener`),
   since deskClient went.
 
 ## Requirements (goal/G47.1, Q16): no old versions are kept

@@ -31,7 +31,7 @@ function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x))
 function readJson(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } }
 
 // What the tests make, for the tests after them.
-const X = { family: null, scratch: '', state: '', pipe: '', client: null, kid: null, up: false, db: '' };
+const X = { branch: null, scratch: '', state: '', pipe: '', client: null, kid: null, up: false, db: '' };
 const API = path.join(DIR, 'script.js');
 // The agent is known by its id, spirit.app.agent, its pipe by its folder, spirit/app/agent (goal/G49.19).
 const ask = function (verb, args) { const q = {}; q[verb] = args; return X.client.ask({ 'spirit.app.agent': q }, { owner: true, key: 'MCowBQYDK2VwAyEAagentTestOwnerAAAAAAAAAAAAAAAAAAAAAAAAA=', label: 'andy' }).then(function (r) { return r || {}; }, function (e) { return { refused: e && (e.code || e.message) }; }); };
@@ -52,12 +52,12 @@ test.run('the agent is a server the node runs by its folders: server/script.js, 
   try { valid = SPIRIT.requireScript('spirit/type/object/manifest/script.js').isValid(manifest) === true; } catch (e) { valid = false; }
   return valid && !('node' in manifest) && !('kind' in manifest) && !('operated' in manifest) ? true : false;
 }, test.limit.quick);
-// Its family is at its top, beside agent.js, as spirit/<family>/ has it (goal/G43.27), each verb with its <verb>.json.
+// Its branch is at its top, beside agent.js, as spirit/<branch>/ has it (goal/G43.27), each verb with its <verb>.json.
 // goal/G43.15, the box: "The agent's own debug verb and its config.json go. Its switch is serverDEBUG, like any server's."
 test.run('the agent\'s interface declares no debug verb of its own', 0.2, function () {
-  try { X.family = require(API); } catch (e) { X.family = null; }
-  const family = X.family;
-  return !!family && !!family.verbs && !('debug' in family.verbs) ? true : false;
+  try { X.branch = require(API); } catch (e) { X.branch = null; }
+  const branch = X.branch;
+  return !!branch && !!branch.verbs && !('debug' in branch.verbs) ? true : false;
 }, test.limit.quick);
 test.run('the agent\'s debug.json is gone', 0.2, function () {
   return !fs.existsSync(path.join(path.dirname(API), 'debug.json')) ? true : false;
@@ -66,9 +66,9 @@ test.run('no api folder is left in the agent\'s folder', 0.2, function () {
   return !fs.existsSync(path.join(DIR, 'api')) ? true : false;
 }, test.limit.quick);
 test.run('each verb of the agent has a json file named after it, with a description', 0.2, function () {
-  const family = X.family;
-  const verbFiles = Object.keys((family && family.verbs) || {}).filter(function (v) { const j = readJson(path.join(DIR, v + '.json')); return j && typeof j.description === 'string' && j.description.length > 0; });
-  return !!family && verbFiles.length === Object.keys(family.verbs).length ? true : false;
+  const branch = X.branch;
+  const verbFiles = Object.keys((branch && branch.verbs) || {}).filter(function (v) { const j = readJson(path.join(DIR, v + '.json')); return j && typeof j.description === 'string' && j.description.length > 0; });
+  return !!branch && verbFiles.length === Object.keys(branch.verbs).length ? true : false;
 }, test.limit.quick);
 
 // ── it starts on the node's pipe and its --state folder ──
@@ -163,7 +163,7 @@ test.run('there is a job table, with its keys, label, loop, job, bundle, provide
 test.run('the job table is keyed by its id alone', 0.2, function () { return keyedTable('job'); }, test.limit.quick);
 test.after(function () { try { if (T.look) T.look.close(); } catch (e) { /* closed */ } });
 
-// ── goal/G41.4, G41.21: one verb per table, in its family interface, each in its own folder; grant gone ──
+// ── goal/G41.4, G41.21: one verb per table, in its branch interface, each in its own folder; grant gone ──
 const TABLES = ['provider', 'model', 'persona', 'job'];
 const V = { verbs: {} };
 test.run('the agent\'s interface declares the four verbs, provider, model, persona and job, and no grant', 0.2, function () {
@@ -198,7 +198,7 @@ test.run('the server serves each of the four verbs', 0.2, async function () {
   return served && TABLES.every(function (t) { return !(answers[t].body && answers[t].body.code === 'no-such-verb') && !/no.such.verb|unknown verb/i.test(short(answers[t])); }) ? true : false;
 }, test.limit.quick);
 
-// The verb's shape, as cw named it for the build: flat, as every family verb is, <table> {op, ...fields}, op one of
+// The verb's shape, as cw named it for the build: flat, as every branch verb is, <table> {op, ...fields}, op one of
 // add (answers the new id), set, delete, get (the row without its secrets, apiKeySet in place of the key) and search.
 // ── goal/G41.4: add makes a row with its key set; set changes it; delete removes it ──
 const API_KEY = 'sk-test-' + 'a'.repeat(24);

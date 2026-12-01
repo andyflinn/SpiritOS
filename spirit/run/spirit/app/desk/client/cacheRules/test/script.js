@@ -3,7 +3,7 @@
 // spirit/run/spirit/app/desk/client/cacheRules/test/script.js
 // The tests of spirit/app/desk/client/cacheRules/script.js, and of no other module (spec: ./script.md). Its own test, owed since the
 // rule "every production script has its own test" (goal/G47.1, box v72).
-// The desk family's cache rules, for node alone (goal/G41.28, goal/G41.12): what a subscribing appServer keeps of the
+// The desk branch's cache rules, for node alone (goal/G41.28, goal/G41.12): what a subscribing appServer keeps of the
 // desk's rows (keep), what it sheds past its limit, in Andy's order (shed), and the reads it answers from them (answer).
 // Pure: rows in, rows out, so each test hands it its own rows, under names of its own (rules({ items, parts, state })),
 // and a data set that is a plain map. One test.run per test (goal/G47.2).

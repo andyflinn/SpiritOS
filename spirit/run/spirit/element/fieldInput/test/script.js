@@ -83,7 +83,7 @@ test.run('fits holds each type to its limit: description 128, paragraph 2048 byt
   });
   return !bad.length || false;
 }, test.limit.quick);
-// goal/G48.4, Andy: "glyphs are capped at 32 bytes, one character.": a family emoji, 25 bytes, is one glyph.
+// goal/G48.4, Andy: "glyphs are capped at 32 bytes, one character.": a branch emoji, 25 bytes, is one glyph.
 test.run('fits takes one glyph of at most 32 bytes for the glyph type, never two', 0.2, function () {
   if (!F) return false;
   const got = [F.fits('🙂', 'spirit/type/string/glyph/script.js'), F.fits('👩‍👩‍👧‍👦', 'spirit/type/string/glyph/script.js'), F.fits('ab', 'spirit/type/string/glyph/script.js'), F.fits('🙂🙂', 'spirit/type/string/glyph/script.js')];

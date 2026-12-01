@@ -1,6 +1,6 @@
 # spirit/app/desk/client/cacheRules/script.js — its own test
 
-The desk family's cache rules, for node alone (goal/G41.28, goal/G41.12): what a subscribing appServer keeps of the
+The desk branch's cache rules, for node alone (goal/G41.28, goal/G41.12): what a subscribing appServer keeps of the
 desk's rows, what it sheds past its limit, and the reads deskClient answers from them. data.js requires it in node and
 hands it its branch names (`rules({ items, parts, state })`). Owed since the rule *"every production script has its own
 test"* (goal/G47.1, box v72). Pure, so each test hands it rows of its own, under names of its own, and a data set that

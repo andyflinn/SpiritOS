@@ -1,16 +1,16 @@
 # app.js
 
-`spirit/run/spirit/app/manager/script.js` and its folder are the `app` family (goal/G43.2). Its test is `./app.js`.
+`spirit/run/spirit/app/manager/script.js` and its folder are the `app` branch (goal/G43.2). Its test is `./app.js`.
 
-Andy, box: *"we build a skeleton core-api-family, not a separate server, precisely the OLD way, the new family is called "app""*.
+Andy, box: *"we build a skeleton core-api-branch, not a separate server, precisely the OLD way, the new branch is called "app""*.
 
 ## Requirements
 
-- `spirit/app/manager/script.js` beside `spirit/app/`, which holds what every core family holds: `api.js`, `AGENTS.md`, `data.js`, `search.json`.
+- `spirit/app/manager/script.js` beside `spirit/app/`, which holds what every core branch holds: `api.js`, `AGENTS.md`, `data.js`, `search.json`.
 - One verb, `app.search`, one optional search string, no filters: *"it's minimum, no filters, just a search string."* A filter is refused at the door.
-- The node's api names the family beside the others.
+- The node's api names the branch beside the others.
 - `spirit/app/text/manifest.json` has `identity.icon` and `identity.label`: the text editor stands for the dummy server app
-  these were written on, gone since 25a95142, as it is not intrinsic and mounts no server. The plugins are exactly the folders of `spirit/app/` the app rule takes (`spirit.isAppPath`). No app may take the name of a verb of the family: a folder named `search` is no app (goal/G43.6).
+  these were written on, gone since 25a95142, as it is not intrinsic and mounts no server. The plugins are exactly the folders of `spirit/app/` the app rule takes (`spirit.isAppPath`). No app may take the name of a verb of the branch: a folder named `search` is no app (goal/G43.6).
 - It answers as other searches do, key and label rows. It finds the text editor on an empty search and on its label, and not on words that fit nothing. The row carries the icon.
 - A folder counts only with its `manifest.json` and its folders, read from the disk: a second one is found, and one without a manifest, `appSelector/` and `test/` are not. A folder of the old format, its own `<name>.json` beside `<name>.js`, is no app, and the list leaves it out (goal/G49.38).
 - A face may call it: *"and yes, a face with no star can call appSearch"*; since goal/G43.18 (box v29) a face is whole or there is none, so the face rule refuses only contact.faceable. The hidden filter that comes with that is out of scope.
@@ -69,7 +69,7 @@ goes"*. For each:
 - its `manifest.json` is its identity of before alone; no `<app>.json` or `<app>.js` is left;
 - it is a cgi app and a branch: `cgi/script.js`, `script.js` and `client/script.js`, no server and no face;
 - its `script.js` declares the one verb `run`, taking nothing; its `run.json` describes it; it holds an `AGENTS.md`;
-- its `client/script.js` is a family with no reads;
+- its `client/script.js` is a branch with no reads;
 - the node takes `app.active` for it, and its row says `cgi` with no `run` and no `runOnly` (goal/G43.21's refusal goes).
 
 And: pullOrigin's and pushOrigin's work stands in `engine/script.js`; the push in `spirit/git/push/script.js`, called by

@@ -45,7 +45,7 @@ check's standing grant for `platform/<platform>/`.
   runs from.
 - **1, gone**: the harness step went with the old harness (Andy's commit "KILL!", e9c6cb8c, removed
   `spirit/test/measurePlatform.js`); nothing runs a harness and no worktree is made.
-- **2, the packet figures**: N read-only testicle asks (`busy {}`, through the testicle family on
+- **2, the packet figures**: N read-only testicle asks (`busy {}`, through the testicle branch on
   the spirit object, and nothing else asked; `--asks`, 20 by default), then the closing rows since
   just before them, from a read-only copy of node.db (the node holds it open): replies in, and requests out refused or
   unanswered. `packets.json` {platform, commit, measuredAt, asks, posts, waitMs {median, max}, flight {median, max} (ms
@@ -122,7 +122,7 @@ The box, in Andy's words, judged on what a run writes:
 
 Since goal/G49.12, `spirit/script.js` fills the one spirit object it finds and sets its `requireScript` and `callOutcome` on it,
 so a stub laid before it is overwritten (the stub had stood unused since). The test's stub is laid once the cgi script has
-required `spirit/script.js`: the testicle family answers `busy` and logs each ask, `spirit/job/processJob/script.js`'s progress is
+required `spirit/script.js`: the testicle branch answers `busy` and logs each ask, `spirit/job/processJob/script.js`'s progress is
 logged in order, every other script is the real one. The test state is judged against testicle's figures as they stood just
 before the publish or as they stand now, since the node's testicle may write between the two; a testState.md line's script is the
 one it names first, in backticks.

@@ -27,7 +27,7 @@ answers `true`. With no `faceSet` given it refuses: closed, not open.
   face gets nothing.
 - **`contact.faceable` never comes through a face** (Andy: *"so this button will put the star on relays and puppets. AND take it
   away."*, at home): refused with a code on any relay, one this node owns too, sealed or not.
-- **The owner family goes with the star** (Andy, pasting the review: *"owner.command still passes. A face on a relay that
+- **The owner branch goes with the star** (Andy, pasting the review: *"owner.command still passes. A face on a relay that
   isn't starred can send any signed verb to your puppets, and they run it"*): `owner.command` is refused
   from a face on a relay that is not starred, with everything else above, and every verb reaches the door on a starred one.
 
@@ -52,7 +52,7 @@ stars."* Here `o.events` is a stand-in, and a relay event comes as `server.js` s
 - **A starred face that opens gets the jobs a loopback page gets on connect** (line 1 of the box; `event.js`, the
   snapshot). The envelope is the builder's: only that each job is on the stream is judged.
 - **The queue does not change**: its levels are as they were, one write at a time, and nothing new is lost while it waits.
-- **No restrictions on a star**: every verb of every family reaches the door, sealed and not, `relay.face` on the relay it
+- **No restrictions on a star**: every verb of every branch reaches the door, sealed and not, `relay.face` on the relay it
   is called through and a `peer.post` carrying a face name to it among them, both still refused with no star. `contact.faceable` stays refused, on and off.
 
 ## The star part: the star, end to end
