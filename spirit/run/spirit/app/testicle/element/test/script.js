@@ -479,6 +479,15 @@ test.run('before its own test is written, eta.js shows that test\'s name in red'
   if (!face()) return false;
   return !!(await waitFor('underTitle() && underTitle().text === ' + JSON.stringify(etaOwn) + ' && underTitle().red', 5000)) || false;
 }, test.limit.slow, { why: 'it waits for the red name to be drawn' });
+// WHERE A NEW SUITE ROW STOPS (cw's trace, goal/G49.41: the server writes and publishes eta's new suite row 0.3 s after the file
+// lands): the page's testicle client holds it within 5 s. Green here and red below means the list misses a key it did not hold
+// before; red here means the client drops it.
+test.run("a suite written for the file reaches testicle's client on the page, its row kept under script|suite", 0.2, async function () {
+  if (!face()) return false;
+  fs.writeFileSync(path.join(s.run, etaOwn), '\'use strict\';\n// the new test of eta\n');
+  const probe = '(function () { var D = window.spirit && window.spirit.client; var V = D && D.viewAt ? D.viewAt("spirit.app.testicle") : null; var b = V && V.branch ? (V.branch("suite") || {}) : {}; var r = b[' + JSON.stringify(F3 + '|' + etaOwn) + ']; return !!r && !r.deleted; }())';
+  return !!(await until(function () { return c.evaluate(probe); }, 5000)) || false;
+}, test.limit.slow, { why: 'it writes a suite and waits for the client row' });
 test.run('a suite written for the file shows in its open detail, with no click: the detail listens, the server publishes', 0.2, async function () {
   if (!face()) return false;
   fs.mkdirSync(path.join(s.run, Z, 'test'), { recursive: true });
