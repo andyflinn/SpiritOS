@@ -1,6 +1,10 @@
 {
-  "description": "Read or set the relay debug switch.",
+  "description": "Read or set the relay debug switch. Sent as a signed packet; its text { call, args } carries on (boolean?).",
   "request": {
-    "on": "spirit/type/boolean/script.js?"
+    "from": "spirit/type/string/IDNew/script.js",
+    "to": "spirit/type/string/IDNew/script.js?",
+    "text": "spirit/type/string/fileContent/script.js",
+    "sig": "spirit/type/string/signature/script.js",
+    "budgetMs": "spirit/type/number/integer/script.js?"
   }
 }

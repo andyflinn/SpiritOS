@@ -1,0 +1,10 @@
+{
+  "description": "Confirm a join with the code the relay mailed. Sent as a signed packet; its text { call, args } carries the code and the node card.",
+  "request": {
+    "from": "spirit/type/string/IDNew/script.js",
+    "to": "spirit/type/string/IDNew/script.js?",
+    "text": "spirit/type/string/fileContent/script.js",
+    "sig": "spirit/type/string/signature/script.js",
+    "budgetMs": "spirit/type/number/integer/script.js?"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "description": "A member's signed answer to a packet it was handed: from, hash (the packet it answers), text and sig. The relay hands it to the sender of that packet.",
+  "request": {
+    "from": "spirit/type/string/IDNew/script.js",
+    "hash": "spirit/type/string/fileContent/script.js",
+    "text": "spirit/type/string/fileContent/script.js",
+    "sig": "spirit/type/string/signature/script.js"
+  }
+}

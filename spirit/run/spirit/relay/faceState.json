@@ -1,0 +1,4 @@
+{
+  "description": "Whether this browser holds a face login on this relay, and for which home node.",
+  "request": {}
+}

@@ -1,8 +1,10 @@
 {
-  "description": "Read the relay configuration (empty ask) or set its limits; a raised limit applies at once, a lowered one at the next start, or now with restart.",
+  "description": "Read the relay configuration (empty ask) or set its limits; a raised limit applies at once, a lowered one at the next start, or now with restart. Sent as a signed packet; its text { call, args } carries ramLimitMB (number/integer?), discLimitMB (number/integer?), restart (boolean?).",
   "request": {
-    "ramLimitMB": "spirit/type/number/integer/script.js?",
-    "discLimitMB": "spirit/type/number/integer/script.js?",
-    "restart": "spirit/type/boolean/script.js?"
+    "from": "spirit/type/string/IDNew/script.js",
+    "to": "spirit/type/string/IDNew/script.js?",
+    "text": "spirit/type/string/fileContent/script.js",
+    "sig": "spirit/type/string/signature/script.js",
+    "budgetMs": "spirit/type/number/integer/script.js?"
   }
 }

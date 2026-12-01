@@ -1,0 +1,10 @@
+{
+  "description": "Take a seat on this relay as a member, by name, with an invite where one is needed. Sent as a signed packet; its text { call, args } names the claim.",
+  "request": {
+    "from": "spirit/type/string/IDNew/script.js",
+    "to": "spirit/type/string/IDNew/script.js?",
+    "text": "spirit/type/string/fileContent/script.js",
+    "sig": "spirit/type/string/signature/script.js",
+    "budgetMs": "spirit/type/number/integer/script.js?"
+  }
+}

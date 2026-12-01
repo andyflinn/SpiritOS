@@ -1,6 +1,10 @@
 {
-  "description": "Take back an unclaimed invite by its label.",
+  "description": "Take back an unclaimed invite by its label. Sent as a signed packet; its text { call, args } carries label (string/label).",
   "request": {
-    "label": "spirit/type/string/label/script.js"
+    "from": "spirit/type/string/IDNew/script.js",
+    "to": "spirit/type/string/IDNew/script.js?",
+    "text": "spirit/type/string/fileContent/script.js",
+    "sig": "spirit/type/string/signature/script.js",
+    "budgetMs": "spirit/type/number/integer/script.js?"
   }
 }

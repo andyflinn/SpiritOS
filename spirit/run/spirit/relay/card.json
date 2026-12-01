@@ -1,3 +1,10 @@
 {
-  "description": "Hand this relay your node card, so it can seal its answers to you: the argument is the card's text itself, {card: \"<the card>\"}. Only a card newer than the one on file is taken."
+  "description": "Hand this relay your node card, so it can seal its answers to you: the argument is the card's text itself, {card: \"<the card>\"}. Only a card newer than the one on file is taken. Sent as a signed packet; its text { call, args } names the verb.",
+  "request": {
+    "from": "spirit/type/string/IDNew/script.js",
+    "to": "spirit/type/string/IDNew/script.js?",
+    "text": "spirit/type/string/fileContent/script.js",
+    "sig": "spirit/type/string/signature/script.js",
+    "budgetMs": "spirit/type/number/integer/script.js?"
+  }
 }

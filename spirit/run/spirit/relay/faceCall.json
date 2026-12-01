@@ -1,0 +1,6 @@
+{
+  "description": "A face's request to its home node, whole and sealed (a call, a { get } for a file, or a piece of a large one): request. The relay reads none of it and hands it on.",
+  "request": {
+    "request": "spirit/type/object/payload/script.js"
+  }
+}

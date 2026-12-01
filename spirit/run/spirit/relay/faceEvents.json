@@ -1,0 +1,7 @@
+{
+  "description": "A face browser opens its live stream of its home node's events: here (optional, the browser is in view) and key (optional).",
+  "request": {
+    "here": "spirit/type/boolean/script.js?",
+    "key": "spirit/type/string/fileContent/script.js?"
+  }
+}

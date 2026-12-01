@@ -1,0 +1,10 @@
+{
+  "description": "Ask to join this relay with an email: the relay mails a code and a link to it; a seated key joining again changes its email. Sent as a signed packet; its text { call, args } carries email, url and the node card.",
+  "request": {
+    "from": "spirit/type/string/IDNew/script.js",
+    "to": "spirit/type/string/IDNew/script.js?",
+    "text": "spirit/type/string/fileContent/script.js",
+    "sig": "spirit/type/string/signature/script.js",
+    "budgetMs": "spirit/type/number/integer/script.js?"
+  }
+}

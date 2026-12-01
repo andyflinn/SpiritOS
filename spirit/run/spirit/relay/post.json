@@ -1,0 +1,10 @@
+{
+  "description": "A member's signed packet to another member through this relay: from, to (none for a stranger who does not know the relay's key yet), text sealed for the receiver, sig, and an optional budgetMs for how long the sender waits. The relay delivers it and answers with its receipt.",
+  "request": {
+    "from": "spirit/type/string/IDNew/script.js",
+    "to": "spirit/type/string/IDNew/script.js?",
+    "text": "spirit/type/string/fileContent/script.js",
+    "sig": "spirit/type/string/signature/script.js",
+    "budgetMs": "spirit/type/number/integer/script.js?"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "description": "A member opens its stream from this relay, the packets and events for it: key and sig, the key's signature proving it holds the key.",
+  "request": {
+    "key": "spirit/type/string/IDNew/script.js",
+    "sig": "spirit/type/string/signature/script.js"
+  }
+}
