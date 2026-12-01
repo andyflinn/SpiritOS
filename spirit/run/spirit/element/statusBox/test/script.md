@@ -36,9 +36,11 @@ testicle's face is an element of its own"*, *"element/statusBox.js (the monitor 
 
 ## What its test judges
 
-On a real testicle, nothing fed by hand (box v142): a scratch lab node with testicle on, the box mounted alone on a page
-that loaded it by itself; one box with the mode and the busy icon; the icons in a block on the left and two rows stacked
-right of it; the mode the node answers (🖖, interactive); 🚶‍➡️ while testicle classified the tree, row 1 naming the classifier
+On a real testicle, nothing fed by hand (box v142): a scratch lab node with testicle on, in debug mode (goal/G49.40: it sees
+`spirit/app/testicle/` alone, its three general tests micro-suites in the scratch tree, every script the test plants under
+`spirit/app/testicle/temp/zzBox/`; classifying the whole scratch tree took minutes, Andy: *"how the hell could that take more
+than one minute?"*), the box mounted alone on a page that loaded it by itself; one box with the mode and the busy icon; the icons in a block on the left and two rows stacked
+right of it; the mode the node answers (🖖, interactive); 🚶‍➡️ among the icons shown while testicle classified thirty planted scripts, row 1 naming the classifier
 and row 2 counting *"<n> of <total>"* up; 🛌 and both rows empty once idle; two planted scripts with their own tests pressed,
 one holding and one failing: row 1 their suite, row 2 the tests reported (1) and their script, never a title or a result,
 both rows empty after; no doing text from the stream; the whole block one shared bubble, the icons vertically centred in it; the icons at twice the container's font size; every row drawn

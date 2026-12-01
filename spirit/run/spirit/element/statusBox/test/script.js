@@ -10,6 +10,13 @@
 // way with "of <total being classified>"; no test titles and no results; both rows empty when no run is active; suites owed
 // and classifications owed sent to a page once as it connects. The numbers are judged against the scratch testicle's own
 // database, read only.
+// ITS TESTICLE IN DEBUG MODE, ON A HANDFUL OF PLANTED SCRIPTS (goal/G49.40; Andy: "10 minutes for any one run is plenty", and of this
+// test, 6 min 21 s on his Windows: "how the hell could that take more than one minute?"): the minutes were a second testicle
+// classifying the whole scratch tree, never the box. Its scratch testicle is set to debug mode before the node starts, as testicle's
+// own engine test sets its own (spirit/app/testicle/engine/test/script.js, scratch()): then it sees spirit/app/testicle/ alone, and
+// runs only the suites planted under its temp/ and its three general tests; those three are micro-suites in the scratch tree, one
+// quick test a script, since the box is judged here, never the general rules (Andy: "use suite x microbic-suite", goal/G49.8).
+// Every script this test plants stands under spirit/app/testicle/temp/zzBox/, where debug mode looks.
 
 const SPIRIT = require('../../../script.js');
 const fs = require('fs');
@@ -21,10 +28,27 @@ const REL = 'spirit/element/statusBox/script.js';
 const { DatabaseSync } = require('node:sqlite');
 
 const W = {};
-const OK = 'spirit/zzBox/zzOk.js', OKS = 'spirit/zzBox/test/zzOk.js', BAD = 'spirit/zzBox/zzBad.js', BADS = 'spirit/zzBox/test/zzBad.js';
+const Z = 'spirit/app/testicle/temp/zzBox/';
+const OK = Z + 'zzOk.js', OKS = Z + 'test/zzOk.js', BAD = Z + 'zzBad.js', BADS = Z + 'test/zzBad.js';
 // A planted suite reports as every suite does: spirit.js first, then the reporter at spirit/testicle/testReport/script.js (the old
 // the reporter's old place in spirit/test went with the flag-day moves, so a suite planted on it crashed and reported nothing).
-const SUITE_HEAD = "'use strict';\nconst S = require('../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\n";
+// From spirit/app/testicle/temp/zzBox/test/, spirit.js stands five folders up.
+const SUITE_HEAD = "'use strict';\nconst S = require('../../../../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\n";
+// THE THREE GENERAL TESTS IN THE SCRATCH TREE, MICRO-SUITES: for each script handed, one test that holds at once (the shape of
+// testicle's engine test's MICRO_GENERAL).
+const GENERALS = ['general', 'node', 'browser'].map(function (k) { return 'spirit/app/testicle/test/script-sibling-' + k + '.js'; });
+const MICRO_GENERAL = "'use strict';\nconst S = require('../../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\n" +
+  "const GIVEN = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; });\n" +
+  "GIVEN.forEach(function (rel) { test.forScript(rel, function () { test.run('it holds', 0.2, function () { return true; }, test.limit.quick); }); });\n";
+// Written before the node starts: debug mode is read once, at its start.
+function debugWorld(run) {
+  const on = path.join(run, 'spirit', 'state', 'app', 'testicle', 'data');
+  fs.mkdirSync(on, { recursive: true });
+  fs.writeFileSync(path.join(on, 'preferences.json'), JSON.stringify({ debug: true }));
+  GENERALS.forEach(function (g) { fs.writeFileSync(path.join(run, g), MICRO_GENERAL); });
+  fs.mkdirSync(path.join(run, Z, 'test'), { recursive: true });
+}
+
 const ev = function (expr) { return W.page.evaluate(expr).catch(function () { return null; }); };
 // A verb is called by the app's id (goal/G49.19): spirit.app.testicle.<verb>, never testicle.<verb>.
 const ask = function (verb, args) {
@@ -84,8 +108,8 @@ test.run('Chrome is on this machine', 0.2, function () {
   W.chrome = H.findChrome();
   return !!W.chrome || false;
 }, test.limit.quick);
-test.run('a scratch node comes up with its DEBUG on and testicle on', 0.2, async function () {
-  W.node = await H.scratchNode({ servers: ['spirit.app.testicle'] });
+test.run('a scratch node comes up with its DEBUG on and testicle on, its testicle in debug mode', 0.2, async function () {
+  W.node = await H.scratchNode({ servers: ['spirit.app.testicle'], before: debugWorld });
   return (W.node.up && W.node.debug) || false;
 }, test.limit.slow, { why: 'it starts a scratch node' });
 test.run('a page loads the box by itself and mounts it alone', 0.2, async function () {
@@ -152,10 +176,10 @@ test.run('it shows the mode the node\'s testicle stands at: 🖖, interactive, a
   const ok = await H.until(function () { return ev('window.zz.mode').then(function (m) { return m === want; }); }, H.WAIT);
   return !!ok || false;
 }, test.limit.slow, { why: 'it asks the node and waits for the box' });
-test.run('testicle has classified the scratch tree and is idle', 0.2, async function () {
+test.run('testicle has classified its scope and is idle', 0.2, async function () {
   if (!W.ok) return false;
-  return (await idle(280000)) || false;
-}, test.limit.long, { why: 'it waits for testicle to classify the tree' });
+  return (await idle(120000)) || false;
+}, test.limit.slow, { why: 'it waits for testicle to classify its scope' });
 test.run('when testicle is idle, the box shows 🛌', 0.2, async function () {
   if (!W.ok) return false;
   const ok = await H.until(function () { return ev('window.zz.icons[window.zz.icons.length - 1]').then(function (g) { return /🛌/.test(String(g)); }); }, H.WAIT);
@@ -171,16 +195,16 @@ test.run('once testicle is idle after classifying, both rows are empty', 0.4, as
 // A CLASSIFICATION WATCHED FROM ITS START: the scratch tree is classified before the box can be sure to be watching, so thirty
 // scripts are planted at once while it watches, and classified as one batch; enough that it lasts seconds, not a blink a
 // page's watch would see only the end of.
-const CLS = Array.from({ length: 30 }, function (x, i) { return 'spirit/zzBox/zzC' + (i + 1) + '.js'; });
+const CLS = Array.from({ length: 30 }, function (x, i) { return Z + 'zzC' + (i + 1) + '.js'; });
 test.run('thirty scripts planted at once are classified while the box watches, and testicle is idle again', 0.2, async function () {
   if (!W.ok) return false;
   await idle(60000);
   W.fromClassify = await ev('window.zz.rows.length');
   const run = path.join(W.node.root, 'spirit', 'run');
-  fs.mkdirSync(path.join(run, 'spirit', 'zzBox', 'test'), { recursive: true });
   CLS.forEach(function (f) { fs.writeFileSync(path.join(run, f), "'use strict';\n// " + f + "\n"); });
-  W.walked = !!(await H.until(function () { return ev('(function () { var i = document.querySelector("#zzA .testicle-busy"); return i ? String(i.innerText || i.textContent || "") : ""; }())').then(function (g) { return /🚶/.test(String(g)); }); }, 60000));
-  return (await idle(280000)) || false;
+  // Every icon the box showed since, as its hands recorded them: a batch of thirty small scripts may be classified between two looks.
+  W.walked = !!(await H.until(function () { return ev('window.zz.icons').then(function (g) { return (g || []).some(function (x) { return /🚶/.test(String(x)); }); }); }, 60000));
+  return (await idle(120000)) || false;
 }, test.limit.long, { why: 'it plants thirty scripts and waits for classifying' });
 test.run('while testicle classified them, the box showed its walking icon', 0.2, async function () {
   return W.walked === true || false;
@@ -204,13 +228,12 @@ test.run('while classifying, row 2 read "<n> of <total>" and a script file name,
 test.run('zzOk.js and zzBad.js are planted with their own tests, and testicle is idle again', 0.2, async function () {
   if (!W.ok) return false;
   const run = path.join(W.node.root, 'spirit', 'run');
-  fs.mkdirSync(path.join(run, 'spirit', 'zzBox', 'test'), { recursive: true });
   fs.writeFileSync(path.join(run, OK), "'use strict';\n// zzOk\n");
   fs.writeFileSync(path.join(run, BAD), "'use strict';\n// zzBad\n");
   fs.writeFileSync(path.join(run, OKS), SUITE_HEAD + "test.run('zzOk holds', 0.2, function () { return true; }, test.limit.quick);\n");
   fs.writeFileSync(path.join(run, BADS), SUITE_HEAD + "test.run('zzBad fails', 0.2, function () { return false; }, test.limit.quick);\n");
   await H.until(function () { return ask('spirit.app.testicle.suite', Object.assign({ op: 'search' }, { script: OK, text: '' })).then(function (r) { return !!(r && (r.items || []).length); }); }, 60000);
-  return (await idle(280000)) || false;
+  return (await idle(120000)) || false;
 }, test.limit.long, { why: 'it plants two suites and waits for testicle' });
 // The box: "row 1: <suites owed>: <suite file name>", "row 2: <tests reported>: <script file name>", "no test titles and no
 // results of suites or tests in the bar."
@@ -331,7 +354,7 @@ test.run('with the node set to auto the box shows 🤖 by itself, and set back t
 // down as suites report their final status and goes up as changes and classifications mark more. a general suite counts
 // once"): two scripts planted while interactive, each with an own suite that takes 15 s; set to auto, row 1's number is the
 // suites testicle's database holds marked, and as suites run it follows them down.
-const W1 = 'spirit/zzBox/zzWait1.js', W1S = 'spirit/zzBox/test/zzWait1.js', W2 = 'spirit/zzBox/zzWait2.js', W2S = 'spirit/zzBox/test/zzWait2.js';
+const W1 = Z + 'zzWait1.js', W1S = Z + 'test/zzWait1.js', W2 = Z + 'zzWait2.js', W2S = Z + 'test/zzWait2.js';
 const ROW1 = '(function () { var r = document.querySelector("#zzA .testicle-rows > .testicle-row"); var m = r ? /^(\\d+): /.exec(String(r.textContent || "").trim()) : null; return m ? Number(m[1]) : null; }())';
 test.run('in auto mode, row 1\'s number is the count of suites testicle\'s database holds marked needs running', 0.4, async function () {
   if (!W.ok) return false;
