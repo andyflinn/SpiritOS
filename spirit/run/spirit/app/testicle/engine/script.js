@@ -585,7 +585,10 @@ function nextJob() {
     // A general test's minute starts when its run does, not while the world boots (armLimit).
     if (j.batch) armLimit(j);
   };
-  handWorld().then(function (w) { launch(w.env); }, function () { launch(null); });
+  // IN DEBUG MODE NO WORLD (goal/G49.41, wsl's find): its fakes need no node or Chrome, and booting them took longer than the
+  // one-second limit, so every fake was killed before it started; launched at once.
+  if (DEBUG) launch(null);
+  else handWorld().then(function (w) { launch(w.env); }, function () { launch(null); });
   // The whole run's ten minutes from now, the world's boot inside them; a general test's clock is set again at its launch.
   armLimit(j, jobLimitMs());
 }
@@ -1059,6 +1062,9 @@ function pairs() {
         const p = l.split(' ');
         // In debug mode only the pairs inside its scope: its general tests testicle's own three and the planted worlds'.
         if (!inScope(p[0]) || (p[1] && !inScope(p[1]))) return;
+        // Nor a test of its own, the tree's three general tests among them, nor the classifier stand-in judged as a script (goal/G49.41,
+        // wsl's find: they got suite rows needing running forever, and the stand-in a result row of its own).
+        if (DEBUG && (ownSuite(p[0]) || p[1] === CLASSIFY)) return;
         tests[p[0]] = true;
         if (!p[1]) return;
         (byFile[p[1]] = byFile[p[1]] || []).push(p[0]);
