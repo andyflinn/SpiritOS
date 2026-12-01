@@ -171,6 +171,8 @@ in one order.
 - Found in auto with nothing running, it asks testicle to go interactive before it measures.
 - Found in auto, it sets testicle back to auto after it has measured, its last mode set.
 - With a run in progress, between the pause and the measuring testicle answered busy, then not busy last: it waited.
+- With a run in progress, its job says it waits for testicle (a progress text naming testicle and the wait), after the pause
+  and before the measuring (Andy: *"publishData is telling me nothing, no: waiting for testicle run to end or anything"*).
 - A run whose measuring fails still sets testicle back to auto after the measuring.
 - Found interactive, it reads the mode before measuring and never sets auto.
 

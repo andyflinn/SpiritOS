@@ -993,6 +993,16 @@ test.run('with a run in progress, it measures only once testicle has stopped bei
   const between = all.slice(set + 1, m).filter(function (x) { return x.verb === 'busy'; });
   return (set !== -1 && m > set && between.some(function (x) { return x.answer === true; }) && between.length > 0 && between[between.length - 1].answer === false) || false;
 }, test.limit.slow, { why: 'it runs publishData as a process, its measurement stood in' });
+// IT SAYS IT WAITS (Andy: "publishData is telling me nothing, no: waiting for testicle run to end or anything, it looks like it's not
+// doing anything."): while testicle's run in progress holds it, its job's progress says it waits for testicle, after the pause is set
+// and before the measuring. testicle's busy answers a plain true or false, so what testicle runs is not asked of it here.
+test.run('with a run in progress, its job says it waits for testicle, after the pause and before it measures', 0.4, function () {
+  if (!PAUSE.busy) return false;
+  const all = PAUSE.busy.all || [];
+  const set = firstAt(all, setsInteractive(true)), m = firstAt(all, isMeasure);
+  const says = firstAt(all, function (x) { return !!x.progress && /testicle/i.test(x.progress.text) && /wait/i.test(x.progress.text); });
+  return (set !== -1 && m !== -1 && says > set && says < m) || false;
+}, test.limit.quick);
 test.run('a run whose measuring fails still sets testicle back to auto, as it found it', 0.4, function () {
   if (!WR.ready) return false;
   PAUSE.fail = look('fail', { PD_MEASURE_FAIL: '1' });
