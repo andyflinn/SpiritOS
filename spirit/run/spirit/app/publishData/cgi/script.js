@@ -220,10 +220,11 @@ function writeSuiteDocs(out, report) {
     const timing = t.length ? 'slowest ' + secondsOf(Math.max.apply(null, t)) + ', fastest ' + secondsOf(Math.min.apply(null, t)) + ', average ' + secondsOf(t.reduce(function (a, b) { return a + b; }, 0) / t.length)
       : 'no run timed';
     const all = g.green + g.red;
-    const ratio = all ? (Math.round(g.green / all * 1000) / 10) + '% green' : 'no checks';
+    // THE RATIO AS A PROBABILITY OF FAILURE (Andy: "ratio expressed as probability of failure...."): reds over all checks, 0 to 1.
+    const ratio = all ? 'probability of failure ' + (Math.round(g.red / all * 1000) / 1000) : 'no checks';
     return '- **' + (GENERAL_NAMES[g.suite] || g.suite) + '**' + (GENERAL_NAMES[g.suite] ? ' (`' + g.suite + '`)' : '') + ': reach ' + g.scripts + ' scripts; ' + timing + '; ' + g.green + ' green, ' + g.red + ' red, ' + ratio;
   });
-  const head = ['# The general tests', '', 'Each general test, with its reach (the scripts it judged), the time of its run on one script (slowest, fastest and average), and its checks over all of them (green, red, and the share green), from this node\'s testicle.db.', ''];
+  const head = ['# The general tests', '', 'Each general test, with its reach (the scripts it judged), the time of its run on one script (slowest, fastest and average), and its checks over all of them (green, red, and the probability that a check fails, reds over all checks), from this node\'s testicle.db.', ''];
   fs.writeFileSync(path.join(out, SUITE_DOCS[0].file), head.concat(gl.length ? gl : ['none run yet']).concat(['']).join('\n'));
   const ol = own.map(function (s) { return '- `' + s.script + '`, its suite `' + s.suite + '`: ' + s.green + ' green, ' + s.red + ' red'; });
   fs.writeFileSync(path.join(out, SUITE_DOCS[1].file), ['# The own suites', ''].concat(ol.length ? ol : ['none run yet']).concat(['']).join('\n'));
