@@ -146,47 +146,11 @@ function allowanceFor(ramLimitMB, atRestMB) {
 // the table is held to its ban. The per-address claim limit is gone.
 var STRANGER_BAN_START_MS = 1000;
 
-// ── POSTING HAD NO LIMIT AT ALL, AND THAT WAS NOT A DECISION ─────────
+// ── NO LIMIT ON HOW MANY POSTS A MEMBER SENDS (goal/G49.40) ─────────
 //
-// Measured 2026-09-17: `rateOk` had exactly two call sites, `claim` and
-// device enrolment. `routePost` — the thing that actually moves bytes —
-// had none, so nothing counted posts per minute and a member could post
-// as fast as they could open sockets. The "30 sends per minute per key" in the
-// note at `rateOk` below reads like a live rule and is a comment about `send`,
-// the ring route R8 deleted.
-//
-// HALF OF IT WAS ALREADY THERE, which is worth stating so this is not
-// mistaken for a box with no defences: `routes.open` caps a requester's
-// OUTSTANDING posts (`too many in flight`: DEFAULT_PER_MEMBER, one, for a
-// member since 2026-10-02) and the
-// table caps the box (DEFAULT_MAX). That is the stock — what is held —
-// and it is fair per requester already. What was missing is the FLOW:
-// posts that complete promptly cost nothing against a stock limit, so a
-// polite, fast, endless conversation was bounded by nothing at all.
-//
-// The far end was not covering for it either: the node's floor bounds
-// only senders it has NEVER HEARD OF (peerPost.js), so between two
-// acquainted peers there was no limit anywhere in the system.
-//
-//   Grok: "put a dumb rateOk on routePost before partner delivery."
-//   Andy: "we already have packet delivery, that should be the bootstrap
-//   for rate-management, there we get first measurements."
-//
-// DUMB ON PURPOSE. A number chosen
-// to bound a runaway and to be invisible to a person: ten a second is far
-// past human, and far below what a loop can do.
-//
-// NAMED IN THE REFUSAL — a page that knows it
-// is rate-limited waits, where `not now` makes it guess.
-//
-// ONE BUDGET, THE MEMBERS'. A second pool for posts a partner relay
-// forwarded stood beside it; partnering as a permission is gone (Andy's
-// decision, goal/G22.6), and with it the partner roll and the partner
-// budget. A stranger is held by the address table instead.
-var MEMBER_PER_MIN = 600;
-
-var WINDOW_MS = 60 * 1000;
-var RATE_KEY_SWEEP_AT = 1000;
+// Andy, 2026-12-01, after the lab rounds met 600 posts a minute and the same rounds without it refused nothing: "the relay
+// limit goes. It'll bite us differently later, but that's ok." What still bounds a member is what was there beside it:
+// `routes.open` caps its outstanding posts (`too many in flight`) and the table caps the box (DEFAULT_MAX).
 
 // ── THE ROLL IS ON DISC (cycle 3) ─────────────────────────────────────
 //
@@ -255,11 +219,6 @@ function createRelay(rootDir, deps) {
       if (!store.members.get(ownerKey)) store.members.put({ publicKey: ownerKey, publicLabel: 'owner', claimedAt: new Date().toISOString(), card: '' });
     } catch (e) { /* a store that cannot be written is said by every verb that needs it */ }
   }
-  // Posts routed, per sender key. The sender is the identity that was
-  // RESOLVED, never a name they chose — the reasoning is in the note on
-  // `rateOk` below, and it is why the old per-name limit was worthless.
-  var memberHits = Object.create(null);
-
   // ── THE STRANGERS' TABLE (goal/G22.6, Andy's decision; see the note on
   // STRANGER_BAN_START_MS) ───────────────────────────────────────────────
   //
@@ -846,40 +805,6 @@ function createRelay(rootDir, deps) {
 
   function ownerLabel() {
     return ownerKey ? labelOf(findByKey(ownerKey)) : '';
-  }
-
-  // Drops every key whose window has fully expired. Without this the
-  // buckets only ever grew: one entry per distinct key, kept forever, on a
-  // box with about a gigabyte of RAM.
-  function sweep(bucket) {
-    var now = Date.now();
-    Object.keys(bucket).forEach(function (k) {
-      var kept = bucket[k].filter(function (t) { return now - t < WINDOW_MS; });
-      if (kept.length === 0) delete bucket[k];
-      else bucket[k] = kept;
-    });
-  }
-
-  // `key` is the CALLER, not the name the caller claims to be. Keying on
-  // the claimed name made the limit meaningless: 30 sends per minute per
-  // name, with the name chosen by the sender, is 30 per minute per made-up
-  // string — rotate it and the budget resets, which is exactly what an
-  // abuser does and never what a real client does. Peer-by-key moved the
-  // send limit back onto `from`; it belongs on the socket. An unidentified
-  // caller (a direct in-process call, no socket) shares one bucket rather
-  // than getting a free pass.
-  function rateOk(bucket, key, limit) {
-    if (Object.keys(bucket).length > RATE_KEY_SWEEP_AT) sweep(bucket);
-    var now = Date.now();
-    var k = key || '(unidentified)';
-    var list = (bucket[k] || []).filter(function (t) { return now - t < WINDOW_MS; });
-    if (list.length >= limit) {
-      bucket[k] = list;
-      return false;
-    }
-    list.push(now);
-    bucket[k] = list;
-    return true;
   }
 
   // Thin wrappers, so the twelve call sites below read as they always
@@ -3145,38 +3070,6 @@ function createRelay(rootDir, deps) {
       who = { id: strangerKey, publicKey: strangerKey, owner: false, stranger: true };
     }
 
-    // ── ONE LIMIT, FOR EVERY POST A MEMBER SENDS ─────────────────────
-    //
-    //   Andy: "the relay-to-relay hop is just normal protocol-compliant
-    //   traffic, like all other traffic... measurable, throttleable."
-    //
-    // ABOVE THE self-addressed BRANCH ON PURPOSE: a member's verb addresses
-    // the BOX, and a relay that meters packets to its members and not
-    // packets to itself is measuring the half of its work that is easiest
-    // to measure. A stranger is not charged here: the address table above
-    // holds it.
-    //
-    // AFTER THE SIGNATURE, NOT BEFORE IT (goal/G16.2, S4 of the review of
-    // 2026-10-10). It sat first, so a flood could not make this box verify
-    // signatures; but a charge before the proof is a charge to whoever the
-    // sender CLAIMS to be, and junk carrying a member's public key spent
-    // that member's budget: anyone who knew a key could rate-limit its
-    // owner off the relay. Andy folded the fix into G16.2: "the charge moves
-    // after the signature check". So the post is proven first, once, over
-    // the key it is addressed to, and only a proven sender is charged.
-    //
-    // KEYED ON THE RESOLVED SENDER — a member key — never on anything the
-    // sender chose. The note on the old send limit is the reason, and is
-    // worth not relearning:
-    // "30 sends per minute per name, with the name chosen by the sender,
-    // is 30 per minute per made-up string — rotate it and the budget
-    // resets, which is exactly what an abuser does and never what a real
-    // client does."
-    //
-    // 429, and it NAMES THE NUMBER. Everything else this route says is
-    // deliberately incurious; this is the exception, because
-    // it is temporary, and a client that knows the cap
-    // waits instead of guessing.
     // THE PROOF. Over the key the post is addressed to, as the sender signed
     // it: this relay's own key (or the empty target) for a question to
     // itself, the member's canonical key for a member, and the token as
@@ -3186,16 +3079,6 @@ function createRelay(rootDir, deps) {
       signed = auth.postSignatureFor(who.publicKey, who.id, target ? target.id : to, text, sig);
     } catch (e) { signed = null; }
     if (!signed) return { ok: false, status: 403, error: 'bad post signature' };
-
-    if (!who.stranger && !rateOk(memberHits, who.id, MEMBER_PER_MIN)) {
-      monitorEvent('refused', who.id, to, { why: 'rate', pool: 'member' });
-      return {
-        ok: false, status: 429,
-        error: 'too many posts — limit is ' + MEMBER_PER_MIN + ' a minute',
-        perMin: MEMBER_PER_MIN,
-        pool: 'member',
-      };
-    }
 
     // AM I THE TARGET? — asked first, and asked alone.
     //
@@ -3781,13 +3664,6 @@ function createRelay(rootDir, deps) {
       // WHAT THIS BOX ACTUALLY MOVED. Aggregate and derived on the way
       // out; the ring itself never leaves this process.
       meter: meterRead(),
-      // AND WHAT IT IS CURRENTLY ALLOWING. Grok: "starting cap is
-      // published, not a silent backstop." Published to the owner here,
-      // which is the party that has a channel for it today; publishing to
-      // members is the governor's announcement, capped at two minutes and
-      // not built. One budget, the members' (the partner budget went with
-      // partnering, goal/G22.6).
-      caps: { memberPerMin: MEMBER_PER_MIN },
       // THE BOUND THE OWNER CONFIGURED. Absent on a relay with no configuration.
       ramLimitMB: config ? config.ramLimitMB : undefined,
       // AND THE DISC BOUND BESIDE IT (cycle 9), with which of the two the

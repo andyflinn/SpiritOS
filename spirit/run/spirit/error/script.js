@@ -180,11 +180,6 @@ define('router-full', {
   status: 503, presence: NONE, retry: 'after', fault: 'relay',
   texts: ['router full'],
 });
-define('too-many-posts', {
-  status: 429, presence: NONE, retry: 'after', fault: 'caller',
-  prefixes: ['too many posts — limit is'],
-  note: 'A rate limit, not a capacity one: the caller sent too much in a minute.',
-});
 define('too-many-in-flight', {
   status: 429, presence: NONE, retry: 'after', fault: 'caller',
   texts: ['too many in flight'],
