@@ -1,12 +1,12 @@
 {
   "platform": "windows",
-  "measuredAt": "2026-12-01T03:26:11.856Z",
-  "commit": "b53fa0aa7",
+  "measuredAt": "2026-12-01T09:19:44.360Z",
+  "commit": "3ac1eca81",
   "from": "testicle.db: the current result of each test this node's testicle keeps; no suite was run for this report",
   "note": "",
-  "tests": 21965,
-  "green": 21556,
-  "red": 409,
+  "tests": 22093,
+  "green": 21676,
+  "red": 417,
   "suites": [
     {
       "script": "spirit/DEBUG/garbageArguments/script.js",
@@ -198,7 +198,7 @@
       "tests": 26,
       "green": 25,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:49.870Z"
+      "newestAt": "2026-12-01T05:34:01.787Z"
     },
     {
       "script": "spirit/app/agent/element/script.js",
@@ -230,7 +230,7 @@
       "tests": 21,
       "green": 20,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:53.606Z"
+      "newestAt": "2026-12-01T05:34:05.748Z"
     },
     {
       "script": "spirit/app/agent/element/table/job/elementRow/script.js",
@@ -342,7 +342,7 @@
       "tests": 21,
       "green": 20,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:57.841Z"
+      "newestAt": "2026-12-01T05:34:10.277Z"
     },
     {
       "script": "spirit/app/agent/element/table/persona/elementRow/script.js",
@@ -1390,7 +1390,7 @@
       "tests": 75,
       "green": 74,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:21.084Z"
+      "newestAt": "2026-12-01T05:33:44.903Z"
     },
     {
       "script": "spirit/app/desk/element/deskDetails/script.js",
@@ -2294,7 +2294,7 @@
       "tests": 6,
       "green": 6,
       "red": 0,
-      "newestAt": "2026-12-01T02:42:31.646Z"
+      "newestAt": "2026-12-01T03:29:14.708Z"
     },
     {
       "script": "spirit/app/publishData/agentReadme/script.js",
@@ -2302,7 +2302,7 @@
       "tests": 69,
       "green": 69,
       "red": 0,
-      "newestAt": "2026-12-01T02:39:45.830Z"
+      "newestAt": "2026-12-01T03:28:57.650Z"
     },
     {
       "script": "spirit/app/publishData/agentReadme/script.js",
@@ -2326,7 +2326,7 @@
       "tests": 4,
       "green": 4,
       "red": 0,
-      "newestAt": "2026-12-01T02:42:32.295Z"
+      "newestAt": "2026-12-01T03:29:15.208Z"
     },
     {
       "script": "spirit/app/publishData/cgi/script.js",
@@ -2334,7 +2334,7 @@
       "tests": 69,
       "green": 69,
       "red": 0,
-      "newestAt": "2026-12-01T02:39:47.711Z"
+      "newestAt": "2026-12-01T03:28:59.750Z"
     },
     {
       "script": "spirit/app/publishData/cgi/script.js",
@@ -2602,6 +2602,22 @@
     },
     {
       "script": "spirit/app/pushOrigin/engine/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-12-01T03:29:15.480Z"
+    },
+    {
+      "script": "spirit/app/pushOrigin/engine/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 69,
+      "green": 69,
+      "red": 0,
+      "newestAt": "2026-12-01T03:29:01.867Z"
+    },
+    {
+      "script": "spirit/app/pushOrigin/engine/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -2758,7 +2774,7 @@
       "tests": 3,
       "green": 2,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:10.240Z"
+      "newestAt": "2026-12-01T05:33:37.631Z"
     },
     {
       "script": "spirit/app/testicle/client/script.js",
@@ -2822,7 +2838,7 @@
       "tests": 23,
       "green": 22,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:59.795Z"
+      "newestAt": "2026-12-01T05:34:11.297Z"
     },
     {
       "script": "spirit/app/testicle/element/script.js",
@@ -2862,7 +2878,7 @@
       "tests": 3,
       "green": 2,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:10.383Z"
+      "newestAt": "2026-12-01T05:33:37.783Z"
     },
     {
       "script": "spirit/app/testicle/engine/script.js",
@@ -2910,7 +2926,7 @@
       "tests": 3,
       "green": 2,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:10.668Z"
+      "newestAt": "2026-12-01T05:33:37.920Z"
     },
     {
       "script": "spirit/app/testicle/job/analyze/script.js",
@@ -2950,7 +2966,7 @@
       "tests": 3,
       "green": 2,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:10.812Z"
+      "newestAt": "2026-12-01T05:33:38.048Z"
     },
     {
       "script": "spirit/app/testicle/script.js",
@@ -2998,7 +3014,7 @@
       "tests": 3,
       "green": 2,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:11.077Z"
+      "newestAt": "2026-12-01T05:33:38.189Z"
     },
     {
       "script": "spirit/app/testicle/server/script.js",
@@ -3022,7 +3038,7 @@
       "tests": 3,
       "green": 2,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:11.251Z"
+      "newestAt": "2026-12-01T05:33:38.584Z"
     },
     {
       "script": "spirit/app/testicle/testAll/script.js",
@@ -3646,7 +3662,7 @@
       "tests": 15,
       "green": 15,
       "red": 0,
-      "newestAt": "2026-12-01T03:25:34.601Z"
+      "newestAt": "2026-12-01T09:18:03.559Z"
     },
     {
       "script": "spirit/element/armingButton/script.js",
@@ -3702,7 +3718,7 @@
       "tests": 17,
       "green": 17,
       "red": 0,
-      "newestAt": "2026-12-01T03:25:53.515Z"
+      "newestAt": "2026-12-01T09:17:59.842Z"
     },
     {
       "script": "spirit/element/busyButton/script.js",
@@ -3790,7 +3806,7 @@
       "tests": 26,
       "green": 7,
       "red": 19,
-      "newestAt": "2026-12-01T02:52:02.955Z"
+      "newestAt": "2026-12-01T05:34:12.925Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
@@ -3798,7 +3814,7 @@
       "tests": 50,
       "green": 49,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:34.484Z"
+      "newestAt": "2026-12-01T05:33:50.056Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
@@ -3854,7 +3870,7 @@
       "tests": 7,
       "green": 7,
       "red": 0,
-      "newestAt": "2026-12-01T03:25:34.225Z"
+      "newestAt": "2026-12-01T09:18:03.002Z"
     },
     {
       "script": "spirit/element/fieldInput/script.js",
@@ -3902,7 +3918,7 @@
       "tests": 14,
       "green": 14,
       "red": 0,
-      "newestAt": "2026-12-01T03:25:33.747Z"
+      "newestAt": "2026-12-01T09:18:02.735Z"
     },
     {
       "script": "spirit/element/icon/script.js",
@@ -3974,7 +3990,7 @@
       "tests": 18,
       "green": 17,
       "red": 1,
-      "newestAt": "2026-12-01T02:52:04.134Z"
+      "newestAt": "2026-12-01T05:34:16.608Z"
     },
     {
       "script": "spirit/element/inviteForm/script.js",
@@ -4366,7 +4382,7 @@
       "tests": 14,
       "green": 14,
       "red": 0,
-      "newestAt": "2026-12-01T03:25:33.197Z"
+      "newestAt": "2026-12-01T09:18:02.270Z"
     },
     {
       "script": "spirit/element/panel/script.js",
@@ -4398,7 +4414,7 @@
       "tests": 6,
       "green": 6,
       "red": 0,
-      "newestAt": "2026-12-01T03:25:53.958Z"
+      "newestAt": "2026-12-01T09:18:00.228Z"
     },
     {
       "script": "spirit/element/rotateKey/script.js",
@@ -4462,7 +4478,7 @@
       "tests": 24,
       "green": 22,
       "red": 2,
-      "newestAt": "2026-12-01T02:52:06.013Z"
+      "newestAt": "2026-12-01T05:34:18.689Z"
     },
     {
       "script": "spirit/element/script.js",
@@ -4526,7 +4542,7 @@
       "tests": 14,
       "green": 13,
       "red": 1,
-      "newestAt": "2026-12-01T02:48:44.179Z"
+      "newestAt": "2026-12-01T05:31:17.199Z"
     },
     {
       "script": "spirit/element/search/api/detail/script.js",
@@ -4662,7 +4678,7 @@
       "tests": 10,
       "green": 10,
       "red": 0,
-      "newestAt": "2026-12-01T02:51:07.016Z"
+      "newestAt": "2026-12-01T05:33:35.002Z"
     },
     {
       "script": "spirit/element/search/api/script.js",
@@ -4998,7 +5014,7 @@
       "tests": 10,
       "green": 10,
       "red": 0,
-      "newestAt": "2026-12-01T02:51:07.149Z"
+      "newestAt": "2026-12-01T05:33:35.225Z"
     },
     {
       "script": "spirit/element/search/app/script.js",
@@ -5094,7 +5110,7 @@
       "tests": 9,
       "green": 4,
       "red": 5,
-      "newestAt": "2026-12-01T02:51:06.184Z"
+      "newestAt": "2026-12-01T05:33:34.499Z"
     },
     {
       "script": "spirit/element/search/branch/script.js",
@@ -5390,7 +5406,7 @@
       "tests": 10,
       "green": 10,
       "red": 0,
-      "newestAt": "2026-12-01T02:51:07.271Z"
+      "newestAt": "2026-12-01T05:33:35.276Z"
     },
     {
       "script": "spirit/element/search/bundle/script.js",
@@ -5582,7 +5598,7 @@
       "tests": 10,
       "green": 10,
       "red": 0,
-      "newestAt": "2026-12-01T02:51:07.384Z"
+      "newestAt": "2026-12-01T05:33:35.323Z"
     },
     {
       "script": "spirit/element/search/contact/script.js",
@@ -5726,7 +5742,7 @@
       "tests": 10,
       "green": 10,
       "red": 0,
-      "newestAt": "2026-12-01T02:51:07.474Z"
+      "newestAt": "2026-12-01T05:33:35.370Z"
     },
     {
       "script": "spirit/element/search/file/script.js",
@@ -5942,7 +5958,7 @@
       "tests": 10,
       "green": 10,
       "red": 0,
-      "newestAt": "2026-12-01T02:51:07.612Z"
+      "newestAt": "2026-12-01T05:33:35.416Z"
     },
     {
       "script": "spirit/element/search/grant/script.js",
@@ -6038,7 +6054,7 @@
       "tests": 7,
       "green": 7,
       "red": 0,
-      "newestAt": "2026-12-01T02:51:06.629Z"
+      "newestAt": "2026-12-01T05:33:34.792Z"
     },
     {
       "script": "spirit/element/search/icon/script.js",
@@ -6182,7 +6198,7 @@
       "tests": 10,
       "green": 10,
       "red": 0,
-      "newestAt": "2026-12-01T02:51:07.716Z"
+      "newestAt": "2026-12-01T05:33:35.480Z"
     },
     {
       "script": "spirit/element/search/job/script.js",
@@ -6238,7 +6254,7 @@
       "tests": 51,
       "green": 50,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:30.683Z"
+      "newestAt": "2026-12-01T05:33:47.754Z"
     },
     {
       "script": "spirit/element/search/script.js",
@@ -6334,7 +6350,7 @@
       "tests": 7,
       "green": 7,
       "red": 0,
-      "newestAt": "2026-12-01T02:51:06.761Z"
+      "newestAt": "2026-12-01T05:33:34.879Z"
     },
     {
       "script": "spirit/element/search/suite/script.js",
@@ -6366,7 +6382,7 @@
       "tests": 2,
       "green": 1,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:08.012Z"
+      "newestAt": "2026-12-01T05:33:35.616Z"
     },
     {
       "script": "spirit/element/search/testicle/detail/script.js",
@@ -6398,7 +6414,7 @@
       "tests": 2,
       "green": 1,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:08.163Z"
+      "newestAt": "2026-12-01T05:33:35.677Z"
     },
     {
       "script": "spirit/element/search/testicle/list/script.js",
@@ -6430,7 +6446,7 @@
       "tests": 2,
       "green": 1,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:08.273Z"
+      "newestAt": "2026-12-01T05:33:35.725Z"
     },
     {
       "script": "spirit/element/search/testicle/row/script.js",
@@ -6462,7 +6478,7 @@
       "tests": 10,
       "green": 9,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:07.863Z"
+      "newestAt": "2026-12-01T05:33:35.552Z"
     },
     {
       "script": "spirit/element/search/testicle/script.js",
@@ -6494,7 +6510,7 @@
       "tests": 20,
       "green": 19,
       "red": 1,
-      "newestAt": "2026-12-01T02:52:07.267Z"
+      "newestAt": "2026-12-01T05:34:19.250Z"
     },
     {
       "script": "spirit/element/settingsPanel/script.js",
@@ -6518,7 +6534,7 @@
       "tests": 22,
       "green": 22,
       "red": 0,
-      "newestAt": "2026-12-01T02:48:29.944Z"
+      "newestAt": "2026-12-01T05:27:12.646Z"
     },
     {
       "script": "spirit/element/statusBox/script.js",
@@ -6603,10 +6619,10 @@
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
-      "tests": 20,
+      "tests": 25,
       "green": 1,
-      "red": 19,
-      "newestAt": "2026-12-01T03:25:54.797Z"
+      "red": 24,
+      "newestAt": "2026-12-01T09:18:01.606Z"
     },
     {
       "script": "spirit/error/script.js",
@@ -6903,6 +6919,22 @@
       "green": 10,
       "red": 0,
       "newestAt": "2026-11-30T22:32:10.317Z"
+    },
+    {
+      "script": "spirit/git/push/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-12-01T03:29:15.743Z"
+    },
+    {
+      "script": "spirit/git/push/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-12-01T03:29:05.286Z"
     },
     {
       "script": "spirit/git/push/script.js",
@@ -7214,7 +7246,7 @@
       "tests": 44,
       "green": 42,
       "red": 2,
-      "newestAt": "2026-12-01T02:51:33.537Z"
+      "newestAt": "2026-12-01T05:33:48.964Z"
     },
     {
       "script": "spirit/limits/script.js",
@@ -7918,7 +7950,7 @@
       "tests": 45,
       "green": 43,
       "red": 2,
-      "newestAt": "2026-12-01T02:51:36.590Z"
+      "newestAt": "2026-12-01T05:33:50.921Z"
     },
     {
       "script": "spirit/script.js",
@@ -8694,7 +8726,7 @@
       "tests": 40,
       "green": 39,
       "red": 1,
-      "newestAt": "2026-12-01T02:51:40.276Z"
+      "newestAt": "2026-12-01T05:33:51.920Z"
     },
     {
       "script": "spirit/testicle/test/any/typeRules/script.js",
@@ -8803,10 +8835,10 @@
     {
       "script": "spirit/testicle/test/app/browser/mountRules/script.js",
       "suite": "spirit/testicle/test/app/browser/mountRules/test/script.js",
-      "tests": 14,
-      "green": 10,
-      "red": 4,
-      "newestAt": "2026-12-01T02:48:38.025Z"
+      "tests": 15,
+      "green": 8,
+      "red": 7,
+      "newestAt": "2026-12-01T05:31:15.268Z"
     },
     {
       "script": "spirit/testicle/test/browser/pageRules/script.js",
@@ -8835,10 +8867,10 @@
     {
       "script": "spirit/testicle/test/browser/pageRules/script.js",
       "suite": "spirit/testicle/test/browser/pageRules/test/script.js",
-      "tests": 18,
-      "green": 14,
+      "tests": 19,
+      "green": 15,
       "red": 4,
-      "newestAt": "2026-12-01T03:25:52.299Z"
+      "newestAt": "2026-12-01T09:17:58.659Z"
     },
     {
       "script": "spirit/testicle/test/browser/placeRules/script.js",
@@ -9377,21 +9409,21 @@
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "it sent writes and watches the store's paths for them",
       "severity": 0.4,
-      "at": "2026-12-01T02:51:46.831Z"
+      "at": "2026-12-01T05:33:58.792Z"
     },
     {
       "script": "spirit/app/agent/element/table/job/elementRow/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "nothing it runs throws",
       "severity": 0.8,
-      "at": "2026-12-01T02:51:50.081Z"
+      "at": "2026-12-01T05:34:01.952Z"
     },
     {
       "script": "spirit/app/agent/element/table/persona/elementRow/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "nothing it runs throws",
       "severity": 0.8,
-      "at": "2026-12-01T02:51:53.753Z"
+      "at": "2026-12-01T05:34:06.356Z"
     },
     {
       "script": "spirit/app/agent/provider/script.js",
@@ -9664,7 +9696,7 @@
       "suite": "spirit/testicle/run/none/script.js",
       "title": "it sends writes and watches the store",
       "severity": 0.4,
-      "at": "2026-12-01T02:51:16.242Z"
+      "at": "2026-12-01T05:33:43.567Z"
     },
     {
       "script": "spirit/app/file/element/script.js",
@@ -10665,7 +10697,7 @@
       "suite": "spirit/app/testicle/test/script-sibling-node.js",
       "title": "its first plain require is spirit.js",
       "severity": 0.2,
-      "at": "2026-12-01T02:51:10.134Z"
+      "at": "2026-12-01T05:33:37.602Z"
     },
     {
       "script": "spirit/app/testicle/element/script.js",
@@ -10742,7 +10774,7 @@
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "it sent writes and watches the store's paths for them",
       "severity": 0.4,
-      "at": "2026-12-01T02:51:58.310Z"
+      "at": "2026-12-01T05:34:10.943Z"
     },
     {
       "script": "spirit/app/testicle/engine/script.js",
@@ -10966,21 +10998,21 @@
       "suite": "spirit/app/testicle/test/script-sibling-node.js",
       "title": "its first plain require is spirit.js",
       "severity": 0.2,
-      "at": "2026-12-01T02:51:10.346Z"
+      "at": "2026-12-01T05:33:37.745Z"
     },
     {
       "script": "spirit/app/testicle/job/analyze/script.js",
       "suite": "spirit/app/testicle/test/script-sibling-node.js",
       "title": "its first plain require is spirit.js",
       "severity": 0.2,
-      "at": "2026-12-01T02:51:10.560Z"
+      "at": "2026-12-01T05:33:37.890Z"
     },
     {
       "script": "spirit/app/testicle/script.js",
       "suite": "spirit/app/testicle/test/script-sibling-node.js",
       "title": "its first plain require is spirit.js",
       "severity": 0.2,
-      "at": "2026-12-01T02:51:10.774Z"
+      "at": "2026-12-01T05:33:38.022Z"
     },
     {
       "script": "spirit/app/testicle/script.js",
@@ -11001,14 +11033,14 @@
       "suite": "spirit/app/testicle/test/script-sibling-node.js",
       "title": "its first plain require is spirit.js",
       "severity": 0.2,
-      "at": "2026-12-01T02:51:10.966Z"
+      "at": "2026-12-01T05:33:38.155Z"
     },
     {
       "script": "spirit/app/testicle/testAll/script.js",
       "suite": "spirit/app/testicle/test/script-sibling-node.js",
       "title": "its first plain require is spirit.js",
       "severity": 0.2,
-      "at": "2026-12-01T02:51:11.187Z"
+      "at": "2026-12-01T05:33:38.557Z"
     },
     {
       "script": "spirit/app/testicle/testAll/script.js",
@@ -11127,140 +11159,140 @@
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "a change written into what it watches redraws it",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:01.117Z"
+      "at": "2026-12-01T05:34:12.083Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:01.850Z"
+      "at": "2026-12-01T05:34:12.555Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "destroyed, it lets every subscription it made go",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:01.733Z"
+      "at": "2026-12-01T05:34:12.543Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "destroyed, its box is empty",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:01.705Z"
+      "at": "2026-12-01T05:34:12.520Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself",
       "severity": 0.8,
-      "at": "2026-12-01T02:52:01.188Z"
+      "at": "2026-12-01T05:34:12.159Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "every call it puts on the wire goes through spirit",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:01.038Z"
+      "at": "2026-12-01T05:34:12.018Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "every field it draws stops at its limit, typed past it",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:00.982Z"
+      "at": "2026-12-01T05:34:11.909Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "every pictograph it draws lies inside the icon element",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:00.915Z"
+      "at": "2026-12-01T05:34:11.522Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "every row its searches draw is a row their branch of the store holds",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:01.532Z"
+      "at": "2026-12-01T05:34:12.413Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "it keeps its height and its width when given far more than it holds",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:00.829Z"
+      "at": "2026-12-01T05:34:11.507Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "it mounts by itself on a bare page that loads spirit.js and then this file alone",
       "severity": 0.8,
-      "at": "2026-12-01T02:52:00.222Z"
+      "at": "2026-12-01T05:34:11.396Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "it never grows its box, and the page never scrolls sideways",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:00.945Z"
+      "at": "2026-12-01T05:34:11.828Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "it sent writes and watches the store's paths for them",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:01.216Z"
+      "at": "2026-12-01T05:34:12.199Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "its searches are each made with a branch of the store, no rows of their own",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:01.375Z"
+      "at": "2026-12-01T05:34:12.331Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "mounted empty, every input and button it draws has a listener on itself or on a node between it and its box",
       "severity": 0.6,
-      "at": "2026-12-01T02:52:00.746Z"
+      "at": "2026-12-01T05:34:11.483Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "mounted empty, every input it draws has a maxlength",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:00.661Z"
+      "at": "2026-12-01T05:34:11.469Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:00.796Z"
+      "at": "2026-12-01T05:34:11.496Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:00.594Z"
+      "at": "2026-12-01T05:34:11.456Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "while its writes were out it changed only busy marks, disabled buttons and fine print",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:01.296Z"
+      "at": "2026-12-01T05:34:12.251Z"
     },
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "a product script is called <name>/script.js",
       "severity": 0.81,
-      "at": "2026-12-01T02:51:34.204Z"
+      "at": "2026-12-01T05:33:49.693Z"
     },
     {
       "script": "spirit/element/introSpector/script.js",
@@ -11274,7 +11306,7 @@
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:03.265Z"
+      "at": "2026-12-01T05:34:13.134Z"
     },
     {
       "script": "spirit/element/panel/script.js",
@@ -11393,21 +11425,21 @@
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "it sent writes and watches the store's paths for them",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:04.741Z"
+      "at": "2026-12-01T05:34:16.952Z"
     },
     {
       "script": "spirit/element/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "while its writes were out it changed only busy marks, disabled buttons and fine print",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:04.755Z"
+      "at": "2026-12-01T05:34:16.965Z"
     },
     {
       "script": "spirit/element/search/api/detail/script.js",
       "suite": "spirit/element/test/search-child-general.js",
       "title": "no list's panel or detail stands beside the searches in spirit/element/",
       "severity": 0.4,
-      "at": "2026-12-01T02:48:43.554Z"
+      "at": "2026-12-01T05:31:16.593Z"
     },
     {
       "script": "spirit/element/search/app/script.js",
@@ -11498,35 +11530,35 @@
       "suite": "spirit/element/test/search-child-browser.js",
       "title": "a planted long value in a row wraps or clips, and nothing shows past the row's edge",
       "severity": 0.4,
-      "at": "2026-12-01T02:51:01.152Z"
+      "at": "2026-12-01T05:33:32.475Z"
     },
     {
       "script": "spirit/element/search/branch/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
       "title": "the list scrolls: its box keeps its size and its scrollHeight is greater than its clientHeight",
       "severity": 0.4,
-      "at": "2026-12-01T02:50:58.238Z"
+      "at": "2026-12-01T05:33:31.357Z"
     },
     {
       "script": "spirit/element/search/branch/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
       "title": "the list's box has a stated size, from its pane and not from its rows",
       "severity": 0.4,
-      "at": "2026-12-01T02:50:56.812Z"
+      "at": "2026-12-01T05:33:30.623Z"
     },
     {
       "script": "spirit/element/search/branch/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
       "title": "the selector, given the pane face, draws its own list in the pane",
       "severity": 0.4,
-      "at": "2026-12-01T02:51:06.091Z"
+      "at": "2026-12-01T05:33:34.475Z"
     },
     {
       "script": "spirit/element/search/branch/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
       "title": "when the list is scrolled, its title and buttons stay at the top",
       "severity": 0.4,
-      "at": "2026-12-01T02:50:59.222Z"
+      "at": "2026-12-01T05:33:31.856Z"
     },
     {
       "script": "spirit/element/search/contact/list/script.js",
@@ -11785,7 +11817,7 @@
       "suite": "spirit/testicle/run/none/script.js",
       "title": "it takes no api from what it is handed",
       "severity": 0.4,
-      "at": "2026-12-01T02:51:28.263Z"
+      "at": "2026-12-01T05:33:47.039Z"
     },
     {
       "script": "spirit/element/search/suite/list/script.js",
@@ -11799,168 +11831,203 @@
       "suite": "spirit/element/test/search-child-browser.js",
       "title": "its search keeps the search rules",
       "severity": 0.4,
-      "at": "2026-12-01T02:51:07.954Z"
+      "at": "2026-12-01T05:33:35.595Z"
     },
     {
       "script": "spirit/element/search/testicle/list/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
       "title": "its search keeps the search rules",
       "severity": 0.4,
-      "at": "2026-12-01T02:51:08.101Z"
+      "at": "2026-12-01T05:33:35.656Z"
     },
     {
       "script": "spirit/element/search/testicle/row/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
       "title": "its search keeps the search rules",
       "severity": 0.4,
-      "at": "2026-12-01T02:51:08.233Z"
+      "at": "2026-12-01T05:33:35.710Z"
     },
     {
       "script": "spirit/element/search/testicle/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
       "title": "the selector's dropdown stays inside the window when opened near the right and bottom edges",
       "severity": 0.4,
-      "at": "2026-12-01T02:51:05.695Z"
+      "at": "2026-12-01T05:33:34.327Z"
     },
     {
       "script": "spirit/element/settingsPanel/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "it sent writes and watches the store's paths for them",
       "severity": 0.4,
-      "at": "2026-12-01T02:52:06.340Z"
+      "at": "2026-12-01T05:34:18.979Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "a change written into what it watches redraws it",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:54.748Z"
+      "at": "2026-12-01T09:18:00.902Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:54.797Z"
+      "at": "2026-12-01T09:18:00.994Z"
+    },
+    {
+      "script": "spirit/element/zzBrowserHang.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "title": "destroyed, it lets every subscription it made go",
+      "severity": 0.4,
+      "at": "2026-12-01T09:18:01.553Z"
+    },
+    {
+      "script": "spirit/element/zzBrowserHang.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "title": "destroyed, its box is empty",
+      "severity": 0.4,
+      "at": "2026-12-01T09:18:01.606Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself",
       "severity": 0.8,
-      "at": "2026-12-01T03:25:54.762Z"
+      "at": "2026-12-01T09:18:00.925Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "every call it puts on the wire goes through spirit",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:54.729Z"
+      "at": "2026-12-01T09:18:00.879Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "every field it draws stops at its limit, typed past it",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:54.715Z"
+      "at": "2026-12-01T09:18:00.755Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "every file it asks for is there",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:54.346Z"
+      "at": "2026-12-01T09:18:00.526Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "every pictograph it draws lies inside the icon element",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:54.683Z"
+      "at": "2026-12-01T09:18:00.708Z"
+    },
+    {
+      "script": "spirit/element/zzBrowserHang.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "title": "every row its searches draw is a row their branch of the store holds",
+      "severity": 0.4,
+      "at": "2026-12-01T09:18:01.581Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "it does not pollute the window namespace: no name of its own lands on the window",
       "severity": 0.7,
-      "at": "2026-12-01T03:25:54.381Z"
+      "at": "2026-12-01T09:18:00.570Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "it keeps its height and its width when given far more than it holds",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:54.460Z"
+      "at": "2026-12-01T09:18:00.685Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "it mounts by itself on a bare page that loads spirit.js and then this file alone",
       "severity": 0.8,
-      "at": "2026-12-01T03:25:54.313Z"
+      "at": "2026-12-01T09:18:00.479Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "it never grows its box, and the page never scrolls sideways",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:54.696Z"
+      "at": "2026-12-01T09:18:00.731Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "it says no error on the console",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:54.366Z"
+      "at": "2026-12-01T09:18:00.548Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "it sent writes and watches the store's paths for them",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:54.777Z"
+      "at": "2026-12-01T09:18:00.948Z"
+    },
+    {
+      "script": "spirit/element/zzBrowserHang.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "title": "its searches are each made with a branch of the store, no rows of their own",
+      "severity": 0.4,
+      "at": "2026-12-01T09:18:00.971Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "mounted empty, every input and button it draws has a listener on itself or on a node between it and its box",
       "severity": 0.6,
-      "at": "2026-12-01T03:25:54.423Z"
+      "at": "2026-12-01T09:18:00.638Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "mounted empty, every input it draws has a maxlength",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:54.409Z"
+      "at": "2026-12-01T09:18:00.616Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:54.446Z"
+      "at": "2026-12-01T09:18:00.661Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:54.396Z"
+      "at": "2026-12-01T09:18:00.593Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "nothing it runs throws",
       "severity": 0.8,
-      "at": "2026-12-01T03:25:54.328Z"
+      "at": "2026-12-01T09:18:00.503Z"
     },
     {
       "script": "spirit/element/zzBrowserHang.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "the node answers its DEBUG page for it",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:54.289Z"
+      "at": "2026-12-01T09:18:00.457Z"
+    },
+    {
+      "script": "spirit/element/zzBrowserHang.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "title": "while its writes were out it changed only busy marks, disabled buttons and fine print",
+      "severity": 0.4,
+      "at": "2026-12-01T09:18:01.518Z"
     },
     {
       "script": "spirit/fs/script.js",
@@ -12016,14 +12083,14 @@
       "suite": "spirit/testicle/run/none/script.js",
       "title": "it requires spirit.js first",
       "severity": 0.4,
-      "at": "2026-12-01T02:51:31.059Z"
+      "at": "2026-12-01T05:33:48.269Z"
     },
     {
       "script": "spirit/limits/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
       "severity": 0.4,
-      "at": "2026-12-01T02:51:31.046Z"
+      "at": "2026-12-01T05:33:48.257Z"
     },
     {
       "script": "spirit/net/script.js",
@@ -12107,14 +12174,14 @@
       "suite": "spirit/testicle/run/none/script.js",
       "title": "each input field it makes is handed to fieldInput.attach with the full path of its field's type file",
       "severity": 0.4,
-      "at": "2026-12-01T02:51:34.024Z"
+      "at": "2026-12-01T05:33:49.585Z"
     },
     {
       "script": "spirit/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "it requires, by its full path, the type file of every field it hands to fieldInput.attach",
       "severity": 0.4,
-      "at": "2026-12-01T02:51:34.045Z"
+      "at": "2026-12-01T05:33:49.602Z"
     },
     {
       "script": "spirit/seenPeers/script.js",
@@ -12128,42 +12195,63 @@
       "suite": "spirit/testicle/run/none/script.js",
       "title": "its code skips no node_modules by its own name",
       "severity": 0.4,
-      "at": "2026-12-01T02:51:39.780Z"
+      "at": "2026-12-01T05:33:51.611Z"
     },
     {
       "script": "spirit/testicle/test/app/browser/mountRules/script.js",
       "suite": "spirit/testicle/test/app/browser/mountRules/test/script.js",
       "title": "every element after the hung script is judged, its results standing in testicle from this run",
       "severity": 0.4,
-      "at": "2026-12-01T02:48:33.790Z"
+      "at": "2026-12-01T05:31:11.464Z"
     },
     {
       "script": "spirit/testicle/test/app/browser/mountRules/script.js",
       "suite": "spirit/testicle/test/app/browser/mountRules/test/script.js",
       "title": "the first element's result stands in testicle while the run still goes",
       "severity": 0.4,
-      "at": "2026-12-01T02:48:33.922Z"
+      "at": "2026-12-01T05:31:11.480Z"
+    },
+    {
+      "script": "spirit/testicle/test/app/browser/mountRules/script.js",
+      "suite": "spirit/testicle/test/app/browser/mountRules/test/script.js",
+      "title": "the hung script is judged red",
+      "severity": 0.4,
+      "at": "2026-12-01T05:31:11.573Z"
+    },
+    {
+      "script": "spirit/testicle/test/app/browser/mountRules/script.js",
+      "suite": "spirit/testicle/test/app/browser/mountRules/test/script.js",
+      "title": "the run ends by itself, within four minutes",
+      "severity": 0.4,
+      "at": "2026-12-01T05:31:11.390Z"
+    },
+    {
+      "script": "spirit/testicle/test/app/browser/mountRules/script.js",
+      "suite": "spirit/testicle/test/app/browser/mountRules/test/script.js",
+      "title": "the run takes at least 80% less than the time measured before",
+      "severity": 0.4,
+      "at": "2026-12-01T05:31:11.515Z"
     },
     {
       "script": "spirit/testicle/test/app/browser/mountRules/script.js",
       "suite": "spirit/testicle/test/app/browser/mountRules/test/script.js",
       "title": "the whole run starts one Chrome",
       "severity": 0.4,
-      "at": "2026-12-01T02:48:33.769Z"
+      "at": "2026-12-01T05:31:11.435Z"
     },
     {
       "script": "spirit/testicle/test/app/browser/mountRules/script.js",
       "suite": "spirit/testicle/test/app/browser/mountRules/test/script.js",
       "title": "the whole run starts one node",
       "severity": 0.4,
-      "at": "2026-12-01T02:48:33.756Z"
+      "at": "2026-12-01T05:31:11.409Z"
     },
     {
       "script": "spirit/testicle/test/browser/pageRules/script.js",
       "suite": "spirit/testicle/test/browser/pageRules/test/script.js",
       "title": "a change written into a row of true or false fields alone redraws the element that draws it",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:38.598Z"
+      "at": "2026-12-01T03:34:23.625Z"
     },
     {
       "script": "spirit/testicle/test/browser/pageRules/script.js",
@@ -12177,14 +12265,14 @@
       "suite": "spirit/testicle/test/browser/pageRules/test/script.js",
       "title": "the whole run starts one Chrome",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:36.177Z"
+      "at": "2026-12-01T09:17:39.149Z"
     },
     {
       "script": "spirit/testicle/test/browser/pageRules/script.js",
       "suite": "spirit/testicle/test/browser/pageRules/test/script.js",
       "title": "the whole run starts one node",
       "severity": 0.4,
-      "at": "2026-12-01T03:25:36.152Z"
+      "at": "2026-12-01T09:17:39.138Z"
     },
     {
       "script": "spirit/word/script.js",

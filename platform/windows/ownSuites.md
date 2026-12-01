@@ -579,9 +579,9 @@
 - `spirit/testicle/test/app/any/singularRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/testicle/test/app/any/singularRules/script.js`, its suite `spirit/testicle/test/app/any/singularRules/test/script.js`: 8 green, 0 red
 - `spirit/testicle/test/app/browser/mountRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
-- `spirit/testicle/test/app/browser/mountRules/script.js`, its suite `spirit/testicle/test/app/browser/mountRules/test/script.js`: 10 green, 4 red
+- `spirit/testicle/test/app/browser/mountRules/script.js`, its suite `spirit/testicle/test/app/browser/mountRules/test/script.js`: 8 green, 7 red
 - `spirit/testicle/test/browser/pageRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
-- `spirit/testicle/test/browser/pageRules/script.js`, its suite `spirit/testicle/test/browser/pageRules/test/script.js`: 14 green, 4 red
+- `spirit/testicle/test/browser/pageRules/script.js`, its suite `spirit/testicle/test/browser/pageRules/test/script.js`: 15 green, 4 red
 - `spirit/testicle/test/browser/placeRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/testicle/test/browser/placeRules/script.js`, its suite `spirit/testicle/test/browser/placeRules/test/script.js`: 7 green, 0 red
 - `spirit/testicle/test/node/placeRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red

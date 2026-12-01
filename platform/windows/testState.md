@@ -2,7 +2,7 @@
 
 - `spirit/element/codeMirror.js`: 20 reds, the worst `spirit/testicle/run/none/script.js` a product script is called <name>/script.js (severity 0.81)
 - `spirit/app/testicle/engine/script.js`: 32 reds, the worst `spirit/app/testicle/engine/test/script.js` a suite that succeeded against a script and its hash stays a success in the suite table: aOk.js still green (severity 0.8)
-- `spirit/element/zzBrowserHang.js`: 19 reds, the worst `spirit/testicle/run/browser/script.js` every BRANCH it calls or watches, it required that BRANCH's interface itself (severity 0.8)
+- `spirit/element/zzBrowserHang.js`: 24 reds, the worst `spirit/testicle/run/browser/script.js` every BRANCH it calls or watches, it required that BRANCH's interface itself (severity 0.8)
 - `spirit/fs/script.js`: 7 reds, the worst `spirit/fs/test/script.js` the node answers no call by the old word: fs.stat is refused (severity 0.8)
 - `spirit/app/testicle/testAll/script.js`: 3 reds, the worst `spirit/app/testicle/testAll/test/script.js` testAll given the holding one alone exits 0 (severity 0.8)
 - `spirit/app/agent/element/table/job/elementRow/script.js`: 1 reds, the worst `spirit/testicle/run/browser/script.js` nothing it runs throws (severity 0.8)
@@ -11,9 +11,9 @@
 - `spirit/app/grants/element/script.js`: 34 reds, the worst `spirit/app/grants/element/test/script.js` one press of the Delete row only arms it, and the bundle stays (severity 0.7)
 - `spirit/app/icons/element/script.js`: 29 reds, the worst `spirit/app/icons/element/test/script.js` a change of the icon's keywords writes them (severity 0.7)
 
-**Written 2026-12-01 by publishData at `b53fa0aa7`, from this node's testicle.db; no suite was re-run.**
+**Written 2026-12-01 by publishData at `3ac1eca81`, from this node's testicle.db; no suite was re-run.**
 
-21965 tests, 21556 green, 409 red.
+22093 tests, 21676 green, 417 red.
 
 | script | suite | tests | green | red | newest |
 |---|---|---|---|---|---|
@@ -40,11 +40,11 @@
 | spirit/app/agent/element/chatPane/script.js | spirit/testicle/run/browser/script.js | 19 | 19 | 0 | 2026-11-30T23:48:35.425Z |
 | spirit/app/agent/element/chatPane/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T18:41:48.081Z |
 | spirit/app/agent/element/script.js | spirit/app/agent/element/test/script.js | 91 | 91 | 0 | 2026-12-01T02:48:00.063Z |
-| spirit/app/agent/element/script.js | spirit/testicle/run/browser/script.js | 26 | 25 | 1 | 2026-12-01T02:51:49.870Z |
+| spirit/app/agent/element/script.js | spirit/testicle/run/browser/script.js | 26 | 25 | 1 | 2026-12-01T05:34:01.787Z |
 | spirit/app/agent/element/script.js | spirit/testicle/run/none/script.js | 72 | 72 | 0 | 2026-11-30T23:36:27.044Z |
 | spirit/app/agent/element/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:34:20.631Z |
 | spirit/app/agent/element/table/job/elementRow/script.js | spirit/app/agent/element/table/job/elementRow/test/script.js | 19 | 19 | 0 | 2026-12-01T02:45:07.455Z |
-| spirit/app/agent/element/table/job/elementRow/script.js | spirit/testicle/run/browser/script.js | 21 | 20 | 1 | 2026-12-01T02:51:53.606Z |
+| spirit/app/agent/element/table/job/elementRow/script.js | spirit/testicle/run/browser/script.js | 21 | 20 | 1 | 2026-12-01T05:34:05.748Z |
 | spirit/app/agent/element/table/job/elementRow/script.js | spirit/testicle/run/none/script.js | 72 | 72 | 0 | 2026-11-30T23:36:29.018Z |
 | spirit/app/agent/element/table/job/elementRow/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:34:21.059Z |
 | spirit/app/agent/element/table/job/elementTable/script.js | spirit/app/agent/element/table/job/elementTable/test/script.js | 14 | 14 | 0 | 2026-12-01T02:44:08.911Z |
@@ -58,7 +58,7 @@
 | spirit/app/agent/element/table/model/elementTable/script.js | spirit/testicle/run/browser/script.js | 21 | 21 | 0 | 2026-12-01T02:42:56.868Z |
 | spirit/app/agent/element/table/model/elementTable/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-29T21:20:35.494Z |
 | spirit/app/agent/element/table/persona/elementRow/script.js | spirit/app/agent/element/table/persona/elementRow/test/script.js | 19 | 19 | 0 | 2026-12-01T02:43:58.320Z |
-| spirit/app/agent/element/table/persona/elementRow/script.js | spirit/testicle/run/browser/script.js | 21 | 20 | 1 | 2026-12-01T02:51:57.841Z |
+| spirit/app/agent/element/table/persona/elementRow/script.js | spirit/testicle/run/browser/script.js | 21 | 20 | 1 | 2026-12-01T05:34:10.277Z |
 | spirit/app/agent/element/table/persona/elementRow/script.js | spirit/testicle/run/none/script.js | 72 | 72 | 0 | 2026-11-30T23:36:33.245Z |
 | spirit/app/agent/element/table/persona/elementRow/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:34:21.935Z |
 | spirit/app/agent/element/table/persona/elementTable/script.js | spirit/app/agent/element/table/persona/elementTable/test/script.js | 14 | 14 | 0 | 2026-12-01T02:43:53.023Z |
@@ -189,7 +189,7 @@
 | spirit/app/desk/element/desk/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:34:31.667Z |
 | spirit/app/desk/element/deskDetails/script.js | spirit/app/desk/element/deskDetails/test/script.js | 67 | 66 | 1 | 2026-12-01T01:43:02.385Z |
 | spirit/app/desk/element/deskDetails/script.js | spirit/testicle/run/browser/script.js | 16 | 16 | 0 | 2026-11-30T23:49:55.542Z |
-| spirit/app/desk/element/deskDetails/script.js | spirit/testicle/run/none/script.js | 75 | 74 | 1 | 2026-12-01T02:51:21.084Z |
+| spirit/app/desk/element/deskDetails/script.js | spirit/testicle/run/none/script.js | 75 | 74 | 1 | 2026-12-01T05:33:44.903Z |
 | spirit/app/desk/element/deskDetails/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T18:41:54.502Z |
 | spirit/app/desk/element/script.js | spirit/app/desk/element/test/script.js | 11 | 11 | 0 | 2026-12-01T02:45:29.190Z |
 | spirit/app/desk/element/script.js | spirit/testicle/run/browser/script.js | 20 | 20 | 0 | 2026-11-30T23:49:58.341Z |
@@ -302,12 +302,12 @@
 | spirit/app/monitor/element/script.js | spirit/testicle/run/browser/script.js | 16 | 16 | 0 | 2026-11-30T23:50:51.589Z |
 | spirit/app/monitor/element/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-29T21:20:41.203Z |
 | spirit/app/publishData/agentReadme/script.js | spirit/app/publishData/agentReadme/test/script.js | 18 | 18 | 0 | 2026-11-30T22:22:02.790Z |
-| spirit/app/publishData/agentReadme/script.js | spirit/testicle/run/node/script.js | 6 | 6 | 0 | 2026-12-01T02:42:31.646Z |
-| spirit/app/publishData/agentReadme/script.js | spirit/testicle/run/none/script.js | 69 | 69 | 0 | 2026-12-01T02:39:45.830Z |
+| spirit/app/publishData/agentReadme/script.js | spirit/testicle/run/node/script.js | 6 | 6 | 0 | 2026-12-01T03:29:14.708Z |
+| spirit/app/publishData/agentReadme/script.js | spirit/testicle/run/none/script.js | 69 | 69 | 0 | 2026-12-01T03:28:57.650Z |
 | spirit/app/publishData/agentReadme/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-12-01T03:25:03.412Z |
 | spirit/app/publishData/cgi/script.js | spirit/app/publishData/cgi/test/script.js | 76 | 73 | 3 | 2026-12-01T01:59:46.945Z |
-| spirit/app/publishData/cgi/script.js | spirit/testicle/run/node/script.js | 4 | 4 | 0 | 2026-12-01T02:42:32.295Z |
-| spirit/app/publishData/cgi/script.js | spirit/testicle/run/none/script.js | 69 | 69 | 0 | 2026-12-01T02:39:47.711Z |
+| spirit/app/publishData/cgi/script.js | spirit/testicle/run/node/script.js | 4 | 4 | 0 | 2026-12-01T03:29:15.208Z |
+| spirit/app/publishData/cgi/script.js | spirit/testicle/run/none/script.js | 69 | 69 | 0 | 2026-12-01T03:28:59.750Z |
 | spirit/app/publishData/cgi/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-12-01T03:25:03.945Z |
 | spirit/app/publishData/client/script.js | spirit/app/publishData/client/test/script.js | 8 | 8 | 0 | 2026-11-30T21:08:05.164Z |
 | spirit/app/publishData/client/script.js | spirit/testicle/run/browser/script.js | 7 | 7 | 0 | 2026-11-30T23:50:52.874Z |
@@ -341,6 +341,8 @@
 | spirit/app/pushOrigin/client/script.js | spirit/testicle/run/none/script.js | 69 | 69 | 0 | 2026-11-30T23:39:22.574Z |
 | spirit/app/pushOrigin/client/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:34:38.088Z |
 | spirit/app/pushOrigin/engine/script.js | spirit/app/pushOrigin/engine/test/script.js | 9 | 9 | 0 | 2026-11-30T22:32:53.799Z |
+| spirit/app/pushOrigin/engine/script.js | spirit/testicle/run/node/script.js | 4 | 4 | 0 | 2026-12-01T03:29:15.480Z |
+| spirit/app/pushOrigin/engine/script.js | spirit/testicle/run/none/script.js | 69 | 69 | 0 | 2026-12-01T03:29:01.867Z |
 | spirit/app/pushOrigin/engine/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-12-01T03:25:04.508Z |
 | spirit/app/pushOrigin/script.js | spirit/app/pushOrigin/test/script.js | 9 | 9 | 0 | 2026-11-30T21:52:04.768Z |
 | spirit/app/pushOrigin/script.js | spirit/testicle/run/browser/script.js | 7 | 7 | 0 | 2026-11-30T23:51:02.790Z |
@@ -360,7 +362,7 @@
 | spirit/app/testicle/client/script.js | spirit/app/testicle/client/test/script.js | 27 | 27 | 0 | 2026-11-30T19:11:26.573Z |
 | spirit/app/testicle/client/script.js | spirit/app/testicle/test/script-sibling-browser.js | 3 | 3 | 0 | 2026-11-30T23:47:04.337Z |
 | spirit/app/testicle/client/script.js | spirit/app/testicle/test/script-sibling-general.js | 3 | 3 | 0 | 2026-11-30T23:47:06.039Z |
-| spirit/app/testicle/client/script.js | spirit/app/testicle/test/script-sibling-node.js | 3 | 2 | 1 | 2026-12-01T02:51:10.240Z |
+| spirit/app/testicle/client/script.js | spirit/app/testicle/test/script-sibling-node.js | 3 | 2 | 1 | 2026-12-01T05:33:37.631Z |
 | spirit/app/testicle/client/script.js | spirit/testicle/run/browser/script.js | 7 | 7 | 0 | 2026-11-30T23:51:08.718Z |
 | spirit/app/testicle/client/script.js | spirit/testicle/run/node/script.js | 4 | 4 | 0 | 2026-11-30T23:47:42.549Z |
 | spirit/app/testicle/client/script.js | spirit/testicle/run/none/script.js | 70 | 70 | 0 | 2026-11-30T23:39:36.816Z |
@@ -368,32 +370,32 @@
 | spirit/app/testicle/element/script.js | spirit/app/testicle/element/test/script.js | 117 | 107 | 10 | 2026-12-01T01:53:31.371Z |
 | spirit/app/testicle/element/script.js | spirit/app/testicle/test/script-sibling-browser.js | 3 | 3 | 0 | 2026-11-30T23:47:04.586Z |
 | spirit/app/testicle/element/script.js | spirit/app/testicle/test/script-sibling-general.js | 3 | 3 | 0 | 2026-11-30T23:47:06.259Z |
-| spirit/app/testicle/element/script.js | spirit/testicle/run/browser/script.js | 23 | 22 | 1 | 2026-12-01T02:51:59.795Z |
+| spirit/app/testicle/element/script.js | spirit/testicle/run/browser/script.js | 23 | 22 | 1 | 2026-12-01T05:34:11.297Z |
 | spirit/app/testicle/element/script.js | spirit/testicle/run/none/script.js | 72 | 72 | 0 | 2026-11-30T23:39:40.974Z |
 | spirit/app/testicle/element/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:34:39.851Z |
 | spirit/app/testicle/engine/script.js | spirit/app/testicle/engine/test/script.js | 334 | 303 | 31 | 2026-12-01T02:36:41.540Z |
 | spirit/app/testicle/engine/script.js | spirit/app/testicle/test/script-sibling-general.js | 3 | 3 | 0 | 2026-12-01T01:17:14.346Z |
-| spirit/app/testicle/engine/script.js | spirit/app/testicle/test/script-sibling-node.js | 3 | 2 | 1 | 2026-12-01T02:51:10.383Z |
+| spirit/app/testicle/engine/script.js | spirit/app/testicle/test/script-sibling-node.js | 3 | 2 | 1 | 2026-12-01T05:33:37.783Z |
 | spirit/app/testicle/engine/script.js | spirit/testicle/run/node/script.js | 4 | 4 | 0 | 2026-12-01T01:17:23.599Z |
 | spirit/app/testicle/engine/script.js | spirit/testicle/run/none/script.js | 70 | 70 | 0 | 2026-12-01T01:13:37.890Z |
 | spirit/app/testicle/engine/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-12-01T01:09:13.175Z |
 | spirit/app/testicle/job/analyze/script.js | spirit/app/testicle/job/analyze/test/script.js | 31 | 31 | 0 | 2026-11-30T22:28:13.819Z |
 | spirit/app/testicle/job/analyze/script.js | spirit/app/testicle/test/script-sibling-general.js | 3 | 3 | 0 | 2026-11-30T12:26:27.771Z |
-| spirit/app/testicle/job/analyze/script.js | spirit/app/testicle/test/script-sibling-node.js | 3 | 2 | 1 | 2026-12-01T02:51:10.668Z |
+| spirit/app/testicle/job/analyze/script.js | spirit/app/testicle/test/script-sibling-node.js | 3 | 2 | 1 | 2026-12-01T05:33:37.920Z |
 | spirit/app/testicle/job/analyze/script.js | spirit/testicle/run/none/script.js | 70 | 70 | 0 | 2026-12-01T02:39:51.914Z |
 | spirit/app/testicle/job/analyze/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T12:24:51.684Z |
 | spirit/app/testicle/script.js | spirit/app/testicle/test/script-sibling-browser.js | 3 | 3 | 0 | 2026-11-30T12:26:25.885Z |
 | spirit/app/testicle/script.js | spirit/app/testicle/test/script-sibling-general.js | 3 | 3 | 0 | 2026-11-30T12:26:27.853Z |
-| spirit/app/testicle/script.js | spirit/app/testicle/test/script-sibling-node.js | 3 | 2 | 1 | 2026-12-01T02:51:10.812Z |
+| spirit/app/testicle/script.js | spirit/app/testicle/test/script-sibling-node.js | 3 | 2 | 1 | 2026-12-01T05:33:38.048Z |
 | spirit/app/testicle/script.js | spirit/app/testicle/test/script.js | 36 | 34 | 2 | 2026-12-01T02:46:15.498Z |
 | spirit/app/testicle/script.js | spirit/testicle/run/browser/script.js | 7 | 7 | 0 | 2026-11-30T23:51:13.751Z |
 | spirit/app/testicle/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T12:24:52.128Z |
 | spirit/app/testicle/server/script.js | spirit/app/testicle/server/test/script.js | 19 | 19 | 0 | 2026-11-30T19:01:58.954Z |
 | spirit/app/testicle/server/script.js | spirit/app/testicle/test/script-sibling-general.js | 3 | 3 | 0 | 2026-11-30T12:26:27.929Z |
-| spirit/app/testicle/server/script.js | spirit/app/testicle/test/script-sibling-node.js | 3 | 2 | 1 | 2026-12-01T02:51:11.077Z |
+| spirit/app/testicle/server/script.js | spirit/app/testicle/test/script-sibling-node.js | 3 | 2 | 1 | 2026-12-01T05:33:38.189Z |
 | spirit/app/testicle/server/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T12:24:52.820Z |
 | spirit/app/testicle/testAll/script.js | spirit/app/testicle/test/script-sibling-general.js | 3 | 3 | 0 | 2026-11-30T12:26:28.004Z |
-| spirit/app/testicle/testAll/script.js | spirit/app/testicle/test/script-sibling-node.js | 3 | 2 | 1 | 2026-12-01T02:51:11.251Z |
+| spirit/app/testicle/testAll/script.js | spirit/app/testicle/test/script-sibling-node.js | 3 | 2 | 1 | 2026-12-01T05:33:38.584Z |
 | spirit/app/testicle/testAll/script.js | spirit/app/testicle/testAll/test/script.js | 8 | 6 | 2 | 2026-12-01T01:40:09.981Z |
 | spirit/app/testicle/testAll/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T12:24:53.337Z |
 | spirit/app/text/element/script.js | spirit/app/text/element/test/script.js | 21 | 10 | 11 | 2026-12-01T02:46:46.072Z |
@@ -471,14 +473,14 @@
 | spirit/element/appInstaller/script.js | spirit/testicle/run/none/script.js | 50 | 50 | 0 | 2026-12-01T01:13:48.945Z |
 | spirit/element/appInstaller/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-12-01T01:09:14.442Z |
 | spirit/element/armingButton/script.js | spirit/element/armingButton/test/script.js | 39 | 39 | 0 | 2026-11-30T21:08:21.179Z |
-| spirit/element/armingButton/script.js | spirit/testicle/run/browser/script.js | 15 | 15 | 0 | 2026-12-01T03:25:34.601Z |
+| spirit/element/armingButton/script.js | spirit/testicle/run/browser/script.js | 15 | 15 | 0 | 2026-12-01T09:18:03.559Z |
 | spirit/element/armingButton/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-28T21:27:40.505Z |
 | spirit/element/bundleEditor/script.js | spirit/element/bundleEditor/test/script.js | 29 | 29 | 0 | 2026-11-30T22:22:46.045Z |
 | spirit/element/bundleEditor/script.js | spirit/testicle/run/browser/script.js | 20 | 20 | 0 | 2026-11-30T23:51:30.264Z |
 | spirit/element/bundleEditor/script.js | spirit/testicle/run/none/script.js | 52 | 52 | 0 | 2026-11-30T23:40:32.706Z |
 | spirit/element/bundleEditor/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:34:45.752Z |
 | spirit/element/busyButton/script.js | spirit/element/busyButton/test/script.js | 27 | 27 | 0 | 2026-11-30T22:28:37.074Z |
-| spirit/element/busyButton/script.js | spirit/testicle/run/browser/script.js | 17 | 17 | 0 | 2026-12-01T03:25:53.515Z |
+| spirit/element/busyButton/script.js | spirit/testicle/run/browser/script.js | 17 | 17 | 0 | 2026-12-01T09:17:59.842Z |
 | spirit/element/busyButton/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-28T21:27:40.657Z |
 | spirit/element/changeMyDescription/script.js | spirit/element/changeMyDescription/test/script.js | 25 | 25 | 0 | 2026-11-30T22:11:59.011Z |
 | spirit/element/changeMyDescription/script.js | spirit/testicle/run/browser/script.js | 18 | 18 | 0 | 2026-11-30T23:51:31.260Z |
@@ -489,21 +491,21 @@
 | spirit/element/changeMyLabel/script.js | spirit/testicle/run/none/script.js | 52 | 52 | 0 | 2026-11-30T23:40:37.389Z |
 | spirit/element/changeMyLabel/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:34:46.892Z |
 | spirit/element/codeMirror.js | spirit/element/test/codeMirror.js | 41 | 41 | 0 | 2026-11-30T22:34:12.994Z |
-| spirit/element/codeMirror.js | spirit/testicle/run/browser/script.js | 26 | 7 | 19 | 2026-12-01T02:52:02.955Z |
-| spirit/element/codeMirror.js | spirit/testicle/run/none/script.js | 50 | 49 | 1 | 2026-12-01T02:51:34.484Z |
+| spirit/element/codeMirror.js | spirit/testicle/run/browser/script.js | 26 | 7 | 19 | 2026-12-01T05:34:12.925Z |
+| spirit/element/codeMirror.js | spirit/testicle/run/none/script.js | 50 | 49 | 1 | 2026-12-01T05:33:50.056Z |
 | spirit/element/codeMirror.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-29T21:20:48.557Z |
 | spirit/element/faceForm/script.js | spirit/element/faceForm/test/script.js | 26 | 26 | 0 | 2026-11-30T22:28:07.310Z |
 | spirit/element/faceForm/script.js | spirit/testicle/run/browser/script.js | 14 | 14 | 0 | 2026-11-30T23:51:34.686Z |
 | spirit/element/faceForm/script.js | spirit/testicle/run/none/script.js | 52 | 52 | 0 | 2026-11-30T23:40:45.410Z |
 | spirit/element/faceForm/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:34:47.297Z |
 | spirit/element/fieldInput/script.js | spirit/element/fieldInput/test/script.js | 21 | 21 | 0 | 2026-11-30T22:09:33.006Z |
-| spirit/element/fieldInput/script.js | spirit/testicle/run/browser/script.js | 7 | 7 | 0 | 2026-12-01T03:25:34.225Z |
+| spirit/element/fieldInput/script.js | spirit/testicle/run/browser/script.js | 7 | 7 | 0 | 2026-12-01T09:18:03.002Z |
 | spirit/element/fieldInput/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-29T17:57:14.047Z |
 | spirit/element/fstat/script.js | spirit/element/fstat/test/script.js | 17 | 17 | 0 | 2026-11-30T22:22:51.818Z |
 | spirit/element/fstat/script.js | spirit/testicle/run/browser/script.js | 15 | 15 | 0 | 2026-11-28T23:33:19.994Z |
 | spirit/element/fstat/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-28T21:27:41.789Z |
 | spirit/element/icon/script.js | spirit/element/icon/test/script.js | 23 | 23 | 0 | 2026-11-30T22:26:37.932Z |
-| spirit/element/icon/script.js | spirit/testicle/run/browser/script.js | 14 | 14 | 0 | 2026-12-01T03:25:33.747Z |
+| spirit/element/icon/script.js | spirit/testicle/run/browser/script.js | 14 | 14 | 0 | 2026-12-01T09:18:02.735Z |
 | spirit/element/icon/script.js | spirit/testicle/run/node/script.js | 4 | 4 | 0 | 2026-11-30T23:47:48.733Z |
 | spirit/element/icon/script.js | spirit/testicle/run/none/script.js | 50 | 50 | 0 | 2026-11-30T23:40:47.518Z |
 | spirit/element/icon/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:34:47.911Z |
@@ -512,7 +514,7 @@
 | spirit/element/introSpector/script.js | spirit/testicle/run/none/script.js | 50 | 50 | 0 | 2026-12-01T01:13:51.773Z |
 | spirit/element/introSpector/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-12-01T01:09:15.356Z |
 | spirit/element/inviteForm/script.js | spirit/element/inviteForm/test/script.js | 17 | 17 | 0 | 2026-12-01T02:43:47.718Z |
-| spirit/element/inviteForm/script.js | spirit/testicle/run/browser/script.js | 18 | 17 | 1 | 2026-12-01T02:52:04.134Z |
+| spirit/element/inviteForm/script.js | spirit/testicle/run/browser/script.js | 18 | 17 | 1 | 2026-12-01T05:34:16.608Z |
 | spirit/element/inviteForm/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T07:18:36.862Z |
 | spirit/element/joinForm/script.js | spirit/element/joinForm/test/script.js | 34 | 34 | 0 | 2026-11-30T22:29:15.790Z |
 | spirit/element/joinForm/script.js | spirit/testicle/run/browser/script.js | 14 | 14 | 0 | 2026-11-30T23:51:38.475Z |
@@ -561,11 +563,11 @@
 | spirit/element/nodeInfo/script.js | spirit/testicle/run/none/script.js | 50 | 50 | 0 | 2026-11-30T23:41:24.723Z |
 | spirit/element/nodeInfo/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:34:56.602Z |
 | spirit/element/panel/script.js | spirit/element/panel/test/script.js | 61 | 45 | 16 | 2026-12-01T01:41:14.339Z |
-| spirit/element/panel/script.js | spirit/testicle/run/browser/script.js | 14 | 14 | 0 | 2026-12-01T03:25:33.197Z |
+| spirit/element/panel/script.js | spirit/testicle/run/browser/script.js | 14 | 14 | 0 | 2026-12-01T09:18:02.270Z |
 | spirit/element/panel/script.js | spirit/testicle/run/none/script.js | 50 | 50 | 0 | 2026-12-01T01:13:52.942Z |
 | spirit/element/panel/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-12-01T01:09:15.870Z |
 | spirit/element/progressBar/script.js | spirit/element/progressBar/test/script.js | 11 | 11 | 0 | 2026-11-30T21:07:16.680Z |
-| spirit/element/progressBar/script.js | spirit/testicle/run/browser/script.js | 6 | 6 | 0 | 2026-12-01T03:25:53.958Z |
+| spirit/element/progressBar/script.js | spirit/testicle/run/browser/script.js | 6 | 6 | 0 | 2026-12-01T09:18:00.228Z |
 | spirit/element/rotateKey/script.js | spirit/element/rotateKey/test/script.js | 36 | 36 | 0 | 2026-11-30T22:21:58.432Z |
 | spirit/element/rotateKey/script.js | spirit/testicle/run/browser/script.js | 16 | 16 | 0 | 2026-11-30T23:51:49.687Z |
 | spirit/element/rotateKey/script.js | spirit/testicle/run/none/script.js | 50 | 50 | 0 | 2026-11-30T23:41:29.925Z |
@@ -573,7 +575,7 @@
 | spirit/element/row/script.js | spirit/element/row/test/script.js | 45 | 45 | 0 | 2026-12-01T02:45:23.918Z |
 | spirit/element/rowForm/script.js | spirit/element/rowForm/test/script.js | 35 | 35 | 0 | 2026-11-30T22:27:25.000Z |
 | spirit/element/script.js | spirit/element/test/script.js | 92 | 92 | 0 | 2026-11-30T22:46:29.812Z |
-| spirit/element/script.js | spirit/testicle/run/browser/script.js | 24 | 22 | 2 | 2026-12-01T02:52:06.013Z |
+| spirit/element/script.js | spirit/testicle/run/browser/script.js | 24 | 22 | 2 | 2026-12-01T05:34:18.689Z |
 | spirit/element/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T18:42:05.167Z |
 | spirit/element/scriptDetail/script.js | spirit/element/scriptDetail/test/script.js | 16 | 16 | 0 | 2026-11-30T19:30:06.939Z |
 | spirit/element/scriptDetail/script.js | spirit/testicle/run/browser/script.js | 16 | 16 | 0 | 2026-11-30T23:51:52.234Z |
@@ -581,7 +583,7 @@
 | spirit/element/scriptDetail/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:34:57.451Z |
 | spirit/element/search/api/detail/script.js | spirit/element/search/api/detail/test/script.js | 14 | 14 | 0 | 2026-12-01T02:44:30.200Z |
 | spirit/element/search/api/detail/script.js | spirit/element/test/search-child-browser.js | 4 | 4 | 0 | 2026-12-01T01:17:06.274Z |
-| spirit/element/search/api/detail/script.js | spirit/element/test/search-child-general.js | 14 | 13 | 1 | 2026-12-01T02:48:44.179Z |
+| spirit/element/search/api/detail/script.js | spirit/element/test/search-child-general.js | 14 | 13 | 1 | 2026-12-01T05:31:17.199Z |
 | spirit/element/search/api/detail/script.js | spirit/testicle/run/browser/script.js | 16 | 16 | 0 | 2026-12-01T01:18:22.728Z |
 | spirit/element/search/api/detail/script.js | spirit/testicle/run/none/script.js | 50 | 50 | 0 | 2026-12-01T01:13:54.377Z |
 | spirit/element/search/api/detail/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-12-01T01:09:16.402Z |
@@ -598,7 +600,7 @@
 | spirit/element/search/api/row/script.js | spirit/testicle/run/none/script.js | 50 | 50 | 0 | 2026-11-30T23:41:42.456Z |
 | spirit/element/search/api/row/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:34:59.133Z |
 | spirit/element/search/api/script.js | spirit/element/search/api/test/script.js | 24 | 24 | 0 | 2026-11-30T21:07:29.041Z |
-| spirit/element/search/api/script.js | spirit/element/test/search-child-browser.js | 10 | 10 | 0 | 2026-12-01T02:51:07.016Z |
+| spirit/element/search/api/script.js | spirit/element/test/search-child-browser.js | 10 | 10 | 0 | 2026-12-01T05:33:35.002Z |
 | spirit/element/search/api/script.js | spirit/element/test/search-child-general.js | 14 | 14 | 0 | 2026-11-27T11:46:20.122Z |
 | spirit/element/search/api/script.js | spirit/testicle/run/browser/script.js | 18 | 18 | 0 | 2026-11-30T23:51:56.273Z |
 | spirit/element/search/api/script.js | spirit/testicle/run/none/script.js | 50 | 50 | 0 | 2026-11-30T23:41:43.858Z |
@@ -640,7 +642,7 @@
 | spirit/element/search/app/rowFormToggle/script.js | spirit/testicle/run/browser/script.js | 16 | 16 | 0 | 2026-11-28T23:33:29.464Z |
 | spirit/element/search/app/rowFormToggle/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-28T21:27:42.922Z |
 | spirit/element/search/app/script.js | spirit/element/search/app/test/script.js | 21 | 9 | 12 | 2026-12-01T02:52:25.801Z |
-| spirit/element/search/app/script.js | spirit/element/test/search-child-browser.js | 10 | 10 | 0 | 2026-12-01T02:51:07.149Z |
+| spirit/element/search/app/script.js | spirit/element/test/search-child-browser.js | 10 | 10 | 0 | 2026-12-01T05:33:35.225Z |
 | spirit/element/search/app/script.js | spirit/element/test/search-child-general.js | 14 | 14 | 0 | 2026-11-26T21:29:44.495Z |
 | spirit/element/search/app/serverDEBUG/script.js | spirit/element/search/app/serverDEBUG/test/script.js | 31 | 31 | 0 | 2026-11-30T22:33:47.707Z |
 | spirit/element/search/app/serverDEBUG/script.js | spirit/element/test/search-child-browser.js | 2 | 2 | 0 | 2026-12-01T01:17:07.215Z |
@@ -652,7 +654,7 @@
 | spirit/element/search/app/tile/script.js | spirit/element/test/search-child-browser.js | 2 | 2 | 0 | 2026-12-01T00:34:24.623Z |
 | spirit/element/search/app/tile/script.js | spirit/element/test/search-child-general.js | 14 | 14 | 0 | 2026-11-25T09:38:36.689Z |
 | spirit/element/search/branch/script.js | spirit/element/search/branch/test/script.js | 15 | 15 | 0 | 2026-12-01T02:43:42.186Z |
-| spirit/element/search/branch/script.js | spirit/element/test/search-child-browser.js | 9 | 4 | 5 | 2026-12-01T02:51:06.184Z |
+| spirit/element/search/branch/script.js | spirit/element/test/search-child-browser.js | 9 | 4 | 5 | 2026-12-01T05:33:34.499Z |
 | spirit/element/search/branch/script.js | spirit/element/test/search-child-general.js | 14 | 14 | 0 | 2026-11-27T00:50:04.971Z |
 | spirit/element/search/branch/script.js | spirit/testicle/run/browser/script.js | 18 | 18 | 0 | 2026-12-01T01:18:32.451Z |
 | spirit/element/search/branch/script.js | spirit/testicle/run/none/script.js | 50 | 50 | 0 | 2026-12-01T01:14:01.379Z |
@@ -689,7 +691,7 @@
 | spirit/element/search/bundle/row/script.js | spirit/testicle/run/none/script.js | 50 | 50 | 0 | 2026-11-30T23:42:13.866Z |
 | spirit/element/search/bundle/row/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:35:06.142Z |
 | spirit/element/search/bundle/script.js | spirit/element/search/bundle/test/script.js | 17 | 17 | 0 | 2026-11-30T23:56:31.676Z |
-| spirit/element/search/bundle/script.js | spirit/element/test/search-child-browser.js | 10 | 10 | 0 | 2026-12-01T02:51:07.271Z |
+| spirit/element/search/bundle/script.js | spirit/element/test/search-child-browser.js | 10 | 10 | 0 | 2026-12-01T05:33:35.276Z |
 | spirit/element/search/bundle/script.js | spirit/element/test/search-child-general.js | 14 | 14 | 0 | 2026-11-27T01:39:07.065Z |
 | spirit/element/search/bundle/script.js | spirit/testicle/run/browser/script.js | 18 | 18 | 0 | 2026-11-30T23:52:08.025Z |
 | spirit/element/search/bundle/script.js | spirit/testicle/run/node/script.js | 4 | 4 | 0 | 2026-11-30T23:47:49.610Z |
@@ -713,7 +715,7 @@
 | spirit/element/search/contact/row/script.js | spirit/testicle/run/none/script.js | 50 | 50 | 0 | 2026-11-30T23:42:25.224Z |
 | spirit/element/search/contact/row/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:35:07.982Z |
 | spirit/element/search/contact/script.js | spirit/element/search/contact/test/script.js | 21 | 21 | 0 | 2026-12-01T02:44:19.524Z |
-| spirit/element/search/contact/script.js | spirit/element/test/search-child-browser.js | 10 | 10 | 0 | 2026-12-01T02:51:07.384Z |
+| spirit/element/search/contact/script.js | spirit/element/test/search-child-browser.js | 10 | 10 | 0 | 2026-12-01T05:33:35.323Z |
 | spirit/element/search/contact/script.js | spirit/element/test/search-child-general.js | 14 | 14 | 0 | 2026-11-25T10:57:39.821Z |
 | spirit/element/search/file/detail/script.js | spirit/element/search/file/detail/test/script.js | 9 | 9 | 0 | 2026-11-30T22:26:32.367Z |
 | spirit/element/search/file/detail/script.js | spirit/element/test/search-child-browser.js | 2 | 2 | 0 | 2026-12-01T00:34:25.233Z |
@@ -731,7 +733,7 @@
 | spirit/element/search/file/row/script.js | spirit/testicle/run/none/script.js | 50 | 50 | 0 | 2026-11-30T23:42:32.140Z |
 | spirit/element/search/file/row/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:35:08.846Z |
 | spirit/element/search/file/script.js | spirit/element/search/file/test/script.js | 8 | 8 | 0 | 2026-12-01T02:44:35.509Z |
-| spirit/element/search/file/script.js | spirit/element/test/search-child-browser.js | 10 | 10 | 0 | 2026-12-01T02:51:07.474Z |
+| spirit/element/search/file/script.js | spirit/element/test/search-child-browser.js | 10 | 10 | 0 | 2026-12-01T05:33:35.370Z |
 | spirit/element/search/file/script.js | spirit/element/test/search-child-general.js | 14 | 14 | 0 | 2026-11-25T11:32:54.551Z |
 | spirit/element/search/file/tile/script.js | spirit/element/search/file/tile/test/script.js | 8 | 8 | 0 | 2026-11-30T22:24:54.308Z |
 | spirit/element/search/file/tile/script.js | spirit/element/test/search-child-browser.js | 2 | 2 | 0 | 2026-12-01T00:34:25.608Z |
@@ -758,7 +760,7 @@
 | spirit/element/search/grant/row/script.js | spirit/testicle/run/none/script.js | 51 | 51 | 0 | 2026-11-30T23:42:41.487Z |
 | spirit/element/search/grant/row/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:35:10.628Z |
 | spirit/element/search/grant/script.js | spirit/element/search/grant/test/script.js | 9 | 9 | 0 | 2026-12-01T02:45:34.703Z |
-| spirit/element/search/grant/script.js | spirit/element/test/search-child-browser.js | 10 | 10 | 0 | 2026-12-01T02:51:07.612Z |
+| spirit/element/search/grant/script.js | spirit/element/test/search-child-browser.js | 10 | 10 | 0 | 2026-12-01T05:33:35.416Z |
 | spirit/element/search/grant/script.js | spirit/element/test/search-child-general.js | 14 | 14 | 0 | 2026-11-25T12:25:23.160Z |
 | spirit/element/search/icon/list/script.js | spirit/element/search/icon/list/test/script.js | 30 | 30 | 0 | 2026-11-30T22:47:32.274Z |
 | spirit/element/search/icon/list/script.js | spirit/element/test/search-child-browser.js | 2 | 2 | 0 | 2026-12-01T00:34:26.018Z |
@@ -770,7 +772,7 @@
 | spirit/element/search/icon/row/script.js | spirit/element/test/search-child-browser.js | 2 | 2 | 0 | 2026-12-01T00:34:26.065Z |
 | spirit/element/search/icon/row/script.js | spirit/element/test/search-child-general.js | 14 | 14 | 0 | 2026-11-25T12:42:54.842Z |
 | spirit/element/search/icon/script.js | spirit/element/search/icon/test/script.js | 13 | 13 | 0 | 2026-11-30T22:28:44.624Z |
-| spirit/element/search/icon/script.js | spirit/element/test/search-child-browser.js | 7 | 7 | 0 | 2026-12-01T02:51:06.629Z |
+| spirit/element/search/icon/script.js | spirit/element/test/search-child-browser.js | 7 | 7 | 0 | 2026-12-01T05:33:34.792Z |
 | spirit/element/search/icon/script.js | spirit/element/test/search-child-general.js | 14 | 14 | 0 | 2026-11-25T12:55:47.051Z |
 | spirit/element/search/job/detail/script.js | spirit/element/search/job/detail/test/script.js | 26 | 26 | 0 | 2026-11-30T19:41:19.604Z |
 | spirit/element/search/job/detail/script.js | spirit/element/test/search-child-browser.js | 2 | 2 | 0 | 2026-12-01T00:34:26.136Z |
@@ -788,14 +790,14 @@
 | spirit/element/search/job/row/script.js | spirit/element/test/search-child-browser.js | 2 | 2 | 0 | 2026-12-01T00:34:26.248Z |
 | spirit/element/search/job/row/script.js | spirit/element/test/search-child-general.js | 14 | 14 | 0 | 2026-11-25T13:19:06.621Z |
 | spirit/element/search/job/script.js | spirit/element/search/job/test/script.js | 10 | 10 | 0 | 2026-12-01T02:43:26.321Z |
-| spirit/element/search/job/script.js | spirit/element/test/search-child-browser.js | 10 | 10 | 0 | 2026-12-01T02:51:07.716Z |
+| spirit/element/search/job/script.js | spirit/element/test/search-child-browser.js | 10 | 10 | 0 | 2026-12-01T05:33:35.480Z |
 | spirit/element/search/job/script.js | spirit/element/test/search-child-general.js | 14 | 14 | 0 | 2026-11-25T13:32:01.145Z |
 | spirit/element/search/job/script.js | spirit/testicle/run/browser/script.js | 23 | 23 | 0 | 2026-11-28T23:33:42.580Z |
 | spirit/element/search/job/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-28T21:27:43.944Z |
 | spirit/element/search/script.js | spirit/element/search/test/script.js | 266 | 256 | 10 | 2026-12-01T01:42:02.855Z |
 | spirit/element/search/script.js | spirit/element/test/search-child-browser.js | 3 | 3 | 0 | 2026-11-30T19:04:37.451Z |
 | spirit/element/search/script.js | spirit/testicle/run/browser/script.js | 19 | 19 | 0 | 2026-11-30T18:54:39.898Z |
-| spirit/element/search/script.js | spirit/testicle/run/none/script.js | 51 | 50 | 1 | 2026-12-01T02:51:30.683Z |
+| spirit/element/search/script.js | spirit/testicle/run/none/script.js | 51 | 50 | 1 | 2026-12-01T05:33:47.754Z |
 | spirit/element/search/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T18:42:11.277Z |
 | spirit/element/search/suite/list/script.js | spirit/element/search/suite/list/test/script.js | 22 | 22 | 0 | 2026-11-30T19:27:10.539Z |
 | spirit/element/search/suite/list/script.js | spirit/element/test/search-child-browser.js | 2 | 2 | 0 | 2026-12-01T00:34:26.765Z |
@@ -807,30 +809,30 @@
 | spirit/element/search/suite/row/script.js | spirit/testicle/run/browser/script.js | 14 | 14 | 0 | 2026-11-30T18:54:43.961Z |
 | spirit/element/search/suite/row/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T18:42:11.923Z |
 | spirit/element/search/suite/script.js | spirit/element/search/suite/test/script.js | 16 | 16 | 0 | 2026-11-30T19:25:40.521Z |
-| spirit/element/search/suite/script.js | spirit/element/test/search-child-browser.js | 7 | 7 | 0 | 2026-12-01T02:51:06.761Z |
+| spirit/element/search/suite/script.js | spirit/element/test/search-child-browser.js | 7 | 7 | 0 | 2026-12-01T05:33:34.879Z |
 | spirit/element/search/suite/script.js | spirit/testicle/run/browser/script.js | 22 | 22 | 0 | 2026-11-30T18:54:46.043Z |
 | spirit/element/search/suite/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T18:42:12.338Z |
 | spirit/element/search/testicle/detail/script.js | spirit/element/search/testicle/detail/test/script.js | 31 | 31 | 0 | 2026-11-30T19:26:34.934Z |
-| spirit/element/search/testicle/detail/script.js | spirit/element/test/search-child-browser.js | 2 | 1 | 1 | 2026-12-01T02:51:08.012Z |
+| spirit/element/search/testicle/detail/script.js | spirit/element/test/search-child-browser.js | 2 | 1 | 1 | 2026-12-01T05:33:35.616Z |
 | spirit/element/search/testicle/detail/script.js | spirit/testicle/run/browser/script.js | 22 | 22 | 0 | 2026-11-30T18:54:51.108Z |
 | spirit/element/search/testicle/detail/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T18:42:12.814Z |
 | spirit/element/search/testicle/list/script.js | spirit/element/search/testicle/list/test/script.js | 30 | 30 | 0 | 2026-11-30T19:13:52.107Z |
-| spirit/element/search/testicle/list/script.js | spirit/element/test/search-child-browser.js | 2 | 1 | 1 | 2026-12-01T02:51:08.163Z |
+| spirit/element/search/testicle/list/script.js | spirit/element/test/search-child-browser.js | 2 | 1 | 1 | 2026-12-01T05:33:35.677Z |
 | spirit/element/search/testicle/list/script.js | spirit/testicle/run/browser/script.js | 23 | 23 | 0 | 2026-11-30T18:54:53.108Z |
 | spirit/element/search/testicle/list/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T18:42:13.323Z |
 | spirit/element/search/testicle/row/script.js | spirit/element/search/testicle/row/test/script.js | 2 | 2 | 0 | 2026-11-30T19:05:41.719Z |
-| spirit/element/search/testicle/row/script.js | spirit/element/test/search-child-browser.js | 2 | 1 | 1 | 2026-12-01T02:51:08.273Z |
+| spirit/element/search/testicle/row/script.js | spirit/element/test/search-child-browser.js | 2 | 1 | 1 | 2026-12-01T05:33:35.725Z |
 | spirit/element/search/testicle/row/script.js | spirit/testicle/run/browser/script.js | 14 | 14 | 0 | 2026-11-30T18:54:58.024Z |
 | spirit/element/search/testicle/row/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T18:42:13.775Z |
 | spirit/element/search/testicle/script.js | spirit/element/search/testicle/test/script.js | 69 | 69 | 0 | 2026-11-30T19:28:07.207Z |
-| spirit/element/search/testicle/script.js | spirit/element/test/search-child-browser.js | 10 | 9 | 1 | 2026-12-01T02:51:07.863Z |
+| spirit/element/search/testicle/script.js | spirit/element/test/search-child-browser.js | 10 | 9 | 1 | 2026-12-01T05:33:35.552Z |
 | spirit/element/search/testicle/script.js | spirit/testicle/run/browser/script.js | 23 | 23 | 0 | 2026-11-30T18:55:01.103Z |
 | spirit/element/search/testicle/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T18:42:14.234Z |
 | spirit/element/settingsPanel/script.js | spirit/element/settingsPanel/test/script.js | 13 | 13 | 0 | 2026-11-30T19:29:03.534Z |
-| spirit/element/settingsPanel/script.js | spirit/testicle/run/browser/script.js | 20 | 19 | 1 | 2026-12-01T02:52:07.267Z |
+| spirit/element/settingsPanel/script.js | spirit/testicle/run/browser/script.js | 20 | 19 | 1 | 2026-12-01T05:34:19.250Z |
 | spirit/element/settingsPanel/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T18:42:14.696Z |
 | spirit/element/statusBox/script.js | spirit/element/statusBox/test/script.js | 44 | 44 | 0 | 2026-11-30T19:39:37.108Z |
-| spirit/element/statusBox/script.js | spirit/testicle/run/browser/script.js | 22 | 22 | 0 | 2026-12-01T02:48:29.944Z |
+| spirit/element/statusBox/script.js | spirit/testicle/run/browser/script.js | 22 | 22 | 0 | 2026-12-01T05:27:12.646Z |
 | spirit/element/statusBox/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T18:42:15.181Z |
 | spirit/element/tabContainer/script.js | spirit/element/tabContainer/test/script.js | 52 | 52 | 0 | 2026-12-01T02:46:00.651Z |
 | spirit/element/tabContainer/script.js | spirit/testicle/run/browser/script.js | 16 | 16 | 0 | 2026-11-28T23:43:16.520Z |
@@ -841,7 +843,7 @@
 | spirit/element/workBench/script.js | spirit/element/workBench/test/script.js | 57 | 57 | 0 | 2026-12-01T02:46:40.111Z |
 | spirit/element/workBench/script.js | spirit/testicle/run/browser/script.js | 16 | 16 | 0 | 2026-11-28T23:43:16.974Z |
 | spirit/element/workBench/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-28T21:27:44.272Z |
-| spirit/element/zzBrowserHang.js | spirit/testicle/run/browser/script.js | 20 | 1 | 19 | 2026-12-01T03:25:54.797Z |
+| spirit/element/zzBrowserHang.js | spirit/testicle/run/browser/script.js | 25 | 1 | 24 | 2026-12-01T09:18:01.606Z |
 | spirit/error/script.js | spirit/error/test/script.js | 20 | 20 | 0 | 2026-11-30T21:08:18.579Z |
 | spirit/error/script.js | spirit/testicle/run/node/script.js | 4 | 4 | 0 | 2026-11-30T23:47:49.915Z |
 | spirit/error/script.js | spirit/testicle/run/none/script.js | 44 | 44 | 0 | 2026-11-30T23:42:54.753Z |
@@ -879,6 +881,8 @@
 | spirit/fuckingGarbage/factRow/script.js | spirit/fuckingGarbage/factRow/test/script.js | 7 | 7 | 0 | 2026-11-30T21:04:13.533Z |
 | spirit/fuckingGarbage/joinLink/script.js | spirit/fuckingGarbage/joinLink/test/script.js | 6 | 6 | 0 | 2026-11-30T21:03:54.476Z |
 | spirit/git/push/script.js | spirit/git/push/test/script.js | 10 | 10 | 0 | 2026-11-30T22:32:10.317Z |
+| spirit/git/push/script.js | spirit/testicle/run/node/script.js | 4 | 4 | 0 | 2026-12-01T03:29:15.743Z |
+| spirit/git/push/script.js | spirit/testicle/run/none/script.js | 44 | 44 | 0 | 2026-12-01T03:29:05.286Z |
 | spirit/git/push/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-12-01T03:25:04.773Z |
 | spirit/grant/auth/script.js | spirit/grant/auth/test/script.js | 100 | 100 | 0 | 2026-11-30T22:24:09.982Z |
 | spirit/grant/auth/script.js | spirit/testicle/run/node/script.js | 4 | 4 | 0 | 2026-11-30T23:47:52.070Z |
@@ -917,7 +921,7 @@
 | spirit/limits/script.js | spirit/limits/test/script.js | 16 | 16 | 0 | 2026-11-30T22:23:24.917Z |
 | spirit/limits/script.js | spirit/testicle/run/browser/script.js | 7 | 7 | 0 | 2026-12-01T02:43:17.294Z |
 | spirit/limits/script.js | spirit/testicle/run/node/script.js | 4 | 4 | 0 | 2026-12-01T02:42:33.186Z |
-| spirit/limits/script.js | spirit/testicle/run/none/script.js | 44 | 42 | 2 | 2026-12-01T02:51:33.537Z |
+| spirit/limits/script.js | spirit/testicle/run/none/script.js | 44 | 42 | 2 | 2026-12-01T05:33:48.964Z |
 | spirit/limits/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-12-01T02:39:30.234Z |
 | spirit/listLimiter/script.js | spirit/listLimiter/test/script.js | 29 | 29 | 0 | 2026-11-30T22:21:53.772Z |
 | spirit/net/client/script.js | spirit/net/client/test/script.js | 8 | 8 | 0 | 2026-11-30T21:08:04.512Z |
@@ -1005,7 +1009,7 @@
 | spirit/script.js | spirit/test/script.js | 205 | 205 | 0 | 2026-11-30T22:56:47.818Z |
 | spirit/script.js | spirit/testicle/run/browser/script.js | 7 | 7 | 0 | 2026-11-30T23:52:24.887Z |
 | spirit/script.js | spirit/testicle/run/node/script.js | 4 | 4 | 0 | 2026-11-30T23:47:59.524Z |
-| spirit/script.js | spirit/testicle/run/none/script.js | 45 | 43 | 2 | 2026-12-01T02:51:36.590Z |
+| spirit/script.js | spirit/testicle/run/none/script.js | 45 | 43 | 2 | 2026-12-01T05:33:50.921Z |
 | spirit/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-30T23:35:23.530Z |
 | spirit/seal/script.js | spirit/seal/test/script.js | 19 | 19 | 0 | 2026-11-30T21:07:23.567Z |
 | spirit/search/object/script.js | spirit/search/object/test/script.js | 25 | 25 | 0 | 2026-11-30T22:21:50.289Z |
@@ -1102,7 +1106,7 @@
 | spirit/testicle/test/any/titleRules/script.js | spirit/testicle/test/any/titleRules/test/script.js | 7 | 7 | 0 | 2026-11-30T21:07:44.886Z |
 | spirit/testicle/test/any/typeNameRules/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-29T17:56:27.457Z |
 | spirit/testicle/test/any/typeNameRules/script.js | spirit/testicle/test/any/typeNameRules/test/script.js | 9 | 9 | 0 | 2026-11-30T22:04:32.308Z |
-| spirit/testicle/test/any/typeRules/script.js | spirit/testicle/run/none/script.js | 40 | 39 | 1 | 2026-12-01T02:51:40.276Z |
+| spirit/testicle/test/any/typeRules/script.js | spirit/testicle/run/none/script.js | 40 | 39 | 1 | 2026-12-01T05:33:51.920Z |
 | spirit/testicle/test/any/typeRules/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-29T17:56:27.558Z |
 | spirit/testicle/test/any/typeRules/script.js | spirit/testicle/test/any/typeRules/test/script.js | 13 | 13 | 0 | 2026-11-30T22:16:51.506Z |
 | spirit/testicle/test/any/vendoredRules/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-28T21:27:22.599Z |
@@ -1116,11 +1120,11 @@
 | spirit/testicle/test/app/any/singularRules/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-29T21:20:19.332Z |
 | spirit/testicle/test/app/any/singularRules/script.js | spirit/testicle/test/app/any/singularRules/test/script.js | 8 | 8 | 0 | 2026-11-30T22:21:54.455Z |
 | spirit/testicle/test/app/browser/mountRules/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-11-28T21:27:22.904Z |
-| spirit/testicle/test/app/browser/mountRules/script.js | spirit/testicle/test/app/browser/mountRules/test/script.js | 14 | 10 | 4 | 2026-12-01T02:48:38.025Z |
+| spirit/testicle/test/app/browser/mountRules/script.js | spirit/testicle/test/app/browser/mountRules/test/script.js | 15 | 8 | 7 | 2026-12-01T05:31:15.268Z |
 | spirit/testicle/test/browser/pageRules/script.js | spirit/testicle/run/node/script.js | 3 | 3 | 0 | 2026-12-01T02:42:34.335Z |
 | spirit/testicle/test/browser/pageRules/script.js | spirit/testicle/run/none/script.js | 40 | 40 | 0 | 2026-12-01T02:40:07.425Z |
 | spirit/testicle/test/browser/pageRules/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-12-01T02:39:12.540Z |
-| spirit/testicle/test/browser/pageRules/script.js | spirit/testicle/test/browser/pageRules/test/script.js | 18 | 14 | 4 | 2026-12-01T03:25:52.299Z |
+| spirit/testicle/test/browser/pageRules/script.js | spirit/testicle/test/browser/pageRules/test/script.js | 19 | 15 | 4 | 2026-12-01T09:17:58.659Z |
 | spirit/testicle/test/browser/placeRules/script.js | spirit/testicle/run/node/script.js | 3 | 3 | 0 | 2026-12-01T00:34:36.141Z |
 | spirit/testicle/test/browser/placeRules/script.js | spirit/testicle/run/none/script.js | 40 | 40 | 0 | 2026-12-01T00:34:30.796Z |
 | spirit/testicle/test/browser/placeRules/script.js | spirit/testicle/scriptClassify/script.js | 1 | 1 | 0 | 2026-12-01T00:32:03.397Z |
@@ -1191,9 +1195,9 @@
 - `spirit/DEBUG/script.js` `spirit/DEBUG/test/script.js` the node still answers its api after the garbage (severity 0.7, 2026-12-01T01:39:17.140Z)
 - `spirit/DEBUG/script.js` `spirit/DEBUG/test/script.js` the node's api lists the testicle server's verbs (severity 0.7, 2026-12-01T01:39:16.132Z)
 - `spirit/DEBUG/script.js` `spirit/DEBUG/test/script.js` the node's api names the testicle server's verbs (severity 0.7, 2026-12-01T01:39:14.114Z)
-- `spirit/app/agent/element/script.js` `spirit/testicle/run/browser/script.js` it sent writes and watches the store's paths for them (severity 0.4, 2026-12-01T02:51:46.831Z)
-- `spirit/app/agent/element/table/job/elementRow/script.js` `spirit/testicle/run/browser/script.js` nothing it runs throws (severity 0.8, 2026-12-01T02:51:50.081Z)
-- `spirit/app/agent/element/table/persona/elementRow/script.js` `spirit/testicle/run/browser/script.js` nothing it runs throws (severity 0.8, 2026-12-01T02:51:53.753Z)
+- `spirit/app/agent/element/script.js` `spirit/testicle/run/browser/script.js` it sent writes and watches the store's paths for them (severity 0.4, 2026-12-01T05:33:58.792Z)
+- `spirit/app/agent/element/table/job/elementRow/script.js` `spirit/testicle/run/browser/script.js` nothing it runs throws (severity 0.8, 2026-12-01T05:34:01.952Z)
+- `spirit/app/agent/element/table/persona/elementRow/script.js` `spirit/testicle/run/browser/script.js` nothing it runs throws (severity 0.8, 2026-12-01T05:34:06.356Z)
 - `spirit/app/agent/provider/script.js` `spirit/app/agent/provider/test/script.js` as the panel opens, the Model field shows the provider's current model, claude-alpha (severity 0.2, 2026-12-01T02:46:57.317Z)
 - `spirit/app/agent/provider/script.js` `spirit/app/agent/provider/test/script.js` each row says its model (severity 0.2, 2026-12-01T02:46:57.353Z)
 - `spirit/app/agent/provider/script.js` `spirit/app/agent/provider/test/script.js` pressed, the Model field opens its dropdown (severity 0.2, 2026-12-01T02:46:57.328Z)
@@ -1232,7 +1236,7 @@
 - `spirit/app/desk/element/desk/script.js` `spirit/app/desk/element/desk/test/script.js` with [Goals Only] on, the search asks for every goal (severity 0.2, 2026-12-01T01:43:07.714Z)
 - `spirit/app/desk/element/desk/script.js` `spirit/app/desk/element/desk/test/script.js` with both filters off, the List shows every goal's items (severity 0.2, 2026-12-01T01:43:07.702Z)
 - `spirit/app/desk/element/deskDetails/script.js` `spirit/app/desk/element/deskDetails/test/script.js` Close on a goal with an item open asks "are you sure? 1 open" on the first press and closes on the second (severity 0.2, 2026-12-01T01:42:00.695Z)
-- `spirit/app/desk/element/deskDetails/script.js` `spirit/testicle/run/none/script.js` it sends writes and watches the store (severity 0.4, 2026-12-01T02:51:16.242Z)
+- `spirit/app/desk/element/deskDetails/script.js` `spirit/testicle/run/none/script.js` it sends writes and watches the store (severity 0.4, 2026-12-01T05:33:43.567Z)
 - `spirit/app/file/element/script.js` `spirit/app/file/element/test/script.js` Files covers all of the tiles, with one bar in view reading 📁 Files (severity 0.2, 2026-12-01T02:47:11.470Z)
 - `spirit/app/file/element/script.js` `spirit/app/file/element/test/script.js` Files has no title line and is named only once, in its bar (severity 0.2, 2026-12-01T02:47:11.208Z)
 - `spirit/app/file/element/script.js` `spirit/app/file/element/test/script.js` Save sits in a bubble of the kind rowForm uses (severity 0.2, 2026-12-01T02:47:11.356Z)
@@ -1375,7 +1379,7 @@
 - `spirit/app/publishData/cgi/script.js` `spirit/app/publishData/cgi/test/script.js` a scratch clone is made with a bare origin beside it and a traffic log (severity 0.7, 2026-12-01T01:59:39.479Z)
 - `spirit/app/publishData/cgi/script.js` `spirit/app/publishData/cgi/test/script.js` no summary line is posted to Desk (severity 0.2, 2026-12-01T01:59:40.215Z)
 - `spirit/app/publishData/cgi/script.js` `spirit/app/publishData/cgi/test/script.js` publishData asks testicle busy 3 times, read-only, and asks nothing else (severity 0.2, 2026-12-01T01:59:39.554Z)
-- `spirit/app/testicle/client/script.js` `spirit/app/testicle/test/script-sibling-node.js` its first plain require is spirit.js (severity 0.2, 2026-12-01T02:51:10.134Z)
+- `spirit/app/testicle/client/script.js` `spirit/app/testicle/test/script-sibling-node.js` its first plain require is spirit.js (severity 0.2, 2026-12-01T05:33:37.602Z)
 - `spirit/app/testicle/element/script.js` `spirit/app/testicle/element/test/script.js` a suite written for the file shows in its open detail, with no click: the detail listens, the server publishes (severity 0.2, 2026-12-01T01:45:02.135Z)
 - `spirit/app/testicle/element/script.js` `spirit/app/testicle/element/test/script.js` destroy leaves its container empty (severity 0.7, 2026-12-01T01:53:27.280Z)
 - `spirit/app/testicle/element/script.js` `spirit/app/testicle/element/test/script.js` each part has its own test, element/test/<name>.js (severity 0.4, 2026-11-30T13:01:47.676Z)
@@ -1386,7 +1390,7 @@
 - `spirit/app/testicle/element/script.js` `spirit/app/testicle/element/test/script.js` once the face is mounted, each part stands at spirit.app.testicle.element.<name> with a create (severity 0.4, 2026-11-30T13:01:51.221Z)
 - `spirit/app/testicle/element/script.js` `spirit/app/testicle/element/test/script.js` spirit/app/testicle/testicle.json is there and is JSON (severity 0.2, 2026-11-30T13:01:47.454Z)
 - `spirit/app/testicle/element/script.js` `spirit/app/testicle/element/test/script.js` while it classifies, the status bar names the classifier in row 1 and says "<n> of <total>: <script>" in row 2, n counting up (severity 0.2, 2026-12-01T01:52:57.732Z)
-- `spirit/app/testicle/element/script.js` `spirit/testicle/run/browser/script.js` it sent writes and watches the store's paths for them (severity 0.4, 2026-12-01T02:51:58.310Z)
+- `spirit/app/testicle/element/script.js` `spirit/testicle/run/browser/script.js` it sent writes and watches the store's paths for them (severity 0.4, 2026-12-01T05:34:10.943Z)
 - `spirit/app/testicle/engine/script.js` `spirit/app/testicle/engine/test/script.js` a file added to the tree flags the general test again for a script it judged red (severity 0.2, 2026-12-01T02:05:49.128Z)
 - `spirit/app/testicle/engine/script.js` `spirit/app/testicle/engine/test/script.js` a hold older than an hour has expired: holding it again succeeds, with a new time (severity 0.7, 2026-11-30T21:03:17.355Z)
 - `spirit/app/testicle/engine/script.js` `spirit/app/testicle/engine/test/script.js` a script planted with no 'use strict' shows "still red" in the general test (severity 0.2, 2026-12-01T02:05:49.103Z)
@@ -1418,13 +1422,13 @@
 - `spirit/app/testicle/engine/script.js` `spirit/app/testicle/engine/test/script.js` when the classifier changes, a script classified before reads reClassify true again (severity 0.2, 2026-12-01T02:18:22.056Z)
 - `spirit/app/testicle/engine/script.js` `spirit/app/testicle/engine/test/script.js` when the classifier changes, a script that failed is tried again, though it did not change: its classifyable row is tested anew (severity 0.2, 2026-12-01T02:22:22.272Z)
 - `spirit/app/testicle/engine/script.js` `spirit/app/testicle/engine/test/script.js` with nothing chosen, the quiet failure at severity 0 comes before 40 passed tests of severity 1 (severity 0.2, 2026-12-01T02:03:37.095Z)
-- `spirit/app/testicle/engine/script.js` `spirit/app/testicle/test/script-sibling-node.js` its first plain require is spirit.js (severity 0.2, 2026-12-01T02:51:10.346Z)
-- `spirit/app/testicle/job/analyze/script.js` `spirit/app/testicle/test/script-sibling-node.js` its first plain require is spirit.js (severity 0.2, 2026-12-01T02:51:10.560Z)
-- `spirit/app/testicle/script.js` `spirit/app/testicle/test/script-sibling-node.js` its first plain require is spirit.js (severity 0.2, 2026-12-01T02:51:10.774Z)
+- `spirit/app/testicle/engine/script.js` `spirit/app/testicle/test/script-sibling-node.js` its first plain require is spirit.js (severity 0.2, 2026-12-01T05:33:37.745Z)
+- `spirit/app/testicle/job/analyze/script.js` `spirit/app/testicle/test/script-sibling-node.js` its first plain require is spirit.js (severity 0.2, 2026-12-01T05:33:37.890Z)
+- `spirit/app/testicle/script.js` `spirit/app/testicle/test/script-sibling-node.js` its first plain require is spirit.js (severity 0.2, 2026-12-01T05:33:38.022Z)
 - `spirit/app/testicle/script.js` `spirit/app/testicle/test/script.js` spirit.isAppPath takes testicle for a new-format app, and spirit.isBranchPath for a branch (severity 0.4, 2026-12-01T02:46:10.441Z)
 - `spirit/app/testicle/script.js` `spirit/app/testicle/test/script.js` testicle's facts, as the node reads them to start it, say the new format and a server (severity 0.4, 2026-12-01T02:46:10.308Z)
-- `spirit/app/testicle/server/script.js` `spirit/app/testicle/test/script-sibling-node.js` its first plain require is spirit.js (severity 0.2, 2026-12-01T02:51:10.966Z)
-- `spirit/app/testicle/testAll/script.js` `spirit/app/testicle/test/script-sibling-node.js` its first plain require is spirit.js (severity 0.2, 2026-12-01T02:51:11.187Z)
+- `spirit/app/testicle/server/script.js` `spirit/app/testicle/test/script-sibling-node.js` its first plain require is spirit.js (severity 0.2, 2026-12-01T05:33:38.155Z)
+- `spirit/app/testicle/testAll/script.js` `spirit/app/testicle/test/script-sibling-node.js` its first plain require is spirit.js (severity 0.2, 2026-12-01T05:33:38.557Z)
 - `spirit/app/testicle/testAll/script.js` `spirit/app/testicle/testAll/test/script.js` npm test runs spirit/app/testicle/testAll/script.js (severity 0.4, 2026-12-01T01:40:05.432Z)
 - `spirit/app/testicle/testAll/script.js` `spirit/app/testicle/testAll/test/script.js` testAll given the holding one alone exits 0 (severity 0.8, 2026-12-01T01:40:05.494Z)
 - `spirit/app/text/element/script.js` `spirit/app/text/element/test/script.js` Save is busy in the instant after its press, while the node has not answered (severity 0.2, 2026-12-01T02:46:41.369Z)
@@ -1441,28 +1445,28 @@
 - `spirit/contact/script.js` `spirit/contact/test/script.js` the one server, spirit/server/script.js, mounts the contact branch it finds in the fs cache as spirit.contact (severity 0.7, 2026-12-01T02:46:20.149Z)
 - `spirit/contact/server/script.js` `spirit/contact/server/test/script.js` claim with a key naming no relay row is refused 503 (severity 0.2, 2026-12-01T02:52:53.543Z)
 - `spirit/contact/server/script.js` `spirit/contact/server/test/script.js` join with a key naming no relay row is refused 400 (severity 0.2, 2026-12-01T02:52:59.766Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` a change written into what it watches redraws it (severity 0.4, 2026-12-01T02:52:01.117Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page (severity 0.4, 2026-12-01T02:52:01.850Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` destroyed, it lets every subscription it made go (severity 0.4, 2026-12-01T02:52:01.733Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` destroyed, its box is empty (severity 0.4, 2026-12-01T02:52:01.705Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` every BRANCH it calls or watches, it required that BRANCH's interface itself (severity 0.8, 2026-12-01T02:52:01.188Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` every call it puts on the wire goes through spirit (severity 0.4, 2026-12-01T02:52:01.038Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it (severity 0.4, 2026-12-01T02:52:00.982Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` every pictograph it draws lies inside the icon element (severity 0.4, 2026-12-01T02:52:00.915Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` every row its searches draw is a row their branch of the store holds (severity 0.4, 2026-12-01T02:52:01.532Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` it keeps its height and its width when given far more than it holds (severity 0.4, 2026-12-01T02:52:00.829Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` it mounts by itself on a bare page that loads spirit.js and then this file alone (severity 0.8, 2026-12-01T02:52:00.222Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` it never grows its box, and the page never scrolls sideways (severity 0.4, 2026-12-01T02:52:00.945Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` it sent writes and watches the store's paths for them (severity 0.4, 2026-12-01T02:52:01.216Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` its searches are each made with a branch of the store, no rows of their own (severity 0.4, 2026-12-01T02:52:01.375Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` mounted empty, every input and button it draws has a listener on itself or on a node between it and its box (severity 0.6, 2026-12-01T02:52:00.746Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength (severity 0.4, 2026-12-01T02:52:00.661Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them (severity 0.4, 2026-12-01T02:52:00.796Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` mounted empty, the box it puts into its container declares a constraint: overflow not visible (severity 0.4, 2026-12-01T02:52:00.594Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` while its writes were out it changed only busy marks, disabled buttons and fine print (severity 0.4, 2026-12-01T02:52:01.296Z)
-- `spirit/element/codeMirror.js` `spirit/testicle/run/none/script.js` a product script is called <name>/script.js (severity 0.81, 2026-12-01T02:51:34.204Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` a change written into what it watches redraws it (severity 0.4, 2026-12-01T05:34:12.083Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page (severity 0.4, 2026-12-01T05:34:12.555Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` destroyed, it lets every subscription it made go (severity 0.4, 2026-12-01T05:34:12.543Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` destroyed, its box is empty (severity 0.4, 2026-12-01T05:34:12.520Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` every BRANCH it calls or watches, it required that BRANCH's interface itself (severity 0.8, 2026-12-01T05:34:12.159Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` every call it puts on the wire goes through spirit (severity 0.4, 2026-12-01T05:34:12.018Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it (severity 0.4, 2026-12-01T05:34:11.909Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` every pictograph it draws lies inside the icon element (severity 0.4, 2026-12-01T05:34:11.522Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` every row its searches draw is a row their branch of the store holds (severity 0.4, 2026-12-01T05:34:12.413Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` it keeps its height and its width when given far more than it holds (severity 0.4, 2026-12-01T05:34:11.507Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` it mounts by itself on a bare page that loads spirit.js and then this file alone (severity 0.8, 2026-12-01T05:34:11.396Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` it never grows its box, and the page never scrolls sideways (severity 0.4, 2026-12-01T05:34:11.828Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` it sent writes and watches the store's paths for them (severity 0.4, 2026-12-01T05:34:12.199Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` its searches are each made with a branch of the store, no rows of their own (severity 0.4, 2026-12-01T05:34:12.331Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` mounted empty, every input and button it draws has a listener on itself or on a node between it and its box (severity 0.6, 2026-12-01T05:34:11.483Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength (severity 0.4, 2026-12-01T05:34:11.469Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them (severity 0.4, 2026-12-01T05:34:11.496Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` mounted empty, the box it puts into its container declares a constraint: overflow not visible (severity 0.4, 2026-12-01T05:34:11.456Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/browser/script.js` while its writes were out it changed only busy marks, disabled buttons and fine print (severity 0.4, 2026-12-01T05:34:12.251Z)
+- `spirit/element/codeMirror.js` `spirit/testicle/run/none/script.js` a product script is called <name>/script.js (severity 0.81, 2026-12-01T05:33:49.693Z)
 - `spirit/element/introSpector/script.js` `spirit/element/introSpector/test/script.js` it loads through requireScript and mounts with the create of spirit.element.introSpector, handed a container (severity 0.7, 2026-12-01T02:46:47.146Z)
-- `spirit/element/inviteForm/script.js` `spirit/testicle/run/browser/script.js` mounted empty, the box it puts into its container declares a constraint: overflow not visible (severity 0.4, 2026-12-01T02:52:03.265Z)
+- `spirit/element/inviteForm/script.js` `spirit/testicle/run/browser/script.js` mounted empty, the box it puts into its container declares a constraint: overflow not visible (severity 0.4, 2026-12-01T05:34:13.134Z)
 - `spirit/element/panel/script.js` `spirit/element/panel/test/script.js` Files opens (severity 0.7, 2026-12-01T01:40:43.183Z)
 - `spirit/element/panel/script.js` `spirit/element/panel/test/script.js` Files opens over the tiles under one bar, with its icon, its label and ✕ (severity 0.2, 2026-12-01T01:40:43.196Z)
 - `spirit/element/panel/script.js` `spirit/element/panel/test/script.js` Files reopened in the same session shows what was there, with its words kept (severity 0.2, 2026-12-01T01:40:59.845Z)
@@ -1479,9 +1483,9 @@
 - `spirit/element/panel/script.js` `spirit/element/panel/test/script.js` the list of Files is out of view under the file (severity 0.2, 2026-12-01T01:40:44.230Z)
 - `spirit/element/panel/script.js` `spirit/element/panel/test/script.js` the tiles are out of view under Files (severity 0.2, 2026-12-01T01:40:43.238Z)
 - `spirit/element/panel/script.js` `spirit/element/panel/test/script.js` the tiles show Files (severity 0.7, 2026-12-01T01:40:42.171Z)
-- `spirit/element/script.js` `spirit/testicle/run/browser/script.js` it sent writes and watches the store's paths for them (severity 0.4, 2026-12-01T02:52:04.741Z)
-- `spirit/element/script.js` `spirit/testicle/run/browser/script.js` while its writes were out it changed only busy marks, disabled buttons and fine print (severity 0.4, 2026-12-01T02:52:04.755Z)
-- `spirit/element/search/api/detail/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-12-01T02:48:43.554Z)
+- `spirit/element/script.js` `spirit/testicle/run/browser/script.js` it sent writes and watches the store's paths for them (severity 0.4, 2026-12-01T05:34:16.952Z)
+- `spirit/element/script.js` `spirit/testicle/run/browser/script.js` while its writes were out it changed only busy marks, disabled buttons and fine print (severity 0.4, 2026-12-01T05:34:16.965Z)
+- `spirit/element/search/api/detail/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-12-01T05:31:16.593Z)
 - `spirit/element/search/app/script.js` `spirit/element/search/app/test/script.js` a press hands the row to pick (severity 0.2, 2026-12-01T02:52:20.920Z)
 - `spirit/element/search/app/script.js` `spirit/element/search/app/test/script.js` it draws what app.search finds (severity 0.2, 2026-12-01T02:52:20.876Z)
 - `spirit/element/search/app/script.js` `spirit/element/search/app/test/script.js` its filter can be pressed (severity 0.2, 2026-12-01T02:52:21.530Z)
@@ -1494,11 +1498,11 @@
 - `spirit/element/search/app/script.js` `spirit/element/search/app/test/script.js` with the filter pressed, it draws the active apps that run on the node, and no other app (severity 0.2, 2026-12-01T02:52:21.544Z)
 - `spirit/element/search/app/script.js` `spirit/element/search/app/test/script.js` with the servers option set to true it shows the one filter (severity 0.2, 2026-12-01T02:52:21.499Z)
 - `spirit/element/search/app/script.js` `spirit/element/search/app/test/script.js` without the servers option it shows no filter (severity 0.2, 2026-12-01T02:52:21.482Z)
-- `spirit/element/search/branch/script.js` `spirit/element/test/search-child-browser.js` a planted long value in a row wraps or clips, and nothing shows past the row's edge (severity 0.4, 2026-12-01T02:51:01.152Z)
-- `spirit/element/search/branch/script.js` `spirit/element/test/search-child-browser.js` the list scrolls: its box keeps its size and its scrollHeight is greater than its clientHeight (severity 0.4, 2026-12-01T02:50:58.238Z)
-- `spirit/element/search/branch/script.js` `spirit/element/test/search-child-browser.js` the list's box has a stated size, from its pane and not from its rows (severity 0.4, 2026-12-01T02:50:56.812Z)
-- `spirit/element/search/branch/script.js` `spirit/element/test/search-child-browser.js` the selector, given the pane face, draws its own list in the pane (severity 0.4, 2026-12-01T02:51:06.091Z)
-- `spirit/element/search/branch/script.js` `spirit/element/test/search-child-browser.js` when the list is scrolled, its title and buttons stay at the top (severity 0.4, 2026-12-01T02:50:59.222Z)
+- `spirit/element/search/branch/script.js` `spirit/element/test/search-child-browser.js` a planted long value in a row wraps or clips, and nothing shows past the row's edge (severity 0.4, 2026-12-01T05:33:32.475Z)
+- `spirit/element/search/branch/script.js` `spirit/element/test/search-child-browser.js` the list scrolls: its box keeps its size and its scrollHeight is greater than its clientHeight (severity 0.4, 2026-12-01T05:33:31.357Z)
+- `spirit/element/search/branch/script.js` `spirit/element/test/search-child-browser.js` the list's box has a stated size, from its pane and not from its rows (severity 0.4, 2026-12-01T05:33:30.623Z)
+- `spirit/element/search/branch/script.js` `spirit/element/test/search-child-browser.js` the selector, given the pane face, draws its own list in the pane (severity 0.4, 2026-12-01T05:33:34.475Z)
+- `spirit/element/search/branch/script.js` `spirit/element/test/search-child-browser.js` when the list is scrolled, its title and buttons stay at the top (severity 0.4, 2026-12-01T05:33:31.856Z)
 - `spirit/element/search/contact/list/script.js` `spirit/element/search/contact/list/test/script.js` Add runs the row's add, says it, tells onAdded, and searches again (severity 0.2, 2026-11-30T10:26:24.183Z)
 - `spirit/element/search/contact/list/script.js` `spirit/element/search/contact/list/test/script.js` a click on no button, or on a row the list did not make, does nothing (severity 0.2, 2026-11-30T10:26:23.854Z)
 - `spirit/element/search/file/row/script.js` `spirit/element/search/file/row/test/script.js` a change by path sets the file again, its kind kept (severity 0.2, 2026-11-30T11:22:25.398Z)
@@ -1535,32 +1539,37 @@
 - `spirit/element/search/script.js` `spirit/element/search/test/script.js` the open list floats above all windows: it reaches past its box, over the block drawn on top, and is what is seen there (severity 0.2, 2026-11-30T11:25:00.702Z)
 - `spirit/element/search/script.js` `spirit/element/search/test/script.js` the open list is bound by the window size but does not fill the window (severity 0.2, 2026-11-30T11:25:00.725Z)
 - `spirit/element/search/script.js` `spirit/element/search/test/script.js` three search dropdowns of 40 rows, each in a 48 px box cutting off its overflow, a block over the space below the first two (severity 0.7, 2026-11-30T11:25:00.640Z)
-- `spirit/element/search/script.js` `spirit/testicle/run/none/script.js` it takes no api from what it is handed (severity 0.4, 2026-12-01T02:51:28.263Z)
+- `spirit/element/search/script.js` `spirit/testicle/run/none/script.js` it takes no api from what it is handed (severity 0.4, 2026-12-01T05:33:47.039Z)
 - `spirit/element/search/suite/list/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-11-30T12:35:31.662Z)
-- `spirit/element/search/testicle/detail/script.js` `spirit/element/test/search-child-browser.js` its search keeps the search rules (severity 0.4, 2026-12-01T02:51:07.954Z)
-- `spirit/element/search/testicle/list/script.js` `spirit/element/test/search-child-browser.js` its search keeps the search rules (severity 0.4, 2026-12-01T02:51:08.101Z)
-- `spirit/element/search/testicle/row/script.js` `spirit/element/test/search-child-browser.js` its search keeps the search rules (severity 0.4, 2026-12-01T02:51:08.233Z)
-- `spirit/element/search/testicle/script.js` `spirit/element/test/search-child-browser.js` the selector's dropdown stays inside the window when opened near the right and bottom edges (severity 0.4, 2026-12-01T02:51:05.695Z)
-- `spirit/element/settingsPanel/script.js` `spirit/testicle/run/browser/script.js` it sent writes and watches the store's paths for them (severity 0.4, 2026-12-01T02:52:06.340Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` a change written into what it watches redraws it (severity 0.4, 2026-12-01T03:25:54.748Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page (severity 0.4, 2026-12-01T03:25:54.797Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every BRANCH it calls or watches, it required that BRANCH's interface itself (severity 0.8, 2026-12-01T03:25:54.762Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every call it puts on the wire goes through spirit (severity 0.4, 2026-12-01T03:25:54.729Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it (severity 0.4, 2026-12-01T03:25:54.715Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every file it asks for is there (severity 0.4, 2026-12-01T03:25:54.346Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every pictograph it draws lies inside the icon element (severity 0.4, 2026-12-01T03:25:54.683Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it does not pollute the window namespace: no name of its own lands on the window (severity 0.7, 2026-12-01T03:25:54.381Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it keeps its height and its width when given far more than it holds (severity 0.4, 2026-12-01T03:25:54.460Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it mounts by itself on a bare page that loads spirit.js and then this file alone (severity 0.8, 2026-12-01T03:25:54.313Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it never grows its box, and the page never scrolls sideways (severity 0.4, 2026-12-01T03:25:54.696Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it says no error on the console (severity 0.4, 2026-12-01T03:25:54.366Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it sent writes and watches the store's paths for them (severity 0.4, 2026-12-01T03:25:54.777Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` mounted empty, every input and button it draws has a listener on itself or on a node between it and its box (severity 0.6, 2026-12-01T03:25:54.423Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength (severity 0.4, 2026-12-01T03:25:54.409Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them (severity 0.4, 2026-12-01T03:25:54.446Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` mounted empty, the box it puts into its container declares a constraint: overflow not visible (severity 0.4, 2026-12-01T03:25:54.396Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` nothing it runs throws (severity 0.8, 2026-12-01T03:25:54.328Z)
-- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` the node answers its DEBUG page for it (severity 0.4, 2026-12-01T03:25:54.289Z)
+- `spirit/element/search/testicle/detail/script.js` `spirit/element/test/search-child-browser.js` its search keeps the search rules (severity 0.4, 2026-12-01T05:33:35.595Z)
+- `spirit/element/search/testicle/list/script.js` `spirit/element/test/search-child-browser.js` its search keeps the search rules (severity 0.4, 2026-12-01T05:33:35.656Z)
+- `spirit/element/search/testicle/row/script.js` `spirit/element/test/search-child-browser.js` its search keeps the search rules (severity 0.4, 2026-12-01T05:33:35.710Z)
+- `spirit/element/search/testicle/script.js` `spirit/element/test/search-child-browser.js` the selector's dropdown stays inside the window when opened near the right and bottom edges (severity 0.4, 2026-12-01T05:33:34.327Z)
+- `spirit/element/settingsPanel/script.js` `spirit/testicle/run/browser/script.js` it sent writes and watches the store's paths for them (severity 0.4, 2026-12-01T05:34:18.979Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` a change written into what it watches redraws it (severity 0.4, 2026-12-01T09:18:00.902Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page (severity 0.4, 2026-12-01T09:18:00.994Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` destroyed, it lets every subscription it made go (severity 0.4, 2026-12-01T09:18:01.553Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` destroyed, its box is empty (severity 0.4, 2026-12-01T09:18:01.606Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every BRANCH it calls or watches, it required that BRANCH's interface itself (severity 0.8, 2026-12-01T09:18:00.925Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every call it puts on the wire goes through spirit (severity 0.4, 2026-12-01T09:18:00.879Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it (severity 0.4, 2026-12-01T09:18:00.755Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every file it asks for is there (severity 0.4, 2026-12-01T09:18:00.526Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every pictograph it draws lies inside the icon element (severity 0.4, 2026-12-01T09:18:00.708Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every row its searches draw is a row their branch of the store holds (severity 0.4, 2026-12-01T09:18:01.581Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it does not pollute the window namespace: no name of its own lands on the window (severity 0.7, 2026-12-01T09:18:00.570Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it keeps its height and its width when given far more than it holds (severity 0.4, 2026-12-01T09:18:00.685Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it mounts by itself on a bare page that loads spirit.js and then this file alone (severity 0.8, 2026-12-01T09:18:00.479Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it never grows its box, and the page never scrolls sideways (severity 0.4, 2026-12-01T09:18:00.731Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it says no error on the console (severity 0.4, 2026-12-01T09:18:00.548Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it sent writes and watches the store's paths for them (severity 0.4, 2026-12-01T09:18:00.948Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` its searches are each made with a branch of the store, no rows of their own (severity 0.4, 2026-12-01T09:18:00.971Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` mounted empty, every input and button it draws has a listener on itself or on a node between it and its box (severity 0.6, 2026-12-01T09:18:00.638Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength (severity 0.4, 2026-12-01T09:18:00.616Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them (severity 0.4, 2026-12-01T09:18:00.661Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` mounted empty, the box it puts into its container declares a constraint: overflow not visible (severity 0.4, 2026-12-01T09:18:00.593Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` nothing it runs throws (severity 0.8, 2026-12-01T09:18:00.503Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` the node answers its DEBUG page for it (severity 0.4, 2026-12-01T09:18:00.457Z)
+- `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` while its writes were out it changed only busy marks, disabled buttons and fine print (severity 0.4, 2026-12-01T09:18:01.518Z)
 - `spirit/fs/script.js` `spirit/fs/test/script.js` a scratch node comes up (severity 0.7, 2026-12-01T02:47:18.917Z)
 - `spirit/fs/script.js` `spirit/fs/test/script.js` the file cache marks spirit/fs a branch, and neither the old api nor an app (severity 0.2, 2026-12-01T02:47:19.067Z)
 - `spirit/fs/script.js` `spirit/fs/test/script.js` the node answers no call by the old word: fs.stat is refused (severity 0.8, 2026-12-01T02:47:19.093Z)
@@ -1568,8 +1577,8 @@
 - `spirit/fs/script.js` `spirit/fs/test/script.js` the node refuses spirit.fs.save with no content (severity 0.8, 2026-12-01T02:47:18.814Z)
 - `spirit/fs/script.js` `spirit/fs/test/script.js` the node refuses spirit.fs.stat with a path that is no file path, a number, as a bad request (severity 0.8, 2026-12-01T02:47:19.169Z)
 - `spirit/fs/script.js` `spirit/fs/test/script.js` the node refuses spirit.fs.stat with an argument its validator does not name (severity 0.8, 2026-12-01T02:47:18.889Z)
-- `spirit/limits/script.js` `spirit/testicle/run/none/script.js` it requires spirit.js first (severity 0.4, 2026-12-01T02:51:31.059Z)
-- `spirit/limits/script.js` `spirit/testicle/run/none/script.js` it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript (severity 0.4, 2026-12-01T02:51:31.046Z)
+- `spirit/limits/script.js` `spirit/testicle/run/none/script.js` it requires spirit.js first (severity 0.4, 2026-12-01T05:33:48.269Z)
+- `spirit/limits/script.js` `spirit/testicle/run/none/script.js` it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript (severity 0.4, 2026-12-01T05:33:48.257Z)
 - `spirit/net/script.js` `spirit/net/test/script.js` the one server, spirit/server/script.js, mounts the net branch it finds in the fs cache (severity 0.7, 2026-12-01T02:46:07.051Z)
 - `spirit/nodeSearches/script.js` `spirit/nodeSearches/test/script.js` contents set to yes with no words answers the tree by name, never every file read (severity 0.2, 2026-12-01T02:45:44.003Z)
 - `spirit/nodeSearches/script.js` `spirit/nodeSearches/test/script.js` each file answers its path, its score and its first matched line (severity 0.2, 2026-12-01T02:45:43.970Z)
@@ -1581,16 +1590,19 @@
 - `spirit/nodeSearches/script.js` `spirit/nodeSearches/test/script.js` only text files are read: a png is not, javascript is (severity 0.2, 2026-12-01T02:45:43.954Z)
 - `spirit/nodeSearches/script.js` `spirit/nodeSearches/test/script.js` the file watcher carries no file list, but says how many entries it watches (severity 0.2, 2026-12-01T02:45:43.785Z)
 - `spirit/nodeSearches/script.js` `spirit/nodeSearches/test/script.js` with contents set to yes, files are ranked by their contents alone, never by their names (severity 0.2, 2026-12-01T02:45:43.926Z)
-- `spirit/script.js` `spirit/testicle/run/none/script.js` each input field it makes is handed to fieldInput.attach with the full path of its field's type file (severity 0.4, 2026-12-01T02:51:34.024Z)
-- `spirit/script.js` `spirit/testicle/run/none/script.js` it requires, by its full path, the type file of every field it hands to fieldInput.attach (severity 0.4, 2026-12-01T02:51:34.045Z)
+- `spirit/script.js` `spirit/testicle/run/none/script.js` each input field it makes is handed to fieldInput.attach with the full path of its field's type file (severity 0.4, 2026-12-01T05:33:49.585Z)
+- `spirit/script.js` `spirit/testicle/run/none/script.js` it requires, by its full path, the type file of every field it hands to fieldInput.attach (severity 0.4, 2026-12-01T05:33:49.602Z)
 - `spirit/seenPeers/script.js` `spirit/seenPeers/test/script.js` a store holds 600 rows with long labels, 20 kept, 40 ignored as the oldest, and the rest plain (severity 0.7, 2026-12-01T02:47:30.769Z)
-- `spirit/testicle/test/any/typeRules/script.js` `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name (severity 0.4, 2026-12-01T02:51:39.780Z)
-- `spirit/testicle/test/app/browser/mountRules/script.js` `spirit/testicle/test/app/browser/mountRules/test/script.js` every element after the hung script is judged, its results standing in testicle from this run (severity 0.4, 2026-12-01T02:48:33.790Z)
-- `spirit/testicle/test/app/browser/mountRules/script.js` `spirit/testicle/test/app/browser/mountRules/test/script.js` the first element's result stands in testicle while the run still goes (severity 0.4, 2026-12-01T02:48:33.922Z)
-- `spirit/testicle/test/app/browser/mountRules/script.js` `spirit/testicle/test/app/browser/mountRules/test/script.js` the whole run starts one Chrome (severity 0.4, 2026-12-01T02:48:33.769Z)
-- `spirit/testicle/test/app/browser/mountRules/script.js` `spirit/testicle/test/app/browser/mountRules/test/script.js` the whole run starts one node (severity 0.4, 2026-12-01T02:48:33.756Z)
-- `spirit/testicle/test/browser/pageRules/script.js` `spirit/testicle/test/browser/pageRules/test/script.js` a change written into a row of true or false fields alone redraws the element that draws it (severity 0.4, 2026-12-01T03:25:38.598Z)
+- `spirit/testicle/test/any/typeRules/script.js` `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name (severity 0.4, 2026-12-01T05:33:51.611Z)
+- `spirit/testicle/test/app/browser/mountRules/script.js` `spirit/testicle/test/app/browser/mountRules/test/script.js` every element after the hung script is judged, its results standing in testicle from this run (severity 0.4, 2026-12-01T05:31:11.464Z)
+- `spirit/testicle/test/app/browser/mountRules/script.js` `spirit/testicle/test/app/browser/mountRules/test/script.js` the first element's result stands in testicle while the run still goes (severity 0.4, 2026-12-01T05:31:11.480Z)
+- `spirit/testicle/test/app/browser/mountRules/script.js` `spirit/testicle/test/app/browser/mountRules/test/script.js` the hung script is judged red (severity 0.4, 2026-12-01T05:31:11.573Z)
+- `spirit/testicle/test/app/browser/mountRules/script.js` `spirit/testicle/test/app/browser/mountRules/test/script.js` the run ends by itself, within four minutes (severity 0.4, 2026-12-01T05:31:11.390Z)
+- `spirit/testicle/test/app/browser/mountRules/script.js` `spirit/testicle/test/app/browser/mountRules/test/script.js` the run takes at least 80% less than the time measured before (severity 0.4, 2026-12-01T05:31:11.515Z)
+- `spirit/testicle/test/app/browser/mountRules/script.js` `spirit/testicle/test/app/browser/mountRules/test/script.js` the whole run starts one Chrome (severity 0.4, 2026-12-01T05:31:11.435Z)
+- `spirit/testicle/test/app/browser/mountRules/script.js` `spirit/testicle/test/app/browser/mountRules/test/script.js` the whole run starts one node (severity 0.4, 2026-12-01T05:31:11.409Z)
+- `spirit/testicle/test/browser/pageRules/script.js` `spirit/testicle/test/browser/pageRules/test/script.js` a change written into a row of true or false fields alone redraws the element that draws it (severity 0.4, 2026-12-01T03:34:23.625Z)
 - `spirit/testicle/test/browser/pageRules/script.js` `spirit/testicle/test/browser/pageRules/test/script.js` the same element with every name inside its one function is judged green (severity 0.4, 2026-12-01T01:34:45.757Z)
-- `spirit/testicle/test/browser/pageRules/script.js` `spirit/testicle/test/browser/pageRules/test/script.js` the whole run starts one Chrome (severity 0.4, 2026-12-01T03:25:36.177Z)
-- `spirit/testicle/test/browser/pageRules/script.js` `spirit/testicle/test/browser/pageRules/test/script.js` the whole run starts one node (severity 0.4, 2026-12-01T03:25:36.152Z)
+- `spirit/testicle/test/browser/pageRules/script.js` `spirit/testicle/test/browser/pageRules/test/script.js` the whole run starts one Chrome (severity 0.4, 2026-12-01T09:17:39.149Z)
+- `spirit/testicle/test/browser/pageRules/script.js` `spirit/testicle/test/browser/pageRules/test/script.js` the whole run starts one node (severity 0.4, 2026-12-01T09:17:39.138Z)
 - `spirit/word/script.js` `spirit/word/test/script.js` word.js runs from a scratch copy of the run tree with word.json files planted, and answers the checks (severity 0.7, 2026-12-01T02:52:27.541Z)

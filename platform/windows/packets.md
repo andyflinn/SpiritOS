@@ -1,6 +1,6 @@
 # Packets: windows
 
-20 read-only testicle asks of this node at `b53fa0aa7`, 2026-12-01T03:26:11.588Z, timed by its own traffic log.
+20 read-only testicle asks of this node at `3ac1eca81`, 2026-12-01T09:19:43.881Z, timed by its own traffic log.
 
 | | median | worst |
 |---|---|---|
