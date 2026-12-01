@@ -49,7 +49,7 @@ function LOGGED(name, ms, tests) {
     "  const ended = {}; ls.forEach(function (l) { if (l.ev === 'end' && l.pid) ended[l.pid] = true; });\n" +
     "  return ls.filter(function (l) { if (l.ev !== 'start' || !l.pid || l.pid === process.pid || ended[l.pid]) return false; try { process.kill(l.pid, 0); return true; } catch (e) { return false; } }).map(function (l) { return l.suite; }); }\n" +
     "log('start', { alive: alive() });\n" +
-    (ms ? "test.run('" + name + " waits a moment before its checks', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, " + ms + "); }); }, test.limit.quick);\n" : '') +
+    (ms ? "test.run('" + name + " waits a moment before its checks', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, " + ms + "); }); }, test.limit.slow, { why: 'it waits " + ms + " ms on purpose' });\n" : '') +
     tests.join('\n') + "\ntest.after(function () { log('end'); });\n";
 }
 const PLANT = {
@@ -69,7 +69,7 @@ const PLANT = {
   // kappa's own test waits three seconds before its tests, lambda's has three tests in a row, mu's general test judges mu.
   'spirit/app/testicle/temp/zzTesticle/kappa.js': '\'use strict\';\n// kappa\n',
   'spirit/app/testicle/temp/zzTesticle/test/kappa.js': SUITE_HEAD + [
-    "test.run('kappa waits a moment before its checks', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 3000); }); }, test.limit.quick);",
+    "test.run('kappa waits a moment before its checks', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 3000); }); }, test.limit.slow, { why: 'it waits 3 s on purpose' });",
     "test.run('kappa answers its first', 0.2, function () { return true; }, test.limit.quick);",
     "test.run('kappa fails its second', 0.2, function () { return false; }, test.limit.quick);",
     "test.run('kappa was started with no argument', 0.2, function () { return process.argv.length === 2 || false; }, test.limit.quick);",
