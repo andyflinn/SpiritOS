@@ -1,6 +1,6 @@
 # Info and Measurements on ubuntu
 
-Measurements were taken on **Tuesday, December 1, 2026, 13:08 UTC** for repository commit **4c0c8ed85**
+Measurements were taken on **Tuesday, December 1, 2026, 13:51 UTC** for repository commit **aadd28698**
 
 ## The Machine the Measurements come from
 
@@ -13,22 +13,22 @@ Measurements were taken on **Tuesday, December 1, 2026, 13:08 UTC** for reposito
 
 ## Summary
 
-- A SpiritOS relay given 512 MB of RAM serves at least 2,307 members with every stream full, and up to 9,694 idle ones.
-- A SpiritOS node at rest uses 87 MB of RAM.
-- A call to a node on its own machine answers in 0.8 ms, the slowest in 2.8 ms.
-- A card request through a relay takes 277 ms, the slowest 547.6 ms; sealing and signing take 0.6 ms of it.
+- A SpiritOS relay given 512 MB of RAM serves at least 2,349 members with every stream full, and up to 10,448 idle ones.
+- A SpiritOS node at rest uses 84 MB of RAM.
+- A call to a node on its own machine answers in 0.8 ms, the slowest in 2.6 ms.
+- A card request through a relay takes 16.5 ms, the slowest 35.5 ms; sealing and signing take 0.6 ms of it.
 
 Through one relay, a request:
 
-| round | requests a sender | slowest | fastest | average | refused |
-|---|---|---|---|---|---|
-| ✅ 1 pair at once | 180 | 905.8 ms | 274.2 ms | 289.6 ms | 0 |
-| ✅ 2 pairs at once | 180 | 1017 ms | 274.1 ms | 297.8 ms | 0 |
-| ✅ 3 pairs at once | 180 | 933 ms | 273.3 ms | 300 ms | 0 |
-| ✅ 3 nodes each to all the others | 180 | 1020.7 ms | 273.1 ms | 293.4 ms | 0 |
-| ✅ 4 nodes each to all the others | 180 | 765 ms | 273.5 ms | 314.5 ms | 0 |
-| ✅ 5 nodes each to all the others | 180 | 1043.8 ms | 274.1 ms | 337.8 ms | 0 |
-| ✅ 6 nodes each to all the others | 180 | 1846.1 ms | 273.4 ms | 353.9 ms | 0 |
+| Round | Per-sender | Total | Runtime | Slowest | Fastest | Average | Wait | Flight | Refused |
+|---|---|---|---|---|---|---|---|---|---|
+| ✅ 1 pair at once | 180 | 180 | 3.6 s | 40 ms | 4 ms | 6 ms | 1.2 ms | 4.8 ms | 0 |
+| ✅ 2 pairs at once | 180 | 360 | 3.7 s | 42 ms | 4 ms | 6.1 ms | 0.9 ms | 5.2 ms | 0 |
+| ❌ 3 pairs at once | 180 | 540 | 4.3 s | 42 ms | 4 ms | 6.9 ms | 1.2 ms | 5.7 ms | ❌ 60 |
+| ❌ 3 nodes each to all the others | 180 | 540 | 4.6 s | 43 ms | 3 ms | 8.4 ms | 1.4 ms | 7.1 ms | ❌ 180 |
+| ❌ 4 nodes each to all the others | 180 | 720 | 8 s | 1511 ms | 3 ms | 27.1 ms | 1.3 ms | 25.8 ms | ❌ 309 |
+| ❌ 5 nodes each to all the others | 180 | 900 | 6.1 s | 313 ms | 3 ms | 9.3 ms | 1.7 ms | 7.5 ms | ❌ 358 |
+| ❌ 6 nodes each to all the others | 180 | 1,080 | 7.5 s | 439 ms | 3 ms | 14 ms | 1.3 ms | 12.7 ms | ❌ 436 |
 
 - The product tree, right now, has 233 outstanding issues in the test database.
 - The leading module responsible for that count is spirit/app/testicle/element/script.js, with 87 of them.

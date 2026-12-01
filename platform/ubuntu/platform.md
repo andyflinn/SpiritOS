@@ -1,6 +1,6 @@
 # ubuntu
 
-**Measured 2026-12-01, against `4c0c8ed85`.**
+**Measured 2026-12-01, against `aadd28698`.**
 
 | | |
 |---|---|
