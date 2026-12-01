@@ -53,11 +53,12 @@ test.run('the icons interface names its verbs', 0.2, function () {
   return W.verbs.length >= 1 || false;
 }, test.limit.quick);
 // Its one verb, icon, written out so that its check has a plain title.
-// A rule may also name a type by its path (goal/G48.4, the box: "a type identifier is ALWAYS spirit.type.*").
+// A rule may also name a type by its path (goal/G48.4, the box: "a type identifier is ALWAYS spirit.type.*"), or one of the app's own
+// types at spirit/app/icons/type/, never another app's (goal/G49.39: a type only non-intrinsic apps use stands in the app that uses it).
 test.run('each argument of the icon verb carries a rule', 0.2, function () {
   if (!W.verbs || !W.verbs.length) return false;
   const rules = W.api.verbs.icon || {};
-  const bad = Object.keys(rules).filter(function (a) { return typeof rules[a] !== 'string' || !(/^[a-z]+\??$/i.test(rules[a]) || /^spirit\/type(\/[A-Za-z]+)+\/script\.js\??$/.test(rules[a])); });
+  const bad = Object.keys(rules).filter(function (a) { return typeof rules[a] !== 'string' || !(/^[a-z]+\??$/i.test(rules[a]) || /^spirit(\/app\/icons)?\/type(\/[A-Za-z]+)+\/script\.js\??$/.test(rules[a])); });
   return !bad.length || false;
 }, test.limit.quick);
 // goal/G47.1, Andy: "every api.js requires it's companion data.js, and is the only script to require that data.js": the one
@@ -78,7 +79,7 @@ test.run('a scratch node comes up with Icons switched on, and a Chrome page open
   return W.up || false;
 }, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
 
-// the node finds it at the app's top: api {family: icons} answers this file
+// the node finds it at the app's top: api {branch: icons} answers this file
 test.run('the api verb asked for the icons branch answers its interface file, word for word', 0.2, async function () {
   if (!W.up) return false;
   const fam = await call('api', { branch: ID });
