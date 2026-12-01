@@ -974,13 +974,21 @@ test.run('no climbing address, plain or encoded, brings back the node\'s identit
 // the node's door: raw requests and malformed paths
 // Each request written out, in the order thrown, so that each check has a plain title of its own. A request is thrown by
 // its own test; once one killed the node, the ones after it are not thrown, and say so.
+// THE HELD REQUESTS THROWN AT ONCE (goal/G49.41: a body cut off, or a Content-Length past what is sent, is held by the node to its own
+// 10 s timeout, one after another 20 s of this file): the first such check throws every held request from it on, together; each check
+// then awaits its own answer, and the node must still answer after each.
+const HELD = {};
+function throwRaw(r0) { return raw(G.base, r0.head || postHead('/spirit', Buffer.byteLength(r0.body || ''), r0.type), r0.body, { keepOpen: r0.keepOpen }); }
+function held(ri) {
+  if (!(ri in HELD)) G.RAWS.forEach(function (r, i) { if (i >= ri && r.keepOpen && !(i in HELD)) HELD[i] = throwRaw(r); });
+  return HELD[ri];
+}
 async function door(ri) {
   if (!G.tree) return false;
   const r0 = G.RAWS[ri];
   if (G.killer) return false;
   const node = G.node;
-  const head = r0.head || postHead('/spirit', Buffer.byteLength(r0.body || ''), r0.type);
-  const r = await raw(G.base, head, r0.body, { keepOpen: r0.keepOpen });
+  const r = r0.keepOpen ? await held(ri) : await throwRaw(r0);
   // A body cut off, or longer than it says, is left waiting by any server until its own time runs out: the node may
   // hold it, but it must still answer everybody else.
   let why = r0.keepOpen && r.hung ? false : broke(r);
