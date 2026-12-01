@@ -435,12 +435,20 @@ test.run('after every batch called as spirit.relay.<verb> the relay answered a p
 // the relay's door: raw requests and malformed paths
 // Each request written out, in the order thrown, so that each check has a plain title of its own. A request is thrown by
 // its own test; once one killed the relay, the ones after it are not thrown, and say so.
+// THE HELD REQUESTS THROWN AT ONCE (goal/G49.41: each body cut off, or Content-Length past what is sent, is held by the relay to its
+// own 10 s timeout, and four of them one after another were 40 s of this file): the first such check throws every held request
+// from it on, together; each check then awaits its own answer, and the relay must still answer after each.
+const HELD = {};
+function held(ri) {
+  if (!(ri in HELD)) G.RAWS.forEach(function (r, i) { if (i >= ri && r.waits && !(i in HELD)) HELD[i] = r.run(); });
+  return HELD[ri];
+}
 async function door(ri) {
   if (!G.list) return false;
   const r0 = G.RAWS[ri];
   const relay = G.relay;
   if (G.killer) return false;
-  const r = await r0.run();
+  const r = r0.waits ? await held(ri) : await r0.run();
   // A body cut off, or a held stream, may be held by the relay until its own time runs out: it must still answer
   // everybody else.
   let bad = r0.waits && r.hung ? false : broke(r);
