@@ -493,16 +493,21 @@ test.run('once its own test is written, the red name goes by itself', 0.2, async
 // streams, a row or busy, shows in every element drawing it, never asked again and never waiting for a reload" (Andy: "ADD to
 // THIS cycle, EVERY element updates itself in response to the server stream."). eta's own test removed: the server marks its
 // suite row deleted and streams it; the open detail drops it with no click.
+// eta's own test as a live row of the open detail: named, and not marked deleted.
+function liveEta(r) { return (r.key === etaOwn || r.key === F3 + '|' + etaOwn || String(r.text).indexOf(etaOwn) !== -1) && !/deleted/i.test(String(r.text)); }
 test.run('a suite removed from disc shows so in the open detail by itself: the deleted row streamed is drawn', 0.2, async function () {
   if (!face()) return false;
+  // NEVER A FALSE GREEN (cw's find on goal/G49.41): a row never drawn live cannot be seen dropped, so the row must have been there.
+  const before = await T('shown()');
+  if (!before || !before.rows.some(liveEta)) return false;
   fs.rmSync(path.join(s.run, etaOwn), { force: true });
-  const live = function (r) { return (r.key === etaOwn || r.key === F3 + '|' + etaOwn || String(r.text).indexOf(etaOwn) !== -1) && !/deleted/i.test(String(r.text)); };
-  return !!(await until(function () { return T('shown()').then(function (d) { return !!d && d.first === F3 && d.rows.length > 0 && !d.rows.some(live); }); }, 10000)) || false;
+  return !!(await until(function () { return T('shown()').then(function (d) { return !!d && d.first === F3 && d.rows.length > 0 && !d.rows.some(liveEta); }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it removes a suite and waits for the detail' });
 test.run('eta\'s own test, written again, is listed again', 0.2, async function () {
   if (!face()) return false;
   fs.writeFileSync(path.join(s.run, etaOwn), '\'use strict\';\n// the test of eta, again\n');
-  return !!(await until(function () { return T('shown()').then(function (d) { return !!d && d.rows.some(function (r) { return r.key === etaOwn || r.key === F3 + '|' + etaOwn || String(r.text).indexOf(etaOwn) !== -1; }); }); }, 10000)) || false;
+  // A live row, never the deleted one it still holds (cw's find on goal/G49.41: it passed on the deleted row).
+  return !!(await until(function () { return T('shown()').then(function (d) { return !!d && d.rows.some(liveEta); }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it writes the suite again and waits for the row' });
 
 // the box: "The tab opens first ... or the error script.get gives"
