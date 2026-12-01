@@ -5,7 +5,7 @@
 //
 // THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (the app row and list) asks spirit.required.spirit.data.app.data
 // (below), never a branch by name.
-//   apps   key -> { key, label, icon, active, shell, intrinsic, nodeMount, nodeRemote }, what app.search answered (seated by the list that is a view of it), and the
+//   apps   key -> { key, label, icon, active, intrinsic, nodeMount, nodeRemote, cgi, shellMount, api }, what app.search answered (seated by the list that is a view of it), and the
 //          whole table the apps news of the node's own job spirit.app holds (spirit/app/manager/script.js): a key it no longer names is gone.
 // Every event ends in set or del; it asks nothing.
 (function client(given, out) {
@@ -29,11 +29,11 @@
         if (!all || typeof all !== 'object') return;
         var V = HOME;
         Object.keys(V.branch(APPS)).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(all, k)) V.del(APPS + '/' + k); });
-        // Every field the node's row carries (spirit/app/manager/script.js rowOf), run and runOnly among them (goal/G43.21: a node:run app
-        // is listed in pane mode only, and shows Run, not Activate).
+        // Every field the node's row carries (spirit/app/manager/script.js rowOf), and only those: cgi in place of run, runOnly and the old
+        // shell gone (goal/G49.31, box v9; wsl's red).
         Object.keys(all).forEach(function (k) {
           var r = all[k] || {};
-          V.set(APPS + '/' + k, { key: k, label: String(r.label || ''), icon: String(r.icon || ''), active: r.active === true, shell: r.shell === true, intrinsic: r.intrinsic === true, nodeMount: r.nodeMount === true, nodeRemote: r.nodeRemote !== false, api: r.api === true, run: r.run === true, runOnly: r.runOnly === true, shellMount: r.shellMount === true });
+          V.set(APPS + '/' + k, { key: k, label: String(r.label || ''), icon: String(r.icon || ''), active: r.active === true, intrinsic: r.intrinsic === true, nodeMount: r.nodeMount === true, nodeRemote: r.nodeRemote !== false, cgi: r.cgi === true, shellMount: r.shellMount === true, api: r.api === true });
         });
       },
     });

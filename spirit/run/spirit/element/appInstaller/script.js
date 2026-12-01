@@ -59,9 +59,11 @@
   }
 
   function create(host, opts) {
-    var app = APP.exec(String((opts && opts.path) || ''));
-    if (!app || !host) return { destroy: function () {} };
-    return createForApp(host, app[1]);
+    var at = String((opts && opts.path) || '');
+    if (!APP.test(at) || !host) return { destroy: function () {} };
+    // THE APP BY ITS ID, ITS FOLDER IN DOTS (goal/G49.19; wsl's red): the manager keys its rows and takes app.active by spirit.app.<name>,
+    // never the folder's last name.
+    return createForApp(host, sp().dottedPath(at));
   }
 
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
