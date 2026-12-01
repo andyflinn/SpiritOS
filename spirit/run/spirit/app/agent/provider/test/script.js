@@ -537,10 +537,10 @@ test.run('another table\'s rows, another module\'s, and a row with no id write n
 // matches.", no if the search field is empty or not", "make sure that the picker is filled, from the beginning, with the
 // result of the default search (empty search input)", "wsl, make sure your tests actually checks if this thing works,
 // get some damn DEBUG.js test to fucking assert that this shit is done right!"). The real provider and model servers on
-// a scratch agent.db answer; ./server-picker.html draws the provider's detail with the real elements in Chrome, on a
+// a scratch agent.db answer; ./provider-picker.html draws the provider's detail with the real elements in Chrome, on a
 // scratch node with its DEBUG on, and opens its Model field.
-// ── /spirit/app/agent/provider/test/server-picker.html: the provider's Model field, opened ──
-const ADDRESS = '/DEBUG/spirit/app/agent/provider/test/server-picker.html';
+// ── /spirit/app/agent/provider/test/provider-picker.html: the provider's Model field, opened ──
+const ADDRESS = '/DEBUG/spirit/app/agent/provider/test/provider-picker.html';
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const PK = { pdir: '', db: null, node: null, page: null, m: null, mine: [], theirs: '' };
 test.after(function () {
@@ -551,7 +551,7 @@ test.after(function () {
   try { if (node && node.root) S.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* left */ }
   try { if (PK.pdir) fs.rmSync(PK.pdir, { recursive: true, force: true }); } catch (e) { /* left */ }
 });
-test.run('the page server-picker.html draws the provider\'s detail with the real elements in Chrome, on a scratch node with its DEBUG on', 0.2, async function () {
+test.run('the page provider-picker.html draws the provider\'s detail with the real elements in Chrome, on a scratch node with its DEBUG on', 0.2, async function () {
   PK.pdir = ownTemp('spirit-provider-picker');
   // The servers check their arguments through the one spirit object's rules, as in the agent process; the page section
   // above put a stand-in in its place.
