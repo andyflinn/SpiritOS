@@ -1,5 +1,7 @@
 # The general tests
 
+**Written Tuesday, December 1, 2026, 15:09 UTC by publishData at `af2a0d3b2`.**
+
 | test | reach | slowest | fastest | average | green | red | probability of failure |
 |---|---|---|---|---|---|---|---|
 | ✅ `spirit/app/testicle/test/script-sibling-browser.js` | 3 | 0.2 s | 0.1 s | 0.1 s | 9 | 0 | 0 |
