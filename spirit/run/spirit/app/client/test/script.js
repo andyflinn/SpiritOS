@@ -1,15 +1,15 @@
 'use strict';
 
 // spirit/run/spirit/app/client/test/script.js
-// THE APP CACHE KEEPS run AND runOnly (goal/G43.23, item 9; spec: ./script.md). The box: "a node:run app shows as a tile
-// with Activate: app/data.js drops run and runOnly (G43.21)." A real Chrome on a scratch node's face page: the app list is drawn,
-// then the node's 'apps' job replaces the rows (a label written through app.label), and the run apps of the tree, pushOrigin and
-// publishData, are looked at again. Neither Andy's node nor an agent's is touched.
+// THE APP CACHE HOLDS THE NODE'S APP ROWS AS THE NODE SENDS THEM (spec: ./script.md). A real Chrome on a scratch node's face page:
+// the app list is drawn, then the node's 'apps' job replaces the rows (a label written through app.label), and the rows the page
+// holds are judged against the row spirit/app/manager/script.js makes: the old run and runOnly went with goal/G49.31 and G49.32
+// ("the app manager's rows: cgi in place of run; runOnly goes"). Neither Andy's node nor an agent's is touched.
 
+const SPIRIT = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until, sleep } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
@@ -17,7 +17,6 @@ const APPS = path.join(RUN, 'spirit', 'app');
 // An app's key is its id, its folder's path in dots (goal/G49.19): spirit.app.publishData for spirit/app/publishData.
 const idOf = function (n) { return 'spirit.app.' + n; };
 
-// data.js: a node:run app shows no tile and no Activate once the apps job has replaced its row (goal/G43.23, item 9).
 // One test.run per test (goal/G47.2). What the world made, for the tests after it.
 const W = {};
 test.after(async function () {
@@ -32,36 +31,24 @@ test.after(async function () {
 const ask = async function (verb, args) { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) }); try { return { status: r.status, body: JSON.parse(await r.text()) }; } catch (e) { return { status: r.status, body: null }; } };
 // The app branch's reads at its client's path, spirit.app.client (goal/G49.23: the store hands out no branch by name).
 const held = function () { return W.chrome.evaluate('JSON.stringify(spirit.app.client.rows())').then(function (t) { try { return JSON.parse(t) || {}; } catch (e) { return {}; } }); };
-// Each run-only app of the tree written out, so that each check has a plain title of its own.
-const rowsOf = function (K) {
-  const a = W.only.filter(function (a) { return a.key === K; })[0] || { key: K, label: K };
-  const values = W.seen[a.key] || [];
-  const lost = values.filter(function (r) { return !(r && r.run === true && r.runOnly === true); });
-  return { a: a, values: values, lost: lost };
-};
 // The app detail, made now: its Activate row reads the app cache as the job left it (no list on the page to ask again).
 const activateUnder = function (expr) { return W.chrome.evaluate('(function () { var root = ' + expr + '; if (!root) return null; return Array.prototype.filter.call(root.querySelectorAll("*"), function (e) { return !e.children.length && /^\\s*(de)?activate\\b/i.test(String(e.textContent || "")) && e.offsetParent !== null; }).length; }())'); };
 const detailOf = function (key, label) { return W.chrome.evaluate('(function () { var old = document.getElementById("detail"); if (window.det) { window.det.destroy(); } if (old) old.remove(); var c = document.createElement("div"); c.id = "detail"; document.body.appendChild(c); window.det = spirit.element.search.app.detail.create(c, { row: ' + JSON.stringify({ key: key, label: label }) + ', panel: true }); return true; }())'); };
-const noActivate = async function (key, label) {
-  await detailOf(key, label);
-  await sleep(1500);
-  const n = await activateUnder('document.getElementById("detail")');
-  return n === 0;
-};
-
-test.run('publishData and pushOrigin are only run, and agent mounts and may be activated', 0.2, function () {
-  // The tree's apps, from each <name>.json: which are only run (node.run, neither node.mount nor shell.mount), which mount in the shell.
-  const own = W.own = fs.readdirSync(APPS).filter(function (n) { return fs.existsSync(path.join(APPS, n, n + '.json')); }).map(function (n) {
+// THE NODE'S APP ROW (spirit/app/manager/script.js rowOf): these fields and no other; run and runOnly went (goal/G49.31, G49.32).
+const ROW_FIELDS = ['active', 'api', 'cgi', 'icon', 'intrinsic', 'key', 'label', 'nodeMount', 'nodeRemote', 'shellMount'];
+const sameFields = function (r) { return !!r && JSON.stringify(Object.keys(r).sort()) === JSON.stringify(ROW_FIELDS); };
+test.run('the tree has an app with a face that may be activated, and a cgi app', 0.2, function () {
+  // The tree's apps, each by its manifest.json and its folders (goal/G49.29): one with a face, not intrinsic, that may be
+  // activated; and one with a cgi/script.js, switched on like any other app (goal/G49.31).
+  const own = W.own = fs.readdirSync(APPS).filter(function (n) { return fs.existsSync(path.join(APPS, n, 'manifest.json')); }).map(function (n) {
     let j = {};
-    try { j = JSON.parse(fs.readFileSync(path.join(APPS, n, n + '.json'), 'utf8')); } catch (e) { j = {}; }
-    const run = !!(j.node && j.node.run === true);
-    const shell = !!(j.shell && j.shell.mount === true);
-    return { key: idOf(n), label: String((j.identity && j.identity.label) || n), run: run, shell: shell, intrinsic: !!(j.identity && j.identity.intrinsic === true),
-      runOnly: run && !(j.node && j.node.mount === true) && !shell };
+    try { j = JSON.parse(fs.readFileSync(path.join(APPS, n, 'manifest.json'), 'utf8')); } catch (e) { j = {}; }
+    return { key: idOf(n), label: String(j.label || n), intrinsic: j.intrinsic === true,
+      face: fs.existsSync(path.join(APPS, n, 'element', 'script.js')), cgi: fs.existsSync(path.join(APPS, n, 'cgi', 'script.js')) };
   });
-  W.only = own.filter(function (a) { return a.runOnly; });
-  W.plain = own.filter(function (a) { return a.shell && !a.run && !a.intrinsic; })[0];
-  W.apps = W.only.length >= 1 && !!W.plain;
+  W.plain = own.filter(function (a) { return a.face && !a.intrinsic && !a.cgi; })[0];
+  W.cgi = own.filter(function (a) { return a.cgi && !a.face; })[0];
+  W.apps = !!W.plain && !!W.cgi;
   return W.apps || false;
 }, test.limit.quick);
 test.run('a scratch node comes up with a Chrome page on its face', 0.2, async function () {
@@ -110,27 +97,27 @@ test.run('no helper on spirit.app or on an app it holds is a word', 0.2, functio
   return Array.isArray(onApp.words) && !onApp.words.length && onApp.judged > 0 ? true : false;
 }, test.limit.quick);
 
-test.run('before the job the tiles draw apps, no run-only one among them', 0.2, async function () {
+test.run('before the job the tiles draw apps', 0.2, async function () {
   if (!W.loaded) return false;
-  const chrome = W.chrome, only = W.only, plain = W.plain;
+  const chrome = W.chrome, plain = W.plain;
   // The app list in tiles mode, drawn, so the cache holds every row app.search answered, and kept on the page while the job comes.
   await chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "tiles"; document.body.appendChild(c); window.tiles = spirit.element.search.app.create(c, { face: "tiles" }); return true; }())');
-  await until(function () { return held().then(function (r) { return only.every(function (a) { return !!r[a.key]; }) && !!r[plain.key]; }); }, 8000);
+  await until(function () { return held().then(function (r) { return !!r[plain.key] && !!r[W.cgi.key]; }); }, 8000);
   await until(function () { return chrome.evaluate('document.querySelectorAll("#tiles *").length > 5'); }, 8000);
   await sleep(1000);
-  // From here on: every value the cache holds for a run-only app, and every app label a tile ever draws (a MutationObserver).
+  // From here on: every value the cache holds for the app and the cgi app, and every app label a tile ever draws (a MutationObserver).
   const LABELS = JSON.stringify(W.own.map(function (a) { return a.label; }));
   await chrome.evaluate('(function () { window.seen = {}; window.drawn = []; var want = window.want = ' + LABELS + ';' +
-    ' ' + JSON.stringify(only.map(function (a) { return a.key; })) + '.forEach(function (k) { window.seen[k] = []; spirit.app.client.watch(k, function (r) { window.seen[k].push(r === undefined ? null : r); }); });' +
+    ' ' + JSON.stringify([plain.key, W.cgi.key]) + '.forEach(function (k) { window.seen[k] = []; spirit.app.client.watch(k, function (r) { window.seen[k].push(r === undefined ? null : r); }); });' +
     ' function look() { var all = document.querySelectorAll("#tiles *"); for (var i = 0; i < all.length; i++) { var t = String(all[i].innerText || "").trim(); if (!all[i].children.length && want.indexOf(t) !== -1 && window.drawn.indexOf(t) === -1) window.drawn.push(t); } }' +
     ' look(); window.before = window.drawn; window.drawn = []; new MutationObserver(look).observe(document.getElementById("tiles"), { childList: true, subtree: true, characterData: true }); return true; }())');
   const before = JSON.parse(await chrome.evaluate('JSON.stringify(window.before)'));
   W.watching = true;
-  return before.length > 0 && only.every(function (a) { return before.indexOf(a.label) === -1; }) ? true : false;
+  return before.length > 0 ? true : false;
 }, test.limit.slow, { why: 'it draws the tiles on the page and waits for them' });
 
 // the world: the node's apps job replaces the rows the page holds
-test.run('a new app.label for agent is taken', 0.2, async function () {
+test.run('a new app.label for the app is taken', 0.2, async function () {
   if (!W.watching) return false;
   W.fresh = W.plain.label + ' ' + process.pid;
   // The observer looks for the new label too, so a tile that paints it is seen.
@@ -138,7 +125,7 @@ test.run('a new app.label for agent is taken', 0.2, async function () {
   const wrote = await ask('spirit.app.label', { key: W.plain.key, label: W.fresh });
   return wrote.status === 200 ? true : false;
 }, test.limit.quick);
-test.run('the apps job reached the page, and agent\'s held row now says its new label', 0.2, async function () {
+test.run('the apps job reached the page, and the app\'s held row now says its new label', 0.2, async function () {
   if (!W.fresh) return false;
   const plain = W.plain, fresh = W.fresh;
   const replaced = await until(function () { return held().then(function (r) { return !!r[plain.key] && r[plain.key].label === fresh; }); }, 10000);
@@ -148,40 +135,21 @@ test.run('the apps job reached the page, and agent\'s held row now says its new 
   return true;
 }, test.limit.slow, { why: 'it waits for the apps job to reach the page' });
 
-// the box: "app/data.js drops run and runOnly"
-test.run('the apps job wrote publishData\'s row', 0.2, function () {
+// THE ROW AS THE NODE SENT IT (spirit/app/manager/script.js rowOf): every value the cache held after the job.
+test.run('the apps job wrote the app\'s row', 0.2, function () {
   if (!W.seen) return false;
-  return rowsOf(idOf('publishData')).values.length > 0 || false;
+  return (W.seen[W.plain.key] || []).length > 0 || false;
 }, test.limit.quick);
-test.run('every row of publishData the app cache held after the job keeps run and runOnly', 0.2, function () {
+test.run('every row of the app the cache held after the job carries the node row\'s fields and no other, no run or runOnly', 0.2, function () {
   if (!W.seen) return false;
-  const ro = rowsOf(idOf('publishData'));
-  return ro.values.length > 0 && !ro.lost.length ? true : false;
+  const values = (W.seen[W.plain.key] || []).filter(Boolean);
+  return values.length > 0 && values.every(sameFields) ? true : false;
 }, test.limit.quick);
-test.run('the apps job wrote pushOrigin\'s row', 0.2, function () {
-  if (!W.seen) return false;
-  return rowsOf(idOf('pushOrigin')).values.length > 0 || false;
-}, test.limit.quick);
-test.run('every row of pushOrigin the app cache held after the job keeps run and runOnly', 0.2, function () {
-  if (!W.seen) return false;
-  const ro = rowsOf(idOf('pushOrigin'));
-  return ro.values.length > 0 && !ro.lost.length ? true : false;
-}, test.limit.quick);
-
-// the box: "a node:run app shows as a tile with Activate"
 // WHO PAINTS, LISTENS (Andy, G41.32): the tile shows what the stream said, with no search and no redraw.
-test.run('once the apps job has reached the page, agent\'s tile shows its new label', 0.2, async function () {
+test.run('once the apps job has reached the page, the app\'s tile shows its new label', 0.2, async function () {
   if (!W.seen) return false;
   W.drawn = JSON.parse(await W.chrome.evaluate('JSON.stringify(window.drawn)'));
   return W.drawn.indexOf(W.fresh) !== -1;
-}, test.limit.quick);
-test.run('the tiles never drew a tile for Publish Data', 0.2, function () {
-  if (!W.drawn) return false;
-  return W.drawn.indexOf('Publish Data') === -1 || false;
-}, test.limit.quick);
-test.run('the tiles never drew a tile for Push Origin', 0.2, function () {
-  if (!W.drawn) return false;
-  return W.drawn.indexOf('Push Origin') === -1 || false;
 }, test.limit.quick);
 test.run('with no list on the page, a second apps job reached it', 0.2, async function () {
   if (!W.seen) return false;
@@ -195,26 +163,19 @@ test.run('with no list on the page, a second apps job reached it', 0.2, async fu
   W.after = await held();
   return wrote2.status === 200 && replaced2 ? true : false;
 }, test.limit.slow, { why: 'it sends a second apps job and waits for it' });
-test.run('publishData\'s row in the app cache, as the apps job left it, keeps run and runOnly', 0.2, function () {
+test.run('the cgi app\'s row in the app cache, as the apps job left it, says cgi true and carries the node row\'s fields', 0.2, function () {
   if (!W.after) return false;
-  const r = W.after[idOf('publishData')] || {};
-  return r.run === true && r.runOnly === true ? true : false;
+  const r = W.after[W.cgi.key];
+  return (sameFields(r) && r.cgi === true) ? true : false;
 }, test.limit.quick);
-test.run('pushOrigin\'s row in the app cache, as the apps job left it, keeps run and runOnly', 0.2, function () {
-  if (!W.after) return false;
-  const r = W.after[idOf('pushOrigin')] || {};
-  return r.run === true && r.runOnly === true ? true : false;
-}, test.limit.quick);
-test.run('agent\'s detail shows Activate', 0.2, async function () {
+test.run('the app\'s detail shows Activate', 0.2, async function () {
   if (!W.after) return false;
   await detailOf(W.plain.key, W.fresher);
   return await until(function () { return activateUnder('document.getElementById("detail")').then(function (n) { return n > 0; }); }, 6000) ? true : false;
 }, test.limit.quick);
-test.run('Publish Data\'s detail shows no Activate', 0.2, async function () {
+// A CGI APP IS SWITCHED ON LIKE ANY OTHER (goal/G49.31, box v9): its detail shows Activate too.
+test.run('the cgi app\'s detail shows Activate, switched on like any other app', 0.2, async function () {
   if (!W.after) return false;
-  return await noActivate(idOf('publishData'), 'Publish Data');
-}, test.limit.slow, { why: 'it opens the detail and waits 1.5 s' });
-test.run('Push Origin\'s detail shows no Activate', 0.2, async function () {
-  if (!W.after) return false;
-  return await noActivate(idOf('pushOrigin'), 'Push Origin');
-}, test.limit.slow, { why: 'it opens the detail and waits 1.5 s' });
+  await detailOf(W.cgi.key, W.cgi.label);
+  return await until(function () { return activateUnder('document.getElementById("detail")').then(function (n) { return n > 0; }); }, 6000) ? true : false;
+}, test.limit.slow, { why: 'it opens the detail and waits for its row' });
