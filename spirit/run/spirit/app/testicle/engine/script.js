@@ -242,10 +242,12 @@ const JOB_LIMIT_MS = 10 * 60 * 1000;
 // gets its verdict, so one script that hangs is killed a minute after the last verdict, called hung, and the rest run on.
 const GENERAL_SCRIPT_LIMIT_MS = 60 * 1000;
 // (Re)starts a job's clock: a general test's for its next script, any other run's for the whole run.
-// IN DEBUG MODE EVERY LIMIT IS A SECOND (goal/G49.41; Andy: "you can have one test flaking in a timeout of 1 second, not ten fucking
+// IN DEBUG MODE A RUN'S LIMIT IS SECONDS (goal/G49.41; Andy: "you can have one test flaking in a timeout of 1 second, not ten fucking
 // fake scripts failing a timeout of 5 fucking minutes", then "GO!" to cw's two debug-mode changes): testicle's own test judges the
 // kill with a fake that hangs, and its stand-ins answer in well under a second. Read at each use, as DEBUG is set further down.
-const DEBUG_LIMIT_MS = 1000;
+// Three seconds, above a test's own one-second limit, so a hanging test is judged by that limit and its verdict is in before the run
+// is killed (wsl's find: at one second both fired at once and the kill dropped the verdict); a run that never ends is still cut.
+const DEBUG_LIMIT_MS = 3000;
 function jobLimitMs() { return DEBUG ? DEBUG_LIMIT_MS : JOB_LIMIT_MS; }
 function generalLimitMs() { return DEBUG ? DEBUG_LIMIT_MS : GENERAL_SCRIPT_LIMIT_MS; }
 function armLimit(j, ms) {
