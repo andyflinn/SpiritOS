@@ -1074,12 +1074,13 @@ test.run('In Chrome the contact detail is mounted for the relay\'s key, told it 
   // panel that forgets to load its own.
   await chrome.send('Page.navigate', { url: S.N.base + '/' });
   await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.requireScript)'); }, 20000);
-  await sleep(3000);
+  // THE PAGE READY, NOT A FIXED 3 s (goal/G49.41): the spirit object answers its instance once it has started; the panel is mounted by hand after it.
+  await chrome.evaluate('Promise.resolve(window.spirit.readyPromise).then(function () { return true; }, function () { return false; })');
   const mounted = await chrome.evaluate('Promise.resolve(window.spirit.requireScript("spirit/element/search/contact/detail/script.js")).then(function () { var E = window.spirit.element.search.contact.detail; if (!E || typeof E.create !== "function") return false; var h = document.createElement("div"); h.id = "zzPanel"; document.body.appendChild(h); window.__panel = E.create(h, { key: ' + JSON.stringify(S.key) + ', relay: true }); return "ok"; }, function () { return false; })');
   if (mounted !== 'ok') return false;
   S.chrome = chrome;
   return true;
-}, test.limit.slow, { why: 'it opens Chrome and waits 3 s for the page' });
+}, test.limit.slow, { why: 'it opens Chrome and waits for the page to start' });
 test.run('it paints the relay\'s label', 0.2, async function () {
   if (!S.chrome) return false;
   await until(function () { return panelText().then(function (t) { return t.indexOf(LABEL) !== -1; }); }, 8000);
