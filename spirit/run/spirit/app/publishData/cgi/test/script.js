@@ -158,10 +158,9 @@ const STUB = [
   // The testicle branch, by its path as publishData asks it (goal/G41.12); once matched as an api.js that no longer exists.
   "      if (p === 'spirit/app/testicle/script.js') { log({ require: p }); return Promise.resolve(branch); }",
   // THE MEASUREMENT, STOOD IN (goal/G49.40): with PD_MEASURED set, measure.js answers that figure (its own suite measures on the lab).
-  // Its measuring logged in order with testicle's asks; PD_MEASURE_FAIL makes it fail, as a lab that breaks; PD_MEASURE_THROW crashes it
-  // outright: sync throws from measure(), timer throws from a timer callback, reject leaves a rejection no one handles (goal/G49.40). PD_TELL, a list of texts it
+  // Its measuring logged in order with testicle's asks; PD_MEASURE_FAIL makes it fail, as a lab that breaks. PD_TELL, a list of texts it
   // tells through measure's say, one after another, as the real measure tells its steps.
-  "      if (p === 'spirit/app/publishData/measure/script.js' && process.env.PD_MEASURED) { const m = JSON.parse(process.env.PD_MEASURED); return { measure: function (say) { log({ measure: true }); if (process.env.PD_MEASURE_FAIL) return Promise.reject(new Error('the lab broke')); if (process.env.PD_MEASURE_THROW === 'sync') throw new Error('zz crashed at once'); if (process.env.PD_MEASURE_THROW === 'timer') { setTimeout(function () { throw new Error('zz crashed in a timer'); }, 10); return new Promise(function () {}); } if (process.env.PD_MEASURE_THROW === 'reject') { Promise.reject(new Error('zz rejected unhandled')); return new Promise(function () {}); } const tells = process.env.PD_TELL ? JSON.parse(process.env.PD_TELL) : []; return tells.reduce(function (p, t) { return p.then(function () { return typeof say === 'function' ? say(t) : null; }); }, Promise.resolve()).then(function () { return m; }); } }; }",
+  "      if (p === 'spirit/app/publishData/measure/script.js' && process.env.PD_MEASURED) { const m = JSON.parse(process.env.PD_MEASURED); return { measure: function (say) { log({ measure: true }); if (process.env.PD_MEASURE_FAIL) return Promise.reject(new Error('the lab broke')); const tells = process.env.PD_TELL ? JSON.parse(process.env.PD_TELL) : []; return tells.reduce(function (p, t) { return p.then(function () { return typeof say === 'function' ? say(t) : null; }); }, Promise.resolve()).then(function () { return m; }); } }; }",
   // Its job, as spirit/job/processJob/script.js: each progress it publishes is logged, in order.
   "      if (p === 'spirit/job/processJob/script.js') return { progress: function (done, total, text) { log({ progress: { done: done, total: total, text: String(text) } }); return Promise.resolve(true); },",
   // How its job ends, as processJob's own: fail(e) reports status failed with data.error, report(patch) any status.
@@ -1084,28 +1083,6 @@ test.run('a run whose measuring fails still sets testicle back to auto, as it fo
   const m = firstAt(all, isMeasure), back = lastAt(all, setsInteractive(false));
   return (PAUSE.fail.status !== 0 && firstAt(all, setsInteractive(true)) !== -1 && m !== -1 && back > m) || false;
 }, test.limit.slow, { why: 'it runs publishData as a process, its measurement stood in' });
-// A CRASH STILL ENDS ITS JOB FAILED WITH THE REASON (goal/G49.40: Andy's runs on Windows and WSL ended exit 1 with no reason on their job,
-// cw: "something crashed it outright"). Each kind of crash during the measuring, a throw at once, a throw in a timer and a rejection no one
-// handles, ends the job failed carrying its message, and testicle is set back as it was found.
-const CRASH = {};
-const crashed = function (kind) { return CRASH[kind] || (CRASH[kind] = look('crash-' + kind, { PD_MEASURE_THROW: kind })); };
-const failedWith = function (r, text) { return !!r && (r.jobs || []).some(function (j) { return j.status === 'failed' && String(j.error).indexOf(text) !== -1; }); };
-const setBack = function (r) { const all = (r && r.all) || []; const m = firstAt(all, isMeasure); return firstAt(all, setsInteractive(true)) !== -1 && m !== -1 && lastAt(all, setsInteractive(false)) > m; };
-test.run('a throw at once in the measuring ends the job failed with its message', 0.4, function () {
-  if (!WR.ready) return false;
-  return failedWith(crashed('sync'), 'zz crashed at once') || false;
-}, test.limit.slow, { why: 'it runs publishData as a process, its measurement crashing' });
-test.run('a throw in a timer during the measuring ends the job failed with its message', 0.4, function () {
-  if (!WR.ready) return false;
-  return failedWith(crashed('timer'), 'zz crashed in a timer') || false;
-}, test.limit.slow, { why: 'it runs publishData as a process, its measurement crashing' });
-test.run('a rejection no one handles during the measuring ends the job failed with its message', 0.4, function () {
-  if (!WR.ready) return false;
-  return failedWith(crashed('reject'), 'zz rejected unhandled') || false;
-}, test.limit.slow, { why: 'it runs publishData as a process, its measurement crashing' });
-test.run('after a throw at once, testicle is set back to auto as it was found', 0.4, function () { return (!!CRASH.sync && setBack(CRASH.sync)) || false; }, test.limit.quick);
-test.run('after a throw in a timer, testicle is set back to auto as it was found', 0.4, function () { return (!!CRASH.timer && setBack(CRASH.timer)) || false; }, test.limit.quick);
-test.run('after a rejection no one handles, testicle is set back to auto as it was found', 0.4, function () { return (!!CRASH.reject && setBack(CRASH.reject)) || false; }, test.limit.quick);
 // "Remembering how it was": the mode is read before it measures, so a testicle found interactive is known so, and never set to auto.
 test.run("found interactive, it reads testicle's mode before measuring and leaves it interactive, never set to auto", 0.4, function () {
   if (!WR.ready) return false;

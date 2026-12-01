@@ -11,7 +11,7 @@
 - `spirit/element/search/branch/script.js`: 5 reds, the worst `spirit/element/test/search-child-browser.js` a planted long value in a row wraps or clips, and nothing shows past the row's edge (severity 0.4)
 - `spirit/app/publishData/cgi/script.js`: 4 reds, the worst `spirit/testicle/run/none/script.js` it requires spirit.js first (severity 0.4)
 
-**Written Tuesday, December 1, 2026, 15:30 UTC by publishData at `26be81590`, from this node's testicle.db; no suite was re-run.**
+**Written 2026-12-01 by publishData at `e81b7e4b0`, from this node's testicle.db; no suite was re-run.**
 
 23243 tests, 23010 green, 233 red.
 

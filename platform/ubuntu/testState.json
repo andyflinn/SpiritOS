@@ -1,7 +1,7 @@
 {
   "platform": "ubuntu",
-  "measuredAt": "2026-12-01T15:30:42.245Z",
-  "commit": "26be81590",
+  "measuredAt": "2026-12-01T14:26:20.770Z",
+  "commit": "e81b7e4b0",
   "from": "testicle.db: the current result of each test this node's testicle keeps; no suite was run for this report",
   "note": "",
   "tests": 23243,
