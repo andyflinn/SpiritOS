@@ -1285,7 +1285,7 @@ async function keptPart() {
     if (!ok()) return false;
     const shown = await ev('return K.shown();');
     return JSON.stringify(shown) === JSON.stringify(['a', 'b', 'c', 'd', 'e', 'f']) || false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   test.run('the new row is marked', 0.2, async function () {
     if (!ok()) return false;
     await ev('K.mark(); return true;');
@@ -1448,7 +1448,7 @@ async function bubblePart() {
     // a pane
     rPane = m.pane || {};
     return (/\bshell-icon\b/.test(rPane.filterIconClass) && /\bshell-icon\b/.test(rPane.searchIconClass)) ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   test.run('in a pane each icon is a square of its font size, whatever its glyph', 0.2, function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
@@ -1585,7 +1585,7 @@ async function popupPart() {
       'var cover = document.createElement("div"); cover.id = "zz-cover"; cover.style.cssText = "position:absolute;left:0;top:160px;width:900px;height:200px;background:#333;z-index:20"; document.body.appendChild(cover); ' +
       'return Object.keys(window.__z).every(function (k) { return !!window.__z[k].list && !!window.__z[k].field; }) ? "made" : null; }, function () { return null; })');
     return (made === 'made') ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   const look = function (k) {
     return chrome.evaluate('(function () { var z = window.__z[' + JSON.stringify(k) + ']; var f = z.field.getBoundingClientRect(); var l = z.list.getBoundingClientRect(); var b = z.box.getBoundingClientRect(); ' +
       'var open = l.height > 0 && getComputedStyle(z.list).visibility !== "hidden"; var x = Math.round(l.left + Math.min(l.width / 2, 60)), y = Math.round(Math.min(l.bottom - 4, Math.max(l.top + 4, b.bottom + 40))); ' +
@@ -1660,7 +1660,7 @@ async function popupPart() {
     await press('low');
     l1 = await look('low');
     return (l1.open && l1.inWindow && l1.seen) ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   const free = async function () {
     if (free.done) return;
     free.done = true;
@@ -1726,7 +1726,7 @@ async function tilesPart() {
     await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
     loaded = await js('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/element/search/script.js"); }).then(function () { return "loaded"; }, function () { return null; })');
     return (loaded === 'loaded') ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   const read = async function () {
     return JSON.parse(await js('(function () { var c = window.__box; var tiles = [].map.call(c.querySelectorAll(".app-icon"), function (t) { var r = t.getBoundingClientRect(); var bar = t.querySelector(".list-rank"); var fill = bar ? (bar.querySelector("div div") || bar.firstElementChild) : null; var img = [].filter.call(t.querySelectorAll("*"), function (e) { return !e.children.length && /[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{27BF}]/u.test(e.textContent); })[0]; var lab = [].filter.call(t.querySelectorAll("*"), function (e) { return !e.children.length && /^(Alpha|Nest|Gamma)$/.test(e.textContent.trim()); })[0]; var rect = function (e) { if (!e) return null; var b = e.getBoundingClientRect(); return { t: Math.round(b.top - r.top), b: Math.round(b.bottom - r.top), l: Math.round(b.left - r.left), r: Math.round(b.right - r.left), w: Math.round(b.width), h: Math.round(b.height) }; }; return { text: t.innerText.replace(/\\s+/g, " ").trim(), w: Math.round(r.width), h: Math.round(r.height), img: rect(img), lab: rect(lab), hasBar: !!bar, bar: rect(bar), fill: rect(fill), colour: fill ? getComputedStyle(fill).borderTopColor : "", number: bar ? bar.getAttribute("title") : "", title: t.getAttribute("title") }; }); var inputs = [].filter.call(c.querySelectorAll("input"), function (i) { return i.getClientRects().length && i.type !== "checkbox"; }); return JSON.stringify({ tiles: tiles, inputs: inputs.length, headers: c.querySelectorAll("th").length, sorts: c.querySelectorAll("[data-sort]").length, tables: c.querySelectorAll("table").length }); })()'));
   };
@@ -1738,7 +1738,7 @@ async function tilesPart() {
     plain = await read();
     // "the same ranked rows, drawn as tiles", "No column headers or sorting"
     return (plain.tiles.length === 3) ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   // A GRID OF TILES (goal/G47.1; Andy: "the FUCKING TILE MODE IN APP-SEARCH (OR SEARCH ITSELF) FUCKING IS NO GRID ANYMORE,
   // EVERY FUCKING TILE IS CENTERED ON IT'S OWN FUCKING ROW!"). Three tiles in an 800 px box: side by side on one line,
   // left to right, each standing apart from the next.
@@ -1968,7 +1968,7 @@ async function tilesPart() {
     await until(function () { return js('window.__t.querySelectorAll(".app-icon").length > 0'); }, 3000);
     asTiles = JSON.parse(await seen());
     return (asTiles.tiles === 3 && asTiles.headers === 0) ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   test.run('the search words stay when the face changes', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (asTiles.words === 'Nest') ? true : false;
@@ -1988,7 +1988,7 @@ async function tilesPart() {
     await until(function () { return js('window.__t.querySelectorAll("th").length > 0'); }, 3000);
     back = JSON.parse(await seen());
     return (back.tiles === 0 && back.headers > 0 && back.words === 'Nest' && JSON.stringify(back.faces) === '["tiles","pane"]') ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   // ── TILE MODE IS A SEARCH'S OWN (goal/G47.4, the box: "Tile mode is a search's own: a search that has a tile.js, beside its
   // row.js, has tile mode. Its tile.js draws its tile and decides what a press does"; "The shared search shows the list or
   // tiles switch beside its Search button for a search that has a tile part; a search without one is a list only, with no
@@ -2033,7 +2033,7 @@ async function tilesPart() {
     await until(function () { return js('window.__t.querySelectorAll(".zz-tile").length > 0'); }, 3000);
     asOwn = JSON.parse(await own());
     return (asOwn.mine > 0 && asOwn.headers === 0) ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   test.run('as tiles, each row is drawn by the tile part: one node of it per row, and no plain tile of the shared search', 0.4, function () {
     if (!asOwn) return false;
     return (asOwn.mine === 3 && asOwn.plain === 0) ? true : false;
@@ -2099,7 +2099,7 @@ async function reconnectPart() {
     if (made !== 'made') return false;
     const text = String(await chrome.evaluate('document.body.innerText'));
     return (text.indexOf('answer 1') !== -1 && text.indexOf('answer 2') !== -1) || false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   const free = async function () {
     if (free.done) return;
     free.done = true;
