@@ -81,3 +81,10 @@ guarantee"*. A relay given a RAM figure and a memory at rest seats floor((RAM - 
 members, its owner counted in the roll, the idle cost its own platform's (windows, wsl or ubuntu; Andy: *"of course these
 measurements must be by platform"*), and refuses the next, by its mint or its claim. The RAM figure is chosen from the limits' own
 numbers, so the check holds whatever idle cost publishData measures.
+
+## No limit on a member's posts a minute (goal/G49.40)
+
+Andy: *"600 posts a minute??????? TAKE THE LIMIT OUT AND SEE WHAT HAPPENS."* A relay with its owner and one seated member: the
+owner posts 650 times within the minute to that member, each post signed as a node signs it, and none is refused as too many posts
+(no 429, no perMin). The owner's status, sent on its stream as a relay-status event, names no memberPerMin cap. A stranger's rules
+(the address table) are not judged here.

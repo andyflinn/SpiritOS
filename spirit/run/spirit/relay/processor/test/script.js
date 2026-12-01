@@ -475,6 +475,53 @@ test.run('a relay with a small RAM figure admits as many members as it serves wi
   }
   return (AD.want >= 3 && AD.refused && AD.seated === AD.want && (box.capacity() || {}).members === AD.want) || false;
 }, test.limit.slow, { why: 'it seats members one by one, each signed, until the relay refuses' });
+// NO LIMIT ON A MEMBER'S POSTS A MINUTE (goal/G49.40; Andy: "600 posts a minute??????? TAKE THE LIMIT OUT AND SEE WHAT HAPPENS."): a
+// relay with its owner and one seated member; the owner posts 650 times within the minute to that member, each post signed as a node
+// signs it. None is refused as too many posts, and the owner's status names no cap a minute. A stranger's rules (the address table)
+// are not judged here.
+const RL = { box: null, results: null };
+test.run('a member posting 650 times within a minute to a seated peer has none refused as too many posts', 0.4, async function () {
+  const home = ownTemp('spirit-relay-rate-');
+  fs.mkdirSync(path.join(home, 'spirit', 'state'), { recursive: true });
+  auth.saveIdentity(home, auth.generateIdentity('relay'));
+  const owner = auth.generateIdentity('owner');
+  auth.writeOwner(home, owner.publicKey);
+  RL.owner = owner;
+  const box = RL.box = S.requireScript('spirit/relay/processor/script.js').createRelay(home);
+  const own = box.claim('owner', auth.sign(owner.privateKey, auth.claimMessage('owner')), owner.publicKey);
+  if (!own || own.ok === false) return false;
+  const peer = auth.generateIdentity('peer');
+  const minted = box.mint('owner', 'peer', 7, '');
+  if (!minted || minted.ok === false || !minted.invite) return false;
+  const c = box.claim('peer', auth.sign(peer.privateKey, auth.claimMessage('peer')), peer.publicKey, null, minted.invite.token, 'peer');
+  if (!c || c.ok === false) return false;
+  const results = [];
+  for (let i = 0; i < 650; i++) {
+    const text = 'zz post ' + i;
+    const sig = auth.sign(owner.privateKey, auth.postMessage(owner.publicKey, peer.publicKey, text));
+    let r = null;
+    try { r = await Promise.resolve(box.routePost(owner.publicKey, peer.publicKey, text, sig, 1, '127.0.0.1')); } catch (e) { r = { ok: false, error: String(e && e.message || e) }; }
+    results.push(r || {});
+  }
+  RL.results = results;
+  const tooMany = results.filter(function (r) { return r.status === 429 || r.perMin !== undefined || /too many posts/i.test(String(r.error || '')); });
+  return (results.length === 650 && tooMany.length === 0) || false;
+}, test.limit.slow, { why: 'it seats a member and routes 650 signed posts through the relay' });
+// The owner's status reaches the owner on its stream: the owner's stream opened, signed as a node opens it, into a sink that keeps what
+// it is written; statusToOwner sends it there as a relay-status event.
+test.run("the owner's status names no cap on a member's posts a minute", 0.4, function () {
+  if (!RL.box || !RL.owner) return false;
+  const kept = [];
+  const sink = { write: function (s) { kept.push(String(s)); return true; }, end: function () {}, on: function () {} };
+  const sig = auth.sign(RL.owner.privateKey, auth.streamMessage(RL.owner.publicKey, RL.box.relayPublicKey()));
+  let opened = null;
+  try { opened = RL.box.streamOpen(RL.owner.publicKey, sig, sink); } catch (e) { opened = null; }
+  if (!opened || opened.ok === false) return false;
+  let sent = false;
+  try { sent = RL.box.statusToOwner(); } catch (e) { sent = false; }
+  const status = kept.filter(function (s) { return /^event: relay-status\n/.test(s); })[0] || '';
+  return (sent === true && !!status && status.indexOf('memberPerMin') === -1) || false;
+}, test.limit.quick);
 // THE FOLDER GOES LAST (goal/G48.4): registered after every other after hook, so the relays are shut and their stores
 // closable before the folder is removed.
 test.after(function () {
