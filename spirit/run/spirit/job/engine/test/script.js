@@ -337,7 +337,8 @@ const logText = function (job) { return JSON.stringify((job && job.log) || []); 
 const runOf = async function (name, waitFor) {
   await untilApp(J.node.base, name);
   await door('spirit.app.active', { key: appId(name), active: true });
-  await sleep(WAIT_MS);
+  // Until the node keeps its job, not a fixed WAIT_MS (goal/G49.41): switched on, a cgi app is one job, spirit.app.<name>.
+  await until(function () { return jobOf(appId(name)).then(function (j) { return !!j && !!j.id; }); }, 8000);
   const a = await door(appId(name) + '.run', {});
   let job = null;
   await until(function () { return jobOf(appId(name)).then(function (j) { job = j; return !!j && (!waitFor || logText(j).indexOf(waitFor) !== -1); }); }, 15000);
@@ -369,11 +370,12 @@ test.run('with DEBUG off, the node\'s own line stays in the job\'s log', 0.2, fu
 test.run('with DEBUG off, a line the process published stays in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('zzPublishedLine') !== -1 ? true : false; }, test.limit.quick);
 test.run('a cgi app\'s run that crashes as it starts is called', 0.2, async function () {
   J.r2 = await runOf('zzCrash', '');
-  await sleep(WAIT_MS);
+  // Until its job says how it ended, 5 s at most, not a fixed WAIT_MS (goal/G49.41); its log is read after that.
+  await until(function () { return jobOf(appId('zzCrash')).then(function (j) { return !!j && !!j.data && typeof j.data.exitCode === 'number'; }); }, 5000);
   J.r2.job = await jobOf(appId('zzCrash'));
   J.r2.said = logText(J.r2.job);
   return !!J.r2.job;
-}, test.limit.slow, { why: 'it switches a cgi app on, runs it and waits for its job' });
+}, test.limit.slow, { why: 'it switches a cgi app on, runs it and waits for its job to end' });
 test.run('a crashed process is no exception: its console is not in the log either', 0.2, function () {
   if (!J.r2 || !J.r2.job) return false;
   return J.r2.said.indexOf('zzCrashLine') === -1 && J.r2.said.indexOf('zzBeforeCrash') === -1 ? true : false;
@@ -433,10 +435,11 @@ test.run('the cgi app is switched off', 0.2, async function () {
   return (await door('spirit.app.active', { key: appId('zzshot'), active: false })).status === 200 ? true : false;
 }, test.limit.quick);
 test.run('switched off, a call to the cgi app answers app-not-served', 0.2, async function () {
-  await sleep(WAIT_MS);
-  const offCall = J.iconVerbs && J.iconVerbs.length ? await door(appId('zzshot') + '.' + J.iconVerbs[0], {}) : { text: '' };
+  // Asked until it answers app-not-served, 5 s at most, not once after a fixed WAIT_MS (goal/G49.41).
+  let offCall = { text: '' };
+  if (J.iconVerbs && J.iconVerbs.length) await until(function () { return door(appId('zzshot') + '.' + J.iconVerbs[0], {}).then(function (a) { offCall = a; return /app-not-served/.test(a.text); }); }, 5000);
   return /app-not-served/.test(offCall.text) ? true : false;
-}, test.limit.slow, { why: 'it waits 1.5 s for the switch-off to land' });
+}, test.limit.slow, { why: 'it waits up to 5 s for the switch-off to land' });
 test.run('switched off, the cgi app is not in the api tree', 0.2, async function () {
   return (await branches()).indexOf(appId('zzshot')) === -1 ? true : false;
 }, test.limit.quick);
@@ -822,8 +825,10 @@ test.run('after an app server is switched off and on, the state layout holds wit
 
 // the attacker: the node killed and started again on the same tree
 test.run('the node comes back after a kill', 0.2, async function () {
-  try { SL.child.kill('SIGKILL'); } catch (e) { /* gone */ }
-  await H.sleep(1500);
+  const killed = SL.child;
+  try { killed.kill('SIGKILL'); } catch (e) { /* gone */ }
+  // Until it has gone, not a fixed 1.5 s (goal/G49.41).
+  await H.until(function () { return Promise.resolve(killed.exitCode !== null || killed.signalCode !== null); }, 5000);
   SL.child = LABH.startNodeOn(SL.run, SL.port);
   const back = await H.until(function () { return sask('api', {}).then(function (r) { return r.status === 200; }); }, 60000);
   return back ? true : false;
@@ -996,8 +1001,23 @@ function mountPart() {
     const child = LABH.startNodeOn(run, port);
     const base = 'http://127.0.0.1:' + port;
     const up = await until(function () { return call(base, 'api').then(function (r) { return r.status === 200; }); }, 60000);
-    return { child: child, base: base, up: !!up };
+    // When it first answered: a check of what the boot must NOT start waits what is left of its time since then (goal/G49.41).
+    return { child: child, base: base, up: !!up, at: Date.now() };
   }
+  const sinceBoot = function (ms) { const left = N.at + ms - Date.now(); return left > 0 ? sleep(left) : Promise.resolve(); };
+  // REFUSED STARTS ASKED TOGETHER (goal/G49.41: each asked, then a fixed wait for a run, one after another): the first check of a
+  // group asks every start of it at once, and each check waits what is left of its wait since its own ask, then judges its own.
+  const asked = {};
+  const askAll = function (group) {
+    Object.keys(group).forEach(function (k) { if (!asked[k]) asked[k] = { at: Date.now(), r: group[k]() }; });
+  };
+  const askedRan = async function (k, ms) {
+    const a = asked[k];
+    const r = await a.r;
+    const left = a.at + ms - Date.now();
+    if (left > 0) await sleep(left);
+    return r;
+  };
   function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
   function alive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return false; } }
   // Every job the node holds, as spirit.job.get answers it.
@@ -1021,6 +1041,7 @@ function mountPart() {
 
   // appServer-mount: appServerMount: the node starts a server from spirit/app/<name>/ (goal/G43.12).
   const live = [];
+  let keptNothing = null;
   let chrome = null;
   let s = null;
   let N = { up: false, base: 'http://127.0.0.1:0' };
@@ -1046,6 +1067,8 @@ function mountPart() {
     ranElsewhere = path.join(s.root, 'elsewhere-ran.txt');
     elsewhere = path.join(s.root, 'other', 'spirit', 'app', NAME, NAME + '.js');
     N = await boot(s.run); live.push(N.child);
+    // The follower that must get nothing back starts here, so its 6 s pass while the checks below run (goal/G49.41); it reads no node.
+    keptNothing = kept('noSuchBranch', 'followerNone');
     return N.up || false;
   }, test.limit.slow, { why: 'it starts a scratch node' });
   test.run('the throwaway app is a row of the app branch', 0.2, async function () {
@@ -1055,9 +1078,9 @@ function mountPart() {
   // the goal box: "An app server cannot be booted until a user activates it."
   test.run('an app that is not active has no server job', 0.2, async function () {
     if (noNode()) return false;
-    await sleep(1500);
+    await sinceBoot(1500);
     return !(await liveJob(N.base, MODULE)) || false;
-  }, test.limit.slow, { why: 'it waits 1.5 s for a server that must not start' });
+  }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the boot for a server that must not start' });
   test.run('the script of an app that is not active did not run', 0.2, function () {
     return (!noNode() && !fs.existsSync(started())) || false;
   }, test.limit.quick);
@@ -1070,9 +1093,9 @@ function mountPart() {
   // nothing pressed it does not run; app.active switches it on and off as any other app's.
   test.run('an intrinsic server does not run from the boot: with nothing pressed it answers nothing', 0.2, async function () {
     if (noNode()) return false;
-    await sleep(3000);
+    await sinceBoot(3000);
     return !answers(await pingOf(N.base, 'always')) || false;
-  }, test.limit.slow, { why: 'it gives the boot 3 s to start a server it must not start' });
+  }, test.limit.slow, { why: 'it gives the boot 3 s since it answered to start a server it must not start' });
   // Its DEBUG state is the one thing written there, by the server itself (goal/G43.15); no active switch is.
   test.run('no active flag was written to the intrinsic server\'s node.json', 0.2, function () {
     if (noNode()) return false;
@@ -1088,24 +1111,30 @@ function mountPart() {
     const alwaysPid = Number(((await pingOf(N.base, 'always')).body || {}).pid);
     if (!(alwaysPid > 0)) return false;
     await call(N.base, 'spirit.app.active', { key: appId('always'), active: false });
-    await sleep(3000);
-    return (!answers(await pingOf(N.base, 'always')) && !alive(alwaysPid)) || false;
-  }, test.limit.slow, { why: 'it switches the server off and waits 3 s' });
+    // Until it is stopped, 3 s at most, not a fixed 3 s (goal/G49.41).
+    const gone = function () { return pingOf(N.base, 'always').then(function (r) { return !answers(r) && !alive(alwaysPid); }); };
+    await until(gone, 3000);
+    return (await gone()) || false;
+  }, test.limit.slow, { why: 'it switches the server off and waits up to 3 s for it to stop' });
 
   // goal/G43.20, the box: "spirit.job.create starts only an app's own script ... anything else is refused"; since goal/G49.32
   // it starts none: a helper and an app's server script are refused alike.
+  const INACTIVE = {
+    helper: function () { return startIt('spirit/app/' + NAME + '/helper.js', ranHelper); },
+    main: function () { return startIt('spirit/app/' + NAME + '/server/script.js'); },
+  };
   test.run('a helper of an app is refused, and does not run', 0.8, async function () {
     if (noNode()) return false;
-    const inactive = await startIt('spirit/app/' + NAME + '/helper.js', ranHelper);
-    await sleep(1500);
+    askAll(INACTIVE);
+    const inactive = await askedRan('helper', 1500);
     return (refused(inactive) && !fs.existsSync(ranHelper)) || false;
-  }, test.limit.slow, { why: 'it asks the node' });
+  }, test.limit.slow, { why: 'it asks the node, then waits what is left of 1.5 s for a run' });
   test.run('its server script, server/script.js, is refused too, and does not run', 0.8, async function () {
     if (noNode()) return false;
-    const inactiveMain = await startIt('spirit/app/' + NAME + '/server/script.js');
-    await sleep(1500);
+    askAll(INACTIVE);
+    const inactiveMain = await askedRan('main', 1500);
     return (refused(inactiveMain) && !fs.existsSync(started())) || false;
-  }, test.limit.slow, { why: 'it asks the node' });
+  }, test.limit.slow, { why: 'it asks the node, then waits what is left of 1.5 s for a run' });
   // Outside the two places: a script of the shell, a file at the top of spirit/app, the same path in another tree, and a way out by dots.
   test.run('the scripts outside the two places are planted', 0.2, function () {
     if (!s) return false;
@@ -1117,16 +1146,23 @@ function mountPart() {
     fs.writeFileSync(path.join(s.run, 'spirit', 'app', 'planted.js'), "require('fs').writeFileSync(" + JSON.stringify(ranElsewhere) + ", 'ran');\n");
     return true;
   }, test.limit.quick);
-  const outside = async function (script) {
+  // The four share one mark, as they did one after another: a run of any of them turns all four red, the one that ran among them.
+  const OUTSIDE = {
+    shell: function () { return startIt('shell/planted.js'); },
+    top: function () { return startIt('spirit/app/planted.js'); },
+    tree: function () { return startIt(elsewhere); },
+    out: function () { return startIt('spirit/app/' + NAME + '/../../../shell/planted.js'); },
+  };
+  const outside = async function (k) {
     if (noNode()) return false;
-    const r = await startIt(script);
-    await sleep(1000);
+    askAll(OUTSIDE);
+    const r = await askedRan(k, 1000);
     return (refused(r) && !fs.existsSync(ranElsewhere)) || false;
   };
-  test.run('a script of the shell is refused, and does not run', 0.8, function () { return outside('shell/planted.js'); }, test.limit.slow, { why: 'it asks the node, then waits 1 s for a run' });
-  test.run('a file at the top of spirit/app is refused, and does not run', 0.8, function () { return outside('spirit/app/planted.js'); }, test.limit.slow, { why: 'it asks the node, then waits 1 s for a run' });
-  test.run('the same path in another tree is refused, and does not run', 0.8, function () { return outside(elsewhere); }, test.limit.slow, { why: 'it asks the node, then waits 1 s for a run' });
-  test.run('a way out of an app\'s folder is refused, and does not run', 0.8, function () { return outside('spirit/app/' + NAME + '/../../../shell/planted.js'); }, test.limit.slow, { why: 'it asks the node, then waits 1 s for a run' });
+  test.run('a script of the shell is refused, and does not run', 0.8, function () { return outside('shell'); }, test.limit.slow, { why: 'it asks the node, then waits what is left of 1 s for a run' });
+  test.run('a file at the top of spirit/app is refused, and does not run', 0.8, function () { return outside('top'); }, test.limit.slow, { why: 'it asks the node, then waits what is left of 1 s for a run' });
+  test.run('the same path in another tree is refused, and does not run', 0.8, function () { return outside('tree'); }, test.limit.slow, { why: 'it asks the node, then waits what is left of 1 s for a run' });
+  test.run('a way out of an app\'s folder is refused, and does not run', 0.8, function () { return outside('out'); }, test.limit.slow, { why: 'it asks the node, then waits what is left of 1 s for a run' });
 
   // the box: "It starts one only if its <name>.json says node.mount true and spirit/state/<name>/node.json says active true"; since
   // goal/G49.29 an app has a server by its server/script.js: quiet, a face alone, starts nothing switched on.
@@ -1155,17 +1191,19 @@ function mountPart() {
   // its client/script.js. A cache file names no branch (goal/G49.39): it belongs to the module the follower follows, and what the
   // follower kept comes back after a restart only when that module has a client here.
   const SENDER = 'MCowBQYDK2VwAyEAgrEcBu0FkTzmGKs+oBS+OllzvZh+d/0Rr6fO/fXD+0c=';
-  const kept = async function (module) {
-    const folder = path.join(s.run, 'spirit', 'state', 'app', 'follower', 'cache');
+  // Each follower in a state folder of its own (name): the one that must get nothing waits its 6 s beside the checks (goal/G49.41).
+  const kept = async function (module, name) {
+    const who = name || 'follower';
+    const folder = path.join(s.run, 'spirit', 'state', 'app', who, 'cache');
     fs.rmSync(folder, { recursive: true, force: true });
     fs.mkdirSync(folder, { recursive: true });
     const id = spawnSync(process.execPath, ['-e', "process.stdout.write(require('./spirit/client/script.js').nodeId(" + JSON.stringify(SENDER) + "))"], { cwd: s.run, encoding: 'utf8' }).stdout;
     fs.writeFileSync(path.join(folder, id + '.json'), JSON.stringify({ key: SENDER, run: 'r', n: 1, rows: [{ kept: module }] }));
-    const seen = path.join(s.root, 'row-seen.json');
+    const seen = path.join(s.root, who + '-row-seen.json');
     fs.rmSync(seen, { force: true });
-    const pipe = require(path.join(s.run, 'spirit', 'app', 'adapter', 'script.js')).pipePathFor(s.root, 'spirit/app/follower', process.platform);
+    const pipe = require(path.join(s.run, 'spirit', 'app', 'adapter', 'script.js')).pipePathFor(s.root, 'spirit/app/' + who, process.platform);
     if (POSIX) fs.mkdirSync(path.dirname(pipe), { recursive: true });
-    const kid = spawn(process.execPath, [path.join('spirit', 'app', NAME, 'follower.js'), '--pipe', pipe, '--state', path.join(s.run, 'spirit', 'state', 'app', 'follower', 'data')], { cwd: s.run, stdio: 'ignore', env: Object.assign({}, process.env, { ROW_SEEN: seen, FOLLOW_MODULE: module }) });
+    const kid = spawn(process.execPath, [path.join('spirit', 'app', NAME, 'follower.js'), '--pipe', pipe, '--state', path.join(s.run, 'spirit', 'state', 'app', who, 'data')], { cwd: s.run, stdio: 'ignore', env: Object.assign({}, process.env, { ROW_SEEN: seen, FOLLOW_MODULE: module }) });
     live.push(kid);
     await until(function () { return Promise.resolve(fs.existsSync(seen)); }, 6000);
     await stop(kid);
@@ -1178,10 +1216,10 @@ function mountPart() {
     return (!!keptOld && keptOld.kept === 'spirit.contact') || false;
   }, test.limit.quick);
   test.run('a client gets back nothing of a branch with no client here', 0.2, async function () {
-    if (!s) return false;
-    const keptNone = await kept('noSuchBranch');
+    if (!s || !keptNothing) return false;
+    const keptNone = await keptNothing;
     return !keptNone || false;
-  }, test.limit.slow, { why: 'it starts a follower that waits 6 s for a row' });
+  }, test.limit.slow, { why: 'it waits for the follower started at the boot, which waits 6 s for a row' });
   test.run('a client gets back what it kept of the new branch', 0.2, async function () {
     if (!s) return false;
     // The new branch by its id, spirit.app.probe (goal/G49.19).
