@@ -43,12 +43,15 @@ test.run('run with no argument, publishData does not stop at its usage', 0.2, as
     const env = Object.assign({}, process.env, { SPIRIT_CALLBACK_URL: 'http://localhost:' + port + '/spirit' });
     const r = spawnSync(process.execPath, [FILE], { cwd: tmp, env: env, encoding: 'utf8', timeout: 30000 });
     W.said = String(r.stdout || '') + String(r.stderr || '');
+    W.status = r.status;
     return (r.status !== 2 && !/usage:/.test(W.said)) ? true : false;
   } finally { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* scratch */ } }
 }, test.limit.quick);
 test.run('run with no argument, publishData goes on past its arguments to its first step', 0.2, function () {
+  // It prints nothing (goal/G49.40, Andy: "console in DEBUG mode is acceptable, nothing else"), so its end is read by its code: 1, the end
+  // of its first step outside a git clone, not 2, its usage.
   if (typeof W.said !== 'string') return false;
-  return (/not in a git clone/.test(W.said)) ? true : false;
+  return (W.status === 1) ? true : false;
 }, test.limit.quick);
 
 let line, at, want, readme;
@@ -161,7 +164,8 @@ const STUB = [
   // Its job, as spirit/job/processJob/script.js: each progress it publishes is logged, in order.
   "      if (p === 'spirit/job/processJob/script.js') return { progress: function (done, total, text) { log({ progress: { done: done, total: total, text: String(text) } }); return Promise.resolve(true); },",
   // How its job ends, as processJob's own: fail(e) reports status failed with data.error, report(patch) any status.
-  "        fail: function (e) { log({ job: { status: 'failed', error: String(e) } }); return Promise.resolve(true); },",
+  "        log: function (m) { log({ joblog: String(m) }); return Promise.resolve(true); },",
+  "fail: function (e) { log({ job: { status: 'failed', error: String(e) } }); return Promise.resolve(true); },",
   "        report: function (p) { if (p && p.status) log({ job: { status: p.status, error: String((p.data && p.data.error) || '') } }); return Promise.resolve(true); } };",
   "      return real.apply(this, arguments);",
   "    };",
@@ -175,12 +179,12 @@ function publish(cwd, args, extraEnv) {
   try { fs.unlinkSync(LOG); } catch (e) { /* none */ }
   // THE TEST'S OWN WORLD (goal/G43.21): run under a node, as the verifier runs it, this suite has the node's address and job in
   // its env, which publishData would take for its own; the script is handed neither, only what each case gives it.
-  const ownWorld = function () { const e = Object.assign({}, process.env, { PD_LOG: LOG }, extraEnv || {}); delete e.SPIRIT_CALLBACK_URL; delete e.SPIRIT_JOB_ID; return e; };
+  const ownWorld = function () { const e = Object.assign({}, process.env, { PD_LOG: LOG }, extraEnv || {}); delete e.DEBUG; delete e.SPIRIT_CALLBACK_URL; delete e.SPIRIT_JOB_ID; return e; };
   const r = spawnSync(process.execPath, ['-r', PRELOAD, FILE].concat(args), { cwd: cwd, encoding: 'utf8', windowsHide: true, timeout: 280000,
     env: ownWorld() });
   let asks = [];
   try { asks = fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map(function (l) { return JSON.parse(l); }); } catch (e) { asks = []; }
-  return { status: r.status, out: String(r.stdout || '').trim(), err: String(r.stderr || '').trim(), all: asks, asks: asks.filter(function (a) { return a.verb; }), required: asks.filter(function (a) { return a.require; }), progress: asks.filter(function (a) { return a.progress; }).map(function (a) { return a.progress; }), jobs: asks.filter(function (a) { return a.job; }).map(function (a) { return a.job; }) };
+  return { status: r.status, out: String(r.stdout || '').trim(), err: String(r.stderr || '').trim(), all: asks, asks: asks.filter(function (a) { return a.verb; }), required: asks.filter(function (a) { return a.require; }), progress: asks.filter(function (a) { return a.progress; }).map(function (a) { return a.progress; }), jobs: asks.filter(function (a) { return a.job; }).map(function (a) { return a.job; }), joblogs: asks.filter(function (a) { return typeof a.joblog === 'string'; }).map(function (a) { return a.joblog; }) };
 }
 
 // The node's traffic log, as the node writes it: the rows publishData counts, and the rows it must not.
@@ -259,11 +263,15 @@ test.run('with no port given or handed by its node, publishData exits 2 with its
 test.run('run outside a git clone, publishData exits 1 saying so and asks nothing', 0.2, function () {
   if (!WR.ready) return false;
   nogit = publish(ownTemp('nogit'), ['45440', '--only', 'packets', '--out', path.join(TMP, 'x')]);
-  return (nogit.status === 1 && nogit.err === 'publishData: not in a git clone' && nogit.asks.length === 0) ? true : false;
+  return (nogit.status === 1 && onJob(nogit, 'not in a git clone') && nogit.asks.length === 0) ? true : false;
 }, test.limit.quick);
 // A RUN THAT FAILS ENDS ITS JOB FAILED, WITH THE REASON (goal/G49.40; Andy on ubuntu, a run that failed: "two brief status flashes,
 // nothing", the commit left unpushed): its job is told, as processJob's fail(e), status failed and data.error, never left at its
 // last step. Tried on the cheapest failure, a run outside a git clone.
+test.run('a failed run prints nothing: run outside a git clone, nothing on its stdout or its stderr', 0.4, function () {
+  if (!nogit) return false;
+  return silent(nogit) || false;
+}, test.limit.quick);
 test.run('a run that fails ends its job failed: run outside a git clone, its job ends status failed', 0.4, function () {
   if (!nogit) return false;
   return nogit.jobs.some(function (j) { return j.status === 'failed'; }) || false;
@@ -275,7 +283,7 @@ test.run('a failed run\'s job holds the reason: run outside a git clone, its err
 test.run('in a clone with no traffic log, publishData exits 1 naming where it looked', 0.2, function () {
   if (!WR.ready) return false;
   nolog = publish(BARE_CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'y'), '--asks', '1']);
-  return (nolog.status === 1 && nolog.err.indexOf('publishData: no traffic log at ' + path.join(BARE_CLONE, 'spirit', 'run', 'spirit', 'state', 'node.db')) === 0) ? true : false;
+  return (nolog.status === 1 && onJob(nolog, 'no traffic log at ' + path.join(BARE_CLONE, 'spirit', 'run', 'spirit', 'state', 'node.db'))) ? true : false;
 }, test.limit.slow, { why: 'it runs publishData as a process' });
 
 // THE MEASUREMENT, STOOD IN (goal/G49.40): measure.js has its own suite on the lab (spirit/app/publishData/measure/test); on WSL
@@ -285,6 +293,12 @@ const MEASURED = { member: { perStream: 20000, n: 100, steps: 4 }, nodeAtRestMB:
   loop: { median: 1, max: 2 }, relayed: { median: 10, max: 20, crypto: 1 },
   atOnce: { pairs: { posts: 200, ms: 30000, refused: 0 }, three: { posts: 300, ms: 31000, refused: 0 } } };
 const STOOD_IN = { PD_MEASURED: JSON.stringify(MEASURED) };
+// WHAT ITS JOB CARRIES (goal/G49.40; Andy: "WHY THE FUCK DO YOU KEEP PRINTING TO THE MOTHERFUCKING CONSOLE, THAT SHIT TENDS TO LIE
+// AROUND, FILLING HARD-DRIVES FOR NOTHING IF ANYBODY REDIRECTS THAT SHIT TO FILES"): publishData prints nothing; every line it
+// says is its job's, as a log line, a progress text or its failure's reason, and the words Andy's checks ask for are read there.
+function jobLines(run) { return !run ? [] : (run.joblogs || []).concat((run.progress || []).map(function (p) { return p.text; }), (run.jobs || []).map(function (j) { return j.error || ''; })); }
+function onJob(run, words) { return jobLines(run).some(function (l) { return String(l).indexOf(words) !== -1; }); }
+function silent(run) { return !!run && run.out === '' && run.err === ''; }
 // --only packets --out: N read-only testicle asks, timed by the node's own traffic log
 test.run('run with --only packets and --out, publishData exits 0 saying it wrote to the out folder', 0.2, function () {
   if (!WR.ready) return false;
@@ -292,11 +306,11 @@ test.run('run with --only packets and --out, publishData exits 0 saying it wrote
   headBefore = git(CLONE, ['rev-parse', 'HEAD']).out;
   WR.before = testicleCounts();
   r = publish(CLONE, ['45440', '--only', 'packets', '--out', OUT, '--asks', '3'], STOOD_IN);
-  return (r.status === 0 && r.out.split('\n').pop() === 'publishData: written to ' + OUT) ? true : false;
+  return (r.status === 0 && onJob(r, 'written to ' + OUT)) ? true : false;
 }, test.limit.slow, { why: 'it runs publishData as a process, its measurement stood in' });
 test.run('publishData names its platform, and its commit by the tree it runs from', 0.2, function () {
   if (!WR.ready) return false;
-  return (r.out.indexOf('publishData: platform ' + PLATFORM + ', commit ' + WR.COMMIT + ', into ' + OUT) !== -1) ? true : false;
+  return onJob(r, 'platform ' + PLATFORM + ', commit ' + WR.COMMIT + ', into ' + OUT) || false;
 }, test.limit.quick);
 // Andy: "with testicle instead of deskVerify": its read-only asks are testicle's busy, which every node's testicle answers.
 // Its timed asks are 3 busy asks; pausing testicle while it measures (goal/G49.40) adds testicle's preferences, and busy asks
@@ -686,7 +700,7 @@ test.run('each of those top lines of testState.md names the script, its most sev
 }, test.limit.quick);
 test.run('run with --only packets, publishData runs no harness', 0.2, function () {
   if (!WR.ready) return false;
-  return (r.out.indexOf('measurePlatform') === -1 && r.out.indexOf('harness and capacity') === -1) ? true : false;
+  return (!!r && !onJob(r, 'measurePlatform') && !onJob(r, 'harness and capacity')) ? true : false;
 }, test.limit.quick);
 test.run('run with --out, publishData commits nothing and posts nothing', 0.2, function () {
   if (!WR.ready) return false;
@@ -728,12 +742,12 @@ test.run('the whole run exits 0 saying it published platform/<platform>/', 0.2, 
   git(CLONE, ['commit', '-q', '--only', '-m', 'the other platform', '--', 'platform/' + OTHER + '/README.md']);
   before = git(CLONE, ['rev-parse', 'HEAD']).out;
   w = publish(CLONE, ['45440', '--asks', '2'], STOOD_IN);
-  return (w.status === 0 && w.out.split('\n').pop() === 'publishData: published platform/' + PLATFORM + '/') ? true : false;
+  return (w.status === 0 && onJob(w, 'published platform/' + PLATFORM + '/')) ? true : false;
 }, test.limit.slow, { why: 'it runs publishData and git as processes, its measurement stood in' });
 // NO HARNESS STEP: it went with the old harness (Andy's commit "KILL!", e9c6cb8c, removed spirit/test/measurePlatform.js).
 test.run('the whole run has no harness step, so nothing runs measurePlatform', 0.2, function () {
   if (!WR.ready) return false;
-  return (w.out.indexOf('measurePlatform') === -1 && w.out.indexOf('harness and capacity') === -1) ? true : false;
+  return (!!w && !onJob(w, 'measurePlatform') && !onJob(w, 'harness and capacity')) ? true : false;
 }, test.limit.quick);
 test.run('the whole run leaves no worktree behind', 0.2, function () {
   if (!WR.ready) return false;
@@ -741,7 +755,7 @@ test.run('the whole run leaves no worktree behind', 0.2, function () {
 }, test.limit.quick);
 test.run('a count of zero posts is published, and said aloud', 0.2, function () {
   if (!WR.ready) return false;
-  return (w.out.indexOf('the testicle asks counted 0 posts; published as measured') !== -1) ? true : false;
+  return onJob(w, 'the testicle asks counted 0 posts; published as measured') || false;
 }, test.limit.quick);
 test.run('the whole run makes one commit on its clone', 0.2, function () {
   if (!WR.ready) return false;
@@ -918,6 +932,17 @@ test.run('a look publishes the steps it takes, and not the commit', 0.2, functio
   const pr = r.progress || [];
   const steps = pr.map(function (x) { return x.done; });
   return (pr.length >= 3 && pr.every(function (x, i) { return x.total === 4 && (i === 0 || x.done >= pr[i - 1].done); }) && [1, 2, 3].every(function (n) { return steps.indexOf(n) !== -1; }) && steps.indexOf(4) === -1) ? true : false;
+}, test.limit.quick);
+// NOTHING ON THE CONSOLE (goal/G49.40; Andy: "who reads the fucking console?", then "WHY THE FUCK DO YOU KEEP PRINTING TO THE
+// MOTHERFUCKING CONSOLE, THAT SHIT TENDS TO LIE AROUND, FILLING HARD-DRIVES FOR NOTHING IF ANYBODY REDIRECTS THAT SHIT TO FILES"): a
+// whole run and a look write nothing to stdout and nothing to stderr; what they say is their job's (judged above, by its words).
+test.run('a whole run prints nothing: nothing on its stdout or its stderr', 0.2, function () {
+  if (!WR.ready || !w) return false;
+  return silent(w) || false;
+}, test.limit.quick);
+test.run('a look prints nothing: nothing on its stdout or its stderr', 0.2, function () {
+  if (!WR.ready || !r) return false;
+  return silent(r) || false;
 }, test.limit.quick);
 test.run('no summary line is posted to Desk', 0.2, function () {
   if (!WR.ready) return false;
