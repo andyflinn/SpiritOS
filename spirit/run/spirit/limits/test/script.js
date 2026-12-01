@@ -94,3 +94,32 @@ test.run('boundedGet with no cap given bounds at the plaintext maximum', 0.2, fu
 test.run('the limits name a cache cap of 1 MB, 1024 x 1024 bytes', 0.2, function () {
   return Object.keys(L).some(function (k) { return L[k] === 1024 * 1024; }) || false;
 }, test.limit.quick);
+
+// ── how many members a relay admits (goal/G49.40, box v6) ──
+// THE MEASURED IDLE COST OF A MEMBER, A FIGURE PUBLISHDATA WRITES (box v6: "STREAMS_PER_MB goes: no guessed constant;
+// publishData writes the measured idle cost of a member into spirit/limits as a figure"): MEMBER_IDLE_BYTES, bytes, above zero.
+test.run('the limits hold the measured idle cost of a member in bytes, MEMBER_IDLE_BYTES, above zero', 0.2, function () {
+  return (typeof L.MEMBER_IDLE_BYTES === 'number' && L.MEMBER_IDLE_BYTES > 0 && Number.isInteger(L.MEMBER_IDLE_BYTES)) || false;
+}, test.limit.quick);
+test.run('no guessed streams per megabyte is left: STREAMS_PER_MB and allowanceFor are gone', 0.2, function () {
+  return (!('STREAMS_PER_MB' in L) && !('allowanceFor' in L)) || false;
+}, test.limit.quick);
+// EVERY MEMBER AT FULL BLAST (Andy: "the relay must assume all members running full blast to compute how many members it allows,
+// otherwise there can't be a guarantee"): a member costs its idle cost and its three streams' buffers full.
+const BUSY = function () { return L.MEMBER_IDLE_BYTES + 3 * L.STREAM_BACKLOG_MAX; };
+test.run('membersFor(ram MB, at rest MB) counts every member at its idle cost plus three full stream backlogs', 0.2, function () {
+  if (typeof L.membersFor !== 'function' || !(L.MEMBER_IDLE_BYTES > 0)) return false;
+  const MB = 1024 * 1024;
+  return [[512, 100], [64, 30], [1024, 0]].every(function (c) {
+    return L.membersFor(c[0], c[1]) === Math.floor((c[0] - c[1]) * MB / BUSY());
+  }) || false;
+}, test.limit.quick);
+test.run('idleMembersFor(ram MB, at rest MB) counts every member at its idle cost alone, more than membersFor', 0.2, function () {
+  if (typeof L.idleMembersFor !== 'function' || typeof L.membersFor !== 'function' || !(L.MEMBER_IDLE_BYTES > 0)) return false;
+  const MB = 1024 * 1024;
+  return (L.idleMembersFor(512, 100) === Math.floor(412 * MB / L.MEMBER_IDLE_BYTES) && L.idleMembersFor(512, 100) > L.membersFor(512, 100)) || false;
+}, test.limit.quick);
+test.run('membersFor answers null with no RAM figure, and never a negative count when the relay at rest takes it all', 0.2, function () {
+  if (typeof L.membersFor !== 'function') return false;
+  return (L.membersFor(0, 10) === null && L.membersFor(undefined, 10) === null && L.membersFor(10, 20) === 0) || false;
+}, test.limit.quick);
