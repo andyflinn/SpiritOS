@@ -1110,8 +1110,10 @@ test.run('it arrives shut: its button is not shown', 0.2, function () {
 test.run('pressed, it opens and holds its button', 0.2, async function () {
   if (!S.chrome) return false;
   await S.chrome.evaluate('(function () { var s = ' + FOLDS + '.filter(function (h) { return h.textContent.indexOf("Give this relay full face capability") !== -1; })[0]; if (s) s.click(); }())');
-  await sleep(500);
-  const opened = await S.chrome.evaluate('(function () { var b = document.querySelector("#zzPanel .nd-faceable"); return !!b && b.closest(".stat-tile").textContent.indexOf("Give this relay full face capability") !== -1; }())');
+  const OPENED = '(function () { var b = document.querySelector("#zzPanel .nd-faceable"); return !!b && b.closest(".stat-tile").textContent.indexOf("Give this relay full face capability") !== -1; }())';
+  // Waited for, not a fixed half second (goal/G49.41).
+  await until(function () { return S.chrome.evaluate(OPENED); }, 900);
+  const opened = await S.chrome.evaluate(OPENED);
   return opened === true || false;
 }, test.limit.quick);
 
@@ -1230,10 +1232,11 @@ test.run('The face form has a function saying whether it has relays to offer', 0
   if (!S.chrome) return false;
   await S.chrome.send('Page.navigate', { url: S.N.base + '/' });
   await until(function () { return S.chrome.evaluate('!!(window.spirit && window.spirit.requireScript)'); }, 20000);
-  await sleep(3000);
+  // THE PAGE READY, NOT A FIXED 3 s (goal/G49.41): the spirit object answers its instance once it has started, as the mount above waits for it.
+  await S.chrome.evaluate('Promise.resolve(window.spirit.readyPromise).then(function () { return true; }, function () { return false; })');
   S.checkArgs = await S.chrome.evaluate('Promise.resolve(window.spirit.requireScript("spirit/element/faceForm/script.js")).then(function () { var F = window.spirit.element.faceForm; if (!F || typeof F.offers !== "function") return null; var u = "http://x"; return { member: F.offers([{ url: u, claimed: true, faceable: false }]), owner: F.offers([{ url: u, owned: true, faceable: false }]), starred: F.offers([{ url: u, claimed: true, faceable: true }]), stranger: F.offers([{ url: u, claimed: false, owned: false, faceable: false }]), none: F.offers([]), one: F.offers([{ url: u, claimed: true, faceable: true }, { url: "http://y", claimed: true, faceable: false }]) }; })');
   return !!S.checkArgs || false;
-}, test.limit.slow, { why: 'it reloads the page and waits 3 s for it' });
+}, test.limit.slow, { why: 'it reloads the page and waits for it to start' });
 test.run('The face form offers a faceable relay, alone or beside one without 😏', 0.2, function () {
   if (!S.checkArgs) return false;
   return (S.checkArgs.starred === true && S.checkArgs.one === true) || false;
@@ -1251,10 +1254,13 @@ const infoReads = function () { return S.chrome.heard.filter(function (m) { retu
 test.run('With neither relay faceable, Info shows no face form and leaves no empty tile', 0.2, async function () {
   if (!S.chrome) return false;
   if (!S.Other) return false;
-  await S.chrome.evaluate('(function () { var e = Array.prototype.slice.call(document.querySelectorAll("*")).filter(function (x) { return x.offsetParent !== null && !x.children.length && x.textContent.trim() === "Info"; })[0]; if (e) e.click(); }())');
+  // INFO PRESSED ONCE IT IS DRAWN, and red when it never is (goal/G49.41): pressed once at a fixed time, an Info not yet drawn was
+  // never opened, and this check judged no form on a pane that was not there.
+  const pressed = await until(function () { return S.chrome.evaluate('(function () { var e = Array.prototype.slice.call(document.querySelectorAll("*")).filter(function (x) { return x.offsetParent !== null && !x.children.length && x.textContent.trim() === "Info"; })[0]; if (e) e.click(); return !!e; }())'); }, 8000);
+  if (!pressed) return false;
   await sleep(3000);
   return (!(await tileShown()) && !(await emptyTile())) || false;
-}, test.limit.long, { why: 'it opens Info and waits 3 s' });
+}, test.limit.long, { why: 'it opens Info once drawn and waits 3 s for no form' });
 test.run('With one relay faceable, the face form comes with no reload and offers that relay alone', 0.2, async function () {
   if (!S.chrome) return false;
   if (!S.Other) return false;
@@ -1402,8 +1408,9 @@ test.run('a relay\'s label is bold and italic, under 📡 Relays', 0.2, async fu
   await home(S.N.base, 'spirit.contact.accept', { publicKey: S.person });
   await S.chrome.send('Page.navigate', { url: S.N.base + '/' });
   await until(function () { return S.chrome.evaluate('!!(window.spirit && window.spirit.requireScript)'); }, 20000);
-  await sleep(3000);
-  await S.chrome.evaluate('(function () { var e = Array.prototype.slice.call(document.querySelectorAll("*")).filter(function (x) { return x.offsetParent !== null && !x.children.length && x.textContent.trim() === "Contacts"; })[0]; if (e) e.click(); }())');
+  // THE PAGE READY, NOT A FIXED 3 s (goal/G49.41): the spirit object answers its instance once it has started, as the mount above waits for it.
+  await S.chrome.evaluate('Promise.resolve(window.spirit.readyPromise).then(function () { return true; }, function () { return false; })');
+  await until(function () { return S.chrome.evaluate('(function () { var e = Array.prototype.slice.call(document.querySelectorAll("*")).filter(function (x) { return x.offsetParent !== null && !x.children.length && x.textContent.trim() === "Contacts"; })[0]; if (e) e.click(); return !!e; }())'); }, 8000);
   // The app opens on People, which shows no relay (goal/G47.4, box v29): the relay is under 📡 Relays.
   await until(function () { return S.chrome.evaluate(CLICK.replace('WORDS', JSON.stringify('📡 Relays'))); }, 8000);
   await until(function () { return styleOf('scratch'); }, 8000);
