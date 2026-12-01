@@ -55,7 +55,11 @@ const rowsFrom = function (from) { return ev('window.zz.rows.slice(' + from + ')
 const lastIcon = function () { return ev('window.zz.icons[window.zz.icons.length - 1]').then(function (g) { return String(g || ''); }); };
 // "<n>: <file>"; a zero may be drawn as no digits at all (goal/G47.4, Andy: "invisible when zero").
 const NUM_NAME = /^(\d*):? ?(\S+)$/;
-const names = function (row, file) { const m = NUM_NAME.exec(row); return !!m && m[2] === String(WORDS.name(file)); };
+// THE STATUS BOX SHOWS FULL NAMES (goal/G49.41; Andy: "the status box show the fucking full names, the columns have limited horizontal
+// space, THAT was decided a LONG time ago."): a file's whole path, a script.js by its folder's whole path; only testicle's columns
+// shorten to the last name. Judged against the path itself, never against the shortening function, so a change to that function shows.
+const fullName = function (file) { const s = String(file || ''); return /(^|\/)script\.js$/.test(s) ? s.slice(0, Math.max(0, s.length - '/script.js'.length)) : s; };
+const names = function (row, file) { const m = NUM_NAME.exec(row); return !!m && m[2] === fullName(file); };
 const running = function (o) { return JSON.stringify(o); };
 const NO_LEADERS = { test: null, script: null };
 
@@ -159,7 +163,7 @@ test.run('while the stream says testicle classifies, the box shows its walking i
 }, test.limit.slow, { why: 'it publishes five steps and waits for each' });
 // The box: "during classification: row 1 is suites owed, as it stands, then the classifier's file name; row 2 counts up with
 // every file classified, then "of <total being classified>" and the script file name."
-test.run("while classifying, row 1 read the suites owed and the classifier as testicleWords names it", 0.4, async function () {
+test.run("while classifying, row 1 read the suites owed and the classifier by its full name", 0.4, async function () {
   if (!W.ok || W.fromClassify == null) return false;
   return (await rowsFrom(W.fromClassify)).some(function (p) { return names(p[0], CLASSIFIER); }) || false;
 }, test.limit.quick);
@@ -188,12 +192,12 @@ const runRows = async function (script, suite, title, verified) {
   if (!r.every(Boolean)) return null;
   return rowsFrom(from).then(function (all) { return all.filter(function (p) { return p[0] !== '' || p[1] !== ''; }); });
 };
-test.run("while zzOk's own suite runs, row 1 reads a number and its suite as testicleWords names it", 0.4, async function () {
+test.run("while zzOk's own suite runs, row 1 reads a number and its suite by its full name", 0.4, async function () {
   if (!W.ok) return false;
   W.okRows = await runRows(OK, OKS, 'zzOk holds', true);
   return (W.okRows || []).some(function (p) { return names(p[0], OKS); }) || false;
 }, test.limit.slow, { why: 'it publishes a run and waits for the box' });
-test.run("while zzOk's own suite runs, row 2 reads the tests reported, 1, and the script as testicleWords names it", 0.4, function () {
+test.run("while zzOk's own suite runs, row 2 reads the tests reported, 1, and the script by its full name", 0.4, function () {
   return (W.okRows || []).some(function (p) { const m = NUM_NAME.exec(p[1]); return !!m && m[1] === '1' && names(p[1], OK); }) || false;
 }, test.limit.quick);
 const noTitleNoResult = function (rows, title) { return rows.length > 0 && !rows.some(function (p) { return p.join(' ').indexOf(title) !== -1 || /✅|❌|reported/.test(p.join(' ')); }); };
