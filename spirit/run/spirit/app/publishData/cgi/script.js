@@ -319,8 +319,13 @@ async function main() {
   // folders: repo://platform/windows/, repo://platform/wsl/, repo://platform/ubuntu/, depending on where publishData
   // runs....").
   const platform = platformName();
-  const out = outArg ? path.resolve(outArg) : path.join(clone, 'platform', platform);
+  // NOTHING HALF-MADE IN THE CHECKOUT (goal/G49.40, option A; Andy: "you NEVER FUCKING WRITE INVALID SHIT", then "IF YOU KNOW IT'S RED
+  // FIX IT"): the files are built in a temp folder of its own and published from there; the checkout changes only when a finished
+  // publish comes along (below), so a run that stops leaves it exactly as it was. --out names a folder of the caller's instead.
+  const tempOut = outArg ? '' : spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.publishData/out-' + process.pid);
+  const out = outArg ? path.resolve(outArg) : tempOut;
   fs.mkdirSync(out, { recursive: true });
+  process.on('exit', function () { if (tempOut) { try { fs.rmSync(tempOut, { recursive: true, force: true }); } catch (e) { /* the OS clears tmp */ } } });
   // The commit of the code being measured: the tree this script runs from (in real use the clone itself).
   const commit = (git(['rev-parse', '--short', 'HEAD'], __dirname).stdout || '').trim() || 'unknown';
   say('platform ' + platform + ', commit ' + commit + ', into ' + out);
@@ -413,7 +418,8 @@ async function main() {
   // what happened."). The figures say what the run met.
   if (!packets.posts) say('the testicle asks counted 0 posts; published as measured (is the node\'s testicle answering?)');
   await step(4, 'committing and pushing platform/' + platform + '/');
-  const rel = path.relative(clone, out).split(path.sep).join('/');
+  // Where its files go in the tree, whatever folder they were built in.
+  const rel = 'platform/' + platform;
   // ITS OWN FILES AND NOTHING ELSE (goal/G19.6, the box: "publishData commits its one file and nothing else staged."): what
   // the clone has staged or changed never rides along. ONLY THE FILES IT WROTE (goal/G47.1, box v105): platform/<platform>/ also
   // holds Andy's own tools for that machine, and an edit of his there is never published as "publish:".
@@ -483,12 +489,9 @@ async function main() {
   // pullOrigin committed it back (wsl's nodeStore test, then the publishData test, undone so). A clone on another branch, or with
   // commits of its own on master, is left exactly as it was (wsl's red: "the clone stays on 'side'").
   const onMaster = (git(['rev-parse', '--abbrev-ref', 'HEAD'], clone).stdout || '').trim() === 'master';
+  // Its files were built aside (option A), so nothing of the run stands in the checkout to put back first; an edit of the owner's to
+  // one of them makes the fast-forward refuse, and the clone is left as it was, his edit with it.
   if (onMaster && landed && git(['merge-base', '--is-ancestor', 'HEAD', landed], clone).status === 0) {
-    if (limitsText !== null) paths.push(LIMITS_REL);
-    paths.forEach(function (p) {
-      if (git(['cat-file', '-e', 'HEAD:' + p], clone).status === 0) git(['checkout', '-q', 'HEAD', '--', p], clone);
-      else { try { fs.rmSync(path.join(clone, p), { force: true }); } catch (e) { /* none */ } }
-    });
     git(['merge', '--ff-only', '--quiet', landed], clone);
   }
   // NO SUMMARY TO THE DESK (goal/G43.22; Andy: "publishData summary is no longer needed, i only check on github.").
