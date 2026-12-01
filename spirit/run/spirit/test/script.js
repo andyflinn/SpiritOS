@@ -1427,14 +1427,17 @@ test.run('on a real page, the Desk element opens on the page that loaded before 
   const mark = L.page.heard.length;
   const drawn = await L.page.evaluate("(function () { var d = document.createElement('div'); document.body.appendChild(d);" +
     " return Promise.resolve(window.spirit.requireScript('spirit/app/desk/element/script.js')).then(function (el) { el.create(d, {});" +
-    " return new Promise(function (r) { setTimeout(function () { r(JSON.stringify({ text: d.innerText, nodes: d.querySelectorAll('*').length })); }, 8000); }); }," +
+    " return new Promise(function (r) { var t0 = Date.now(); (function look() { var n = d.querySelectorAll('*').length; if ((n > 0 && d.innerText.trim()) || Date.now() - t0 > 8000) r(JSON.stringify({ text: d.innerText, nodes: n })); else setTimeout(look, 200); })(); }); }," +
     " function () { return JSON.stringify({ refused: true }); }); })()");
   let got = {};
   try { got = JSON.parse(drawn); } catch (e) { got = { refused: String(drawn) !== '' }; }
   L.got = got;
+  // Its ask may follow its first draw: heard for up to 8 s more (goal/G49.41), no longer.
+  const deskAsk = function (m) { return m.method === 'Network.requestWillBeSent' && /\/spirit$/.test(m.params.request.url) && /"call":"spirit\.app\.desk\.items\.search"/.test(m.params.request.postData || ''); };
+  await H.until(function () { return Promise.resolve(L.page.heard.slice(mark).some(deskAsk)); }, 8000);
   L.deskAsked = L.page.heard.slice(mark).filter(function (m) { return m.method === 'Network.requestWillBeSent' && /\/spirit$/.test(m.params.request.url) && /"call":"spirit\.app\.desk\.items\.search"/.test(m.params.request.postData || ''); });
   return (!got.refused && got.nodes > 0) || false;
-}, test.limit.long, { why: 'it draws the Desk element and waits 8 s' });
+}, test.limit.long, { why: 'it draws the Desk element and waits up to 8 s for it to draw' });
 test.run('on a real page, the Desk element asks desk itself with spirit.app.desk.items.search, and no reload', 0.2, function () {
   if (!L.got) return false;
   return L.deskAsked.length > 0 || false;
@@ -1599,10 +1602,11 @@ test.run('spirit.faceLogin holds state, login and logout', 0.2, async function (
   if (chrome.error) { FL.chrome = null; return false; }
   await chrome.send('Page.navigate', { url: faceUrl() });
   await until(function () { return chrome.evaluate('!!window.spirit && document.readyState === "complete"'); }, 20000);
-  await sleep(3000);
+  // THE LOGIN DRAWN, NOT A FIXED 3 s (goal/G49.41): asked until the page shows its login, up to 8 s.
+  await until(function () { return chrome.evaluate(SEEN).then(function (t) { return (parsed(t) || {}).login === true; }); }, 8000);
   FL.out = parsed(await chrome.evaluate(SEEN)) || {};
   return FL.out.login === true || false;
-}, test.limit.slow, { why: 'it opens the face page in Chrome and waits 3 s' });
+}, test.limit.slow, { why: 'it opens the face page in Chrome and waits for its login' });
 test.run('logged out, the page shows one field', 0.2, async function () {
   if (!FL.out) return false;
   return FL.out.fields === 1 || false;
@@ -1644,7 +1648,8 @@ test.run('logged out by spirit.faceLogin.logout, the page shows the one field ag
   await chrome.evaluate('Promise.resolve(window.spirit.faceLogin.logout()).then(function () { return true; }, function () { return false; })');
   await chrome.send('Page.navigate', { url: faceUrl() });
   await until(function () { return chrome.evaluate('!!window.spirit && document.readyState === "complete"'); }, 20000);
-  await sleep(3000);
+  // The one field drawn again, asked up to 8 s (goal/G49.41), not a fixed 3 s.
+  await until(function () { return chrome.evaluate(SEEN).then(function (t) { const v = parsed(t) || {}; return v.fields === 1 && v.shell === false; }); }, 8000);
   const after = parsed(await chrome.evaluate(SEEN)) || {};
   FL.loggedOut = true;
   return (after.fields === 1 && after.shell === false) || false;
