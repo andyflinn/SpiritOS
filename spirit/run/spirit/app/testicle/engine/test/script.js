@@ -2561,31 +2561,30 @@ function MICRO_GENERAL(body) {
     "GIVEN.forEach(function (rel) { test.forScript(rel, function () { " + body + " }); });\n";
 }
 
-// ── A RUN KILLED AT ITS TIME LIMIT (goal/G47.1, box v154, "testicle: a run killed at its time limit") ──
-// Andy: "make sure that a run aborted due to time-limit does not mark ALL assiciated suites as failed, andmust recompute the
-// run.", "I was talking about the 120 minute RUN limit. that is NOT the same as a hang in a test", "I'd agree to failing the
-// suite currently running", and "A suite that succeeds against a script and it's hash, MUST remain as success in the suite
-// table. otherwise the run exceeding 120 minutes will NEVER pass" (said of the limit then; it is 10 minutes since goal/G49.40). A
-// world of its own: a scratch copy whose engine/script.js has a run limit of 60 s in place of 10 minutes (the one line,
-// JOB_LIMIT_MS, changed in the copy alone), three planted scripts
-// that one general run is handed in their order, and a copy of testicle's own -general test in which the second, bHang.js,
-// has a test that works on, inside its own test limit (test.limit.long, 5 minutes), past the run's 60 s: the run limit fires
-// first, so it is no hang in a test (cw). aOk.js reports before it; cLater.js is never reached.
+// ── A GENERAL TEST'S RUN KILLED AT ITS ONE MINUTE (goal/G49.40; goal/G47.1, box v154, "testicle: a run killed at its time limit") ──
+// Andy: "the limit for any general test on any script should be 1 minute"; any other run, an own suite or classifying, keeps "10
+// minutes for any one run". A general test's run is handed many scripts, and the minute is each script's: it starts at the run's
+// launch and again at each script's verdict. Andy, of the kill: "make sure that a run aborted due to time-limit does not mark ALL
+// assiciated suites as failed, andmust recompute the run.", "I'd agree to failing the suite currently running", "A suite that
+// succeeds against a script and it's hash, MUST remain as success in the suite table". Judged by behaviour on the real engine of a
+// scratch copy, its limits as they are: three planted scripts one general run is handed in their order, and a micro-suite in place
+// of testicle's own -general test in which the second, bHang.js, has a test that works on for 240 s inside its own test limit
+// (test.limit.long, 5 minutes): aOk.js's verdict comes first, so bHang.js gets its minute and is killed, hung; cLater.js is never
+// reached, and runs in a run of its own after. Then three scripts whose tests take 25 s each, 75 s in one run, each verdict starting
+// the minute again, are not killed; and an own suite working 75 s, past a minute, is not killed either.
 {
-  // ONE LIMIT OF 10 MINUTES FOR ANY ONE RUN (goal/G49.40; Andy: "i agree that 10 minutes for any one run is plenty. that needs to
-  // change"; the longest run that passed on his Windows table took 6 min 21 s).
-  const LIMIT_LINE = 'const JOB_LIMIT_MS = 10 * 60 * 1000;';
-  // 60 S AGAIN, NOT 15 (goal/G49.23): the limit holds every run of the copy, its first classifying too, and a classifying run
-  // killed at it fails every script it had not classified yet (server.js killJob), aOk.js among them, which then never runs.
-  // Classifying the copy's ~50 scripts in debug mode takes some 35 s; bHang.js's test still works on for 240 s, past it.
-  const SHORT_LIMIT_MS = 60000;
   const AOK = 'spirit/app/testicle/temp/zzLimit/aOk.js';
   const BHANG = 'spirit/app/testicle/temp/zzLimit/bHang.js';
   const CLATER = 'spirit/app/testicle/temp/zzLimit/cLater.js';
-  const L = { s: null, N: null, DB: '', planted: '', aOkBefore: null, killed: false };
+  const QUICKS = ['spirit/app/testicle/temp/zzLimit/dQuick1.js', 'spirit/app/testicle/temp/zzLimit/dQuick2.js', 'spirit/app/testicle/temp/zzLimit/dQuick3.js'];
+  const OWN = 'spirit/app/testicle/temp/zzLimit/eOwn.js', OWNS = 'spirit/app/testicle/temp/zzLimit/test/eOwn.js';
+  // The minute, and a margin for a loaded machine: a kill later than this is no kill at a minute.
+  const KILLED_BY_MS = 90000;
+  const L = { s: null, N: null, DB: '', aOkBefore: null, aOkAt: 0, killed: false, quickAt: 0, ownAt: 0 };
   const limitUp = function () { return !!L.N && L.N.up; };
   const generalRow = function (t, script) { return suiteRow(t, script, GENERAL); };
   const testRows = function (t, script) { return (t.test || []).filter(function (r) { return r.script === script && r.suite === GENERAL && yes(r.current); }); };
+  const plantL = function (rel, text) { fs.mkdirSync(path.dirname(path.join(L.s.run, rel)), { recursive: true }); fs.writeFileSync(path.join(L.s.run, rel), text); };
   // Let go in its own last test (goal/G47.6: held to the suite's end, the worlds after it found the lab's six nodes taken).
   const letGoL = async function () {
     if (L.N) await stop(L.N.child);
@@ -2593,25 +2592,17 @@ function MICRO_GENERAL(body) {
     L.N = null; L.s = null;
   };
   test.after(letGoL);
-  test.run('testicle holds one job limit of 10 minutes for any one run', 0.2, function () {
-    let src = '';
-    try { src = fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'engine', 'script.js'), 'utf8'); } catch (e) { src = ''; }
-    return (src.split('\n').filter(function (l) { return /^const JOB_LIMIT_MS = /.test(l); }).join('\n') === LIMIT_LINE) || false;
-  }, test.limit.quick);
-  test.run('a scratch copy is set up with a 60-second run limit and a general test running past it on the second of three scripts', 0.2, async function () {
+  test.run('a scratch copy is set up, its engine as it is, with a general test working 240 s on the second of three scripts', 0.2, async function () {
     const root = LABH.scratchTree().root;
     const run = path.join(root, 'spirit', 'run');
     L.s = { root: root, run: run };
-    const server = path.join(run, 'spirit', 'app', 'testicle', 'engine', 'script.js');
-    const serverSrc = fs.readFileSync(server, 'utf8');
-    if (serverSrc.indexOf(LIMIT_LINE) === -1) return false;
-    fs.writeFileSync(server, serverSrc.replace(LIMIT_LINE, 'const JOB_LIMIT_MS = ' + SHORT_LIMIT_MS + ';'));
     // A MICRO-SUITE IN PLACE OF testicle's OWN -general TEST (goal/G49.8; Andy: "we only are testing \"suite\" and the (x suite)
-    // results are irrelevant ... so use microbic"): the run limit is judged, not the general rules, so each planted script
-    // gets one test that answers at once, and bHang.js one that works on past the run limit.
-    fs.writeFileSync(path.join(run, GENERAL), MICRO_GENERAL("if (/zzLimit\\/bHang\\.js$/.test(rel)) test.run('it works on past the run limit', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 240000); }); }, test.limit.long, { why: 'it waits on purpose' });" +
+    // results are irrelevant ... so use microbic"): bHang.js's test works on for 240 s, each dQuick's 25 s, every other answers at once.
+    fs.writeFileSync(path.join(run, GENERAL), MICRO_GENERAL(
+      "if (/zzLimit\\/bHang\\.js$/.test(rel)) test.run('it works on past a minute', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 240000); }); }, test.limit.long, { why: 'it waits on purpose' });" +
+      " else if (/zzLimit\\/dQuick\\d\\.js$/.test(rel)) test.run('it works 25 s', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 25000); }); }, test.limit.slow, { why: 'it waits on purpose' });" +
       " else test.run('it holds', 0.2, function () { return true; }, test.limit.quick);"));
-    [AOK, BHANG, CLATER].forEach(function (f) { fs.mkdirSync(path.dirname(path.join(run, f)), { recursive: true }); fs.writeFileSync(path.join(run, f), '\'use strict\';\n// ' + path.basename(f) + ', planted for the run limit\n'); });
+    [AOK, BHANG, CLATER].forEach(function (f) { plantL(f, '\'use strict\';\n// ' + path.basename(f) + ', planted for the one minute\n'); });
     const on = path.join(run, 'spirit', 'state', 'app', 'testicle');
     fs.mkdirSync(path.join(on, 'data'), { recursive: true });
     fs.writeFileSync(path.join(on, 'node.json'), JSON.stringify({ active: true }));
@@ -2622,23 +2613,23 @@ function MICRO_GENERAL(body) {
     const auto = await call(L.N.base, 'spirit.app.testicle.preferences', { interactive: false });
     return auto.status === 200 || false;
   }, test.limit.long, { why: 'it copies the tree and starts a scratch node' });
-  test.run('aOk.js reports its success in the run before the limit', 0.2, async function () {
+  // Classifying the copy (some 35 s in debug mode) is no general test's run: it is held to the 10 minutes, so aOk.js is classified
+  // and then run.
+  test.run('aOk.js reports its success, the first verdict of the general run', 0.2, async function () {
     if (!limitUp()) return false;
     const done = await until(function () { const r = generalRow(tables(L.DB), AOK); return Promise.resolve(!!r && r.outcome === 'green' && no(r.test)); }, 240000);
+    L.aOkAt = Date.now();
     const t = tables(L.DB);
     L.aOkBefore = { row: generalRow(t, AOK), tests: testRows(t, AOK) };
     return (!!done && L.aOkBefore.tests.length > 0 && L.aOkBefore.tests.every(function (r) { return yes(r.verified); })) || false;
   }, test.limit.long, { why: 'it waits for aOk.js\'s run to report' });
-  test.run('the run is killed at its limit while bHang.js works on', 0.2, async function () {
-    if (!L.aOkBefore || !L.aOkBefore.row) return false;
-    // Past the 60 s limit from the run's start, with a margin: bHang.js's test answers only after 240 s, so the run is
-    // still on it when the limit fires. bHang.js reported no success before that.
-    // Watched, not slept: the kill shows as bHang.js's suite row turning red, at most the limit and a margin away.
-    await until(function () { const x = generalRow(tables(L.DB), BHANG); return Promise.resolve(!!x && x.outcome === 'red'); }, SHORT_LIMIT_MS + 15000);
-    const r = generalRow(tables(L.DB), BHANG);
-    L.killed = !(r && r.outcome === 'green');
+  test.run('the general run is killed within a minute and a half of aOk.js\'s verdict while bHang.js works on: bHang.js red, its reason hung', 0.2, async function () {
+    if (!L.aOkAt) return false;
+    // Watched, not slept: the kill shows as bHang.js's suite row turning red, hung; bHang.js's own test would answer only at 240 s.
+    const hung = await until(function () { const x = generalRow(tables(L.DB), BHANG); return Promise.resolve(!!x && x.outcome === 'red' && x.reason === 'hung'); }, Math.max(1000, L.aOkAt + KILLED_BY_MS - Date.now()));
+    L.killed = !!hung;
     return L.killed || false;
-  }, test.limit.long, { why: 'it waits past a 60 s run limit for the kill' });
+  }, test.limit.long, { why: 'it waits a minute and a half for the kill' });
   test.run('a suite that succeeded against a script and its hash stays a success in the suite table: aOk.js still green', 0.8, function () {
     if (!L.killed) return false;
     const r = generalRow(tables(L.DB), AOK);
@@ -2649,11 +2640,6 @@ function MICRO_GENERAL(body) {
     const rows = testRows(tables(L.DB), AOK);
     return (rows.length > 0 && rows.every(function (r) { return yes(r.verified); })) || false;
   }, test.limit.quick);
-  test.run('the suite running at the kill fails: bHang.js red', 0.4, function () {
-    if (!L.killed) return false;
-    const r = generalRow(tables(L.DB), BHANG);
-    return (!!r && r.outcome === 'red') || false;
-  }, test.limit.quick);
   test.run('a suite the run never reached is not failed by the kill: cLater.js\'s suite row is not red, and none of its test rows', 0.8, function () {
     if (!L.killed) return false;
     const t = tables(L.DB);
@@ -2663,12 +2649,28 @@ function MICRO_GENERAL(body) {
     return (!!r && r.outcome !== 'red' && !reds.length) || false;
   }, test.limit.quick);
   test.run('the run is computed again: cLater.js runs in a new run and its suite row turns green', 0.8, async function () {
+    if (!L.killed) return false;
+    const ran = await until(function () { const r = generalRow(tables(L.DB), CLATER); return Promise.resolve(!!r && r.outcome === 'green' && no(r.test)); }, 180000);
+    return !!ran || false;
+  }, test.limit.long, { why: 'it waits for a new run' });
+  test.run('three scripts whose general tests take 25 s each, 75 s in one run, are not killed: each verdict starts the minute again, all three green', 0.6, async function () {
+    if (!limitUp()) return false;
+    await until(function () { return call(L.N.base, 'spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200 && (r.body === false || (r.body && r.body.busy === false)); }); }, 240000);
+    // Written in one quiet second, so one general run is handed all three.
+    QUICKS.forEach(function (f) { plantL(f, '\'use strict\';\n// ' + path.basename(f) + ', planted for the one minute\n'); });
+    L.quickAt = Date.now();
+    const ok = await until(function () { const t = tables(L.DB); return Promise.resolve(QUICKS.every(function (f) { const r = generalRow(t, f); return !!r && r.outcome === 'green' && no(r.test); })); }, 240000);
+    return !!ok || false;
+  }, test.limit.long, { why: 'it waits for a run of 75 s' });
+  test.run('an own suite working 75 s, past a minute, is not killed: eOwn.js\'s own suite ends green', 0.6, async function () {
     try {
-      if (!L.killed) return false;
-      const ran = await until(function () { const r = generalRow(tables(L.DB), CLATER); return Promise.resolve(!!r && r.outcome === 'green' && no(r.test)); }, 180000);
-      return !!ran || false;
+      if (!limitUp()) return false;
+      plantL(OWNS, SUITE_HEAD + "test.run('eOwn works 75 s', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 75000); }); }, test.limit.long, { why: 'it waits on purpose' });\n");
+      plantL(OWN, '\'use strict\';\n// eOwn.js, planted for the one minute\n');
+      const ok = await until(function () { const r = suiteRow(tables(L.DB), OWN, OWNS); return Promise.resolve(!!r && r.outcome === 'green' && no(r.test)); }, 240000);
+      return !!ok || false;
     } finally { await letGoL(); }
-  }, test.limit.long, { why: 'it waits for a new run, then stops its node' });
+  }, test.limit.long, { why: 'it waits for an own suite of 75 s, then stops its node' });
 }
 
 // A RED THAT REACHED NO VERDICT SAYS SO (goal/G47.6, box point 1: "A crash or a hang stays a red on the script. The suite
