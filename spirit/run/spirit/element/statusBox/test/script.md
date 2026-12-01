@@ -36,15 +36,25 @@ testicle's face is an element of its own"*, *"element/statusBox.js (the monitor 
 
 ## What its test judges
 
-On a real testicle, nothing fed by hand (box v142): a scratch lab node with testicle on, in debug mode (goal/G49.40: it sees
-`spirit/app/testicle/` alone, its three general tests micro-suites in the scratch tree, every script the test plants under
-`spirit/app/testicle/temp/zzBox/`; classifying the whole scratch tree took minutes, Andy: *"how the hell could that take more
-than one minute?"*), the box mounted alone on a page that loaded it by itself; one box with the mode and the busy icon; the icons in a block on the left and two rows stacked
-right of it; the mode the node answers (🖖, interactive); 🚶‍➡️ among the icons shown while testicle classified thirty planted scripts, row 1 naming the classifier
-and row 2 counting *"<n> of <total>"* up; 🛌 and both rows empty once idle; two planted scripts with their own tests pressed,
-one holding and one failing: row 1 their suite, row 2 the tests reported (1) and their script, never a title or a result,
-both rows empty after; no doing text from the stream; the whole block one shared bubble, the icons vertically centred in it; the icons at twice the container's font size; every row drawn
-beginning with its number in an element of its own, 4em wide, right aligned, a zero never seen and any other number seen; overflow hidden, each row one line, ellipsed; the node set to auto and
-back, 🤖 then 🖖 by itself (box v143); in auto mode row 1's number equal to the suites testicle's database holds marked, and
-following them down as suites report; a page loaded anew while nothing changes holding suites owed and classifications owed
-as the database says them; destroyed, an empty container.
+On a fake stream the test publishes itself (goal/G49.40; Andy: *"a status box test? why does not a fake component stream a fake
+event-stream to the browser via spirit.publish????"*, then *"a test-owner publisher streams every scenario to browser elements you
+want tested"*). A scratch lab node with testicle's server stood in (`spirit/testicle/headLessChrome/script.js`, `standIn`: it answers
+the mode interactive and does nothing else), and every event of testicle's stream published by the test, in testicle's own shape
+(`app.testicle`: busy, running, owed, reds, leaders, preferences, a table row), through `spirit.publish` (`publisher`, `play`:
+each step waited for until the box shows it). What testicle streams and when is judged in testicle's own tests.
+
+It judges: the box mounted alone on a page that loaded it by itself; one box with the mode and the busy icon; the icons in a block
+on the left and two rows stacked right of it; the whole block one shared bubble, the icons vertically centred in it, at twice the
+container's font size; the mode testicle answers (🖖); 🛌 and both rows empty when the stream says idle with no leaders; 🚶‍➡️ while
+the stream says the classifier runs, row 1 naming the classifier and row 2 counting *"<n> of <total>"* up; two suite runs streamed
+with their test rows, title and verdict included: row 1 the suite, row 2 the tests reported (1) and the script, never the title or
+a result; every row drawn beginning with its number in an element of its own, 4em wide, right aligned, a zero never seen and any
+other number seen; when idle, row 1 the test red for the most scripts and row 2 the script with the most reds, each with its count,
+as the stream's leaders name them; overflow hidden, each row one line, ellipsed; the mode streamed to auto and back, 🤖 then 🖖 by
+itself (box v143); row 1's number the suites owed the stream brings, following it down; the number of reds in a red box at the
+bar's right edge, its number 2em, the box 3em wide, raised and lowered as the stream's count moves, unseen at zero; destroyed, an
+empty container.
+
+Left to testicle's own tests (they judged testicle, not the box): that classifying planted scripts streams a running classifier;
+that the stream's leaders, reds and owed match testicle's database; that the stream never brings a doing text; that a page loaded
+anew is handed owed from the job's data (testicle's client).

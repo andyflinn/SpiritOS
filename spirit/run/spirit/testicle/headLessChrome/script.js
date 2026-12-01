@@ -691,7 +691,53 @@ function runAsPage(file, context, src) {
   return box.exports;
 }
 
-module.exports = { runAsPage: runAsPage, sharedChrome: sharedChrome, renewChrome: renewChrome, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, chromePage: chromePage, WAIT: WAIT };
+// A TEST-OWNED PUBLISHER STREAMS EVERY SCENARIO TO THE ELEMENTS UNDER TEST (goal/G49.40; Andy, of the status box's test: "why does
+// not a fake component stream a fake event-stream to the browser via spirit.publish????", then "that should be a general strategy,
+// a test-owner publisher streams every scenario to browser elements you want tested"). An element is judged on what its stream
+// brings, never on a real server made to do real work so that it streams something: the test stands the app's server in, and
+// publishes each scenario event itself, through the node's one publish (spirit.publish, spirit/eventEngine/script.js).
+//
+//   standIn(run, appId, answers)   in a scratch tree, before its node starts (scratchNode's o.before): the app's server/script.js
+//                                  becomes a stand-in that serves each verb named in answers with that fixed answer and does
+//                                  nothing else, so the app's job, spirit.app.<name>, stands with the module the app's client
+//                                  listens for, and nothing but the test publishes on it. Answers the file written.
+//   publisher(node, appId)         -> { send(app, data), play(steps) }
+//     send(app, data)              one event on the app's job: app as the job's object (what the real server publishes), data
+//                                  as its kept data (what a page that connects later is handed); answers true once the node took it
+//     play(steps)                  steps [{ app, data?, landed?, ms? }] sent one by one, each waited for until its landed()
+//                                  answers true (or ms, by default WAIT, passes) before the next; answers each step's landed, in order
+function standIn(run, appId, answers) {
+  const dir = path.join(run, ...SPIRIT.slashedPath(String(appId)).split('/'), 'server');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'script.js');
+  const verbs = answers && typeof answers === 'object' ? answers : {};
+  fs.writeFileSync(file, "'use strict';\n// A STAND-IN, written by spirit/testicle/headLessChrome/script.js standIn for a test: it serves fixed answers and publishes nothing.\n" +
+    "require('../../../script.js');\nconst ANSWERS = " + JSON.stringify(verbs) + ";\nconst served = {};\n" +
+    "Object.keys(ANSWERS).forEach(function (v) { served[v] = { request: {}, reply: ANSWERS[v], accepts: function (a) { return a !== null && typeof a === 'object'; }, handler: function () { return ANSWERS[v]; } }; });\n" +
+    "spirit.requireScript('spirit/server/app/script.js').serve(served);\n");
+  return file;
+}
+function publisher(node, appId) {
+  const id = String(appId);
+  const send = function (app, data) {
+    const args = { id: id };
+    if (app !== undefined) args.app = app;
+    if (data !== undefined) args.data = data;
+    return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.publish', args: args }) })
+      .then(function (r) { return r.status === 200; }, function () { return false; });
+  };
+  const play = async function (steps) {
+    const out = [];
+    for (const s of (steps || [])) {
+      if (!(await send(s.app, s.data))) { out.push(false); continue; }
+      out.push(typeof s.landed === 'function' ? await until(s.landed, s.ms || WAIT) : true);
+    }
+    return out;
+  };
+  return { send: send, play: play };
+}
+
+module.exports = { standIn: standIn, publisher: publisher, runAsPage: runAsPage, sharedChrome: sharedChrome, renewChrome: renewChrome, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, chromePage: chromePage, WAIT: WAIT };
 
 // A WORLD TO HAND OUT, AS A PROCESS OF ITS OWN (goal/G47.1, Q10 1; the box: "no production module loads or requires any test
 // file"): `node spirit/testicle/headLessChrome/script.js --world` boots one lab node and one Chrome side by side, prints where they are on

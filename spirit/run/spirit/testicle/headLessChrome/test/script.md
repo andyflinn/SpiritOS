@@ -47,3 +47,28 @@ the nodes `repo://lab/node/<name>/`, their locks `<name>.lock` (the holder's pid
 
 The layout of `repo://lab/` itself (labMaster moved there, the old test folder's leftovers gone, `.gitignore`, no test starting
 `spirit/server/script.js` itself) is judged by `spirit/testicle/test/any/generalRules/script.js` over the whole repository.
+
+## A test-owned publisher: fake event streams (goal/G49.40)
+
+Andy: *"a test-owner publisher streams every scenario to browser elements you want tested"*, then *"any browser or node module
+should be able to produce fake event streams to test how other modules, browser or node, deal with them."* A module that listens
+to the node's stream is judged on what the stream brings, never on a real server made to do real work so that it streams
+something. Any node-side test reaches these two through `spirit.requireScript('spirit/testicle/headLessChrome/script.js')`; no node
+verb and no product code is added, the events go through the node's one publish, `spirit.publish`.
+
+- **`standIn(run, appId, answers)`**: in a scratch tree, before its node starts (`scratchNode`'s `o.before`), the app's
+  `server/script.js` becomes a stand-in that serves each verb named in `answers` with that fixed answer and publishes nothing. The
+  app's job (`spirit.app.<name>`, switched on by `scratchNode`'s `o.servers`) then stands with the module its client listens for,
+  and nothing but the test publishes on it. Answers the file written.
+- **`publisher(node, appId)`** → `{ send(app, data), play(steps) }`: `send` publishes one event on the app's job, `app` as the
+  job's object (what the real server publishes), `data` as its kept data (what a page that connects later is handed), and answers
+  true once the node took it; `play(steps)` sends `[{ app, data?, landed?, ms? }]` one by one, each waited for until its
+  `landed()` answers true (or `ms`, by default `WAIT`, passes) before the next, and answers each step's landed, in order.
+
+**In a browser test:** the element on a page of the scratch node hears every event through the page's one stream; the test's
+`landed` reads the page (`spirit/element/statusBox/test/script.js` is the first: testicle's server stood in, each status scenario
+played, the box judged after each). **In a node test:** a node module under test subscribes to the node's stream
+(`spirit.subscribe`, as a process of the node) and hears the same events; the test's `landed` asks the module.
+
+Judged here: a stood-in server answers its fixed answer; `play` lands each step on the app's job, in order, before the next is
+sent; a node reader on `spirit.subscribe` hears what `send` published, on the app's job.

@@ -313,3 +313,59 @@ test.run('scratchRelay hands out one of lab\'s two relays, under repo://lab/node
   if ([ra, rb].some(function (r) { return !r || r === 'waiting' || r.error; })) return false;
   return (under(ra.root, LAB_NODES) && under(rb.root, LAB_NODES) && ra.root !== rb.root) || false;
 }, test.limit.long, { why: 'it asks lab for two relays at once' });
+
+// A TEST-OWNED PUBLISHER (goal/G49.40; Andy: "a test-owner publisher streams every scenario to browser elements you want tested"):
+// an app's server stood in on a scratch node answers its fixed answers, and what the test publishes through spirit.publish lands
+// on the app's job, as its own server's would. Asked of this process, on its own lab node, released at its end.
+const PUB = { H: null, node: null };
+const jobOf = function (id) {
+  return fetch(PUB.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.job.get', args: { key: id } }) })
+    .then(function (r) { return r.json(); }, function () { return null; }).then(function (b) { return (b && (b.job || (b.body && b.body.job))) || null; });
+};
+const callApp = function (verb, args) {
+  return fetch(PUB.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) })
+    .then(function (r) { return r.json(); }, function () { return null; });
+};
+test.after(function () { try { if (PUB.node) return PUB.node.release(); } catch (e) { /* lab frees it */ } });
+test.run('standIn stands an app\'s server in on a scratch node: its verb answers the fixed answer given', 0.4, async function () {
+  PUB.H = require(HELPER);
+  PUB.node = await PUB.H.scratchNode({ servers: ['spirit.app.testicle'], before: function (run) { PUB.H.standIn(run, 'spirit.app.testicle', { preferences: { interactive: false, zzStood: true } }); } });
+  if (!PUB.node || !PUB.node.up) return false;
+  const ok = await PUB.H.until(function () { return callApp('spirit.app.testicle.preferences', {}).then(function (p) { const v = p && (p.body || p); return !!v && v.zzStood === true; }); }, 30000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it starts a scratch node with a stood-in server' });
+test.run('publisher plays its steps through spirit.publish: each lands on the app\'s job, in order, before the next is sent', 0.4, async function () {
+  if (!PUB.node || !PUB.node.up) return false;
+  const pub = PUB.H.publisher(PUB.node, 'spirit.app.testicle');
+  const seen = [];
+  const got = await pub.play([1, 2].map(function (n) {
+    return { app: { zz: { step: n } }, landed: function () { return jobOf('spirit.app.testicle').then(function (j) { const s = j && j.app && j.app.zz && j.app.zz.step; if (s === n && seen[seen.length - 1] !== n) seen.push(n); return s === n; }); } };
+  }));
+  return (got.length === 2 && got.every(Boolean) && seen.join(',') === '1,2') || false;
+}, test.limit.slow, { why: 'it publishes twice and reads the job back' });
+// NODE SIDE TOO (Andy: "any browser or node module should be able to produce fake event streams to test how other modules, browser
+// or node, deal with them"): a node reader on the node's one stream, spirit.subscribe as a process of the node reads it, hears the
+// event the publisher sends, in the job's object, as it would hear the real server's.
+test.run('a node reader on spirit.subscribe hears what publisher sends, on the app\'s job', 0.4, async function () {
+  if (!PUB.node || !PUB.node.up) return false;
+  const ctrl = new AbortController();
+  let heard = false;
+  try {
+    const r = await fetch(PUB.node.base + '/spirit', { method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'application/json', 'x-spirit-reader': 'server' }, body: JSON.stringify({ call: 'spirit.subscribe', args: {} }) });
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    const reading = (async function () {
+      for (;;) {
+        const c = await reader.read();
+        if (c.done) return;
+        buf += dec.decode(c.value, { stream: true });
+        if (/event: job-updated\ndata: [^\n]*"id":"spirit\.app\.testicle"[^\n]*"zzNode":3/.test(buf)) { heard = true; return; }
+      }
+    }());
+    await PUB.H.sleep(500);
+    await PUB.H.publisher(PUB.node, 'spirit.app.testicle').send({ zz: { zzNode: 3 } });
+    await Promise.race([reading, PUB.H.sleep(10000)]);
+  } catch (e) { /* not heard */ } finally { ctrl.abort(); }
+  return heard || false;
+}, test.limit.slow, { why: 'it reads the node\'s stream while it publishes' });
