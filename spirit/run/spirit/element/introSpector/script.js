@@ -48,13 +48,15 @@
   function fieldsOf(request) {
     var r = request && typeof request === 'object' && !Array.isArray(request) ? request : {};
     return Object.keys(r).map(function (key) {
-      var v = r[key];
-      var type = typeof v === 'string' ? 'text' : typeof v === 'number' ? 'number' : typeof v === 'boolean' ? 'checkbox' : 'json';
-      return { key: key, type: type, value: v };
+      // EACH FIELD BY ITS TYPE'S PATH (goal/G49.21, box v25: a branch's script.js names a spirit.type for every argument; wsl's red): a
+      // boolean type a checkbox, a number type a number field, the json type a JSON field, any other a text field. No example value.
+      var p = String(r[key] || '');
+      var type = /^spirit\/type\/boolean\//.test(p) ? 'checkbox' : /^spirit\/type\/number\//.test(p) ? 'number' : /\/json\/script\.js\??$/.test(p) ? 'json' : 'text';
+      return { key: key, type: type, value: type === 'checkbox' ? false : '' };
     });
   }
   // The form back into the verb's arguments, each typed as declared: texts[key] is what the field holds (a checkbox's is true
-  // or false). Empty number and JSON fields take the prototype's value; JSON that does not parse throws, with the field's name.
+  // or false). An empty number or JSON field is left out; JSON that does not parse throws, with the field's name.
   function argsOf(fields, texts) {
     var t = texts || {};
     var out = {};
@@ -63,8 +65,8 @@
       if (f.type === 'checkbox') { out[f.key] = raw === true || raw === 'true'; return; }
       if (f.type === 'text') { out[f.key] = raw == null ? '' : String(raw); return; }
       var s = raw == null ? '' : String(raw).trim();
-      if (f.type === 'number') { out[f.key] = s === '' ? f.value : Number(s); return; }
-      if (s === '') { out[f.key] = f.value; return; }
+      if (s === '') return;
+      if (f.type === 'number') { out[f.key] = Number(s); return; }
       try { out[f.key] = JSON.parse(s); }
       catch (e) { throw new Error(f.key + ' is not JSON'); }
     });
@@ -135,7 +137,7 @@
         (entry.description ? '<div class="job-manifest-note">' + esc(entry.description) + '</div>' : '') +
         fields.map(function (f) {
           if (f.type === 'checkbox') return '<label style="display:block"><input type="checkbox" data-is-field="' + esc(f.key) + '"' + (f.value ? ' checked' : '') + '> ' + esc(f.key) + '</label>';
-          var shown = f.type === 'json' ? JSON.stringify(f.value) : '';
+          var shown = f.type === 'json' ? 'JSON' : '';
           var tag = f.type === 'json' ? 'textarea rows="2"' : 'input type="' + (f.type === 'number' ? 'number' : 'text') + '"';
           return '<label style="display:block">' + esc(f.key) + ' <' + tag + ' data-is-field="' + esc(f.key) + '" placeholder="' + esc(shown) + '" style="width:100%">' +
             (f.type === 'json' ? '</textarea>' : '') + '</label>';
