@@ -15,11 +15,13 @@
 // No raw numbers leave here: the medians and the worst only (the box: "no iteration of a measurement is published").
 // The lab is spirit/testicle/labNodes/script.js's (goal/G47.3; in the tree since goal/G49.27); no production module loads a test file.
 //
-// And members posting at once (goal/G49.40, box v6): four lab nodes; two pairs at once, then three members each posting to
+// What an idle member costs a relay, on a lab relay of its own (memberCost, goal/G49.40). And members posting at once (goal/G49.40, box v6): four lab nodes; two pairs at once, then three members each posting to
 // the other two, CALLS posts a sender in both; each run timed whole, its refused posts counted.
 //
 //   measure(say) -> { nodeAtRestMB, relayAtRestRss, loop: {median, max}, relayed: {median, max, crypto},
-//                     atOnce: { pairs: {ms, posts, refused}, three: {ms, posts, refused} } }
+//                     atOnce: { pairs: {ms, posts, refused}, three: {ms, posts, refused} },
+//                     member: { atRest, reads, perStream, n, steps } }
+//   memberCost(lab, ownerKey, say) -> that member part alone
 //   rssOf(pid)   -> that process's resident memory in bytes, 0 when there is no such process
 // Its contract and its test: ./test/measure.md and ./test/measure.js.
 
@@ -172,6 +174,106 @@ async function postingAtOnce(plan, packet) {
   return { ms: Number(process.hrtime.bigint() - t) / 1e6, posts: posts, refused: refused };
 }
 
+// WHAT A MEMBER COSTS A RELAY, IDLE (goal/G49.40, box v6, "the measurement"; Andy chose B: "the seats are written into the lab
+// relay's members table before it starts, each opens its node stream, and the measured cost of one stream counts for all
+// three"). Its own lab relay, so the throughput relay's history weighs nothing here, started with the inspector open: through
+// it a garbage collection is forced before every read, and the read is the relay's own process.memoryUsage(). N members
+// seated on disk before the start (generated keys, no invite, no claim, a lab relay only), then MEMBERS_STEP of them open
+// their node stream, then MEMBERS_STEP more, MEMBERS_STEPS times: the cost of one stream is the slope fitted through the reads, whatever the relay
+// held before. Every stream is read and its bytes dropped, as a node does, so no event waits in a buffer and the reads
+// weigh only what an idle member holds.
+const MEMBERS_STEP = 100;
+const MEMBERS_STEPS = 4;
+const SETTLE_MS = 3000;
+// The least-squares slope of ys over xs.
+function slope(xs, ys) {
+  const n = xs.length;
+  const mx = xs.reduce(function (a, b) { return a + b; }, 0) / n;
+  const my = ys.reduce(function (a, b) { return a + b; }, 0) / n;
+  let num = 0, den = 0;
+  for (let i = 0; i < n; i++) { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) * (xs[i] - mx); }
+  return den ? num / den : 0;
+}
+
+// One inspector session on a process: gc() forces a collection, memory() answers its process.memoryUsage().
+async function inspectorOf(port) {
+  let list = null;
+  await until(function () { return fetch('http://127.0.0.1:' + port + '/json/list').then(function (r) { return r.json(); }).then(function (j) { list = j; return Array.isArray(j) && j.length > 0; }); }, UP_MS);
+  if (!list || !list[0]) throw new Error('the lab relay\'s inspector did not answer');
+  const ws = new WebSocket(list[0].webSocketDebuggerUrl);
+  await new Promise(function (resolve, reject) { ws.onopen = resolve; ws.onerror = function () { reject(new Error('the lab relay\'s inspector refused')); }; });
+  let seq = 0;
+  const waiting = {};
+  ws.onmessage = function (m) { let d = null; try { d = JSON.parse(m.data); } catch (e) { d = null; } if (d && d.id && waiting[d.id]) { waiting[d.id](d); delete waiting[d.id]; } };
+  function send(method, params) { return new Promise(function (resolve) { const id = ++seq; waiting[id] = resolve; ws.send(JSON.stringify({ id: id, method: method, params: params || {} })); }); }
+  return {
+    memory: async function () {
+      await send('HeapProfiler.collectGarbage');
+      const r = await send('Runtime.evaluate', { expression: 'JSON.stringify(process.memoryUsage())', returnByValue: true });
+      const m = JSON.parse(r.result.result.value);
+      // The resident set, and what V8 and Node hold: the heap in use and the memory outside it (buffers, sockets' data).
+      return { rss: m.rss, held: m.heapUsed + m.external };
+    },
+    close: function () { try { ws.close(); } catch (e) { /* gone */ } },
+  };
+}
+
+// A member's node stream, opened as nodePresence opens it (spirit.relay.stream, its key and a signature over this relay's key and
+// the minute), read and dropped until it is closed.
+async function memberStream(base, relayKey, id, auth) {
+  const ctrl = new AbortController();
+  const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctrl.signal,
+    body: JSON.stringify({ call: 'spirit.relay.stream', args: { key: id.publicKey, sig: auth.sign(id.privateKey, auth.streamMessage(id.publicKey, relayKey)) } }) });
+  if (r.status !== 200) { ctrl.abort(); throw new Error('a member stream was refused: ' + r.status); }
+  const reader = r.body.getReader();
+  (async function () { try { for (;;) { const c = await reader.read(); if (c.done) return; } } catch (e) { /* closed */ } }());
+  return { close: function () { ctrl.abort(); } };
+}
+
+async function memberCost(lab, ownerKey, tell) {
+  const auth = spirit.requireScript('spirit/relayAuth/script.js');
+  const got = await lab.handOut('relay');
+  auth.writeOwner(got.run, ownerKey);
+  // The seats, written before the relay opens its store.
+  const ids = [];
+  for (let i = 0; i < MEMBERS_STEPS * MEMBERS_STEP; i++) ids.push(auth.generateIdentity('m' + i));
+  const store = spirit.requireScript('spirit/relay/store/script.js').open(got.run);
+  ids.forEach(function (id, i) { store.members.put({ publicKey: id.publicKey, publicLabel: 'm' + i, claimedAt: new Date().toISOString() }); });
+  const port = await freePort();
+  const inspect = await freePort();
+  const child = spawn(process.execPath, ['--inspect=127.0.0.1:' + inspect, 'spirit/server/script.js', '--relay', '--port', String(port)], { cwd: got.run, stdio: 'ignore', windowsHide: true });
+  got.started(child.pid);
+  const base = 'http://127.0.0.1:' + port;
+  const streams = [];
+  let insp = null;
+  try {
+    const up = await until(function () { return fetch(base + '/').then(function (r) { return r.status > 0; }); }, UP_MS);
+    if (!up) throw new Error('the memory lab relay did not come up');
+    const relayKey = auth.loadIdentity(got.run).publicKey;
+    insp = await inspectorOf(inspect);
+    tell('a lab relay at rest, then ' + MEMBERS_STEP + ' members more at a time, up to ' + MEMBERS_STEPS * MEMBERS_STEP);
+    await sleep(SETTLE_MS);
+    const atRest = await insp.memory();
+    const reads = [];
+    for (let step = 0; step < MEMBERS_STEPS; step++) {
+      for (let i = step * MEMBERS_STEP; i < (step + 1) * MEMBERS_STEP; i++) streams.push(await memberStream(base, relayKey, ids[i], auth));
+      await sleep(SETTLE_MS);
+      reads.push(await insp.memory());
+    }
+    // The cost of one stream: the slope fitted through every read (least squares), the larger of the resident set's and what
+    // the process holds. The resident set grows by whole pages, so two reads alone leave it noisy (17 KB, then 25 KB, on one
+    // machine); four steps of MEMBERS_STEP steady it.
+    const xs = reads.map(function (r, i) { return (i + 1) * MEMBERS_STEP; });
+    const perStream = Math.max(slope(xs, reads.map(function (r) { return r.rss; })), slope(xs, reads.map(function (r) { return r.held; })));
+    return { atRest: atRest, reads: reads, perStream: Math.max(0, Math.round(perStream)), n: MEMBERS_STEP, steps: MEMBERS_STEPS };
+  } finally {
+    streams.forEach(function (s) { s.close(); });
+    if (insp) insp.close();
+    await stop(child);
+    got.release();
+  }
+}
+
 // SEALING AND SIGNING, TIMED APART: what a card request's two hops seal and sign (the ask and the answer), each the same
 // seal and the same signature as the wire's, on packets of the same size, CRYPTO_ROUNDS times; ms per request.
 function cryptoShare(askText, answerText) {
@@ -247,7 +349,10 @@ async function measure(say) {
     // way the numbers stand straight against each other").
     const pairsAtOnce = await postingAtOnce([{ from: a, to: [b] }, { from: c, to: [d] }], packet);
     const threeAtOnce = await postingAtOnce([{ from: a, to: [b, c] }, { from: b, to: [a, c] }, { from: c, to: [a, b] }], packet);
+    // 5. WHAT A MEMBER COSTS A RELAY, IDLE (goal/G49.40): its own lab relay.
+    const member = await memberCost(lab, a.key, tell);
     return {
+      member: member,
       nodeAtRestMB: nodeAtRestMB, relayAtRestRss: relayAtRestRss,
       loop: { median: median(loopMs), max: max(loopMs) },
       relayed: { median: median(relayedMs), max: max(relayedMs), crypto: crypto },
@@ -258,4 +363,4 @@ async function measure(say) {
   }
 }
 
-module.exports = { measure: measure, rssOf: rssOf };
+module.exports = { measure: measure, rssOf: rssOf, memberCost: memberCost };

@@ -188,6 +188,7 @@ function writeSuiteDocs(out, report) {
 // platform/<platform>/README.md, written by agentReadme.js (goal/G47.1, box v170): the title, the measured-on line, the
 // machine, Summary (its figures measure.js's, on lab nodes and a lab relay) and Details, testState.md first.
 const README = spirit.requireScript('spirit/app/publishData/agentReadme/script.js');
+const limits = spirit.requireScript('spirit/limits/script.js');
 // THE REDS AND THEIR TWO LEADERS (goal/G48.5, Andy: "in that document's \"Summary\" section, we can list add the following 3
 // bullets": the outstanding issues, "the leading module responsible for that count", "the leading test suite contributing
 // to the error count"): from the test state's reds, the script and the suite holding the most, the more severe first on a tie.
@@ -197,27 +198,51 @@ function leaderOf(reds, key) {
   return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.count - a.count || b.worst - a.worst || (a.name < b.name ? -1 : 1); })[0] || null;
 }
 function writeIndex(out, platform, commit, measured, state) {
-  const members = (README.summaryOf({ relayAtRestRss: measured.relayAtRestRss }) || {}).members || 0;
+  const member = measured.member || {};
+  const sum = README.summaryOf({ relayAtRestRss: measured.relayAtRestRss, memberIdleBytes: (Number(member.perStream) || 0) * limits.SEAT_STREAMS }) || {};
   const reds = (state && state.reds) || [];
+  // THE MEMBERS FIGURES' DETAILS (goal/G49.40, box v6: "the details: at rest, the measured idle cost of a member, the computed
+  // buffer ceiling, and N").
+  fs.writeFileSync(path.join(out, 'relayMemory.md'), [
+    '# What a member costs a relay: ' + platform, '',
+    '- the relay at rest: ' + Math.round(Number(measured.relayAtRestRss || 0) / 1048576) + ' MB',
+    '- an idle member: ' + Math.round(Number(sum.memberIdleBytes || 0) / 1024) + ' KB, measured: one node stream\'s cost, the slope fitted through ' +
+      (Number(member.n) || 0) + ' to ' + (Number(member.n) || 0) * (Number(member.steps) || 0) + ' members on a lab relay, a garbage collection forced before each read, times its ' + limits.SEAT_STREAMS + ' streams',
+    '- a member at full blast: ' + Math.round(Number(sum.memberBusyBytes || 0) / 1024) + ' KB, its idle cost and ' + limits.SEAT_STREAMS + ' stream buffers full, ' +
+      Math.round(limits.STREAM_BACKLOG_MAX / 1024) + ' KB each, computed',
+    '- at 512 MB: at least ' + (sum.members || 0) + ' members at full blast, up to ' + (sum.idleMembers || 0) + ' idle', '',
+  ].join('\n'));
   README.write(out, platform, {
     at: new Date(), commit: commit,
-    summary: { members: members, nodeAtRestMB: measured.nodeAtRestMB, loop: measured.loop, relayed: measured.relayed, atOnce: measured.atOnce,
+    summary: { members: sum.members || 0, idleMembers: sum.idleMembers || 0, nodeAtRestMB: measured.nodeAtRestMB, loop: measured.loop, relayed: measured.relayed, atOnce: measured.atOnce,
       issues: state ? { count: reds.length, module: leaderOf(reds, 'script'), suite: leaderOf(reds, 'suite') } : null },
-    details: [{ label: 'The test state', file: 'testState.md' }].concat(SUITE_DOCS),
+    details: [{ label: 'The test state', file: 'testState.md' }, { label: 'What a member costs a relay', file: 'relayMemory.md' }].concat(SUITE_DOCS),
   });
 }
 
 // The files a run writes into its platform folder, and so the only ones it commits, with platform/README.md.
-const PUBLISHED = ['packets.json', 'packets.md', 'platform.md', 'testState.json', 'testState.md', 'generalTests.md', 'ownSuites.md', 'README.md'];
+const PUBLISHED = ['packets.json', 'packets.md', 'platform.md', 'testState.json', 'testState.md', 'generalTests.md', 'ownSuites.md', 'relayMemory.md', 'README.md'];
 // windows on Windows; wsl on a Linux whose kernel says Microsoft (WSL); ubuntu on any other Linux; else the platform's own name.
-function platformName() {
-  if (process.platform === 'win32') return 'windows';
-  if (process.platform === 'linux') {
-    let v = '';
-    try { v = fs.readFileSync('/proc/version', 'utf8'); } catch (e) { v = ''; }
-    return /microsoft/i.test(v + ' ' + os.release()) ? 'wsl' : 'ubuntu';
-  }
-  return process.platform;
+// The platform's name is the limits file's (goal/G49.40), as a relay reads its own figure by it.
+const platformName = limits.platformName;
+
+// WRITES THIS PLATFORM'S MEASURED IDLE COST OF A MEMBER INTO THE LIMITS FILE (goal/G49.40, box v6: "publishData writes the
+// measured idle cost of a member into spirit/limits as a figure, committed with its run"; by platform, Andy: "of course these
+// measurements must be by platform"): the one line that holds the figures, rewritten with this platform's, the others kept.
+// The file's path, relative to the clone, for the commit; '' when it is not there.
+const LIMITS_FILE = path.join(__dirname, '..', '..', '..', 'limits', 'script.js');
+function writeMemberCost(platform, bytes) {
+  if (!(Number(bytes) > 0)) return '';
+  // Read off the file as it is now, not the module loaded at start: after a clash, origin's newest may hold another platform's.
+  const src = fs.readFileSync(LIMITS_FILE, 'utf8');
+  const at = /^var MEMBER_IDLE_BYTES_BY_PLATFORM = \{([^}\n]*)\};$/m.exec(src);
+  if (!at) throw new Error('the limits file holds no MEMBER_IDLE_BYTES_BY_PLATFORM line');
+  const by = {};
+  at[1].split(',').forEach(function (p) { const m = /^\s*(\w+)\s*:\s*(\d+)\s*$/.exec(p); if (m) by[m[1]] = Number(m[2]); });
+  by[platform] = Math.round(Number(bytes));
+  const line = 'var MEMBER_IDLE_BYTES_BY_PLATFORM = { ' + Object.keys(by).sort().map(function (k) { return k + ': ' + by[k]; }).join(', ') + ' };';
+  fs.writeFileSync(LIMITS_FILE, src.replace(at[0], line));
+  return LIMITS_FILE;
 }
 
 async function main() {
@@ -285,6 +310,7 @@ async function main() {
   try { measured = await spirit.requireScript('spirit/app/publishData/measure/script.js').measure(say); }
   catch (e) { end(1, 'publishData: the measurements failed: ' + ((e && e.message) || e)); }
   writeIndex(out, platform, commit, measured, state);
+  const memberIdleBytes = (Number(measured.member && measured.member.perStream) || 0) * limits.SEAT_STREAMS;
   say('packets: ' + packets.posts + ' posts, wait ' + packets.waitMs.median + '/' + packets.waitMs.max + ' ms, flight ' + packets.flight.median + '/' + packets.flight.max + ' ms, ' + packets.retried + ' retried');
 
   // 5. COMMIT AND SAY SO, unless this was only a look.
@@ -315,7 +341,10 @@ async function main() {
   let pushed = null;
   for (let attempt = 0; attempt < LIST_TRIES; attempt++) {
     README.writeList(path.dirname(out));
-    const wrote = PUBLISHED.filter(function (f) { return fs.existsSync(path.join(out, f)); }).map(function (f) { return rel + '/' + f; }).concat([listRel]);
+    // This platform's idle cost of a member, into the limits file, committed with the run (goal/G49.40).
+    const costFile = writeMemberCost(platform, memberIdleBytes);
+    const costRel = costFile ? path.relative(clone, costFile).split(path.sep).join('/') : '';
+    const wrote = PUBLISHED.filter(function (f) { return fs.existsSync(path.join(out, f)); }).map(function (f) { return rel + '/' + f; }).concat([listRel]).concat(costRel ? [costRel] : []);
     git(['add', '--'].concat(wrote), clone);
     const c = git(['commit', '-q', '--only', '-m', message, '--'].concat(wrote), clone);
     if (c.status !== 0) end(1, 'publishData: the commit was refused: ' + (c.stderr || c.stdout).trim());
@@ -330,6 +359,8 @@ async function main() {
     // over the list origin brings.
     git(['reset', '-q', '--soft', 'HEAD~1'], clone);
     git(['checkout', '-q', 'HEAD', '--', listRel], clone);
+    // The limits line too: another platform's publish may have written its figure on it meanwhile.
+    if (memberIdleBytes > 0) git(['checkout', '-q', 'HEAD', '--', path.relative(clone, LIMITS_FILE).split(path.sep).join('/')], clone);
     const synced = await pushOrigin({ repo: clone });
     if (!synced || !synced.ok) { pushed = synced; break; }
   }

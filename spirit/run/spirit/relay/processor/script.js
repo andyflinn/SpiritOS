@@ -116,8 +116,9 @@ function problemOf(T, v) { try { T.isValid(v); return ''; } catch (e) { return (
 
 // HOW MANY STREAMS THE OWNER'S RAM ALLOWS, AND A SEAT'S THREE: spirit/limits/script.js's since goal/G49.37, the one formula.
 var LIMITS = spirit.requireScript('spirit/limits/script.js');
-var STREAMS_PER_MB = LIMITS.STREAMS_PER_MB;
 var SEAT_STREAMS = LIMITS.SEAT_STREAMS;
+// What one stream of a member at full blast costs (goal/G49.40), the figure capacity and the running config report.
+var STREAM_BUSY_BYTES = LIMITS.MEMBER_BUSY_BYTES / SEAT_STREAMS;
 var allowanceFor = LIMITS.allowanceFor;
 
 // ── STRANGERS ARE HELD BY ONE TABLE OF REQUESTING ADDRESSES (goal/G22.6) ──
@@ -677,7 +678,7 @@ function createRelay(rootDir, deps) {
           members: seats.members(),
           atRestMB: atRestMB,
           seatStreams: SEAT_STREAMS,
-          streamsPerMB: STREAMS_PER_MB,
+          streamsPerMB: Math.round(1048576 / STREAM_BUSY_BYTES * 10) / 10,
           clamped: !!config.overflow,
         },
         // ── THE MEASUREMENT ITSELF, NOT JUST ITS CONCLUSION ────────
@@ -4338,12 +4339,12 @@ function createRelay(rootDir, deps) {
   }
 
   // WHAT THE RELAY HOLDS, IN PARTS (goal/G30.15): the owner's RAM, the relay's own memory at rest, the streams it holds
-  // by kind and what they cost at 16 a megabyte, the RAM still free, and the members it serves at three streams a seat.
+  // by kind and what they cost at full blast (goal/G49.40, spirit/limits MEMBER_BUSY_BYTES), the RAM still free, and the members it serves at three streams a seat.
   function capacity() {
     var nodes = presentNow.present().length;
     var faces = faceStreams.size;
     var feeds = faceFeeds.size;
-    var streamKB = Math.round(1024 / STREAMS_PER_MB);
+    var streamKB = Math.round(STREAM_BUSY_BYTES / 1024);
     var ram = config ? Number(config.ramLimitMB) : null;
     var usedMB = Math.round((atRestMB + (nodes + faces + feeds) * streamKB / 1024) * 10) / 10;
     return {
@@ -4355,7 +4356,7 @@ function createRelay(rootDir, deps) {
       freeMB: ram === null ? null : Math.round((ram - usedMB) * 10) / 10,
       seatStreams: SEAT_STREAMS,
       members: seats.members(),
-      membersPerMB: Math.round(STREAMS_PER_MB / SEAT_STREAMS * 10) / 10,
+      membersPerMB: Math.round(1048576 / LIMITS.MEMBER_BUSY_BYTES * 10) / 10,
     };
   }
 

@@ -1349,8 +1349,8 @@ function ndSetRelayLabel(button) {
 //
 // The relay's own config verb answers it: read with an empty ask (what is on file, what runs, what the box can give,
 // the roll), written with figures that apply at the next start, and restart:true asks for that start now. Each field
-// says the members its figure serves: the RAM left after the relay's own memory at rest, 16 streams a megabyte, three
-// streams a seat. Restart drops every stream on the box, so it takes two presses (an armingButton).
+// says the members its figure serves: the RAM left after the relay's own memory at rest, the streams a megabyte holds at
+// full blast as the relay reports them (goal/G49.40), three streams a seat. Restart drops every stream on the box, so it takes two presses (an armingButton).
 var ndAlloc = null;       // the config read's answer
 var ndAllocAsked = false;
 var ndAllocSaid = '';

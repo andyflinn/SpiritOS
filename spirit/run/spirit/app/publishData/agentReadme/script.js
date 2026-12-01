@@ -12,9 +12,10 @@ require('../../../script.js');
 //   "## Details": links to documents beside it, testState.md first
 // No raw numbers: only these lines (the box: "no iteration of a measurement is published, only these lines").
 //
-// THE MEMBERS FIGURE IS THE RELAY'S OWN RULE (box v170: "<number-of-users> computed by the relay's own rule; no memory per
-// stream is measured or shown"): spirit/limits/script.js's allowanceFor, the relay's own, at 512 MB, less the relay's memory at rest as publishData
-// measured it on its lab relay (relayAtRestRss), in seats of SEAT_STREAMS streams.
+// THE MEMBERS FIGURES ARE THE RELAY'S OWN RULE (box v170: "<number-of-users> computed by the relay's own rule"):
+// spirit/limits/script.js's allowanceFor, at 512 MB, less the relay's memory at rest as publishData measured it on its lab relay
+// (relayAtRestRss), in seats of SEAT_STREAMS streams; since goal/G49.40 (box v6) twice, a member counted at full blast and idle,
+// from the idle cost this run measured (its box: "at least <busy> members with every stream full, and up to <idle> idle ones").
 //
 //   write(out, platform, facts)   writes out/README.md; facts: { at (a Date), commit, machine?, summary }, summary
 //                                 { members, nodeAtRestMB, loop: {median, max}, relayed: {median, max, crypto},
@@ -44,11 +45,18 @@ function summaryOf(cap) {
   if (!cap || !(Number(cap.relayAtRestRss) > 0)) return null;
   // THE ONE FORMULA, THE RELAY'S OWN, WITHOUT LOADING A RELAY (goal/G49.37; Andy: "that number IS only a fucking compute").
   const relay = spirit.requireScript('spirit/limits/script.js');
-  const allowance = relay.allowanceFor(RAM_MB, Number(cap.relayAtRestRss) / 1048576);
+  // A member at full blast and an idle one (goal/G49.40, box v6): this run's measured idle cost when it has one, the committed
+  // figure otherwise, and its buffers full on top for the busy count.
+  const idleBytes = Number(cap.memberIdleBytes) > 0 ? Number(cap.memberIdleBytes) : relay.MEMBER_IDLE_BYTES;
+  const busyBytes = idleBytes + relay.SEAT_STREAMS * relay.STREAM_BACKLOG_MAX;
+  const allowance = relay.allowanceFor(RAM_MB, Number(cap.relayAtRestRss) / 1048576, busyBytes);
+  const idleAllowance = relay.allowanceFor(RAM_MB, Number(cap.relayAtRestRss) / 1048576, idleBytes);
   const members = allowance ? Math.floor(allowance / relay.SEAT_STREAMS) : 0;
   const perPeer = Number(cap.perReachablePeerBytes) || 0;
   return {
-    members: members, ramMB: RAM_MB, perMember: relay.SEAT_STREAMS, streams: members * relay.SEAT_STREAMS,
+    members: members, idleMembers: idleAllowance ? Math.floor(idleAllowance / relay.SEAT_STREAMS) : 0,
+    memberIdleBytes: idleBytes, memberBusyBytes: busyBytes,
+    ramMB: RAM_MB, perMember: relay.SEAT_STREAMS, streams: members * relay.SEAT_STREAMS,
     peers: perPeer > 0 ? Math.floor(DISK_MB * 1048576 / perPeer) : 0, diskMB: DISK_MB,
     measuredAt: String(cap.measuredAt || ''), commit: String(cap.commit || ''),
   };
@@ -108,7 +116,8 @@ function write(out, platform, facts) {
     '- **CPU**: ' + m.cpu.model + ', ' + m.cpu.cores + ' cores',
     '- **Architecture**: ' + m.arch, '',
     '## Summary', '',
-    '- A SpiritOS relay given 512 Megabytes of RAM can hold live streams for ' + n(s.members) + ' simultaneously.',
+    // goal/G49.40, box v6, "what is published".
+    '- A SpiritOS relay given 512 MB of RAM serves at least ' + n(s.members) + ' members with every stream full, and up to ' + n(s.idleMembers) + ' idle ones.',
     '- A SpiritOS node at rest uses ' + n(s.nodeAtRestMB) + ' MB of RAM.',
     '- A call to a node on its own machine answers in ' + ms(s.loop && s.loop.median) + ' ms, the slowest in ' + ms(s.loop && s.loop.max) + ' ms.',
     '- A card request through a relay takes ' + ms(s.relayed && s.relayed.median) + ' ms, the slowest ' + ms(s.relayed && s.relayed.max) +

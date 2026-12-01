@@ -195,7 +195,11 @@ var STREAM_BACKLOG_MAX = 2 * STREAM_EVENT_MAX;
 // server.js turns checkTunnel on, a bound stricter than the one door needs
 // (peerPost.js says so where it reads it).
 // In bytes, as every size is (goal/G49.40).
-function bytesOfJson(v) { return Buffer.byteLength(JSON.stringify(v), 'utf8'); }
+// In node by Buffer, on a page by TextEncoder: this file runs in both, and a page has no Buffer.
+function bytesOfJson(v) {
+  var s = JSON.stringify(v);
+  return typeof Buffer !== 'undefined' ? Buffer.byteLength(s, 'utf8') : new TextEncoder().encode(s).length;
+}
 function fitsWrapped(text, from, to, sig) {
   return bytesOfJson({
     v: 1,
@@ -304,8 +308,7 @@ var CACHE_MAX = 1024 * 1024;
 // escaping cost depends on content, so no character count can stand in for
 // it. This is the fork's size, said in the units of the load.
 function fitsSealed(text) {
-  return Buffer.byteLength(JSON.stringify(String(text === undefined ? '' : text)), 'utf8')
-    <= SEALED_MAX;
+  return bytesOfJson(String(text === undefined ? '' : text)) <= SEALED_MAX;
 }
 
 // ── ONE ENTRY, THE OTHER HALF OF A SEARCH (X.get) ───────────────────
@@ -329,26 +332,52 @@ function boundedGet(answer, maxBytes) {
 // computes it (publishData's readme script), without loading a relay (Andy: "that number IS only a fucking compute"; "that
 // doesn't mean that i want the fucking compute in two fucking places"; "good." to this home for it).
 //
-// The Governor's ceiling (cycle 8): streams per megabyte of the RAM the owner configured. 16 was declared as a placeholder in
-// cycle 1; R15 then measured ~58-63 KB a stream on Windows and ~42 KB on Linux in the process alone, i.e. 16-24 a megabyte, so
-// 16 holds, on the careful side.
-var STREAMS_PER_MB = 16;
 // A SEAT IS THREE STREAMS (goal/G30.15, Andy: "we want to be as sure as possible that we can serve all our members
 // simultaneouly."): a member with an open face holds its home node's stream, its face's stream and its home node's upload
 // feeding that face, so a seat reserves three of the allowance's streams.
 var SEAT_STREAMS = 3;
-// THE RAM LEFT AFTER THE RELAY ITSELF (goal/G30.15): the owner's figure less the relay's own memory at rest, in streams; null
-// with no figure, never below one.
-function allowanceFor(ramLimitMB, atRestMB) {
+// THE PLATFORM THIS RUNS ON (moved here from publishData's cgi, goal/G49.40): windows on Windows; wsl on a Linux whose kernel
+// says Microsoft (WSL); ubuntu on any other Linux; else node's own name for it; '' on a page.
+function platformName() {
+  if (typeof process === 'undefined' || !process.versions || !process.versions.node) return '';
+  if (process.platform === 'win32') return 'windows';
+  if (process.platform === 'linux') {
+    var v = '';
+    try { v = require('fs').readFileSync('/proc/version', 'utf8'); } catch (e) { v = ''; }
+    return /microsoft/i.test(v + ' ' + require('os').release()) ? 'wsl' : 'ubuntu';
+  }
+  return process.platform;
+}
+// WHAT AN IDLE MEMBER COSTS A RELAY, MEASURED, BY PLATFORM (goal/G49.40, box v6; Andy: "of course these measurements must be
+// by platform"): publishData's lab relay, a garbage collection forced before each read, the slope of one node stream fitted
+// through 100 to 400 members, times SEAT_STREAMS (Andy chose B: "the measured cost of one stream counts for all three"). Bytes.
+// publishData writes its own platform's figure on this line with its run. The guessed 16 streams a megabyte went with it.
+var MEMBER_IDLE_BYTES_BY_PLATFORM = { windows: 69318 };
+// This relay's own platform's figure; a platform not yet measured is counted at the dearest one measured.
+var MEMBER_IDLE_BYTES = MEMBER_IDLE_BYTES_BY_PLATFORM[platformName()] ||
+  Math.max.apply(null, Object.keys(MEMBER_IDLE_BYTES_BY_PLATFORM).map(function (k) { return MEMBER_IDLE_BYTES_BY_PLATFORM[k]; }));
+// A MEMBER RUNNING FULL BLAST: its idle cost and every one of its streams' buffers full, STREAM_BACKLOG_MAX each; raw bytes, so
+// computed, not measured.
+var MEMBER_BUSY_BYTES = MEMBER_IDLE_BYTES + SEAT_STREAMS * STREAM_BACKLOG_MAX;
+// THE RAM LEFT AFTER THE RELAY ITSELF (goal/G30.15): the owner's figure less the relay's own memory at rest, in streams, a seat's
+// three for every member it holds at full blast (goal/G49.40, Andy: "the relay must assume all members running full blast to
+// compute how many members it allows, otherwise there can't be a guarantee"); null with no figure, never below one seat.
+// memberBytes, when handed, is what one member is counted at instead: publishData's run hands its own measured idle cost, and
+// its busy cost, to publish both from the one formula.
+function allowanceFor(ramLimitMB, atRestMB, memberBytes) {
   var mb = Number(ramLimitMB);
   if (!(mb > 0)) return null;
   var rest = Number(atRestMB) > 0 ? Number(atRestMB) : 0;
-  return Math.max(1, Math.floor((mb - rest) * STREAMS_PER_MB));
+  var per = Number(memberBytes) > 0 ? Number(memberBytes) : MEMBER_BUSY_BYTES;
+  return Math.max(1, Math.floor((mb - rest) * 1048576 / per)) * SEAT_STREAMS;
 }
 
 var limitsApi = {
-  STREAMS_PER_MB: STREAMS_PER_MB,
   SEAT_STREAMS: SEAT_STREAMS,
+  MEMBER_IDLE_BYTES_BY_PLATFORM: MEMBER_IDLE_BYTES_BY_PLATFORM,
+  MEMBER_IDLE_BYTES: MEMBER_IDLE_BYTES,
+  MEMBER_BUSY_BYTES: MEMBER_BUSY_BYTES,
+  platformName: platformName,
   allowanceFor: allowanceFor,
   boundedGet: boundedGet,
   PAYLOAD_MAX: PAYLOAD_MAX,
