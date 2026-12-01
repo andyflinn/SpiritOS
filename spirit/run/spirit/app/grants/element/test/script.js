@@ -11,6 +11,7 @@
 // This is the one test file of its script (spirit/test/TEST_SYSTEM.md): the wrapper part, once a file of its own, is a
 // section at its end, run after the checks above and counted with them. One test.run per test (goal/G47.2).
 
+const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -20,7 +21,6 @@ const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 // Every node this test uses is one of lab's (goal/G47.3): its tree by scratchTree, its node by startNodeOn.
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
@@ -136,7 +136,7 @@ test.run('it requires nothing else', 0.2, function () {
 // (GR_GRANTS). It moves into grantsPanel."
 test.run('it asks nothing itself: no verb, no api, no auth verb, no cache of its own', 0.2, function () {
   if (!SRC) return false;
-  // goal/G49.21: the auth verbs are the branches spirit.grant, spirit.bundle and spirit.branch.
+  // goal/G49.21, goal/G49.39: the auth verbs are the branches spirit.grant, spirit.bundle and spirit.bundle.entry.
   return !/\.verb\s*\(|\bapi\b|\bauth\.|\bspirit\.(grant|bundle|branch)\.|\bdata\.js\b|\bspirit\.data\b|\boutcome\b|\bfetch\s*\(/.test(CODE) || false;
 }, test.limit.quick);
 test.run('it draws nothing itself: no markup, no list, no selector of its own', 0.2, function () {
@@ -301,7 +301,7 @@ test.run('a Chrome page opens for the bundle lines', 0.2, async function () {
 }, test.limit.quick);
 test.run('three bundles of the node\'s are added', 0.2, async function () {
   if (!B.up) return false;
-  // goal/G49.21: auth.bundle {op} is spirit.bundle.<op>, auth.branch {op} spirit.branch.<op>.
+  // goal/G49.39: a bundle is known by its owner and label, an entry by its bundle and one path; no number names either.
   B.one = await home('spirit.bundle.add', { label: 'zzOne' });
   B.two = await home('spirit.bundle.add', { label: 'zzTwo' });
   B.three = await home('spirit.bundle.add', { label: 'zzThree' });
@@ -313,12 +313,13 @@ test.run('three bundles of the node\'s are added', 0.2, async function () {
 // which every spirit.bundle read reads.
 test.run('a server\'s bundle is planted in the node\'s database', 0.2, async function () {
   if (!B.up) return false;
-  await home('spirit.branch.add', { bundle: B.one && B.one.body && B.one.body.id, branch: 'node', verb: 'card' });
+  await home('spirit.bundle.entry.add', { owner: 'node', label: 'zzOne', path: 'spirit.contact' });
   try {
     const db = new (require('node:sqlite').DatabaseSync)(path.join(B.s.run, 'spirit', 'state', 'node.db'));
     db.exec('PRAGMA busy_timeout = 5000');
-    const made = db.prepare("INSERT INTO bundle (label, owner) VALUES ('zzDeskOwned', 'desk')").run();
-    db.prepare("INSERT INTO branch (bundle, branch, verb) VALUES (?, 'desk', 'item.get')").run(Number(made.lastInsertRowid));
+    // An app server owns a bundle by its dotted path (goal/G49.39), its entry one path of its branch.
+    db.prepare("INSERT INTO bundle (owner, label) VALUES ('spirit.app.desk', 'zzDeskOwned')").run();
+    db.prepare("INSERT INTO entry (owner, label, path) VALUES ('spirit.app.desk', 'zzDeskOwned', 'spirit.app.desk.item.get')").run();
     db.close();
   } catch (e) { return false; }
   const all = await home('spirit.bundle.search', { text: '' });
@@ -395,8 +396,8 @@ test.run('the tab\'s close button is small and on the tab\'s right side', 0.2, a
 }, test.limit.quick);
 
 // goal/G41.32: the branchEditor's Delete row
-const WORDS = 'Delete zzOne bundle and branches';
-test.run('the bundle\'s tab says "Delete zzOne bundle and branches"', 0.2, async function () {
+const WORDS = 'Delete zzOne bundle and entries';
+test.run('the bundle\'s tab says "Delete zzOne bundle and entries"', 0.2, async function () {
   if (!B.tile) return false;
   await waitFor(function () { return pageText().then(function (t) { return t.indexOf(WORDS) !== -1; }); });
   const paneText = await pageText();
@@ -431,7 +432,7 @@ test.run('the close button takes the zzOne tab away', 0.2, async function () {
 }, test.limit.quick);
 test.run('the zzOne bundle is still there after its tab closes', 0.2, async function () {
   if (!B.one || !B.one.body) return false;
-  return (await home('spirit.bundle.get', { id: B.one.body.id })).status === 200 || false;
+  return (await home('spirit.bundle.get', { owner: 'node', label: 'zzOne' })).status === 200 || false;
 }, test.limit.quick);
 
 // goal/G41.32: the Delete row deletes, by the arming button, and the tab closes
@@ -441,17 +442,17 @@ test.run('one press of the Delete row only arms it, and the bundle stays', 0.2, 
   await click('Bundles', '#zzBox .tab-button');
   await waitFor(function () { return shown('zzTwo'); });
   await click('zzTwo', '#zzBox .bundle-selector-face-pane');
-  await waitFor(function () { return pageText().then(function (t) { return t.indexOf('Delete zzTwo bundle and branches') !== -1; }); });
+  await waitFor(function () { return pageText().then(function (t) { return t.indexOf('Delete zzTwo bundle and entries') !== -1; }); });
   B.hadTwo = (await tabNamed('zzTwo')).length === 1;
   const pressedOnce = await B.chrome.evaluate('(function () { var f = ' + DELBTN + '; var b = f && f.querySelector("button"); if (!b) return false; b.click(); return true; }())');
   await H.sleep(500);
-  return pressedOnce === true && (await home('spirit.bundle.get', { id: B.two.body.id })).status === 200 ? true : false;
+  return pressedOnce === true && (await home('spirit.bundle.get', { owner: 'node', label: 'zzTwo' })).status === 200 ? true : false;
 }, test.limit.quick);
 test.run('the second press of the Delete row deletes the bundle', 0.2, async function () {
   if (!B.tile || !B.two || !B.two.body) return false;
   await B.chrome.evaluate('(function () { var f = ' + DELBTN + '; var b = f && f.querySelector("button"); if (b) b.click(); }())');
-  await waitFor(function () { return home('spirit.bundle.get', { id: B.two.body.id }).then(function (a) { return a.status !== 200; }); });
-  return (await home('spirit.bundle.get', { id: B.two.body.id })).status !== 200 || false;
+  await waitFor(function () { return home('spirit.bundle.get', { owner: 'node', label: 'zzTwo' }).then(function (a) { return a.status !== 200; }); });
+  return (await home('spirit.bundle.get', { owner: 'node', label: 'zzTwo' })).status !== 200 || false;
 }, test.limit.quick);
 test.run('the deleted bundle\'s tab closes', 0.2, async function () {
   if (!B.tile) return false;
@@ -471,7 +472,7 @@ test.run('zzThree has its tab', 0.2, async function () {
 }, test.limit.quick);
 test.run('a bundle deleted at the door has its tab close by itself', 0.2, async function () {
   if (!B.tile || !B.three || !B.three.body) return false;
-  await home('spirit.bundle.delete', { id: B.three.body.id });
+  await home('spirit.bundle.delete', { owner: 'node', label: 'zzThree' });
   await waitFor(function () { return tabNamed('zzThree').then(function (t) { return t.length === 0; }); });
   return B.hadThree && (await tabNamed('zzThree')).length === 0 ? true : false;
 }, test.limit.quick);
@@ -507,7 +508,7 @@ test.run('a server\'s bundle has its branches there to read, under its label', 0
 }, test.limit.quick);
 test.run('the node refuses the delete of a server\'s bundle at the door, with a code', 0.8, async function () {
   if (!B.serverBundle) return false;
-  const refused = await home('spirit.bundle.delete', { id: B.serverBundle.id });
+  const refused = await home('spirit.bundle.delete', { owner: B.serverBundle.owner, label: B.serverBundle.label });
   return refused.status >= 400 && refused.status < 500 && !!(refused.body && refused.body.code) ? true : false;
 }, test.limit.quick);
 
