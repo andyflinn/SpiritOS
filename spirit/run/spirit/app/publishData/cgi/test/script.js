@@ -1092,3 +1092,81 @@ test.run("found interactive, it reads testicle's mode before measuring and leave
   const read = firstAt(all, function (x) { return x.verb === 'preferences'; });
   return (PAUSE.kept.status === 0 && m !== -1 && read !== -1 && read < m && firstAt(all, setsInteractive(false)) === -1) || false;
 }, test.limit.slow, { why: 'it runs publishData as a process, its measurement stood in' });
+
+// ── A RUN THAT STOPS LEAVES THE CHECKOUT UNTOUCHED (goal/G49.40) ──
+// Andy: "you NEVER FUCKING WRITE INVALID SHIT!!!", of the half-written files a run that stopped in the measuring left in his checkout
+// (cw's A: the files are built aside, and only a finished publish is written into the checkout). A whole run whose measuring fails:
+// it exits failed, the clone's working tree is as it was (git's view of it, untracked files included), platform/<platform>/ holds
+// the same files with the same bytes, and nothing is committed.
+const STOP = {};
+const platformFiles = function () {
+  const dir = path.join(CLONE, 'platform', PLATFORM);
+  const out = {};
+  (function walk(d, rel) {
+    let names = [];
+    try { names = fs.readdirSync(d); } catch (e) { return; }
+    names.forEach(function (n) { const p = path.join(d, n); const r = rel ? rel + '/' + n : n; try { if (fs.statSync(p).isDirectory()) walk(p, r); else out[r] = fs.readFileSync(p).toString('base64'); } catch (e) { /* gone */ } });
+  })(dir, '');
+  return out;
+};
+// The working tree as git sees it, and the bytes of every file git lists as changed or untracked: a file already changed before the
+// run and written again would leave git's list alone.
+const treeNow = function () {
+  const st = git(CLONE, ['status', '--porcelain', '--untracked-files=all']).out;
+  const bytes = st.split('\n').filter(Boolean).map(function (l) { const p = l.slice(3); let b = ''; try { b = fs.readFileSync(path.join(CLONE, p)).toString('base64'); } catch (e) { b = '-'; } return p + '=' + b; });
+  return st + '\n' + bytes.join('\n');
+};
+test.run('a whole run whose measuring fails exits failed', 0.4, function () {
+  if (!WR.ready) return false;
+  STOP.status = treeNow();
+  STOP.files = JSON.stringify(platformFiles());
+  STOP.head = git(CLONE, ['rev-parse', 'HEAD']).out;
+  STOP.run = publish(CLONE, ['45440', '--asks', '1'], Object.assign({}, STOOD_IN, { PD_MEASURE_FAIL: '1' }));
+  return (STOP.run.status !== 0 && STOP.run.status !== null) || false;
+}, test.limit.slow, { why: 'it runs publishData and git as processes, its measurement stood in and failing' });
+test.run('a run that stops leaves the clone working tree as it was, untracked files and their bytes included', 0.4, function () {
+  if (!STOP.run) return false;
+  return (treeNow() === STOP.status) || false;
+}, test.limit.quick);
+test.run('a run that stops writes and changes no file in platform/<platform>/', 0.4, function () {
+  if (!STOP.run) return false;
+  return (JSON.stringify(platformFiles()) === STOP.files) || false;
+}, test.limit.quick);
+test.run('a run that stops makes no commit', 0.4, function () {
+  if (!STOP.run) return false;
+  return (git(CLONE, ['rev-parse', 'HEAD']).out === STOP.head) || false;
+}, test.limit.quick);
+
+// ── A PUBLISH LEAVES ITS CLONE AT ORIGIN'S NEWEST, WHOLE (goal/G49.40) ──
+// cw's find: after a publish, a clone on master came along by moving HEAD to the new commit and setting only the files it published;
+// files of the commits it took from origin stayed old on disc, looked like edits, and the next pullOrigin committed them back (Andy:
+// "pullOrigin keeps commiting some unknown file I never changed."). A fresh clean clone, behind origin by another clone's commit that
+// touches a file outside platform/, publishes: its working tree is then clean, and that file holds origin's version.
+const FWD = path.join(TMP, 'forward');
+const AHEAD = 'scratch.txt';
+const FF = {};
+test.run('a clean clone, behind origin by another clone commit outside platform/, publishes and exits 0', 0.2, function () {
+  if (!WR.ready) return false;
+  git(TMP, ['clone', '-q', ORIGIN, FWD]);
+  if (!fs.existsSync(path.join(FWD, '.git'))) return false;
+  git(FWD, ['config', 'user.name', 'publishData test']); git(FWD, ['config', 'user.email', 'publishdata@test.invalid']); git(FWD, ['config', 'commit.gpgsign', 'false']);
+  trafficLog(FWD, ROWS);
+  if (git(FWD, ['status', '--porcelain']).out !== '') return false;
+  git(BARE_CLONE, ['pull', '-q', 'origin', 'master']);
+  fs.writeFileSync(path.join(BARE_CLONE, AHEAD), 'from the other clone, ' + Date.now() + '\n');
+  git(BARE_CLONE, ['add', AHEAD]);
+  git(BARE_CLONE, ['commit', '-q', '-m', 'the other clone, outside platform']);
+  if (git(BARE_CLONE, ['push', '-q', 'origin', 'master']).status !== 0) return false;
+  FF.run = publish(FWD, ['45440', '--asks', '1'], STOOD_IN);
+  return (FF.run.status === 0) || false;
+}, test.limit.slow, { why: 'it clones, pushes from another clone and runs publishData, its measurement stood in' });
+test.run("after the publish, the clone's working tree is clean", 0.2, function () {
+  if (!FF.run || FF.run.status !== 0) return false;
+  return (git(FWD, ['status', '--porcelain', '--untracked-files=all']).out === '') || false;
+}, test.limit.quick);
+test.run("after the publish, the other clone's file holds origin's version in the clone", 0.2, function () {
+  if (!FF.run || FF.run.status !== 0) return false;
+  const theirs = git(ORIGIN, ['show', 'refs/heads/master:' + AHEAD]).out;
+  let mine = null; try { mine = fs.readFileSync(path.join(FWD, AHEAD), 'utf8').trim(); } catch (e) { mine = null; }
+  return (!!theirs && mine === theirs) || false;
+}, test.limit.quick);
