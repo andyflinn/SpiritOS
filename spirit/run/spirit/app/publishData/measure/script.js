@@ -121,6 +121,10 @@ async function peerAsk(node, to, app, body, packet) {
   const dec = new TextDecoder();
   const ends = {};
   const tries = {};
+  // ITS END HEARD AT ONCE, NOT POLLED (goal/G49.40; Andy, of the rounds: every request at least 273 ms on one machine): the wait below
+  // polled every 250 ms (until), so no request measured under that; the stream's end now resolves it the moment it lands.
+  let wanted = null;
+  let heard = null;
   let buf = '';
   const reading = (async function () {
     try {
@@ -135,7 +139,7 @@ async function peerAsk(node, to, app, body, packet) {
           if (!ev || ev[1] !== 'spirit.peer' || !da) continue;
           let d = null; try { d = JSON.parse(da[1]); } catch (e) { d = null; }
           if (d && d.hash && d.status === 'try') tries[d.hash] = Math.max(tries[d.hash] || 0, Number(d.try) || 0);
-          if (d && d.hash && ['delivered', 'failed', 'expired'].indexOf(d.status) !== -1) ends[d.hash] = d;
+          if (d && d.hash && ['delivered', 'failed', 'expired'].indexOf(d.status) !== -1) { ends[d.hash] = d; if (heard && d.hash === wanted) heard(d); }
         }
       }
     } catch (e) { /* aborted */ }
@@ -143,7 +147,15 @@ async function peerAsk(node, to, app, body, packet) {
   const r = await call(node.base, 'spirit.peer.post', { to: to, text: made.text });
   const hash = r.status === 202 && r.body && r.body.hash;
   let end = null;
-  if (hash) await until(function () { end = ends[hash] || null; return Promise.resolve(!!end); }, PEER_END_MS);
+  if (hash) {
+    let timer = null;
+    end = ends[hash] || await new Promise(function (resolve) {
+      wanted = hash;
+      heard = resolve;
+      timer = setTimeout(function () { resolve(ends[hash] || null); }, PEER_END_MS);
+    });
+    if (timer) clearTimeout(timer);
+  }
   ctrl.abort();
   await reading;
   // Its tries, as the node's queue told them ('try', goal/G4.32): more than one is a refusal the node sent again.
