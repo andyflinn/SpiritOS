@@ -8,7 +8,7 @@ its own test"* (goal/G47.1, box v72). In process; the seal ceiling is measured o
   (Andy: *"let's say 512 bytes, avoids edge cases."*), `SEAL_ENVELOPE` 185.
 - The derived (Andy, 2026-09-26: *"certain fixed values ("constants") must be derived from underlying constants ...
   figure out the correct formula, and test it."*): `BODY_MAX` = payload + headroom (no route-hint room since
-  goal/G47.1, box v69); `STREAM_EVENT_MAX` = 6 x payload + headroom, `STREAM_BACKLOG_MAX` two of them (R35);
+  goal/G47.1, box v69); `STREAM_EVENT_MAX` = payload + headroom, payloads counted in bytes (goal/G49.40), `STREAM_BACKLOG_MAX` two of them (R35);
   `SEALED_MAX` = 3 x floor((payload - envelope) / 4); `ANSWER_MAX` half of it.
 - The seal formula `4 * ceil(utf8(JSON text) / 3) + SEAL_ENVELOPE` holds on real seal output across ASCII, escapes,
   accented, CJK and emoji; `SEALED_MAX` is the exact ceiling (at it fits, one byte more does not); a `PLAINTEXT_MAX` of

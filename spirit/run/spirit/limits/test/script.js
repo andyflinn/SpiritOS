@@ -31,8 +31,9 @@ test.run('the chosen bounds are a plaintext maximum of 16384, a payload maximum 
 test.run('the body maximum is the payload maximum plus the headroom, with no room for route hints', 0.2, function () {
   return L.BODY_MAX === L.PAYLOAD_MAX + L.WIRE_HEADROOM || false;
 }, test.limit.quick);
-test.run('the stream event maximum is six times the payload maximum plus the headroom, and the stream backlog maximum is two of them', 0.2, function () {
-  return (L.STREAM_EVENT_MAX === 6 * L.PAYLOAD_MAX + L.WIRE_HEADROOM && L.STREAM_BACKLOG_MAX === 2 * L.STREAM_EVENT_MAX) || false;
+// PAYLOADS ARE LIMITED BY BYTES (goal/G49.40; Andy: "PAYLOADS ARE LIMITED BY MOTHERFUCKING BYTES, ON NOT FUCKING CHARACTERS"): a sealed packet is base64, so one event is a payload and its scaffolding.
+test.run('the stream event maximum is the payload maximum plus the headroom, and the stream backlog maximum is two of them', 0.2, function () {
+  return (L.STREAM_EVENT_MAX === L.PAYLOAD_MAX + L.WIRE_HEADROOM && L.STREAM_BACKLOG_MAX === 2 * L.STREAM_EVENT_MAX) || false;
 }, test.limit.quick);
 test.run('the sealed maximum comes from the payload maximum, the floor taken outside the multiply; the answer maximum is half of it', 0.2, function () {
   return (L.SEALED_MAX === 3 * Math.floor((L.PAYLOAD_MAX - L.SEAL_ENVELOPE) / 4) && L.ANSWER_MAX === Math.floor(L.SEALED_MAX / 2)) || false;
