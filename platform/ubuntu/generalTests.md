@@ -1,14 +1,10 @@
 # The general tests
 
-- `spirit/app/testicle/test/testicle-sibling-browser.js`: 14 production files, 42 green, 0 red
-- `spirit/app/testicle/test/testicle-sibling-general.js`: 17 production files, 51 green, 0 red
-- `spirit/app/testicle/test/testicle-sibling-node.js`: 6 production files, 18 green, 0 red
-- `spirit/element/test/search-child-browser.js`: 45 production files, 157 green, 0 red
-- `spirit/element/test/search-child-general.js`: 45 production files, 721 green, 0 red
-- `spirit/test/app-child-browser.js`: 55 production files, 123 green, 0 red
-- `spirit/test/app-child-general.js`: 82 production files, 1874 green, 0 red
-- `spirit/test/script-sibling-browser.js`: 215 production files, 2862 green, 0 red
-- `spirit/test/script-sibling-general.js`: 244 production files, 11450 green, 81 red
-- `spirit/test/script-sibling-node.js`: 189 production files, 386 green, 0 red
-- `spirit/test/test/script-sibling-general.js`: 1 production files, 19 green, 0 red
-- `spirit/type/test/boolean-sibling-general.js`: 45 production files, 285 green, 0 red
+- `spirit/app/testicle/test/script-sibling-browser.js`: 3 production files, 9 green, 0 red
+- `spirit/app/testicle/test/script-sibling-general.js`: 7 production files, 21 green, 0 red
+- `spirit/app/testicle/test/script-sibling-node.js`: 6 production files, 12 green, 6 red
+- `spirit/element/test/search-child-browser.js`: 52 production files, 179 green, 9 red
+- `spirit/element/test/search-child-general.js`: 2 production files, 26 green, 2 red
+- `spirit/testicle/run/browser/script.js`: 172 production files, 2264 green, 26 red
+- `spirit/testicle/run/node/script.js`: 110 production files, 612 green, 0 red
+- `spirit/testicle/run/none/script.js`: 194 production files, 10572 green, 30 red
