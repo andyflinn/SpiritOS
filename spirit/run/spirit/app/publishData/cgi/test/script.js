@@ -255,10 +255,17 @@ test.run('a scratch clone is made with a bare origin beside it and a traffic log
 let u, nogit, nolog, OUT, headBefore, r, pg, p, pmd, plat, ts, tsmd, readmeMd, origDb, rowsNow, before, w, head, files, post;
 
 // its usage, and what it needs
-test.run('with no port given or handed by its node, publishData exits 2 with its usage and asks nothing', 0.2, function () {
+// ITS USAGE, IN DEBUG MODE ONLY (Andy: "console in DEBUG mode is acceptable, nothing else."; cw's 52b94e7fb): with no port it exits 2;
+// with DEBUG off it prints nothing, its usage only with --debug true.
+test.run('with no port given or handed by its node, publishData exits 2, prints nothing and asks nothing', 0.2, function () {
   if (!WR.ready) return false;
   u = publish(CLONE, []);
-  return (u.status === 2 && /^usage: node spirit\/run\/spirit\/app\/publishData\/cgi\/script\.js \[<port of its node>\]/.test(u.err) && u.asks.length === 0) ? true : false;
+  return (u.status === 2 && u.out === '' && u.err === '' && u.asks.length === 0) ? true : false;
+}, test.limit.quick);
+test.run('with no port and --debug true, publishData exits 2 with its usage', 0.2, function () {
+  if (!WR.ready) return false;
+  const d = publish(CLONE, ['--debug', 'true']);
+  return (d.status === 2 && /^usage: node spirit\/run\/spirit\/app\/publishData\/cgi\/script\.js \[<port of its node>\]/.test(d.err)) ? true : false;
 }, test.limit.quick);
 test.run('run outside a git clone, publishData exits 1 saying so and asks nothing', 0.2, function () {
   if (!WR.ready) return false;
@@ -611,6 +618,20 @@ const eachGeneral = function (judge) { const all = listed(); return (all.length 
 const eachTimed = function (judge) { const all = listed().filter(function (g) { return g.times.length > 0; }); return (all.length > 0 && all.every(function (g) { return judge(g, lineOf(g.suite)); })) || false; };
 test.run('generalTests.md gives each general test its reach, the number of script files it tested', 0.2, function () {
   return eachGeneral(function (g, l) { return countIn(l, 'reach') === g.scripts.length; });
+}, test.limit.quick);
+// WHAT EACH COLUMN MEANS, IN FINE PRINT BELOW THE TABLE (goal/G49.40; Andy: "annotate the meanings of columns in fine-print below
+// table?"): after the table's last row, every heading starts a line of its own that says more than the heading. How it is made small is
+// not judged.
+test.run("below generalTests.md's table, each heading has a line of fine print saying what it means", 0.2, function () {
+  const lines = generalDocLines();
+  const h = lines.findIndex(function (l) { return /^\|/.test(l) && cellsOf(l).join('|') === COLS.join('|'); });
+  if (h < 0) return false;
+  let end = h + 1;
+  while (end < lines.length && /^\s*\|/.test(lines[end])) end += 1;
+  const below = lines.slice(end).map(function (l) { return String(l).replace(/<[^>]+>/g, '').replace(/[*_`]/g, '').replace(/^[-•·\s]+/, '').trim(); });
+  return COLS.every(function (word) {
+    return below.some(function (p) { return p.toLowerCase().indexOf(word.toLowerCase()) === 0 && p.length > word.length + 3; });
+  }) || false;
 }, test.limit.quick);
 test.run('generalTests.md gives each timed general test its slowest run on one script, in seconds', 0.2, function () {
   return eachTimed(function (g, l) { return secondsIn(l, 'slowest') === sec(Math.max.apply(null, g.times)); });
