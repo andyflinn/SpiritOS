@@ -100,3 +100,8 @@ node.err
 # goal/G50.1: a test's last result, rewritten by every run, in test/<id>/state.json and, for a general test, in
 # test/general/<id>/state.json (box v24), so at any depth under test/
 /run/spirit/**/test/**/state.json
+
+# A test's plant, a script that never ends, written and taken away by the pageRules and mountRules tests (goal/G49.40):
+# never a file of the tree, so neither a run nor pullOrigin commits it.
+spirit/run/spirit/element/zzBrowserHang.js
+spirit/run/spirit/app/testicle/zzBrowserHang.js
