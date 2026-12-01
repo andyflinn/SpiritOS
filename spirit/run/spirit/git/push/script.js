@@ -10,7 +10,7 @@ require('../../script.js');
 //   want one unified shared approach, that ensures my commits go through."; "agreed. so it' just about sharing code
 //   among desk components.". The app pushOrigin (spirit/app/pushOrigin/) runs it on its own clone by its verb run.
 //
-// push({repo}) -> Promise<{ ok, reason? }>, required by pushOrigin's engine and cgi script, publishData and pullOrigin. It has no
+// push({repo, to?}) -> Promise<{ ok, reason? }>, to the branch to on origin (the clone's own when not given), required by pushOrigin's engine and cgi script and pullOrigin. It has no
 // command line of its own: pushOrigin's engine/script.js is that.
 //
 // WHAT IT DOES, in order, for a repo path:
@@ -61,9 +61,15 @@ function pushOrigin(opts) {
   const repo = opts && opts.repo;
   if (!repo) return Promise.resolve({ ok: false, reason: 'repo is required' });
   const branch = currentBranch(repo);
+  // THE BRANCH ON ORIGIN IT LANDS ON: opts.to when given (the pushOrigin app's run names master, goal/G49.40; Andy: "pushOrigin
+  // must commit and push to master as well"), the clone's own branch otherwise. The clone's commits are rebased onto it and pushed
+  // there.
+  const target = String((opts && opts.to) || branch);
   // A DETACHED HEAD IS REFUSED (goal/G19.6, the box: "it refuses a detached HEAD"): rev-parse names no branch but
   // 'HEAD', and pushing HEAD:HEAD would make a branch called HEAD on origin, or fail three times as a "race".
-  if (branch === 'HEAD') return Promise.resolve({ ok: false, reason: 'the clone is on a detached HEAD: there is no branch to push; check one out first' });
+  // With a target named (opts.to), a detached HEAD has somewhere to go: its commits are pushed there (Andy, goal/G49.40: "push/pull
+  // Origin may only fail if a file needs actual merging").
+  if (branch === 'HEAD' && !(opts && opts.to)) return Promise.resolve({ ok: false, reason: 'the clone is on a detached HEAD: there is no branch to push; check one out first' });
   // NOR A REBASE ALREADY IN PROGRESS (goal/G19.6: each helper touches only what it put there itself): its own rebase
   // would fail on it, and the abort below would then undo the owner's rebase, not one this started.
   if (rebaseInProgress(repo)) return Promise.resolve({ ok: false, reason: 'a rebase is in progress in the clone; finish or abort it first' });
@@ -91,19 +97,19 @@ function pushOrigin(opts) {
   const answer = function (r) {
     const problem = popStash();
     if (!problem) return Promise.resolve(r);
-    return Promise.resolve({ ok: false, reason: (r.ok ? 'pushed to origin/' + branch + ', but ' : r.reason + '; and ') + problem });
+    return Promise.resolve({ ok: false, reason: (r.ok ? 'pushed to origin/' + target + ', but ' : r.reason + '; and ') + problem });
   };
   let lastReason = '';
   for (let attempt = 0; attempt < MAX_PUSH_TRIES; attempt++) {
-    const fetched = git(['fetch', '--quiet', 'origin', branch], repo);
+    const fetched = git(['fetch', '--quiet', 'origin', target], repo);
     if (fetched.status !== 0) return answer({ ok: false, reason: 'fetch failed: ' + out(fetched) });
-    const rebased = git(['rebase', '--quiet', 'origin/' + branch], repo);
+    const rebased = git(['rebase', '--quiet', 'origin/' + target], repo);
     if (rebased.status !== 0) {
       // A CLASH, not a race: abort and exit with the reason. Retrying would make the same clash again.
       git(['rebase', '--abort'], repo);
-      return answer({ ok: false, reason: 'rebase onto origin/' + branch + ' had a clash: ' + out(rebased) });
+      return answer({ ok: false, reason: 'rebase onto origin/' + target + ' had a clash: ' + out(rebased) });
     }
-    const pushed = git(['push', '--quiet', 'origin', branch + ':' + branch], repo);
+    const pushed = git(['push', '--quiet', 'origin', branch + ':' + target], repo);
     if (pushed.status === 0) return answer({ ok: true });
     // Push rejected (likely a race): remember why and loop to fetch again.
     lastReason = out(pushed);

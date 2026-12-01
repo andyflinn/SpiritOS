@@ -135,9 +135,14 @@ function write(out, platform, facts) {
 // written whole from the folders there, so a run on one machine keeps the others' lines.
 function writeList(platformDir) {
   const have = PLATFORMS.filter(function (p) { return fs.existsSync(path.join(platformDir, p, 'README.md')); });
-  const lines = ['# Measurements exists for the following platforms', ''].concat(have.map(function (p) { return '- [' + p + '](' + p + '/README.md)'; })).concat(['']);
-  fs.writeFileSync(path.join(platformDir, 'README.md'), lines.join('\n'));
+  fs.writeFileSync(path.join(platformDir, 'README.md'), listOf(have));
   return have;
 }
+// The list's text for the platforms named, in PLATFORMS' order, each named once: publishData builds it from what origin's master
+// holds and its own platform (goal/G49.40), without the folders on this disc.
+function listOf(platforms) {
+  const have = PLATFORMS.filter(function (p) { return (platforms || []).indexOf(p) !== -1; });
+  return ['# Measurements exists for the following platforms', ''].concat(have.map(function (p) { return '- [' + p + '](' + p + '/README.md)'; })).concat(['']).join('\n');
+}
 
-module.exports = { write: write, writeList: writeList, summaryOf: summaryOf, machineOf: machineOf };
+module.exports = { write: write, writeList: writeList, listOf: listOf, summaryOf: summaryOf, machineOf: machineOf };

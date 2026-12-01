@@ -2,7 +2,7 @@
 require('../../../script.js');
 
 // spirit/run/spirit/app/pushOrigin/engine/script.js
-// PUSHORIGIN'S WORK (goal/G49.32, box v7: "its command line over spirit/git/push"): pushOrigin({repo}) pushes a clone through
+// PUSHORIGIN'S WORK (goal/G49.32, box v7: "its command line over spirit/git/push"): pushOrigin({repo}) commits a clone's changes and pushes it to master through
 // spirit/git/push, a missing repo refused as it always was; its command line, with no repo, pushes the clone this file stands in
 // (Andy, Q1 of goal/G43.21: "of course it will push the repo it's in."), and so does its cgi/script.js for the verb run. A repo path
 // is given only here, on the command line:
@@ -10,7 +10,35 @@ require('../../../script.js');
 const { spawnSync } = require('child_process');
 const { push } = spirit.requireScript('spirit/git/push/script.js');
 function ownClone() { return (spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: __dirname, encoding: 'utf8' }).stdout || '').trim(); }
-function pushOrigin(args) { return push(args || {}); }
+// COMMIT, THEN PUSH TO MASTER (goal/G49.40; Andy: "pushOrigin i expect to commit, and push ... when i tell YOU to push, commit is
+// implied as well", and "pushOrigin must commit and push to master as well"): every edited and new file of the clone (what
+// .gitignore names stays out) goes into one commit named pushOrigin and its platform, then the clone's commits go to origin's
+// master from whatever branch it is on. The commit is pushOrigin's alone: spirit/git/push, which pullOrigin
+// shares, still commits nothing.
+// '' when committed or nothing to commit; else why not.
+function commitAll(repo) {
+  const add = spawnSync('git', ['add', '-A'], { cwd: repo, encoding: 'utf8' });
+  if (add.status !== 0) return 'git add failed: ' + ((add.stderr || add.stdout) || '').trim();
+  if (spawnSync('git', ['diff', '--cached', '--quiet'], { cwd: repo }).status === 0) return '';
+  const platform = spirit.requireScript('spirit/limits/script.js').platformName();
+  const c = spawnSync('git', ['commit', '-q', '-m', 'pushOrigin: ' + platform], { cwd: repo, encoding: 'utf8' });
+  return c.status === 0 ? '' : 'the commit was refused: ' + ((c.stderr || c.stdout) || '').trim();
+}
+function pushOrigin(args) {
+  const a = args || {};
+  if (!a.repo) return push(a);
+  const head = function () { return (spawnSync('git', ['rev-parse', 'HEAD'], { cwd: a.repo, encoding: 'utf8' }).stdout || '').trim(); };
+  const before = head();
+  const refused = commitAll(a.repo);
+  if (refused) return Promise.resolve({ ok: false, reason: refused });
+  const committed = head() !== before;
+  // A PUSH THAT FAILS LEAVES THE CLONE AS IT WAS (Andy: "push/pull Origin may only fail if a file needs actual merging"; wsl's red:
+  // "its HEAD, its edit in the file"): the commit this run made is taken back, its edits left in the files, unstaged.
+  return push({ repo: a.repo, to: 'master' }).then(function (r) {
+    if (!(r && r.ok) && committed && before) spawnSync('git', ['reset', '-q', '--mixed', before], { cwd: a.repo });
+    return r;
+  });
+}
 module.exports = { pushOrigin: pushOrigin, ownClone: ownClone };
 
 if (require.main === module) {

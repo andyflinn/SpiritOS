@@ -21,8 +21,9 @@
 //      its testicle keeps), no suite re-run; it starts with the ten scripts with the most severe reds; generalTests.md
 //      and ownSuites.md beside it
 //   4  the Summary's figures, measured on lab nodes and a lab relay (./measure.js), and README.md (./agentReadme.js)
-//   5  unless --only packets or --out: commits platform/<platform>/ and platform/README.md (the commit check's standing
-//      grant); no summary goes to Desk (goal/G43.22)
+//   5  unless --only packets or --out: commits platform/<platform>/, its line in platform/README.md and its figure on the limits
+//      line, built on origin's master and pushed there whatever branch the clone is on, the clone left as it was (goal/G49.40);
+//      no summary goes to Desk (goal/G43.22)
 // The platform is this machine's (platformName, below), never an agent's name: NO AGENT (goal/G47.1, Andy's ruling there: it
 // works without an agent, and asks testicle for the test state). It asked the desk, through an agent's deskClient,
 // for the agent's name and timed desk asks, so on Andy's own node, which runs no deskClient, it stopped at its first step;
@@ -40,7 +41,7 @@ const { spawnSync } = require('child_process');
 const USAGE = 'usage: node spirit/run/spirit/app/publishData/cgi/script.js [<port of its node>] [--asks N] [--only packets] [--out <dir>]';
 const NODE_WAIT_MS = 20000;
 const DEFAULT_ASKS = 20;
-// Tries at the platform list when another machine's publish clashes with it (below, step 5).
+// Tries at the push to origin master when another publish moved it meanwhile (below, step 5).
 const LIST_TRIES = 3;
 
 const argv = process.argv.slice(2);
@@ -240,26 +241,19 @@ const PUBLISHED = ['packets.json', 'packets.md', 'platform.md', 'testState.json'
 // The platform's name is the limits file's (goal/G49.40), as a relay reads its own figure by it.
 const platformName = limits.platformName;
 
-// WRITES THIS PLATFORM'S MEASURED IDLE COST OF A MEMBER INTO THE LIMITS FILE (goal/G49.40, box v6: "publishData writes the
-// measured idle cost of a member into spirit/limits as a figure, committed with its run"; by platform, Andy: "of course these
-// measurements must be by platform"): the one line that holds the figures, rewritten with this platform's, the others kept.
-// THE CLONE IT PUBLISHES, never the tree this script runs from: a run handed another clone (the cgi test's scratch clone) must
-// not write the running tree's file. Its path, relative to the clone, for the commit; '' when there is no figure.
+// THIS PLATFORM'S MEASURED IDLE COST OF A MEMBER ON THE LIMITS FILE'S LINE (goal/G49.40, box v6: "publishData writes the measured
+// idle cost of a member into spirit/limits as a figure, committed with its run"; by platform, Andy: "of course these measurements
+// must be by platform"): the file's text as origin's master holds it, its one MEMBER_IDLE_BYTES line rewritten with this
+// platform's figure, the others kept; null when the text holds no such line.
 const LIMITS_REL = 'spirit/run/spirit/limits/script.js';
-function writeMemberCost(clone, platform, bytes) {
-  if (!(Number(bytes) > 0)) return '';
-  const LIMITS_FILE = path.join(clone, LIMITS_REL);
-  if (!fs.existsSync(LIMITS_FILE)) return '';
-  // Read off the file as it is now, not the module loaded at start: after a clash, origin's newest may hold another platform's.
-  const src = fs.readFileSync(LIMITS_FILE, 'utf8');
-  const at = /^var MEMBER_IDLE_BYTES = \{([^}\n]*)\};$/m.exec(src);
-  if (!at) throw new Error('the limits file holds no MEMBER_IDLE_BYTES line');
+function memberCostText(src, platform, bytes) {
+  const at = /^var MEMBER_IDLE_BYTES = \{([^}\n]*)\};\r?$/m.exec(String(src || ''));
+  if (!at) return null;
   const by = {};
   at[1].split(',').forEach(function (p) { const m = /^\s*(\w+)\s*:\s*(\d+)\s*$/.exec(p); if (m) by[m[1]] = Number(m[2]); });
   by[platform] = Math.round(Number(bytes));
   const line = 'var MEMBER_IDLE_BYTES = { ' + Object.keys(by).sort().map(function (k) { return k + ': ' + by[k]; }).join(', ') + ' };';
-  fs.writeFileSync(LIMITS_FILE, src.replace(at[0], line));
-  return LIMITS_REL;
+  return String(src).replace(/^var MEMBER_IDLE_BYTES = \{[^}\n]*\};/m, line);
 }
 
 async function main() {
@@ -337,51 +331,79 @@ async function main() {
   if (!packets.posts) say('the testicle asks counted 0 posts; published as measured (is the node\'s testicle answering?)');
   await step(4, 'committing and pushing platform/' + platform + '/');
   const rel = path.relative(clone, out).split(path.sep).join('/');
-  // ITS ONE FOLDER AND NOTHING ELSE STAGED (goal/G19.6; Andy, 2026-10-12: "agreed to the whole thing as stated", the
-  // box: "publishData commits its one file and nothing else staged."). A plain commit took whatever the agent had
-  // staged in its clone and pushed it as "publish:". `--only -- <rel>` commits <rel> alone, from a temporary index, so
-  // other staged work stays staged and uncommitted; the commit check's hook sees only <rel> staged, so the standing
-  // grant applies to exactly what is published. The add comes first so a file new to git is known to --only.
-  // ONLY THE FILES IT WROTE (goal/G47.1, box v105): platform/<platform>/ also holds Andy's own tools for that machine
-  // (platform/README.md), and an edit of his there is never published as "publish:".
-  // AND ITS LINE IN platform/README.md (box v170: "on the platform it runs on, it adds that platform's folder and files,
-  // and its line in platform/README.md"): the list written whole from the platform folders there.
-  // THE LIST WRITTEN AGAIN AFTER A CLASH ON IT (goal/G47.1, Andy, Q36: "sure", to "fix publishData to write the platform list
-  // after rebasing"): another machine that published meanwhile added its line to origin's list, and this clone's list, written
-  // on an older base, clashed with it on the rebase (andy-wsl's publish after andy-ubuntu's). pushOrigin aborts such a rebase
-  // and leaves the clone as it was; the publish commit is then undone, its list dropped, the clone brought to origin's front by
-  // pushOrigin with nothing of this run in it, and the list written again from the folders the front holds. Each platform
-  // writes only its own folder, so the list is the one file two publishes can clash on.
-  const { push: pushOrigin } = spirit.requireScript('spirit/git/push/script.js');
+  // ITS OWN FILES AND NOTHING ELSE (goal/G19.6, the box: "publishData commits its one file and nothing else staged."): what
+  // the clone has staged or changed never rides along. ONLY THE FILES IT WROTE (goal/G47.1, box v105): platform/<platform>/ also
+  // holds Andy's own tools for that machine, and an edit of his there is never published as "publish:".
+  // ON ORIGIN'S MASTER, WHATEVER BRANCH THE CLONE IS ON, THE CLONE LEFT AS IT WAS (goal/G49.40; Andy: "publishData must push to
+  // master"): its commit is built on origin's newest master in an index of its own (git read-tree, hash-object, write-tree,
+  // commit-tree), pushed to master by its hash, and nothing of the clone's moves: not its branch, not its index, not a file. Its
+  // files are what it wrote into the platform folder; the list (box v170: "its line in platform/README.md") is written from the
+  // platforms origin's master holds and this one, and the limits line from origin's master's file with this platform's figure,
+  // so another platform's publish in between is never undone. A push refused because master moved meanwhile is built again
+  // on the newer master, LIST_TRIES times in all.
   const listRel = path.posix.join(path.posix.dirname(rel), 'README.md');
   const message = 'publish: ' + platform + ' at ' + commit + ' (platform/' + platform + '/, the standing grant of goal/G4.33)';
-  let pushed = null;
-  for (let attempt = 0; attempt < LIST_TRIES; attempt++) {
-    README.writeList(path.dirname(out));
-    // This platform's idle cost of a member, into the limits file, committed with the run (goal/G49.40).
-    const costRel = writeMemberCost(clone, platform, memberIdleBytes);
-    const wrote = PUBLISHED.filter(function (f) { return fs.existsSync(path.join(out, f)); }).map(function (f) { return rel + '/' + f; }).concat([listRel]).concat(costRel ? [costRel] : []);
-    git(['add', '--'].concat(wrote), clone);
-    const c = git(['commit', '-q', '--only', '-m', message, '--'].concat(wrote), clone);
-    if (c.status !== 0) end(1, 'publishData: the commit was refused: ' + (c.stderr || c.stdout).trim());
-    // PUSH THROUGH pushOrigin (goal/G5.1): one shared place that rebases onto origin's newest, pushes, retries on a
-    // race (Andy: "tries again if someone pushed meanwhile"), stops on a clash.
-    pushed = await pushOrigin({ repo: clone });
-    if (pushed && pushed.ok) break;
-    // Only a clash is tried again, the clone left as it was; any other failure is said as it is.
-    if (!/had a clash/.test(String((pushed && pushed.reason) || ''))) break;
-    say('the list clashed with another platform\'s publish; written again on origin\'s newest');
-    // Undone: its files stay staged, the list goes back to the clone's own, so the stash pushOrigin makes puts nothing back
-    // over the list origin brings.
-    git(['reset', '-q', '--soft', 'HEAD~1'], clone);
-    git(['checkout', '-q', 'HEAD', '--', listRel], clone);
-    // The limits line too: another platform's publish may have written its figure on it meanwhile.
-    if (memberIdleBytes > 0) git(['checkout', '-q', 'HEAD', '--', LIMITS_REL], clone);
-    const synced = await pushOrigin({ repo: clone });
-    if (!synced || !synced.ok) { pushed = synced; break; }
+  const mine = PUBLISHED.filter(function (f) { return fs.existsSync(path.join(out, f)); });
+  const index = path.join(spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.publishData/index'), 'index-' + process.pid);
+  const withIndex = { cwd: clone, encoding: 'utf8', windowsHide: true, env: Object.assign({}, process.env, { GIT_INDEX_FILE: index }) };
+  const blob = function (text) { return (spawnSync('git', ['hash-object', '-w', '--stdin'], Object.assign({ input: text }, withIndex)).stdout || '').trim(); };
+  // A CLONE ON MASTER SENDS ITS OWN COMMITS FIRST, through spirit/git/push (up to origin's newest, then pushed; it stops only on a
+  // file that needs merging), so the publish commit lands on top of them and the clone can come along below.
+  const startedOnMaster = (git(['rev-parse', '--abbrev-ref', 'HEAD'], clone).stdout || '').trim() === 'master';
+  if (startedOnMaster) {
+    git(['fetch', '--quiet', 'origin', 'master'], clone);
+    const ahead = Number((git(['rev-list', '--count', 'origin/master..HEAD'], clone).stdout || '0').trim()) || 0;
+    if (ahead > 0) {
+      const sent = await spirit.requireScript('spirit/git/push/script.js').push({ repo: clone, to: 'master' });
+      if (!sent || !sent.ok) end(1, 'publishData: the clone\'s own commits did not reach origin master: ' + ((sent && sent.reason) || 'unknown'));
+    }
   }
-  // pushOrigin's reason says what went wrong, the push itself or putting the clone's unsaved edits back (goal/G19.6).
-  if (!pushed || !pushed.ok) end(1, 'publishData: pushOrigin did not finish: ' + ((pushed && pushed.reason) || 'unknown'));
+  let pushed = null;
+  let landed = '';
+  let paths = [];
+  let limitsText = null;
+  let listText = '';
+  for (let attempt = 0; attempt < LIST_TRIES && !(pushed && pushed.ok); attempt++) {
+    const fetched = git(['fetch', '--quiet', 'origin', 'master'], clone);
+    if (fetched.status !== 0) { pushed = { ok: false, reason: 'fetch of origin master failed: ' + (fetched.stderr || fetched.stdout).trim() }; break; }
+    const base = (git(['rev-parse', 'origin/master'], clone).stdout || '').trim();
+    try { fs.rmSync(index, { force: true }); } catch (e) { /* none yet */ }
+    spawnSync('git', ['read-tree', base], withIndex);
+    const put = function (relPath, text) { spawnSync('git', ['update-index', '--add', '--cacheinfo', '100644,' + blob(text) + ',' + relPath], withIndex); };
+    mine.forEach(function (f) { put(rel + '/' + f, fs.readFileSync(path.join(out, f))); });
+    const listed = (git(['ls-tree', '--name-only', base, path.posix.dirname(rel) + '/'], clone).stdout || '').split('\n')
+      .map(function (l) { return l.trim().split('/').pop(); })
+      .filter(function (p) { return p && git(['cat-file', '-e', base + ':' + path.posix.dirname(rel) + '/' + p + '/README.md'], clone).status === 0; });
+    listText = README.listOf(listed.concat([platform]));
+    put(listRel, listText);
+    paths = mine.map(function (f) { return rel + '/' + f; }).concat([listRel]);
+    if (memberIdleBytes > 0) {
+      const now = git(['show', base + ':' + LIMITS_REL], clone);
+      const text = now.status === 0 ? memberCostText(now.stdout, platform, memberIdleBytes) : null;
+      if (text !== null) { put(LIMITS_REL, text); limitsText = text; }
+    }
+    const tree = (spawnSync('git', ['write-tree'], withIndex).stdout || '').trim();
+    const made = git(['commit-tree', tree, '-p', base, '-m', message], clone);
+    const sha = (made.stdout || '').trim();
+    if (made.status !== 0 || !sha) { pushed = { ok: false, reason: 'the commit was refused: ' + (made.stderr || made.stdout).trim() }; break; }
+    const p = git(['push', '--quiet', 'origin', sha + ':refs/heads/master'], clone);
+    if (p.status === 0) landed = sha;
+    pushed = p.status === 0 ? { ok: true } : { ok: false, reason: 'push to origin master refused: ' + (p.stderr || p.stdout).trim() };
+    if (!pushed.ok) say('origin master moved meanwhile; built again on its newest');
+  }
+  try { fs.rmSync(index, { force: true }); } catch (e) { /* gone */ }
+  if (!pushed || !pushed.ok) end(1, 'publishData: ' + ((pushed && pushed.reason) || 'the push did not finish'));
+  // A CLONE ON MASTER COMES ALONG: when its master is behind the commit pushed (nothing of its own on top), its master moves to
+  // it, and only the files published are set to it, in the index and on the disc (the limits file written as committed), so the
+  // clone is at the commit and clean, and anything else it has staged or changed stays as it was. A clone on another branch, or
+  // with commits of its own on master, is left exactly as it was (wsl's red: "the clone stays on 'side'").
+  const onMaster = (git(['rev-parse', '--abbrev-ref', 'HEAD'], clone).stdout || '').trim() === 'master';
+  if (onMaster && landed && git(['merge-base', '--is-ancestor', 'HEAD', landed], clone).status === 0) {
+    fs.writeFileSync(path.join(clone, listRel), listText);
+    if (limitsText !== null) { fs.writeFileSync(path.join(clone, LIMITS_REL), limitsText); paths.push(LIMITS_REL); }
+    git(['update-ref', 'HEAD', landed], clone);
+    git(['reset', '-q', landed, '--'].concat(paths), clone);
+  }
   // NO SUMMARY TO THE DESK (goal/G43.22; Andy: "publishData summary is no longer needed, i only check on github.").
   end(0, 'publishData: published platform/' + platform + '/');
 }
