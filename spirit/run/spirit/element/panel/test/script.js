@@ -135,7 +135,7 @@ test.run('a Chrome page opens', 0.2, async function () {
   if (!where) return false;
   c = await chromePage(where);
   return (!c.error) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 const open = async function () {
   await c.evaluate('window.__zzOld = true').catch(function () {});
   await c.send('Page.navigate', { url: N.base + '/' });
@@ -149,7 +149,7 @@ test.run('the face shell has its spirit', 0.2, async function () {
   if (!c || c.error) return false;
   // A new page, not the old one before the reload lands: the old one carries a mark the new one has not.
   return (await open()) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it opens a Chrome page, which takes past a second on Windows' });
 const T = function (expr) { return c.evaluate('window.__t.' + expr); };
 const waitFor = function (expr, ms) { return until(function () { return c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 8000); };
 const selector = function (face) {
@@ -177,13 +177,13 @@ test.run('Files opens over the tiles under one bar, with its icon, its label and
   if (!where) return false;
   if (!c || c.error) return false;
   return (short(await T('bars()')) === short(['📁 Files'])) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('the tiles are out of view under Files', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   return ((await T('bars()')).length === 1 && (await T('tiles()')).length === 0) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('a file opens over Files, in the same pane', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -200,13 +200,13 @@ test.run('the file opens over all of Files, its title bar too: one bar is in vie
   if (!c || c.error) return false;
   bars = await T('bars()');
   return (bars.length === 1 && /^\S+ .*notes\.txt$/.test(bars[0])) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('the list of Files is out of view under the file', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   return ((await T('bars()')).length === 1 && (await T('rows()')).length === 0) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('the file\'s ✕ shows Files again, under its one bar', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -222,7 +222,7 @@ test.run('the closed layer is still on the page, out of view', 0.2, async functi
   if (!where) return false;
   if (!c || c.error) return false;
   return (marks > 0 && (await T('marked("notes")')) > 0 && (await T('markedShown("notes")')) === 0) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('reopening the file shows what was there: the same layer, not a new one', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -345,13 +345,13 @@ test.run('the Agent\'s layer stays on the page, loaded', 0.2, async function () 
   if (!where) return false;
   if (!c || c.error) return false;
   return (agent > 0 && (await T('marked("agent")')) > 0) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('the Agent\'s tile is gone, so it cannot be reopened', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   return ((await T('tiles()')).indexOf('spirit.app.agent') === -1) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('after the shell boots again none of the Agent is loaded', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -410,7 +410,7 @@ test.run('the node knows a relay', 0.2, async function () {
   relay = people.filter(function (p) { return p.relay === true; })[0];
   contact = people.filter(function (p) { return p.relay !== true; })[0];
   return (!!relay) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('the node knows a contact', 0.2, function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -422,7 +422,7 @@ test.run('Contacts opens and lists the relay', 0.2, async function () {
   if (!relay) return false;
   D.relay = await detailsOf(relay);
   return D.relay.listed || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('the relay\'s details open over Contacts under one bar of their own', 0.2, function () {
   if (!D.relay) return false;
   return D.relay.over || false;
@@ -443,7 +443,7 @@ test.run('Contacts opens and lists the contact', 0.2, async function () {
   if (!contact) return false;
   D.contact = await detailsOf(contact);
   return D.contact.listed || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('the contact\'s details open over Contacts under one bar of their own', 0.2, function () {
   if (!D.contact) return false;
   return D.contact.over || false;
@@ -470,7 +470,7 @@ test.run('a second person is in the book', 0.2, async function () {
   // Andy: "give each contact row its own detail panel", as the agent's tabs hold the same ui for different rows
   planted2 = await call(N.base, 'spirit.contact.block', { publicKey: zzKey2, publicLabel: 'zzPersonTwo' });
   return (planted2.status === 200) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('Contacts lists both people', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -528,7 +528,7 @@ test.run('the first person\'s panel is kept, not drawn over', 0.2, async functio
   if (!where) return false;
   if (!c || c.error) return false;
   return ((await T('marked("rowA")')) > 0) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('when the first person is pressed again, their own panel shows as it was left, with their data', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -549,7 +549,7 @@ test.run('no uncaught error is thrown on the page outside the Agent, up to the A
   thrown = c.heard.slice(0, heardBefore).filter(function (m) { return m.method === 'Runtime.exceptionThrown'; })
     .filter(function (m) { const d = (m.params.exceptionDetails.exception && m.params.exceptionDetails.exception.description) || m.params.exceptionDetails.text; return !/^\s+at .*spirit\/app\/agent\//m.test(String(d)); }).length;
   return thrown === 0;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.after(async function () {
   if (N) await stop(N.child);
   (live || []).forEach(function (x) { try { x.kill(); } catch (e) { /* gone */ } });
