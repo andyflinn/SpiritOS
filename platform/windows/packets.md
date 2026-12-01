@@ -1,10 +1,10 @@
 # Packets: windows
 
-20 read-only testicle asks of this node at `201e4bbc0`, Tuesday, December 1, 2026, 15:20 UTC, timed by its own traffic log.
+20 read-only testicle asks of this node at `233a1fd25`, Tuesday, December 1, 2026, 15:29 UTC, timed by its own traffic log.
 
 | | median | worst |
 |---|---|---|
-| queue wait (ms) | 0 | 0 |
-| flight (ms) | 0 | 0 |
+| queue wait (ms) | 9 | 9 |
+| flight (ms) | 111 | 111 |
 
-0 posts, 0 needed more than one try, refusals: none.
+1 posts, 0 needed more than one try, refusals: none.

@@ -1,6 +1,6 @@
 # Info and Measurements on windows
 
-Measurements were taken on **Tuesday, December 1, 2026, 15:23 UTC** for repository commit **201e4bbc0**
+Measurements were taken on **Tuesday, December 1, 2026, 15:31 UTC** for repository commit **233a1fd25**
 
 ## The Machine the Measurements come from
 
@@ -13,22 +13,22 @@ Measurements were taken on **Tuesday, December 1, 2026, 15:23 UTC** for reposito
 
 ## Summary
 
-- A SpiritOS relay given 512 MB of RAM serves at least 1,960 members with every stream full, and up to 5,980 idle ones.
-- A SpiritOS node at rest uses 100 MB of RAM.
-- A call to a node on its own machine answers in 15.1 ms, the slowest in 22.2 ms.
-- A card request through a relay takes 23.5 ms, the slowest 79.9 ms; sealing and signing take 1.1 ms of it.
+- A SpiritOS relay given 512 MB of RAM serves at least 1,928 members with every stream full, and up to 5,695 idle ones.
+- A SpiritOS node at rest uses 98 MB of RAM.
+- A call to a node on its own machine answers in 13.3 ms, the slowest in 18.2 ms.
+- A card request through a relay takes 25.2 ms, the slowest 55.5 ms; sealing and signing take 1.1 ms of it.
 
 Through one relay, a request:
 
 | Round | Per-sender | Total | Runtime | Slowest | Fastest | Average | Wait | Flight | Refused |
 |---|---|---|---|---|---|---|---|---|---|
-| ✅ 1 pair at once | 180 | 180 | 4.9 s | 26 ms | 5 ms | 7 ms | 0.9 ms | 6.1 ms | 0 |
-| ✅ 2 pairs at once | 180 | 360 | 4.7 s | 138 ms | 5 ms | 7.6 ms | 1.4 ms | 6.3 ms | 0 |
-| ✅ 3 pairs at once | 180 | 540 | 5.1 s | 125 ms | 5 ms | 7.8 ms | 1.2 ms | 6.6 ms | 0 |
-| ✅ 3 nodes each to all the others | 180 | 540 | 5.9 s | 417 ms | 5 ms | 11.5 ms | 1.1 ms | 10.5 ms | 0 |
-| ✅ 4 nodes each to all the others | 180 | 720 | 6.4 s | 227 ms | 4 ms | 12.1 ms | 1.7 ms | 10.3 ms | 0 |
-| ✅ 5 nodes each to all the others | 180 | 900 | 7 s | 188 ms | 4 ms | 13.3 ms | 1.8 ms | 11.5 ms | 0 |
-| ✅ 6 nodes each to all the others | 180 | 1,080 | 8.9 s | 289 ms | 4 ms | 20.3 ms | 2.5 ms | 17.8 ms | 0 |
+| ✅ 1 pair at once | 180 | 180 | 4.9 s | 135 ms | 5 ms | 7.5 ms | 1.6 ms | 5.9 ms | 0 |
+| ✅ 2 pairs at once | 180 | 360 | 4.5 s | 33 ms | 5 ms | 6.5 ms | 0.9 ms | 5.5 ms | 0 |
+| ✅ 3 pairs at once | 180 | 540 | 5.1 s | 145 ms | 5 ms | 7.1 ms | 0.9 ms | 6.1 ms | 0 |
+| ✅ 3 nodes each to all the others | 180 | 540 | 5.6 s | 89 ms | 4 ms | 10.7 ms | 2 ms | 8.7 ms | 0 |
+| ✅ 4 nodes each to all the others | 180 | 720 | 5.6 s | 142 ms | 4 ms | 9.9 ms | 1.1 ms | 8.8 ms | 0 |
+| ✅ 5 nodes each to all the others | 180 | 900 | 6.6 s | 170 ms | 4 ms | 11.4 ms | 1.2 ms | 10.2 ms | 0 |
+| ✅ 6 nodes each to all the others | 180 | 1,080 | 7.7 s | 303 ms | 4 ms | 14.4 ms | 2.1 ms | 12.3 ms | 0 |
 
 <sub>Round: who sends at the same time.</sub><br>
 <sub>Per-sender: requests each sender sends.</sub><br>
