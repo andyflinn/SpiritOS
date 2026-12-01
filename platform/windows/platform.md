@@ -1,6 +1,6 @@
 # windows
 
-**Measured 2026-12-01, against `f682e31b6`.**
+**Measured Tuesday, December 1, 2026, 14:59 UTC, against `d616bdc72`.**
 
 | | |
 |---|---|

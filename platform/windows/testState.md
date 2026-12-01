@@ -3,17 +3,17 @@
 - `spirit/app/desk/element/deskDetails/script.js`: 76 reds, the worst `spirit/testicle/run/none/script.js` a product script is called <name>/script.js (severity 0.81)
 - `spirit/element/codeMirror.js`: 20 reds, the worst `spirit/testicle/run/none/script.js` a product script is called <name>/script.js (severity 0.81)
 - `spirit/app/testicle/engine/script.js`: 34 reds, the worst `spirit/app/testicle/engine/test/script.js` a suite that succeeded against a script and its hash stays a success in the suite table: aOk.js still green (severity 0.8)
-- `spirit/element/zzBrowserHang.js`: 25 reds, the worst `spirit/testicle/run/browser/script.js` every BRANCH it calls or watches, it required that BRANCH's interface itself (severity 0.8)
 - `spirit/fs/script.js`: 7 reds, the worst `spirit/fs/test/script.js` the node answers no call by the old word: fs.stat is refused (severity 0.8)
 - `spirit/app/testicle/testAll/script.js`: 3 reds, the worst `spirit/app/testicle/testAll/test/script.js` testAll given the holding one alone exits 0 (severity 0.8)
 - `spirit/app/agent/element/table/job/elementRow/script.js`: 1 reds, the worst `spirit/testicle/run/browser/script.js` nothing it runs throws (severity 0.8)
 - `spirit/app/agent/element/table/persona/elementRow/script.js`: 1 reds, the worst `spirit/testicle/run/browser/script.js` nothing it runs throws (severity 0.8)
 - `spirit/app/file/element/script.js`: 59 reds, the worst `spirit/app/file/element/test/script.js` the face shell opens in that page with its spirit ready (severity 0.7)
 - `spirit/app/grants/element/script.js`: 34 reds, the worst `spirit/app/grants/element/test/script.js` one press of the Delete row only arms it, and the bundle stays (severity 0.7)
+- `spirit/app/icons/element/script.js`: 29 reds, the worst `spirit/app/icons/element/test/script.js` a change of the icon's keywords writes them (severity 0.7)
 
-**Written 2026-12-01 by publishData at `f682e31b6`, from this node's testicle.db; no suite was re-run.**
+**Written Tuesday, December 1, 2026, 14:59 UTC by publishData at `d616bdc72`, from this node's testicle.db; no suite was re-run.**
 
-22102 tests, 21608 green, 494 red.
+22076 tests, 21607 green, 469 red.
 
 ## Red
 
@@ -450,31 +450,6 @@
 - ❌ `spirit/element/search/testicle/row/script.js` `spirit/element/test/search-child-browser.js` its search keeps the search rules (severity 0.4, 2026-12-01T09:38:11.098Z)
 - ❌ `spirit/element/search/testicle/script.js` `spirit/element/test/search-child-browser.js` the selector's dropdown stays inside the window when opened near the right and bottom edges (severity 0.4, 2026-12-01T09:38:09.631Z)
 - ❌ `spirit/element/settingsPanel/script.js` `spirit/testicle/run/browser/script.js` it sent writes and watches the store's paths for them (severity 0.4, 2026-12-01T05:34:18.979Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` a change written into what it watches redraws it (severity 0.4, 2026-12-01T09:18:00.902Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page (severity 0.4, 2026-12-01T09:18:00.994Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` destroyed, it lets every subscription it made go (severity 0.4, 2026-12-01T09:18:01.553Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` destroyed, its box is empty (severity 0.4, 2026-12-01T09:18:01.606Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every BRANCH it calls or watches, it required that BRANCH's interface itself (severity 0.8, 2026-12-01T09:18:00.925Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every call it puts on the wire goes through spirit (severity 0.4, 2026-12-01T09:18:00.879Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it (severity 0.4, 2026-12-01T09:18:00.755Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every file it asks for is there (severity 0.4, 2026-12-01T09:18:00.526Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every pictograph it draws lies inside the icon element (severity 0.4, 2026-12-01T09:18:00.708Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` every row its searches draw is a row their branch of the store holds (severity 0.4, 2026-12-01T09:18:01.581Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it does not pollute the window namespace: no name of its own lands on the window (severity 0.7, 2026-12-01T09:18:00.570Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it keeps its height and its width when given far more than it holds (severity 0.4, 2026-12-01T09:18:00.685Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it mounts by itself on a bare page that loads spirit.js and then this file alone (severity 0.8, 2026-12-01T09:18:00.479Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it never grows its box, and the page never scrolls sideways (severity 0.4, 2026-12-01T09:18:00.731Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it says no error on the console (severity 0.4, 2026-12-01T09:18:00.548Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` it sent writes and watches the store's paths for them (severity 0.4, 2026-12-01T09:18:00.948Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` its searches are each made with a branch of the store, no rows of their own (severity 0.4, 2026-12-01T09:18:00.971Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` mounted empty, every input and button it draws has a listener on itself or on a node between it and its box (severity 0.6, 2026-12-01T09:18:00.638Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength (severity 0.4, 2026-12-01T09:18:00.616Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them (severity 0.4, 2026-12-01T09:18:00.661Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` mounted empty, the box it puts into its container declares a constraint: overflow not visible (severity 0.4, 2026-12-01T09:18:00.593Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` nothing it runs throws (severity 0.8, 2026-12-01T09:18:00.503Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` the node answers its DEBUG page for it (severity 0.4, 2026-12-01T09:18:00.457Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/run/browser/script.js` while its writes were out it changed only busy marks, disabled buttons and fine print (severity 0.4, 2026-12-01T09:18:01.518Z)
-- ❌ `spirit/element/zzBrowserHang.js` `spirit/testicle/scriptClassify/script.js` it loads, so it can be classified (severity 0.8, 2026-12-01T13:48:33.606Z)
 - ❌ `spirit/fs/script.js` `spirit/fs/test/script.js` a scratch node comes up (severity 0.7, 2026-12-01T13:15:41.713Z)
 - ❌ `spirit/fs/script.js` `spirit/fs/test/script.js` the file cache marks spirit/fs a branch, and neither the old api nor an app (severity 0.2, 2026-12-01T13:15:41.672Z)
 - ❌ `spirit/fs/script.js` `spirit/fs/test/script.js` the node answers no call by the old word: fs.stat is refused (severity 0.8, 2026-12-01T13:15:41.853Z)

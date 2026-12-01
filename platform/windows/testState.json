@@ -1,12 +1,12 @@
 {
   "platform": "windows",
-  "measuredAt": "2026-12-01T14:23:07.247Z",
-  "commit": "f682e31b6",
+  "measuredAt": "2026-12-01T14:59:12.445Z",
+  "commit": "d616bdc72",
   "from": "testicle.db: the current result of each test this node's testicle keeps; no suite was run for this report",
   "note": "",
-  "tests": 22102,
-  "green": 21608,
-  "red": 494,
+  "tests": 22076,
+  "green": 21607,
+  "red": 469,
   "suites": [
     {
       "script": "spirit/DEBUG/garbageArguments/script.js",
@@ -2597,7 +2597,7 @@
       "tests": 1,
       "green": 1,
       "red": 0,
-      "newestAt": "2026-12-01T13:48:14.308Z",
+      "newestAt": "2026-12-01T14:23:07.772Z",
       "ms": 0
     },
     {
@@ -2633,7 +2633,7 @@
       "tests": 1,
       "green": 1,
       "red": 0,
-      "newestAt": "2026-12-01T12:54:36.264Z",
+      "newestAt": "2026-12-01T14:23:08.223Z",
       "ms": 0
     },
     {
@@ -7443,24 +7443,6 @@
       "ms": 0
     },
     {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "tests": 25,
-      "green": 1,
-      "red": 24,
-      "newestAt": "2026-12-01T09:18:01.606Z",
-      "ms": 0
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/scriptClassify/script.js",
-      "tests": 1,
-      "green": 0,
-      "red": 1,
-      "newestAt": "2026-12-01T13:48:33.606Z",
-      "ms": 0
-    },
-    {
       "script": "spirit/error/script.js",
       "suite": "spirit/error/test/script.js",
       "tests": 20,
@@ -8168,7 +8150,7 @@
       "tests": 1,
       "green": 1,
       "red": 0,
-      "newestAt": "2026-12-01T13:48:36.169Z",
+      "newestAt": "2026-12-01T14:38:59.776Z",
       "ms": 0
     },
     {
@@ -13570,181 +13552,6 @@
       "title": "it sent writes and watches the store's paths for them",
       "severity": 0.4,
       "at": "2026-12-01T05:34:18.979Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "a change written into what it watches redraws it",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:00.902Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:00.994Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "destroyed, it lets every subscription it made go",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:01.553Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "destroyed, its box is empty",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:01.606Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself",
-      "severity": 0.8,
-      "at": "2026-12-01T09:18:00.925Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "every call it puts on the wire goes through spirit",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:00.879Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "every field it draws stops at its limit, typed past it",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:00.755Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "every file it asks for is there",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:00.526Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "every pictograph it draws lies inside the icon element",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:00.708Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "every row its searches draw is a row their branch of the store holds",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:01.581Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "it does not pollute the window namespace: no name of its own lands on the window",
-      "severity": 0.7,
-      "at": "2026-12-01T09:18:00.570Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "it keeps its height and its width when given far more than it holds",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:00.685Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "it mounts by itself on a bare page that loads spirit.js and then this file alone",
-      "severity": 0.8,
-      "at": "2026-12-01T09:18:00.479Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "it never grows its box, and the page never scrolls sideways",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:00.731Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "it says no error on the console",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:00.548Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "it sent writes and watches the store's paths for them",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:00.948Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "its searches are each made with a branch of the store, no rows of their own",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:00.971Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "mounted empty, every input and button it draws has a listener on itself or on a node between it and its box",
-      "severity": 0.6,
-      "at": "2026-12-01T09:18:00.638Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "mounted empty, every input it draws has a maxlength",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:00.616Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:00.661Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:00.593Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "nothing it runs throws",
-      "severity": 0.8,
-      "at": "2026-12-01T09:18:00.503Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "the node answers its DEBUG page for it",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:00.457Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "title": "while its writes were out it changed only busy marks, disabled buttons and fine print",
-      "severity": 0.4,
-      "at": "2026-12-01T09:18:01.518Z"
-    },
-    {
-      "script": "spirit/element/zzBrowserHang.js",
-      "suite": "spirit/testicle/scriptClassify/script.js",
-      "title": "it loads, so it can be classified",
-      "severity": 0.8,
-      "at": "2026-12-01T13:48:33.606Z"
     },
     {
       "script": "spirit/fs/script.js",
