@@ -189,25 +189,12 @@ function writeTestState(out, platform, commit) {
 // (the runners of spirit/testicle/run/, goal/G49.27, step 3); every other suite is a script's own.
 const GENERAL_SUITE = /-(child|sibling)-(general|node|browser)\.js$|^spirit\/testicle\/run\/[^/]+\/script\.js$/;
 const SUITE_DOCS = [{ label: 'The general tests', file: 'generalTests.md' }, { label: 'The own suites', file: 'ownSuites.md' }];
-// TESTICLE'S OWN DUMMIES STAY OFF THE PAGE (goal/G49.40; Andy, of their two lines: "WTF, the same item, two different results"): its
-// -sibling- general tests are there so its debug mode has something small to run (goal/G47.1, box v143: "each with a dumb test or
-// two"), and judge only testicle's own scripts.
-const DUMMY_GENERAL = /^spirit\/app\/testicle\/test\/script-sibling-(general|node|browser)\.js$/;
-// EACH GENERAL TEST NAMED BY WHAT IT CHECKS (goal/G49.40), its file beside the name; one not named here shows its file alone.
-const GENERAL_NAMES = {
-  'spirit/testicle/run/none/script.js': 'The plain rules, each script read on disc',
-  'spirit/testicle/run/node/script.js': 'The node rules, each script loaded in node',
-  'spirit/testicle/run/browser/script.js': 'The browser rules, each script loaded on a page',
-  'spirit/element/test/search-child-browser.js': 'The search elements\' rules on a page',
-  'spirit/element/test/search-child-general.js': 'The search elements\' rules on disc',
-};
 function secondsOf(ms) { const n = Number(ms) || 0; return n >= 10000 ? Math.round(n / 1000) + ' s' : (Math.round(n / 100) / 10) + ' s'; }
 function writeSuiteDocs(out, report) {
   const general = Object.create(null);
   const own = [];
   report.suites.forEach(function (s) {
     if (GENERAL_SUITE.test(s.suite)) {
-      if (DUMMY_GENERAL.test(s.suite)) return;
       const g = general[s.suite] || (general[s.suite] = { suite: s.suite, scripts: 0, green: 0, red: 0, times: [] });
       g.scripts += 1; g.green += s.green; g.red += s.red;
       if (s.ms > 0) g.times.push(s.ms);
@@ -222,10 +209,9 @@ function writeSuiteDocs(out, report) {
     const all = g.green + g.red;
     // THE RATIO AS A PROBABILITY OF FAILURE (Andy: "ratio expressed as probability of failure...."): reds over all checks, 0 to 1.
     const ratio = all ? 'probability of failure ' + (Math.round(g.red / all * 1000) / 1000) : 'no checks';
-    return '- **' + (GENERAL_NAMES[g.suite] || g.suite) + '**' + (GENERAL_NAMES[g.suite] ? ' (`' + g.suite + '`)' : '') + ': reach ' + g.scripts + ' scripts; ' + timing + '; ' + g.green + ' green, ' + g.red + ' red, ' + ratio;
+    return '- `' + g.suite + '`: reach ' + g.scripts + ' scripts; ' + timing + '; ' + g.green + ' green, ' + g.red + ' red, ' + ratio;
   });
-  const head = ['# The general tests', '', 'Each general test, with its reach (the scripts it judged), the time of its run on one script (slowest, fastest and average), and its checks over all of them (green, red, and the probability that a check fails, reds over all checks), from this node\'s testicle.db.', ''];
-  fs.writeFileSync(path.join(out, SUITE_DOCS[0].file), head.concat(gl.length ? gl : ['none run yet']).concat(['']).join('\n'));
+  fs.writeFileSync(path.join(out, SUITE_DOCS[0].file), ['# The general tests', ''].concat(gl.length ? gl : ['none run yet']).concat(['']).join('\n'));
   const ol = own.map(function (s) { return '- `' + s.script + '`, its suite `' + s.suite + '`: ' + s.green + ' green, ' + s.red + ' red'; });
   fs.writeFileSync(path.join(out, SUITE_DOCS[1].file), ['# The own suites', ''].concat(ol.length ? ol : ['none run yet']).concat(['']).join('\n'));
 }
