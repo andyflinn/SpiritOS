@@ -47,9 +47,12 @@
 //
 // ── THE SAME DURABILITY CHOICES, FOR THE SAME REASONS ────────────────
 //
-// Rollback journal rather than WAL: after every commit the data is in
-// node.db and nowhere else, so a file copy cannot catch it half-written.
-// WAL buys concurrent readers and a node is one process.
+// WAL since goal/G49.40 (Andy: "B it is."), where the rollback journal's
+// disc wait on every write was found to be a lone post's whole queue wait.
+// The two reasons it once had no longer hold: the backup copies through
+// SQLite, -wal included (app/backup), and the file is opened by several
+// processes (the node, its app servers, its console; goal/G49.27). The
+// side file is kept small and inside the cap (open, fileBytes, foldIn).
 //
 // `secure_delete` is ON, and it matters more here than it looks. A deleted
 // row's bytes would otherwise sit in a free page until something reused
@@ -120,6 +123,9 @@ function available() {
 // THE WHOLE FILE'S CAP, and what goes past it (goal/G30.19; Andy: "cap in to 16 MB"): see shedToCap.
 const MAX_DB_BYTES = 16 * 1024 * 1024;
 const SHED_CHUNK = 256;
+// The write-ahead side file's bound (goal/G49.40): folded in every 256 pages, cut back to 1 MB after.
+const WAL_PAGES = 256;
+const WAL_BYTES = 1024 * 1024;
 // The backlog a page is handed when it opens: the untaken packets of the last day (Andy: "one day.").
 const BACKLOG_MS = 24 * 60 * 60 * 1000;
 
@@ -134,9 +140,6 @@ function open(rootDir, opts) {
   // app servers, its console), and a read that met another's write failed at once with "database is locked" and took the node
   // down (wsl's node, 2026-11-28). Set first, so the pragmas below wait too. Past 100 ms the read still fails, as the fault it is.
   db.exec('PRAGMA busy_timeout = 100');
-  db.exec('PRAGMA journal_mode = DELETE');
-  db.exec('PRAGMA synchronous = FULL');
-  db.exec('PRAGMA secure_delete = ON');
   // ── THE FILE HAS TO SHRINK, OR A BYTE CAP CANNOT BE HONOURED ────
   //
   // SQLite keeps a deleted row's pages on a free list and the file stays
@@ -153,7 +156,19 @@ function open(rootDir, opts) {
   // accepts it on a new database. A file made before this line existed
   // would need a VACUUM to change it; none exists outside this repo's own
   // fixtures, so no migration is written for a case that cannot happen.
+  // AND BEFORE WRITE-AHEAD MODE (goal/G49.40): switching to WAL writes the
+  // file's header, after which a new file no longer takes this either.
   db.exec('PRAGMA auto_vacuum = INCREMENTAL');
+  // WRITE-AHEAD, NORMAL SYNCING (goal/G49.40; Andy: "B it is."): with a disc wait on every write, a post's two writes before it
+  // leaves (its traffic row, its queue row) cost 11.7 ms on Windows, the whole of a lone post's queue wait. A crashed process
+  // loses nothing this way; only a power cut can lose the last moment of writes.
+  // THE SIDE FILE HELD SMALL (wsl's catch, agreed in the same exchange): folded back in every WAL_PAGES pages and cut back to
+  // WAL_BYTES after, and counted in fileBytes with the main file, so the two stay under MAX_DB_BYTES together.
+  db.exec('PRAGMA journal_mode = WAL');
+  db.exec('PRAGMA synchronous = NORMAL');
+  db.exec('PRAGMA wal_autocheckpoint = ' + WAL_PAGES);
+  db.exec('PRAGMA journal_size_limit = ' + WAL_BYTES);
+  db.exec('PRAGMA secure_delete = ON');
 
   // ── ONE TABLE FOR ALL KNOWN IDS (goal/G40.11) ────────────────────────
   //
@@ -590,16 +605,24 @@ function open(rootDir, opts) {
   // "make sure the code doesn't allow it to grow anymore". Every packet written asks the file's size (page_count, no
   // read); past the cap the packet log's oldest rows go, a chunk at a time, and their pages are given back to the disc,
   // until it fits or the log is empty. The log is what grows; everything else here has its own bound.
-  function fileBytes() { return q.pages.get().page_count * q.pageSize.get().page_size; }
+  // The main file's pages and the write-ahead side file beside it, the two together (goal/G49.40).
+  function walBytes() { try { return fs.statSync(dbPath(rootDir) + '-wal').size; } catch (e) { return 0; } }
+  function fileBytes() { return q.pages.get().page_count * q.pageSize.get().page_size + walBytes(); }
+  // Rows written since the last fold are folded into the main file and the side file emptied.
+  function foldIn() { try { db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); } catch (e) { /* a reader holds it; the next fold takes it */ } }
   // WHAT IS PAST ITS WINDOW GOES FIRST (found on Andy's node, 2026-10-22: a store whose replay memory alone was over the
   // cap shed every packet the moment it was written, and compacted the file on each one). The replay memory older than
   // its window, then the packet log's oldest rows below the one just written; when nothing more may go, nothing is tried.
   function shedToCap(newest) {
     if (fileBytes() <= MAX_DB_BYTES) return;
+    foldIn();
+    if (fileBytes() <= MAX_DB_BYTES) return;
     if (q.rSweep.run(Date.now() - BACKLOG_MS).changes) db.exec('PRAGMA incremental_vacuum');
+    foldIn();
     for (let pass = 0; pass < 64 && fileBytes() > MAX_DB_BYTES; pass += 1) {
       if (!tq.shed.run(Number(newest) || 0, SHED_CHUNK).changes) break;
       db.exec('PRAGMA incremental_vacuum');
+      foldIn();
     }
   }
 
@@ -686,7 +709,11 @@ function open(rootDir, opts) {
       byUrl: function (url) { return row(q.byUrl.get(String(url || ''))); },
       forget: function (publicKey) {
         const key = String(publicKey || '');
-        return writing(key, function () { return q.del.run(key).changes > 0; });
+        const gone = writing(key, function () { return q.del.run(key).changes > 0; });
+        // ITS TEXT OFF THE DISC, THE SIDE FILE TOO (secure_delete; goal/G49.40): the row's earlier writes sit in the -wal until
+        // folded in, so a forgotten row is folded in at once.
+        if (gone) foldIn();
+        return gone;
       },
       size: function () { return q.count.get().n; },
       // Every row write, as the row now reads ({publicKey, gone: true} when it went), to fn (the shadow stream).
@@ -734,11 +761,12 @@ function open(rootDir, opts) {
           gone += q.overflow.run(Math.max(1, Math.ceil(left / 8))).changes;
           db.exec('PRAGMA incremental_vacuum');
         }
+        if (gone) foldIn();
         return gone;
       },
       clear: function () {
         const gone = q.clear.run().changes;
-        if (gone) db.exec('PRAGMA incremental_vacuum');
+        if (gone) { db.exec('PRAGMA incremental_vacuum'); foldIn(); }
         return gone;
       },
     },
