@@ -118,8 +118,14 @@ function problemOf(T, v) { try { T.isValid(v); return ''; } catch (e) { return (
 var LIMITS = spirit.requireScript('spirit/limits/script.js');
 var SEAT_STREAMS = LIMITS.SEAT_STREAMS;
 // What one stream of a member at full blast costs (goal/G49.40), the figure capacity and the running config report.
-var STREAM_BUSY_BYTES = LIMITS.MEMBER_BUSY_BYTES / SEAT_STREAMS;
-var allowanceFor = LIMITS.allowanceFor;
+var MEMBER_BUSY_BYTES = LIMITS.ownIdleBytes() + SEAT_STREAMS * LIMITS.STREAM_BACKLOG_MAX;
+var STREAM_BUSY_BYTES = MEMBER_BUSY_BYTES / SEAT_STREAMS;
+// THE ALLOWANCE IN STREAMS: a seat's three for every member the RAM serves at full blast (spirit/limits membersFor, goal/G49.40),
+// null with no RAM figure, never below one seat.
+function allowanceFor(ramLimitMB, atRestMB) {
+  var m = LIMITS.membersFor(ramLimitMB, atRestMB);
+  return m === null ? null : Math.max(1, m) * SEAT_STREAMS;
+}
 
 // ── STRANGERS ARE HELD BY ONE TABLE OF REQUESTING ADDRESSES (goal/G22.6) ──
 //
@@ -4339,7 +4345,7 @@ function createRelay(rootDir, deps) {
   }
 
   // WHAT THE RELAY HOLDS, IN PARTS (goal/G30.15): the owner's RAM, the relay's own memory at rest, the streams it holds
-  // by kind and what they cost at full blast (goal/G49.40, spirit/limits MEMBER_BUSY_BYTES), the RAM still free, and the members it serves at three streams a seat.
+  // by kind and what they cost at full blast (goal/G49.40, spirit/limits membersFor), the RAM still free, and the members it serves at three streams a seat.
   function capacity() {
     var nodes = presentNow.present().length;
     var faces = faceStreams.size;
@@ -4356,7 +4362,7 @@ function createRelay(rootDir, deps) {
       freeMB: ram === null ? null : Math.round((ram - usedMB) * 10) / 10,
       seatStreams: SEAT_STREAMS,
       members: seats.members(),
-      membersPerMB: Math.round(1048576 / LIMITS.MEMBER_BUSY_BYTES * 10) / 10,
+      membersPerMB: Math.round(1048576 / MEMBER_BUSY_BYTES * 10) / 10,
     };
   }
 

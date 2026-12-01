@@ -235,12 +235,12 @@ function writeMemberCost(platform, bytes) {
   if (!(Number(bytes) > 0)) return '';
   // Read off the file as it is now, not the module loaded at start: after a clash, origin's newest may hold another platform's.
   const src = fs.readFileSync(LIMITS_FILE, 'utf8');
-  const at = /^var MEMBER_IDLE_BYTES_BY_PLATFORM = \{([^}\n]*)\};$/m.exec(src);
-  if (!at) throw new Error('the limits file holds no MEMBER_IDLE_BYTES_BY_PLATFORM line');
+  const at = /^var MEMBER_IDLE_BYTES = \{([^}\n]*)\};$/m.exec(src);
+  if (!at) throw new Error('the limits file holds no MEMBER_IDLE_BYTES line');
   const by = {};
   at[1].split(',').forEach(function (p) { const m = /^\s*(\w+)\s*:\s*(\d+)\s*$/.exec(p); if (m) by[m[1]] = Number(m[2]); });
   by[platform] = Math.round(Number(bytes));
-  const line = 'var MEMBER_IDLE_BYTES_BY_PLATFORM = { ' + Object.keys(by).sort().map(function (k) { return k + ': ' + by[k]; }).join(', ') + ' };';
+  const line = 'var MEMBER_IDLE_BYTES = { ' + Object.keys(by).sort().map(function (k) { return k + ': ' + by[k]; }).join(', ') + ' };';
   fs.writeFileSync(LIMITS_FILE, src.replace(at[0], line));
   return LIMITS_FILE;
 }

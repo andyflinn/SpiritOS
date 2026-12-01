@@ -34,7 +34,7 @@ require('../../script.js');
 //
 // A relay that bounds its memory and not its disc cannot be said to be
 // bounded. `ramLimitMB` fixes how many streams it will carry
-// (spirit/limits/script.js, allowanceFor); `discLimitMB` fixes how much of the box its
+// (spirit/limits/script.js, membersFor); `discLimitMB` fixes how much of the box its
 // state may occupy, and therefore how many members it will take on.
 //
 // This file promised it: "Later keys (a disc limit) arrive with the cycle

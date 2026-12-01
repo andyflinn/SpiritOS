@@ -13,7 +13,7 @@ require('../../../script.js');
 // No raw numbers: only these lines (the box: "no iteration of a measurement is published, only these lines").
 //
 // THE MEMBERS FIGURES ARE THE RELAY'S OWN RULE (box v170: "<number-of-users> computed by the relay's own rule"):
-// spirit/limits/script.js's allowanceFor, at 512 MB, less the relay's memory at rest as publishData measured it on its lab relay
+// spirit/limits/script.js's membersFor and idleMembersFor, at 512 MB, less the relay's memory at rest as publishData measured it on its lab relay
 // (relayAtRestRss), in seats of SEAT_STREAMS streams; since goal/G49.40 (box v6) twice, a member counted at full blast and idle,
 // from the idle cost this run measured (its box: "at least <busy> members with every stream full, and up to <idle> idle ones").
 //
@@ -47,14 +47,13 @@ function summaryOf(cap) {
   const relay = spirit.requireScript('spirit/limits/script.js');
   // A member at full blast and an idle one (goal/G49.40, box v6): this run's measured idle cost when it has one, the committed
   // figure otherwise, and its buffers full on top for the busy count.
-  const idleBytes = Number(cap.memberIdleBytes) > 0 ? Number(cap.memberIdleBytes) : relay.MEMBER_IDLE_BYTES;
+  const idleBytes = Number(cap.memberIdleBytes) > 0 ? Number(cap.memberIdleBytes) : relay.ownIdleBytes();
   const busyBytes = idleBytes + relay.SEAT_STREAMS * relay.STREAM_BACKLOG_MAX;
-  const allowance = relay.allowanceFor(RAM_MB, Number(cap.relayAtRestRss) / 1048576, busyBytes);
-  const idleAllowance = relay.allowanceFor(RAM_MB, Number(cap.relayAtRestRss) / 1048576, idleBytes);
-  const members = allowance ? Math.floor(allowance / relay.SEAT_STREAMS) : 0;
+  const rest = Number(cap.relayAtRestRss) / 1048576;
+  const members = relay.membersFor(RAM_MB, rest, idleBytes) || 0;
   const perPeer = Number(cap.perReachablePeerBytes) || 0;
   return {
-    members: members, idleMembers: idleAllowance ? Math.floor(idleAllowance / relay.SEAT_STREAMS) : 0,
+    members: members, idleMembers: relay.idleMembersFor(RAM_MB, rest, idleBytes) || 0,
     memberIdleBytes: idleBytes, memberBusyBytes: busyBytes,
     ramMB: RAM_MB, perMember: relay.SEAT_STREAMS, streams: members * relay.SEAT_STREAMS,
     peers: perPeer > 0 ? Math.floor(DISK_MB * 1048576 / perPeer) : 0, diskMB: DISK_MB,

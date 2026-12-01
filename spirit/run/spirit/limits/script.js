@@ -352,33 +352,39 @@ function platformName() {
 // by platform"): publishData's lab relay, a garbage collection forced before each read, the slope of one node stream fitted
 // through 100 to 400 members, times SEAT_STREAMS (Andy chose B: "the measured cost of one stream counts for all three"). Bytes.
 // publishData writes its own platform's figure on this line with its run. The guessed 16 streams a megabyte went with it.
-var MEMBER_IDLE_BYTES_BY_PLATFORM = { windows: 69318 };
-// This relay's own platform's figure; a platform not yet measured is counted at the dearest one measured.
-var MEMBER_IDLE_BYTES = MEMBER_IDLE_BYTES_BY_PLATFORM[platformName()] ||
-  Math.max.apply(null, Object.keys(MEMBER_IDLE_BYTES_BY_PLATFORM).map(function (k) { return MEMBER_IDLE_BYTES_BY_PLATFORM[k]; }));
-// A MEMBER RUNNING FULL BLAST: its idle cost and every one of its streams' buffers full, STREAM_BACKLOG_MAX each; raw bytes, so
-// computed, not measured.
-var MEMBER_BUSY_BYTES = MEMBER_IDLE_BYTES + SEAT_STREAMS * STREAM_BACKLOG_MAX;
-// THE RAM LEFT AFTER THE RELAY ITSELF (goal/G30.15): the owner's figure less the relay's own memory at rest, in streams, a seat's
-// three for every member it holds at full blast (goal/G49.40, Andy: "the relay must assume all members running full blast to
-// compute how many members it allows, otherwise there can't be a guarantee"); null with no figure, never below one seat.
-// memberBytes, when handed, is what one member is counted at instead: publishData's run hands its own measured idle cost, and
-// its busy cost, to publish both from the one formula.
-function allowanceFor(ramLimitMB, atRestMB, memberBytes) {
+var MEMBER_IDLE_BYTES = { windows: 69318 };
+// This machine's own platform's figure; a platform not yet measured is counted at the dearest one measured.
+function ownIdleBytes() {
+  return MEMBER_IDLE_BYTES[platformName()] ||
+    Math.max.apply(null, Object.keys(MEMBER_IDLE_BYTES).map(function (k) { return MEMBER_IDLE_BYTES[k]; }));
+}
+// HOW MANY MEMBERS A RELAY SERVES (goal/G30.15, goal/G49.40): the owner's RAM figure less the relay's own memory at rest, a member
+// counted at its idle cost and every one of its SEAT_STREAMS streams' buffers full, STREAM_BACKLOG_MAX each (raw bytes, so computed,
+// not measured; Andy: "the relay must assume all members running full blast to compute how many members it allows, otherwise
+// there can't be a guarantee"); null with no RAM figure, never below 0. idleBytes, when handed, stands for this platform's
+// figure: publishData's run hands what it measured, to publish from the one formula.
+function countFor(ramLimitMB, atRestMB, perMember) {
   var mb = Number(ramLimitMB);
   if (!(mb > 0)) return null;
   var rest = Number(atRestMB) > 0 ? Number(atRestMB) : 0;
-  var per = Number(memberBytes) > 0 ? Number(memberBytes) : MEMBER_BUSY_BYTES;
-  return Math.max(1, Math.floor((mb - rest) * 1048576 / per)) * SEAT_STREAMS;
+  return Math.max(0, Math.floor((mb - rest) * 1048576 / perMember));
+}
+function membersFor(ramLimitMB, atRestMB, idleBytes) {
+  var idle = Number(idleBytes) > 0 ? Number(idleBytes) : ownIdleBytes();
+  return countFor(ramLimitMB, atRestMB, idle + SEAT_STREAMS * STREAM_BACKLOG_MAX);
+}
+// The same RAM, every member counted idle: the published ceiling, never what a relay admits.
+function idleMembersFor(ramLimitMB, atRestMB, idleBytes) {
+  return countFor(ramLimitMB, atRestMB, Number(idleBytes) > 0 ? Number(idleBytes) : ownIdleBytes());
 }
 
 var limitsApi = {
   SEAT_STREAMS: SEAT_STREAMS,
-  MEMBER_IDLE_BYTES_BY_PLATFORM: MEMBER_IDLE_BYTES_BY_PLATFORM,
   MEMBER_IDLE_BYTES: MEMBER_IDLE_BYTES,
-  MEMBER_BUSY_BYTES: MEMBER_BUSY_BYTES,
   platformName: platformName,
-  allowanceFor: allowanceFor,
+  ownIdleBytes: ownIdleBytes,
+  membersFor: membersFor,
+  idleMembersFor: idleMembersFor,
   boundedGet: boundedGet,
   PAYLOAD_MAX: PAYLOAD_MAX,
   PLAINTEXT_MAX: PLAINTEXT_MAX,
