@@ -166,7 +166,9 @@ async function handedScratch() {
   };
   const up = await until(function () { return post('api').then(function (r) { return r.status === 200; }); }, 30000);
   if (!up) return { root: path.dirname(path.dirname(run)), base: base, child: null, up: false, handed: true };
-  const apps = serverApps(run).map(function (app) { return path.posix.basename(app); });
+  // EACH APP BY ITS ID, spirit.app.<name>, its folder's path in dots (goal/G49.19: an app's branch is its id): by its folder name
+  // alone the node answered "no app chat" and every classifying run waited out 15 s for an app that never came (goal/G49.41).
+  const apps = serverApps(run).map(function (app) { return posix(path.relative(run, app)).split('/').join('.'); });
   await Promise.all(apps.map(async function (name) {
     await post('spirit.app.active', { key: name, active: true });
     await until(function () { return post('api', { branch: name }).then(function (r) { return !!(r.body && r.body.interface); }); }, 15000);
