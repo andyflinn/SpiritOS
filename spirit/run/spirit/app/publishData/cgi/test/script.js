@@ -361,10 +361,12 @@ test.run('testState.json\'s test and red counts match testicle\'s current rows, 
   const named = (ts.reds || []).every(function (x) { return !!x.script && !!x.suite && !!(x.test || x.title); });
   return ((fits(WR.before) || fits(now)) && named) ? true : false;
 }, test.limit.quick);
-test.run('testState.md holds the suites\' table and the reds', 0.2, function () {
+// ITS PER-SUITE TABLE IS GONE (goal/G49.40; Andy: "the only table in the whole publishData is completely and utterly useless with no
+// information that is not implicit in the test details below", then "go!"): the reds stay, no table row is left.
+test.run('testState.md holds the reds and no table of the suites', 0.2, function () {
   if (!WR.ready) return false;
   tsmd = fs.existsSync(path.join(OUT, 'testState.md')) ? fs.readFileSync(path.join(OUT, 'testState.md'), 'utf8') : '';
-  return (tsmd.indexOf('# Test state: ' + PLATFORM) === 0 && tsmd.indexOf('| suite | tests | green | red | newest |') !== -1 && tsmd.indexOf('## Red') !== -1) ? true : false;
+  return (tsmd.indexOf('# Test state: ' + PLATFORM) === 0 && tsmd.indexOf('## Red') !== -1 && !tsmd.split('\n').some(function (l) { return /^\|/.test(l); })) ? true : false;
 }, test.limit.quick);
 // ── BOX v170, publishData: the platform's README (goal/G47.1; Andy: "platform/<name>/README.md", "the title: \"# Info and
 // Measurements on <platform-name>\"", "about the box: \"## The Machine the Measurements come from\"", "Then come the
@@ -449,15 +451,16 @@ test.run('Architecture is node.js\'s (x64, arm64)', 0.2, function () {
 let SUM = null;
 // goal/G48.5, Andy: "in that document's \"Summary\" section, we can list add the following 3 bullets": seven bullets then, or
 // five when nothing is red, the two leader lines left out (cw, as built: "With nothing red, the two leader lines are left out").
-// THE THROUGHPUT LINE (goal/G49.40, box v6, "throughput": "The README's Summary gives both times and the refused posts"): a fifth
-// bullet before the issues, so eight bullets, six when nothing is red.
-const ISSUES_AT = 5;
+// THE THROUGHPUT LINE WENT WITH BOX v16 (goal/G49.40): the 120/720 rounds replace it, and they stand in the Summary as a table, not
+// as bullets (Andy: "reports in table format?", then "go!"; judged in agentReadme's own test); so the issues are the fifth bullet again,
+// seven bullets, five when nothing is red.
+const ISSUES_AT = 4;
 const issuesIn = function (b) { const m = /^- The product tree, right now, has (\d[\d,]*) outstanding issues in the test database\.$/.exec(b || ''); return m ? Number(m[1].replace(/,/g, '')) : null; };
-test.run('the README\'s "## Summary" comes after the machine, with eight bullets, six when nothing is red', 0.2, function () {
+test.run('the README\'s "## Summary" comes after the machine, with seven bullets, five when nothing is red', 0.2, function () {
   if (!RL.length) return false;
   SUM = bulletsUnder('## Summary');
   const n = SUM ? issuesIn(SUM[ISSUES_AT]) : null;
-  return (!!SUM && RL.indexOf('## Summary') > RL.indexOf('## The Machine the Measurements come from') && n !== null && SUM.length === (n > 0 ? 8 : 6)) || false;
+  return (!!SUM && RL.indexOf('## Summary') > RL.indexOf('## The Machine the Measurements come from') && n !== null && SUM.length === (n > 0 ? 7 : 5)) || false;
 }, test.limit.quick);
 // EVERY MEMBER AT FULL BLAST, AND IDLE (goal/G49.40, box v6, "what is published"; Andy: "the relay must assume all members running
 // full blast to compute how many members it allows"): "A SpiritOS relay given 512 MB of RAM serves at least <busy> members with
@@ -489,28 +492,21 @@ test.run('the fourth summary bullet gives a card request\'s time through a relay
 // database.", "The leading module responsible for that count is <full-module-name>.", "The leading test suite contributing to the
 // error count is <full-suite-name>."): the module and the suite named by their full paths, each a file the tree holds.
 const tracked = function (rel) { return /^spirit\/[\w./-]+\.js$/.test(rel) && fs.existsSync(path.join(RUN, rel)); };
-// THE THROUGHPUT LINE (goal/G49.40, box v6, "throughput": case 1, a to b while c to d, 100 card requests each; case 2, a, b and c
-// each posting 50 to both others; each run timed whole, the refused posts of both added).
-test.run('the fifth Summary bullet gives both runs of members posting at once, each timed whole, and the posts refused', 0.4, function () {
-  if (!SUM) return false;
-  const m = /^- Two pairs posting at once through a relay, 100 card requests each, take ([\d.]+) s; three members each posting 50 to both others take ([\d.]+) s; (\d[\d,]*) posts refused\.$/.exec(SUM[4] || '');
-  return (!!m && Number(m[1]) > 0 && Number(m[2]) > 0 && numberIn(m[3]) <= 500) || false;
-}, test.limit.quick);
-test.run('the sixth Summary bullet is "The product tree, right now, has <number> outstanding issues in the test database."', 0.4, function () {
+test.run('the fifth Summary bullet is "The product tree, right now, has <number> outstanding issues in the test database."', 0.4, function () {
   if (!SUM) return false;
   return /^- The product tree, right now, has \d[\d,]* outstanding issues in the test database\.$/.test(SUM[ISSUES_AT] || '') || false;
 }, test.limit.quick);
 // Andy: "fix my bullets to also reflect the errors contributed by the leading script and suite": each leader with its own count.
-test.run('the seventh Summary bullet names the leading module, a script of the tree, with its count of the issues', 0.4, function () {
+test.run('the sixth Summary bullet names the leading module, a script of the tree, with its count of the issues', 0.4, function () {
   if (!SUM) return false;
-  if (issuesIn(SUM[ISSUES_AT]) === 0) return SUM.length === 6 || false;
+  if (issuesIn(SUM[ISSUES_AT]) === 0) return SUM.length === 5 || false;
   const m = /^- The leading module responsible for that count is (\S+), with (\d[\d,]*) of them\.$/.exec(SUM[ISSUES_AT + 1] || '');
   const n = m ? Number(m[2].replace(/,/g, '')) : 0;
   return (!!m && tracked(m[1]) && n > 0 && n <= issuesIn(SUM[ISSUES_AT])) || false;
 }, test.limit.quick);
-test.run('the eighth Summary bullet names the leading test suite, a suite of the tree, with its count of the issues', 0.4, function () {
+test.run('the seventh Summary bullet names the leading test suite, a suite of the tree, with its count of the issues', 0.4, function () {
   if (!SUM) return false;
-  if (issuesIn(SUM[ISSUES_AT]) === 0) return SUM.length === 6 || false;
+  if (issuesIn(SUM[ISSUES_AT]) === 0) return SUM.length === 5 || false;
   const m = /^- The leading test suite contributing to the error count is (\S+), with (\d[\d,]*) of them\.$/.exec(SUM[ISSUES_AT + 2] || '');
   const n = m ? Number(m[2].replace(/,/g, '')) : 0;
   // A suite is a test file, or a runner of spirit/testicle/run/ (the general suites, GENERAL_SUITE below; goal/G49.27).
@@ -555,15 +551,25 @@ test.run('a second linked document, after that one, lists each production script
 // EACH GENERAL TEST'S FIGURES IN generalTests.md (goal/G49.40; Andy: "generalTests.md for a general test i'd like to know - reach:
 // how many script files tested - slowest, fastest, average. - reds, greens, ratio", and "ratio expressed as probability of
 // failure"). Judged on each general suite of the testState.json the run wrote, its line found by its path in backticks:
-// - reach N: the scripts it tested, its rows in testState.json;
-// - slowest, fastest and average X s: its run per script, the ms testicle keeps on each script's suite row, in seconds to one
-//   decimal; judged only on suites with at least one timed script, and at least one such suite must be there;
-// - N green, N red: its checks' counts;
-// - probability of failure P: reds / (reds + greens), as a fraction (0.011) or a percentage (1.1 %), to its shown precision.
+// AS A TABLE (Andy: "reports in table format?", then "go!"; cw's bbb8a8e17): a row a general test, found by its test cell, the
+// columns test | reach | slowest | fastest | average | green | red | probability of failure:
+// - reach: the scripts it tested, its rows in testState.json;
+// - slowest, fastest and average: its run per script, the ms testicle keeps on each script's suite row, in seconds as shown;
+//   judged only on suites with at least one timed script, and at least one such suite must be there;
+// - green, red: its checks' counts;
+// - probability of failure: reds / (reds + greens), as a fraction (0.011) or a percentage (1.1 %), to its shown precision.
 const GT = { suites: null, ms: null };
 const generalDocLines = function () { return linkedDoc('generalTests.md'); };
-const lineOf = function (suite) { return generalDocLines().filter(function (l) { return l.indexOf('`' + suite + '`') !== -1; })[0] || ''; };
-const numAfter = function (l, re) { const m = re.exec(l); return m ? Number(String(m[1]).replace(/,/g, '')) : NaN; };
+// The table's header names its columns; a row is the cells of the row whose test cell holds the suite.
+const COLS = ['test', 'reach', 'slowest', 'fastest', 'average', 'green', 'red', 'probability of failure'];
+const cellsOf = function (l) { return String(l).replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').map(function (c) { return c.trim(); }); };
+const headerOk = function () { return generalDocLines().some(function (l) { return /^\|/.test(l) && cellsOf(l).join('|') === COLS.join('|'); }); };
+const lineOf = function (suite) { return headerOk() ? (generalDocLines().filter(function (l) { return /^\|/.test(l) && /(^|\s)`([^`]+)`$/.test(cellsOf(l)[0]) && /`([^`]+)`$/.exec(cellsOf(l)[0])[1] === suite; })[0] || '') : ''; };
+const cellOf = function (l, col) { return cellsOf(l)[COLS.indexOf(col)]; };
+// A count cell, its number the cell's last word (a mark may stand before it, judged by the glyph checks).
+const countIn = function (l, col) { const m = /(?:^|\s)(\d[\d,]*)$/.exec(String(cellOf(l, col) || '')); return m ? Number(m[1].replace(/,/g, '')) : NaN; };
+// A time cell in seconds, "1.2 s" or "27 s" (a whole number past 10 s), read back to ms; the expected value is shown the same way.
+const secondsIn = function (l, col) { const m = /^(\d+(?:\.\d+)?) s$/.exec(String(cellOf(l, col) || '')); return m ? Number(m[1]) : NaN; };
 function generalSuites() {
   if (GT.suites) return GT.suites;
   if (!ts || !Array.isArray(ts.suites)) return null;
@@ -582,33 +588,33 @@ function generalSuites() {
   GT.suites = Object.keys(by).map(function (k) { return by[k]; });
   return GT.suites;
 }
-const sec = function (msv) { return Number((msv / 1000).toFixed(1)); };
+const sec = function (msv) { return msv >= 10000 ? Math.round(msv / 1000) : Math.round(msv / 100) / 10; };
 // Which general tests are listed is not judged here (testicle's dummies are left off, goal/G49.40): each one listed is judged, and
 // at least one must be.
 const listed = function () { return (generalSuites() || []).filter(function (g) { return !!lineOf(g.suite); }); };
 const eachGeneral = function (judge) { const all = listed(); return (all.length > 0 && all.every(function (g) { return judge(g, lineOf(g.suite)); })) || false; };
 const eachTimed = function (judge) { const all = listed().filter(function (g) { return g.times.length > 0; }); return (all.length > 0 && all.every(function (g) { return judge(g, lineOf(g.suite)); })) || false; };
 test.run('generalTests.md gives each general test its reach, the number of script files it tested', 0.2, function () {
-  return eachGeneral(function (g, l) { return numAfter(l, /\breach (\d[\d,]*)/) === g.scripts.length; });
+  return eachGeneral(function (g, l) { return countIn(l, 'reach') === g.scripts.length; });
 }, test.limit.quick);
 test.run('generalTests.md gives each timed general test its slowest run on one script, in seconds', 0.2, function () {
-  return eachTimed(function (g, l) { return numAfter(l, /\bslowest (\d+(?:\.\d+)?) s\b/) === sec(Math.max.apply(null, g.times)); });
+  return eachTimed(function (g, l) { return secondsIn(l, 'slowest') === sec(Math.max.apply(null, g.times)); });
 }, test.limit.quick);
 test.run('generalTests.md gives each timed general test its fastest run on one script, in seconds', 0.2, function () {
-  return eachTimed(function (g, l) { return numAfter(l, /\bfastest (\d+(?:\.\d+)?) s\b/) === sec(Math.min.apply(null, g.times)); });
+  return eachTimed(function (g, l) { return secondsIn(l, 'fastest') === sec(Math.min.apply(null, g.times)); });
 }, test.limit.quick);
 test.run('generalTests.md gives each timed general test its average run per script, in seconds', 0.2, function () {
-  return eachTimed(function (g, l) { return numAfter(l, /\baverage (\d+(?:\.\d+)?) s\b/) === sec(g.times.reduce(function (a, b) { return a + b; }, 0) / g.times.length); });
+  return eachTimed(function (g, l) { return secondsIn(l, 'average') === sec(g.times.reduce(function (a, b) { return a + b; }, 0) / g.times.length); });
 }, test.limit.quick);
 test.run('generalTests.md gives each general test its green count', 0.2, function () {
-  return eachGeneral(function (g, l) { return numAfter(l, /\b(\d[\d,]*) green\b/) === g.green; });
+  return eachGeneral(function (g, l) { return countIn(l, 'green') === g.green; });
 }, test.limit.quick);
 test.run('generalTests.md gives each general test its red count', 0.2, function () {
-  return eachGeneral(function (g, l) { return numAfter(l, /\b(\d[\d,]*) red\b/) === g.red; });
+  return eachGeneral(function (g, l) { return countIn(l, 'red') === g.red; });
 }, test.limit.quick);
 test.run('generalTests.md gives each general test its probability of failure, reds over reds and greens', 0.2, function () {
   return eachGeneral(function (g, l) {
-    const m = /\bprobability of failure (\d+(?:\.\d+)?)\s*(%?)/.exec(l);
+    const m = /^(\d+(?:\.\d+)?)\s*(%?)$/.exec(String(cellOf(l, 'probability of failure') || ''));
     if (!m || !(g.green + g.red > 0)) return false;
     const shown = Number(m[1]) / (m[2] ? 100 : 1);
     const places = (m[1].split('.')[1] || '').length + (m[2] ? 2 : 0);

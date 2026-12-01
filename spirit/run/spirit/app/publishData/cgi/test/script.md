@@ -117,20 +117,22 @@ The box, in Andy's words, judged on what a run writes:
   holds of a seat's `SEAT_STREAMS` full backlogs alone, the idle count above it); *"A SpiritOS node at rest uses <MB> MB of RAM."*; *"A call to a node on its own machine answers in
   <ms> ms, the slowest in <ms> ms."* (the median no more than the slowest); *"A card request through a relay takes <ms> ms,
   the slowest <ms> ms; sealing and signing take <ms> ms of it."* (the sealing and signing more than 0 and no more than the
-  median); *"Two pairs posting at once through a relay, 100 card requests each, take <s> s; three members each posting 50 to
-  both others take <s> s; <n> posts refused."* (both times above 0, no more refused than the 500 posts); then the outstanding
-  issues and, when any, the leading module and the leading suite (a test file, or a runner of `spirit/testicle/run/`): eight
-  bullets, six with nothing red.
+  median); then the outstanding issues and, when any, the leading module and the leading suite (a test file, or a runner of
+  `spirit/testicle/run/`): seven bullets, five with nothing red. The two throughput runs' bullet went with box v16; its 120/720
+  rounds stand in the Summary as a table (Andy: "reports in table format?", then "go!"), judged in agentReadme's own test.
 - No raw numbers: no json it writes holds a list of 100 numbers or more.
 - `## Details`, after Summary, its bullets links to documents beside the README: the first `testState.md`, then a document
   of the general tests (each general suite, the number of production files it judges, its green and red counts), and below
   it a document of the own suites (each production script with its own suite, its green and red counts).
 - `generalTests.md` gives each general test (goal/G49.40; Andy: "reach: how many script files tested - slowest, fastest,
-  average. - reds, greens, ratio", "ratio expressed as probability of failure"), its line found by its path in backticks:
-  `reach N`, the scripts it tested; `slowest`, `fastest` and `average X s`, its run per script from the ms testicle keeps on
-  each script's suite row, in seconds to one decimal, judged on suites with at least one timed script (at least one must be
-  there); `N green` and `N red`; and `probability of failure P`, reds over reds and greens, as a fraction or a percentage, to
-  its shown precision. Names and which suites are listed are not judged here.
+  average. - reds, greens, ratio", "ratio expressed as probability of failure"), as a table (Andy: "reports in table format?",
+  then "go!"): the header `test | reach | slowest | fastest | average | green | red | probability of failure`, a row a general
+  test found by its test cell: reach, the scripts it tested; slowest, fastest and average, its run per script from the ms
+  testicle keeps on each script's suite row, in seconds as shown (one decimal, a whole number from 10 s), judged on suites with
+  at least one timed script (at least one must be there); green and red; and the probability of failure, reds over reds and
+  greens, as a fraction or a percentage, to its shown precision. Names and which suites are listed are not judged here.
+- `testState.md` holds the reds and no table of the suites (Andy: "the only table in the whole publishData is completely and
+  utterly useless", then "go!").
 - `testState.md` starts with the ten scripts with the most severe reds (fewer when fewer have reds), the most severe first,
   no script twice, none left out that has a more severe red than one listed; each line the script, its most severe red
   (severity, test and suite) and its count of reds. Judged against the reds its `testState.json` holds.
