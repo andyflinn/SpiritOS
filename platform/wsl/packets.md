@@ -1,6 +1,6 @@
 # Packets: wsl
 
-20 read-only testicle asks of this node at `fdcf89915`, 2026-12-01T14:23:43.345Z, timed by its own traffic log.
+20 read-only testicle asks of this node at `5c521c3c4`, Tuesday, December 1, 2026, 15:00 UTC, timed by its own traffic log.
 
 | | median | worst |
 |---|---|---|
