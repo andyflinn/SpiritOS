@@ -230,7 +230,11 @@ function asksFor(fam, verb, decl) {
 // NEW-SHAPE BRANCHES ON THE NODE TOO (goal/G49.35, wsl's gap: the part below judged only api.js branches, and every branch but
 // testicle is new-shape now): a branch of script.js and client/script.js (spirit.isBranchPath), its interface its script.js, its
 // verbs those script.js declares (withScript, above). An app among them is switched on, but an intrinsic one with no server.
-const servedNew = withScript.filter(function (b) { return !!b.sverbs; });
+// THE RELAY BRANCH IS A RELAY'S ONLY (goal/G49.25: "the fs watcher, when !spirit.IS_RELAY, will never mark spirit.relay as a
+// branch"): a node hides it on purpose, so it is judged below by its absence, never as a branch the node serves.
+const RELAY_DIR = 'spirit/relay';
+const relayHere = withScript.filter(function (b) { return b.dir === RELAY_DIR; });
+const servedNew = withScript.filter(function (b) { return !!b.sverbs && b.dir !== RELAY_DIR; });
 const switchedNew = servedNew.filter(function (b) {
   if (b.dir.indexOf('spirit/app/') !== 0) return false;
   let j = null; try { j = JSON.parse(fs.readFileSync(path.join(RUN, b.dir, 'manifest.json'), 'utf8')); } catch (e) { j = null; }
@@ -279,7 +283,7 @@ async function treeOf() {
   return tree;
 }
 function branchIn(b) { const t = N.tree || {}; return t[b.branch] && typeof t[b.branch] === 'object' && t[b.branch].ok !== false ? t[b.branch] : null; }
-if (onNode.length) {
+if (onNode.length || relayHere.length) {
   // THE NODE TESTICLE HANDS THE RUN (goal/G47.1; Andy: "are the tests not ordered in the general test so that all tests
   // requiring a scratch node can use the same one?"): handed a list, every part runs once a script, so a node of its own
   // would boot once a branch; the node testicle hands its run (shared: true, as -browser.js takes it) serves them all. Run
@@ -316,8 +320,14 @@ if (onNode.length) {
       return (!g.threw && g.placed && g.verbs === Object.keys(b.sverbs).length && !g.unbound.length) ? true : false;
     });
   }, test.limit.long, { why: 'it spawns node to require each script.js' });
+  // THE RELAY BRANCH, ON A NODE, IS HIDDEN (goal/G49.25): the node's api tree holds no spirit.relay.
+  if (relayHere.length) test.run("on a node the api tree holds no spirit.relay: the relay branch is a relay's only", 0.4, async function () {
+    if (!up()) return false;
+    const r = await raw('api', {});
+    return (!!r.body && typeof r.body === 'object' && !('spirit.relay' in r.body) && Object.keys(r.body).length > 0) || false;
+  }, test.limit.quick);
   // <branch>: on a node
-  test.run('the node\'s api tree holds its branch', 0.4, async function () {
+  if (onNode.length) test.run('the node\'s api tree holds its branch', 0.4, async function () {
     if (!up()) return false;
     await treeOf();
     return overAll(onNode, function (b) { return !!branchIn(b); });
@@ -355,7 +365,7 @@ if (onNode.length) {
     if (!up()) return false;
     return overAll(servedNew, exactly);
   }, test.limit.quick);
-  test.run('its branch carries no FS set', 0.4, function () {
+  if (onNode.length) test.run('its branch carries no FS set', 0.4, function () {
     if (!up()) return false;
     return overAll(onNode, function (b) {
       const branch = branchIn(b);
