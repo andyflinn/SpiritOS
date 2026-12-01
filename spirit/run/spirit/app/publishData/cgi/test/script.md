@@ -177,3 +177,18 @@ in one order.
 Not asserted: that testicle has let its lab node go before the measuring. The stub has no lab, and the lab's locks are no cheap thing
 to watch from here; testicle lets its node go once nothing is left to run, which the busy check stands for. The timed asks are now
 at least 3 busy asks, and its asks are busy and preferences only.
+
+## The job shows which round runs (goal/G49.40)
+
+Andy: *"the USER wants to see which test-round is running with how many iterations... I don't want a message per second, put
+informative updates that tell me where publishData is at.."*. measure tells its steps through its `say`; with `PD_TELL` the stub's
+measurement replays the real sequence for the default divisor 4 (a lab node at rest, the lab relay, six lab nodes, the seven rounds
+at 180 requests a sender, then what a member costs), and what reaches the job is judged on a look:
+
+- the job's progress names each of the seven rounds, in order: 1, 2 and 3 pairs, then 3, 4, 5 and 6 nodes, each with its 180
+  requests a sender;
+- it names the member cost;
+- the rounds come under step 3 of 4, measuring;
+- a run publishes at most 40 progress updates, never one a second.
+
+The words around the pairs, the nodes and the requests a sender are not judged.

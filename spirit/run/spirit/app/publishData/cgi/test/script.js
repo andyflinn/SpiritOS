@@ -155,8 +155,9 @@ const STUB = [
   // The testicle branch, by its path as publishData asks it (goal/G41.12); once matched as an api.js that no longer exists.
   "      if (p === 'spirit/app/testicle/script.js') { log({ require: p }); return Promise.resolve(branch); }",
   // THE MEASUREMENT, STOOD IN (goal/G49.40): with PD_MEASURED set, measure.js answers that figure (its own suite measures on the lab).
-  // Its measuring logged in order with testicle's asks; PD_MEASURE_FAIL makes it fail, as a lab that breaks.
-  "      if (p === 'spirit/app/publishData/measure/script.js' && process.env.PD_MEASURED) { const m = JSON.parse(process.env.PD_MEASURED); return { measure: function () { log({ measure: true }); return process.env.PD_MEASURE_FAIL ? Promise.reject(new Error('the lab broke')) : Promise.resolve(m); } }; }",
+  // Its measuring logged in order with testicle's asks; PD_MEASURE_FAIL makes it fail, as a lab that breaks. PD_TELL, a list of texts it
+  // tells through measure's say, one after another, as the real measure tells its steps.
+  "      if (p === 'spirit/app/publishData/measure/script.js' && process.env.PD_MEASURED) { const m = JSON.parse(process.env.PD_MEASURED); return { measure: function (say) { log({ measure: true }); if (process.env.PD_MEASURE_FAIL) return Promise.reject(new Error('the lab broke')); const tells = process.env.PD_TELL ? JSON.parse(process.env.PD_TELL) : []; return tells.reduce(function (p, t) { return p.then(function () { return typeof say === 'function' ? say(t) : null; }); }, Promise.resolve()).then(function () { return m; }); } }; }",
   // Its job, as spirit/job/processJob/script.js: each progress it publishes is logged, in order.
   "      if (p === 'spirit/job/processJob/script.js') return { progress: function (done, total, text) { log({ progress: { done: done, total: total, text: String(text) } }); return Promise.resolve(true); },",
   // How its job ends, as processJob's own: fail(e) reports status failed with data.error, report(patch) any status.
@@ -920,6 +921,42 @@ test.run('no summary line is posted to Desk', 0.2, function () {
   return (w.asks.length > 0 && post.length === 0) ? true : false;
 }, test.limit.quick);
 
+// ── THE JOB SHOWS WHICH ROUND RUNS (goal/G49.40) ──
+// Andy: "the USER wants to see which test-round is running with how many iterations... I don't want a message per second, put
+// informative updates that tell me where publishData is at..". measure tells its steps through its say; the stand-in replays the real
+// sequence for the default divisor 4 (a lab node at rest, the lab relay, six lab nodes, the seven rounds at 180 requests a sender, then
+// what a member costs), and what reaches the job is judged: each round, in order, with its pairs or nodes and its requests a sender,
+// the member cost, all under step 3 of 4, measuring; and few updates, never a stream. The words around those are not judged.
+const TELLS = ['a lab node at rest, 30 s', 'the lab relay', 'six lab nodes on the lab relay']
+  .concat([1, 2, 3].map(function (k) { return 'round ' + k + ' of 7: ' + k + (k === 1 ? ' pair' : ' pairs') + ' at once, 180 requests a sender, ' + (180 * k) + ' in all'; }))
+  .concat([3, 4, 5, 6].map(function (n) { return 'round ' + (n + 1) + ' of 7: ' + n + ' nodes each to all the others, 180 requests a sender, ' + (180 * n) + ' in all'; }))
+  .concat(['what a member costs: a lab relay of its own, 100 members more at a time, up to 400']);
+const ROUND_IS = [/\b1 pair\b/, /\b2 pairs\b/, /\b3 pairs\b/, /\b3 nodes\b/, /\b4 nodes\b/, /\b5 nodes\b/, /\b6 nodes\b/];
+const TOLD = {};
+const roundUpdates = function () {
+  const pr = (TOLD.run && TOLD.run.progress) || [];
+  let from = 0;
+  return ROUND_IS.map(function (re) {
+    for (let i = from; i < pr.length; i++) if (re.test(pr[i].text) && /\b180 requests a sender\b/.test(pr[i].text)) { from = i + 1; return pr[i]; }
+    return null;
+  });
+};
+test.run('the job\'s progress names each of the seven rounds in order, with its pairs or nodes and its 180 requests a sender', 0.4, function () {
+  TOLD.run = publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'told'), '--asks', '1'], Object.assign({}, STOOD_IN, { PD_TELL: JSON.stringify(TELLS) }));
+  return roundUpdates().every(Boolean) || false;
+}, test.limit.slow, { why: 'it runs publishData as a process, its measurement stood in' });
+test.run('the job\'s progress names the member cost', 0.2, function () {
+  const pr = (TOLD.run && TOLD.run.progress) || [];
+  return pr.some(function (x) { return /\bmember costs?\b/.test(x.text); }) || false;
+}, test.limit.quick);
+test.run('the rounds come under step 3 of 4, measuring', 0.2, function () {
+  const ups = roundUpdates();
+  return (ups.every(Boolean) && ups.every(function (x) { return x.done === 3 && x.total === 4; })) || false;
+}, test.limit.quick);
+test.run('a run publishes at most 40 progress updates, never one a second', 0.2, function () {
+  const pr = (TOLD.run && TOLD.run.progress) || [];
+  return (roundUpdates().every(Boolean) && pr.length <= 40) || false;
+}, test.limit.quick);
 // ── IT PAUSES TESTICLE WHILE IT MEASURES (goal/G49.40) ──
 // Andy: "is it possible that publishData can check if testicle is running, and if testicle is running, shut it down for the
 // duration??? (free all lab nodes?)", and "go" to cw's way: "publishData sets testicle to interactive, remembering how it was;
