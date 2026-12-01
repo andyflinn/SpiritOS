@@ -9,11 +9,11 @@
 // runs before a call leaves. The table the node mounts is the one
 // server's, spirit/server/script.js, its loadBranches run as the node boots (goal/G49.25).
 
+const LOADER = require('../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 require(path.join(RUN, 'spirit', 'script.js'));
@@ -32,7 +32,9 @@ const NOT_KEY = 'not-a-key';
 // or null when the handler names no request }, and checked { branch, verbs }, what a new-shape branch's check is given. The
 // node's own call of loadBranches is read from the server's text (BOOT). The cache's watcher is stopped once all is read.
 const SERVER = path.join(RUN, 'spirit', 'server', 'script.js');
-const BOOT = 'common.loadBranches({ rootDir: ROOT_DIR, node: branchNode, mount: loopbackVerbs.mount, check: checkedVerbs, root: rootVerbs });';
+// THE NODE BOOTS ITS BRANCHES SO: the one server hands its root and its branch node to common.loadBranches (whatever it names its
+// mount and its check, renamed since goal/G49.37's one boot).
+const BOOT = /common\.loadBranches\(\{\s*rootDir: ROOT_DIR, node: branchNode,/;
 function loadMounts() {
   const common = spirit.requireScript('spirit/server/script.js');
   const watcher = common.loadFs(RUN, null);
@@ -54,7 +56,7 @@ function loadMounts() {
 function mounted(name) {
   return loadMounts().then(function (m) {
     W.loaded = m;
-    if (fs.readFileSync(SERVER, 'utf8').indexOf(BOOT) === -1) return null;
+    if (!BOOT.test(fs.readFileSync(SERVER, 'utf8'))) return null;
     return m.names.indexOf(name) !== -1 && isPlain(m.mounted[name]) ? m.mounted[name] : null;
   });
 }

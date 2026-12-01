@@ -8,10 +8,10 @@
 // spirit object runs before a call leaves. The node's mount of the branch (server.js) is read as text only.
 // One test.run per test (goal/G47.2).
 
+const S = require('../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 require(path.join(RUN, 'spirit', 'script.js'));
@@ -58,20 +58,30 @@ test.run('its verbs are search, active, label and icon', 0.2, function () {
   if (!W.api) return false;
   return W.names.slice().sort().join() === 'active,icon,label,search' || false;
 }, test.limit.quick);
-// "A verb added to the branch is added here, in the same commit": the node mounts what this file lists, and no more.
-test.run('each verb is one the node mounts for the app BRANCH in spirit/server/node/script.js, with the same arguments', 0.2, function () {
+// "A verb added to the branch is added here, in the same commit": the node mounts what this file lists, and no more. What it
+// mounts is read as the one server boots its branches (common.loadBranches, spirit/server/script.js), not from a file: the old
+// spirit/server/node/script.js went when the node and the relay became one server (goal/G49.25, G49.37).
+test.run('each verb is one the node mounts for the app branch, spirit.app, with the same arguments', 0.2, async function () {
   if (!W.api) return false;
-  const src = fs.readFileSync(path.join(RUN, 'spirit', 'server', 'node', 'script.js'), 'utf8');
-  const at = src.indexOf('loopbackVerbs.mount(\'app\'');
-  if (at === -1) return false;
-  const block = src.slice(at, src.indexOf('\n  });', at));
-  const mounted = {};
-  const re = /'([a-z.]+)':\s*\{\s*request:\s*\{([^}]*)\}/g; let m;
-  while ((m = re.exec(block))) mounted[m[1]] = m[2].split(',').map(function (s) { return s.split(':')[0].trim(); }).filter(Boolean).sort().join();
-  const wrong = W.names.filter(function (v) { return mounted[v] !== Object.keys(W.verbs[v]).sort().join(); })
-    .concat(Object.keys(mounted).filter(function (v) { return W.names.indexOf(v) === -1; }));
-  return Object.keys(mounted).length > 0 && wrong.length === 0 ? true : false;
-}, test.limit.quick);
+  const common = spirit.requireScript('spirit/server/script.js');
+  const watcher = common.loadFs(RUN, null);
+  const node = new Proxy({ rootDir: RUN }, { get: function (o, k) { return typeof k !== 'string' || k === 'then' ? undefined : (k in o ? o[k] : function () { return null; }); } });
+  // The check is handed this script as the loader binds it (goal/G49.15: "the node must use this same script as require to
+  // validate incoming requests"), and the node work declares no arguments of its own, or this script's.
+  const checked = {};
+  try {
+    await common.loadBranches({ rootDir: RUN, node: node, check: function (name, branch, verbs) { checked[name] = { branch: branch, verbs: verbs }; return verbs; }, mount: function () {} });
+  } catch (e) { return false; } finally { if (watcher && typeof watcher._stop === 'function') watcher._stop(); }
+  const c = checked['spirit.app'];
+  if (!c || !c.branch || !isPlain(c.branch.verbs) || !isPlain(c.verbs)) return false;
+  const sameKeys = JSON.stringify(Object.keys(c.verbs).sort()) === JSON.stringify(W.names.slice().sort());
+  const wrong = W.names.filter(function (v) {
+    if (JSON.stringify(c.branch.verbs[v]) !== JSON.stringify(W.verbs[v])) return true;
+    const own = c.verbs[v] && c.verbs[v].request;
+    return own !== undefined && JSON.stringify(Object.keys(own).sort()) !== JSON.stringify(Object.keys(W.verbs[v]).sort());
+  });
+  return W.names.length > 0 && sameKeys && wrong.length === 0 ? true : false;
+}, test.limit.slow, { why: 'it boots the branches of the tree as the one server does' });
 
 // ── each verb's arguments ──
 // Andy, box: "it's minimum, no filters, just a search string."

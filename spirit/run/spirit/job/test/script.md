@@ -2,7 +2,7 @@
 
 The job branch: the node's jobs and the servers it runs. Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72). The file is run as spirit.js runs the text `api {branch}` answers (`loadInterface`: its text with
 `module` and `exports`, and on a page `window.spirit.requireScript`, which it asks for its companion `spirit/job/client/script.js` and nothing else: goal/G47.1, Andy's rule *"every api.js requires it's companion data.js, and is the only script to require that data.js"*), every call checked by spirit.js's own check (`spirit.checkArgs`, its rules `spirit.ruleNames`).
-The table the node mounts is the one server's own (goal/G49.25, box v10: *"serveCommon will load the spirit.fs branch explicitly, then load all trunk branches, using the fs-cache"*): `spirit/server/script.js`'s `loadFs` and `loadBranches`, run as the node boots through them, what they mount under `spirit.job` and hand its check caught, and the node's own `loadBranches` call and its check, `checkedVerbs`, read from the server's text.
+The table the node mounts is the one server's own (goal/G49.25, box v10: *"serveCommon will load the spirit.fs branch explicitly, then load all trunk branches, using the fs-cache"*): `spirit/server/script.js`'s `loadFs` and `loadBranches`, run as the node boots through them, what they mount under `spirit.job` and hand its check caught, and that the node hands its root and its branch node to `loadBranches`, and its check sets each verb's request from the branch's script, read from the server's text.
 
 - It runs with nothing but `module` and `exports`, and exports its table of verbs and nothing else: it names
   no branch of its own (goal/G32.3: the node maps it).
