@@ -11,7 +11,7 @@
 - `spirit/app/icons/icons.js`: 2 reds, the worst `spirit/app/icons/test/icons.js` icons.js, run in node, loads spirit/app/icons/server/server.js through spirit.require (severity 0.2)
 - `spirit/element/nodeInfo.js`: 2 reds, the worst `spirit/element/test/nodeInfo.js` the face form offers one relays with with a faceable mark (severity 0.2)
 
-**Written 2026-11-21 by publishData at `90a7785c1`, from this node's testicle.db; no suite was re-run.**
+**Written 2026-12-01 by publishData at `fdcf89915`, from this node's testicle.db; no suite was re-run.**
 
 27341 tests, 27270 green, 71 red.
 

@@ -1,7 +1,7 @@
 {
   "platform": "wsl",
-  "measuredAt": "2026-11-21T15:03:00.155Z",
-  "commit": "90a7785c1",
+  "measuredAt": "2026-12-01T14:23:44.065Z",
+  "commit": "fdcf89915",
   "from": "testicle.db: the current result of each test this node's testicle keeps; no suite was run for this report",
   "note": "",
   "tests": 27341,
@@ -113,8 +113,2375 @@
       "newestAt": "2026-11-20T22:07:02.438Z"
     },
     {
-      "script": "spirit/answerRelay.js",
-      "suite": "spirit/test/scriptClassify.js",
+      "script": "spirit/app/agent/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 70,
+      "green": 70,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:28.037Z",
+      "ms": 3731
+    },
+    {
+      "script": "spirit/app/agent/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:18.936Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/agent/server/script.js",
+      "suite": "spirit/app/agent/server/test/script.js",
+      "tests": 43,
+      "green": 43,
+      "red": 0,
+      "newestAt": "2026-11-30T17:11:40.918Z",
+      "ms": 8013
+    },
+    {
+      "script": "spirit/app/agent/server/script.js",
+      "suite": "spirit/job/engine/test/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T17:26:13.207Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/agent/server/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:30.486Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/agent/type/string/providerOp/script.js",
+      "suite": "spirit/app/agent/type/string/providerOp/test/script.js",
+      "tests": 8,
+      "green": 8,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:09.479Z",
+      "ms": 194
+    },
+    {
+      "script": "spirit/app/agent/type/string/providerOp/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:00:28.736Z",
+      "ms": 1087
+    },
+    {
+      "script": "spirit/app/agent/type/string/providerOp/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:30.912Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/agent/type/string/secret/script.js",
+      "suite": "spirit/app/agent/type/string/secret/test/script.js",
+      "tests": 6,
+      "green": 6,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:07.002Z",
+      "ms": 230
+    },
+    {
+      "script": "spirit/app/agent/type/string/secret/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:00:29.575Z",
+      "ms": 833
+    },
+    {
+      "script": "spirit/app/agent/type/string/secret/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:31.333Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/agent/type/string/tableOp/script.js",
+      "suite": "spirit/app/agent/type/string/tableOp/test/script.js",
+      "tests": 8,
+      "green": 8,
+      "red": 0,
+      "newestAt": "2026-12-01T00:26:58.081Z",
+      "ms": 211
+    },
+    {
+      "script": "spirit/app/agent/type/string/tableOp/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T23:22:58.970Z",
+      "ms": 450
+    },
+    {
+      "script": "spirit/app/agent/type/string/tableOp/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T23:22:24.729Z",
+      "ms": 277
+    },
+    {
+      "script": "spirit/app/agent/type/string/tableOp/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 74,
+      "green": 74,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:29.562Z",
+      "ms": 1522
+    },
+    {
+      "script": "spirit/app/agent/type/string/tableOp/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:19.340Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/backup/cgi/script.js",
+      "suite": "spirit/app/backup/cgi/test/script.js",
+      "tests": 16,
+      "green": 16,
+      "red": 0,
+      "newestAt": "2026-11-30T17:10:52.309Z",
+      "ms": 5718
+    },
+    {
+      "script": "spirit/app/backup/cgi/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-12-01T00:46:33.986Z",
+      "ms": 173
+    },
+    {
+      "script": "spirit/app/backup/cgi/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 69,
+      "green": 69,
+      "red": 0,
+      "newestAt": "2026-12-01T00:46:26.190Z",
+      "ms": 1486
+    },
+    {
+      "script": "spirit/app/backup/cgi/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T00:46:19.976Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/backup/client/script.js",
+      "suite": "spirit/app/backup/client/test/script.js",
+      "tests": 8,
+      "green": 8,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:15.175Z",
+      "ms": 204
+    },
+    {
+      "script": "spirit/app/backup/client/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:44.613Z",
+      "ms": 366
+    },
+    {
+      "script": "spirit/app/backup/client/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:30:53.635Z",
+      "ms": 166
+    },
+    {
+      "script": "spirit/app/backup/client/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 68,
+      "green": 68,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:23.500Z",
+      "ms": 105
+    },
+    {
+      "script": "spirit/app/backup/client/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:45.794Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/backup/script.js",
+      "suite": "spirit/app/backup/test/script.js",
+      "tests": 15,
+      "green": 15,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:52.117Z",
+      "ms": 893
+    },
+    {
+      "script": "spirit/app/backup/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:44.978Z",
+      "ms": 362
+    },
+    {
+      "script": "spirit/app/backup/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 19,
+      "green": 19,
+      "red": 0,
+      "newestAt": "2026-11-30T21:51:47.656Z",
+      "ms": 473
+    },
+    {
+      "script": "spirit/app/backup/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 68,
+      "green": 68,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:25.030Z",
+      "ms": 125
+    },
+    {
+      "script": "spirit/app/backup/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:46.232Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/chat/client/script.js",
+      "suite": "spirit/app/chat/client/test/script.js",
+      "tests": 17,
+      "green": 17,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:18.784Z",
+      "ms": 999
+    },
+    {
+      "script": "spirit/app/chat/client/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:48.240Z",
+      "ms": 3268
+    },
+    {
+      "script": "spirit/app/chat/client/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:30:54.385Z",
+      "ms": 168
+    },
+    {
+      "script": "spirit/app/chat/client/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 69,
+      "green": 69,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:26.630Z",
+      "ms": 286
+    },
+    {
+      "script": "spirit/app/chat/client/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:46.632Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/chat/element/contactLabel/script.js",
+      "suite": "spirit/app/chat/element/contactLabel/test/script.js",
+      "tests": 28,
+      "green": 28,
+      "red": 0,
+      "newestAt": "2026-12-01T12:08:50.357Z",
+      "ms": 511
+    },
+    {
+      "script": "spirit/app/chat/element/contactLabel/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 14,
+      "green": 14,
+      "red": 0,
+      "newestAt": "2026-11-30T21:00:32.777Z",
+      "ms": 1004
+    },
+    {
+      "script": "spirit/app/chat/element/contactLabel/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:31.536Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/chat/element/script.js",
+      "suite": "spirit/app/chat/element/test/script.js",
+      "tests": 15,
+      "green": 15,
+      "red": 0,
+      "newestAt": "2026-11-30T17:08:30.048Z",
+      "ms": 1985
+    },
+    {
+      "script": "spirit/app/chat/element/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 20,
+      "green": 20,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:48.633Z",
+      "ms": 390
+    },
+    {
+      "script": "spirit/app/chat/element/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 72,
+      "green": 72,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:28.121Z",
+      "ms": 328
+    },
+    {
+      "script": "spirit/app/chat/element/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:47.086Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/chat/engine/script.js",
+      "suite": "spirit/app/chat/engine/test/script.js",
+      "tests": 24,
+      "green": 24,
+      "red": 0,
+      "newestAt": "2026-11-30T17:08:03.405Z",
+      "ms": 2591
+    },
+    {
+      "script": "spirit/app/chat/engine/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:30:54.623Z",
+      "ms": 235
+    },
+    {
+      "script": "spirit/app/chat/engine/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 69,
+      "green": 69,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:29.691Z",
+      "ms": 126
+    },
+    {
+      "script": "spirit/app/chat/engine/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:47.511Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/chat/script.js",
+      "suite": "spirit/app/chat/test/script.js",
+      "tests": 28,
+      "green": 28,
+      "red": 0,
+      "newestAt": "2026-11-30T17:07:56.445Z",
+      "ms": 1810
+    },
+    {
+      "script": "spirit/app/chat/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T23:22:59.409Z",
+      "ms": 442
+    },
+    {
+      "script": "spirit/app/chat/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 19,
+      "green": 19,
+      "red": 0,
+      "newestAt": "2026-11-30T23:22:25.898Z",
+      "ms": 1166
+    },
+    {
+      "script": "spirit/app/chat/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 70,
+      "green": 70,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:30.898Z",
+      "ms": 1339
+    },
+    {
+      "script": "spirit/app/chat/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:19.767Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/chat/server/script.js",
+      "suite": "spirit/app/chat/server/test/script.js",
+      "tests": 19,
+      "green": 19,
+      "red": 0,
+      "newestAt": "2026-11-30T17:08:43.220Z",
+      "ms": 2182
+    },
+    {
+      "script": "spirit/app/chat/server/script.js",
+      "suite": "spirit/job/engine/test/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T17:26:13.277Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/chat/server/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:31.928Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/chat/type/number/UTC/script.js",
+      "suite": "spirit/app/chat/type/number/UTC/test/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-12-01T00:26:58.406Z",
+      "ms": 183
+    },
+    {
+      "script": "spirit/app/chat/type/number/UTC/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T23:22:59.865Z",
+      "ms": 454
+    },
+    {
+      "script": "spirit/app/chat/type/number/UTC/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T23:22:26.168Z",
+      "ms": 274
+    },
+    {
+      "script": "spirit/app/chat/type/number/UTC/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 74,
+      "green": 74,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:32.418Z",
+      "ms": 1518
+    },
+    {
+      "script": "spirit/app/chat/type/number/UTC/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:20.175Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/chat/type/string/chatWho/script.js",
+      "suite": "spirit/app/chat/type/string/chatWho/test/script.js",
+      "tests": 6,
+      "green": 6,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:02.571Z",
+      "ms": 181
+    },
+    {
+      "script": "spirit/app/chat/type/string/chatWho/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:00:35.065Z",
+      "ms": 796
+    },
+    {
+      "script": "spirit/app/chat/type/string/chatWho/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:32.335Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/client/script.js",
+      "suite": "spirit/app/client/test/script.js",
+      "tests": 18,
+      "green": 18,
+      "red": 0,
+      "newestAt": "2026-12-01T00:58:53.483Z",
+      "ms": 6237
+    },
+    {
+      "script": "spirit/app/client/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-12-01T00:57:59.072Z",
+      "ms": 4267
+    },
+    {
+      "script": "spirit/app/client/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 6,
+      "green": 6,
+      "red": 0,
+      "newestAt": "2026-12-01T00:57:30.266Z",
+      "ms": 1260
+    },
+    {
+      "script": "spirit/app/client/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 72,
+      "green": 72,
+      "red": 0,
+      "newestAt": "2026-12-01T00:57:28.163Z",
+      "ms": 1721
+    },
+    {
+      "script": "spirit/app/client/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T00:55:19.464Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/contact/element/script.js",
+      "suite": "spirit/app/contact/element/test/script.js",
+      "tests": 25,
+      "green": 25,
+      "red": 0,
+      "newestAt": "2026-11-30T17:11:17.152Z",
+      "ms": 7076
+    },
+    {
+      "script": "spirit/app/contact/element/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 20,
+      "green": 20,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:51.668Z",
+      "ms": 376
+    },
+    {
+      "script": "spirit/app/contact/element/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 70,
+      "green": 70,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:34.021Z",
+      "ms": 109
+    },
+    {
+      "script": "spirit/app/contact/element/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:48.763Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/client/cacheRules/script.js",
+      "suite": "spirit/app/desk/client/cacheRules/test/script.js",
+      "tests": 24,
+      "green": 24,
+      "red": 0,
+      "newestAt": "2026-11-30T16:37:46.744Z",
+      "ms": 505
+    },
+    {
+      "script": "spirit/app/desk/client/cacheRules/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:30:55.901Z",
+      "ms": 143
+    },
+    {
+      "script": "spirit/app/desk/client/cacheRules/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 69,
+      "green": 69,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:35.414Z",
+      "ms": 108
+    },
+    {
+      "script": "spirit/app/desk/client/cacheRules/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:49.173Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/client/script.js",
+      "suite": "spirit/app/desk/client/test/script.js",
+      "tests": 37,
+      "green": 37,
+      "red": 0,
+      "newestAt": "2026-11-30T16:07:05.156Z",
+      "ms": 696
+    },
+    {
+      "script": "spirit/app/desk/client/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:54.240Z",
+      "ms": 2572
+    },
+    {
+      "script": "spirit/app/desk/client/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:30:56.041Z",
+      "ms": 141
+    },
+    {
+      "script": "spirit/app/desk/client/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 69,
+      "green": 69,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:36.862Z",
+      "ms": 126
+    },
+    {
+      "script": "spirit/app/desk/client/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:49.600Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/element/appHeader/script.js",
+      "suite": "spirit/app/desk/element/appHeader/test/script.js",
+      "tests": 9,
+      "green": 9,
+      "red": 0,
+      "newestAt": "2026-11-30T17:09:01.186Z",
+      "ms": 2221
+    },
+    {
+      "script": "spirit/app/desk/element/appHeader/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 14,
+      "green": 14,
+      "red": 0,
+      "newestAt": "2026-11-30T21:00:39.950Z",
+      "ms": 2504
+    },
+    {
+      "script": "spirit/app/desk/element/appHeader/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:32.736Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/element/desk/script.js",
+      "suite": "spirit/app/desk/element/desk/test/script.js",
+      "tests": 50,
+      "green": 24,
+      "red": 26,
+      "newestAt": "2026-12-01T11:52:51.542Z",
+      "ms": 91395
+    },
+    {
+      "script": "spirit/app/desk/element/desk/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 20,
+      "green": 20,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:56.856Z",
+      "ms": 2625
+    },
+    {
+      "script": "spirit/app/desk/element/desk/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 74,
+      "green": 74,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:38.503Z",
+      "ms": 218
+    },
+    {
+      "script": "spirit/app/desk/element/desk/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:50.383Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/element/deskDetails/script.js",
+      "suite": "spirit/app/desk/element/deskDetails/test/script.js",
+      "tests": 67,
+      "green": 66,
+      "red": 1,
+      "newestAt": "2026-12-01T11:51:20.086Z",
+      "ms": 54429
+    },
+    {
+      "script": "spirit/app/desk/element/deskDetails/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 16,
+      "green": 16,
+      "red": 0,
+      "newestAt": "2026-11-30T21:00:45.165Z",
+      "ms": 3290
+    },
+    {
+      "script": "spirit/app/desk/element/deskDetails/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 75,
+      "green": 74,
+      "red": 1,
+      "newestAt": "2026-12-01T12:33:46.999Z",
+      "ms": 3070
+    },
+    {
+      "script": "spirit/app/desk/element/deskDetails/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:33.156Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/element/script.js",
+      "suite": "spirit/app/desk/element/test/script.js",
+      "tests": 11,
+      "green": 11,
+      "red": 0,
+      "newestAt": "2026-12-01T12:07:31.686Z",
+      "ms": 246
+    },
+    {
+      "script": "spirit/app/desk/element/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 20,
+      "green": 20,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:57.267Z",
+      "ms": 410
+    },
+    {
+      "script": "spirit/app/desk/element/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:33.993Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/engine/script.js",
+      "suite": "spirit/app/desk/engine/test/script.js",
+      "tests": 15,
+      "green": 15,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:48.806Z",
+      "ms": 962
+    },
+    {
+      "script": "spirit/app/desk/engine/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:30:56.242Z",
+      "ms": 217
+    },
+    {
+      "script": "spirit/app/desk/engine/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 69,
+      "green": 69,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:40.093Z",
+      "ms": 123
+    },
+    {
+      "script": "spirit/app/desk/engine/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:50.787Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/script.js",
+      "suite": "spirit/app/desk/test/script.js",
+      "tests": 39,
+      "green": 39,
+      "red": 0,
+      "newestAt": "2026-11-30T16:19:16.439Z",
+      "ms": 991
+    },
+    {
+      "script": "spirit/app/desk/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T23:23:00.309Z",
+      "ms": 447
+    },
+    {
+      "script": "spirit/app/desk/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 19,
+      "green": 19,
+      "red": 0,
+      "newestAt": "2026-11-30T23:22:27.246Z",
+      "ms": 1077
+    },
+    {
+      "script": "spirit/app/desk/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 70,
+      "green": 70,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:35.255Z",
+      "ms": 1285
+    },
+    {
+      "script": "spirit/app/desk/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:20.607Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/server/script.js",
+      "suite": "spirit/app/desk/server/test/script.js",
+      "tests": 37,
+      "green": 37,
+      "red": 0,
+      "newestAt": "2026-11-30T21:12:25.694Z",
+      "ms": 3321
+    },
+    {
+      "script": "spirit/app/desk/server/script.js",
+      "suite": "spirit/job/engine/test/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T17:26:13.318Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/server/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:34.390Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/type/number/UTC/script.js",
+      "suite": "spirit/app/desk/type/number/UTC/test/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-12-01T00:26:58.801Z",
+      "ms": 189
+    },
+    {
+      "script": "spirit/app/desk/type/number/UTC/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T23:23:00.785Z",
+      "ms": 475
+    },
+    {
+      "script": "spirit/app/desk/type/number/UTC/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T23:22:27.491Z",
+      "ms": 246
+    },
+    {
+      "script": "spirit/app/desk/type/number/UTC/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 74,
+      "green": 74,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:36.664Z",
+      "ms": 1413
+    },
+    {
+      "script": "spirit/app/desk/type/number/UTC/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:21.010Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/type/string/box/script.js",
+      "suite": "spirit/app/desk/type/string/box/test/script.js",
+      "tests": 6,
+      "green": 6,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:01.595Z",
+      "ms": 170
+    },
+    {
+      "script": "spirit/app/desk/type/string/box/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:00:46.805Z",
+      "ms": 609
+    },
+    {
+      "script": "spirit/app/desk/type/string/box/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:34.817Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/type/string/chatScope/script.js",
+      "suite": "spirit/app/desk/type/string/chatScope/test/script.js",
+      "tests": 6,
+      "green": 6,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:03.911Z",
+      "ms": 188
+    },
+    {
+      "script": "spirit/app/desk/type/string/chatScope/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:00:47.386Z",
+      "ms": 579
+    },
+    {
+      "script": "spirit/app/desk/type/string/chatScope/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:35.226Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/type/string/checkKind/script.js",
+      "suite": "spirit/app/desk/type/string/checkKind/test/script.js",
+      "tests": 8,
+      "green": 8,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:11.807Z",
+      "ms": 203
+    },
+    {
+      "script": "spirit/app/desk/type/string/checkKind/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:00:48.237Z",
+      "ms": 848
+    },
+    {
+      "script": "spirit/app/desk/type/string/checkKind/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:35.646Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/type/string/checkState/script.js",
+      "suite": "spirit/app/desk/type/string/checkState/test/script.js",
+      "tests": 8,
+      "green": 8,
+      "red": 0,
+      "newestAt": "2026-12-01T00:30:49.308Z",
+      "ms": 274
+    },
+    {
+      "script": "spirit/app/desk/type/string/checkState/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:00:48.786Z",
+      "ms": 553
+    },
+    {
+      "script": "spirit/app/desk/type/string/checkState/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:36.098Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/type/string/deskId/script.js",
+      "suite": "spirit/app/desk/type/string/deskId/test/script.js",
+      "tests": 6,
+      "green": 6,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:02.815Z",
+      "ms": 181
+    },
+    {
+      "script": "spirit/app/desk/type/string/deskId/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:00:49.362Z",
+      "ms": 572
+    },
+    {
+      "script": "spirit/app/desk/type/string/deskId/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:36.528Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/type/string/deskIdSelect/script.js",
+      "suite": "spirit/app/desk/type/string/deskIdSelect/test/script.js",
+      "tests": 6,
+      "green": 6,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:01.138Z",
+      "ms": 180
+    },
+    {
+      "script": "spirit/app/desk/type/string/deskIdSelect/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:00:49.845Z",
+      "ms": 480
+    },
+    {
+      "script": "spirit/app/desk/type/string/deskIdSelect/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:36.959Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/type/string/deskPress/script.js",
+      "suite": "spirit/app/desk/type/string/deskPress/test/script.js",
+      "tests": 8,
+      "green": 8,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:11.017Z",
+      "ms": 195
+    },
+    {
+      "script": "spirit/app/desk/type/string/deskPress/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:00:50.344Z",
+      "ms": 497
+    },
+    {
+      "script": "spirit/app/desk/type/string/deskPress/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:37.382Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/type/string/paragraph/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-12-01T00:43:23.396Z",
+      "ms": 484
+    },
+    {
+      "script": "spirit/app/desk/type/string/paragraph/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 6,
+      "green": 6,
+      "red": 0,
+      "newestAt": "2026-12-01T00:42:55.586Z",
+      "ms": 1500
+    },
+    {
+      "script": "spirit/app/desk/type/string/paragraph/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 74,
+      "green": 74,
+      "red": 0,
+      "newestAt": "2026-12-01T00:42:36.128Z",
+      "ms": 1349
+    },
+    {
+      "script": "spirit/app/desk/type/string/paragraph/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T00:40:19.375Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/type/string/paragraphSelect/script.js",
+      "suite": "spirit/app/desk/type/string/paragraphSelect/test/script.js",
+      "tests": 6,
+      "green": 6,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:07.240Z",
+      "ms": 174
+    },
+    {
+      "script": "spirit/app/desk/type/string/paragraphSelect/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-12-01T00:43:26.591Z",
+      "ms": 3187
+    },
+    {
+      "script": "spirit/app/desk/type/string/paragraphSelect/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-12-01T00:42:55.767Z",
+      "ms": 178
+    },
+    {
+      "script": "spirit/app/desk/type/string/paragraphSelect/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 81,
+      "green": 81,
+      "red": 0,
+      "newestAt": "2026-12-01T00:42:37.648Z",
+      "ms": 1520
+    },
+    {
+      "script": "spirit/app/desk/type/string/paragraphSelect/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T00:40:19.807Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/type/string/statusTone/script.js",
+      "suite": "spirit/app/desk/type/string/statusTone/test/script.js",
+      "tests": 8,
+      "green": 8,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:09.764Z",
+      "ms": 215
+    },
+    {
+      "script": "spirit/app/desk/type/string/statusTone/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:00:51.515Z",
+      "ms": 623
+    },
+    {
+      "script": "spirit/app/desk/type/string/statusTone/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:37.804Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/type/string/word/script.js",
+      "suite": "spirit/app/desk/type/string/word/test/script.js",
+      "tests": 6,
+      "green": 6,
+      "red": 0,
+      "newestAt": "2026-12-01T00:26:59.134Z",
+      "ms": 171
+    },
+    {
+      "script": "spirit/app/desk/type/string/word/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T23:23:01.193Z",
+      "ms": 403
+    },
+    {
+      "script": "spirit/app/desk/type/string/word/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T23:22:27.780Z",
+      "ms": 287
+    },
+    {
+      "script": "spirit/app/desk/type/string/word/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 74,
+      "green": 74,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:39.634Z",
+      "ms": 1353
+    },
+    {
+      "script": "spirit/app/desk/type/string/word/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:21.406Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/desk/type/string/wordSelect/script.js",
+      "suite": "spirit/app/desk/type/string/wordSelect/test/script.js",
+      "tests": 6,
+      "green": 6,
+      "red": 0,
+      "newestAt": "2026-12-01T00:26:59.487Z",
+      "ms": 163
+    },
+    {
+      "script": "spirit/app/desk/type/string/wordSelect/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T23:23:01.644Z",
+      "ms": 450
+    },
+    {
+      "script": "spirit/app/desk/type/string/wordSelect/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T23:22:28.023Z",
+      "ms": 238
+    },
+    {
+      "script": "spirit/app/desk/type/string/wordSelect/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 81,
+      "green": 81,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:41.203Z",
+      "ms": 1565
+    },
+    {
+      "script": "spirit/app/desk/type/string/wordSelect/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:21.819Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/file/element/script.js",
+      "suite": "spirit/app/file/element/test/script.js",
+      "tests": 75,
+      "green": 75,
+      "red": 0,
+      "newestAt": "2026-11-30T17:13:48.625Z",
+      "ms": 15518
+    },
+    {
+      "script": "spirit/app/file/element/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 24,
+      "green": 24,
+      "red": 0,
+      "newestAt": "2026-12-01T00:46:38.213Z",
+      "ms": 3225
+    },
+    {
+      "script": "spirit/app/file/element/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 69,
+      "green": 69,
+      "red": 0,
+      "newestAt": "2026-12-01T00:46:27.599Z",
+      "ms": 1408
+    },
+    {
+      "script": "spirit/app/file/element/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T00:46:20.556Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/grants/element/script.js",
+      "suite": "spirit/app/grants/element/test/script.js",
+      "tests": 89,
+      "green": 89,
+      "red": 0,
+      "newestAt": "2026-11-30T17:12:22.705Z",
+      "ms": 9782
+    },
+    {
+      "script": "spirit/app/grants/element/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 23,
+      "green": 23,
+      "red": 0,
+      "newestAt": "2026-11-30T21:09:46.295Z",
+      "ms": 3132
+    },
+    {
+      "script": "spirit/app/grants/element/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:38.831Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/icons/cgi/script.js",
+      "suite": "spirit/app/icons/cgi/test/script.js",
+      "tests": 41,
+      "green": 41,
+      "red": 0,
+      "newestAt": "2026-12-01T01:50:16.276Z",
+      "ms": 8158
+    },
+    {
+      "script": "spirit/app/icons/cgi/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:39.225Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/icons/client/script.js",
+      "suite": "spirit/app/icons/client/test/script.js",
+      "tests": 25,
+      "green": 25,
+      "red": 0,
+      "newestAt": "2026-11-30T16:06:59.577Z",
+      "ms": 497
+    },
+    {
+      "script": "spirit/app/icons/client/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:59.664Z",
+      "ms": 2107
+    },
+    {
+      "script": "spirit/app/icons/client/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:30:57.487Z",
+      "ms": 215
+    },
+    {
+      "script": "spirit/app/icons/client/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 68,
+      "green": 68,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:42.964Z",
+      "ms": 319
+    },
+    {
+      "script": "spirit/app/icons/client/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:51.604Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/icons/element/script.js",
+      "suite": "spirit/app/icons/element/test/script.js",
+      "tests": 34,
+      "green": 34,
+      "red": 0,
+      "newestAt": "2026-11-30T17:10:59.112Z",
+      "ms": 6684
+    },
+    {
+      "script": "spirit/app/icons/element/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 22,
+      "green": 22,
+      "red": 0,
+      "newestAt": "2026-11-30T21:32:00.114Z",
+      "ms": 431
+    },
+    {
+      "script": "spirit/app/icons/element/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 73,
+      "green": 73,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:44.410Z",
+      "ms": 181
+    },
+    {
+      "script": "spirit/app/icons/element/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:52.041Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/icons/engine/script.js",
+      "suite": "spirit/app/icons/engine/test/script.js",
+      "tests": 45,
+      "green": 45,
+      "red": 0,
+      "newestAt": "2026-11-30T17:11:24.697Z",
+      "ms": 7430
+    },
+    {
+      "script": "spirit/app/icons/engine/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:39.623Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/icons/script.js",
+      "suite": "spirit/app/icons/test/script.js",
+      "tests": 31,
+      "green": 31,
+      "red": 0,
+      "newestAt": "2026-11-30T17:10:46.477Z",
+      "ms": 5676
+    },
+    {
+      "script": "spirit/app/icons/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T23:23:02.080Z",
+      "ms": 437
+    },
+    {
+      "script": "spirit/app/icons/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 19,
+      "green": 19,
+      "red": 0,
+      "newestAt": "2026-11-30T23:22:29.300Z",
+      "ms": 1281
+    },
+    {
+      "script": "spirit/app/icons/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 69,
+      "green": 69,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:42.421Z",
+      "ms": 1218
+    },
+    {
+      "script": "spirit/app/icons/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:22.246Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/icons/type/string/tableOp/script.js",
+      "suite": "spirit/app/icons/type/string/tableOp/test/script.js",
+      "tests": 8,
+      "green": 8,
+      "red": 0,
+      "newestAt": "2026-12-01T00:26:59.891Z",
+      "ms": 196
+    },
+    {
+      "script": "spirit/app/icons/type/string/tableOp/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T23:23:04.533Z",
+      "ms": 2462
+    },
+    {
+      "script": "spirit/app/icons/type/string/tableOp/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T23:22:29.607Z",
+      "ms": 317
+    },
+    {
+      "script": "spirit/app/icons/type/string/tableOp/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 73,
+      "green": 73,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:43.745Z",
+      "ms": 1327
+    },
+    {
+      "script": "spirit/app/icons/type/string/tableOp/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T23:19:22.647Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/info/element/script.js",
+      "suite": "spirit/app/info/element/test/script.js",
+      "tests": 46,
+      "green": 46,
+      "red": 0,
+      "newestAt": "2026-11-30T17:10:16.370Z",
+      "ms": 4181
+    },
+    {
+      "script": "spirit/app/info/element/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 19,
+      "green": 19,
+      "red": 0,
+      "newestAt": "2026-11-30T21:32:04.591Z",
+      "ms": 2429
+    },
+    {
+      "script": "spirit/app/info/element/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:40.071Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/introSpector/element/script.js",
+      "suite": "spirit/app/introSpector/element/test/script.js",
+      "tests": 19,
+      "green": 19,
+      "red": 0,
+      "newestAt": "2026-11-30T17:07:54.485Z",
+      "ms": 1851
+    },
+    {
+      "script": "spirit/app/introSpector/element/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 21,
+      "green": 21,
+      "red": 0,
+      "newestAt": "2026-11-30T21:01:03.898Z",
+      "ms": 2215
+    },
+    {
+      "script": "spirit/app/introSpector/element/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:40.989Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/job/element/script.js",
+      "suite": "spirit/app/job/element/test/script.js",
+      "tests": 22,
+      "green": 22,
+      "red": 0,
+      "newestAt": "2026-11-30T17:08:35.107Z",
+      "ms": 1915
+    },
+    {
+      "script": "spirit/app/job/element/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 23,
+      "green": 23,
+      "red": 0,
+      "newestAt": "2026-11-30T21:01:07.934Z",
+      "ms": 4040
+    },
+    {
+      "script": "spirit/app/job/element/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:41.400Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/join/element/script.js",
+      "suite": "spirit/app/join/element/test/script.js",
+      "tests": 21,
+      "green": 21,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:33.383Z",
+      "ms": 1133
+    },
+    {
+      "script": "spirit/app/join/element/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 16,
+      "green": 16,
+      "red": 0,
+      "newestAt": "2026-11-30T21:32:04.969Z",
+      "ms": 382
+    },
+    {
+      "script": "spirit/app/join/element/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:42.271Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/manager/script.js",
+      "suite": "spirit/app/manager/test/script.js",
+      "tests": 105,
+      "green": 105,
+      "red": 0,
+      "newestAt": "2026-11-30T21:13:25.548Z",
+      "ms": 10504
+    },
+    {
+      "script": "spirit/app/manager/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:30:59.068Z",
+      "ms": 198
+    },
+    {
+      "script": "spirit/app/manager/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 71,
+      "green": 71,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:47.130Z",
+      "ms": 106
+    },
+    {
+      "script": "spirit/app/manager/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:53.012Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/media/element/script.js",
+      "suite": "spirit/app/media/element/test/script.js",
+      "tests": 18,
+      "green": 18,
+      "red": 0,
+      "newestAt": "2026-11-30T17:09:06.720Z",
+      "ms": 2412
+    },
+    {
+      "script": "spirit/app/media/element/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 21,
+      "green": 21,
+      "red": 0,
+      "newestAt": "2026-11-30T21:01:13.464Z",
+      "ms": 1932
+    },
+    {
+      "script": "spirit/app/media/element/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:42.736Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/monitor/element/script.js",
+      "suite": "spirit/app/monitor/element/test/script.js",
+      "tests": 19,
+      "green": 19,
+      "red": 0,
+      "newestAt": "2026-11-30T17:11:32.423Z",
+      "ms": 7607
+    },
+    {
+      "script": "spirit/app/monitor/element/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 19,
+      "green": 19,
+      "red": 0,
+      "newestAt": "2026-11-30T21:01:14.141Z",
+      "ms": 695
+    },
+    {
+      "script": "spirit/app/monitor/element/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:43.559Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/publishData/agentReadme/script.js",
+      "suite": "spirit/app/publishData/agentReadme/test/script.js",
+      "tests": 18,
+      "green": 18,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:28.142Z",
+      "ms": 1215
+    },
+    {
+      "script": "spirit/app/publishData/agentReadme/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 6,
+      "green": 6,
+      "red": 0,
+      "newestAt": "2026-12-01T12:28:29.023Z",
+      "ms": 1505
+    },
+    {
+      "script": "spirit/app/publishData/agentReadme/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 69,
+      "green": 69,
+      "red": 0,
+      "newestAt": "2026-12-01T12:28:26.088Z",
+      "ms": 1929
+    },
+    {
+      "script": "spirit/app/publishData/agentReadme/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T14:23:35.554Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/publishData/cgi/script.js",
+      "suite": "spirit/app/publishData/cgi/test/script.js",
+      "tests": 76,
+      "green": 73,
+      "red": 3,
+      "newestAt": "2026-12-01T01:12:15.946Z",
+      "ms": 307546
+    },
+    {
+      "script": "spirit/app/publishData/cgi/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 6,
+      "green": 6,
+      "red": 0,
+      "newestAt": "2026-12-01T12:33:55.368Z",
+      "ms": 1492
+    },
+    {
+      "script": "spirit/app/publishData/cgi/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 69,
+      "green": 69,
+      "red": 0,
+      "newestAt": "2026-12-01T12:33:48.366Z",
+      "ms": 1375
+    },
+    {
+      "script": "spirit/app/publishData/cgi/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T14:23:35.987Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/publishData/client/script.js",
+      "suite": "spirit/app/publishData/client/test/script.js",
+      "tests": 8,
+      "green": 8,
+      "red": 0,
+      "newestAt": "2026-12-01T00:30:45.972Z",
+      "ms": 549
+    },
+    {
+      "script": "spirit/app/publishData/client/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:32:05.328Z",
+      "ms": 353
+    },
+    {
+      "script": "spirit/app/publishData/client/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:30:59.487Z",
+      "ms": 191
+    },
+    {
+      "script": "spirit/app/publishData/client/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 68,
+      "green": 68,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:49.916Z",
+      "ms": 127
+    },
+    {
+      "script": "spirit/app/publishData/client/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:53.832Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/publishData/measure/script.js",
+      "suite": "spirit/app/publishData/measure/test/script.js",
+      "tests": 15,
+      "green": 15,
+      "red": 0,
+      "newestAt": "2026-11-30T17:35:59.150Z",
+      "ms": 73239
+    },
+    {
+      "script": "spirit/app/publishData/measure/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-12-01T12:33:55.506Z",
+      "ms": 139
+    },
+    {
+      "script": "spirit/app/publishData/measure/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 69,
+      "green": 69,
+      "red": 0,
+      "newestAt": "2026-12-01T12:33:49.635Z",
+      "ms": 1261
+    },
+    {
+      "script": "spirit/app/publishData/measure/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T13:37:38.806Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/publishData/script.js",
+      "suite": "spirit/app/publishData/test/script.js",
+      "tests": 9,
+      "green": 9,
+      "red": 0,
+      "newestAt": "2026-12-01T00:30:49.925Z",
+      "ms": 329
+    },
+    {
+      "script": "spirit/app/publishData/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:01:15.331Z",
+      "ms": 709
+    },
+    {
+      "script": "spirit/app/publishData/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:43.977Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/pullOrigin/cgi/script.js",
+      "suite": "spirit/app/pullOrigin/cgi/test/script.js",
+      "tests": 10,
+      "green": 10,
+      "red": 0,
+      "newestAt": "2026-11-30T17:09:41.562Z",
+      "ms": 3325
+    },
+    {
+      "script": "spirit/app/pullOrigin/cgi/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:44.372Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/pullOrigin/client/script.js",
+      "suite": "spirit/app/pullOrigin/client/test/script.js",
+      "tests": 8,
+      "green": 8,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:12.276Z",
+      "ms": 219
+    },
+    {
+      "script": "spirit/app/pullOrigin/client/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:32:05.696Z",
+      "ms": 368
+    },
+    {
+      "script": "spirit/app/pullOrigin/client/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:30:59.678Z",
+      "ms": 192
+    },
+    {
+      "script": "spirit/app/pullOrigin/client/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 68,
+      "green": 68,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:51.705Z",
+      "ms": 164
+    },
+    {
+      "script": "spirit/app/pullOrigin/client/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:54.218Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/pullOrigin/engine/script.js",
+      "suite": "spirit/app/pullOrigin/engine/test/script.js",
+      "tests": 13,
+      "green": 13,
+      "red": 0,
+      "newestAt": "2026-11-30T17:09:52.063Z",
+      "ms": 3567
+    },
+    {
+      "script": "spirit/app/pullOrigin/engine/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:44.772Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/pullOrigin/script.js",
+      "suite": "spirit/app/pullOrigin/test/script.js",
+      "tests": 9,
+      "green": 9,
+      "red": 0,
+      "newestAt": "2026-12-01T00:30:47.867Z",
+      "ms": 290
+    },
+    {
+      "script": "spirit/app/pullOrigin/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:01:16.985Z",
+      "ms": 673
+    },
+    {
+      "script": "spirit/app/pullOrigin/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:45.199Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/pushOrigin/cgi/script.js",
+      "suite": "spirit/app/pushOrigin/cgi/test/script.js",
+      "tests": 10,
+      "green": 10,
+      "red": 0,
+      "newestAt": "2026-11-30T17:09:38.114Z",
+      "ms": 3283
+    },
+    {
+      "script": "spirit/app/pushOrigin/cgi/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:45.625Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/pushOrigin/client/script.js",
+      "suite": "spirit/app/pushOrigin/client/test/script.js",
+      "tests": 8,
+      "green": 8,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:12.792Z",
+      "ms": 251
+    },
+    {
+      "script": "spirit/app/pushOrigin/client/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:32:06.078Z",
+      "ms": 383
+    },
+    {
+      "script": "spirit/app/pushOrigin/client/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:30:59.891Z",
+      "ms": 222
+    },
+    {
+      "script": "spirit/app/pushOrigin/client/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 68,
+      "green": 68,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:53.615Z",
+      "ms": 146
+    },
+    {
+      "script": "spirit/app/pushOrigin/client/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:54.604Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/pushOrigin/engine/script.js",
+      "suite": "spirit/app/pushOrigin/engine/test/script.js",
+      "tests": 9,
+      "green": 9,
+      "red": 0,
+      "newestAt": "2026-11-30T17:07:58.586Z",
+      "ms": 1907
+    },
+    {
+      "script": "spirit/app/pushOrigin/engine/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-12-01T03:29:07.506Z",
+      "ms": 163
+    },
+    {
+      "script": "spirit/app/pushOrigin/engine/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 69,
+      "green": 69,
+      "red": 0,
+      "newestAt": "2026-12-01T03:29:00.340Z",
+      "ms": 1356
+    },
+    {
+      "script": "spirit/app/pushOrigin/engine/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T03:23:21.519Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/pushOrigin/script.js",
+      "suite": "spirit/app/pushOrigin/test/script.js",
+      "tests": 9,
+      "green": 9,
+      "red": 0,
+      "newestAt": "2026-12-01T00:30:48.667Z",
+      "ms": 647
+    },
+    {
+      "script": "spirit/app/pushOrigin/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:01:18.204Z",
+      "ms": 636
+    },
+    {
+      "script": "spirit/app/pushOrigin/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:49:46.037Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/script.js",
+      "suite": "spirit/app/test/script.js",
+      "tests": 14,
+      "green": 14,
+      "red": 0,
+      "newestAt": "2026-12-01T00:58:41.969Z",
+      "ms": 937
+    },
+    {
+      "script": "spirit/app/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:32:06.455Z",
+      "ms": 382
+    },
+    {
+      "script": "spirit/app/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 15,
+      "green": 15,
+      "red": 0,
+      "newestAt": "2026-11-30T21:51:50.731Z",
+      "ms": 353
+    },
+    {
+      "script": "spirit/app/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 71,
+      "green": 71,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:55.581Z",
+      "ms": 232
+    },
+    {
+      "script": "spirit/app/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:54.999Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/server/script.js",
+      "suite": "spirit/app/server/test/script.js",
+      "tests": 19,
+      "green": 19,
+      "red": 0,
+      "newestAt": "2026-11-30T17:07:37.646Z",
+      "ms": 1375
+    },
+    {
+      "script": "spirit/app/server/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:00.530Z",
+      "ms": 164
+    },
+    {
+      "script": "spirit/app/server/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 71,
+      "green": 71,
+      "red": 0,
+      "newestAt": "2026-11-30T21:24:57.404Z",
+      "ms": 158
+    },
+    {
+      "script": "spirit/app/server/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:20:55.386Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/app/starter/element/script.js",
+      "suite": "spirit/app/starter/element/test/script.js",
+      "tests": 17,
+      "green": 17,
+      "red": 0,
+      "newestAt": "2026-12-01T00:30:58.125Z",
+      "ms": 1226
+    },
+    {
+      "script": "spirit/app/starter/element/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 16,
+      "green": 16,
+      "red": 0,
+      "newestAt": "2026-11-30T21:01:20.159Z",
+      "ms": 1220
+    },
+    {
+      "script": "spirit/app/starter/element/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
       "red": 0,
@@ -5465,8 +7832,1673 @@
       "newestAt": "2026-11-20T20:58:25.509Z"
     },
     {
-      "script": "spirit/element/icon.js",
-      "suite": "spirit/test/spirit-sibling-general.js",
+      "script": "spirit/element/search/suite/row/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:02.221Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/element/search/suite/script.js",
+      "suite": "spirit/element/search/suite/test/script.js",
+      "tests": 16,
+      "green": 16,
+      "red": 0,
+      "newestAt": "2026-11-30T15:55:06.018Z",
+      "ms": 8130
+    },
+    {
+      "script": "spirit/element/search/suite/script.js",
+      "suite": "spirit/element/test/search-child-browser.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-12-01T09:38:36.752Z",
+      "ms": 232
+    },
+    {
+      "script": "spirit/element/search/suite/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 22,
+      "green": 22,
+      "red": 0,
+      "newestAt": "2026-11-30T14:05:08.629Z",
+      "ms": 2001
+    },
+    {
+      "script": "spirit/element/search/suite/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:02.632Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/element/search/testicle/detail/script.js",
+      "suite": "spirit/element/search/testicle/detail/test/script.js",
+      "tests": 31,
+      "green": 31,
+      "red": 0,
+      "newestAt": "2026-11-30T15:55:16.527Z",
+      "ms": 10119
+    },
+    {
+      "script": "spirit/element/search/testicle/detail/script.js",
+      "suite": "spirit/element/test/search-child-browser.js",
+      "tests": 4,
+      "green": 3,
+      "red": 1,
+      "newestAt": "2026-12-01T12:33:42.692Z",
+      "ms": 49
+    },
+    {
+      "script": "spirit/element/search/testicle/detail/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 22,
+      "green": 22,
+      "red": 0,
+      "newestAt": "2026-11-30T14:05:13.633Z",
+      "ms": 5004
+    },
+    {
+      "script": "spirit/element/search/testicle/detail/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:03.074Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/element/search/testicle/list/script.js",
+      "suite": "spirit/element/search/testicle/list/test/script.js",
+      "tests": 30,
+      "green": 30,
+      "red": 0,
+      "newestAt": "2026-11-30T15:55:31.550Z",
+      "ms": 14685
+    },
+    {
+      "script": "spirit/element/search/testicle/list/script.js",
+      "suite": "spirit/element/test/search-child-browser.js",
+      "tests": 2,
+      "green": 1,
+      "red": 1,
+      "newestAt": "2026-12-01T12:33:42.742Z",
+      "ms": 54
+    },
+    {
+      "script": "spirit/element/search/testicle/list/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 23,
+      "green": 23,
+      "red": 0,
+      "newestAt": "2026-11-30T14:05:15.579Z",
+      "ms": 1946
+    },
+    {
+      "script": "spirit/element/search/testicle/list/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:03.524Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/element/search/testicle/row/script.js",
+      "suite": "spirit/element/search/testicle/row/test/script.js",
+      "tests": 2,
+      "green": 2,
+      "red": 0,
+      "newestAt": "2026-11-30T15:55:35.689Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/element/search/testicle/row/script.js",
+      "suite": "spirit/element/test/search-child-browser.js",
+      "tests": 2,
+      "green": 1,
+      "red": 1,
+      "newestAt": "2026-12-01T12:33:42.795Z",
+      "ms": 46
+    },
+    {
+      "script": "spirit/element/search/testicle/row/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 14,
+      "green": 14,
+      "red": 0,
+      "newestAt": "2026-11-30T14:05:20.546Z",
+      "ms": 4969
+    },
+    {
+      "script": "spirit/element/search/testicle/row/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:03.934Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/element/search/testicle/script.js",
+      "suite": "spirit/element/search/testicle/test/script.js",
+      "tests": 69,
+      "green": 69,
+      "red": 0,
+      "newestAt": "2026-11-30T15:55:55.314Z",
+      "ms": 19330
+    },
+    {
+      "script": "spirit/element/search/testicle/script.js",
+      "suite": "spirit/element/test/search-child-browser.js",
+      "tests": 10,
+      "green": 9,
+      "red": 1,
+      "newestAt": "2026-12-01T12:33:42.643Z",
+      "ms": 208
+    },
+    {
+      "script": "spirit/element/search/testicle/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 23,
+      "green": 23,
+      "red": 0,
+      "newestAt": "2026-11-30T14:05:23.496Z",
+      "ms": 2948
+    },
+    {
+      "script": "spirit/element/search/testicle/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:04.350Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/element/settingsPanel/script.js",
+      "suite": "spirit/element/settingsPanel/test/script.js",
+      "tests": 13,
+      "green": 13,
+      "red": 0,
+      "newestAt": "2026-11-30T15:56:00.955Z",
+      "ms": 5239
+    },
+    {
+      "script": "spirit/element/settingsPanel/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 22,
+      "green": 22,
+      "red": 0,
+      "newestAt": "2026-11-30T21:01:53.376Z",
+      "ms": 635
+    },
+    {
+      "script": "spirit/element/settingsPanel/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:04.742Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/element/statusBox/script.js",
+      "suite": "spirit/element/statusBox/test/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T16:00:31.552Z",
+      "ms": 270337
+    },
+    {
+      "script": "spirit/element/statusBox/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 22,
+      "green": 22,
+      "red": 0,
+      "newestAt": "2026-12-01T12:03:44.857Z",
+      "ms": 386
+    },
+    {
+      "script": "spirit/element/statusBox/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:05.147Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/element/tabContainer/script.js",
+      "suite": "spirit/element/tabContainer/test/script.js",
+      "tests": 52,
+      "green": 52,
+      "red": 0,
+      "newestAt": "2026-12-01T11:05:21.142Z",
+      "ms": 798
+    },
+    {
+      "script": "spirit/element/tabContainer/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 16,
+      "green": 16,
+      "red": 0,
+      "newestAt": "2026-11-28T21:37:20.534Z",
+      "ms": 1929
+    },
+    {
+      "script": "spirit/element/tabContainer/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:05.543Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/element/testicleWords/script.js",
+      "suite": "spirit/element/testicleWords/test/script.js",
+      "tests": 11,
+      "green": 11,
+      "red": 0,
+      "newestAt": "2026-12-01T00:30:55.904Z",
+      "ms": 796
+    },
+    {
+      "script": "spirit/element/testicleWords/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T13:27:03.692Z",
+      "ms": 223
+    },
+    {
+      "script": "spirit/element/testicleWords/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:05.938Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/element/workBench/script.js",
+      "suite": "spirit/element/workBench/test/script.js",
+      "tests": 57,
+      "green": 57,
+      "red": 0,
+      "newestAt": "2026-12-01T12:09:23.499Z",
+      "ms": 2087
+    },
+    {
+      "script": "spirit/element/workBench/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 16,
+      "green": 16,
+      "red": 0,
+      "newestAt": "2026-11-28T21:37:20.826Z",
+      "ms": 285
+    },
+    {
+      "script": "spirit/element/workBench/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:06.330Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/error/script.js",
+      "suite": "spirit/error/test/script.js",
+      "tests": 20,
+      "green": 20,
+      "red": 0,
+      "newestAt": "2026-11-30T21:11:57.494Z",
+      "ms": 713
+    },
+    {
+      "script": "spirit/error/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:03.089Z",
+      "ms": 132
+    },
+    {
+      "script": "spirit/error/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:44.084Z",
+      "ms": 744
+    },
+    {
+      "script": "spirit/error/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:39.559Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/eventEngine/script.js",
+      "suite": "spirit/eventEngine/test/script.js",
+      "tests": 13,
+      "green": 13,
+      "red": 0,
+      "newestAt": "2026-11-30T17:10:40.686Z",
+      "ms": 5649
+    },
+    {
+      "script": "spirit/eventEngine/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:03.224Z",
+      "ms": 140
+    },
+    {
+      "script": "spirit/eventEngine/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:44.729Z",
+      "ms": 645
+    },
+    {
+      "script": "spirit/eventEngine/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:39.947Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/fs/client/script.js",
+      "suite": "spirit/fs/client/test/script.js",
+      "tests": 22,
+      "green": 22,
+      "red": 0,
+      "newestAt": "2026-11-30T16:06:10.184Z",
+      "ms": 451
+    },
+    {
+      "script": "spirit/fs/client/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:33:33.094Z",
+      "ms": 344
+    },
+    {
+      "script": "spirit/fs/client/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:03.365Z",
+      "ms": 138
+    },
+    {
+      "script": "spirit/fs/client/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:45.377Z",
+      "ms": 649
+    },
+    {
+      "script": "spirit/fs/client/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:40.328Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/fs/coreFiles/script.js",
+      "suite": "spirit/fs/coreFiles/test/script.js",
+      "tests": 59,
+      "green": 59,
+      "red": 0,
+      "newestAt": "2026-11-30T17:07:26.979Z",
+      "ms": 1021
+    },
+    {
+      "script": "spirit/fs/coreFiles/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:06.731Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/fs/dataset/script.js",
+      "suite": "spirit/fs/dataset/test/script.js",
+      "tests": 21,
+      "green": 21,
+      "red": 0,
+      "newestAt": "2026-11-30T17:09:59.895Z",
+      "ms": 3830
+    },
+    {
+      "script": "spirit/fs/dataset/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:07.183Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/fs/fileSystem/script.js",
+      "suite": "spirit/fs/fileSystem/test/script.js",
+      "tests": 69,
+      "green": 69,
+      "red": 0,
+      "newestAt": "2026-11-30T17:07:30.004Z",
+      "ms": 1347
+    },
+    {
+      "script": "spirit/fs/fileSystem/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:07.581Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/fs/filter/live/script.js",
+      "suite": "spirit/fs/filter/live/test/script.js",
+      "tests": 12,
+      "green": 12,
+      "red": 0,
+      "newestAt": "2026-12-01T00:30:59.128Z",
+      "ms": 383
+    },
+    {
+      "script": "spirit/fs/node/script.js",
+      "suite": "spirit/fs/node/test/script.js",
+      "tests": 17,
+      "green": 17,
+      "red": 0,
+      "newestAt": "2026-11-30T16:11:51.458Z",
+      "ms": 691
+    },
+    {
+      "script": "spirit/fs/script.js",
+      "suite": "spirit/fs/test/script.js",
+      "tests": 34,
+      "green": 27,
+      "red": 7,
+      "newestAt": "2026-12-01T12:09:13.673Z",
+      "ms": 1560
+    },
+    {
+      "script": "spirit/fs/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:33:33.459Z",
+      "ms": 367
+    },
+    {
+      "script": "spirit/fs/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 15,
+      "green": 15,
+      "red": 0,
+      "newestAt": "2026-11-30T21:51:51.901Z",
+      "ms": 391
+    },
+    {
+      "script": "spirit/fs/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:45.992Z",
+      "ms": 614
+    },
+    {
+      "script": "spirit/fs/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:40.727Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/fs/server/script.js",
+      "suite": "spirit/fs/server/test/script.js",
+      "tests": 74,
+      "green": 74,
+      "red": 0,
+      "newestAt": "2026-11-30T17:18:42.009Z",
+      "ms": 20911
+    },
+    {
+      "script": "spirit/fs/server/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:03.952Z",
+      "ms": 145
+    },
+    {
+      "script": "spirit/fs/server/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:18:54.118Z",
+      "ms": 745
+    },
+    {
+      "script": "spirit/fs/server/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:08.007Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/fuckingGarbage/apiTreeIndex/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-12-01T00:43:43.203Z",
+      "ms": 505
+    },
+    {
+      "script": "spirit/fuckingGarbage/apiTreeIndex/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-12-01T00:42:56.702Z",
+      "ms": 297
+    },
+    {
+      "script": "spirit/fuckingGarbage/apiTreeIndex/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-12-01T00:42:47.069Z",
+      "ms": 586
+    },
+    {
+      "script": "spirit/fuckingGarbage/apiTreeIndex/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T00:40:23.869Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/fuckingGarbage/factRow/script.js",
+      "suite": "spirit/fuckingGarbage/factRow/test/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:07.773Z",
+      "ms": 203
+    },
+    {
+      "script": "spirit/fuckingGarbage/joinLink/script.js",
+      "suite": "spirit/fuckingGarbage/joinLink/test/script.js",
+      "tests": 6,
+      "green": 6,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:04.115Z",
+      "ms": 179
+    },
+    {
+      "script": "spirit/git/push/script.js",
+      "suite": "spirit/git/push/test/script.js",
+      "tests": 10,
+      "green": 10,
+      "red": 0,
+      "newestAt": "2026-11-30T17:07:25.602Z",
+      "ms": 1009
+    },
+    {
+      "script": "spirit/git/push/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-12-01T03:29:07.652Z",
+      "ms": 145
+    },
+    {
+      "script": "spirit/git/push/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-12-01T03:29:02.885Z",
+      "ms": 781
+    },
+    {
+      "script": "spirit/git/push/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T03:19:54.977Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/grant/auth/script.js",
+      "suite": "spirit/grant/auth/test/script.js",
+      "tests": 100,
+      "green": 100,
+      "red": 0,
+      "newestAt": "2026-11-30T21:12:22.075Z",
+      "ms": 3709
+    },
+    {
+      "script": "spirit/grant/auth/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:04.133Z",
+      "ms": 178
+    },
+    {
+      "script": "spirit/grant/auth/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:46.657Z",
+      "ms": 665
+    },
+    {
+      "script": "spirit/grant/auth/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:41.246Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/grant/client/script.js",
+      "suite": "spirit/grant/client/test/script.js",
+      "tests": 14,
+      "green": 14,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:16.206Z",
+      "ms": 374
+    },
+    {
+      "script": "spirit/grant/client/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:33:34.045Z",
+      "ms": 592
+    },
+    {
+      "script": "spirit/grant/client/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:04.271Z",
+      "ms": 140
+    },
+    {
+      "script": "spirit/grant/client/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:47.316Z",
+      "ms": 659
+    },
+    {
+      "script": "spirit/grant/client/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:41.632Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/grant/script.js",
+      "suite": "spirit/grant/test/script.js",
+      "tests": 15,
+      "green": 15,
+      "red": 0,
+      "newestAt": "2026-11-30T17:07:32.873Z",
+      "ms": 1274
+    },
+    {
+      "script": "spirit/grant/server/script.js",
+      "suite": "spirit/grant/server/test/script.js",
+      "tests": 19,
+      "green": 19,
+      "red": 0,
+      "newestAt": "2026-11-30T17:08:57.678Z",
+      "ms": 1415
+    },
+    {
+      "script": "spirit/grant/server/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:08.169Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/introSpector/script.js",
+      "suite": "spirit/introSpector/test/script.js",
+      "tests": 11,
+      "green": 11,
+      "red": 0,
+      "newestAt": "2026-11-30T17:07:36.118Z",
+      "ms": 1337
+    },
+    {
+      "script": "spirit/introSpector/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:04.403Z",
+      "ms": 131
+    },
+    {
+      "script": "spirit/introSpector/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:47.940Z",
+      "ms": 624
+    },
+    {
+      "script": "spirit/introSpector/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:42.043Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/job/client/script.js",
+      "suite": "spirit/job/client/test/script.js",
+      "tests": 21,
+      "green": 21,
+      "red": 0,
+      "newestAt": "2026-11-30T16:06:18.071Z",
+      "ms": 493
+    },
+    {
+      "script": "spirit/job/client/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:33:34.624Z",
+      "ms": 573
+    },
+    {
+      "script": "spirit/job/client/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:04.536Z",
+      "ms": 131
+    },
+    {
+      "script": "spirit/job/client/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:48.563Z",
+      "ms": 624
+    },
+    {
+      "script": "spirit/job/client/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:42.784Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/job/engine/script.js",
+      "suite": "spirit/job/engine/test/script.js",
+      "tests": 174,
+      "green": 173,
+      "red": 1,
+      "newestAt": "2026-11-30T17:27:06.927Z",
+      "ms": 51419
+    },
+    {
+      "script": "spirit/job/engine/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:04.676Z",
+      "ms": 146
+    },
+    {
+      "script": "spirit/job/engine/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:49.203Z",
+      "ms": 639
+    },
+    {
+      "script": "spirit/job/engine/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:43.168Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/job/joinStepsJob/script.js",
+      "suite": "spirit/job/joinStepsJob/test/script.js",
+      "tests": 14,
+      "green": 14,
+      "red": 0,
+      "newestAt": "2026-11-30T21:12:02.792Z",
+      "ms": 873
+    },
+    {
+      "script": "spirit/job/processJob/script.js",
+      "suite": "spirit/job/processJob/test/script.js",
+      "tests": 10,
+      "green": 10,
+      "red": 0,
+      "newestAt": "2026-11-30T16:11:50.635Z",
+      "ms": 678
+    },
+    {
+      "script": "spirit/job/script.js",
+      "suite": "spirit/job/test/script.js",
+      "tests": 13,
+      "green": 13,
+      "red": 0,
+      "newestAt": "2026-12-01T00:58:42.664Z",
+      "ms": 608
+    },
+    {
+      "script": "spirit/job/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:33:34.992Z",
+      "ms": 370
+    },
+    {
+      "script": "spirit/job/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 15,
+      "green": 15,
+      "red": 0,
+      "newestAt": "2026-11-30T21:51:52.257Z",
+      "ms": 355
+    },
+    {
+      "script": "spirit/job/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:49.826Z",
+      "ms": 622
+    },
+    {
+      "script": "spirit/job/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:44.224Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/job/server/script.js",
+      "suite": "spirit/job/server/test/script.js",
+      "tests": 22,
+      "green": 22,
+      "red": 0,
+      "newestAt": "2026-11-30T17:07:42.264Z",
+      "ms": 1472
+    },
+    {
+      "script": "spirit/job/server/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:08.579Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/limits/script.js",
+      "suite": "spirit/limits/test/script.js",
+      "tests": 17,
+      "green": 17,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:26.731Z",
+      "ms": 513
+    },
+    {
+      "script": "spirit/limits/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-12-01T09:39:05.411Z",
+      "ms": 142
+    },
+    {
+      "script": "spirit/limits/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 6,
+      "green": 6,
+      "red": 0,
+      "newestAt": "2026-12-01T09:38:47.477Z",
+      "ms": 1251
+    },
+    {
+      "script": "spirit/limits/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 42,
+      "red": 2,
+      "newestAt": "2026-12-01T12:33:52.019Z",
+      "ms": 702
+    },
+    {
+      "script": "spirit/limits/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T14:23:36.355Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/listLimiter/script.js",
+      "suite": "spirit/listLimiter/test/script.js",
+      "tests": 29,
+      "green": 29,
+      "red": 0,
+      "newestAt": "2026-11-30T16:11:57.092Z",
+      "ms": 753
+    },
+    {
+      "script": "spirit/net/client/script.js",
+      "suite": "spirit/net/client/test/script.js",
+      "tests": 8,
+      "green": 8,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:13.536Z",
+      "ms": 206
+    },
+    {
+      "script": "spirit/net/client/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:33:35.727Z",
+      "ms": 355
+    },
+    {
+      "script": "spirit/net/client/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:05.305Z",
+      "ms": 144
+    },
+    {
+      "script": "spirit/net/client/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:50.438Z",
+      "ms": 613
+    },
+    {
+      "script": "spirit/net/client/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:44.599Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/net/fence/script.js",
+      "suite": "spirit/net/fence/test/script.js",
+      "tests": 20,
+      "green": 20,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:36.364Z",
+      "ms": 1199
+    },
+    {
+      "script": "spirit/net/fence/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T22:46:25.760Z",
+      "ms": 133
+    },
+    {
+      "script": "spirit/net/fence/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T22:46:17.369Z",
+      "ms": 916
+    },
+    {
+      "script": "spirit/net/fence/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T22:45:53.455Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/net/script.js",
+      "suite": "spirit/net/test/script.js",
+      "tests": 12,
+      "green": 12,
+      "red": 0,
+      "newestAt": "2026-12-01T00:58:43.373Z",
+      "ms": 565
+    },
+    {
+      "script": "spirit/net/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:33:36.093Z",
+      "ms": 373
+    },
+    {
+      "script": "spirit/net/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 15,
+      "green": 15,
+      "red": 0,
+      "newestAt": "2026-11-30T21:51:52.623Z",
+      "ms": 367
+    },
+    {
+      "script": "spirit/net/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:51.075Z",
+      "ms": 639
+    },
+    {
+      "script": "spirit/net/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:44.999Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/net/server/script.js",
+      "suite": "spirit/net/server/test/script.js",
+      "tests": 14,
+      "green": 14,
+      "red": 0,
+      "newestAt": "2026-11-30T17:07:48.659Z",
+      "ms": 1352
+    },
+    {
+      "script": "spirit/net/server/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:09.360Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/nodeCard/script.js",
+      "suite": "spirit/nodeCard/test/script.js",
+      "tests": 21,
+      "green": 21,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:42.529Z",
+      "ms": 1220
+    },
+    {
+      "script": "spirit/nodeSearches/script.js",
+      "suite": "spirit/nodeSearches/test/script.js",
+      "tests": 20,
+      "green": 10,
+      "red": 10,
+      "newestAt": "2026-12-01T09:41:05.712Z",
+      "ms": 540
+    },
+    {
+      "script": "spirit/nodeSearches/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:09.817Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/nodeSettings/script.js",
+      "suite": "spirit/nodeSettings/test/script.js",
+      "tests": 14,
+      "green": 14,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:17.341Z",
+      "ms": 971
+    },
+    {
+      "script": "spirit/nodeStore/script.js",
+      "suite": "spirit/nodeStore/test/script.js",
+      "tests": 74,
+      "green": 74,
+      "red": 0,
+      "newestAt": "2026-12-01T00:44:30.370Z",
+      "ms": 11844
+    },
+    {
+      "script": "spirit/nodeStore/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T20:59:38.371Z",
+      "ms": 142
+    },
+    {
+      "script": "spirit/nodeStore/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T20:57:43.749Z",
+      "ms": 648
+    },
+    {
+      "script": "spirit/nodeStore/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T13:46:41.102Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/peer/arrivals/script.js",
+      "suite": "spirit/peer/arrivals/test/script.js",
+      "tests": 5,
+      "green": 5,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:00.370Z",
+      "ms": 154
+    },
+    {
+      "script": "spirit/peer/arrivals/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:05.796Z",
+      "ms": 129
+    },
+    {
+      "script": "spirit/peer/arrivals/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:51.739Z",
+      "ms": 663
+    },
+    {
+      "script": "spirit/peer/arrivals/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:45.391Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/peer/client/script.js",
+      "suite": "spirit/peer/client/test/script.js",
+      "tests": 22,
+      "green": 22,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:38.214Z",
+      "ms": 1413
+    },
+    {
+      "script": "spirit/peer/client/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:33:36.469Z",
+      "ms": 380
+    },
+    {
+      "script": "spirit/peer/client/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:05.926Z",
+      "ms": 129
+    },
+    {
+      "script": "spirit/peer/client/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:52.487Z",
+      "ms": 749
+    },
+    {
+      "script": "spirit/peer/client/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:45.783Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/peer/door/script.js",
+      "suite": "spirit/peer/door/test/script.js",
+      "tests": 17,
+      "green": 17,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:39.504Z",
+      "ms": 384
+    },
+    {
+      "script": "spirit/peer/door/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:06.062Z",
+      "ms": 137
+    },
+    {
+      "script": "spirit/peer/door/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:53.920Z",
+      "ms": 1446
+    },
+    {
+      "script": "spirit/peer/door/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:46.175Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/peer/file/script.js",
+      "suite": "spirit/peer/file/test/script.js",
+      "tests": 17,
+      "green": 17,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:03.798Z",
+      "ms": 1072
+    },
+    {
+      "script": "spirit/peer/packet/script.js",
+      "suite": "spirit/peer/packet/test/script.js",
+      "tests": 28,
+      "green": 28,
+      "red": 0,
+      "newestAt": "2026-11-30T16:07:02.130Z",
+      "ms": 515
+    },
+    {
+      "script": "spirit/peer/post/queue/script.js",
+      "suite": "spirit/peer/post/queue/test/script.js",
+      "tests": 38,
+      "green": 38,
+      "red": 0,
+      "newestAt": "2026-11-30T16:48:51.868Z",
+      "ms": 1161
+    },
+    {
+      "script": "spirit/peer/post/queue/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:10.605Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/peer/post/script.js",
+      "suite": "spirit/peer/post/test/script.js",
+      "tests": 16,
+      "green": 16,
+      "red": 0,
+      "newestAt": "2026-11-30T21:12:14.439Z",
+      "ms": 1580
+    },
+    {
+      "script": "spirit/peer/post/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:11.171Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/peer/relay/key/script.js",
+      "suite": "spirit/peer/relay/key/test/script.js",
+      "tests": 8,
+      "green": 8,
+      "red": 0,
+      "newestAt": "2026-11-30T21:11:54.830Z",
+      "ms": 535
+    },
+    {
+      "script": "spirit/peer/relay/key/seal/script.js",
+      "suite": "spirit/peer/relay/key/seal/test/script.js",
+      "tests": 16,
+      "green": 16,
+      "red": 0,
+      "newestAt": "2026-11-30T21:11:59.857Z",
+      "ms": 765
+    },
+    {
+      "script": "spirit/peer/relay/key/seal/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:11.622Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/peer/script.js",
+      "suite": "spirit/peer/test/script.js",
+      "tests": 14,
+      "green": 14,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:02.351Z",
+      "ms": 885
+    },
+    {
+      "script": "spirit/peer/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:33:36.866Z",
+      "ms": 396
+    },
+    {
+      "script": "spirit/peer/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 15,
+      "green": 15,
+      "red": 0,
+      "newestAt": "2026-11-30T21:51:52.990Z",
+      "ms": 368
+    },
+    {
+      "script": "spirit/peer/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:55.239Z",
+      "ms": 1349
+    },
+    {
+      "script": "spirit/peer/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:46.565Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/peer/server/script.js",
+      "suite": "spirit/peer/server/test/script.js",
+      "tests": 28,
+      "green": 28,
+      "red": 0,
+      "newestAt": "2026-11-30T17:18:01.995Z",
+      "ms": 18599
+    },
+    {
+      "script": "spirit/peer/server/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:12.024Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/relay/client/script.js",
+      "suite": "spirit/relay/client/test/script.js",
+      "tests": 8,
+      "green": 8,
+      "red": 0,
+      "newestAt": "2026-12-01T00:27:13.978Z",
+      "ms": 207
+    },
+    {
+      "script": "spirit/relay/client/script.js",
+      "suite": "spirit/testicle/run/browser/script.js",
+      "tests": 7,
+      "green": 7,
+      "red": 0,
+      "newestAt": "2026-11-30T21:33:37.231Z",
+      "ms": 359
+    },
+    {
+      "script": "spirit/relay/client/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-11-30T21:31:06.558Z",
+      "ms": 130
+    },
+    {
+      "script": "spirit/relay/client/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-11-30T21:25:56.847Z",
+      "ms": 1612
+    },
+    {
+      "script": "spirit/relay/client/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-11-30T21:21:46.935Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/relay/configHelper/script.js",
+      "suite": "spirit/relay/configHelper/test/script.js",
+      "tests": 21,
+      "green": 21,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:35.027Z",
+      "ms": 1220
+    },
+    {
+      "script": "spirit/relay/configHelper/script.js",
+      "suite": "spirit/testicle/run/node/script.js",
+      "tests": 4,
+      "green": 4,
+      "red": 0,
+      "newestAt": "2026-12-01T02:47:35.869Z",
+      "ms": 149
+    },
+    {
+      "script": "spirit/relay/configHelper/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "tests": 44,
+      "green": 44,
+      "red": 0,
+      "newestAt": "2026-12-01T02:45:20.459Z",
+      "ms": 808
+    },
+    {
+      "script": "spirit/relay/configHelper/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T02:34:59.730Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/relay/dump/script.js",
+      "suite": "spirit/relay/dump/test/script.js",
+      "tests": 15,
+      "green": 15,
+      "red": 0,
+      "newestAt": "2026-11-30T16:07:01.124Z",
+      "ms": 459
+    },
+    {
+      "script": "spirit/relay/faceRoute/script.js",
+      "suite": "spirit/relay/faceRoute/test/script.js",
+      "tests": 29,
+      "green": 29,
+      "red": 0,
+      "newestAt": "2026-11-30T16:06:48.972Z",
+      "ms": 529
+    },
+    {
+      "script": "spirit/relay/invites/script.js",
+      "suite": "spirit/relay/invites/test/script.js",
+      "tests": 18,
+      "green": 18,
+      "red": 0,
+      "newestAt": "2026-11-30T16:06:25.893Z",
+      "ms": 648
+    },
+    {
+      "script": "spirit/relay/limits/script.js",
+      "suite": "spirit/relay/limits/test/script.js",
+      "tests": 27,
+      "green": 27,
+      "red": 0,
+      "newestAt": "2026-11-30T16:07:03.606Z",
+      "ms": 518
+    },
+    {
+      "script": "spirit/relay/peerRank/script.js",
+      "suite": "spirit/relay/peerRank/test/script.js",
+      "tests": 14,
+      "green": 14,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:00.069Z",
+      "ms": 394
+    },
+    {
+      "script": "spirit/relay/presence/script.js",
+      "suite": "spirit/relay/presence/test/script.js",
+      "tests": 21,
+      "green": 21,
+      "red": 0,
+      "newestAt": "2026-12-01T00:31:30.037Z",
+      "ms": 1493
+    },
+    {
+      "script": "spirit/relay/presence/script.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 1,
+      "red": 0,
+      "newestAt": "2026-12-01T11:50:12.431Z",
+      "ms": 0
+    },
+    {
+      "script": "spirit/relay/processor/script.js",
+      "suite": "spirit/relay/processor/test/script.js",
       "tests": 42,
       "green": 42,
       "red": 0,
