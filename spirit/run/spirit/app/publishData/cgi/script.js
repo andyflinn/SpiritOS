@@ -38,7 +38,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const USAGE = 'usage: node spirit/run/spirit/app/publishData/cgi/script.js [<port of its node>] [--asks N] [--only packets] [--out <dir>]';
+const USAGE = 'usage: node spirit/run/spirit/app/publishData/cgi/script.js [<port of its node>] [--asks N] [--only packets] [--out <dir>] [--divide N]';
 const NODE_WAIT_MS = 20000;
 // How long testicle's run in progress is let end before the measuring: its one job limit, ten minutes, and a little.
 const TESTICLE_IDLE_MS = 11 * 60 * 1000;
@@ -56,6 +56,8 @@ if (!Number.isInteger(port) || port <= 0) { console.error(USAGE); process.exit(2
 const asks = Math.max(1, Number(flag('--asks')) || DEFAULT_ASKS);
 const packetsOnly = flag('--only') === 'packets';
 const outArg = flag('--out');
+// THE 120/720 MEASUREMENT'S DIVISOR (goal/G49.40, box v16; Q5, Andy: "configurable"; box v17: default 4): --divide N, else measure's own.
+const divide = Number(flag('--divide')) > 0 ? Number(flag('--divide')) : 0;
 
 // THE RUN ENDS HERE, AND A FAILED ONE TELLS ITS JOB WHY (goal/G49.40; Andy on ubuntu, a run that failed: "two brief status flashes,
 // nothing", its commit left unpushed): the reason is printed, and on a failure handed to the job as processJob's fail, status failed
@@ -247,7 +249,7 @@ function writeIndex(out, platform, commit, measured, state) {
   ].join('\n'));
   README.write(out, platform, {
     at: new Date(), commit: commit,
-    summary: { members: sum.members || 0, idleMembers: sum.idleMembers || 0, nodeAtRestMB: measured.nodeAtRestMB, loop: measured.loop, relayed: measured.relayed, atOnce: measured.atOnce,
+    summary: { members: sum.members || 0, idleMembers: sum.idleMembers || 0, nodeAtRestMB: measured.nodeAtRestMB, loop: measured.loop, relayed: measured.relayed, rounds: measured.rounds,
       issues: state ? { count: reds.length, module: leaderOf(reds, 'script'), suite: leaderOf(reds, 'suite') } : null },
     details: [{ label: 'The test state', file: 'testState.md' }, { label: 'What a member costs a relay', file: 'relayMemory.md' }].concat(SUITE_DOCS),
   });
@@ -354,7 +356,7 @@ async function main() {
   }
   let measured = null;
   let failed = null;
-  try { measured = await spirit.requireScript('spirit/app/publishData/measure/script.js').measure(say); }
+  try { measured = await spirit.requireScript('spirit/app/publishData/measure/script.js').measure(say, divide ? { divisor: divide } : {}); }
   catch (e) { failed = e; }
   if (!wasInteractive) await ask('testicle.preferences', { interactive: false });
   if (failed) end(1, 'publishData: the measurements failed: ' + ((failed && failed.message) || failed));

@@ -8,7 +8,7 @@ require('../../../script.js');
 //   "Measurements were taken on **<Weekday>, <Month> <day-number-in-month>, <four-digit-year>, <hh:mm> UTC** for repository commit **<commit-id>**"
 //   "## The Machine the Measurements come from", six bullets, each value node.js's system info
 //   "## Summary": the members a 512 MB relay serves, a node at rest, a call on its own machine, a card request through a relay,
-//     members posting at once through a relay (goal/G49.40)
+//     and a line for each round of the 120/720 measurement (goal/G49.40, box v16)
 //   "## Details": links to documents beside it, testState.md first
 // No raw numbers: only these lines (the box: "no iteration of a measurement is published, only these lines").
 //
@@ -19,7 +19,7 @@ require('../../../script.js');
 //
 //   write(out, platform, facts)   writes out/README.md; facts: { at (a Date), commit, machine?, summary }, summary
 //                                 { members, nodeAtRestMB, loop: {median, max}, relayed: {median, max, crypto},
-//                                 atOnce: { pairs: {ms, refused}, three: {ms, refused} } }, details
+//                                 rounds: { pairs: { 1, 2, 3 }, mesh: { 3, 4, 5, 6 } } }, details
 //                                 [{ label, file }]; machine defaults to machineOf(), this machine now
 //   writeList(platformDir)        writes platformDir/README.md: its title and one link per platform folder holding a README.md
 //   summaryOf(capacity)           { members, ramMB, perMember, streams, peers, diskMB, measuredAt, commit } or null
@@ -38,8 +38,13 @@ const PLATFORMS = ['windows', 'wsl', 'ubuntu'];
 function n(x) { return Number(x || 0).toLocaleString('en-US'); }
 function mbOf(bytes) { return n(Math.round(Number(bytes || 0) / 1048576)) + ' MB'; }
 function ms(x) { return String(Math.round(Number(x || 0) * 10) / 10); }
-// Milliseconds as seconds, one decimal.
-function secs(x) { return String(Math.round(Number(x || 0) / 100) / 10); }
+// The rounds of one group, each its size and its request's slowest, fastest and average, then the refused of them all.
+function roundLines(r) {
+  if (!r || !r.pairs || !r.mesh) return [];
+  const line = function (x, what) { return '- Through one relay, ' + what + ', ' + n(x.perSender) + ' requests a sender: a request takes ' + ms(x.average) + ' ms on average, the slowest ' + ms(x.slowest) + ' ms, the fastest ' + ms(x.fastest) + ' ms; ' + n(x.refused) + ' refused.'; };
+  return ['1', '2', '3'].filter(function (k) { return r.pairs[k]; }).map(function (k) { return line(r.pairs[k], k + (k === '1' ? ' pair' : ' pairs') + ' at once'); })
+    .concat(['3', '4', '5', '6'].filter(function (k) { return r.mesh[k]; }).map(function (k) { return line(r.mesh[k], k + ' nodes each to all the others'); }));
+}
 
 function summaryOf(cap) {
   if (!cap || !(Number(cap.relayAtRestRss) > 0)) return null;
@@ -121,11 +126,9 @@ function write(out, platform, facts) {
     '- A call to a node on its own machine answers in ' + ms(s.loop && s.loop.median) + ' ms, the slowest in ' + ms(s.loop && s.loop.max) + ' ms.',
     '- A card request through a relay takes ' + ms(s.relayed && s.relayed.median) + ' ms, the slowest ' + ms(s.relayed && s.relayed.max) +
       ' ms; sealing and signing take ' + ms(s.relayed && s.relayed.crypto) + ' ms of it.',
-    // goal/G49.40, box v6, "throughput": both runs timed whole, their refused posts added.
-    '- Two pairs posting at once through a relay, 100 card requests each, take ' + secs(s.atOnce && s.atOnce.pairs && s.atOnce.pairs.ms) +
-      ' s; three members each posting 50 to both others take ' + secs(s.atOnce && s.atOnce.three && s.atOnce.three.ms) + ' s; ' +
-      n(((s.atOnce && s.atOnce.pairs && s.atOnce.pairs.refused) || 0) + ((s.atOnce && s.atOnce.three && s.atOnce.three.refused) || 0)) + ' posts refused.',
-  ].concat(issuesOf(s.issues)).concat(['', '## Details', ''])
+    // goal/G49.40, box v16, the 120/720 measurement: a line a round, group 1 by its pairs then group 2 by its nodes, so the curve reads
+    // down the page, each its slowest, fastest and average request ("data each measurement outlined here: slowest, fastest, average").
+  ].concat(roundLines(s.rounds)).concat(issuesOf(s.issues)).concat(['', '## Details', ''])
     .concat((f.details || []).map(function (d) { return '- [' + d.label + '](' + d.file + ')'; })).concat(['']);
   fs.writeFileSync(path.join(out, 'README.md'), lines.join('\n'));
 }

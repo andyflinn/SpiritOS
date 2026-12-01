@@ -15,12 +15,15 @@
 // No raw numbers leave here: the medians and the worst only (the box: "no iteration of a measurement is published").
 // The lab is spirit/testicle/labNodes/script.js's (goal/G47.3; in the tree since goal/G49.27); no production module loads a test file.
 //
-// What an idle member costs a relay, on a lab relay of its own (memberCost, goal/G49.40). And members posting at once (goal/G49.40, box v6): four lab nodes; two pairs at once, then three members each posting to
-// the other two, CALLS posts a sender in both; each run timed whole, its refused posts counted.
+// What an idle member costs a relay, on a lab relay of its own (memberCost, goal/G49.40). And the 120/720 measurement (goal/G49.40, box
+// v16): six lab nodes on one relay, one to three pairs at once, then three to six nodes each to all the others, 720/divisor requests a
+// sender a round; each round's slowest, fastest and average request, its refused ones counted.
 //
-//   measure(say) -> { nodeAtRestMB, relayAtRestRss, loop: {median, max}, relayed: {median, max, crypto},
-//                     atOnce: { pairs: {ms, posts, refused}, three: {ms, posts, refused} },
-//                     member: { atRest, reads, perStream, n, steps } }
+//   measure(say, { divisor }?) -> { nodeAtRestMB, relayAtRestRss, loop: {median, max}, relayed: {median, max, crypto},
+//                     rounds: { divisor, pairs: { 1, 2, 3 }, mesh: { 3, 4, 5, 6 } }, each { nodes, senders, perSender, perPeer, posts,
+//                               slowest, fastest, average, refused },
+//                     member: { atRest, perStream, n, steps } }
+//   plan(divisor?) -> the rounds a divisor makes, their counts without figures; the default divisor when none
 //   memberCost(lab, ownerKey, say) -> that member part alone
 //   rssOf(pid)   -> that process's resident memory in bytes, 0 when there is no such process
 // Its contract and its test: ./test/measure.md and ./test/measure.js.
@@ -154,24 +157,54 @@ async function seatInvited(a, r, node, name, packet) {
   if (claim.status < 200 || claim.status >= 300) throw new Error('lab node ' + name + ' could not take its seat: ' + JSON.stringify(claim.body).slice(0, 200));
 }
 
-// MEMBERS POSTING AT ONCE (goal/G49.40, Andy: "prove it by measuring it for publishData"): each sender of the plan posts CALLS
-// card requests to each of its peers, taking its peers in turn, one post after the other (a node has one post in flight per
-// relay, decision 0016); every sender at once. The whole run timed, its posts counted, and every post that failed or was
-// tried more than once counted as refused.
-async function postingAtOnce(plan, packet) {
-  let refused = 0;
-  let posts = 0;
-  const t = process.hrtime.bigint();
-  await Promise.all(plan.map(async function (p) {
-    for (let i = 0; i < CALLS / p.to.length; i++) {
+// THE 120/720 MEASUREMENT (goal/G49.40, box v16, Andy's: "every sender sends 720 requests in every round", "all the above test-durations
+// could be scaled by dividing the number of requests by 2,3,4,6 or 12"; Q5: "configurable", and box v17: the default divisor is 4). One relay throughout, every
+// sender at once in a round, each sending its share one request after the other (a node has one post in flight per relay, decision
+// 0016), its peers taken in turn. Each request timed apart; a round answers its slowest, fastest and average request (box v16:
+// "data each measurement outlined here: slowest, fastest, average"), and how many failed or were tried more than once.
+const REQUESTS = 720;
+const DIVISOR = 4;
+// A round's counts, as a run with that share makes them (wsl's shape: { nodes, senders, perSender, perPeer, posts }).
+function countsOf(nodes, senders, peers, perSender) { const perPeer = Math.floor(perSender / peers); return { nodes: nodes, senders: senders, perSender: perSender, perPeer: perPeer, posts: perPeer * peers * senders }; }
+// THE ROUNDS A DIVISOR MAKES, WITHOUT FIGURES: group 1 keyed by its pairs, group 2 (mesh) by its nodes, no list (the answer holds none).
+function plan(divisor) {
+  const d = Number(divisor) > 0 ? Number(divisor) : DIVISOR;
+  const per = Math.max(1, Math.round(REQUESTS / d));
+  const pairs = {}; const mesh = {};
+  for (let k = 1; k <= 3; k++) pairs[k] = countsOf(2 * k, k, 1, per);
+  for (let n = 3; n <= 6; n++) mesh[n] = countsOf(n, n, n - 1, per);
+  return { divisor: d, pairs: pairs, mesh: mesh };
+}
+// One round: every sender at once, each its perPeer requests to each of its peers in turn, one after the other; each request timed.
+async function round(senders, perPeer, packet) {
+  let slowest = 0, fastest = Infinity, sum = 0, n = 0, refused = 0;
+  await Promise.all(senders.map(async function (p) {
+    for (let i = 0; i < perPeer; i++) {
       for (const to of p.to) {
+        const t = process.hrtime.bigint();
         const got = await peerAsk(p.from, to.key, '', { card: true }, packet);
-        posts++;
+        const ms = Number(process.hrtime.bigint() - t) / 1e6;
+        if (ms > slowest) slowest = ms; if (ms < fastest) fastest = ms; sum += ms; n += 1;
         if (!got.ok || got.tries > 1) refused++;
       }
     }
   }));
-  return { ms: Number(process.hrtime.bigint() - t) / 1e6, posts: posts, refused: refused };
+  return { slowest: slowest, fastest: n ? fastest : 0, average: n ? sum / n : 0, refused: refused };
+}
+async function rounds(nodes, divisor, packet, tell) {
+  const p = plan(divisor);
+  for (let k = 1; k <= 3; k++) {
+    tell('group 1, ' + k + ' pair' + (k > 1 ? 's' : '') + ' at once, ' + p.pairs[k].perSender + ' requests a sender');
+    const senders = [];
+    for (let i = 0; i < k; i++) senders.push({ from: nodes[2 * i], to: [nodes[2 * i + 1]] });
+    Object.assign(p.pairs[k], await round(senders, p.pairs[k].perPeer, packet));
+  }
+  for (let n = 3; n <= 6; n++) {
+    tell('group 2, ' + n + ' nodes each to all the others, ' + p.mesh[n].perSender + ' requests a sender');
+    const some = nodes.slice(0, n);
+    Object.assign(p.mesh[n], await round(some.map(function (x) { return { from: x, to: some.filter(function (y) { return y !== x; }) }; }), p.mesh[n].perPeer, packet));
+  }
+  return p;
 }
 
 // WHAT A MEMBER COSTS A RELAY, IDLE (goal/G49.40, box v6, "the measurement"; Andy chose B: "the seats are written into the lab
@@ -264,7 +297,7 @@ async function memberCost(lab, ownerKey, tell) {
     // machine); four steps of MEMBERS_STEP steady it.
     const xs = reads.map(function (r, i) { return (i + 1) * MEMBERS_STEP; });
     const perStream = Math.max(slope(xs, reads.map(function (r) { return r.rss; })), slope(xs, reads.map(function (r) { return r.held; })));
-    return { atRest: atRest, reads: reads, perStream: Math.max(0, Math.round(perStream)), n: MEMBERS_STEP, steps: MEMBERS_STEPS };
+    return { atRest: atRest, perStream: Math.max(0, Math.round(perStream)), n: MEMBERS_STEP, steps: MEMBERS_STEPS };
   } finally {
     streams.forEach(function (s) { s.close(); });
     if (insp) insp.close();
@@ -290,7 +323,9 @@ function cryptoShare(askText, answerText) {
   return Number(process.hrtime.bigint() - t0) / 1e6 / CRYPTO_ROUNDS;
 }
 
-async function measure(say) {
+async function measure(say, options) {
+  const divisor = Number(options && options.divisor) > 0 ? Number(options.divisor) : DIVISOR;
+  const perSender = plan(divisor).pairs[1].perSender;
   const tell = typeof say === 'function' ? say : function () {};
   // The lab's tool, by its path (goal/G49.27: once repo://lab/labNodes.js, outside the tree); its data stays in repo://lab/.
   const lab = spirit.requireScript('spirit/testicle/labNodes/script.js');
@@ -332,22 +367,17 @@ async function measure(say) {
       if (!askText) { askText = packet.encode('', { card: true }).text; answerText = JSON.stringify({ v: 1, body: got.body || {} }); }
     }
     const crypto = cryptoShare(askText, answerText);
-    // 4. MEMBERS POSTING AT ONCE (goal/G49.40, box v6, "throughput"): two more lab nodes, invited by a as b is.
-    tell('four lab nodes on the lab relay, posting at once');
-    const c = await labNode(lab); held.push(c);
-    const d = await labNode(lab); held.push(d);
-    await seatInvited(a, r, c, 'c', packet);
-    await seatInvited(a, r, d, 'd', packet);
-    // Every pair used asks once first, so each sender holds its peer's card; not counted.
-    const pairs = [[a, b], [c, d], [a, c], [b, a], [b, c], [c, a], [c, b]];
-    for (const p of pairs) {
-      const ok = await until(function () { return peerAsk(p[0], p[1].key, '', { card: true }, packet).then(function (x) { return x.ok; }); }, 30000);
+    // 4. THE 120/720 MEASUREMENT (goal/G49.40, box v16): four more lab nodes, invited by a as b is, six in all on the one relay.
+    tell('six lab nodes on the lab relay, ' + perSender + ' requests a sender a round');
+    const six = [a, b];
+    for (const name of ['c', 'd', 'e', 'f']) { const x = await labNode(lab); held.push(x); await seatInvited(a, r, x, name, packet); six.push(x); }
+    // Every pair a round uses asks once first, so each sender holds its peer's card; not counted.
+    for (const x of six) for (const y of six) {
+      if (x === y) continue;
+      const ok = await until(function () { return peerAsk(x, y.key, '', { card: true }, packet).then(function (z) { return z.ok; }); }, 30000);
       if (!ok) throw new Error('a lab pair could not reach each other through the lab relay');
     }
-    // Case 1: a to b while c to d. Case 2: a, b and c each to the other two in turn, CALLS a sender as in case 1 (Andy: "that
-    // way the numbers stand straight against each other").
-    const pairsAtOnce = await postingAtOnce([{ from: a, to: [b] }, { from: c, to: [d] }], packet);
-    const threeAtOnce = await postingAtOnce([{ from: a, to: [b, c] }, { from: b, to: [a, c] }, { from: c, to: [a, b] }], packet);
+    const measuredRounds = await rounds(six, divisor, packet, tell);
     // 5. WHAT A MEMBER COSTS A RELAY, IDLE (goal/G49.40): its own lab relay.
     const member = await memberCost(lab, a.key, tell);
     return {
@@ -355,11 +385,11 @@ async function measure(say) {
       nodeAtRestMB: nodeAtRestMB, relayAtRestRss: relayAtRestRss,
       loop: { median: median(loopMs), max: max(loopMs) },
       relayed: { median: median(relayedMs), max: max(relayedMs), crypto: crypto },
-      atOnce: { pairs: pairsAtOnce, three: threeAtOnce },
+      rounds: measuredRounds,
     };
   } finally {
     for (const h of held.reverse()) { try { await h.release(); } catch (e) { /* lab frees it when this process ends */ } }
   }
 }
 
-module.exports = { measure: measure, rssOf: rssOf, memberCost: memberCost };
+module.exports = { measure: measure, rssOf: rssOf, memberCost: memberCost, plan: plan };
