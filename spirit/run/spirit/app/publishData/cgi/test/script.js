@@ -621,6 +621,31 @@ test.run('generalTests.md gives each general test its probability of failure, re
     return Math.abs(shown - g.red / (g.green + g.red)) <= 0.5 * Math.pow(10, -places) + 1e-12;
   });
 }, test.limit.quick);
+// REDS AND GREENS MARKED WITH GLYPHS (goal/G49.40; Andy: "i like red and green marked with glyphs, because those draw the eye to the
+// faults", then "go"): a general test's row with reds starts with ❌ and shows its red count as ❌ <n>; a row with none starts with ✅;
+// each line of testState.md's red list starts with ❌. Judged on the run's own data; at least one listed general test with reds and one
+// without must be there, so neither check passes on nothing.
+const withReds = function () { return listed().filter(function (g) { return g.red > 0; }); };
+const withoutReds = function () { return listed().filter(function (g) { return g.red === 0; }); };
+test.run('generalTests.md starts the row of a general test with reds with ❌', 0.2, function () {
+  const all = withReds();
+  return (all.length > 0 && all.every(function (g) { return /^❌ /.test(cellsOf(lineOf(g.suite))[0]); })) || false;
+}, test.limit.quick);
+test.run('generalTests.md shows a general test\'s red count as ❌ <n> when it has reds', 0.2, function () {
+  const all = withReds();
+  return (all.length > 0 && all.every(function (g) { return cellOf(lineOf(g.suite), 'red') === '❌ ' + g.red; })) || false;
+}, test.limit.quick);
+test.run('generalTests.md starts the row of a general test with no red with ✅', 0.2, function () {
+  const all = withoutReds();
+  return (all.length > 0 && all.every(function (g) { return /^✅ /.test(cellsOf(lineOf(g.suite))[0]); })) || false;
+}, test.limit.quick);
+test.run('every line of testState.md\'s red list starts with ❌', 0.2, function () {
+  if (!tsmd) return false;
+  const lines = tsmd.split('\n');
+  const at = lines.indexOf('## Red');
+  const reds = at === -1 ? [] : lines.slice(at + 1).filter(function (l) { return /^- /.test(l); });
+  return (reds.length > 0 && reds.every(function (l) { return /^- ❌ /.test(l); })) || false;
+}, test.limit.quick);
 // "testState.md starts with the ten scripts with the most severe reds, the most severe first, each one line: the script,
 // its most severe red (severity, test and suite) and its count of reds." Judged against the reds its testState.json holds.
 test.run('testState.md starts with the ten scripts with the most severe reds, the most severe first', 0.2, function () {

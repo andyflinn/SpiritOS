@@ -43,3 +43,6 @@ little table". The members figure is the relay's own rule (Andy chose it, box v1
   slowest, fastest and average request; the seven lines run in round order, group 1 then group 2, so the degradation curve reads down
   the page (Andy: "i'm extremely interested in these numbers and degradation curves with increasing numbers of nodes"). The words around
   the figures are not judged.
+- Reds and greens marked with glyphs (Andy: "i like red and green marked with glyphs, because those draw the eye to the faults",
+  then "go"): a round with refused posts starts its row with ❌ and shows its refused count as `❌ <n>`; a round with none starts with
+  ✅ and shows a plain 0. The planted 2-pairs round has 7 refused.

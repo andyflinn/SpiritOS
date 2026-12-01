@@ -109,7 +109,7 @@ test.run('write puts the members a 512 MB relay serves with every stream full, a
 // milliseconds below 1000, each planted once, so a line is known by them.
 const ROUND = function (nodes, senders, perPeer, slowest, fastest, average) { return { nodes: nodes, senders: senders, perSender: 60, perPeer: perPeer, posts: 60 * senders, slowest: slowest, fastest: fastest, average: average, refused: 0 }; };
 const ROUNDS = { divisor: 12,
-  pairs: { 1: ROUND(2, 1, 60, 411, 101, 201), 2: ROUND(4, 2, 60, 422, 102, 212), 3: ROUND(6, 3, 60, 433, 103, 223) },
+  pairs: { 1: ROUND(2, 1, 60, 411, 101, 201), 2: Object.assign(ROUND(4, 2, 60, 422, 102, 212), { refused: 7 }), 3: ROUND(6, 3, 60, 433, 103, 223) },
   mesh: { 3: ROUND(3, 3, 30, 544, 104, 234), 4: ROUND(4, 4, 20, 655, 105, 245), 5: ROUND(5, 5, 15, 766, 106, 256), 6: ROUND(6, 6, 12, 877, 107, 267) } };
 const ORDER = [['pairs', '1', /\b1 pair\b/], ['pairs', '2', /\b2 pairs\b/], ['pairs', '3', /\b3 pairs\b/], ['mesh', '3', /\b3 nodes\b/], ['mesh', '4', /\b4 nodes\b/], ['mesh', '5', /\b5 nodes\b/], ['mesh', '6', /\b6 nodes\b/]];
 const RD = { lines: null };
@@ -132,6 +132,27 @@ test.run('the seven round lines run in round order, group 1 by its pairs then gr
   if (!RD.lines) return false;
   const at = ORDER.map(function (o) { return lineOf(RD.lines, ROUNDS[o[0]][o[1]]); });
   return (at.every(function (i) { return i !== -1; }) && at.every(function (i, k) { return k === 0 || i > at[k - 1]; })) || false;
+}, test.limit.quick);
+// REDS AND GREENS MARKED WITH GLYPHS (goal/G49.40; Andy: "i like red and green marked with glyphs, because those draw the eye to the
+// faults", then "go"): a round with refused posts starts with ❌ and shows its refused count as ❌ <n>; a round with none starts with ✅.
+// The planted 2-pairs round has 7 refused, the others none.
+const cellsOf = function (l) { return String(l).replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').map(function (c) { return c.trim(); }); };
+const roundRow = function (g, k) { const i = RD.lines ? lineOf(RD.lines, ROUNDS[g][k]) : -1; return i === -1 ? null : cellsOf(RD.lines[i]); };
+test.run('a round with refused posts starts its row with ❌', 0.2, function () {
+  const c = roundRow('pairs', '2');
+  return (!!c && /^❌ /.test(c[0])) || false;
+}, test.limit.quick);
+test.run('a round with refused posts shows its refused count as ❌ <n>', 0.2, function () {
+  const c = roundRow('pairs', '2');
+  return (!!c && c[c.length - 1] === '❌ 7') || false;
+}, test.limit.quick);
+test.run('a round with no refused post starts its row with ✅', 0.2, function () {
+  const c = roundRow('mesh', '4');
+  return (!!c && /^✅ /.test(c[0])) || false;
+}, test.limit.quick);
+test.run('a round with no refused post shows its refused count as a plain 0', 0.2, function () {
+  const c = roundRow('mesh', '4');
+  return (!!c && c[c.length - 1] === '0') || false;
 }, test.limit.quick);
 
 // write's README is judged where publishData writes it, in ./publishData.js (goal/G47.1, box v170: the platform's README,

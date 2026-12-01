@@ -133,6 +133,10 @@ The box, in Andy's words, judged on what a run writes:
   greens, as a fraction or a percentage, to its shown precision. Names and which suites are listed are not judged here.
 - `testState.md` holds the reds and no table of the suites (Andy: "the only table in the whole publishData is completely and
   utterly useless", then "go!").
+- Reds and greens marked with glyphs (Andy: "i like red and green marked with glyphs, because those draw the eye to the faults",
+  then "go"): a general test's row with reds starts with ❌ and shows its red count as `❌ <n>`, a row with none starts with ✅;
+  every line of testState.md's red list starts with ❌. Judged on the run's own data, at least one listed general test with reds and
+  one without.
 - `testState.md` starts with the ten scripts with the most severe reds (fewer when fewer have reds), the most severe first,
   no script twice, none left out that has a more severe red than one listed; each line the script, its most severe red
   (severity, test and suite) and its count of reds. Judged against the reds its `testState.json` holds.
