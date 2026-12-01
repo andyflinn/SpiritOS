@@ -131,6 +131,10 @@
   function seatEntry(S, entry, again) {
     S.seated += 1;
     var out = S.bucket.seatFor(entry.p, entry);
+    // WHAT THE BUCKET HOLDS IS COUNTED AS IT HOLDS IT (goal/G49.41, wsl's find: 1400 rows 2.5 s, 5200 rows 25 s): an entry pushed
+    // out, or turned away, leaves the count, so S.seated past S.last.size means old writes still held, never rows long gone; it
+    // counted every seat ever made, so past the first push every new row rebuilt the whole bucket.
+    S.seated -= out === false ? 1 : out.length;
     var gone = (out === false ? [entry] : out).filter(function (g) { return S.last.get(g.path) === g; });
     if (gone.length && !again && S.seated > S.last.size) {
       S.bucket = rowBucket()(cacheMax());
