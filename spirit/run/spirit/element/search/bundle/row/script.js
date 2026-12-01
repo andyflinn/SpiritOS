@@ -2,7 +2,7 @@
 // spirit/run/spirit/element/search/bundle/row/script.js
 // ONE BUNDLE, AS A ROW ELEMENT (goal/G41.14). Its subject is a bundle of node.db's
 // bundle table, keyed by its owner and label (goal/G49.39: no number); its fields label and owner. row.js does the shared work; this
-// file says what a bundle is (G30.18: "rowElements carry the listeners and painters a subject needs for real-time
+// file says what a bundle is (G30.18, then named rowElements, now each search's row part: "rowElements carry the listeners and painters a subject needs for real-time
 // updates, wherever they are used").
 // Its Edit and Delete went with goal/G41.32 (Andy: "the bundleSelector:pane looses both the 'Edit' button and the 'Delete'
 // Button"): a row pressed is the selector's, Delete is the detail's. The label is shown only since goal/G41.26 (Andy:

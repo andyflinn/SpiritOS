@@ -13,7 +13,7 @@
 //   - No count line. No cut-off: a row that scored zero is still listed, last.
 //   - The server's answers only feed the cache: while a search is out the words keep changing, so what the list shows is
 //     always ranked from the cache against the words as they stand now.
-//   - Rows drawn by rowElements (goal/G30.18) when the app gives element(row): each row's element paints its own cells
+//   - Rows drawn by each search's row part (goal/G30.18) when the app gives element(row): each row's element paints its own cells
 //     and repaints a field that changes on the stream; destroy drops them all.
 //
 // spirit.required.spirit.element.search.create(container, {   (the probabilitySearch)
