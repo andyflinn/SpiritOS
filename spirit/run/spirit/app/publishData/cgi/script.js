@@ -180,7 +180,7 @@ function writeTestState(out, platform, commit) {
     // ITS PER-SUITE TABLE WENT (goal/G49.40; Andy: "the only table in the whole publishData is completely and utterly useless with no
     // information that is not implicit in the test details below", then "go!").
     .concat(['', '## Red', ''])
-    .concat(reds.length ? reds.map(function (r) { return '- `' + r.script + '` `' + r.suite + '` ' + r.title + ' (severity ' + r.severity + ', ' + r.at + ')'; }) : ['none'])
+    .concat(reds.length ? reds.map(function (r) { return '- ❌ `' + r.script + '` `' + r.suite + '` ' + r.title + ' (severity ' + r.severity + ', ' + r.at + ')'; }) : ['none'])
     .concat(['']));
   fs.writeFileSync(path.join(out, 'testState.md'), md.join('\n'));
   writeSuiteDocs(out, report);
@@ -193,6 +193,10 @@ function writeTestState(out, platform, commit) {
 // (the runners of spirit/testicle/run/, goal/G49.27, step 3); every other suite is a script's own.
 const GENERAL_SUITE = /-(child|sibling)-(general|node|browser)\.js$|^spirit\/testicle\/run\/[^/]+\/script\.js$/;
 const SUITE_DOCS = [{ label: 'The general tests', file: 'generalTests.md' }, { label: 'The own suites', file: 'ownSuites.md' }];
+// GREEN AND RED MARKED WITH GLYPHS (goal/G49.40; Andy: "i like red and green marked with glyphs, because those draw the eye to the
+// faults....", then "go" to wsl's: a row with reds above 0 starts with ❌, a row with none ✅, a red count above 0 shown as ❌ <n>).
+function marked(reds) { return Number(reds) > 0 ? '❌' : '✅'; }
+function redCount(reds) { return Number(reds) > 0 ? '❌ ' + reds : String(reds); }
 function secondsOf(ms) { const n = Number(ms) || 0; return n >= 10000 ? Math.round(n / 1000) + ' s' : (Math.round(n / 100) / 10) + ' s'; }
 function writeSuiteDocs(out, report) {
   const general = Object.create(null);
@@ -214,7 +218,7 @@ function writeSuiteDocs(out, report) {
     const all = g.green + g.red;
     // THE RATIO AS A PROBABILITY OF FAILURE (Andy: "ratio expressed as probability of failure...."): reds over all checks, 0 to 1.
     const ratio = all ? String(Math.round(g.red / all * 1000) / 1000) : '-';
-    return '| `' + g.suite + '` | ' + g.scripts + ' | ' + timing + ' | ' + g.green + ' | ' + g.red + ' | ' + ratio + ' |';
+    return '| ' + marked(g.red) + ' `' + g.suite + '` | ' + g.scripts + ' | ' + timing + ' | ' + g.green + ' | ' + redCount(g.red) + ' | ' + ratio + ' |';
   });
   const table = ['| test | reach | slowest | fastest | average | green | red | probability of failure |', '|---|---|---|---|---|---|---|---|'].concat(gl);
   fs.writeFileSync(path.join(out, SUITE_DOCS[0].file), ['# The general tests', ''].concat(gl.length ? table : ['none run yet']).concat(['']).join('\n'));
