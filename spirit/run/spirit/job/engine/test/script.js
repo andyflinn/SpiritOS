@@ -924,8 +924,9 @@ function mountPart() {
     // so switched on it starts nothing.
     // goal/G43.14: a server app the development team made intrinsic.
     plantApp(run, 'always', true, true);
-    // A follower of a sender's stream, with its cache on: what it kept comes back at its start only if the sender's branch has a
-    // client on this node (appServer.js, branchApi), and its translator says so by a file. Named by its own script, as a server is.
+    // A follower of a sender's stream, with its cache on: what it kept comes back at its start only if the module it follows has a
+    // client on this node, and its translator says so by a file. The module is the one each check names (FOLLOW_MODULE). Named by
+    // its own script, as a server is.
     const follow = path.join(run, 'spirit', 'app', NAME);
     fs.writeFileSync(path.join(follow, 'followerRows.js'), [
       // goal/G49.23: the store is spirit/client/script.js, required by its path through the spirit object.
@@ -935,7 +936,7 @@ function mountPart() {
     fs.writeFileSync(path.join(follow, 'follower.js'), [
       "require('../../script.js');",
       "const path = require('path');",
-      "require('../../server/app/script.js').serve({}, { stream: { translator: 'spirit/app/" + NAME + "/followerRows.js', cache: true, module: 'a.test' } });",
+      "require('../../server/app/script.js').serve({}, { stream: { translator: 'spirit/app/" + NAME + "/followerRows.js', cache: true, module: process.env.FOLLOW_MODULE || 'a.test' } });",
     ].join('\n') + '\n');
     plantFake(run);
     return { root: root, run: run };
@@ -1130,19 +1131,20 @@ function mountPart() {
   // That a member without a grant is refused and one granted <name>.ping reaches it is apiDoor's gate: ./apiDoor.js.
 
   // the box: "data.js sits beside <name>.js ... and the lookups follow it": a client's cache; since goal/G49.38 a branch's client is
-  // its client/script.js. What a client kept of a sender comes back only when that sender's branch has a client here.
+  // its client/script.js. A cache file names no branch (goal/G49.39): it belongs to the module the follower follows, and what the
+  // follower kept comes back after a restart only when that module has a client here.
   const SENDER = 'MCowBQYDK2VwAyEAgrEcBu0FkTzmGKs+oBS+OllzvZh+d/0Rr6fO/fXD+0c=';
-  const kept = async function (branch) {
+  const kept = async function (module) {
     const folder = path.join(s.run, 'spirit', 'state', 'app', 'follower', 'cache');
     fs.rmSync(folder, { recursive: true, force: true });
     fs.mkdirSync(folder, { recursive: true });
     const id = spawnSync(process.execPath, ['-e', "process.stdout.write(require('./spirit/client/script.js').nodeId(" + JSON.stringify(SENDER) + "))"], { cwd: s.run, encoding: 'utf8' }).stdout;
-    fs.writeFileSync(path.join(folder, id + '.json'), JSON.stringify({ key: SENDER, branch: branch, run: 'r', n: 1, rows: [{ kept: branch }] }));
+    fs.writeFileSync(path.join(folder, id + '.json'), JSON.stringify({ key: SENDER, run: 'r', n: 1, rows: [{ kept: module }] }));
     const seen = path.join(s.root, 'row-seen.json');
     fs.rmSync(seen, { force: true });
     const pipe = require(path.join(s.run, 'spirit', 'app', 'adapter', 'script.js')).pipePathFor(s.root, 'spirit/app/follower', process.platform);
     if (POSIX) fs.mkdirSync(path.dirname(pipe), { recursive: true });
-    const kid = spawn(process.execPath, [path.join('spirit', 'app', NAME, 'follower.js'), '--pipe', pipe, '--state', path.join(s.run, 'spirit', 'state', 'app', 'follower', 'data')], { cwd: s.run, stdio: 'ignore', env: Object.assign({}, process.env, { ROW_SEEN: seen }) });
+    const kid = spawn(process.execPath, [path.join('spirit', 'app', NAME, 'follower.js'), '--pipe', pipe, '--state', path.join(s.run, 'spirit', 'state', 'app', 'follower', 'data')], { cwd: s.run, stdio: 'ignore', env: Object.assign({}, process.env, { ROW_SEEN: seen, FOLLOW_MODULE: module }) });
     live.push(kid);
     await until(function () { return Promise.resolve(fs.existsSync(seen)); }, 6000);
     await stop(kid);
