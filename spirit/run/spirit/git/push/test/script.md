@@ -18,3 +18,5 @@ unsaved edit were red on Windows alone (goal/G47.1).
 - Behind origin with no clash it pushes: origin holds both commits, and the unsaved edit is back.
 - It puts back only its own stash (goal/G19.6, the box: *"pushOrigin puts back exactly its own stash, or says it could not"*): a
   stash made meanwhile, by a pre-push hook, stays in the list, untouched.
+- It commits nothing (goal/G49.40: the commit is pushOrigin's own run, since publishData pushes through this push and commits its one
+  folder and nothing else, goal/G19.6): an unsaved edit is still unsaved after the push, and origin does not hold it.

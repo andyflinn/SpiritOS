@@ -145,3 +145,16 @@ test.run('it puts back only its own stash, and a stash somebody made meanwhile s
   const theirs = fs.readFileSync(path.join(w.clone, 'shared.txt'), 'utf8') === 'line one\n';
   return (!!r && r.ok === true && kept && back && theirs) || false;
 }, test.limit.slow, { why: 'it makes a git clone and pushes through a hook' });
+// PUSH-ONLY (goal/G49.40, wsl and cw agreed when Andy said "pushOrigin must commit and push to master as well"): the commit is
+// pushOrigin's own run, never this push's, since publishData pushes through it and commits its one folder and nothing else
+// (goal/G19.6). An unsaved edit is pushed by no one: it is still unsaved after, and origin does not hold it.
+test.run('it commits nothing: an unsaved edit is still unsaved after the push, and origin does not hold it', 0.4, async function () {
+  const p = lib(); if (!p) return false;
+  const w = world();
+  w.commit(w.clone, 'mine.txt', 'mine\n', 'mine');
+  fs.writeFileSync(path.join(w.clone, 'shared.txt'), 'line one, edited unsaved\n');
+  const r = await p({ repo: w.clone });
+  const unsaved = (git(['status', '--porcelain'], w.clone).stdout || '').trim() === 'M shared.txt';
+  const there = git(['show', 'master:shared.txt'], w.origin).stdout;
+  return (!!r && r.ok === true && unsaved && there === 'line one\n') || false;
+}, test.limit.slow, { why: 'it makes a git clone and pushes' });

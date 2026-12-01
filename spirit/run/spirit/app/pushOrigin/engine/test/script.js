@@ -90,3 +90,70 @@ test.run('its code pushes through spirit/git/push/script.js, and holds no git pu
   let c = ''; try { c = fs.readFileSync(FILE, 'utf8'); } catch (e) { return false; }
   return (c.indexOf("requireScript('spirit/git/push/script.js')") !== -1 && !/['"]push['"]\s*,\s*['"]--/.test(c) && !/['"]rebase['"]/.test(c)) || false;
 }, test.limit.quick);
+
+// ── ITS RUN COMMITS EVERY CHANGE AND PUSHES TO MASTER (goal/G49.40) ──
+// Andy: "pushOrigin must commit and push to master as well", and before it: "when i tell YOU to push, commit is implied as well".
+// THE COMMIT IS pushOrigin's ONLY (goal/G49.40, wsl and cw agreed): spirit/git/push stays push-only, since publishData pushes through it
+// and commits its one folder and nothing else (goal/G19.6). Judged on this engine's pushOrigin({repo}), what the app's cgi/script.js
+// runs for its verb run and its command line runs, given a scratch clone with a bare origin of its own in this suite's temp folder.
+// The commit's words are not judged: Andy never named them. Its git runs with no GIT_* variable, so no hook's GIT_DIR can turn it
+// onto a real clone (goal/G49.40: the publishData cgi test's scratch user reached a real clone on ubuntu).
+Object.keys(process.env).forEach(function (k) { if (/^GIT_/.test(k)) delete process.env[k]; });
+// A clone of a bare origin, on master with one commit, its .gitignore ignoring *.log; then, unsaved, a tracked file edited, a new
+// file, and an ignored one. `branch` checks out that branch, made from master, before the edits.
+function world(branch) {
+  const tmp = ownTemp('commit');
+  const origin = path.join(tmp, 'origin.git'), clone = path.join(tmp, 'clone');
+  git(['init', '-q', '--bare', '-b', 'master', origin], tmp);
+  git(['clone', '-q', '-c', 'core.autocrlf=false', origin, clone], tmp);
+  if (!fs.existsSync(path.join(clone, '.git'))) return null;
+  git(['config', 'user.email', 'test@example.invalid'], clone); git(['config', 'user.name', 'test'], clone); git(['config', 'commit.gpgsign', 'false'], clone);
+  git(['checkout', '-q', '-b', 'master'], clone);
+  fs.writeFileSync(path.join(clone, 'tracked.txt'), 'line one\n');
+  fs.writeFileSync(path.join(clone, '.gitignore'), '*.log\n');
+  git(['add', 'tracked.txt', '.gitignore'], clone); git(['commit', '-q', '-m', 'base'], clone); git(['push', '-q', 'origin', 'master'], clone);
+  if (branch) git(['checkout', '-q', '-b', branch], clone);
+  fs.writeFileSync(path.join(clone, 'tracked.txt'), 'line one, edited\n');
+  fs.writeFileSync(path.join(clone, 'new.txt'), 'new\n');
+  fs.writeFileSync(path.join(clone, 'noise.log'), 'ignored\n');
+  return { tmp: tmp, origin: origin, clone: clone };
+}
+// The file `rel` as origin's master holds it, or null.
+function onMaster(w, rel) { const r = git(['show', 'master:' + rel], w.origin); return r.status === 0 ? r.stdout : null; }
+const P = {};
+test.run('pushOrigin on a clone with an edited file and a new one ends ok', 0.4, async function () {
+  const m = lib(); if (!m) return false;
+  P.w = world('');
+  if (!P.w) return false;
+  try { P.r = await m.pushOrigin({ repo: P.w.clone }); } catch (e) { P.r = null; }
+  return (!!P.r && P.r.ok === true) || false;
+}, test.limit.slow, { why: 'it makes a git clone with a bare origin and pushes' });
+test.run("origin master then holds the clone's edited file as edited", 0.4, function () {
+  return (!!P.w && onMaster(P.w, 'tracked.txt') === 'line one, edited\n') || false;
+}, test.limit.quick);
+test.run("origin master then holds the clone's new file", 0.4, function () {
+  return (!!P.w && onMaster(P.w, 'new.txt') === 'new\n') || false;
+}, test.limit.quick);
+test.run('the clone then has no change left uncommitted', 0.4, function () {
+  if (!P.w) return false;
+  const s = git(['status', '--porcelain'], P.w.clone);
+  return (s.status === 0 && s.stdout.trim() === '') || false;
+}, test.limit.quick);
+// Judged on a run that committed (the new file reached origin): a run that commits nothing commits no ignored file either.
+test.run('an ignored file is not committed, on a run that committed the others', 0.4, function () {
+  return (!!P.w && onMaster(P.w, 'new.txt') === 'new\n' && onMaster(P.w, 'noise.log') === null) || false;
+}, test.limit.quick);
+const B = {};
+test.run('pushOrigin from a clone on another branch puts its changes on origin master', 0.4, async function () {
+  const m = lib(); if (!m) return false;
+  B.w = world('side');
+  if (!B.w) return false;
+  try { B.r = await m.pushOrigin({ repo: B.w.clone }); } catch (e) { B.r = null; }
+  return (!!B.r && B.r.ok === true && onMaster(B.w, 'new.txt') === 'new\n') || false;
+}, test.limit.slow, { why: 'it makes a git clone with a bare origin and pushes' });
+// Judged on a run that reached origin's master: a run that pushed nothing there makes no branch either.
+test.run('pushOrigin from a clone on another branch makes no such branch on origin', 0.4, function () {
+  if (!B.w || !B.r || B.r.ok !== true || onMaster(B.w, 'new.txt') !== 'new\n') return false;
+  const heads = (git(['for-each-ref', '--format=%(refname)', 'refs/heads'], B.w.origin).stdout || '').trim();
+  return heads === 'refs/heads/master' || false;
+}, test.limit.quick);
