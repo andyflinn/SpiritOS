@@ -357,9 +357,10 @@ async function main() {
   // No answer (a testicle that keeps no preferences): measured as it stands, nothing set and nothing to set back.
   const wasInteractive = !prefsBefore || !(prefsBefore.body && prefsBefore.body.interactive === false);
   if (!wasInteractive) {
-    // SAID ON THE JOB, NOT ONLY ITS CONSOLE (Andy: "publishData is telling me nothing, no: waiting for testicle run to end or anything").
-    await step(3, 'measuring on lab nodes: testicle set to interactive; waiting for its run in progress to end (ten minutes at most)');
     await ask('testicle.preferences', { interactive: true });
+    // SAID ON THE JOB, NOT ONLY ITS CONSOLE (Andy: "publishData is telling me nothing, no: waiting for testicle run to end or anything"),
+    // once the set is made (wsl's find: said before it, it announced a set not yet made).
+    await step(3, 'measuring on lab nodes: testicle set to interactive; waiting for its run in progress to end (ten minutes at most)');
     const until = Date.now() + TESTICLE_IDLE_MS;
     while (Date.now() < until) {
       const b = await ask('testicle.busy', {});
