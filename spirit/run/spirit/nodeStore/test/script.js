@@ -42,15 +42,43 @@ test.run('opening a new home makes its state folder and its node.db', 0.2, funct
 test.run('a second open of the same home, spelled another way, is the same store', 0.4, function () {
   return nodeStore.open(path.join(W.h, '.', 'spirit', '..')) === W.s || false;
 }, test.limit.quick);
-test.run('the file is on a rollback journal with incremental vacuum, and no journal is left after a write', 0.4, function () {
+// WRITE-AHEAD MODE WITH NORMAL SYNCING, INSIDE ITS 16 MB (goal/G49.40; Andy: "B it is.", cw's option B: "switch the database to
+// write-ahead mode with normal syncing, about 0.03 ms a write; a crashed process still loses nothing, only a power cut can lose the
+// last moment of writes", "held inside the 16 MB: the database itself caps that file's size, and the sweep that sheds old rows
+// folds it back in each time, so main file plus side file stay under the cap together"). It replaces the rollback journal: a post
+// waited 11.7 ms on two disk confirmations before it left (cw's find).
+test.run('the file is in write-ahead mode, with incremental vacuum', 0.4, function () {
   W.s.seen.set('JOURNAL', { keep: true });
-  const dir = path.dirname(W.s.path);
-  const others = fs.readdirSync(dir).filter(function (f) { return f !== 'node.db'; });
-  const peek = new DatabaseSync(W.s.path, { readOnly: true });
+  // An ordinary connection: a read-only one cannot open a file in write-ahead mode (it must map its -shm).
+  const peek = new DatabaseSync(W.s.path);
+  const jm = String(peek.prepare('PRAGMA journal_mode').get().journal_mode).toLowerCase();
   const av = peek.prepare('PRAGMA auto_vacuum').get().auto_vacuum;
   peek.close();
-  return (others.length === 0 && av === 2) || false;
+  return (jm === 'wal' && av === 2) || false;
 }, test.limit.quick);
+// Normal syncing, judged by what it is for: no single write waits for the disk. Each of 200 writes is its own commit; with the
+// disk confirming every one (synchronous FULL) a write costs milliseconds, with normal syncing in write-ahead mode a few hundredths.
+test.run('a single write does not wait for the disk: 200 writes average under 1 ms', 0.4, function () {
+  const s = nodeStore.open(home());
+  const t0 = process.hrtime.bigint();
+  for (let i = 0; i < 200; i += 1) s.seen.set('SYNC' + i, { keep: true });
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6 / 200;
+  s.close();
+  return ms < 1 || false;
+}, test.limit.slow, { why: 'it times 200 single writes, each its own commit' });
+// A crashed process loses nothing: a child writes one queue row and is killed at once, with no close.
+test.run('a queue row written by a process killed at once is there when the store is opened again', 0.8, function () {
+  const h = home();
+  const child = path.join(TMP, 'crash' + homes + '.js');
+  fs.writeFileSync(child, "'use strict';\nconst S = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");\n" +
+    "const s = S.requireScript('spirit/nodeStore/script.js').open(" + JSON.stringify(h) + ");\n" +
+    "s.queue.put({ hash: 'crashrow', body: 'b' });\nprocess.kill(process.pid, 'SIGKILL');\n");
+  const r = require('child_process').spawnSync(process.execPath, [child], { cwd: RUN, timeout: 30000 });
+  const s = nodeStore.open(h);
+  const there = s.queue.all().some(function (q) { return q.hash === 'crashrow'; });
+  s.close();
+  return (r.signal === 'SIGKILL' && there) || false;
+}, test.limit.slow, { why: 'it starts a process that writes a row and kills itself' });
 // secure_delete: the table holds whose business this node has been doing, so a row forgotten must leave the disc: 0.8.
 test.run('a forgotten row\'s text leaves the file, not only the index', 0.8, function () {
   const h = home();
@@ -309,9 +337,19 @@ test.run('the file never grows past its cap: the oldest log rows go, never the o
   const count = s.traffic.count();
   const newest = s.traffic.byHash('big109').length;
   s.close();
+  W.capHome = path.dirname(s.path);
   return (!over && hashes.indexOf('big0') === -1 && hashes.indexOf('big109') !== -1 && count < 110 &&
     newest === 1 && first === 1) || false;
 }, test.limit.slow, { why: 'it writes 22 MB of log rows to a scratch store' });
+// THE SIDE FILE COUNTS (goal/G49.40, option B: "main file plus side file stay under the cap together"): after that flood and its
+// sweeps, node.db with its -wal and -shm beside it, as they lie on the disc, is at or under the cap.
+test.run('after the flood, node.db and its write-ahead files together lie on the disc at or under the cap', 0.8, function () {
+  if (!W.capHome) return false;
+  const total = ['node.db', 'node.db-wal', 'node.db-shm'].reduce(function (a, f) {
+    try { return a + fs.statSync(path.join(W.capHome, f)).size; } catch (e) { return a; }
+  }, 0);
+  return (total > 0 && total <= nodeStore.MAX_DB_BYTES) || false;
+}, test.limit.quick);
 
 // ── replay ──
 test.run('ms takes a number as is, an ISO time as its milliseconds, and anything else as 0', 0.4, function () {

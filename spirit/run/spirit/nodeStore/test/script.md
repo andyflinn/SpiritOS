@@ -16,8 +16,11 @@ the module's own functions.
   home, however spelled, is the same store. `store.path` is the file.
 - `close()` lets the home be opened again as a new store, with every row written before still there; closing twice
   does no harm.
-- Durability: rollback journal (no `-wal` file beside it, no journal left after a commit), `auto_vacuum` incremental,
-  and `secure_delete` on: a row forgotten leaves the disc, not only the index.
+- Durability (goal/G49.40; Andy: *"B it is."*, cw's option B: *"write-ahead mode with normal syncing"*, *"main file plus side
+  file stay under the cap together"*): the file is in write-ahead mode with `auto_vacuum` incremental; a single write does not wait
+  for the disk (200 single writes average under 1 ms); a queue row written by a process killed at once is there when the store is
+  opened again; after the 22 MB flood, `node.db`, `node.db-wal` and `node.db-shm` together lie on the disc at or under 16 MB.
+- `secure_delete` on: a row forgotten leaves the disc, not only the index.
 
 ### `seen`, the one table of known IDs (goal/G40.11)
 
