@@ -165,8 +165,13 @@ if (WHOLE || MODULE) {
 // assert the rule for all future additions to the system"; Andy: "the suggested test in script-sibling-general counts ALL
 // product scripts"). Red on purpose, over the whole tree, until the last ./<name>.js has become ./<name>/script.js: no name
 // is left out, api.js and data.js included. Handed one script, that one; handed a file in a test folder, not made.
-if (WHOLE || MODULE) {
-  test.over('a product script is called <name>/script.js', 0.81, scriptsJudged, function (rel) { return path.posix.basename(rel) === 'script.js'; }, test.limit.quick);
+// CODEMIRROR IS EXEMPT (goal/G49.41; Andy: "can you exempt spirit/element/codeMirror.js and it's folder from" this check): its folder is
+// vendored already (spirit/fs/fileSystem's VENDORED_FOLDERS); its loader beside it, spirit/element/codeMirror.js, is not judged here either.
+const NAME_EXEMPT = ['spirit/element/codeMirror.js'];
+const namesJudged = function () { const s = scriptsJudged(); if (!s) return null; const kept = s.filter(function (rel) { return NAME_EXEMPT.indexOf(rel) === -1; }); return kept.length ? kept : null; };
+// Handed an exempt script alone, there is nothing to judge, and the check is not made (as for a file in a test folder).
+if ((WHOLE || MODULE) && NAME_EXEMPT.indexOf(handed) === -1) {
+  test.over('a product script is called <name>/script.js', 0.81, namesJudged, function (rel) { return path.posix.basename(rel) === 'script.js'; }, test.limit.quick);
 }
 
 // THE ANSWER OF spirit.requireScript IS THE DOOR (goal/G49.9, box v5: "a general test in script-sibling-general: \"a script

@@ -150,3 +150,16 @@ test.run('handed a script with no own test, the check is red, under that script'
   const l = lineOf(LACKS);
   return (!!l && l.red && l.script.indexOf(LACKS) !== -1) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+// CODEMIRROR IS EXEMPT FROM THE SCRIPT.JS NAME (goal/G49.41; Andy: "can you exempt spirit/element/codeMirror.js and it's folder from"
+// "a product script is called <name>/script.js"): handed spirit/element/codeMirror.js, that check is not made at all, where any other
+// ./<name>.js is red under it.
+const NAME_CHECK = 'a product script is called <name>/script.js';
+test.run('handed spirit/element/codeMirror.js, the script.js name check is not made', 0.2, function () {
+  if (!run || !fs.existsSync(path.join(run, 'spirit', 'element', 'codeMirror.js'))) return false;
+  return lineOf('spirit/element/codeMirror.js', NAME_CHECK) === null || false;
+}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+test.run('handed another ./<name>.js, the script.js name check is red under it', 0.2, function () {
+  if (!run) return false;
+  const l = lineOf(LACKS, NAME_CHECK);
+  return (!!l && l.red && l.script.indexOf(LACKS) !== -1) || false;
+}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
