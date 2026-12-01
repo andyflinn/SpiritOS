@@ -620,7 +620,8 @@ test.run('generalTests.md gives each general test its reach, the number of scrip
   return eachGeneral(function (g, l) { return countIn(l, 'reach') === g.scripts.length; });
 }, test.limit.quick);
 // WHAT EACH COLUMN MEANS, IN FINE PRINT BELOW THE TABLE (goal/G49.40; Andy: "annotate the meanings of columns in fine-print below
-// table?"): after the table's last row, every heading starts a line of its own that says more than the heading. How it is made small is
+// table?"): after the table's last row, every heading is named before the colon of a fine-print line that says more after it
+// (several headings may share one line). How it is made small is
 // not judged.
 test.run("below generalTests.md's table, each heading has a line of fine print saying what it means", 0.2, function () {
   const lines = generalDocLines();
@@ -630,7 +631,7 @@ test.run("below generalTests.md's table, each heading has a line of fine print s
   while (end < lines.length && /^\s*\|/.test(lines[end])) end += 1;
   const below = lines.slice(end).map(function (l) { return String(l).replace(/<[^>]+>/g, '').replace(/[*_`]/g, '').replace(/^[-•·\s]+/, '').trim(); });
   return COLS.every(function (word) {
-    return below.some(function (p) { return p.toLowerCase().indexOf(word.toLowerCase()) === 0 && p.length > word.length + 3; });
+    return below.some(function (p) { const head = p.split(':')[0].toLowerCase(); return p.indexOf(':') !== -1 && head.split(/\s*,\s*/).indexOf(word.toLowerCase()) !== -1 && p.length > head.length + 3; });
   }) || false;
 }, test.limit.quick);
 test.run('generalTests.md gives each timed general test its slowest run on one script, in seconds', 0.2, function () {

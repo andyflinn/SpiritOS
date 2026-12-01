@@ -183,8 +183,8 @@ test.run("every heading of the rounds' table is one word", 0.2, function () {
   return (heads.length > 1 && heads.every(function (x) { return /^\S+$/.test(x); })) || false;
 }, test.limit.quick);
 // WHAT EACH COLUMN MEANS, IN FINE PRINT BELOW THE TABLE (goal/G49.40; Andy: "annotate the meanings of columns in fine-print below
-// table?", wsl: one short line per column, what it measures and in what unit): after the table's last row, before the next heading,
-// every heading word starts a line of its own that says more than the word. How it is made small is not judged.
+// table?"): after the table's last row, before the next heading, every heading is named before the colon of a fine-print line
+// that says more after it (several headings may share one line, cw's "Slowest, Fastest, Average: ..."). How it is made small is not judged.
 const legendOf = function (lines) {
   const first = lineOf(lines, ROUNDS.pairs['1']);
   let h = first - 1;
@@ -202,7 +202,7 @@ test.run("below the rounds' table, each heading has a line of fine print saying 
   if (!L || !L.heads.length) return false;
   const plain = function (s) { return String(s).replace(/<[^>]+>/g, '').replace(/[*_`]/g, '').trim(); };
   return L.heads.every(function (word) {
-    return L.below.some(function (l) { const p = plain(l).replace(/^[-•·\s]+/, ''); return p.indexOf(word) === 0 && p.length > word.length + 3; });
+    return L.below.some(function (l) { const p = plain(l).replace(/^[-•·\s]+/, ''); const head = p.split(':')[0]; return p.indexOf(':') !== -1 && head.split(/\s*,\s*/).indexOf(word) !== -1 && p.length > head.length + 3; });
   }) || false;
 }, test.limit.quick);
 // WHERE A REQUEST WAITS, IN THE TABLE (Andy: "yes, lets extract high-quality info."): each round's row shows its average queue wait and its
