@@ -57,17 +57,25 @@ const ROUND_NOTES = [
   'Average: the mean of all the round\'s requests, measured the same way, in milliseconds.',
   "Wait: on average, how long a request sat in its own node's queue before it left, in milliseconds.",
   'Flight: on average, from leaving to its answer, so Average less Wait, in milliseconds.',
+  "Relay: the relay's own processor time per request, read from the operating system before and after the round, in milliseconds.",
   'Refused: requests the relay turned away, or that needed a second try.',
 ];
+// ONE RELAY'S CEILING ON THIS MACHINE (goal/G49.40; Andy: "do it. i wonder."): a second of one core over the relay's processor time per
+// request in the six-node round, the busiest; none when it was not measured.
+function ceilingOf(r) {
+  const x = r && r.mesh && r.mesh['6'];
+  if (!x || !(Number(x.relay) > 0)) return [];
+  return ['- One relay, given one full core of this machine, could carry about ' + n(Math.round(1000 / Number(x.relay))) + ' requests a second (' + ms(x.relay) + ' ms of its processor time per request, in the six-node round).'];
+}
 function fine(notes) { return notes.map(function (t) { return '<sub>' + t + '</sub><br>'; }); }
 function roundLines(r) {
   if (!r || !r.pairs || !r.mesh) return [];
   // Marked as the reports mark green and red (goal/G49.40, Andy: "i like red and green marked with glyphs"): a round with refused requests
   // starts with ❌, one with none ✅, and its refused count above 0 reads ❌ <n>.
-  const row = function (x, what) { const bad = Number(x.refused) > 0; return '| ' + (bad ? '❌ ' : '✅ ') + what + ' | ' + n(x.perSender) + ' | ' + n(x.posts) + ' | ' + secs(x.runtime) + ' s | ' + ms(x.slowest) + ' ms | ' + ms(x.fastest) + ' ms | ' + ms(x.average) + ' ms | ' + ms(x.wait) + ' ms | ' + ms(x.flight) + ' ms | ' + (bad ? '❌ ' : '') + n(x.refused) + ' |'; };
+  const row = function (x, what) { const bad = Number(x.refused) > 0; return '| ' + (bad ? '❌ ' : '✅ ') + what + ' | ' + n(x.perSender) + ' | ' + n(x.posts) + ' | ' + secs(x.runtime) + ' s | ' + ms(x.slowest) + ' ms | ' + ms(x.fastest) + ' ms | ' + ms(x.average) + ' ms | ' + ms(x.wait) + ' ms | ' + ms(x.flight) + ' ms | ' + ms(x.relay) + ' ms | ' + (bad ? '❌ ' : '') + n(x.refused) + ' |'; };
   const rows = ['1', '2', '3'].filter(function (k) { return r.pairs[k]; }).map(function (k) { return row(r.pairs[k], k + (k === '1' ? ' pair' : ' pairs') + ' at once'); })
     .concat(['3', '4', '5', '6'].filter(function (k) { return r.mesh[k]; }).map(function (k) { return row(r.mesh[k], k + ' nodes each to all the others'); }));
-  return rows.length ? ['', 'Through one relay, a request:', '', '| Round | Per-sender | Total | Runtime | Slowest | Fastest | Average | Wait | Flight | Refused |', '|---|---|---|---|---|---|---|---|---|---|'].concat(rows).concat(['']).concat(fine(ROUND_NOTES)).concat(['']) : [];
+  return rows.length ? ['', 'Through one relay, a request:', '', '| Round | Per-sender | Total | Runtime | Slowest | Fastest | Average | Wait | Flight | Relay | Refused |', '|---|---|---|---|---|---|---|---|---|---|---|'].concat(rows).concat(['']).concat(fine(ROUND_NOTES)).concat(['']) : [];
 }
 
 function summaryOf(cap) {
@@ -152,7 +160,7 @@ function write(out, platform, facts) {
       ' ms; sealing and signing take ' + ms(s.relayed && s.relayed.crypto) + ' ms of it.',
     // goal/G49.40, box v16, the 120/720 measurement: a line a round, group 1 by its pairs then group 2 by its nodes, so the curve reads
     // down the page, each its slowest, fastest and average request ("data each measurement outlined here: slowest, fastest, average").
-  ].concat(roundLines(s.rounds)).concat(issuesOf(s.issues)).concat(['', '## Details', ''])
+  ].concat(ceilingOf(s.rounds)).concat(roundLines(s.rounds)).concat(issuesOf(s.issues)).concat(['', '## Details', ''])
     .concat((f.details || []).map(function (d) { return '- [' + d.label + '](' + d.file + ')'; })).concat(['']);
   fs.writeFileSync(path.join(out, 'README.md'), lines.join('\n'));
 }

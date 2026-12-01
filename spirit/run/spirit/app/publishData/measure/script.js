@@ -68,6 +68,18 @@ function rssOf(pid) {
   try { const m = /VmRSS:\s+(\d+) kB/.exec(fs.readFileSync('/proc/' + pid + '/status', 'utf8')); return m ? Number(m[1]) * 1024 : 0; } catch (e) { return 0; }
 }
 
+// A PROCESS'S PROCESSOR TIME, AS THE OPERATING SYSTEM HOLDS IT: user and system, in milliseconds (goal/G49.40; Andy, to the relay's
+// processor time per request and the ceiling it gives: "do it. i wonder."). /proc on Linux (its clock ticks, 100 a second), the
+// process's own count on Windows. Read from outside, as its memory is; 0 when it cannot be read.
+function cpuOf(pid) {
+  if (!pid) return 0;
+  if (process.platform === 'win32') {
+    const out = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', '(Get-Process -Id ' + Number(pid) + ').TotalProcessorTime.TotalMilliseconds'], { encoding: 'utf8', windowsHide: true }).stdout || '';
+    return Number(String(out).trim().replace(',', '.')) || 0;
+  }
+  try { const f = fs.readFileSync('/proc/' + pid + '/stat', 'utf8').split(') ')[1].split(' '); return (Number(f[11]) + Number(f[12])) * 10; } catch (e) { return 0; }
+}
+
 // A LAB NODE, its tree reset to the files under test, its node started on a free port until it answers.
 // A LAB NODE OR RELAY HELD BY ANOTHER (a testicle suite, a world) MAKES THE MEASURING WAIT, SAID ONCE (Andy: "publishData is telling me
 // nothing"): after three seconds without one, the say it was handed hears it.
@@ -213,11 +225,13 @@ function trafficOf(node, sinceIso) {
     }).filter(function (r) { return r.ms > 0; });
   } catch (e) { return []; } finally { try { if (db) db.close(); } catch (e) { /* closed */ } }
 }
-async function round(senders, perPeer, packet) {
+async function round(senders, perPeer, packet, relayPid) {
   const sinceIso = new Date().toISOString();
   let refused = 0;
   // ITS RUNTIME, the round whole, first request out to last answer in, the one figure the outside clock gives (Andy: "the two missing
   // columns in the table, total requests and total runtime").
+  // The relay's processor time read before and after, outside the timed requests.
+  const cpuBefore = cpuOf(relayPid);
   const began = process.hrtime.bigint();
   await Promise.all(senders.map(async function (p) {
     for (let i = 0; i < perPeer; i++) {
@@ -228,6 +242,8 @@ async function round(senders, perPeer, packet) {
     }
   }));
   const runtime = Number(process.hrtime.bigint() - began) / 1e6;
+  const cpuUsed = Math.max(0, cpuOf(relayPid) - cpuBefore);
+  const asked = senders.reduce(function (a, p) { return a + perPeer * p.to.length; }, 0);
   // The senders' record a moment after the last answer, so its closing rows are written.
   await sleep(500);
   // EVERY REQUEST'S TIME FROM THE NODE'S OWN RECORD (Andy: "getting the timing numbers from the log seems to be the accurate thing", then
@@ -237,21 +253,21 @@ async function round(senders, perPeer, packet) {
   const mean = function (x) { return x.length ? x.reduce(function (u, v) { return u + v; }, 0) / x.length : 0; };
   const times = rows.map(function (r) { return r.ms; });
   return { slowest: times.length ? Math.max.apply(null, times) : 0, fastest: times.length ? Math.min.apply(null, times) : 0, average: mean(times),
-    refused: refused, runtime: runtime,
+    refused: refused, runtime: runtime, relay: asked ? cpuUsed / asked : 0,
     wait: mean(rows.map(function (r) { return r.wait; })), flight: mean(rows.map(function (r) { return Math.max(0, r.ms - r.wait); })) };
 }
-async function rounds(nodes, divisor, packet, tell) {
+async function rounds(nodes, divisor, packet, tell, relayPid) {
   const p = plan(divisor);
   for (let k = 1; k <= 3; k++) {
     tell('round ' + k + ' of 7: ' + k + ' pair' + (k > 1 ? 's' : '') + ' at once, ' + p.pairs[k].perSender + ' requests a sender, ' + p.pairs[k].posts + ' in all');
     const senders = [];
     for (let i = 0; i < k; i++) senders.push({ from: nodes[2 * i], to: [nodes[2 * i + 1]] });
-    Object.assign(p.pairs[k], await round(senders, p.pairs[k].perPeer, packet));
+    Object.assign(p.pairs[k], await round(senders, p.pairs[k].perPeer, packet, relayPid));
   }
   for (let n = 3; n <= 6; n++) {
     tell('round ' + (n + 1) + ' of 7: ' + n + ' nodes each to all the others, ' + p.mesh[n].perSender + ' requests a sender, ' + p.mesh[n].posts + ' in all');
     const some = nodes.slice(0, n);
-    Object.assign(p.mesh[n], await round(some.map(function (x) { return { from: x, to: some.filter(function (y) { return y !== x; }) }; }), p.mesh[n].perPeer, packet));
+    Object.assign(p.mesh[n], await round(some.map(function (x) { return { from: x, to: some.filter(function (y) { return y !== x; }) }; }), p.mesh[n].perPeer, packet, relayPid));
   }
   return p;
 }
@@ -427,7 +443,7 @@ async function measure(say, options) {
       const ok = await until(function () { return peerAsk(x, y.key, '', { card: true }, packet).then(function (z) { return z.ok; }); }, 30000);
       if (!ok) throw new Error('a lab pair could not reach each other through the lab relay');
     }
-    const measuredRounds = await rounds(six, divisor, packet, tell);
+    const measuredRounds = await rounds(six, divisor, packet, tell, r.child.pid);
     // 5. WHAT A MEMBER COSTS A RELAY, IDLE (goal/G49.40): its own lab relay.
     const member = await memberCost(lab, a.key, tell);
     return {
