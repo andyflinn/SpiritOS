@@ -5,19 +5,18 @@
 // since the rule "every production script has its own test" (goal/G47.1, box v72). On scratch node homes under the OS
 // temp dir: a real node.db, every row written and read back through the store's own functions.
 
+const S = require('../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends.
-const tempFolder = require('../../tempFolder/script.js').tempFolder;
+const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/nodeStore/' + name + tempAsked); }
 // Its folder is removed by the last after, once every store in it is closed: on Windows a folder holding an open database
 // cannot be removed, and the suite was red on 'it leaves no temp folder behind' for that alone.
-require(path.join(RUN, 'spirit', 'script.js'));
 const nodeStore = S.requireScript('spirit/nodeStore/script.js');
 const { DatabaseSync } = require('node:sqlite');
 
@@ -214,7 +213,7 @@ test.run('a store of unflagged, ignored, kept and owned rows is set up for shedd
   for (let i = 0; i < 5; i += 1) { W.sh.seen.put('O' + i, { label: 'o' + pad, seen: 1 + i }); W.sh.seen.set('O' + i, { mine: true }); }
   W.full = W.sh.seen.bytes();
   return (W.sh.seen.size() === 230 && W.sh.seen.sheddable() === 220 && W.full > 0 && W.sh.seen.fileBytes() >= W.full) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it writes 230 rows and flags 30 of them' });
 test.run('a cap of 0 or one already met sheds nothing', 0.4, function () {
   return (W.sh.seen.sweepToBytes(0) === 0 && W.sh.seen.sweepToBytes(-5) === 0 && W.sh.seen.sweepToBytes(W.full) === 0 &&
     W.sh.seen.size() === 230) || false;
@@ -426,36 +425,43 @@ test.run('revoke says whether the grant went', 0.4, function () {
   return (a === true && b === false) || false;
 }, test.limit.quick);
 
-// ── bundles and branches ──
-test.run('a bundle is added with a number id, owner node when not given, and read back in label order', 0.4, function () {
-  W.b1 = W.a.bundles.add('zeta');
-  W.b2 = W.a.bundles.add('alpha', 'myServer');
+// ── bundles and their entries (goal/G49.39, box v12: "a bundle is known by its owner and its label", "an entry is known by
+// bundle and one path"; Andy: "ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely and profoundly IDIOTIC") ──
+test.run('a bundle is added by owner and label, answered as both and nothing else, and read back in label order', 0.4, function () {
+  W.b1 = W.a.bundles.add('node', 'zeta');
+  W.b2 = W.a.bundles.add('spirit.app.desk', 'alpha');
   const all = W.a.bundles.all();
-  return (typeof W.b1 === 'number' && W.b2 > W.b1 && JSON.stringify(W.a.bundles.get(W.b1)) === JSON.stringify({ id: W.b1, label: 'zeta', owner: 'node' }) &&
-    all.map(function (b) { return b.label; }).join(',') === 'alpha,zeta' && all[0].owner === 'myServer' && W.a.bundles.get(999) === null) || false;
+  return (JSON.stringify(W.b1) === JSON.stringify({ owner: 'node', label: 'zeta' }) &&
+    JSON.stringify(W.a.bundles.get('node', 'zeta')) === JSON.stringify({ owner: 'node', label: 'zeta' }) &&
+    all.map(function (r) { return r.label; }).join(',') === 'alpha,zeta' && all[0].owner === 'spirit.app.desk' &&
+    W.a.bundles.get('node', 'nope') === null && W.a.bundles.get('spirit.app.desk', 'zeta') === null) || false;
 }, test.limit.quick);
-test.run('a bundle is renamed by set, which says whether it was there', 0.4, function () {
-  return (W.a.bundles.set(W.b1, 'eta') === true && W.a.bundles.get(W.b1).label === 'eta' && W.a.bundles.set(999, 'x') === false) || false;
+test.run('a second bundle of the same owner and label throws: owner and label are its key', 0.4, function () {
+  let threw = false;
+  try { W.a.bundles.add('node', 'zeta'); } catch (e) { threw = true; }
+  return (threw && W.a.bundles.all().length === 2) || false;
 }, test.limit.quick);
-test.run('branches are added, read, changed and deleted by id', 0.4, function () {
-  W.r1 = W.a.branches.add(W.b1, 'fs', '');
-  W.r2 = W.a.branches.add(W.b1, 'desk', 'post');
-  W.r3 = W.a.branches.add(W.b2, 'fs', 'read');
-  const g = W.a.branches.get(W.r2) || {};
-  const set = W.a.branches.set(W.r2, 'desk', 'take');
-  const del = W.a.branches.del(W.r3);
-  return (g.bundle === W.b1 && g.branch === 'desk' && g.verb === 'post' && set === true && W.a.branches.get(W.r2).verb === 'take' &&
-    del === true && W.a.branches.get(W.r3) === null && W.a.branches.del(W.r3) === false && W.a.branches.all().length === 2) || false;
+test.run('entries are added, read and deleted by bundle and path, each answered as owner, label and path', 0.4, function () {
+  W.a.entries.add('node', 'zeta', 'spirit.fs');
+  W.a.entries.add('node', 'zeta', 'spirit.app.desk.post');
+  W.a.entries.add('spirit.app.desk', 'alpha', 'spirit.fs.read');
+  const g = W.a.entries.get('node', 'zeta', 'spirit.app.desk.post');
+  const del = W.a.entries.del('spirit.app.desk', 'alpha', 'spirit.fs.read');
+  return (JSON.stringify(g) === JSON.stringify({ owner: 'node', label: 'zeta', path: 'spirit.app.desk.post' }) &&
+    del === true && W.a.entries.get('spirit.app.desk', 'alpha', 'spirit.fs.read') === null &&
+    W.a.entries.del('spirit.app.desk', 'alpha', 'spirit.fs.read') === false && W.a.entries.all().length === 2) || false;
 }, test.limit.quick);
-test.run('same finds another branch of the bundle naming the same branch and verb, the branch itself left out', 0.4, function () {
-  return (W.a.branches.same(W.b1, 'fs', '', 0) === true && W.a.branches.same(W.b1, 'fs', '', W.r1) === false &&
-    W.a.branches.same(W.b2, 'fs', '', 0) === false) || false;
+test.run('a second entry of the same bundle and path throws: bundle and path are its key', 0.4, function () {
+  let threw = false;
+  try { W.a.entries.add('node', 'zeta', 'spirit.fs'); } catch (e) { threw = true; }
+  return (threw && W.a.entries.all().length === 2) || false;
 }, test.limit.quick);
-test.run('deleting a bundle takes every branch that names it', 0.8, function () {
-  W.a.branches.add(W.b2, 'fs', 'list');
-  const gone = W.a.bundles.del(W.b1);
-  const left = W.a.branches.all();
-  return (gone === true && W.a.bundles.get(W.b1) === null && left.length === 1 && left[0].bundle === W.b2 && W.a.bundles.del(W.b1) === false) || false;
+test.run('deleting a bundle takes every entry that names it, and no other bundle\'s', 0.8, function () {
+  W.a.entries.add('spirit.app.desk', 'alpha', 'spirit.fs.list');
+  const gone = W.a.bundles.del('node', 'zeta');
+  const left = W.a.entries.all();
+  return (gone === true && W.a.bundles.get('node', 'zeta') === null && left.length === 1 && left[0].label === 'alpha' &&
+    W.a.bundles.del('node', 'zeta') === false) || false;
 }, test.limit.quick);
 
 // ── transaction ──

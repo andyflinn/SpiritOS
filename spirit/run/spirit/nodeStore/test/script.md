@@ -2,7 +2,7 @@
 
 The node's machine state on disc: one sqlite file, `spirit/state/node.db` under a node home, holding the one table of
 known IDs (`seen`), the post queue and its backoff, the replay index, the node log
-(`traffic`), the API grants and the bundles with their branches. Owed since the rule *"every production script has its
+(`traffic`), the API grants and the bundles with their entries. Owed since the rule *"every production script has its
 own test"* (goal/G47.1, box v72). On a scratch folder under the OS temp dir, every row written and read back through
 the module's own functions.
 
@@ -66,15 +66,15 @@ the module's own functions.
 - `backoff.put(relayUrl, toKey, untilWall, lastWait)` one row per pair, a second put replacing it; `del`; `all(now)`
   drops the ones run out by `now` first.
 
-### `auth`, `bundles`, `branches` (apiAuth/G1.3, goal/G41.14)
+### `auth`, `bundles`, `entries` (apiAuth/G1.3, goal/G41.14, goal/G49.39)
 
 - `grant(key, path, label)` adds a grant, and writes `label` as the row's `myLabel` only when it has none; a second
   grant of the same pair throws and leaves one. `has`, `paths` (sorted), `peer`, `all`, `knownPath`. `label(key)` is
   `null` for a key with no grant, else its myLabel, else its label, else `''`. `revoke` says whether it went;
   `relabel` refuses a key with no grant.
-- `bundles.add(label, owner)` answers a number id, owner `'node'` when not given; `get`, `all` in label order, `set`
-  renames, `del` takes its branches with it. `branches.add/get/all/set/del`; `same(bundle, branch, verb, id)` finds
-  another branch of the bundle naming the same, the branch itself left out.
+- `bundles.add(owner, label)` answers `{ owner, label }` and nothing else, no number (goal/G49.39, box v12); owner and
+  label are its key, a second of them throws; `get(owner, label)`, `all` in label order, `del` takes its entries with it.
+  `entries.add/get/del(owner, label, path)` answer `{ owner, label, path }`, bundle and path their key; `all`.
 - `transaction(fn)` answers what fn answers, and rolls every write back when fn throws.
 
 ## What its test must try to break
@@ -84,7 +84,7 @@ away by a put; a non-boolean flag written; a row made for a blank key; a change 
 a kept or owned row shed; an ignored row shed while an unflagged one is left; true read back as 1; a field lost; an
 untaken packet that was taken, or a day old; the file past its cap, or the packet just written shed; a replayed hash
 read as new; a queue put that resets a row's body; a grant label
-overwriting the owner's name; a bundle's branches left behind; a transaction's writes kept after a throw; a reopen that
+overwriting the owner's name; a bundle's entries left behind; a transaction's writes kept after a throw; a reopen that
 lost the rows.
 
 ## A field the code has and an old table lacks is added at start (goal/G47.4)
