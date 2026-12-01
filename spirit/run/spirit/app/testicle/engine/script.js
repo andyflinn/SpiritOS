@@ -1107,6 +1107,27 @@ function apply(changed, P) {
     changed.forEach(function (rel) {
       // A file that is no script, added or taken away (the watcher passes no other event of it): only the tree changed.
       if (!/\.js$/.test(rel)) { shaped = true; return; }
+      // THE CLASSIFIER CHANGED (goal/G47.1; Andy: "THIS FUCKING HAPPENS ANDY-FUCKING-TIME a script or the Classifier
+      // changes."): every script whose classifyable row was judged by other bytes of it (the suiteHash it carries), or
+      // whose classifier row in the script tab holds other bytes, is classified again, its row there flagged with the
+      // bytes as they are now; so a class or a red from an older classifier never stands. Unchanged, nothing moves, at
+      // start too. That row is shown (Andy: "I LIKE SEING THAT TEST FUCKING LISTED IN THE SCRIPT TAG AND SEEING IT
+      // GREEN"), never run as a suite (chooseJob, run).
+      // OUTSIDE THE SUITE BRANCH (goal/G49.41, wsl's find: after a restart with the classifier changed, no live script was classified again):
+      // the classifier lives at spirit/testicle/scriptClassify/script.js since its move, in no test/ folder, so inside the suite branch
+      // this never ran. Then on to its rows as a script, as any other script (none in debug mode, below).
+      if (rel === CLASSIFY && there(rel)) {
+        const stale = new Set(classifiedBy.all(rel, hash(rel)).map(function (r) { return r.script; }));
+        Q.rowsOfSuite.all(rel).forEach(function (r) { if (!r.deleted && r.hash !== hash(rel)) stale.add(r.script); });
+        stale.forEach(function (name) {
+          if (!Q.script.get(name)) return;
+          touched(name, rel);
+          Q.putSuite.run(name, rel, hash(rel), now);
+          before('script|' + name, function () { return Q.script.get(name); });
+          if (reclassify.run(now, name).changes) files.add(name);
+        });
+        if (stale.size) wake = true;
+      }
       if (isSuite(rel)) {
         if (!there(rel) || !Q.rowsOfSuite.all(rel).length) shaped = true;
         if (!there(rel)) {
@@ -1115,25 +1136,6 @@ function apply(changed, P) {
           // A row of the script table under a suite's name (a test file once judged as a script), gone with it.
           const asScript = Q.script.get(rel);
           if (asScript && !asScript.deleted) { before('script|' + rel, function () { return asScript; }); Q.goneScript.run(rel, now); files.add(rel); }
-          return;
-        }
-        // THE CLASSIFIER CHANGED (goal/G47.1; Andy: "THIS FUCKING HAPPENS ANDY-FUCKING-TIME a script or the Classifier
-        // changes."): every script whose classifyable row was judged by other bytes of it (the suiteHash it carries), or
-        // whose classifier row in the script tab holds other bytes, is classified again, its row there flagged with the
-        // bytes as they are now; so a class or a red from an older classifier never stands. Unchanged, nothing moves, at
-        // start too. That row is shown (Andy: "I LIKE SEING THAT TEST FUCKING LISTED IN THE SCRIPT TAG AND SEEING IT
-        // GREEN"), never run as a suite (chooseJob, run).
-        if (rel === CLASSIFY) {
-          const stale = new Set(classifiedBy.all(rel, hash(rel)).map(function (r) { return r.script; }));
-          Q.rowsOfSuite.all(rel).forEach(function (r) { if (!r.deleted && r.hash !== hash(rel)) stale.add(r.script); });
-          stale.forEach(function (name) {
-            if (!Q.script.get(name)) return;
-            touched(name, rel);
-            Q.putSuite.run(name, rel, hash(rel), now);
-            before('script|' + name, function () { return Q.script.get(name); });
-            if (reclassify.run(now, name).changes) files.add(name);
-          });
-          if (stale.size) wake = true;
           return;
         }
         // The files it concerns: the one it is the own test of, and every file a general test judges. (Named apart from
