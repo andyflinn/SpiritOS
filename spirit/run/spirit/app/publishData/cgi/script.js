@@ -380,6 +380,8 @@ async function main() {
   const wasInteractive = !prefsBefore || !(prefsBefore.body && prefsBefore.body.interactive === false);
   if (!wasInteractive) {
     await ask('testicle.preferences', { interactive: true });
+    // Set back by a crash too (crashed, below), until it is set back here.
+    undoTesticle = function () { undoTesticle = null; return ask('testicle.preferences', { interactive: false }); };
     // SAID ON THE JOB, NOT ONLY ITS CONSOLE (Andy: "publishData is telling me nothing, no: waiting for testicle run to end or anything"),
     // once the set is made (wsl's find: said before it, it announced a set not yet made).
     await step(3, 'measuring on lab nodes: testicle set to interactive; waiting for its run in progress to end (ten minutes at most)');
@@ -399,7 +401,7 @@ async function main() {
   const measuring = function (text) { say(text); return step(3, 'measuring on lab nodes: ' + text); };
   try { measured = await spirit.requireScript('spirit/app/publishData/measure/script.js').measure(measuring, divide ? { divisor: divide } : {}); }
   catch (e) { failed = e; }
-  if (!wasInteractive) await ask('testicle.preferences', { interactive: false });
+  if (undoTesticle) await undoTesticle();
   if (failed) end(1, 'publishData: the measurements failed: ' + ((failed && failed.message) || failed));
   writeIndex(out, platform, commit, measured, state);
   const memberIdleBytes = (Number(measured.member && measured.member.perStream) || 0) * limits.SEAT_STREAMS;
@@ -474,16 +476,20 @@ async function main() {
   }
   try { fs.rmSync(index, { force: true }); } catch (e) { /* gone */ }
   if (!pushed || !pushed.ok) end(1, 'publishData: ' + ((pushed && pushed.reason) || 'the push did not finish'));
-  // A CLONE ON MASTER COMES ALONG: when its master is behind the commit pushed (nothing of its own on top), its master moves to
-  // it, and only the files published are set to it, in the index and on the disc (the limits file written as committed), so the
-  // clone is at the commit and clean, and anything else it has staged or changed stays as it was. A clone on another branch, or
-  // with commits of its own on master, is left exactly as it was (wsl's red: "the clone stays on 'side'").
+  // A CLONE ON MASTER COMES ALONG, BY A FAST-FORWARD (goal/G49.40): when its master is behind the commit pushed (nothing of its own
+  // on top), the files it wrote are put back as HEAD has them and its master is fast-forwarded to the commit, which sets EVERY file
+  // that changed on the way, other people's commits in between included, or refuses and leaves the clone as it was. It moved HEAD
+  // and set only the published files, so a commit of another's in between stayed old on the disc while HEAD said new, and the next
+  // pullOrigin committed it back (wsl's nodeStore test, then the publishData test, undone so). A clone on another branch, or with
+  // commits of its own on master, is left exactly as it was (wsl's red: "the clone stays on 'side'").
   const onMaster = (git(['rev-parse', '--abbrev-ref', 'HEAD'], clone).stdout || '').trim() === 'master';
   if (onMaster && landed && git(['merge-base', '--is-ancestor', 'HEAD', landed], clone).status === 0) {
-    fs.writeFileSync(path.join(clone, listRel), listText);
-    if (limitsText !== null) { fs.writeFileSync(path.join(clone, LIMITS_REL), limitsText); paths.push(LIMITS_REL); }
-    git(['update-ref', 'HEAD', landed], clone);
-    git(['reset', '-q', landed, '--'].concat(paths), clone);
+    if (limitsText !== null) paths.push(LIMITS_REL);
+    paths.forEach(function (p) {
+      if (git(['cat-file', '-e', 'HEAD:' + p], clone).status === 0) git(['checkout', '-q', 'HEAD', '--', p], clone);
+      else { try { fs.rmSync(path.join(clone, p), { force: true }); } catch (e) { /* none */ } }
+    });
+    git(['merge', '--ff-only', '--quiet', landed], clone);
   }
   // NO SUMMARY TO THE DESK (goal/G43.22; Andy: "publishData summary is no longer needed, i only check on github.").
   end(0, 'publishData: published platform/' + platform + '/');
@@ -494,17 +500,18 @@ async function main() {
 // (no pipe) it works at once, as it always did.
 // A CRASH IS AN END WITH ITS REASON TOO (goal/G49.40; Andy's runs on Windows and WSL died with exit 1 and nothing on the job): a
 // throw outside main's own chain, an unhandled rejection or an uncaught exception, ends the job failed with its message.
+// TESTICLE SET BACK AS IT WAS FOUND, A CRASH OR NOT (wsl's red): what sets it back while the run holds it interactive.
+let undoTesticle = null;
 function crashed(e) {
-  if (e === ENDED) return;
-  try { end(1, 'publishData crashed: ' + ((e && e.stack) || e)); } catch (x) { /* ENDED: the job is being told */ }
+  if (e === ENDED || ending) return;
+  const why = 'publishData crashed: ' + ((e && e.stack) || e);
+  Promise.resolve(undoTesticle ? undoTesticle() : null).then(null, function () { /* told below */ })
+    .then(function () { try { end(1, why); } catch (x) { /* ENDED: the job is being told */ } });
 }
 process.on('uncaughtException', crashed);
 process.on('unhandledRejection', crashed);
 function work() {
-  return main().catch(function (e) {
-    if (e === ENDED) return;
-    try { end(1, 'publishData: ' + ((e && e.stack) || e)); } catch (x) { /* ENDED: the job is being told */ }
-  });
+  return main().catch(crashed);
 }
 if (process.argv.indexOf('--pipe') !== -1) {
   spirit.requireScript('spirit/server/app/script.js').serve({
