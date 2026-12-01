@@ -215,17 +215,14 @@ function trafficOf(node, sinceIso) {
 }
 async function round(senders, perPeer, packet) {
   const sinceIso = new Date().toISOString();
-  let slowest = 0, fastest = Infinity, sum = 0, n = 0, refused = 0;
-  // ITS RUNTIME, the round whole, first request out to last answer in (Andy: "the two missing columns in the table, total requests and
-  // total runtime").
+  let refused = 0;
+  // ITS RUNTIME, the round whole, first request out to last answer in, the one figure the outside clock gives (Andy: "the two missing
+  // columns in the table, total requests and total runtime").
   const began = process.hrtime.bigint();
   await Promise.all(senders.map(async function (p) {
     for (let i = 0; i < perPeer; i++) {
       for (const to of p.to) {
-        const t = process.hrtime.bigint();
         const got = await peerAsk(p.from, to.key, '', { card: true }, packet);
-        const ms = Number(process.hrtime.bigint() - t) / 1e6;
-        if (ms > slowest) slowest = ms; if (ms < fastest) fastest = ms; sum += ms; n += 1;
         if (!got.ok || got.tries > 1) refused++;
       }
     }
@@ -233,9 +230,14 @@ async function round(senders, perPeer, packet) {
   const runtime = Number(process.hrtime.bigint() - began) / 1e6;
   // The senders' record a moment after the last answer, so its closing rows are written.
   await sleep(500);
+  // EVERY REQUEST'S TIME FROM THE NODE'S OWN RECORD (Andy: "getting the timing numbers from the log seems to be the accurate thing", then
+  // "go"): a post timed by the node from entering its queue to its end, nothing of the measuring around it; slowest, fastest and
+  // average of those, and the same split into queue wait and flight.
   const rows = [].concat.apply([], senders.map(function (p) { return trafficOf(p.from, sinceIso); }));
-  const mean = function (a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; };
-  return { slowest: slowest, fastest: n ? fastest : 0, average: n ? sum / n : 0, refused: refused, runtime: runtime,
+  const mean = function (x) { return x.length ? x.reduce(function (u, v) { return u + v; }, 0) / x.length : 0; };
+  const times = rows.map(function (r) { return r.ms; });
+  return { slowest: times.length ? Math.max.apply(null, times) : 0, fastest: times.length ? Math.min.apply(null, times) : 0, average: mean(times),
+    refused: refused, runtime: runtime,
     wait: mean(rows.map(function (r) { return r.wait; })), flight: mean(rows.map(function (r) { return Math.max(0, r.ms - r.wait); })) };
 }
 async function rounds(nodes, divisor, packet, tell) {
