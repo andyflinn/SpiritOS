@@ -47,7 +47,7 @@ test.run('the branch picker runs on a bare window', 0.2, async function () {
   STANDS[FILES] = function () { return { create: function (c, o) { const s = { container: c, o: o, destroyed: false, destroy: function () { s.destroyed = true; } }; selectors.push(s); return s; } }; };
   STANDS[VERBS] = function () { return { create: function (c, o) { const v = element('verbs'); v.o = o; v.shown = []; v.destroyed = false;
     v.show = function (tree, branch) { v.shown.push({ tree: tree, branch: branch }); }; v.destroy = function () { v.destroyed = true; }; verbHalves.push(v); c.appendChild(v); return v; } }; };
-  STANDS['spirit/fuckingGarbage/apiTreeIndex.js'] = function () { return {}; };
+  STANDS['spirit/fuckingGarbage/apiTreeIndex/script.js'] = function () { return {}; };
   STANDS['spirit/script.js'] = function () { return { client: { keepTree: function (tree, index) { kept.push({ tree: tree, index: index }); } } }; };
   const made0 = {};
   global.Event = function (type, o) { this.type = type; this.bubbles = !!(o && o.bubbles); this.stopPropagation = function () { this.stopped = true; }; };

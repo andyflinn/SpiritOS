@@ -24,14 +24,14 @@
   }
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): its two halves, and the spirit branch's client and the tree index the verb half
   // draws from (the verbs of the api tree, kept by spirit/client/script.js keepTree).
-  var parts = Promise.all(['spirit/element/search/file/script.js', 'spirit/element/search/api/verb/script.js', 'spirit/fuckingGarbage/apiTreeIndex.js', 'spirit/script.js']
+  var parts = Promise.all(['spirit/element/search/file/script.js', 'spirit/element/search/api/verb/script.js', 'spirit/fuckingGarbage/apiTreeIndex/script.js', 'spirit/script.js']
     .map(function (p) { return window.spirit.requireScript ? keepAnswer(p) : null; }).concat([Promise.resolve(window.spirit.readyPromise)]));
   // THE VERBS COME FROM THE NODE'S TREE, ASKED ONCE A PAGE (spirit.apiTree): kept where the verb half reads them.
   var treeAsked = null;
   function treeKept() {
     treeAsked = treeAsked || parts.then(function () { return window.spirit.apiTree(); }).then(function (tree) {
       var S = ANSWER['spirit/script.js'];
-      if (S && S.client) S.client.keepTree(tree, ANSWER['spirit/fuckingGarbage/apiTreeIndex.js']);
+      if (S && S.client) S.client.keepTree(tree, ANSWER['spirit/fuckingGarbage/apiTreeIndex/script.js']);
       return tree;
     }, function () { treeAsked = null; return null; });
     return treeAsked;

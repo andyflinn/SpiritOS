@@ -2,7 +2,7 @@
 
 // spirit/run/spirit/element/search/api/detail/test/script.js
 // The tests of spirit/element/search/api/detail/script.js, and of no other module (spec: ./script.md; goal/G43.32).
-// The browser file runs in node on a bare window, the real api tree reader (spirit/fuckingGarbage/apiTreeIndex.js) beside it.
+// The browser file runs in node on a bare window, the real api tree reader (spirit/fuckingGarbage/apiTreeIndex/script.js) beside it.
 
 const fs = require('fs');
 const path = require('path');
@@ -41,7 +41,7 @@ test.run('the detail runs on a bare window, the real api tree reader beside it',
   // ITS ONE PART IS requireScript's ANSWER (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ... never by
   // writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a function... or
   // fail/throw"): apiTreeIndex.js, the real module, as the page's loader answers it.
-  const STANDS = { 'spirit/fuckingGarbage/apiTreeIndex.js': LOADER.requireScript('spirit/fuckingGarbage/apiTreeIndex.js') };
+  const STANDS = { 'spirit/fuckingGarbage/apiTreeIndex/script.js': LOADER.requireScript('spirit/fuckingGarbage/apiTreeIndex/script.js') };
   global.window.spirit.requireScript = function (p) {
     required.push(String(p));
     return Object.prototype.hasOwnProperty.call(STANDS, p) ? Promise.resolve(STANDS[p]) : Promise.reject(new Error('no stand-in for ' + p));
@@ -58,7 +58,7 @@ test.run('it places itself at spirit.element.search.api.detail, with a create', 
 }, test.limit.quick);
 test.run('it loads the api tree reader itself', 0.2, function () {
   if (!required) return false;
-  return required.indexOf('spirit/fuckingGarbage/apiTreeIndex.js') !== -1 ? true : false;
+  return required.indexOf('spirit/fuckingGarbage/apiTreeIndex/script.js') !== -1 ? true : false;
 }, test.limit.quick);
 
 // a branch's verbs, read from the tree it is handed
@@ -78,7 +78,7 @@ test.run('each verb is listed with the fields its request takes', 0.2, function 
 test.run('DEBUG is shown as its path, fs.DEBUG, as any verb the branch serves', 0.2, function () {
   if (html === undefined) return false;
   // goal/G49.25: DEBUG is offered as any verb (Andy: "the only thing i'd hard-code protect from is ownership change, and the node
-  // has no verbs for that", "they go now"; spirit/fuckingGarbage/apiTreeIndex.js offers every verb).
+  // has no verbs for that", "they go now"; spirit/fuckingGarbage/apiTreeIndex/script.js offers every verb).
   return /fs\.DEBUG/.test(html) ? true : false;
 }, test.limit.quick);
 test.run('it asks nothing: what it shows is the tree it is handed', 0.2, function () {

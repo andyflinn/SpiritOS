@@ -3,7 +3,7 @@
 // spirit/run/spirit/element/search/api/verb/test/script.js
 // The tests of spirit/element/search/api/verb/script.js, and of no other module (spec: ./script.md; goal/G41.5). The browser
 // file runs in node on a window of its own: probabilitySearch is a stub that keeps every list it was asked to make; the
-// tree index is the real one (spirit/fuckingGarbage/apiTreeIndex.js).
+// tree index is the real one (spirit/fuckingGarbage/apiTreeIndex/script.js).
 
 const LOADER = require('../../../../../script.js');
 const fs = require('fs');
@@ -80,12 +80,12 @@ test.run('it adds apiVerbSelector with a create to window.spirit.element.search.
   win.window = win;
   const recorder = win.spirit.requireScript;
   // The files of the tree it loads as they are, by their paths, through the page's requireScript (goal/G49.6).
-  const REAL = [SUBJECT, 'spirit/fuckingGarbage/apiTreeIndex.js', 'spirit/client/script.js'];
+  const REAL = [SUBJECT, 'spirit/fuckingGarbage/apiTreeIndex/script.js', 'spirit/client/script.js'];
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: REAL });
   const pageRequire = win.spirit.requireScript;
   win.spirit.requireScript = function (p) { return REAL.indexOf(String(p)) !== -1 ? pageRequire(p) : recorder(p); };
   vm.createContext(win);
-  win.spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex.js');
+  win.spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex/script.js');
   // The page's one data set, its node known (goal/G41.28, Q10), as spirit.startPage leaves it before any element runs.
   win.spirit.requireScript('spirit/client/script.js');
   win.spirit.nodeFacts = { key: 'KEY+VERB/SELECTOR==' };
@@ -130,7 +130,7 @@ test.run('with no server it is hidden and lists nothing', 0.2, function () {
 test.run('show, given the tree and a server, lists that server\'s verbs, DEBUG among them', 0.2, function () {
   if (!l) return false;
   // goal/G49.25: DEBUG is offered as any verb (Andy: "the only thing i'd hard-code protect from is ownership change, and the node
-  // has no verbs for that", "they go now"; spirit/fuckingGarbage/apiTreeIndex.js offers every verb).
+  // has no verbs for that", "they go now"; spirit/fuckingGarbage/apiTreeIndex/script.js offers every verb).
   // what the branch list does when that party answers its tree: keep it under the party's node
   win.spirit.client.keepTree(TREE, win.spirit.fuckingGarbage.apiTreeIndex, PARTY);
   verbs.show(TREE, 'fs');
@@ -167,7 +167,7 @@ test.run('it requires spirit/script.js and no data.js, and its list is a view of
 test.run('show, given the tree and a server, narrows the kept verbs to that branch\'s, DEBUG among them', 0.2, function () {
   if (!N || !m) return false;
   // goal/G49.25: DEBUG is offered as any verb (Andy: "the only thing i'd hard-code protect from is ownership change, and the node
-  // has no verbs for that", "they go now"; spirit/fuckingGarbage/apiTreeIndex.js offers every verb).
+  // has no verbs for that", "they go now"; spirit/fuckingGarbage/apiTreeIndex/script.js offers every verb).
   N.keepTree(TREE, win.spirit.fuckingGarbage.apiTreeIndex);
   mine.show(TREE, 'fs');
   const kept = win.spirit.client.getPath(N.verbsBranch) || {};

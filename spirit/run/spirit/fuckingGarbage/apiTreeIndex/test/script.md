@@ -1,4 +1,4 @@
-# spirit/fuckingGarbage/apiTreeIndex.js — its own test
+# spirit/fuckingGarbage/apiTreeIndex/script.js — its own test
 
 The owner's api tree, read for choosing: the tree the verb api answers on `/spirit` (goal/G30.6), one branch per
 server, `{ ok: false, ... }` for one that did not answer (Andy: *"that server will not be part of the apiTree"*). No DOM,

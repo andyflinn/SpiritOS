@@ -1,4 +1,4 @@
-# spirit/sendMail/mailgun.js — its own test
+# spirit/sendMail/mailgun/script.js — its own test
 
 A sendMail driver: Mailgun (goal/G30.2). `create(settings, fetch)` answers `{ send }` or null; `send` is one HTTPS post
 per mail. Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72). Every send goes to a

@@ -1,7 +1,7 @@
 'use strict';
 
-// spirit/run/spirit/sendMail/test/mailgun.js
-// The tests of spirit/sendMail/mailgun.js, and of no other module (spec: ./mailgun.md). Its own test, owed since the
+// spirit/run/spirit/sendMail/mailgun/test/script.js
+// The tests of spirit/sendMail/mailgun/script.js, and of no other module (spec: ./mailgun.md). Its own test, owed since the
 // rule "every production script has its own test" (goal/G47.1, box v72).
 //
 // A sendMail driver: Mailgun (goal/G30.2). create(settings, fetch) answers { send } or null; send is one HTTPS post per
@@ -9,11 +9,11 @@
 // platform fetch is replaced by one that refuses. The settings are made up; no real key or mail.json is read.
 
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const G = LOADER.requireScript('spirit/sendMail/mailgun.js');
+const G = LOADER.requireScript('spirit/sendMail/mailgun/script.js');
 
 const netFetched = [];
 // The test reporter's own posts to this machine's node pass; anything else is kept and refused.

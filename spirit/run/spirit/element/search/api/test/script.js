@@ -87,7 +87,7 @@ function world() {
   const ANSWERS = { 'spirit/script.js': Object.defineProperty({}, 'client', { get: function () { return win.spirit.client; } }), 'spirit/element/search/api/row/script.js': { create: function () { return {}; } }, 'spirit/element/search/api/detail/script.js': { create: function () { return {}; } } };
   win.window = win;
   // The page's spirit.requireScript, as spirit.js hands it (spirit/testicle/headLessChrome/script.js pageSpirit).
-  LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: ['spirit/client/script.js', 'spirit/fuckingGarbage/apiTreeIndex.js', SUBJECT] });
+  LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: ['spirit/client/script.js', 'spirit/fuckingGarbage/apiTreeIndex/script.js', SUBJECT] });
   vm.createContext(win);
   // The tree index is one of the spirit object's own, there before any element.
   // The page's one data set, which spirit.js brings before any element runs (goal/G41.28: the api tree is kept there).
@@ -95,7 +95,7 @@ function world() {
   pageData = win.spirit.client;
   // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks spirit.card, keeps the key and hands it to the data set.
   win.spirit.nodeFacts = { key: 'nOdE+key/one==' };
-  win.spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex.js');
+  win.spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex/script.js');
   win.spirit.requireScript(SUBJECT);
   w.E = win.spirit.element;
   return w;
@@ -184,7 +184,7 @@ test.run('a branch pick sets branch to it and value to the branch alone, with on
 test.run('after a branch pick the verb half shows its verbs, DEBUG among them', 0.2, function () {
   if (!vl || !fl) return false;
   // goal/G49.25: DEBUG is offered as any verb (Andy: "the only thing i'd hard-code protect from is ownership change, and the node
-  // has no verbs for that", "they go now"; spirit/fuckingGarbage/apiTreeIndex.js offers every verb).
+  // has no verbs for that", "they go now"; spirit/fuckingGarbage/apiTreeIndex/script.js offers every verb).
   return verbBox.hidden === false && short(names(vl)) === short(['DEBUG', 'loadFile', 'search']) ? true : false;
 }, test.limit.quick);
 test.run('a verb pick sets verb to it and value to branch.verb', 0.2, function () {

@@ -218,12 +218,12 @@ function world() {
   win.spirit.readyPromise = Promise.resolve(win.spirit);
   const recorder = win.spirit.requireScript;
   // The files of the tree it loads as they are, by their paths, through the page's requireScript (goal/G49.6).
-  const REAL = [SUBJECT, 'spirit/fuckingGarbage/apiTreeIndex.js', 'spirit/client/script.js'];
+  const REAL = [SUBJECT, 'spirit/fuckingGarbage/apiTreeIndex/script.js', 'spirit/client/script.js'];
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: function (p) { return REAL.indexOf(p) !== -1 || /^spirit\/.+\/data\.js$/.test(p) || /^spirit\/.+\/client\/script\.js$/.test(p); } });
   const pageRequire = win.spirit.requireScript;
   win.spirit.requireScript = function (p) { return REAL.indexOf(String(p)) !== -1 ? pageRequire(p) : recorder(p); };
   vm.createContext(win);
-  win.spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex.js');
+  win.spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex/script.js');
   win.spirit.requireScript('spirit/client/script.js');
   if (SRC) pageRequire(SUBJECT);
   w.win = win;

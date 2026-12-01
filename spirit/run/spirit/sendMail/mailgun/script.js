@@ -1,7 +1,7 @@
 'use strict';
-require('../script.js');
+require('../../script.js');
 
-// spirit/run/spirit/sendMail/mailgun.js
+// spirit/run/spirit/sendMail/mailgun/script.js
 // A sendMail DRIVER: Mailgun (goal/G30.2). Loaded by spirit/sendMail/script.js when spirit/state/mail.json names it,
 // { "driver": "mailgun", "url": "https://api.mailgun.net", "domain": "spirit.andyflinn.com", "key": "..." }.
 //

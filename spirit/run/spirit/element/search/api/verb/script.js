@@ -24,7 +24,7 @@
   // this file), and with it the node branch's cache manager, the keeper of the verbs it draws from (goal/G41.28).
   var parts = Promise.all([window.spirit.requireScript ? keepAnswer('spirit/element/search/script.js') : null,
     window.spirit.requireScript ? keepAnswer('spirit/element/search/api/list/script.js') : null,
-    window.spirit.requireScript ? keepAnswer('spirit/fuckingGarbage/apiTreeIndex.js') : null,
+    window.spirit.requireScript ? keepAnswer('spirit/fuckingGarbage/apiTreeIndex/script.js') : null,
     keepAnswer('spirit/script.js'),
     Promise.resolve(window.spirit.readyPromise)]);
 
