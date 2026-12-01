@@ -29,7 +29,7 @@
 // for the agent's name and timed desk asks, so on Andy's own node, which runs no deskClient, it stopped at its first step;
 // testicle runs on every node, so its asks go there, and every report is named by the platform, as its folder is. The traffic log is read from a copy of
 // <clone>/spirit/run/spirit/state/node.db, read only: the node holds the file open, and no verb reads that log.
-// Exits: 0 done; 1 a step failed (the reason printed); 2 usage.
+// Exits: 0 done; 1 a step failed (the reason its job's, nothing printed); 2 usage, the one line it prints, to a hand that ran it with no port.
 
 // The spirit object first, as the global spirit (goal/G40.1).
 require('../../../script.js');
@@ -68,17 +68,18 @@ let ending = false;
 function end(code, text) {
   if (!ending) {
     ending = true;
-    (code ? console.error : console.log)(text);
-    const told = code ? Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').fail(text)).then(null, function () { /* not started as a job */ }) : Promise.resolve();
+    // NOTHING TO A CONSOLE (Andy: "WHY THE FUCK DO YOU KEEP PRINTING TO THE MOTHERFUCKING CONSOLE, THAT SHIT TENDS TO LIE AROUND, FILLING
+    // HARD-DRIVES FOR NOTHING IF ANYBODY REDIRECTS THAT SHIT TO FILES"): the end is the job's, a failure its fail, a success its log.
+    const J = spirit.requireScript('spirit/job/processJob/script.js');
+    const told = Promise.resolve(code ? J.fail(text) : J.log(text)).then(null, function () { /* not started as a job */ });
     told.then(function () { process.exit(code); });
   }
   throw ENDED;
 }
-// WHAT IT SAYS GOES ON ITS JOB, THE CONSOLE ONLY BESIDE IT (goal/G49.40; Andy: "who reads the fucking console?", "did i not complain at
-// length about fucking console output that nobody reads"): every line is the job's log too (processJob's log, streamed on
-// spirit.publish), so nothing a user waits on is said to a console alone. Started by hand, with no job, the console is what remains.
+// WHAT IT SAYS GOES ON ITS JOB AND NOWHERE ELSE (goal/G49.40; Andy: "who reads the fucking console?", and "WHY THE FUCK DO YOU KEEP
+// PRINTING TO THE MOTHERFUCKING CONSOLE ... IT'S ONE OF THE MOST UN-SANITARY WAYS OF COMPUTING"): every line is the job's log
+// (processJob's log, streamed on spirit.publish); nothing is printed.
 function say(text) {
-  console.log('publishData: ' + text);
   Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').log('publishData: ' + text)).then(null, function () { /* not started as a job */ });
 }
 // ITS STEPS ARE ITS JOB'S PROGRESS (goal/G47.1; Andy: "if \"one-shot-script-apps\" (node:run:true) actually publish what
