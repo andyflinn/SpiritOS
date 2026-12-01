@@ -229,10 +229,13 @@ const platformName = limits.platformName;
 // WRITES THIS PLATFORM'S MEASURED IDLE COST OF A MEMBER INTO THE LIMITS FILE (goal/G49.40, box v6: "publishData writes the
 // measured idle cost of a member into spirit/limits as a figure, committed with its run"; by platform, Andy: "of course these
 // measurements must be by platform"): the one line that holds the figures, rewritten with this platform's, the others kept.
-// The file's path, relative to the clone, for the commit; '' when it is not there.
-const LIMITS_FILE = path.join(__dirname, '..', '..', '..', 'limits', 'script.js');
-function writeMemberCost(platform, bytes) {
+// THE CLONE IT PUBLISHES, never the tree this script runs from: a run handed another clone (the cgi test's scratch clone) must
+// not write the running tree's file. Its path, relative to the clone, for the commit; '' when there is no figure.
+const LIMITS_REL = 'spirit/run/spirit/limits/script.js';
+function writeMemberCost(clone, platform, bytes) {
   if (!(Number(bytes) > 0)) return '';
+  const LIMITS_FILE = path.join(clone, LIMITS_REL);
+  if (!fs.existsSync(LIMITS_FILE)) return '';
   // Read off the file as it is now, not the module loaded at start: after a clash, origin's newest may hold another platform's.
   const src = fs.readFileSync(LIMITS_FILE, 'utf8');
   const at = /^var MEMBER_IDLE_BYTES = \{([^}\n]*)\};$/m.exec(src);
@@ -242,7 +245,7 @@ function writeMemberCost(platform, bytes) {
   by[platform] = Math.round(Number(bytes));
   const line = 'var MEMBER_IDLE_BYTES = { ' + Object.keys(by).sort().map(function (k) { return k + ': ' + by[k]; }).join(', ') + ' };';
   fs.writeFileSync(LIMITS_FILE, src.replace(at[0], line));
-  return LIMITS_FILE;
+  return LIMITS_REL;
 }
 
 async function main() {
@@ -342,8 +345,7 @@ async function main() {
   for (let attempt = 0; attempt < LIST_TRIES; attempt++) {
     README.writeList(path.dirname(out));
     // This platform's idle cost of a member, into the limits file, committed with the run (goal/G49.40).
-    const costFile = writeMemberCost(platform, memberIdleBytes);
-    const costRel = costFile ? path.relative(clone, costFile).split(path.sep).join('/') : '';
+    const costRel = writeMemberCost(clone, platform, memberIdleBytes);
     const wrote = PUBLISHED.filter(function (f) { return fs.existsSync(path.join(out, f)); }).map(function (f) { return rel + '/' + f; }).concat([listRel]).concat(costRel ? [costRel] : []);
     git(['add', '--'].concat(wrote), clone);
     const c = git(['commit', '-q', '--only', '-m', message, '--'].concat(wrote), clone);
@@ -360,7 +362,7 @@ async function main() {
     git(['reset', '-q', '--soft', 'HEAD~1'], clone);
     git(['checkout', '-q', 'HEAD', '--', listRel], clone);
     // The limits line too: another platform's publish may have written its figure on it meanwhile.
-    if (memberIdleBytes > 0) git(['checkout', '-q', 'HEAD', '--', path.relative(clone, LIMITS_FILE).split(path.sep).join('/')], clone);
+    if (memberIdleBytes > 0) git(['checkout', '-q', 'HEAD', '--', LIMITS_REL], clone);
     const synced = await pushOrigin({ repo: clone });
     if (!synced || !synced.ok) { pushed = synced; break; }
   }
