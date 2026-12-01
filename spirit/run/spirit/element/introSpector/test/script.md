@@ -12,4 +12,4 @@ Its test is `./script.js`. The box (goal/G43.29, v3): *"Each works exactly as th
 
 ## What its test must try to break
 
-- JSON that does not parse, in a JSON field of a verb of this node: the reply says `<field> is not JSON`, and nothing is called. A node with no such verb is not judged, and says so.
+- JSON that does not parse, in a field of the JSON type (`spirit/type/string/json`) of a verb of this node: the reply says `<field> is not JSON`, and nothing is called. A request names each field by its type path, so the JSON field is found by that type, not by an object prototype (gone since the types).

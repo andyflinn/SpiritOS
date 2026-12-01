@@ -10,11 +10,11 @@
 // face page, the party self. The branch and the verb are picked by setting each half's value and saying change, as a
 // pick in its dropdown does, so what introSpector does with a choice is judged, not the dropdowns' own drawing.
 
+const LOADER = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
@@ -105,13 +105,14 @@ test.run('the reply is written out as JSON indented by two spaces', 0.2, async f
 test.run('this node has a verb with a JSON field', 0.2, function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
   // the attacker: JSON that does not parse is refused with the field's name
-  // A verb of this node whose request holds an object, an array or null: a JSON field.
+  // A verb of this node with a field of the JSON type: a request names each field by its spirit type (a type path), and the
+  // JSON one is spirit/type/string/json, optional or not.
   jsonCase = null;
   Object.keys(tree).some(function (f) {
       return Object.keys(tree[f] || {}).some(function (v) {
         const req = (tree[f][v] || {}).request;
         if (!req || typeof req !== 'object') return false;
-        const k = Object.keys(req).filter(function (x) { return req[x] !== null && typeof req[x] === 'object' || req[x] === null; })[0];
+        const k = Object.keys(req).filter(function (x) { return /^spirit\/type\/string\/json\/script\.js\??$/.test(String(req[x])); })[0];
         if (k) jsonCase = { branch: f, verb: v, key: k };
         return !!k;
       });
