@@ -29,7 +29,7 @@
 // for the agent's name and timed desk asks, so on Andy's own node, which runs no deskClient, it stopped at its first step;
 // testicle runs on every node, so its asks go there, and every report is named by the platform, as its folder is. The traffic log is read from a copy of
 // <clone>/spirit/run/spirit/state/node.db, read only: the node holds the file open, and no verb reads that log.
-// Exits: 0 done; 1 a step failed (the reason its job's, nothing printed); 2 usage, the one line it prints, to a hand that ran it with no port.
+// Exits: 0 done; 1 a step failed (the reason its job's, nothing printed); 2 usage, printed only in DEBUG mode.
 
 // The spirit object first, as the global spirit (goal/G40.1).
 require('../../../script.js');
@@ -52,7 +52,10 @@ const argv = process.argv.slice(2);
 const fromNode = (/:(\d+)\//.exec(String(process.env.SPIRIT_CALLBACK_URL || '')) || [])[1];
 const port = /^\d+$/.test(String(argv[0] || '')) ? Number(argv[0]) : Number(fromNode);
 function flag(name) { const i = argv.indexOf(name); return i === -1 ? '' : String(argv[i + 1] || ''); }
-if (!Number.isInteger(port) || port <= 0) { console.error(USAGE); process.exit(2); }
+// THE CONSOLE IN DEBUG MODE ONLY (Andy: "console in DEBUG mode is acceptable, nothing else. logs go through spirit.publish"): the usage
+// is said only with DEBUG on (spirit.debugLog, or --debug true handed), else the exit code 2 says it.
+const DEBUG_ON = (function () { const i = argv.indexOf('--debug'); return (i !== -1 && argv[i + 1] === 'true') || spirit.debugLog() === true; }());
+if (!Number.isInteger(port) || port <= 0) { if (DEBUG_ON) console.error(USAGE); process.exit(2); }
 const asks = Math.max(1, Number(flag('--asks')) || DEFAULT_ASKS);
 const packetsOnly = flag('--only') === 'packets';
 const outArg = flag('--out');
