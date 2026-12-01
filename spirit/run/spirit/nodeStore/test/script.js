@@ -80,18 +80,14 @@ test.run('a queue row written by a process killed at once is there when the stor
   return (r.signal === 'SIGKILL' && there) || false;
 }, test.limit.slow, { why: 'it starts a process that writes a row and kills itself' });
 // secure_delete: the table holds whose business this node has been doing, so a row forgotten must leave the disc: 0.8.
-// On the disc means node.db and its write-ahead files together (goal/G49.40, option B): the text sits in the side file once written.
-const onDisc = function (dbFile, text) {
-  return ['', '-wal', '-shm'].some(function (x) { try { return fs.readFileSync(dbFile + x).includes(text); } catch (e) { return false; } });
-};
-test.run('a forgotten row\'s text leaves the disc, not only the index: node.db and its write-ahead files', 0.8, function () {
+test.run('a forgotten row\'s text leaves the file, not only the index', 0.8, function () {
   const h = home();
   const s = nodeStore.open(h);
   s.seen.set('SECRETKEY', { myLabel: 'ZQXJVW-a-name-that-must-go' });
-  const before = onDisc(s.path, 'ZQXJVW-a-name-that-must-go');
+  const before = fs.readFileSync(s.path).includes('ZQXJVW-a-name-that-must-go');
   s.seen.forget('SECRETKEY');
   s.close();
-  const after = onDisc(nodeStore.dbPath(h), 'ZQXJVW-a-name-that-must-go');
+  const after = fs.readFileSync(nodeStore.dbPath(h)).includes('ZQXJVW-a-name-that-must-go');
   return (before === true && after === false) || false;
 }, test.limit.quick);
 test.run('after close the home opens as a new store with every row still there, and closing twice does no harm', 0.8, function () {

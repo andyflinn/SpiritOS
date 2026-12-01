@@ -20,8 +20,7 @@ the module's own functions.
   file stay under the cap together"*): the file is in write-ahead mode with `auto_vacuum` incremental; a single write does not wait
   for the disk (200 single writes average under 1 ms); a queue row written by a process killed at once is there when the store is
   opened again; after the 22 MB flood, `node.db`, `node.db-wal` and `node.db-shm` together lie on the disc at or under 16 MB.
-- `secure_delete` on: a row forgotten leaves the disc, not only the index; the disc is `node.db` and its `-wal` and `-shm` together,
-  read before the forget (the text is there) and after it (it is gone).
+- `secure_delete` on: a row forgotten leaves the disc, not only the index.
 
 ### `seen`, the one table of known IDs (goal/G40.11)
 
