@@ -908,12 +908,16 @@ test.run('the clone is still on its other branch when the run ends', 0.2, functi
 test.run('the whole run publishes its four steps as its job\'s progress, in order, each with words', 0.2, function () {
   if (!WR.ready || !w) return false;
   const pr = w.progress || [];
-  return (pr.length === 4 && pr.every(function (x, i) { return x.done === i + 1 && x.total === 4 && x.text.trim().length > 0; })) ? true : false;
+  // Updates within a step (the measuring's rounds, the wait for testicle; Andy: "put informative updates that tell me where publishData is
+  // at") are allowed: the steps themselves come 1 to 4, in order, never back, each with words.
+  const steps = pr.map(function (x) { return x.done; });
+  return (pr.length >= 4 && pr.every(function (x, i) { return x.total === 4 && x.text.trim().length > 0 && (i === 0 || x.done >= pr[i - 1].done); }) && [1, 2, 3, 4].every(function (n) { return steps.indexOf(n) !== -1; }) && steps[0] === 1) ? true : false;
 }, test.limit.quick);
 test.run('a look publishes the steps it takes, and not the commit', 0.2, function () {
   if (!WR.ready || !r) return false;
   const pr = r.progress || [];
-  return (pr.length === 3 && pr.every(function (x, i) { return x.done === i + 1 && x.total === 4; })) ? true : false;
+  const steps = pr.map(function (x) { return x.done; });
+  return (pr.length >= 3 && pr.every(function (x, i) { return x.total === 4 && (i === 0 || x.done >= pr[i - 1].done); }) && [1, 2, 3].every(function (n) { return steps.indexOf(n) !== -1; }) && steps.indexOf(4) === -1) ? true : false;
 }, test.limit.quick);
 test.run('no summary line is posted to Desk', 0.2, function () {
   if (!WR.ready) return false;
