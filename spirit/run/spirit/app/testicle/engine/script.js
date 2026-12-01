@@ -232,10 +232,11 @@ function fileOfOwnTest(suite) { return path.posix.join(path.posix.dirname(path.p
 // this checkout, so its reporter reports to this node: a general test given the script, an own test nothing, --test <title>
 // when a title was asked.
 const QUIET_MS = 1000;
-// THE ONE JOB LIMIT, 120 MINUTES FOR EVERY RUN (goal/G47.1, Andy: "the timelimit on long runs is stupid, testicle can already
-// stop long run... so make the mimit 120 minutes...."; it was 2 minutes a script): past it the job is killed and its tests
-// failed. A classifying run and a general test's run of many scripts have the same one limit.
-const JOB_LIMIT_MS = 120 * 60 * 1000;
+// THE ONE JOB LIMIT, 10 MINUTES FOR EVERY RUN (goal/G49.40, Andy: "i agree that 10 minutes for any one run is plenty. that needs
+// to change"; it was 120 minutes since goal/G47.1, and on his Windows node one hung suite held the queue 68 minutes while the
+// slowest suite that passed took 6 minutes 21 s): past it the job is killed and its tests failed. A classifying run and a
+// general test's run have the same one limit.
+const JOB_LIMIT_MS = 10 * 60 * 1000;
 const flaggedRows = db.prepare('SELECT script, suite, outcome, ms FROM suite WHERE test = 1 AND deleted = 0');
 let job = null;          // { script, suite, title, scriptHash, suiteHash, started, kid, timer, killed }
 const front = [];        // [{ script, suite, title }], pressed: run first, the newest press first

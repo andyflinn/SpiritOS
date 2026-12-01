@@ -22,7 +22,7 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const TEST_MODULE = 'spirit/testicle/testModule/script.js';
 const WORLD_TOOL = 'spirit/testicle/headLessChrome/script.js';
 // As testicle's own limits: a suite past its job limit is killed, and the world given up on past the time a scratch node takes.
-const SUITE_LIMIT_MS = 120 * 60 * 1000;
+const SUITE_LIMIT_MS = 10 * 60 * 1000;
 const WORLD_WAIT_MS = 120000;
 
 function posix(p) { return String(p).split(path.sep).join('/'); }
