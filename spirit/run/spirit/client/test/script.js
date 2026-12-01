@@ -513,10 +513,8 @@ test.run('the data set is spirit/client/script.js', 0.2, function () {
 }, test.limit.quick);
 // From the branch's own folder, its client/script.js (goal/G49.22; the old data.js is read no more, goal/G49.38), the folder named by
 // the branch's id (goal/G49.19, spirit.slashedPath).
-test.run("appServer takes a branch's cache from the branch's own client, client/script.js in the branch's folder", 0.2, function () {
-  cachesRead();
-  return /spirit\.slashedPath\(String\(\w+\)\)\s*\+\s*['"]\/client\/script\.js['"]/.test(C.appServer) && !/['"]\/data\.js['"]/.test(C.appServer) ? true : false;
-}, test.limit.quick);
+// Where the app server takes a branch's cache from (its client, client/script.js) is judged by behaviour in its own test,
+// spirit/server/app/test/script.js (a planted client holds the rows the server is sent); no check here reads its source.
 
 // ── 3. THE SAME ROWS, THE SAME CACHE: the same rows make the same store (spirit.client) in node and in a page ──
 const DATA = path.join(RUN, 'spirit', 'client', 'script.js');
