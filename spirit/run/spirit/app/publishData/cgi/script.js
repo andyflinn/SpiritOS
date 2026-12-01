@@ -212,8 +212,11 @@ function redCount(reds) { return Number(reds) > 0 ? '❌ ' + reds : String(reds)
 const GENERAL_NOTES = [
   'test: the general test; ✅ when none of its checks is red.',
   'reach: how many script files it tested.',
-  'slowest, fastest, average: its run time on one script file, in seconds.',
-  'green, red: its checks that passed and that failed, all files together.',
+  'slowest: its longest run on one script file, in seconds.',
+  'fastest: its shortest run on one script file, in seconds.',
+  'average: its mean run over the script files it tested, in seconds.',
+  'green: its checks that passed, all files together.',
+  'red: its checks that failed, all files together.',
   'probability of failure: red checks over all its checks, from 0 to 1.',
 ];
 function secondsOf(ms) { const n = Number(ms) || 0; return n >= 10000 ? Math.round(n / 1000) + ' s' : (Math.round(n / 100) / 10) + ' s'; }
