@@ -1,10 +1,10 @@
 # windows
 
-**Measured 2026-11-21, against `90a7785c1`.**
+**Measured 2026-12-01, against `b53fa0aa7`.**
 
 | | |
 |---|---|
 | platform | win32 10.0.26200 |
 | node | v24.20.0 |
 | cpus | 32 |
-| ram | 130767 MB |
+| ram | 114383 MB |
