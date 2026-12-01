@@ -56,9 +56,9 @@ const lastIcon = function () { return ev('window.zz.icons[window.zz.icons.length
 // "<n>: <file>"; a zero may be drawn as no digits at all (goal/G47.4, Andy: "invisible when zero").
 const NUM_NAME = /^(\d*):? ?(\S+)$/;
 // THE STATUS BOX SHOWS FULL NAMES (goal/G49.41; Andy: "the status box show the fucking full names, the columns have limited horizontal
-// space, THAT was decided a LONG time ago."): a file's whole path, a script.js by its folder's whole path; only testicle's columns
+// space, THAT was decided a LONG time ago."): a file's whole path, as given (cw's a23ac7a25); only testicle's columns
 // shorten to the last name. Judged against the path itself, never against the shortening function, so a change to that function shows.
-const fullName = function (file) { const s = String(file || ''); return /(^|\/)script\.js$/.test(s) ? s.slice(0, Math.max(0, s.length - '/script.js'.length)) : s; };
+const fullName = function (file) { return String(file || ''); };
 const names = function (row, file) { const m = NUM_NAME.exec(row); return !!m && m[2] === fullName(file); };
 const running = function (o) { return JSON.stringify(o); };
 const NO_LEADERS = { test: null, script: null };

@@ -24,8 +24,7 @@ testicle's face is an element of its own"*, *"element/statusBox.js (the monitor 
   counting up as the running suite reports. During classification row 1 names the classifier's file and row 2 reads
   *"<n> of <total>"* and the script, n counting up. The numbers are related info, *"watching water boil"*.
 - **Full names** (goal/G49.41; Andy: *"the status box show the fucking full names, the columns have limited horizontal space, THAT
-  was decided a LONG time ago."*): every file the rows name is its whole path, a script.js by its folder's whole path (a suite at
-  `<folder>/test/script.js` reads `<folder>/test`); only testicle's columns shorten to the last name. Judged against the path itself,
+  was decided a LONG time ago."*): every file the rows name is its whole path, as given; only testicle's columns shorten to the last name. Judged against the path itself,
   never against testicleWords' shortening, so a change to that shows.
 - **In a bubble** (Andy: *"the whole status block in a bubble, the icons vertically centered in that bubble."*): the box is
   the shared `.shell-bubble`, the icons centred in its height.
