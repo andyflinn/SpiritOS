@@ -492,7 +492,8 @@ test.run('a suite written for the file shows in its open detail, with no click: 
   if (!face()) return false;
   fs.mkdirSync(path.join(s.run, Z, 'test'), { recursive: true });
   fs.writeFileSync(path.join(s.run, etaOwn), '\'use strict\';\n// the new test of eta\n');
-  return !!(await until(function () { return T('shown()').then(function (d) { return !!d && d.rows.some(function (r) { return r.key === etaOwn || String(r.text).indexOf(etaOwn) !== -1; }); }); }, 10000)) || false;
+  // The list's row keys are the client's, script|suite (cw's find, goal/G49.41): the row is found by that key, as below.
+  return !!(await until(function () { return T('shown()').then(function (d) { return !!d && d.rows.some(liveEta); }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it writes a suite and waits for the detail' });
 test.run('once its own test is written, the red name goes by itself', 0.2, async function () {
   if (!face()) return false;
