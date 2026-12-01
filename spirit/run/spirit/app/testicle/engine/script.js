@@ -284,12 +284,12 @@ function inScope(rel) { return !DEBUG || rel === CLASSIFY || String(rel).indexOf
 // A folder on the way to the scope, or in it, is walked and watched; in debug mode nothing else.
 // IN DEBUG MODE IT NEVER RECURSES (goal/G47.1, Q8, Andy: "testicle MUST not recurse... and not run it's own tests just the
 // dummies..."): a suite of testicle's own, a test under its folder but not temp/, never runs; the three dumb general tests
-// (test/testicle-sibling-*.js) and the planted temp/ worlds do. Its own test of testicle would otherwise run testicle's whole
+// (test/script-sibling-*.js, so named since testicle.js became script.js, goal/G49.36; the old name left here made testicle take them for its own tests and never run them, goal/G49.41) and the planted temp/ worlds do. Its own test of testicle would otherwise run testicle's whole
 // suite again, and hold the node and a lab node busy for an hour.
 function ownSuite(suite) {
   const s = String(suite || '');
   return DEBUG && s.indexOf(DEBUG_SCOPE) === 0 && s.indexOf(DEBUG_SCOPE + 'temp/') !== 0 && /(^|\/)test\//.test(s) &&
-    !/^spirit\/app\/testicle\/test\/testicle-sibling-(general|node|browser)\.js$/.test(s);
+    !/^spirit\/app\/testicle\/test\/script-sibling-(general|node|browser)\.js$/.test(s);
 }
 // The classifier too, and the folders on the way to it (goal/G47.1, found by testicle.js's "when the classifier changes, a
 // script classified before reads reClassify true again"): inScope counts it in, but in debug mode its change was never heard,
