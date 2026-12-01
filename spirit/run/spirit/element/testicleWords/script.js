@@ -19,8 +19,9 @@
 //   leadScript(n, script)                   ["<n>:", " <script>"], row 2 when idle: the script with the most reds
 //   name(path)                              the last name (goal/G49.41, Andy: "the final ..../*.js name, and if that is script.js, display the
 //                                           fucking folder name that comes before it"): a <folder>/script.js its folder's name, a
-//                                           <folder>/test/script.js the name of the folder it tests; any other file its own name. Every
-//                                           script and suite these words show is named by it.
+//                                           <folder>/test/script.js the name of the folder it tests; any other file its own name. The
+//                                           columns name by it; the status lines above carry the full path (Andy: "the status box show
+//                                           the fucking full names, the columns have limited horizontal space").
 //
 // On a page it stands at spirit.required.spirit.element.testicleWords; on the node it is this module.
 (function (root) {
@@ -34,13 +35,16 @@
     if (parts[parts.length - 1] === 'test') parts.pop();
     return parts[parts.length - 1] || '';
   }
+  // THE STATUS BOX SHOWS THE FULL NAME (goal/G49.41; Andy: "the status box show the fucking full names, the columns have limited
+  // horizontal space, THAT was decided a LONG time ago"): its lines carry a file's whole path; name() is the columns' alone.
+  function full(p) { return String(p == null ? '' : p).split('\\').join('/'); }
   const W = {
     name: name,
     result: function (ok) { return ok ? '✅' : '❌'; },
-    counted: function (n, file) { return [n + ':', ' ' + (file ? name(file) : '')]; },
-    classified: function (n, total, script) { return [String(n), ' of ' + total + ': ' + (script ? name(script) : '')]; },
-    leadTest: function (n, test, suite) { return [n + ':', ' ' + String(test || '') + ' (' + (suite ? name(suite) : '') + ')']; },
-    leadScript: function (n, script) { return [n + ':', ' ' + (script ? name(script) : '')]; },
+    counted: function (n, file) { return [n + ':', ' ' + full(file)]; },
+    classified: function (n, total, script) { return [String(n), ' of ' + total + ': ' + full(script)]; },
+    leadTest: function (n, test, suite) { return [n + ':', ' ' + String(test || '') + ' (' + full(suite) + ')']; },
+    leadScript: function (n, script) { return [n + ':', ' ' + full(script)]; },
   };
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = W;
