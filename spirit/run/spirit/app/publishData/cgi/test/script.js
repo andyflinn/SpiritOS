@@ -128,9 +128,18 @@ const STUB = [
   "const path = require('path');",
   "const Module = require('module');",
   "const log = function (x) { fs.appendFileSync(process.env.PD_LOG, JSON.stringify(x) + '\\n'); };",
+  // TESTICLE AS THE TEST PLANTS IT (goal/G49.40, publishData pauses testicle while it measures): PD_INTERACTIVE, the mode it is
+  // found in ('true' interactive, else auto); PD_BUSY_N, how many busy asks answer true before it answers false, a run in progress.
+  "let interactive = process.env.PD_INTERACTIVE === 'true';",
+  "let busyLeft = Number(process.env.PD_BUSY_N) || 0;",
   "const branch = { busy: function (a) {",
-  "  log({ verb: 'busy', args: a });",
-  "  return Promise.resolve({ busy: false });",
+  "  const b = busyLeft > 0; if (b) busyLeft -= 1;",
+  "  log({ verb: 'busy', args: a, answer: b });",
+  "  return Promise.resolve(b);",
+  "}, preferences: function (a) {",
+  "  if (a && typeof a.interactive === 'boolean') interactive = a.interactive;",
+  "  log({ verb: 'preferences', args: a, answer: { interactive: interactive } });",
+  "  return Promise.resolve({ interactive: interactive });",
   "} };",
   "const SPIRIT_JS = path.join(" + JSON.stringify(RUN) + ", 'spirit', 'script.js');",
   "const realLoad = Module._load;",
@@ -146,7 +155,8 @@ const STUB = [
   // The testicle branch, by its path as publishData asks it (goal/G41.12); once matched as an api.js that no longer exists.
   "      if (p === 'spirit/app/testicle/script.js') { log({ require: p }); return Promise.resolve(branch); }",
   // THE MEASUREMENT, STOOD IN (goal/G49.40): with PD_MEASURED set, measure.js answers that figure (its own suite measures on the lab).
-  "      if (p === 'spirit/app/publishData/measure/script.js' && process.env.PD_MEASURED) { const m = JSON.parse(process.env.PD_MEASURED); return { measure: function () { return Promise.resolve(m); } }; }",
+  // Its measuring logged in order with testicle's asks; PD_MEASURE_FAIL makes it fail, as a lab that breaks.
+  "      if (p === 'spirit/app/publishData/measure/script.js' && process.env.PD_MEASURED) { const m = JSON.parse(process.env.PD_MEASURED); return { measure: function () { log({ measure: true }); return process.env.PD_MEASURE_FAIL ? Promise.reject(new Error('the lab broke')) : Promise.resolve(m); } }; }",
   // Its job, as spirit/job/processJob/script.js: each progress it publishes is logged, in order.
   "      if (p === 'spirit/job/processJob/script.js') return { progress: function (done, total, text) { log({ progress: { done: done, total: total, text: String(text) } }); return Promise.resolve(true); },",
   // How its job ends, as processJob's own: fail(e) reports status failed with data.error, report(patch) any status.
@@ -169,7 +179,7 @@ function publish(cwd, args, extraEnv) {
     env: ownWorld() });
   let asks = [];
   try { asks = fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map(function (l) { return JSON.parse(l); }); } catch (e) { asks = []; }
-  return { status: r.status, out: String(r.stdout || '').trim(), err: String(r.stderr || '').trim(), asks: asks.filter(function (a) { return a.verb; }), required: asks.filter(function (a) { return a.require; }), progress: asks.filter(function (a) { return a.progress; }).map(function (a) { return a.progress; }), jobs: asks.filter(function (a) { return a.job; }).map(function (a) { return a.job; }) };
+  return { status: r.status, out: String(r.stdout || '').trim(), err: String(r.stderr || '').trim(), all: asks, asks: asks.filter(function (a) { return a.verb; }), required: asks.filter(function (a) { return a.require; }), progress: asks.filter(function (a) { return a.progress; }).map(function (a) { return a.progress; }), jobs: asks.filter(function (a) { return a.job; }).map(function (a) { return a.job; }) };
 }
 
 // The node's traffic log, as the node writes it: the rows publishData counts, and the rows it must not.
@@ -288,10 +298,12 @@ test.run('publishData names its platform, and its commit by the tree it runs fro
   return (r.out.indexOf('publishData: platform ' + PLATFORM + ', commit ' + WR.COMMIT + ', into ' + OUT) !== -1) ? true : false;
 }, test.limit.quick);
 // Andy: "with testicle instead of deskVerify": its read-only asks are testicle's busy, which every node's testicle answers.
-test.run('publishData asks testicle busy 3 times, read-only, and asks nothing else', 0.2, function () {
+// Its timed asks are 3 busy asks; pausing testicle while it measures (goal/G49.40) adds testicle's preferences, and busy asks
+// while a run goes, nothing else.
+test.run('publishData asks testicle busy at least 3 times, read-only, and nothing but busy and preferences', 0.2, function () {
   if (!WR.ready) return false;
   pg = r.asks.filter(function (a) { return a.verb === 'busy'; });
-  return (pg.length === 3 && pg.every(function (a) { return JSON.stringify(a.args) === '{}'; }) && r.asks.length === 3) ? true : false;
+  return (pg.length >= 3 && pg.every(function (a) { return JSON.stringify(a.args) === '{}'; }) && r.asks.every(function (a) { return a.verb === 'busy' || a.verb === 'preferences'; })) ? true : false;
 }, test.limit.quick);
 test.run('every ask goes through the testicle branch, on the spirit object', 0.2, function () {
   if (!WR.ready) return false;
@@ -873,6 +885,59 @@ test.run('a look publishes the steps it takes, and not the commit', 0.2, functio
 }, test.limit.quick);
 test.run('no summary line is posted to Desk', 0.2, function () {
   if (!WR.ready) return false;
-  post = w.asks.filter(function (a) { return a.verb !== 'busy'; });
+  post = w.asks.filter(function (a) { return a.verb !== 'busy' && a.verb !== 'preferences'; });
   return (w.asks.length > 0 && post.length === 0) ? true : false;
 }, test.limit.quick);
+
+// ── IT PAUSES TESTICLE WHILE IT MEASURES (goal/G49.40) ──
+// Andy: "is it possible that publishData can check if testicle is running, and if testicle is running, shut it down for the
+// duration??? (free all lab nodes?)", and "go" to cw's way: "publishData sets testicle to interactive, remembering how it was;
+// waits for the run in progress to end (at most its 10 minutes) and for testicle to let its lab node go, which it does once
+// nothing is left to run; measures on the free lab; sets testicle back as it was, also when the run fails." Judged on looks
+// (--only packets --out), which measure as a whole run does, testicle stood in as each case plants it; the order is the log's.
+const PAUSE = {};
+const look = function (name, env) {
+  return publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-' + name), '--asks', '1'], Object.assign({}, STOOD_IN, env));
+};
+const firstAt = function (all, pick) { for (let i = 0; i < all.length; i++) if (pick(all[i])) return i; return -1; };
+const lastAt = function (all, pick) { for (let i = all.length - 1; i >= 0; i--) if (pick(all[i])) return i; return -1; };
+const setsInteractive = function (v) { return function (x) { return x.verb === 'preferences' && !!x.args && x.args.interactive === v; }; };
+const isMeasure = function (x) { return !!x.measure; };
+test.run('found in auto with nothing running, a look asks testicle to go interactive before it measures', 0.4, function () {
+  if (!WR.ready) return false;
+  PAUSE.auto = look('auto', {});
+  const all = PAUSE.auto.all || [];
+  const set = firstAt(all, setsInteractive(true)), m = firstAt(all, isMeasure);
+  return (set !== -1 && m !== -1 && set < m) || false;
+}, test.limit.slow, { why: 'it runs publishData as a process, its measurement stood in' });
+test.run('found in auto, it sets testicle back to auto after it has measured', 0.4, function () {
+  if (!PAUSE.auto) return false;
+  const all = PAUSE.auto.all || [];
+  const back = lastAt(all, setsInteractive(false)), m = firstAt(all, isMeasure);
+  return (m !== -1 && back > m && lastAt(all, function (x) { return x.verb === 'preferences' && !!x.args && typeof x.args.interactive === 'boolean'; }) === back) || false;
+}, test.limit.quick);
+test.run('with a run in progress, it measures only once testicle has stopped being busy', 0.4, function () {
+  if (!WR.ready) return false;
+  // Busy for its one timed ask and two more: the run in progress outlasts the pause being set.
+  PAUSE.busy = look('busy', { PD_BUSY_N: '3' });
+  const all = PAUSE.busy.all || [];
+  const set = firstAt(all, setsInteractive(true)), m = firstAt(all, isMeasure);
+  const between = all.slice(set + 1, m).filter(function (x) { return x.verb === 'busy'; });
+  return (set !== -1 && m > set && between.some(function (x) { return x.answer === true; }) && between.length > 0 && between[between.length - 1].answer === false) || false;
+}, test.limit.slow, { why: 'it runs publishData as a process, its measurement stood in' });
+test.run('a run whose measuring fails still sets testicle back to auto, as it found it', 0.4, function () {
+  if (!WR.ready) return false;
+  PAUSE.fail = look('fail', { PD_MEASURE_FAIL: '1' });
+  const all = PAUSE.fail.all || [];
+  const m = firstAt(all, isMeasure), back = lastAt(all, setsInteractive(false));
+  return (PAUSE.fail.status !== 0 && firstAt(all, setsInteractive(true)) !== -1 && m !== -1 && back > m) || false;
+}, test.limit.slow, { why: 'it runs publishData as a process, its measurement stood in' });
+// "Remembering how it was": the mode is read before it measures, so a testicle found interactive is known so, and never set to auto.
+test.run("found interactive, it reads testicle's mode before measuring and leaves it interactive, never set to auto", 0.4, function () {
+  if (!WR.ready) return false;
+  PAUSE.kept = look('kept', { PD_INTERACTIVE: 'true' });
+  const all = PAUSE.kept.all || [];
+  const m = firstAt(all, isMeasure);
+  const read = firstAt(all, function (x) { return x.verb === 'preferences'; });
+  return (PAUSE.kept.status === 0 && m !== -1 && read !== -1 && read < m && firstAt(all, setsInteractive(false)) === -1) || false;
+}, test.limit.slow, { why: 'it runs publishData as a process, its measurement stood in' });

@@ -151,3 +151,23 @@ with every `GIT_*` variable removed, and sets its user only on a clone whose own
 variables set it on Andy's real clone). The test state is judged against testicle's figures as they stood just
 before the publish or as they stand now, since the node's testicle may write between the two; a testState.md line's script is the
 one it names first, in backticks.
+
+## It pauses testicle while it measures (goal/G49.40)
+
+Andy: *"is it possible that publishData can check if testicle is running, and if testicle is running, shut it down for the
+duration??? (free all lab nodes?)"*, and *"go"* to cw's way: publishData sets testicle to interactive, remembering how it was,
+waits for the run in progress to end, measures on the free lab, and sets testicle back as it was, also when the run fails.
+Judged on looks (`--only packets --out`), which measure as a whole run does. The stub's testicle answers as each case plants it:
+`PD_INTERACTIVE=true` found interactive, else auto; `PD_BUSY_N` the number of busy asks that answer true first, a run in progress;
+`PD_MEASURE_FAIL` makes the measuring fail. Its `preferences` sets the mode and answers it; every ask and the measuring are logged
+in one order.
+
+- Found in auto with nothing running, it asks testicle to go interactive before it measures.
+- Found in auto, it sets testicle back to auto after it has measured, its last mode set.
+- With a run in progress, between the pause and the measuring testicle answered busy, then not busy last: it waited.
+- A run whose measuring fails still sets testicle back to auto after the measuring.
+- Found interactive, it reads the mode before measuring and never sets auto.
+
+Not asserted: that testicle has let its lab node go before the measuring. The stub has no lab, and the lab's locks are no cheap thing
+to watch from here; testicle lets its node go once nothing is left to run, which the busy check stands for. The timed asks are now
+at least 3 busy asks, and its asks are busy and preferences only.
