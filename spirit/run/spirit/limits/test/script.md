@@ -25,7 +25,8 @@ too generous); a byte cap measured in characters; an answer cut instead of refus
 - One of its numbers is the client cache cap, 1 MB, 1024 x 1024 bytes, named here once (goal/G49.39, box v12: *"the 1 MB is named once,
   in the limits module; both 4 MB caps go"*).
 - How many members a relay admits (goal/G49.40, box v6): `MEMBER_IDLE_BYTES`, the measured idle cost of a member that
-  publishData writes, an integer above zero; `STREAMS_PER_MB` and `allowanceFor` gone; `membersFor(ramMB, atRestMB)` counts
+  publishData writes, one for each platform (windows, wsl, ubuntu; Andy: *"of course these measurements must be by platform"*),
+  each an integer above zero, the rule counting with this machine's own (publishData's platformName rule); `STREAMS_PER_MB` and `allowanceFor` gone; `membersFor(ramMB, atRestMB)` counts
   every member at full blast, its idle cost plus `3 x STREAM_BACKLOG_MAX` (Andy: *"the relay must assume all members running
   full blast to compute how many members it allows"*); `idleMembersFor` at its idle cost alone; null with no RAM figure, never
   negative.

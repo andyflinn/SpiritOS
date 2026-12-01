@@ -431,12 +431,25 @@ test.after(function () {
 // full blast to compute how many members it allows, otherwise there can't be a guarantee"). A relay given a small RAM figure and a
 // known memory at rest seats floor((RAM - at rest) / (idle cost + 3 x STREAM_BACKLOG_MAX)) members, the roll counted with its owner, and
 // refuses the next. The RAM figure is chosen from the limits' own numbers, so it judges the rule whatever idle cost is measured.
+// THIS MACHINE'S PLATFORM, BY THE RULE publishData names its platform folder with (spirit/app/publishData/cgi/script.js,
+// platformName): windows on Windows; wsl on a Linux whose kernel says Microsoft; ubuntu on any other Linux.
+function ownPlatform() {
+  if (process.platform === 'win32') return 'windows';
+  if (process.platform === 'linux') {
+    let v = '';
+    try { v = require('fs').readFileSync('/proc/version', 'utf8'); } catch (e) { v = ''; }
+    return /microsoft/i.test(v + ' ' + require('os').release()) ? 'wsl' : 'ubuntu';
+  }
+  return process.platform;
+}
 const AD = { R: null, want: null, seated: 0, refused: false };
-test.run('a relay with a small RAM figure admits as many members as it serves with every stream full, and refuses the next', 0.2, function () {
+// By its own platform's figure (Andy, goal/G49.40: "of course these measurements must be by platform").
+test.run('a relay with a small RAM figure admits as many members as it serves with every stream full, by its own platform\'s idle cost, and refuses the next', 0.2, function () {
   const L = S.requireScript('spirit/limits/script.js');
-  if (!(L.MEMBER_IDLE_BYTES > 0) || !(L.STREAM_BACKLOG_MAX > 0)) return false;
+  const idle = (L.MEMBER_IDLE_BYTES || {})[ownPlatform()];
+  if (!(idle > 0) || !(L.STREAM_BACKLOG_MAX > 0)) return false;
   const MB = 1024 * 1024;
-  const busy = L.MEMBER_IDLE_BYTES + 3 * L.STREAM_BACKLOG_MAX;
+  const busy = idle + 3 * L.STREAM_BACKLOG_MAX;
   const rest = 1;
   const ram = rest + Math.ceil(3.5 * busy / MB);
   AD.want = Math.floor((ram - rest) * MB / busy);

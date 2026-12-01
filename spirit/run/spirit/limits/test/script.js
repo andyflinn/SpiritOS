@@ -98,26 +98,41 @@ test.run('the limits name a cache cap of 1 MB, 1024 x 1024 bytes', 0.2, function
 // ── how many members a relay admits (goal/G49.40, box v6) ──
 // THE MEASURED IDLE COST OF A MEMBER, A FIGURE PUBLISHDATA WRITES (box v6: "STREAMS_PER_MB goes: no guessed constant;
 // publishData writes the measured idle cost of a member into spirit/limits as a figure"): MEMBER_IDLE_BYTES, bytes, above zero.
-test.run('the limits hold the measured idle cost of a member in bytes, MEMBER_IDLE_BYTES, above zero', 0.2, function () {
-  return (typeof L.MEMBER_IDLE_BYTES === 'number' && L.MEMBER_IDLE_BYTES > 0 && Number.isInteger(L.MEMBER_IDLE_BYTES)) || false;
+// ONE FIGURE A PLATFORM (Andy, goal/G49.40: "of course these measurements must be by platform"): MEMBER_IDLE_BYTES holds one for each
+// platform publishData measures on, windows, wsl and ubuntu, and the rule below counts with this machine's own.
+// THIS MACHINE'S PLATFORM, BY THE RULE publishData names its platform folder with (spirit/app/publishData/cgi/script.js,
+// platformName): windows on Windows; wsl on a Linux whose kernel says Microsoft; ubuntu on any other Linux.
+function ownPlatform() {
+  if (process.platform === 'win32') return 'windows';
+  if (process.platform === 'linux') {
+    let v = '';
+    try { v = require('fs').readFileSync('/proc/version', 'utf8'); } catch (e) { v = ''; }
+    return /microsoft/i.test(v + ' ' + require('os').release()) ? 'wsl' : 'ubuntu';
+  }
+  return process.platform;
+}
+const IDLE = function () { return (L.MEMBER_IDLE_BYTES || {})[ownPlatform()]; };
+test.run('the limits hold the measured idle cost of a member in bytes for each platform, MEMBER_IDLE_BYTES windows, wsl and ubuntu, each above zero', 0.2, function () {
+  const m = L.MEMBER_IDLE_BYTES;
+  return (!!m && typeof m === 'object' && ['windows', 'wsl', 'ubuntu'].every(function (p) { return Number.isInteger(m[p]) && m[p] > 0; })) || false;
 }, test.limit.quick);
 test.run('no guessed streams per megabyte is left: STREAMS_PER_MB and allowanceFor are gone', 0.2, function () {
   return (!('STREAMS_PER_MB' in L) && !('allowanceFor' in L)) || false;
 }, test.limit.quick);
 // EVERY MEMBER AT FULL BLAST (Andy: "the relay must assume all members running full blast to compute how many members it allows,
 // otherwise there can't be a guarantee"): a member costs its idle cost and its three streams' buffers full.
-const BUSY = function () { return L.MEMBER_IDLE_BYTES + 3 * L.STREAM_BACKLOG_MAX; };
-test.run('membersFor(ram MB, at rest MB) counts every member at its idle cost plus three full stream backlogs', 0.2, function () {
-  if (typeof L.membersFor !== 'function' || !(L.MEMBER_IDLE_BYTES > 0)) return false;
+const BUSY = function () { return IDLE() + 3 * L.STREAM_BACKLOG_MAX; };
+test.run('membersFor(ram MB, at rest MB) counts every member at its own platform\'s idle cost plus three full stream backlogs', 0.2, function () {
+  if (typeof L.membersFor !== 'function' || !(IDLE() > 0)) return false;
   const MB = 1024 * 1024;
   return [[512, 100], [64, 30], [1024, 0]].every(function (c) {
     return L.membersFor(c[0], c[1]) === Math.floor((c[0] - c[1]) * MB / BUSY());
   }) || false;
 }, test.limit.quick);
-test.run('idleMembersFor(ram MB, at rest MB) counts every member at its idle cost alone, more than membersFor', 0.2, function () {
-  if (typeof L.idleMembersFor !== 'function' || typeof L.membersFor !== 'function' || !(L.MEMBER_IDLE_BYTES > 0)) return false;
+test.run('idleMembersFor(ram MB, at rest MB) counts every member at its own platform\'s idle cost alone, more than membersFor', 0.2, function () {
+  if (typeof L.idleMembersFor !== 'function' || typeof L.membersFor !== 'function' || !(IDLE() > 0)) return false;
   const MB = 1024 * 1024;
-  return (L.idleMembersFor(512, 100) === Math.floor(412 * MB / L.MEMBER_IDLE_BYTES) && L.idleMembersFor(512, 100) > L.membersFor(512, 100)) || false;
+  return (L.idleMembersFor(512, 100) === Math.floor(412 * MB / IDLE()) && L.idleMembersFor(512, 100) > L.membersFor(512, 100)) || false;
 }, test.limit.quick);
 test.run('membersFor answers null with no RAM figure, and never a negative count when the relay at rest takes it all', 0.2, function () {
   if (typeof L.membersFor !== 'function') return false;
