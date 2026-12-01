@@ -237,6 +237,16 @@ const QUIET_MS = 1000;
 // slowest suite that passed took 6 minutes 21 s): past it the job is killed and its tests failed. A classifying run and a
 // general test's run have the same one limit.
 const JOB_LIMIT_MS = 10 * 60 * 1000;
+// A GENERAL TEST, ONE MINUTE A SCRIPT (goal/G49.40, Andy: "the limit for any general test on any script should be 1 minute"; on
+// his Windows node the longest took 32 s): its run of many scripts is given a minute, and a minute again each time a script
+// gets its verdict, so one script that hangs is killed a minute after the last verdict, called hung, and the rest run on.
+const GENERAL_SCRIPT_LIMIT_MS = 60 * 1000;
+// (Re)starts a job's clock: a general test's for its next script, any other run's for the whole run.
+function armLimit(j, ms) {
+  if (j.timer) clearTimeout(j.timer);
+  j.limitMs = ms || (j.batch ? GENERAL_SCRIPT_LIMIT_MS : JOB_LIMIT_MS);
+  j.timer = setTimeout(function () { j.timedOut = true; killJob(j); }, j.limitMs);
+}
 const flaggedRows = db.prepare('SELECT script, suite, outcome, ms FROM suite WHERE test = 1 AND deleted = 0');
 let job = null;          // { script, suite, title, scriptHash, suiteHash, started, kid, timer, killed }
 const front = [];        // [{ script, suite, title }], pressed: run first, the newest press first
@@ -563,9 +573,12 @@ function nextJob() {
     j.kid = spawn(process.execPath, args, { cwd: RUN, env: Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }), stdio: ['ignore', 'ignore', 'ignore', 'ipc'], windowsHide: true });
     j.kid.on('error', end);
     j.kid.on('exit', function (code) { j.exitCode = code; end(); });
+    // A general test's minute starts when its run does, not while the world boots (armLimit).
+    if (j.batch) armLimit(j);
   };
   handWorld().then(function (w) { launch(w.env); }, function () { launch(null); });
-  j.timer = setTimeout(function () { j.timedOut = true; killJob(j); }, JOB_LIMIT_MS);
+  // The whole run's ten minutes from now, the world's boot inside them; a general test's clock is set again at its launch.
+  armLimit(j, JOB_LIMIT_MS);
 }
 // THE NODE AND THE CHROME TESTICLE HANDS ITS RUNS: booted at the first suite run, the two side by side, and let go when the
 // runner has nothing left to choose, so a lab node is held only while testicle works.
@@ -652,7 +665,7 @@ function killJob(j) {
         .forEach(function (r) { setResult(at, j.suite, r.test, false, Number(r.severity) || 0, scriptHash, j.suiteHash); });
     } catch (e) { logError('killJob: failing ' + at + ' ' + j.suite, e); }
   }
-  logError('runner: killed ' + j.suite + (j.batch ? ' (' + j.scripts.length + ' scripts) at ' + (at || 'no script') : ' for ' + j.script) + ' past ' + JOB_LIMIT_MS + ' ms', null);
+  logError('runner: killed ' + j.suite + (j.batch ? ' (' + j.scripts.length + ' scripts) at ' + (at || 'no script') : ' for ' + j.script) + ' past ' + (j.limitMs || JOB_LIMIT_MS) + ' ms', null);
   // The scripts not yet through, built into a new run from the flags (batchOf), behind what is queued.
   if (j.batch) front.push({ resume: true, script: '', suite: j.suite, title: '' });
   if (j.kid) killTree(j, 'killJob');
@@ -1474,7 +1487,8 @@ function suiteSuccess(a) {
   else if (there(suite) && !Q.suiteRow.get(script, suite)) Q.putSuite.run(script, suite, hashOf(suite), Date.now());
   if (!Q.suiteRow.get(script, suite)) throw refused('no-such-file');
   // Said by the run going: a kill of it leaves this script as it reported (killJob).
-  if (ran && job && job.suite === suite && job.reported) job.reported[script] = true;
+  // A general test's verdict on one script starts its next script's minute (armLimit).
+  if (ran && job && job.suite === suite && job.reported) { job.reported[script] = true; if (job.batch && job.timer) armLimit(job); }
   // What the run left in the run folder, judged for this script (judgeLitter).
   if (ran && job && job.suite === suite) judgeLitter(job, script, ran);
   judgeSuite.run(a.success ? 'green' : 'red', Date.now(), script, suite);
