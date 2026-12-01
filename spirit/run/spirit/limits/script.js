@@ -352,7 +352,7 @@ function platformName() {
 // by platform"): publishData's lab relay, a garbage collection forced before each read, the slope of one node stream fitted
 // through 100 to 400 members, times SEAT_STREAMS (Andy chose B: "the measured cost of one stream counts for all three"). Bytes.
 // publishData writes its own platform's figure on this line with its run. The guessed 16 streams a megabyte went with it.
-var MEMBER_IDLE_BYTES = { windows: 69318, wsl: 61710 };
+var MEMBER_IDLE_BYTES = { windows: 69318, wsl: 73149 };
 // This machine's own platform's figure; a platform not yet measured is counted at the dearest one measured.
 function ownIdleBytes() {
   return MEMBER_IDLE_BYTES[platformName()] ||
