@@ -121,7 +121,7 @@ PARTS.forEach(function (p, i) { ROUNDS[p[0]][p[1]].wait = 71 + i; ROUNDS[p[0]][p
 // The relay's processor time per request (Andy: "do it. i wonder."): 1.1 to 1.6 ms, the 6-node round 2.5 ms, so one full core carries
 // 1000 / 2.5 = 400 requests a second; figures no other cell holds.
 const RELAY_CPU = [1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 2.5];
-PARTS.forEach(function (p, i) { ROUNDS[p[0]][p[1]].relayCpu = RELAY_CPU[i]; });
+PARTS.forEach(function (p, i) { ROUNDS[p[0]][p[1]].relay = RELAY_CPU[i]; });
 const ORDER = [['pairs', '1', /\b1 pair\b/], ['pairs', '2', /\b2 pairs\b/], ['pairs', '3', /\b3 pairs\b/], ['mesh', '3', /\b3 nodes\b/], ['mesh', '4', /\b4 nodes\b/], ['mesh', '5', /\b5 nodes\b/], ['mesh', '6', /\b6 nodes\b/]];
 const RD = { lines: null };
 const hasFig = function (line, n) { return new RegExp('(^|[^0-9.,])' + n + '([^0-9.,]|$)').test(line); };
@@ -222,11 +222,11 @@ test.run("each round's row shows its average flight", 0.2, function () {
 }, test.limit.quick);
 // THE RELAY'S PROCESSOR TIME, AND WHAT A CORE CARRIES (goal/G49.40; Andy: "do it. i wonder.", on cw's proposal: "The table gets one
 // column, the relay's processor time per request in milliseconds, and the Summary one line, the requests a second one relay could
-// carry with a full core on that machine."): each row shows its relayCpu; the column's heading is one word and has its fine print (the
-// two checks above judge every heading); the Summary names 1000 / relayCpu of the round with the most senders, the 6-node one.
+// carry with a full core on that machine."): each row shows its relay (600e0b310); the column's heading is one word and has its fine print (the
+// two checks above judge every heading); the Summary names 1000 / relay of the round with the most senders, the 6-node one.
 test.run("each round's row shows the relay's processor time per request", 0.2, function () {
   if (!RD.lines) return false;
-  return ORDER.every(function (o) { const c = roundRow(o[0], o[1]); return !!c && cellHas(c, ROUNDS[o[0]][o[1]].relayCpu); }) || false;
+  return ORDER.every(function (o) { const c = roundRow(o[0], o[1]); return !!c && cellHas(c, ROUNDS[o[0]][o[1]].relay); }) || false;
 }, test.limit.quick);
 test.run('the rounds table has one column more than the ten before, for the relay processor time', 0.2, function () {
   if (!RD.lines) return false;
@@ -239,7 +239,7 @@ test.run('the Summary names the requests a second one relay carries on a full co
   if (at < 0) return false;
   let end = at + 1;
   while (end < RD.lines.length && !/^## /.test(RD.lines[end])) end += 1;
-  const want = Math.round(1000 / ROUNDS.mesh['6'].relayCpu);
+  const want = Math.round(1000 / ROUNDS.mesh['6'].relay);
   return RD.lines.slice(at + 1, end).some(function (l) { return /^\s*-\s/.test(l) && hasFig(l.replace(/,/g, ''), want); }) || false;
 }, test.limit.quick);
 

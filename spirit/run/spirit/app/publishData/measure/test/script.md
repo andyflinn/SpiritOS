@@ -52,5 +52,5 @@ its test is `./measure.js`.
 ## The relay's processor time (goal/G49.40)
 
 Andy: *"do it. i wonder."*, on cw's proposal to read the relay process's processor time before and after each round. Every round
-carries `relayCpu`, the relay's processor time over the round divided by its posts, in ms, above 0 (the name is a suggestion; cw may
-rename it).
+carries `relay`, the relay's processor time over the round divided by its posts, in ms, above 0 (cw named it
+relay, 600e0b310).
