@@ -54,7 +54,21 @@ const asks = Math.max(1, Number(flag('--asks')) || DEFAULT_ASKS);
 const packetsOnly = flag('--only') === 'packets';
 const outArg = flag('--out');
 
-function end(code, text) { (code ? console.error : console.log)(text); process.exit(code); }
+// THE RUN ENDS HERE, AND A FAILED ONE TELLS ITS JOB WHY (goal/G49.40; Andy on ubuntu, a run that failed: "two brief status flashes,
+// nothing", its commit left unpushed): the reason is printed, and on a failure handed to the job as processJob's fail, status failed
+// and the reason as its error, before the process exits; never left at its last step. It throws ENDED so nothing after it runs
+// while the job is told; work() lets ENDED pass.
+const ENDED = new Error('publishData ended');
+let ending = false;
+function end(code, text) {
+  if (!ending) {
+    ending = true;
+    (code ? console.error : console.log)(text);
+    const told = code ? Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').fail(text)).then(null, function () { /* not started as a job */ }) : Promise.resolve();
+    told.then(function () { process.exit(code); });
+  }
+  throw ENDED;
+}
 function say(text) { console.log('publishData: ' + text); }
 // ITS STEPS ARE ITS JOB'S PROGRESS (goal/G47.1; Andy: "if \"one-shot-script-apps\" (node:run:true) actually publish what
 // they're doing, like publishData should"): each step published as spirit/job/processJob/script.js's progress(done, STEPS, text), the text the
@@ -375,7 +389,12 @@ async function main() {
 // A CGI APP'S RUN, OR BY HAND (goal/G49.32, box v7: publishData "becomes a cgi app", "its work started by run"): the node starts
 // this with its pipe for a call of run, which answers started at once and works on, its steps on the app's job; started by hand
 // (no pipe) it works at once, as it always did.
-function work() { return main().catch(function (e) { end(1, 'publishData: ' + ((e && e.stack) || e)); }); }
+function work() {
+  return main().catch(function (e) {
+    if (e === ENDED) return;
+    try { end(1, 'publishData: ' + ((e && e.stack) || e)); } catch (x) { /* ENDED: the job is being told */ }
+  });
+}
 if (process.argv.indexOf('--pipe') !== -1) {
   spirit.requireScript('spirit/server/app/script.js').serve({
     run: { request: {}, reply: { started: true }, handler: function () { setImmediate(work); return { started: true }; } },
