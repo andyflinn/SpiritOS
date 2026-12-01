@@ -125,18 +125,22 @@ function closingRows(clone, sinceIso) {
 const TESTICLE_DB = path.join(__dirname, '..', '..', '..', 'state', 'app', 'testicle', 'data', 'testicle.db');
 function writeTestState(out, platform, commit) {
   let rows = [];
+  // EACH SCRIPT'S RUN TIME UNDER EACH SUITE (goal/G49.40, generalTests.md: Andy's "slowest, fastest, average"): the suite table's ms,
+  // its last run timed by testicle (goal/G48.4: in a general test's run of many scripts, from the verdict before it).
+  const msOf = Object.create(null);
   if (fs.existsSync(TESTICLE_DB)) {
     const { DatabaseSync } = require('node:sqlite');
     const db = new DatabaseSync(TESTICLE_DB, { readOnly: true });
     try {
       rows = db.prepare('SELECT script, suite, test, verified, severity, tested FROM testicle WHERE current = 1 ORDER BY script, suite, test').all();
+      db.prepare('SELECT script, suite, ms FROM suite WHERE deleted = 0').all().forEach(function (r) { msOf[r.script + '|' + r.suite] = Number(r.ms) || 0; });
     } finally { db.close(); }
   }
   const at = function (ms) { const n = Number(ms); return n > 0 ? new Date(n).toISOString() : ''; };
   const bySuite = Object.create(null);
   rows.forEach(function (r) {
     const k = r.script + '|' + r.suite;
-    const s = bySuite[k] || (bySuite[k] = { script: r.script, suite: r.suite, tests: 0, green: 0, red: 0, newestAt: '' });
+    const s = bySuite[k] || (bySuite[k] = { script: r.script, suite: r.suite, tests: 0, green: 0, red: 0, newestAt: '', ms: msOf[k] || 0 });
     s.tests += 1;
     if (Number(r.verified) === 1) s.green += 1; else s.red += 1;
     if (at(r.tested) > s.newestAt) s.newestAt = at(r.tested);
@@ -185,17 +189,42 @@ function writeTestState(out, platform, commit) {
 // (the runners of spirit/testicle/run/, goal/G49.27, step 3); every other suite is a script's own.
 const GENERAL_SUITE = /-(child|sibling)-(general|node|browser)\.js$|^spirit\/testicle\/run\/[^/]+\/script\.js$/;
 const SUITE_DOCS = [{ label: 'The general tests', file: 'generalTests.md' }, { label: 'The own suites', file: 'ownSuites.md' }];
+// TESTICLE'S OWN DUMMIES STAY OFF THE PAGE (goal/G49.40; Andy, of their two lines: "WTF, the same item, two different results"): its
+// -sibling- general tests are there so its debug mode has something small to run (goal/G47.1, box v143: "each with a dumb test or
+// two"), and judge only testicle's own scripts.
+const DUMMY_GENERAL = /^spirit\/app\/testicle\/test\/script-sibling-(general|node|browser)\.js$/;
+// EACH GENERAL TEST NAMED BY WHAT IT CHECKS (goal/G49.40), its file beside the name; one not named here shows its file alone.
+const GENERAL_NAMES = {
+  'spirit/testicle/run/none/script.js': 'The plain rules, each script read on disc',
+  'spirit/testicle/run/node/script.js': 'The node rules, each script loaded in node',
+  'spirit/testicle/run/browser/script.js': 'The browser rules, each script loaded on a page',
+  'spirit/element/test/search-child-browser.js': 'The search elements\' rules on a page',
+  'spirit/element/test/search-child-general.js': 'The search elements\' rules on disc',
+};
+function secondsOf(ms) { const n = Number(ms) || 0; return n >= 10000 ? Math.round(n / 1000) + ' s' : (Math.round(n / 100) / 10) + ' s'; }
 function writeSuiteDocs(out, report) {
   const general = Object.create(null);
   const own = [];
   report.suites.forEach(function (s) {
     if (GENERAL_SUITE.test(s.suite)) {
-      const g = general[s.suite] || (general[s.suite] = { suite: s.suite, scripts: 0, green: 0, red: 0 });
+      if (DUMMY_GENERAL.test(s.suite)) return;
+      const g = general[s.suite] || (general[s.suite] = { suite: s.suite, scripts: 0, green: 0, red: 0, times: [] });
       g.scripts += 1; g.green += s.green; g.red += s.red;
+      if (s.ms > 0) g.times.push(s.ms);
     } else own.push(s);
   });
-  const gl = Object.keys(general).sort().map(function (k) { const g = general[k]; return '- `' + g.suite + '`: ' + g.scripts + ' production files, ' + g.green + ' green, ' + g.red + ' red'; });
-  fs.writeFileSync(path.join(out, SUITE_DOCS[0].file), ['# The general tests', ''].concat(gl.length ? gl : ['none run yet']).concat(['']).join('\n'));
+  // PER GENERAL TEST (goal/G49.40, Andy: "reach: now many script files tested", "slowest, fastest, average.", "reds, greens, ratio.").
+  const gl = Object.keys(general).sort().map(function (k) {
+    const g = general[k];
+    const t = g.times;
+    const timing = t.length ? 'slowest ' + secondsOf(Math.max.apply(null, t)) + ', fastest ' + secondsOf(Math.min.apply(null, t)) + ', average ' + secondsOf(t.reduce(function (a, b) { return a + b; }, 0) / t.length)
+      : 'no run timed';
+    const all = g.green + g.red;
+    const ratio = all ? (Math.round(g.green / all * 1000) / 10) + '% green' : 'no checks';
+    return '- **' + (GENERAL_NAMES[g.suite] || g.suite) + '**' + (GENERAL_NAMES[g.suite] ? ' (`' + g.suite + '`)' : '') + ': reach ' + g.scripts + ' scripts; ' + timing + '; ' + g.green + ' green, ' + g.red + ' red, ' + ratio;
+  });
+  const head = ['# The general tests', '', 'Each general test, with its reach (the scripts it judged), the time of its run on one script (slowest, fastest and average), and its checks over all of them (green, red, and the share green), from this node\'s testicle.db.', ''];
+  fs.writeFileSync(path.join(out, SUITE_DOCS[0].file), head.concat(gl.length ? gl : ['none run yet']).concat(['']).join('\n'));
   const ol = own.map(function (s) { return '- `' + s.script + '`, its suite `' + s.suite + '`: ' + s.green + ' green, ' + s.red + ' red'; });
   fs.writeFileSync(path.join(out, SUITE_DOCS[1].file), ['# The own suites', ''].concat(ol.length ? ol : ['none run yet']).concat(['']).join('\n'));
 }
