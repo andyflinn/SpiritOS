@@ -62,6 +62,10 @@ check's standing grant for `platform/<platform>/`.
   so what he had staged stays staged and uncommitted), message `publish: <platform> at <commit> (platform/<platform>/,
   the standing grant of goal/G4.33)`; pushed through pushOrigin; nothing posted to Desk (goal/G43.22: Andy, *"publishData
   summary is no longer needed, i only check on github."*); exit 0.
+- A run that fails ends its job failed, with the reason (goal/G49.40; Andy on ubuntu, a failed run: *"two brief status flashes,
+  nothing"*, the commit left unpushed): its job is told as processJob's `fail(e)`, status `failed` and `data.error` holding the
+  reason, never left at its last step. Tried on the cheapest failure, a run outside a git clone; the stub logs `fail` and
+  `report` as processJob's.
 
 ### What its test must try to break
 

@@ -148,7 +148,10 @@ const STUB = [
   // THE MEASUREMENT, STOOD IN (goal/G49.40): with PD_MEASURED set, measure.js answers that figure (its own suite measures on the lab).
   "      if (p === 'spirit/app/publishData/measure/script.js' && process.env.PD_MEASURED) { const m = JSON.parse(process.env.PD_MEASURED); return { measure: function () { return Promise.resolve(m); } }; }",
   // Its job, as spirit/job/processJob/script.js: each progress it publishes is logged, in order.
-  "      if (p === 'spirit/job/processJob/script.js') return { progress: function (done, total, text) { log({ progress: { done: done, total: total, text: String(text) } }); return Promise.resolve(true); } };",
+  "      if (p === 'spirit/job/processJob/script.js') return { progress: function (done, total, text) { log({ progress: { done: done, total: total, text: String(text) } }); return Promise.resolve(true); },",
+  // How its job ends, as processJob's own: fail(e) reports status failed with data.error, report(patch) any status.
+  "        fail: function (e) { log({ job: { status: 'failed', error: String(e) } }); return Promise.resolve(true); },",
+  "        report: function (p) { if (p && p.status) log({ job: { status: p.status, error: String((p.data && p.data.error) || '') } }); return Promise.resolve(true); } };",
   "      return real.apply(this, arguments);",
   "    };",
   "    s.callOutcome = function (c) { return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; }, function () { return { status: 0, body: null }; }); };",
@@ -166,7 +169,7 @@ function publish(cwd, args, extraEnv) {
     env: ownWorld() });
   let asks = [];
   try { asks = fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map(function (l) { return JSON.parse(l); }); } catch (e) { asks = []; }
-  return { status: r.status, out: String(r.stdout || '').trim(), err: String(r.stderr || '').trim(), asks: asks.filter(function (a) { return a.verb; }), required: asks.filter(function (a) { return a.require; }), progress: asks.filter(function (a) { return a.progress; }).map(function (a) { return a.progress; }) };
+  return { status: r.status, out: String(r.stdout || '').trim(), err: String(r.stderr || '').trim(), asks: asks.filter(function (a) { return a.verb; }), required: asks.filter(function (a) { return a.require; }), progress: asks.filter(function (a) { return a.progress; }).map(function (a) { return a.progress; }), jobs: asks.filter(function (a) { return a.job; }).map(function (a) { return a.job; }) };
 }
 
 // The node's traffic log, as the node writes it: the rows publishData counts, and the rows it must not.
@@ -246,6 +249,17 @@ test.run('run outside a git clone, publishData exits 1 saying so and asks nothin
   if (!WR.ready) return false;
   nogit = publish(ownTemp('nogit'), ['45440', '--only', 'packets', '--out', path.join(TMP, 'x')]);
   return (nogit.status === 1 && nogit.err === 'publishData: not in a git clone' && nogit.asks.length === 0) ? true : false;
+}, test.limit.quick);
+// A RUN THAT FAILS ENDS ITS JOB FAILED, WITH THE REASON (goal/G49.40; Andy on ubuntu, a run that failed: "two brief status flashes,
+// nothing", the commit left unpushed): its job is told, as processJob's fail(e), status failed and data.error, never left at its
+// last step. Tried on the cheapest failure, a run outside a git clone.
+test.run('a run that fails ends its job failed: run outside a git clone, its job ends status failed', 0.4, function () {
+  if (!nogit) return false;
+  return nogit.jobs.some(function (j) { return j.status === 'failed'; }) || false;
+}, test.limit.quick);
+test.run('a failed run\'s job holds the reason: run outside a git clone, its error says not in a git clone', 0.4, function () {
+  if (!nogit) return false;
+  return nogit.jobs.some(function (j) { return j.status === 'failed' && /not in a git clone/.test(j.error); }) || false;
 }, test.limit.quick);
 test.run('in a clone with no traffic log, publishData exits 1 naming where it looked', 0.2, function () {
   if (!WR.ready) return false;
