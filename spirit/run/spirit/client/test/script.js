@@ -416,11 +416,11 @@ test.run('on a page the cache has the 1 MB cap, the same as a process', 0.4, fun
 // where the input is filtered by data.js", "it uses the exact same shedding logic as the intermediary cache. instead of disc it
 // uses the caches \"RAM-DRIVER\"", "for the bucket, the default is: arrival sequence.", "shedding: the longest held seat"; Q1:
 // "Absolutely"): one bucket per branch, 1 MB each since goal/G49.39 (no level per remote: Andy, "WE FUCKING ABANDONED IN-MEMORY PER-PEER CACHING."), of what the stream brings: each row a job taken on the page, with
-// what its branch's translator wrote for it. Rows of about 1 KB are fed until one branch holds some 5 MB. The translator here
+// what its branch's translator wrote for it. Rows of about 1 KB are fed until one branch holds some 1.4 MB, past its 1 MB (goal/G49.41: 5200 rows took 25 s a check, 1400 take 2.5 s). The translator here
 // files a job under the branch and table its app names: { fam, table }.
 const PAGE_CAP = {};
 const KB_ROW = function (i, more) { return Object.assign({ body: 'x'.repeat(1000), n: i }, more || {}); };
-const PAGE_ROWS = 5200;
+const PAGE_ROWS = 1400;
 let pageJob = 0;
 const feed = function (P, name, table, data) { pageJob += 1; P.whole.takeJob({ id: 'zz' + pageJob, module: 'spirit.app.zz', data: data, app: { into: name, table: table } }); };
 // The translator here files a job into the client its app names, by that client's whole name.
@@ -441,7 +441,7 @@ test.run('on a page, a branch fed past 1 MB by the stream keeps its newest rows 
   const bytes = kept.reduce(function (n, k) { return n + Buffer.byteLength(JSON.stringify(P.get('big/' + k))); }, 0);
   PAGE_CAP.kept = kept;
   return (kept.length > 0 && kept.length < PAGE_ROWS && kept.indexOf(String(PAGE_ROWS - 1)) !== -1 && kept.indexOf('0') === -1 && bytes <= 1024 * 1024) || false;
-}, test.limit.slow, { why: 'it feeds 5200 rows of 1 KB through a page copy' });
+}, test.limit.slow, { why: 'it feeds 1400 rows of 1 KB through a page copy' });
 test.run('on a page, a row its branch sheds is told as a delete', 0.4, function () {
   if (!PAGE_CAP.P) return false;
   return PAGE_CAP.gone.some(function (at) { return /\/big\/0$/.test(String(at)); }) || false;
@@ -464,7 +464,7 @@ test.run("on a page, a branch's probability decides what goes: past 1 MB its low
   const kept = Object.keys(P.whole.viewAt('spirit.zzweighed').branch('rows') || {});
   const high = kept.filter(function (k) { return Number(k) % 10 === 0; }).length;
   return (kept.length < PAGE_ROWS && high === PAGE_ROWS / 10 && kept.indexOf('0') !== -1) || false;
-}, test.limit.slow, { why: 'it feeds 5200 rows of 1 KB through a page copy' });
+}, test.limit.slow, { why: 'it feeds 1400 rows of 1 KB through a page copy' });
 
 // THE CACHES PART, once data-caches.js.
 // Once spirit/run/spirit/test/data-caches.js.
