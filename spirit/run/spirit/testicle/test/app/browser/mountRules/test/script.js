@@ -59,7 +59,9 @@ const W = { nodes: new Set(), chromes: new Set(), out: '', ms: 0, firstAt: 0, en
 const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const http = require('http');
 const SCR = { tree: null, run: '', subject: '', server: null, sets: [] };
-function gitStatus() { try { return execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: RUN, encoding: 'utf8' }); } catch (e) { return null; } }
+// IGNORED FILES COUNT TOO (a plant path is git-ignored since e85a7e928, so plain status never saw one): every file git knows of or
+// ignores, outside the node's own state and temp folders, which a running node writes to anyway, and the lab's own folders, where the scratch copies live.
+function gitStatus() { try { return execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--ignored'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(function (l) { return l && !/spirit\/run\/spirit\/state\/|\/temp\/|node_modules\/|^.. lab\//.test(l); }).sort().join('\n'); } catch (e) { return null; } }
 const STATUS_BEFORE = gitStatus();
 async function scratch() {
   if (SCR.tree) return true;
