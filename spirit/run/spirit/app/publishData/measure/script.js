@@ -21,7 +21,7 @@
 //
 //   measure(say, { divisor }?) -> { nodeAtRestMB, relayAtRestRss, loop: {median, max}, relayed: {median, max, crypto},
 //                     rounds: { divisor, pairs: { 1, 2, 3 }, mesh: { 3, 4, 5, 6 } }, each { nodes, senders, perSender, perPeer, posts,
-//                               slowest, fastest, average, refused, runtime },
+//                               slowest, fastest, average, refused, ms },
 //                     member: { atRest, perStream, n, steps } }
 //   plan(divisor?) -> the rounds a divisor makes, their counts without figures; the default divisor when none
 //   memberCost(lab, ownerKey, say) -> that member part alone
@@ -212,7 +212,7 @@ async function round(senders, perPeer, packet) {
       }
     }
   }));
-  return { slowest: slowest, fastest: n ? fastest : 0, average: n ? sum / n : 0, refused: refused, runtime: Number(process.hrtime.bigint() - began) / 1e6 };
+  return { slowest: slowest, fastest: n ? fastest : 0, average: n ? sum / n : 0, refused: refused, ms: Number(process.hrtime.bigint() - began) / 1e6 };
 }
 async function rounds(nodes, divisor, packet, tell) {
   const p = plan(divisor);
