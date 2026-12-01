@@ -27,15 +27,21 @@ existing file list with a filter for production *.js files: no new list."*
 - It asks the node only through spirit, never by itself: no `peerPost`, no `fetch` (goal/G47.1: a click asks
   `testicle.script.get`).
 
+**Its scratch testicle in debug mode** (goal/G49.40; Andy: *"10 minutes for any one run is plenty"*; this test hung on his
+Windows node). The scratch testicle is set to debug mode before its node starts, as testicle's engine test sets its own: it
+sees `spirit/app/testicle/` alone, its three general tests micro-suites in the scratch tree, one quick test a script (the face
+is judged here, never the general rules). Every planted file stands under `spirit/app/testicle/temp/zzTesticle/`. A file's
+suites are the ones in that scope, and the classifier's row.
+
 **On the page.**
 - Before any run is pressed, the world waits for testicle to go idle: its first start brings its tables up to date with
-  the scratch tree and classifies it before any run (goal/G47.1, box v95, 5; box v94, 1).
+  its scope and classifies it before any run (goal/G47.1, box v95, 5; box v94, 1).
 - It loads through `spirit.requireScript` and stands at `spirit.required.spirit.app.testicle.element`; `create(container)`
   answers `{ destroy }`.
 - A workBench whose left strip holds two icons, 📁 then ⚙ (goal/G47.1, box v79, 2: *"the second icon below the existing one"*), and whose right strip holds none.
 - ⚙ opens the panel *"⚙ Configuration"* in the left pane: one switch, the toggle form the app list uses (rowFormToggle), on interactive, off auto, drawn from the preference interactive (asked of testicle.preferences once, then followed in testicle's branch, which the stream keeps); no Save: a press sends the other mode at once, and the switch moves only when the stream brings it back (goal/G47.1, box v80, 2). A refusal is said below the form.
 - Ahead of the 🛌/🚶‍➡️ icon the monitor row shows the mode, 🤖 auto or 🖖 interactive, from the same branch (box v80, 2).
-- While the server classifies or tests, the monitor row's two rows say what it is doing (goal/G47.4, the box, ### status bar, which replaced the last-change line and the doing text): classifying, row 1 the classifier's file and row 2 *"<n> of <total>: <script>"*, n counting up; running a suite, row 1 *"<suites owed>: <suite>"* and row 2 *"<tests reported>: <script>"*.
+- While the server classifies or tests, the monitor row's two rows say what it is doing (goal/G47.4, the box, ### status bar, which replaced the last-change line and the doing text): classifying, row 1 the classifier's file and row 2 *"<n> of <total>: <script>"*, n counting up, seen on thirty scripts planted at once; running a suite, row 1 *"<suites owed>: <suite>"* and row 2 *"<tests reported>: <script>"*.
 - Its leftmost pane shows the file list; the centre holds the testicle search's tab alone (below).
 - The list shows production `*.js` files only: a `.js` outside any `test/` folder shows; a `.md`, a `.json`, and a test in
   a `test/` folder never show.
@@ -70,7 +76,7 @@ suite search is spirit/element/search/suite/script.js and its folder"*.
 - The missing own test (goal/G47.1): *"A script tab shows, right under its title line, the name of the script's own test in
   red when that test is missing on disc: the folder test/ beside the script, the same file name ... When the own test is
   there, nothing shows in that place. It follows the disc: once the test file is written, the red name goes by itself."*
-  alsoShown.js, with no own test, shows `spirit/zzTesticle/inner/test/alsoShown.js` in red first under its title; shown.js,
+  alsoShown.js, with no own test, shows `spirit/app/testicle/temp/zzTesticle/inner/test/alsoShown.js` in red first under its title; shown.js,
   with its own, shows nothing red there; eta.js shows its test's name in red until the test is written, then not.
 - A file removed as it is clicked: its tab opens, active, and below the title line the error *"no such file"*, no search.
 - A tab's close button takes it away.

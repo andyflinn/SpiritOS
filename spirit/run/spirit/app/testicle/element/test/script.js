@@ -28,27 +28,39 @@ function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?
 const APP = path.join(RUN, 'spirit', 'app', 'testicle');
 // Its face in the new app shape (goal/G49.36): element/script.js.
 const FACE = path.join(APP, 'element', 'script.js');
+// ITS TESTICLE IN DEBUG MODE, ON A HANDFUL OF PLANTED SCRIPTS (goal/G49.40; Andy: "10 minutes for any one run is plenty"; this test
+// hung on his Windows node): the minutes were a second testicle classifying the whole scratch tree, never the face. Its scratch
+// testicle is set to debug mode before the node starts, as testicle's own engine test sets its own (spirit/app/testicle/engine/
+// test/script.js): then it sees spirit/app/testicle/ alone (the engine's DEBUG_SCOPE), and its three general tests are micro-suites
+// in the scratch tree, one quick test a script, since the face is judged here, never the general rules (Andy: "use suite x
+// microbic-suite", goal/G49.8). Every file this test plants stands under spirit/app/testicle/temp/zzTesticle/, where debug mode looks.
+const Z = 'spirit/app/testicle/temp/zzTesticle/';
+const DEBUG_SCOPE = 'spirit/app/testicle/';
+const GENERALS = ['general', 'node', 'browser'].map(function (k) { return 'spirit/app/testicle/test/script-sibling-' + k + '.js'; });
+const MICRO_GENERAL = "'use strict';\nconst S = require('../../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\n" +
+  "const GIVEN = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; });\n" +
+  "GIVEN.forEach(function (rel) { test.forScript(rel, function () { test.run('it holds', 0.2, function () { return true; }, test.limit.quick); }); });\n";
 // THE PLANTED FILES: one of each kind the filter must tell apart, under one folder of its own, found by its word "zzTesticle".
 // Production *.js shows; anything else never does: another type, a test in a test/ folder, a vendored library's script.
 const PLANT = {
-  'spirit/zzTesticle/shown.js': '// a production script\n',
-  'spirit/zzTesticle/inner/alsoShown.js': '// a production script, deeper\n',
-  'spirit/zzTesticle/notes.md': '# no script\n',
-  'spirit/zzTesticle/data.json': '{}\n',
-  'spirit/zzTesticle/test/shown.js': '// a test, in a test/ folder\n',
+  [Z + 'shown.js']: '// a production script\n',
+  [Z + 'inner/alsoShown.js']: '// a production script, deeper\n',
+  [Z + 'notes.md']: '# no script\n',
+  [Z + 'data.json']: '{}\n',
+  [Z + 'test/shown.js']: '// a test, in a test/ folder\n',
   // goal/G47.1, the UI cycle: eta has no test of its own until this test writes one; gone is removed as it is clicked.
-  'spirit/zzTesticle/eta.js': '\'use strict\';\n// eta, no test of its own yet\n',
-  'spirit/zzTesticle/gone.js': '\'use strict\';\n// gone, removed as it is clicked\n',
+  [Z + 'eta.js']: '\'use strict\';\n// eta, no test of its own yet\n',
+  [Z + 'gone.js']: '\'use strict\';\n// gone, removed as it is clicked\n',
   // goal/G47.1, the cycle "run a suite from the script tab": iota's own test really runs, waiting a moment, then two tests.
-  'spirit/zzTesticle/iota.js': '\'use strict\';\n// iota\n',
+  [Z + 'iota.js']: '\'use strict\';\n// iota\n',
   // A planted suite reports as every suite does: spirit.js first, then the reporter at spirit/testicle/testReport/script.js.
-  'spirit/zzTesticle/test/iota.js': '\'use strict\';\nconst S = require(\'../../script.js\');\nconst test = S.requireScript(\'spirit/testicle/testReport/script.js\');\n' + [
+  [Z + 'test/iota.js']: '\'use strict\';\nconst S = require(\'../../../../../script.js\');\nconst test = S.requireScript(\'spirit/testicle/testReport/script.js\');\n' + [
     "test.run('iota waits a moment before it answers', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 3000); }); }, test.limit.quick);",
     "test.run('iota answers when its suite is run', 0.2, function () { return true; }, test.limit.quick);",
   ].join('\n') + '\n',
 };
-const SHOWN = ['spirit/zzTesticle/shown.js', 'spirit/zzTesticle/inner/alsoShown.js'];
-const HIDDEN = ['spirit/zzTesticle/notes.md', 'spirit/zzTesticle/data.json', 'spirit/zzTesticle/test/shown.js'];
+const SHOWN = [Z + 'shown.js', Z + 'inner/alsoShown.js'];
+const HIDDEN = [Z + 'notes.md', Z + 'data.json', Z + 'test/shown.js'];
 
 function scratch() {
   const root = LABH.scratchTree().root;
@@ -59,6 +71,10 @@ function scratch() {
   const on = path.join(run, 'spirit', 'state', 'app', 'testicle');
   fs.mkdirSync(on, { recursive: true });
   fs.writeFileSync(path.join(on, 'node.json'), JSON.stringify({ active: true }));
+  // Debug mode, read once at its start: written before the node starts.
+  fs.mkdirSync(path.join(on, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(on, 'data', 'preferences.json'), JSON.stringify({ debug: true }));
+  GENERALS.forEach(function (g) { fs.writeFileSync(path.join(run, g), MICRO_GENERAL); });
   return { root: root, run: run };
 }
 // A verb is called by the app's id (goal/G49.19): spirit.app.testicle.<verb>, never testicle.<verb>.
@@ -154,9 +170,9 @@ const waitFor = function (expr, ms) { return until(function () { return c.evalua
 const named = function (rows, suite) { return rows.some(function (r) { return r.key === suite || r.key === SHOWN[0] + '|' + suite || String(r.text).indexOf(suite) !== -1; }); };
 const F1 = SHOWN[0];
 const F2 = SHOWN[1];
-const F3 = 'spirit/zzTesticle/eta.js';
-const F4 = 'spirit/zzTesticle/gone.js';
-const etaOwn = 'spirit/zzTesticle/test/eta.js';
+const F3 = Z + 'eta.js';
+const F4 = Z + 'gone.js';
+const etaOwn = Z + 'test/eta.js';
 // Whether the face is mounted on its page.
 const face = function () { return !!(N && N.up && c && !c.error && c.evaluate && made === 'made'); };
 
@@ -333,7 +349,7 @@ test.run('no other file shows: not a .md, not a .json, not a test in a test/ fol
   return !HIDDEN.some(function (f) { return rows.indexOf(f) !== -1; }) || false;
 }, test.limit.quick);
 test.run('with words typed no folder row shows', 0.2, function () {
-  return (rows.indexOf('spirit/zzTesticle') === -1 && rows.indexOf('spirit/zzTesticle/inner') === -1 && rows.indexOf('spirit/zzTesticle/test') === -1) || false;
+  return (rows.indexOf(Z.slice(0, -1)) === -1 && rows.indexOf(Z + 'inner') === -1 && rows.indexOf(Z + 'test') === -1) || false;
 }, test.limit.quick);
 test.run('every file it lists is a .js outside any test/ folder', 0.2, function () {
   return (files.length > 0 && files.every(function (k) { return /\.js$/.test(k) && k.split('/').indexOf('test') === -1; })) || false;
@@ -350,8 +366,10 @@ test.run('shown.js is concerned by its own test and by general tests', 0.2, func
   if (!N || !N.up) return false;
   // And the classifier's row, which every production script has in its detail (Andy: "I LIKE SEING THAT TEST FUCKING LISTED
   // IN THE SCRIPT TAG AND SEEING IT GREEN"); testModule.js does not list it, testicle does.
-  want1 = concerning(s.run, F1).concat(['spirit/testicle/scriptClassify/script.js']).sort();
-  return (want1.indexOf('spirit/zzTesticle/test/shown.js') !== -1 && want1.length > 1) || false;
+  // In debug mode testicle knows only the pairs inside its scope (the engine: "only the pairs inside its scope"), so the general
+  // tests outside spirit/app/testicle/ that testModule lists for the file are not testicle's here.
+  want1 = concerning(s.run, F1).filter(function (t) { return t.indexOf(DEBUG_SCOPE) === 0; }).concat(['spirit/testicle/scriptClassify/script.js']).sort();
+  return (want1.indexOf(Z + 'test/shown.js') !== -1 && want1.length > 1) || false;
 }, test.limit.quick);
 test.run('a production file in the left pane is clicked', 0.2, async function () {
   if (!face()) return false;
@@ -434,7 +452,7 @@ test.run('the active tab shows its own file\'s detail', 0.2, async function () {
 // spirit/app/x/test/x.js) ... When the own test is there, nothing shows in that place. It follows the disc: once the test
 // file is written, the red name goes by itself" (Andy: "the script tabs, right under the title line, must show A RED test
 // file name, if the scripts "personal" test is missing."). alsoShown.js has no own test; shown.js has; eta.js gets one.
-const alsoOwn = 'spirit/zzTesticle/inner/test/alsoShown.js';
+const alsoOwn = Z + 'inner/test/alsoShown.js';
 test.run('a script with no own test shows that test\'s name in red, right under its title line', 0.2, async function () {
   if (!face()) return false;
   return !!(await waitFor('shown() && shown().first === ' + JSON.stringify(F2) + ' && underTitle() && underTitle().text === ' + JSON.stringify(alsoOwn) + ' && underTitle().red', 10000)) || false;
@@ -463,7 +481,7 @@ test.run('before its own test is written, eta.js shows that test\'s name in red'
 }, test.limit.slow, { why: 'it waits for the red name to be drawn' });
 test.run('a suite written for the file shows in its open detail, with no click: the detail listens, the server publishes', 0.2, async function () {
   if (!face()) return false;
-  fs.mkdirSync(path.join(s.run, 'spirit', 'zzTesticle', 'test'), { recursive: true });
+  fs.mkdirSync(path.join(s.run, Z, 'test'), { recursive: true });
   fs.writeFileSync(path.join(s.run, etaOwn), '\'use strict\';\n// the new test of eta\n');
   return !!(await until(function () { return T('shown()').then(function (d) { return !!d && d.rows.some(function (r) { return r.key === etaOwn || String(r.text).indexOf(etaOwn) !== -1; }); }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it writes a suite and waits for the detail' });
@@ -597,8 +615,8 @@ test.run('the detail is the test\'s history of flips: both its rows, the newest 
 // runs that suite, for the script that was the argument for that closable tab", "The 🏃‍♂️ column is on every row of the script
 // detail tab, the first column", "The button is the busy button exactly as it is (spirit/element/busyButton/script.js) ... busy only
 // for that answer, never for the suite's run", "the permanent testicle search tab shows more rows by itself as suites run".
-const F5 = 'spirit/zzTesticle/iota.js';
-const iotaOwn = 'spirit/zzTesticle/test/iota.js';
+const F5 = Z + 'iota.js';
+const iotaOwn = Z + 'test/iota.js';
 // goal/G47.1, the box: "testicle's face has a monitor row above the workbench. It shows first the busy status in icon form,
 // 🛌 idle (sleeping), 🚶‍➡️ working, as the server streams it ... then the last change: a row added, deleted or updated in
 // any of its three tables", "The row has a constant height, and the message is ellipsed, never wrapped", "busy is streamed by
@@ -628,11 +646,11 @@ test.run('the monitor\'s icons are recorded from here on', 0.2, async function (
 // THE FIRST START CLASSIFIES THE TREE (goal/G47.1, box v95, 5 and box v94, 1: at start every script of the scratch tree gets
 // its row, and classifying comes before any run; Andy: "if the initial run takes long ... who gives a fuck!"): the press below
 // waits for that, so the world waits for testicle to go idle first.
-test.run('testicle has brought its tables up to date, classified the tree and is idle', 0.2, async function () {
+test.run('testicle has brought its tables up to date, classified its scope and is idle', 0.2, async function () {
   if (!face()) return false;
-  const idle = await until(function () { return call(N.base, 'spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200 && r.body === false; }); }, 280000);
+  const idle = await until(function () { return call(N.base, 'spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200 && r.body === false; }); }, 55000);
   return !!idle || false;
-}, test.limit.long, { why: 'it waits for testicle to classify the tree' });
+}, test.limit.slow, { why: 'it waits for testicle to classify its scope' });
 let iotaRows = [], iotaKey = '', searchBefore = 0;
 // The rows the shown tab draws, by key.
 const searchRows = function () { return T('shown()').then(function (d) { return ((d && d.rows) || []).map(function (r) { return r.key; }); }); };
@@ -702,7 +720,7 @@ test.run('once the server is back to listening, the monitor shows 🛌', 0.2, as
 // THE LAST-CHANGE LINE WENT (goal/G47.4, the box, ### status bar: the two rows replace "the last-change line, the doing text";
 // spirit/element/statusBox/script.js): its check "after the icon, the message shows the last change" with it. A script
 // with a long name is classified by itself, so the bar's second row names it while it is.
-const LONGFILE = 'spirit/zzTesticle/zzMonitor' + 'Long'.repeat(60) + '.js';
+const LONGFILE = Z + 'zzMonitor' + 'Long'.repeat(60) + '.js';
 let monitorBefore = null, barLong = null;
 test.run('a long script name in the status bar leaves the row\'s height as it was', 0.2, async function () {
   if (!face()) return false;
@@ -710,11 +728,11 @@ test.run('a long script name in the status bar leaves the row\'s height as it wa
   if (!monitorBefore || !(await T('recordBar()'))) return false;
   fs.writeFileSync(path.join(s.run, LONGFILE), '\'use strict\';\n// a script with a long name, for the monitor\n');
   const long = function (b) { return (b.rows || []).some(function (r) { return r.text.indexOf('LongLongLong') !== -1; }); };
-  await until(function () { return T('bars_seen()').then(function (all) { return (all || []).some(long); }); }, 240000);
+  await until(function () { return T('bars_seen()').then(function (all) { return (all || []).some(long); }); }, 55000);
   // Read as it was drawn, while the long name showed: the bar is recorded on each change, so a short moment is caught too.
   barLong = ((await T('bars_seen()')) || []).filter(long)[0] || null;
   return (!!barLong && Math.abs(barLong.height - monitorBefore.height) < 0.5) || false;
-}, test.limit.long, { why: 'it writes a script and waits for the bar' });
+}, test.limit.slow, { why: 'it writes a script and waits for the bar' });
 test.run('a long name in the status bar is ellipsed, never wrapped', 0.2, function () {
   if (!face()) return false;
   const r = barLong ? barLong.rows.filter(function (x) { return x.text.indexOf('LongLongLong') !== -1; })[0] : null;
@@ -794,7 +812,7 @@ test.run('a set by the verb elsewhere is followed: interactive true shows the to
 
 // ── WHAT TESTICLE IS DOING, SAID IN THE STATUS BAR (Andy, on cw's offer of "classifying 120 of 253" while it classifies,
 // "running <suite>" while it tests: "cw, do that", "wsl, test that this is how it's done.") ──
-const ZM = 'spirit/zzTesticle/zzMonitorRun.js', ZMS = 'spirit/zzTesticle/test/zzMonitorRun.js';
+const ZM = Z + 'zzMonitorRun.js', ZMS = Z + 'test/zzMonitorRun.js';
 let msgsAt = false;
 // The bar's words as the box words them now (goal/G47.4, ### status bar; statusBox.js): while classifying row 1 names the
 // classifier's file and row 2 reads "<n> of <total>: <script>"; while a suite runs row 1 "<suites owed>: <suite>" and row 2
@@ -802,34 +820,38 @@ let msgsAt = false;
 // The classifier as the bar names it: testicleWords' name (goal/G49.36, step 5), the naming judged in testicleWords' own test.
 const CLASSIFIER = String(SPIRIT.requireScript('spirit/element/testicleWords/script.js').name('spirit/testicle/scriptClassify/script.js'));
 const rowsSeen = function () { return T('bars_seen()').then(function (all) { return (all || []).map(function (b) { return (b.rows || []).map(function (r) { return r.text; }); }); }); };
-test.run('the monitor row\'s messages are recorded, and the classifier is changed so every script is classified again', 0.2, async function () {
+// THIRTY SCRIPTS PLANTED AT ONCE ARE CLASSIFIED AS ONE BATCH (goal/G49.40): in debug mode a live change of the classifier set off no
+// classifying the bar could show (seen on WSL: no bar after it in 55 s), so the batch is made of new scripts, as statusBox's test
+// makes its own; enough that it lasts seconds and the bar counts up.
+const BATCH = Array.from({ length: 30 }, function (x, i) { return Z + 'zzBatch' + (i + 1) + '.js'; });
+test.run('the monitor row\'s messages are recorded, and thirty scripts are planted at once to be classified', 0.2, async function () {
   if (!face()) return false;
   msgsAt = (await T('recordBar()')) === true;
-  fs.appendFileSync(path.join(s.run, 'spirit', 'testicle', 'scriptClassify', 'script.js'), '// the classifier, changed, for the status bar\n');
+  BATCH.forEach(function (f) { fs.writeFileSync(path.join(s.run, f), '\'use strict\';\n// planted for the status bar while it classifies\n'); });
   return msgsAt || false;
 }, test.limit.quick);
 test.run('while it classifies, the status bar names the classifier in row 1 and says "<n> of <total>: <script>" in row 2, n counting up', 0.2, async function () {
   if (!msgsAt) return false;
   const counting = function (rs) { return rs.length === 2 && rs[0].indexOf(CLASSIFIER) !== -1 && /^\d+ of \d+: \S/.test(rs[1]); };
-  await until(function () { return rowsSeen().then(function (all) { return all.filter(counting).length >= 2; }); }, 240000);
+  await until(function () { return rowsSeen().then(function (all) { return all.filter(counting).length >= 2; }); }, 55000);
   const seen = (await rowsSeen()).filter(counting);
   const ns = seen.map(function (rs) { return Number(/^(\d+) of/.exec(rs[1])[1]); });
   const up = ns.length >= 2 && ns.every(function (n, i) { return i === 0 || n >= ns[i - 1]; });
   return up || false;
-}, test.limit.long, { why: 'it waits for the classifier to count, 240 s' });
+}, test.limit.slow, { why: 'it waits for the classifier to count' });
 test.run('while it runs a suite, the status bar names the suite in row 1 and its script in row 2', 0.2, async function () {
   if (!msgsAt) return false;
-  fs.mkdirSync(path.join(s.run, 'spirit', 'zzTesticle', 'test'), { recursive: true });
-  fs.writeFileSync(path.join(s.run, ZMS), "'use strict';\nconst S = require('../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\ntest.run('zzMonitorRun waits a moment', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 3000); }); }, test.limit.quick);\n");
+  fs.mkdirSync(path.join(s.run, Z, 'test'), { recursive: true });
+  fs.writeFileSync(path.join(s.run, ZMS), "'use strict';\nconst S = require('../../../../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\ntest.run('zzMonitorRun waits a moment', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 3000); }); }, test.limit.quick);\n");
   fs.writeFileSync(path.join(s.run, ZM), "'use strict';\n// zzMonitorRun\n");
-  await until(function () { return call(N.base, 'spirit.app.testicle.suite', Object.assign({ op: 'search' }, { script: ZM, text: '' })).then(function (r) { return !!(r.body && (r.body.items || []).length); }); }, 240000);
+  await until(function () { return call(N.base, 'spirit.app.testicle.suite', Object.assign({ op: 'search' }, { script: ZM, text: '' })).then(function (r) { return !!(r.body && (r.body.items || []).length); }); }, 50000);
   await call(N.base, 'spirit.app.testicle.run', { script: ZM, suite: ZMS });
   // Its own test is run: row 1 its suite, row 2 its script, each after its number.
   // Each named as testicleWords names it (goal/G49.36, step 5).
   const W5 = SPIRIT.requireScript('spirit/element/testicleWords/script.js');
   const after = function (t, file) { const m = /^(\d+:\s*)?(\S+)$/.exec(t); return !!m && m[2] === String(W5.name(file)); };
   const running = function (rs) { return rs.length === 2 && after(rs[0], ZMS) && after(rs[1], ZM); };
-  const ok = await until(function () { return rowsSeen().then(function (all) { return all.some(running); }); }, 240000);
+  const ok = await until(function () { return rowsSeen().then(function (all) { return all.some(running); }); }, 50000);
   return !!ok || false;
 }, test.limit.long, { why: 'it plants a suite and waits for its run' });
 
