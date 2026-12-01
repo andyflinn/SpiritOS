@@ -74,7 +74,10 @@ function end(code, text) {
     // NOTHING TO A CONSOLE (Andy: "WHY THE FUCK DO YOU KEEP PRINTING TO THE MOTHERFUCKING CONSOLE, THAT SHIT TENDS TO LIE AROUND, FILLING
     // HARD-DRIVES FOR NOTHING IF ANYBODY REDIRECTS THAT SHIT TO FILES"): the end is the job's, a failure its fail, a success its log.
     const J = spirit.requireScript('spirit/job/processJob/script.js');
-    const told = Promise.resolve(code ? J.fail(text) : J.log(text)).then(null, function () { /* not started as a job */ });
+    // A SUCCESS ENDS THE JOB COMPLETED, as a failure ends it failed (goal/G49.40): with its log alone the job read "running" after
+    // the run had published and gone.
+    const told = Promise.resolve(code ? J.fail(text) : Promise.resolve(J.log(text)).then(function () { return J.complete({ text: text }); }))
+      .then(null, function () { /* not started as a job */ });
     told.then(function () { process.exit(code); });
   }
   throw ENDED;
