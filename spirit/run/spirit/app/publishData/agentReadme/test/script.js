@@ -81,18 +81,17 @@ test.run('when and commit, left out, are empty strings', 0.2, function () {
   return (noWhen && noWhen.measuredAt === '' && noWhen.commit === '') ? true : false;
 }, test.limit.quick);
 
-// THE SUMMARY'S MEMBERS AND THROUGHPUT LINES (goal/G49.40, box v6): "A SpiritOS relay given 512 MB of RAM serves at least <busy> members
+// THE SUMMARY'S MEMBERS LINE (goal/G49.40, box v6): "A SpiritOS relay given 512 MB of RAM serves at least <busy> members
 // with every stream full, and up to <idle> idle ones." and "Two pairs posting at once through a relay, 100 card requests each, take <s> s;
 // three members each posting 50 to both others take <s> s; <n> posts refused." write() runs on a summary built from planted measured
 // numbers: summaryOf's own answer for CAP (the relay at rest 100 MB), and the two runs' times and refusals; the figures are the limits'
 // own rule at 512 MB, so no measured value is judged here.
 const SUM = { text: '' };
-const AT_ONCE = { pairs: { ms: 31100, posts: 200, refused: 1 }, three: { ms: 32200, posts: 300, refused: 2 } };
 test.run('write puts the members a 512 MB relay serves with every stream full, and idle, in the Summary', 0.2, function () {
   if (!R || typeof limits.membersFor !== 'function' || typeof limits.idleMembersFor !== 'function') return false;
   const out = path.join(ownTemp('summary'), 'wsl');
   fs.mkdirSync(out, { recursive: true });
-  const summary = Object.assign({}, R.summaryOf(CAP), { nodeAtRestMB: 60, loop: { median: 1, max: 2 }, relayed: { median: 3, max: 4, crypto: 1 }, atOnce: AT_ONCE });
+  const summary = Object.assign({}, R.summaryOf(CAP), { nodeAtRestMB: 60, loop: { median: 1, max: 2 }, relayed: { median: 3, max: 4, crypto: 1 } });
   try { R.write(out, 'wsl', { at: new Date('2026-12-01T10:00:00Z'), commit: 'abcdef1234567', summary: summary, details: [] }); } catch (e) { return false; }
   try { SUM.text = fs.readFileSync(path.join(out, 'README.md'), 'utf8'); } catch (e) { return false; }
   const n = function (x) { return Number(x).toLocaleString('en-US'); };
@@ -100,17 +99,7 @@ test.run('write puts the members a 512 MB relay serves with every stream full, a
     n(limits.idleMembersFor(512, 100)) + ' idle ones.';
   return SUM.text.split('\n').indexOf(line) !== -1 || false;
 }, test.limit.quick);
-test.run('write puts the two throughput runs in the Summary: both times in seconds and the posts refused in both', 0.2, function () {
-  if (!R) return false;
-  if (!SUM.text) {
-    const out = path.join(ownTemp('throughput'), 'wsl');
-    fs.mkdirSync(out, { recursive: true });
-    try { R.write(out, 'wsl', { at: new Date('2026-12-01T10:00:00Z'), commit: 'abcdef1234567', summary: { members: 1, atOnce: AT_ONCE }, details: [] }); } catch (e) { return false; }
-    try { SUM.text = fs.readFileSync(path.join(out, 'README.md'), 'utf8'); } catch (e) { return false; }
-  }
-  const line = '- Two pairs posting at once through a relay, 100 card requests each, take 31.1 s; three members each posting 50 to both others take 32.2 s; 3 posts refused.';
-  return SUM.text.split('\n').indexOf(line) !== -1 || false;
-}, test.limit.quick);
+// The two throughput runs' line went with box v16 (Andy's 120/720 measurement replaces them; cw, goal/G49.40): its check goes with it.
 
 // THE 120/720 MEASUREMENT IN THE README (goal/G49.40, box v16; Andy: "i'm extremely interested in these numbers and degradation curves with
 // increasing numbers of nodes"): write() on planted rounds, measure's answer as its test states it (rounds: { divisor, pairs: { '1', '2',
@@ -130,7 +119,7 @@ test.run('write gives each round of group 1 a line naming its pairs with its slo
   if (!R) return false;
   const out = path.join(ownTemp('rounds'), 'wsl');
   fs.mkdirSync(out, { recursive: true });
-  const summary = Object.assign({}, R.summaryOf(CAP), { nodeAtRestMB: 60, loop: { median: 1, max: 2 }, relayed: { median: 3, max: 4, crypto: 1 }, atOnce: AT_ONCE, rounds: ROUNDS });
+  const summary = Object.assign({}, R.summaryOf(CAP), { nodeAtRestMB: 60, loop: { median: 1, max: 2 }, relayed: { median: 3, max: 4, crypto: 1 }, rounds: ROUNDS });
   try { R.write(out, 'wsl', { at: new Date('2026-12-01T10:00:00Z'), commit: 'abcdef1234567', summary: summary, details: [] }); } catch (e) { return false; }
   try { RD.lines = fs.readFileSync(path.join(out, 'README.md'), 'utf8').split('\n'); } catch (e) { return false; }
   return ORDER.slice(0, 3).every(function (o) { const i = lineOf(RD.lines, ROUNDS[o[0]][o[1]]); return i !== -1 && o[2].test(RD.lines[i]); }) || false;
