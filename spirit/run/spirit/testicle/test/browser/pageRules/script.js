@@ -637,21 +637,24 @@ async function session() {
   // FUCKING NEEDS"): the branches it called, and those whose branches of the store it watched; on a bare page each one's api.js
   // (spirit/<branch>/api.js or spirit/app/<branch>/api.js) stands at its path on the spirit object (goal/G49.23) only if this file loaded it.
   // goal/G49.23: a branch is its folder's path (spirit.app.desk, spirit.job), so a call or a store branch is taken to the
-  // longest prefix that is a branch folder of the tree (it holds api.js or script.js), and looked up at its path on the
+  // longest prefix that is a branch folder of the tree (it holds script.js and client/script.js), and looked up at its path on the
   // spirit object, its api (old shape) or its verbs (new shape) there. The spirit branch itself is the loader's: never asked.
   const branchOfName = function (name) {
     const n = String(name || '');
     const parts = (n === 'spirit' || n.indexOf('spirit.') === 0 ? n : 'spirit.' + n).split('.');
     for (let i = parts.length; i > 1; i--) {
       const dir = path.join(RUN, ...parts.slice(0, i));
-      try { if (fs.statSync(dir).isDirectory() && (fs.existsSync(path.join(dir, 'api.js')) || fs.existsSync(path.join(dir, 'script.js')))) return parts.slice(0, i).join('.'); } catch (e) { /* no folder */ }
+      // A BRANCH IS A FOLDER HOLDING script.js AND client/script.js (spirit.isBranchPath; goal/G49.38: no api.js shape left): a table
+      // folder of an app (spirit/app/agent/provider/, a script.js alone) is no branch, so its calls belong to the app's branch.
+      try { if (fs.statSync(dir).isDirectory() && fs.existsSync(path.join(dir, 'script.js')) && fs.existsSync(path.join(dir, 'client', 'script.js'))) return parts.slice(0, i).join('.'); } catch (e) { /* no folder */ }
     }
     return '';
   };
   P.usedBranches = [];
   const used = function (name) { const b = branchOfName(name); if (b && P.usedBranches.indexOf(b) === -1) P.usedBranches.push(b); };
   (W.branches || []).forEach(used);
-  (W.subs || []).forEach(function (x) { if (x.mine && x.kind === 'data.watch' && x.path) used(String(x.path).split('/')[1]); });
+  // A STORE PATH IS <branch path>/<table>/<row> SINCE goal/G49.39 PART 2: the branch is its first part, whole; a table named job is no spirit.job.
+  (W.subs || []).forEach(function (x) { if (x.mine && x.kind === 'data.watch' && x.path) used(String(x.path).split('/')[0]); });
   P.unloaded = JSON.parse(await page.evaluate('JSON.stringify(' + JSON.stringify(P.usedBranches) + '.filter(function (f) { var at = f.split(".").slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, window.spirit || {}); return !(at && (at.api || at.verbs)); }))'));
 
   // AND ITS WATCHING REDRAWS IT (goal/G41.28; Andy: "YOUR TEST WILL MAKE SURE THAT THE CACHING AND LISTENING IS DONE TO
