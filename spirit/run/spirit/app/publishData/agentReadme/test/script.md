@@ -28,3 +28,12 @@ little table". The members figure is the relay's own rule (Andy chose it, box v1
 - A summary made from a capacity with no memory at rest.
 
 - Its scratch folder lies outside the run folder (the system temp folder), so no `run://test/` is made (Andy: *"the product only has one name in run:// and that is "spirit""*).
+
+## The Summary's members and throughput lines (goal/G49.40, box v6)
+
+- summaryOf's members are limits.membersFor(512, at rest): every member counted at its idle cost plus three full stream backlogs.
+- write puts "A SpiritOS relay given 512 MB of RAM serves at least <busy> members with every stream full, and up to <idle> idle ones."
+  in the Summary, the busy figure limits.membersFor(512, at rest) and the idle one limits.idleMembersFor(512, at rest).
+- write puts "Two pairs posting at once through a relay, 100 card requests each, take <s> s; three members each posting 50 to both others
+  take <s> s; <n> posts refused." in the Summary: both runs' times in seconds, one decimal, and the refused posts of both added.
+- Judged on planted numbers only; no measured value is checked here.

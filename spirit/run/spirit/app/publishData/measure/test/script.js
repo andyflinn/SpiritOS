@@ -5,11 +5,11 @@
 // asked of this process and of one that has ended; measure() runs once, whole, on lab nodes and a lab relay, as publishData
 // runs it, and its answer is judged.
 
+const S = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const LAB_NODES = path.resolve(RUN, '..', '..', 'lab', 'node');
@@ -64,6 +64,18 @@ test.run('sealing and signing take a share above 0, below the request it is a sh
   if (!M.got) return false;
   const r = M.got.relayed || {};
   return (r.crypto > 0 && r.crypto < r.median) || false;
+}, test.limit.quick);
+// MEMBERS POSTING AT ONCE (goal/G49.40, box v6, "throughput"): case 1, A posts 100 card requests to B while C posts 100 to D, 200 posts;
+// case 2, A, B and C each post 50 to each of the other two, 300 posts; each run timed whole, every post that failed or was tried more
+// than once counted as refused. Its shape is judged, not its times.
+const runOk = function (r, posts) { return !!r && r.ms > 0 && r.posts === posts && Number.isInteger(r.refused) && r.refused >= 0 && r.refused <= posts; };
+test.run('two pairs posting at once are timed whole: 200 posts, a time above 0 and the refused ones counted', 0.2, function () {
+  if (!M.got) return false;
+  return runOk((M.got.atOnce || {}).pairs, 200) || false;
+}, test.limit.quick);
+test.run('three members each posting 50 to both others are timed whole: 300 posts, a time above 0 and the refused ones counted', 0.2, function () {
+  if (!M.got) return false;
+  return runOk((M.got.atOnce || {}).three, 300) || false;
 }, test.limit.quick);
 test.run('its answer holds no raw numbers: no list of the iterations', 0.2, function () {
   if (!M.got) return false;

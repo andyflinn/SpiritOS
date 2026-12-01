@@ -31,3 +31,9 @@ its test is `./measure.js`.
 - A median above its worst, a crypto share of 0 or above the request it is a share of.
 - A lab node or relay still held after it answered.
 - A figure taken from the node that started publishData, or from a live relay.
+
+## Members posting at once (goal/G49.40, box v6, "throughput")
+
+- Its answer holds atOnce.pairs, case 1 (A to B while C to D, 100 card requests each: 200 posts), and atOnce.three, case 2 (A, B and C
+  each posting 50 to both others: 300 posts), each { ms, posts, refused }: the run timed whole, its posts counted, and every post that
+  failed or was tried more than once counted as refused. Judged by shape, not by its times.
