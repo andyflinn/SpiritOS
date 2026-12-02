@@ -23,7 +23,8 @@ function mine() {
 }
 function one(rel) { test.run("node reads it as a script: node --check passes", 0.2, function () { try { return (function () { try { execFileSync(process.execPath, ['--check', path.join(RUN, rel)], { stdio: 'ignore' }); return true; } catch (e) { return false; } }()); } catch (e) { return false; } }, test.limit.quick); }
 // A SECOND DUMB CHECK, ONE A BROKEN SCRIPT FAILS (goal/G47.1; box v143: "each with a dumb test or two"; ./testicle.js: "handed
-// both, names both"): read as text, never loaded.
-function two(rel) { test.run("its first plain require is spirit.js", 0.2, function () { try { const m = /(^|[^.\w])require(?:Script)?\(\s*['"]([^'"]+)['"]/m.exec(fs.readFileSync(path.join(RUN, rel), 'utf8')); return !m || /spirit\.js$/.test(m[2]) || false; } catch (e) { return false; } }, test.limit.quick); }
+// both, names both"): read as text, never loaded. The spirit object is spirit/script.js since goal/G49.12 (spirit.js moved there), so
+// a relative first require is judged by where it lands (goal/G49.41, cw's trace: red on six of testicle's scripts on Andy's node).
+function two(rel) { test.run("its first plain require is the spirit object, spirit/script.js", 0.2, function () { try { const m = /(^|[^.\w])require(?:Script)?\(\s*['"]([^'"]+)['"]/m.exec(fs.readFileSync(path.join(RUN, rel), 'utf8')); return !m || path.resolve(path.dirname(path.join(RUN, rel)), m[2]) === path.join(RUN, 'spirit', 'script.js') || m[2] === 'spirit/script.js' || false; } catch (e) { return false; } }, test.limit.quick); }
 if (!GIVEN.length) mine().forEach(function (rel) { test.forScript(rel, function () { one(rel); two(rel); }); });
 else GIVEN.forEach(function (rel) { test.forScript(rel, function () { one(rel); two(rel); }); });

@@ -401,7 +401,7 @@ test.run('the node\'s api names the testicle server\'s verbs', 0.2, async functi
   if (!node || !node.up) return false;
   upNow = await until(function () { return call(N, 'api').then(function (r) { const t = json(r) || {}; return Object.keys(t[TESTICLE] || {}).length > 1; }); }, 30000);
   return (upNow) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits up to 30 s for testicle\'s server to start' });
 
 test.run('the garbage address is answered with 200 and a JSON list', 0.2, async function () {
   if (!node || !node.up) return false;
