@@ -52,7 +52,8 @@ test.run('its create makes a list in the host it is given', 0.2, async function 
 test.run('it draws what app.search finds', 0.2, async function () {
   if (!text) return false;
   // An app every node has: grants (the app called server, read here before, is gone from the tree).
-  identity = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'grants', 'manifest.json'), 'utf8')).identity;
+  // Its manifest flat since goal/G49.29 (box v15: icon, label, intrinsic, remote): the label at its top.
+  identity = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'grants', 'manifest.json'), 'utf8'));
   const drawn = await until(function () { return text().then(function (x) { return x.indexOf(identity.label) !== -1; }); }, 8000);
   return drawn ? true : false;
 }, test.limit.slow, { why: 'it waits for the list to draw the app' });
@@ -86,9 +87,13 @@ test.run('destroy empties its host', 0.2, async function () {
 // default."; Q4: "The programmer who uses app:search makes it visible", by create's servers: true (cw's 64c04fd2).
 // goal/G43.18: the server filter, hidden by default, shown by servers: true
 test.run('the tree has an app that runs on the node, and apps that do not', 0.2, function () {
-  // Which apps run on the node, from the tree: each <name>.json's node.mount. Each keyed by its id, spirit.app.<name> (goal/G49.19).
+  // Which apps run on the node, from the tree: an app is a folder spirit.isAppPath accepts, its manifest.json flat (goal/G49.29,
+  // box v15; the old <name>/<name>.json and its node.mount went with goal/G49.38); one runs on the node when it holds a
+  // server/script.js ("this is a spirit.server.app"). Each keyed by its id, spirit.app.<name> (goal/G49.19).
   const APPS = path.join(RUN, 'spirit', 'app');
-  own = fs.readdirSync(APPS).filter(function (n) { return fs.existsSync(path.join(APPS, n, n + '.json')); }).map(function (n) { const j = JSON.parse(fs.readFileSync(path.join(APPS, n, n + '.json'), 'utf8')); return { key: 'spirit.app.' + n, label: String((j.identity && j.identity.label) || n), mount: !!(j.node && j.node.mount === true) }; });
+  const has = function (rel) { return fs.existsSync(path.join(RUN, rel)); };
+  const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
+  own = fs.readdirSync(APPS).filter(function (n) { return LOADER.isAppPath('spirit/app/' + n, has, read); }).map(function (n) { const j = JSON.parse(read('spirit/app/' + n + '/manifest.json')); return { key: 'spirit.app.' + n, label: String(j.label || n), mount: has('spirit/app/' + n + '/server/script.js') }; });
   mounted = own.filter(function (a) { return a.mount; });
   MOUNT = mounted[0];
   return MOUNT && own.length > mounted.length ? true : false;
