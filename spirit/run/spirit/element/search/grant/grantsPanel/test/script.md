@@ -80,7 +80,7 @@ caller picks this one by name, `grants: grantsPanel.nodeGrants`, and the panel t
 ### Grant waits, busy (goal/G41.23, goal/G47.1)
 
 Box: *"first users: Ask in the agent's Update model list, and Grant in the grants panel"* (the Update model list is now
-the agent's model table, `spirit/app/agent/element/table/model/elementTable/script.js`). Since goal/G47.1 (Q20; Andy: *"mark the
+the agent's model table, `spirit/app/agent/element/table/model/list/script.js`). Since goal/G47.1 (Q20; Andy: *"mark the
 button busy from press until the mounter's answer comes"*) the grant is handed to the rowForm as `press`, and the rowForm's
 own busyButton waits on it; the rowForm is tested in its own folder, and here a stand-in calls `press` on a press and keeps
 what it answers.
