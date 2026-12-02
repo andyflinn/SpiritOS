@@ -82,9 +82,13 @@ const KEEP = { suite: ['script'] };
 const FORCE = { testicle: { current: true, verified: false }, suite: { script: OPTIONS.suite.script }, contact: { relay: false, blocked: false, keep: true }, branch: { kind: 'folder', branch: true } };
 // A long value with no place to break: a row and a detail must wrap or clip it.
 const LONG = 'zzLongValue' + 'W'.repeat(300);
+// THE FIELD THAT NAMES A ROW, ITS OWN LONG VALUE ON EVERY PLANTED ROW (goal/G49.41: the api list's row names itself by name, which equals
+// its key, so a copy kept the copied row's name, "spirit", and all 60 planted rows were drawn hidden under that one name; the list never
+// grew, red on "the list scrolls"): a field equal to the key is kept as it is, unless it is the row's name.
+const NAMED = { api: 'name' };
 
 // What the page does for one search, as one script: mounted, planted, measured, the details opened. Its answer is a report.
-const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, OPTIONS, SHAPES, KEEP, FORCE) {
+const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, OPTIONS, SHAPES, KEEP, FORCE, NAMED) {
   var S = window.spirit;
   var R = { name: name };
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -119,6 +123,7 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
     }
     delete row.key;
     Object.assign(row, FORCE[name] || {});
+    if (NAMED[name]) row[NAMED[name]] = LONG + i;
     return row;
   }
   return Promise.resolve(S.readyPromise).then(function () {
@@ -156,6 +161,10 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
     var maker = VIA_LIST[name] && sel.list && typeof sel.list.create === 'function' ? sel.list : sel;
     // Only the searches it makes in its own pane count (the face page makes its own).
     R.made.length = 0;
+    // THE API LIST HANDED A TREE OF ITS OWN (goal/G49.41: its own tree is the node's, read again whole whenever a server job changes,
+    // which wiped every row planted in it, and the list never grew; red on "the list scrolls"): another party's tree, as the
+    // introSpector hands it (options.tree), kept and never read again, its branches the planted rows' keys.
+    if (name === 'api') OPTIONS.api = { party: 'zzparty', tree: function () { var t = {}; for (var j = 0; j < ROWS; j++) t['zz-plant-' + j] = { zzverb: {} }; return Promise.resolve(t); } };
     try { window.zzMade = maker.create(under, Object.assign({ face: 'pane', open: stack.open }, OPTIONS[name] || {})); } catch (e) { R.fail = true; return R; }
     return wait(1500).then(function () {
       var mine = R.made.filter(function (x) { return x.host && under.contains(x.host); });
@@ -326,7 +335,7 @@ async function openEach() {
     await W.page.send('Page.navigate', { url: W.node.base + '/' });
     await until(function () { return W.page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, 20000);
     let got = null;
-    try { got = await Promise.race([W.page.evaluate('Promise.resolve(' + PAGE + '(' + JSON.stringify(n) + ',' + ROWS + ',' + JSON.stringify(LONG) + ',' + PANE_W + ',' + PANE_H + ',' + JSON.stringify(VIA_LIST) + ',' + JSON.stringify(OPTIONS) + ',' + JSON.stringify(SHAPES) + ',' + JSON.stringify(KEEP) + ',' + JSON.stringify(FORCE) + ')).then(function (r) { return JSON.stringify(r); })'), sleep(60000).then(function () { return null; })]); } catch (e) { got = null; }
+    try { got = await Promise.race([W.page.evaluate('Promise.resolve(' + PAGE + '(' + JSON.stringify(n) + ',' + ROWS + ',' + JSON.stringify(LONG) + ',' + PANE_W + ',' + PANE_H + ',' + JSON.stringify(VIA_LIST) + ',' + JSON.stringify(OPTIONS) + ',' + JSON.stringify(SHAPES) + ',' + JSON.stringify(KEEP) + ',' + JSON.stringify(FORCE) + ',' + JSON.stringify(NAMED) + ')).then(function (r) { return JSON.stringify(r); })'), sleep(60000).then(function () { return null; })]); } catch (e) { got = null; }
     let r = null; try { r = JSON.parse(got); } catch (e) { r = null; }
     REPORTS[n] = r || { name: n, fail: true };
     if (REPORTS[n].fail) failed.push(n);
