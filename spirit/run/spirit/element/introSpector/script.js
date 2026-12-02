@@ -25,7 +25,6 @@
     if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
     return a;
   }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/fuckingGarbage/apiTreeIndex/script.js');
   // What it reads, it asks for itself, as it runs (goal/G49.9; rule/26).
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/fieldInput/script.js');
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13; Andy: "The UI elements need to know which spirit/type
@@ -77,11 +76,26 @@
   // What a peer answered, or a refusal ({ok: false, ...}) passed through for the input pane to say.
   function bodyOf(got) { return got !== undefined && got !== null ? got : { ok: false, error: 'no answer' }; }
   function refusalOf(e) { return { ok: false, error: String((e && e.message) || e) }; }
-  // The tree a peer or a relay answers to api (self's is this node's own, which the branch list reads itself).
+  // EVERY PARTY ASKED, THIS NODE TOO (goal/G49.41; Andy: "introSpector asks ALL nodes separately for their branches, including the local
+  // node."): what a party answers to api, the branches it serves to this caller; self is this node's own answer (spirit.apiTree).
   function treeOf(party) {
+    if (party.kind === 'self') return Promise.resolve(S.readyPromise).then(function (s) { return s.apiTree(); }).then(bodyOf, function (e) { return refusalOf(e); });
     // A RELAY IS A NODE (goal/G49.37; Andy: "relays still don't show me it's node interfaces on introspector"): asked by its row's
     // public key for api like any party, it answers its node's tree, spirit.relay among its branches, cut to the caller's grants.
     return S.peerPost(party.key, 'api', 'api').then(bodyOf);
+  }
+  // The branches an answer names: each one that answered, an object and not { ok: false }.
+  function branchesIn(tree) {
+    if (!tree || typeof tree !== 'object' || tree.ok === false) return [];
+    return Object.keys(tree).filter(function (k) { var b = tree[k]; return b && typeof b === 'object' && !Array.isArray(b) && b.ok !== false; });
+  }
+  // A VERB'S FIELDS FROM THIS NODE'S OWN SCRIPT OF THE BRANCH (goal/G49.41; Andy: "the verbs ALWAYS come from the local node's
+  // <branch>/script.js and are cached in the clients spirit object at their appropriate paths, the same path for local node OR peers",
+  // "WHY THE FUCK WOULD A BROWSER USE A DIFFERENT VALIDATION MODULE WHEN CALLING A BRANCH ON A DIFFERENT NODE"): whichever party is asked.
+  function verbSpec(fam, verb) {
+    return Promise.resolve(S.requireScript(S.appParts(S.slashedPath(fam)).script)).then(function (b) {
+      return b && b.verbs && typeof b.verbs === 'object' && b.verbs[verb] ? b.verbs[verb] : null;
+    }, function () { return null; });
   }
   function call(party, fam, verb, args) {
     // Self: the answer's body, a refusal's own body when the node sent one.
@@ -129,12 +143,17 @@
     }
     function paintForm(pick) {
       var form = part('form');
-      var tree = pick.tree || {};
-      var entry = pick.branch && pick.verb && tree[pick.branch] ? tree[pick.branch][pick.verb] : null;
-      if (!entry) { form.innerHTML = '<div class="job-manifest-note">' + (pick.branch ? 'choose a verb' : 'choose a branch') + '</div>'; return; }
-      fields = fieldsOf(entry.request);
+      if (!pick.branch || !pick.verb) { form.innerHTML = '<div class="job-manifest-note">' + (pick.branch ? 'choose a verb' : 'choose a branch') + '</div>'; return; }
+      var asked = pick.branch + '.' + pick.verb;
+      verbSpec(pick.branch, pick.verb).then(function (spec) {
+        if (gone || asked !== pick.branch + '.' + pick.verb) return;
+        if (!spec) { form.innerHTML = '<div class="job-manifest-note">choose a verb</div>'; return; }
+        paintFields(form, pick, spec);
+      });
+    }
+    function paintFields(form, pick, spec) {
+      fields = fieldsOf(spec);
       form.innerHTML =
-        (entry.description ? '<div class="job-manifest-note">' + esc(entry.description) + '</div>' : '') +
         fields.map(function (f) {
           if (f.type === 'checkbox') return '<label style="display:block"><input type="checkbox" data-is-field="' + esc(f.key) + '"' + (f.value ? ' checked' : '') + '> ' + esc(f.key) + '</label>';
           var shown = f.type === 'json' ? 'JSON' : '';
@@ -187,7 +206,7 @@
           say('asking ' + party.name + ' for its api…');
           // EACH PARTY'S TREE IN spirit.required.spirit.data (goal/G48.4; Andy: "fix the introSpector, too"): self is this node's own branch,
           // a peer or a relay is the branch under its own node, named by its key or its address.
-          pick.load(party.kind === 'self' ? undefined : function () { return treeOf(party); }, party.key);
+          pick.load(function () { return treeOf(party); }, party.key || 'self');
         },
       });
       // THE REPLY ON THE CODEMIRROR ELEMENT, READ MODE (goal/G41.7), loaded with its parts.
@@ -196,7 +215,7 @@
       // What a party answered decides what shows: no branches, no dropdowns, and the input pane says why.
       pick.addEventListener('tree', function () {
         var tree = pick.tree;
-        var branches = tree && tree.ok !== false ? ANSWER['spirit/fuckingGarbage/apiTreeIndex/script.js'].servers(tree) : [];
+        var branches = branchesIn(tree);
         pick.hidden = !branches.length;
         if (!branches.length) {
           say('no verbs available' + (tree && tree.ok === false ? ': ' + (tree.error || tree.code || 'refused') : ''));
@@ -205,6 +224,8 @@
         paintForm(pick);
       });
       pick.addEventListener('change', function () { paintForm(pick); });
+      // Self is asked first, as any party is.
+      pick.load(function () { return treeOf(party); }, 'self');
     }, function () { container.textContent = 'introSpector could not be loaded.'; });
 
     return {
