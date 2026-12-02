@@ -85,8 +85,11 @@
         all: isPane ? undefined : options.all,
         data: fsReads().handle('files'),
         filters: [{ name: 'branch', when: function () { return false; }, test: function (row) {
-          if (!isBranch(row) || !callable(row)) return 0;
-          return !root.party || (answered && answered[nameOf(row, row.key || row.path)]) ? 1 : 0;
+          // ANOTHER PARTY: every folder its answer names, by the same path, whether this node marks it a branch or not (goal/G49.41; Andy:
+          // "my introspector, when pointed at the spirit-relay, does NOT list the relay branch"): spirit/relay is no branch on a node,
+          // which serves none, but a relay answers it, and its verbs are this node's copy of spirit/relay/script.js all the same.
+          if (root.party) return row && row.kind === 'folder' && answered && answered[nameOf(row, row.key || row.path)] ? 1 : 0;
+          return isBranch(row) && callable(row) ? 1 : 0;
         } }],
         columns: [{ field: 'name' }],
         name: function (row) { return nameOf(row, row && (row.key || row.path)); },
