@@ -264,9 +264,9 @@ function deskWorld(goal, items) {
   const STORE = ran['spirit/client/script.js'];
   // THE PAGE KNOWS ITS NODE (goal/G41.28; Andy, Q10: "Shall spirit.js ask node.card once as a page loads and keep the key as
   // spirit.nodeFacts.key, so a page files its own node's rows under it?" "yes."): as spirit.startPage does once node.card answers,
-  // the key kept on spirit.nodeFacts and handed to the data set, so the cache files the page's rows under its node.
+  // the key kept on spirit.nodeFacts. The store is handed no home node since the one cache (goal/G49.39, box v12: "no per-peer
+  // level in memory"; its homeNode went, nodeId names a remote's cache file).
   win.spirit.nodeFacts = { key: PAGE_NODE_KEY };
-  STORE.homeNode(PAGE_NODE_KEY);
   // The real row element, handed as requireScript's answer (goal/G49.23), and the page as it put itself out.
   STOOD.spirit.element.row = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'element', 'row', 'script.js'), win);
   // The real app header too (goal/G49.23: the page draws with what the require hands back, and an empty object there has no create).
