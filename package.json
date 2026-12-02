@@ -5,7 +5,7 @@
   "description": "SpiritOS — a sovereign personal operating system. spirit/run/ is the whole product; this file exists only to give it a single, repo-root entry point.",
   "scripts": {
     "start": "cd spirit/run && node spirit/server/script.js",
-    "test": "node spirit/run/spirit/app/testicle/testAll.js"
+    "test": "node spirit/run/spirit/app/testicle/testAll/script.js"
   },
   "engines": {
     "node": ">=22.13"
