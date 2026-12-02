@@ -129,7 +129,7 @@ function every() {
   const asRun = function (f) { return f.indexOf('spirit/run/') === 0 ? f.slice('spirit/run/'.length) : f; };
   const inRepo = {};
   test.over('no tracked file of the repository names spirit/run/node_modules', 0.4, function () {
-    return gitIn(REPO, ['ls-files']).filter(function (f) { return !NODE_MODULES_ON_PURPOSE.test(f) && f.indexOf('spirit/run/brains/') !== 0 && !/\.(png|jpe?g|gif|ico|woff2?|ttf|zip|db)$/i.test(f) && fs.existsSync(path.join(REPO, f)); })
+    return gitIn(REPO, ['ls-files']).filter(function (f) { return !NODE_MODULES_ON_PURPOSE.test(f) && !/^platform\/[^/]+\/testState\.(json|md)$/.test(f) && !/\.(png|jpe?g|gif|ico|woff2?|ttf|zip|db)$/i.test(f) && fs.existsSync(path.join(REPO, f)); })
       .map(function (f) { inRepo[asRun(f)] = f; return asRun(f); });
   }, function (f) { return !OLD_NODE_MODULES.test(unforbidden(inRepo[f], fs.readFileSync(path.join(REPO, inRepo[f]), 'utf8'))); }, test.limit.quick);
   test.run('.gitignore holds no exception for spirit/run/node_modules', 0.4, function () {

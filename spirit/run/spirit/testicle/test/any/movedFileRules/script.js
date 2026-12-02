@@ -61,15 +61,17 @@ if (!String(ARGS[0] || '')) {
   // spirit/<table>/client/script.js; "spirit/authTableInterface/ --> spirit/grant/tables/ (only used to pillage for parts, then
   // deleted)"; "the spirit/auth/ is finally deleted"; "the peer and relabel verbs go. die. perish."
   test.run('spirit/peer/packet/script.js is there', 0.2, function () { return inTree('spirit/peer/packet/script.js') || false; }, test.limit.quick);
-  test.run('spirit/fuckingGarbage/apiTreeIndex.js is there', 0.2, function () { return inTree('spirit/fuckingGarbage/apiTreeIndex.js') || false; }, test.limit.quick);
+  // A script is <name>/script.js since goal/G49.5: apiTreeIndex.js is apiTreeIndex/script.js.
+  test.run('spirit/fuckingGarbage/apiTreeIndex/script.js is there', 0.2, function () { return inTree('spirit/fuckingGarbage/apiTreeIndex/script.js') || false; }, test.limit.quick);
   // boxes.js went with the owner branch (goal/G49.24, box v18)
   test.run('spirit/grant/auth/script.js is there', 0.2, function () { return inTree('spirit/grant/auth/script.js') || false; }, test.limit.quick);
   test.run('spirit/grant/script.js is there', 0.2, function () { return inTree('spirit/grant/script.js') || false; }, test.limit.quick);
   test.run('spirit/grant/client/script.js is there', 0.2, function () { return inTree('spirit/grant/client/script.js') || false; }, test.limit.quick);
   test.run('spirit/bundle/script.js is there', 0.2, function () { return inTree('spirit/bundle/script.js') || false; }, test.limit.quick);
   test.run('spirit/bundle/client/script.js is there', 0.2, function () { return inTree('spirit/bundle/client/script.js') || false; }, test.limit.quick);
-  test.run('spirit/branch/script.js is there', 0.2, function () { return inTree('spirit/branch/script.js') || false; }, test.limit.quick);
-  test.run('spirit/branch/client/script.js is there', 0.2, function () { return inTree('spirit/branch/client/script.js') || false; }, test.limit.quick);
+  // The branch table went (goal/G49.39, box v12, 33142d15a; Andy: "ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely
+  // and profoundly IDIOTIC"): a branch is named by its path, so spirit/branch/ is gone.
+  test.run('spirit/branch is gone', 0.2, function () { return !inTree('spirit/branch') || false; }, test.limit.quick);
   test.run('spirit/boxes is gone', 0.2, function () { return !inTree('spirit/boxes') || false; }, test.limit.quick);
   test.run('spirit/apiAuth is gone', 0.2, function () { return !inTree('spirit/apiAuth') || false; }, test.limit.quick);
   test.run('spirit/authTableInterface is gone', 0.2, function () { return !inTree('spirit/authTableInterface') || false; }, test.limit.quick);

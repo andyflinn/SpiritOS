@@ -46,3 +46,10 @@ test.run('a planted script that loads nothing by a branch name keeps the rule', 
 test.run('a planted script that calls cacheManager with a branch name is red', 0.4, async function () {
   return (await verdict('one', BREAKS, RULE_TITLE)) === false;
 }, test.limit.quick);
+// NO api.js AND NO data.js ANY MORE (goal/G49.41): the old branch shape is gone, and a file named so is red.
+const OLD_TITLE = 'its file is no api.js and no data.js';
+const OLD_API = plant('one', 'spirit/zzOld/api.js', '\'use strict\';\nmodule.exports = {};\n');
+const OLD_DATA = plant('one', 'spirit/zzOld/data.js', '\'use strict\';\nmodule.exports = {};\n');
+test.run('a planted api.js or data.js is red on the old branch file names; a script.js keeps it', 0.4, async function () {
+  return ((await verdict('one', OLD_API, OLD_TITLE)) === false && (await verdict('one', OLD_DATA, OLD_TITLE)) === false && (await verdict('one', KEEPS, OLD_TITLE)) === true) || false;
+}, test.limit.quick);

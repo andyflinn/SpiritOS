@@ -73,7 +73,7 @@ NEXT_PROMPT.md
 node.out
 node.err
 
-# What one box says about itself (see .spiritbox.example). Machine facts,
+# What one box says about itself (lab/tools/inspect.js reads it). Machine facts,
 # never shared: the file exists so a box can stop re-typing them.
 .spiritbox
 

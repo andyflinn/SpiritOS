@@ -76,23 +76,11 @@ function codeLinesMatching(rel, re, bare) {
 // is required by it, as api.js is; nothing asks for one by the branch's name and has it looked up. The name-taking loader is
 // spirit.cacheManager, so a call or a definition of it in product code is the sign.
 const BY_NAME_LOADER = /\bcacheManager\s*\(/;
-// AN api.js LOADS ITS OWN data.js, AND NOTHING ELSE DOES (goal/G47.1, Andy: "RULE: \"every api.js requires it's companion
-// data.js, and is the only script to require that data.js\"", then "GO!"). A branch's data.js is a data.js with an api.js
-// beside it; spirit/client/script.js, the data module every data.js loads, is no branch's. Read from the code, comments left out.
-function branchDataFiles(files) {
-  return (files || []).filter(function (f) { return /(^|\/)data\.js$/.test(f) && !/(^|\/)test\//.test(f) && f !== 'spirit/client/script.js' && fs.existsSync(path.join(RUN, f.replace(/data\.js$/, 'api.js'))); });
-}
-// The branch data.js paths a file's code requires by its written path.
-function dataRequiresOf(rel) {
-  let src = '';
-  try { src = readSource(rel); } catch (e) { return []; }
-  const out = [];
-  const re = /\brequire(?:Script)?\s*\(\s*['"`](spirit\/[^'"`]+\/data\.js)['"`]/g;
-  const code = codeOf(src, false);
-  let m;
-  while ((m = re.exec(code))) out.push(m[1]);
-  return out;
-}
+// NO api.js AND NO data.js ANY MORE (goal/G49.41): the rule that an api.js loads its own data.js and nothing else does (goal/G47.1,
+// Andy: "RULE: \"every api.js requires it's companion data.js, and is the only script to require that data.js\"") outlived its
+// files: a branch's reads are its client/script.js since goal/G49.23, and the old shape went with goal/G49.38 (Andy: "eliminate ALL
+// support and documentation for legacy app support"), so no branch keeps either, and the guard is that none comes back.
+const OLD_BRANCH_FILE = /(^|\/)(api|data)\.js$/;
 // The files these rules read: what git tracks under spirit/, code, tests and documents, vendored code and this test's own
 // files left out (they name the old homes to find them).
 function elementRuleFiles() {
@@ -106,23 +94,14 @@ function every() {
   const E = {};
   let ELEMENT_FILES = null;
   Object.defineProperty(E, 'elementFiles', { get: function () { if (ELEMENT_FILES === null) { try { ELEMENT_FILES = elementRuleFiles(); } catch (e) { ELEMENT_FILES = undefined; } } return ELEMENT_FILES; } });
-  // The floor two lower since goal/G49.23 (box v22 Part 2): spirit/node/data.js and spirit/event/data.js went with their branches.
   // EACH A WHOLE-TREE CHECK OVER ITS FILES (goal/G49.27, testReport's test.over; Andy: "why cannot a "whole-tree-red" set a
   // testicle row for the failing script and itself as the suite?"): a red row under each file that breaks the rule. A list
   // too short to judge is no list, a red under the runner, as the floor below it was.
   const floor = function (list, n) { return list && list.length > n ? list : null; };
   const products = function () { return (E.elementFiles || []).filter(function (f) { return /\.(js|html)$/.test(f) && !/(^|\/)test\//.test(f); }); };
-  test.over('every api.js beside a data.js requires that data.js', 0.4, function () {
-    const data = floor(branchDataFiles(E.elementFiles), 8);
-    return data && data.map(function (d) { return d.replace(/data\.js$/, 'api.js'); });
-  }, function (api) { return dataRequiresOf(api).indexOf(api.replace(/api\.js$/, 'data.js')) !== -1; }, test.limit.quick);
-  let data = [];
-  test.over('no product file but its api.js requires a branch data.js', 0.4, function () {
-    data = floor(branchDataFiles(E.elementFiles), 8);
-    return data && floor(products(), 100);
-  }, function (f) {
-    return !dataRequiresOf(f).some(function (d) { return data.indexOf(d) !== -1 && f !== d.replace(/data\.js$/, 'api.js'); });
-  }, test.limit.quick);
+  test.over('no branch keeps an api.js or a data.js: its reads are its client/script.js', 0.4, function () {
+    return floor(products(), 100);
+  }, function (f) { return !OLD_BRANCH_FILE.test(f); }, test.limit.quick);
   test.over('no product file loads a branch file by the branch name: each is required by its full path', 0.4, function () {
     return floor(products(), 100);
   }, function (f) { return !codeLinesMatching(f, BY_NAME_LOADER).length; }, test.limit.quick);
@@ -133,14 +112,7 @@ function oneFile() {
       if (!/(^|\/)test\//.test(rel)) test.run('it loads no branch file by the branch name, only by its full path', 0.4, function () {
         return !codeLinesMatching(rel, BY_NAME_LOADER).length;
       }, test.limit.quick);
-      // Its own data.js, when it is an api.js with one beside it; no branch's data.js otherwise.
-      const ownData = /(^|\/)api\.js$/.test(rel) ? rel.replace(/api\.js$/, 'data.js') : '';
-      if (ownData && fs.existsSync(path.join(RUN, ownData))) test.run('it is an api.js and requires the data.js beside it', 0.4, function () {
-        return dataRequiresOf(rel).indexOf(ownData) !== -1;
-      }, test.limit.quick);
-      if (!/(^|\/)test\//.test(rel)) test.run('it requires no branch data.js but its own, as an api.js', 0.4, function () {
-        return dataRequiresOf(rel).every(function (d) { return d === ownData; });
-      }, test.limit.quick);
+      test.run('its file is no api.js and no data.js', 0.4, function () { return !OLD_BRANCH_FILE.test(rel) || false; }, test.limit.quick);
   }
 }
 

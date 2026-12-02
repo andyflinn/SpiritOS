@@ -106,7 +106,9 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
   let apiHits = new Set();
   test.over('no tracked file names a route under /api/: not the node\'s door, not one of the relay\'s routes', 0.4, function () {
     const old = '/' + ['api', ''].join('/');
-    apiHits = grepped(['-I', '-E', old.replace(/\//g, '\\/') + '(spirit|relay/)']);
+    // Not the shadow roll's table address, loopback://api/<branch>/<verb> (goal/G41.13, Andy, Q2: "table:\"loopback://api/contact/search\""):
+    // that is no route of a door; a route's /api/ follows a quote, a host or a space, never // or a colon (goal/G49.41).
+    apiHits = grepped(['-I', '-E', '(^|[^:/])' + old.replace(/\//g, '\\/') + '(spirit|relay/)']);
     return repoFiles().map(asRun).filter(function (f) { return !/codeMirror\/|chokidar\/|readdirp\//.test(f); });
   }, function (f) { return !apiHits.has(f); }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
   const word = ['desk', 'Verify'].join('');

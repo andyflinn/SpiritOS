@@ -604,7 +604,7 @@ test.run('no file in the repo names a replaced way, neither running uncached nor
   const REPO = path.join(RUN, '..', '..');
   const OLD = [/\buncached\b/i, /['"]deskItems?\//, /['"]deskState\//, /\bD\.data\.(files|contacts|desk)\b/];
   const every = require('child_process').execFileSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(function (f) {
-    return f && /\.(js|md|html|json)$/.test(f) && !/^spirit\/run\/brains\//.test(f) && f !== 'spirit/run/spirit/client/test/script.js' && f !== 'spirit/run/spirit/client/test/script.md';
+    return f && /\.(js|md|html|json)$/.test(f) && f !== 'spirit/run/spirit/client/test/script.js' && f !== 'spirit/run/spirit/client/test/script.md';
   });
   const naming = every.filter(function (f) { let t = ''; try { t = fs.readFileSync(path.join(REPO, f), 'utf8'); } catch (e) { return false; } return OLD.some(function (re) { return re.test(t); }); });
   return !naming.length ? true : false;

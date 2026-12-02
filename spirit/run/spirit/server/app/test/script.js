@@ -460,7 +460,7 @@ function codeFiles(dir, out) {
   names.forEach(function (d) {
     const p = path.join(dir, d.name);
     if (d.isDirectory()) {
-      if (VENDORED_FOLDERS.holds(p) || d.name === '.git' || p === path.join(RUN, 'brains') || p === path.join(RUN, 'spirit', 'state')) return;
+      if (VENDORED_FOLDERS.holds(p) || d.name === '.git' || p === path.join(RUN, 'spirit', 'state')) return;
       codeFiles(p, out);
     } else if (/\.(js|html)$/.test(d.name)) out.push(p);
   });

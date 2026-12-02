@@ -94,7 +94,7 @@ test.run('the hard-coded words are read from word.js itself, spirit among them',
 test.run('word.js runs from a scratch copy of the run tree with word.json files planted, and answers the checks', 0.2, function () {
   W.scratch = ownTemp('spirit-word-');
   W.run = path.join(W.scratch, 'run');
-  const SKIP = ['relay-state', 'app-state', 'media', 'published', 'brains', 'test'];
+  const SKIP = ['relay-state', 'app-state', 'media', 'published', 'test'];
   fs.cpSync(RUN, W.run, { recursive: true, filter: function (src) {
     const rel = path.relative(RUN, src).split(path.sep);
     return !(rel.length === 1 && SKIP.indexOf(rel[0]) !== -1) && !VENDORED_FOLDERS.holds(path.relative(RUN, src)) && rel.indexOf('state') === -1;

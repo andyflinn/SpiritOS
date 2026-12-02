@@ -44,7 +44,8 @@ if (!String(ARGS[0] || '')) {
   }, test.limit.quick);
   test.run('the old test folder\'s tools are in repo://lab/, its unused fixture and its visual json are gone', 0.4, function () {
     const all = trackedAll();
-    const tools = ['box.js', 'inspect.js', 'runsHome.js', 'wirePaths.js'];
+    // box.js went with the vault (goal/G49.41; Andy: "brains is dead. repo deleted. concept thrownout.").
+    const tools = ['inspect.js', 'runsHome.js', 'wirePaths.js'];
     const inLab = all.filter(function (f) { return /^lab\//.test(f); }).map(function (f) { return f.split('/').pop(); });
     const bad = tools.filter(function (n) { return inLab.indexOf(n) === -1; })
       .concat(all.filter(function (f) { return /^spirit\/test\/(tools|fixtures|visual)\//.test(f); }));
