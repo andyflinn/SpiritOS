@@ -106,7 +106,7 @@ function bodies(list, fn) { return list.map(function (b) { return b.split('CALL'
 const KEEP_AWAY = [
   "function where(o) { return o.path; }\nfunction f(o) { return CALL(where(o)); }",
   "function f(row) { const p = row._spiritPath; return CALL(p); }",
-  "function load(p) { return CALL(p); }\nfunction f() { return load('spirit/a/script.js'); }",
+  "function load(p) { return CALL(p); }\nfunction f() { return load('spirit/zzA/script.js'); }",
   "function f(name) { const p = spirit.slashedPath(name); return CALL(p); }",
 ];
 const BREAK_AWAY = [
@@ -143,6 +143,18 @@ test.run('a planted type path or script.js path made from pieces by join, concat
     "[dir, 'script.js'].join('/')", "dir.concat('/script.js')", "path.resolve(dir, 'script.js')", '`${dir}script.js`', '`${dir}/script.js?v=1`']), test.limit.quick);
 test.run('a planted requireScript handed pieces joined by join, concat, a template or path.join/resolve is red, as by +', 0.4, judgesAll(
   'every spirit.requireScript argument in product code is one path written out whole, never joined from pieces',
-  ["spirit.requireScript('spirit/a/script.js')", 'spirit.requireScript(p)'],
+  // A planted path is a zz<Name>, so the rule that every written path names a file knows it is planted (moduleRules).
+  ["spirit.requireScript('spirit/zzA/script.js')", 'spirit.requireScript(p)'],
   ["spirit.requireScript(dir + '/script.js')", "spirit.requireScript([dir, 'script.js'].join('/'))", "spirit.requireScript('spirit/'.concat(x))",
     "spirit.requireScript(path.resolve(dir, 'script.js'))", 'spirit.requireScript(`${dir}/script.js`)']), test.limit.quick);
+
+// A REQUIRE WRITTEN INSIDE A STRING IS NO CALL (goal/G49.41): a script that writes another file whose own require of spirit stands in
+// its text keeps the rule; one that requires a module of the tree itself by node's require is red.
+const PLAIN_TITLE = 'spirit.requireScript is the only way a product script requires a module of the tree: its one plain require is the spirit object, the rest are node\'s own';
+plant('plain', 'spirit/zzWrites/script.js', '\'use strict\';\nrequire(\'../script.js\');\nconst fs = require(\'fs\');\n' +
+  // As headLessChrome's standIn writes it: the // in one string, the require in the next, on lines of their own.
+  'fs.writeFileSync(\'x\', "\'use strict\';\\n// a written stand-in\\n" +\n  "require(\'../../../script.js\');\\n");\n');
+plant('plain', 'spirit/zzReaches/script.js', '\'use strict\';\nrequire(\'../script.js\');\nconst other = require(\'../zzOther/script.js\');\n');
+test.run('a require of spirit written inside a string, with a // in it, keeps the plain-require rule; a plain require of a tree module is red', 0.6, async function () {
+  return ((await judged('plain', PLAIN_TITLE, 'spirit/zzWrites/script.js')) === true && (await judged('plain', PLAIN_TITLE, 'spirit/zzReaches/script.js')) === false) || false;
+}, test.limit.quick);

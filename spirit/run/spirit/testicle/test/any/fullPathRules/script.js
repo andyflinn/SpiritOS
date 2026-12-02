@@ -14,6 +14,8 @@
 //                              applies to. tools: { test, run, spirit, node, forbids }, the reporter, the run root judged, its
 //                              spirit object, the run's one shared scratch node ({ node }) and every module's forbids by folder.
 const SPIRIT = require('../../../../script.js');
+// The code reader the module rules use (goal/G49.27: one codeOf, handed out by spirit/testicle/test/any/moduleRules/script.js).
+const MODULE_RULES = SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js');
 
 function appliesTo(scriptPath) {
   // Every path: given no file, the tree is judged from git; given a file, nothing (its rules judge the tree).
@@ -434,11 +436,19 @@ if (!String(ARGS[0] || '')) {
     const files = productCode();
     return files.length < 100 ? null : files;
   }, function (f) {
-    const c = codeText(f);
+    // A REQUIRE WRITTEN INSIDE A STRING IS NO CALL (goal/G49.41, cw's trace: headLessChrome's standIn writes a stand-in server whose own
+    // require of spirit stood in this file's text and was judged as this file's): found in the code with its strings' insides blanked,
+    // every offset kept, and read where it stands, both by moduleRules' codeOf. Read from the file itself: codeText's line-comment
+    // cut took a // inside a string for a comment and cut the string's closing quote with it, so no string after it was one.
+    let raw = '';
+    try { raw = shFs.readFileSync(shPath.join(SH.run, f), 'utf8'); } catch (e) { return true; }
+    if (f === 'spirit/script.js') raw = withoutPathFunctions(raw);
+    const c = MODULE_RULES.codeOf(raw, false);
+    const bare = MODULE_RULES.codeOf(raw, true);
     const re = /(?<![\w$.])require\s*\(\s*([^)]*)\)/g;
     let m;
-    while ((m = re.exec(c))) {
-      const a = m[1].trim();
+    while ((m = re.exec(bare))) {
+      const a = (/^require\s*\(\s*([^)]*)\)/.exec(c.slice(m.index)) || [null, ''])[1].trim();
       if (/^(['"])(node:)?[a-z_][\w/]*\1$/.test(a) && !/^(['"])\.|\//.test(a.slice(1))) continue;
       const lit = /^(['"])([^'"]+)\1$/.exec(a);
       if (lit && shPath.resolve(shPath.dirname(shPath.join(SH.run, f)), lit[2]) === shPath.join(SH.run, 'spirit', 'script.js')) continue;
