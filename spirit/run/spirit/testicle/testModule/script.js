@@ -143,15 +143,20 @@ function testsFor(file, opts) {
     judged = tree.modules;
     tree.tests.forEach(function (t) { if (!generalOf(t, has, tree.modules)) add(t); });
   } else {
-    const below = join(dirOf(target), path.posix.basename(target, '.js'));
+    // A SCRIPT IN A FOLDER OF ITS OWN (goal/G49.5: ./<name>.js became ./<name>/script.js; goal/G49.41, Andy's Windows testicle killing
+    // the search test every minute): its components are the folder it stands in, not a folder named script beside it, and the
+    // modules above it are each folder's script.js, so a change to the search element reaches every search under it, each its
+    // own entry, and a search row's change runs its parents' own tests. A file of the old shape keeps the old reach.
+    const inFolder = path.posix.basename(target) === 'script.js';
+    const below = inFolder ? dirOf(target) : join(dirOf(target), path.posix.basename(target, '.js'));
     judged = tree.modules.filter(function (m) { return m === target || under(m, below); });
     if (isTest[ownTest(target)]) add(ownTest(target));
     tree.tests.forEach(function (t) { if (under(t, below) && !generalOf(t, has, tree.modules)) add(t); });
-    // The line upward: each folder above the file is a module's components; that module's own test runs.
-    let dir = dirOf(target);
+    // The line upward: each folder above the file is a module's components; that module's own test runs, the module its
+    // folder's script.js, or <folder>.js beside it.
+    let dir = inFolder ? dirOf(below) : dirOf(target);
     while (dir) {
-      const parent = join(dirOf(dir), path.posix.basename(dir) + '.js');
-      if (isTest[ownTest(parent)]) add(ownTest(parent));
+      [join(dir, 'script.js'), join(dirOf(dir), path.posix.basename(dir) + '.js')].forEach(function (parent) { if (isTest[ownTest(parent)]) add(ownTest(parent)); });
       dir = dirOf(dir);
     }
   }
