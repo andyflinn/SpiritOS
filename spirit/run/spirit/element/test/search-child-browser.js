@@ -60,7 +60,7 @@ const OPTIONS = { suite: { script: 'spirit/script.js' } };
 const VIA_LIST = { api: true };
 // A ROW'S SHAPE WHERE THE SCRATCH NODE HOLDS NONE TO COPY (its branches and suite rows are empty on a fresh node): the fields
 // each row element reads, every text one of them the long value when planted.
-const SHAPES = { branch: { branch: 'zzbranch', verb: 'zzverb' }, suite: { script: 'spirit/script.js', suite: 'spirit/test/zz.js', status: '' },
+const SHAPES = { branch: { kind: 'folder', branch: true, path: 'spirit/zzbranch' }, suite: { script: 'spirit/script.js', suite: 'spirit/test/zz.js', status: '' },
   testicle: { script: 'spirit/script.js', suite: 'spirit/test/zz.js', test: 'zz', current: true, verified: false, severity: 0.4 } };
 // The fields a list filters its rows by, kept as they are when a row is planted (suite shows the rows of its script alone).
 const KEEP = { suite: ['script'] };
@@ -68,7 +68,9 @@ const KEEP = { suite: ['script'] };
 // The contact list opens on People with Search Network off (goal/G47.4, box v29: "The default is \"People\""): it shows a row
 // that is no relay, not blocked, and decided about (kept); a planted copy of a fresh node's relay row showed nothing, and
 // every check judged an empty list (goal/G47.1, Andy's reds on spirit/element/search/contact/script.js).
-const FORCE = { testicle: { current: true, verified: false }, suite: { script: OPTIONS.suite.script }, contact: { relay: false, blocked: false, keep: true } };
+// The branch picker shows branch folders alone (spirit/element/search/branch/script.js isBranch: kind folder, branch true); a copy of
+// the file row it holds first drew nothing (goal/G49.41, cw: "60 held, 0 drawn").
+const FORCE = { testicle: { current: true, verified: false }, suite: { script: OPTIONS.suite.script }, contact: { relay: false, blocked: false, keep: true }, branch: { kind: 'folder', branch: true } };
 // A long value with no place to break: a row and a detail must wrap or clip it.
 const LONG = 'zzLongValue' + 'W'.repeat(300);
 
@@ -353,8 +355,10 @@ function judgeAll() {
       test.forScript(selectorOf(n), function () { c.say(red); });
     });
     // EACH CHECK SAYS ITSELF, ITS TITLE WRITTEN IN ITS OWN test.run (goal/G49.41, Q5; Andy: "go"): titleRules wants every title plain
-    // where the test is said, so no title passes through a variable; a check no search could be judged by is said red.
-    if (!judged) c.say(true);
+    // where the test is said, so no title passes through a variable; a check no search of the whole tree could be judged by is said
+    // red. Handed some searches only, a check none of them gives anything to judge gets no test, as a search alone gets none
+    // (goal/G49.41: the branch picker, which has no detail, handed alone, was red on the three detail checks).
+    if (!judged && ALL) c.say(true);
   });
   PARTS.forEach(function (f) {
     const n = nameOf(f);
