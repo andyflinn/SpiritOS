@@ -234,11 +234,12 @@ function setup() {
 }
 // THE LIMITS FILE (goal/G49.40, box v6: "publishData writes the measured idle cost of a member into spirit/limits as a figure,
 // committed with its run"; a run handed this test's scratch clone wrote the figure into the real tree it ran from, "wsl: 66774"):
-// the real tree's file, as it stood when this suite loaded, put back after if a run changed it.
+// the real tree's file, as it stood when this suite loaded, compared at the end and NEVER WRITTEN (goal/G49.41, cw's find: putting it
+// back undid an edit made in the checkout while the suite ran; Andy: "you NEVER FUCKING WRITE INVALID SHIT"). A run that changed it is
+// red at the end, its last check.
 const LIMITS_REL = 'spirit/run/spirit/limits/script.js';
 const REAL_LIMITS_FILE = path.join(RUN, 'spirit', 'limits', 'script.js');
 const REAL_LIMITS = fs.readFileSync(REAL_LIMITS_FILE);
-test.after(function () { try { if (!fs.readFileSync(REAL_LIMITS_FILE).equals(REAL_LIMITS)) fs.writeFileSync(REAL_LIMITS_FILE, REAL_LIMITS); } catch (e) { /* put back as well as it can */ } });
 // The run part's world, made by its world test.
 const WR = {};
 test.after(function () { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { /* scratch */ } });
@@ -1192,4 +1193,12 @@ test.run("after the publish, the other clone's file holds origin's version in th
   const theirs = git(ORIGIN, ['show', 'refs/heads/master:' + AHEAD]).out;
   let mine = null; try { mine = fs.readFileSync(path.join(FWD, AHEAD), 'utf8').trim(); } catch (e) { mine = null; }
   return (!!theirs && mine === theirs) || false;
+}, test.limit.quick);
+
+// LAST: THE REAL TREE'S LIMITS FILE IS AS IT WAS (goal/G49.41): read, never written; a run of this suite that wrote its figure into the
+// tree it ran from is red here, and the file is left for its owner to see.
+test.run('the real tree\'s limits file is as it was when the suite loaded: no run wrote into it', 0.6, function () {
+  let now = null;
+  try { now = fs.readFileSync(REAL_LIMITS_FILE); } catch (e) { return false; }
+  return now.equals(REAL_LIMITS) || false;
 }, test.limit.quick);
