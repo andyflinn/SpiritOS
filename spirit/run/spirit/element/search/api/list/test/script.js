@@ -33,7 +33,10 @@ function node(tag) {
 }
 
 const TREE = { fs: { search: {}, loadFile: {}, DEBUG: {} }, jobs: { list: {} }, broken: { ok: false } };
-const OTHER = { relay: { card: {} } };
+// ANOTHER PARTY'S ANSWER NAMES ITS BRANCHES (Andy: "WHY WOULD the fs branch on a peer have a different fucking name than the fs branch on the
+// local node????"; cw: the list, for this node or a peer, is the fs cache's branches narrowed to the ones that node's answer names): a party
+// that serves spirit.fs alone.
+const OTHER = { 'spirit.fs': { search: {} } };
 // THE FS CACHE'S ROWS AS THE FS CLIENT HOLDS THEM (cw, of his build: a row keyed by its path, kind folder, branch true for a branch): two
 // branch folders, a plain folder and a file, which the list leaves out.
 const FILE_ROWS = [
@@ -161,12 +164,12 @@ test.run('picking None clears its value', 0.2, function () {
   return servers.value === '' ? true : false;
 }, test.limit.quick);
 // introSpector's deferral, the box: "the only exception is introspector, deferred for network-scope design reasons."
-test.run('load lists another party\'s branches', 0.2, async function () {
+test.run("load lists the fs cache's branches another party's answer names, by the same dotted paths as here", 0.2, async function () {
   if (!sl) return false;
   await servers.load(function () { return Promise.resolve(OTHER); }); await settle();
   // The list is made again for the party's source (its rows, not the node's branch); the newest one is the one drawn.
   const now = w.lists[w.lists.length - 1];
-  return short(names(now)) === short(['relay']) ? true : false;
+  return short(names(now)) === short(['spirit.fs']) ? true : false;
 }, test.limit.quick);
 
 // THE ELEMENT NAMES SINCE goal/G43.18: a stand-in keyed by its place, 'search.contact' and so on, nested where the page has it.
