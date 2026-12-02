@@ -86,7 +86,23 @@ function end(code, text) {
 // PRINTING TO THE MOTHERFUCKING CONSOLE ... IT'S ONE OF THE MOST UN-SANITARY WAYS OF COMPUTING"): every line is the job's log
 // (processJob's log, streamed on spirit.publish); nothing is printed.
 function say(text) {
+  moved(text);
   Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').log('publishData: ' + text)).then(null, function () { /* not started as a job */ });
+}
+// A RUN THAT STOPS MOVING ENDS FAILED, SAYING WHERE IT STOOD (goal/G49.41; Andy, of a run on his Ubuntu: "the run i just did didn't even
+// finish.... it did NOT report failure"): a run failed only when a step threw; a step waiting on an answer that never came said
+// nothing, and once nothing else was pending node left with exit 0, as if it had succeeded. Every line it says starts STALL_MS again;
+// when it runs out, the job fails naming its last line. Its timer is what keeps the process alive meanwhile. Seconds in DEBUG mode, as
+// testicle's run limits are, so its test waits seconds.
+const STALL_MS = DEBUG_ON ? 10 * 1000 : 5 * 60 * 1000;
+let stoodAt = 'starting';
+let stall = null;
+function moved(text) {
+  stoodAt = String(text);
+  if (stall) clearTimeout(stall);
+  stall = setTimeout(function () {
+    try { end(1, 'publishData: nothing moved for ' + Math.round(STALL_MS / 1000) + ' s; it stood at: ' + stoodAt); } catch (e) { /* ENDED: the job is being told */ }
+  }, STALL_MS);
 }
 // ITS STEPS ARE ITS JOB'S PROGRESS (goal/G47.1; Andy: "if \"one-shot-script-apps\" (node:run:true) actually publish what
 // they're doing, like publishData should"): each step published as spirit/job/processJob/script.js's progress(done, STEPS, text), the text the
@@ -394,6 +410,8 @@ async function main() {
     while (Date.now() < until) {
       const b = await ask('testicle.busy', {});
       if (!b || b.body === false) break;
+      // Each poll says itself (STALL_MS): this wait is bounded by TESTICLE_IDLE_MS, not by the stall.
+      moved('measuring on lab nodes: waiting for testicle\'s run in progress to end');
       await new Promise(function (r) { setTimeout(r, 2000); });
     }
   }
@@ -514,6 +532,8 @@ function crashed(e) {
 process.on('uncaughtException', crashed);
 process.on('unhandledRejection', crashed);
 function work() {
+  // The clock starts with the run, not with the process: served as a cgi app it waits for its run call (STALL_MS).
+  moved('starting');
   return main().catch(crashed);
 }
 if (process.argv.indexOf('--pipe') !== -1) {
