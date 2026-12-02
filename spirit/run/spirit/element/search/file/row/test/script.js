@@ -72,11 +72,12 @@ test.run('the row runs on a bare window, with the page\'s real data set', 0.2, a
   const ran = {};
   // A BRANCH OF THE NEW SHAPE (goal/G49.15, step 3): its script.js brings its client/script.js, the moved data.js, as fs does.
   const dataScript = function (p) {
-    const old = (/^(spirit\/(?:app\/)?[^/]+)\/api\.js$/.exec(p) || [])[1];
-    const neu = (/^(spirit\/(?:app\/)?[^/]+)\/script\.js$/.exec(p) || [])[1];
-    const f = old ? path.join(RUN, old, 'data.js') : neu ? path.join(RUN, neu, 'client', 'script.js') : '';
-    // goal/G49.23, box v22 Part 1: what the fs client puts out is the fs branch's client, on the branch its require answers.
-    if (f && !ran[f] && fs.existsSync(f)) { ran[f] = true; const out = PAGE_LOAD.runAsPage(f); if (/\/fs\/client\//.test(f)) fsBranch.client = out; }
+    // No api.js and no data.js any more (goal/G49.23, G49.38): a branch's script.js brings its client/script.js.
+    const branch = (/^(spirit\/(?:app\/)?[^/]+)\/script\.js$/.exec(p) || [])[1];
+    const f = branch ? path.join(RUN, branch, 'client', 'script.js') : '';
+    // goal/G49.23, box v22 Part 1: what the fs client puts out is the fs branch's client, on the branch its require answers. Told by
+    // the branch's path, never by the file's, whose separators are the platform's (on Windows a backslash; goal/G49.41, cw's trace).
+    if (f && !ran[f] && fs.existsSync(f)) { ran[f] = true; const out = PAGE_LOAD.runAsPage(f); if (branch === 'spirit/fs') fsBranch.client = out; }
   };
   global.window.spirit.requireScript = function (p) { required.push(String(p)); dataScript(String(p)); if (p === 'spirit/fs/script.js') return Promise.resolve(fsBranch); if (!STANDS[p]) return Promise.resolve({}); if (!(p in made)) made[p] = STANDS[p](); return Promise.resolve(made[p]); };
   PAGE_LOAD.runAsPage(FILE);
