@@ -26,16 +26,6 @@
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): its two halves.
   var parts = Promise.all(['spirit/element/search/file/script.js', 'spirit/element/search/api/verb/script.js']
     .map(function (p) { return window.spirit.requireScript ? keepAnswer(p) : null; }).concat([Promise.resolve(window.spirit.readyPromise)]));
-  // The store and the node branch's reads, where it keeps the verbs; asked beside its halves, never waited for with them.
-  if (window.spirit.requireScript) ['spirit/client/script.js', 'spirit/script.js'].forEach(function (p) { Promise.resolve(keepAnswer(p)).catch(function () { /* none: nothing kept */ }); });
-  // THE VERBS STAND IN THE STORE (the page rule: every search is a view of a branch of the store, no rows of its own): the chosen
-  // branch's verbs are set into the node branch's verbs, 'branch.verb' -> { branch, name }, the rows the verb dropdown is a view of.
-  function keepVerbs(branch, names) {
-    var store = ANSWER['spirit/client/script.js'];
-    var node = ANSWER['spirit/script.js'] && ANSWER['spirit/script.js'].client;
-    if (!store || typeof store.setPath !== 'function' || !node || !node.verbsBranch) return;
-    names.forEach(function (v) { store.setPath(node.verbsBranch + '/' + branch + '.' + v, { branch: branch, name: v }); });
-  }
   // A VIEW OF THE FS CACHE, NOTHING ASKED OF THE NODE (goal/G49.41; Andy: "the branch picker is supposed to be a motherfucking view of
   // the fs-cache....", "the fs-cache carries knowledge of branches, loaded or not!!!!! active or not!!!"): its branches are the cache's
   // folders marked branch, and a chosen branch's verbs are what its own script.js hands out, loaded as any file, active or not; it never
@@ -121,7 +111,8 @@
           if (b === root.branch) return;
           root.branch = b;
           root.verb = '';
-          if (verbs) verbsOf(b).then(function (names) { if (gone || root.branch !== b) return; keepVerbs(b, names); verbs.show(null, b); });
+          // The branch's own script.js, loaded here as it is picked; the verb half keeps its verbs at the branch's own path in the store.
+          if (verbs) verbsOf(b).then(function () { if (gone || root.branch !== b) return; verbs.show(null, b); });
           settle();
         },
       });

@@ -1,6 +1,6 @@
 'use strict';
 // spirit/run/spirit/element/search/api/verb/script.js
-// ONE SHELL ELEMENT: the verb dropdown, the verbs of one branch of an api tree (goal/G41.5).
+// ONE SHELL ELEMENT: the verb dropdown, the verbs of one branch (goal/G41.5).
 //
 //   Andy, 2026-10-27: "the Dropdowns for branch and verb MUST be new or updated shell elements for those data types.
 //   including test folders." The branch half is the branch list (../list/script.js, the app-server selector until
@@ -8,9 +8,9 @@
 //
 // spirit.requireScript('spirit/element/search/script.js')'s answer.api.verb.create(container, options) -> root, the control: root.value is the chosen verb, '' for its first option, All
 // Verbs, every verb (goal/G41.14; Andy: "the apiVerbSelector element MUST offer a (valid) All option at the top, which
-// results in an empty string as value"); a pick fires one bubbling `change`. root.show(tree, server) lists that branch's verbs,
-// as the node branch's cache keeps them, so DEBUG is never offered (Andy: "DEBUG/... are owner only and will never be offered to peerPost
-// clients."); with no server it hides, lists nothing and clears the choice.
+// results in an empty string as value"); a pick fires one bubbling `change`. root.show(answer, branch) lists that branch's verbs,
+// as its own script.js on this node hands them out (below), narrowed to those the asked node's answer names when one is handed;
+// with no branch it hides, lists nothing and clears the choice.
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
   var ANSWER = {};
@@ -19,26 +19,32 @@
     if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
     return a;
   }
-  // WHAT IT DRAWS WITH, IT LOADS ITSELF (goal/G41.3; Andy: "lazy-load, is a tree....").
-  // The branch list too, the reader of the api tree (../list/script.js, goal/G43.32; it stood in ../script.js, which requires
-  // this file), and with it the node branch's cache manager, the keeper of the verbs it draws from (goal/G41.28).
+  // WHAT IT DRAWS WITH, IT LOADS ITSELF (goal/G41.3; Andy: "lazy-load, is a tree...."): the search, and the store its rows stand in.
   var parts = Promise.all([window.spirit.requireScript ? keepAnswer('spirit/element/search/script.js') : null,
-    window.spirit.requireScript ? keepAnswer('spirit/element/search/api/list/script.js') : null,
-    keepAnswer('spirit/script.js'),
+    keepAnswer('spirit/client/script.js'),
     Promise.resolve(window.spirit.readyPromise)]);
 
-  // goal/G49.23, box v22 Part 1 (Andy: "no spirit.dataStore"): the node branch's reads, its data, as spirit.requireScript handed
-  // it back; this node's own tree and verbs through its handle. The node's handle is on the page's node alone, so another
-  // party's branch is read through the reads that name a party, with no watch of its own: whoever keeps its tree redraws.
-  function nodeReads() { var b = ANSWER['spirit/script.js']; return (b && b.client) || null; }
-  function handleOn(branch, party) {
-    var N = nodeReads();
-    if (!party) return N.handle(branch);
-    var whole = function () { return (branch === 'apiTree' ? N.branches(party) : N.verbs(party)) || {}; };
+  // A BRANCH'S VERBS, FROM ITS OWN SCRIPT ON THIS NODE, KEPT AT ITS OWN PATH (goal/G49.41; Andy: "the verbs ALWAYS come from the local
+  // node's <branch>/script.js and are cached in the clients spirit object at their appropriate paths, the same path for local node OR
+  // peers"): the branch's script.js, required by its path (which brings its client and so its store), hands out its verbs; each is
+  // set into that branch's store, table verbs, '<branch>/verbs/<verb>' -> { name }, and the list is a view of that table. Whichever
+  // node is asked, the same path. No api tree, no store branch of one.
+  function storeApi() { return ANSWER['spirit/client/script.js'] || null; }
+  function dirOf(branch) { var S = window.spirit; return typeof S.slashedPath === 'function' ? S.slashedPath(branch) : String(branch).split('.').join('/'); }
+  function keepVerbs(branch) {
+    return Promise.resolve(window.spirit.requireScript(dirOf(branch) + '/script.js')).then(function (b) {
+      var store = storeApi();
+      var verbs = b && b.verbs && typeof b.verbs === 'object' ? Object.keys(b.verbs) : [];
+      if (store && typeof store.setPath === 'function') verbs.forEach(function (v) { store.setPath(branch + '/verbs/' + v, { name: v }); });
+    }, function () { /* no script: no verbs */ });
+  }
+  // The view of the chosen branch's verbs table, branchOf() naming the branch at each read; one list, whichever branch is chosen.
+  function viewOf(branchOf) {
+    var at = function () { return branchOf() + '/verbs'; };
     return {
-      get path() { return branch === 'apiTree' ? N.treeBranchOf(party) : N.verbsBranchOf(party); },
-      rows: function () { var w = whole(); return Object.keys(w).map(function (k) { return Object.assign({ key: k }, w[k]); }); },
-      whole: whole,
+      get path() { return at(); },
+      whole: function () { var s = storeApi(); return (s && branchOf() && s.getPath(at())) || {}; },
+      rows: function () { var w = this.whole(); return Object.keys(w).map(function (k) { return Object.assign({ key: k }, w[k]); }); },
       seat: function () {},
       watch: function () { return function () {}; },
       ready: function () { return true; },
@@ -53,24 +59,22 @@
     if (root.style) root.style.overflow = 'hidden';
     root.hidden = true;
     root.value = '';
-    var tree = null;
+    // WHICH VERBS THE ASKED NODE LETS THIS ONE REACH (goal/G49.41; Andy: "the only important information a peers supplied is: WHICH verbs
+    // are reachable (based on it's auth module)"): its answer's verbs of the branch, when an answer is handed; null shows them all.
+    var reachable = null;
     var server = '';
     var list = { redraw: function () {} };
 
-    // THE VERBS ARE spirit.required.spirit.data's (goal/G41.28; Andy, Q7: "the branch, verb and app-server selectors draw from it"): a view of
-    // the verbs the node branch's cache manager keeps, the chosen branch's alone. ANOTHER PARTY'S TOO (goal/G48.4; Andy:
-    // "fix the introSpector, too", ending the box's deferred exception): its verbs are the apiVerbs branch under that party's
-    // node, kept there by the branch list (../list/script.js) that loaded its tree; party is whose, '' this node's own.
-    var party = String(options.party || '');
-    // A PROBABILITYSEARCH DROPDOWN (the old shell's list search is forbidden on the face, goal/G40.8), made on its party's branch.
+    // A PROBABILITYSEARCH DROPDOWN (the old shell's list search is forbidden on the face, goal/G40.8), a view of the chosen branch's
+    // verbs table.
     var made = parts.then(makeList);
     function makeList() {
       list = ANSWER['spirit/element/search/script.js'].create(root, {
         face: 'dropdown',
         placeholder: options.placeholder || 'All Verbs',
         all: 'All Verbs',
-        data: handleOn('apiVerbs', party),
-        filters: [{ name: 'branch', when: function () { return false; }, test: function (row) { return row && row.branch === server ? 1 : 0; } }],
+        data: viewOf(function () { return server; }),
+        filters: [{ name: 'reachable', when: function () { return false; }, test: function (row) { return !reachable || (row && reachable[row.name]) ? 1 : 0; } }],
         columns: [{ field: 'name' }],
         name: function (row) { return row.name; },
         pick: function (row, key) {
@@ -80,17 +84,16 @@
         empty: 'No verb matches.',
       });
     }
-    // party, when given, is whose tree it is now (the branch list's root.party); another party's makes the list again, on
-    // that party's branch.
-    root.show = function (t, s, p) {
-      tree = t || null;
-      server = String(s || '');      root.value = '';
-      root.hidden = !server;
-      if (p !== undefined && String(p || '') !== party) {
-        party = String(p || '');
-        made = made.then(function () { if (list && typeof list.destroy === 'function') list.destroy(); list = { redraw: function () {} }; makeList(); });
-      }
-      made.then(function () { list.redraw(); });
+    // show(answer, branch): the chosen branch's verbs, the same path whichever party is asked (a third argument changes nothing).
+    root.show = function (t, s) {
+      var next = String(s || '');
+      var said = t && typeof t === 'object' && t[next] && typeof t[next] === 'object' && t[next].ok !== false ? t[next] : null;
+      reachable = said ? Object.keys(said).reduce(function (o, k) { o[k] = true; return o; }, Object.create(null)) : null;
+      root.value = '';
+      root.hidden = !next;
+      server = next;
+      // The branch's verbs kept at its path, then the one list redrawn on them.
+      made = made.then(function () { return next ? keepVerbs(next) : null; }).then(function () { if (server === next) list.redraw(); });
     };
     // Its list destroyed with it (goal/G41.28, rule/8: what an element subscribes, its destroy lets go), and it takes itself out of its container, which it leaves empty (goal/G41.19, box v23).
     root.destroy = function () { if (root.parentNode) root.parentNode.removeChild(root); made.then(function () { if (list && typeof list.destroy === 'function') list.destroy(); }); };

@@ -38,6 +38,10 @@
   // branches that party names. No api tree is kept, here or in the store.
   function fsReads() { var b = ANSWER['spirit/fs/script.js']; return (b && b.client) || null; }
   function isBranch(row) { return !!row && row.kind === 'folder' && row.branch === true; }
+  // AN APP'S SERVER ONLY WHEN IT RUNS (goal/G49.41; Andy: "the fucking api search doesn't check STATE if the server needs running"): an
+  // app folder (the row's app mark) is listed only while it is live, switched on in its state (spirit/fs/filter/live/script.js); a
+  // branch of the node itself is always there.
+  function callable(row) { return row.app !== true || row.live === true; }
   function dotted(p) { return typeof window.spirit.dottedPath === 'function' ? window.spirit.dottedPath(String(p || '')) : String(p || '').split('/').join('.'); }
   // The branches a party's answer names: each one that answered (an object, not { ok: false }), by its spirit path.
   function answeredIn(tree) {
@@ -82,7 +86,7 @@
         all: isPane ? undefined : options.all,
         data: fsReads().handle('files'),
         filters: [{ name: 'branch', when: function () { return false; }, test: function (row) {
-          if (!isBranch(row)) return 0;
+          if (!isBranch(row) || !callable(row)) return 0;
           return !root.party || (answered && answered[nameOf(row, row.key || row.path)]) ? 1 : 0;
         } }],
         columns: [{ field: 'name' }],
