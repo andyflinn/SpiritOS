@@ -65,7 +65,7 @@ function unforbidden(rel, text) {
     let names = [];
     try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }
     names.forEach(function (d) {
-      if (!d.isDirectory() || d.name === 'test' || d.name === 'node_modules' || d.name === 'state' || d.name.charAt(0) === '.') return;
+      if (!d.isDirectory() || d.name === 'test' || d.name === 'state' || d.name.charAt(0) === '.') return;
       const here = path.join(dir, d.name);
       if (d.name === 'type' && rel !== '') out.push(here); else out = out.concat(typeDirs(here, rel + '/' + d.name));
     });

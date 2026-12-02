@@ -969,7 +969,7 @@ test.run('no script outside spirit/relay loads a relay module unless spirit.IS_R
     names.forEach(function (d) {
       const sub = rel ? rel + '/' + d.name : d.name;
       if (d.isDirectory()) {
-        if (d.name === 'test' || d.name === 'node_modules' || /^(relay|testicle)$/.test(sub)) return;
+        if (d.name === 'test' || /^(relay|testicle)$/.test(sub)) return;
         walk(path.join(dir, d.name), sub);
         return;
       }

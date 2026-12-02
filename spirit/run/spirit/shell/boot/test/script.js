@@ -18,8 +18,10 @@ function read(p) { try { return fs.readFileSync(path.join(RUN, p), 'utf8'); } ca
 function code(p) { const t = read(p); return t == null ? null : t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, ''); }
 
 // THE SERVERS' PAGE TABLE, LOADED BEFORE THE FIRST CHECK: testReport loads spirit.js for its record with the global
-// hidden, so a module that needs the spirit global (serveCommon.js) is required while it still stands.
-const pages = LOADER.requireScript('spirit/server/serveCommon/script.js');
+// hidden, so a module that needs the spirit global is required while it still stands. serveCommon's jobs are the one server's,
+// spirit/server/script.js, since goal/G49.25 (box v16 step 1; Andy: "i mean "ALL" of serve common"); the old path named no file,
+// so pages was no module and its pageFile check passed on nothing (goal/G49.41).
+const pages = LOADER.requireScript('spirit/server/script.js');
 
 // boot.js: the face's boot. One test.run per test (goal/G47.2).
 
