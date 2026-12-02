@@ -59,3 +59,28 @@ test.run('a copy in a tree with no lab around it finds none, and hands out nothi
   const r = askCopy(run);
   return (!!r && r.found === false && /^no lab/.test(r.refused) && !fs.existsSync(path.join(run, '..', '..', 'lab'))) || false;
 }, test.limit.slow, { why: 'a process of its own loads a planted copy' });
+// "before a run, a lab node takes the files under test: the checkout's commit and its uncommitted edits". Judged on a checkout
+// planted in the temp folder, a git repo with a lab of its own beside it, never on the real one (goal/G49.41; Andy: "shit going
+// into my checkout is NOT acceptable, just because some other code cleans it up later, doesn't make it better"): one file
+// committed, one edited after, one never committed; the node its copy hands out holds all three as they stand.
+test.run('a lab node holds the checkout\'s files as they stand: its commit, an edit not committed, a file never committed', 0.4, function () {
+  const repo = path.join(tempFolder(ROUTE), 'checkout');
+  const run = path.join(repo, 'spirit', 'run');
+  const copy = path.join(run, ...SUBJECT.split('/'));
+  fs.mkdirSync(path.dirname(copy), { recursive: true });
+  fs.mkdirSync(path.join(repo, 'lab'), { recursive: true });
+  fs.copyFileSync(path.join(RUN, ...SUBJECT.split('/')), copy);
+  fs.writeFileSync(path.join(run, 'spirit', 'script.js'), "'use strict';\nmodule.exports = { requireScript: function (p) { return require(require('path').join(__dirname, '..', p)); } };\n");
+  fs.writeFileSync(path.join(run, 'spirit', 'zzCommitted.js'), 'committed\n');
+  fs.writeFileSync(path.join(run, 'spirit', 'zzEdited.js'), 'committed\n');
+  const g = function (args) { execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t.invalid'].concat(args), { cwd: repo, stdio: 'ignore' }); };
+  try { g(['init', '-q', '-b', 'main']); g(['add', 'spirit']); g(['commit', '-q', '-m', 'base']); } catch (e) { return false; }
+  fs.writeFileSync(path.join(run, 'spirit', 'zzEdited.js'), 'edited\n');
+  fs.writeFileSync(path.join(run, 'spirit', 'zzNew.js'), 'new\n');
+  const code = 'const L = require(' + JSON.stringify(copy) + '); const h = L.handOutSync("node"); const fs = require("fs"), path = require("path");' +
+    ' const read = function (n) { try { return fs.readFileSync(path.join(h.run, "spirit", n), "utf8"); } catch (e) { return ""; } };' +
+    ' process.stdout.write(JSON.stringify({ run: h.run, committed: read("zzCommitted.js"), edited: read("zzEdited.js"), fresh: read("zzNew.js") })); h.release();';
+  let r = null;
+  try { r = JSON.parse(execFileSync(process.execPath, ['-e', code], { cwd: run, encoding: 'utf8', timeout: 60000 })); } catch (e) { return false; }
+  return (!!r && r.run.indexOf(path.join(repo, 'lab', 'node') + path.sep) === 0 && r.committed === 'committed\n' && r.edited === 'edited\n' && r.fresh === 'new\n') || false;
+}, test.limit.slow, { why: 'a process of its own takes a snapshot of a planted checkout and hands out its node' });

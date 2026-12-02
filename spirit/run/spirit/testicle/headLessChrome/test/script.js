@@ -43,8 +43,7 @@ function ask(what, holdMs, plant, from) {
 const within = function (p, ms) { return Promise.race([p, sleep(ms).then(function () { return 'waiting'; })]); };
 
 // The checkout's branch and HEAD as the test found them, before any hand-out.
-const W = { first: null, probe: '', head: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).trim(), branch: execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).trim() };
-test.after(function () { try { if (W.probe) fs.rmSync(W.probe, { force: true }); } catch (e) { /* gone */ } });
+const W = { first: null, head: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).trim(), branch: execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).trim() };
 
 // THE PAGE STAND-IN LOADS A SCRIPT OF THE TREE BY ITS PATH (goal/G49.6; Andy: "make every single test use spirit.requireScript()
 // to load product files"): pageSpirit given a world and the paths it loads as they are runs such a path in that world, once,
@@ -74,9 +73,6 @@ test.run('a path pageSpirit was not told to load goes to the test\'s own require
 // "headLessChrome.js scratchNode hands out a reset lab node instead of a fresh copy"
 test.run('scratchNode hands out a lab node: its tree lies under repo://lab/node/', 0.4, async function () {
   const before = tempCopies();
-  // An uncommitted file of the checkout, for the check after: "the checkout's commit and its uncommitted edits".
-  W.probe = path.join(RUN, 'spirit', 'zzLabProbe.js');
-  fs.writeFileSync(W.probe, "'use strict';\n// an uncommitted file of the checkout, for the lab test\n");
   const a = ask('node', 1000);
   W.first = await within(a.got, 120000);
   W.copies = tempCopies() - before;
@@ -93,11 +89,9 @@ test.run('it is up, with DEBUG on', 0.4, function () {
   if (!W.first || W.first.error) return false;
   return (W.first.up && W.first.debug) || false;
 }, test.limit.quick);
-// "before a run, a lab node takes the files under test: the checkout's commit and its uncommitted edits"
-test.run('it holds the files under test: a file the checkout has not committed is in it', 0.4, function () {
-  if (!W.first || W.first.error) return false;
-  return fs.existsSync(path.join(W.first.run, 'spirit', 'zzLabProbe.js')) || false;
-}, test.limit.quick);
+// "before a run, a lab node takes the files under test: the checkout's commit and its uncommitted edits": lab's snapshot, judged in
+// lab's own test on a checkout it plants in the temp folder. No test writes into the checkout (goal/G49.41; Andy: "shit going
+// into my checkout is NOT acceptable, just because some other code cleans it up later, doesn't make it better").
 // "lab has its own local repo ... no github remote", "the checkout's own history is untouched"
 test.run('its repo has no github remote, and the checkout\'s branch and HEAD are untouched', 0.4, function () {
   if (!W.first || W.first.error) return false;
