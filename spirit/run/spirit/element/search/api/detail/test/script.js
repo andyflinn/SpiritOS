@@ -24,9 +24,11 @@ function node(tag) {
   return n;
 }
 
-// A branch's own script, as a loaded branch script hands its verbs out (spirit/grant/script.js: verbs search, get, add, delete).
-const FS_SCRIPT = { verbs: { search: { request: { q: '' } }, loadFile: { request: { path: '' } } } };
-const ODD_SCRIPT = { verbs: { 'x<y': { request: {} } } };
+// A branch's own script, as a loaded branch script hands its verbs out: each verb its fields, each field its type's path (spirit/fs/script.js,
+// loaded: load { path }, search { q, contents }). One that hands no verbs, and an odd one.
+const FS_SCRIPT = { verbs: { search: { q: 'spirit/type/string/descriptionSelect/script.js?' }, loadFile: { path: 'spirit/type/string/file/script.js' } } };
+const EMPTY_SCRIPT = { verbs: {} };
+const ODD_SCRIPT = { verbs: { 'x<y': {} } };
 
 // One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let required, asked, D, host, made, html, none, odd;
@@ -42,8 +44,8 @@ test.run('the detail runs on a bare window, the branch scripts it asks stood in'
   global.spirit = global.window.spirit;
   // ITS ONE PART IS requireScript's ANSWER (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ... never by
   // writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a function... or
-  // fail/throw"): the branch scripts, spirit.fs's and an odd one's; a branch with no script (spirit.broken) is refused.
-  const STANDS = { 'spirit/fs/script.js': FS_SCRIPT, '<b>/script.js': ODD_SCRIPT };
+  // fail/throw"): the branch scripts, spirit.fs's, spirit.empty's, which hands no verbs, and an odd one's.
+  const STANDS = { 'spirit/fs/script.js': FS_SCRIPT, 'spirit/empty/script.js': EMPTY_SCRIPT, '<b>/script.js': ODD_SCRIPT };
   global.window.spirit.requireScript = function (p) {
     required.push(String(p));
     return Object.prototype.hasOwnProperty.call(STANDS, p) ? Promise.resolve(STANDS[p]) : Promise.reject(new Error('no stand-in for ' + p));
@@ -94,7 +96,7 @@ test.run('it asks the node nothing: no tree, its verbs from the branch script al
 test.run('a branch whose script hands no verbs shows it has no verbs', 0.2, async function () {
   if (!D || typeof D.create !== 'function') return false;
   none = node('div');
-  D.create(none, { branch: 'spirit.broken' });
+  D.create(none, { branch: 'spirit.empty' });
   await settle();
   return none.children[0] && /no verbs/.test(none.children[0].innerHTML) ? true : false;
 }, test.limit.quick);
