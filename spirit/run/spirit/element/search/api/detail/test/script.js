@@ -2,7 +2,7 @@
 
 // spirit/run/spirit/element/search/api/detail/test/script.js
 // The tests of spirit/element/search/api/detail/script.js, and of no other module (spec: ./script.md; goal/G43.32).
-// The browser file runs in node on a bare window, the real api tree reader (spirit/fuckingGarbage/apiTreeIndex/script.js) beside it.
+// The browser file runs in node on a bare window; a branch's verbs come from that branch's own script.js, stand-ins here.
 
 const fs = require('fs');
 const path = require('path');
@@ -24,24 +24,26 @@ function node(tag) {
   return n;
 }
 
-const TREE = { fs: { search: { request: { q: '' } }, loadFile: { request: { path: '' } }, DEBUG: { request: {} } }, broken: { ok: false } };
+// A branch's own script, as a loaded branch script hands its verbs out (spirit/grant/script.js: verbs search, get, add, delete).
+const FS_SCRIPT = { verbs: { search: { request: { q: '' } }, loadFile: { request: { path: '' } } } };
+const ODD_SCRIPT = { verbs: { 'x<y': { request: {} } } };
 
 // One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let required, asked, D, host, made, html, none, odd;
 
-test.run('the detail runs on a bare window, the real api tree reader beside it', 0.2, async function () {
+test.run('the detail runs on a bare window, the branch scripts it asks stood in', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
   required = [];
   asked = [];
   global.document = { createElement: node };
   global.window = { spirit: { escapeHtml: function (s) { return String(s).replace(/</g, '&lt;'); }, element: {},
-    readyPromise: Promise.resolve({ tree: function () { asked.push('tree'); return Promise.resolve(TREE); } }) } };
+    readyPromise: Promise.resolve({ tree: function () { asked.push('tree'); return Promise.resolve({}); }, apiTree: function () { asked.push('apiTree'); return Promise.resolve({}); } }) } };
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit);
   global.spirit = global.window.spirit;
   // ITS ONE PART IS requireScript's ANSWER (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ... never by
   // writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a function... or
-  // fail/throw"): apiTreeIndex.js, the real module, as the page's loader answers it.
-  const STANDS = { 'spirit/fuckingGarbage/apiTreeIndex/script.js': LOADER.requireScript('spirit/fuckingGarbage/apiTreeIndex/script.js') };
+  // fail/throw"): the branch scripts, spirit.fs's and an odd one's; a branch with no script (spirit.broken) is refused.
+  const STANDS = { 'spirit/fs/script.js': FS_SCRIPT, '<b>/script.js': ODD_SCRIPT };
   global.window.spirit.requireScript = function (p) {
     required.push(String(p));
     return Object.prototype.hasOwnProperty.call(STANDS, p) ? Promise.resolve(STANDS[p]) : Promise.reject(new Error('no stand-in for ' + p));
@@ -71,42 +73,35 @@ test.run("shown a branch, it loads that branch's own script.js on this node for 
   return required.indexOf('spirit/grant/script.js') !== -1 || false;
 }, test.limit.quick);
 
-// a branch's verbs, read from the tree it is handed
+// a branch's verbs, read from its own script.js
 test.run('it lists each verb the branch serves, as its path, sorted', 0.2, async function () {
   if (!D || typeof D.create !== 'function') return false;
   host = node('div');
-  made = D.create(host, { branch: 'fs', tree: TREE });
+  made = D.create(host, { branch: 'spirit.fs' });
   await settle();
   const box = host.children[0];
   html = box ? box.innerHTML : '';
-  return !!box && /fs\.loadFile/.test(html) && /fs\.search/.test(html) && html.indexOf('fs.loadFile') < html.indexOf('fs.search') ? true : false;
+  return !!box && /spirit\.fs\.loadFile/.test(html) && /spirit\.fs\.search/.test(html) && html.indexOf('spirit.fs.loadFile') < html.indexOf('spirit.fs.search') ? true : false;
 }, test.limit.quick);
 test.run('each verb is listed with the fields its request takes', 0.2, function () {
   if (html === undefined) return false;
   return /\{ q \}/.test(html) && /\{ path \}/.test(html) ? true : false;
 }, test.limit.quick);
-test.run('DEBUG is shown as its path, fs.DEBUG, as any verb the branch serves', 0.2, function () {
-  if (html === undefined) return false;
-  // goal/G49.25: DEBUG is offered as any verb (Andy: "the only thing i'd hard-code protect from is ownership change, and the node
-  // has no verbs for that", "they go now"; spirit/fuckingGarbage/apiTreeIndex/script.js offers every verb).
-  return /fs\.DEBUG/.test(html) ? true : false;
-}, test.limit.quick);
-test.run('it asks nothing: what it shows is the tree it is handed', 0.2, function () {
+test.run('it asks the node nothing: no tree, its verbs from the branch script alone', 0.2, function () {
   if (!asked || html === undefined) return false;
   return !asked.length ? true : false;
 }, test.limit.quick);
-test.run('a branch that did not answer shows it has no verbs', 0.2, async function () {
+test.run('a branch whose script hands no verbs shows it has no verbs', 0.2, async function () {
   if (!D || typeof D.create !== 'function') return false;
   none = node('div');
-  D.create(none, { branch: 'broken', tree: TREE });
-  D.create(node('div'), { branch: 'gone', tree: null });
+  D.create(none, { branch: 'spirit.broken' });
   await settle();
   return none.children[0] && /no verbs/.test(none.children[0].innerHTML) ? true : false;
 }, test.limit.quick);
 test.run('what it paints is escaped', 0.2, async function () {
   if (!D || typeof D.create !== 'function') return false;
   odd = node('div');
-  D.create(odd, { branch: '<b>', tree: { '<b>': { 'x<y': { request: {} } } } });
+  D.create(odd, { branch: '<b>' });
   await settle();
   return odd.children[0] && !/<b>/.test(odd.children[0].innerHTML) ? true : false;
 }, test.limit.quick);
@@ -120,7 +115,7 @@ test.run('destroy takes it out of its host', 0.2, function () {
 test.run('a detail destroyed before it drew draws nothing', 0.2, async function () {
   if (!D || typeof D.create !== 'function') return false;
   const late = node('div');
-  const gone = D.create(late, { branch: 'fs', tree: TREE });
+  const gone = D.create(late, { branch: 'spirit.fs' });
   gone.destroy();
   await settle();
   return late.children.length === 0 ? true : false;
