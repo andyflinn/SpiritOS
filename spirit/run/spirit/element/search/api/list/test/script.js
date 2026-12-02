@@ -3,7 +3,8 @@
 // spirit/run/spirit/element/search/api/list/test/script.js
 // The tests of spirit/element/search/api/list/script.js, the branch list, the app-server selector of search/api.js until
 // goal/G43.32, and of no other module (spec: ./script.md; goal/G41.5). The browser file runs in node on a window of their own: probabilitySearch is a
-// stub that keeps every list it was asked to make, and the node's api tree is the spirit object's answer.
+// stub that keeps every list it was asked to make; on this node its branches are the fs cache's folders marked branch, the fs branch's
+// client's files handle (Andy, goal/G49.41: "there's only ONE tree, and that's the fs-cache"), stood in here.
 
 const LOADER = require('../../../../../script.js');
 const fs = require('fs');
@@ -33,6 +34,13 @@ function node(tag) {
 
 const TREE = { fs: { search: {}, loadFile: {}, DEBUG: {} }, jobs: { list: {} }, broken: { ok: false } };
 const OTHER = { relay: { card: {} } };
+// THE FS CACHE'S ROWS AS THE FS CLIENT HOLDS THEM (cw, of his build: a row keyed by its path, kind folder, branch true for a branch): two
+// branch folders, a plain folder and a file, which the list leaves out.
+const FILE_ROWS = [
+  { key: 'spirit/fs', path: 'spirit/fs', kind: 'folder', branch: true }, { key: 'spirit/app/desk', path: 'spirit/app/desk', kind: 'folder', branch: true },
+  { key: 'spirit/fs/server', path: 'spirit/fs/server', kind: 'folder' }, { key: 'spirit/fs/script.js', path: 'spirit/fs/script.js', kind: 'file', branch: true }];
+const FILES = { path: 'spirit.fs/files', rows: function () { return FILE_ROWS.map(function (r) { return Object.assign({}, r); }); },
+  whole: function () { const o = {}; FILE_ROWS.forEach(function (r) { o[r.key] = Object.assign({}, r); }); return o; }, seat: function () {}, watch: function () { return function () {}; }, ready: function () { return true; } };
 
 function world() {
   const w = { lists: [], required: [] };
@@ -61,6 +69,7 @@ function world() {
         // loader's branch carries them.
         // goal/G49.23, box v22 Part 2: the spirit branch, spirit/script.js, answers the branch with its client (the store,
         // spirit.client) on it as client, read at each use, as the loader's branch carries it; the api tree is its client's.
+        if (p === 'spirit/fs/script.js') return Promise.resolve({ client: { handle: function (name) { return name === 'files' ? FILES : null; } } });
         if (p === 'spirit/script.js') { const b = {}; Object.defineProperty(b, 'client', { get: function () { return win.spirit.client; } }); return Promise.resolve(b); }
         if (m) { const b = {}; Object.defineProperty(b, 'data', { get: function () { const at = m[1].split('/').reduce(function (o, k) { return o == null ? undefined : o[k]; }, win.spirit); return at ? at.data : undefined; } }); return Promise.resolve(b); }
         return Promise.resolve(p === 'spirit/element/search/script.js' ? E.search : {});
@@ -94,8 +103,10 @@ let pageData = null;
 const names = function (l) {
   // goal/G49.23: a list's branch is a handle; its rows are read through it.
   const rows = l.opts.data ? (typeof l.opts.data.rows === 'function' ? l.opts.data.rows() : []) : (typeof l.opts.rows === 'function' ? l.opts.rows() : []);
+  // Narrowed as the search element narrows them (its filters, and its owner's visible), each by the name the list gives it.
   return rows.filter(function (r) { return (l.opts.filters || []).every(function (f) { return typeof f.test !== 'function' || f.test(r, undefined) > 0; }); })
-    .map(function (r) { return r.name != null ? r.name : r.key; }).sort();
+    .filter(function (r) { return typeof l.opts.visible !== 'function' || l.opts.visible(r); })
+    .map(function (r) { return typeof l.opts.name === 'function' ? l.opts.name(r) : (r.name != null ? r.name : r.key); }).sort();
 };
 
 // One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
@@ -135,14 +146,14 @@ test.run('its None reads what the app names', 0.2, function () {
   if (!sl) return false;
   return sl.opts.all === 'all servers' ? true : false;
 }, test.limit.quick);
-test.run('its rows are the branches that answered, sorted', 0.2, function () {
+test.run("its rows are the fs cache's branch folders, each by its dotted path, sorted", 0.2, function () {
   if (!sl) return false;
-  return short(names(sl)) === short(['fs', 'jobs']) ? true : false;
+  return short(names(sl)) === short(['spirit.app.desk', 'spirit.fs']) ? true : false;
 }, test.limit.quick);
-test.run('a pick sets its value and fires change', 0.2, function () {
+test.run('a pick sets its value to the branch\'s dotted path and fires change', 0.2, function () {
   if (!sl) return false;
-  sl.opts.pick({ key: 'fs', name: 'fs' }, 'fs');
-  return servers.value === 'fs' && changes[changes.length - 1] === 'fs' ? true : false;
+  sl.opts.pick({ key: 'spirit/fs', path: 'spirit/fs', kind: 'folder', branch: true }, 'spirit/fs');
+  return servers.value === 'spirit.fs' && changes[changes.length - 1] === 'spirit.fs' ? true : false;
 }, test.limit.quick);
 test.run('picking None clears its value', 0.2, function () {
   if (!sl) return false;
