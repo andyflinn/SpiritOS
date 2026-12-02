@@ -72,6 +72,8 @@ const OWN_FAKE = function (paths, name) {
     "if (C.orphan) { const k = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(function () {}, 30000)'], { detached: true, stdio: 'ignore' }); k.unref(); log('orphan', { orphan: k.pid }); }\n" +
     // litter: a folder left in the run folder (the run's cwd); stray: its temp folder, from the one helper, left behind.
     "if (C.litter) fs.mkdirSync(require('path').join(process.cwd(), 'zzLitter'), { recursive: true });\n" +
+    // deep: a file left one folder down in the run folder, as the Chrome tool's test left spirit/zzLabProbe.js in Andy's checkout.
+    "if (C.deep) fs.writeFileSync(require('path').join(process.cwd(), 'spirit', 'zzDeep.js'), 'left by a test\\n');\n" +
     "if (C.stray) require(" + JSON.stringify(paths.temp) + ").tempFolder(ME.replace(/\\.js$/, '') + '/kept');\n" +
     "(C.tests || [{ title: " + JSON.stringify(name + ' answers') + ", outcome: 'green' }]).forEach(function (t) { if (t.ms > 900) test.run(t.title, t.severity || 0.5, body(t), test.limit.slow, { why: 'it waits on purpose' }); else test.run(t.title, t.severity || 0.5, body(t), test.limit.quick); });\n" +
     // throwTop: an error thrown at its top level, after its tests are said and anything it leaves behind is made.
@@ -564,6 +566,26 @@ test.run('a run leaving a folder in the run folder is red on "it leaves nothing 
   const t = tables();
   const c = current(t, ND, NDS, LITTER), g = current(t, NONE, NONES, LITTER);
   return (!!red && !!c && Number(c.severity) === 0.7 && !!g && yes(g.verified)) || false;
+}, test.limit.slow, { why: 'it waits for a pressed run' });
+// ONE FOLDER DOWN COUNTS TOO (goal/G49.41; Andy: "why the fuck is shit STILL planted in my checkout?????"): the Chrome tool's test
+// left spirit/zzLabProbe.js in his checkout, and no check went red, since only the names at the run folder's top were compared.
+test.run('a run leaving a new file one folder down in the run folder is red on "it leaves nothing new in the run folder"', 0.8, async function () {
+  if (!hung) return false;
+  // Green on it first, from a run leaving nothing: the check before left it red.
+  say(NDS, {});
+  await press(ND, NDS);
+  const green = await until(function () { const c = current(tables(), ND, NDS, LITTER); return Promise.resolve(!!c && yes(c.verified)); }, 10000);
+  await idle(15000);
+  if (!green) return false;
+  say(NDS, { deep: true });
+  await press(ND, NDS);
+  const red = await until(function () { const c = current(tables(), ND, NDS, LITTER); return Promise.resolve(!!c && !yes(c.verified)); }, 10000);
+  await idle(15000);
+  say(NDS, {});
+  fs.rmSync(path.join(s.run, 'spirit', 'zzDeep.js'), { force: true });
+  await press(ND, NDS);
+  await idle(15000);
+  return !!red || false;
 }, test.limit.slow, { why: 'it waits for a pressed run' });
 test.run('a run leaving its temp folder behind is red on "it leaves no temp folder behind", at 0.7; none, leaving none, green on it', 0.8, async function () {
   if (!hung) return false;
