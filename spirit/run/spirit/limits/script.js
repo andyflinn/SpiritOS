@@ -342,6 +342,9 @@ function platformName() {
   if (typeof process === 'undefined' || !process.versions || !process.versions.node) return '';
   if (process.platform === 'win32') return 'windows';
   if (process.platform === 'linux') {
+    // SPIRIT FIRST, THEN NODE'S OWN MODULES (spirit/testicle/test/any/moduleRules: "the first takes spirit.js; any other names one of
+    // node's own modules"): asked here, in node, when spirit has long been loaded, so the one this file is loaded by is handed back.
+    require('../script.js');
     var v = '';
     try { v = require('fs').readFileSync('/proc/version', 'utf8'); } catch (e) { v = ''; }
     return /microsoft/i.test(v + ' ' + require('os').release()) ? 'wsl' : 'ubuntu';
