@@ -872,9 +872,20 @@ function classifyEnded(j) {
 // "name-space pollution is 0.7"). Its names are taken when a run starts; each time the run says a script is through
 // (suite.success), what is new there since is that script's and that suite's: its test LITTER red, else green. The names
 // are taken again then, so the next script of a general run is not blamed for the same folder.
+// ANYWHERE IN THE RUN FOLDER, NOT ONLY AT ITS TOP (goal/G49.41; Andy: "zzLabProbe.js in my checkout????", "why the fuck is shit
+// STILL planted in my checkout?????"): the Chrome tool's test wrote spirit/zzLabProbe.js into his checkout, one folder down, and
+// only the names at the top were taken, so it was never red. What is taken is the top's names and every file git sees new or
+// changed under the run folder (what .gitignore keeps out, the nodes' state, is no checkout file); a run folder that is no git
+// clone is judged by its top alone.
 const LITTER = 'it leaves nothing new in the run folder';
 const LITTER_SEVERITY = 0.7;
-function runNames() { try { return fs.readdirSync(RUN).sort(); } catch (e) { return []; } }
+function runNames() {
+  let top = [];
+  try { top = fs.readdirSync(RUN); } catch (e) { top = []; }
+  let changed = [];
+  try { changed = execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--', '.'], { cwd: RUN, encoding: 'utf8', windowsHide: true, timeout: 30000, maxBuffer: 1 << 24, stdio: ['ignore', 'pipe', 'ignore'] }).split(/\r?\n/).filter(Boolean); } catch (e) { changed = []; }
+  return top.concat(changed).sort();
+}
 function judgeLitter(j, script, scriptHash) {
   if (!j || j.classify || !j.runNames) return;
   const now = runNames();
