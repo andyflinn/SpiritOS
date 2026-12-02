@@ -38,9 +38,11 @@ const TREE = { fs: { search: {}, loadFile: {}, DEBUG: {} }, jobs: { list: {} }, 
 // that serves spirit.fs alone.
 const OTHER = { 'spirit.fs': { search: {} } };
 // THE FS CACHE'S ROWS AS THE FS CLIENT HOLDS THEM (cw, of his build: a row keyed by its path, kind folder, branch true for a branch): two
-// branch folders, a plain folder and a file, which the list leaves out.
+// branch folders, a plain folder and a file, which the list leaves out. spirit.fs a node branch, not live; spirit.app.desk an app switched on
+// (app, live); spirit.app.zzOff an app folder not switched on, which the list leaves out (cw's build: apps not switched on in their state).
 const FILE_ROWS = [
-  { key: 'spirit/fs', path: 'spirit/fs', kind: 'folder', branch: true }, { key: 'spirit/app/desk', path: 'spirit/app/desk', kind: 'folder', branch: true },
+  { key: 'spirit/fs', path: 'spirit/fs', kind: 'folder', branch: true, live: false }, { key: 'spirit/app/desk', path: 'spirit/app/desk', kind: 'folder', branch: true, app: true, live: true },
+  { key: 'spirit/app/zzOff', path: 'spirit/app/zzOff', kind: 'folder', branch: true, app: true, live: false },
   { key: 'spirit/fs/server', path: 'spirit/fs/server', kind: 'folder' }, { key: 'spirit/fs/script.js', path: 'spirit/fs/script.js', kind: 'file', branch: true }];
 const FILES = { path: 'spirit.fs/files', rows: function () { return FILE_ROWS.map(function (r) { return Object.assign({}, r); }); },
   whole: function () { const o = {}; FILE_ROWS.forEach(function (r) { o[r.key] = Object.assign({}, r); }); return o; }, seat: function () {}, watch: function () { return function () {}; }, ready: function () { return true; } };
@@ -152,6 +154,11 @@ test.run('its None reads what the app names', 0.2, function () {
 test.run("its rows are the fs cache's branch folders, each by its dotted path, sorted", 0.2, function () {
   if (!sl) return false;
   return short(names(sl)) === short(['spirit.app.desk', 'spirit.fs']) ? true : false;
+}, test.limit.quick);
+test.run('an app folder not switched on is not listed; a node branch is, live or not', 0.2, function () {
+  if (!sl) return false;
+  const n = names(sl);
+  return (n.indexOf('spirit.app.zzOff') === -1 && n.indexOf('spirit.fs') !== -1 && n.indexOf('spirit.app.desk') !== -1) || false;
 }, test.limit.quick);
 test.run('a pick sets its value to the branch\'s dotted path and fires change', 0.2, function () {
   if (!sl) return false;

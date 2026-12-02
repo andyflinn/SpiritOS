@@ -2,8 +2,8 @@
 
 // spirit/run/spirit/element/search/api/verb/test/script.js
 // The tests of spirit/element/search/api/verb/script.js, and of no other module (spec: ./script.md; goal/G41.5). The browser
-// file runs in node on a window of its own: probabilitySearch is a stub that keeps every list it was asked to make; the
-// tree index is the real one (spirit/fuckingGarbage/apiTreeIndex/script.js).
+// file runs in node on a window of its own: probabilitySearch is a stub that keeps every list it was asked to make; a branch's verbs
+// come from its own script.js, stood in here, kept in the store (the real spirit/client/script.js) at '<branch>/verbs' (goal/G49.41).
 
 const LOADER = require('../../../../../script.js');
 const fs = require('fs');
@@ -30,7 +30,10 @@ function node(tag) {
   return n;
 }
 
-const TREE = { fs: { search: {}, loadFile: {}, DEBUG: {} }, jobs: { list: {} } };
+// A NODE'S ANSWER NAMES THE VERBS IT LETS THIS CALLER REACH (Andy: "the only important information a peers supplied is: WHICH verbs are
+// reachable"); THE VERBS THEMSELVES ARE THE LOCAL BRANCH SCRIPT'S ("the verbs ALWAYS come from the local node's <branch>/script.js").
+const TREE = { 'spirit.fs': { search: {} } };
+const FS_SCRIPT = { verbs: { search: { q: 'spirit/type/string/descriptionSelect/script.js?' }, loadFile: { path: 'spirit/type/string/file/script.js' } } };
 
 // One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let SRC, w, win, E, made, box, verbs, l, mine, m, N;
@@ -62,7 +65,7 @@ test.run('it adds apiVerbSelector with a create to window.spirit.element.search.
   // function... or fail/throw"): the search, its list part and the spirit branch, each an object.
   const SEARCH = { create: function (host, opts) { const l = { host: host, opts: opts, redrawn: 0,
     redraw: function () { l.redrawn += 1; }, refresh: function () {}, destroy: function () {} }; w.lists.push(l); return l; } };
-  const STANDS = { 'spirit/element/search/script.js': SEARCH, 'spirit/element/search/api/list/script.js': {},
+  const STANDS = { 'spirit/element/search/script.js': SEARCH, 'spirit/element/search/api/list/script.js': {}, 'spirit/fs/script.js': FS_SCRIPT,
     // goal/G49.23, box v22 Part 2: the spirit branch, spirit/script.js, carries its client (the store, spirit.client) as client,
     // as the loader's branch does, read at each use.
     'spirit/script.js': Object.defineProperty({}, 'client', { get: function () { return (win && win.spirit && win.spirit.client) || undefined; } }) };
@@ -89,6 +92,10 @@ test.run('it adds apiVerbSelector with a create to window.spirit.element.search.
   // The page's one data set, its node known (goal/G41.28, Q10), as spirit.startPage leaves it before any element runs.
   win.spirit.requireScript('spirit/client/script.js');
   win.spirit.nodeFacts = { key: 'KEY+VERB/SELECTOR==' };
+  // spirit.fs's own store at its client's place, spirit.fs.client, as its client makes it on a page (spirit/client/script.js makeStore,
+  // storeOf): the verbs are kept in it at 'spirit.fs/verbs'.
+  win.spirit.fs = win.spirit.fs || {};
+  win.spirit.fs.client = win.spirit.client.makeStore({}, 'spirit.fs', function () { return {}; });
   made = await pageRequire(SUBJECT);
   await settle();
   // goal/G43.32, G49.23: it stands at its path on the spirit object, spirit.element.search.api.verb, and is its require's answer.
@@ -127,14 +134,11 @@ test.run('with no server it is hidden and lists nothing', 0.2, function () {
   if (!l) return false;
   return verbs.hidden === true && rows().length === 0 ? true : false;
 }, test.limit.quick);
-test.run('show, given the tree and a server, lists that server\'s verbs, DEBUG among them', 0.2, function () {
+test.run("show, given a node's answer and a branch, lists the branch script's verbs that answer lets this caller reach", 0.2, async function () {
   if (!l) return false;
-  // goal/G49.25: DEBUG is offered as any verb (Andy: "the only thing i'd hard-code protect from is ownership change, and the node
-  // has no verbs for that", "they go now"; spirit/fuckingGarbage/apiTreeIndex/script.js offers every verb).
-  // what the branch list does when that party answers its tree: keep it under the party's node
-  win.spirit.client.keepTree(TREE, win.spirit.fuckingGarbage.apiTreeIndex, PARTY);
-  verbs.show(TREE, 'fs');
-  return verbs.hidden === false && short(rows()) === short(['DEBUG', 'loadFile', 'search']) ? true : false;
+  verbs.show(TREE, 'spirit.fs');
+  await settle();
+  return verbs.hidden === false && short(rows()) === short(['search']) ? true : false;
 }, test.limit.quick);
 test.run('a pick sets its value and fires change', 0.2, function () {
   if (!l) return false;
@@ -149,29 +153,25 @@ test.run('All Verbs is a valid choice: its value is the empty string, and change
 test.run('show with no server hides it and clears the choice', 0.2, function () {
   if (!l) return false;
   l.opts.pick({ key: 'search', name: 'search' }, 'search');
-  verbs.show(TREE, '');
+  verbs.show(null, '');
   return verbs.hidden === true && verbs.value === '' && rows().length === 0 ? true : false;
 }, test.limit.quick);
 
 // this node's own verbs are the node branch's cache (goal/G41.28; Andy, Q7: "the branch, verb and app-server selectors
 // draw from it")
-test.run('it requires spirit/script.js and no data.js, and its list is a view of the spirit branch\'s verbs, no rows of its own', 0.2, async function () {
+test.run("shown a branch, it keeps that branch's own script.js verbs in the store at '<branch>/verbs', and its list is a view of them, no rows of its own", 0.2, async function () {
   if (!made || typeof made.create !== 'function') return false;
   mine = made.create(node('div'), {});
   await settle();
   m = w.lists[w.lists.length - 1];
-  // goal/G49.23: the verbs read from the spirit branch the element requires, its client (spirit.client), never from the store by a short name.
+  mine.show(null, 'spirit.fs');
+  await settle();
   N = win.spirit.client;
-  return w.required.indexOf('spirit/script.js') !== -1 && !w.required.some(function (p) { return /data\.js$/.test(p); }) && !!N && !!m.opts.data && typeof m.opts.data.whole === 'function' && m.opts.data.path === N.verbsBranch && m.opts.rows === undefined ? true : false;
+  const kept = (N && N.getPath('spirit.fs/verbs')) || {};
+  return w.required.indexOf('spirit/fs/script.js') !== -1 && !w.required.some(function (p) { return /data\.js$/.test(p); }) && short(Object.keys(kept).sort()) === short(['loadFile', 'search']) && !!m.opts.data && typeof m.opts.data.whole === 'function' && m.opts.data.path === 'spirit.fs/verbs' && m.opts.rows === undefined ? true : false;
 }, test.limit.quick);
-test.run('show, given the tree and a server, narrows the kept verbs to that branch\'s, DEBUG among them', 0.2, function () {
+test.run("shown a branch with no answer to narrow by, it lists every verb the branch's script.js hands out", 0.2, function () {
   if (!N || !m) return false;
-  // goal/G49.25: DEBUG is offered as any verb (Andy: "the only thing i'd hard-code protect from is ownership change, and the node
-  // has no verbs for that", "they go now"; spirit/fuckingGarbage/apiTreeIndex/script.js offers every verb).
-  N.keepTree(TREE, win.spirit.fuckingGarbage.apiTreeIndex);
-  mine.show(TREE, 'fs');
-  const kept = win.spirit.client.getPath(N.verbsBranch) || {};
-  const fam = (m.opts.filters || []).filter(function (x) { return x.name === 'branch'; })[0];
-  const shown = Object.keys(kept).filter(function (k) { return fam && fam.test(kept[k]); }).map(function (k) { return kept[k].name; }).sort();
-  return !!fam && short(shown) === short(['DEBUG', 'loadFile', 'search']) && mine.hidden === false ? true : false;
+  const shown = (m.opts.data.rows() || []).filter(function (r) { return (m.opts.filters || []).every(function (f) { return typeof f.test !== 'function' || f.test(r) > 0; }); }).map(function (r) { return r.name; }).sort();
+  return short(shown) === short(['loadFile', 'search']) && mine.hidden === false ? true : false;
 }, test.limit.quick);

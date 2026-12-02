@@ -107,6 +107,10 @@ function world() {
   pageData = win.spirit.client;
   // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks spirit.card, keeps the key and hands it to the data set.
   win.spirit.nodeFacts = { key: 'nOdE+key/one==' };
+  // Each branch's own store at its client's place (spirit.<branch>.client, made by spirit/client/script.js makeStore), where the verb half
+  // keeps the verbs its script.js hands out, at '<branch>/verbs'.
+  win.spirit.fs = win.spirit.fs || {}; win.spirit.fs.client = win.spirit.client.makeStore({}, 'spirit.fs', function () { return {}; });
+  win.spirit.app = win.spirit.app || {}; win.spirit.app.desk = win.spirit.app.desk || {}; win.spirit.app.desk.client = win.spirit.client.makeStore({}, 'spirit.app.desk', function () { return {}; });
   win.spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex/script.js');
   // What the elements ask from here on is theirs: the world's own asks above are not counted. Every ask is seen, a path the page's loader
   // answers itself too (pageSpirit's real ones never reach the recorder above).
@@ -156,9 +160,10 @@ test.run('it loads its two halves itself, the branch list search/api/list.js and
   return w.required.indexOf('spirit/element/search/api/list/script.js') !== -1 && w.required.indexOf('spirit/element/search/api/verb/script.js') !== -1 ? true : false;
 }, test.limit.quick);
 // goal/G47.1, Andy: "every api.js requires it's companion data.js, and is the only script to require that data.js".
-test.run('its halves require the spirit branch, spirit/script.js, and no data script', 0.2, function () {
+// ONE TREE (goal/G49.41): the branch list reads the fs branch's script and its client's files; no data script, no api tree.
+test.run('its halves load the fs branch\'s script, spirit/fs/script.js, and no data script', 0.2, function () {
   if (!made || typeof made.create !== 'function') return false;
-  return w.required.indexOf('spirit/script.js') !== -1 && !w.required.some(function (p) { return /data\.js$/.test(p); }) ? true : false;
+  return w.asked.indexOf('spirit/fs/script.js') !== -1 && !w.asked.some(function (p) { return /data\.js$/.test(p); }) ? true : false;
 }, test.limit.quick);
 
 // the branch, then its verb, side by side
