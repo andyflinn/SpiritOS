@@ -72,7 +72,7 @@ function world() {
     // goal/G49.23: an element stands on the spirit object at its path (spirit.element.<...>).
     spirit: { element: {}, escapeHtml: function (s) { return String(s); },
       // What readyPromise answers is the spirit instance itself (goal/G49.6), whose apiTree reads the node's tree.
-      readyPromise: Promise.resolve({ apiTree: function () { return Promise.resolve(TREE); } }) },
+      readyPromise: Promise.resolve({ apiTree: function () { w.treeAsked = (w.treeAsked || 0) + 1; return Promise.resolve(TREE); } }) },
     document: { createElement: function (t) { return node(t); } },
     Event: function (type) { this.type = type; },
     setTimeout: setTimeout, Promise: Promise, JSON: JSON, Object: Object,
@@ -96,6 +96,12 @@ function world() {
   // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks spirit.card, keeps the key and hands it to the data set.
   win.spirit.nodeFacts = { key: 'nOdE+key/one==' };
   win.spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex/script.js');
+  // What the elements ask from here on is theirs: the world's own asks above are not counted. Every ask is seen, a path the page's loader
+  // answers itself too (pageSpirit's real ones never reach the recorder above).
+  w.mark = 0;
+  w.asked = [];
+  const pageAsk = win.spirit.requireScript;
+  win.spirit.requireScript = function (p) { w.asked.push(String(p)); return pageAsk.apply(this, arguments); };
   win.spirit.requireScript(SUBJECT);
   w.E = win.spirit.element;
   return w;
@@ -237,4 +243,15 @@ test.run("the pane, destroyed, leaves its box", 0.2, function () {
   pane.parentNode = { removeChild: function (c) { removed = c === pane; } };
   pane.destroy();
   return removed ? true : false;
+}, test.limit.quick);
+// ONE TREE, THE FS CACHE (goal/G49.41; Andy: "WHAT THE FUCK IS AN API-TREE??????? - there's only ONE tree, and that's the fs-cache and
+// it's derivatives in the spirit object and the server routes..."): the api search and its branch list, on this node, never ask the node
+// for its api tree, and never load the api tree index of spirit/fuckingGarbage/. Judged on everything the world above did with them.
+test.run('the api search and its branch list never ask the node for its api tree (spirit.apiTree)', 0.4, function () {
+  if (!w) return false;
+  return !w.treeAsked || false;
+}, test.limit.quick);
+test.run('the api search and its branch list never load spirit/fuckingGarbage/apiTreeIndex/script.js', 0.4, function () {
+  if (!w || !Array.isArray(w.asked)) return false;
+  return w.asked.indexOf('spirit/fuckingGarbage/apiTreeIndex/script.js') === -1 || false;
 }, test.limit.quick);
