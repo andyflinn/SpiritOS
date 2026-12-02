@@ -33,13 +33,23 @@ const FACE = path.join(APP, 'element', 'script.js');
 // testicle is set to debug mode before the node starts, as testicle's own engine test sets its own (spirit/app/testicle/engine/
 // test/script.js): then it sees spirit/app/testicle/ alone (the engine's DEBUG_SCOPE), and its three general tests are micro-suites
 // in the scratch tree, one quick test a script, since the face is judged here, never the general rules (Andy: "use suite x
-// microbic-suite", goal/G49.8). Every file this test plants stands under spirit/app/testicle/temp/zzTesticle/, where debug mode looks.
-const Z = 'spirit/app/testicle/temp/zzTesticle/';
+// microbic-suite", goal/G49.8).
+// IN DEBUG MODE THE CLASSIFIER AND THE GENERAL TESTS ARE STAND-INS (goal/G49.41, cw's 3c10aa123; Andy: "GO!"): testicle runs them
+// from under its temp folder at their own paths, temp/spirit/testicle/scriptClassify/script.js and temp/spirit/test/script-sibling-*.js,
+// and the tree's own never run. So the micro general tests stand there, a fake classifier beside them, and the planted scripts
+// under temp/spirit/ with a temp/spirit/script.js, the module the general stand-ins stand beside, so their reach holds them.
+const T_SPIRIT = 'spirit/app/testicle/temp/spirit/';
+const Z = T_SPIRIT + 'zzTesticle/';
 const DEBUG_SCOPE = 'spirit/app/testicle/';
-const GENERALS = ['general', 'node', 'browser'].map(function (k) { return 'spirit/app/testicle/test/script-sibling-' + k + '.js'; });
-const MICRO_GENERAL = "'use strict';\nconst S = require('../../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\n" +
+const CLASSIFIER_STANDIN = T_SPIRIT + 'testicle/scriptClassify/script.js';
+const GENERALS = ['general', 'node', 'browser'].map(function (k) { return T_SPIRIT + 'test/script-sibling-' + k + '.js'; });
+const MICRO_GENERAL = "'use strict';\nconst S = require('../../../../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\n" +
   "const GIVEN = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; });\n" +
   "GIVEN.forEach(function (rel) { test.forScript(rel, function () { test.run('it holds', 0.2, function () { return true; }, test.limit.quick); }); });\n";
+// The fake classifier: each script handed classified neither browser nor node only, as the real one tells testicle (op set).
+const FAKE_CLASSIFIER = "'use strict';\nconst S = require('../../../../../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\n" +
+  "const GIVEN = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; });\n" +
+  "GIVEN.forEach(function (rel) { test.run('it loads, so it can be classified', 0.8, async function () { const f = await Promise.resolve(S.requireScript('spirit/app/testicle/script.js')); await f.script({ op: 'set', script: rel, browserOnly: false, nodeOnly: false }); return true; }, test.limit.quick, { script: rel }); });\n";
 // THE PLANTED FILES: one of each kind the filter must tell apart, under one folder of its own, found by its word "zzTesticle".
 // Production *.js shows; anything else never does: another type, a test in a test/ folder, a vendored library's script.
 const PLANT = {
@@ -54,7 +64,7 @@ const PLANT = {
   // goal/G47.1, the cycle "run a suite from the script tab": iota's own test really runs, waiting a moment, then two tests.
   [Z + 'iota.js']: '\'use strict\';\n// iota\n',
   // A planted suite reports as every suite does: spirit.js first, then the reporter at spirit/testicle/testReport/script.js.
-  [Z + 'test/iota.js']: '\'use strict\';\nconst S = require(\'../../../../../script.js\');\nconst test = S.requireScript(\'spirit/testicle/testReport/script.js\');\n' + [
+  [Z + 'test/iota.js']: '\'use strict\';\nconst S = require(\'../../../../../../script.js\');\nconst test = S.requireScript(\'spirit/testicle/testReport/script.js\');\n' + [
     "test.run('iota waits a moment before it answers', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 3000); }); }, test.limit.quick);",
     "test.run('iota answers when its suite is run', 0.2, function () { return true; }, test.limit.quick);",
   ].join('\n') + '\n',
@@ -74,6 +84,9 @@ function scratch() {
   // Debug mode, read once at its start: written before the node starts.
   fs.mkdirSync(path.join(on, 'data'), { recursive: true });
   fs.writeFileSync(path.join(on, 'data', 'preferences.json'), JSON.stringify({ debug: true }));
+  [T_SPIRIT + 'script.js', CLASSIFIER_STANDIN].concat(GENERALS).forEach(function (g) { fs.mkdirSync(path.dirname(path.join(run, g)), { recursive: true }); });
+  fs.writeFileSync(path.join(run, T_SPIRIT, 'script.js'), '\'use strict\';\n// the module the general stand-ins stand beside\n');
+  fs.writeFileSync(path.join(run, CLASSIFIER_STANDIN), FAKE_CLASSIFIER);
   GENERALS.forEach(function (g) { fs.writeFileSync(path.join(run, g), MICRO_GENERAL); });
   return { root: root, run: run };
 }
@@ -367,8 +380,10 @@ test.run('shown.js is concerned by its own test and by general tests', 0.2, func
   // And the classifier's row, which every production script has in its detail (Andy: "I LIKE SEING THAT TEST FUCKING LISTED
   // IN THE SCRIPT TAG AND SEEING IT GREEN"); testModule.js does not list it, testicle does.
   // In debug mode testicle knows only the pairs inside its scope (the engine: "only the pairs inside its scope"), so the general
-  // tests outside spirit/app/testicle/ that testModule lists for the file are not testicle's here.
-  want1 = concerning(s.run, F1).filter(function (t) { return t.indexOf(DEBUG_SCOPE) === 0; }).concat(['spirit/testicle/scriptClassify/script.js']).sort();
+  // tests outside spirit/app/testicle/ that testModule lists for the file are not testicle's here; nor are the tree's own three under
+  // spirit/app/testicle/test/, paired with no script in debug mode since goal/G49.41 (cw's ab2cbd8a0), the stand-ins judging in
+  // their place; and the classifier's row is its stand-in's.
+  want1 = concerning(s.run, F1).filter(function (t) { return t.indexOf(DEBUG_SCOPE) === 0 && t.indexOf(DEBUG_SCOPE + 'test/') !== 0; }).concat([CLASSIFIER_STANDIN]).sort();
   return (want1.indexOf(Z + 'test/shown.js') !== -1 && want1.length > 1) || false;
 }, test.limit.quick);
 test.run('a production file in the left pane is clicked', 0.2, async function () {
@@ -840,8 +855,8 @@ let msgsAt = false;
 // The bar's words as the box words them now (goal/G47.4, ### status bar; statusBox.js): while classifying row 1 names the
 // classifier's file and row 2 reads "<n> of <total>: <script>"; while a suite runs row 1 "<suites owed>: <suite>" and row 2
 // "<tests reported>: <script>". The old wording, "classifying N of M" and "running <suite> for <script>", went with the doing text.
-// The classifier as the bar names it: testicleWords' name (goal/G49.36, step 5), the naming judged in testicleWords' own test.
-const CLASSIFIER = String(SPIRIT.requireScript('spirit/element/testicleWords/script.js').name('spirit/testicle/scriptClassify/script.js'));
+// The classifier as the bar names it: its full path, as published (goal/G49.41, a23ac7a25: the status box shows full names).
+const CLASSIFIER = CLASSIFIER_FILE;
 const rowsSeen = function () { return T('bars_seen()').then(function (all) { return (all || []).map(function (b) { return (b.rows || []).map(function (r) { return r.text; }); }); }); };
 // THIRTY SCRIPTS PLANTED AT ONCE ARE CLASSIFIED AS ONE BATCH (goal/G49.40): in debug mode a live change of the classifier set off no
 // classifying the bar could show (seen on WSL: no bar after it in 55 s), so the batch is made of new scripts, as statusBox's test
@@ -870,9 +885,9 @@ test.run('while it runs a suite, the status bar names the suite in row 1 and its
   const sent = await PUB().send({ testicle: { busy: true, owed: { suites: 1, classifications: 0 }, running: RUNNING({ suite: ZMS, scripts: 1, started: Date.now(), tested: 0, script: ZM }) } });
   if (!sent) return false;
   // Its own test is run: row 1 its suite, row 2 its script, each after its number.
-  // Each named as testicleWords names it (goal/G49.36, step 5).
-  const W5 = SPIRIT.requireScript('spirit/element/testicleWords/script.js');
-  const after = function (t, file) { const m = /^(\d+:\s*)?(\S+)$/.exec(t); return !!m && m[2] === String(W5.name(file)); };
+  // Each by its full path (goal/G49.41, a23ac7a25; Andy: "the status box show the fucking full names, the columns have limited
+  // horizontal space"): only testicle's columns shorten to the last name.
+  const after = function (t, file) { const m = /^(\d+:\s*)?(\S+)$/.exec(t); return !!m && m[2] === file; };
   const running = function (rs) { return rs.length === 2 && after(rs[0], ZMS) && after(rs[1], ZM); };
   const ok = await until(function () { return rowsSeen().then(function (all) { return all.some(running); }); }, 10000);
   await PUB().send(IDLE.app);
