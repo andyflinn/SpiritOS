@@ -50,6 +50,8 @@ test.run('the branch picker runs on a bare window', 0.2, async function () {
   STANDS[VERBS] = function () { return { create: function (c, o) { const v = element('verbs'); v.o = o; v.shown = []; v.destroyed = false;
     v.show = function (tree, branch) { v.shown.push({ tree: tree, branch: branch }); }; v.destroy = function () { v.destroyed = true; }; verbHalves.push(v); c.appendChild(v); return v; } }; };
   STANDS['spirit/fuckingGarbage/apiTreeIndex/script.js'] = function () { return {}; };
+  // A branch's own script, its verbs as a loaded branch script hands them out (spirit/grant/script.js: verbs search, get, add, delete).
+  STANDS['spirit/app/desk/script.js'] = function () { return { verbs: { read: {}, write: {} } }; };
   STANDS['spirit/script.js'] = function () { return { client: { keepTree: function (tree, index) { kept.push({ tree: tree, index: index }); } } }; };
   const made0 = {};
   global.Event = function (type, o) { this.type = type; this.bubbles = !!(o && o.bubbles); this.stopPropagation = function () { this.stopped = true; }; };
@@ -121,6 +123,12 @@ test.run('the verb half is shown the chosen branch', 0.2, async function () {
 test.run('picking a branch, the branch picker never asks the node for its whole api tree', 0.2, function () {
   if (!verbs) return false;
   return treeAsked === 0 || false;
+}, test.limit.quick);
+// Andy: "what are you loading???? <branch>/script.js ?????? and there's no verbs there? are you kidding me??": a loaded branch script
+// hands its verbs out.
+test.run("picking a branch, the branch picker loads that branch's own script.js for its verbs", 0.2, function () {
+  if (!required || !verbs) return false;
+  return required.indexOf('spirit/app/desk/script.js') !== -1 || false;
 }, test.limit.quick);
 test.run('the branch picker never loads spirit/fuckingGarbage/apiTreeIndex/script.js', 0.2, function () {
   if (!required || !verbs) return false;
