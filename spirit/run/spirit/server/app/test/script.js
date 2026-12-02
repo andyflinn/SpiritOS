@@ -27,7 +27,15 @@ const SUBJECT = 'spirit/server/app/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const SELF_FILE = __filename;
 const CHILD = process.argv[2] === '--child' ? String(process.argv[3] || '') : '';
-// THE BRANCHES IT FOLLOWS ARE ITS OWN, PLANTED IN THE TREE FOR THE RUN AND REMOVED AFTER (goal/G47.4; Andy: "you make
+// THE TREE UNDER TEST IS A LAB TREE, NEVER THE CHECKOUT (goal/G49.41; Andy: "shit going into my checkout is NOT acceptable, just
+// because some other code cleans it up later, doesn't make it better"): the two apps it follows are planted, and the app server
+// finds an app only in its own tree, so the app server judged is a lab tree's copy (lab's snapshot holds the checkout's files, its
+// edits too), its apps planted there. Taken by the parent, handed to each child.
+const TREE_LAB = CHILD ? null : LABH.scratchTree();
+const TREE = CHILD ? String(process.argv[7] || '') : TREE_LAB.run;
+// The app server judged, the lab tree's copy, one instance for every check.
+const subject = function () { return require(path.join(TREE, SUBJECT)); };
+// THE BRANCHES IT FOLLOWS ARE ITS OWN, PLANTED IN THE LAB TREE FOR THE RUN AND REMOVED AFTER (goal/G47.4; Andy: "you make
 // bloody well sure that such stupid hard-coded tests move"; wsl: the desk's own rules are judged in the desk's own test,
 // "keep there only what is the app server's own, on your planted branch"). zzstream: a translator filing each row's item
 // by its id, and no cache rules, so the app server's own default sheds (the oldest rows first). zzshed: a cache rule of its
@@ -44,7 +52,7 @@ const TRANSLATOR = 'spirit/app/' + BRANCH + '/client/script.js';
 // rewrote them as if they stood beside this test; set right by hand). Each is an app of the new format, its manifest.json, its
 // interface script.js and its client client/script.js (goal/G49.38: the old format is read no more).
 function plantBranches() {
-  const at = function (n) { const d = path.join(RUN, 'spirit', 'app', n); fs.mkdirSync(path.join(d, 'client'), { recursive: true }); fs.mkdirSync(path.join(d, 'element'), { recursive: true }); fs.writeFileSync(path.join(d, 'manifest.json'), JSON.stringify({ icon: '🧪', label: 'Zz ' + n, intrinsic: false })); fs.writeFileSync(path.join(d, 'element', 'script.js'), "'use strict';\n// its face, so the folder is an app of one kind at least (goal/G49.31)\n"); return d; };
+  const at = function (n) { const d = path.join(TREE, 'spirit', 'app', n); fs.mkdirSync(path.join(d, 'client'), { recursive: true }); fs.mkdirSync(path.join(d, 'element'), { recursive: true }); fs.writeFileSync(path.join(d, 'manifest.json'), JSON.stringify({ icon: '🧪', label: 'Zz ' + n, intrinsic: false })); fs.writeFileSync(path.join(d, 'element', 'script.js'), "'use strict';\n// its face, so the folder is an app of one kind at least (goal/G49.31)\n"); return d; };
   const head = "'use strict';\n// Planted by spirit/server/app/test/script.js for its stream checks, and removed when it ends.\n";
   fs.writeFileSync(path.join(at(BRANCH), 'script.js'), head + 'module.exports = { verbs: {} };\n');
   fs.writeFileSync(path.join(at(BRANCH), 'client', 'script.js'), head + [
@@ -67,7 +75,7 @@ function plantBranches() {
     "} } };",
   ].join('\n') + '\n');
 }
-function removeBranches() { [BRANCH, SHED_BRANCH].forEach(function (n) { try { fs.rmSync(path.join(RUN, 'spirit', 'app', n), { recursive: true, force: true }); } catch (e) { /* none */ } }); }
+function removeBranches() { [BRANCH, SHED_BRANCH].forEach(function (n) { try { fs.rmSync(path.join(TREE, 'spirit', 'app', n), { recursive: true, force: true }); } catch (e) { /* none */ } }); }
 const test = CHILD ? null : LOADER.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends (by the parent; a child is handed its folder).
@@ -177,7 +185,7 @@ const fake = {
     // goal/G43.32, decided 3: on the node spirit.requireScript is a path-translating wrapper, a script's module at once.
     // A script of the tree is required as it is; an app's interface this test planted no file for is an empty answer (goal/G49.38: an
     // app's interface is its script.js, never an api.js).
-    if (fs.existsSync(path.join(RUN, q))) return require(path.join(RUN, q));
+    if (fs.existsSync(path.join(TREE, q))) return require(path.join(TREE, q));
     return Promise.resolve({});
   },
   // A refusal keeps its status and body, as spirit.callOutcome does (the code is what the remote check reads, goal/G47.5).
@@ -195,11 +203,11 @@ const fake = {
   debugLog: (function () { let on = false; return function (v) { if (typeof v === 'boolean') on = v; return on; }; }()),
 };
 const realLoad = Module._load;
-const SPIRIT_OBJECT_FILE = path.join(RUN, 'spirit', 'script.js');
+const SPIRIT_OBJECT_FILE = path.join(TREE, 'spirit', 'script.js');
 Module._load = function (request, parent) {
   // The spirit object by the file a require resolves to, spirit/script.js since goal/G49.12 (a script asks for it as
   // '../script.js', '../../script.js' and so on, which no test of the request's own name can tell from another script.js).
-  if (parent && String(parent.filename).indexOf(RUN) === 0 && /script\.js$/.test(request)) {
+  if (parent && String(parent.filename).indexOf(TREE) === 0 && /script\.js$/.test(request)) {
     let at = '';
     try { at = Module._resolveFilename(request, parent); } catch (e) { at = ''; }
     if (at === SPIRIT_OBJECT_FILE) { globalThis.spirit = fake; return fake; }
@@ -209,7 +217,7 @@ Module._load = function (request, parent) {
 globalThis.spirit = fake;
 if (process.platform === 'win32') PIPE = LOADER.requireScript('spirit/app/adapter/script.js').pipePathFor(TMP, 'spirit/app/' + NAME, 'win32');
 const childArgv = process.argv.slice();
-process.argv = [process.argv[0], path.join(RUN, 'spirit', 'app', NAME, NAME + '.js'), '--pipe', PIPE, '--state', path.join(stateOf(NAME), 'data')];
+process.argv = [process.argv[0], path.join(TREE, 'spirit', 'app', NAME, NAME + '.js'), '--pipe', PIPE, '--state', path.join(stateOf(NAME), 'data')];
 
 let bootstrap = [];
 let bootstraps = 0;
@@ -233,7 +241,7 @@ const cacheFile = function (name) {
 };
 
 function start(streamOpts, publisherOpts) {
-  const A = LOADER.requireScript(SUBJECT);
+  const A = subject();
   // whoami answers what the server was told of its caller (goal/G47.5, Q8: the shared server code tells a server loopback beside owner).
   const s = A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } },
     whoami: { request: {}, reply: { owner: false, loopback: false }, handler: function (a, caller) { return { owner: !!(caller && caller.owner === true), loopback: !!(caller && caller.loopback === true) }; } } }, {
@@ -336,7 +344,7 @@ async function child(mode) {
     // produces the EXACT same cache file as your own desk in client-mode"). A server with a publisher alone, as the desk is,
     // named for a branch with a folder here, switched by its owner to the sibling, then sent a push and a row by it.
     globalThis.spirit.nodeFacts = Object.assign({}, globalThis.spirit.nodeFacts || {}, { key: SELF, label: 'this node' });
-    const A = LOADER.requireScript(SUBJECT);
+    const A = subject();
     A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, { publisher: { bootstrap: function () { return []; }, waitMs: 5000 } });
     await tick(300);
     const owner = function (body) {
@@ -408,7 +416,7 @@ async function child(mode) {
   if (mode === 'selfServer') {
     // The same in server mode: its push is its bootstrap.
     globalThis.spirit.nodeFacts = Object.assign({}, globalThis.spirit.nodeFacts || {}, { key: SELF, label: 'this node' });
-    const A = LOADER.requireScript(SUBJECT);
+    const A = subject();
     A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, { publisher: { bootstrap: function () { return [row(GOAL), row(item(1)), row(item(2))]; }, waitMs: 5000 } });
     await tick(300);
     Object.assign(out, await selfSubscribe());
@@ -416,7 +424,7 @@ async function child(mode) {
   if (mode === 'publisherOnly' || mode === 'streamOnly') {
     // A server of one side alone (goal/G47.5): a publisher with no stream, as the desk is, or a stream with no publisher, as
     // deskClient is. It reports the verbs its api tree names.
-    const A = LOADER.requireScript(SUBJECT);
+    const A = subject();
     const one = mode === 'publisherOnly'
       ? { publisher: { bootstrap: function () { return []; }, waitMs: 5000 } }
       : { stream: { module: FAM, translator: TRANSLATOR } };
@@ -436,7 +444,7 @@ async function child(mode) {
   process.exit(0);
 }
 function runChild(mode, name, fam) {
-  const r = spawnSync(process.execPath, [SELF_FILE, '--child', mode, TMP, name, fam || BRANCH], { encoding: 'utf8', timeout: 30000 });
+  const r = spawnSync(process.execPath, [SELF_FILE, '--child', mode, TMP, name, fam || BRANCH, TREE], { encoding: 'utf8', timeout: 30000 });
   const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('RESULT ') === 0; })[0];
   try { return JSON.parse(line.slice(7)); } catch (e) { return {}; }
 }
@@ -510,7 +518,7 @@ function gateSection() {
   let asks = 0;
   // One shape thrown at the gate: true, or what it got wrong.
   function judge(title) {
-    const A = LOADER.requireScript(SUBJECT);
+    const A = subject();
     const shape = SHAPES[title];
     const keys = Object.keys(shape);
     const wrong = [];
@@ -564,7 +572,7 @@ function gateSection() {
   // its own check is the only one, so the gate's test does not cover it; the deep garbage goes to those verbs.
   const G = { seen: [], r: null };
   test.run('a verb with an accepts() of its own is asked that alone: garbage it lets through reaches its handler', 0.2, async function () {
-    const A = LOADER.requireScript(SUBJECT);
+    const A = subject();
     const s = A.createAppServer({
       own: { request: { id: '' }, reply: {}, accepts: function (a) { G.seen.push(a); return true; }, handler: function () { return {}; } },
       shared: { request: { id: '' }, reply: {}, handler: function () { return {}; } },
@@ -809,11 +817,11 @@ function ownPart() {
   // An app server's interface by its path (goal/G49.6; Andy: "spirit.branchPath() must die."): appServer asks every server it
   // reaches by its app's interface, spirit/app/<name>/script.js (goal/G49.30); no app's is api.js any more (goal/G49.38).
   test.run('appServer exports appApiPath', 0.2, function () {
-    const A0 = LOADER.requireScript(SUBJECT);
+    const A0 = subject();
     return typeof A0.appApiPath === 'function' || false;
   }, test.limit.quick);
   test.run('the appApiPath of an app by its id spirit.app.<name> is spirit/app/<name>/script.js', 0.2, function () {
-    const A0 = LOADER.requireScript(SUBJECT);
+    const A0 = subject();
     // The planted branch, an app of spirit/app/ for this run (goal/G47.4: no app of the tree named as a fixture).
     const fp = typeof A0.appApiPath === 'function' ? A0.appApiPath(BRANCH_ID) : null;
     return fp === 'spirit/app/' + BRANCH + '/script.js' || false;
@@ -821,7 +829,7 @@ function ownPart() {
   // NO OLD FORMAT (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support"): a folder with no
   // manifest.json is never asked by an api.js.
   test.run('the appApiPath of an id whose folder holds no manifest.json is still its script.js, never an api.js', 0.2, function () {
-    const A0 = LOADER.requireScript(SUBJECT);
+    const A0 = subject();
     const fp = typeof A0.appApiPath === 'function' ? A0.appApiPath(idOf('zzNoManifest')) : null;
     return fp === 'spirit/app/zzNoManifest/script.js' || false;
   }, test.limit.quick);
@@ -1379,6 +1387,7 @@ if (CHILD) {
   plantBranches();
   test.after(function () {
     removeBranches();
+    try { TREE_LAB.release(); } catch (e) { /* lab frees it with this process */ }
     ['cacheProbe', 'cacheOff', 'cacheNoFam', 'cacheEvery', 'cacheLimit', 'cacheShed'].forEach(clearCache);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { /* a temp folder left is no failure */ }
   });
