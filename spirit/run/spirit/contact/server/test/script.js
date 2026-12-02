@@ -190,8 +190,10 @@ test.run('claim on the relay\'s row answers the relay\'s own answer under its st
   const r = await ask(NAME + '.claim', { key: W.relayKey, name: 'zzseat' });
   return (!!r.status && r.status !== 404 && r.status !== 503 && !!r.body && typeof r.body.mine === 'boolean') || false;
 }, test.limit.long, { why: 'the node asks the scratch relay and waits' });
-test.run('claim with a key naming no relay row is refused 503', 0.2, async function () {
-  return ((await ask(NAME + '.claim', { key: PERSON, name: 'zzseat' })).status === 503) || false;
+// A key naming no relay row is refused 404 at one door for claim, face and join alike (goal/G49.11; cw's trace, goal/G49.41: claim
+// once answered 503 and join 400).
+test.run('claim with a key naming no relay row is refused 404', 0.2, async function () {
+  return ((await ask(NAME + '.claim', { key: PERSON, name: 'zzseat' })).status === 404) || false;
 }, test.limit.quick);
 test.run('face on the relay\'s row is the relay\'s answer, a refusal for a node it holds no email of', 0.2, async function () {
   if (!W.relayKey) return false;
@@ -206,8 +208,8 @@ test.run('join by email at a relay that sends no mail is the relay\'s own refusa
   const r = await ask(NAME + '.join', { key: W.relayKey, email: 'zz@example.com' });
   return (r.status >= 400 && r.status !== 400 && r.status !== 404 && !!r.body && !!r.body.error) || false;
 }, test.limit.long, { why: 'the node asks the scratch relay and waits' });
-test.run('join with a key naming no relay row is refused 400', 0.2, async function () {
-  return ((await ask(NAME + '.join', { key: PERSON, email: 'zz@example.com' })).status === 400) || false;
+test.run('join with a key naming no relay row is refused 404', 0.2, async function () {
+  return ((await ask(NAME + '.join', { key: PERSON, email: 'zz@example.com' })).status === 404) || false;
 }, test.limit.quick);
 test.run('leave of a relay this node holds no seat on is refused 404', 0.2, async function () {
   if (!W.relayKey) return false;

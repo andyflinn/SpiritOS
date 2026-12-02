@@ -243,9 +243,9 @@ function ddWorld(facts, checks, o) {
     },
   };
   // THE ROWS THE PAGE HOLDS (goal/G48.8: a goal's Close counts its open items "from the page's own rows"), when a case
-  // hands some: the desk branch's kept data, as spirit/app/desk/client/script.js gives it a page, on the branch its api.js hands back
-  // (goal/G49.23, box v22 Part 1: an old-shape branch carries its data.js's reads as data; no spirit.required).
-  if (o && o.kept) STANDS['spirit/app/desk/script.js'] = Object.defineProperty({}, 'data', { enumerable: false, value: { part: function () { return null; }, items: function () { return o.kept; }, forget: function () {} } });
+  // hands some: the desk branch's kept rows, as spirit/app/desk/client/script.js gives them a page, at the branch's client, the one
+  // place an element reads a branch's rows (goal/G49.23, box v22 Part 1; the old .data gone with goal/G49.38; cw's trace, goal/G49.41).
+  if (o && o.kept) STANDS['spirit/app/desk/script.js'] = Object.defineProperty({}, 'client', { enumerable: false, value: { part: function () { return null; }, items: function () { return o.kept; }, forget: function () {} } });
   // A page's spirit (spirit/testicle/headLessChrome/script.js pageSpirit); what it does not know it hands to the requireScript above.
   SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit);
   vm.createContext(win);

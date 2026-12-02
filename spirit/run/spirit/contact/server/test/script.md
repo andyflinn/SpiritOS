@@ -23,9 +23,9 @@ The people are keys made by the test; the relay is a scratch relay (`scratchRela
   unblocked; **label**: `{ publicKey, myLabel, caption }`, the caption the name, an empty one writing the
   peer's public label as yours (goal/G49.37: no empty label is kept). Each refuses this node's own key, 400.
 - **faceable**: on, 403 not-a-relay for a person's row and 403 no-seat for a relay with no seat; off, `{ key, faceable: false }`.
-- **claim**: on the relay's row, the relay's own answer under its status, with `mine`; a key naming no relay row is 503.
+- **claim**: on the relay's row, the relay's own answer under its status, with `mine`; a key naming no relay row is 404, at one door with face and join (goal/G49.11).
 - **face**: on the relay's row, the relay's refusal for a node it holds no email of; a key naming no relay on the list is 404.
-- **join**: by email at a relay that sends no mail, the relay's own refusal under its status; a key naming no relay row is 400.
+- **join**: by email at a relay that sends no mail, the relay's own refusal under its status; a key naming no relay row is 404.
 - **leave**: a relay this node holds no seat on is 404.
 - **forget**: a person out, `{ publicKey, forgotten: true, stillBlocked: false }`, get then 404; a blocked key keeps its row,
   blocked, `stillBlocked: true`; a relay's row taken off the list; this node's own key is 400.
