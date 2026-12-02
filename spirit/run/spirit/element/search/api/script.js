@@ -96,6 +96,8 @@
     root.value = '';
     var branches = null;
     var verbs = null;
+    // The party's ask, as load was handed it: fn() its branches, fn(branch) that branch's permitted verbs; null for this node's own.
+    var asker = typeof options.tree === 'function' ? options.tree : null;
 
     function settle() {
       root.value = !root.branch ? '' : root.verb ? root.branch + '.' + root.verb : root.branch;
@@ -110,7 +112,11 @@
         if (branches.value === root.branch) return;
         root.branch = branches.value || '';
         root.verb = '';
-        verbs.show(branches.tree, root.branch, branches.party);
+        // WHICH OF THE BRANCH'S VERBS THE ASKED NODE LETS THIS ONE REACH (goal/G49.41, Q9: {api: {branch}} answers that branch's permitted
+        // verb names): asked of the party through the load's own ask, handed the branch; this node's owner reaches every verb.
+        var b = root.branch;
+        if (b && typeof asker === 'function') Promise.resolve(asker(b)).then(function (names) { if (root.branch === b) verbs.show(Array.isArray(names) ? names : null, b); }, function () { if (root.branch === b) verbs.show([], b); });
+        else verbs.show(null, b);
         settle();
       });
       verbs.addEventListener('change', function (event) {
@@ -127,9 +133,10 @@
       return made.then(function () {
         root.branch = '';
         root.verb = '';
+        asker = typeof fn === 'function' ? fn : null;
         verbs.show(null, '');
         settle();
-        return branches.load(fn, party);
+        return branches.load(fn ? function () { return fn(); } : fn, party);
       });
     };
     // Both halves destroyed with it (goal/G41.28, rule/8: what an element subscribes, its destroy lets go), and it takes itself out of its container, which it leaves empty (goal/G41.19, box v23).

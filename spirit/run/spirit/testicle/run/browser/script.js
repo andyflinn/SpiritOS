@@ -52,7 +52,7 @@ async function bootNode(W, servers, scratch) {
   const answers = await Promise.all(servers.map(function (name) {
     return H.until(function () {
       return fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'api', args: { branch: name } }) })
-        .then(function (r) { return r.json(); }).then(function (b) { return !!(b && b.interface); }, function () { return false; });
+        .then(function (r) { return r.json(); }).then(function (b) { return Array.isArray(b) && b.length > 0; }, function () { return false; });
     }, 30000);
   }));
   return answers.every(Boolean);

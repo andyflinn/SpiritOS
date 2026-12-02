@@ -43,11 +43,10 @@
   // branch of the node itself is always there.
   function callable(row) { return row.app !== true || row.live === true; }
   function dotted(p) { return typeof window.spirit.dottedPath === 'function' ? window.spirit.dottedPath(String(p || '')) : String(p || '').split('/').join('.'); }
-  // The branches a party's answer names: each one that answered (an object, not { ok: false }), by its spirit path.
-  function answeredIn(tree) {
+  // The branches a party's answer names (goal/G49.41, Q9: api answers the dotted names of the branches holding a permitted verb).
+  function answeredIn(names) {
     var out = Object.create(null);
-    if (!tree || typeof tree !== 'object') return out;
-    Object.keys(tree).forEach(function (k) { var b = tree[k]; if (b && typeof b === 'object' && !Array.isArray(b) && b.ok !== false) out[k] = true; });
+    (Array.isArray(names) ? names : []).forEach(function (k) { out[String(k)] = true; });
     return out;
   }
 

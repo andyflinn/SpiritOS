@@ -78,17 +78,19 @@
   function refusalOf(e) { return { ok: false, error: String((e && e.message) || e) }; }
   // EVERY PARTY ASKED, THIS NODE TOO (goal/G49.41; Andy: "introSpector asks ALL nodes separately for their branches, including the local
   // node."): what a party answers to api, the branches it serves to this caller; self is this node's own answer (spirit.apiTree).
-  function treeOf(party) {
-    if (party.kind === 'self') return Promise.resolve(S.readyPromise).then(function (s) { return s.apiTree(); }).then(bodyOf, function (e) { return refusalOf(e); });
+  // WHAT A PARTY IS ASKED (goal/G49.41, Q9): no branch, the branches it lets this node reach; a branch, that branch's permitted verb
+  // names. Self's branches are this node's answer (spirit.apiTree); its owner reaches every verb, so a branch of self asks nothing.
+  function treeOf(party, branch) {
+    if (party.kind === 'self') {
+      if (branch) return Promise.resolve(null);
+      return Promise.resolve(S.readyPromise).then(function (s) { return s.apiTree(); }).then(bodyOf, function (e) { return refusalOf(e); });
+    }
     // A RELAY IS A NODE (goal/G49.37; Andy: "relays still don't show me it's node interfaces on introspector"): asked by its row's
-    // public key for api like any party, it answers its node's tree, spirit.relay among its branches, cut to the caller's grants.
-    return S.peerPost(party.key, 'api', 'api').then(bodyOf);
+    // public key for api like any party, it answers its node's branches, spirit.relay among them, cut to the caller's grants.
+    return S.peerPost(party.key, 'api', branch ? { api: { branch: branch } } : 'api').then(bodyOf);
   }
-  // The branches an answer names: each one that answered, an object and not { ok: false }.
-  function branchesIn(tree) {
-    if (!tree || typeof tree !== 'object' || tree.ok === false) return [];
-    return Object.keys(tree).filter(function (k) { var b = tree[k]; return b && typeof b === 'object' && !Array.isArray(b) && b.ok !== false; });
-  }
+  // The branches an answer names: its list of dotted names; a refusal names none.
+  function branchesIn(answer) { return Array.isArray(answer) ? answer.filter(function (k) { return typeof k === 'string' && k; }) : []; }
   // A VERB'S FIELDS FROM THIS NODE'S OWN SCRIPT OF THE BRANCH (goal/G49.41; Andy: "the verbs ALWAYS come from the local node's
   // <branch>/script.js and are cached in the clients spirit object at their appropriate paths, the same path for local node OR peers",
   // "WHY THE FUCK WOULD A BROWSER USE A DIFFERENT VALIDATION MODULE WHEN CALLING A BRANCH ON A DIFFERENT NODE"): whichever party is asked.
@@ -206,7 +208,7 @@
           say('asking ' + party.name + ' for its api…');
           // EACH PARTY'S TREE IN spirit.required.spirit.data (goal/G48.4; Andy: "fix the introSpector, too"): self is this node's own branch,
           // a peer or a relay is the branch under its own node, named by its key or its address.
-          pick.load(function () { return treeOf(party); }, party.key || 'self');
+          pick.load(function (branch) { return treeOf(party, branch); }, party.key || 'self');
         },
       });
       // THE REPLY ON THE CODEMIRROR ELEMENT, READ MODE (goal/G41.7), loaded with its parts.
@@ -225,7 +227,7 @@
       });
       pick.addEventListener('change', function () { paintForm(pick); });
       // Self is asked first, as any party is.
-      pick.load(function () { return treeOf(party); }, 'self');
+      pick.load(function (branch) { return treeOf(party, branch); }, 'self');
     }, function () { container.textContent = 'introSpector could not be loaded.'; });
 
     return {

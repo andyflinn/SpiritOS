@@ -890,37 +890,36 @@ const loopbackVerbs = (function nodeBranches() {
       if (ran && typeof ran.then === 'function') ran.then(null, failed);
     });
   }
+  // A flat table's answer (goal/G49.41, Q9): the one shaping of both api answers, the peer gate's (spirit/peer/door/script.js answerList).
+  function answerFrom(flat, branch) { return spirit.requireScript('spirit/peer/door/script.js').answerList(flat, branch); }
   // THE ONE DOOR TO THE FLAT TABLE (goal/G30.4): 'api' is one flat object, this node's branches and its apps' side by side;
   // {branch: {verb: {args}}} runs a node branch through call and hands anything else to the apps. It gates nothing: the gate
-  // is apiDoor's. opts.owner() is the caller the owner's own calls carry; opts.branchDir(name) a served app's folder.
+  // is apiDoor's. opts.owner() is the caller the owner's own calls carry.
   function door(apps, opts) {
     const ownerOf = opts && typeof opts.owner === 'function' ? opts.owner : function () { return { owner: true }; };
-    const branchDirOf = opts && typeof opts.branchDir === 'function' ? opts.branchDir : function () { return ''; };
-    // A BRANCH'S INTERFACE (goal/G32.3): api {branch} answers {branch, interface}, the text of its script.js.
-    function interfaceOf(name) {
-      const fam = String(name || '');
-      const served = apps && typeof apps.apps === 'function' && apps.apps().indexOf(fam) !== -1;
-      const dir = folders[fam] || (served ? branchDirOf(fam) : '');
-      let text = null;
-      // A branch's interface is its script.js, beside its client/script.js (goal/G49.15); no api.js is read any more (goal/G49.38).
-      if (dir) { try { text = require('fs').readFileSync(spirit.appParts(dir).script, 'utf8'); } catch (e) { text = null; } }
-      if (text === null) return Promise.resolve({ status: 404, body: { ok: false, code: 'no-interface', error: 'no interface for the branch ' + fam } });
-      return Promise.resolve({ status: 200, body: { branch: fam, interface: text } });
-    }
-    function asksInterface(body) {
+    // WHAT api ANSWERS (goal/G49.41, Q9; Andy: "the ask when empty should only return branches with permitted verbs, and when call with a
+    // valid branch, a list of verbs. MAX_PAYLOAD won't fit the whole thing....", "bounded by listLimiter, of course"; "the caller can then
+    // get the interfaces for those verbs from the local node"): 'api' answers the dotted names of the branches holding a verb, sorted;
+    // {api: {branch}} that branch's verb names, sorted. Nothing else: fields and types are the caller's own <branch>/script.js. Each list
+    // bounded by the listLimiter to what a reply may be built to (PLAINTEXT_MAX). The branch's script.js as text is answered no more.
+    function asksBranch(body) {
       return !!body && typeof body === 'object' && !Array.isArray(body) && Object.keys(body).length === 1 && body.api && typeof body.api === 'object' && typeof body.api.branch === 'string';
     }
+    // The node's flat table, this node's branches and its apps' side by side, { branch: { verb: spec } }: what the two answers are cut
+    // from, the grants' check reads, and the peer gate strips to a member's grants. Kept inside the node.
+    function flatTable(caller) {
+      return Promise.resolve(apps && typeof apps.ask === 'function' ? apps.ask('api', caller) : { status: 200, body: {} }).then(function (r) {
+        const flat = Object.assign({}, (r && r.body && typeof r.body === 'object') ? r.body : {});
+        const own = tree();
+        Object.keys(own).forEach(function (ns) { flat[ns] = own[ns]; });
+        return flat;
+      });
+    }
     const d = {
+      flat: flatTable,
       ask: function (body, caller) {
-        if (asksInterface(body)) return interfaceOf(body.api.branch);
-        if (body === 'api') {
-          return Promise.resolve(apps && typeof apps.ask === 'function' ? apps.ask('api', caller) : { status: 200, body: {} }).then(function (r) {
-            const flat = Object.assign({}, (r && r.body && typeof r.body === 'object') ? r.body : {});
-            const own = tree();
-            Object.keys(own).forEach(function (ns) { flat[ns] = own[ns]; });
-            return { status: 200, body: flat };
-          });
-        }
+        if (asksBranch(body)) return flatTable(caller).then(function (flat) { return { status: 200, body: answerFrom(flat, body.api.branch) }; });
+        if (body === 'api') return flatTable(caller).then(function (flat) { return { status: 200, body: answerFrom(flat, null) }; });
         const isObj = body && typeof body === 'object' && !Array.isArray(body);
         const ns = isObj && Object.keys(body).length === 1 ? Object.keys(body)[0] : '';
         if (ns && shapes[ns]) {
@@ -1231,7 +1230,7 @@ const server = http.createServer((req, res) => {
   // they answer nothing. The node's api tree is what its door answers to 'api'.
   if (common.debugFirst(req, res, {
     kind: 'node',
-    api: function () { return nodeDoor ? nodeDoor.ask('api').then(function (r) { return (r && r.body) || {}; }, function () { return {}; }) : {}; },
+    api: function () { return nodeDoor ? nodeDoor.flat().then(function (f) { return f || {}; }, function () { return {}; }) : {}; },
   })) return;
 
   // Too big is answered once, before any route — see serveCommon.js.
@@ -1806,14 +1805,6 @@ catch (e) {
       if (me.name) own.label = String(me.name);
       return own;
     },
-    // A served app's folder, where its script.js is (goal/G32.3), at its top (goal/G43.27).
-    // BY ITS ID, NEVER BY A NAME (goal/G49.19): the app folder of the tree whose path in dots is the id, spirit.app.desk for
-    // spirit/app/desk, found among the folders the fs dataset flags app (goal/G49.2: never from the disc); '' for none.
-    branchDir: function (id) {
-      const files = spirit.requireScript('spirit/fs/dataset/script.js').files();
-      const dir = Object.keys(files).filter(function (p) { return files[p].kind === 'folder' && files[p].app === true && spirit.dottedPath(p) === String(id); })[0];
-      return dir ? path.join(ROOT_DIR, ...dir.split('/')) : '';
-    },
   });
   jobs.startNodeServers(ROOT_DIR, appClient);
 
@@ -1852,7 +1843,8 @@ catch (e) {
     // points"). apiDoor.js says the rest; appClient answers it. Only the
     // front door's 'known' counts.
     arrivals.witness(spirit.requireScript('spirit/peer/door/script.js').createApiDoor({
-      servers: nodeDoor,
+      // The gate shapes api itself, from the node's flat table, the whole of what this node serves (goal/G49.41, Q9).
+      servers: { ask: function (body, who) { return body === 'api' ? nodeDoor.flat(who).then(function (f) { return { status: 200, body: f }; }) : nodeDoor.ask(body, who); } },
       // `how` carries a background answer's mark to the queue (fileTransfer goal/G1.3).
       post: function (relayUrl, toKey, text, how) { return peerRouter.post(relayUrl, toKey, text, how); },
       encode: wire.encode,
@@ -2042,7 +2034,7 @@ catch (e) {
   // auth (apiAuth/G1.4, its own branch since goal/G30.6): the owner's allow-table, loopback only. An answer is the verb's object as is; a refusal is the catalogue's, by name.
   const apiAuth = spirit.requireScript('spirit/grant/auth/script.js').createApiAuth({
     rootDir: ROOT_DIR,
-    tree: function () { return nodeDoor.ask('api').then(function (r) { return (r && r.body) || {}; }, function () { return {}; }); },
+    tree: function () { return nodeDoor.flat().then(function (f) { return f || {}; }, function () { return {}; }); },
   });
   // THE BUNDLES ON THE STREAM (goal/G41.14; Andy: "EVERY FUCKING element MUST FUCKING LISTING to anything that changes
   // their data set. and the SHELL's spirit fucking object is supposed to hold ALL cached data, and propagate updates to

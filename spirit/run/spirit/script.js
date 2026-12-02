@@ -283,17 +283,6 @@
   function text(bytes) {
     return new TextDecoder().decode(bytes);
   }
-  // A branch's interface, the text api {branch} answered, run as a module: its module.exports is the definition. What it
-  // requires as it runs is its tree, as a page script's is (requireOne): its companion client/script.js (goal/G47.1; Andy's rule:
-  // "every api.js requires it's companion data.js, and is the only script to require that data.js"). It answers once those have; one that fails leaves the interface standing.
-  function loadInterface(source, name) {
-    var m = { exports: {} };
-    var outer = collecting;
-    var tree = collecting = [];
-    try { new Function('module', 'exports', String(source) + '\n//# sourceURL=spirit-interface/' + name + '/script.js')(m, m.exports); } finally { collecting = outer; }
-    return Promise.all(tree.map(function (p) { return Promise.resolve(p).then(null, function () {}); })).then(function () { return m.exports; });
-  }
-
 
   // WHY A CALL WAS REFUSED, IN THE ANSWER'S OWN WORDS (goal/G33.1). Andy: on the face every icon add said "not saved:
   // refused". The relay refuses with {ok: false, error} and no code, and a timeout answers plain text; the words are kept
@@ -447,13 +436,15 @@
     }
     // ONE RUN (goal/G49.23; Andy: "don't you think the double run needs fixing now?", "agreed, then this gets done now"): a branch
     // of the new shape whose script.js this page has run connects from what that run put out; the node is not asked for its
-    // interface a second time, so the interface is not run again, and its connect needs nothing below it. One this page has not
-    // run comes from the node's copy.
+    // interface a second time, so the interface is not run again, and its connect needs nothing below it.
+    // ONE THIS PAGE HAS NOT RUN, IT LOADS AS ANY FILE (goal/G49.41, Q9; Andy: "the caller can then get the interfaces for those verbs from
+    // the local node", the branch's script as text answered by api no more): its script.js, by the branch's path, required here, and
+    // what its run put out is the interface.
     if (scriptDefs[fam]) return Promise.resolve(scriptDefs[fam]);
-    return Promise.resolve(post('api', { branch: fam })).then(function (got) {
-      if (!got || got.status !== 200 || !got.body || typeof got.body.interface !== 'string') throw refusal('no-interface', 'no interface for the branch ' + fam);
-      return loadInterface(got.body.interface, fam);
-    });
+    return Promise.resolve(requireOne(pathOf[fam] || (slashedPath(fam) + '/script.js'))).then(function () {
+      if (!scriptDefs[fam]) throw refusal('no-interface', 'no interface for the branch ' + fam);
+      return scriptDefs[fam];
+    }, function () { throw refusal('no-interface', 'no interface for the branch ' + fam); });
   }
   // A BRANCH'S NODE HALF (goal/G49.2; Andy: "the architechture in the old kernel.js was exactly that it would insert different
   // versions of spirit.fs functions depending on isNode() and isBrowser()"): a branch's script.js that names one (node: '<its path>')

@@ -38,16 +38,40 @@ function refusal(code, error) {
   return { status: 403, body: { ok: false, code: code, error: error } };
 }
 
+// WHAT api ANSWERS, FROM A FLAT TABLE (goal/G49.41, Q9; Andy: "the ask when empty should only return branches with permitted verbs, and
+// when call with a valid branch, a list of verbs", "bounded by listLimiter, of course"): branch null, the dotted names of the branches
+// holding a verb (an object, not { ok: false }, with at least one key); else that branch's verb names. Sorted, bounded by the listLimiter
+// to PLAINTEXT_MAX. The one shaping of both answers: a member's here, from its stripped table, and the owner's at the node's own door.
+function answerList(flat, branch) {
+  const f = flat && typeof flat === 'object' ? flat : {};
+  const live = function (b) { return b && typeof b === 'object' && !Array.isArray(b) && b.ok !== false; };
+  const names = branch === null || branch === undefined
+    ? Object.keys(f).filter(function (k) { return live(f[k]) && Object.keys(f[k]).length > 0; })
+    : (live(f[String(branch)]) ? Object.keys(f[String(branch)]) : []);
+  const S = require('../../script.js');
+  const cap = S.requireScript('spirit/limits/script.js').PLAINTEXT_MAX;
+  const bucket = S.requireScript('spirit/listLimiter/script.js').createProbabilityBucket(cap);
+  names.sort().forEach(function (n) { bucket.seatFor(1, n); });
+  return bucket.serialize(null, cap).items;
+}
+
 // A member's api is the tree stripped to its grants (apiAuth/G1): a granted app keeps its verbs; a granted verb keeps that verb
 // alone. Exact strings, no prefix, no case folding.
+// ONE PERMISSION CHECK (goal/G49.41; Andy: "make sure that the permission check is THE SAME CODE THAT IS USED TO VALIDATE DURING A VERB
+// CALL. PRECISELY. NO SECOND MOTHERFUCKING CHECK LOGIC!!!!"): a key's paths grant a verb when they hold its branch whole or that exact
+// branch.verb. What api answers a member and whether a member's call runs are both this function. The spirit.peer branch is no member's,
+// granted or not (goal/G49.28, Andy: "it has my word"), so this function says so too, and no list names it.
+function granted(paths, app, verb) {
+  if (app === 'spirit.peer') return false;
+  return paths.indexOf(app) !== -1 || paths.indexOf(app + '.' + verb) !== -1;
+}
 function stripTree(tree, paths) {
   const kept = {};
   Object.keys(tree || {}).forEach(function (app) {
     const verbs = tree[app];
     if (!verbs || typeof verbs !== 'object') return;
-    const whole = paths.indexOf(app) !== -1;
     Object.keys(verbs).forEach(function (verb) {
-      if (whole || paths.indexOf(app + '.' + verb) !== -1) {
+      if (granted(paths, app, verb)) {
         (kept[app] = kept[app] || {})[verb] = verbs[verb];
       }
     });
@@ -65,10 +89,14 @@ function answer(servers, ask, caller) {
   // handed (the flat door gives his mark, key and name), a member as its
   // verified key with the label the auth table holds for it — never the
   // auth handle, which is the gate's own and no server's business.
+  const asksList = ask === 'api' || (!!ask && typeof ask === 'object' && !Array.isArray(ask) && Object.keys(ask).length === 1 && ask.api && typeof ask.api === 'object');
   if (c.owner === true) {
     const own = { owner: true };
     if (typeof c.key === 'string' && c.key) own.key = c.key;
     if (typeof c.label === 'string' && c.label) own.label = c.label;
+    // FOR THE OWNER THE ONLY CHECK IS ACTIVE (Andy: "and for the \"owner\" the only check is active/inactive."): the flat table is what
+    // is served, the active branches; no grant strips it.
+    if (asksList) return Promise.resolve(servers.ask('api', own)).then(function (r) { return { status: 200, body: answerList(r && r.body, ask === 'api' ? null : String(ask.api.branch || '')) }; });
     return Promise.resolve(servers.ask(ask, own));
   }
   const who = { key: c.key };
@@ -85,28 +113,25 @@ function answer(servers, ask, caller) {
     // The gate fails closed: grants it cannot read grant nothing.
     return Promise.resolve(refusal('store-unavailable', 'the grants cannot be read: ' + e.message));
   }
-  if (ask === 'api') {
-    if (!paths.length) return Promise.resolve(refusal('not-granted', 'no path is granted to this key'));
+  // WHAT A MEMBER IS ANSWERED TO api (goal/G49.41, Q9; Andy: "the only important information a peers supplied is: WHICH verbs are
+  // reachable (based on it's auth module)", "the ask when empty should only return branches with permitted verbs, and when call with a
+  // valid branch, a list of verbs"): the node's flat table stripped to this key's grants, then 'api' the branches holding a granted verb,
+  // {api: {branch}} that branch's granted verb names. The servers' 'api' is the node's flat table, the whole of what it serves.
+  const asksBranch = !!ask && typeof ask === 'object' && !Array.isArray(ask) && Object.keys(ask).length === 1 && ask.api && typeof ask.api === 'object';
+  // A key reaching nothing is answered an empty list, as the call check would refuse each verb.
+  if (ask === 'api' || asksBranch) {
+    const fam = asksBranch ? String(ask.api.branch || '') : null;
+    if (!paths.length) return Promise.resolve({ status: 200, body: [] });
     return Promise.resolve(servers.ask('api', who)).then(function (r) {
-      const kept = stripTree(r && r.body, paths);
-      if (!Object.keys(kept).length) return refusal('not-granted', 'no granted path is served');
-      return { status: 200, body: kept };
+      return { status: 200, body: answerList(stripTree(r && r.body, paths), fam) };
     });
-  }
-  // A BRANCH'S INTERFACE (goal/G32.3, the approved api {branch}): the text of its script.js, for a member holding a grant
-  // in that branch, the branch whole or one of its verbs; any other branch is refused as its verbs would be.
-  if (ask && typeof ask === 'object' && !Array.isArray(ask) && Object.keys(ask).length === 1 && ask.api && typeof ask.api === 'object') {
-    const fam = String(ask.api.branch || '');
-    const held = paths.some(function (p) { return p === fam || p.indexOf(fam + '.') === 0; });
-    if (!fam || !held) return Promise.resolve(refusal('not-granted', 'no grant in the branch ' + fam + ' is held by this key'));
-    return Promise.resolve(servers.ask({ api: { branch: fam } }, who));
   }
   // A call runs only when its app or its exact app.verb is granted; a
   // granted app's missing verb is the server's to answer, never the gate's.
   // THE AGENTS SPECIAL CASE STOOD HERE (goal/G29.19): AGENTS and AGENTS.introspect opened by any grant in the app and
   // introspect's answer cut to the granted verbs. The AGENTS verbs are gone (goal/G30.4).
   const apps = (ask && typeof ask === 'object' && !Array.isArray(ask)) ? Object.keys(ask) : [];
-  const grantedVerb = function (app, verb) { return paths.indexOf(app) !== -1 || paths.indexOf(app + '.' + verb) !== -1; };
+  const grantedVerb = function (app, verb) { return granted(paths, app, verb); };
   let named = 0;
   for (const app of apps) {
     // THE PEER BRANCH IS ITS OWN NODE'S ALONE (goal/G49.28; Andy: "it makes little sense to allow peerPost to be a remote api, that
@@ -177,4 +202,4 @@ function createApiDoor(opts) {
   };
 }
 
-module.exports = { createApiDoor: createApiDoor, answer: answer };
+module.exports = { createApiDoor: createApiDoor, answer: answer, answerList: answerList };

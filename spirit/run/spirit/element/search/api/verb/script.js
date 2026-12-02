@@ -8,8 +8,8 @@
 //
 // spirit.requireScript('spirit/element/search/script.js')'s answer.api.verb.create(container, options) -> root, the control: root.value is the chosen verb, '' for its first option, All
 // Verbs, every verb (goal/G41.14; Andy: "the apiVerbSelector element MUST offer a (valid) All option at the top, which
-// results in an empty string as value"); a pick fires one bubbling `change`. root.show(answer, branch) lists that branch's verbs,
-// as its own script.js on this node hands them out (below), narrowed to those the asked node's answer names when one is handed;
+// results in an empty string as value"); a pick fires one bubbling `change`. root.show(names, branch) lists that branch's verbs,
+// as its own script.js on this node hands them out (below), narrowed to names, the asked node's permitted verbs, when handed;
 // with no branch it hides, lists nothing and clears the choice.
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
@@ -84,11 +84,11 @@
         empty: 'No verb matches.',
       });
     }
-    // show(answer, branch): the chosen branch's verbs, the same path whichever party is asked (a third argument changes nothing).
+    // show(names, branch): the chosen branch's verbs, the same path whichever party is asked (a third argument changes nothing).
     root.show = function (t, s) {
       var next = String(s || '');
-      var said = t && typeof t === 'object' && t[next] && typeof t[next] === 'object' && t[next].ok !== false ? t[next] : null;
-      reachable = said ? Object.keys(said).reduce(function (o, k) { o[k] = true; return o; }, Object.create(null)) : null;
+      // The asked node's answer for the branch, its permitted verb names (goal/G49.41, Q9); none handed shows every verb.
+      reachable = Array.isArray(t) ? t.reduce(function (o, k) { o[String(k)] = true; return o; }, Object.create(null)) : null;
       root.value = '';
       root.hidden = !next;
       server = next;

@@ -171,7 +171,7 @@ async function handedScratch() {
   const apps = serverApps(run).map(function (app) { return 'spirit.app.' + path.basename(app); });
   await Promise.all(apps.map(async function (name) {
     await post('spirit.app.active', { key: name, active: true });
-    await until(function () { return post('api', { branch: name }).then(function (r) { return !!(r.body && r.body.interface); }); }, 15000);
+    await until(function () { return post('api', { branch: name }).then(function (r) { return Array.isArray(r.body) && r.body.length > 0; }); }, 15000);
   }));
   return { root: path.dirname(path.dirname(run)), base: base, child: null, up: true, handed: true };
 }
