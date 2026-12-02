@@ -14,7 +14,8 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // testicle search (../script.js) draws in the first, non-closable tab of testicle's face. Its row is ../row/script.js; a
 // row clicked is handed to pick, and testicle's face opens its detail (../detail/script.js) in a closable tab.
 //
-//   spirit.required.spirit.element.search.testicle.list.create(container, { pick }) -> { destroy() }
+//   spirit.required.spirit.element.search.testicle.list.create(container, { pick, face }) -> { destroy() }
+//     face   'dropdown' or 'pane' (the default), the shared search's (box v123: "every search supports both pane and dropdown")
 //
 // The box: "The search has a script selector, unselected (all) the default", "The script selector: the file search as a
 // dropdown, production scripts only", "The search has a suite selector, unselected (all) the default", "The testicle
@@ -121,6 +122,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       drawSuites();
       list = ANSWER['spirit/element/search/script.js'].create(container.firstElementChild, {
         data: data.handle('testicle'),
+        face: o.face === 'dropdown' ? 'dropdown' : 'pane',
         // ITS OWN DATA SOURCE (goal/G43.24: the search is handed no api): testicle's testicle verb, op search, every script.
         search: function (args) {
           return ask(args || { text: '' }).then(function (b) { return { status: 200, body: { items: b.items, more: b.more } }; });

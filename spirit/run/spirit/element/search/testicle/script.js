@@ -8,8 +8,9 @@
 // goal/G47.1, the search cycle, the box: "The UI gets its first non-closable tab in the workbench centre pane: the testicle
 // search, spirit/element/search/testicle/script.js, with its companion folder holding its row and detail."
 //
-//   spirit.required.spirit.element.search.testicle.create(container, { pick }) -> { destroy() }
+//   spirit.required.spirit.element.search.testicle.create(container, { pick, face }) -> { destroy() }
 //     pick   called with (row, key) when a test row is clicked: testicle's face opens its detail in a closable tab
+//     face   'dropdown' or 'pane' (the default), handed to its list (box v123: "every search supports both pane and dropdown")
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
   var ANSWER = {};
@@ -26,7 +27,8 @@
   function createTesticleSearch(options) {
     var o = options || {};
     var root = document.createElement('div');
-    root.className = 'testicle-search fill';
+    // A pane fills its box; a dropdown is its field alone, its pop-up in the page's top layer.
+    root.className = o.face === 'dropdown' ? 'testicle-search' : 'testicle-search fill';
     // Its box keeps what it holds inside (goal/G47.1, the box: "an element container always must constrain its children's display to
     // its own size"; overflow not visible): its list scrolls in itself, a dropdown's pop-up stands in the page's top layer.
     root.style.overflow = 'hidden';
@@ -35,7 +37,7 @@
     // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26).
     Promise.resolve(keepAnswer('spirit/element/search/testicle/list/script.js')).then(function () {
       if (gone) return;
-      made = ANSWER['spirit/element/search/testicle/list/script.js'].create(root, { pick: o.pick });
+      made = ANSWER['spirit/element/search/testicle/list/script.js'].create(root, { pick: o.pick, face: o.face });
     });
     root.destroy = function () {
       gone = true;
