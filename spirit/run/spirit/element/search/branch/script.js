@@ -4,7 +4,7 @@
 // takes the place of the api picker in grants and bundles; Andy: "a file selection filtered to \"branch\" folders selects a branch, and a verb-dropdown then
 // optionally can limit the grant to a verb"). Two halves side by side: the file selector (spirit/element/search/file/script.js)
 // in its folder mode, listing only the folders the node's file tree marks as branches, and the verb dropdown
-// (spirit/element/search/api/verb/script.js), shown once a branch is chosen. A branch is named by its spirit path
+// (spirit/element/search/api/verb/script.js), shown once a branch is chosen, listing the verbs the branch's own script.js hands out. A branch is named by its spirit path
 // (spirit.slashedPath's other way, spirit.dottedPath), never by a number.
 //
 //   create(container, options) -> root, the control
@@ -23,19 +23,29 @@
     if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
     return a;
   }
-  // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): its two halves, and the spirit branch's client and the tree index the verb half
-  // draws from (the verbs of the api tree, kept by spirit/client/script.js keepTree).
-  var parts = Promise.all(['spirit/element/search/file/script.js', 'spirit/element/search/api/verb/script.js', 'spirit/fuckingGarbage/apiTreeIndex/script.js', 'spirit/script.js']
+  // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): its two halves.
+  var parts = Promise.all(['spirit/element/search/file/script.js', 'spirit/element/search/api/verb/script.js']
     .map(function (p) { return window.spirit.requireScript ? keepAnswer(p) : null; }).concat([Promise.resolve(window.spirit.readyPromise)]));
-  // THE VERBS COME FROM THE NODE'S TREE, ASKED ONCE A PAGE (spirit.apiTree): kept where the verb half reads them.
-  var treeAsked = null;
-  function treeKept() {
-    treeAsked = treeAsked || parts.then(function () { return window.spirit.apiTree(); }).then(function (tree) {
-      var S = ANSWER['spirit/script.js'];
-      if (S && S.client) S.client.keepTree(tree, ANSWER['spirit/fuckingGarbage/apiTreeIndex/script.js']);
-      return tree;
-    }, function () { treeAsked = null; return null; });
-    return treeAsked;
+  // The store and the node branch's reads, where it keeps the verbs; asked beside its halves, never waited for with them.
+  if (window.spirit.requireScript) ['spirit/client/script.js', 'spirit/script.js'].forEach(function (p) { Promise.resolve(keepAnswer(p)).catch(function () { /* none: nothing kept */ }); });
+  // THE VERBS STAND IN THE STORE (the page rule: every search is a view of a branch of the store, no rows of its own): the chosen
+  // branch's verbs are set into the node branch's verbs, 'branch.verb' -> { branch, name }, the rows the verb dropdown is a view of.
+  function keepVerbs(branch, names) {
+    var store = ANSWER['spirit/client/script.js'];
+    var node = ANSWER['spirit/script.js'] && ANSWER['spirit/script.js'].client;
+    if (!store || typeof store.setPath !== 'function' || !node || !node.verbsBranch) return;
+    names.forEach(function (v) { store.setPath(node.verbsBranch + '/' + branch + '.' + v, { branch: branch, name: v }); });
+  }
+  // A VIEW OF THE FS CACHE, NOTHING ASKED OF THE NODE (goal/G49.41; Andy: "the branch picker is supposed to be a motherfucking view of
+  // the fs-cache....", "the fs-cache carries knowledge of branches, loaded or not!!!!! active or not!!!"): its branches are the cache's
+  // folders marked branch, and a chosen branch's verbs are what its own script.js hands out, loaded as any file, active or not; it never
+  // asks the node for its whole api tree. DEBUG, every server's own, is owner only and never offered.
+  function verbsOf(branch) {
+    var S = window.spirit;
+    var dir = typeof S.slashedPath === 'function' ? S.slashedPath(branch) : String(branch).split('.').join('/');
+    return Promise.resolve(S.requireScript(dir + '/script.js')).then(function (b) {
+      return b && b.verbs && typeof b.verbs === 'object' ? Object.keys(b.verbs).filter(function (v) { return v !== 'DEBUG'; }) : [];
+    }, function () { return []; });
   }
   // A BRANCH FOLDER: one the node's file tree marks a branch (spirit.isBranchPath, its script.js and client/script.js).
   function isBranch(row) { return !!row && row.kind === 'folder' && row.branch === true; }
@@ -111,7 +121,7 @@
           if (b === root.branch) return;
           root.branch = b;
           root.verb = '';
-          if (verbs) treeKept().then(function (tree) { if (!gone) verbs.show(tree, root.branch); });
+          if (verbs) verbsOf(b).then(function (names) { if (gone || root.branch !== b) return; keepVerbs(b, names); verbs.show(null, b); });
           settle();
         },
       });

@@ -9,7 +9,7 @@
 // spirit.requireScript('spirit/element/search/script.js')'s answer.api.verb.create(container, options) -> root, the control: root.value is the chosen verb, '' for its first option, All
 // Verbs, every verb (goal/G41.14; Andy: "the apiVerbSelector element MUST offer a (valid) All option at the top, which
 // results in an empty string as value"); a pick fires one bubbling `change`. root.show(tree, server) lists that branch's verbs,
-// apiTreeIndex.verbs, so DEBUG is never offered (Andy: "DEBUG/... are owner only and will never be offered to peerPost
+// as the node branch's cache keeps them, so DEBUG is never offered (Andy: "DEBUG/... are owner only and will never be offered to peerPost
 // clients."); with no server it hides, lists nothing and clears the choice.
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
@@ -24,7 +24,6 @@
   // this file), and with it the node branch's cache manager, the keeper of the verbs it draws from (goal/G41.28).
   var parts = Promise.all([window.spirit.requireScript ? keepAnswer('spirit/element/search/script.js') : null,
     window.spirit.requireScript ? keepAnswer('spirit/element/search/api/list/script.js') : null,
-    window.spirit.requireScript ? keepAnswer('spirit/fuckingGarbage/apiTreeIndex/script.js') : null,
     keepAnswer('spirit/script.js'),
     Promise.resolve(window.spirit.readyPromise)]);
 
@@ -85,8 +84,7 @@
     // that party's branch.
     root.show = function (t, s, p) {
       tree = t || null;
-      server = String(s || '');
-      root.value = '';
+      server = String(s || '');      root.value = '';
       root.hidden = !server;
       if (p !== undefined && String(p || '') !== party) {
         party = String(p || '');
