@@ -236,6 +236,25 @@ test.run("asked api with a branch, the node answers that branch's permitted verb
   try { own = Object.keys(S.requireScript('spirit/fs/script.js').verbs || {}).sort(); } catch (e) { own = []; }
   return (own.length > 0 && Array.isArray(SMALL.verbs) && JSON.stringify(SMALL.verbs) === JSON.stringify(own)) || false;
 }, test.limit.quick);
+// ONLY WHAT IS ACTIVE (Andy: "a peer answeres an empty ask with branches that have authorized verbs for the called AND are active", "a peer
+// anwsers an an ask branch with a list of permitted verbs ONLY if that branch is active."): an app switched off on the scratch node
+// (spirit.app.active), spirit.app.chat, is in neither answer, and switched on again after.
+const OFF = 'spirit.app.chat';
+test.run('with an app switched off, asked api with nothing, the node leaves that app out', 0.4, async function () {
+  if (!PLANTED.node || !PLANTED.node.up) return false;
+  const off = await askNode('spirit.app.active', { key: OFF, active: false });
+  if (!off || off.ok === false) return false;
+  await new Promise(function (r) { setTimeout(r, 1000); });
+  SMALL.offBranches = await askNode('api', {});
+  SMALL.offVerbs = await askNode('api', { branch: OFF });
+  await askNode('spirit.app.active', { key: OFF, active: true });
+  const b = SMALL.offBranches;
+  return (Array.isArray(b) && b.indexOf('spirit.fs') !== -1 && b.indexOf(OFF) === -1) || false;
+}, test.limit.slow, { why: 'it switches an app off on its scratch node, asks, and switches it on again' });
+test.run('with an app switched off, asked api with that branch, the node answers no list of its verbs', 0.4, function () {
+  if (!SMALL.offBranches) return false;
+  return !Array.isArray(SMALL.offVerbs) || false;
+}, test.limit.quick);
 test.run('its api tree holds spirit.zzLoaded, the new-shape branch no script names', 0.4, function () {
   const t = PLANTED.tree || {};
   return (!!t['spirit.zzLoaded'] && t['spirit.zzLoaded'].ok !== false) || false;
