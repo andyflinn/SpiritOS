@@ -131,6 +131,8 @@ const WATCH = String.raw`(function () {
     if (!b || typeof b.call !== 'string' || b.call === 'spirit.subscribe' || b.call === 'api') return null;
     var op = b.args && b.args.op;
     if (op ? READ_OPS.indexOf(String(op)) !== -1 : READ_VERB.test(b.call)) return null;
+    // DEBUG asked without on reads the switch; only DEBUG with on writes it (goal/G49.41, cw's trace of serverDEBUG's ask).
+    if (/\.DEBUG$/.test(b.call) && !(b.args && Object.prototype.hasOwnProperty.call(b.args, 'on'))) return null;
     return b.call + (op ? ' ' + op : '');
   }
   // A PRESS WATCHED: from the press until the node has answered every write it sent; judged only when it sent one.
@@ -297,7 +299,8 @@ const WATCH = String.raw`(function () {
       if (cur && typeof cur === 'object') return at(cur, keys.slice(1), then);
       Object.defineProperty(obj, key, { configurable: true, enumerable: true, get: function () { return cur; }, set: function (v) { cur = v; Object.defineProperty(obj, key, { configurable: true, enumerable: true, writable: true, value: v }); at(v, keys.slice(1), then); } });
     }
-    [[['event', 'subscribe'], []], [['client', 'watch'], []]].forEach(function (kk) {
+    // The store's watch is watchPath (spirit/client/script.js, goal/G49.39).
+    [[['event', 'subscribe'], []], [['client', 'watchPath'], []]].forEach(function (kk) {
       var k = kk[0];
       var kind = k[0] === 'client' ? 'data' : k[0];
       at(o, kk[1], function (place) {
@@ -318,23 +321,31 @@ const WATCH = String.raw`(function () {
           // as one on the store, under the whole path it watches.
           // The store names it viewAt (spirit/client/script.js); a watch through the view is the module's own watch.
           var VIEW = v && typeof v.viewAt === 'function' ? 'viewAt' : 'at';
+          // A view's watch kept as one on the store, under the whole path it watches: the branch path the view is of, then p
+          // (goal/G49.39: no node in it).
+          function keepView(view) {
+            if (!view || typeof view.watch !== 'function' || view.watch.__kept) return view;
+            var own = view.watch;
+            var vw = kept('data.watch', function (whole, fn) { return own(whole.rel, fn); });
+            view.watch = function (p, fn) {
+              var whole = new String(String(view.name) + '/' + String(p || ''));
+              whole.rel = p;
+              return vw(whole, fn);
+            };
+            view.watch.__kept = true;
+            return view;
+          }
           if (kind === 'data' && v && typeof v[VIEW] === 'function' && !v[VIEW].__kept) {
             var at = v[VIEW];
-            v[VIEW] = function () {
-              var view = at.apply(this, arguments);
-              if (view && typeof view.watch === 'function') {
-                // The path as the view watches it: the branch path the view is of, then p (goal/G49.39: no node in it).
-                var own = view.watch;
-                var vw = kept('data.watch', function (whole, fn) { return own(whole.rel, fn); });
-                view.watch = function (p, fn) {
-                  var whole = new String(String(view.name) + '/' + String(p || ''));
-                  whole.rel = p;
-                  return vw(whole, fn);
-                };
-              }
-              return view;
-            };
+            v[VIEW] = function () { return keepView(at.apply(this, arguments)); };
             v[VIEW].__kept = true;
+          }
+          // EVERY BRANCH CLIENT WATCHES THROUGH THE VIEW makeStore HANDS IT (goal/G49.39, box v12; cw's trace, goal/G49.41): that view,
+          // and its tables' handles, which watch through the same view, are kept as it is made.
+          if (kind === 'data' && v && typeof v.makeStore === 'function' && !v.makeStore.__kept) {
+            var mk = v.makeStore;
+            v.makeStore = function (out, name, make) { return mk.call(this, out, name, typeof make === 'function' ? function (view) { return make(keepView(view)); } : make); };
+            v.makeStore.__kept = true;
           }
         }
         Object.defineProperty(place, k[0], { configurable: true, enumerable: true, get: function () { return cur; }, set: function (v) { cur = v; wrap(v); } });
