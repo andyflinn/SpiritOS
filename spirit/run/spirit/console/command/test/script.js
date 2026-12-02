@@ -270,22 +270,22 @@ test.run('an object argument is read as JSON: debug debug={"on":...} sets the no
   const after = await call('spirit.debug', { debug: {} });
   return (!!answered(p) && after.body.debug === want) || false;
 }, test.limit.slow, { why: 'it runs console.js and calls the node twice' });
-// The bundle table is a branch of its own since goal/G49.21, spirit.bundle, its verbs add and get with no op.
-test.run('a number argument is read as a number: at spirit.bundle, get id=<the id add answered>', 0.4, async function () {
+// A NUMBER BY A VERB EVERY NODE RUNS (goal/G49.41, cw's find): a bundle is named by owner and label since goal/G49.39, no id; net.fetch
+// takes timeoutMs, an integer, and refuses a fetch of this machine after its arguments are checked and before anything is sent. So
+// "this-machine" says the 5 came through as a number; read as a string it is "bad-request" first. No request leaves the machine.
+test.run('a number argument is read as a number: at spirit.net, fetch timeoutMs=5 of this machine is refused this-machine, never bad-request', 0.4, async function () {
   if (!up()) return false;
   await go('path <<');
-  await go('path bundle');
-  if (at() !== 'bundle') return false;
-  const made = answered(await go('add label=zzConsole'));
-  if (!made || typeof made.id !== 'number') return false;
-  const got = answered(await go('get id=' + made.id));
-  return (!!got && got.label === 'zzConsole' && got.id === made.id) || false;
-}, test.limit.slow, { why: 'it runs console.js four times' });
-test.run('a verb the node refuses shows the refusal as a JSON error, and the path stays: get id=987654 at spirit.bundle', 0.4, async function () {
-  if (!up() || at() !== 'bundle') return false;
-  const p = await go('get id=987654');
+  await go('path net');
+  if (at() !== 'net') return false;
+  const p = await go('fetch url=http://127.0.0.1/ timeoutMs=5');
+  return (refused(p, 'net') && /this-machine/.test(p.out) && !/bad-request/.test(p.out)) || false;
+}, test.limit.slow, { why: 'it runs console.js three times' });
+test.run('a verb the node refuses shows the refusal as a JSON error, and the path stays: fetch timeoutMs=five at spirit.net', 0.4, async function () {
+  if (!up() || at() !== 'net') return false;
+  const p = await go('fetch url=http://127.0.0.1/ timeoutMs=five');
   const o = json(p.out);
-  return (refused(p, 'bundle') && o.ok === false) || false;
+  return (refused(p, 'net') && !!o && o.ok === false && /bad-request/.test(p.out)) || false;
 }, test.limit.slow, { why: 'it runs console.js as a child process' });
 test.run('a yes/no argument is read as true or false: at spirit.contact, search keep=true answers', 0.4, async function () {
   if (!up()) return false;
