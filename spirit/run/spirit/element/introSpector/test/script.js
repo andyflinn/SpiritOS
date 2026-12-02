@@ -42,7 +42,7 @@ test.run('it loads through requireScript and mounts with the create of spirit.el
   if (!node || !node.up || !chrome || chrome.error) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });
   await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
-  made = await chrome.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/introSpector/script.js"); }).then(function () { window.pageErrors = []; window.addEventListener("error", function () { window.pageErrors.push(true); }); var c = document.createElement("div"); c.id = "box"; c.style.cssText = "position:fixed;left:0;top:0;width:1100px;height:760px;overflow:auto;background:#111;z-index:9"; document.body.appendChild(c); var I = spirit.element.introSpector; if (!I || typeof I.create !== "function") return false; window.made = I.create(c); return "made"; }, function () { return false; })');
+  made = await chrome.evaluate('window.spirit.readyPromise.then(function () { window.zzAsked = []; var ask = spirit.requireScript; var seen = function (p) { window.zzAsked.push(String(p)); return ask.apply(this, arguments); }; Object.keys(ask).forEach(function (k) { seen[k] = ask[k]; }); spirit.requireScript = seen; return spirit.requireScript("spirit/element/introSpector/script.js"); }).then(function () { window.pageErrors = []; window.addEventListener("error", function () { window.pageErrors.push(true); }); var c = document.createElement("div"); c.id = "box"; c.style.cssText = "position:fixed;left:0;top:0;width:1100px;height:760px;overflow:auto;background:#111;z-index:9"; document.body.appendChild(c); var I = spirit.element.introSpector; if (!I || typeof I.create !== "function") return false; window.made = I.create(c); return "made"; }, function () { return false; })');
   return (made === 'made') ? true : false;
 }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the party is self (this node) until a pick', 0.2, async function () {
@@ -125,6 +125,19 @@ test.run('the reply says the JSON field is not JSON, and nothing is called', 0.2
   await until(function () { return chrome.evaluate('!!document.getElementById("is-f-' + jsonCase.key + '") || Array.prototype.some.call(document.querySelectorAll("#box textarea"), function (t) { return t.getClientRects().length; })'); }, 5000);
   await chrome.evaluate('(function () { var t = Array.prototype.filter.call(document.querySelectorAll("#box textarea"), function (x) { return x.getClientRects().length; })[0]; if (t) { t.value = "{not json"; t.dispatchEvent(new Event("input", { bubbles: true })); } var b = Array.prototype.filter.call(document.querySelectorAll("#box button"), function (x) { return String(x.textContent).trim() === "call"; })[0]; if (b) b.click(); return !!t && !!b; }())');
   return (await until(function () { return reply().then(function (r) { return String(r).indexOf(jsonCase.key + ' is not JSON') !== -1; }); }, 5000)) ? true : false;
+}, test.limit.quick);
+// ONE TREE (goal/G49.41; Andy: "there's only ONE tree, and that's the fs-cache", "introSpector asks ALL nodes separately for their branches,
+// including the local node"; cw: it shows each answer as it comes, keeping no tree of its own): judged on everything the page asked and kept
+// from its mount to here, every ask of spirit.requireScript seen from before it loaded.
+test.run('the introSpector never loads spirit/fuckingGarbage/apiTreeIndex/script.js', 0.4, async function () {
+  if (!node || !node.up || !chrome || chrome.error) return false;
+  const asked = JSON.parse(await chrome.evaluate('JSON.stringify(window.zzAsked || null)') || 'null');
+  return (Array.isArray(asked) && asked.length > 0 && asked.indexOf('spirit/fuckingGarbage/apiTreeIndex/script.js') === -1) || false;
+}, test.limit.quick);
+test.run('the introSpector keeps no tree of its own in the page\'s store: no apiTree branch there', 0.4, async function () {
+  if (!node || !node.up || !chrome || chrome.error) return false;
+  const kept = await chrome.evaluate('(function () { var c = window.spirit && window.spirit.client; if (!c || typeof c.getPath !== "function") return "no store"; var n = 0; ["apiTree", "spirit/apiTree"].forEach(function (p) { var t = c.getPath(p); if (t && typeof t === "object") n += Object.keys(t).length; }); return n; }())');
+  return kept === 0 || false;
 }, test.limit.quick);
 test.run('destroy empties its container', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
