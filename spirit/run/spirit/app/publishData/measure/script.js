@@ -256,15 +256,21 @@ async function round(senders, perPeer, packet, relayPid) {
     refused: refused, runtime: runtime, relay: asked ? cpuUsed / asked : 0,
     wait: mean(rows.map(function (r) { return r.wait; })), flight: mean(rows.map(function (r) { return Math.max(0, r.ms - r.wait); })) };
 }
-async function rounds(nodes, divisor, packet, tell, relayPid) {
+// EACH ROUND ON THE NODES IT NEEDS, ADDED AS IT NEEDS THEM (goal/G49.41; Andy: "the status messages for publishData go from \"two lab
+// node on one relay\" to \"six lab node on one relay\" HOW THE FUCK CAN YOU CODE SO FUCKING INCONSISTENTLY", and "not modular for the
+// first 3 180-runs"): grow(n) seats lab nodes on the relay until n stand there, saying so, so 1 pair runs on two, 2 pairs on four,
+// 3 pairs and the mesh rounds on six.
+async function rounds(grow, divisor, packet, tell, relayPid) {
   const p = plan(divisor);
   for (let k = 1; k <= 3; k++) {
+    const nodes = await grow(2 * k);
     tell('round ' + k + ' of 7: ' + k + ' pair' + (k > 1 ? 's' : '') + ' at once, ' + p.pairs[k].perSender + ' requests a sender, ' + p.pairs[k].posts + ' in all');
     const senders = [];
     for (let i = 0; i < k; i++) senders.push({ from: nodes[2 * i], to: [nodes[2 * i + 1]] });
     Object.assign(p.pairs[k], await round(senders, p.pairs[k].perPeer, packet, relayPid));
   }
   for (let n = 3; n <= 6; n++) {
+    const nodes = await grow(n);
     tell('round ' + (n + 1) + ' of 7: ' + n + ' nodes each to all the others, ' + p.mesh[n].perSender + ' requests a sender, ' + p.mesh[n].posts + ' in all');
     const some = nodes.slice(0, n);
     Object.assign(p.mesh[n], await round(some.map(function (x) { return { from: x, to: some.filter(function (y) { return y !== x; }) }; }), p.mesh[n].perPeer, packet, relayPid));
@@ -433,17 +439,26 @@ async function measure(say, options) {
       if (!askText) { askText = packet.encode('', { card: true }).text; answerText = JSON.stringify({ v: 1, body: got.body || {} }); }
     }
     const crypto = cryptoShare(askText, answerText);
-    // 4. THE 120/720 MEASUREMENT (goal/G49.40, box v16): four more lab nodes, invited by a as b is, six in all on the one relay.
-    tell('six lab nodes on the lab relay, ' + perSender + ' requests a sender a round');
-    const six = [a, b];
-    for (const name of ['c', 'd', 'e', 'f']) { const x = await labNode(lab); held.push(x); await seatInvited(a, r, x, name, packet); six.push(x); }
-    // Every pair a round uses asks once first, so each sender holds its peer's card; not counted.
-    for (const x of six) for (const y of six) {
-      if (x === y) continue;
-      const ok = await until(function () { return peerAsk(x, y.key, '', { card: true }, packet).then(function (z) { return z.ok; }); }, 30000);
-      if (!ok) throw new Error('a lab pair could not reach each other through the lab relay');
-    }
-    const measuredRounds = await rounds(six, divisor, packet, tell, r.child.pid);
+    // 4. THE 120/720 MEASUREMENT (goal/G49.40, box v16): a and b, then more lab nodes invited by a as b is, as the rounds need
+    // them (rounds, above), up to six on the one relay. Every pair among them asks once first, so each sender holds its peer's
+    // card; not counted.
+    const nodes = [a, b];
+    const asked = new Set();
+    const WORDS = { 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six' };
+    const grow = async function (n) {
+      if (nodes.length < n) {
+        tell(WORDS[n] + ' lab nodes on the lab relay, ' + perSender + ' requests a sender a round');
+        while (nodes.length < n) { const x = await labNode(lab); held.push(x); await seatInvited(a, r, x, 'abcdef'[nodes.length], packet); nodes.push(x); }
+      }
+      for (const x of nodes) for (const y of nodes) {
+        if (x === y || asked.has(x.key + '>' + y.key)) continue;
+        const ok = await until(function () { return peerAsk(x, y.key, '', { card: true }, packet).then(function (z) { return z.ok; }); }, 30000);
+        if (!ok) throw new Error('a lab pair could not reach each other through the lab relay');
+        asked.add(x.key + '>' + y.key);
+      }
+      return nodes;
+    };
+    const measuredRounds = await rounds(grow, divisor, packet, tell, r.child.pid);
     // 5. WHAT A MEMBER COSTS A RELAY, IDLE (goal/G49.40): its own lab relay.
     const member = await memberCost(lab, a.key, tell);
     return {
