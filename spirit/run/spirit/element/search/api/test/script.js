@@ -99,7 +99,7 @@ function world() {
   const ANSWERS = { 'spirit/fs/script.js': FS_SCRIPT, 'spirit/app/desk/script.js': DESK_SCRIPT, 'spirit/script.js': Object.defineProperty({}, 'client', { get: function () { return win.spirit.client; } }), 'spirit/element/search/api/row/script.js': { create: function () { return {}; } }, 'spirit/element/search/api/detail/script.js': { create: function () { return {}; } } };
   win.window = win;
   // The page's spirit.requireScript, as spirit.js hands it (spirit/testicle/headLessChrome/script.js pageSpirit).
-  LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: ['spirit/client/script.js', 'spirit/fuckingGarbage/apiTreeIndex/script.js', SUBJECT] });
+  LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: ['spirit/client/script.js', SUBJECT] });
   vm.createContext(win);
   // The tree index is one of the spirit object's own, there before any element.
   // The page's one data set, which spirit.js brings before any element runs (goal/G41.28: the api tree is kept there).
@@ -111,7 +111,6 @@ function world() {
   // keeps the verbs its script.js hands out, at '<branch>/verbs'.
   win.spirit.fs = win.spirit.fs || {}; win.spirit.fs.client = win.spirit.client.makeStore({}, 'spirit.fs', function () { return {}; });
   win.spirit.app = win.spirit.app || {}; win.spirit.app.desk = win.spirit.app.desk || {}; win.spirit.app.desk.client = win.spirit.client.makeStore({}, 'spirit.app.desk', function () { return {}; });
-  win.spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex/script.js');
   // What the elements ask from here on is theirs: the world's own asks above are not counted. Every ask is seen, a path the page's loader
   // answers itself too (pageSpirit's real ones never reach the recorder above).
   w.mark = 0;
@@ -264,12 +263,8 @@ test.run("the pane, destroyed, leaves its box", 0.2, function () {
 }, test.limit.quick);
 // ONE TREE, THE FS CACHE (goal/G49.41; Andy: "WHAT THE FUCK IS AN API-TREE??????? - there's only ONE tree, and that's the fs-cache and
 // it's derivatives in the spirit object and the server routes..."): the api search and its branch list, on this node, never ask the node
-// for its api tree, and never load the api tree index of spirit/fuckingGarbage/. Judged on everything the world above did with them.
+// for its api tree (the index of spirit/fuckingGarbage/ is deleted, eeb922321). Judged on everything the world above did with them.
 test.run('the api search and its branch list never ask the node for its api tree (spirit.apiTree)', 0.4, function () {
   if (!w) return false;
   return !w.treeAsked || false;
-}, test.limit.quick);
-test.run('the api search and its branch list never load spirit/fuckingGarbage/apiTreeIndex/script.js', 0.4, function () {
-  if (!w || !Array.isArray(w.asked)) return false;
-  return w.asked.indexOf('spirit/fuckingGarbage/apiTreeIndex/script.js') === -1 || false;
 }, test.limit.quick);

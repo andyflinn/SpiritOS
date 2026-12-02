@@ -33,7 +33,7 @@ function element(tag) {
 }
 
 // One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
-let required, selectors, verbHalves, kept, E, made, box, root, files, verbs;
+let required, selectors, verbHalves, E, made, box, root, files, verbs;
 // How often the picker asked the node for its whole api tree (spirit.apiTree).
 let treeAsked = 0;
 const TREE = { 'spirit.app.desk': { read: {}, write: {} }, 'spirit.fs': { list: {} } };
@@ -44,15 +44,13 @@ test.run('the branch picker runs on a bare window', 0.2, async function () {
   required = [];
   selectors = [];
   verbHalves = [];
-  kept = [];
   const STANDS = {};
   STANDS[FILES] = function () { return { create: function (c, o) { const s = { container: c, o: o, destroyed: false, destroy: function () { s.destroyed = true; } }; selectors.push(s); return s; } }; };
   STANDS[VERBS] = function () { return { create: function (c, o) { const v = element('verbs'); v.o = o; v.shown = []; v.destroyed = false;
     v.show = function (tree, branch) { v.shown.push({ tree: tree, branch: branch }); }; v.destroy = function () { v.destroyed = true; }; verbHalves.push(v); c.appendChild(v); return v; } }; };
-  STANDS['spirit/fuckingGarbage/apiTreeIndex/script.js'] = function () { return {}; };
   // A branch's own script, its verbs as a loaded branch script hands them out (spirit/grant/script.js: verbs search, get, add, delete).
   STANDS['spirit/app/desk/script.js'] = function () { return { verbs: { read: {}, write: {} } }; };
-  STANDS['spirit/script.js'] = function () { return { client: { keepTree: function (tree, index) { kept.push({ tree: tree, index: index }); } } }; };
+  STANDS['spirit/script.js'] = function () { return { client: {} }; };
   const made0 = {};
   global.Event = function (type, o) { this.type = type; this.bubbles = !!(o && o.bubbles); this.stopPropagation = function () { this.stopped = true; }; };
   global.document = { createElement: element };
@@ -119,7 +117,7 @@ test.run('the verb half is shown the chosen branch', 0.2, async function () {
 }, test.limit.quick);
 // A VIEW OF THE FS CACHE, NOTHING ASKED OF THE NODE (goal/G49.41; Andy: "the branch picker is supposed to be a motherfucking view of the
 // fs-cache...."): its branches are the cache's folders marked branch, and a chosen branch's verbs come from what the cache holds; it never
-// asks the node for its whole api tree, and never loads the api tree index of spirit/fuckingGarbage/.
+// asks the node for its whole api tree (the index of spirit/fuckingGarbage/ is deleted, eeb922321).
 test.run('picking a branch, the branch picker never asks the node for its whole api tree', 0.2, function () {
   if (!verbs) return false;
   return treeAsked === 0 || false;
@@ -129,10 +127,6 @@ test.run('picking a branch, the branch picker never asks the node for its whole 
 test.run("picking a branch, the branch picker loads that branch's own script.js for its verbs", 0.2, function () {
   if (!required || !verbs) return false;
   return required.indexOf('spirit/app/desk/script.js') !== -1 || false;
-}, test.limit.quick);
-test.run('the branch picker never loads spirit/fuckingGarbage/apiTreeIndex/script.js', 0.2, function () {
-  if (!required || !verbs) return false;
-  return required.indexOf('spirit/fuckingGarbage/apiTreeIndex/script.js') === -1 || false;
 }, test.limit.quick);
 test.run('a verb chosen limits the value to the branch, a dot and the verb, with one change of its own', 0.2, function () {
   if (!verbs) return false;

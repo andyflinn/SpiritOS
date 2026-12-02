@@ -84,12 +84,11 @@ test.run('it adds apiVerbSelector with a create to window.spirit.element.search.
   win.window = win;
   const recorder = win.spirit.requireScript;
   // The files of the tree it loads as they are, by their paths, through the page's requireScript (goal/G49.6).
-  const REAL = [SUBJECT, 'spirit/fuckingGarbage/apiTreeIndex/script.js', 'spirit/client/script.js'];
+  const REAL = [SUBJECT, 'spirit/client/script.js'];
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: REAL });
   const pageRequire = win.spirit.requireScript;
   win.spirit.requireScript = function (p) { return REAL.indexOf(String(p)) !== -1 ? pageRequire(p) : recorder(p); };
   vm.createContext(win);
-  win.spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex/script.js');
   // The page's one data set, its node known (goal/G41.28, Q10), as spirit.startPage leaves it before any element runs.
   win.spirit.requireScript('spirit/client/script.js');
   win.spirit.nodeFacts = { key: 'KEY+VERB/SELECTOR==' };

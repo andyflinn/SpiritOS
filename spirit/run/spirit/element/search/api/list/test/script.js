@@ -86,14 +86,13 @@ function world() {
   };
   win.window = win;
   // The page's spirit.requireScript, as spirit.js hands it (spirit/testicle/headLessChrome/script.js pageSpirit).
-  LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: function (p) { return p === 'spirit/client/script.js' || p === 'spirit/fuckingGarbage/apiTreeIndex/script.js' || /^spirit\/.+\/data\.js$/.test(p); } });
+  LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: function (p) { return p === 'spirit/client/script.js' || /^spirit\/.+\/data\.js$/.test(p); } });
   vm.createContext(win);
   // The page's one data set, which spirit.js brings before any element runs (goal/G41.28: the api tree is kept there).
   win.spirit.requireScript('spirit/client/script.js');
   pageData = win.spirit.client;
   // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks spirit.card, keeps the key and hands it to the data set.
   win.spirit.nodeFacts = { key: 'nOdE+key/one==' };
-  win.spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex/script.js');
   // What the list asks from here on is its own, every ask seen, a path the page's loader answers itself too.
   w.asked = [];
   const pageAsk = win.spirit.requireScript;
@@ -187,8 +186,4 @@ function nestSearch(o) { Object.keys(o).forEach(function (k) { if (k !== 'search
 test.run('on this node the branch list never asks the node for its api tree (spirit.apiTree)', 0.4, function () {
   if (!w) return false;
   return !w.treeAsked || false;
-}, test.limit.quick);
-test.run('the branch list never loads spirit/fuckingGarbage/apiTreeIndex/script.js', 0.4, function () {
-  if (!w || !Array.isArray(w.asked)) return false;
-  return w.asked.indexOf('spirit/fuckingGarbage/apiTreeIndex/script.js') === -1 || false;
 }, test.limit.quick);

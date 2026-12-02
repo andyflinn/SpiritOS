@@ -64,10 +64,6 @@ test.run('it places itself at spirit.element.search.api.detail, with a create', 
 // or any other node.... the verbs ALWAYS come from the local node's <branch>/script.js and are cached in the clients spirit object at their
 // appropriate paths, the same path for local node OR peers"): it never loads spirit/fuckingGarbage/'s index, and a branch's verbs it
 // shows come from that branch's own script.js on this node, a peer's branch too.
-test.run('it never loads spirit/fuckingGarbage/apiTreeIndex/script.js', 0.4, function () {
-  if (!required || !D) return false;
-  return required.indexOf('spirit/fuckingGarbage/apiTreeIndex/script.js') === -1 || false;
-}, test.limit.quick);
 test.run("shown a branch, it loads that branch's own script.js on this node for its verbs", 0.4, async function () {
   if (!D || typeof D.create !== 'function') return false;
   D.create(node('div'), { branch: 'spirit.grant' });

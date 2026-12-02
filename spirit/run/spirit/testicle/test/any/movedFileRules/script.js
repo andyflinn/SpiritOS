@@ -61,8 +61,9 @@ if (!String(ARGS[0] || '')) {
   // spirit/<table>/client/script.js; "spirit/authTableInterface/ --> spirit/grant/tables/ (only used to pillage for parts, then
   // deleted)"; "the spirit/auth/ is finally deleted"; "the peer and relabel verbs go. die. perish."
   test.run('spirit/peer/packet/script.js is there', 0.2, function () { return inTree('spirit/peer/packet/script.js') || false; }, test.limit.quick);
-  // A script is <name>/script.js since goal/G49.5: apiTreeIndex.js is apiTreeIndex/script.js.
-  test.run('spirit/fuckingGarbage/apiTreeIndex/script.js is there', 0.2, function () { return inTree('spirit/fuckingGarbage/apiTreeIndex/script.js') || false; }, test.limit.quick);
+  // THE API TREE INDEX IS DELETED (goal/G49.41; Andy: "the way REAL programmers do it: they fucking delete a module like
+  // fuckingGarbage/apiFuckingTree and then fix the resulting red by doing the job properly..."; cw's eeb922321).
+  test.run('spirit/fuckingGarbage/apiTreeIndex/script.js is gone', 0.2, function () { return !inTree('spirit/fuckingGarbage/apiTreeIndex/script.js') || false; }, test.limit.quick);
   // boxes.js went with the owner branch (goal/G49.24, box v18)
   test.run('spirit/grant/auth/script.js is there', 0.2, function () { return inTree('spirit/grant/auth/script.js') || false; }, test.limit.quick);
   test.run('spirit/grant/script.js is there', 0.2, function () { return inTree('spirit/grant/script.js') || false; }, test.limit.quick);

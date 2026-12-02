@@ -133,11 +133,6 @@ test.run('the reply says the JSON field is not JSON, and nothing is called', 0.2
 // ONE TREE (goal/G49.41; Andy: "there's only ONE tree, and that's the fs-cache", "introSpector asks ALL nodes separately for their branches,
 // including the local node"; cw: it shows each answer as it comes, keeping no tree of its own): judged on everything the page asked and kept
 // from its mount to here, every ask of spirit.requireScript seen from before it loaded.
-test.run('the introSpector never loads spirit/fuckingGarbage/apiTreeIndex/script.js', 0.4, async function () {
-  if (!node || !node.up || !chrome || chrome.error) return false;
-  const asked = JSON.parse(await chrome.evaluate('JSON.stringify(window.zzAsked || null)') || 'null');
-  return (Array.isArray(asked) && asked.length > 0 && asked.indexOf('spirit/fuckingGarbage/apiTreeIndex/script.js') === -1) || false;
-}, test.limit.quick);
 test.run('the introSpector keeps no tree of its own in the page\'s store: no apiTree branch there', 0.4, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
   const kept = await chrome.evaluate('(function () { var c = window.spirit && window.spirit.client; if (!c || typeof c.getPath !== "function") return "no store"; var n = 0; ["apiTree", "spirit/apiTree"].forEach(function (p) { var t = c.getPath(p); if (t && typeof t === "object") n += Object.keys(t).length; }); return n; }())');
