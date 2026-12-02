@@ -45,7 +45,7 @@ function world() {
     // goal/G49.23: an element stands on the spirit object at its path (spirit.element.<...>), its parts there too.
     spirit: { element: E, escapeHtml: function (s) { return String(s); },
       // What readyPromise answers is the spirit instance itself (goal/G49.6), whose apiTree reads the node's tree.
-      readyPromise: Promise.resolve({ apiTree: function () { return Promise.resolve(TREE); } }),
+      readyPromise: Promise.resolve({ apiTree: function () { w.treeAsked = (w.treeAsked || 0) + 1; return Promise.resolve(TREE); } }),
       // A branch's api.js, as a page's: its real companion data.js run on this window, attaching itself to the data set, as
       // the real api.js requires it (goal/G47.1).
       requireScript: function (p) {
@@ -80,6 +80,10 @@ function world() {
   // THE PAGE KNOWS ITS NODE (goal/G41.28): spirit.startPage asks spirit.card, keeps the key and hands it to the data set.
   win.spirit.nodeFacts = { key: 'nOdE+key/one==' };
   win.spirit.requireScript('spirit/fuckingGarbage/apiTreeIndex/script.js');
+  // What the list asks from here on is its own, every ask seen, a path the page's loader answers itself too.
+  w.asked = [];
+  const pageAsk = win.spirit.requireScript;
+  win.spirit.requireScript = function (p) { w.asked.push(String(p)); return pageAsk.apply(this, arguments); };
   PAGE_LOAD.runAsPage(SERVER_FILE, win, SERVER_SRC);
   w.E = win.spirit.element;
   return w;
@@ -156,3 +160,14 @@ test.run('load lists another party\'s branches', 0.2, async function () {
 
 // THE ELEMENT NAMES SINCE goal/G43.18: a stand-in keyed by its place, 'search.contact' and so on, nested where the page has it.
 function nestSearch(o) { Object.keys(o).forEach(function (k) { if (k !== 'search' && k.indexOf('search.') !== 0) return; var v = o[k]; delete o[k]; var ks = k.split('.'); var at = o; ks.slice(0, -1).forEach(function (p) { at = at[p] = at[p] || {}; }); var last = ks[ks.length - 1]; at[last] = Object.assign(at[last] || {}, v); }); return o; }
+// ONE TREE, THE FS CACHE (goal/G49.41; Andy: "there's only ONE tree, and that's the fs-cache"; cw: the fs-cache rule is for the lists that
+// pick from this node's own branches): on this node the branch list never asks the node for its api tree, and never loads the api tree
+// index of spirit/fuckingGarbage/. Judged on everything the world above did with it.
+test.run('on this node the branch list never asks the node for its api tree (spirit.apiTree)', 0.4, function () {
+  if (!w) return false;
+  return !w.treeAsked || false;
+}, test.limit.quick);
+test.run('the branch list never loads spirit/fuckingGarbage/apiTreeIndex/script.js', 0.4, function () {
+  if (!w || !Array.isArray(w.asked)) return false;
+  return w.asked.indexOf('spirit/fuckingGarbage/apiTreeIndex/script.js') === -1 || false;
+}, test.limit.quick);
