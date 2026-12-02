@@ -43,7 +43,7 @@ const OTHER = ['spirit.fs'];
 const FILE_ROWS = [
   { key: 'spirit/fs', path: 'spirit/fs', kind: 'folder', branch: true, live: false }, { key: 'spirit/app/desk', path: 'spirit/app/desk', kind: 'folder', branch: true, app: true, live: true },
   { key: 'spirit/app/zzOff', path: 'spirit/app/zzOff', kind: 'folder', branch: true, app: true, live: false },
-  { key: 'spirit/fs/server', path: 'spirit/fs/server', kind: 'folder' }, { key: 'spirit/fs/script.js', path: 'spirit/fs/script.js', kind: 'file', branch: true }];
+  { key: 'spirit/fs/server', path: 'spirit/fs/server', kind: 'folder' }, { key: 'spirit/relay', path: 'spirit/relay', kind: 'folder' }, { key: 'spirit/fs/script.js', path: 'spirit/fs/script.js', kind: 'file', branch: true }];
 const FILES = { path: 'spirit.fs/files', rows: function () { return FILE_ROWS.map(function (r) { return Object.assign({}, r); }); },
   whole: function () { const o = {}; FILE_ROWS.forEach(function (r) { o[r.key] = Object.assign({}, r); }); return o; }, seat: function () {}, watch: function () { return function () {}; }, ready: function () { return true; } };
 
@@ -168,6 +168,15 @@ test.run('picking None clears its value', 0.2, function () {
   if (!sl) return false;
   sl.opts.pick(null, '');
   return servers.value === '' ? true : false;
+}, test.limit.quick);
+// A PARTY'S OWN BRANCH THIS NODE DOES NOT MARK (cw's 01f9525a5; Andy, of his introSpector pointed at the relay: "does NOT list the relay
+// branch"): a node's fs cache marks spirit/relay no branch, as it serves none; a party whose answer names spirit.relay has it listed.
+test.run("pointed at a party whose answer names spirit.relay, the list shows spirit.relay, though this node does not mark its folder a branch", 0.4, async function () {
+  if (!servers || !w) return false;
+  if (names(sl).indexOf('spirit.relay') !== -1) return false;
+  await servers.load(function () { return Promise.resolve(['spirit.relay', 'spirit.fs']); }, 'zzrelay'); await settle();
+  const now = w.lists[w.lists.length - 1];
+  return names(now).indexOf('spirit.relay') !== -1 || false;
 }, test.limit.quick);
 // introSpector's deferral, the box: "the only exception is introspector, deferred for network-scope design reasons."
 test.run("load lists the fs cache's branches another party's answer names, by the same dotted paths as here", 0.2, async function () {
