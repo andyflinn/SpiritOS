@@ -46,11 +46,29 @@ const TREE = [
   { name: 'picture.png', relativePath: 'app/picture.png', kind: 'file' },
   { name: 'quokka.txt', relativePath: 'app/quokka.txt', kind: 'file' },
 ];
+// THE TREE IS THE FS DATASET'S (goal/G49.2: fs.search reads spirit/fs/dataset/script.js's entries, never a tree handed in; the
+// planted fsTreeEntries went unread, goal/G49.41, cw's trace): this process says it is fed here, as the node's file watcher does
+// (spirit/fs/server/script.js, start), and each search plants its own tree there first, the way the watcher writes a row: a tree
+// command taken by the store as the spirit.fs job.
+const DATASET = S.requireScript('spirit/fs/dataset/script.js');
+DATASET.FedHere();
+const STORE = S.requireScript('spirit/client/script.js');
+function plantTree(tree) {
+  const at = new Date().toISOString();
+  const take = function (command) { STORE.takeJob({ id: 'spirit.fs', data: { command: command } }); };
+  Object.keys(DATASET.files()).sort().reverse().forEach(function (p) { const was = DATASET.file(p); if (was) take({ op: was.kind === 'folder' ? 'deleteDirectory' : 'deleteFile', path: p }); });
+  tree.forEach(function (e) { take(DATASET.CommandOf(e.kind === 'folder' ? 'createDirectory' : 'createFile', e.relativePath, at, { kind: e.kind })); });
+}
 function searches(jobs, tree) {
-  return createNodeSearches({
+  const n = createNodeSearches({
     rootDir: ROOT, mimeTypes: MIME,
-    jobs: { listJobs: function () { return jobs; }, getJob: function (k) { return jobs.filter(function (j) { return j.id === k; })[0] || null; }, fsTreeEntries: function () { return tree; } },
+    jobs: { listJobs: function () { return jobs; }, getJob: function (k) { return jobs.filter(function (j) { return j.id === k; })[0] || null; } },
   });
+  const fsSearch = n.fsSearch, jobsGet = n.jobsGet;
+  n.fsSearch = function (body) { plantTree(tree); return fsSearch.call(n, body); };
+  // The fs job's count is the dataset's too.
+  n.jobsGet = function (body) { plantTree(tree); return jobsGet.call(n, body); };
+  return n;
 }
 const N = searches(JOBS, TREE);
 
@@ -79,7 +97,8 @@ test.run('spirit.job.get answers one job, without its internals whose names star
 }, test.limit.quick);
 test.run('the file watcher carries no file list, but says how many entries it watches', 0.2, function () {
   const j = N.jobsGet({ key: 'spirit.fs' }).job || {};
-  return (j.data && j.data.fileCount === TREE.length && j.data.roots === 1 && !('files' in j.data)) || false;
+  // Its count only (goal/G49.2: "its count only, never its last command"): nothing else of the job's data is handed on.
+  return (j.data && j.data.fileCount === TREE.length && !('files' in j.data)) || false;
 }, test.limit.quick);
 test.run('spirit.job.get with no key answers 400 key required, and with an unknown key 404 job not found', 0.2, function () {
   const a = N.jobsGet({}), b = N.jobsGet({ key: 'no.such' });
