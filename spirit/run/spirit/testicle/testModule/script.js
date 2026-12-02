@@ -78,7 +78,8 @@ function branchesOf(root) {
   const files = function (rel) { return entries(rel).filter(function (d) { return d.isFile(); }).map(function (d) { return d.name; }); };
   // A BRANCH BY ITS script.js AND client/script.js, AN APP BY ITS manifest.json (goal/G49.38: the old api.js and data.js, and the old
   // <name>.json, are read no more).
-  dirs('spirit').forEach(function (dir) { const own = files(dir); if (own.indexOf('script.js') !== -1 && fs.existsSync(path.join(at, dir, 'client', 'script.js'))) out.push({ dir: dir, name: path.posix.basename(dir), kind: 'system' }); });
+  // Its parts as the spirit object names them in one place (spirit.isBranchPath; fullPathRules: no script.js joined on here).
+  dirs('spirit').forEach(function (dir) { if (S.isBranchPath(dir, function (q) { return fs.existsSync(path.join(at, q)); })) out.push({ dir: dir, name: path.posix.basename(dir), kind: 'system' }); });
   dirs('spirit/app').forEach(function (dir) { const n = path.posix.basename(dir); if (files(dir).indexOf('manifest.json') !== -1) out.push({ dir: dir, name: n, kind: 'app' }); });
   return out.sort(function (x, y) { return x.dir < y.dir ? -1 : 1; });
 }

@@ -707,9 +707,9 @@ function runAsPage(file, context, src) {
 //     play(steps)                  steps [{ app, data?, landed?, ms? }] sent one by one, each waited for until its landed()
 //                                  answers true (or ms, by default WAIT, passes) before the next; answers each step's landed, in order
 function standIn(run, appId, answers) {
-  const dir = path.join(run, ...SPIRIT.slashedPath(String(appId)).split('/'), 'server');
-  fs.mkdirSync(dir, { recursive: true });
-  const file = path.join(dir, 'script.js');
+  // Its server/script.js as the spirit object names an app's parts in one place (spirit.appParts; fullPathRules: no script.js joined on).
+  const file = path.join(run, ...SPIRIT.appParts(SPIRIT.slashedPath(String(appId))).server.split('/'));
+  fs.mkdirSync(path.dirname(file), { recursive: true });
   const verbs = answers && typeof answers === 'object' ? answers : {};
   fs.writeFileSync(file, "'use strict';\n// A STAND-IN, written by spirit/testicle/headLessChrome/script.js standIn for a test: it serves fixed answers and publishes nothing.\n" +
     "require('../../../script.js');\nconst ANSWERS = " + JSON.stringify(verbs) + ";\nconst served = {};\n" +
