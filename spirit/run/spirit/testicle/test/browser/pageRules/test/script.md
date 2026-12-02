@@ -56,9 +56,9 @@ once per file, the file its argument:
 folder this it belongs to. there are some nameing standards that are supposed to tell the product test system, which
 general test must be run against which modules"*). It is a `-sibling-` test beside `spirit.js`, so `testModule.js` runs
 it for every module in `spirit/run/` and below, with its own test or without (goal/G47.1): `shell/` and the agent tables' pages alike
-(goal/G41.27; Andy: *"1. The checks judge every module under spirit/run/: the test is
-spirit/run/test/script-sibling-generalRules.js instead of shell-child. No page moves; one test covers shell/ and the
-agent tables alike."*). It was `shell/test/boot-sibling-generalRules.js`, whose reach was `shell/` and hung on
+(goal/G41.27; Andy: the checks judge every module under spirit/run/, by one general test at the run's test folder of the time
+in place of shell's, *"No page moves; one test covers shell/ and the agent tables alike."*; that folder named nowhere since
+goal/G49.41). It was `shell/test/boot-sibling-generalRules.js`, whose reach was `shell/` and hung on
 `shell/boot.js`.
 
 `spirit.js` has been at `spirit/run/spirit/script.js` since goal/G43.18; `testModule.js` finds it there for the run
@@ -354,21 +354,22 @@ Andy, goal/G43.20: *"that whole run://process folder NEEDS killing with ALL refe
 
 Judged on each branch folder by `./script-sibling-branchRules.js` since goal/G43.32.
 
-#### Requirements (goal/G43.32): run://test/ is moved into run://spirit/test/
+#### Requirements (goal/G43.32): the old test folder at the run root is moved into run://spirit/test/
 
-Andy: *"we'll move the contents of run://test/   into run://spirit/test/ first."*; on Q2: *"We need special rules for
-run://spirit/test/  it will be where run://spirit/app/test/ finds it's main tools."*; and his concluding point: *"this move
-will free the run:// folder namespace and SpiritOS will only take up 1 name ("spirit") in it. .gitignore will be updated
+Its name written nowhere, not even in Andy's words (goal/G49.41; Andy: *"you'll never forget an old lover if you write on your
+wall: "Forget your old lover!""*). Andy moved the old test folder's contents into run://spirit/test/; on Q2: *"We need special
+rules for run://spirit/test/  it will be where run://spirit/app/test/ finds it's main tools."*; and his concluding point: *"this
+move will free the run:// folder namespace and SpiritOS will only take up 1 name ("spirit") in it. .gitignore will be updated
 to ignore the run:/ folder except for run://spirit/"*.
 
-Judged in the run with no file:
+Judged in the run with no file (since goal/G49.27 by spirit/testicle/test/any/runFolderRules/script.js):
 
-- **The old folder is empty**: git tracks no file in `run://test/`.
-- **The new folder holds the move**: the files `run://test/` held on 2026-11-10 (testReport-verifier.js and .md since folded into test/testReport.js and .md, goal/G45.1), `test/test/` included, stand in
+- **The old folder is empty**: git tracks no file in the old test folder at the run root.
+- **The new folder holds the move**: the files that folder held on 2026-11-10, its own test folder included, stand in
   `run://spirit/test/`.
 - **Nothing names the old folder**: no tracked `.js`, `.md`, `.html` or `.json` under spirit/run/, tests and documents
-  included and the vendored folders left out, names it as a path or as `run://test/`, in code, comment or text. This suite's
-  own `.js` and `.md` are the only files left out, since they must name it to judge it; the `.js` builds the name.
+  included and the vendored folders left out, names it, in code, comment or text. The rule module's own files are the only
+  ones left out, since they must name it to judge it; its code builds the name.
 - **The tools are not tests**: `testModule.js`, wherever it stands, lists none of `testReport.js`, `testModule.js` and
   `headLessChrome.js` as a test. Their own tests stay in `test/test/`.
 - **Git ignores run:// except run://spirit/**: `.gitignore` holds `/spirit/run/*` and `!/spirit/run/spirit/`, and no other
@@ -378,7 +379,7 @@ Judged in the run with no file:
 #### What its test must try to break (goal/G43.32)
 
 - A file left behind in the old folder, or one of the 19 that did not arrive.
-- A mention in a comment or a document, or written `run://test/`.
+- A mention of the old folder in a comment or a document.
 - A tool listed as a test, so `noFuckingGarbage` judges it as a test named after no module.
 - A `.gitignore` line for a path under run:// that `/spirit/run/*` already covers; `run://spirit/` ignored by mistake.
 

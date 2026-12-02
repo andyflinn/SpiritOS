@@ -110,8 +110,8 @@ const LOG = path.join(TMP, 'asks.jsonl');
 const ORIGIN = path.join(TMP, 'origin.git');
 const CLONE = path.join(TMP, 'clone');
 const BARE_CLONE = path.join(TMP, 'nolog');
-// THE PLATFORM, NOT AN AGENT (goal/G47.1; Andy: "publishData needs to work without \"agent\" and with testicle instead of
-// deskVerify."): the reports are named by the machine's platform, as their folder is.
+// THE PLATFORM, NOT AN AGENT (goal/G47.1: Andy had publishData work without "agent", and with testicle in place of the deleted
+// verifier, named nowhere since goal/G49.41): the reports are named by the machine's platform, as their folder is.
 const PLATFORM = process.platform === 'win32' ? 'windows' : (function () { try { return /microsoft/i.test(fs.readFileSync('/proc/version', 'utf8')) ? 'wsl' : 'ubuntu'; } catch (e) { return 'ubuntu'; } }());
 // The spirit object it runs under, its helpers under their names (goal/G49.6).
 const SPIRIT = path.join(RUN, 'spirit', 'script.js');
@@ -323,7 +323,7 @@ test.run('publishData names its platform, and its commit by the tree it runs fro
   if (!WR.ready) return false;
   return onJob(r, 'platform ' + PLATFORM + ', commit ' + WR.COMMIT + ', into ' + OUT) || false;
 }, test.limit.quick);
-// Andy: "with testicle instead of deskVerify": its read-only asks are testicle's busy, which every node's testicle answers.
+// With testicle in place of the deleted verifier (goal/G47.1): its read-only asks are testicle's busy, which every node's testicle answers.
 // Its timed asks are 3 busy asks; pausing testicle while it measures (goal/G49.40) adds testicle's preferences, and busy asks
 // while a run goes, nothing else.
 test.run('publishData asks testicle busy at least 3 times, read-only, and nothing but busy and preferences', 0.2, function () {

@@ -11,8 +11,8 @@ Andy: *"spirit/app/publishData/publishData will be fixed to point at the correct
   uses testicle data."*), and no other test database.
 - `agentReadme.js` stands beside it in `spirit/app/publishData/` and loads.
 - No agent starts it: `deskClient.js` names no publishData.
-- NO AGENT AT ALL (goal/G47.1; Andy: *"publishData needs to work without "agent" and with testicle instead of deskVerify."*,
-  and *"MAKE SURE THESE OLD DECISIION ARE IN THE TESTS FOR publishData!"*): it runs from any node, Andy's own included, which
+- NO AGENT AT ALL (goal/G47.1: Andy had publishData work without "agent", and with testicle in place of the deleted verifier,
+  named nowhere since goal/G49.41; and *"MAKE SURE THESE OLD DECISIION ARE IN THE TESTS FOR publishData!"*): it runs from any node, Andy's own included, which
   runs no deskClient. It asks no one for a name; every report and its commit message are named by the platform; its
   read-only asks are testicle's, which every node runs.
 

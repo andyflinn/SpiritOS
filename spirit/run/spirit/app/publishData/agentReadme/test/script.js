@@ -29,10 +29,10 @@ const CAP = { relayAtRestRss: 100 * MB, perReachablePeerBytes: 2048, measuredAt:
 // What the tests below make, each in order, read by the tests after it.
 test.after(function () { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { /* scratch */ } });
 let R, s, less, noWhen, m;
-// ITS SCRATCH FOLDER IS OUTSIDE THE TREE (goal/G47.1; Andy: "an unknown script keeps re-creating the folder: run://test/ is
-// remains empty, but this conflicts with the rule that the product only has one name in run:// and that is \"spirit\""):
-// it was run://test/_tmp_agentReadme, and its cleanup left run://test/ behind.
-test.run('its scratch folder lies outside the run folder, so no run://test/ is made', 0.2, function () {
+// ITS SCRATCH FOLDER IS OUTSIDE THE TREE (goal/G47.1: an unknown script kept re-creating the old test folder at the run root,
+// "this conflicts with the rule that the product only has one name in run:// and that is \"spirit\""): its scratch folder was
+// made inside that folder, and its cleanup left the folder behind. The folder is named nowhere (goal/G49.41).
+test.run('its scratch folder lies outside the run folder, so it makes no folder at the run root', 0.2, function () {
   // Outside: above the run folder, or on another drive, where Windows answers an absolute path (the temp folder is C:, a tree
   // may be D:).
   const rel = path.relative(RUN, TMP);
