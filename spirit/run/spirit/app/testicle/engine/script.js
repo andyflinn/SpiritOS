@@ -804,7 +804,7 @@ function jobEnded(j) {
   // it was on is judged (killJob): the ones through are judged already, the ones not started stay flagged for the new run.
   if (j.batch) {
     j.scripts.filter(function (s) { return !j.killed || s === j.killedAt; }).forEach(function (s) {
-      try { jobEnded({ script: s, suite: j.suite, title: '', scriptHash: j.hashes[s], suiteHash: j.suiteHash, killed: j.killed, timedOut: j.timedOut, started: j.started }); }
+      try { jobEnded({ script: s, suite: j.suite, title: '', scriptHash: j.hashes[s], suiteHash: j.suiteHash, killed: j.killed, timedOut: j.timedOut, started: j.started, gotVerdict: !!(j.reported && j.reported[s]) }); }
       catch (e) { logError('jobEnded ' + s + ' ' + j.suite, e); }
     });
     return;
@@ -821,7 +821,9 @@ function jobEnded(j) {
   // ITS SUCCESS CAME (testicle.suite.success, box v129-131): the row is set and its flag cleared. Still flagged, the run gave
   // none (killed, crashed, or its report fell short): still red. Never summed from its test rows (box v131: "a suite's result
   // is NEVER assembled from testicle rows, anywhere").
-  if (!row.test) return;
+  // A PRESSED RUN TOO (goal/G49.41, wsl's find by the new engine test): a press does not flag its row, so a pressed run that
+  // ended before saying anything kept its old outcome, green even; a run whose verdict never came is red, flagged or not.
+  if (!row.test && j.gotVerdict) return;
   judgeSuite.run('red', Date.now(), j.script, j.suite);
   // No verdict reached: past the job limit it hung, else it ended before it said (goal/G47.6, box point 1).
   setReason.run(j.timedOut ? 'hung' : 'crashed', j.script, j.suite);
@@ -1518,6 +1520,8 @@ function suiteSuccess(a) {
     const now = Date.now();
     setMs.run(Math.max(0, now - (job.lastVerdict || job.started || now)), script, suite);
     job.lastVerdict = now;
+    // Its verdict came (jobEnded): a run that ends without one is judged, flagged or pressed alike.
+    if (job.script === script) job.gotVerdict = true;
   }
   // WHY A RED REACHED NO VERDICT (goal/G47.6, box point 1): crashed or hung, as the reporter knows it; '' otherwise.
   const broke = !a.success && (a.reason === 'crashed' || a.reason === 'hung');
