@@ -350,11 +350,11 @@ function judgeAll() {
       }
       judged = true;
       if (red) redIn[n] = true;
-      test.forScript(selectorOf(n), function () {
-        test.run(c.title, 0.4, function () { return !red; }, test.limit.quick);
-      });
+      test.forScript(selectorOf(n), function () { c.say(red); });
     });
-    if (!judged) test.run(c.title, 0.4, function () { return false; }, test.limit.quick);
+    // EACH CHECK SAYS ITSELF, ITS TITLE WRITTEN IN ITS OWN test.run (goal/G49.41, Q5; Andy: "go"): titleRules wants every title plain
+    // where the test is said, so no title passes through a variable; a check no search could be judged by is said red.
+    if (!judged) c.say(true);
   });
   PARTS.forEach(function (f) {
     const n = nameOf(f);
@@ -367,20 +367,20 @@ function judgeAll() {
 const listOf = function (r) { return r.noList ? { skip: true } : r.noData ? { skip: true } : null; };
 const plantedOf = function (r) { return listOf(r) || !r.drawn; };
 
-CHECKS.push({ title: 'the list\'s box has a stated size, from its pane and not from its rows', why: function (r) {
+CHECKS.push({ say: function (red) { test.run('the list\'s box has a stated size, from its pane and not from its rows', 0.4, function () { return !red; }, test.limit.quick); }, why: function (r) {
     const pre = plantedOf(r); if (pre) return pre;
     return Math.abs(r.listAfter.h - r.listBefore.h) > 1 || r.listAfter.bottom > r.pane.bottom + 1;
   } });
-CHECKS.push({ title: 'the list scrolls: its box keeps its size and its scrollHeight is greater than its clientHeight', why: function (r) {
+CHECKS.push({ say: function (red) { test.run('the list scrolls: its box keeps its size and its scrollHeight is greater than its clientHeight', 0.4, function () { return !red; }, test.limit.quick); }, why: function (r) {
     const pre = plantedOf(r); if (pre) return pre;
     return Math.abs(r.listAfter.h - r.listBefore.h) > 1 || !(r.scrolls.sh > r.scrolls.ch) || !/auto|scroll/.test(r.scrolls.y);
   } });
-CHECKS.push({ title: 'when the list is scrolled, its title and buttons stay at the top', why: function (r) {
+CHECKS.push({ say: function (red) { test.run('when the list is scrolled, its title and buttons stay at the top', 0.4, function () { return !red; }, test.limit.quick); }, why: function (r) {
     const pre = plantedOf(r); if (pre) return pre;
     if (!r.fixedCount) return { skip: true };
     return r.moved > 0;
   } });
-CHECKS.push({ title: 'a planted long value in a row wraps or clips, and nothing shows past the row\'s edge', why: function (r) {
+CHECKS.push({ say: function (red) { test.run('a planted long value in a row wraps or clips, and nothing shows past the row\'s edge', 0.4, function () { return !red; }, test.limit.quick); }, why: function (r) {
     const pre = plantedOf(r); if (pre) return pre;
     if (r.rowSpill === null) return true;
     return r.rowSpill > 0;
@@ -391,16 +391,16 @@ const detailOf = function (r) {
   if (!r.detailDrew) return { skip: true };
   return null;
 };
-CHECKS.push({ title: 'the detail keeps a planted long value inside its panel, and scrolls when taller', why: function (r) {
+CHECKS.push({ say: function (red) { test.run('the detail keeps a planted long value inside its panel, and scrolls when taller', 0.4, function () { return !red; }, test.limit.quick); }, why: function (r) {
     const pre = detailOf(r); if (pre) return pre;
     return r.detailSpill > 0 || (!!r.detailTaller && r.detailNoScroll > 0);
   } });
-CHECKS.push({ title: 'the detail\'s title bar stays pinned when it scrolls', why: function (r) {
+CHECKS.push({ say: function (red) { test.run('the detail\'s title bar stays pinned when it scrolls', 0.4, function () { return !red; }, test.limit.quick); }, why: function (r) {
     const pre = detailOf(r); if (pre) return pre;
     if (!r.detailScrolls) return true;
     return !!r.barMoved;
   } });
-CHECKS.push({ title: 'the selector\'s dropdown stays inside the window when opened near the right and bottom edges', why: function (r) {
+CHECKS.push({ say: function (red) { test.run('the selector\'s dropdown stays inside the window when opened near the right and bottom edges', 0.4, function () { return !red; }, test.limit.quick); }, why: function (r) {
     if (r.dropError) return true;
     if (r.noDropdown) return true;
     if (r.dropNotOpen) return true;
@@ -409,11 +409,11 @@ CHECKS.push({ title: 'the selector\'s dropdown stays inside the window when open
   } });
 // Box v123: "every search supports both pane and dropdown; a selector with only one is red (today testicle.js, pane only,
 // and api.js, dropdown only)". Andy: "any search must support both pane AND dropdown". The dropdown is 7's.
-CHECKS.push({ title: 'the selector, given the pane face, draws its own list in the pane', why: function (r) {
+CHECKS.push({ say: function (red) { test.run('the selector, given the pane face, draws its own list in the pane', 0.4, function () { return !red; }, test.limit.quick); }, why: function (r) {
     if (r.paneError) return true;
     return !r.selectorPane;
   } });
-CHECKS.push({ title: 'with two details open and one closed, the other still draws in its own panel in a page', why: function (r) {
+CHECKS.push({ say: function (red) { test.run('with two details open and one closed, the other still draws in its own panel in a page', 0.4, function () { return !red; }, test.limit.quick); }, why: function (r) {
     const pre = detailOf(r); if (pre) return pre;
     return !r.secondDrew || !!r.firstTouched;
   } });
