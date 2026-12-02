@@ -32,7 +32,8 @@ function node(tag) {
 
 // A NODE'S ANSWER NAMES THE VERBS IT LETS THIS CALLER REACH (Andy: "the only important information a peers supplied is: WHICH verbs are
 // reachable"); THE VERBS THEMSELVES ARE THE LOCAL BRANCH SCRIPT'S ("the verbs ALWAYS come from the local node's <branch>/script.js").
-const TREE = { 'spirit.fs': { search: {} } };
+// Its answer to {api: {branch: 'spirit.fs'}}, the verb names it lets this caller reach (Q9, f21f30bab).
+const TREE = ['search'];
 const FS_SCRIPT = { verbs: { search: { q: 'spirit/type/string/descriptionSelect/script.js?' }, loadFile: { path: 'spirit/type/string/file/script.js' } } };
 
 // One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.

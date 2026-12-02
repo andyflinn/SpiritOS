@@ -55,8 +55,8 @@ function node(tag) {
 
 const TREE = { fs: { search: {}, loadFile: {}, DEBUG: {} }, jobs: { list: {} }, broken: { ok: false } };
 // ANOTHER PARTY'S ANSWER NAMES ITS BRANCHES, BY THE SAME PATHS AS HERE (Andy: "WHY WOULD the fs branch on a peer have a different fucking name than
-// the fs branch on the local node????"): one that serves spirit.fs alone.
-const OTHER = { 'spirit.fs': { search: {} } };
+// the fs branch on the local node????"): one that serves spirit.fs alone, its answer to an empty api ask the branch names (Q9, f21f30bab).
+const OTHER = ['spirit.fs'];
 // ONE TREE (goal/G49.41; Andy: "there's only ONE tree, and that's the fs-cache"; "the verbs ALWAYS come from the local node's <branch>/script.js"):
 // the branches are the fs cache's folders marked branch, the fs branch's client's files handle; each branch's verbs its own script.js's, as a
 // loaded branch script hands them out (each verb its fields). spirit/fs/script.js is both, as the real one is.

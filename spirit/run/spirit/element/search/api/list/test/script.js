@@ -35,8 +35,8 @@ function node(tag) {
 const TREE = { fs: { search: {}, loadFile: {}, DEBUG: {} }, jobs: { list: {} }, broken: { ok: false } };
 // ANOTHER PARTY'S ANSWER NAMES ITS BRANCHES (Andy: "WHY WOULD the fs branch on a peer have a different fucking name than the fs branch on the
 // local node????"; cw: the list, for this node or a peer, is the fs cache's branches narrowed to the ones that node's answer names): a party
-// that serves spirit.fs alone.
-const OTHER = { 'spirit.fs': { search: {} } };
+// that serves spirit.fs alone: its answer to an empty api ask, the branch names (Q9, f21f30bab).
+const OTHER = ['spirit.fs'];
 // THE FS CACHE'S ROWS AS THE FS CLIENT HOLDS THEM (cw, of his build: a row keyed by its path, kind folder, branch true for a branch): two
 // branch folders, a plain folder and a file, which the list leaves out. spirit.fs a node branch, not live; spirit.app.desk an app switched on
 // (app, live); spirit.app.zzOff an app folder not switched on, which the list leaves out (cw's build: apps not switched on in their state).

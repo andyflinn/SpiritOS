@@ -209,13 +209,14 @@ test.run('a scratch node comes up on a tree with planted trunk branches: spirit/
   if (!PLANTED.node || !PLANTED.node.up) return false;
   const end = Date.now() + 30000;
   while (Date.now() < end) {
+    // Its api answer, the names of its active branches with a verb (Q9, f21f30bab).
     const t = await askNode('api', {});
-    PLANTED.tree = t;
-    if (t && t['spirit.fs'] && t['spirit.zzLoaded']) break;
+    PLANTED.tree = Array.isArray(t) ? t : null;
+    if (PLANTED.tree && PLANTED.tree.indexOf('spirit.fs') !== -1 && PLANTED.tree.indexOf('spirit.zzLoaded') !== -1) break;
     await new Promise(function (r) { setTimeout(r, 500); });
   }
-  return !!(PLANTED.tree && PLANTED.tree['spirit.fs']) || false;
-}, test.limit.long, { why: 'it starts a scratch node and polls its api tree' });
+  return !!(PLANTED.tree && PLANTED.tree.indexOf('spirit.fs') !== -1) || false;
+}, test.limit.long, { why: 'it starts a scratch node and polls its api answer' });
 // THE API ASK, SMALL (goal/G49.41, Q9; Andy: "the ask when empty should only return branches with permitted verbs, and when call with a valid
 // branch, a list of verbs. MAX_PAYLOAD won't fit the whole thing...."; "the caller can then get the interfaces for those verbs from the local
 // node"): asked api with nothing, the node answers its branches the caller has a permitted verb in, by dotted name, sorted, nothing else;
@@ -233,7 +234,7 @@ test.run("asked api with a branch, the node answers that branch's permitted verb
   if (!PLANTED.node || !PLANTED.node.up) return false;
   SMALL.verbs = await askNode('api', { branch: 'spirit.fs' });
   let own = [];
-  try { own = Object.keys(S.requireScript('spirit/fs/script.js').verbs || {}).sort(); } catch (e) { own = []; }
+  try { own = Object.keys((await Promise.resolve(S.requireScript('spirit/fs/script.js'))).verbs || {}).sort(); } catch (e) { own = []; }
   return (own.length > 0 && Array.isArray(SMALL.verbs) && JSON.stringify(SMALL.verbs) === JSON.stringify(own)) || false;
 }, test.limit.quick);
 // ONLY WHAT IS ACTIVE (Andy: "a peer answeres an empty ask with branches that have authorized verbs for the called AND are active", "a peer
@@ -255,20 +256,20 @@ test.run('with an app switched off, asked api with that branch, the node names n
   if (!SMALL.offBranches) return false;
   return (!Array.isArray(SMALL.offVerbs) || SMALL.offVerbs.length === 0) || false;
 }, test.limit.quick);
-test.run('its api tree holds spirit.zzLoaded, the new-shape branch no script names', 0.4, function () {
-  const t = PLANTED.tree || {};
-  return (!!t['spirit.zzLoaded'] && t['spirit.zzLoaded'].ok !== false) || false;
+test.run('its api answer names spirit.zzLoaded, the new-shape branch no script names', 0.4, function () {
+  const t = PLANTED.tree || [];
+  return t.indexOf('spirit.zzLoaded') !== -1 || false;
 }, test.limit.quick);
 // NO OLD BRANCH SHAPE (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support", "I'm talking about removing
 // ALL legacy app AND branch support"): a folder holding api.js and data.js and no script.js is no branch; the node mounts nothing
 // for it, under its word or its path.
-test.run('its api tree holds no zzOld: a folder of the old branch shape, api.js and data.js and no script.js, is no branch', 0.4, function () {
+test.run('its api answer names no zzOld: a folder of the old branch shape, api.js and data.js and no script.js, is no branch', 0.4, function () {
   const t = PLANTED.tree;
-  return (!!t && !!t['spirit.fs'] && !('spirit.zzOld' in t) && !('zzOld' in t)) || false;
+  return (!!t && t.indexOf('spirit.fs') !== -1 && t.indexOf('spirit.zzOld') === -1 && t.indexOf('zzOld') === -1) || false;
 }, test.limit.quick);
-test.run('its api tree holds no spirit.relay: a node does not serve the relay branch', 0.4, function () {
+test.run('its api answer names no spirit.relay: a node does not serve the relay branch', 0.4, function () {
   const t = PLANTED.tree;
-  return (!!t && !!t['spirit.fs'] && !t['spirit.relay'] && !t.relay) || false;
+  return (!!t && t.indexOf('spirit.fs') !== -1 && t.indexOf('spirit.relay') === -1 && t.indexOf('relay') === -1) || false;
 }, test.limit.quick);
 test.run('it serves spirit/zzLoaded/script.js, and never spirit/zzLoaded/server/script.js', 0.4, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
@@ -897,18 +898,26 @@ test.run('the scratch node for the garbage comes up, with every app server it tu
   const base = G.base = node.base;
   HOST = new URL(base).host;
   G.plain = async function () { const r = await raw(base, postHead('/spirit', 24), '{"call":"api","args":{}}', { ms: PLAIN_MS }); return r && r.status === 200; };
-  // Its app servers come up after the node: wait until the api names them.
-  let tree = null;
+  // Its app servers come up after the node: wait until the api names them. Its answer is the names of its active branches with a verb, each
+  // branch's verb names asked of it apart (Q9, f21f30bab); a verb's fields are its branch's own script.js's, as a caller takes them from
+  // its local node (Andy: "the caller can then get the interfaces for those verbs from the local node").
+  const ask = function (args) { return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'api', args: args }) }).then(function (r) { return r.json(); }).catch(function () { return null; }); };
+  let names = null;
   for (let i = 0; i < 60; i++) {
-    const r = await call(base, { call: 'api', args: {} });
-    try { tree = JSON.parse(r.text.trim() ? r.text : '{}'); } catch (e) { tree = null; }
-    if (!tree || !r.status) { await sleep(500); continue; }
-    if (SERVER_IDS.every(function (s) { return tree[s]; })) break;
+    names = await ask({});
+    if (Array.isArray(names) && SERVER_IDS.every(function (s) { return names.indexOf(s) !== -1; })) break;
     await sleep(500);
   }
-  // The api answer can be longer than the first 300 bytes kept: ask it whole once.
-  tree = G.tree = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'api', args: {} }) }).then(function (r) { return r.json(); }).catch(function () { return null; });
-  if (!tree || typeof tree !== 'object') { G.tree = null; return false; }
+  if (!Array.isArray(names)) { G.tree = null; return false; }
+  const tree = {};
+  for (const fam of names) {
+    const verbs = await ask({ branch: fam });
+    let own = {};
+    try { own = ((await Promise.resolve(S.requireScript(S.slashedPath(fam) + '/script.js'))) || {}).verbs || {}; } catch (e) { own = {}; }
+    tree[fam] = {};
+    (Array.isArray(verbs) ? verbs : []).forEach(function (v) { tree[fam][v] = { request: own[v] || {} }; });
+  }
+  G.tree = tree;
   // 1) EVERY VERB, BAD ARGUMENTS (the box, rule 3 and "bad arguments").
   Object.keys(tree).forEach(function (fam) {
     Object.keys(tree[fam] || {}).forEach(function (verb) {
