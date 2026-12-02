@@ -64,7 +64,21 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   // chosen with the shell's icon selector (spirit/element/search/icon/script.js).
   var ICON_FIELD = { field: 'icon', label: 'Icon', kind: 'icon' };
 
+  // MADE ONCE ITS BRANCH IS THERE (goal/G49.41; the browser general test: "nothing it runs throws"): its path is the branch's, so
+  // it waits for the agent branch; on a page where it never comes, it says so in its box and throws nothing.
   function createRow(container, options) {
+    var o = options || {};
+    if (!o.table) return createRowNow(container, options);
+    var real = null;
+    var gone = false;
+    Promise.resolve(keepAnswer('spirit/app/agent/element/table/list/script.js')).then(function (L) { return L && typeof L.whenBranch === 'function' ? L.whenBranch() : false; }, function () { return false; }).then(function (here) {
+      if (gone) return;
+      if (here) real = createRowNow(container, options);
+      else container.innerHTML = '<div class="job-manifest-note" style="overflow:hidden">the agent server does not run on this node</div>';
+    });
+    return { destroy: function () { gone = true; if (real) real.destroy(); else container.innerHTML = ''; } };
+  }
+  function createRowNow(container, options) {
     var o = options || {};
     // UNCONFIGURED, IT SAYS SO and throws nothing (goal/G41.19, box v23: "no throw even unconfigured").
     if (!o.table) {
@@ -183,7 +197,12 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         if (f.kind === 'code') {
           needs(['spirit/element/codeMirror.js']).then(function () {
             return ANSWER['spirit/element/codeMirror.js'].create(el, { mode: 'edit', text: String(row[f.field] || ''), path: f.field + '.md' });
-          }).then(function (cm) { editors[f.field] = cm; });
+          }).then(function (cm) { editors[f.field] = cm; }, function () {
+            // A PAGE WITHOUT THE LIBRARY (goal/G49.41; the browser general test: "nothing it runs throws"): codeMirror.js refuses
+            // when the page holds no CodeMirror (face.html loads it, box v16); the field's text is shown as it stands, and said.
+            if (gone || !el.isConnected) return;
+            el.innerHTML = '<pre style="white-space:pre-wrap">' + esc(String(row[f.field] || '')) + '</pre><div class="job-manifest-note">the editor is not on this page</div>';
+          });
         }
         // The field shows the row picked now, by its label from the other table's branch, until another is picked; only a
         // new pick is saved.

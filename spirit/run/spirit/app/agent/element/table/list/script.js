@@ -83,7 +83,12 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   // client/script.js keeps it (spirit.required.spirit.data['spirit.app.agent'].data), loaded with this element, as part of its tree. A page where it could
   // not be loaded (the agent server not running on its node, so the branch is not there) is refused, never drawn
   // without its branch.
-  spirit.requireScript('spirit/app/agent/script.js');
+  Promise.resolve(spirit.requireScript('spirit/app/agent/script.js')).catch(function () { /* not on this page: whenBranch says so */ });
+  // ITS BRANCH WAITED FOR, NEVER THROWN OVER (goal/G49.41; the browser general test: "nothing it runs throws"): an element made
+  // before the agent branch has loaded waits for it; one on a page where it never comes says so in its box.
+  function whenBranch() {
+    return Promise.resolve(spirit.requireScript('spirit/app/agent/script.js')).then(function (b) { if (b) KEPT_BRANCHES['spirit/app/agent/script.js'] = b; return !!keptRows('spirit/app/agent/script.js'); }, function () { return !!keptRows('spirit/app/agent/script.js'); });
+  }
   function branchOf(table) {
     if (!keptRows('spirit/app/agent/script.js')) throw new Error('the agent branch\'s cache manager is not on this page: the agent server does not run on this node');
     return keptRows('spirit/app/agent/script.js').branch(table);
@@ -161,7 +166,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   // What the tables' lists and editors share, the row's editor (./row.js) among them.
   // The tables' shared parts, placed with the table at this file's path (goal/G43.32: one file, one place; below).
   var parts = { titleRow: titleRow, fieldLine: fieldLine, stretch: STRETCH, search: search, branchOf: branchOf, whyOf: whyOf,
-    esc: esc, call: call, needs: needs, nameOf: nameOf, columnsOf: columnsOf };
+    esc: esc, call: call, needs: needs, nameOf: nameOf, columnsOf: columnsOf, whenBranch: whenBranch };
 
   // o.add(open): what Add does instead of opening the editor in Add mode (no table hands one since the grant table went,
   // goal/G41.21); o.add false: no Add at all (the model table's, whose rows come from the providers: Andy, on
@@ -199,8 +204,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       // it opens the detail in Add mode, an editor with no row of its own; the row is made there, whole.
       open('', true);
     });
-    needs(['spirit/element/search/script.js', 'spirit/element/icon/script.js']).then(function () {
+    needs(['spirit/element/search/script.js', 'spirit/element/icon/script.js']).then(whenBranch).then(function (here) {
       if (gone) return;
+      if (!here) { var box = container.querySelector('#' + pre + 'list'); if (box) box.innerHTML = '<div class="job-manifest-note" style="overflow:hidden">the agent server does not run on this node</div>'; return; }
       // The title's icon, drawn before icon.js was there, through the icon element now (goal/G41.23).
       var title = container.querySelector('.agent-title');
       if (title && title.firstElementChild && !title.querySelector('.shell-icon')) title.firstElementChild.outerHTML = iconHtml(look.icon || '', 1.2);
