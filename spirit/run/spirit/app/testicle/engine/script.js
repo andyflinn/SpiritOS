@@ -582,7 +582,7 @@ function nextJob() {
     if (!j.classify) j.runNames = runNames();
     j.mark = String(process.pid) + '-' + Date.now() + '-' + Math.random().toString(36).slice(2);
     j.launchedAt = Date.now();
-    j.kid = spawn(process.execPath, args, { cwd: RUN, env: Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }), stdio: ['ignore', 'ignore', 'ignore', 'ipc'], windowsHide: true });
+    j.kid = spawn(process.execPath, args, { cwd: RUN, env: suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark })), stdio: ['ignore', 'ignore', 'ignore', 'ipc'], windowsHide: true });
     j.kid.on('error', end);
     j.kid.on('exit', function (code) { j.exitCode = code; end(); });
     // A general test's minute starts when its run does, not while the world boots (armLimit).
@@ -615,7 +615,7 @@ function handWorld() {
   if (!worldBoot) {
     const since = Date.now();
     worldBoot = new Promise(function (resolve) {
-      const kid = spawn(process.execPath, [WORLD_TOOL, '--world'], { cwd: RUN, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+      const kid = spawn(process.execPath, [WORLD_TOOL, '--world'], { cwd: RUN, env: suiteEnv(Object.assign({}, process.env)), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
       let out = '';
       let said = false;
       const say = function (env) { if (said) return; said = true; world = { kid: kid, env: env, since: since }; resolve(world); };
@@ -903,6 +903,11 @@ function judgeStray(j) {
 // descending from the suite's own by parent id, which an orphan keeps on Windows. A general suite's run over many scripts is
 // judged by no script, as STRAY is not; a run stopped for another is ended whole and not judged.
 const RUN_MARK = 'SPIRIT_TESTICLE_RUN';
+// A SUITE IS NO PART OF TESTICLE'S JOB (Andy's Windows testicle hung in publishData's test, 2026-12-02: the test ran publishData
+// with the environment it was handed, and publishData's failure outside a git clone failed spirit.app.testicle's own job): the node
+// hands testicle's server its job id, SPIRIT_JOB_ID, which spirit/job/processJob/script.js reports on; a suite and the world it
+// starts are handed everything else, never that id, so nothing they run can end, fail or log testicle's job.
+function suiteEnv(env) { delete env.SPIRIT_JOB_ID; return env; }
 const LEFTOVER = 'it leaves no process behind';
 const LEFTOVER_SEVERITY = 0.7;
 const LEFTOVER_WAIT_MS = 3000;
