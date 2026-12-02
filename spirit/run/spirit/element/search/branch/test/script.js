@@ -34,6 +34,8 @@ function element(tag) {
 
 // One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let required, selectors, verbHalves, kept, E, made, box, root, files, verbs;
+// How often the picker asked the node for its whole api tree (spirit.apiTree).
+let treeAsked = 0;
 const TREE = { 'spirit.app.desk': { read: {}, write: {} }, 'spirit.fs': { list: {} } };
 const changes = function () { return root.events.filter(function (e) { return e.type === 'change'; }).length; };
 
@@ -52,7 +54,7 @@ test.run('the branch picker runs on a bare window', 0.2, async function () {
   const made0 = {};
   global.Event = function (type, o) { this.type = type; this.bubbles = !!(o && o.bubbles); this.stopPropagation = function () { this.stopped = true; }; };
   global.document = { createElement: element };
-  global.window = { spirit: { readyPromise: Promise.resolve({}), element: {}, dottedPath: LOADER.dottedPath, apiTree: function () { return Promise.resolve(TREE); } } };
+  global.window = { spirit: { readyPromise: Promise.resolve({}), element: {}, dottedPath: LOADER.dottedPath, apiTree: function () { treeAsked += 1; return Promise.resolve(TREE); } } };
   PAGE_LOAD.pageSpirit(window.spirit);
   global.spirit = global.window.spirit;
   global.window.spirit.requireScript = function (p) {
@@ -107,11 +109,22 @@ test.run('picking a branch folder makes its spirit path the branch and the value
   const e = root.events[root.events.length - 1];
   return (root.branch === 'spirit.app.desk' && root.verb === '' && root.value === 'spirit.app.desk' && changes() === before + 1 && e.bubbles === true) || false;
 }, test.limit.quick);
-test.run("the verb half is shown the node's verbs of the chosen branch, the tree kept for it once", 0.2, async function () {
+test.run('the verb half is shown the chosen branch', 0.2, async function () {
   if (!verbs) return false;
   await settle();
   const last = verbs.shown[verbs.shown.length - 1] || {};
-  return (last.branch === 'spirit.app.desk' && last.tree === TREE && kept.length === 1 && kept[0].tree === TREE) || false;
+  return last.branch === 'spirit.app.desk' || false;
+}, test.limit.quick);
+// A VIEW OF THE FS CACHE, NOTHING ASKED OF THE NODE (goal/G49.41; Andy: "the branch picker is supposed to be a motherfucking view of the
+// fs-cache...."): its branches are the cache's folders marked branch, and a chosen branch's verbs come from what the cache holds; it never
+// asks the node for its whole api tree, and never loads the api tree index of spirit/fuckingGarbage/.
+test.run('picking a branch, the branch picker never asks the node for its whole api tree', 0.2, function () {
+  if (!verbs) return false;
+  return treeAsked === 0 || false;
+}, test.limit.quick);
+test.run('the branch picker never loads spirit/fuckingGarbage/apiTreeIndex/script.js', 0.2, function () {
+  if (!required || !verbs) return false;
+  return required.indexOf('spirit/fuckingGarbage/apiTreeIndex/script.js') === -1 || false;
 }, test.limit.quick);
 test.run('a verb chosen limits the value to the branch, a dot and the verb, with one change of its own', 0.2, function () {
   if (!verbs) return false;
