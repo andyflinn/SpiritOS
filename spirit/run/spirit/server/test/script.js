@@ -251,9 +251,9 @@ test.run('with an app switched off, asked api with nothing, the node leaves that
   const b = SMALL.offBranches;
   return (Array.isArray(b) && b.indexOf('spirit.fs') !== -1 && b.indexOf(OFF) === -1) || false;
 }, test.limit.slow, { why: 'it switches an app off on its scratch node, asks, and switches it on again' });
-test.run('with an app switched off, asked api with that branch, the node answers no list of its verbs', 0.4, function () {
+test.run('with an app switched off, asked api with that branch, the node names none of its verbs', 0.4, function () {
   if (!SMALL.offBranches) return false;
-  return !Array.isArray(SMALL.offVerbs) || false;
+  return (!Array.isArray(SMALL.offVerbs) || SMALL.offVerbs.length === 0) || false;
 }, test.limit.quick);
 test.run('its api tree holds spirit.zzLoaded, the new-shape branch no script names', 0.4, function () {
   const t = PLANTED.tree || {};

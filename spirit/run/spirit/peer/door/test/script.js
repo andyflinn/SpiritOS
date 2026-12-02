@@ -33,11 +33,17 @@ test.run('the same member\'s desk.chat.add reaches the server', 0.2, async funct
   const own = await answer(s1, { desk: { 'chat.add': { text: 'hi' } } }, member(['desk']));
   return (own && own.body && own.body.ok === true && s1.reached.length === 1) ? true : false;
 }, test.limit.quick);
-test.run('a member granted the desk whole is served its tree', 0.2, async function () {
+// THE API ASK, SMALL (goal/G49.41, Q9; Andy: "the ask when empty should only return branches with permitted verbs, and when call with a valid
+// branch, a list of verbs"): a member asking api is answered the branch names it may call a verb in; asking {api: {branch}}, those verbs.
+test.run('a member granted the desk whole, asking api, is answered the desk among its branches', 0.2, async function () {
   const s2 = servers();
-  const tree = await answer(s2, 'api', member(['desk']));
-  const verbs = Object.keys((tree && tree.body && tree.body.desk) || {});
-  return (verbs.indexOf('chat.add') !== -1 && !verbs.some(function (v) { return /^FS\./.test(v); })) ? true : false;
+  const r = await answer(s2, 'api', member(['desk']));
+  return (!!r && Array.isArray(r.body) && r.body.indexOf('desk') !== -1) ? true : false;
+}, test.limit.quick);
+test.run('a member granted the desk whole, asking api with the desk, is answered its verb chat.add', 0.2, async function () {
+  const s2 = servers();
+  const r = await answer(s2, { api: { branch: 'desk' } }, member(['desk']));
+  return (!!r && Array.isArray(r.body) && r.body.indexOf('chat.add') !== -1 && !r.body.some(function (v) { return /^FS\./.test(v); })) ? true : false;
 }, test.limit.quick);
 
 // goal/G49.25: 😏 (spirit.contact.faceable) is no longer hard-coded the owner's; a grant decides it as any verb (Andy: "the
@@ -80,18 +86,36 @@ test.run('the owner reaches spirit.contact.faceable', 0.2, async function () {
   const ownr = await answer(sOwn, { 'spirit.contact': { faceable: { key: 'K', faceable: true } } }, { owner: true });
   return (ownr && ownr.body && ownr.body.ok === true && sOwn.reached.length === 1) ? true : false;
 }, test.limit.quick);
-// goal/G49.25: the tree a member is served holds faceable when its grant does, and not when it does not.
-test.run('a member granted spirit.contact is served its tree with spirit.contact.faceable', 0.8, async function () {
-  const sTree = starServers();
-  const starTree = await answer(sTree, 'api', member(['spirit.contact']));
-  const cVerbs = Object.keys((starTree && starTree.body && starTree.body['spirit.contact']) || {});
-  return (cVerbs.indexOf('get') !== -1 && cVerbs.indexOf('faceable') !== -1) ? true : false;
+// goal/G49.25: the verbs a member is listed hold faceable when its grant does, and not when it does not.
+const listedOf = async function (grants) { const r = await answer(starServers(), { api: { branch: 'spirit.contact' } }, member(grants)); return r && Array.isArray(r.body) ? r.body : null; };
+test.run('a member granted spirit.contact, asking api with it, is listed get and faceable', 0.8, async function () {
+  const v = await listedOf(['spirit.contact']);
+  return (!!v && v.indexOf('get') !== -1 && v.indexOf('faceable') !== -1) ? true : false;
 }, test.limit.quick);
-test.run('a member granted spirit.contact.get only is served its tree without spirit.contact.faceable', 0.8, async function () {
-  const sTree = starServers();
-  const starTree = await answer(sTree, 'api', member(['spirit.contact.get']));
-  const cVerbs = Object.keys((starTree && starTree.body && starTree.body['spirit.contact']) || {});
-  return (cVerbs.length === 1 && cVerbs[0] === 'get') ? true : false;
+test.run('a member granted spirit.contact.get only, asking api with it, is listed get alone', 0.8, async function () {
+  const v = await listedOf(['spirit.contact.get']);
+  return (!!v && v.length === 1 && v[0] === 'get') ? true : false;
+}, test.limit.quick);
+// ONE CHECK (Andy: "make sure that the permission check is THE SAME CODE THAT IS USED TO VALIDATE DURING A VERB CALL. PRECISELY. NO SECOND
+// MOTHERFUCKING CHECK LOGIC!!!!"): judged by what each does, for every grant set tried: a verb is listed exactly when a call of it reaches
+// the server, and a branch is named in the empty ask exactly when some verb of it does.
+const GRANT_SETS = [['spirit.contact'], ['spirit.contact.get'], ['spirit.contact.faceable'], ['spirit.contact.get', 'spirit.contact.faceable'], [], ['spirit.peer'], ['spirit']];
+test.run('for every grant set tried, a member is listed exactly the verbs its calls reach, and named exactly the branches it reaches a verb in', 0.8, async function () {
+  for (const g of GRANT_SETS) {
+    const listed = await listedOf(g);
+    const named = await answer(starServers(), 'api', member(g));
+    if (!listed || !named || !Array.isArray(named.body)) return false;
+    let any = false;
+    for (const verb of Object.keys(STAR_TREE['spirit.contact'])) {
+      const sx = starServers();
+      await answer(sx, { 'spirit.contact': { [verb]: {} } }, member(g));
+      const reached = sx.reached.length === 1;
+      if (reached) any = true;
+      if (reached !== (listed.indexOf(verb) !== -1)) return false;
+    }
+    if (any !== (named.body.indexOf('spirit.contact') !== -1)) return false;
+  }
+  return true;
 }, test.limit.quick);
 
 // A REGISTERED SERVER GOES BY ITS NAME (goal/G43.12, the box: "No gate changes for a caller: once a server is registered, the
