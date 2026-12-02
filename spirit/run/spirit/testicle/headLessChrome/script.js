@@ -514,13 +514,27 @@ async function pageOf(port, again) {
   if (!again && ownShared && String(ownShared.port) === String(port)) { const p = await renewChrome(); if (p) return pageOf(p, true); }
   return opened || { error: 'the shared Chrome opened no page in ' + (OPEN_LIMIT_MS / 1000) + ' s' };
 }
+// A PAGE OF THE SHARED CHROME GOES WITH WHAT OPENED IT (goal/G49.41: Andy's Windows browser run hung at its 6th page and was killed
+// after 8 minutes): its close was a request sent and never waited for, and the process that opened the page ended before it went
+// out, so every page stayed open, each with its stream to the node; Chrome opens 6 connections to one host, and the 6th page's
+// first call to its node waited forever. So each page stands in a browser context of its own, made over a connection to the
+// Chrome that this process holds, with disposeOnDetach: Chrome throws the context and its page away when that connection drops,
+// at kill() or at the process's end, however it ends. A context of its own is also a fresh page, nothing kept from another.
 async function openPage(port) {
-  const made = await fetch('http://127.0.0.1:' + port + '/json/new?about:blank', { method: 'PUT' }).then(function (r) { return r.json(); }, function (e) { return { error: String(e && e.message || e) }; });
-  if (!made || !made.webSocketDebuggerUrl) return { error: 'the shared Chrome opened no page: ' + JSON.stringify(made).slice(0, 200) };
-  const close = function () { fetch('http://127.0.0.1:' + port + '/json/close/' + made.id).catch(function () { /* gone with its Chrome */ }); };
-  return Object.assign(await attach(made.webSocketDebuggerUrl), { kid: { kill: close, pid: 0 }, profile: '', port: port, shared: true });
+  const version = await fetch('http://127.0.0.1:' + port + '/json/version').then(function (r) { return r.json(); }, function (e) { return { error: String(e && e.message || e) }; });
+  if (!version || !version.webSocketDebuggerUrl) return { error: 'the shared Chrome answered no version: ' + JSON.stringify(version).slice(0, 200) };
+  let browser = null;
+  try { browser = await connect(version.webSocketDebuggerUrl); } catch (e) { return { error: 'the shared Chrome took no connection' }; }
+  const drop = function () { try { browser.sock.close(); } catch (e) { /* gone with its Chrome */ } };
+  const context = await browser.send('Target.createBrowserContext', { disposeOnDetach: true });
+  const contextId = context && context.result && context.result.browserContextId;
+  const made = contextId ? await browser.send('Target.createTarget', { url: 'about:blank', browserContextId: contextId }) : context;
+  const id = made && made.result && made.result.targetId;
+  if (!id) { drop(); return { error: 'the shared Chrome opened no page: ' + JSON.stringify(made).slice(0, 200) }; }
+  return Object.assign(await attach('ws://127.0.0.1:' + port + '/devtools/page/' + id), { kid: { kill: drop, pid: 0 }, profile: '', port: port, shared: true });
 }
-async function attach(url) {
+// A connection to one of Chrome's debugging targets: send(method, params) answers its reply; events not asked for are kept in heard.
+async function connect(url) {
   const sock = new WebSocket(url);
   await new Promise(function (resolve, reject) { sock.onopen = resolve; sock.onerror = reject; });
   let n = 0;
@@ -536,8 +550,13 @@ async function attach(url) {
       return r.result && r.result.result ? r.result.result.value : undefined;
     });
   };
-  await send('Runtime.enable'); await send('Network.enable'); await send('Log.enable'); await send('Page.enable');
   return { send: send, evaluate: evaluate, heard: heard, sock: sock };
+}
+// A page's connection, its runtime, network, log and page events on.
+async function attach(url) {
+  const page = await connect(url);
+  await page.send('Runtime.enable'); await page.send('Network.enable'); await page.send('Log.enable'); await page.send('Page.enable');
+  return page;
 }
 async function chromePage(chrome) {
   if (process.env.SPIRIT_CHROME_PORT) return pageOf(process.env.SPIRIT_CHROME_PORT);
