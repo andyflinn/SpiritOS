@@ -675,10 +675,14 @@ function killJob(j) {
   if (at && there(at)) {
     const scriptHash = j.batch ? j.hashes[at] : j.scriptHash;
     killed.set(at + '|' + j.suite, { scriptHash: scriptHash, suiteHash: j.suiteHash });
+    // ONLY THE SUITE'S OWN TESTS FAIL BLIND (wsl's find, 2026-12-02: Andy's 45 run-folder reds were a killed run failing that check,
+    // which nothing in the run had judged): the checks testicle judges itself are judged by what they look at, never failed for the
+    // kill; the run folder here, as at a success, the temp folder and the processes left as the run ends (judgeStray, the leftovers).
     try {
-      T.ofSuite.all(at, j.suite).filter(function (r) { return !(Number(r.tested) >= j.started); })
+      T.ofSuite.all(at, j.suite).filter(function (r) { return !(Number(r.tested) >= j.started) && OWN_JUDGED.indexOf(r.test) === -1; })
         .forEach(function (r) { setResult(at, j.suite, r.test, false, Number(r.severity) || 0, scriptHash, j.suiteHash); });
     } catch (e) { logError('killJob: failing ' + at + ' ' + j.suite, e); }
+    judgeLitter(j, at, scriptHash);
   }
   logError('runner: killed ' + j.suite + (j.batch ? ' (' + j.scripts.length + ' scripts) at ' + (at || 'no script') : ' for ' + j.script) + ' past ' + (j.limitMs || jobLimitMs()) + ' ms', null);
   // The scripts not yet through, built into a new run from the flags (batchOf), behind what is queued.
@@ -910,6 +914,8 @@ const RUN_MARK = 'SPIRIT_TESTICLE_RUN';
 function suiteEnv(env) { delete env.SPIRIT_JOB_ID; return env; }
 const LEFTOVER = 'it leaves no process behind';
 const LEFTOVER_SEVERITY = 0.7;
+// The checks testicle judges itself, never a suite: a killed run fails none of them blind (killJob).
+const OWN_JUDGED = [LITTER, STRAY, LEFTOVER];
 const LEFTOVER_WAIT_MS = 3000;
 function processesOf(j) {
   return new Promise(function (resolve) {
