@@ -164,7 +164,7 @@ const STUB = [
   // Its measuring logged in order with testicle's asks; PD_MEASURE_FAIL makes it fail, as a lab that breaks; PD_MEASURE_THROW crashes it
   // outright: sync throws from measure(), timer throws from a timer callback, reject leaves a rejection no one handles (goal/G49.40). PD_TELL, a list of texts it
   // tells through measure's say, one after another, as the real measure tells its steps.
-  "      if (p === 'spirit/app/publishData/measure/script.js' && process.env.PD_MEASURED) { const m = JSON.parse(process.env.PD_MEASURED); return { measure: function (say) { log({ measure: true }); if (process.env.PD_MEASURE_FAIL) return Promise.reject(new Error('the lab broke')); if (process.env.PD_MEASURE_THROW === 'sync') throw new Error('zz crashed at once'); if (process.env.PD_MEASURE_THROW === 'timer') { setTimeout(function () { throw new Error('zz crashed in a timer'); }, 10); return new Promise(function () {}); } if (process.env.PD_MEASURE_THROW === 'reject') { Promise.reject(new Error('zz rejected unhandled')); return new Promise(function () {}); } const tells = process.env.PD_TELL ? JSON.parse(process.env.PD_TELL) : []; return tells.reduce(function (p, t) { return p.then(function () { return typeof say === 'function' ? say(t) : null; }); }, Promise.resolve()).then(function () { return m; }); } }; }",
+  "      if (p === 'spirit/app/publishData/measure/script.js' && process.env.PD_MEASURED) { const m = JSON.parse(process.env.PD_MEASURED); return { measure: function (say) { log({ measure: true }); if (process.env.PD_MEASURE_FAIL) return Promise.reject(new Error('the lab broke')); if (process.env.PD_MEASURE_THROW === 'sync') throw new Error('zz crashed at once'); if (process.env.PD_MEASURE_THROW === 'timer') { setTimeout(function () { throw new Error('zz crashed in a timer'); }, 10); return new Promise(function () {}); } if (process.env.PD_MEASURE_THROW === 'reject') { Promise.reject(new Error('zz rejected unhandled')); return new Promise(function () {}); } if (process.env.PD_MEASURE_THROW === 'hang') return new Promise(function () {}); const tells = process.env.PD_TELL ? JSON.parse(process.env.PD_TELL) : []; return tells.reduce(function (p, t) { return p.then(function () { return typeof say === 'function' ? say(t) : null; }); }, Promise.resolve()).then(function () { return m; }); } }; }",
   // Its job, as spirit/job/processJob/script.js: each progress it publishes is logged, in order.
   "      if (p === 'spirit/job/processJob/script.js') return { progress: function (done, total, text) { log({ progress: { done: done, total: total, text: String(text) } }); return Promise.resolve(true); },",
   // How its job ends, as processJob's own: fail(e) reports status failed with data.error, report(patch) any status.
@@ -1110,6 +1110,24 @@ test.run('a rejection no one handles during the measuring ends the job failed wi
 test.run('after a throw at once, testicle is set back to auto as it was found', 0.4, function () { return (!!CRASH.sync && setBack(CRASH.sync)) || false; }, test.limit.quick);
 test.run('after a throw in a timer, testicle is set back to auto as it was found', 0.4, function () { return (!!CRASH.timer && setBack(CRASH.timer)) || false; }, test.limit.quick);
 test.run('after a rejection no one handles, testicle is set back to auto as it was found', 0.4, function () { return (!!CRASH.reject && setBack(CRASH.reject)) || false; }, test.limit.quick);
+// A RUN THAT STOPS MOVING ENDS FAILED, SAYING WHERE IT STOOD (goal/G49.41; Andy, of his Ubuntu run: "the run i just did didn't even
+// finish.... it did NOT report failure"): its measuring never answers, nothing else pending; in DEBUG mode (--debug true) its stall
+// limit is seconds. It exits failed, and its job ends failed, the error naming the last line the run had said.
+const STALL = {};
+const stalled = function () {
+  if (!STALL.r) STALL.r = publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-hang'), '--asks', '1', '--debug', 'true'], Object.assign({}, STOOD_IN, { PD_MEASURE_THROW: 'hang' }));
+  return STALL.r;
+};
+test.run('a run whose measuring never answers does not end as a success: it exits failed', 0.4, function () {
+  if (!WR.ready) return false;
+  const r = stalled();
+  return (!!r && r.status !== 0 && r.status !== null) || false;
+}, test.limit.slow, { why: 'it runs publishData as a process until its stall limit, DEBUG mode\'s seconds' });
+test.run('a run whose measuring never answers ends its job failed, the error naming the last line the run said', 0.4, function () {
+  if (!STALL.r) return false;
+  const last = (STALL.r.progress || []).map(function (p) { return p.text; }).filter(Boolean).pop() || '';
+  return (!!last && failedWith(STALL.r, last)) || false;
+}, test.limit.quick);
 // "Remembering how it was": the mode is read before it measures, so a testicle found interactive is known so, and never set to auto.
 test.run("found interactive, it reads testicle's mode before measuring and leaves it interactive, never set to auto", 0.4, function () {
   if (!WR.ready) return false;
