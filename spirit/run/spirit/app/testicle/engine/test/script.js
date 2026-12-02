@@ -594,6 +594,37 @@ test.run('the browser fake leaving a process and its temp folder behind is red o
   return (!!red && gone) || false;
 }, test.limit.slow, { why: 'it waits for the leftover check after the run' });
 
+// A KILLED RUN IS JUDGED ON THE RUN FOLDER FOR REAL (goal/G49.41; Andy: "take it apart, find the offender. shit going into my
+// checkout is NOT acceptable"): his WSL node was red on "it leaves nothing new in the run folder" for a run killed past its limit,
+// while his run folder had gained no name for hours; the kill failed every test it knew of that script, that check among them,
+// which nothing had judged. A test that answers only after 15 s keeps node's run past debug mode's 10 s limit, so it is killed.
+const PAST_LIMIT = { title: 'node waits past the run limit', outcome: 'slow', ms: 15000 };
+const killedHung = function () { const r = suiteRow(tables(), ND, NDS); return Promise.resolve(!!r && r.outcome === 'red' && r.reason === 'hung'); };
+test.run('a run killed past its limit, leaving nothing in the run folder, is green on "it leaves nothing new in the run folder"', 0.8, async function () {
+  if (!hung) return false;
+  const before = current(tables(), ND, NDS, LITTER);
+  say(NDS, { tests: [PAST_LIMIT] });
+  await press(ND, NDS);
+  const killed = await until(killedHung, 20000);
+  await idle(20000);
+  const c = current(tables(), ND, NDS, LITTER);
+  say(NDS, {});
+  return (!!before && yes(before.verified) && !!killed && !!c && yes(c.verified)) || false;
+}, test.limit.slow, { why: 'it waits for a run killed at its limit' });
+test.run('a run killed past its limit, leaving a folder in the run folder, is red on "it leaves nothing new in the run folder"', 0.8, async function () {
+  if (!hung) return false;
+  say(NDS, { litter: true, tests: [PAST_LIMIT] });
+  await press(ND, NDS);
+  const killed = await until(killedHung, 20000);
+  await idle(20000);
+  const c = current(tables(), ND, NDS, LITTER);
+  say(NDS, {});
+  fs.rmSync(path.join(s.run, 'zzLitter'), { recursive: true, force: true });
+  await press(ND, NDS);
+  await idle(15000);
+  return (!!killed && !!c && !yes(c.verified)) || false;
+}, test.limit.slow, { why: 'it waits for a run killed at its limit' });
+
 // ── NOT CLASSIFYABLE (goal/G47.6, box point 1: "A crash or a hang stays a red on the script") ──
 let unclassified = false;
 test.run('a script the classifier cannot classify is red on "it loads, so it can be classified", and its own test does not run', 0.8, async function () {
