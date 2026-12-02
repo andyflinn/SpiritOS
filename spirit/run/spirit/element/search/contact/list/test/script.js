@@ -37,8 +37,11 @@ let L = null, F = null, dataSubscribed = 0, pane = null, o = null, CD = null, el
 test.run('the contacts list runs on a window of its own, with its row element and the data set real', 0.2, function () {
   global.window = { spirit: {} };
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit);
-  // A branch path into its folder, as the real spirit object turns it (spirit.slashedPath), for the tables the list asks.
+  // A branch path into its folder, as the real spirit object turns it (spirit.slashedPath), for the tables the list asks; and its
+  // parts' paths, as the real spirit object names them (spirit.appParts, which the list asks for a table's script.js since goal/G49.6;
+  // cw's trace, goal/G49.41).
   window.spirit.slashedPath = LOADER.slashedPath;
+  window.spirit.appParts = LOADER.appParts;
   global.spirit = window.spirit;
   window.spirit.readyPromise = Promise.resolve({
     // goal/G49.22: the contact branch in the new shape, spirit.contact.<verb>.
