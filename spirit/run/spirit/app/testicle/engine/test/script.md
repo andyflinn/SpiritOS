@@ -16,12 +16,14 @@ fake stream in their own tests, and its production scripts by every general test
 - **A scratch node, testicle on in debug mode** (box v143). Since goal/G49.41 (cw, 3c10aa123, ab2cbd8a0, 624e5edbb) debug mode runs
   nothing real: the classifier and the general tests are stand-ins the test plants under `spirit/app/testicle/temp/`, at their own
   paths (`temp/spirit/testicle/scriptClassify/script.js`, `temp/spirit/test/script-sibling-{general,node,browser}.js`); no node and
-  Chrome are handed; a run's limit is 3 s, above a test's own 1 s.
+  Chrome are handed; a run's limit is 10 s (cw, d20aa40a4), above a test's own 1 s.
 - **The three fakes:** `temp/spirit/script.js` (none: neither browser nor node only; the module the general stand-ins stand
   beside, so all three are in their reach), `temp/spirit/browser/script.js`, `temp/spirit/node/script.js`, each with its own fake
   test. The fake classifier classifies them browser only, node only and neither.
-- **What a fake reports** it reads as it starts from one control file outside the tree: its tests green, red, slow or hanging; a
-  crash before any report; a process left behind; a script it cannot classify. Each logs its start, what it was handed and its
+- **What a fake reports** it reads as it starts from one control file outside the tree: its tests green, red, slow, hanging or
+  throwing; a crash before any report, or a throw at its top level; a process, a folder in the run folder or its temp folder left
+  behind; a script it cannot classify, or what its load pulled in; a general test slow on one script. The whole-tree runners'
+  stand-ins (`temp/spirit/testicle/run/{none,node,browser}/script.js`) are planted only for their checks. Each logs its start, what it was handed and its
   end to `runlog.txt` beside it. A fake is written once and never changed.
 
 Judged now, each by the permutation named: interactive the default, and the start classifying and running nothing else; the three
@@ -36,13 +38,28 @@ script not classifyable red, its own test not run; the search (reds only, one sc
 and "no such file"; the hold (refusals, ask, hold, release, expiry); a deleted file's rows deleted one second later; the index and
 the testHash column; client mode refused.
 
-Not judged by it yet, the requirements below that the old test judged with real runs; each comes back as a chosen permutation on
-the fakes, or goes, as Andy decides: a press stopping the running suite; a result arriving after its file is gone; testicle.suite
-success; an aborted run re-assembled; the classifier changed, every script classified again; testicle turned off and on, its
-tables out of step with the tree; a dependency's change re-running what depends on it; a result of a suite that does not apply
-refused; every variation of every search; a red that reached no verdict saying so; the whole-tree runs; testicle.title; the run
-folder and temp folder left clean. Gone with debug mode's stand-ins, being real tools' work: the handed node and Chrome, the
-classifier compiling first, a general test killed at its minute, the lab cleaned before a run.
+Judged since Andy's answer to Q3 (*"do it smartly, effectively, and I'll give that test it's 3 minutes, but NOT a fucking half
+hour"*), each one permutation: a press stopping the running general test, the pressed run starting once its process is gone; the
+stopped run re-assembled, handed only what had not reported, in interactive too (set at once, so the flags alone would not
+run it); a slow run (Andy: *"the five seconds was a concept, not a fucking
+constant"*: 2 s) left whole by a change to a script holding no red, and jumped by a press, its results untouched and run again
+after; a red reached by a false answer with no reason, a hang with the reason hung, a crash with the reason crashed; a test that
+throws red under its own title, its suite crashed; a throw at the top level crashed, the process it started ended; a folder left in
+the run folder and a temp folder left behind, each red at 0.7, the clean script green on both; the browser fake cleaned up after as
+the node one; the classifier changed, every fake classified again, the one that had failed green now; the classifier's dependency
+row, and a change to the file depended on re-running the dependent's own test; the whole-tree runs (each runner once, none, node,
+browser, with nothing handed; a red under another script; its erase once the tree is fixed); every variation of the test search
+answering all its matching rows; testicle.suite success setting the row at once, and a test row alone never; a -browser result for a
+node-only script refused; testicle.title's refusals (no row, the same title, not once a literal, a suite with edits of its own: a
+rename that went through would push from the scratch tree); testicle turned off and on, its suite and script tables following the
+tree; a result for a removed file refused.
+
+Found while judging (an engine fault, left to cw): a pressed run that ends before it says anything is never judged. A press does not
+flag the suite row, and the run's end returns early on a row not flagged, so the row keeps its outcome and reason from before, green
+too. The crash checks use a flagged run.
+
+Gone with debug mode's stand-ins, being real tools' work: the handed node and Chrome, the classifier compiling first, a general
+test killed at its minute, the lab cleaned before a run.
 
 ## Requirements
 

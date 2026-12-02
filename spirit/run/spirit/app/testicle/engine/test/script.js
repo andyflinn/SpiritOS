@@ -55,9 +55,14 @@ const head = function (paths) {
     "const C = (function () { try { return JSON.parse(fs.readFileSync(CTRL, 'utf8'))[ME] || {}; } catch (e) { return {}; } }());\n" +
     "const given = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; });\n" +
     "function log(ev, more) { fs.appendFileSync(LOG, JSON.stringify(Object.assign({ suite: ME, ev: ev, at: Date.now(), pid: process.pid, given: given }, more || {})) + '\\n'); }\n" +
-    "log('start');\ntest.after(function () { log('end'); });\n" +
-    // green, red, hang (never answers: cut at its 1 s limit) or slow (green after ms).
-    "function body(t) { return function () { if (t.outcome === 'hang') return new Promise(function () {}); if (t.outcome === 'slow') return new Promise(function (r) { setTimeout(function () { r(true); }, t.ms || 300); }); return t.outcome !== 'red'; }; }\n";
+    // alive: the fakes started before it that logged no end and whose process is still there (a press waits for the run it stops).
+    "function alive() { let ls = []; try { ls = fs.readFileSync(LOG, 'utf8').split('\\n').filter(Boolean).map(function (l) { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean); } catch (e) { return []; }\n" +
+    "  const ended = {}; ls.forEach(function (l) { if (l.ev === 'end') ended[l.pid] = true; });\n" +
+    "  return ls.filter(function (l) { if (l.ev !== 'start' || l.pid === process.pid || ended[l.pid]) return false; try { process.kill(l.pid, 0); return true; } catch (e) { return false; } }).map(function (l) { return l.suite; }); }\n" +
+    "log('start', { alive: alive() });\ntest.after(function () { log('end'); });\n" +
+    // green, red, throw (an error thrown inside the test), hang (never answers: cut at its 1 s limit) or slow (green after ms; past
+    // a second on the slow limit, as a test that waits on purpose says).
+    "function body(t) { return function () { if (t.outcome === 'throw') throw new Error('zz thrown, as a divide by zero would'); if (t.outcome === 'hang') return new Promise(function () {}); if (t.outcome === 'slow') return new Promise(function (r) { setTimeout(function () { r(true); }, t.ms || 300); }); return t.outcome !== 'red'; }; }\n";
 };
 // A fake own test: its tests as the control says, one green by default; crash ends it before any report; orphan leaves a
 // detached process behind.
@@ -65,12 +70,18 @@ const OWN_FAKE = function (paths, name) {
   return head(paths) +
     "if (C.crash) process.exit(1);\n" +
     "if (C.orphan) { const k = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(function () {}, 30000)'], { detached: true, stdio: 'ignore' }); k.unref(); log('orphan', { orphan: k.pid }); }\n" +
-    "(C.tests || [{ title: " + JSON.stringify(name + ' answers') + ", outcome: 'green' }]).forEach(function (t) { test.run(t.title, t.severity || 0.5, body(t), test.limit.quick); });\n";
+    // litter: a folder left in the run folder (the run's cwd); stray: its temp folder, from the one helper, left behind.
+    "if (C.litter) fs.mkdirSync(require('path').join(process.cwd(), 'zzLitter'), { recursive: true });\n" +
+    "if (C.stray) require(" + JSON.stringify(paths.temp) + ").tempFolder(ME.replace(/\\.js$/, '') + '/kept');\n" +
+    "(C.tests || [{ title: " + JSON.stringify(name + ' answers') + ", outcome: 'green' }]).forEach(function (t) { if (t.ms > 900) test.run(t.title, t.severity || 0.5, body(t), test.limit.slow, { why: 'it waits on purpose' }); else test.run(t.title, t.severity || 0.5, body(t), test.limit.quick); });\n" +
+    // throwTop: an error thrown at its top level, after its tests are said and anything it leaves behind is made.
+    "if (C.throwTop) throw new Error('zz thrown at the top level');\n";
 };
 // A fake general test: per script handed, its tests as the control says, one green by default.
 const GENERAL_FAKE = function (paths, kind) {
   return head(paths) +
-    "given.forEach(function (rel) { (C.tests || [{ title: " + JSON.stringify(kind + ' judges it') + ", outcome: 'green' }]).forEach(function (t) { test.run(t.title, t.severity || 0.5, body(t), test.limit.quick, { script: rel }); }); });\n";
+    // slowFor: a script it judges slowly, ms before its green.
+    "given.forEach(function (rel) { (C.tests || [{ title: " + JSON.stringify(kind + ' judges it') + ", outcome: 'green' }]).forEach(function (t) { const slow = (C.slowFor || {})[rel]; test.run(t.title, t.severity || 0.5, body(slow ? { outcome: 'slow', ms: slow } : t), slow ? test.limit.slow : test.limit.quick, slow ? { script: rel, why: 'it waits on purpose' } : { script: rel }); }); });\n";
 };
 // The fake classifier (cw: "for each script it is handed: one check titled exactly it loads, so it can be classified, severity 0.8,
 // with the script as its script; before it passes, testicle's script verb, op set, with script, browserOnly and nodeOnly"): the
@@ -82,13 +93,31 @@ const CLASSIFIER_FAKE = function (paths) {
     "given.forEach(function (rel) { test.run(" + JSON.stringify(CLASSIFYABLE) + ", 0.8, async function () {\n" +
     "  if ((C.unclassifyable || []).indexOf(rel) !== -1) return false;\n" +
     "  const f = await Promise.resolve(spirit.requireScript('spirit/app/testicle/script.js'));\n" +
-    "  await f.script(Object.assign({ op: 'set', script: rel }, classOf(rel)));\n" +
+    // requires: what a script's load pulled in, as the real classifier tells it (a list in JSON).
+    "  const req = (C.requires || {})[rel];\n" +
+    "  await f.script(Object.assign({ op: 'set', script: rel }, classOf(rel), req ? { requires: JSON.stringify(req) } : {}));\n" +
     "  return true;\n" +
     "}, test.limit.quick, { script: rel }); });\n";
 };
 
+// THE WHOLE-TREE RUNNERS' STAND-INS (goal/G49.27, box v8): in debug mode the runners are stand-ins at their paths under the scope's
+// temp/ (the engine's WHOLE_RUNNERS). Each logs its start and what it was handed, and reports one green under its own script; the
+// none one's whole-tree check, over the three fakes (or each file handed), fails a fake with a file <name>.bad beside it. Planted
+// only for their checks, and taken away after, so no other check meets their runs.
+const RUNNERS = ['none', 'node', 'browser'].map(function (r) { return 'spirit/app/testicle/temp/spirit/testicle/run/' + r + '/script.js'; });
+const WHOLE_TITLE = 'the fakes hold the whole rule';
+const RUNNER_FAKE = function (paths, name, over) {
+  return "'use strict';\nif (require.main === module) {\n" + head(paths) +
+    'const path = require(\'path\');\nconst RUN = ' + JSON.stringify(path.dirname(path.dirname(paths.spirit))) + ';\n' +
+    "test.run(" + JSON.stringify('the stand-in ' + name + ' runs') + ", 0.2, function () { return true; }, test.limit.quick);\n" +
+    (over ? "const judge = function (f) { return !fs.existsSync(path.join(RUN, f) + '.bad'); };\n" +
+      "if (given.length) given.forEach(function (f) { test.forScript(f, function () { test.over(" + JSON.stringify(WHOLE_TITLE) + ", 0.4, [f], judge, test.limit.quick); }); });\n" +
+      "else test.over(" + JSON.stringify(WHOLE_TITLE) + ", 0.4, " + JSON.stringify(THREE) + ", judge, test.limit.quick);\n" : '') +
+    "}\n";
+};
+
 // ── THE SCRATCH NODE ──
-let s = null, N = null, DB = '', CTRL = '', LOG = '';
+let s = null, N = null, DB = '', CTRL = '', LOG = '', PATHS = null;
 const live = [];
 const up = function () { return !!(N && N.up); };
 const abs = function (rel) { return path.join(s.run, rel); };
@@ -99,7 +128,8 @@ function scratch() {
   const run = path.join(root, 'spirit', 'run');
   s = { root: root, run: run };
   CTRL = path.join(root, 'ctrl.json'); LOG = path.join(root, 'runlog.txt');
-  const paths = function (me) { return { reporter: path.join(run, 'spirit', 'testicle', 'testReport', 'script.js'), spirit: path.join(run, 'spirit', 'script.js'), ctrl: CTRL, log: LOG, me: me }; };
+  PATHS = function (me) { return { reporter: path.join(run, 'spirit', 'testicle', 'testReport', 'script.js'), spirit: path.join(run, 'spirit', 'script.js'), temp: path.join(run, 'spirit', 'tempFolder', 'script.js'), ctrl: CTRL, log: LOG, me: me }; };
+  const paths = PATHS;
   THREE.forEach(function (f) { put(f, "'use strict';\n// " + f + '\n'); put(OWN[f], OWN_FAKE(paths(OWN[f]), path.posix.basename(path.posix.dirname(f)))); });
   put(CLS, CLASSIFIER_FAKE(paths(CLS)));
   put(GEN, GENERAL_FAKE(paths(GEN), 'general')); put(GNODE, GENERAL_FAKE(paths(GNODE), 'node')); put(GBR, GENERAL_FAKE(paths(GBR), 'browser'));
@@ -289,6 +319,98 @@ test.run('pressed, the browser test now green: its red row is no longer current,
   return flipped || false;
 }, test.limit.slow, { why: 'it waits for a pressed run' });
 
+// ── A PRESS STOPS THE RUN GOING, AND THE STOPPED RUN IS RE-ASSEMBLED (goal/G47.1, run.json: the press "stop[s] the run going
+// unless it is that one"; box v130: "a run aborted (stopped or killed): the server RE-ASSEMBLES a new run at once, fresh from the
+// flags as they stand: every script that reported its success is done and left out, the new run holds only the rest") ──
+// The general fake judges node slowly, 2 s (inside debug mode's 3 s a script), browser, sorted first, at once. All three change;
+// while the batch waits on node, none's own test is pressed, and testicle set interactive at once: in interactive the flagged rows
+// wait for a press, so only the stopped run queued again behind what stopped it ("in interactive as in auto", stopJob) runs it.
+let reFrom = 0, pressAt = 0, stopped = false;
+const genStarts = function (from) { return starts(from).filter(function (l) { return l.suite === GEN; }); };
+test.run('a press stops the general run waiting on node: it ends early, and the pressed run starts once its process is gone', 0.8, async function () {
+  if (!flipped) return false;
+  await idle(15000);
+  const slow = {}; slow[ND] = 2000;
+  say(GEN, { slowFor: slow });
+  reFrom = runlog().length;
+  THREE.forEach(touch);
+  const batch = await until(function () { return Promise.resolve(genStarts(reFrom).some(function (l) { return l.given.length === 3; })); }, 15000);
+  if (!batch) return false;
+  await sleep(700);
+  pressAt = runlog().length;
+  const r = await press(NONE, NONES);
+  await call('spirit.app.testicle.preferences', { interactive: true });
+  await until(function () { return Promise.resolve(starts(pressAt).some(function (l) { return l.suite === NONES; })); }, 10000);
+  const g = genStarts(reFrom)[0];
+  const end = runlog().filter(function (l) { return l.ev === 'end' && l.pid === g.pid; })[0];
+  const n = starts(pressAt).filter(function (l) { return l.suite === NONES; })[0];
+  // Asked to stop, it runs its after and logs its end at once, long before node's 2 s; and the pressed run's start saw no
+  // general run still alive.
+  stopped = (r.status === 200 && !!end && end.at - g.at < 1800 && !!n && Array.isArray(n.alive) && n.alive.indexOf(GEN) === -1);
+  return stopped || false;
+}, test.limit.slow, { why: 'it waits for a batch to start, then presses' });
+test.run('the stopped run is re-assembled from the flags, interactive too: the next general run is handed node, never browser, which reported', 0.8, async function () {
+  if (!stopped) return false;
+  const next = await until(function () { return Promise.resolve(genStarts(reFrom).length >= 2); }, 15000);
+  await idle(20000);
+  say(GEN, {});
+  // Auto again, for the rest of the file; what the change left owed runs now.
+  await call('spirit.app.testicle.preferences', { interactive: false });
+  await idle(20000);
+  const g = genStarts(reFrom)[1];
+  return (!!next && !!g && g.given.indexOf(ND) !== -1 && g.given.indexOf(BR) === -1) || false;
+}, test.limit.slow, { why: 'it waits for the general run again' });
+test.run('browser, which reported before the stop, is done: its general suite row green, its flag cleared', 0.6, function () {
+  if (!stopped) return false;
+  const row = suiteRow(tables(), BR, GEN);
+  return (!!row && row.outcome === 'green' && !yes(row.test)) || false;
+}, test.limit.quick);
+
+// ── A SLOW RUN, AND WHAT JUMPS IT (Andy: a fake just slow enough to be overtaken while others are pressed or changed, "the five
+// seconds was a concept, not a fucking constant"; box v128:
+// "a change to one of the 10 scripts holding the most severe current reds ... stops the running suite and runs that script's red
+// suites first ... the stopped run goes back flagged, its results untouched, never marked green. any other change waits its turn;
+// the run continues."; box v130: "a press stops the running suite and runs it first") ──
+// none's own test takes 2 s (its test on the slow limit, inside debug mode's 10 s a run).
+const SLOW = { tests: [{ title: 'script answers', outcome: 'slow', ms: 2000 }] };
+const startOf = function (suite, from) { return starts(from).filter(function (l) { return l.suite === suite; }); };
+const endOf = function (start) { return runlog().filter(function (l) { return l.ev === 'end' && l.pid === start.pid; })[0] || null; };
+let slowRan = false;
+test.run('during none\'s slow run a change to browser, holding no red, waits its turn: none\'s run ends whole first', 0.8, async function () {
+  if (!flipped) return false;
+  await idle(20000);
+  say(NONES, SLOW);
+  const from = runlog().length;
+  await press(NONE, NONES);
+  if (!(await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 5000))) return false;
+  await sleep(300);
+  touch(BR);
+  await until(function () { return Promise.resolve(startOf(NONES, from).some(function (l) { return !!endOf(l); })); }, 12000);
+  await idle(20000);
+  const n = startOf(NONES, from)[0], e = endOf(n);
+  const after = starts(from).filter(function (l) { return l.pid !== n.pid; });
+  slowRan = !!e && e.at - n.at >= 1900 && after.length > 0 && after.every(function (l) { return l.at >= e.at; });
+  return slowRan || false;
+}, test.limit.slow, { why: 'it waits out a slow run' });
+test.run('a press during none\'s slow run jumps it: none stopped, the pressed run first, none run again after, its results untouched', 0.8, async function () {
+  if (!slowRan) return false;
+  const was = current(tables(), NONE, NONES, 'script answers');
+  const from = runlog().length;
+  await press(NONE, NONES);
+  if (!(await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 5000))) return false;
+  await sleep(500);
+  await press(ND, NDS);
+  const jumped = await until(function () { return Promise.resolve(startOf(NDS, from).length > 0); }, 5000);
+  // Read as the pressed run starts: the stopped run's result row untouched, the same row, nothing marked green.
+  const mid = current(tables(), NONE, NONES, 'script answers');
+  const n0 = startOf(NONES, from)[0], e0 = endOf(n0);
+  const again = await until(function () { return Promise.resolve(startOf(NONES, from).length >= 2); }, 15000);
+  await idle(20000);
+  say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 400 }] });
+  const nd = startOf(NDS, from)[0];
+  return (!!jumped && !!was && !!mid && mid.id === was.id && !!e0 && e0.at - n0.at < 1700 && !!nd && nd.at >= e0.at && !!again) || false;
+}, test.limit.slow, { why: 'it waits out a stopped run and its re-run' });
+
 // ── THE ORDER OF THE QUEUE (goal/G47.1, box v128: "a change to one of the scripts holding the most severe current reds runs its
 // red suites first"; goal/G48.4: "the most results as quickly as possible", greens quicker first) ──
 let orderFrom = 0, ordered = false;
@@ -314,6 +436,13 @@ test.run('among the greens the quicker runs first: browser before none, the slow
   const own = ownStarts(orderFrom).map(function (l) { return l.suite; });
   return (own.indexOf(BRS) !== -1 && own.indexOf(NONES) !== -1 && own.indexOf(BRS) < own.indexOf(NONES)) || false;
 }, test.limit.quick);
+// A RED THAT REACHED NO VERDICT SAYS SO (goal/G47.6, box point 1: "The suite table is not mended; it gains one field, reason, shown
+// as the explanation of a suite's red: crashed or hung when no verdict was reached."): a test that answered false reached one.
+test.run('a suite red by a test that answered false has no reason: its verdict was reached', 0.8, function () {
+  if (!ordered) return false;
+  const r = suiteRow(tables(), ND, NDS);
+  return (!!r && r.outcome === 'red' && 'reason' in r && !r.reason) || false;
+}, test.limit.quick);
 
 // ── A HANG FAILS AT ITS TEST'S LIMIT (Andy: "you can have one test flaking in a timeout of 1 second") ──
 let hung = false;
@@ -328,19 +457,31 @@ test.run('a test that never answers is red within seconds, and testicle rests ag
   hung = !!current(tables(), ND, NDS, 'node hangs') && !!rest;
   return (hung && !!busy && Date.now() - t0 < 15000) || false;
 }, test.limit.slow, { why: 'it waits for a hang to be cut' });
+test.run('a suite whose test never answered within its limit is red with the reason hung', 0.8, function () {
+  if (!hung) return false;
+  const r = suiteRow(tables(), ND, NDS);
+  return (!!r && r.outcome === 'red' && r.reason === 'hung') || false;
+}, test.limit.quick);
 
 // ── A CRASHED RUN ERASES NOTHING; A COMPLETED ONE ERASES WHAT IT DID NOT REPORT (goal/G47.4, the box) ──
 test.run('a run that crashes before reporting erases nothing: the hang stays current, the same row', 0.8, async function () {
   if (!hung) return false;
   const was = current(tables(), ND, NDS, 'node hangs');
   const from = runlog().length;
+  // Flagged, not pressed: a press leaves the suite row unflagged, and a crash of an unflagged run is never judged (see the
+  // finding under goal/G49.41). Its suite file touched, so the runner owes it a run.
   say(NDS, { crash: true });
-  await press(ND, NDS);
+  touch(NDS);
   await until(function () { return Promise.resolve(starts(from).some(function (l) { return l.suite === NDS; })); }, 10000);
   await idle(15000);
   const now = current(tables(), ND, NDS, 'node hangs');
   return (!!was && !!now && now.id === was.id) || false;
 }, test.limit.slow, { why: 'it waits for a pressed run' });
+test.run('a suite whose run ended before it said anything is red with the reason crashed', 0.8, function () {
+  if (!hung) return false;
+  const r = suiteRow(tables(), ND, NDS);
+  return (!!r && r.outcome === 'red' && r.reason === 'crashed') || false;
+}, test.limit.quick);
 test.run('a run that completes without the hang\'s title erases it: no longer current, the new title is', 0.8, async function () {
   if (!hung) return false;
   say(NDS, {});
@@ -350,6 +491,32 @@ test.run('a run that completes without the hang\'s title erases it: no longer cu
   const t = tables();
   return (!current(t, ND, NDS, 'node hangs') && !!current(t, ND, NDS, 'node answers')) || false;
 }, test.limit.slow, { why: 'it waits for a pressed run' });
+
+// ── A FAKE THAT THROWS (Andy: a thrown error, a divide by zero, inside a test and at the top level; cw: "a throw ends the suite red
+// with reason crashed"): testicle records the red and cleans up after the crashed run. ──
+test.run('a test that throws is red under its own title, and its suite red with the reason crashed', 0.8, async function () {
+  if (!hung) return false;
+  say(NDS, { tests: [{ title: 'node throws', outcome: 'throw' }] });
+  await press(ND, NDS);
+  const red = await until(function () { const c = current(tables(), ND, NDS, 'node throws'); return Promise.resolve(!!c && !yes(c.verified)); }, 10000);
+  await idle(15000);
+  const r = suiteRow(tables(), ND, NDS);
+  return (!!red && !!r && r.outcome === 'red' && r.reason === 'crashed') || false;
+}, test.limit.slow, { why: 'it waits for a pressed run' });
+test.run('a suite that throws at its top level is red with the reason crashed, and the process it started is ended', 0.8, async function () {
+  if (!hung) return false;
+  const from = runlog().length;
+  // Flagged by its suite file, as the crash above: a pressed run that ends before it says anything is not judged.
+  say(NDS, { throwTop: true, orphan: true });
+  touch(NDS);
+  const red = await until(function () { const r = suiteRow(tables(), ND, NDS); return Promise.resolve(!!r && r.outcome === 'red' && r.reason === 'crashed' && !yes(r.test) && starts(from).some(function (l) { return l.suite === NDS; })); }, 15000);
+  const o = runlog().slice(from).filter(function (l) { return l.ev === 'orphan'; })[0];
+  const gone = !!o && !!(await until(function () { try { process.kill(o.orphan, 0); return Promise.resolve(false); } catch (e) { return Promise.resolve(true); } }, 8000));
+  say(NDS, {});
+  await press(ND, NDS);
+  await idle(15000);
+  return (!!red && gone) || false;
+}, test.limit.slow, { why: 'it waits for a crashed run and its leftover check' });
 
 // ── A SUITE LEAVES NO PROCESS BEHIND (goal/G47.6; Andy: "what about having reds for proccesses that are def dangling by aborted
 // suites????") ──
@@ -367,7 +534,61 @@ test.run('a run leaving a process behind is red on "it leaves no process behind"
   return (!!red && gone) || false;
 }, test.limit.slow, { why: 'it waits for the leftover check after the run' });
 
+// ── THE RUN FOLDER HOLDS SPIRIT AND NOTHING ELSE; A TEST'S TEMP FOLDER IS GONE AFTER IT (goal/G47.1, the box, no pollution: "The run
+// folder holds spirit and nothing else. Guard: after each suite, testicle finds nothing new in the run folder; red on the suite
+// that made it"; "A temp folder is cleaned by its owner: ... a test's in its own after. Guard: after each suite, testicle finds its
+// temp folder gone; red if not"; Andy: "name-space pollution is 0.7") ──
+const LITTER = 'it leaves nothing new in the run folder', STRAY = 'it leaves no temp folder behind';
+// The temp folder a fake left, where the scratch node's own helper keeps it, taken away.
+const dropTemp = function (suite) {
+  try {
+    const at = require('child_process').execFileSync(process.execPath, ['-e', 'process.stdout.write(require("./spirit/tempFolder/script.js").path(' + JSON.stringify(suite.replace(/\.js$/, '')) + '))'], { cwd: s.run, encoding: 'utf8' });
+    if (at) fs.rmSync(at, { recursive: true, force: true });
+  } catch (e) { /* scratch */ }
+};
+test.run('a run leaving a folder in the run folder is red on "it leaves nothing new in the run folder", at 0.7; none, leaving nothing, green on it', 0.8, async function () {
+  if (!hung) return false;
+  say(NDS, { litter: true });
+  await press(ND, NDS);
+  const red = await until(function () { const c = current(tables(), ND, NDS, LITTER); return Promise.resolve(!!c && !yes(c.verified)); }, 10000);
+  await idle(15000);
+  say(NDS, {});
+  fs.rmSync(path.join(s.run, 'zzLitter'), { recursive: true, force: true });
+  const t = tables();
+  const c = current(t, ND, NDS, LITTER), g = current(t, NONE, NONES, LITTER);
+  return (!!red && !!c && Number(c.severity) === 0.7 && !!g && yes(g.verified)) || false;
+}, test.limit.slow, { why: 'it waits for a pressed run' });
+test.run('a run leaving its temp folder behind is red on "it leaves no temp folder behind", at 0.7; none, leaving none, green on it', 0.8, async function () {
+  if (!hung) return false;
+  say(NDS, { stray: true });
+  await press(ND, NDS);
+  const red = await until(function () { const c = current(tables(), ND, NDS, STRAY); return Promise.resolve(!!c && !yes(c.verified)); }, 10000);
+  await idle(15000);
+  say(NDS, {});
+  dropTemp(NDS);
+  const t = tables();
+  const c = current(t, ND, NDS, STRAY), g = current(t, NONE, NONES, STRAY);
+  return (!!red && !!c && Number(c.severity) === 0.7 && !!g && yes(g.verified)) || false;
+}, test.limit.slow, { why: 'it waits for a pressed run' });
+
+// THE BROWSER FAKE CLEANED UP AFTER TOO (Andy: testicle cleans up after the browser fake as after the node one): a process and its temp
+// folder left behind, each red on it, and the process ended.
+test.run('the browser fake leaving a process and its temp folder behind is red on both, and the process is ended', 0.8, async function () {
+  if (!hung) return false;
+  const from = runlog().length;
+  say(BRS, { orphan: true, stray: true });
+  await press(BR, BRS);
+  const red = await until(function () { const t = tables(); const a = current(t, BR, BRS, LEFTOVER), b = current(t, BR, BRS, STRAY); return Promise.resolve(!!a && !yes(a.verified) && !!b && !yes(b.verified)); }, 15000);
+  const o = runlog().slice(from).filter(function (l) { return l.ev === 'orphan'; })[0];
+  const gone = !!o && !!(await until(function () { try { process.kill(o.orphan, 0); return Promise.resolve(false); } catch (e) { return Promise.resolve(true); } }, 5000));
+  say(BRS, {});
+  dropTemp(BRS);
+  await idle(15000);
+  return (!!red && gone) || false;
+}, test.limit.slow, { why: 'it waits for the leftover check after the run' });
+
 // ── NOT CLASSIFYABLE (goal/G47.6, box point 1: "A crash or a hang stays a red on the script") ──
+let unclassified = false;
 test.run('a script the classifier cannot classify is red on "it loads, so it can be classified", and its own test does not run', 0.8, async function () {
   if (!hung) return false;
   say(CLS, { unclassifyable: [BR] });
@@ -377,8 +598,92 @@ test.run('a script the classifier cannot classify is red on "it loads, so it can
   await idle(15000);
   const ran = starts(from).some(function (l) { return l.suite === BRS; });
   say(CLS, {});
-  return (!!red && !ran) || false;
+  unclassified = !!red && !ran;
+  return unclassified || false;
 }, test.limit.slow, { why: 'it waits for a classifying run' });
+
+// ── THE CLASSIFIER CHANGED, EVERY SCRIPT CLASSIFIED AGAIN (Andy, on a script left not classifyable by the classifier before its
+// fix: "wsl, note that and make sure this doesn't happen again."; cw: "when the classifier itself changes, every script is
+// classified again"): browser, left not classifyable above and itself unchanged, is tried again, and classified now. ──
+test.run('when the classifier changes, every fake is classified again, browser too, which failed and did not change: now green', 0.8, async function () {
+  if (!unclassified) return false;
+  await idle(15000);
+  const t0 = Date.now();
+  touch(CLS);
+  const ok = await until(function () {
+    const t = tables();
+    return Promise.resolve(THREE.every(function (f) { const c = current(t, f, CLS, CLASSIFYABLE); const r = scriptRow(t, f); return !!c && Number(c.tested) >= t0 && yes(c.verified) && !!r && !yes(r.reClassify); }));
+  }, 15000);
+  await idle(15000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it waits for a classifying run' });
+
+// ── DEPENDENCIES ARE WATCHED, NOT PARSED, AND A CHANGE RE-RUNS WHAT DEPENDS ON IT (goal/G47.6, box point 3: "a changed file re-runs
+// the own suites of every script that depends on it, at any depth", "the classifier loads each script alone in its own process and
+// records everything that load pulled in ... They are kept in a new table of testicle's, dependency, one row per script and each
+// file in its chain") ──
+// The fake classifier says none's load pulled in browser.
+const depRows = function () { let d = null; try { d = db(); return d.prepare('SELECT * FROM dependency').all(); } catch (e) { return []; } finally { try { if (d) d.close(); } catch (e) { /* closed */ } } };
+const links = function (script, file) { return depRows().some(function (r) { const v = Object.keys(r).map(function (k) { return String(r[k]); }); return v.indexOf(script) !== -1 && v.indexOf(file) !== -1; }); };
+let linked = false;
+test.run('the classifier saying none pulls in browser, testicle keeps that row in its dependency table', 0.8, async function () {
+  if (!up()) return false;
+  const req = {}; req[NONE] = [BR];
+  say(CLS, { requires: req });
+  touch(NONE);
+  linked = !!(await until(function () { return Promise.resolve(links(NONE, BR)); }, 15000));
+  await idle(15000);
+  say(CLS, {});
+  return linked || false;
+}, test.limit.slow, { why: 'it waits for a classifying run' });
+test.run('a change to browser re-runs the own test of none, which depends on it', 0.8, async function () {
+  if (!linked) return false;
+  const from = runlog().length;
+  touch(BR);
+  const again = await until(function () { return Promise.resolve(starts(from).some(function (l) { return l.suite === NONES; })); }, 15000);
+  await idle(15000);
+  return !!again || false;
+}, test.limit.slow, { why: 'it waits for the dependent run' });
+
+// ── THE WHOLE-TREE RUNS (goal/G49.27, box v8; the decision, Andy's "ok" to cw's line, Desk G49.27 20:45-20:46: "testicle runs each
+// runner once with nothing handed, whenever the tree changed and its queue is idle; the file runner takes 15 to 30 seconds, so
+// it costs little, and that run's success is what erases the old reds"; the box: "when a whole-tree run's success comes, under
+// the suite's own script, testicle erases that suite's rows under every other script not reported since the run began, so a file
+// that turned green loses its old red.") ──
+// The three stand-ins planted with browser/script.js.bad beside browser: the none one's whole check fails browser. The marker
+// taken away, browser itself never changes, so only a whole-tree run can erase its red.
+const BAD = BR + '.bad';
+const wholeStarts = function (from) { return starts(from).filter(function (l) { return RUNNERS.indexOf(l.suite) !== -1; }); };
+let whole = false, wholeFrom = 0;
+test.run('runners planted, an idle queue and a changed tree start each once with no argument: none, then node, then browser', 0.8, async function () {
+  if (!up()) return false;
+  await idle(15000);
+  wholeFrom = runlog().length;
+  put(BAD, 'browser fails the none stand-in\'s whole check while this is here\n');
+  RUNNERS.forEach(function (r, i) { put(r, RUNNER_FAKE(PATHS(r), ['none', 'node', 'browser'][i], i === 0)); });
+  const ok = await until(function () { return Promise.resolve(wholeStarts(wholeFrom).filter(function (l) { return !l.given.length; }).length >= 3); }, 20000);
+  await idle(20000);
+  const runs = wholeStarts(wholeFrom).filter(function (l) { return !l.given.length; }).map(function (l) { return l.suite; });
+  whole = !!ok && runs.slice(0, 3).join() === RUNNERS.join();
+  return whole || false;
+}, test.limit.slow, { why: 'it waits for the runners to run' });
+test.run('the none runner\'s whole-tree run set a current red under browser, the runner as its suite', 0.8, function () {
+  if (!whole) return false;
+  const c = current(tables(), BR, RUNNERS[0], WHOLE_TITLE);
+  return (!!c && !yes(c.verified)) || false;
+}, test.limit.quick);
+test.run('the marker taken away, the runners run over the whole tree again, and browser\'s stale red of that check is erased', 0.8, async function () {
+  if (!whole) return false;
+  const from = runlog().length;
+  fs.rmSync(abs(BAD), { force: true });
+  const ok = await until(function () { return Promise.resolve(wholeStarts(from).filter(function (l) { return !l.given.length; }).length >= 3); }, 20000);
+  await idle(20000);
+  const erased = rowsOf(tables(), BR, RUNNERS[0], WHOLE_TITLE).length === 0;
+  // The stand-ins taken away again, so no later check meets their runs.
+  fs.rmSync(abs('spirit/app/testicle/temp/spirit/testicle/run'), { recursive: true, force: true });
+  await idle(20000);
+  return (!!ok && erased) || false;
+}, test.limit.slow, { why: 'it waits for the runners to run again' });
 
 // ── THE SEARCH ANSWERS WHAT THE TABLE HOLDS (goal/G49.8, Andy's search reds) ──
 test.run('testicle search, result red, answers current reds only, the red set through the verb among them', 0.6, async function () {
@@ -403,6 +708,82 @@ test.run('a search with a result that is neither red nor green is refused', 0.4,
   if (!up()) return false;
   const r = await table('testicle', 'search', { result: 'blue', text: '' });
   return r.status >= 400 || false;
+}, test.limit.quick);
+// EVERY VARIATION OF THE SEARCH, ALL ITS ROWS (Andy, to wsl: "You BETTER check that every variation of search returns ALL matching
+// records, or AT LEAST abucket full!! FOR ALL SEARCHES. - ALL RECORDS if they don't fill a bucket"): the rows that match, read from
+// testicle.db itself with testicle resting, are current, of the script, suite and result asked, each typed word in the title, the
+// script or the suite. Not cut, an answer holds every one of them and nothing outside the script, suite and result asked; cut, it
+// holds nothing outside them.
+const VARIATIONS = [{}, { script: ND }, { suite: GEN }, { script: NONE, suite: NONES }, { result: 'red' }, { result: 'green' },
+  { script: BR, result: 'green' }, { suite: GEN, result: 'green' }, { text: 'answers' }, { script: ND, text: 'node' }];
+test.run('every variation of the test search, by script, suite, result and words, answers every current row it matches', 0.8, async function () {
+  if (!up()) return false;
+  await idle(15000);
+  const t = tables();
+  const key = function (r) { return r.script + '|' + r.suite + '|' + r.test; };
+  for (const v of VARIATIONS) {
+    const r = await table('testicle', 'search', Object.assign({ text: '' }, v));
+    if (r.status !== 200 || !r.body || !Array.isArray(r.body.items)) return false;
+    const narrowed = t.test.filter(function (x) { return yes(x.current) && (v.script === undefined || x.script === v.script) && (v.suite === undefined || x.suite === v.suite) && (v.result === undefined || (v.result === 'red' ? !yes(x.verified) : yes(x.verified))); });
+    const words = String(v.text || '').toLowerCase().split(/\s+/).filter(Boolean);
+    const want = narrowed.filter(function (x) { const hay = [x.test, x.script, x.suite].join(' ').toLowerCase(); return words.every(function (w) { return hay.indexOf(w) !== -1; }); });
+    const got = {}; items(r).forEach(function (x) { got[key(x)] = true; });
+    const may = {}; narrowed.forEach(function (x) { may[key(x)] = true; });
+    if (items(r).some(function (x) { return !may[key(x)]; })) return false;
+    if (!r.body.more && want.some(function (x) { return !got[key(x)]; })) return false;
+    if (!want.length) return false;
+  }
+  return true;
+}, test.limit.slow, { why: 'it waits for testicle to rest, then asks ten searches' });
+
+// ── testicle.suite.success (goal/G47.1, box v129: "the reporter reports a suite's success or failure for a script through the new
+// verb testicle.suite.success {script, suite, success} ... the server sets that suite row from it at once (outcome, flag cleared),
+// no summing of test rows"; box v131: "a suite's result is NEVER assembled from testicle rows, anywhere: testicle.suite.success is
+// the only thing that writes a suite row's outcome") ──
+test.run('suite set with success false sets that suite row at once, red, its flag cleared; with success true, green', 0.6, async function () {
+  if (!up()) return false;
+  const a = await table('suite', 'set', { script: NONE, suite: NONES, success: false });
+  const r1 = suiteRow(tables(), NONE, NONES);
+  const b = await table('suite', 'set', { script: NONE, suite: NONES, success: true });
+  const r2 = suiteRow(tables(), NONE, NONES);
+  return (a.status === 200 && !!r1 && r1.outcome === 'red' && !yes(r1.test) && b.status === 200 && !!r2 && r2.outcome === 'green' && !yes(r2.test)) || false;
+}, test.limit.quick);
+test.run('a failing test row sent alone leaves the suite row as suite set left it: none stays green', 0.6, async function () {
+  if (!up()) return false;
+  const r = await table('testicle', 'set', { script: NONE, suite: NONES, test: 'none fails alone', verified: false, severity: 0.2 });
+  await sleep(500);
+  const row = suiteRow(tables(), NONE, NONES);
+  return (r.status === 200 && !!row && row.outcome === 'green') || false;
+}, test.limit.quick);
+
+// ── A RESULT OF A SUITE THAT DOES NOT APPLY (Andy: "MAKE SURE SUITES DON'T SHOW UP WHEN THEY'RE NO APPLICATBLE TO A SCRIPT"; found
+// on wsl's node, 2026-11-14: a -browser suite run by hand on node-only scripts reported, and their red rows stood current for a
+// day) ──
+test.run('a -browser result for the node-only fake is refused, and no row of it stands', 0.6, async function () {
+  if (!up()) return false;
+  const r = await table('testicle', 'set', { script: ND, suite: GBR, test: 'node is no page', verified: false, severity: 0.8 });
+  const t = tables();
+  const srow = suiteRow(t, ND, GBR);
+  return (r.status >= 400 && !rowsOf(t, ND, GBR, 'node is no page').length && !(srow && !yes(srow.deleted))) || false;
+}, test.limit.quick);
+
+// ── testicle.title, ITS REFUSALS (goal/G47.4, the box: "the script, suite AND oldTitle arguments must match an existing row
+// exactly", "testicle will refuse a title change if it would lead to a duplicate within the suite, or if the string can not be
+// found excatcly once as a literal in the suite file") ──
+// Its refusals only: a rename that went through would commit and push from the scratch tree. A fake's titles live in the control
+// file, never in its suite file, so a real title of it is found there no time at all.
+test.run('a title change is refused: no row of it, the same title, not once a literal in its suite file, a suite with edits of its own', 0.6, async function () {
+  if (!up()) return false;
+  const code = function (r) { return String((r.body && r.body.code) || ''); };
+  const a = await table('testicle', 'set', { script: ND, suite: NDS, oldTitle: 'node never said this', title: 'node says it now' });
+  const b = await table('testicle', 'set', { script: ND, suite: NDS, oldTitle: 'node answers', title: 'node answers' });
+  // "it leaves no process behind" has rows, testicle's own, and is written nowhere in the suite file. node answers is the
+  // fake's default, written in its file, which the scratch tree never committed: the suite has edits of its own.
+  const c = await table('testicle', 'set', { script: ND, suite: NDS, oldTitle: LEFTOVER, title: 'node left nothing' });
+  const d = await table('testicle', 'set', { script: ND, suite: NDS, oldTitle: 'node answers', title: 'node answers renamed' });
+  const t = tables();
+  return (code(a) === 'no-such-test' && code(b) === 'same-title' && code(c) === 'not-found-once' && code(d) === 'suite-has-edits' &&
+    !rowsOf(t, ND, NDS, 'node left nothing').length && !rowsOf(t, ND, NDS, 'node answers renamed').length) || false;
 }, test.limit.quick);
 
 // ── testicle.hold: a red held by the one fixing it (goal/G49.7, box v6; Andy: "green from me. verb approved. GO!") ──
@@ -453,6 +834,37 @@ test.run('a hold older than an hour has expired: holding it again succeeds', 0.6
   return (r.status === 200 && answers(r, HOLD.me)) || false;
 }, test.limit.quick);
 
+// ── TESTICLE TURNED OFF AND ON, ITS TABLES OUT OF STEP WITH THE TREE (Andy: "WSL, make sure that testicle related test take into
+// account that testicle can be de-activated and restarted with a database out of sync with the file-tree, this affect not only
+// scriptClassifier, it affects every single table in testicle."; box v95, 5) ──
+// Turned off, the node staying up; while off, browser's own test removed and none changed. Turned on: each table follows.
+const testicleAnswers = function () { return call('spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200; }); };
+let off = null;
+test.run('testicle turned off, the node staying up; while it is off, browser\'s own test is removed and none changes', 0.6, async function () {
+  if (!up()) return false;
+  await idle(15000);
+  await call('spirit.app.active', { key: 'spirit.app.testicle', active: false });
+  const gone = await until(function () { return testicleAnswers().then(function (a) { return !a; }); }, 30000);
+  if (!gone) return false;
+  off = { hash: (scriptRow(tables(), NONE) || {}).hash };
+  fs.rmSync(abs(BRS), { force: true });
+  touch(NONE);
+  return true;
+}, test.limit.slow, { why: 'it turns testicle off and waits for it to go' });
+test.run('turned on again, the tables follow the tree: browser\'s own suite row deleted, none of its results current; none holds its new hash', 0.8, async function () {
+  if (!off) return false;
+  await call('spirit.app.active', { key: 'spirit.app.testicle', active: true });
+  if (!(await until(testicleAnswers, 30000))) return false;
+  const ok = await until(function () {
+    const t = tables();
+    const r = suiteRow(t, BR, BRS), n = scriptRow(t, NONE);
+    const cur = t.test.filter(function (x) { return x.script === BR && x.suite === BRS && yes(x.current); });
+    return Promise.resolve(!!r && yes(r.deleted) && !cur.length && !!n && n.hash !== off.hash);
+  }, 15000);
+  await idle(20000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it turns testicle on and waits for its tables' });
+
 // ── A DELETED FILE'S ROWS GO (goal/G47.1, the box: "A removed file's row is marked deleted"; "results current only under a live
 // suite row") ──
 test.run('the node fake deleted: one second later its row is deleted, its suite rows too', 0.8, async function () {
@@ -463,6 +875,17 @@ test.run('the node fake deleted: one second later its row is deleted, its suite 
   const r = scriptRow(t, ND);
   return (!!r && yes(r.deleted) && t.suite.filter(function (x) { return x.script === ND; }).every(function (x) { return yes(x.deleted); })) || false;
 }, test.limit.slow, { why: 'it waits the one second the box gives' });
+// A RESULT ARRIVING AFTER THE FILE IS GONE (found on wsl's node, 2026-11-13: a classifier run that began before two files were
+// removed reported 2 s after, and their classifier rows stood live and red for hours): the box's "A removed file's row is marked
+// deleted" holds for a late result too.
+test.run('a result reported for the removed node fake is refused "no such file", and its suite rows stay deleted', 0.6, async function () {
+  if (!up()) return false;
+  const r = await table('testicle', 'set', { script: ND, suite: NDS, test: 'node answers late', verified: false, severity: 0.8 });
+  await sleep(500);
+  const t = tables();
+  const rows = t.suite.filter(function (x) { return x.script === ND; });
+  return (r.status >= 400 && /no such file/.test(r.text) && rows.length > 0 && rows.every(function (x) { return yes(x.deleted); }) && !current(t, ND, NDS, 'node answers late')) || false;
+}, test.limit.quick);
 
 // ── THE DATABASE (goal/G49.6, box v15: "index: yes"; box v18: "i opt for the new testHash field") ──
 test.run('testicle.db holds an index of the testicle table on script, suite, test and id, in that order, and a testHash column', 0.4, function () {
