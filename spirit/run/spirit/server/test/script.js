@@ -212,7 +212,7 @@ test.run('a scratch node comes up on a tree with planted trunk branches: spirit/
     // Its api answer, the names of its active branches with a verb (Q9, f21f30bab).
     const t = await askNode('api', {});
     PLANTED.tree = Array.isArray(t) ? t : null;
-    if (PLANTED.tree && PLANTED.tree.indexOf('spirit.fs') !== -1 && PLANTED.tree.indexOf('spirit.zzLoaded') !== -1) break;
+    if (PLANTED.tree && PLANTED.tree.indexOf('spirit.fs') !== -1) break;
     await new Promise(function (r) { setTimeout(r, 500); });
   }
   return !!(PLANTED.tree && PLANTED.tree.indexOf('spirit.fs') !== -1) || false;
@@ -256,9 +256,11 @@ test.run('with an app switched off, asked api with that branch, the node names n
   if (!SMALL.offBranches) return false;
   return (!Array.isArray(SMALL.offVerbs) || SMALL.offVerbs.length === 0) || false;
 }, test.limit.quick);
-test.run('its api answer names spirit.zzLoaded, the new-shape branch no script names', 0.4, function () {
-  const t = PLANTED.tree || [];
-  return t.indexOf('spirit.zzLoaded') !== -1 || false;
+// A BRANCH NO CALL REACHES IS NOT NAMED (Andy, Q9: "the ask when empty should only return branches with permitted verbs"; cw: a trunk branch
+// with no node work is mounted with no verbs): spirit.zzLoaded, a new-shape branch whose server/script.js is never served, is left out.
+test.run('its api answer leaves out spirit.zzLoaded, a branch with no node work, whose verbs no call reaches', 0.4, function () {
+  const t = PLANTED.tree;
+  return (!!t && t.indexOf('spirit.fs') !== -1 && t.indexOf('spirit.zzLoaded') === -1) || false;
 }, test.limit.quick);
 // NO OLD BRANCH SHAPE (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support", "I'm talking about removing
 // ALL legacy app AND branch support"): a folder holding api.js and data.js and no script.js is no branch; the node mounts nothing

@@ -66,11 +66,13 @@ test.run('the reply is a CodeMirror view', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
   return (await until(function () { return reply().then(function (r) { return r !== null; }); }, 10000)) ? true : false;
 }, test.limit.quick);
-test.run('self\'s tree is this node\'s, with spirit.job.search in it', 0.2, async function () {
+// SELF'S BRANCHES ARE THIS NODE'S ANSWER, NAMES ALONE (Q9, f21f30bab: api answers the active branches by name); a verb's fields are its
+// branch's own script.js's (Andy: "the caller can then get the interfaces for those verbs from the local node").
+test.run('self\'s branches are this node\'s, spirit.job among them', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
-  // goal/G49.23: a branch of the tree is named by its path in dots, spirit.job, no longer by its word.
+  // goal/G49.23: a branch is named by its path in dots, spirit.job, no longer by its word.
   tree = JSON.parse(await chrome.evaluate('(function () { var s = ' + SEL + '; return JSON.stringify((s && (s.tree || (s.branches && s.branches.tree))) || null); }())') || 'null');
-  return (!!tree && !!tree['spirit.job'] && !!tree['spirit.job'].search) ? true : false;
+  return (Array.isArray(tree) && tree.indexOf('spirit.job') !== -1) ? true : false;
 }, test.limit.quick);
 test.run('once a branch is chosen, the form says choose a verb', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
@@ -84,7 +86,6 @@ test.run('once a branch is chosen, the form says choose a verb', 0.2, async func
 test.run('once spirit.job.search is chosen, the form shows a call button', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
   await pick('spirit.job', 'search');
-  keys = Object.keys(tree['spirit.job'].search.request || {});
   return (await until(function () { return chrome.evaluate('Array.prototype.some.call(document.querySelectorAll("#box button"), function (b) { return String(b.textContent).trim() === "call"; })'); }, 5000)) ? true : false;
 }, test.limit.quick);
 test.run('the form shows a field for spirit.job.search\'s key q', 0.2, async function () {
@@ -102,21 +103,24 @@ test.run('the reply is written out as JSON indented by two spaces', 0.2, async f
   if (!node || !node.up || !chrome || chrome.error) return false;
   return (/\n\s+"/.test(String(await reply()))) ? true : false;
 }, test.limit.quick);
-test.run('this node has a verb with a JSON field', 0.2, function () {
-  if (!node || !node.up || !chrome || chrome.error) return false;
+test.run('this node has a verb with a JSON field', 0.2, async function () {
+  if (!node || !node.up || !chrome || chrome.error || !Array.isArray(tree)) return false;
   // the attacker: JSON that does not parse is refused with the field's name
   // A verb of this node with a field of the JSON type: a request names each field by its spirit type (a type path), and the
   // JSON one is spirit/type/string/json, optional or not.
+  // Each branch this node names, its verbs' fields from its own script.js on this side.
   jsonCase = null;
-  Object.keys(tree).some(function (f) {
-      return Object.keys(tree[f] || {}).some(function (v) {
-        const req = (tree[f][v] || {}).request;
-        if (!req || typeof req !== 'object') return false;
-        const k = Object.keys(req).filter(function (x) { return /^spirit\/type\/string\/json\/script\.js\??$/.test(String(req[x])); })[0];
-        if (k) jsonCase = { branch: f, verb: v, key: k };
-        return !!k;
-      });
-    });
+  for (const f of tree) {
+    let verbs = {};
+    try { verbs = ((await Promise.resolve(LOADER.requireScript(LOADER.slashedPath(f) + '/script.js'))) || {}).verbs || {}; } catch (e) { verbs = {}; }
+    for (const v of Object.keys(verbs)) {
+      const req = verbs[v];
+      if (!req || typeof req !== 'object') continue;
+      const k = Object.keys(req).filter(function (x) { return /^spirit\/type\/string\/json\/script\.js\??$/.test(String(req[x])); })[0];
+      if (k) { jsonCase = { branch: f, verb: v, key: k }; break; }
+    }
+    if (jsonCase) break;
+  }
   return (!!jsonCase) ? true : false;
 }, test.limit.quick);
 test.run('the reply says the JSON field is not JSON, and nothing is called', 0.2, async function () {
