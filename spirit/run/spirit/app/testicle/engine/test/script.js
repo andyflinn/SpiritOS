@@ -54,7 +54,7 @@ const head = function (paths) {
     'const ME = ' + JSON.stringify(paths.me) + ';\n' +
     "const C = (function () { try { return JSON.parse(fs.readFileSync(CTRL, 'utf8'))[ME] || {}; } catch (e) { return {}; } }());\n" +
     "const given = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; });\n" +
-    "function log(ev, more) { fs.appendFileSync(LOG, JSON.stringify(Object.assign({ suite: ME, ev: ev, at: Date.now(), pid: process.pid, given: given }, more || {})) + '\\n'); }\n" +
+    "function log(ev, more) { fs.appendFileSync(LOG, JSON.stringify(Object.assign({ suite: ME, ev: ev, at: Date.now(), pid: process.pid, given: given, job: !!process.env.SPIRIT_JOB_ID }, more || {})) + '\\n'); }\n" +
     // alive: the fakes started before it that logged no end and whose process is still there (a press waits for the run it stops).
     "function alive() { let ls = []; try { ls = fs.readFileSync(LOG, 'utf8').split('\\n').filter(Boolean).map(function (l) { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean); } catch (e) { return []; }\n" +
     "  const ended = {}; ls.forEach(function (l) { if (l.ev === 'end') ended[l.pid] = true; });\n" +
@@ -301,6 +301,13 @@ test.run('the time a suite took is kept on its row: none, slow, longer than node
 test.run('in debug mode the tree\'s own general tests never run: no result under them', 0.6, function () {
   if (!rested) return false;
   return !tables().test.some(function (r) { return TREE_GENERALS.indexOf(r.suite) !== -1; }) || false;
+}, test.limit.quick);
+// A SUITE IS NO PART OF TESTICLE'S JOB (goal/G49.41, cw's 5274f9095: publishData's test carried testicle's job id down, and its fail
+// landed on testicle's job, which stood failed with its server running on Andy's Windows node): no suite it runs is handed SPIRIT_JOB_ID.
+test.run('no suite testicle runs is handed its job id, SPIRIT_JOB_ID', 0.8, function () {
+  if (!rested) return false;
+  const all = starts();
+  return (all.length > 0 && all.every(function (l) { return l.job === false; })) || false;
 }, test.limit.quick);
 
 // ── A FLIP (goal/G47.1, the test-table cycle: "a result that flips makes a new row current, the replaced row current false") ──

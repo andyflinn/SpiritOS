@@ -41,6 +41,9 @@ test.run('run with no argument, publishData does not stop at its usage', 0.2, as
   const tmp = ownTemp('spirit-publishdata');
   try {
     const env = Object.assign({}, process.env, { SPIRIT_CALLBACK_URL: 'http://localhost:' + port + '/spirit' });
+    // NEVER THE JOB ID IT WAS HANDED (goal/G49.41, cw's trace of Andy's Windows hang): carried down, publishData's fail landed on the
+    // job of whoever ran this suite, testicle's, which then stood failed with its server running; as ownWorld below, it goes.
+    delete env.SPIRIT_JOB_ID;
     const r = spawnSync(process.execPath, [FILE], { cwd: tmp, env: env, encoding: 'utf8', timeout: 30000 });
     W.said = String(r.stdout || '') + String(r.stderr || '');
     W.status = r.status;
