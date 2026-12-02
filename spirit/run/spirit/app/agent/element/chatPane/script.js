@@ -10,7 +10,7 @@
 //
 // ITS TITLE IS THE AGENT PANES' OWN TITLE ROW (Andy, on G41.26: "the title row in the chat panel (center or workBench) must
 // have the same font size as all other pane-titles in the agent UI"): agentDetail.titleRow, from the agent tables' element
-// (spirit/app/agent/element/table/tableElement/script.js), loaded here with the icon element it paints with (rule/26).
+// (spirit/app/agent/element/table/list/script.js), loaded here with the icon element it paints with (rule/26).
 //
 //   spirit.required.spirit.app.agent.element.chatPane.create(container, { persona }) -> { destroy() }   persona: the row picked, { id, label }
 // ITS OWN APP'S script.js AND client/script.js, LOADED AS IT RUNS (goal/G47.1, the box: an element under spirit/app/ "is red unless it
@@ -46,9 +46,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       '</div>';
     container.appendChild(root);
     var gone = false;
-    Promise.all([keepAnswer('spirit/app/agent/element/table/tableElement/script.js'), keepAnswer('spirit/element/icon/script.js')]).then(function () {
+    Promise.all([keepAnswer('spirit/app/agent/element/table/list/script.js'), keepAnswer('spirit/element/icon/script.js')]).then(function () {
       if (gone) return;
-      root.querySelector('#' + pre + 'title').innerHTML = ANSWER['spirit/app/agent/element/table/tableElement/script.js'].titleRow({ icon: '💬' }, ['Chat with ' + (persona.label || '')]);
+      root.querySelector('#' + pre + 'title').innerHTML = ANSWER['spirit/app/agent/element/table/list/script.js'].titleRow({ icon: '💬' }, ['Chat with ' + (persona.label || '')]);
     });
     var line = root.querySelector('#' + pre + 'line');
     var sendButton = root.querySelector('#' + pre + 'send');

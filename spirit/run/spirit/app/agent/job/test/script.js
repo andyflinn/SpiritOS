@@ -1,7 +1,7 @@
 'use strict';
 
 // spirit/run/spirit/app/agent/job/test/script.js
-// The tests of spirit/app/agent/table/job/, its server.js, elementTable.js and elementRow.js, and of no other module
+// The tests of spirit/app/agent/table/job/, its server.js, list.js and row.js, and of no other module
 // (spec: ./server.md; goal/G41.4). What the tables share is tested in ../../test/. The server is made on a scratch
 // agent.db as agent/server/server.js makes it; the page files run in node on a window of their own, the shared elements stubs that
 // keep what they were handed. One test.run per test (goal/G47.2).
@@ -52,8 +52,8 @@ const X = { scratch: '', db: null, t: null, dropped: [], cols: [], added: null, 
 test.after(function () { try { if (X.scratch) fs.rmSync(X.scratch, { recursive: true, force: true }); } catch (e) { /* the scratch folder is the system's to clear */ } });
 
 // ── its files ──
-test.run('it has server.js, and elementTable.js and elementRow.js in the app\'s element folder', 0.2, function () {
-  const files = [path.join(DIR, 'script.js'), path.join(EL, 'elementTable', 'script.js'), path.join(EL, 'elementRow', 'script.js')];
+test.run('it has server.js, and list.js and row.js in the app\'s element folder', 0.2, function () {
+  const files = [path.join(DIR, 'script.js'), path.join(EL, 'list', 'script.js'), path.join(EL, 'row', 'script.js')];
   return files.every(function (f) { return fs.existsSync(f); }) ? true : false;
 }, test.limit.quick);
 
@@ -174,10 +174,10 @@ test.run('a search answers the id, the icon and the label of a row, nothing else
   return listedRow && listedRow.icon === '🧪' && listedRow.label === 'Listed one' && JSON.stringify(Object.keys(listedRow).sort()) === '["icon","id","label"]' ? true : false;
 }, test.limit.quick);
 
-// ── the page: elementTable.js and elementRow.js ──
+// ── the page: list.js and row.js ──
 const detail = { open: function () {}, look: function (t2) { return { icon: '📋', name: 'Job', title: 'Jobs', table: t2 }; } };
 const box = { innerHTML: '' };
-test.run('the two element files place spirit.app.agent.element.table.job.elementTable and elementRow', 0.2, function () {
+test.run('the two element files place spirit.app.agent.element.table.job.list and row', 0.2, function () {
   const made = X.made = { tables: [], rows: [], required: [] };
   const STAND = {
     agentTable: { create: function (c, o) { made.tables.push({ c: c, o: o }); return { refresh: function () { made.refreshed = true; }, destroy: function () { made.destroyed = true; } }; } },
@@ -185,7 +185,7 @@ test.run('the two element files place spirit.app.agent.element.table.job.element
   };
   global.window = { spirit: {} };
   global.spirit = global.window.spirit;
-  const ANSWERS = { 'spirit/app/agent/element/table/tableElement/script.js': STAND.agentTable, 'spirit/app/agent/element/table/row/script.js': STAND.agentRow };
+  const ANSWERS = { 'spirit/app/agent/element/table/list/script.js': STAND.agentTable, 'spirit/app/agent/element/table/row/script.js': STAND.agentRow };
   // A branch's api.js, required by its path, brings its companion data.js, as the real api.js does (goal/G47.1: "every
   // api.js requires it's companion data.js"): the stand-in runs that data.js from disk, once. A data.js asked for
   // directly is only recorded.
@@ -215,17 +215,17 @@ test.run('the two element files place spirit.app.agent.element.table.job.element
   global.window.spirit.nodeFacts = { key: HOME_KEY };
   // What the page files require is what is asked from here on.
   made.from = made.required.length;
-  ['elementTable/script.js', 'elementRow/script.js'].forEach(function (f) { ANSWERS[path.relative(RUN, path.join(EL, f)).split(path.sep).join('/')] = PAGE_LOAD.runAsPage(path.join(EL, f)); });
+  ['list/script.js', 'row/script.js'].forEach(function (f) { ANSWERS[path.relative(RUN, path.join(EL, f)).split(path.sep).join('/')] = PAGE_LOAD.runAsPage(path.join(EL, f)); });
   const T = global.window.spirit.app.agent.element.table.job || {};
-  X.E = { jobTable: T.elementTable, jobRow: T.elementRow };
+  X.E = { jobTable: T.list, jobRow: T.row };
   return X.E.jobTable && typeof X.E.jobTable.create === 'function' && X.E.jobRow && typeof X.E.jobRow.create === 'function' ? true : false;
 }, test.limit.quick);
-test.run('elementTable.js requires the shared element and its own row element', 0.2, async function () {
+test.run('list.js requires the shared element and its own row element', 0.2, async function () {
   if (!X.E.jobTable || !X.E.jobRow) return false;
   X.list = X.E.jobTable.create(box, detail);
   await settle();
   const made = X.made;
-  return made.required.indexOf('spirit/app/agent/element/table/tableElement/script.js') !== -1 && made.required.indexOf('spirit/app/agent/element/table/job/elementRow/script.js') !== -1 ? true : false;
+  return made.required.indexOf('spirit/app/agent/element/table/list/script.js') !== -1 && made.required.indexOf('spirit/app/agent/element/table/job/row/script.js') !== -1 ? true : false;
 }, test.limit.quick);
 test.run('it builds on agentTable, in its box, for the job table, with the detail pane and no api, and the shared Add', 0.2, function () {
   if (!X.list) return false;
@@ -264,7 +264,7 @@ test.run("the job editor's fields in order: label, loop flag, job code, provider
     ['provider', 'pick', 'provider'], ['persona', 'pick', 'persona']]) ? true : false;
 }, test.limit.quick);
 
-// ── elementRow.js requires the agent branch's api.js, whose data.js takes the job table's rows from the stream (goal/G41.16, G41.28) ──
+// ── row.js requires the agent branch's api.js, whose data.js takes the job table's rows from the stream (goal/G41.16, G41.28) ──
 // Andy: "get rid of thos FUCKING data.js scripts, DIDN't WE INSIST on the PROPER way to do this shit?": what the stream
 // means for this table, spirit/app/agent/table/data.js until G41.16, is the agent branch's data.js's
 // (spirit/app/agent/client/script.js, goal/G41.28), loaded with the row element; it files the rows under the

@@ -23,7 +23,7 @@ No agents talk to each other through it: each agent sees itself as the only agen
   in the order provider, model, persona, job, each with an icon of its own (goal/G41.4, box v22: "every one of
   these tables will come with a left-edge icon that puts up a panel in the left-side tool-display of the workBench UI
   used in this app").
-- A table's tool mounts that table's own element: it requires `spirit/app/agent/table/<name>/elementTable.js` into a
+- A table's tool mounts that table's own element: it requires `spirit/app/agent/table/<name>/list.js` into a
   box of the shell's `fill` class.
 - The server's tool on the right strip takes ⚙, not 🐞, and its panel shows serverDEBUG for the agent (goal/G43.15; Andy:
   *"agent will in the server-config, on the right icon strip the ⚙ icon instead of 🐞"*): its mount loads
@@ -104,7 +104,7 @@ asks that of the app as a whole, the way Desk's does (`spirit/app/desk/element/d
 - The app mounts into a `fill` box of the whole app area.
 - Shown by its strip button, the list pane of each tool stands in a `fill` box, and so does every box from it up to the
   app:
-  - provider, model, persona and job: the table's list (`spirit/app/agent/element/table/tableElement/script.js`).
+  - provider, model, persona and job: the table's list (`spirit/app/agent/element/table/list/script.js`).
 - Every list pane the app drew, four at least, meets the same rule. A list drawn as a dropdown stands inline, as every
   picker in the tree does, and is not asked.
 

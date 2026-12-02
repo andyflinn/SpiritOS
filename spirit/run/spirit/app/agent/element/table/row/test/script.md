@@ -1,16 +1,16 @@
 # row.js
 
 `spirit/run/spirit/app/agent/element/table/row/script.js` is one row of the agent's tables, edited in the page (goal/G41.4), an
-element of its own (goal/G41.28). Each table's `elementRow.js` names its fields and builds on it. Its test is
+element of its own (goal/G41.28). Each table's `row.js` names its fields and builds on it. Its test is
 `./row.js`.
 
-Andy, box v22: *"elementRow.js (a panel element, to maintain and edit one row of the table)"*.
+Andy, box v22: *"row.js (a panel element, to maintain and edit one row of the table)"*.
 
 ## Requirements
 
 - It registers `spirit.required.spirit.app.agent.element.table.row`, and no other element: one file, one element (goal/G41.28). The title row,
   the field line, the table's searches and the one way to its server are the tables' shared element's
-  (`./tableElement.js`, `spirit.required.spirit.app.agent.element.table.tableElement`), which it loads itself as part of its tree (rule/26).
+  (`./script.js`, `spirit.required.spirit.app.agent.element.table.list`), which it loads itself as part of its tree (rule/26).
 - **Unconfigured** (`agentRow.create(box, {})`, as the general test mounts every element by itself), it says it is not
   configured and throws nothing; its `destroy` empties the box (goal/G41.19, box v23), as the table does.
 - **A row's editor**, `agentRow.create(container, { table, id, added, look, fields, required })`, handed no api

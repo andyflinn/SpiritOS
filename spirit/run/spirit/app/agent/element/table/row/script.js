@@ -11,13 +11,13 @@ if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requi
 function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
 // spirit/run/spirit/app/agent/element/table/row/script.js
 // ONE ROW OF THE AGENT'S TABLES, EDITED IN THE PAGE (goal/G41.4), an element of its own (goal/G41.28; the general test:
-// a file registers one element). Each table's elementRow.js names its fields and builds on this one; the title row, the
-// field line, the table's searches and the one way to its server are the tables' shared element's (./tableElement.js,
-// spirit.required.spirit.app.agent.element.table.tableElement), which this file loads as part of its tree.
+// a file registers one element). Each table's row.js names its fields and builds on this one; the title row, the
+// field line, the table's searches and the one way to its server are the tables' shared element's (./script.js,
+// spirit.required.spirit.app.agent.element.table.list), which this file loads as part of its tree.
 //
 //   spirit.required.spirit.app.agent.element.table.row.create(container, { table, id, added, look, fields, required }) -> { destroy }
 //     one row's fields as inputs, under a title row; added says the row was just made by Add; fields
-//     [{ field, label, kind }], the row's icon always the first before them; the kinds are listed in ./tableElement.js.
+//     [{ field, label, kind }], the row's icon always the first before them; the kinds are listed in ./script.js.
 //
 // THE PAGE ONLY PROPOSES (rule/19: "the ui must propose all state changes to the server and only draw changes contained
 // in the servers update/change stream"): a field changed and Delete go to the server, and what the editor shows is the
@@ -40,14 +40,14 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/armingButton/script.js');
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): the tables' shared element, whose helpers it uses.
-  keepAnswer('spirit/app/agent/element/table/tableElement/script.js');
+  keepAnswer('spirit/app/agent/element/table/list/script.js');
   // And fieldInput, which holds a name or a description field to its rule (goal/G47.1: without it the label took 4096 bytes).
   keepAnswer('spirit/element/fieldInput/script.js');
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13; Andy: "The UI elements need to know which spirit/type
   // their fields are and require that type"): the types fieldInput holds its fields to.
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/description/script.js'); window.spirit.requireScript('spirit/app/agent/type/string/secret/script.js'); }
   var made = 0;
-  function A() { return ANSWER['spirit/app/agent/element/table/tableElement/script.js']; }
+  function A() { return ANSWER['spirit/app/agent/element/table/list/script.js']; }
   function esc(s) { return A().esc(s); }
   function call(table, args) { return A().call(table, args); }
   function needs(paths) { return A().needs(paths); }

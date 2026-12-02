@@ -179,10 +179,10 @@ test.run('the persona verb takes a provider, declared as the job\'s', 0.2, funct
   return verbs.persona && verbs.job && verbs.persona.provider === verbs.job.provider && /^spirit\/type\/string\/IDNew\/script\.js\??$/.test(String(verbs.persona.provider || '')) ? true : false;
 }, test.limit.quick);
 // goal/G49.30, box v19: "<app>/table/job/server.js --> <app>/job/script.js" and the elements by the standard rule.
-test.run('each table has a folder of its own name under spirit/app/agent with its script.js, and its elementTable and elementRow each a folder with its script.js', 0.2, function () {
+test.run('each table has a folder of its own name under spirit/app/agent with its script.js, and its list and row each a folder with its script.js', 0.2, function () {
   if (fs.existsSync(path.join(RUN, 'spirit', 'app', 'agent', 'table'))) return false;
   const files = [];
-  TABLES.forEach(function (t) { files.push(path.join('spirit', 'app', 'agent', t, 'script.js')); ['elementTable', 'elementRow'].forEach(function (f) { files.push(path.join('spirit', 'app', 'agent', 'element', 'table', t, f, 'script.js')); }); });
+  TABLES.forEach(function (t) { files.push(path.join('spirit', 'app', 'agent', t, 'script.js')); ['list', 'row'].forEach(function (f) { files.push(path.join('spirit', 'app', 'agent', 'element', 'table', t, f, 'script.js')); }); });
   const absent = files.filter(function (f) { return !fs.existsSync(path.join(RUN, f)); });
   return !absent.length ? true : false;
 }, test.limit.quick);

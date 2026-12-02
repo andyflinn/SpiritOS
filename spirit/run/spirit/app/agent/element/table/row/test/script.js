@@ -2,7 +2,7 @@
 
 // spirit/run/spirit/app/agent/element/table/row/test/script.js
 // The tests of spirit/app/agent/element/table/row/script.js, and of no other module (spec: ./row.md; goal/G41.4, goal/G41.28).
-// Its tables' shared element (../tableElement.js, spirit.app.agent.element.table.tableElement) is part of its tree and runs real beside it.
+// Its tables' shared element (../list/script.js, spirit.app.agent.element.table.list) is part of its tree and runs real beside it.
 // The browser file runs in node on a window of its own, over the real store, spirit.client (spirit/client/script.js). The boxes,
 // the probabilitySearch element, the icon selector and the agent server's interface are stubs that keep what was asked
 // of them; the agent server answers as rowTable.js does.
@@ -38,7 +38,7 @@ test.after(function () {
 });
 
 const FILE = path.join(__dirname, '..', 'script.js');
-const SHARED = path.join(__dirname, '..', '..', 'tableElement', 'script.js');
+const SHARED = path.join(__dirname, '..', '..', 'list', 'script.js');
 const AGENT = 'spirit/app/agent/script.js';
 // The page's own node, as node.card answers it: a public key in base64, its + and / kept, so the data set names it in
 // base64url (the store's nodeId).
@@ -166,7 +166,7 @@ test.run('the shared element runs on a window of its own, over the real store, s
     if (p === AGENT) return Promise.resolve(w.branch);
     // The store, the real one run above (goal/G49.23: the elements and data.js keep it as handed back).
     if (p === 'spirit/client/script.js') return Promise.resolve(D);
-    if (p === 'spirit/app/agent/element/table/tableElement/script.js') return Promise.resolve(w.shared || {});
+    if (p === 'spirit/app/agent/element/table/list/script.js') return Promise.resolve(w.shared || {});
     if (Object.prototype.hasOwnProperty.call(STANDS, p)) return Promise.resolve(STANDS[p]);
     return Promise.resolve({});
   };
@@ -193,9 +193,9 @@ test.run('row.js places spirit.app.agent.element.table.row, with create', 0.2, a
 }, test.limit.quick);
 test.run('the row element loads the tables\' shared element itself, as part of its tree', 0.2, function () {
   if (!w) return false;
-  return w.required.indexOf('spirit/app/agent/element/table/tableElement/script.js') !== -1 ? true : false;
+  return w.required.indexOf('spirit/app/agent/element/table/list/script.js') !== -1 ? true : false;
 }, test.limit.quick);
-test.run('the row element registers no other element: agentTable is tableElement.js\'s', 0.2, function () {
+test.run('the row element registers no other element: agentTable is list.js\'s', 0.2, function () {
   return !/E\.agentTable\s*=/.test(fs.readFileSync(FILE, 'utf8')) ? true : false;
 }, test.limit.quick);
 
@@ -499,7 +499,7 @@ test.run('the real provider and model servers run on a scratch agent.db, with th
   // ../model/server.js) on a scratch agent.db, two providers with a model each, the model table's search seated in the
   // page's branch as the list seats it (the store's seatRows).
   const { DatabaseSync } = require('node:sqlite');
-  N.scratchDb = ownTemp('spirit-tableElement');
+  N.scratchDb = ownTemp('spirit-list');
   // The servers check their arguments through the one spirit object's rules (spirit.checkArgs), as in the agent process.
   global.window.spirit.checkArgs = require(path.join(RUN, 'spirit', 'script.js')).checkArgs;
   N.sctx = { db: new DatabaseSync(path.join(N.scratchDb, 'agent.db')), dbFile: path.join(N.scratchDb, 'agent.db'), tables: {}, publish: function () {} };

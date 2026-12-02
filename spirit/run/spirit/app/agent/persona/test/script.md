@@ -8,22 +8,22 @@ codeMirror-field for the persona-description i give it with every prompt)"*.
 
 ## Requirements
 
-- It has `server.js`, `elementTable.js` and `elementRow.js`.
+- It has `server.js`, `list.js` and `row.js`.
 - `server.js(ctx)` makes the `persona` table on `ctx.db` with the shared rowTable. Its columns are the key set, the
   icon and label, then `persona`, `bundle` and `provider` (below), and nothing else.
 - `persona` is its text, kept as typed, lines and all. A set of another field keeps it.
 - A persona deleted takes no grants: grants are a job's.
 - **A search answers the id, the icon and the label of a row, nothing else** (goal/G41.18; Andy: *"only the ID and
   the fields shown in a table, that's all it needs."*): what its list shows. The editor reads the rest by get.
-- `elementTable.js` registers `spirit.required.spirit.app.agent.element.table.persona.elementTable.create(container, detail)`, handed no api: its list asks `agent.<table>` through the spirit object itself (goal/G43.24):
-  - It requires the shared element and its own `elementRow.js`.
+- `list.js` registers `spirit.required.spirit.app.agent.element.table.persona.list.create(container, detail)`, handed no api: its list asks `agent.<table>` through the spirit object itself (goal/G43.24):
+  - It requires the shared element and its own `row.js`.
   - It builds on `agentTable` for the persona table, with the shared Add.
   - A row it opens is a `personaRow`.
-- `elementRow.js` registers `spirit.required.spirit.app.agent.element.table.persona.elementRow.create(container, id, added, detail)`, handed no api:
+- `row.js` registers `spirit.required.spirit.app.agent.element.table.persona.row.create(container, id, added, detail)`, handed no api:
   - It builds on `agentRow` with the persona table's look.
   - Its fields are the label, the persona in a CodeMirror editor, then the bundle and the provider (below).
 
-- **elementRow.js requires the agent branch's interface, whose data.js takes the persona table's rows from the stream** (goal/G41.16;
+- **row.js requires the agent branch's interface, whose data.js takes the persona table's rows from the stream** (goal/G41.16;
   Andy: *"get rid of thos FUCKING data.js scripts"*; goal/G41.28): its page files require no data script; the row element
   requires `spirit/app/agent/script.js`, which alone requires `spirit/app/agent/client/script.js`, and `spirit.required.spirit.data.agent.data.branch('persona')` is the home node's `<node>/agent/persona`; a row
   of the agent stream (`{ agent: { table: 'persona', row } }`, module `spirit.app.agent`) lands at `<node>/agent/persona/<id>`,

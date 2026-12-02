@@ -8,23 +8,23 @@ for the model, for the agent-app), and a codeMirror-field for the job-descriptio
 
 ## Requirements
 
-- It has `server.js`, `elementTable.js` and `elementRow.js`.
+- It has `server.js`, `list.js` and `row.js`.
 - `server.js(ctx)` makes the `job` table on `ctx.db` with the shared rowTable. Its columns are the key set, the icon and
   label, then `loop`, `job`, `bundle`, `provider` and `persona` (goal/G41.21, below), and nothing else.
 - `loop` is a bool, kept as an INTEGER. `job` is its text, kept as typed. A set of one keeps the other.
 - No grant table: deleting a job asks nothing of any other table (goal/G41.21, below).
 - **A search answers the id, the icon and the label of a row, nothing else** (goal/G41.18; Andy: *"only the ID and
   the fields shown in a table, that's all it needs."*): what its list shows. The editor reads the rest by get.
-- `elementTable.js` registers `spirit.required.spirit.app.agent.element.table.job.elementTable.create(container, detail)`, handed no api: its list asks `agent.<table>` through the spirit object itself (goal/G43.24):
-  - It requires the shared element and its own `elementRow.js`.
+- `list.js` registers `spirit.required.spirit.app.agent.element.table.job.list.create(container, detail)`, handed no api: its list asks `agent.<table>` through the spirit object itself (goal/G43.24):
+  - It requires the shared element and its own `row.js`.
   - It builds on `agentTable` for the job table, with the shared Add.
   - A row it opens is a `jobRow`.
-- `elementRow.js` registers `spirit.required.spirit.app.agent.element.table.job.elementRow.create(container, id, added, detail)`, handed no api:
+- `row.js` registers `spirit.required.spirit.app.agent.element.table.job.row.create(container, id, added, detail)`, handed no api:
   - It builds on `agentRow` with the job table's look.
   - Its fields are the label, the loop flag as a checkbox, the job in a CodeMirror editor, then the bundle, the provider
     and the persona (goal/G41.21, below).
 
-- **elementRow.js requires the agent branch's api.js, whose data.js takes the job table's rows from the stream** (goal/G41.16;
+- **row.js requires the agent branch's api.js, whose data.js takes the job table's rows from the stream** (goal/G41.16;
   Andy: *"get rid of thos FUCKING data.js scripts"*; goal/G41.28): its page files require no data script; they require
   the agent branch's interface, `spirit.requireScript('spirit/app/agent/script.js')`, which brings its data.js (goal/G47.1:
   *"every api.js requires it's companion data.js"*), and `spirit.required.spirit.data.agent.data.branch('job')` is the home node's `<node>/agent/job`; a row

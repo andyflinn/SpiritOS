@@ -1,7 +1,7 @@
 'use strict';
 
 // spirit/run/spirit/app/agent/provider/test/script.js
-// The tests of spirit/app/agent/table/provider/, its server.js, elementTable.js and elementRow.js, and of no other module
+// The tests of spirit/app/agent/table/provider/, its server.js, list.js and row.js, and of no other module
 // (spec: ./server.md; goal/G41.4, goal/G41.18). What the tables share is tested in ../../test/. The server is made on
 // a scratch agent.db as agent/server/server.js makes it, with the model table beside it for ask, and the provider ask reaches is a
 // stand-in on 127.0.0.1; the plugins themselves are tested in ../../../provider/. The page files run in node on a window
@@ -58,8 +58,8 @@ const count = function () { return X.db.prepare('SELECT COUNT(*) AS n FROM "prov
 test.after(function () { try { if (X.scratch) fs.rmSync(X.scratch, { recursive: true, force: true }); } catch (e) { /* the scratch folder is the system's to clear */ } });
 
 // ── its files ──
-test.run('it has server.js, and elementTable.js and elementRow.js in the app\'s element folder', 0.2, function () {
-  const files = [path.join(DIR, 'script.js'), path.join(EL, 'elementTable', 'script.js'), path.join(EL, 'elementRow', 'script.js')];
+test.run('it has server.js, and list.js and row.js in the app\'s element folder', 0.2, function () {
+  const files = [path.join(DIR, 'script.js'), path.join(EL, 'list', 'script.js'), path.join(EL, 'row', 'script.js')];
   return files.every(function (f) { return fs.existsSync(f); }) ? true : false;
 }, test.limit.quick);
 
@@ -395,11 +395,11 @@ test.run('a set of a url and a new key keeps the new key', 0.2, function () {
   return verdict;
 }, test.limit.quick);
 
-// ── the page: elementTable.js and elementRow.js ──
+// ── the page: list.js and row.js ──
 const P = { made: null, E: {}, list: null, o: null, r: null, AD: null, BRANCH: '' };
 const detail = { open: function () {}, look: function (t2) { return { icon: '🏢', name: 'Provider', title: 'Model providers', table: t2 }; } };
 const box = { innerHTML: '' };
-test.run('the provider\'s elementTable and elementRow are placed on the spirit object by their path', 0.2, function () {
+test.run('the provider\'s list and row are placed on the spirit object by their path', 0.2, function () {
   const made = P.made = { tables: [], rows: [], required: [] };
   const STAND = {
     agentTable: { create: function (c, o) { made.tables.push({ c: c, o: o }); return { refresh: function () { made.refreshed = true; }, destroy: function () { made.destroyed = true; } }; } },
@@ -407,7 +407,7 @@ test.run('the provider\'s elementTable and elementRow are placed on the spirit o
   };
   global.window = { spirit: {} };
   global.spirit = global.window.spirit;
-  const ANSWERS = { 'spirit/app/agent/element/table/tableElement/script.js': STAND.agentTable, 'spirit/app/agent/element/table/row/script.js': STAND.agentRow };
+  const ANSWERS = { 'spirit/app/agent/element/table/list/script.js': STAND.agentTable, 'spirit/app/agent/element/table/row/script.js': STAND.agentRow };
   // The agent branch's api.js requires its companion data.js, as the real one does: the real file, run once; anything
   // else is a stand-in.
   const ran = {};
@@ -430,17 +430,17 @@ test.run('the provider\'s elementTable and elementRow are placed on the spirit o
   // data.js comes with its api.js, and the stand-in require above runs the real file for it.
   STORE = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'client', 'script.js'));
   global.window.spirit.nodeFacts = { key: HOME_KEY };
-  ['elementTable/script.js', 'elementRow/script.js'].forEach(function (f) { ANSWERS[path.relative(RUN, path.join(EL, f)).split(path.sep).join('/')] = PAGE_LOAD.runAsPage(path.join(EL, f)); });
+  ['list/script.js', 'row/script.js'].forEach(function (f) { ANSWERS[path.relative(RUN, path.join(EL, f)).split(path.sep).join('/')] = PAGE_LOAD.runAsPage(path.join(EL, f)); });
   const T = global.window.spirit.app.agent.element.table.provider || {};
-  P.E = { providerTable: T.elementTable, providerRow: T.elementRow };
+  P.E = { providerTable: T.list, providerRow: T.row };
   return P.E.providerTable && typeof P.E.providerTable.create === 'function' && P.E.providerRow && typeof P.E.providerRow.create === 'function' ? true : false;
 }, test.limit.quick);
-test.run('elementTable.js requires the shared element and its own row element', 0.2, async function () {
+test.run('list.js requires the shared element and its own row element', 0.2, async function () {
   if (!P.E.providerTable || !P.E.providerRow) return false;
   P.list = P.E.providerTable.create(box, detail);
   await settle();
   const made = P.made;
-  return made.required.indexOf('spirit/app/agent/element/table/tableElement/script.js') !== -1 && made.required.indexOf('spirit/app/agent/element/table/provider/elementRow/script.js') !== -1 ? true : false;
+  return made.required.indexOf('spirit/app/agent/element/table/list/script.js') !== -1 && made.required.indexOf('spirit/app/agent/element/table/provider/row/script.js') !== -1 ? true : false;
 }, test.limit.quick);
 test.run('it builds on agentTable, in its box, for the provider table, with the detail pane and no api, and the shared Add', 0.2, function () {
   if (!P.list) return false;
@@ -471,16 +471,16 @@ test.run('its title row has the provider table\'s look', 0.2, function () {
   const r = P.r;
   return r && r.look && r.look.icon === '🏢' && r.look.table === 'provider' ? true : false;
 }, test.limit.quick);
-// Andy, box v22: "with Label and Description, URL, and API_KEY"; the icon comes first of every editor (tableElement.js).
+// Andy, box v22: "with Label and Description, URL, and API_KEY"; the icon comes first of every editor (list.js).
 // goal/G41.21: "a Model field at the bottom. It is a pick field ... showing only the models whose provider is this
-// provider": of names the picked table's field that must hold this row's id (../../tableElement.js).
+// provider": of names the picked table's field that must hold this row's id (../../list/script.js).
 test.run('the provider editor\'s fields in order: label, url, API key as a secret, and the model picked from this provider\'s models', 0.2, function () {
   const r = P.r;
   return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '', f.of || '']; })) === JSON.stringify([['label', 'name', '', ''], ['url', 'url', '', ''], ['apiKey', 'secret', '', ''], ['model', 'pick', 'model', 'providerId']])
     ? true : false;
 }, test.limit.quick);
 
-// ── elementRow.js requires the agent branch's api.js, whose data.js takes the provider table's rows from the stream (goal/G41.16, G41.28) ──
+// ── row.js requires the agent branch's api.js, whose data.js takes the provider table's rows from the stream (goal/G41.16, G41.28) ──
 // Andy: "get rid of thos FUCKING data.js scripts, DIDN't WE INSIST on the PROPER way to do this shit?": what the stream
 // means for this table, spirit/app/agent/table/data.js until G41.16, is the agent branch's data.js's
 // (spirit/app/agent/client/script.js, goal/G41.28), loaded with the row element; it files the rows under the

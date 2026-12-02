@@ -35,7 +35,7 @@ function table(ctx) {
       return a.capabilities !== undefined && !listOfWords(a.capabilities) ? 'capabilities is a list of words in JSON, such as ["text","tools"]' : '';
     },
     shows: function (row) { return { providerIcon: row.providerId ? ctx.tables.provider.icon(row.providerId) : '' }; },
-    // Its list shows the provider's icon and the label, the model name (./elementTable.js), so a search answers those.
+    // Its list shows the provider's icon and the label, the model name (../list/script.js), so a search answers those.
     listed: ['providerIcon', 'label'],
   }, ctx.publish);
 

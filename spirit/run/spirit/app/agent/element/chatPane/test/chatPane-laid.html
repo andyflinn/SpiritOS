@@ -18,7 +18,7 @@ window.laid = function () {
   // THE PAGE STARTS ITS SPIRIT, as the face's boot does (spirit.js start): spirit.readyPromise answers only once start() has, and
   // the agent tables' element waits on it.
   spirit.startPage();
-  return Promise.resolve().then(function () { return Promise.all([spirit.requireScript('spirit/app/agent/element/chatPane/script.js'), spirit.requireScript('spirit/app/agent/element/table/tableElement/script.js').catch(function () { return null; })]); }).catch(function () { return null; }).then(function (got) {
+  return Promise.resolve().then(function () { return Promise.all([spirit.requireScript('spirit/app/agent/element/chatPane/script.js'), spirit.requireScript('spirit/app/agent/element/table/list/script.js').catch(function () { return null; })]); }).catch(function () { return null; }).then(function (got) {
     // The chat pane and the tables' element as spirit.requireScript handed them back (goal/G49.23: no spirit.required).
     var E = (got || [])[0];
     var out = { made: !!E && typeof E.create === 'function' };
@@ -45,7 +45,7 @@ window.laid = function () {
     out.title = rect(title);
     // goal/G41.26 (Andy: "the title row in the chat panel (center or workBench) must have the same font size as all other
     // pane-titles in the agent UI"): the size the chat title's words are drawn at, beside the size of a pane title the
-    // agent tables draw (spirit/app/agent/element/table/tableElement/script.js, agentDetail.titleRow), in the same page.
+    // agent tables draw (spirit/app/agent/element/table/list/script.js, agentDetail.titleRow), in the same page.
     function deepest(root, re) {
       var hits = Array.prototype.slice.call(root.querySelectorAll('*')).filter(function (el) { return re.test(el.textContent) && !el.querySelector('textarea,input,button'); });
       return hits.filter(function (el) { return !hits.some(function (k) { return k !== el && el.contains(k); }); })[0] || null;

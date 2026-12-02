@@ -8,7 +8,7 @@ which will never reach the browser or any place outside of the agent process exc
 
 ## Requirements
 
-- It has `server.js`, `elementTable.js` and `elementRow.js`.
+- It has `server.js`, `list.js` and `row.js`.
 - `server.js(ctx)` makes the `provider` table on `ctx.db` with the shared rowTable. Its columns are the key set, the
   icon and label, then `url`, `apiKey`, `unusable` (goal/G41.18) and `model` (goal/G41.21), and nothing else.
 - `apiKey` is secret:
@@ -50,17 +50,17 @@ which will never reach the browser or any place outside of the agent process exc
   - No answer of ask, and no row it publishes, carries the API key.
 - **A search answers the id, the icon and the label of a row, nothing else** (goal/G41.18; Andy: *"only the ID and
   the fields shown in a table, that's all it needs."*): what its list shows. The editor reads the rest by get.
-- `elementTable.js` registers `spirit.required.spirit.app.agent.element.table.provider.elementTable.create(container, detail)`, handed no api: its list asks `agent.<table>` through the spirit object itself (goal/G43.24):
-  - It requires the shared element and its own `elementRow.js`.
+- `list.js` registers `spirit.required.spirit.app.agent.element.table.provider.list.create(container, detail)`, handed no api: its list asks `agent.<table>` through the spirit object itself (goal/G43.24):
+  - It requires the shared element and its own `row.js`.
   - It builds on `agentTable` for the provider table, in its box, with the detail pane, and the shared
     Add.
   - Its refresh and destroy are the shared element's.
   - A row it opens is a `providerRow`.
-- `elementRow.js` registers `spirit.required.spirit.app.agent.element.table.provider.elementRow.create(container, id, added, detail)`, handed no api:
+- `row.js` registers `spirit.required.spirit.app.agent.element.table.provider.row.create(container, id, added, detail)`, handed no api:
   - It builds on `agentRow` with the row's id, added, and the provider table's look.
   - Its fields are the label (name), the url, the API key as a secret, and the Model pick (goal/G41.21, below).
 
-- **elementRow.js requires the agent branch's api.js, whose data.js takes the provider table's rows from the stream**
+- **row.js requires the agent branch's api.js, whose data.js takes the provider table's rows from the stream**
   (goal/G41.16; Andy: *"get rid of thos FUCKING data.js scripts"*; goal/G41.28; goal/G47.1: only an api.js requires its
   companion data.js): its page files require no data script; the row element requires
   `spirit.requireScript('spirit/app/agent/script.js')`, which brings `spirit/app/agent/client/script.js`, and `spirit.required.spirit.data.agent.data.branch('provider')` is the home node's `<node>/agent/provider`; a row
@@ -73,7 +73,7 @@ which will never reach the browser or any place outside of the agent process exc
 - **The provider table gains a field, model**: the id of one row of the model table, the provider's current model.
   Ten columns since the description went, nothing else.
 - **Its detail panel gets a Model field at the bottom**: a pick field of the model table, `of: 'providerId'`, so it
-  offers only the models whose provider is this provider (../../test/tableElement.md).
+  offers only the models whose provider is this provider (../../test/list.md).
 
 ### The Model picker in a real browser (goal/G41.21)
 

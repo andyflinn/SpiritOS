@@ -21,7 +21,7 @@ Chat input row is filled by an upward scrolling chat log."*, *"how the chat will
 
 - **Its title**, `💬 Chat with <the persona's label>`, the label escaped, pinned to the top of the container.
 - **Its title's font size** is that of every other pane title of the agent UI, the title row the agent tables draw
-  (`spirit/app/agent/element/table/tableElement/script.js`, `agentDetail.titleRow`). Andy, on G41.26: *"the title row in the chat panel
+  (`spirit/app/agent/element/table/list/script.js`, `agentDetail.titleRow`). Andy, on G41.26: *"the title row in the chat panel
   (center or workBench) must have the same font size as all other pane-titles in the agent UI"*. The page measures
   once the title is drawn, since the pane may draw it after what it loads itself.
 - **Its input row**, pinned to the bottom: an input line that takes newlines (a textarea), and a Send button at the

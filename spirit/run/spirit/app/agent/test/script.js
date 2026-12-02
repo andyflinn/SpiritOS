@@ -96,9 +96,9 @@ const MOVED = [
   ['provider/openai/openai.js', 'provider/openai/script.js'], ['provider/openai/test/openai.js', 'provider/openai/test/script.js'],
   ['element/chatPane.js', 'element/chatPane/script.js'], ['element/test/chatPane.js', 'element/chatPane/test/script.js'],
   ['element/table/row.js', 'element/table/row/script.js'], ['element/table/test/row.js', 'element/table/row/test/script.js'],
-  ['element/table/tableElement.js', 'element/table/tableElement/script.js'], ['element/table/test/tableElement.js', 'element/table/tableElement/test/script.js'],
+  ['element/table/list.js', 'element/table/list/script.js'], ['element/table/test/list.js', 'element/table/list/test/script.js'],
 ].concat(['job', 'model', 'persona', 'provider'].reduce(function (all, t) {
-  return all.concat(['elementRow', 'elementTable'].reduce(function (two, e) {
+  return all.concat(['row', 'list'].reduce(function (two, e) {
     return two.concat([['element/table/' + t + '/' + e + '.js', 'element/table/' + t + '/' + e + '/script.js'],
       ['element/table/' + t + '/test/' + e + '.js', 'element/table/' + t + '/' + e + '/test/script.js']]);
   }, []));

@@ -59,7 +59,7 @@ tables as they are now.
 - **No secret leaves the process** (Andy: API_KEY "will never reach the browser or any place outside of the agent
   process except the model providers API"; "The private halves of that set stay in the agent process"): no answer of
   add, set, get or search carries the API key or a private key.
-- **The folders**: spirit/app/agent/table/<name>/ with server.js, elementTable.js and elementRow.js, for provider,
+- **The folders**: spirit/app/agent/table/<name>/ with server.js, list.js and row.js, for provider,
   model, persona and job; no grant folder (goal/G41.21). The table servers publish their rows.
 - Not asserted yet: the stream's rows carry no secret (a test server's stream reaches no node); the workBench icons.
 - A grant table or verb left.
