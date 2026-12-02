@@ -79,6 +79,34 @@ test.run('no test file named after a script with a dash and more is read, on its
   return (zz.indexOf('spirit/test/zz-extra.js') === -1 && part.indexOf('spirit/test/zz-extra.js') === -1 && part.indexOf('spirit/zz/test/part-more.js') === -1) || false;
 }, test.limit.quick);
 
+// THE BLAST RADIUS OF A script.js (goal/G49.41; Andy: "re-test all test in ./file/ child-scopes and ../ and ../../ and ../../../ but
+// NOT ../othername/..."; cw's find: since scripts moved into folders, a change to spirit/element/search/script.js named the tests of
+// a folder spirit/element/search/script/, which is none, and the line upward looked for <folder>.js, so the search test made up for it
+// by judging all 12 searches in one run). The components of <folder>/script.js are <folder>/ and below; the scripts above it are
+// the script.js of each folder up. Judged on a planted tree of its own.
+const FOLD = { top: null, part: null };
+test.run('a script.js\'s change reaches the own tests of the scripts in the folders under it', 0.2, function () {
+  const planted = ownTemp('spirit-folders-');
+  try {
+    const put = function (rel) { const f = path.join(planted, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '\n'); };
+    ['spirit/script.js', 'spirit/test/script.js', 'spirit/zz/script.js', 'spirit/zz/test/script.js', 'spirit/zz/part/script.js', 'spirit/zz/part/test/script.js',
+      'spirit/zzother/script.js', 'spirit/zzother/test/script.js', 'spirit/test/zz-child-zzRules.js'].forEach(put);
+    FOLD.top = testsFor('spirit/zz/script.js', { root: planted });
+    FOLD.part = testsFor('spirit/zz/part/script.js', { root: planted });
+  } finally { try { fs.rmSync(planted, { recursive: true, force: true }); } catch (e) { /* scratch */ } }
+  return FOLD.top.some(function (e) { return e.test === 'spirit/zz/part/test/script.js'; }) || false;
+}, test.limit.quick);
+test.run('a -child- test is handed each script in the folders under a script.js that changed, one entry each', 0.2, function () {
+  if (!FOLD.top) return false;
+  const files = FOLD.top.filter(function (e) { return e.test === 'spirit/test/zz-child-zzRules.js'; }).map(function (e) { return e.file; }).sort();
+  return files.join() === 'spirit/zz/part/script.js,spirit/zz/script.js' || false;
+}, test.limit.quick);
+test.run('a script.js\'s change reaches the own tests of the scripts above it, and never a sibling\'s', 0.2, function () {
+  if (!FOLD.part) return false;
+  const tests = FOLD.part.map(function (e) { return e.test; });
+  return (tests.indexOf('spirit/zz/test/script.js') !== -1 && tests.indexOf('spirit/test/script.js') !== -1 && tests.indexOf('spirit/zzother/test/script.js') === -1) || false;
+}, test.limit.quick);
+
 // NO OPTING IN (goal/G47.1; Andy: "all general test will auto-opt in ANY applicable file."): a general test judges every
 // module in its reach, with its own test or without one. Judged on a planted tree of its own.
 // a general test judges a module with no test of its own
@@ -168,8 +196,9 @@ test.run('on the blast radius of spirit/app/desk/server/script.js, the node runn
 // beside spirit/element/search/, which holds spirit/element/search/script.js and no spirit/element/search.js.
 test.run('a -child- test beside a folder holding script.js judges a script in that folder, on its blast radius', 0.2, function () {
   if (fs.existsSync(path.join(RUN, 'spirit', 'element', 'search.js')) || !fs.existsSync(path.join(RUN, 'spirit', 'element', 'search', 'script.js'))) return false;
+  // The job search and its components below it (goal/G49.41: <folder>/script.js reaches <folder>/ and below), nothing beside it.
   const hit = testsFor('spirit/element/search/job/script.js').filter(function (e) { return e.test === 'spirit/element/test/search-child-general.js'; }).map(function (e) { return e.file; });
-  return hit.join() === 'spirit/element/search/job/script.js' || false;
+  return (hit.indexOf('spirit/element/search/job/script.js') !== -1 && hit.every(function (f) { return f.indexOf('spirit/element/search/job/') === 0; })) || false;
 }, test.limit.quick);
 test.run('a -child- test beside a folder holding script.js judges that script.js, on the whole list', 0.2, function () {
   return all().some(function (e) { return e.test === 'spirit/element/test/search-child-general.js' && e.file === 'spirit/element/search/script.js'; }) || false;
