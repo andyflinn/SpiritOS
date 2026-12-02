@@ -14,6 +14,7 @@
 //     one bubbling `change` on every choice; destroy() lets both halves go
 //     options.placeholder   the branch half's words while none is chosen ('choose a branch…')
 //     options.all           the branch half's first row, every branch (a filter's unchosen)
+//     options.face          'pane': the branch folders' list alone, filling its box, a press choosing the branch; else the dropdowns
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
   var ANSWER = {};
@@ -39,8 +40,45 @@
   // A BRANCH FOLDER: one the node's file tree marks a branch (spirit.isBranchPath, its script.js and client/script.js).
   function isBranch(row) { return !!row && row.kind === 'folder' && row.branch === true; }
 
+  // AND A PANE (box v123: "every search supports both pane and dropdown; a selector with only one is red"; Andy: "any search must
+  // support both pane AND dropdown"): options.face 'pane' is the branch folders' list itself, filling the box it is given, a row
+  // pressed choosing its branch, so there is no verb half, as the api picker's pane has none (spirit/element/search/api/script.js).
+  function createBranchPane(o) {
+    var root = document.createElement('div');
+    root.className = 'branch-picker-face-pane fill';
+    if (root.style) { root.style.overflow = 'hidden'; root.style.display = 'flex'; root.style.flexDirection = 'column'; root.style.minHeight = '0'; }
+    root.branch = '';
+    root.verb = '';
+    root.value = '';
+    var folders = null;
+    var gone = false;
+    var made = parts.then(function () {
+      if (gone) return;
+      folders = ANSWER['spirit/element/search/file/script.js'].create(root, {
+        face: 'pane',
+        all: o.all,
+        folder: isBranch,
+        name: function (row) { return window.spirit.dottedPath(String((row && (row.path || row.key)) || '')); },
+        empty: 'No branch matches.',
+        pick: function (row) {
+          var b = row && row.path ? window.spirit.dottedPath(String(row.path)) : '';
+          if (b === root.branch) return;
+          root.branch = root.value = b;
+          root.dispatchEvent(new Event('change', { bubbles: true }));
+        },
+      });
+    });
+    root.destroy = function () {
+      gone = true;
+      if (root.parentNode) root.parentNode.removeChild(root);
+      made.then(function () { if (folders && typeof folders.destroy === 'function') folders.destroy(); });
+    };
+    return root;
+  }
+
   function createBranchPicker(options) {
     var o = options || {};
+    if (o.face === 'pane') return createBranchPane(o);
     var root = document.createElement('div');
     root.className = 'branch-picker';
     // Its box declares its constraint (goal/G47.1, -browser): what it holds stays inside; a dropdown's list is a popover, above it.
