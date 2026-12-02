@@ -94,7 +94,9 @@ test.run('a test row is kept with scriptName, the script named by its folder, an
   const key = 'spirit/seal/script.js|spirit/seal/test/script.js|it seals|1';
   job({ testicle: { table: 'testicle', row: { key: key, id: 1, script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js', test: 'it seals', current: true, verified: true, severity: 0.2 } } });
   const r = at('testicle', key);
-  return (!!r && r.scriptName === 'spirit/seal' && r.suiteName === 'spirit/seal' && r.test === 'it seals') || false;
+  // The last name alone (goal/G49.41; Andy: "script and suite columns … final ..../*.js name, and if that is script.js, display the
+  // fucking folder name"): seal, for spirit/seal/script.js and for its test.
+  return (!!r && r.scriptName === 'seal' && r.suiteName === 'seal' && r.test === 'it seals') || false;
 }, test.limit.quick);
 test.run('a row published again is merged: the fields it did not carry stay', 0.2, function () {
   if (!W.T) return false;
