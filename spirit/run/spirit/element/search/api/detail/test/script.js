@@ -56,9 +56,11 @@ test.run('the detail runs on a bare window, the real api tree reader beside it',
 test.run('it places itself at spirit.element.search.api.detail, with a create', 0.2, function () {
   return D && typeof D.create === 'function' ? true : false;
 }, test.limit.quick);
-test.run('it loads the api tree reader itself', 0.2, function () {
-  if (!required) return false;
-  return required.indexOf('spirit/fuckingGarbage/apiTreeIndex/script.js') !== -1 ? true : false;
+// ONE TREE, THE FS CACHE (goal/G49.41; Andy: "there's only ONE tree, and that's the fs-cache"; cw: the verbs of a branch it shows come
+// from that node's answer, handed to it as its tree, never from the api tree index): it never loads spirit/fuckingGarbage/'s index.
+test.run('it never loads spirit/fuckingGarbage/apiTreeIndex/script.js', 0.4, function () {
+  if (!required || !D) return false;
+  return required.indexOf('spirit/fuckingGarbage/apiTreeIndex/script.js') === -1 || false;
 }, test.limit.quick);
 
 // a branch's verbs, read from the tree it is handed
