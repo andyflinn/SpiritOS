@@ -4,7 +4,7 @@
 // "spirit/element/test/search-child-browser.js": "new, the page twin of search-child-general.js: every search (selector,
 // list, row, detail) mounted in a page on a scratch node, more rows than fit"). Its contract:
 // ./search-child-browser.md. A -child- test beside search.js (../../test/TEST_SYSTEM.md): it judges search.js and search/ and
-// below. Given scripts, the searches they are of; given none, or search.js itself, every search.
+// below. Given scripts, the searches they are of, search.js itself through the first search; given none, every search.
 //
 // HOW: a scratch node (the tracked files) and a headless Chrome on its face page, one fresh page per search. The selector is
 // mounted in a pane of a stated size; the probabilitySearch it makes is watched (spirit.element.search.create,
@@ -42,8 +42,17 @@ const NAMES = TREE.map(function (f) { const m = new RegExp('^' + SEARCH + '/([^/
   .filter(function (n) { return n && n !== 'test'; }).sort();
 const selectorOf = function (n) { return SEARCH + '/' + n + '/script.js'; };
 const nameOf = function (f) { const n = (new RegExp('^' + SEARCH + '/([^/.]+)/').exec(f) || [])[1] || ''; return n === 'test' ? '' : n; };
-const ALL = !GIVEN.length || GIVEN.some(function (f) { return f === 'spirit/element/search/script.js'; });
-const TARGETS = ALL ? NAMES : NAMES.filter(function (n) { return GIVEN.some(function (f) { return nameOf(f) === n; }); });
+// SEARCH.JS ITSELF, JUDGED THROUGH ONE SEARCH (goal/G49.41; Andy: "the limit for any general test on any script should be 1 minute"):
+// handed search.js, this test judged all 12 searches in that one minute, and was killed every time. Each search under it is handed
+// as a script of its own now (testModule: a script.js's change reaches the folders under it), so search.js is judged mounted in
+// the first search by name, its lines said for search.js.
+const SELF = 'spirit/element/search/script.js';
+const ALL = !GIVEN.length;
+const HANDED = NAMES.filter(function (n) { return GIVEN.some(function (f) { return nameOf(f) === n; }); });
+const PROXY = !ALL && GIVEN.indexOf(SELF) !== -1 ? NAMES[0] || '' : '';
+const TARGETS = ALL ? NAMES : HANDED.concat(PROXY && HANDED.indexOf(PROXY) === -1 ? [PROXY] : []);
+// The scripts a search's lines are said for: its selector when it was handed or the whole tree is judged, search.js when it is the proxy.
+const linesFor = function (n) { return (ALL || HANDED.indexOf(n) !== -1 ? [selectorOf(n)] : []).concat(n === PROXY ? [SELF] : []); };
 // Held open until each search's checks are said (judgeAll, after the searches are opened).
 test.hold();
 
@@ -352,7 +361,7 @@ function judgeAll() {
       }
       judged = true;
       if (red) redIn[n] = true;
-      test.forScript(selectorOf(n), function () { c.say(red); });
+      linesFor(n).forEach(function (f) { test.forScript(f, function () { c.say(red); }); });
     });
     // EACH CHECK SAYS ITSELF, ITS TITLE WRITTEN IN ITS OWN test.run (goal/G49.41, Q5; Andy: "go"): titleRules wants every title plain
     // where the test is said, so no title passes through a variable; a check no search of the whole tree could be judged by is said
