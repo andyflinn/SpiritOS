@@ -26,13 +26,13 @@ window.picker = function (answers) {
     if (args && args.op === 'search') return { items: [], more: false };
     return { ok: false, error: 'no-such-row' };
   }
-  // The branch handed back carries its rows as the real one does (goal/G49.23, box v22 Part 1: an old-shape branch's at
-  // .data, its companion data.js's reads; no client): what the real data.js put out, set below once it loaded.
+  // The branch handed back carries its rows as the real one does: at .client, its client/script.js's reads, the one place
+  // the table elements read them since goal/G49.23 (spirit/app/agent/element/table/list/script.js, keptRows); the old .data
+  // went with it (goal/G49.41, cw's trace of the provider suite's 5 reds). What the real client put out, set below once it loaded.
   var reads = null;
   var branch = new Proxy({}, { get: function (o, table) {
     if (table === 'then' || typeof table !== 'string') return undefined;
-    if (table === 'data') return reads;
-    if (table === 'client') return undefined;
+    if (table === 'client') return reads;
     return function (args) { var a = answer(table, args); return a && a.ok === false ? Promise.reject(Object.assign(new Error(a.error), { body: a })) : Promise.resolve(a); };
   } });
   var realRequire = spirit.requireScript;

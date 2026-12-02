@@ -20,7 +20,7 @@ const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const TESTALL = 'spirit/app/testicle/testAll/script.js';
 const GREEN = 'spirit/zzAll/green.js', GREENS = 'spirit/zzAll/test/green.js';
 const RED = 'spirit/zzAll/red.js', REDS = 'spirit/zzAll/test/red.js';
-const SUITE_HEAD = "'use strict';\nconst path = require('path');\nconst test = require(path.join(__dirname, '..', '..', 'test', 'testReport.js'));\n";
+const SUITE_HEAD = "'use strict';\nconst path = require('path');\nconst test = require(path.join(__dirname, '..', '..', 'testicle', 'testReport', 'script.js'));\n";
 const T = { s: null, both: null, alone: null };
 test.after(function () { try { if (T.s) LABH.freeTree(T.s); } catch (e) { /* scratch */ } });
 

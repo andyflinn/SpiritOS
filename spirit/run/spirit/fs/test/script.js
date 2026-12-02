@@ -156,9 +156,11 @@ test.run('the node half is spirit/fs/node/script.js, and spirit/fs/node.js is go
 test.run('the gate is spirit/fs/fileSystem/script.js, and spirit/fs/fileSystem.js is gone', 0.2, function () { return (at('spirit/fs/fileSystem/script.js') && !at(OLD('fileSystem.js'))) || false; }, test.limit.quick);
 // The file cache's own conditions, asked of the tree as it stands.
 const hasOnDisc = function (rel) { return at(rel); };
-const flagOf = function (name) { try { const F = LOADER.requireScript('spirit/fs/filter/' + name + '/script.js'); return F[name]('spirit/fs', hasOnDisc); } catch (e) { return null; } };
-test.run('the file cache marks spirit/fs a branch, and neither the old api nor an app', 0.2, function () {
-  return (flagOf('branch') === true && flagOf('api') === false && flagOf('app') === false) || false;
+// The cache's writer asks spirit.isBranchPath and spirit.isAppPath (spirit/fs/server/script.js, FLAG_BRANCH and FLAG_APP; goal/G49.27),
+// the filter scripts under spirit/fs/filter/ that it once asked gone with the old api's flag (goal/G49.38, legacy support removed).
+const readOnDisc = function (rel) { try { return fsNew.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
+test.run('the file cache marks spirit/fs a branch, and not an app', 0.2, function () {
+  return (LOADER.isBranchPath('spirit/fs', hasOnDisc) === true && LOADER.isAppPath('spirit/fs', hasOnDisc, readOnDisc) === false) || false;
 }, test.limit.quick);
 // spirit/fs/script.js: one validator per verb, each its <verb>.json's, each argument a type file.
 const VERBS = ['search', 'stat', 'load', 'save', 'delete'];
