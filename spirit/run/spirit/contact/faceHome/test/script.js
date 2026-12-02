@@ -999,7 +999,7 @@ test.run('the browser holds the login', 0.2, async function () {
   A.FACE = 'http://' + NAME + '.' + DOMAIN + ':' + A.R.port + '/';
   const set = await chrome.send('Network.setCookie', { name: 'spirit_face', value: A.F.sid, url: A.FACE, path: '/' });
   return !!(set.result && set.result.success) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('at home the desktop shows Text Editor and Media Viewer', 0.2, async function () {
   if (!browsing()) return false;
   const both = function (names) { return names.indexOf('Text Editor') !== -1 && names.indexOf('Media Viewer') !== -1; };

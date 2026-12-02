@@ -144,17 +144,17 @@ test.run('on a page, spirit.requireScript of its interface answers icon as a fun
   await until(function () { return W.chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
   const bound = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'' + IFACE + '\'); }).then(function (api) { return typeof (api && api[' + JSON.stringify(W.v) + ']); }, function () { return false; })');
   return bound === 'function' || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('on a page, that icon answers a search', 0.2, async function () {
   if (!W.up) return false;
   const answered = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'' + IFACE + '\'); }).then(function (api) { return api[' + JSON.stringify(W.v) + ']({ op: "search", text: "" }); }).then(function (b) { return JSON.stringify({ items: Array.isArray(b && b.items) }); }, function () { return false; })');
   return answered === '{"items":true}' || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('an argument the icons api does not name is refused on the page too', 0.2, async function () {
   if (!W.up) return false;
   const pageBad = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'' + IFACE + '\'); }).then(function (api) { if (typeof api[' + JSON.stringify(W.v) + '] !== "function") return "no verb"; return Promise.resolve(api[' + JSON.stringify(W.v) + ']({ op: "search", zzExtra: 1 })).then(function () { return false; }, function () { return "refused"; }); }, function () { return "no api"; })');
   return pageBad === 'refused' || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 
 // ── ICONS IN THE NEW FORMAT, A CGI APP (goal/G49.35, box v3: "icons runs once per call, a cgi-style app since G43.19: it moves into
 // the new format as a cgi app, as pushOrigin did (G49.32)") ── Read from the run folder, so this suite judges the same wherever it

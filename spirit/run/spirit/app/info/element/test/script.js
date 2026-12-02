@@ -345,14 +345,14 @@ const waitFor = function (expr, ms) { return H.until(function () { return R.c.ev
     if (c.error) return false;
     R.c = c;
     return true;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   test.run('the face page has its spirit', 0.2, async function () {
     if (!R.c) return false;
     await R.c.send('Page.navigate', { url: R.N.base + '/' });
     R.page = !!(await H.until(function () { return R.c.evaluate('!!(window.spirit && window.spirit.readyPromise && window.spirit.eventStream && document.body && document.readyState !== "loading")'); }, 20000));
     if (R.page) await R.c.evaluate(HANDS);
     return R.page || false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 
   // the box, 7: "its <name>.js sets spirit.elements.<name> = { create(container, opts) -> { destroy() } }"
   test.run('its element\'s create draws into the container it is given and answers destroy', 0.2, async function () {

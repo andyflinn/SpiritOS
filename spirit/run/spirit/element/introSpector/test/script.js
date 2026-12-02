@@ -31,7 +31,7 @@ test.run('a scratch node comes up for this suite', 0.2, async function () {
 test.run('a Chrome page opens', 0.2, async function () {
   chrome = await chromePage(findChrome());
   return !chrome.error || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.after(function () {
   try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) { /* gone */ }
   try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) { /* gone */ }
@@ -44,7 +44,7 @@ test.run('it loads through requireScript and mounts with the create of spirit.el
   await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
   made = await chrome.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/introSpector/script.js"); }).then(function () { window.pageErrors = []; window.addEventListener("error", function () { window.pageErrors.push(true); }); var c = document.createElement("div"); c.id = "box"; c.style.cssText = "position:fixed;left:0;top:0;width:1100px;height:760px;overflow:auto;background:#111;z-index:9"; document.body.appendChild(c); var I = spirit.element.introSpector; if (!I || typeof I.create !== "function") return false; window.made = I.create(c); return "made"; }, function () { return false; })');
   return (made === 'made') ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the party is self (this node) until a pick', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
   text = function () { return chrome.evaluate('String((document.getElementById("box") || {}).innerText || "")'); };

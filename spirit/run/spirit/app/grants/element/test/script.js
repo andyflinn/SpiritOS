@@ -298,7 +298,7 @@ test.run('a Chrome page opens for the bundle lines', 0.2, async function () {
   if (c.error) return false;
   B.chrome = c;
   return true;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('three bundles of the node\'s are added', 0.2, async function () {
   if (!B.up) return false;
   // goal/G49.39: a bundle is known by its owner and label, an entry by its bundle and one path; no number names either.
@@ -332,7 +332,7 @@ test.run('the face page has its spirit', 0.2, async function () {
   await B.chrome.send('Page.navigate', { url: B.base + '/' });
   B.page = !!(await H.until(function () { return B.chrome.evaluate('!!(window.spirit && window.spirit.readyPromise && window.spirit.eventStream && document.body && document.readyState !== "loading")'); }, 20000));
   return B.page || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 // The shell app, as boot.js hands it the page's app area, here in a box of its own over the page.
 test.run('the shell app is drawn', 0.2, async function () {
   if (!B.page) return false;
@@ -700,14 +700,14 @@ const wwaitFor = function (expr, ms) { return H.until(function () { return R.c.e
     if (c.error) return false;
     R.c = c;
     return true;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   test.run('the wrapper\'s face page has its spirit', 0.2, async function () {
     if (!R.c) return false;
     await R.c.send('Page.navigate', { url: R.N.base + '/' });
     R.page = !!(await H.until(function () { return R.c.evaluate('!!(window.spirit && window.spirit.readyPromise && window.spirit.eventStream && document.body && document.readyState !== "loading")'); }, 20000));
     if (R.page) await R.c.evaluate(HANDS);
     return R.page || false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 
   // the box, 7: "its <name>.js sets spirit.elements.<name> = { create(container, opts) -> { destroy() } }"
   test.run('its element\'s create draws into the container it is given and answers destroy', 0.2, async function () {

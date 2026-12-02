@@ -648,7 +648,7 @@ test.run('a Chrome page opens at "/"', 0.2, async function () {
   if (!W.page || W.page.error) return false;
   await W.page.send('Page.navigate', { url: W.node.base + '/' });
   return true;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the page at "/" has the spirit object', 0.2, async function () {
   if (!W.page || W.page.error) return false;
   W.ready = await H.until(function () { return W.page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
@@ -658,7 +658,7 @@ test.run('on the page at "/", spirit.readyPromise settles, as on face.html', 0.2
   if (!W.ready) return false;
   const settled = await W.page.evaluate('window.spirit.readyPromise.then(function () { return "ready"; }, function () { return false; })');
   return settled === 'ready' || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the page at "/" loads face.html\'s own scripts first', 0.2, async function () {
   if (!W.page || W.page.error) return false;
   const scripts = JSON.parse(await W.page.evaluate('JSON.stringify(Array.prototype.map.call(document.scripts, function (s) { return s.getAttribute("src") || ""; }).filter(Boolean))'));

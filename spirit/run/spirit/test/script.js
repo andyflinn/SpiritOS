@@ -1410,7 +1410,7 @@ test.run('desk, off at load, is switched on from the page with app.active', 0.2,
   // desk by its id, spirit.app.desk, and its verbs under it (goal/G49.19: desk.items.search is no verb).
   L.on = await L.page.evaluate("window.spirit.readyPromise.then(function (s) { return Promise.resolve(s.requireScript('spirit/app/script.js')).then(function (app) { return app.activeApp({ key: 'spirit.app.desk', active: true }); }); }).then(function (r) { return !!(r && r.ok); }, function () { return false; })");
   return L.on === true || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the desk server answers the page once switched on', 0.2, async function () {
   let up = '';
   if (L.on === true) {

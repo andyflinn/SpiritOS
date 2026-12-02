@@ -194,7 +194,7 @@ test.run('the Icons tile is there and is pressed', 0.2, async function () {
   const opened = await open(W.chrome);
   W.opened = opened === true;
   return W.opened || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the Icons tile opens its face, with an icon to paste, its keywords, comma separated, and Add', 0.2, async function () {
   if (!W.opened) return false;
   W.drew = !!(await until(function () { return W.chrome.evaluate('!!' + field('glyph') + ' && !!' + field('keywords') + ' && !!' + ADD); }, 10000));

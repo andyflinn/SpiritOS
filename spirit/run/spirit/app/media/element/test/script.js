@@ -79,13 +79,13 @@ test.run('a Chrome page opens', 0.2, async function () {
   W.c = await chromePage(where);
   if (W.c.error) { W.c = null; return false; }
   return true;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the face shell has its spirit object', 0.2, async function () {
   if (!W.c) return false;
   await W.c.send('Page.navigate', { url: W.N.base + '/' });
   W.page = !!(await until(function () { return W.c.evaluate('!!(window.spirit && window.spirit.readyPromise && window.spirit.eventStream && document.body && document.readyState !== "loading")'); }, 20000));
   return W.page || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 
 // the box: "without one they show it"
 test.run('its element\'s create, given a container, answers an object with destroy', 0.2, async function () {

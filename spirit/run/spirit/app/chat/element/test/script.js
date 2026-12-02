@@ -76,7 +76,7 @@ test.run('it loads through spirit.requireScript and mounts, answering an object 
     ' var c = document.createElement("div"); c.id = "box"; c.style.cssText = "position:fixed;left:0;top:0;width:1200px;height:760px;display:flex;background:#111;z-index:9"; document.body.appendChild(c);' +
     ' window.made = E.create(c, {}); return window.made && typeof window.made.destroy === "function" ? "made" : false; }, function () { return false; })');
   return X.made === 'made' ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 
 // ── it draws today's chatter: the contacts pane, and the chat's input ──
 test.run('the chat\'s input says Enter sends, Shift+Enter a new line', 0.2, async function () {

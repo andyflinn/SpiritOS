@@ -188,7 +188,7 @@ test.run('serverDEBUG.js loads through spirit.requireScript and puts its create 
   if (!c || c.error) return false;
   loaded = await c.evaluate('spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/app/serverDEBUG/script.js"); }).then(function () { return !!(spirit.element.search.app.serverDEBUG && spirit.element.search.app.serverDEBUG.create); }, function () { return false; })');
   return loaded === true ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 
 // the box: "when the app is NOT mountable by the node (node.mount==false) it hides itself"
 test.run('for Contacts, which has no server, the DEBUG row shows nothing and takes no space', 0.2, async function () {
@@ -257,7 +257,7 @@ test.run('the detail of Zz Debug is made', 0.2, async function () {
   if (!c || c.error) return false;
   detail = await c.evaluate('spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/app/detail/script.js"); }).then(function () { var b = document.createElement("div"); b.id = "zzDetail"; document.body.appendChild(b); window.__d = spirit.element.search.app.detail.create(b, { row: { key: ' + JSON.stringify(ID) + ', label: ' + JSON.stringify(LABEL) + ', icon: "🐛" }, panel: true }); return true; })');
   return detail === true ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the detail loads changeAppIcon.js and changeAppLabel.js', 0.2, async function () {
   if (detail !== true) return false;
   return (await until(function () { return Promise.resolve(['changeAppIcon', 'changeAppLabel'].every(function (f) { return asked().some(function (u) { return u.indexOf('spirit/element/search/app/' + f + '/script.js') !== -1; }); })); }, 10000)) ? true : false;

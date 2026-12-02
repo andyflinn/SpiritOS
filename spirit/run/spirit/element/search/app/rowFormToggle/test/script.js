@@ -32,7 +32,7 @@ test.run('rowFormToggle loads through spirit.requireScript and is spirit.element
   if (!node || !node.up || !chrome || chrome.error) return false;
   loaded = await chrome.evaluate('spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/app/rowFormToggle/script.js"); }).then(function () { return !!(spirit.element.search.app.rowFormToggle && spirit.element.search.app.rowFormToggle.create); }, function () { return false; })');
   return loaded === true ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 let made, off, on;
 const seen = function () { return chrome.evaluate('(function () { var b = document.getElementById("t"); var btn = b.querySelector("button"); return { text: String(b.innerText || "").replace(/\\s+/g, " ").trim(), button: btn ? String(btn.textContent || "").trim() : null, forms: b.querySelectorAll(".shell-row-form").length }; }())'); };
 test.run('create, handed a host with on, words and press, answers a toggle with root, set and destroy', 0.2, async function () {

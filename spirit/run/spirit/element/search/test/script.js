@@ -1426,7 +1426,7 @@ async function bubblePart() {
     if (!node || !node.up || !node.debug) return false;
     page = await H.chromePage(chrome);
     return (!page.error) ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   test.run('the page lays out a pane and a dropdown', 0.2, async function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;

@@ -50,7 +50,7 @@ test.run('it loads through spirit.requireScript and is placed on the spirit obje
   if (!node || !node.up || !chrome || chrome.error) return false;
   loaded = await chrome.evaluate('spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/app/rowFormAppActive/script.js"); }).then(function () { return !!(spirit.element.search.app.rowFormAppActive && spirit.element.search.app.rowFormAppActive.create); }, function () { return false; })');
   return loaded === true ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 const ask = async function (verb, args) { const r = await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) }); return parsed(await r.text()); };
 const activeOf = async function (k) { const got = await ask('spirit.app.search', { q: '' }); const r = ((got && got.items) || []).filter(function (i) { return i.key === k; })[0]; return r ? (parsed(r.label) || {}).active : undefined; };
 // An app's key is its id, its folder's path in dots, spirit.app.agent (goal/G49.19); its host is named by the id's last word.

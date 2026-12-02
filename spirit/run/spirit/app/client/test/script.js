@@ -66,7 +66,7 @@ test.run('the app search and the app detail load', 0.2, async function () {
   const loaded = await W.chrome.evaluate('window.spirit.readyPromise.then(function () { return Promise.all([spirit.requireScript("spirit/element/search/app/script.js"), spirit.requireScript("spirit/element/search/app/detail/script.js")]); }).then(function () { return "loaded"; }, function () { return false; })');
   W.loaded = loaded === 'loaded';
   return W.loaded || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 // MOVED HERE FROM spirit/client/test/script.js (goal/G47.1, Andy: "WHERE DOES THIS STUFF BELONG?????????????"): spirit.app is the app
 // branch's object, not data.js's, so its rules stand in the app branch's own test.
 // Andy: "the helpes must not be words there either, this goes for all spirit.app contained objects."

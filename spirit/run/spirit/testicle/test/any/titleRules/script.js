@@ -141,6 +141,13 @@ function plainNumber(arg) { const a = String(arg || '').trim(); return /^\d+(\.\
 // Every test in a suite's code, one test.run(title, severity, body, limitMs) each (goal/G47.2), or one test.over(title,
 // severity, files, judge, limitMs), a whole-tree check over a list of files (goal/G49.27, testReport's test.over), its limit
 // after its judge: { line, text (the title as written), value (when plain), severity, limit (when number literals) }.
+// A CHECK THAT LOADS A CHROME PAGE (goal/G49.41; cw, on Windows: a page comes up fine but past one second, so a check on the quick
+// limit was cut off and the checks behind it fell with it; Andy: "with a check so it cannot return"): its body drives a real Chrome
+// (.evaluate, .send or chromePage) and loads or awaits a page there (Page.navigate, Page.reload, chromePage, pageSpirit,
+// startPage or readyPromise). A node vm standing in for a page (runAsPage) drives no Chrome and is no page load.
+const PAGE_LOADS = /Page\.navigate|Page\.reload|chromePage\(|pageSpirit\(|startPage\(|readyPromise/;
+const DRIVES_CHROME = /\.evaluate\(|\.send\(|chromePage\(/;
+function loadsPage(body) { const b = String(body || ''); return PAGE_LOADS.test(b) && DRIVES_CHROME.test(b); }
 function testsOf(src) {
   const code = blankComments(src);
   const bare = blankStrings(code);
@@ -151,7 +158,7 @@ function testsOf(src) {
     const at = m.index + m[0].length - 1;
     const args = argsAt(code, at);
     if (args[0] === undefined) continue;
-    out.push({ line: code.slice(0, at).split('\n').length, text: args[0].slice(0, 120), value: plainValue(args[0]), severity: plainNumber(args[1]), limit: namedLimit(args[m[1] === 'over' ? 4 : 3]) });
+    out.push({ line: code.slice(0, at).split('\n').length, text: args[0].slice(0, 120), value: plainValue(args[0]), severity: plainNumber(args[1]), limit: namedLimit(args[m[1] === 'over' ? 4 : 3]), loadsPage: m[1] === 'run' && loadsPage(args[2]) });
   }
   return out;
 }
@@ -176,7 +183,8 @@ function judge(src) {
   titles.forEach(function (t) { if (t.value === null) return; if (seen[t.value]) twice.push(t); else seen[t.value] = true; });
   const severity = titles.filter(function (t) { return t.severity === null || t.severity < 0 || t.severity > 1; });
   const limit = titles.filter(function (t) { return t.limit === null; });
-  return { titles: titles, built: built, twice: twice, old: oldCallsOf(src), severity: severity, limit: limit };
+  const quickPage = titles.filter(function (t) { return t.loadsPage && t.limit === 'quick'; });
+  return { titles: titles, built: built, twice: twice, old: oldCallsOf(src), severity: severity, limit: limit, quickPage: quickPage };
 }
 
 // ── WHICH SUITES ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -214,11 +222,14 @@ const PLANTED = [
   "test" + ".over('a check over files', 0.2, files, function (f) { return f.length > 0; }, test.limit.slow, { why: 'it walks files' });",
   "function ok(cond, good, bad) { if (cond) test.check(good); else test.fail(bad); }",
   "test.reportSuccessFailureCount();",
+  "test" + ".run('a page awaited on the quick limit', 0.4, async function () { return await chrome.evaluate(\"window.spirit.readyPromise.then(function () { return true; })\"); }, test.limit.quick);",
+  "test" + ".run('a page awaited on the slow limit', 0.4, async function () { return await chrome.evaluate(\"window.spirit.readyPromise.then(function () { return true; })\"); }, test.limit.slow, { why: 'it waits on a page' });",
+  "test" + ".run('a vm page on the quick limit', 0.4, function () { const w = { spirit: { readyPromise: null } }; return !!H.runAsPage(f, w); }, test.limit.quick);",
 ].join('\n');
 const P = judge(PLANTED);
 const values = P.titles.map(function (t) { return t.value; });
 test.run('it finds every test of a planted suite, and none in a comment', 0.2, function () {
-  return P.titles.length === 14 || false;
+  return P.titles.length === 17 || false;
 }, test.limit.quick);
 test.run('a test.over is read as a test, its time limit the one after its judge', 0.2, function () {
   const over = P.titles.filter(function (t) { return t.value === 'a check over files'; })[0];
@@ -242,6 +253,9 @@ test.run('a severity that is no number from 0.0 to 1.0 is found', 0.2, function 
 test.run('a test with no time limit, or a number of its own, is found', 0.2, function () {
   return (P.limit.length === 2 && /no time limit/.test(P.limit[0].text) && /its own number/.test(P.limit[1].text)) || false;
 }, test.limit.quick);
+test.run('a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not', 0.4, function () {
+  return (P.quickPage.length === 1 && P.quickPage[0].value === 'a page awaited on the quick limit') || false;
+}, test.limit.quick);
 test.run('a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls', 0.2, function () {
   return JSON.stringify(P.old.map(function (o) { return o.text; })) === JSON.stringify(['function ok', 'test.check', 'test.fail', 'test.reportSuccessFailureCount']) || false;
 }, test.limit.quick);
@@ -261,6 +275,7 @@ const breaks = {
   twice: function (r) { return r.twice.length > 0; },
   badSeverity: function (r) { return r.severity.length > 0; },
   badLimit: function (r) { return r.limit.length > 0; },
+  quickPage: function (r) { return r.quickPage.length > 0; },
 };
 // OVER THE WHOLE TREE EACH A CHECK OVER THE SUITES (goal/G49.27, testReport's test.over; Andy: "why cannot a "whole-tree-red"
 // set a testicle row for the failing script and itself as the suite?"): a red row under each suite that breaks the rule.
@@ -275,6 +290,7 @@ test.over('every title is one plain string, nothing built into it', 0.2, suitesJ
 test.over('no suite says one title twice', 0.2, suitesJudged, function (f) { return !breaks.twice(resultOf[f]); }, test.limit.quick);
 test.over('every test gives its severity, a number from 0.0 to 1.0', 0.2, suitesJudged, function (f) { return !breaks.badSeverity(resultOf[f]); }, test.limit.quick);
 test.over('every test gives its time limit, one of the reporter\'s named limits', 0.2, suitesJudged, function (f) { return !breaks.badLimit(resultOf[f]); }, test.limit.quick);
+test.over('no check that loads a Chrome page has the quick limit', 0.4, suitesJudged, function (f) { return !breaks.quickPage(resultOf[f]); }, test.limit.quick);
 }
 
 // No name its checks look for is skipped in its files (goal/G49.27, Andy: "All, cw's way"): it forbids none by name.

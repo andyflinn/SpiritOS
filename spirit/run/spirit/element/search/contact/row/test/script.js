@@ -486,7 +486,7 @@ test.run('the browser holds the login', 0.2, async function () {
   RF.FACE = 'http://' + NAME + '.' + DOMAIN + ':' + RF.R.port + '/';
   const set = await RF.chrome.send('Network.setCookie', { name: 'spirit_face', value: RF.F.sid, url: RF.FACE, path: '/' });
   return set.result && set.result.success ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 // THE STAR, PUT ON AT HOME (goal/G43.18, box v29: "A face is whole, or there is none"; Andy, Q18: a face with no star shows
 // nothing): the relay faceable, its face draws the home desktop, Contacts on it. spirit.contact.faceable (goal/G49.22) is 😏's one writer, at home.
 test.run('the relay is starred at home, so its face is whole', 0.2, async function () {

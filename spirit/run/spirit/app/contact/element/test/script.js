@@ -149,7 +149,7 @@ test.run('a Chrome page opens', 0.2, async function () {
   W.c = await chromePage(where);
   if (W.c.error) { W.c = null; return false; }
   return true;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 // The shell Andy uses, / (spirit/shell/face.html), where the shell app (spirit/element/script.js) runs the appSelector (boot.js loads what an app's pages open with).
 const selector = function (face) {
   return W.c.evaluate('(function () { if (window.__sel) window.__sel.destroy(); var old = document.getElementById("zzBox"); if (old) old.remove(); var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999"; document.body.appendChild(b); return spirit.requireScript("spirit/element/script.js").then(function (E) { window.__sel = E.create(b, { face: ' + JSON.stringify(face) + ' }); return "made"; }); }())');
@@ -165,7 +165,7 @@ test.run('the face shell has its spirit', 0.2, async function () {
   await W.c.send('Page.navigate', { url: W.N.base + '/' });
   W.page = !!(await until(function () { return W.c.evaluate('!!(window.spirit && window.spirit.readyPromise && window.spirit.eventStream && document.body && document.readyState !== "loading")'); }, 20000));
   return W.page || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 
 // the box: "intrinsic true: the app is always active": its tile is there with nothing pressed
 test.run('the tiles show Contacts, with nothing pressed', 0.2, async function () {

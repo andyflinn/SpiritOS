@@ -88,7 +88,7 @@ test.run('it registers its element on the spirit object at its path, and its cre
   const made = await W.chrome.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/app/job/element/script.js"); }).then(function (J) { if (!J || typeof J.create !== "function") return false; var c = document.createElement("div"); c.id = "alone"; c.style.cssText = "position:fixed;left:0;top:0;width:900px;height:600px;display:flex;flex-direction:column"; document.body.appendChild(c); window.alone = J.create(c, {}); return window.alone && typeof window.alone.destroy === "function" ? "made" : false; }, function () { return false; })');
   W.made = made === 'made';
   return W.made || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('mounted, it draws the node\'s jobs, spirit.fs among them', 0.2, async function () {
   if (!W.made) return false;
   return await until(function () { return W.chrome.evaluate('String(document.getElementById("alone").innerText).indexOf("spirit.fs") !== -1'); }, 10000) ? true
@@ -114,7 +114,7 @@ test.run('the app selector draws its tiles', 0.2, async function () {
   const tiles = await W.chrome.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/script.js"); }).then(function (E) { var c = document.createElement("div"); c.id = "faces"; c.style.cssText = "position:fixed;left:0;top:0;width:1100px;height:760px;display:flex;flex-direction:column;background:#111;z-index:9"; document.body.appendChild(c); window.fsel = E.create(c, { face: "tiles" }); if (window.fsel.parentNode !== c) c.appendChild(window.fsel); return "made"; }, function () { return false; })');
   W.tiles = tiles === 'made';
   return W.tiles || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('Job Monitor has a tile, intrinsic and on', 0.2, async function () {
   if (!W.tiles) return false;
   return await until(function () { return W.chrome.evaluate('!!' + TILE); }, 10000) ? true

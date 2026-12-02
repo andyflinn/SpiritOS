@@ -39,7 +39,7 @@ test.run('it loads through spirit.requireScript and is spirit.element.search.app
   if (!node || !node.up || !chrome || chrome.error) return false;
   loaded = await chrome.evaluate('spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/app/changeAppIcon/script.js"); }).then(function () { return !!(spirit.element.search.app.changeAppIcon && spirit.element.search.app.changeAppIcon.create); }, function () { return false; })');
   return loaded === true ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('create, given a host and an app\'s key, answers an object with a destroy', 0.2, async function () {
   if (loaded !== true) return false;
   made = await chrome.evaluate('(function () { var b = document.createElement("div"); b.id = "i"; document.body.appendChild(b); window.__i = spirit.element.search.app.changeAppIcon.create(b, { key: "spirit.app.agent" }); return !!window.__i && typeof window.__i.destroy === "function"; }())');

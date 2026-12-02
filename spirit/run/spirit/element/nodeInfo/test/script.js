@@ -782,14 +782,14 @@ function rotatePart() {
     if (!where) return false;
     c = await chromePage(where);
     return (!c.error) ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   test.run('the face page has its spirit', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
     if (!c || c.error) return false;
     await c.send('Page.navigate', { url: N.base + '/' });
     return (await until(function () { return c.evaluate('!!(window.spirit && window.spirit.readyPromise && window.spirit.eventStream)'); }, 20000)) ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   test.run('the page\'s spirit.rotateCipher is replaced by a recorder that refuses', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
@@ -799,7 +799,7 @@ function rotatePart() {
     // (goal/G49.9, box v5; Andy: "spirit.requireScript must allways return either an object or a function... or fail/throw").
     spy = await c.evaluate('window.spirit.readyPromise.then(function () { var S = window.spirit; window.__rotations = 0; if (!S.nodeFacts) return false; return S.requireScript("spirit/script.js").then(function (N) { if (!N || typeof N.rotateCipher !== "function") return false; N.rotateCipher = function () { window.__rotations += 1; return Promise.resolve({ status: 403, body: { ok: false, error: "refused by the test" } }); }; return "spied"; }); })');
     return (spy === 'spied') ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   const T = function (expr) { return c.evaluate('window.__t.' + expr); };
   const waitFor = function (expr, ms) { return until(function () { return c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 8000); };
   const rotations = function () { return c.evaluate('window.__rotations'); };

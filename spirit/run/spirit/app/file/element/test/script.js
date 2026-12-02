@@ -194,14 +194,14 @@ test.run('a Chrome page opens for this suite', 0.2, async function () {
   W.c = await chromePage(where);
   if (W.c.error) { W.c = null; return false; }
   return true;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the face shell opens in that page with its spirit ready', 0.2, async function () {
   if (!W.c) return false;
   await W.c.send('Page.navigate', { url: W.N.base + '/' });
   W.page = !!(await until(function () { return W.c.evaluate('!!(window.spirit && window.spirit.readyPromise && window.spirit.eventStream && document.body && document.readyState !== "loading")'); }, 20000));
   if (W.page) await W.c.evaluate(HANDS);
   return W.page || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 const T = function (expr) { return W.c.evaluate('window.__t.' + expr); };
 // Every hand in expr is the page's, not only the first: "rows() ... && tiles()" asks both.
 const waitFor = function (expr, ms) { return until(function () { return W.c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 8000); };

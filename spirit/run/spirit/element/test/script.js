@@ -86,7 +86,7 @@ test.after(stopAll);
       ' var c = document.createElement("div"); c.id = "under-test"; document.body.appendChild(c); window.changes = 0;' +
       ' window.sel = spirit.element.create(c, { face: "pane" }); if (window.sel.parentNode !== c) c.appendChild(window.sel); window.sel.addEventListener("change", function () { window.changes += 1; }); return "made"; }, function () { return false; })');
     return (made === 'made') ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   text = function () { return chrome.evaluate('String((document.getElementById("under-test") || {}).innerText || "")'); };
   test.run('the list shows starter\'s label', 0.2, async function () {
     if (!W1.up) return false;
@@ -695,7 +695,7 @@ test.after(stopAll);
     if (c.error) return false;
     W3.up = true;
     return true;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   const open = async function () {
     await c.evaluate('window.__zzOld = true').catch(function () {});
     await c.send('Page.navigate', { url: N.base + '/' });

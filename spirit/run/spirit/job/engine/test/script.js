@@ -1349,11 +1349,11 @@ function mountPart() {
     if (chrome.error) return false;
     await chrome.send('Page.navigate', { url: N.base + '/' });
     return true;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   test.run('the page has its spirit object', 0.2, async function () {
     if (noPage()) return false;
     return (await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   test.run('a page binds the new branch by its name, and its verb answers', 0.2, async function () {
     if (noPage()) return false;
     const pinged = await onPage("spirit.readyPromise.then(function () { return spirit.requireScript('spirit/app/" + NAME + "/script.js'); }).then(function (f) { return f.ping({}); })");
