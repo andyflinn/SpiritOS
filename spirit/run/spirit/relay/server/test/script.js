@@ -824,23 +824,9 @@ test.after(async function () {
 });
 const nodeCard = LOADER.requireScript('spirit/nodeCard/script.js');
 const relayAuth = LOADER.requireScript('spirit/relayAuth/script.js');
-// A branch of an interface tree by its dotted name, the tree flat ({ 'spirit.relay': ... }) or nested ({ spirit: { relay: ... } }).
-const hasBranchNA = function (tree, name) {
-  if (!tree || typeof tree !== 'object') return false;
-  if (Object.prototype.hasOwnProperty.call(tree, name)) return true;
-  let at = tree;
-  for (const part of name.split('.')) {
-    if (!at || typeof at !== 'object' || !Object.prototype.hasOwnProperty.call(at, part)) return false;
-    at = at[part];
-  }
-  return true;
-};
-// The trunk of a node's own tree: every name under spirit but its apps (spirit.app), flat or nested.
-const trunkNA = function (tree) {
-  if (!tree || typeof tree !== 'object') return [];
-  const flat = Object.keys(tree).filter(function (k) { return /^spirit\./.test(k); });
-  const nested = tree.spirit && typeof tree.spirit === 'object' ? Object.keys(tree.spirit).map(function (k) { return 'spirit.' + k; }) : [];
-  return flat.concat(nested).filter(function (k) { return !/^spirit\.app(\.|$)/.test(k); });
+// The trunk of a node's api answer, its branch names (Q9, f21f30bab): every name under spirit but its apps (spirit.app).
+const trunkNA = function (names) {
+  return (Array.isArray(names) ? names : []).filter(function (k) { return /^spirit\./.test(k) && !/^spirit\.app(\.|$)/.test(k); });
 };
 const parsedNA = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
 async function askNA(n, call, args) {
@@ -890,7 +876,7 @@ test.run('a scratch node seated as the owner of a scratch relay comes up', 0.2, 
   if ((await askNA(NA.a, 'spirit.contact.claim', { key: NA.rk, name: 'zzown' })).status !== 201) return false;
   await sleep(1500);
   NA.own = (await askNA(NA.a, 'api', {})).body;
-  return (!!NA.own && typeof NA.own === 'object') || false;
+  return Array.isArray(NA.own) || false;
 }, test.limit.long, { why: 'it starts a scratch relay and a scratch node, restarts the node and seats it' });
 // The plain card ask, the one a node answers inside its receipt (spirit/peer/post/script.js, answerCard).
 test.run('the relay answers the plain card ask as a node does: its receipt carries its node card, signed by the relay', 0.4, async function () {
@@ -907,11 +893,12 @@ test.run('the relay answers the plain card ask as a node does: its receipt carri
   const fields = end && end.data.status === 'delivered' && typeof end.data.text === 'string' ? nodeCard.verify(end.data.text) : null;
   return (!!fields && fields.publicKey === NA.rk) || false;
 }, test.limit.long, { why: 'it waits up to 15 s for the card post to end' });
-// The plain api ask, as introSpector sends it to any peer: the spirit object's own peerPost, in a process on the asking node's tree.
-test.run('the relay answers the plain api ask, as introSpector sends any peer, with an interface tree', 0.4, async function () {
-  if (!NA.rk || !NA.a) return false;
+// The plain api ask, as introSpector sends it to any peer: the spirit object's own peerPost, in a process on the asking node's tree. Its
+// answer is the two lists of Q9 (Andy: "the ask when empty should only return branches with permitted verbs, and when call with a valid
+// branch, a list of verbs"), a relay's as a node's: it is a node.
+async function peerAskNA(body) {
   const code = 'const S = require(' + JSON.stringify(path.join(NA.a.run, 'spirit', 'script.js')) + ');' +
-    'Promise.resolve(S.peerPost(' + JSON.stringify(NA.rk) + ', "api", "api")).then(function (r) { process.stdout.write("\\n@@" + JSON.stringify(r || null) + "\\n"); process.exit(0); }, function () { process.stdout.write("\\n@@null\\n"); process.exit(0); });';
+    'Promise.resolve(S.peerPost(' + JSON.stringify(NA.rk) + ', "api", ' + JSON.stringify(body) + ')).then(function (r) { process.stdout.write("\\n@@" + JSON.stringify(r === undefined ? null : r) + "\\n"); process.exit(0); }, function () { process.stdout.write("\\n@@null\\n"); process.exit(0); });';
   const out = await new Promise(function (resolve) {
     const kid = require('child_process').spawn(process.execPath, ['-e', code], { cwd: NA.a.run, stdio: ['ignore', 'pipe', 'pipe'] });
     let text = '';
@@ -920,20 +907,35 @@ test.run('the relay answers the plain api ask, as introSpector sends any peer, w
     kid.on('close', function () { clearTimeout(t); resolve(text); });
   });
   const m = /\n@@(.*)\n/.exec(out);
-  const got = m ? parsedNA(m[1]) : null;
   // In a node process the spirit object resolves the answer's body itself; a refusal is { ok: false, code } (spirit/script.js, peerPost).
-  const body = got && typeof got === 'object' && !Array.isArray(got) && got.ok !== false ? got : null;
-  NA.relayTree = body;
-  return (!!body && Object.keys(body).length > 0) || false;
+  return m ? parsedNA(m[1]) : null;
+}
+test.run('the relay answers the plain api ask, as introSpector sends any peer, with a list of its branch names', 0.4, async function () {
+  if (!NA.rk || !NA.a) return false;
+  const got = await peerAskNA('api');
+  NA.relayTree = Array.isArray(got) ? got : null;
+  return (!!NA.relayTree && NA.relayTree.length > 0 && NA.relayTree.every(function (n) { return typeof n === 'string'; })) || false;
 }, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
-test.run('the relay\'s tree holds spirit.relay, one more branch beside a node\'s', 0.4, function () {
-  return hasBranchNA(NA.relayTree, 'spirit.relay') || false;
+test.run('the relay\'s branch names hold spirit.relay, one more branch beside a node\'s', 0.4, function () {
+  return (!!NA.relayTree && NA.relayTree.indexOf('spirit.relay') !== -1) || false;
 }, test.limit.quick);
-test.run('the relay\'s tree holds every trunk branch a node\'s own tree holds, answered by the node\'s own code', 0.4, function () {
+// What a peer may reach: spirit.peer is refused to any peer, grant or not (goal/G49.28, box v11: "the peer branch answers only its own node's
+// faces and loopback clients; a peer calling it is refused, even with a grant"), so the node asking the relay is never named it, though
+// its own answer, asked on its own door, names it.
+test.run('the relay\'s branch names hold every trunk branch a peer may reach that a node\'s own answer names, answered by the node\'s own code', 0.4, function () {
   if (!NA.relayTree || !NA.own) return false;
-  const trunk = trunkNA(NA.own);
-  return (trunk.length > 0 && trunk.every(function (k) { return hasBranchNA(NA.relayTree, k); })) || false;
+  const trunk = trunkNA(NA.own).filter(function (k) { return k !== 'spirit.peer'; });
+  return (trunk.length > 0 && trunk.every(function (k) { return NA.relayTree.indexOf(k) !== -1; })) || false;
 }, test.limit.quick);
+// Asked with its own branch, the owner asking: spirit.relay's verbs, each its relay's own script.js names, and nothing else (Andy: "for the
+// \"owner\" the only check is active/inactive").
+test.run('asked api with spirit.relay, the relay answers its owner every verb of spirit/relay/script.js, sorted, nothing else', 0.4, async function () {
+  if (!NA.rk || !NA.a) return false;
+  const got = await peerAskNA({ api: { branch: 'spirit.relay' } });
+  let own = [];
+  try { own = Object.keys(((await Promise.resolve(LOADER.requireScript('spirit/relay/script.js'))) || {}).verbs || {}).sort(); } catch (e) { own = []; }
+  return (own.length > 0 && Array.isArray(got) && JSON.stringify(got) === JSON.stringify(own)) || false;
+}, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
 // ONE BRANCH ONLY ACTIVATED FOR spirit.IS_RELAY (Andy: "THE RELAY IS A FUCKING NODE, WITH ONE BRANCH THAT'S ONLY ACTIVATED FOR
 // spirit.IS_RELAY"): no branch's server but spirit.relay's switches itself off on a relay, so each answers there as on any node.
 // What a relay leaves out is G49.25's rule alone, kept in spirit/fs/server/script.js's marking: no resident app server on a relay
