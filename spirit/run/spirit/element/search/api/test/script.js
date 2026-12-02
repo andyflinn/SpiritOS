@@ -54,7 +54,19 @@ function node(tag) {
 }
 
 const TREE = { fs: { search: {}, loadFile: {}, DEBUG: {} }, jobs: { list: {} }, broken: { ok: false } };
-const OTHER = { relay: { card: {} } };
+// ANOTHER PARTY'S ANSWER NAMES ITS BRANCHES, BY THE SAME PATHS AS HERE (Andy: "WHY WOULD the fs branch on a peer have a different fucking name than
+// the fs branch on the local node????"): one that serves spirit.fs alone.
+const OTHER = { 'spirit.fs': { search: {} } };
+// ONE TREE (goal/G49.41; Andy: "there's only ONE tree, and that's the fs-cache"; "the verbs ALWAYS come from the local node's <branch>/script.js"):
+// the branches are the fs cache's folders marked branch, the fs branch's client's files handle; each branch's verbs its own script.js's, as a
+// loaded branch script hands them out (each verb its fields). spirit/fs/script.js is both, as the real one is.
+const FILE_ROWS = [
+  { key: 'spirit/fs', path: 'spirit/fs', kind: 'folder', branch: true }, { key: 'spirit/app/desk', path: 'spirit/app/desk', kind: 'folder', branch: true },
+  { key: 'spirit/fs/server', path: 'spirit/fs/server', kind: 'folder' }, { key: 'spirit/fs/script.js', path: 'spirit/fs/script.js', kind: 'file', branch: true }];
+const FILES = { path: 'spirit.fs/files', rows: function () { return FILE_ROWS.map(function (r) { return Object.assign({}, r); }); },
+  whole: function () { const o = {}; FILE_ROWS.forEach(function (r) { o[r.key] = Object.assign({}, r); }); return o; }, seat: function () {}, watch: function () { return function () {}; }, ready: function () { return true; } };
+const FS_SCRIPT = { client: { handle: function (name) { return name === 'files' ? FILES : null; } }, verbs: { search: { q: 'spirit/type/string/descriptionSelect/script.js?' }, load: { path: 'spirit/type/string/file/script.js' } } };
+const DESK_SCRIPT = { verbs: { read: {}, list: {} } };
 
 function world() {
   const w = { lists: [], required: [] };
@@ -84,7 +96,7 @@ function world() {
   // comes through readyPromise), and the list's row and detail, which no check here opens.
   // goal/G49.23, box v22 Part 2: the spirit branch carries its client (the store, spirit.client) as client, as the loader's
   // branch does, read at each use.
-  const ANSWERS = { 'spirit/script.js': Object.defineProperty({}, 'client', { get: function () { return win.spirit.client; } }), 'spirit/element/search/api/row/script.js': { create: function () { return {}; } }, 'spirit/element/search/api/detail/script.js': { create: function () { return {}; } } };
+  const ANSWERS = { 'spirit/fs/script.js': FS_SCRIPT, 'spirit/app/desk/script.js': DESK_SCRIPT, 'spirit/script.js': Object.defineProperty({}, 'client', { get: function () { return win.spirit.client; } }), 'spirit/element/search/api/row/script.js': { create: function () { return {}; } }, 'spirit/element/search/api/detail/script.js': { create: function () { return {}; } } };
   win.window = win;
   // The page's spirit.requireScript, as spirit.js hands it (spirit/testicle/headLessChrome/script.js pageSpirit).
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: ['spirit/client/script.js', 'spirit/fuckingGarbage/apiTreeIndex/script.js', SUBJECT] });
@@ -113,7 +125,8 @@ const names = function (l) {
   // goal/G49.23: a list's branch is a handle; its rows are read through it.
   const rows = l.opts.data ? (typeof l.opts.data.rows === 'function' ? l.opts.data.rows() : []) : (typeof l.opts.rows === 'function' ? l.opts.rows() : []);
   return rows.filter(function (r) { return (l.opts.filters || []).every(function (f) { return typeof f.test !== 'function' || f.test(r, undefined) > 0; }); })
-    .map(function (r) { return r.name != null ? r.name : r.key; }).sort();
+    .filter(function (r) { return typeof l.opts.visible !== 'function' || l.opts.visible(r); })
+    .map(function (r) { return typeof l.opts.name === 'function' ? l.opts.name(r) : (r.name != null ? r.name : r.key); }).sort();
 };
 
 // What the world and the tests make, for the tests after them.
@@ -174,9 +187,9 @@ test.run('the option all is what the branch half reads when nothing is chosen', 
   if (!vl || !fl) return false;
   return fl.opts.all === 'every branch' ? true : false;
 }, test.limit.quick);
-test.run('its branches are the tree\'s, one that did not answer left out', 0.2, function () {
+test.run("its branches are the fs cache's branch folders, each by its dotted path", 0.2, function () {
   if (!vl || !fl) return false;
-  return short(names(fl)) === short(['fs', 'jobs']) ? true : false;
+  return short(names(fl)) === short(['spirit.app.desk', 'spirit.fs']) ? true : false;
 }, test.limit.quick);
 test.run('with nothing chosen, the verb half is hidden and branch, verb and value are empty', 0.2, function () {
   if (!vl || !fl) return false;
@@ -184,37 +197,37 @@ test.run('with nothing chosen, the verb half is hidden and branch, verb and valu
 }, test.limit.quick);
 test.run('a branch pick sets branch to it and value to the branch alone, with one change', 0.2, function () {
   if (!vl || !fl) return false;
-  fl.opts.pick({ key: 'fs', name: 'fs' }, 'fs');
-  return fam.branch === 'fs' && fam.verb === '' && fam.value === 'fs' && seen[seen.length - 1] === 'fs' ? true : false;
+  fl.opts.pick({ key: 'spirit/fs', path: 'spirit/fs', kind: 'folder', branch: true }, 'spirit/fs');
+  return fam.branch === 'spirit.fs' && fam.verb === '' && fam.value === 'spirit.fs' && seen[seen.length - 1] === 'spirit.fs' ? true : false;
 }, test.limit.quick);
-test.run('after a branch pick the verb half shows its verbs, DEBUG among them', 0.2, function () {
+test.run("after a branch pick the verb half shows the verbs its script.js hands out", 0.2, async function () {
   if (!vl || !fl) return false;
-  // goal/G49.25: DEBUG is offered as any verb (Andy: "the only thing i'd hard-code protect from is ownership change, and the node
-  // has no verbs for that", "they go now"; spirit/fuckingGarbage/apiTreeIndex/script.js offers every verb).
-  return verbBox.hidden === false && short(names(vl)) === short(['DEBUG', 'loadFile', 'search']) ? true : false;
+  await settle();
+  return verbBox.hidden === false && short(names(vl)) === short(['load', 'search']) ? true : false;
 }, test.limit.quick);
 test.run('a verb pick sets verb to it and value to branch.verb', 0.2, function () {
   if (!vl || !fl) return false;
   vl.opts.pick({ key: 'search', name: 'search' }, 'search');
-  return fam.verb === 'search' && fam.value === 'fs.search' ? true : false;
+  return fam.verb === 'search' && fam.value === 'spirit.fs.search' ? true : false;
 }, test.limit.quick);
 test.run('All Verbs picks the empty verb, and value is the branch again', 0.2, function () {
   if (!vl || !fl) return false;
   vl.opts.pick(null, '');
-  return fam.verb === '' && fam.value === 'fs' ? true : false;
+  return fam.verb === '' && fam.value === 'spirit.fs' ? true : false;
 }, test.limit.quick);
-test.run('another branch clears the verb and lists its own verbs', 0.2, function () {
+test.run('another branch clears the verb and lists its own verbs', 0.2, async function () {
   if (!vl || !fl) return false;
-  fl.opts.pick({ key: 'jobs', name: 'jobs' }, 'jobs');
-  return fam.branch === 'jobs' && fam.verb === '' && short(names(vl)) === short(['list']) ? true : false;
+  fl.opts.pick({ key: 'spirit/app/desk', path: 'spirit/app/desk', kind: 'folder', branch: true }, 'spirit/app/desk');
+  await settle();
+  return fam.branch === 'spirit.app.desk' && fam.verb === '' && short(names(vl)) === short(['list', 'read']) ? true : false;
 }, test.limit.quick);
 // introSpector's deferral, the box: "the only exception is introspector, deferred for network-scope design reasons."
-test.run('load lists another party\'s tree, clears the choice and hides the verb half', 0.2, async function () {
+test.run("load lists the fs cache's branches another party's answer names, clears the choice and hides the verb half", 0.2, async function () {
   if (!vl || !fl) return false;
   await fam.load(function () { return Promise.resolve(OTHER); }); await settle();
   // The branch list is made again for the party's source (its rows, not the node's branch); the newest one is the one drawn.
   const flNow = w.lists.filter(function (l) { return l !== vl; }).pop();
-  return fam.branch === '' && fam.value === '' && verbBox.hidden === true && short(names(flNow)) === short(['relay']) ? true : false;
+  return fam.branch === '' && fam.value === '' && verbBox.hidden === true && short(names(flNow)) === short(['spirit.fs']) ? true : false;
 }, test.limit.quick);
 
 // AND A PANE (box v123: "every search supports both pane and dropdown; a selector with only one is red (today testicle.js,
@@ -234,8 +247,8 @@ test.run("given face pane, it draws the branch list alone, as a pane filling its
 }, test.limit.quick);
 test.run("in the pane, a branch pressed is its branch and its value, with one change", 0.2, function () {
   if (!paneList) return false;
-  paneList.opts.pick({ key: 'fs', name: 'fs' }, 'fs');
-  return pane.branch === 'fs' && pane.value === 'fs' && paneSeen.length === 1 && paneSeen[0] === 'fs' ? true : false;
+  paneList.opts.pick({ key: 'spirit/fs', path: 'spirit/fs', kind: 'folder', branch: true }, 'spirit/fs');
+  return pane.branch === 'spirit.fs' && pane.value === 'spirit.fs' && paneSeen.length === 1 && paneSeen[0] === 'spirit.fs' ? true : false;
 }, test.limit.quick);
 test.run("the pane, destroyed, leaves its box", 0.2, function () {
   if (!pane) return false;
