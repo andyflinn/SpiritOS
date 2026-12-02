@@ -284,6 +284,38 @@ test.run('handed a node and a Chrome, scratchNode and chromePage start neither, 
   if (!r.page || String(r.port) !== String(HANDED.chrome.port)) return false;
   return true;
 }, test.limit.long, { why: 'a child process asks a node and a page, watched' });
+// A PAGE GOES WITH THE RUN THAT OPENED IT (goal/G49.41; Andy, his browser checks killed as hung: "So now I'm supposed to manually
+// rerun shit because it didn't work????"; cw found it on Windows: every page a run opened in the shared Chrome stayed open, each
+// holding a line to the node, and Chrome's sixth line to one place never came). A child handed the Chrome opens a page, names it
+// by its title, closes it as a run does, and ends at once: by itself, or killed. Its page is then gone from that Chrome.
+const pageLeft = async function (end) {
+  if (!HANDED.chrome || HANDED.chrome.error) return true;
+  const mark = 'zzPage' + end + Date.now();
+  const code = 'const H = require(' + JSON.stringify(HELPER) + ');(async function () { const p = await H.chromePage(H.findChrome());' +
+    ' const t = p && p.evaluate ? await p.evaluate(' + JSON.stringify('document.title = ' + JSON.stringify(mark)) + ') : null;' +
+    ' process.stdout.write("\\n@@" + JSON.stringify({ titled: t === ' + JSON.stringify(mark) + ' }) + "\\n");' +
+    (end === 'exit' ? ' try { p.kid.kill(); } catch (e) {} process.exit(0);' : ' setInterval(function () {}, 1000);') + ' }());';
+  const kid = spawn(process.execPath, ['-e', code], { cwd: RUN, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { SPIRIT_CHROME_PORT: String(HANDED.chrome.port) }) });
+  let out = '';
+  const got = new Promise(function (resolve) {
+    kid.stdout.on('data', function (d) { out += d; const m = /\n@@(.*)\n/.exec(out); if (m) { try { resolve(JSON.parse(m[1])); } catch (e) { resolve(null); } } });
+    kid.on('close', function () { resolve(null); });
+  });
+  const ended = new Promise(function (r) { kid.on('close', r); });
+  const r = await within(got, 30000);
+  if (!r || r === 'waiting' || !r.titled) { try { kid.kill('SIGKILL'); } catch (e) { /* gone */ } return true; }
+  if (end === 'kill') kid.kill('SIGTERM');
+  await within(ended, 15000);
+  const list = function () { return fetch('http://127.0.0.1:' + HANDED.chrome.port + '/json/list').then(function (x) { return x.json(); }); };
+  let left = true;
+  for (let i = 0; i < 20 && left; i++) {
+    try { left = (await list()).some(function (t) { return t.type === 'page' && t.title === mark; }); } catch (e) { left = true; }
+    if (left) await sleep(250);
+  }
+  return left;
+};
+test.run('a page a run opened in the shared Chrome is gone once that run closes it and exits at once', 0.4, async function () { return !(await pageLeft('exit')); }, test.limit.slow, { why: 'a child process opens a page in the shared Chrome, ends, and the Chrome is read' });
+test.run('a page a run opened in the shared Chrome is gone once that run is killed', 0.4, async function () { return !(await pageLeft('kill')); }, test.limit.slow, { why: 'a child process opens a page in the shared Chrome, is killed, and the Chrome is read' });
 // "the tests that start relays (scratchRelay, scratchFaceRelay) use lab's two relays, reset like the nodes"
 // ASKED FROM INSIDE A LAB NODE (cw, on G47.1: "run from inside a lab node, headLessChrome now brings the node it hands out
 // into line with the tree it runs in (what differs copied, what that tree lacks removed)"; the classifier asks from testicle's
