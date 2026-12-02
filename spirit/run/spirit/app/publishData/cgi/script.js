@@ -38,7 +38,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const USAGE = 'usage: node spirit/run/spirit/app/publishData/cgi/script.js [<port of its node>] [--asks N] [--only packets] [--out <dir>] [--divide N]';
+const USAGE = 'usage: node spirit/run/spirit/app/publishData/cgi/script.js [<port of its node>] [--asks N] [--only packets] [--out <dir>] [--divide N] [--stall seconds]';
 const NODE_WAIT_MS = 20000;
 // How long testicle's run in progress is let end before the measuring: its one job limit, ten minutes, and a little.
 const TESTICLE_IDLE_MS = 11 * 60 * 1000;
@@ -92,9 +92,11 @@ function say(text) {
 // A RUN THAT STOPS MOVING ENDS FAILED, SAYING WHERE IT STOOD (goal/G49.41; Andy, of a run on his Ubuntu: "the run i just did didn't even
 // finish.... it did NOT report failure"): a run failed only when a step threw; a step waiting on an answer that never came said
 // nothing, and once nothing else was pending node left with exit 0, as if it had succeeded. Every line it says starts STALL_MS again;
-// when it runs out, the job fails naming its last line. Its timer is what keeps the process alive meanwhile. Seconds in DEBUG mode, as
-// testicle's run limits are, so its test waits seconds.
-const STALL_MS = DEBUG_ON ? 10 * 1000 : 5 * 60 * 1000;
+// when it runs out, the job fails naming its last line. Its timer is what keeps the process alive meanwhile.
+// FIVE MINUTES IN EVERY MODE (goal/G49.41; wsl's find on Andy's Ubuntu, whose node runs in debug mode: at 10 s in DEBUG mode every run
+// there ended itself at the 30-second "lab node at rest" step, which says no line). --stall N, in seconds, shortens it for its test,
+// as --divide shortens the rounds.
+const STALL_MS = Number(flag('--stall')) > 0 ? Number(flag('--stall')) * 1000 : 5 * 60 * 1000;
 let stoodAt = 'starting';
 let stall = null;
 function moved(text) {
