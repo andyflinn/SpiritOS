@@ -216,6 +216,26 @@ test.run('a scratch node comes up on a tree with planted trunk branches: spirit/
   }
   return !!(PLANTED.tree && PLANTED.tree['spirit.fs']) || false;
 }, test.limit.long, { why: 'it starts a scratch node and polls its api tree' });
+// THE API ASK, SMALL (goal/G49.41, Q9; Andy: "the ask when empty should only return branches with permitted verbs, and when call with a valid
+// branch, a list of verbs. MAX_PAYLOAD won't fit the whole thing...."; "the caller can then get the interfaces for those verbs from the local
+// node"): asked api with nothing, the node answers its branches the caller has a permitted verb in, by dotted name, sorted, nothing else;
+// asked with a branch, that branch's permitted verb names. The owner asks here, so every verb is permitted: spirit.fs's are the ones its own
+// script.js hands out.
+const SMALL = { branches: null, verbs: null };
+test.run('asked api with nothing, the node answers a sorted list of the dotted names of its branches with a permitted verb, nothing else', 0.4, async function () {
+  if (!PLANTED.node || !PLANTED.node.up) return false;
+  SMALL.branches = await askNode('api', {});
+  const b = SMALL.branches;
+  return (Array.isArray(b) && b.length > 0 && b.every(function (n) { return typeof n === 'string' && /^spirit(\.[A-Za-z0-9]+)*$/.test(n); }) &&
+    b.indexOf('spirit.fs') !== -1 && JSON.stringify(b) === JSON.stringify(b.slice().sort())) || false;
+}, test.limit.quick);
+test.run("asked api with a branch, the node answers that branch's permitted verb names, sorted, as its own script.js hands them out", 0.4, async function () {
+  if (!PLANTED.node || !PLANTED.node.up) return false;
+  SMALL.verbs = await askNode('api', { branch: 'spirit.fs' });
+  let own = [];
+  try { own = Object.keys(S.requireScript('spirit/fs/script.js').verbs || {}).sort(); } catch (e) { own = []; }
+  return (own.length > 0 && Array.isArray(SMALL.verbs) && JSON.stringify(SMALL.verbs) === JSON.stringify(own)) || false;
+}, test.limit.quick);
 test.run('its api tree holds spirit.zzLoaded, the new-shape branch no script names', 0.4, function () {
   const t = PLANTED.tree || {};
   return (!!t['spirit.zzLoaded'] && t['spirit.zzLoaded'].ok !== false) || false;
