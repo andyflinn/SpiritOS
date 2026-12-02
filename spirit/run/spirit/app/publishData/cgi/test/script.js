@@ -63,11 +63,11 @@ let line, at, want, readme;
 // THE TEST STATE FROM TESTICLE (Andy, the cycle that deletes the desk's verifier: "publish Data uses testicle data."): it
 // reads testicle's testicle.db where testicle keeps it, its state spirit/state/app/testicle/data/, worked out from its own line.
 const TESTICLE_DB = path.join(RUN, 'spirit', 'state', 'app', 'testicle', 'data', 'testicle.db');
-// testicle's current tests and reds, read only, as publishData reads them; null with no testicle.db.
+// The planted testicle.db's current tests and reds, read only, as publishData reads them; null with none.
 function testicleCounts() {
-  if (!fs.existsSync(TESTICLE_DB)) return null;
+  if (!fs.existsSync(PLANTED_DB)) return null;
   const { DatabaseSync } = require('node:sqlite');
-  const db = new DatabaseSync(TESTICLE_DB, { readOnly: true });
+  const db = new DatabaseSync(PLANTED_DB, { readOnly: true });
   try { db.exec('PRAGMA busy_timeout = 5000'); return { all: db.prepare('SELECT COUNT(*) n FROM testicle WHERE current = 1').get().n, red: db.prepare('SELECT COUNT(*) n FROM testicle WHERE current = 1 AND verified = 0').get().n }; } finally { db.close(); }
 }
 test.run('publishData reads testicle\'s testicle.db where testicle keeps it, in its state folder spirit/state/app/testicle/data/', 0.2, function () {
@@ -113,6 +113,49 @@ const LOG = path.join(TMP, 'asks.jsonl');
 const ORIGIN = path.join(TMP, 'origin.git');
 const CLONE = path.join(TMP, 'clone');
 const BARE_CLONE = path.join(TMP, 'nolog');
+// THE TREE IT RUNS FROM, PLANTED, WITH TESTICLE ROWS OF THE TEST'S OWN (goal/G49.41, cw: on his Windows clone 15 checks were red where WSL
+// was green, the Summary's leaders and both linked documents, since publishData read the testicle.db of the node the test ran beside and
+// the checks judged whatever that node held): publishData reads testicle.db beside itself, so a copy of it runs from a git tree of its own
+// in the temp folder, its spirit object the real one, and a testicle.db there holds the rows below; every check judges what publishData
+// writes from those, on any machine.
+const TREE = path.join(TMP, 'tree');
+const TREE_RUN = path.join(TREE, 'spirit', 'run');
+const PD_FILE = path.join(TREE_RUN, 'spirit', 'app', 'publishData', 'cgi', 'script.js');
+const PLANTED_SPIRIT = path.join(TREE_RUN, 'spirit', 'script.js');
+const PLANTED_DB = path.join(TREE_RUN, 'spirit', 'state', 'app', 'testicle', 'data', 'testicle.db');
+// The rows: two scripts, each its own suite and two general tests; reds of three severities, the node runner red on one script, the
+// none runner green on both; each general run timed.
+const NODE_RUN = 'spirit/testicle/run/node/script.js', NONE_RUN = 'spirit/testicle/run/none/script.js';
+const ZA = 'spirit/zzA/script.js', ZB = 'spirit/zzB/script.js';
+const PLANTED_TESTS = [
+  [ZA, 'spirit/zzA/test/script.js', 'zz a red', 0, 0.8], [ZA, 'spirit/zzA/test/script.js', 'zz a green', 1, 0.4],
+  [ZA, NODE_RUN, 'zz node rule', 0, 0.4], [ZB, NODE_RUN, 'zz node rule', 1, 0.4],
+  [ZB, 'spirit/zzB/test/script.js', 'zz b red', 0, 0.5], [ZB, 'spirit/zzB/test/script.js', 'zz b second red', 0, 0.2], [ZB, 'spirit/zzB/test/script.js', 'zz b third red', 0, 0.1],
+  [ZA, NONE_RUN, 'zz none rule', 1, 0.4], [ZB, NONE_RUN, 'zz none rule', 1, 0.4],
+];
+const PLANTED_SUITES = [[ZA, NODE_RUN, 1200], [ZB, NODE_RUN, 15000], [ZA, NONE_RUN, 300], [ZB, NONE_RUN, 500],
+  [ZA, 'spirit/zzA/test/script.js', 900], [ZB, 'spirit/zzB/test/script.js', 700]];
+function plantTree() {
+  fs.mkdirSync(path.dirname(PD_FILE), { recursive: true });
+  fs.copyFileSync(FILE, PD_FILE);
+  fs.writeFileSync(PLANTED_SPIRIT, "'use strict';\nmodule.exports = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");\n");
+  fs.mkdirSync(path.dirname(PLANTED_DB), { recursive: true });
+  const db = new DatabaseSync(PLANTED_DB);
+  // The two tables as testicle's engine makes them (spirit/app/testicle/engine/script.js).
+  db.exec("CREATE TABLE suite (script TEXT NOT NULL, suite TEXT NOT NULL, test INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, hash TEXT NOT NULL DEFAULT '', outcome TEXT NOT NULL DEFAULT '', changed INTEGER NOT NULL, reason TEXT NOT NULL DEFAULT '', ms INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (script, suite))");
+  db.exec("CREATE TABLE testicle (id INTEGER PRIMARY KEY, script TEXT NOT NULL, suite TEXT NOT NULL, test TEXT NOT NULL, current INTEGER NOT NULL DEFAULT 1, verified INTEGER NOT NULL, tested INTEGER NOT NULL, judged TEXT NOT NULL DEFAULT '', severity REAL NOT NULL DEFAULT 0, suiteHash TEXT NOT NULL DEFAULT '', testHash TEXT NOT NULL DEFAULT '', heldBy TEXT NOT NULL DEFAULT '', heldSince INTEGER NOT NULL DEFAULT 0)");
+  const now = Date.now();
+  const t = db.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, severity) VALUES (?, ?, ?, 1, ?, ?, ?)');
+  PLANTED_TESTS.forEach(function (r) { t.run(r[0], r[1], r[2], r[3], now, r[4]); });
+  const s = db.prepare('INSERT INTO suite (script, suite, changed, ms) VALUES (?, ?, ?, ?)');
+  PLANTED_SUITES.forEach(function (r) { s.run(r[0], r[1], now, r[2]); });
+  db.close();
+  git(TREE, ['init', '-q', '-b', 'master']);
+  git(TREE, ['config', 'user.name', 'publishData test']); git(TREE, ['config', 'user.email', 'publishdata@test.invalid']); git(TREE, ['config', 'commit.gpgsign', 'false']);
+  fs.writeFileSync(path.join(TREE, '.gitignore'), 'spirit/run/spirit/state/\n');
+  git(TREE, ['add', '.gitignore', 'spirit']);
+  git(TREE, ['commit', '-q', '-m', 'the tree publishData runs from']);
+}
 // THE PLATFORM, NOT AN AGENT (goal/G47.1: Andy had publishData work without "agent", and with testicle in place of the deleted
 // verifier, named nowhere since goal/G49.41): the reports are named by the machine's platform, as their folder is.
 const PLATFORM = process.platform === 'win32' ? 'windows' : (function () { try { return /microsoft/i.test(fs.readFileSync('/proc/version', 'utf8')) ? 'wsl' : 'ubuntu'; } catch (e) { return 'ubuntu'; } }());
@@ -153,7 +196,7 @@ const STUB = [
   "Module._load = function (request, parent) {",
   "  const got = realLoad.apply(this, arguments);",
   "  let file = ''; try { file = Module._resolveFilename(request, parent); } catch (e) { file = ''; }",
-  "  if (!laid && file === SPIRIT_JS && parent && /publishData[\\\\/]cgi[\\\\/]script\\.js$/.test(parent.filename) && globalThis.spirit) {",
+  "  if (!laid && (file === SPIRIT_JS || file === " + JSON.stringify(PLANTED_SPIRIT) + ") && parent && /publishData[\\\\/]cgi[\\\\/]script\\.js$/.test(parent.filename) && globalThis.spirit) {",
   "    laid = true;",
   "    const s = globalThis.spirit;",
   "    const real = s.requireScript;",
@@ -184,7 +227,7 @@ function publish(cwd, args, extraEnv) {
   // THE TEST'S OWN WORLD (goal/G43.21): run under a node, as the verifier runs it, this suite has the node's address and job in
   // its env, which publishData would take for its own; the script is handed neither, only what each case gives it.
   const ownWorld = function () { const e = Object.assign({}, process.env, { PD_LOG: LOG }, extraEnv || {}); delete e.DEBUG; delete e.SPIRIT_CALLBACK_URL; delete e.SPIRIT_JOB_ID; return e; };
-  const r = spawnSync(process.execPath, ['-r', PRELOAD, FILE].concat(args), { cwd: cwd, encoding: 'utf8', windowsHide: true, timeout: 280000,
+  const r = spawnSync(process.execPath, ['-r', PRELOAD, PD_FILE].concat(args), { cwd: cwd, encoding: 'utf8', windowsHide: true, timeout: 280000,
     env: ownWorld() });
   let asks = [];
   try { asks = fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map(function (l) { return JSON.parse(l); }); } catch (e) { asks = []; }
@@ -234,6 +277,7 @@ function setup() {
   git(CLONE, ['push', '-q', '-u', 'origin', 'master']);
   git(BARE_CLONE, ['pull', '-q', 'origin', 'master']);
   trafficLog(CLONE, ROWS);
+  plantTree();
 }
 // THE LIMITS FILE (goal/G49.40, box v6: "publishData writes the measured idle cost of a member into spirit/limits as a figure,
 // committed with its run"; a run handed this test's scratch clone wrote the figure into the real tree it ran from, "wsl: 66774"):
@@ -252,8 +296,8 @@ test.run('a scratch clone is made with a bare origin beside it and a traffic log
   // The testicle branch as the one branch path function names it (goal/G41.12).
   WR.BRANCH = 'spirit/app/testicle/script.js';
   setup();
-  WR.COMMIT = git(__dirname, ['rev-parse', '--short', 'HEAD']).out;
-  WR.ready = fs.existsSync(PRELOAD) && fs.existsSync(path.join(CLONE, 'README.md')) && !!WR.COMMIT;
+  WR.COMMIT = git(TREE, ['rev-parse', '--short', 'HEAD']).out;
+  WR.ready = fs.existsSync(PRELOAD) && fs.existsSync(path.join(CLONE, 'README.md')) && fs.existsSync(PD_FILE) && fs.existsSync(PLANTED_DB) && !!WR.COMMIT;
   return WR.ready || false;
 }, test.limit.slow, { why: 'it makes a bare origin and two clones with git, and commits and pushes in one' });
 
@@ -384,8 +428,7 @@ test.run('testState.json\'s test and red counts match testicle\'s current rows, 
   if (!ts) return false;
   const now = testicleCounts();
   if (!now) return false;
-  // The node's testicle may write between the publish and this read: its figures are testicle's as they stood just before the
-  // publish or as they stand now, and nothing else.
+  // The planted rows, read just before the publish and now: the same, and its figures are theirs.
   const fits = function (c) { return !!c && ts.tests === c.all && ts.red === c.red; };
   const named = (ts.reds || []).every(function (x) { return !!x.script && !!x.suite && !!(x.test || x.title); });
   return ((fits(WR.before) || fits(now)) && named) ? true : false;
@@ -520,7 +563,16 @@ test.run('the fourth summary bullet gives a card request\'s time through a relay
 // THE OUTSTANDING ISSUES (goal/G48.5; Andy: "The product tree, right now, has <number> outstanding issues in the test
 // database.", "The leading module responsible for that count is <full-module-name>.", "The leading test suite contributing to the
 // error count is <full-suite-name>."): the module and the suite named by their full paths, each a file the tree holds.
-const tracked = function (rel) { return /^spirit\/[\w./-]+\.js$/.test(rel) && fs.existsSync(path.join(RUN, rel)); };
+// A script or suite of the tree publishData ran from: one its planted testicle rows hold.
+const tracked = function (rel) { return /^spirit\/[\w./-]+\.js$/.test(rel) && PLANTED_TESTS.some(function (r) { return r[0] === rel || r[1] === rel; }); };
+// "The leading module responsible for that count", "the leading test suite contributing to the error count": in the planted rows, the
+// named one holds n reds, and none holds more.
+const leads = function (rel, n, at) {
+  const count = Object.create(null);
+  PLANTED_TESTS.filter(function (r) { return r[3] === 0; }).forEach(function (r) { count[r[at]] = (count[r[at]] || 0) + 1; });
+  const most = Math.max.apply(null, Object.keys(count).map(function (k) { return count[k]; }));
+  return count[rel] === n && n === most;
+};
 test.run('the fifth Summary bullet is "The product tree, right now, has <number> outstanding issues in the test database."', 0.4, function () {
   if (!SUM) return false;
   return /^- The product tree, right now, has \d[\d,]* outstanding issues in the test database\.$/.test(SUM[ISSUES_AT] || '') || false;
@@ -531,7 +583,7 @@ test.run('the sixth Summary bullet names the leading module, a script of the tre
   if (issuesIn(SUM[ISSUES_AT]) === 0) return SUM.length === 5 || false;
   const m = /^- The leading module responsible for that count is (\S+), with (\d[\d,]*) of them\.$/.exec(SUM[ISSUES_AT + 1] || '');
   const n = m ? Number(m[2].replace(/,/g, '')) : 0;
-  return (!!m && tracked(m[1]) && n > 0 && n <= issuesIn(SUM[ISSUES_AT])) || false;
+  return (!!m && tracked(m[1]) && leads(m[1], n, 0) && n <= issuesIn(SUM[ISSUES_AT])) || false;
 }, test.limit.quick);
 test.run('the seventh Summary bullet names the leading test suite, a suite of the tree, with its count of the issues', 0.4, function () {
   if (!SUM) return false;
@@ -539,7 +591,7 @@ test.run('the seventh Summary bullet names the leading test suite, a suite of th
   const m = /^- The leading test suite contributing to the error count is (\S+), with (\d[\d,]*) of them\.$/.exec(SUM[ISSUES_AT + 2] || '');
   const n = m ? Number(m[2].replace(/,/g, '')) : 0;
   // A suite is a test file, or a runner of spirit/testicle/run/ (the general suites, GENERAL_SUITE below; goal/G49.27).
-  return (!!m && tracked(m[1]) && (/(^|\/)test\//.test(m[1]) || /^spirit\/testicle\/run\/[^/]+\/script\.js$/.test(m[1])) && n > 0 && n <= issuesIn(SUM[ISSUES_AT])) || false;
+  return (!!m && tracked(m[1]) && (/(^|\/)test\//.test(m[1]) || /^spirit\/testicle\/run\/[^/]+\/script\.js$/.test(m[1])) && leads(m[1], n, 1) && n <= issuesIn(SUM[ISSUES_AT])) || false;
 }, test.limit.quick);
 // "no raw numbers: no iteration of a measurement is published, only these lines": no file it wrote holds a list of 100
 // numbers or more.
@@ -610,7 +662,7 @@ function generalSuites() {
   let ms = Object.create(null);
   try {
     const { DatabaseSync } = require('node:sqlite');
-    const db = new DatabaseSync(TESTICLE_DB, { readOnly: true });
+    const db = new DatabaseSync(PLANTED_DB, { readOnly: true });
     try { db.exec('PRAGMA busy_timeout = 5000'); db.prepare('SELECT script, suite, ms FROM suite WHERE deleted = 0').all().forEach(function (r) { ms[r.script + '|' + r.suite] = Number(r.ms) || 0; }); } finally { db.close(); }
   } catch (e) { ms = Object.create(null); }
   Object.keys(by).forEach(function (k) { const g = by[k]; g.times = g.scripts.map(function (s) { return ms[s + '|' + g.suite] || 0; }).filter(function (n) { return n > 0; }); });
