@@ -39,12 +39,12 @@
   // A VIEW OF THE FS CACHE, NOTHING ASKED OF THE NODE (goal/G49.41; Andy: "the branch picker is supposed to be a motherfucking view of
   // the fs-cache....", "the fs-cache carries knowledge of branches, loaded or not!!!!! active or not!!!"): its branches are the cache's
   // folders marked branch, and a chosen branch's verbs are what its own script.js hands out, loaded as any file, active or not; it never
-  // asks the node for its whole api tree. DEBUG, every server's own, is owner only and never offered.
+  // asks the node for its whole api tree. Each verb as the script lists it (goal/G49.25: "DEBUG is offered as any verb").
   function verbsOf(branch) {
     var S = window.spirit;
     var dir = typeof S.slashedPath === 'function' ? S.slashedPath(branch) : String(branch).split('.').join('/');
     return Promise.resolve(S.requireScript(dir + '/script.js')).then(function (b) {
-      return b && b.verbs && typeof b.verbs === 'object' ? Object.keys(b.verbs).filter(function (v) { return v !== 'DEBUG'; }) : [];
+      return b && b.verbs && typeof b.verbs === 'object' ? Object.keys(b.verbs) : [];
     }, function () { return []; });
   }
   // A BRANCH FOLDER: one the node's file tree marks a branch (spirit.isBranchPath, its script.js and client/script.js).

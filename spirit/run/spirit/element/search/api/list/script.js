@@ -35,8 +35,15 @@
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (goal/G41.3; Andy: "lazy-load, is a tree...."): the list, its row and its detail,
   // the reader of the api tree, and the node branch's cache manager, the keeper of the api tree (goal/G41.28).
   var parts = Promise.all([keepAnswer('spirit/element/search/script.js'), keepAnswer('spirit/element/search/api/row/script.js'),
-    keepAnswer('spirit/element/search/api/detail/script.js'), keepAnswer('spirit/fuckingGarbage/apiTreeIndex/script.js'),
-    keepAnswer('spirit/script.js')]);
+    keepAnswer('spirit/element/search/api/detail/script.js'), keepAnswer('spirit/fs/script.js'), keepAnswer('spirit/script.js')]);
+  // THIS NODE'S BRANCHES ARE THE FS CACHE'S (goal/G49.41; Andy: "there's only ONE tree, and that's the fs-cache and it's derivatives in the
+  // spirit object and the server routes", "the fs-cache carries knowledge of branches, loaded or not!!!!! active or not!!!"): on this node
+  // the list is a view of the fs branch's cache, its folders marked branch, each by its spirit path; no api tree is asked or kept.
+  function fsReads() { var b = ANSWER['spirit/fs/script.js']; return (b && b.client) || null; }
+  function isBranch(row) { return !!row && row.kind === 'folder' && row.branch === true; }
+  function dotted(p) { return typeof window.spirit.dottedPath === 'function' ? window.spirit.dottedPath(String(p || '')) : String(p || '').split('/').join('.'); }
+  // Another party's tree is still read through the api tree's index, loaded only for it, never for this node's own.
+  function partyIndex() { return Promise.resolve(keepAnswer('spirit/fuckingGarbage/apiTreeIndex/script.js')); }
   // goal/G49.23, box v22 Part 1 (Andy: "no spirit.dataStore"): the node branch's reads, its data, as spirit.requireScript handed
   // it back; this node's own tree and verbs through its handle. The node's handle is on the page's node alone, so another
   // party's branch is read through the reads that name a party, with no watch of its own: whoever keeps its tree redraws.
@@ -55,30 +62,6 @@
     };
   }
 
-  // THE NODE'S API TREE IN THE NODE BRANCH'S READS (goal/G41.28, G49.23; Andy, Q7: "Shall the app-server selector keep the node's api tree in an
-  // apiTree branch of the data set, read again when a server job changes, and the branch, verb and app-server selectors
-  // draw from it?" "yes."): this list reads it, and the node branch's cache manager keeps it (the node branch's data, spirit/client/script.js:
-  // branches, and each branch's verbs, as apiTreeIndex reads the tree). Read again, the tree replaces both whole. A server
-  // job changing on the stream reads it again: one translator for every list. Another party's tree (options.tree:
-  // introSpector's peer or relay) is that party's, and stays out of it.
-  function keepTree(tree) {
-    nodeReads().keepTree(tree, ANSWER['spirit/fuckingGarbage/apiTreeIndex/script.js']);
-  }
-  var reading = null;
-  function readOwnTree() {
-    reading = reading || parts.then(function () { return spirit.readyPromise; }).then(function (s) { return s.apiTree(); }).then(function (tree) {
-      reading = null;
-      var t = tree && typeof tree === 'object' ? tree : null;
-      keepTree(t);
-      return t;
-    }, function () { reading = null; return null; });
-    return reading;
-  }
-  // goal/G49.23, box v22 Part 1: a server job is heard through the job client's hear, on the job branch the require hands back.
-  function follow(J) {
-    if (J && typeof J.hear === 'function') J.hear(function (job) { if (job && job.kind === 'server') readOwnTree(); });
-  }
-  if (window.spirit && window.spirit.requireScript) Promise.resolve(window.spirit.requireScript('spirit/job/script.js')).then(function (b) { follow(b && b.client); }, function () {});
 
   function createBranchList(options) {
     options = options || {};
@@ -111,22 +94,26 @@
     // THE LIST IS MADE FOR ITS SOURCE (goal/G47.1, wsl's red: a party's tree loaded later still drew the node's own branch):
     // the shared search takes its branch as it is made, so a load for another party makes the list again, on that party's.
     function makeList() {
+      // This node's own: the fs cache's branch folders, keyed by path, each named and chosen by its spirit path. A party's: its tree.
+      var own = !root.party;
+      var nameOf = function (row, key) { return own ? dotted(key || (row && (row.path || row.key))) : String(key || (row && row.name) || ''); };
       list = ANSWER['spirit/element/search/script.js'].create(host, {
         face: isPane ? 'pane' : 'dropdown',
         placeholder: isPane ? '' : (options.placeholder || 'choose a server…'),
         all: isPane ? undefined : options.all,
-        data: handleOn('apiTree', root.party),
+        data: own ? fsReads().handle('files') : handleOn('apiTree', root.party),
+        filters: own ? [{ name: 'branch', when: function () { return false; }, test: function (row) { return isBranch(row) ? 1 : 0; } }] : undefined,
         columns: [{ field: 'name' }],
-        name: function (row) { return row.name; },
-        element: function (row, key) { return ANSWER['spirit/element/search/api/row/script.js'].create(Object.assign({ name: key }, row)); },
+        name: function (row) { return nameOf(row, row && (row.key || row.path)); },
+        element: function (row, key) { return ANSWER['spirit/element/search/api/row/script.js'].create(Object.assign({}, row, { name: nameOf(row, key) })); },
         pick: function (row, key) {
-          root.value = row ? String(key || row.key || '') : '';
+          root.value = row ? nameOf(row, key || row.key) : '';
           root.dispatchEvent(new Event('change', { bubbles: true }));
         },
-        // A PANE'S PRESS: the branch's verbs under the list, read from the tree it was painted from.
+        // A PANE'S PRESS: the branch's verbs under the list, from the branch's own script.js on this node (the detail).
         details: isPane ? function (row, key) {
           clearDetail();
-          detail = ANSWER['spirit/element/search/api/detail/script.js'].create(detailBox, { branch: String(key || (row && row.name) || ''), tree: root.tree });
+          detail = ANSWER['spirit/element/search/api/detail/script.js'].create(detailBox, { branch: nameOf(row, key) });
         } : undefined,
         empty: 'No server matches.',
       });
@@ -146,13 +133,12 @@
         made = made.then(function () { if (list && typeof list.destroy === 'function') list.destroy(); host.innerHTML = ''; makeList(); });
       }
       list.redraw();
-      // The node's own api answer, through the spirit object (goal/G32.2), kept in its apiTree branch; a party's, kept in
-      // that party's.
-      var got = typeof fn === 'function' ? fn() : readOwnTree();
-      return Promise.all([got, made]).then(function (both) {
+      // This node's own is the fs cache, nothing to read; a party's tree, asked of it, kept in that party's.
+      if (!party) return made.then(function () { list.redraw(); root.dispatchEvent(new Event('tree', { bubbles: false })); });
+      return Promise.all([fn(), made, partyIndex()]).then(function (both) {
         var tree = both[0];
         root.tree = tree && typeof tree === 'object' ? tree : null;
-        if (party) nodeReads().keepTree(root.tree, ANSWER['spirit/fuckingGarbage/apiTreeIndex/script.js'], party);
+        nodeReads().keepTree(root.tree, both[2], party);
         list.redraw();
         root.dispatchEvent(new Event('tree', { bubbles: false }));
       }, function () { /* the list stays empty; the node says why elsewhere */ });

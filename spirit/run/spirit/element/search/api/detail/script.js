@@ -1,14 +1,16 @@
 'use strict';
 // spirit/run/spirit/element/search/api/detail/script.js
 // ONE BRANCH'S VERBS, THE API SEARCH'S DETAIL (goal/G43.32; Andy: "uniformity, in the search elements and their folders,
-// contain list, row an detail elements."): what a branch is, read from the api tree its list was painted from: each verb it
-// serves and the fields its request takes. It shows; it asks nothing and changes nothing. The owner's DEBUG is no verb
-// offered (spirit/fuckingGarbage/apiTreeIndex/script.js verbs), so it is not shown. Its contract and its test: ./test/script.md
-// and ./test/detail.js.
+// contain list, row an detail elements."): what a branch is: each verb it serves and the fields its request takes. It shows; it
+// asks nothing and changes nothing. Its contract and its test:
+// ./test/script.md and ./test/detail.js.
+// THE VERBS FROM THE BRANCH'S OWN SCRIPT ON THIS NODE (goal/G49.41; Andy: "whether the introspector asks it's own node or any other
+// node.... the verbs ALWAYS come from the local node's <branch>/script.js and are cached in the clients spirit object at their
+// appropriate paths, the same path for local node OR peers"): the branch's script.js, required by its path, hands out its verbs,
+// each with the fields it takes; a peer's branch is read the same way. No api tree, no index of one.
 //
-//   spirit.required.spirit.element.search.api.detail.create(host, { branch, tree }) -> { destroy() }
-//     branch   the branch's name
-//     tree     the api tree the list holds (root.tree): { <branch>: { <verb>: { request, ... } } }
+//   spirit.required.spirit.element.search.api.detail.create(host, { branch }) -> { destroy() }
+//     branch   the branch's spirit path, spirit.fs or spirit.app.desk
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
   var ANSWER = {};
@@ -18,15 +20,22 @@
     return a;
   }
   var S = window.spirit = window.spirit || {};
-  // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): the reader of the api tree.
-  var parts = Promise.resolve(keepAnswer('spirit/fuckingGarbage/apiTreeIndex/script.js'));
 
   function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }
+  // A branch's script.js, by the branch's path: its verbs, { <verb>: { <field>: <type path> } }, each as it lists them (goal/G49.25:
+  // "DEBUG is offered as any verb").
+  function verbsOf(branch) {
+    // No branch named, no file to ask for.
+    if (!branch) return Promise.resolve({});
+    var dir = typeof S.slashedPath === 'function' ? S.slashedPath(branch) : String(branch).split('.').join('/');
+    return Promise.resolve(keepAnswer(dir + '/script.js')).then(function (b) {
+      return b && b.verbs && typeof b.verbs === 'object' ? b.verbs : {};
+    });
+  }
 
   function create(host, options) {
     var o = options || {};
     var branch = String(o.branch || '');
-    var tree = o.tree && typeof o.tree === 'object' ? o.tree : null;
     var gone = false;
     var box = document.createElement('div');
     box.className = 'api-branch-detail fill';
@@ -35,16 +44,16 @@
     // is "the wrong spot"); it has no toolbar of its own, so the whole of it scrolls.
     if (box.style) box.style.overflow = 'auto';
     host.appendChild(box);
-    parts.then(function () {
+    verbsOf(branch).then(function (all) {
       if (gone) return;
-      var verbs = tree ? ANSWER['spirit/fuckingGarbage/apiTreeIndex/script.js'].verbs(tree, branch) : [];
+      var verbs = Object.keys(all).sort();
       box.innerHTML = '<div class="api-branch-detail-name">' + esc(branch) + '</div>' + (verbs.length ? verbs.map(function (v) {
-        var spec = tree[branch][v];
-        var req = spec && spec.request && typeof spec.request === 'object' ? Object.keys(spec.request) : [];
+        var spec = all[v];
+        var req = spec && typeof spec === 'object' ? Object.keys(spec) : [];
         return '<div class="api-branch-detail-verb" data-verb="' + esc(v) + '"><span class="api-branch-detail-path">' + esc(branch + '.' + v) + '</span> ' +
           '<span class="api-branch-detail-request">' + esc(req.length ? '{ ' + req.join(', ') + ' }' : '{}') + '</span></div>';
       }).join('') : '<div class="job-log-empty">no verbs</div>');
-    }, function () { if (!gone) box.textContent = 'The api tree could not be read.'; });
+    }, function () { if (!gone) box.textContent = 'The branch ' + branch + ' could not be read.'; });
     return {
       destroy: function () {
         gone = true;
