@@ -206,13 +206,15 @@ test.run('the analysis tool job/analyze/script.js and the AGENTS.md stay where t
 test.run('spirit.isAppPath takes testicle for a new-format app, and spirit.isBranchPath for a branch', 0.4, function () {
   const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
   const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
-  return (S.isAppPath('spirit/app/testicle', has, read) === true && !has('spirit/app/testicle/testicle.json') && S.isBranchPath('spirit/app/testicle', has) === true) || false;
+  // testicle.json is the testicle verb's argument file, kept beside script.json and suite.json (goal/G49.36), no old manifest.
+  return (S.isAppPath('spirit/app/testicle', has, read) === true && S.isBranchPath('spirit/app/testicle', has) === true) || false;
 }, test.limit.quick);
-// "the node starts server/script.js itself": the app's facts, which the node reads to start a server, say a new-format app with a server.
-test.run("testicle's facts, as the node reads them to start it, say the new format and a server", 0.4, function () {
+// "the node starts server/script.js itself": the app's facts, which the node reads to start a server, say a server and a face. No
+// format field since the old format went (goal/G49.38): every app is the one format.
+test.run("testicle's facts, as the node reads them to start it, say a server and a face", 0.4, function () {
   let facts = null;
   try { facts = S.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(RUN, '..', '..'), 'spirit/app/testicle'); } catch (e) { return false; }
-  return (!!facts && facts.format === 'new' && facts.server === true && facts.face === true) || false;
+  return (!!facts && facts.server === true && facts.face === true) || false;
 }, test.limit.quick);
 test.run("the engine's work is not left in the server: server/script.js requires engine/script.js", 0.4, function () {
   let c = ''; try { c = fs.readFileSync(path.join(TESTICLE, 'server', 'script.js'), 'utf8'); } catch (e) { return false; }

@@ -50,8 +50,10 @@ test.run('servers answers no servers for no tree, an array or a string', 0.2, fu
 test.run('verbs answers one server\'s verbs, sorted', 0.2, function () {
   return short(T.verbs(TREE, 'desk')) === short(['add', 'search']) || false;
 }, test.limit.quick);
-test.run('verbs never offers DEBUG, which is the owner\'s', 0.2, function () {
-  return short(T.verbs(TREE, 'fs')) === short(['read', 'write']) || false;
+// No verb hard-coded the owner's (goal/G49.25; Andy: "the only thing i'd hard-code protect from is ownership change, and the node
+// has no verbs for that...", "they go now"): DEBUG is offered as any other verb.
+test.run('verbs offers DEBUG as any other verb, hard-coded to nobody', 0.2, function () {
+  return short(T.verbs(TREE, 'fs')) === short(['DEBUG', 'read', 'write']) || false;
 }, test.limit.quick);
 test.run('to verbs, a server the tree does not hold, or whose branch is an error, has no verbs', 0.2, function () {
   const got = [T.verbs(TREE, 'nope'), T.verbs(TREE, 'broken'), T.verbs(null, 'fs')];
@@ -66,8 +68,8 @@ test.run('to serves, a verb the server does not have, and a server gone or broke
   const got = [T.serves(TREE, 'fs.delete'), T.serves(TREE, 'gone'), T.serves(TREE, 'gone.read'), T.serves(TREE, 'broken'), T.serves(TREE, 'broken.x')];
   return got.every(function (x) { return x === false; }) || false;
 }, test.limit.quick);
-test.run('to serves, DEBUG is nobody\'s grant', 0.2, function () {
-  return T.serves(TREE, 'fs.DEBUG') === false || false;
+test.run('to serves, DEBUG is served as any verb among its verbs (goal/G49.25)', 0.2, function () {
+  return T.serves(TREE, 'fs.DEBUG') === true || false;
 }, test.limit.quick);
 test.run('to serves, no path is not served', 0.2, function () {
   const got = [T.serves(TREE, ''), T.serves(TREE, null), T.serves(TREE, undefined)];
@@ -89,5 +91,5 @@ test.run('in a page, run as the loader runs it with no require, it puts out the 
   try { t = LOADER.requireScript('spirit/testicle/headLessChrome/script.js').runAsPage(SUBJECT, ctx); }
   catch (e) { return false; }
   if (!t) return false;
-  return (short(t.servers(TREE)) === short(['desk', 'fs']) && short(t.verbs(TREE, 'fs')) === short(['read', 'write']) && t.serves(TREE, 'desk.add') === true) || false;
+  return (short(t.servers(TREE)) === short(['desk', 'fs']) && short(t.verbs(TREE, 'fs')) === short(['DEBUG', 'read', 'write']) && t.serves(TREE, 'desk.add') === true) || false;
 }, test.limit.quick);
