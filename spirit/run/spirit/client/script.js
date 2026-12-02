@@ -448,15 +448,10 @@
   // itself, on its own store, which stands on this file's object at spirit.client.
   //   card.keep(fields)  the node's card (spirit.card's answer, or one field a save stored), merged;  card.get()  it or null;
   //   card.watch(fn)     fn(card) on every change, answering its release
-  //   keepTree(tree, index, party)  the api answer kept, index being apiTreeIndex (servers(tree), verbs(tree, name)), party '' for
-  //                      this node's own, else the peer's key or relay's address that answered it (the introSpector's): a peer's
-  //                      tree is a table of its own, the party in its name, never a level per node
-  //   branches(party)  branch -> row;  verbs(party)  'branch.verb' -> row
-  //   treeBranch, verbsBranch  this node's whole paths, for a list that is a view of one;  treeBranchOf(party), verbsBranchOf(party)
+  // NO API TREE KEPT (goal/G49.41; Andy: "there's only ONE tree, and that's the fs-cache"): a branch's verbs stand in that branch's own
+  // store at '<branch>/verbs', from its script.js (spirit/element/search/api/verb/script.js); a node's branches are the fs cache's.
   makeStore(api, 'spirit', function (HOME) {
     var CARD = 'nodeCard';
-    function tree(party) { var p = String(party || ''); return p ? 'apiTree@' + nodeId(p) : 'apiTree'; }
-    function verbsOf(party) { var p = String(party || ''); return p ? 'apiVerbs@' + nodeId(p) : 'apiVerbs'; }
     return {
       card: {
         keep: function (fields) {
@@ -470,25 +465,6 @@
         get: function () { return HOME.get(CARD + '/self') || null; },
         watch: function (fn) { return HOME.watch(CARD + '/self', function (whole, v) { if (typeof fn === 'function') fn(v || null); }); },
       },
-      keepTree: function (t, index, party) {
-        var I = index;
-        if (!I) return;
-        var TREE = tree(party);
-        var VERBS = verbsOf(party);
-        var names = t ? I.servers(t) : [];
-        var verbs = {};
-        names.forEach(function (name) { I.verbs(t, name).forEach(function (v) { verbs[name + '.' + v] = { branch: name, name: v }; }); });
-        Object.keys(HOME.branch(TREE)).forEach(function (k) { if (names.indexOf(k) === -1) HOME.del(TREE + '/' + k); });
-        Object.keys(HOME.branch(VERBS)).forEach(function (k) { if (!verbs[k]) HOME.del(VERBS + '/' + k); });
-        names.forEach(function (name) { HOME.set(TREE + '/' + name, { name: name }); });
-        Object.keys(verbs).forEach(function (k) { HOME.set(VERBS + '/' + k, verbs[k]); });
-      },
-      branches: function (party) { return HOME.branch(tree(party)); },
-      verbs: function (party) { return HOME.branch(verbsOf(party)); },
-      get treeBranch() { return HOME.path(tree('')); },
-      get verbsBranch() { return HOME.path(verbsOf('')); },
-      treeBranchOf: function (party) { return HOME.path(tree(party)); },
-      verbsBranchOf: function (party) { return HOME.path(verbsOf(party)); },
     };
   });
   // WHAT IT HANDS OUT GOES THROUGH THE LOADER (goal/G49.23, box v21: objects stand in the spirit object): its module box on a page as
