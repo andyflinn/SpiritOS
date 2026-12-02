@@ -46,3 +46,40 @@ test.run('a planted list.js keeps the rule', 0.4, async function () {
 test.run('a planted script with an old search part name is red', 0.4, async function () {
   return (await verdict('one', BREAKS, RULE_TITLE)) === false;
 }, test.limit.quick);
+
+// EVERY FORM, AS A FOLDER TOO (goal/G49.41; Andy: "assert in the test that it won't happend again", "\"tile\" is optional, but when
+// used it can't be tileElement...."): a script is <name>/script.js, so its old name is its folder's. The old names built from
+// their parts, as the rule's own are.
+const OLD = function (a, b) { return a + b; };
+const FOLDER_TITLE = 'no folder on its path is named by an old part name';
+const TREE_TITLE = 'no folder or file under spirit/ is named by an old part name';
+const CODE_TITLE = 'its code names no old search part name';
+const IN_ROW = plant('two', 'spirit/zzTable/zzJob/' + OLD('element', 'Row') + '/script.js', '\'use strict\';\nmodule.exports = {};\n');
+const IN_TABLE = plant('two', 'spirit/zzTable/' + OLD('table', 'Element') + '/script.js', '\'use strict\';\nmodule.exports = {};\n');
+const IN_TILE = plant('two', 'spirit/zzSearch/' + OLD('tile', 'Element') + '/script.js', '\'use strict\';\nmodule.exports = {};\n');
+const TILE = plant('two', 'spirit/zzSearch/tile/script.js', '\'use strict\';\nmodule.exports = {};\n');
+const NAMES_ONE = plant('two', 'spirit/zzSearch/row/script.js', '\'use strict\';\nrequire(\'./' + OLD('element', 'Table') + '/script.js\');\n');
+test.run('a script in a folder elementRow, or tableElement, or tileElement is red', 0.6, async function () {
+  return ((await verdict('two', IN_ROW, FOLDER_TITLE)) === false && (await verdict('two', IN_TABLE, FOLDER_TITLE)) === false &&
+    (await verdict('two', IN_TILE, FOLDER_TITLE)) === false) || false;
+}, test.limit.quick);
+test.run('a script in a folder tile keeps it: a tile is allowed, by its word', 0.4, async function () {
+  return (await verdict('two', TILE, FOLDER_TITLE)) === true;
+}, test.limit.quick);
+test.run('code naming elementTable is red', 0.4, async function () {
+  return (await verdict('two', NAMES_ONE, CODE_TITLE)) === false;
+}, test.limit.quick);
+// The whole tree, given no file, read from git: a planted repository with one tracked file keeping the rule, and one with a
+// folder named so.
+const gitRepo = function (side, rel) {
+  plant(side, rel, '\'use strict\';\nmodule.exports = {};\n');
+  const cp = require('child_process');
+  const at = path.join(ROOT, side);
+  cp.execFileSync('git', ['init', '-q'], { cwd: at });
+  cp.execFileSync('git', ['add', '--', 'spirit/run/' + rel], { cwd: at });
+};
+gitRepo('treeKeeps', 'spirit/zzSearch/row/script.js');
+gitRepo('treeBreaks', 'spirit/zzSearch/' + OLD('row', 'Element') + '/script.js');
+test.run('given no file, a tree with a folder rowElement is red, and one without keeps it', 0.6, async function () {
+  return ((await verdict('treeBreaks', '', TREE_TITLE)) === false && (await verdict('treeKeeps', '', TREE_TITLE)) === true) || false;
+}, test.limit.quick);

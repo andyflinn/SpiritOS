@@ -42,7 +42,23 @@ for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)]) 
   if (arg && fs.existsSync(p) && fs.statSync(p).isFile()) { full = p; break; }
 }
 const rel = full ? path.relative(RUN, full).split(path.sep).join('/') : arg;
+// THE OLD PART NAMES, EVERY FORM (goal/G49.41; Andy: "i STILL WONDER how you can, when i order the renaming of \"rowElement\" to
+// \"row\" that you're too fucking lazy to doo them all...", "assert in the test that it won't happend again", "\"tile\" is optional, but
+// when used it can't be tileElement...."): a part's word with Element after it or element before it, list, row, detail, tile and
+// table, as a file or as a folder. Built from their parts, so this module's own code does not name them (goal/G49.6).
+const PART_WORDS = ['list', 'row', 'detail', 'tile', 'table'];
+const OLD_NAME = new RegExp('^(?:(?:' + PART_WORDS.join('|') + ')' + 'Element' + '|' + 'element' + '(?:' + PART_WORDS.map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join('|') + '))$');
+const OLD_IN_CODE = new RegExp('\\b(?:(?:' + PART_WORDS.join('|') + ')' + 'Element' + '|' + 'element' + '(?:' + PART_WORDS.map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join('|') + '))\\b');
+// A path's names: each folder, and its file without .js.
+const namesOf = function (p) { return String(p).split('/').map(function (n) { return n.replace(/\.js$/, ''); }); };
 function every() {
+  // NO FOLDER OR FILE OF THE TREE IS NAMED SO (goal/G49.41): the tracked files under spirit/, from git, every name on each path.
+  test.run('no folder or file under spirit/ is named by an old part name', 0.6, function () {
+    let files = [];
+    try { files = require('child_process').execFileSync('git', ['ls-files', '-z', '--', 'spirit/run/spirit'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter(Boolean); } catch (e) { return false; }
+    if (!files.length) return false;
+    return !files.some(function (f) { const r = f.replace(/^spirit\/run\//, ''); return !VENDORED_FOLDERS.holds(r) && namesOf(r).some(function (n) { return OLD_NAME.test(n); }); }) || false;
+  }, test.limit.quick);
   // the search elements' pattern (goal/G43.18; moved here from spirit/element/search/test/script.js, goal/G47.1). Andy: "all
   // "probabilitySearch" elements follow the EXACT SAME PATTERN.", and the box: "Every search element in spirit/element/
   // becomes spirit/element/search/<name>.js, with its companion folder spirit/element/search/<name>/ holding its list and row
@@ -64,15 +80,19 @@ function oneFile() {
   // comments left out.
   // The old names are built from their parts, so this check's own code does not name them; its titles are fixed strings that
   // describe them without naming them (goal/G49.6; Andy: "NO FUCKING DYNAMICALLY ASSEMBLING MOTHERFUCKING TEST-TITLES").
-  const OLD_PARTS = ['list', 'row', 'detail'].map(function (w) { return w + 'Element'; });
   if (/^spirit\/.+\.js$/.test(rel) && !VENDORED_FOLDERS.holds(rel)) {
     test.run('its file is named by its word, never by an old search part name', 0.4, function () {
-      return !/^(?:list|row|detail)Element\.js$/.test(path.basename(rel)) || false;
+      return !OLD_NAME.test(path.basename(rel, '.js')) || false;
+    }, test.limit.quick);
+    // Since a script is <name>/script.js (goal/G49.5) its name is its folder's, so the file's name alone judged nothing: every
+    // folder on its path is judged too (goal/G49.41).
+    test.run('no folder on its path is named by an old part name', 0.6, function () {
+      return !namesOf(path.posix.dirname(rel)).some(function (n) { return OLD_NAME.test(n); }) || false;
     }, test.limit.quick);
     test.run('its code names no old search part name', 0.4, function () {
       let src = '';
       try { src = codeOf(fs.readFileSync(full, 'utf8'), false); } catch (e) { return false; }
-      return !/\b(?:list|row|detail)Element\b/.test(src) || false;
+      return !OLD_IN_CODE.test(src) || false;
     }, test.limit.quick);
   }
   // THE SEARCH BRANCH (goal/G47.4, box v9: "spirit/search/ is a branch whose js api is two searches and nothing else: string,
