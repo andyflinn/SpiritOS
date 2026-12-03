@@ -169,3 +169,22 @@ test.run('chat.read before a line\'s UTC time answers the line before it, and af
   const after = labels((await X.call(ID + '.chat.read', { peer: X.K, before: 0, after: Date.parse(older.at) })).body);
   return (before.length === 1 && before[0].seq === 1 && after.length === 1 && after[0].seq === 2) || false;
 }, test.limit.quick);
+
+// ── A SEARCH IS BOUNDED (goal/G49.42; Andy: "Fail fast, forget systematically", searches bounded; cw's 2cb8d63d5: "it now reads
+// newest first up to MAX_SCANNED_LINES (1000) ... and says more when it stopped there"; cw: "a check with more than a thousand lines
+// that the search answers with more set, and that the newest lines are the ones searched"). An old needle, a thousand lines on
+// top of it, a new needle last: the search finds the new one, never the old one, and says more. ──
+test.run('past a thousand lines, chat.search finds the newest needle, never the oldest, and says more', 0.6, async function () {
+  if (!X.K) return false;
+  const write = function (text) { return X.call(ID + '.line.write', { to: X.K, text: text, re: { writer: '', seq: 0 } }); };
+  if ((await write('zz needle oldest')).status !== 200) return false;
+  for (let i = 0; i < 1000; i += 25) {
+    const batch = [];
+    for (let k = i; k < i + 25; k++) batch.push(write('zz filler ' + k));
+    if ((await Promise.all(batch)).some(function (r) { return r.status !== 200; })) return false;
+  }
+  if ((await write('zz needle newest')).status !== 200) return false;
+  const r = await X.call(ID + '.chat.search', { peer: X.K, text: 'needle', who: '' });
+  const texts = labels(r.body).map(function (l) { return l.text; });
+  return (r.status === 200 && texts.indexOf('zz needle newest') !== -1 && texts.indexOf('zz needle oldest') === -1 && !!r.body && r.body.more === true) || false;
+}, test.limit.slow, { why: 'it writes a thousand lines' });
