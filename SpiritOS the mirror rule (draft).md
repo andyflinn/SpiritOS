@@ -64,11 +64,10 @@ Read this way, the 25 or so folders at the top of `spirit/` that hold only `scri
 
 ## Where master breaks the rule today
 
-The branches mirror, and the one slot nearly holds: the run folder holds `spirit/` and nothing else. The test page's `window.spiritMount` and `spirit/fuckingGarbage/` were the other breaks of the one slot; both are gone (G49.42: `d2fc817da`, `2aa771ba0`), and a page, `globalThis` and run:// are now each checked for anything beside spirit. The breaks left are below, and each is checkable by a whole-tree test.
+The branches mirror, and the one slot nearly holds: the run folder holds `spirit/` and nothing else. The test page's `window.spiritMount` and `spirit/fuckingGarbage/` were the other breaks of the one slot; both are gone (G49.42: `d2fc817da`, `2aa771ba0`), and a page, `globalThis` and run:// are now each checked for anything beside spirit. The breaks left are below, and each is checkable by a whole-tree test. (`spirit/DEBUG/` beside `debug.json` is none: the folder is the loopback test routes module, the verb is the node's debug flag, two things with two names; Andy, G49.42.)
 
 | Break | Where | What the rule would say |
 | --- | --- | --- |
-| A second spelling of one name | `spirit/DEBUG/` is upper case beside the verb `debug.json` | one name, one spelling |
 | Helper folders inside `spirit/app/` | `adapter`, `client`, `manager`, `server`, `test` sit beside the 20 apps with no `manifest.json` | an app folder holds apps only |
 | Data that looks like a verb | `spirit/iconSet.json` beside the 7 verb description files of the root branch | a `.json` beside `script.js` describes one of its verbs, nothing else |
 | Routes that are no path | `/face/allowed` and `/` in `spirit/server/script.js` | every route is a file's path or the one door `/spirit` |
