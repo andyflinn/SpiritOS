@@ -20,7 +20,10 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { Worker } = require('worker_threads');
-const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
+// RUN ONLY AS A COMMAND (goal/G49.42, the node's one-slot checks: "required alone, a script ... prints nothing, leaves no timer"):
+// testicle starts it as a process; required, it judges nothing, starts nothing and prints nothing, its reporter not even loaded.
+const AS_COMMAND = require.main === module;
+const test = AS_COMMAND ? SPIRIT.requireScript('spirit/testicle/testReport/script.js') : null;
 const { until, freePort, findChrome, chromePage, WAIT } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const RUN = path.join(__dirname, '..', '..', '..');
@@ -266,7 +269,7 @@ const TOOL_DOWN = 3;
 // NO CLASSIFIER OUTLIVES ITS TESTICLE (wsl's find, goal/G49.12: 74 idle classifiers, up to 11 hours old, 8.7 GB together, their
 // node gone): testicle starts it with a channel; when that channel closes, its testicle has gone, killed with its node, and
 // the world it was handed went with it, so nothing it judges could be told. It ends, its tool down, which charges nothing.
-if (typeof process.send === 'function') process.on('disconnect', function () { process.exit(TOOL_DOWN); });
+if (AS_COMMAND && typeof process.send === 'function') process.on('disconnect', function () { process.exit(TOOL_DOWN); });
 function classify(rel, broken) {
   // "its severity is 0.8", written as the number it is (titleRules wants a severity as a number in the call).
   test.run('it loads, so it can be classified', 0.8, async function () {
@@ -289,6 +292,7 @@ function classify(rel, broken) {
   // Each load inside the scratch node is cut at LOAD_MS.
   }, test.limit.long, { script: rel, why: 'it loads the script on a scratch node and a page' });
 }
+if (AS_COMMAND) {
 const broken = SCRIPTS.filter(function (rel) { return !neverLoaded(rel) && fs.existsSync(path.join(RUN, rel)) && !compiles(rel); });
 const toLoad = SCRIPTS.filter(function (rel) { return broken.indexOf(rel) === -1 && !neverLoaded(rel) && fs.existsSync(path.join(RUN, rel)); });
 broken.forEach(function (rel) { classify(rel, true); });
@@ -319,3 +323,4 @@ test.after(function () {
   // A handed node is testicle's, freed by testicle (its bare page and planted scripts go with the world's next reset).
   try { if (W.node && W.node.root && !W.node.handed) setTimeout(function () { try { LABH.freeTree(W.node); } catch (e) { /* busy */ } }, 1000); } catch (e) { /* scratch */ }
 });
+}

@@ -102,4 +102,6 @@ async function main() {
   process.exit(failed ? 1 : 0);
 }
 
-main().catch(function (e) { console.error('testAll: ' + ((e && e.stack) || e)); process.exit(1); });
+// RUN ONLY AS A COMMAND (goal/G49.42, the node's one-slot checks: "required alone, a script ... prints nothing, leaves no timer"):
+// npm test starts it as a process; required, it starts nothing.
+if (require.main === module) main().catch(function (e) { console.error('testAll: ' + ((e && e.stack) || e)); process.exit(1); });
