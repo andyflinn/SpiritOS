@@ -60,17 +60,15 @@ There are no kinds of folder, only features a folder holds. Each row below is on
 
 The rows as the tree uses them today are a reading, not yet a definition: what `client/`, `engine/` and `server/` each mean is nowhere written down in one place. The plainest case Andy names, a folder that is only a scoped file view or a status page, is not built yet.
 
-Read this way, the 25 or so folders at the top of `spirit/` that hold only `script.js` and `test/` (`relayAuth`, `seenPeers`, `streamSink` and the rest) are not a different kind. They are folders with one feature. Whether they stand in the right place is a separate question, below.
+Read this way, the 25 or so folders at the top of `spirit/` that hold only `script.js` and `test/` (`relayAuth`, `seenPeers`, `streamSink` and the rest) are not a different kind. They are folders with one feature. Where they stand Andy ruled in G49.26, folder by folder: "i assume that all the spirit/relay*/ folders belong into the trunk", so they stay where they are. No rule asks a folder to hold a `script.js`; the rule is only that every `script.js` has a folder of its own.
 
 ## Where master breaks the rule today
 
-The branches mirror, and the one slot nearly holds: the run folder holds `spirit/` and nothing else, and the only other name product code puts on `window` is `spiritMount` (`spirit/DEBUG/headLessBrowser/script.js:21`). The breaks are below, and each is checkable by a whole-tree test.
+The branches mirror, and the one slot nearly holds: the run folder holds `spirit/` and nothing else. The test page's `window.spiritMount` and `spirit/fuckingGarbage/` were the other breaks of the one slot; both are gone (G49.42: `d2fc817da`, `2aa771ba0`), and a page, `globalThis` and run:// are now each checked for anything beside spirit. The breaks left are below, and each is checkable by a whole-tree test.
 
 | Break | Where | What the rule would say |
 | --- | --- | --- |
-| One-feature folders beside the branches | about 25 top-level folders such as `spirit/relayAuth/`, `spirit/seenPeers/`, `spirit/streamSink/` | open, decision 1: a folder stands inside the folder it is a part of, so its path says whose it is |
-| Garbage still in the product | `spirit/fuckingGarbage/factRow/`, `spirit/fuckingGarbage/joinLink/` | empty it or delete it |
-| Folders that hold nothing of their own | `spirit/devtool/`, `spirit/git/`, `spirit/search/`, `spirit/shell/` have no `script.js` of their own; `spirit/DEBUG/` is upper case beside the verb `debug.json` | a folder that only groups others is fine if the rule says so; a second spelling of one name is not |
+| A second spelling of one name | `spirit/DEBUG/` is upper case beside the verb `debug.json` | one name, one spelling |
 | Helper folders inside `spirit/app/` | `adapter`, `client`, `manager`, `server`, `test` sit beside the 20 apps with no `manifest.json` | an app folder holds apps only |
 | Data that looks like a verb | `spirit/iconSet.json` beside the 7 verb description files of the root branch | a `.json` beside `script.js` describes one of its verbs, nothing else |
 | Routes that are no path | `/face/allowed` and `/` in `spirit/server/script.js` | every route is a file's path or the one door `/spirit` |
@@ -218,7 +216,6 @@ Done when: one store holds every chat line, no app has a message table of its ow
 
 The table under "Where master breaks the rule today" is the worklist. Within it, the order follows the second principle: slow-changing folders first.
 
-- The relay helpers at the top level (`relayConfig`, `relayLimits`, `relayStatus`, `netFence`, `peerRank`, `postQueue`, `presence` and the rest) have one or two commits each in 30 days. They are the safest to place, once decision 1 below says where.
 - The four files of 11,212 lines. The relay processor is the one that matters, since its stillness is the monolith and heavy use and only partly settled design.
 - Dead paths in documents: 27 of 49 in the root md files. After stage 2 this is a check and no longer a cleanup.
 - Dead code by coverage: functions no test and no caller reaches. Whatever stage 4 removes is not worth measuring before then.
@@ -242,7 +239,7 @@ The review gate (RC1, RC2, RH1 to RH4) is checked daily and is separate. Securit
 
 These are the points where the tree does not say what the rule is. Each answer turns into one line of the rule and one whole-tree test.
 
-1. **Where does a helper live?** Partly settled by Andy, 2026-12-03. Every `script.js` has a folder of its own, because the folder is its slot in the spirit object: that is what lets `spirit.requireScript` mirror the disc with no two scripts colliding on a name. So a helper on disc is simply a folder with one script, and needs no kind of its own. There are two sorts of helper: those on disc, each in its folder, and the functions built into the spirit object itself (the trunk). The exceptions are script sets taken from elsewhere, which keep their own layout: `codeMirror`, `chokidar`, `readdirp`. Still open: whether a helper's place in the tree should say whose it is (`spirit/relayAuth/` or `spirit/relay/auth/`), and the written list of what the trunk may hold.
+1. **Where does a helper live?** Partly settled by Andy, 2026-12-03. Every `script.js` has a folder of its own, because the folder is its slot in the spirit object: that is what lets `spirit.requireScript` mirror the disc with no two scripts colliding on a name. So a helper on disc is simply a folder with one script, and needs no kind of its own. There are two sorts of helper: those on disc, each in its folder, and the functions built into the spirit object itself (the trunk). The exceptions are script sets taken from elsewhere, which keep their own layout: `codeMirror`, `chokidar`, `readdirp`. Where the trunk's helpers stand Andy ruled folder by folder in G49.26 (the `spirit/relay*/` folders belong in the trunk). Still open: only the written list of what the trunk may hold.
 2. **Is one call door the mirror, or should the call be a URL too?** Today every call goes to `POST /spirit` with the branch and verb in the body. The alternative is `POST /spirit/contact/label`, where the route is the path as well.
 3. **How large may one script be?** If a branch's code belongs in its own folder, the four large files are the main work. If the node's server may stay one file, say so, and they are not a break.
 4. **Which root documents stay?** `AGENT.md` is the truth about the system by `CLAUDE.md`. The rule could live there, or in one new page that `AGENT.md` points to, with a per-branch `AGENTS.md` as the only other doc.
