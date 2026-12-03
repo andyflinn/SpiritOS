@@ -9,6 +9,12 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `node`, own `true` (it turns the apps of its scripts on in its copy and writes the copy's environment).
 - Handed two scripts in one run, it makes one copy of the tree with a node of its own for both.
 - A planted script whose `module.exports` is its value keeps *"on the node, the script loads, answers at once and stands at spirit.<path minus spirit>"*; one whose `module.exports` is a promise is red on it.
+- One pollution rule, the node's face of the page rules' window, console, interval and wire checks (goal/G49.42; Andy: *"the equivalent form of pollution can be in run://, on the window object or the node's"*, *"are you going to apply all those rules to run://, gobalThis AND window??????"*, *"GO!"*). Loading a script, per script and over the whole tree:
+  - leaves nothing new in run:// beside `spirit/` (judged for a program too);
+  - prints nothing between the probe's start mark and its answer;
+  - leaves no timer alive 200 ms after it answered that was not alive before;
+  - opens no connection but through spirit: every socket connect and every fetch whose caller is neither `spirit/script.js` nor `spirit/client/script.js`. A fetch is judged where it is called; the socket it opens a turn later has no caller on its stack and is not judged again.
+- Planted scripts writing a file, printing, leaving an interval and opening a socket are each red on that one and green on the other three; one calling fetch of its own is red on the wire; a planted script following the node's stream through spirit a turn after it loads, as `spirit/fs/dataset/script.js` does, keeps the wire.
 
 ## Its contract, as the old runner's spec said it (moved here, goal/G49.27, step 3: the runners of spirit/testicle/run/ have no part of their own)
 

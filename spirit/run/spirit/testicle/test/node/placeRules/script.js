@@ -48,11 +48,16 @@ function requireOnNode(RUN, run, rel) {
     // against those alive before it was required, spirit.js loaded.
     const probe = 'const path = require("path"); const s = require(path.join(process.cwd(), "spirit", "script.js"));' +
       'const timers = function () { return process.getActiveResourcesInfo().filter(function (k) { return k === "Timeout" || k === "Immediate"; }).length; }; const timersBefore = timers();' +
+      // Its wire (goal/G49.42, the node's twin of the page rules' "every call it puts on the wire goes through spirit"): every
+      // socket connect and every fetch it makes, and whether spirit's own loader or client made it (spirit/script.js,
+      // spirit/client/script.js). A fetch is judged where it is called: the socket it opens comes a turn later from undici
+      // alone, with no caller left on the stack, so that socket is not judged again.
+      'const viaSpirit = function (st) { return /[\\\\/]spirit[\\\\/](client[\\\\/])?script\\.js:/.test(st); }; const stackNow = function () { return String(new Error().stack).split("\\n").slice(3).join("\\n"); }; let wire = 0; const N = require("net"); const C = N.Socket.prototype.connect; N.Socket.prototype.connect = function () { const st = stackNow(); if (!/undici/.test(st) && !viaSpirit(st)) wire += 1; return C.apply(this, arguments); }; const F = globalThis.fetch; if (typeof F === "function") globalThis.fetch = function () { if (!viaSpirit(stackNow())) wire += 1; return F.apply(this, arguments); };' +
       'process.stdout.write("\\n@@start\\n");' +
       '(async function () { let at = null, err = false, promise = false; try { at = s.requireScript(' + JSON.stringify(rel) + '); promise = !!(at && typeof at.then === "function"); if (' + iface + ' && promise) at = await at; } catch (e) { err = !!String(e && e.message || e); }' +
       'await new Promise(function (r) { setTimeout(r, 200); });' +
       'const keys = ' + JSON.stringify(placeKeys(rel)) + '; const place = keys.reduce(function (o, k) { return o == null ? undefined : o[k]; }, s);' +
-      'process.stdout.write("\\n@@" + JSON.stringify({ err: err, promise: ' + iface + ' ? false : promise, placed: ' + iface + ' ? place !== undefined : place !== undefined && place === at, timers: timers() - timersBefore }) + "\\n"); process.exit(0); }());';
+      'process.stdout.write("\\n@@" + JSON.stringify({ err: err, promise: ' + iface + ' ? false : promise, placed: ' + iface + ' ? place !== undefined : place !== undefined && place === at, timers: timers() - timersBefore, wire: wire }) + "\\n"); process.exit(0); }());';
     // run:// as it stands beside spirit/ (goal/G49.42; Andy: "the equivalent form of pollution can be in run://"): read before the
     // require and after it, what is new beside spirit/ is what loading it wrote.
     const beside = function () { try { return fs.readdirSync(run).filter(function (n) { return n !== 'spirit'; }); } catch (e) { return null; } };
@@ -122,7 +127,7 @@ function checks(scriptPath, tools) {
     }, test.limit.quick);
     test.run('some of the product scripts load on the node', 0.2, async function () {
       if (!E.run || !E.req) return false;
-      E.nodeLoaded = []; E.nodeBad = []; E.wrote = []; E.printed = []; E.timed = [];
+      E.nodeLoaded = []; E.nodeBad = []; E.wrote = []; E.printed = []; E.timed = []; E.wired = [];
       for (const f of E.req) {
         const r = await requireOnNode(RUN, E.run, f);
         if (r.runNew && r.runNew.length) E.wrote.push(f);
@@ -130,6 +135,7 @@ function checks(scriptPath, tools) {
         if (r.program) continue;
         if (r.printed) E.printed.push(f);
         if (r.timers > 0) E.timed.push(f);
+        if (r.wire > 0) E.wired.push(f);
         E.nodeLoaded.push(f);
         if (r.promise) E.nodeBad.push(f);
         else if (!r.placed) E.nodeBad.push(f);
@@ -154,6 +160,10 @@ function checks(scriptPath, tools) {
     test.run('on the node, a script that loads leaves no timer running', 0.4, function () {
       if (!E.nodeLoaded) return false;
       return (E.nodeLoaded.length > 0 && !E.timed.length) || false;
+    }, test.limit.quick);
+    test.run('on the node, every connection a script opens as it loads goes through spirit', 0.6, function () {
+      if (!E.nodeLoaded) return false;
+      return (E.nodeLoaded.length > 0 && !E.wired.length) || false;
     }, test.limit.quick);
     return;
   }
@@ -188,6 +198,12 @@ function checks(scriptPath, tools) {
     if (!r || r.err) return false;
     if (r.program) return true;
     return (typeof r.timers === 'number' && r.timers <= 0) || false;
+  }, test.limit.slow, { script: rel, why: 'it waits for the script\'s require' });
+  test.run('on the node, every connection it opens as it loads goes through spirit', 0.6, async function () {
+    const r = await facts();
+    if (!r || r.err) return false;
+    if (r.program) return true;
+    return (typeof r.wire === 'number' && r.wire === 0) || false;
   }, test.limit.slow, { script: rel, why: 'it waits for the script\'s require' });
 }
 
