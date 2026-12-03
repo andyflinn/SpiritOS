@@ -42,7 +42,8 @@ test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/job'), { r
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const { scratchNode, sleep, until } = H;
 // AN APP IS KNOWN BY ITS ID, ITS FOLDER'S PATH IN DOTS (goal/G49.19): spirit/app/zzserve is spirit.app.zzserve, its key, its
-// branch in the api tree and the head of its calls.
+// name in the node's api list and the head of its calls. The node answers api as a list of branch names, and {api: {branch}}
+// as that branch's verb names, [] while it is off (goal/G49.41, Q9).
 const appId = function (name) { return SPIRIT.dottedPath('spirit/app/' + name); };
 // THE JOB ASKS THE FS CACHE, NEVER THE DISC (goal/G49.19): an app planted while the node runs is started or switched only once
 // the node's app list, read from that cache, holds its folder as an app, under its id.
@@ -99,7 +100,8 @@ const neverRan = async function (k) {
 // going ever changes what it judges. Both in the one format left (goal/G49.38): manifest.json and folders.
 const PLANTED = {
   'zzserve/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz Serve', intrinsic: false }),
-  'zzserve/server/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { ok: true }, handler: function () { return { ok: true }; } } });", ''].join('\n'),
+  // Its reply is { pong: true }: ok is a reserved reply key (spirit/server/app/script.js RESERVED), and a server declaring it never starts.
+  'zzserve/server/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } });", ''].join('\n'),
   'zzserve/script.js': ["'use strict';", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
   'zzserve/client/script.js': ["'use strict';", "(function branch() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeStore(typeof module !== 'undefined' && module ? module.exports : {}, 'spirit.app.zzserve', function () { return {}; }); }());", ''].join('\n'),
   'zzshot/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz Shot', intrinsic: false }),
@@ -417,16 +419,16 @@ test.run('with DEBUG on, zzErrLine is in the job\'s log', 0.2, function () {
 // permanent ones ... Switched off, its row goes, and a call to it answers app-not-served". Each thing that would run
 // writes a marker, so "it ran" is read from the disc.
 // the box, 4: a cgi app switched on at boot is registered with the permanent ones
-const branches = async function () { const t = await door('api', {}); return t.status === 200 && t.body ? Object.keys(t.body) : []; };
+const branches = async function () { const t = await door('api', {}); return t.status === 200 && Array.isArray(t.body) ? t.body : []; };
 test.run('the cgi app\'s script.js names its verbs', 0.2, function () {
   J.iconVerbs = [];
   try { J.iconVerbs = Object.keys(require(path.join(J.run, 'spirit', 'app', 'zzshot', 'script.js')).verbs || {}); } catch (e) { J.iconVerbs = []; }
   return J.iconVerbs.length >= 1 ? true : false;
 }, test.limit.quick);
-test.run('the cgi app, on in its node.json at boot, is in the api tree with no app.active asked', 0.2, async function () {
+test.run('the cgi app, on in its node.json at boot, is named in the node\'s api list with no app.active asked', 0.2, async function () {
   return (await branches()).indexOf(appId('zzshot')) !== -1 ? true : false;
 }, test.limit.quick);
-test.run('the planted server, a permanent one, is in the api tree beside the cgi app', 0.2, async function () {
+test.run('the planted server, a permanent one, is named in the node\'s api list beside the cgi app', 0.2, async function () {
   return (await branches()).indexOf(appId('zzserve')) !== -1 ? true : false;
 }, test.limit.quick);
 
@@ -440,13 +442,13 @@ test.run('switched off, a call to the cgi app answers app-not-served', 0.2, asyn
   if (J.iconVerbs && J.iconVerbs.length) await until(function () { return door(appId('zzshot') + '.' + J.iconVerbs[0], {}).then(function (a) { offCall = a; return /app-not-served/.test(a.text); }); }, 5000);
   return /app-not-served/.test(offCall.text) ? true : false;
 }, test.limit.slow, { why: 'it waits up to 5 s for the switch-off to land' });
-test.run('switched off, the cgi app is not in the api tree', 0.2, async function () {
+test.run('switched off, the cgi app is not named in the node\'s api list', 0.2, async function () {
   return (await branches()).indexOf(appId('zzshot')) === -1 ? true : false;
 }, test.limit.quick);
 test.run('the cgi app is switched on again', 0.2, async function () {
   return (await door('spirit.app.active', { key: appId('zzshot'), active: true })).status === 200 ? true : false;
 }, test.limit.quick);
-test.run('switched on again, the cgi app is back in the tree, no restart of the node', 0.2, async function () {
+test.run('switched on again, the cgi app is named in the list again, no restart of the node', 0.2, async function () {
   return (await until(function () { return branches().then(function (b) { return b.indexOf(appId('zzshot')) !== -1; }); }, 10000)) ? true : false;
 }, test.limit.quick);
 
@@ -712,7 +714,7 @@ const sask = function (call, args) {
     .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
 };
 const answersApi = function (name) {
-  return H.until(function () { return sask('api', { branch: appId(name) }).then(function (r) { return r.status === 200 && !!r.body && typeof r.body.interface === 'string'; }); }, 30000);
+  return H.until(function () { return sask('api', { branch: appId(name) }).then(function (r) { return r.status === 200 && Array.isArray(r.body) && r.body.length > 0; }); }, 30000);
 };
 
 // stateLayout: spirit/state/app/<name>/ (spirit.statePath, goal/G49.17) holds node.json, cache/, data/ and door.sock, and nothing else; no relay-state
@@ -1246,22 +1248,22 @@ function mountPart() {
 
   // the box: "<name> is its branch name in the node's flat table", its branch at the top of the app folder, as
   // spirit/<branch>/ has it (goal/G43.27)
-  let tree = {};
-  test.run('the flat table holds probe with its verb', 0.2, async function () {
+  let verbs = [];
+  test.run('the node\'s api list names probe, and its branch the verb ping', 0.2, async function () {
     if (noNode()) return false;
-    tree = (await call(N.base, 'api')).body || {};
-    return (!!tree[MODULE] && !!tree[MODULE].ping) || false;
+    const list = (await call(N.base, 'api')).body;
+    const own = (await call(N.base, 'api', { branch: MODULE })).body;
+    verbs = Array.isArray(own) ? own : [];
+    return (Array.isArray(list) && list.indexOf(MODULE) !== -1 && verbs.indexOf('ping') !== -1) || false;
   }, test.limit.quick);
-  test.run('its interface is the script.js at the top of the app folder, never the decoy in branch/', 0.2, async function () {
-    if (noNode()) return false;
-    const iface = (await call(N.base, 'api', { branch: MODULE })).body || {};
-    return (String(iface.interface || '').indexOf(INTERFACE) !== -1 && String(iface.interface || '').indexOf('decoy') === -1) || false;
+  test.run('its verbs are the script.js\'s at the top of the app folder, never the decoy\'s in branch/', 0.2, function () {
+    return (verbs.indexOf('ping') !== -1 && verbs.indexOf('decoy') === -1) || false;
   }, test.limit.quick);
   // No FS set (goal/G43.20; Andy: "those owner only FS verbs are no longer needed, because not the api ID ... ARE the path to
   // all those files"): the app folder's files are spirit.fs's, by the path its id names.
   test.run('its branch carries no FS set', 0.2, function () {
-    if (!tree[MODULE]) return false;
-    return !Object.keys(tree[MODULE] || {}).some(function (v) { return /^FS\./.test(v); }) || false;
+    if (!verbs.length) return false;
+    return !verbs.some(function (v) { return /^FS\./.test(v); }) || false;
   }, test.limit.quick);
   test.run('its folder is spirit/app/probe/, read through spirit.fs by that path', 0.2, async function () {
     if (noNode()) return false;
