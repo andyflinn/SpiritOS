@@ -454,6 +454,12 @@ async function session() {
   }, WAIT);
   await quiet();
   P.report = report;
+  // THE MOUNT PAGE'S OWN NAMES, read before the probe frame below adds one of its own (a frame is an index on the window):
+  // its window's names and its global lexical names, held against a bare page that loaded spirit.js alone (goal/G49.42; Andy:
+  // "WTF is spiritMount ????", "was spiritMount caught by the suites???", "are you going to apply all those rules to run://,
+  // gobalThis AND window??????", "GO!").
+  P.pageNames = JSON.parse(await page.evaluate('JSON.stringify(Object.getOwnPropertyNames(window))'));
+  P.pageLexical = await page.send('Runtime.globalLexicalScopeNames', {}).then(function (r) { return (r.result && r.result.names) || null; }, function () { return null; });
   P.thrown = page.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; }).map(function () { return true; });
   // A file asked for and not there is missing; the door's answers (a refusal answers 404 too) and the browser's own
   // favicon ask are not files the page asked for. The door is /spirit itself and the relay's routes sit under
@@ -482,6 +488,10 @@ async function session() {
     const ctx = (page.heard.filter(function (m) { return m.method === 'Runtime.executionContextCreated' && m.params.context.auxData && m.params.context.auxData.frameId === frameId && m.params.context.auxData.isDefault; }).pop() || { params: { context: {} } }).params.context.id;
     const lexical = async function () { if (!ctx) return null; const r = await page.send('Runtime.globalLexicalScopeNames', { executionContextId: ctx }); return (r.result && r.result.names) || null; };
     const lexBefore = await lexical();
+    // The bare page's names, spirit.js alone loaded: what the mount page is held against.
+    const bare = JSON.parse(await page.evaluate('JSON.stringify(Object.getOwnPropertyNames(document.getElementById(' + JSON.stringify(FRAME) + ').contentWindow))'));
+    P.pageLeaked = (Array.isArray(P.pageNames) && Array.isArray(P.pageLexical) && lexBefore) ?
+      P.pageNames.filter(function (k) { return bare.indexOf(k) === -1; }).concat(P.pageLexical.filter(function (k) { return lexBefore.indexOf(k) === -1; })) : null;
     const own = await page.evaluate('new Promise(function (r) { var w = document.getElementById(' + JSON.stringify(FRAME) + ').contentWindow; if (w.spirit) w.spirit.requireScript = function () { return new Promise(function () {}); }; var before = Object.getOwnPropertyNames(w); var s = w.document.createElement("script"); s.src = ' + JSON.stringify('/' + rel) + '; var done = function () { r(JSON.stringify(Object.getOwnPropertyNames(w).filter(function (k) { return before.indexOf(k) === -1; }))); }; s.onload = done; s.onerror = function () { r(null); }; w.document.head.appendChild(s); })');
     const lexAfter = await lexical();
     await page.evaluate('(function () { var f = document.getElementById(' + JSON.stringify(FRAME) + '); if (f) f.remove(); return true; }())');
@@ -791,6 +801,7 @@ function oneFile(P) {
     test.run('with no element installed, every file it asks for is there', 0.4, function () { return !noMount() && !P.missing.length; }, test.limit.quick);
     test.run('with no element installed, it says no error on the console', 0.4, function () { return !noMount() && !P.errors.length; }, test.limit.quick);
     test.run('with no element installed, it does not pollute the window namespace: no name of its own lands on the window', 0.7, function () { return Array.isArray(P.leaked) && !P.leaked.length; }, test.limit.quick);
+    test.run('with no element installed, the page it is loaded on holds no name on the window but spirit', 0.7, function () { return Array.isArray(P.pageLeaked) && !P.pageLeaked.length; }, test.limit.quick);
     pageAfter(P);
     return;
   }
@@ -804,6 +815,8 @@ function oneFile(P) {
   test.run('it says no error on the console', 0.4, function () { return !noMount() && !P.errors.length; }, test.limit.quick);
   // <address>: it does not pollute the window namespace. Not judged (the probe frame did not load) is red, never green.
   test.run('it does not pollute the window namespace: no name of its own lands on the window', 0.7, function () { return Array.isArray(P.leaked) && !P.leaked.length; }, test.limit.quick);
+  // The page it is mounted on, a page a script serves (spirit/DEBUG/headLessBrowser/script.js): the same one slot, window.spirit.
+  test.run('the page it is mounted on holds no name on the window but spirit', 0.7, function () { return Array.isArray(P.pageLeaked) && !P.pageLeaked.length; }, test.limit.quick);
   const mounted = P.stage === 'done';
   const notDrawn = function () { return noMount() || !mounted; };
   // MOUNTED EMPTY (goal/G47.1, box v121): the four element rules, judged as drawn before any press.
