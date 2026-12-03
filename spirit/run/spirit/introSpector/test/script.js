@@ -43,11 +43,17 @@ test.after(async function () {
 });
 
 // goal/G43.20: no branch carries an FS set.
-test.run('no branch of the node\'s tree holds a file system verb', 0.2, async function () {
+// The node answers api as a list of branch names, and {api: {branch}} as that branch's verb names (goal/G49.41, Q9).
+test.run('no branch the node lists holds a file system verb', 0.2, async function () {
   if (noNode()) return false;
-  const tree = (await post('api', {})).body || {};
-  const withFs = Object.keys(tree).filter(function (fam) { return tree[fam] && Object.keys(tree[fam]).some(function (v) { return /^FS\./.test(v); }); });
-  return (Object.keys(tree).length > 0 && withFs.length === 0) || false;
+  const list = (await post('api', {})).body;
+  if (!Array.isArray(list) || !list.length) return false;
+  const withFs = [];
+  for (const b of list) {
+    const verbs = (await post('api', { branch: b })).body;
+    if (!Array.isArray(verbs) || verbs.some(function (v) { return /^FS\./.test(v); })) withFs.push(b);
+  }
+  return withFs.length === 0 || false;
 }, test.limit.quick);
 
 // The box of goal/G43.23: "a branch's FS.saveFile / deleteFile ... can overwrite any api.js or app code".

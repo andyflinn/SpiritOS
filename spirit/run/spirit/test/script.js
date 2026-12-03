@@ -1393,12 +1393,15 @@ test.run('on a real page, no branch\'s api is asked twice', 0.2, function () {
   return !twice.length || false;
 }, test.limit.quick);
 // AN OLD-SHAPE BRANCH IS NO BRANCH (goal/G49.38; Andy: "I'm talking about removing ALL legacy app AND branch support"): the folder
-// planted before the node started (plantOldShape, above), api.js and data.js and no script.js, is asked for its interface as any
-// branch is, and the node hands none: it reads no api.js as a branch's interface.
-test.run('a planted folder of the old branch shape, api.js and data.js and no script.js, is no branch: the node hands no interface for it', 0.2, async function () {
+// planted before the node started (plantOldShape, above), api.js and data.js and no script.js, is asked for its verbs as any
+// branch is, and the node answers none: it reads no api.js as a branch's interface. The node answers api as a list of branch names,
+// and {api: {branch}} as that branch's verb names, [] for none (goal/G49.41, Q9).
+test.run('a planted folder of the old branch shape, api.js and data.js and no script.js, is no branch: the node names it in no list and answers no verb for it', 0.2, async function () {
   if (!L.atLoad) return false;
+  const list = await door('api', {});
   const a = await door('api', { branch: 'zzoldshape' });
-  return (!!a && !(a.status === 200 && a.body && typeof a.body.interface === 'string')) || false;
+  return (!!list && list.status === 200 && Array.isArray(list.body) && list.body.length > 0 && list.body.indexOf('zzoldshape') === -1
+    && !!a && a.status === 200 && Array.isArray(a.body) && a.body.length === 0) || false;
 }, test.limit.quick);
 
 // AN APP SWITCHED ON AFTER THE PAGE LOADED WORKS, NO RELOAD (Andy, Q1: "shouldn't it work without making a call, since
