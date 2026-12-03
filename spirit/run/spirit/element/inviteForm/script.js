@@ -74,7 +74,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var o = opts || {};
     var relays = Array.isArray(o.relays) ? o.relays.filter(function (r) { return r && r.key; }) : [];
     var pickOwn = typeof o.key !== 'function' && relays.length > 1;
-    container.innerHTML =
+    // ONE BOX OF ITS OWN IN ITS CONTAINER, DECLARING ITS CONSTRAINT (goal/G47.1, -browser: "the box it puts into its container declares
+    // a constraint: overflow not visible"): the form and its two notes inside it, nothing loose beside it.
+    container.innerHTML = '<div class="sp-invite" style="overflow:hidden">' +
       '<div class="start-job-form card sp-invite-form">' +
       (pickOwn ? '<select class="sp-invite-relay">' + relays.map(function (r) { return '<option value="' + esc(r.key) + '">' + esc(r.label || r.url) + '</option>'; }).join('') + '</select>' : '') +
       '<label class="field-label grow">Invite name' +
@@ -86,7 +88,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       '<button type="button" class="sp-invite-go">Claim</button>' +
       '</div>' +
       '<div class="job-manifest-note">If you own this relay, claim the owner name with no token.</div>' +
-      '<div class="job-manifest-note sp-invite-out"></div>';
+      '<div class="job-manifest-note sp-invite-out"></div>' +
+      '</div>';
     var FI = ANSWER['spirit/element/fieldInput/script.js'];
     var one = function (sel) { return container.querySelector(sel); };
     if (FI) {

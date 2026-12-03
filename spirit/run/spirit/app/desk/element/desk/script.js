@@ -890,6 +890,10 @@ module.exports = { create: function (container, opts) {
       // Its watch let go (rule/8): the backup line's.
       if (typeof deskBackupWatched === 'function') deskBackupWatched();
       deskBackupWatched = null;
+      // And the List's search, which watches the desk's items (goal/G41.28, rule/8: what an element subscribes, its destroy lets go);
+      // a page mounting the List again makes a new one.
+      if (deskList && typeof deskList.destroy === 'function') deskList.destroy();
+      deskList = null;
       container.innerHTML = '';
     } };
 } };
