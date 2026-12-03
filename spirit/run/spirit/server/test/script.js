@@ -741,6 +741,48 @@ test.run('with run://index.html taken away again, "/" answers face.html', 0.4, a
   return homeIs(W.face);
 }, test.limit.slow, { why: 'it waits for the node to see a file taken out of its tree' });
 test.after(function () { try { if (W.node && W.node.run) fs.rmSync(path.join(W.node.run, 'index.html'), { force: true }); } catch (e) { /* scratch */ } });
+// NOTHING OUTSIDE spirit/ REACHES spirit/state/ (goal/G49.42; Andy: "pleas make sure that the run tree outside run://spirit/
+// cannot have files that reach spirit/state/ by referencing http-paths like ../../spirit/state/....."). A page there that names
+// ../../spirit/state/<file> makes its browser ask that address; a raw request keeps the dots; a link in the run tree points
+// into the state folder. Each asked of the node's own scratch tree, its identity.json there on the disc: none answers 200.
+const rawGet = function (p) {
+  return new Promise(function (resolve) {
+    const port = Number(new URL(W.node.base).port);
+    const q = require('http').request({ host: '127.0.0.1', port: port, path: p, method: 'GET', headers: { Host: '127.0.0.1:' + port } }, function (r) {
+      const parts = []; r.on('data', function (c) { parts.push(c); }); r.on('end', function () { resolve({ status: r.statusCode, body: Buffer.concat(parts).toString('utf8') }); });
+    });
+    q.on('error', function () { resolve({ status: 0, body: '' }); });
+    q.setTimeout(10000, function () { q.destroy(); resolve({ status: 0, body: '' }); });
+    q.end();
+  });
+};
+const stateThere = function () { return !!W.node && !!W.node.up && !!W.node.run && fs.existsSync(path.join(W.node.run, 'spirit', 'state', 'identity.json')); };
+const refused = function (r) { return r.status >= 400 && r.status < 500; };
+test.run('a page outside spirit/ naming ../../spirit/state/identity.json makes its browser ask an address the node refuses', 0.8, async function () {
+  if (!stateThere()) return false;
+  const asked = new URL('../../spirit/state/identity.json', W.node.base + '/media/zz/page.html');
+  return refused(await rawGet(asked.pathname)) || false;
+}, test.limit.quick);
+test.run('a raw GET of /media/zz/../../spirit/state/identity.json, its dots kept, is refused', 0.8, async function () {
+  if (!stateThere()) return false;
+  return refused(await rawGet('/media/zz/../../spirit/state/identity.json')) || false;
+}, test.limit.quick);
+test.run('a raw GET of /media/%2e%2e/spirit/state/identity.json, its dots encoded, is refused', 0.8, async function () {
+  if (!stateThere()) return false;
+  return refused(await rawGet('/media/%2e%2e/spirit/state/identity.json')) || false;
+}, test.limit.quick);
+test.run('a link outside spirit/ to spirit/state/ does not serve identity.json through it', 0.8, async function () {
+  if (!stateThere()) return false;
+  const link = path.join(W.node.run, 'zzStateLink');
+  try { fs.rmSync(link, { force: true }); fs.symlinkSync(path.join('spirit', 'state'), link, 'dir'); } catch (e) { return false; }
+  try { return refused(await rawGet('/zzStateLink/identity.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) { /* scratch */ } }
+}, test.limit.quick);
+test.run('a link outside spirit/ to spirit/state/identity.json itself does not serve it', 0.8, async function () {
+  if (!stateThere()) return false;
+  const link = path.join(W.node.run, 'zzStateFile.json');
+  try { fs.rmSync(link, { force: true }); fs.symlinkSync(path.join('spirit', 'state', 'identity.json'), link, 'file'); } catch (e) { return false; }
+  try { return refused(await rawGet('/zzStateFile.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) { /* scratch */ } }
+}, test.limit.quick);
 
 // THE DOOR AT /spirit (goal/G49.18, box v6: "both node and relay server have at the root of their path-routes the stupid API/
 // node. of course this must be 'spirit'"; the node's old door, under api, becomes /spirit). The old address is written in

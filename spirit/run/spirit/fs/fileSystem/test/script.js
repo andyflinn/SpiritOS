@@ -5,7 +5,8 @@
 // fileServable (can a path be read) and fileWritable (can it be written), against a path spelled in another case
 // (goal/G41.30; Andy, 2026-11-02: "Path gates are case-sensitive, so on Windows and macOS GET /Relay-State/identity.json
 // serves the private keys"). On those disks a name in any case opens the same file, so a gate that refuses
-// relay-state/ but not Relay-State/ refuses nothing there. Nothing is read or written: the gates are asked only.
+// relay-state/ but not Relay-State/ refuses nothing there. Nothing is read or written in this tree: the gates are asked only;
+// the links into spirit/state/ (goal/G49.42, at the end) are planted and judged in a scratch tree of their own.
 // The one test file of fileSystem.js: the noPreferences part (the node writes no preferences.json) and the
 // vendoredFolders part (one list of vendored folders), once fileSystem-noPreferences.js and
 // fileSystem-vendoredFolders.js, are sections of it, run after its own checks.
@@ -209,3 +210,51 @@ test.run('spirit/fs/readdirp/index.js is servable but not writable', 0.8, functi
 test.run('spirit/element/codeMirror/lib/codemirror.js is servable but not writable', 0.8, function () { return servedOnly('spirit/element/codeMirror/lib/codemirror.js'); }, test.limit.quick);
 // The walkers: that no code skips node_modules by its own name, every walker reading the one list above, is the general
 // test's, spirit/testicle/test/any/generalRules/script.js, over every file (goal/G47.1); once a list of the walkers at one old commit here.
+
+// NO LINK OUTSIDE spirit/ REACHES spirit/state/ (goal/G49.42; Andy: "pleas make sure that the run tree outside run://spirit/ cannot
+// have files that reach spirit/state/ by referencing http-paths like ../../spirit/state/....."). A link in the run tree, to the
+// state folder or to a file in it, is judged by where it leads: not servable, not loaded, not stated, and nothing written through
+// it. In a scratch tree of its own (spirit/testicle/headLessChrome/script.js scratchTree), the module required there in a process
+// of its own, so its tree is that copy; a secret of its own planted in the copy's spirit/state/.
+const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { execFileSync } = require('child_process');
+const LINKED = { tree: null, r: null };
+test.run('a scratch tree with links to its spirit/state/ and to a file in it is made, and the module asked there', 0.4, function () {
+  try {
+    LINKED.tree = H.scratchTree();
+    const run = LINKED.tree.run;
+    fs.mkdirSync(path.join(run, 'spirit', 'state'), { recursive: true });
+    fs.writeFileSync(path.join(run, 'spirit', 'state', 'zzSecret.json'), '{"zz":"secret"}');
+    fs.symlinkSync(path.join('spirit', 'state'), path.join(run, 'zzStateLink'), 'dir');
+    fs.symlinkSync(path.join('spirit', 'state', 'zzSecret.json'), path.join(run, 'zzStateFile.json'), 'file');
+    const probe = 'const S = require("./spirit/script.js"); const F = S.requireScript("spirit/fs/fileSystem/script.js");' +
+      'const r = { servable: F.fileServable("zzStateLink/zzSecret.json"), servableFile: F.fileServable("zzStateFile.json"),' +
+      ' load: F.loadFile("zzStateLink/zzSecret.json"), loadFile: F.loadFile("zzStateFile.json"), stat: F.statFile("zzStateLink/zzSecret.json"),' +
+      ' save: F.saveFile("zzStateLink/zzWritten.json", "{}") };' +
+      'process.stdout.write("\\n@@" + JSON.stringify(r) + "\\n"); process.exit(0);';
+    const out = execFileSync(process.execPath, ['-e', probe], { cwd: run, encoding: 'utf8', timeout: 30000 });
+    const line = out.split('\n').filter(function (l) { return l.indexOf('@@') === 0; })[0];
+    LINKED.r = line ? JSON.parse(line.slice(2)) : null;
+    LINKED.written = fs.existsSync(path.join(run, 'spirit', 'state', 'zzWritten.json'));
+  } catch (e) { LINKED.r = null; }
+  return !!LINKED.r;
+}, test.limit.slow, { why: 'it makes a scratch tree and requires the module there' });
+test.after(function () { try { if (LINKED.tree) LINKED.tree.release(); } catch (e) { /* scratch */ } });
+test.run('fileServable refuses a path through a link to spirit/state/', 0.8, function () {
+  return (!!LINKED.r && LINKED.r.servable === false) || false;
+}, test.limit.quick);
+test.run('fileServable refuses a link to a file in spirit/state/', 0.8, function () {
+  return (!!LINKED.r && LINKED.r.servableFile === false) || false;
+}, test.limit.quick);
+test.run('loadFile reads nothing through a link to spirit/state/', 0.8, function () {
+  return (!!LINKED.r && LINKED.r.load === null) || false;
+}, test.limit.quick);
+test.run('loadFile reads nothing of a link to a file in spirit/state/', 0.8, function () {
+  return (!!LINKED.r && LINKED.r.loadFile === null) || false;
+}, test.limit.quick);
+test.run('statFile tells nothing through a link to spirit/state/', 0.8, function () {
+  return (!!LINKED.r && LINKED.r.stat === null) || false;
+}, test.limit.quick);
+test.run('saveFile writes nothing through a link to spirit/state/, and says it did not', 0.8, function () {
+  return (!!LINKED.r && !!LINKED.r.save && LINKED.r.save.ok === false && LINKED.written === false) || false;
+}, test.limit.quick);
