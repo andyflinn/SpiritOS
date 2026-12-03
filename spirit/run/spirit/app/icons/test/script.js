@@ -79,11 +79,13 @@ test.run('a scratch node comes up with Icons switched on, and a Chrome page open
   return W.up || false;
 }, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
 
-// the node finds it at the app's top: api {branch: icons} answers this file
-test.run('the api verb asked for the icons branch answers its interface file, word for word', 0.2, async function () {
+// the node finds it at the app's top: api {branch: icons} answers the verb names the owner may call, every verb of this file among
+// them (goal/G49.41, Q9: "when call with a valid branch, a list of verbs"; the interface file itself is the caller's own copy). The
+// verbs every app server adds (DEBUG, listener, subscribe...) are served too, so the list is not this file's alone.
+test.run('the api verb asked for the icons branch answers a list holding every verb of its interface file', 0.2, async function () {
   if (!W.up) return false;
   const fam = await call('api', { branch: ID });
-  return fam.status === 200 && fam.body && fam.body.interface === fs.readFileSync(FILE, 'utf8') ? true : false;
+  return fam.status === 200 && Array.isArray(fam.body) && W.verbs.length > 0 && W.verbs.every(function (v) { return fam.body.indexOf(v) !== -1; }) || false;
 }, test.limit.quick);
 
 // goal/G43.32, decided 9, which replaces this box's 7 on who checks: the check runs in the app's process, its run started

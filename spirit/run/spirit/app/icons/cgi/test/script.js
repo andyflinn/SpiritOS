@@ -23,7 +23,7 @@ const { scratchNode, chromePage, findChrome, until, appRuns, watchRuns } = S.req
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 const APP = path.join(RUN, 'spirit', 'app', 'icons');
-// The app is known by its id, its folder's path in dots (goal/G49.19): its key, its branch in the api tree, its calls.
+// The app is known by its id, its folder's path in dots (goal/G49.19): its key, its name in the node's api list, its calls.
 const ID = 'spirit.app.icons';
 
 // The code with its comments blanked, so a word in a comment is no call. Strings are kept whole.
@@ -139,7 +139,8 @@ const ask = async function (call, args) {
 };
 const none = function () { return iconsProcesses(W.node.root).length === 0; };
 
-// the box, 1: "icons has no running process"; 8: the api tree asks it, and its run ends
+// the box, 1: "icons has no running process"; 8: the node's api asks it, and its run ends. The node answers api as a list of branch
+// names, and {api: {branch}} as that branch's verb names (goal/G49.41, Q9).
 test.run('the process list finds the permanent desk.js running, once', 0.2, async function () {
   if (!W.ready) return false;
   return await until(function () { return Promise.resolve(iconsProcesses(W.node.root, 'desk').length === 1); }, 15000) ? true : false;
@@ -148,18 +149,18 @@ test.run('switched on and idle, no process runs icons.js', 0.2, function () {
   if (!W.ready) return false;
   return none() || false;
 }, test.limit.quick);
-test.run('the api tree holds the icons branch, answered from icons.js', 0.2, async function () {
+const listed = function (t) { return !!(t && t.status === 200 && Array.isArray(t.body) && t.body.indexOf(ID) !== -1); };
+test.run('the node\'s api list names the icons branch', 0.2, async function () {
   if (!W.ready) return false;
-  const tree = await ask('api', {});
-  W.branch = tree.body && tree.body[ID];
-  return tree.status === 200 && !!W.branch ? true : false;
+  return listed(await ask('api', {})) || false;
 }, test.limit.quick);
 // Its one verb, icon, written out so that its check has a plain title.
-test.run('the icons branch names the verb icon', 0.2, function () {
+test.run('the icons branch names the verb icon', 0.2, async function () {
   if (!W.ready) return false;
-  return JSON.stringify(W.branch || '').indexOf('icon') !== -1 || false;
+  const verbs = await ask('api', { branch: ID });
+  return verbs.status === 200 && Array.isArray(verbs.body) && verbs.body.indexOf('icon') !== -1 || false;
 }, test.limit.quick);
-test.run('once the tree is answered, no icons.js runs', 0.2, async function () {
+test.run('once the list is answered, no icons.js runs', 0.2, async function () {
   if (!W.ready) return false;
   return await until(function () { return Promise.resolve(none()); }, 3000) ? true : false;
 }, test.limit.quick);
@@ -269,10 +270,10 @@ test.run('switched off, spirit.app.icons.icon answers app-not-served', 0.2, asyn
   const asked = W.verbs.length ? await ask(ID + '.' + W.verbs[0], {}) : { text: '' };
   return /app-not-served/.test(asked.text) || false;
 }, test.limit.slow, { why: 'it waits 1.5 s, then asks the node' });
-test.run('switched off, the api tree holds no icons branch', 0.2, async function () {
+test.run('switched off, the node\'s api list names no icons branch', 0.2, async function () {
   if (!W.ready) return false;
   const tOff = await ask('api', {});
-  return tOff.status === 200 && !(tOff.body && tOff.body[ID]) ? true : false;
+  return tOff.status === 200 && Array.isArray(tOff.body) && tOff.body.indexOf(ID) === -1 || false;
 }, test.limit.quick);
 test.run('switched off, the spirit.app.icons job is no longer open', 0.2, async function () {
   if (!W.ready) return false;
@@ -291,6 +292,6 @@ test.run('Icons is switched on again', 0.2, async function () {
 }, test.limit.quick);
 test.run('switched on again, the icons branch is back with no restart of the node', 0.2, async function () {
   if (!W.ready) return false;
-  const back = await until(function () { return ask('api', {}).then(function (t) { return t.status === 200 && !!(t.body && t.body[ID]); }); }, 10000);
+  const back = await until(function () { return ask('api', {}).then(listed); }, 10000);
   return back ? true : false;
 }, test.limit.quick);
