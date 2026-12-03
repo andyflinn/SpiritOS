@@ -144,6 +144,10 @@ function canonicalPath(filePath) {
   if (!resolved) return null;
   const real = path.relative(REAL_ROOT, realOf(resolved));
   if (real.startsWith('..') || path.isAbsolute(real)) return null;
+  // NO FILE WITH A SECOND NAME (goal/G49.42; Andy: "Can add the refusal"): a hard link is the same file under another name, so a
+  // hard link to spirit/state/identity.json placed anywhere in the tree would pass every check above by its own name. A file the
+  // disc counts more than one name for is no path of the tree, for reading and writing alike; a folder's count means nothing.
+  try { const st = fs.statSync(resolved); if (st.isFile() && st.nlink > 1) return null; } catch (e) { /* not there yet: nothing to count */ }
   return real.replace(/\\/g, '/');
 }
 
