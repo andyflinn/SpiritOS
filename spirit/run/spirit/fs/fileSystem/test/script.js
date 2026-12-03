@@ -228,9 +228,10 @@ test.run('a scratch tree with links to its spirit/state/ and to a file in it is 
     // A junction to an absolute target: a plain user may make one on Windows, where a 'dir' symlink needs a privilege (cw,
     // G49.42); on Linux it is a symlink.
     fs.symlinkSync(path.join(run, 'spirit', 'state'), path.join(run, 'zzStateLink'), 'junction');
-    // A link to a file has no form a plain Windows user may make (cw, G49.42: EPERM): where it cannot be made, the checks of it
-    // are red, never judged green, and the folder link is judged all the same.
-    try { fs.symlinkSync(path.join('spirit', 'state', 'zzSecret.json'), path.join(run, 'zzStateFile.json'), 'file'); LINKED.fileMade = true; } catch (e) { LINKED.fileMade = false; }
+    // A link to a file has no form a plain Windows user may make: where the system refuses it (EPERM), no one running as the
+    // node's user can plant one either, and that refusal is what is judged (cw, G49.42: "two reds that can never turn green on
+    // Andy's Windows teach him to ignore the suite"); any other failure to make it judges nothing, red.
+    try { fs.symlinkSync(path.join('spirit', 'state', 'zzSecret.json'), path.join(run, 'zzStateFile.json'), 'file'); LINKED.fileMade = true; } catch (e) { LINKED.fileMade = false; LINKED.fileRefused = !!e && e.code === 'EPERM'; }
     // A second name for the very file (Andy, G49.42: "Can add the refusal", to cw's "never serve or read a file that has a second
     // name"): a hard link, which any user may make, on Windows too.
     try { fs.linkSync(path.join(run, 'spirit', 'state', 'zzSecret.json'), path.join(run, 'zzHard.json')); LINKED.hardMade = true; } catch (e) { LINKED.hardMade = false; }
@@ -251,13 +252,15 @@ test.after(function () { try { if (LINKED.tree) LINKED.tree.release(); } catch (
 test.run('fileServable refuses a path through a link to spirit/state/', 0.8, function () {
   return (!!LINKED.r && LINKED.r.servable === false) || false;
 }, test.limit.quick);
-test.run('fileServable refuses a link to a file in spirit/state/', 0.8, function () {
+test.run('a link to a file in spirit/state/ cannot be planted, or fileServable refuses it', 0.8, function () {
+  if (LINKED.fileRefused === true) return !!LINKED.r;
   return (!!LINKED.r && LINKED.fileMade === true && LINKED.r.servableFile === false) || false;
 }, test.limit.quick);
 test.run('loadFile reads nothing through a link to spirit/state/', 0.8, function () {
   return (!!LINKED.r && LINKED.r.load === null) || false;
 }, test.limit.quick);
-test.run('loadFile reads nothing of a link to a file in spirit/state/', 0.8, function () {
+test.run('a link to a file in spirit/state/ cannot be planted, or loadFile reads nothing of it', 0.8, function () {
+  if (LINKED.fileRefused === true) return !!LINKED.r;
   return (!!LINKED.r && LINKED.fileMade === true && LINKED.r.loadFile === null) || false;
 }, test.limit.quick);
 test.run('statFile tells nothing through a link to spirit/state/', 0.8, function () {

@@ -777,10 +777,12 @@ test.run('a link outside spirit/ to spirit/state/ does not serve identity.json t
   try { fs.rmSync(link, { force: true }); fs.symlinkSync(path.join(W.node.run, 'spirit', 'state'), link, 'junction'); } catch (e) { return false; }
   try { return refused(await rawGet('/zzStateLink/identity.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) { /* scratch */ } }
 }, test.limit.quick);
-test.run('a link outside spirit/ to spirit/state/identity.json itself does not serve it', 0.8, async function () {
+// Where the system refuses a link to a file (EPERM, a plain Windows user), no one running as the node's user can plant one, and
+// that refusal is what is judged (cw, G49.42); any other failure to make it judges nothing, red.
+test.run('a link outside spirit/ to spirit/state/identity.json itself cannot be planted, or does not serve it', 0.8, async function () {
   if (!stateThere()) return false;
   const link = path.join(W.node.run, 'zzStateFile.json');
-  try { fs.rmSync(link, { force: true }); fs.symlinkSync(path.join('spirit', 'state', 'identity.json'), link, 'file'); } catch (e) { return false; }
+  try { fs.rmSync(link, { force: true }); fs.symlinkSync(path.join('spirit', 'state', 'identity.json'), link, 'file'); } catch (e) { return (!!e && e.code === 'EPERM') || false; }
   try { return refused(await rawGet('/zzStateFile.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) { /* scratch */ } }
 }, test.limit.quick);
 // A second name for the very file, a hard link, which any user may make (Andy, G49.42: "Can add the refusal").

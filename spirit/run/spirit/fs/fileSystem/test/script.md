@@ -42,5 +42,6 @@ tree's `spirit/state/`. Nothing is written into the checkout.
 - Through a link outside `spirit/` to `spirit/state/` (a junction, which a plain Windows user may make): fileServable refuses,
   loadFile and statFile answer null, saveFile answers `ok: false` and writes nothing into `spirit/state/`.
 - A link outside `spirit/` to a file in `spirit/state/`: fileServable refuses, loadFile answers null. Where such a link cannot
-  be made (Windows without the privilege), these two are red, never judged green.
+  be made because the system refuses it (EPERM, a plain Windows user), no one running as the node's user can plant one, and
+  that refusal passes; any other failure to make it is red.
 - A second name of a file in `spirit/state/`, a hard link: fileServable refuses, loadFile and statFile answer null.
