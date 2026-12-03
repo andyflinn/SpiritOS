@@ -78,6 +78,10 @@ const PATIENCE_MS = 60000;
 const ANSWER_BY_MS = 10000;
 // A chat read fills half an answer, as chat.search does: an agent's deskClient-like wrapper may pack it once more.
 const READ_ROOM = Math.floor((limits.ANSWER_MAX - 512) / 2);
+// A SEARCH IS BOUNDED (Andy: "Fail fast, forget systematically", the bucket's searches; goal/G49.42, the one unbounded search the
+// mirror rule draft found): chat.search reads a peer's lines newest first up to MAX_SCANNED_LINES, as the desk reads its items up
+// to its MAX_SCANNED_ITEMS, and says more when it stopped there, so a chat that never sheds is never read whole for one search.
+const MAX_SCANNED_LINES = 1000;
 
 function refused(code, why) { const e = new Error(code); e.refusal = code; if (why) e.extra = { why: String(why) }; return e; }
 // A REFUSAL SAYS WHY (goal/G10.10; Andy, 2026-10-12: "all refusals everywhere should say why.").
@@ -367,7 +371,9 @@ appServer.serve({
       const who = String(a.who || '');
       const bucket = createProbabilityBucket(Infinity);
       let i = 0;
+      let stopped = false;
       for (const r of chatLines.iterate(String(a.peer), '', '')) {
+        if (i >= MAX_SCANNED_LINES) { stopped = true; break; }
         i += 1;
         if (who === 'me' && Number(r.sent) !== 1) continue;
         if (who === 'them' && Number(r.sent) !== 0) continue;
@@ -379,7 +385,7 @@ appServer.serve({
         bucket.seatFor(Math.min(1, p * (1 - 1e-6) + 1e-6 / (1 + i)), pair);
       }
       const out = bucket.serialize(null, READ_ROOM);
-      return { items: out.items, more: !!out.more };
+      return { items: out.items, more: !!out.more || stopped };
     },
   },
 // ITS OWN REFUSAL (goal/G16.11): declared here rather than in the shared
