@@ -32,10 +32,13 @@ async function mountIn(page, place) {
   };
   const win = { document: { getElementById: function (id) { return id === 'mount-box' ? box : null; } }, Promise: Promise, JSON: JSON, String: String, Error: Error };
   win.window = win; win.spirit = sp;
+  const WIN_KEYS = Object.keys(win);
   vm.createContext(win);
   if (m) vm.runInContext(m[1], win);
   await settle();
-  return { report: win.spiritMount, box: box, calls: calls, spirit: sp };
+  // The report is the mount box's own (goal/G49.42); the window gains no name of the page's (Object.keys after, spirit and the
+  // names the window was handed aside).
+  return { report: box.report, box: box, calls: calls, spirit: sp, added: Object.keys(win).filter(function (k) { return WIN_KEYS.indexOf(k) === -1; }) };
 }
 
 // What the world makes, for the tests after it.
@@ -95,12 +98,18 @@ test.run('an element is created with the box alone and no options', 0.2, functio
   if (!el || !el.report) return false;
   return (el.calls.created.length === 1 && el.calls.created[0].length === 1 && el.calls.created[0][0] === el.box) || false;
 }, test.limit.quick);
-test.run('window.spiritMount says mounted, holds the box, and its destroy is the element\'s', 0.2, function () {
+test.run('the mount box\'s report says mounted, holds the box, and its destroy is the element\'s', 0.2, function () {
   if (!el || !el.report) return false;
   const r = el.report;
   if (r.state !== 'mounted' || r.box !== el.box || typeof r.destroy !== 'function') return false;
   r.destroy();
   return el.calls.destroyed === 1 || false;
+}, test.limit.quick);
+// ONE SLOT (goal/G49.42, the mirror rule draft: "window.spirit in a browser"; Andy: "WTF is spiritMount ????"): the page's script
+// puts no name of its own on the window.
+test.run('the page puts no name on the window', 0.6, function () {
+  if (!el || !Array.isArray(el.added)) return false;
+  return el.added.length === 0 || false;
 }, test.limit.quick);
 
 // AN OLD APP, THROUGH activateApp, IS GONE (goal/G49.23, cw's 5458d7c39; Andy, of spirit.shell's hand-made members: "that sounds

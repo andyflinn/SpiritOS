@@ -11,14 +11,16 @@ require('../../script.js');
 // put there by the loader from its module.exports (goal/G49.9, G49.23; Andy, G43.32: "element scripts installed by the above
 // logic place their element-factory at spirit.element.<path-of-fucking-element-script>"); none there fails and says where it looked.
 // /shell.css is the shell's one sheet, a link and not a script. What happened is on
-// window.spiritMount: { state: loading | mounted | failed, error, box, destroy }.
+// the mount box's own report, document.getElementById("mount-box").report: { state: loading | mounted | failed, error, box,
+// destroy } (goal/G49.42: nothing on the window but spirit, nothing in the spirit object, where a plain object would stand in the
+// loader's way).
 'use strict';
 
 // The page's script, as the page carries it: no comments, nothing named but what it mounts.
 function mountScript(file) {
   return '(function () {\n' +
     'var box = document.getElementById("mount-box");\n' +
-    'var report = window.spiritMount = { state: "loading", error: "", box: box, destroy: null };\n' +
+    'var report = box.report = { state: "loading", error: "", box: box, destroy: null };\n' +
     'function failed(e) { report.state = "failed"; report.error = String((e && e.message) || e || "failed"); }\n' +
     'var file = ' + JSON.stringify(file) + ';\n' +
     'Promise.resolve(spirit.startPage()).then(function () { return spirit.requireScript(file); }).then(function (el) {\n' +

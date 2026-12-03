@@ -113,7 +113,7 @@ async function world() {
     let hung = false;
     await until(async function () {
       if (!(await answers(W.page))) { hung = true; return true; }
-      const x = await W.page.evaluate('JSON.stringify(window.spiritMount ? { state: window.spiritMount.state, error: String(window.spiritMount.error || "") } : null)');
+      const x = await W.page.evaluate('JSON.stringify(document.getElementById("mount-box").report ? { state: document.getElementById("mount-box").report.state, error: String(document.getElementById("mount-box").report.error || "") } : null)');
       try { report = x ? JSON.parse(x) : null; } catch (e) { report = null; }
       return !!report && report.state !== 'loading';
     }, LOAD_LIMIT_MS);

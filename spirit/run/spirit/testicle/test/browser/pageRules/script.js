@@ -100,7 +100,9 @@ const LOADER_REL = path.relative(RUN, require.resolve('../../../../script.js')).
 const WATCH = String.raw`(function () {
   // The longest a probe waits for a redraw before it says none came (a limit, not a wait: its redraw ends it).
   var PROBE_LIMIT_MS = 1000;
-  var PR = ['testicle', 'test', 'browser', 'pageRules'].reduce(function (o, k) { return (o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {}); }, (window.spirit = window.spirit && typeof window.spirit === 'object' ? window.spirit : {}));
+  // The watch keeps to the page's document, under the rules' own path (goal/G49.42): nothing of it on the window, nothing in
+  // the spirit object, where a plain object would stand in the loader's way.
+  var PR = document["spirit/testicle/test/browser/pageRules"] = {};
   var W = PR.watch = { net: [], subs: [], writes: [], moved: [], out: 0, searches: [], branches: [] };
   // WHAT AN ELEMENT HOLDS ON THE PAGE (goal/G48.4, Andy: "please use an effective test in script-sibling-browser to make
   // sure that elements get cleaned up."): every listener put on window or document and every interval started, live until
@@ -158,7 +160,7 @@ const WATCH = String.raw`(function () {
   function streamed() { if (watching && W.writes.length > w0) stop(); }
   var STREAMED = ['onSnapshot', 'onUpdate', 'onDelete', 'onPacket', 'onRelayEvent', 'onContactRename'];
   W.press = function (i) {
-    var box = window.spiritMount && window.spiritMount.box;
+    var box = document.getElementById("mount-box").report && document.getElementById("mount-box").report.box;
     var b = box && Array.prototype.slice.call(box.querySelectorAll('button')).filter(function (x) { return x.isConnected && !x.disabled && x.getClientRects().length; })[i];
     if (!b) return false;
     // AN OPEN DROPDOWN SHUT FIRST, BEFORE THE WATCH (wsl, on the model row's red: "It presses the icon dropdown first, which
@@ -215,13 +217,13 @@ const WATCH = String.raw`(function () {
       try { Object.defineProperty(o, k, { configurable: true, enumerable: true, get: function () { if (last) done(at); return at; }, set: function (v) { at = v; took(v); } }); } catch (e) { /* kept as it is */ }
       if (at) took(at);
     }
-    function wrap(v) { if (v && typeof v.create === 'function' && !v.create.__kept) { var c = v.create; v.create = function (host, o) { var x = o || {}; var hd = x.data && typeof x.data === 'object' && typeof x.data.rows === 'function' ? x.data : null; (window.spirit.testicle.test.browser.pageRules.searchHandles = window.spirit.testicle.test.browser.pageRules.searchHandles || [])[W.searches.length] = hd; W.searches.push({ data: typeof x.data === 'string' ? x.data : hd ? String(hd.path || '') : '', rows: typeof x.rows === 'function', verb: String(x.verb || ''), face: String(x.face || 'pane'), mount: !!host && (host === (window.spiritMount && window.spiritMount.box) || (typeof host.hasAttribute === 'function' && host.hasAttribute('data-spirit-cycle'))) }); (window.spirit.testicle.test.browser.pageRules.searchHosts = window.spirit.testicle.test.browser.pageRules.searchHosts || []).push(host); return c.apply(this, arguments); }; v.create.__kept = true; } }
+    function wrap(v) { if (v && typeof v.create === 'function' && !v.create.__kept) { var c = v.create; v.create = function (host, o) { var x = o || {}; var hd = x.data && typeof x.data === 'object' && typeof x.data.rows === 'function' ? x.data : null; (document["spirit/testicle/test/browser/pageRules"].searchHandles = document["spirit/testicle/test/browser/pageRules"].searchHandles || [])[W.searches.length] = hd; W.searches.push({ data: typeof x.data === 'string' ? x.data : hd ? String(hd.path || '') : '', rows: typeof x.rows === 'function', verb: String(x.verb || ''), face: String(x.face || 'pane'), mount: !!host && (host === (document.getElementById("mount-box").report && document.getElementById("mount-box").report.box) || (typeof host.hasAttribute === 'function' && host.hasAttribute('data-spirit-cycle'))) }); (document["spirit/testicle/test/browser/pageRules"].searchHosts = document["spirit/testicle/test/browser/pageRules"].searchHosts || []).push(host); return c.apply(this, arguments); }; v.create.__kept = true; } }
   // WHAT IT WATCHES, IT DRAWS FROM: a marked row written into each path of the store (spirit.client) the module watches, and whether its
   // box changed for it within a second. A watch path is the branch path, then its table, then the row (goal/G49.39: no node in it):
   // '<branch path>/<table>' a table, '<branch path>/<table>/<row>' a row.
   W.probe = function () {
     var D = window.spirit && window.spirit.client;
-    var box = window.spiritMount && window.spiritMount.box;
+    var box = document.getElementById("mount-box").report && document.getElementById("mount-box").report.box;
     var paths = []; W.subs.forEach(function (x) { if (x.mine && x.live && x.kind === 'data.watch' && x.path && paths.indexOf(x.path) === -1) paths.push(x.path); });
     if (!D || !box || typeof D.setPath !== 'function') return Promise.resolve([]);
     // A box that shows nothing (a selector hidden until its branch is chosen) has nothing to redraw: not judged.
@@ -285,14 +287,14 @@ const WATCH = String.raw`(function () {
   W.drawnOutside = function () {
     var D = window.spirit && window.spirit.client;
     return W.searches.map(function (x, i) {
-      var host = (window.spirit.testicle.test.browser.pageRules.searchHosts || [])[i];
+      var host = (document["spirit/testicle/test/browser/pageRules"].searchHosts || [])[i];
       // goal/G49.23: a search is handed a handle on its branch (<client>.handle(branch)): its rows are the handle's own.
-      var hd = (window.spirit.testicle.test.browser.pageRules.searchHandles || [])[i];
+      var hd = (document["spirit/testicle/test/browser/pageRules"].searchHandles || [])[i];
       if (!host || !host.isConnected || !x.data || (!hd && (!D || typeof D.rowsOf !== 'function'))) return { verb: x.verb, data: x.data, drawn: 0, outside: [] };
       var held = {}; ((hd ? hd.rows() : D.rowsOf(x.data)) || []).forEach(function (r) { held[String(r.key)] = true; });
       // A search mounted inside another's host (branch's branch filter in its 🪣 row) draws its own rows: they are judged
       // against its own branch, not this one's.
-      var inner = (window.spirit.testicle.test.browser.pageRules.searchHosts || []).filter(function (h, j) { return j !== i && h && h !== host && host.contains(h); });
+      var inner = (document["spirit/testicle/test/browser/pageRules"].searchHosts || []).filter(function (h, j) { return j !== i && h && h !== host && host.contains(h); });
       // DRAWN MEANS SHOWN: a list hides a row its branch no longer holds where it stands (spirit/element/search/script.js), so a
       // row hidden is no row drawn.
       var keys = Array.prototype.filter.call(host.querySelectorAll('[data-key]'), function (el) { return !inner.some(function (h) { return h.contains(el); }) && el.getClientRects().length > 0; }).map(function (el) { return String(el.getAttribute('data-key')); });
@@ -432,7 +434,7 @@ async function session() {
   // replaces (500, 400, 150, 300, 200, 200 ms) were ~2.6 s a script of a run's ~10 s.
   const quiet = async function () {
     const t0 = Date.now();
-    while (Date.now() - t0 < QUIET_LIMIT_MS && await page.evaluate('(window.spirit.testicle.test.browser.pageRules.watch && window.spirit.testicle.test.browser.pageRules.watch.out) || 0')) await sleep(QUIET_POLL_MS);
+    while (Date.now() - t0 < QUIET_LIMIT_MS && await page.evaluate('(document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.out) || 0')) await sleep(QUIET_POLL_MS);
     await page.evaluate('new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); })');
   };
 
@@ -448,7 +450,7 @@ async function session() {
   await page.send('Page.navigate', { url: node.base + address });
   let report = null;
   await until(function () {
-    return page.evaluate('JSON.stringify(window.spiritMount ? { state: window.spiritMount.state, error: String(window.spiritMount.error || "") } : null)').then(function (s) {
+    return page.evaluate('JSON.stringify(document.getElementById("mount-box").report ? { state: document.getElementById("mount-box").report.state, error: String(document.getElementById("mount-box").report.error || "") } : null)').then(function (s) {
       report = s ? JSON.parse(s) : null; return !!report && report.state !== 'loading';
     });
   }, WAIT);
@@ -513,20 +515,20 @@ async function session() {
   // Andy: "wsl, yes.").
   // 1. "its create() box declares a constraint in its computed style: overflow not visible (hidden, clip, auto, scroll);
   //    wrapping and ellipsis only on top of that. overflow visible is red."
-  P.unbounded = JSON.parse(await page.evaluate('JSON.stringify(Array.prototype.map.call(window.spiritMount.box.children, function (el) { var cs = getComputedStyle(el); return { x: cs.overflowX, y: cs.overflowY }; }).filter(function (b) { return b.x === "visible" || b.y === "visible"; }))'));
-  P.boxCount = await page.evaluate('window.spiritMount.box.children.length');
+  P.unbounded = JSON.parse(await page.evaluate('JSON.stringify(Array.prototype.map.call(document.getElementById("mount-box").report.box.children, function (el) { var cs = getComputedStyle(el); return { x: cs.overflowX, y: cs.overflowY }; }).filter(function (b) { return b.x === "visible" || b.y === "visible"; }))'));
+  P.boxCount = await page.evaluate('document.getElementById("mount-box").report.box.children.length');
   // 2. "every input in it has a maxlength."
-  const INPUTS = 'Array.prototype.filter.call(window.spiritMount.box.querySelectorAll("textarea, input"), function (el) { return el.tagName === "TEXTAREA" || /^(|text|email|search|url|tel|password|number)$/.test(el.type || ""); })';
+  const INPUTS = 'Array.prototype.filter.call(document.getElementById("mount-box").report.box.querySelectorAll("textarea, input"), function (el) { return el.tagName === "TEXTAREA" || /^(|text|email|search|url|tel|password|number)$/.test(el.type || ""); })';
   P.inputCount = await page.evaluate(INPUTS + '.length');
   P.noMax = JSON.parse(await page.evaluate('JSON.stringify(' + INPUTS + '.filter(function (el) { return !(el.maxLength > 0); }).map(function () { return true; }))'));
   // 3. "every input and button in it has a listener on itself or on a node between it and the mounted element's box (read
   //    through Chrome's debugger, DOMDebugger.getEventListeners, no code reading); one on the document or window does not
   //    count. none: red at 0.6."
-  const PRESSABLE = 'Array.prototype.concat.call([], ' + INPUTS + ', Array.prototype.slice.call(window.spiritMount.box.querySelectorAll("button")))';
+  const PRESSABLE = 'Array.prototype.concat.call([], ' + INPUTS + ', Array.prototype.slice.call(document.getElementById("mount-box").report.box.querySelectorAll("button")))';
   P.pressableCount = await page.evaluate(PRESSABLE + '.length');
   P.deaf = [];
   for (let i = 0; i < P.pressableCount; i++) {
-    const way = await page.send('Runtime.evaluate', { expression: '(function () { var box = window.spiritMount.box; var el = ' + PRESSABLE + '[' + i + ']; var a = []; for (var n = el; n && n !== box; n = n.parentElement) a.push(n); return a; }())' });
+    const way = await page.send('Runtime.evaluate', { expression: '(function () { var box = document.getElementById("mount-box").report.box; var el = ' + PRESSABLE + '[' + i + ']; var a = []; for (var n = el; n && n !== box; n = n.parentElement) a.push(n); return a; }())' });
     const arr = way.result && way.result.result && way.result.result.objectId;
     if (!arr) { P.deaf.push(true); continue; }
     const props = await page.send('Runtime.getProperties', { objectId: arr, ownProperties: true });
@@ -544,7 +546,7 @@ async function session() {
   // CODEMIRROR'S OWN NODES ARE THE LIBRARY'S (as its scrollbars are, below, goal/G41.28): it lays out its sizer and the lines
   // in it with margins and paddings it measures as it draws; no script of ours writes them (box v109: "style issues like
   // margin, padding and gap do NOT belong in UI scripts"). Every other node, inside the editor or not, is judged.
-  P.spacedNodes = JSON.parse(await page.evaluate('JSON.stringify(Array.prototype.filter.call(window.spiritMount.box.querySelectorAll("*"), function (el) { return !el.closest(".CodeMirror-sizer") && ' + SPACING + '.test(el.getAttribute("style") || ""); }).map(function () { return true; }))'));
+  P.spacedNodes = JSON.parse(await page.evaluate('JSON.stringify(Array.prototype.filter.call(document.getElementById("mount-box").report.box.querySelectorAll("*"), function (el) { return !el.closest(".CodeMirror-sizer") && ' + SPACING + '.test(el.getAttribute("style") || ""); }).map(function () { return true; }))'));
   // CodeMirror's own sheets (spirit/element/codeMirror.js loads the library's css, each a <style> of its own): a rule on its
   // classes, .CodeMirror and .cm-, is the library's layout, as its nodes are above; any other rule a sheet sets is judged.
   P.spacedRules = JSON.parse(await page.evaluate('JSON.stringify([].concat.apply([], Array.prototype.filter.call(document.styleSheets, function (s) { var o = s.ownerNode; return o && o.tagName === "STYLE" && !/^\\s*html, body \\{ height: 100%; margin: 0; \\}/.test(o.textContent); }).map(function (s) { var out = []; try { Array.prototype.forEach.call(s.cssRules, function (r) { if (r.style && !/(^|[\s,>+~])\.(CodeMirror|cm-)/.test(r.selectorText || "") && ' + SPACING + '.test(r.style.cssText)) out.push(true); }); } catch (e) { out.push(true); } return out; })))'));
@@ -558,7 +560,7 @@ async function session() {
   // judged as drawn, and again after each tool and tab button it draws is pressed in turn. Each box that grows is named
   // by this file's path and the box's id chain (Andy: "only if the test is properly named can the problem be diagnosed
   // quickly").
-  const PROBE = '(function () { var box = window.spiritMount.box; var out = [];' +
+  const PROBE = '(function () { var box = document.getElementById("mount-box").report.box; var out = [];' +
     // WHAT IS SEEN, NOT THE BOX (goal/G41.27; Andy: "change the test for codeMirror."): a box is judged by what the
     // boxes above it that clip (overflow other than visible) leave of it on screen. CodeMirror's scroller is 50px
     // larger than its frame on purpose, to hide the browser's own scrollbars, and its frame cuts it off: nothing spills.
@@ -583,14 +585,14 @@ async function session() {
   // words is a character of the text (Andy: "glyphs are legal in labels and description true, and in that context they
   // don't need special handling"; "narrow the rules so."). The class is read from an icon made after the mount, so
   // nothing is preloaded (rule/26). Judged as drawn, and after each press, as the boxes are.
-  const ICONS = '(function () { var box = window.spiritMount.box; var mark = window.spirit.testicle.test.browser.pageRules.iconMark || ""; var out = [];' +
+  const ICONS = '(function () { var box = document.getElementById("mount-box").report.box; var mark = document["spirit/testicle/test/browser/pageRules"].iconMark || ""; var out = [];' +
     ' var walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); var n;' +
     ' while ((n = walk.nextNode())) { var g = n.textContent.match(/\\p{Extended_Pictographic}/gu); if (!g) continue; var el = n.parentElement;' +
     '  if (!el || el.textContent.replace(/[\\p{Extended_Pictographic}\\uFE0F\\u200D\\u{1F3FB}-\\u{1F3FF}\\s]/gu, "") !== "") continue;' +
     '  var inIcon = !!mark && !!el && !!el.closest("." + mark); if (inIcon || !el.getClientRects().length) continue;' +
     '  out.push(true); } return out; }())';
-  await page.evaluate('Promise.resolve().then(function () { return spirit.requireScript("spirit/element/icon/script.js"); }).then(function (icon) { var p = document.createElement("div"); var i = icon.create(p, { glyph: "A" }); window.spirit.testicle.test.browser.pageRules.iconMark = String(i && i.className || "").trim().split(/\\s+/)[0] || ""; }, function () { window.spirit.testicle.test.browser.pageRules.iconMark = ""; })');
-  P.iconMark = await page.evaluate('window.spirit.testicle.test.browser.pageRules.iconMark || ""');
+  await page.evaluate('Promise.resolve().then(function () { return spirit.requireScript("spirit/element/icon/script.js"); }).then(function (icon) { var p = document.createElement("div"); var i = icon.create(p, { glyph: "A" }); document["spirit/testicle/test/browser/pageRules"].iconMark = String(i && i.className || "").trim().split(/\\s+/)[0] || ""; }, function () { document["spirit/testicle/test/browser/pageRules"].iconMark = ""; })');
+  P.iconMark = await page.evaluate('document["spirit/testicle/test/browser/pageRules"].iconMark || ""');
   const loose = {};
   const iconProbe = async function () { const s = await page.evaluate('JSON.stringify(' + ICONS + ')'); (s ? JSON.parse(s) : []).forEach(function (x) { loose[x] = true; }); };
   await iconProbe();
@@ -598,15 +600,15 @@ async function session() {
   const bounded = function (p) { return p.tall.kept && p.tall.inside && !p.tall.spilt && p.wide.kept && p.wide.inside && !p.wide.spilt; };
   const probe = async function () { const s = await page.evaluate('JSON.stringify(' + PROBE + ')'); (s ? JSON.parse(s) : []).forEach(function (p) { if (!seen[p.box] || bounded(seen[p.box])) seen[p.box] = p; }); };
   await probe();
-  const count = await page.evaluate('window.spiritMount.box.querySelectorAll("[data-tool],[data-tab]").length');
+  const count = await page.evaluate('document.getElementById("mount-box").report.box.querySelectorAll("[data-tool],[data-tab]").length');
   for (let i = 0; i < count; i++) {
-    await page.evaluate('(function () { var b = window.spiritMount.box.querySelectorAll("[data-tool],[data-tab]")[' + i + ']; if (b) b.click(); }())');
+    await page.evaluate('(function () { var b = document.getElementById("mount-box").report.box.querySelectorAll("[data-tool],[data-tab]")[' + i + ']; if (b) b.click(); }())');
     await quiet();
     await probe();
     await iconProbe();
   }
   P.loose = Object.keys(loose);
-  P.spills = await page.evaluate('(function () { var b = window.spiritMount.box; return b.scrollHeight > b.clientHeight + 1 || document.documentElement.scrollWidth > document.documentElement.clientWidth + 1; }())');
+  P.spills = await page.evaluate('(function () { var b = document.getElementById("mount-box").report.box; return b.scrollHeight > b.clientHeight + 1 || document.documentElement.scrollWidth > document.documentElement.clientWidth + 1; }())');
 
   // A ROW DETAIL HAS ITS OWN PANEL (goal/G49.8, point 4, box v7; Andy: "a row detail has it's own panel and doesn't share it
   // with other row details of the same kind", "a test, general, hopefully, should enforce that", "a more general \"if-block\"
@@ -614,8 +616,8 @@ async function session() {
   // for an app, spirit/app/<name>/element.js, mounted by itself and before anything is typed or pressed, two of its rows are pressed and each panel they open closed
   // with its ✕, then the first row pressed again. An app whose row press opens no panel here has nothing to judge.
   if (/^spirit\/app\/[^/]+\/element\.js$/.test(rel)) {
-    const ROWS = 'Array.prototype.filter.call(window.spiritMount.box.querySelectorAll("[data-key]"), function (x) { return x.getClientRects().length && !x.closest(".app-container"); })';
-    const BOXES = 'Array.prototype.slice.call(window.spiritMount.box.querySelectorAll(".app-container"))';
+    const ROWS = 'Array.prototype.filter.call(document.getElementById("mount-box").report.box.querySelectorAll("[data-key]"), function (x) { return x.getClientRects().length && !x.closest(".app-container"); })';
+    const BOXES = 'Array.prototype.slice.call(document.getElementById("mount-box").report.box.querySelectorAll(".app-container"))';
     const SHOWN = BOXES + '.filter(function (x) { return x.style.display !== "none" && x.getClientRects().length; }).pop()';
     const press = function (i) { return page.evaluate('(function () { var r = ' + ROWS + '; if (!r[' + i + ']) return ""; r[' + i + '].click(); return String(r[' + i + '].getAttribute("data-key")); }())'); };
     const closeShown = function () { return page.evaluate('(function () { var b = ' + SHOWN + '; var x = b && b.querySelector(".app-container-close"); if (x) x.click(); return !!x; }())'); };
@@ -646,11 +648,11 @@ async function session() {
   const typed = 'x'.repeat(MOST_BYTES * 2);
   // Typed through the browser's own input (Input.insertText), which fires beforeinput as a hand's typing does; a script's
   // execCommand does not, and would type past any field.
-  const FIELDS = 'Array.prototype.filter.call(window.spiritMount.box.querySelectorAll("textarea, input"), function (el) { return (el.tagName === "TEXTAREA" || /^(|text|email|search|url|tel|password)$/.test(el.type || "")) && el.getClientRects().length && !el.disabled && !el.readOnly; })';
+  const FIELDS = 'Array.prototype.filter.call(document.getElementById("mount-box").report.box.querySelectorAll("textarea, input"), function (el) { return (el.tagName === "TEXTAREA" || /^(|text|email|search|url|tel|password)$/.test(el.type || "")) && el.getClientRects().length && !el.disabled && !el.readOnly; })';
   const fieldCount = await page.evaluate(FIELDS + '.length');
   const fields = P.fields = [];
   for (let i = 0; i < fieldCount; i++) {
-    const at = await page.evaluate('(function () { var box = window.spiritMount.box; var el = ' + FIELDS + '[' + i + ']; if (!el) return ""; el.focus(); el.value = "";' +
+    const at = await page.evaluate('(function () { var box = document.getElementById("mount-box").report.box; var el = ' + FIELDS + '[' + i + ']; if (!el) return ""; el.focus(); el.value = "";' +
       ' return true; }())');
     if (!at) continue;
     await page.send('Input.insertText', { text: typed });
@@ -662,17 +664,17 @@ async function session() {
   // leaves the page, what it listens to and what it draws are judged by the rules that follow.
   let pressed = 0;
   for (let i = 0; i < 60; i++) {
-    if (!(await page.evaluate('window.spirit.testicle.test.browser.pageRules.watch && window.spirit.testicle.test.browser.pageRules.watch.press(' + i + ')'))) break;
+    if (!(await page.evaluate('document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.press(' + i + ')'))) break;
     pressed += 1;
     // Its writes answered, or two seconds, whichever comes first.
     const t0 = Date.now();
     await quiet();
-    await page.evaluate('window.spirit.testicle.test.browser.pageRules.watch.settle()');
+    await page.evaluate('document["spirit/testicle/test/browser/pageRules"].watch.settle()');
   }
   // Read without the live listeners and intervals (goal/G48.4): each holds the window or the document it was put on, which no
   // JSON holds, so the whole read came back undefined for any element that listened there; the cleanup check reads them on
   // the page (held()).
-  const W = P.W = JSON.parse(await page.evaluate('JSON.stringify(window.spirit.testicle.test.browser.pageRules.watch || null, function (k, v) { return k === "listeners" || k === "intervals" ? undefined : v; })')) || { net: [], subs: [], writes: [], moved: [] };
+  const W = P.W = JSON.parse(await page.evaluate('JSON.stringify(document["spirit/testicle/test/browser/pageRules"].watch || null, function (k, v) { return k === "listeners" || k === "intervals" ? undefined : v; })')) || { net: [], subs: [], writes: [], moved: [] };
   // THE BRANCHES IT USES, AND WHETHER IT LOADED THEIR INTERFACES ITSELF (Andy: "JUST BECAUSE api branches are intrinsic doesn't
   // fucking mean the browser has interfaces for them already loaded, EVERY FUCKING ELEMENT REQUIRES THE FUCKING INTERFACES IT
   // FUCKING NEEDS"): the branches it called, and those whose branches of the store it watched; on a bare page each one's api.js
@@ -701,11 +703,11 @@ async function session() {
   // AND ITS WATCHING REDRAWS IT (goal/G41.28; Andy: "YOUR TEST WILL MAKE SURE THAT THE CACHING AND LISTENING IS DONE TO
   // FUCKING SPEC AS GOOD AS YOU POSSIBLY CAN"): a marked row written into each path of the store it watches must change
   // its box. A watch that redraws nothing is not listening.
-  let probed = JSON.parse(await page.evaluate('Promise.resolve(window.spirit.testicle.test.browser.pageRules.watch && window.spirit.testicle.test.browser.pageRules.watch.probe ? window.spirit.testicle.test.browser.pageRules.watch.probe() : []).then(function (x) { return JSON.stringify(x); })'));
+  let probed = JSON.parse(await page.evaluate('Promise.resolve(document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.probe ? document["spirit/testicle/test/browser/pageRules"].watch.probe() : []).then(function (x) { return JSON.stringify(x); })'));
   // A CLOSED DROPDOWN DRAWS ITS LIST WHEN IT OPENS (spirit/element/search/script.js, setOpen: "opened, ... draw()"): while
   // nothing it watches has redrawn, each closed dropdown on the page is opened in turn, what it watches written again,
   // and shut. A path that redrew in any of them redrew.
-  const DROPDOWNS = 'Array.prototype.filter.call(window.spiritMount.box.querySelectorAll("button[id$=field]"), function (b) { var p = document.getElementById(b.id.replace(/field$/, "popup")); return p && p.hidden && b.getClientRects().length; })';
+  const DROPDOWNS = 'Array.prototype.filter.call(document.getElementById("mount-box").report.box.querySelectorAll("button[id$=field]"), function (b) { var p = document.getElementById(b.id.replace(/field$/, "popup")); return p && p.hidden && b.getClientRects().length; })';
   const closed = probed.some(function (x) { return x.redrew; }) ? 0 : await page.evaluate(DROPDOWNS + '.length');
   for (let i = 0; i < closed; i++) {
     await page.evaluate('(function () { var b = ' + DROPDOWNS + '[' + i + ']; if (b) b.click(); }())');
@@ -713,23 +715,23 @@ async function session() {
     // Asked as the first probe is (above): a page whose answer comes back empty is one with nothing redrawn, never a session
     // thrown away (goal/G49.6: JSON.parse(undefined) here threw, and every check of agent's table elements went red).
     let again = [];
-    try { again = JSON.parse(await page.evaluate('Promise.resolve(window.spirit.testicle.test.browser.pageRules.watch && window.spirit.testicle.test.browser.pageRules.watch.probe ? window.spirit.testicle.test.browser.pageRules.watch.probe() : []).then(function (x) { return JSON.stringify(x || []); })') || '[]'); } catch (e) { again = []; }
+    try { again = JSON.parse(await page.evaluate('Promise.resolve(document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.probe ? document["spirit/testicle/test/browser/pageRules"].watch.probe() : []).then(function (x) { return JSON.stringify(x || []); })') || '[]'); } catch (e) { again = []; }
     probed = probed.map(function (x) { const y = again.filter(function (z) { return z.path === x.path; })[0]; return y && y.redrew ? Object.assign({}, x, { redrew: true, hidden: false }) : x; });
     await page.evaluate('document.body.click()');
     await quiet();
   }
   P.probed = probed;
-  P.outside = JSON.parse(await page.evaluate('JSON.stringify(window.spirit.testicle.test.browser.pageRules.watch && window.spirit.testicle.test.browser.pageRules.watch.drawnOutside ? window.spirit.testicle.test.browser.pageRules.watch.drawnOutside() : [])'));
-  P.destroyed = await page.evaluate('(function () { var m = window.spiritMount; if (typeof m.destroy !== "function") return "none"; m.destroy(); return m.box.childElementCount === 0 ? "empty" : "left"; }())');
+  P.outside = JSON.parse(await page.evaluate('JSON.stringify(document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.drawnOutside ? document["spirit/testicle/test/browser/pageRules"].watch.drawnOutside() : [])'));
+  P.destroyed = await page.evaluate('(function () { var m = document.getElementById("mount-box").report; if (typeof m.destroy !== "function") return "none"; m.destroy(); return m.box.childElementCount === 0 ? "empty" : "left"; }())');
   // EVERY ELEMENT BRINGS ITS OWN SUBSCRIPTIONS, AND LETS THEM GO (rule/8; goal/G41.27): destroyed, nothing it listened to
   // is still held.
   if (P.destroyed !== 'none') {
     await quiet();
-    P.after = JSON.parse(await page.evaluate('JSON.stringify((window.spirit.testicle.test.browser.pageRules.watch || { subs: [] }).subs)'));
+    P.after = JSON.parse(await page.evaluate('JSON.stringify((document["spirit/testicle/test/browser/pageRules"].watch || { subs: [] }).subs)'));
     // A CREATE AND A DESTROY MORE, IN A BOX OF ITS OWN (goal/G48.4, Andy: "make sure that elements get cleaned up"): what
     // the page holds before, and after the element was created there, left a second to draw, and destroyed; the box taken
     // away. All it made is gone again: no listener on window or document, no interval, no element anywhere on the page.
-    P.cycle = JSON.parse(await page.evaluate('(function () { var W = window.spirit.testicle.test.browser.pageRules.watch; var file = ' + JSON.stringify(rel) + ';' +
+    P.cycle = JSON.parse(await page.evaluate('(function () { var W = document["spirit/testicle/test/browser/pageRules"].watch; var file = ' + JSON.stringify(rel) + ';' +
       ' var el = ' + JSON.stringify(placeKeys(rel)) + '.reduce(function (o, k) { return o == null ? undefined : o[k]; }, window.spirit);' +
       ' if (!W || !W.held || !el || typeof el.create !== "function") return JSON.stringify(null);' +
       ' var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };' +
