@@ -100,7 +100,8 @@ const LOADER_REL = path.relative(RUN, require.resolve('../../../../script.js')).
 const WATCH = String.raw`(function () {
   // The longest a probe waits for a redraw before it says none came (a limit, not a wait: its redraw ends it).
   var PROBE_LIMIT_MS = 1000;
-  var W = window.spiritWatch = { net: [], subs: [], writes: [], moved: [], out: 0, searches: [], branches: [] };
+  var PR = ['testicle', 'test', 'browser', 'pageRules'].reduce(function (o, k) { return (o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {}); }, (window.spirit = window.spirit && typeof window.spirit === 'object' ? window.spirit : {}));
+  var W = PR.watch = { net: [], subs: [], writes: [], moved: [], out: 0, searches: [], branches: [] };
   // WHAT AN ELEMENT HOLDS ON THE PAGE (goal/G48.4, Andy: "please use an effective test in script-sibling-browser to make
   // sure that elements get cleaned up."): every listener put on window or document and every interval started, live until
   // taken off or cleared.
@@ -214,7 +215,7 @@ const WATCH = String.raw`(function () {
       try { Object.defineProperty(o, k, { configurable: true, enumerable: true, get: function () { if (last) done(at); return at; }, set: function (v) { at = v; took(v); } }); } catch (e) { /* kept as it is */ }
       if (at) took(at);
     }
-    function wrap(v) { if (v && typeof v.create === 'function' && !v.create.__kept) { var c = v.create; v.create = function (host, o) { var x = o || {}; var hd = x.data && typeof x.data === 'object' && typeof x.data.rows === 'function' ? x.data : null; (window.spiritSearchHandles = window.spiritSearchHandles || [])[W.searches.length] = hd; W.searches.push({ data: typeof x.data === 'string' ? x.data : hd ? String(hd.path || '') : '', rows: typeof x.rows === 'function', verb: String(x.verb || ''), face: String(x.face || 'pane'), mount: !!host && (host === (window.spiritMount && window.spiritMount.box) || (typeof host.hasAttribute === 'function' && host.hasAttribute('data-spirit-cycle'))) }); (window.spiritSearchHosts = window.spiritSearchHosts || []).push(host); return c.apply(this, arguments); }; v.create.__kept = true; } }
+    function wrap(v) { if (v && typeof v.create === 'function' && !v.create.__kept) { var c = v.create; v.create = function (host, o) { var x = o || {}; var hd = x.data && typeof x.data === 'object' && typeof x.data.rows === 'function' ? x.data : null; (window.spirit.testicle.test.browser.pageRules.searchHandles = window.spirit.testicle.test.browser.pageRules.searchHandles || [])[W.searches.length] = hd; W.searches.push({ data: typeof x.data === 'string' ? x.data : hd ? String(hd.path || '') : '', rows: typeof x.rows === 'function', verb: String(x.verb || ''), face: String(x.face || 'pane'), mount: !!host && (host === (window.spiritMount && window.spiritMount.box) || (typeof host.hasAttribute === 'function' && host.hasAttribute('data-spirit-cycle'))) }); (window.spirit.testicle.test.browser.pageRules.searchHosts = window.spirit.testicle.test.browser.pageRules.searchHosts || []).push(host); return c.apply(this, arguments); }; v.create.__kept = true; } }
   // WHAT IT WATCHES, IT DRAWS FROM: a marked row written into each path of the store (spirit.client) the module watches, and whether its
   // box changed for it within a second. A watch path is the branch path, then its table, then the row (goal/G49.39: no node in it):
   // '<branch path>/<table>' a table, '<branch path>/<table>/<row>' a row.
@@ -284,14 +285,14 @@ const WATCH = String.raw`(function () {
   W.drawnOutside = function () {
     var D = window.spirit && window.spirit.client;
     return W.searches.map(function (x, i) {
-      var host = (window.spiritSearchHosts || [])[i];
+      var host = (window.spirit.testicle.test.browser.pageRules.searchHosts || [])[i];
       // goal/G49.23: a search is handed a handle on its branch (<client>.handle(branch)): its rows are the handle's own.
-      var hd = (window.spiritSearchHandles || [])[i];
+      var hd = (window.spirit.testicle.test.browser.pageRules.searchHandles || [])[i];
       if (!host || !host.isConnected || !x.data || (!hd && (!D || typeof D.rowsOf !== 'function'))) return { verb: x.verb, data: x.data, drawn: 0, outside: [] };
       var held = {}; ((hd ? hd.rows() : D.rowsOf(x.data)) || []).forEach(function (r) { held[String(r.key)] = true; });
       // A search mounted inside another's host (branch's branch filter in its 🪣 row) draws its own rows: they are judged
       // against its own branch, not this one's.
-      var inner = (window.spiritSearchHosts || []).filter(function (h, j) { return j !== i && h && h !== host && host.contains(h); });
+      var inner = (window.spirit.testicle.test.browser.pageRules.searchHosts || []).filter(function (h, j) { return j !== i && h && h !== host && host.contains(h); });
       // DRAWN MEANS SHOWN: a list hides a row its branch no longer holds where it stands (spirit/element/search/script.js), so a
       // row hidden is no row drawn.
       var keys = Array.prototype.filter.call(host.querySelectorAll('[data-key]'), function (el) { return !inner.some(function (h) { return h.contains(el); }) && el.getClientRects().length > 0; }).map(function (el) { return String(el.getAttribute('data-key')); });
@@ -431,7 +432,7 @@ async function session() {
   // replaces (500, 400, 150, 300, 200, 200 ms) were ~2.6 s a script of a run's ~10 s.
   const quiet = async function () {
     const t0 = Date.now();
-    while (Date.now() - t0 < QUIET_LIMIT_MS && await page.evaluate('(window.spiritWatch && window.spiritWatch.out) || 0')) await sleep(QUIET_POLL_MS);
+    while (Date.now() - t0 < QUIET_LIMIT_MS && await page.evaluate('(window.spirit.testicle.test.browser.pageRules.watch && window.spirit.testicle.test.browser.pageRules.watch.out) || 0')) await sleep(QUIET_POLL_MS);
     await page.evaluate('new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); })');
   };
 
@@ -572,14 +573,14 @@ async function session() {
   // words is a character of the text (Andy: "glyphs are legal in labels and description true, and in that context they
   // don't need special handling"; "narrow the rules so."). The class is read from an icon made after the mount, so
   // nothing is preloaded (rule/26). Judged as drawn, and after each press, as the boxes are.
-  const ICONS = '(function () { var box = window.spiritMount.box; var mark = window.spiritIconMark || ""; var out = [];' +
+  const ICONS = '(function () { var box = window.spiritMount.box; var mark = window.spirit.testicle.test.browser.pageRules.iconMark || ""; var out = [];' +
     ' var walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); var n;' +
     ' while ((n = walk.nextNode())) { var g = n.textContent.match(/\\p{Extended_Pictographic}/gu); if (!g) continue; var el = n.parentElement;' +
     '  if (!el || el.textContent.replace(/[\\p{Extended_Pictographic}\\uFE0F\\u200D\\u{1F3FB}-\\u{1F3FF}\\s]/gu, "") !== "") continue;' +
     '  var inIcon = !!mark && !!el && !!el.closest("." + mark); if (inIcon || !el.getClientRects().length) continue;' +
     '  out.push(true); } return out; }())';
-  await page.evaluate('Promise.resolve().then(function () { return spirit.requireScript("spirit/element/icon/script.js"); }).then(function (icon) { var p = document.createElement("div"); var i = icon.create(p, { glyph: "A" }); window.spiritIconMark = String(i && i.className || "").trim().split(/\\s+/)[0] || ""; }, function () { window.spiritIconMark = ""; })');
-  P.iconMark = await page.evaluate('window.spiritIconMark || ""');
+  await page.evaluate('Promise.resolve().then(function () { return spirit.requireScript("spirit/element/icon/script.js"); }).then(function (icon) { var p = document.createElement("div"); var i = icon.create(p, { glyph: "A" }); window.spirit.testicle.test.browser.pageRules.iconMark = String(i && i.className || "").trim().split(/\\s+/)[0] || ""; }, function () { window.spirit.testicle.test.browser.pageRules.iconMark = ""; })');
+  P.iconMark = await page.evaluate('window.spirit.testicle.test.browser.pageRules.iconMark || ""');
   const loose = {};
   const iconProbe = async function () { const s = await page.evaluate('JSON.stringify(' + ICONS + ')'); (s ? JSON.parse(s) : []).forEach(function (x) { loose[x] = true; }); };
   await iconProbe();
@@ -651,17 +652,17 @@ async function session() {
   // leaves the page, what it listens to and what it draws are judged by the rules that follow.
   let pressed = 0;
   for (let i = 0; i < 60; i++) {
-    if (!(await page.evaluate('window.spiritWatch && window.spiritWatch.press(' + i + ')'))) break;
+    if (!(await page.evaluate('window.spirit.testicle.test.browser.pageRules.watch && window.spirit.testicle.test.browser.pageRules.watch.press(' + i + ')'))) break;
     pressed += 1;
     // Its writes answered, or two seconds, whichever comes first.
     const t0 = Date.now();
     await quiet();
-    await page.evaluate('window.spiritWatch.settle()');
+    await page.evaluate('window.spirit.testicle.test.browser.pageRules.watch.settle()');
   }
   // Read without the live listeners and intervals (goal/G48.4): each holds the window or the document it was put on, which no
   // JSON holds, so the whole read came back undefined for any element that listened there; the cleanup check reads them on
   // the page (held()).
-  const W = P.W = JSON.parse(await page.evaluate('JSON.stringify(window.spiritWatch || null, function (k, v) { return k === "listeners" || k === "intervals" ? undefined : v; })')) || { net: [], subs: [], writes: [], moved: [] };
+  const W = P.W = JSON.parse(await page.evaluate('JSON.stringify(window.spirit.testicle.test.browser.pageRules.watch || null, function (k, v) { return k === "listeners" || k === "intervals" ? undefined : v; })')) || { net: [], subs: [], writes: [], moved: [] };
   // THE BRANCHES IT USES, AND WHETHER IT LOADED THEIR INTERFACES ITSELF (Andy: "JUST BECAUSE api branches are intrinsic doesn't
   // fucking mean the browser has interfaces for them already loaded, EVERY FUCKING ELEMENT REQUIRES THE FUCKING INTERFACES IT
   // FUCKING NEEDS"): the branches it called, and those whose branches of the store it watched; on a bare page each one's api.js
@@ -690,7 +691,7 @@ async function session() {
   // AND ITS WATCHING REDRAWS IT (goal/G41.28; Andy: "YOUR TEST WILL MAKE SURE THAT THE CACHING AND LISTENING IS DONE TO
   // FUCKING SPEC AS GOOD AS YOU POSSIBLY CAN"): a marked row written into each path of the store it watches must change
   // its box. A watch that redraws nothing is not listening.
-  let probed = JSON.parse(await page.evaluate('Promise.resolve(window.spiritWatch && window.spiritWatch.probe ? window.spiritWatch.probe() : []).then(function (x) { return JSON.stringify(x); })'));
+  let probed = JSON.parse(await page.evaluate('Promise.resolve(window.spirit.testicle.test.browser.pageRules.watch && window.spirit.testicle.test.browser.pageRules.watch.probe ? window.spirit.testicle.test.browser.pageRules.watch.probe() : []).then(function (x) { return JSON.stringify(x); })'));
   // A CLOSED DROPDOWN DRAWS ITS LIST WHEN IT OPENS (spirit/element/search/script.js, setOpen: "opened, ... draw()"): while
   // nothing it watches has redrawn, each closed dropdown on the page is opened in turn, what it watches written again,
   // and shut. A path that redrew in any of them redrew.
@@ -702,23 +703,23 @@ async function session() {
     // Asked as the first probe is (above): a page whose answer comes back empty is one with nothing redrawn, never a session
     // thrown away (goal/G49.6: JSON.parse(undefined) here threw, and every check of agent's table elements went red).
     let again = [];
-    try { again = JSON.parse(await page.evaluate('Promise.resolve(window.spiritWatch && window.spiritWatch.probe ? window.spiritWatch.probe() : []).then(function (x) { return JSON.stringify(x || []); })') || '[]'); } catch (e) { again = []; }
+    try { again = JSON.parse(await page.evaluate('Promise.resolve(window.spirit.testicle.test.browser.pageRules.watch && window.spirit.testicle.test.browser.pageRules.watch.probe ? window.spirit.testicle.test.browser.pageRules.watch.probe() : []).then(function (x) { return JSON.stringify(x || []); })') || '[]'); } catch (e) { again = []; }
     probed = probed.map(function (x) { const y = again.filter(function (z) { return z.path === x.path; })[0]; return y && y.redrew ? Object.assign({}, x, { redrew: true, hidden: false }) : x; });
     await page.evaluate('document.body.click()');
     await quiet();
   }
   P.probed = probed;
-  P.outside = JSON.parse(await page.evaluate('JSON.stringify(window.spiritWatch && window.spiritWatch.drawnOutside ? window.spiritWatch.drawnOutside() : [])'));
+  P.outside = JSON.parse(await page.evaluate('JSON.stringify(window.spirit.testicle.test.browser.pageRules.watch && window.spirit.testicle.test.browser.pageRules.watch.drawnOutside ? window.spirit.testicle.test.browser.pageRules.watch.drawnOutside() : [])'));
   P.destroyed = await page.evaluate('(function () { var m = window.spiritMount; if (typeof m.destroy !== "function") return "none"; m.destroy(); return m.box.childElementCount === 0 ? "empty" : "left"; }())');
   // EVERY ELEMENT BRINGS ITS OWN SUBSCRIPTIONS, AND LETS THEM GO (rule/8; goal/G41.27): destroyed, nothing it listened to
   // is still held.
   if (P.destroyed !== 'none') {
     await quiet();
-    P.after = JSON.parse(await page.evaluate('JSON.stringify((window.spiritWatch || { subs: [] }).subs)'));
+    P.after = JSON.parse(await page.evaluate('JSON.stringify((window.spirit.testicle.test.browser.pageRules.watch || { subs: [] }).subs)'));
     // A CREATE AND A DESTROY MORE, IN A BOX OF ITS OWN (goal/G48.4, Andy: "make sure that elements get cleaned up"): what
     // the page holds before, and after the element was created there, left a second to draw, and destroyed; the box taken
     // away. All it made is gone again: no listener on window or document, no interval, no element anywhere on the page.
-    P.cycle = JSON.parse(await page.evaluate('(function () { var W = window.spiritWatch; var file = ' + JSON.stringify(rel) + ';' +
+    P.cycle = JSON.parse(await page.evaluate('(function () { var W = window.spirit.testicle.test.browser.pageRules.watch; var file = ' + JSON.stringify(rel) + ';' +
       ' var el = ' + JSON.stringify(placeKeys(rel)) + '.reduce(function (o, k) { return o == null ? undefined : o[k]; }, window.spirit);' +
       ' if (!W || !W.held || !el || typeof el.create !== "function") return JSON.stringify(null);' +
       ' var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };' +
