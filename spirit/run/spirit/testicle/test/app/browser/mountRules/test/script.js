@@ -26,8 +26,11 @@ test.run('it hands out appliesTo, its resource browser, own true, its forbids an
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-const ELEMENTS = ['spirit/element/statusBox/script.js', 'spirit/element/settingsPanel/script.js', 'spirit/element/scriptDetail/script.js',
-  'spirit/element/search/suite/list/script.js', 'spirit/element/search/suite/row/script.js', 'spirit/element/search/testicle/row/script.js'];
+// Six elements in the rule's reach, spirit/app/<name>/ (its appliesTo), of apps that owe their elements a script.js and a client, so each
+// is judged: the six it held moved to spirit/element/, out of its reach, none was judged and 'every element after the hung script is
+// judged' went red. Testicle's, whose server runs for the hung script anyway, then desk's and chat's.
+const ELEMENTS = ['spirit/app/testicle/element/script.js', 'spirit/app/desk/element/appHeader/script.js', 'spirit/app/desk/element/script.js',
+  'spirit/app/desk/element/desk/script.js', 'spirit/app/desk/element/deskDetails/script.js', 'spirit/app/chat/element/contactLabel/script.js'];
 const HANG = 'spirit/app/testicle/zzBrowserHang.js';
 // box v144: "measured before: script-sibling-browser.js ~10 s a script on cw's Windows ..., 3.7 s on wsl"; "the target: at
 // least 80% less test time" (the before measured on spirit/testicle/test/browser/pageRules/script.js, the same shape).

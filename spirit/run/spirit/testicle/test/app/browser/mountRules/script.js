@@ -7,8 +7,8 @@
 // hands out { appliesTo, resource, own, forbids, checks } (spirit/testicle/test/any/typeRules/script.js says each).
 //
 // As it stood in the file it came from (goal/G47.1, box v140-142: "every element under spirit/app/, mounted alone on a scratch
-// node with its app's server on, is red unless it loaded its own app's api.js and data.js"; its contract:
-// ./test/script.md):
+// node with its app's server on, is red unless it loaded its own app's api.js and data.js", those being its script.js and
+// client/script.js since goal/G49.35 and goal/G49.23; its contract: ./test/script.md):
 // HOW: one scratch node (the tracked files), the server of every app judged turned on when its folder holds one
 // (spirit/app/<name>/<name>.js), and one headless Chrome page. Each script is opened on its bare DEBUG page, spirit.js and
 // that file alone (spirit/DEBUG/headLessBrowser/script.js); whether it installs an element the page says, no code read. Mounted,
@@ -34,13 +34,16 @@ const FILES = S.requireScript('spirit/fs/fileSystem/script.js');
 const inReach = function (rel) { return !!appOf(rel) && !/(^|\/)test\//.test(rel) && fs.existsSync(path.join(RUN, rel)) && FILES.fileServable(rel); };
 // The scripts judged: those handed that are in its reach, or every one the tree keeps (start, below).
 let TARGETS = [];
-// What an app owes its elements: its api.js and data.js, where its folder holds them.
-const owed = function (app) { return ['api', 'data'].filter(function (n) { return fs.existsSync(path.join(RUN, 'spirit', 'app', app, n + '.js')); }); };
-// A MOUNTABLE SERVER: its manifest mounts one (spirit/app/<name>/<name>.json node.mount true, as testicle's); an app whose
-// <name>.js is a program it runs (publishData, pushOrigin: node.run) mounts none, and serves no interface to wait for.
+// What an app owes its elements: its script.js and client/script.js, where its folder holds them (api.js became script.js, goal/G49.35;
+// data.js became client/script.js, goal/G49.23). Each stands on the page at the app's path once loaded: script.js with its verbs, the
+// client as that path's client (spirit/client/script.js makeStore: "the loader places at the branch's path").
+const OWED_AT = { 'script.js': 'verbs', 'client/script.js': 'client' };
+const owed = function (app) { return Object.keys(OWED_AT).filter(function (n) { return fs.existsSync(path.join(RUN, 'spirit', 'app', app, ...n.split('/'))); }); };
+// A MOUNTABLE SERVER: its folder holds server/script.js beside its manifest.json (goal/G49.38, box v15: "if there is an
+// <appFolder>/server/script.js ... this is a spirit.server.app"; node mount was the old json's). A cgi app runs per call, mounts none.
 // AN APP ON THE WIRE IS ITS ID, its folder's path in dots, spirit.app.testicle (goal/G49.19): its branch, its key, its row.
 const idOf = function (app) { return S.dottedPath('spirit/app/' + app); };
-const hasServer = function (app) { try { const m = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', app, app + '.json'), 'utf8')); return !!(m && m.node && m.node.mount === true) && fs.existsSync(path.join(RUN, 'spirit', 'app', app, app + '.js')); } catch (e) { return false; } };
+const hasServer = function (app) { const d = path.join(RUN, 'spirit', 'app', app); return fs.existsSync(path.join(d, 'manifest.json')) && fs.existsSync(path.join(d, 'server', 'script.js')); };
 
 const W = { node: null, page: null, fail: false, reports: {} };
 function cleanup() {
@@ -76,15 +79,16 @@ async function world() {
   W.node = await scratchNode({ servers: apps.map(function (n) { return S.dottedPath('spirit/app/' + n); }) });
   W.chrome = await chromeStarted;
   if (!W.node.up || !W.node.debug) { W.fail = true; return; }
-  // Every app server judged answers its interface before any page is opened (Andy: "a server MUST be mounted if a
-  // mountable server exists in that app folder before a test is conducted").
+  // Every app server judged answers its verbs before any page is opened (Andy: "a server MUST be mounted if a
+  // mountable server exists in that app folder before a test is conducted"): asked with its branch, the node answers its verb names,
+  // [] while it is not served (goal/G49.41, Q9).
   const silent = [];
   // Which answered, kept for each app's own check below (goal/G47.4: the jobs test's per-app lines moved here).
   W.answered = {};
   for (const a of apps) {
     const ok = await until(function () {
       return fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'api', args: { branch: idOf(a) } }) })
-        .then(function (r) { return r.json(); }).then(function (b) { return !!(b && b.interface); }, function () { return false; });
+        .then(function (r) { return r.json(); }).then(function (b) { return Array.isArray(b) && b.length > 0; }, function () { return false; });
     }, 30000);
     W.answered[a] = !!ok;
     if (!ok) silent.push(a);
@@ -123,11 +127,11 @@ async function world() {
     // What it loads as it mounts, until all it owes stands there or SETTLE_LIMIT_MS have passed; on a bare page all of it is
     // its own.
     // At its place on the spirit object itself since goal/G49.23: spirit.app.<app>.<name>.
-    const keys = JSON.stringify(owed(app).map(function (n) { return ['app', app, n]; }));
+    const keys = JSON.stringify(owed(app).map(function (n) { return ['app', app, OWED_AT[n]]; }));
     let held = [];
     await until(async function () {
       const h = await W.page.evaluate('(function () { var r = window.spirit || {}; return ' + keys + '.filter(function (k) { return k.reduce(function (o, x) { return o == null ? undefined : o[x]; }, r) !== undefined; }).map(function (k) { return k[2]; }); }())');
-      held = Array.isArray(h) ? h : [];
+      held = (Array.isArray(h) ? h : []).map(function (at) { return Object.keys(OWED_AT).filter(function (n) { return OWED_AT[n] === at; })[0]; });
       return held.length === owed(app).length;
     }, SETTLE_LIMIT_MS);
     W.reports[rel] = { held: held, owed: owed(app) };
@@ -276,7 +280,7 @@ function judge(rel) {
   if (r && r.none) return;
   if (r && r.owed && !r.owed.length) return;
   test.forScript(rel, function () {
-    test.run('mounted alone with its app\'s server on, it loaded its own app\'s api.js and data.js', 0.8, function () {
+    test.run('mounted alone with its app\'s server on, it loaded its own app\'s script.js and client/script.js', 0.8, function () {
       if (W.fail) return false;
       if (!r) return false;
       if (r.fail) return false;

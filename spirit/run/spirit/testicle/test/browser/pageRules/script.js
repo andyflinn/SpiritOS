@@ -70,7 +70,8 @@ const OWN_PROOF = {
   // goal/G43.32: "cw, yes", to "shall join's own test prove that it redraws, as you ruled for deskDetails in Q24?"). The
   // Join app is joinList mounted, so its page takes the same proof.
   'spirit/element/joinList/script.js': { test: 'spirit/element/joinList/test/script.js', check: 'a new join on the spirit job, taken into the client of the job branch, redraws the steps' },
-  'spirit/app/join/element.js': { test: 'spirit/element/joinList/test/script.js', check: 'a new join on the spirit job, taken into the client of the job branch, redraws the steps' },
+  // Join's face at its place in the one format (goal/G49.38): spirit/app/join/element/script.js, element.js before.
+  'spirit/app/join/element/script.js': { test: 'spirit/element/joinList/test/script.js', check: 'a new join on the spirit job, taken into the client of the job branch, redraws the steps' },
 };
 // THE LONGEST FIELD THE TYPES ALLOW (goal/G49.13: the type files hold the field limits): the largest MAX_BYTES a type file under
 // spirit/type/ holds; a field that keeps more than this holds no rule at all.
@@ -385,21 +386,22 @@ async function session() {
   // APP-OWNED ELEMENTS, THEIR SERVER STARTED FIRST (goal/G47.1; Andy: "for any element in a spirit/app/<name>/<name>.json
   // folder\" a server MUST be mounted if a mountable server exists in that app folder before a test is conducted", "wsl,
   // quickly fix the -browser.js general test to account for app-owned elements and the required server start when
-  // necessary"): an app whose folder holds its server, spirit/app/<name>/<name>.js, is turned on, and the page is opened only
-  // once that server answers its interface; one that never does fails the world, never the element.
+  // necessary"): an app whose folder holds its server, spirit/app/<name>/server/script.js beside its manifest.json (goal/G49.38, box
+  // v15; <name>.js and its <name>.json node.mount before), is turned on, and the page is opened only once that server answers its verbs;
+  // one that never does fails the world, never the element.
   const own = (/^spirit\/app\/([^/]+)\//.exec(rel) || [])[1];
-  // Mountable: its manifest mounts it (node.mount true); a program app (publishData, pushOrigin: node.run) mounts none.
-  let ownServer = false;
-  try { const m = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', own, own + '.json'), 'utf8')); ownServer = !!own && !!(m && m.node && m.node.mount === true) && fs.existsSync(path.join(RUN, 'spirit', 'app', own, own + '.js')); } catch (e) { ownServer = false; }
+  // Mountable: its folder holds server/script.js; a cgi app runs per call and mounts none.
+  const ownServer = !!own && fs.existsSync(path.join(RUN, 'spirit', 'app', own, 'manifest.json')) && fs.existsSync(path.join(RUN, 'spirit', 'app', own, 'server', 'script.js'));
   // Its server by its id, its folder in dots (goal/G49.19).
   const ownId = own ? SPIRIT.dottedPath('spirit/app/' + own) : '';
   const node = P.node = await scratchNode({ shared: true, servers: SERVERS.servers.concat(ownServer && SERVERS.servers.indexOf(ownId) === -1 ? [ownId] : []) });
   if (!node.up) { P.fail = true; return P; }
   if (!node.debug) { P.fail = true; return P; }
+  // Served once the node answers its branch's verb names, [] before (goal/G49.41, Q9).
   if (ownServer) {
     const served = await until(function () {
       return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'api', args: { branch: ownId } }) })
-        .then(function (r) { return r.json(); }).then(function (b) { return !!(b && b.interface); }, function () { return false; });
+        .then(function (r) { return r.json(); }).then(function (b) { return Array.isArray(b) && b.length > 0; }, function () { return false; });
     }, 30000);
     if (!served) { P.fail = true; return P; }
   }

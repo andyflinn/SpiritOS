@@ -190,24 +190,36 @@ test.run('the browser runner holds no fixed sleep, nor the page modules it runs'
 // nothing can redraw"). A planted element draws a row that holds one true or false field and nothing else; the probe
 // flips it, so the element's redraw is seen.
 const FLAG = 'spirit/element/zzBrowserFlag.js';
+const FLAG_CLIENT = 'spirit/zzflag/client/script.js';
 test.run('a change written into a row of true or false fields alone redraws the element that draws it', 0.4, async function () {
   if (!(await scratch())) return false;
+  // A planted branch client of its own (goal/G49.39, box v12): its store made by makeStore and placed by the loader at
+  // spirit.zzflag.client, where the store finds a path (spirit/client/script.js storeOf), as every branch client is.
+  plant(FLAG_CLIENT, [
+    '\'use strict\';',
+    '// planted by spirit/testicle/test/browser/pageRules/test/script.js: a branch client holding one row of one true or false field',
+    '(function () {',
+    '  var D = typeof require === \'function\' ? require(\'../../script.js\').requireScript(\'spirit/client/script.js\') : window.spirit.client;',
+    '  if (!D) return;',
+    '  D.makeStore(typeof module !== \'undefined\' && module ? module.exports : {}, \'spirit.zzflag\', function (V) {',
+    '    return { flag: function () { return V.get(\'zz/flag\'); }, setFlag: function (v) { V.set(\'zz/flag\', v); }, watchFlag: function (fn) { return V.watch(\'zz/flag\', fn); } };',
+    '  });',
+    '}());', ''].join('\n'));
   plant(FLAG, [
     '\'use strict\';',
     '// planted by spirit/testicle/test/browser/pageRules/test/script.js: it draws a row that holds one true or false field alone',
     '(function () {',
     '  var S = window.spirit;',
+    // goal/G49.23 (Andy: "no spirit.dataStore"): it requires its branch's client itself, and reads and watches through it.
     '  function create(container) {',
-    // goal/G49.23 (Andy: "no spirit.dataStore"): a planted branch of its own, so it writes into the store where the loader placed
-    // it, spirit.client; a branch's client offers no other branch's view.
-    '    var D = S.client;',
-    '    var V = (typeof D.viewAt === \'function\' ? D.viewAt : D.at)(null, \'zzflag\');',
-    '    var el = document.createElement(\'div\'); container.appendChild(el);',
-    '    try { V.set(\'zz/flag\', { on: false }); } catch (e) { /* kept */ }',
+    '    return S.requireScript(\'' + FLAG_CLIENT + '\').then(function (C) {',
+    '      var el = document.createElement(\'div\'); el.style.overflow = \'hidden\'; container.appendChild(el);',
+    '      C.setFlag({ on: false });',
     // Redrawn only when what it shows changes, as a real panel is: the same row written back draws nothing.
-    '    var paint = function () { var r = V.get(\'zz/flag\'); var t = r && r.on ? \'on\' : \'off\'; if (el.textContent !== t) el.textContent = t; };',
-    '    var un = V.watch(\'zz/flag\', paint); paint();',
-    '    return { destroy: function () { if (typeof un === \'function\') un(); el.remove(); } };',
+    '      var paint = function () { var r = C.flag(); var t = r && r.on ? \'on\' : \'off\'; if (el.textContent !== t) el.textContent = t; };',
+    '      var un = C.watchFlag(paint); paint();',
+    '      return { destroy: function () { if (typeof un === \'function\') un(); el.remove(); } };',
+    '    });',
     '  }',
     // goal/G49.23: an element sets module.exports, and the loader places it at its path.
     '  module.exports = { create: create };',
