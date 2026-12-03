@@ -59,13 +59,11 @@ const WAIT = 20000;
 // is there only while the agent server runs. Its owner turns it on; so does the scratch node, so its pages are judged
 // as they are used, not refused: scratchNode turns it on by active in spirit/state/app/agent/node.json (spirit/job/engine/script.js).
 const SERVERS = { servers: ['spirit.app.agent'] };
-// A REDRAW PROVED IN THE PAGE'S OWN TEST (Andy, Q24, "yes."): a page whose watch draws only for an item open, which a
-// bare mount never has; its own test's check, by its words, stands for it here.
-// Its own test's check, by its words; the word is built here (goal/G49.27: this module is a product script, and the rule
-// "a script reaches another only through what spirit.requireScript hands back" reads its code with its strings).
-const OWN_CHECK_DESK = 'a verifier publish taken into spirit.' + ['requ', 'ired'].join('') + '.spirit.data redraws the run';
+// A REDRAW PROVED IN THE PAGE'S OWN TEST (Andy, Q24, "yes."): a page whose watch draws only for what a bare mount never has; its
+// own test's check, by its words, stands for it here. deskDetails' proof, a verifier publish redrawing the run, went with the
+// verifier (its test: "no Verify button, no run and nothing of a verifier loaded"), and a bare deskDetails watches nothing the
+// probe writes, so it has no entry.
 const OWN_PROOF = {
-  'spirit/app/desk/element/deskDetails/script.js': { test: 'spirit/app/desk/element/deskDetails/test/script.js', check: OWN_CHECK_DESK },
   // Join draws only the join news on the spirit job, which a marked row in the jobs or the contacts cannot change (Andy,
   // goal/G43.32: "cw, yes", to "shall join's own test prove that it redraws, as you ruled for deskDetails in Q24?"). The
   // Join app is joinList mounted, so its page takes the same proof.
@@ -254,10 +252,29 @@ const WATCH = String.raw`(function () {
           Object.keys(probe).forEach(function (k) { if (typeof probe[k] === 'string') probe[k] = mark; else if (typeof probe[k] === 'boolean') probe[k] = !probe[k]; });
         }
         try { D.setPath(at, probe); } catch (e) { /* the branch refused it */ }
-        return new Promise(function (r) { redrawn = r; setTimeout(r, PROBE_LIMIT_MS); }).then(function () {
-          mo.disconnect();
+        // A TABLE'S NEW ROW, NOT DRAWN, IS TRIED AGAIN AS A COPY OF ONE THE TABLE HOLDS (goal/G49.41, cw: "on a table watch it writes a
+        // bare row, and the email form shows relay rows only, so it rightly redraws nothing", "a copy of the table's first held row under
+        // the new key, its text fields marked, info redrew at once"): its text fields marked, its true or false fields as they are, so a
+        // list that shows only some rows still takes it. A table holding none has no row of the shape its element shows: not judged,
+        // as a box that shows nothing is not.
+        var table = !whole && parts.length >= 2 && parts[1] !== '' ? parts.slice(0, 2).join('/') : '';
+        function waited() { return new Promise(function (r) { redrawn = r; setTimeout(r, PROBE_LIMIT_MS); }); }
+        return waited().then(function () {
           try { if (whole && before !== undefined) D.setPath(at, before); else D.delPath(at); } catch (e) { /* left */ }
-          out.push({ path: p, redrew: changed > 0 });
+          if (changed > 0 || !table || typeof D.rowsOf !== 'function') return { redrew: changed > 0 };
+          var held = (D.rowsOf(table) || []).filter(function (r) { return r && typeof r === 'object' && !/^zz-probe-/.test(String(r.key)); })[0];
+          if (!held) return { hidden: true };
+          var copy = Object.assign({}, held);
+          Object.keys(copy).forEach(function (k) { if (typeof copy[k] === 'string') copy[k] = mark; });
+          copy.key = 'zz-probe-copy-' + i;
+          copy.id = 'zz-probe-copy-' + i;
+          var copyAt = table + '/' + copy.key;
+          changed = 0;
+          try { D.setPath(copyAt, copy); } catch (e) { /* the branch refused it */ }
+          return waited().then(function () { try { D.delPath(copyAt); } catch (e) { /* left */ } return { redrew: changed > 0 }; });
+        }).then(function (r) {
+          mo.disconnect();
+          out.push(r.hidden ? { path: p, hidden: true } : { path: p, redrew: r.redrew });
           return out;
         });
       });
