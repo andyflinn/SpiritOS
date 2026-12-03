@@ -41,8 +41,8 @@ node with its app's server on, is red unless it loaded its own app's api.js and 
   test is conducted"*); no page is opened before each of them answers its interface.
 - Each script is opened alone on its bare DEBUG page, `spirit.js` and that file (`spirit/DEBUG/headLessBrowser/script.js`). Whether
   it installs an element the page says, no code read.
-- An element, mounted: `spirit/app/<name>/api.js` and `spirit/app/<name>/data.js`, each that the app's folder holds, stand
-  in the page's `spirit.required`. On a bare page nothing else loaded them, so a missing one is red at 0.8: it leans on its
+- An element, mounted: `spirit/app/<name>/script.js` and `spirit/app/<name>/client/script.js` (goal/G49.35, G49.23), each
+  that the app's folder holds, stand on the page's spirit object as the app's verbs and client. On a bare page nothing else loaded them, so a missing one is red at 0.8: it leans on its
   mounter. One title, reported for each script.
 - A script that installs no element, or an app with neither file, is said as a comment, never green.
 - No made-up data: nothing is planted (box v113).

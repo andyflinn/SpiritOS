@@ -30,8 +30,8 @@ pollute the window namespace"*; the same code with every name inside its one fun
 
 The -browser general test beside spirit.js (goal/G47.1, box v94, 2: *"there will be, from now on only 3 types of general
 tests"*, *"existing general tests fold into the appropriate of the 3 new general test name-formats"*). It holds the page
-checks of generalRules, every title kept: every product script required on a page and placed at spirit.required.<path>,
-every element script's factory at spirit.required.<path>, every page module's own page green, and for a file its page:
+checks of generalRules, every title kept: every product script required on a page and placed at spirit.<path minus spirit>,
+every element script's factory at spirit.<path minus spirit>, every page module's own page green, and for a file its page:
 mounted by itself, nothing thrown, nothing missing, no console error, its box kept, its pictographs in the icon element,
 its fields stopping at their limits, its calls through spirit, its redraws, its writes, its searches, its destroy.
 The file-reading checks of generalRules are `spirit/testicle/test/any/generalRules/script.js's`, its node checks `spirit/testicle/test/node/placeRules/script.js's`.
@@ -130,7 +130,8 @@ it names no element (Andy, of the `shell/mount.html` it replaces: *"why are ther
   `spirit.elements` (box v23: *"No mount files at all: every element is mounted with its container alone, no
   options"*). An element missing its options must not throw: it mounts and says it is not configured. Its special
   cases are its own test's, on pages of its own in `./test/`.
-- It reports on `window.spiritMount`:
+- It reports on the mount box itself, `document.getElementById("mount-box").report` (goal/G49.42: nothing on the window
+  but `spirit`):
   - `state`: `loading`, then `mounted` or `failed`;
   - `error`: why it failed;
   - `box`: the mount box;
@@ -143,12 +144,12 @@ cheapest catch-all making sure the container constraints, instead of trying to m
 
 - **Which scripts:** those scriptClassify says load in a page (browser-only or both); testicle hands it no other. Each is
   loaded on the bare page, `spirit.js` alone, nothing preloaded. An app-owned script, of `spirit/app/<name>/`, whose app
-  folder holds its server `spirit/app/<name>/<name>.js`, is judged on a scratch node with that server turned on, the page
-  opened only once the server answers its interface (Andy: *"a server MUST be mounted if a mountable server exists in that
+  folder holds its server `spirit/app/<name>/server/script.js` beside its `manifest.json` (goal/G49.38), is judged on a
+  scratch node with that server turned on, the page opened only once the server answers its verb names (goal/G49.41, Q9) (Andy: *"a server MUST be mounted if a mountable server exists in that
   app folder before a test is conducted"*); one that does not come up in 30 s fails the world, never the element.
-- **No code reading:** whether a script installs an element, the page says: it looks at `window.spirit.required` at the
-  script's own path, where the loader puts an element's `module.exports` with its `create`. With none there, the page reports
-  "places no element with a create", what it runs is still judged (nothing thrown, no missing file, no console error), and
+- **No code reading:** whether a script installs an element, the page says: it looks at what `spirit.requireScript` hands back
+  for the script (goal/G49.23), an element's `module.exports` with its `create`. With none, the page reports
+  "hands back no element with a create", what it runs is still judged (nothing thrown, no missing file, no console error), and
   the element rules are skipped, said as a comment, never counted green.
 - **An element, mounted empty** (no made-up data), judged as drawn before any press:
   - the box it puts into its container (Q4, Andy: *"wsl, yes."*: create() returns a node in some elements and a handle
@@ -201,6 +202,13 @@ box is its own check, named by the element's path and the box's id chain."*
     loaded, and the frame's own window names and global lexical names (Chrome's `Runtime.globalLexicalScopeNames`) after
     it are held against those before it. A frame that did not load is red, never green. Judged after the page's errors
     are counted, so what the file does there is not taken for the page's. Also for a file that installs no element.
+  - **the page it is mounted on holds no name on the window but spirit** (goal/G49.42; Andy: *"WTF is spiritMount ????"*,
+    *"was spiritMount caught by the suites???"*, *"are you going to apply all those rules to run://, gobalThis AND
+    window??????"*, *"GO!"*): the check above judged the file loaded alone, never the page a script serves, so the debug
+    page's `window.spiritMount` went unseen. The mount page's window names and global lexical names, read once it settled
+    and before the probe frame adds an index of its own, are held against the probe frame's after `spirit.js` alone. Also
+    for a file that installs no element. The rules' own watch keeps to the page's document, under
+    `document["spirit/testicle/test/browser/pageRules"]`, never on the window or in the spirit object.
     Its test must try to break it with a top-level `var`, a top-level `const`, and a clean file wrapped in one function.
 - **Every box inside it bounded, tall and wide** (rule/16; Andy: *"any container that mounts unknown stuff inside it
   should be bounded in vertically and horizontally"*):
@@ -252,42 +260,42 @@ box is its own check, named by the element's path and the box's id chain."*
 - **What it changes, it listens for** (Andy: *"elements that change things, also subscribe to the changes they cause,
   since andy request an element generates would imply that it must listen for confirmation of the results"*): a module
   that sent a write (a call it made that is not the stream, not an interface, and carries no read op or read verb)
-  holds, while mounted, a `spirit.eventStream.subscribe` or `spirit.required.spirit.data.watchPath` of its own making (a branch view's watch, `spirit.client.viewAt(branch path).watch`, counts as one, under its whole path).
+  holds, while mounted, a `spirit.eventStream.subscribe` or `spirit.data.watchPath` of its own making (a branch view's watch, `spirit.client.viewAt(branch path).watch`, counts as one, under its whole path).
 - **While a write is out, it draws nothing of its own** (rule/19; the box: *"after a press, until the stream answers, an
   element may change only its busy spinner, its button's disabled state and its fine print; any other change it makes
   is red"*): from a press that sent a write until the node has answered it, the only changes in its box are a busy mark
   (`shell-busy`), a button's `disabled`, `aria-busy` or class, and fine print (`job-manifest-note`, `job-start-error`,
   `job-refusal`, `fine-print`). A press that sends no write is not judged. A child put into or taken out of a node is
   judged by itself, so a busy mark put into its button is a busy mark. The watch ends at the node's answer, at the
-  first stream event, or at a search answer seated into spirit.required.spirit.data (*"merged into the tree like any event"*, spirit/client/script.js),
+  first stream event, or at a search answer seated into spirit.data (*"merged into the tree like any event"*, spirit/client/script.js),
   whichever comes first. Before each watched press an open dropdown is shut by a press on the page
   outside every element, so its closing is not counted against the next press.
 - **Its searches match the whole row** (goal/G41.28; Andy, box v15: *"All client side searches will be fixed, too, and
-  search the whole row, as cached in spirit.required.spirit.data."*): judged in its code, no app or element but the search element
+  search the whole row, as cached in spirit.data."*): judged in its code, no app or element but the search element
   itself hands a search a `matched(...)` of its own, a few fields in place of the whole row.
 - **What it needs, it requires itself** (goal/G43.24; Andy: *"every element that accesses ANY api must require them
   themselves, (fast if an other element already required it), that way anybody can mount any element without knowing
   what it actually needs...."*, *"wsl, you may as well add that to the general headless browser test."*): judged in its
   code, it takes no interface from what it is handed (no `api.verb`, `api.escapeHtml`, nor an `api` off its options);
   it reaches its verbs through the spirit object itself.
-- **Every search it makes ranks spirit.required.spirit.data** (box v15: *"every probabilitySearch on a page is made with a spirit.required.spirit.data
+- **Every search it makes ranks spirit.data** (box v15: *"every probabilitySearch on a page is made with a spirit.data
   branch (its data option), and draws only rows that branch holds. A list fed by its own rows() or by answers alone goes
   red."*): every probabilitySearch the page makes, watched as it is made, has a `data` branch and no `rows()` of its own.
   And every row a search draws (its `[data-key]` rows shown on screen, after its tools and buttons are pressed; a row the list hides where it stands, as
   it does a row its branch no longer holds, is no row drawn) is a row its
-  branch holds in `spirit.required.spirit.data` (`spirit.required.spirit.data.rowsOf(branch)`): a list that keeps its rows anywhere else draws what the
+  branch holds in `spirit.data` (`spirit.data.rowsOf(branch)`): a list that keeps its rows anywhere else draws what the
   branch does not hold.
   **One exception, deferred and still red** (the box: *"the only exception is introspector, deferred for network-scope
   design reasons."*): the probability search keeps rows of its own for introSpector's selectors over another node, so
   its own page, mounted bare, still makes one, and introSpector's own page makes two. Each red names the deferral; it is
   not met, so it is not green.
-- **What it changes, it listens for through spirit.required.spirit.data** (goal/G41.28; Andy: *"EVERY FUCKING ELEMENT is verified to
+- **What it changes, it listens for through spirit.data** (goal/G41.28; Andy: *"EVERY FUCKING ELEMENT is verified to
   make sure when it changes shit it listens to fucking update via the spirit object"*, and *"YOUR TEST WILL MAKE SURE THAT
   THE CACHING AND LISTENING IS DONE TO FUCKING SPEC AS GOOD AS YOU POSSIBLY CAN"*), judged three ways:
-  - on the page: a module that sent a write holds a `spirit.required.spirit.data.watchPath` of its own making, its searches' included. A
+  - on the page: a module that sent a write holds a `spirit.data.watchPath` of its own making, its searches' included. A
     subscription to the raw stream does not count: taken into a store of its own, it is how the Desk List kept rows
-    `spirit.required.spirit.data` never held;
-  - its watching redraws it: a marked row written into each `spirit.required.spirit.data` path it watches must change its box within a
+    `spirit.data` never held;
+  - its watching redraws it: a marked row written into each `spirit.data` path it watches must change its box within a
     second. A path is the branch path, then the table, then the row (goal/G49.39: no node in it), `<branch path>/<table>[/<row>]`:
     a table gets a row of its own, a row path is set and put back: its text fields marked, its true or false fields flipped (goal/G47.1; wsl: a row of true or false fields alone was written back the same, so nothing could redraw). A watch that redraws nothing is not
     listening. A box that shows nothing at all (a selector hidden until its branch is chosen) has nothing to redraw,
@@ -295,14 +303,14 @@ box is its own check, named by the element's path and the box's id chain."*
     closed dropdown on the page is opened in turn, what it watches written again, and shut. **A redraw proved in its own test** (Andy, Q24: *"Shall deskDetails' own test be the proof that it
     redraws from the verifier, since the page sweep opens no item?"* *"yes."*): `spirit/app/desk/element/deskDetails/script.js` draws
     the verifier's run only for an item open, which a bare mount never has; its own test is run, and the check is green
-    only when its check *"a verifier publish taken into spirit.required.spirit.data redraws the run"* passed. So for Join (Andy,
+    only when its check *"a verifier publish taken into spirit.data redraws the run"* passed. So for Join (Andy,
     goal/G43.32: *"cw, yes"*, to *"shall join's own test prove that it redraws, as you ruled for deskDetails in Q24?"*):
     `spirit/element/joinList/script.js` and the Join app that mounts it, `spirit/app/join/element.js`, draw only the join news on
     the spirit job, which a marked row cannot change; `spirit/element/joinList/test/script.js` is run, and the check is green only
-    when its check *"a new join on the spirit job, taken into spirit.required.spirit.data, redraws the steps"* passed;
+    when its check *"a new join on the spirit job, taken into spirit.data, redraws the steps"* passed;
   - in its code, since a bare mount seldom has a row to change: a module whose code sends a write (an op that changes a
     row, a setting verb named as a string such as `'node.setName'`, a relay `join` or `face`, a `grant`, a `saveFile`)
-    holds a `.watch(` or makes a search on a `spirit.required.spirit.data` branch. The code rule is a net for what the page cannot
+    holds a `.watch(` or makes a search on a `spirit.data` branch. The code rule is a net for what the page cannot
     reach, not the whole judgement.
 - **Nothing judged is no pass** (Andy: *"You fucking fudge tests to get away with total fucking sloppyness!"*): a rule
   that finds nothing to judge on a page (no field, no write, no search, no row drawn, no subscription, no watch) says
@@ -331,7 +339,7 @@ editor's scroller still is.
 - A fetch, XMLHttpRequest, WebSocket, EventSource or sendBeacon of its own.
 - A draw made after a press and before its write is answered; a press that sends no write judged all the same.
 - A subscription still held after destroy.
-- A write sent by a module that watches nothing in spirit.required.spirit.data, or only the raw stream; a write in code with no watch
+- A write sent by a module that watches nothing in spirit.data, or only the raw stream; a write in code with no watch
   beside it; a watch that redraws nothing.
 - A rule that found nothing to judge counted as green.
 - A list that hands its search a matched(); a search made with no data branch, or fed by its own rows(); a row drawn
@@ -404,13 +412,13 @@ vendored code left out; with no file, all of them in one check; with a file, tha
   it."*, *"I'm NOT demanding that all scripts load in all environments, I'm demanding that they're placed in the spirit
   object according to these rules IF they are required."*): every product script is `spirit.requireScript()`d alone, on the
   node (in the scratch copy beside the scratch node, a process of its own) and on a page (the scratch node's face
-  page, a fresh page each). Where it loads, it stands at `spirit.required.<its path>`, and on the node the answer came
-  at once, not a promise; a branch's `api.js` binds its branch (decided 8), so it is waited on and judged by its place. Where it does not load nothing is judged; that some load on each side is itself checked.
+  page, a fresh page each). Where it loads, it stands at `spirit.<its path minus spirit>` (goal/G49.23), and on the
+  node the answer came at once, not a promise; a branch's `script.js` binds its branch (decided 8, goal/G49.35), so it is waited on and judged by its place. Where it does not load nothing is judged; that some load on each side is itself checked.
 - **An element script**, one under `spirit/element/` or an app's `element.js` or `element/` whose `module.exports` (what
-  `spirit.requireScript` answers for it on the page) has a `create`, has that factory at `spirit.required.<its path>` once
+  `spirit.requireScript` answers for it on the page) has a `create`, has that factory at `spirit.<its path minus spirit>` once
   required on a page; at least one element is judged, or the check is red.
 - **The loader places elements**: no product script puts
-  an element on `spirit.required` or `spirit.elements` by hand (an assignment, or an `Object.assign` into them);
+  an element on the spirit object or `spirit.elements` by hand (an assignment, or an `Object.assign` into them);
   `spirit/script.js`, which makes the spirit object, excepted.
 - **The old place is gone** (decided 6: an app's element is placed like every element, and *"the shell, the app selector,
   the file opener and the desk find it there"*): no product script names `spirit.elements` (or any `.elements`) any more.
@@ -421,9 +429,9 @@ vendored code left out; with no file, all of them in one check; with a file, tha
 - `require('./x.js')`, `require(path.join(...))`, or `require('fs')` before `spirit.js`.
 - A require written in a comment or a string is no require: the code is read with its comments blanked.
 - Too few scripts found (fewer than 100): nothing judged is red, never green.
-- A script that loads but stands nowhere in `spirit.required`, or answers a promise on the node.
+- A script that loads but stands nowhere on the spirit object, or answers a promise on the node.
 - An element script that loads on a page with no factory at its place, or one that does not load there at all.
-- `spirit.required.x = ...` or `spirit.elements.x = ...` written by hand outside the helper.
+- `spirit.x = ...` or `spirit.elements.x = ...` written by hand outside the helper.
 
 - **Cleaned up, checked by doing it again** (goal/G48.4; Andy: *"please use an effective test in script-sibling-browser to make
   sure that elements get cleaned up."*): an element with a destroy is created once more in a box of its own, left a second,
