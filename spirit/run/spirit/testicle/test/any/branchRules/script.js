@@ -85,7 +85,7 @@ if (handed && !home) return;
 const asked = home ? home.dir : '';
 const TARGETS = asked ? ALL.filter(function (b) { return b.dir === asked; }) : ALL;
 
-// Its name, as the node keys its api tree (spirit/server/script.js loadBranches): its folder's path in dots (goal/G49.19).
+// Its name, as the node's api list names it (spirit/server/script.js loadBranches): its folder's path in dots (goal/G49.19).
 TARGETS.forEach(function (b) { b.branch = SPIRIT.dottedPath(b.dir); });
 
 // A rule judged on every branch it applies to: each judge answers true when its branch keeps it, false when it breaks it.
@@ -272,17 +272,24 @@ function raw(call, args) {
     .then(function (r) { clearTimeout(timer); return r; });
 }
 function up() { return !!N.node && N.node.up; }
-// The branch the node's api tree holds for b, waited for once.
+// WHAT THE NODE ANSWERS api (goal/G49.41, Q9; Andy: "the ask when empty should only return branches with permitted verbs, and when call
+// with a valid branch, a list of verbs"): api a list of branch names, {api: {branch}} that branch's verb names. Waited for once, until
+// the list names every branch judged here; then each branch's verbs, asked of it, kept by its name (null when none).
 async function treeOf() {
   if (N.tree) return N.tree;
-  let tree = {};
+  const tree = {};
   await H.until(function () {
-    return raw('api', {}).then(function (r) { tree = r.body || {}; return onNode.every(function (b) { const t = tree[b.branch]; return t && typeof t === 'object' && t.ok !== false && Object.keys(t).length > 0; }); });
+    return raw('api', {}).then(function (r) { const names = Array.isArray(r.body) ? r.body : []; return onNode.every(function (b) { return names.indexOf(b.branch) !== -1; }); });
   }, 60000);
+  for (const b of onNode) {
+    const r = await raw('api', { branch: b.branch });
+    tree[b.branch] = r.status === 200 && Array.isArray(r.body) && r.body.length ? r.body : null;
+  }
   N.tree = tree;
   return tree;
 }
-function branchIn(b) { const t = N.tree || {}; return t[b.branch] && typeof t[b.branch] === 'object' && t[b.branch].ok !== false ? t[b.branch] : null; }
+// The verb names the node answers for b's branch, or null.
+function branchIn(b) { const t = N.tree || {}; return t[b.branch] || null; }
 if (onNode.length || relayHere.length) {
   // THE NODE TESTICLE HANDS THE RUN (goal/G47.1; Andy: "are the tests not ordered in the general test so that all tests
   // requiring a scratch node can use the same one?"): handed a list, every part runs once a script, so a node of its own
@@ -320,30 +327,18 @@ if (onNode.length || relayHere.length) {
       return (!g.threw && g.placed && g.verbs === Object.keys(b.sverbs).length && !g.unbound.length) ? true : false;
     });
   }, test.limit.long, { why: 'it spawns node to require each script.js' });
-  // THE RELAY BRANCH, ON A NODE, IS HIDDEN (goal/G49.25): the node's api tree holds no spirit.relay.
-  if (relayHere.length) test.run("on a node the api tree holds no spirit.relay: the relay branch is a relay's only", 0.4, async function () {
+  // THE RELAY BRANCH, ON A NODE, IS HIDDEN (goal/G49.25): the node's api list names no spirit.relay.
+  if (relayHere.length) test.run("on a node the api list names no spirit.relay: the relay branch is a relay's only", 0.4, async function () {
     if (!up()) return false;
     const r = await raw('api', {});
-    return (!!r.body && typeof r.body === 'object' && !('spirit.relay' in r.body) && Object.keys(r.body).length > 0) || false;
+    return (Array.isArray(r.body) && r.body.indexOf('spirit.relay') === -1 && r.body.length > 0) || false;
   }, test.limit.quick);
-  // <branch>: on a node
-  if (onNode.length) test.run('the node\'s api tree holds its branch', 0.4, async function () {
+  // <branch>: on a node, named in its api list with verbs of its own. Its script.js is the caller's own copy: the node answers its
+  // verb names, never the file (goal/G49.41, Q9: "the caller can then get the interfaces for those verbs from the local node").
+  if (onNode.length) test.run('the node\'s api list names its branch, and the branch answers its verbs', 0.4, async function () {
     if (!up()) return false;
     await treeOf();
     return overAll(onNode, function (b) { return !!branchIn(b); });
-  }, test.limit.quick);
-  // A new-shape branch's: its own script.js, word for word, under its path in dots.
-  if (servedNew.length) test.run('the interface the node serves is its script.js', 0.4, async function () {
-    if (!up()) return false;
-    let ok = true;
-    for (const b of servedNew) {
-      if (!branchIn(b)) { ok = false; continue; }
-      const fam = await raw('api', { branch: b.branch });
-      const iface = fam.body && typeof fam.body.interface === 'string' ? fam.body.interface.replace(/\r\n/g, '\n') : '';
-      const mine = fs.readFileSync(path.join(RUN, b.dir, 'script.js'), 'utf8').replace(/\r\n/g, '\n');
-      if (!(fam.status === 200 && iface === mine)) ok = false;
-    }
-    return ok;
   }, test.limit.quick);
   // It serves exactly the verbs its own api.js declares (goal/G43.20; Andy: "IN THIS ONE, OR WE'LL NEVER GET FUCKING
   // DONE.", "WSL, NOTE AND ASSERT THIS IN YOUR TESTS, IN THE PROPER PLACE, DILIGENTLY WITHOUT FUCKING CHEATING."), no
@@ -355,7 +350,7 @@ if (onNode.length || relayHere.length) {
     const branch = branchIn(b);
     if (!branch) return false;
     const declared = Object.keys(verbsOf(b));
-    const offered = Object.keys(branch);
+    const offered = branch;
     const decided = ['DEBUG', 'remote', 'listener', 'subscribe', 'unsubscribe'];
     const extra = offered.filter(function (v) { return declared.indexOf(v) === -1 && decided.indexOf(v) === -1; });
     const missing = declared.filter(function (v) { return offered.indexOf(v) === -1; });
@@ -370,7 +365,7 @@ if (onNode.length || relayHere.length) {
     return overAll(onNode, function (b) {
       const branch = branchIn(b);
       if (!branch) return false;
-      const fs_ = Object.keys(branch).filter(function (v) { return /^FS\./.test(v); });
+      const fs_ = branch.filter(function (v) { return /^FS\./.test(v); });
       return !fs_.length;
     });
   }, test.limit.quick);

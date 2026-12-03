@@ -196,9 +196,11 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     const l = out.split('\n').map(function (x) { return x.replace(/^\*+\s*/, '').trim(); }).filter(function (x) { return x.indexOf(title + ' ') === 0; })[0];
     return !l ? null : /✅$/.test(l) ? true : /❌$/.test(l) ? false : null;
   };
+  // The node answers a branch's verb names, never its script.js (goal/G49.41, Q9), so the node part is: placed, named in the node's api
+  // list with verbs, exactly its verbs, its client.
   const NEW_TITLES = ['its script.js, required on the node, stands at its folder\'s path on the spirit object with its verbs bound',
-    'the interface the node serves is its script.js', 'it serves exactly the verbs of its script.js', 'the shell downloads its client/script.js'];
-  test.run('a new-shape branch the node serves as its script.js says keeps the node part: placed, its interface, its verbs, its client', 0.4, function () {
+    'it serves exactly the verbs of its script.js', 'the node\'s api list names its branch, and the branch answers its verbs', 'the shell downloads its client/script.js'];
+  test.run('a new-shape branch the node serves as its script.js says keeps the node part: placed, named in the api list, its verbs, its client', 0.4, function () {
     return NEW_TITLES.every(function (t) { return said(H.out, t) === true; }) || false;
   }, test.limit.quick);
   test.run('a copy is made whose new-shape branch declares a verb the node does not serve', 0.2, function () {
@@ -211,7 +213,7 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     return fs.readFileSync(path.join(COPY2.run, 'spirit', 'zznewshape', 'script.js'), 'utf8') === ZZ_WIDER || false;
   }, test.limit.long, { why: 'it copies the planted tree' });
   test.after(function () { try { fs.rmSync(tempFolder.path(COPY_ROUTE + '2'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
-  test.run('judged against that node, its interface, its verbs and its placing are red', 0.4, async function () {
+  test.run('judged against that node, its verbs and its placing are red', 0.4, async function () {
     if (!H.base || !COPY2.run) return false;
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
     const out = await new Promise(function (resolve) {
@@ -222,6 +224,6 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
       const timer = setTimeout(function () { try { kid.kill(); } catch (e) { /* gone */ } }, 280000);
       kid.on('exit', function () { clearTimeout(timer); resolve(o); });
     });
-    return (said(out, NEW_TITLES[0]) === false && said(out, NEW_TITLES[1]) === false && said(out, NEW_TITLES[2]) === false) || false;
+    return (said(out, NEW_TITLES[0]) === false && said(out, NEW_TITLES[1]) === false) || false;
   }, test.limit.long, { why: 'it runs the node runner on the wider copy' });
 }
