@@ -2787,7 +2787,7 @@ function handle(req, res) {
   const url = parsed.url;
   const pathname = parsed.pathname;
   // THE ONE ADDRESS LEFT (Q10): /face/allowed?domain=<host> answers 200 for a face this relay serves now, on any host: Caddy asks it
-  // before it fetches a certificate for that name on demand (bash/face-setup), and Caddy can ask nothing but an address. Why it is no file: ./route.md.
+  // before it fetches a certificate for that name on demand (bash/face-setup), and Caddy can ask nothing but an address. Why it is no file: spirit/face/allowed.md.
   if (req.method === 'GET' && pathname === '/face/allowed') {
     const asked = relay.faceAt(url.searchParams.get('domain') || '');
     res.writeHead(asked.ok ? 200 : 404, { 'Content-Type': 'text/plain; charset=utf-8' });
