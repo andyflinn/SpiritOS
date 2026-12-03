@@ -43,10 +43,20 @@ function requireOnNode(RUN, run, rel) {
     // A new-shape branch's script.js is its interface too (goal/G49.23; the system's own rule, spirit.isBranchPath):
     // bound as an api.js is, so judged the same way.
     const iface = /\/api\.js$/.test(rel) || isBranchScript(RUN, rel);
+    // What it leaves running (goal/G49.42, the node's twin of the page rules' "no interval"): the timers alive 200 ms after it
+    // answered, so a timer it starts and ends at once (a setImmediate that fills a cache) is not taken for one left running,
+    // against those alive before it was required, spirit.js loaded.
     const probe = 'const path = require("path"); const s = require(path.join(process.cwd(), "spirit", "script.js"));' +
+      'const timers = function () { return process.getActiveResourcesInfo().filter(function (k) { return k === "Timeout" || k === "Immediate"; }).length; }; const timersBefore = timers();' +
+      'process.stdout.write("\\n@@start\\n");' +
       '(async function () { let at = null, err = false, promise = false; try { at = s.requireScript(' + JSON.stringify(rel) + '); promise = !!(at && typeof at.then === "function"); if (' + iface + ' && promise) at = await at; } catch (e) { err = !!String(e && e.message || e); }' +
+      'await new Promise(function (r) { setTimeout(r, 200); });' +
       'const keys = ' + JSON.stringify(placeKeys(rel)) + '; const place = keys.reduce(function (o, k) { return o == null ? undefined : o[k]; }, s);' +
-      'process.stdout.write("\\n@@" + JSON.stringify({ err: err, promise: ' + iface + ' ? false : promise, placed: ' + iface + ' ? place !== undefined : place !== undefined && place === at }) + "\\n"); process.exit(0); }());';
+      'process.stdout.write("\\n@@" + JSON.stringify({ err: err, promise: ' + iface + ' ? false : promise, placed: ' + iface + ' ? place !== undefined : place !== undefined && place === at, timers: timers() - timersBefore }) + "\\n"); process.exit(0); }());';
+    // run:// as it stands beside spirit/ (goal/G49.42; Andy: "the equivalent form of pollution can be in run://"): read before the
+    // require and after it, what is new beside spirit/ is what loading it wrote.
+    const beside = function () { try { return fs.readdirSync(run).filter(function (n) { return n !== 'spirit'; }); } catch (e) { return null; } };
+    const runBefore = beside();
     const kid = spawn(process.execPath, ['-e', probe], { cwd: run, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     let out = '';
     kid.stdout.on('data', function (d) { out += d; });
@@ -55,12 +65,18 @@ function requireOnNode(RUN, run, rel) {
     const t = setTimeout(function () { hung = true; kid.kill('SIGKILL'); }, 20000);
     kid.on('close', function () {
       clearTimeout(t);
-      const m = /\n@@(.*)\n/.exec(out);
+      const m = /\n@@(\{.*)\n/.exec(out);
       let r = null; try { r = m ? JSON.parse(m[1]) : null; } catch (e) { r = null; }
+      const runAfter = beside();
+      // What it printed: everything between the probe's start mark and its answer, said by it or by what it loaded.
+      const said = /\n@@start\n([\s\S]*?)(\n@@\{|$)/.exec(out);
       // A PROGRAM (goal/G47.1, box v95, 1: "A process that ends with nothing caught has loaded, whatever its exit code (an app
       // server that exits at once, \"no --state\", has loaded)"): it ended the process before saying where it stands,
       // nothing thrown; loaded, its place not judged. Still running at the limit: a hang.
-      resolve(r || (hung ? { err: true, promise: false, placed: false } : { err: false, program: true, promise: false, placed: false }));
+      const out2 = r || (hung ? { err: true, promise: false, placed: false } : { err: false, program: true, promise: false, placed: false });
+      out2.runNew = runBefore && runAfter ? runAfter.filter(function (n) { return runBefore.indexOf(n) === -1; }) : null;
+      out2.printed = said ? said[1].trim() : null;
+      resolve(out2);
     });
   });
 }
@@ -106,10 +122,14 @@ function checks(scriptPath, tools) {
     }, test.limit.quick);
     test.run('some of the product scripts load on the node', 0.2, async function () {
       if (!E.run || !E.req) return false;
-      E.nodeLoaded = []; E.nodeBad = [];
+      E.nodeLoaded = []; E.nodeBad = []; E.wrote = []; E.printed = []; E.timed = [];
       for (const f of E.req) {
         const r = await requireOnNode(RUN, E.run, f);
-        if (r.err || r.program) continue;
+        if (r.runNew && r.runNew.length) E.wrote.push(f);
+        if (r.err) continue;
+        if (r.program) continue;
+        if (r.printed) E.printed.push(f);
+        if (r.timers > 0) E.timed.push(f);
         E.nodeLoaded.push(f);
         if (r.promise) E.nodeBad.push(f);
         else if (!r.placed) E.nodeBad.push(f);
@@ -120,18 +140,55 @@ function checks(scriptPath, tools) {
       if (!E.nodeLoaded) return false;
       return (E.nodeLoaded.length > 0 && !E.nodeBad.length) || false;
     }, test.limit.quick);
+    // ONE SLOT IN run://, NOTHING SAID, NOTHING LEFT RUNNING (goal/G49.42; Andy: "the equivalent form of pollution can be in run://,
+    // on the window object or the node's", "are you going to apply all those rules to run://, gobalThis AND window??????", "GO!"):
+    // the node's twins of the page rules' window check, console check and "no interval".
+    test.run('on the node, loading a script leaves nothing new in run:// beside spirit/', 0.6, function () {
+      if (!E.nodeLoaded) return false;
+      return (E.nodeLoaded.length > 0 && !E.wrote.length) || false;
+    }, test.limit.quick);
+    test.run('on the node, a script that loads prints nothing', 0.4, function () {
+      if (!E.nodeLoaded) return false;
+      return (E.nodeLoaded.length > 0 && !E.printed.length) || false;
+    }, test.limit.quick);
+    test.run('on the node, a script that loads leaves no timer running', 0.4, function () {
+      if (!E.nodeLoaded) return false;
+      return (E.nodeLoaded.length > 0 && !E.timed.length) || false;
+    }, test.limit.quick);
     return;
   }
   // Each script given judged in this one run, its result reported for that script (opts.script), so a failure says which.
+  // One require per script, its facts read by each check below.
+  let asked = null;
+  const facts = function () { if (!asked) asked = (E.run && fs.existsSync(path.join(RUN, rel))) ? requireOnNode(RUN, E.run, rel) : Promise.resolve(null); return asked; };
   test.run('on the node, the script loads, answers at once and stands at spirit.<path minus spirit>', 0.4, async function () {
-    if (!E.run) return false;
-    if (!fs.existsSync(path.join(RUN, rel))) return false;
-    const r = await requireOnNode(RUN, E.run, rel);
+    const r = await facts();
+    if (!r) return false;
     if (r.err) return false;
     if (r.program) return true;
     if (r.promise) return false;
     return r.placed || false;
   }, test.limit.slow, { script: rel, why: 'it spawns node to require the script' });
+  // ONE SLOT IN run://, NOTHING SAID, NOTHING LEFT RUNNING (goal/G49.42; Andy: "are you going to apply all those rules to run://,
+  // gobalThis AND window??????", "GO!"). A script that does not load is judged on run:// alone.
+  test.run('on the node, loading it leaves nothing new in run:// beside spirit/', 0.6, async function () {
+    const r = await facts();
+    return (!!r && Array.isArray(r.runNew) && !r.runNew.length) || false;
+  }, test.limit.slow, { script: rel, why: 'it waits for the script\'s require' });
+  // A program, a process that ends before it answers (an app server started with no --state), says why it ends: its refusal
+  // (goal/G10.10, Andy: "all refusals everywhere should say why."), judged by its own test, never taken for a module's chatter.
+  test.run('on the node, loading it prints nothing', 0.4, async function () {
+    const r = await facts();
+    if (!r || r.err) return false;
+    if (r.program) return true;
+    return (typeof r.printed === 'string' && !r.printed) || false;
+  }, test.limit.slow, { script: rel, why: 'it waits for the script\'s require' });
+  test.run('on the node, loading it leaves no timer running', 0.4, async function () {
+    const r = await facts();
+    if (!r || r.err) return false;
+    if (r.program) return true;
+    return (typeof r.timers === 'number' && r.timers <= 0) || false;
+  }, test.limit.slow, { script: rel, why: 'it waits for the script\'s require' });
 }
 
 // The names its checks look for: none (goal/G49.27, Andy: "All, cw's way").
