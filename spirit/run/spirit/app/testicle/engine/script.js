@@ -106,8 +106,10 @@ const Q = {
 // left as it is, never moved over). One row per flip: a test's history is its rows, its
 // status now its current one. The box: "If the test does not flip, the current row is only updated with the last checked
 // date, and, if it exists, the hash of the product file", "If the test flips, a new active row is created; this will keep
-// change history", "The server applies the severity to the row only if the new severity is higher than the old one" (on a
-// flip the old one is the row it replaces: a test's severity never goes down). "One index over the current rows, by
+// change history". SEVERITY IS WHAT THE SUITE SAYS NOW (goal/G49.42, box v2, Andy's green and Go: "Severity may go down, for a
+// whole suite at once", retiring G45.1's "the server applies the severity to the row only if the new severity is higher"): every
+// report sets the row's severity, on a flip too, so a suite whose severities are changed and run moves all its reds at once.
+// "One index over the current rows, by
 // verified, then severity from high to low" (G45.1): every test search reads the current rows alone.
 // ONE DATE, NO FLIPPED (goal/G48.4, Andy: "FLIPPED IS KILLED NOW!!!", "the \"date\" is changed on every report, if the test
 // flips a new row is made current....", "you KILL IT IN THE MOTHERFUCKING DATABASE, TOO"): tested is a row's one date, set
@@ -135,7 +137,7 @@ db.exec('CREATE INDEX IF NOT EXISTS testicle_key ON testicle (script, suite, tes
 const T = {
   current: db.prepare('SELECT * FROM testicle WHERE script = ? AND suite = ? AND test = ? AND current = 1'),
   add: db.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?)'),
-  tested: db.prepare('UPDATE testicle SET tested = ?, judged = ?, severity = MAX(severity, ?), suiteHash = ?, testHash = ? WHERE id = ?'),
+  tested: db.prepare('UPDATE testicle SET tested = ?, judged = ?, severity = ?, suiteHash = ?, testHash = ? WHERE id = ?'),
   retire: db.prepare('UPDATE testicle SET current = 0 WHERE id = ?'),
   // The current rows in the index's order: the failed first, then most severe first, the newest report first among equals
   // (goal/G47.1, the box: "Every test search answers its failed tests first, then by severity").
@@ -1022,7 +1024,7 @@ function setResult(script, suite, name, verified, severity, scriptHash, suiteHas
     if (same) { id = Number(was.id); T.tested.run(now, scriptHash, severity, suiteHash, ownHash, id); }
     else {
       if (was) T.retire.run(Number(was.id));
-      id = Number(T.add.run(script, suite, name, verified ? 1 : 0, now, scriptHash, was ? Math.max(severity, Number(was.severity) || 0) : severity, suiteHash, ownHash).lastInsertRowid);
+      id = Number(T.add.run(script, suite, name, verified ? 1 : 0, now, scriptHash, severity, suiteHash, ownHash).lastInsertRowid);
     }
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
@@ -1037,8 +1039,26 @@ function setResult(script, suite, name, verified, severity, scriptHash, suiteHas
 // severe first (the changed script classified again first). the stopped run goes back flagged, its results untouched, never
 // marked green. any other change waits its turn; the run continues."; Andy: "if the changed file is not a top 10 fix, the
 // run may as well continue...."). The stop is the server's own (it started the run), never an answer the test must wait for.
+// ONE SLOT PER SUITE (goal/G49.42, box v2, Andy's Go: "One slot per suite in testicle's top ten: today one new rule can fill all
+// ten"): the current reds walked from the most severe down, a red taken only when neither its script nor its suite is among those
+// taken already, so the ten are ten different scripts in ten different suites.
 const TOP_SCRIPTS = 10;
-const topScripts = db.prepare('SELECT script, MAX(severity) AS worst FROM testicle WHERE current = 1 AND verified = 0 GROUP BY script ORDER BY worst DESC, script LIMIT ' + TOP_SCRIPTS);
+const redsBySeverity = db.prepare('SELECT script, suite, severity FROM testicle WHERE current = 1 AND verified = 0 ORDER BY severity DESC, script, suite');
+const topScripts = {
+  all: function () {
+    const out = [];
+    const scripts = Object.create(null);
+    const suites = Object.create(null);
+    for (const r of redsBySeverity.iterate()) {
+      if (out.length >= TOP_SCRIPTS) break;
+      if (scripts[r.script] || suites[r.suite]) continue;
+      scripts[r.script] = true;
+      suites[r.suite] = true;
+      out.push({ script: r.script, suite: r.suite, worst: Number(r.severity) });
+    }
+    return out;
+  },
+};
 const redSuitesOf = db.prepare('SELECT suite, MAX(severity) AS worst FROM testicle WHERE current = 1 AND verified = 0 AND script = ? GROUP BY suite ORDER BY worst DESC, suite');
 function topFix(rel) {
   if (isSuite(rel) || !topScripts.all().some(function (r) { return r.script === rel; })) return;
