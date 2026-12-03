@@ -138,7 +138,7 @@ async function pairsMet(proto) {
 }
 
 // Every test's names, shared down the sequence: each test assigns what later ones read.
-let gen, PAYLOAD_MAX, args5, plain, pairs0, pairs1, pairs2, pairs3, node, relay, pageR, pageTags, pageLoading, namedIn, wrong, lone, outside, far, STRING_KEYS, badString, badAlone, kindsOf, seen, lacking, strings, lens, big, alone, manifests, loaded, copy, N, off, none, offData, on, upNow, g, list, tree, verbs, unasked, sameShape, kept, keptCount, still, refused, PAGE_FILE, own, served, unfetched, rOff, rNone, R, loginPage, rg, rlist, fwd, ko, rd, uf;
+let gen, PAYLOAD_MAX, args5, plain, pairs0, pairs1, pairs2, pairs3, node, relay, pageR, pageTags, pageLoading, namedIn, wrong, lone, outside, far, STRING_KEYS, badString, badAlone, kindsOf, seen, lacking, strings, lens, big, alone, manifests, loaded, copy, N, off, none, offData, on, upNow, g, list, tree, verbs, unasked, kept, keptCount, still, refused, PAGE_FILE, own, served, unfetched, rOff, rNone, R, loginPage, rg, rlist, fwd, ko, rd, uf;
 
 test.run('every entry breaks the shape, or is a bad string alone in the shape kept', 0.2, async function () {
   gen = SPIRIT.requireScript('spirit/DEBUG/garbageArguments/script.js');
@@ -396,10 +396,12 @@ test.run('the node\'s DEBUG page names the module it mounts, spirit/element/work
 
 // GARBAGE, the node, DEBUG on.
 // testicle'S VERBS COME FROM ITS OWN SERVER (goal/G43.32, requirement 9: appServer loads the app's api.js), so its
-// garbage is asked once the node's api names them, not while its server is still starting.
+// garbage is asked once the node's api names them, not while its server is still starting. The node answers {api: {branch}} as that
+// branch's verb names (goal/G49.41, Q9).
+const testicleVerbs = function () { return call(N, 'api', { branch: TESTICLE }).then(function (r) { const v = json(r); return Array.isArray(v) ? v : []; }); };
 test.run('the node\'s api names the testicle server\'s verbs', 0.2, async function () {
   if (!node || !node.up) return false;
-  upNow = await until(function () { return call(N, 'api').then(function (r) { const t = json(r) || {}; return Object.keys(t[TESTICLE] || {}).length > 1; }); }, 30000);
+  upNow = await until(function () { return testicleVerbs().then(function (v) { return v.length > 1; }); }, 30000);
   return (upNow) ? true : false;
 }, test.limit.slow, { why: 'it waits up to 30 s for testicle\'s server to start' });
 
@@ -412,8 +414,7 @@ test.run('the garbage address is answered with 200 and a JSON list', 0.2, async 
 
 test.run('the node\'s api lists the testicle server\'s verbs', 0.2, async function () {
   if (!node || !node.up) return false;
-  tree = json(await call(N, 'api')) || {};
-  verbs = Object.keys(tree[TESTICLE] || {});
+  verbs = await testicleVerbs();
   return (verbs.length > 0) ? true : false;
 }, test.limit.quick);
 
@@ -430,17 +431,18 @@ test.run('every verb of its api has garbage of its own', 0.2, async function () 
 // handler failed. An entry that breaks the shape is refused at the gate, a 4xx with a code.
 test.run('each entry that breaks the shape is refused with a code: a 4xx, never accepted, a 5xx or a handler failed', 0.8, async function () {
   if (!node || !node.up) return false;
-  sameShape = function (proto, v) {
-    if (proto && typeof proto === 'object' && !Array.isArray(proto)) {
-      if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
-      const a = Object.keys(proto).sort(), b = Object.keys(v).sort();
-      return a.join('\n') === b.join('\n') && a.every(function (k) { return sameShape(proto[k], v[k]); });
-    }
-    if (Array.isArray(proto)) return Array.isArray(v);
-    if (proto === null) return v === null;
-    return typeof v === typeof proto;
+  // A VERB'S SHAPE IS ITS BRANCH'S OWN script.js (goal/G49.41; Andy: "the verbs ALWAYS come from the local node's <branch>/script.js"):
+  // each argument named by a type path, spirit/type/<kind>/..., '?' at its end when it may be left out. An entry keeps the shape when
+  // it holds every argument the verb names, and each is of its kind.
+  tree = ((await SPIRIT.requireScript('spirit/app/testicle/script.js')) || {}).verbs || {};
+  kept = function (entry) {
+    const spec = tree[String(entry.call || '').slice(TESTICLE.length + 1)];
+    const a = entry.args;
+    if (!spec || typeof spec !== 'object' || !a || typeof a !== 'object' || Array.isArray(a)) return false;
+    const names = Object.keys(spec);
+    if (Object.keys(a).sort().join('\n') !== names.slice().sort().join('\n')) return false;
+    return names.every(function (k) { const kind = (String(spec[k]).match(/^spirit\/type\/([a-z]+)\//) || [])[1]; return !!kind && typeof a[k] === kind; });
   };
-  kept = function (entry) { const verb = String(entry.call || '').slice(TESTICLE.length + 1); const d = tree[TESTICLE] && tree[TESTICLE][verb]; return !!d && sameShape(d.request, entry.args); };
   wrong = []; lone = [];
   keptCount = 0;
   for (const entry of (Array.isArray(list) ? list : [])) {

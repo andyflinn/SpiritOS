@@ -44,18 +44,22 @@ test.after(function () {
   try { if (node.child) node.child.kill(); } catch (e) { /* gone */ }
   try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
 });
+// The node answers api as a list of branch names, and {api: {branch}} as that branch's verb names (goal/G49.41, Q9).
+const verbsOf = async function (branch) { const r = await ask(W.node.base, 'api', { branch: branch }); return Array.isArray(r.body) ? r.body : []; };
 test.run('a scratch node comes up, and its api is read', 0.2, async function () {
   W.node = await scratchNode();
   if (!W.node.up) return false;
-  W.tree = (await ask(W.node.base, 'api', {})).body;
-  return (!!W.tree && typeof W.tree === 'object') || false;
+  const list = (await ask(W.node.base, 'api', {})).body;
+  W.list = Array.isArray(list) ? list : null;
+  return (!!W.list && W.list.length > 0) || false;
 }, test.limit.slow, { why: 'it starts a scratch node and asks its api' });
-test.run('the node serves spirit.grant with its four verbs', 0.2, function () {
-  const b = W.tree && W.tree[TABLE];
-  return (!!b && ['add', 'delete', 'get', 'search'].every(function (v) { return !!b[v]; })) || false;
+test.run('the node serves spirit.grant with its four verbs', 0.2, async function () {
+  if (!W.list || W.list.indexOf(TABLE) === -1) return false;
+  const v = await verbsOf(TABLE);
+  return ['add', 'delete', 'get', 'search'].every(function (x) { return v.indexOf(x) !== -1; }) || false;
 }, test.limit.quick);
 test.run('the node serves no auth branch any more', 0.2, function () {
-  return (!!W.tree && !W.tree.auth && !W.tree['spirit.auth']) || false;
+  return (!!W.list && W.list.indexOf('auth') === -1 && W.list.indexOf('spirit.auth') === -1) || false;
 }, test.limit.quick);
 
 // A GRANT, ADDED, FOUND AND DELETED (goal/G49.21: grant becomes spirit.grant.add, revoke spirit.grant.delete, search stays):
@@ -87,9 +91,9 @@ test.run('the old auth.grant is no verb of the node any more', 0.2, async functi
 // with faceable, no branch named contact. Since goal/G49.25 it is granted as any path (Andy: "the only thing i'd hard-code
 // protect from is ownership change, and the node has no verbs for that", "they go now"): spirit.grant.add of it is made and
 // found, and delete takes it back.
-test.run('the node serves spirit.contact with faceable, and no branch named contact', 0.2, function () {
-  const b = W.tree && W.tree['spirit.contact'];
-  return (!!b && !!b.faceable && !W.tree.contact) || false;
+test.run('the node serves spirit.contact with faceable, and no branch named contact', 0.2, async function () {
+  if (!W.list || W.list.indexOf('spirit.contact') === -1 || W.list.indexOf('contact') !== -1) return false;
+  return (await verbsOf('spirit.contact')).indexOf('faceable') !== -1 || false;
 }, test.limit.quick);
 test.run('spirit.grant.add grants spirit.contact.faceable to a key, search finds it, and delete takes it back', 0.2, async function () {
   if (!W.node || !W.node.up) return false;
