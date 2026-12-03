@@ -25,7 +25,7 @@ Take `spirit/contact`. Everything in the right column follows from that one stri
 | --- | --- | --- |
 | The branch's interface | `spirit/contact/script.js` | `<path>/script.js` |
 | One verb's description | `spirit/contact/label.json` | `<path>/<verb>.json` |
-| The spirit object member | `spirit.required.spirit.contact.api.label(...)` | the path with dots, `spirit.dottedPath` (`spirit/script.js:88`) |
+| The spirit object member | `spirit.contact`, its verbs on it: `spirit.contact.label(...)` (no `spirit.required` since goal/G49.23) | the path with dots, `spirit.dottedPath` (`spirit/script.js:88`) |
 | The call | `POST /spirit` with `{ call: "spirit.contact.label", args }` | the dotted path plus the verb, one door (`spirit/server/script.js:1421`) |
 | The file's URL | `/spirit/contact/script.js` | the path itself |
 | Its parts | `client/`, `server/`, `engine/`, each with its own `script.js` | fixed names |
@@ -47,7 +47,7 @@ There are no kinds of folder, only features a folder holds. Each row below is on
 | --- | --- | --- |
 | anything at all | its files at its own path, and a state folder by `spirit.statePath` | every folder |
 | `script.js` | a member of the spirit object at its dotted path | 326 product scripts |
-| `<verb>.json` beside `script.js` | verbs the door answers at that path: this is a branch | 9 branches under `spirit/`, and `spirit/` itself |
+| `script.js` and `client/script.js` | a branch: the verbs table in its `script.js` is answered by the door at that path (`spirit.isBranchPath`, `spirit/script.js:110-113`); a `<verb>.json` beside it only describes one verb | 10 folders under `spirit/` outside the apps (`app`, `bundle`, `bundle/entry`, `contact`, `fs`, `grant`, `job`, `net`, `peer`, `relay`), `spirit/` itself, and 9 apps |
 | `server/` | code that runs in a server process | all 9 branches, 4 apps |
 | `client/` | code a page loads for that path | all 9 branches, 9 apps |
 | `engine/` | the working code behind the verbs | contact and job, 7 apps |
@@ -55,7 +55,7 @@ There are no kinds of folder, only features a folder holds. Each row below is on
 | `cgi/` | a script run once per call, no standing server | 5 apps |
 | `manifest.json` | it is an app: it can be installed and switched on | 20 folders under `spirit/app/` |
 | `type/` | types its verbs' arguments are checked by | 4 apps, and `spirit/type/` |
-| `test/` | its own test and spec | 399 test scripts |
+| `test/` | its own test and spec | 363 test scripts |
 | `AGENTS.md` | its page for agents | all 9 branches, 9 of the 20 apps |
 
 The rows as the tree uses them today are a reading, not yet a definition: what `client/`, `engine/` and `server/` each mean is nowhere written down in one place. The plainest case Andy names, a folder that is only a scoped file view or a status page, is not built yet.
@@ -72,10 +72,10 @@ The branches mirror, and the one slot nearly holds: the run folder holds `spirit
 | Garbage still in the product | `spirit/fuckingGarbage/factRow/`, `spirit/fuckingGarbage/joinLink/` | empty it or delete it |
 | Folders that hold nothing of their own | `spirit/devtool/`, `spirit/git/`, `spirit/search/`, `spirit/shell/` have no `script.js` of their own; `spirit/DEBUG/` is upper case beside the verb `debug.json` | a folder that only groups others is fine if the rule says so; a second spelling of one name is not |
 | Helper folders inside `spirit/app/` | `adapter`, `client`, `manager`, `server`, `test` sit beside the 20 apps with no `manifest.json` | an app folder holds apps only |
-| Data that looks like a verb | `spirit/iconSet.json` beside the 7 verb files of the root branch | a `.json` beside `script.js` is a verb, nothing else |
+| Data that looks like a verb | `spirit/iconSet.json` beside the 7 verb description files of the root branch | a `.json` beside `script.js` describes one of its verbs, nothing else |
 | Routes that are no path | `/face/allowed` and `/` in `spirit/server/script.js` | every route is a file's path or the one door `/spirit` |
 | Logic outside its branch | four files hold 11,212 lines: `spirit/server/script.js` (2,991), `spirit/relay/processor/script.js` (4,359), `spirit/contact/hub/script.js` (2,097), `spirit/script.js` (1,765) | a branch's code is in its own `server/` and `engine/` |
-| Docs that name what is gone | 27 of the 49 file paths in the root `.md` files do not exist (14 in `AGENT.md`); the header of `spirit/script.js` still explains `api.js`, `server.js`, `relayServer.js` and `face.html` (lines 3, 6, 18) | a path written in a doc or a comment exists |
+| Docs that name what is gone | 27 of the 49 file paths in the root `.md` files do not exist (14 in `AGENT.md`); the header of `spirit/script.js` still explains `api.js`, `server.js`, `relayServer.js` and `face.html` (lines 3, 6, 18) and names members as `spirit.required.spirit.contact.api.label` (lines 15 to 17), which is where this page's first draft took that wrong row from | a path written in a doc or a comment exists |
 | Two readmes, review leftovers | `README` and `README.md`; `TEST_SYSTEM_REVIEW.md`, `TEST_SYSTEM_ADDENDUM.md`, `PRESENCE-1.md`, `DONE.md` at the repo root | the root holds what a newcomer reads first |
 
 The third-party code under `spirit/fs/chokidar/` and `spirit/fs/readdirp/` keeps its own file names and is outside the rule.
@@ -132,16 +132,16 @@ A rule is a general suite run per script, so a cluster is a suite. Six changes, 
 3. The ten that jump the queue are already counted per script, each script once by its worst red (TOP\_SCRIPTS, spirit/app/testicle/engine/script.js:1040-1041). They are not yet limited per suite, so one severe rule that is red in ten scripts still takes all ten. One slot per suite closes that.
 4. A red caused by a new rule is told apart from a regression. Each row already carries the script hash it was judged at and the suite hash. A new suite hash means a rule. A changed script hash under an unchanged suite means a regression.
 5. Work is handed out per script with all its reds, the severe bug first. A script whose hash changed while its compliance reds stayed red is recorded as touched and left red.
-6. A general suite can be flagged as blocking a commit. The agents already commit with less or equal red counts, so what is missing is the list.
+6. A general suite can be flagged as blocking a commit. Nothing enforces that today: there is no commit hook in the tree or in `.git/hooks` (all hooks were removed in G43.27), so what is missing is both the list and the gate that reads it.
 
 The test for joining the blocking list: the suite is mechanical, fast enough to run at commit time on the touched scripts, and its fix is a local edit that needs no design decision. A new rule joins only after its cluster has been worked down, and it blocks touched scripts only.
 
-The 28 general suites under `spirit/testicle/test/` sorted by that test. They were read, not run, so "fast" is inferred from what each loads:
+The 29 general suites under `spirit/testicle/test/` sorted by that test. They were read, not run, so "fast" is inferred from what each loads:
 
 | Group | Suites |
 | --- | --- |
 | Propose blocking, 11 | `any/branchFileRules`, `any/fullPathRules`, `any/moduleRules`, `any/elementHomeRules`, `any/inputFieldRules`, `any/vendoredRules`, `any/oldNameRules`, `any/typeNameRules`, `any/branchWordRules`, `any/searchFileRules`, `any/titleRules` |
-| Real work to fix, 7 | `any/branchRules`, `any/elementCodeRules`, `any/noFuckingGarbage`, `any/pollutionRules`, `any/testReachRules`, `any/searchRules`, `app/any/folderRules` |
+| Real work to fix, 8 | `any/branchRules`, `any/elementCodeRules`, `any/noFuckingGarbage`, `any/pollutionRules`, `any/testReachRules`, `any/searchRules`, `app/any/folderRules`, `app/any/appTreeRules` |
 | Too slow for a commit, 4 | `browser/pageRules`, `browser/placeRules`, `node/placeRules`, `app/browser/mountRules` |
 | Assert a finished job, 6 | `any/movedFileRules`, `any/typeRules`, `any/labRules`, `any/runFolderRules`, `app/any/appAppRules`, `app/any/singularRules` |
 
@@ -232,7 +232,7 @@ Four checks that needed no decision, with what each found:
 - Md staleness against production scripts: 1,415 of 1,902 changes in 30 days left the md untouched. Folded into stage 2.
 - The unbounded search buckets: three of the four are bounded by their own loop. Chat's reader stops at its room (`spirit/app/chat/engine/script.js:187-188`), Desk's walk at its limit (`spirit/app/desk/engine/script.js:156`) and Desk's ranking at `MAX_SCANNED_ITEMS` (`:203`). The fourth is not: chat's search reads every line of a peer (`spirit/app/chat/engine/script.js:370`) and only the answer is cut, at `READ_ROOM` (`:381`). On a table that never sheds, that scan grows without limit. It is the one unbounded search found, and it sits in a sketch.
 - How reds are grouped: the queue orders rows by severity, then newest (`spirit/app/testicle/engine/script.js:143`), with no grouping by suite. A roll-up per suite exists (`:99`) and gives each suite one outcome, red or green, with no count and no trend. The top ten are per script. So stage 1 adds a count to an existing roll-up and a per-suite limit to an existing top ten.
-- The two doubts in the suite list: `app/any/appTreeRules` registers its four tests with `test.over`, which the first count missed, so it is a real suite. It reads the whole tree and belongs with "real work to fix". The severity 2 in `any/titleRules` was a misread of a comment. No test carries it.
+- The two doubts in the suite list: `app/any/appTreeRules` registers its four tests with `test.over`, which the first count missed, so it is a real suite. It reads the whole tree and now stands in "real work to fix" in the table above. The severity 2 in `any/titleRules` was a misread of a comment. No test carries it.
 
 ### What the plan does not cover
 
