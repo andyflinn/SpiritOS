@@ -774,7 +774,7 @@ test.run('a raw GET of /media/%2e%2e/spirit/state/identity.json, its dots encode
 test.run('a link outside spirit/ to spirit/state/ does not serve identity.json through it', 0.8, async function () {
   if (!stateThere()) return false;
   const link = path.join(W.node.run, 'zzStateLink');
-  try { fs.rmSync(link, { force: true }); fs.symlinkSync(path.join('spirit', 'state'), link, 'dir'); } catch (e) { return false; }
+  try { fs.rmSync(link, { force: true }); fs.symlinkSync(path.join(W.node.run, 'spirit', 'state'), link, 'junction'); } catch (e) { return false; }
   try { return refused(await rawGet('/zzStateLink/identity.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) { /* scratch */ } }
 }, test.limit.quick);
 test.run('a link outside spirit/ to spirit/state/identity.json itself does not serve it', 0.8, async function () {
@@ -782,6 +782,13 @@ test.run('a link outside spirit/ to spirit/state/identity.json itself does not s
   const link = path.join(W.node.run, 'zzStateFile.json');
   try { fs.rmSync(link, { force: true }); fs.symlinkSync(path.join('spirit', 'state', 'identity.json'), link, 'file'); } catch (e) { return false; }
   try { return refused(await rawGet('/zzStateFile.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) { /* scratch */ } }
+}, test.limit.quick);
+// A second name for the very file, a hard link, which any user may make (Andy, G49.42: "Can add the refusal").
+test.run('a second name outside spirit/ of spirit/state/identity.json, a hard link, does not serve it', 0.8, async function () {
+  if (!stateThere()) return false;
+  const link = path.join(W.node.run, 'zzStateHard.json');
+  try { fs.rmSync(link, { force: true }); fs.linkSync(path.join(W.node.run, 'spirit', 'state', 'identity.json'), link); } catch (e) { return false; }
+  try { return refused(await rawGet('/zzStateHard.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) { /* scratch */ } }
 }, test.limit.quick);
 
 // THE DOOR AT /spirit (goal/G49.18, box v6: "both node and relay server have at the root of their path-routes the stupid API/

@@ -92,6 +92,12 @@ Andy: *"can we delete run://shell/, run://spirit/shell/index.html, and make face
 - With a `run://index.html` in the node's tree, `GET /` answers it byte for byte, and `/spirit/shell/face.html` still answers
   face.html; with it taken away, `GET /` is face.html again (goal/G49.42; Andy: *"i'd add a run://index.html check to allow a
   user to override spirit/shell/face.html"*, *"do those things! GO!"*).
+- Nothing outside `spirit/` reaches `spirit/state/` (goal/G49.42; Andy: *"pleas make sure that the run tree outside run://spirit/
+  cannot have files that reach spirit/state/ by referencing http-paths like ../../spirit/state/....."*, *"Can add the refusal"*):
+  with `identity.json` there on the disc, each is refused with a 4xx: the address a page under `/media/` naming
+  `../../spirit/state/identity.json` makes its browser ask; a raw `/media/zz/../../spirit/state/identity.json`; an encoded
+  `/media/%2e%2e/spirit/state/identity.json`; a link in the run tree to `spirit/state/` (a junction) and one to
+  `identity.json`; and a second name of `identity.json`, a hard link.
 - Opened in a real Chrome, the page at `/` has the spirit object, `spirit.readyPromise` settles, and it loads face.html's own scripts.
 
 ### What it must try to break

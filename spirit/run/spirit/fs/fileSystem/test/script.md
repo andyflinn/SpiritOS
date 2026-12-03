@@ -28,3 +28,19 @@ The tree is read as it is. No node and no port are used.
 - No code skips node_modules by its own name: every walker reads that list. That is `spirit/testicle/test/any/generalRules/script.js`'s rule of every file (goal/G47.1), once a list here of the walkers at commit 2fb29140.
 
 The move of chokidar and readdirp itself is the vendoredLibraries part of `./job.md`.
+
+## No link and no second name reaches spirit/state/ (goal/G49.42)
+
+Andy: *"pleas make sure that the run tree outside run://spirit/ cannot have files that reach spirit/state/ by referencing
+http-paths like ../../spirit/state/....."*; to cw's *"never serve or read a file that has a second name"*: *"Can add the refusal"*.
+
+In a scratch tree of its own (scratchTree), the module required there in a process of its own, a secret planted in that
+tree's `spirit/state/`. Nothing is written into the checkout.
+
+### Requirements
+
+- Through a link outside `spirit/` to `spirit/state/` (a junction, which a plain Windows user may make): fileServable refuses,
+  loadFile and statFile answer null, saveFile answers `ok: false` and writes nothing into `spirit/state/`.
+- A link outside `spirit/` to a file in `spirit/state/`: fileServable refuses, loadFile answers null. Where such a link cannot
+  be made (Windows without the privilege), these two are red, never judged green.
+- A second name of a file in `spirit/state/`, a hard link: fileServable refuses, loadFile and statFile answer null.

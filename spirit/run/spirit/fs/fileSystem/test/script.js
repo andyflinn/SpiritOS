@@ -225,11 +225,19 @@ test.run('a scratch tree with links to its spirit/state/ and to a file in it is 
     const run = LINKED.tree.run;
     fs.mkdirSync(path.join(run, 'spirit', 'state'), { recursive: true });
     fs.writeFileSync(path.join(run, 'spirit', 'state', 'zzSecret.json'), '{"zz":"secret"}');
-    fs.symlinkSync(path.join('spirit', 'state'), path.join(run, 'zzStateLink'), 'dir');
-    fs.symlinkSync(path.join('spirit', 'state', 'zzSecret.json'), path.join(run, 'zzStateFile.json'), 'file');
+    // A junction to an absolute target: a plain user may make one on Windows, where a 'dir' symlink needs a privilege (cw,
+    // G49.42); on Linux it is a symlink.
+    fs.symlinkSync(path.join(run, 'spirit', 'state'), path.join(run, 'zzStateLink'), 'junction');
+    // A link to a file has no form a plain Windows user may make (cw, G49.42: EPERM): where it cannot be made, the checks of it
+    // are red, never judged green, and the folder link is judged all the same.
+    try { fs.symlinkSync(path.join('spirit', 'state', 'zzSecret.json'), path.join(run, 'zzStateFile.json'), 'file'); LINKED.fileMade = true; } catch (e) { LINKED.fileMade = false; }
+    // A second name for the very file (Andy, G49.42: "Can add the refusal", to cw's "never serve or read a file that has a second
+    // name"): a hard link, which any user may make, on Windows too.
+    try { fs.linkSync(path.join(run, 'spirit', 'state', 'zzSecret.json'), path.join(run, 'zzHard.json')); LINKED.hardMade = true; } catch (e) { LINKED.hardMade = false; }
     const probe = 'const S = require("./spirit/script.js"); const F = S.requireScript("spirit/fs/fileSystem/script.js");' +
       'const r = { servable: F.fileServable("zzStateLink/zzSecret.json"), servableFile: F.fileServable("zzStateFile.json"),' +
       ' load: F.loadFile("zzStateLink/zzSecret.json"), loadFile: F.loadFile("zzStateFile.json"), stat: F.statFile("zzStateLink/zzSecret.json"),' +
+      ' hardServable: F.fileServable("zzHard.json"), hardLoad: F.loadFile("zzHard.json"), hardStat: F.statFile("zzHard.json"),' +
       ' save: F.saveFile("zzStateLink/zzWritten.json", "{}") };' +
       'process.stdout.write("\\n@@" + JSON.stringify(r) + "\\n"); process.exit(0);';
     const out = execFileSync(process.execPath, ['-e', probe], { cwd: run, encoding: 'utf8', timeout: 30000 });
@@ -244,17 +252,26 @@ test.run('fileServable refuses a path through a link to spirit/state/', 0.8, fun
   return (!!LINKED.r && LINKED.r.servable === false) || false;
 }, test.limit.quick);
 test.run('fileServable refuses a link to a file in spirit/state/', 0.8, function () {
-  return (!!LINKED.r && LINKED.r.servableFile === false) || false;
+  return (!!LINKED.r && LINKED.fileMade === true && LINKED.r.servableFile === false) || false;
 }, test.limit.quick);
 test.run('loadFile reads nothing through a link to spirit/state/', 0.8, function () {
   return (!!LINKED.r && LINKED.r.load === null) || false;
 }, test.limit.quick);
 test.run('loadFile reads nothing of a link to a file in spirit/state/', 0.8, function () {
-  return (!!LINKED.r && LINKED.r.loadFile === null) || false;
+  return (!!LINKED.r && LINKED.fileMade === true && LINKED.r.loadFile === null) || false;
 }, test.limit.quick);
 test.run('statFile tells nothing through a link to spirit/state/', 0.8, function () {
   return (!!LINKED.r && LINKED.r.stat === null) || false;
 }, test.limit.quick);
 test.run('saveFile writes nothing through a link to spirit/state/, and says it did not', 0.8, function () {
   return (!!LINKED.r && !!LINKED.r.save && LINKED.r.save.ok === false && LINKED.written === false) || false;
+}, test.limit.quick);
+test.run('fileServable refuses a second name of a file in spirit/state/, a hard link', 0.8, function () {
+  return (!!LINKED.r && LINKED.hardMade === true && LINKED.r.hardServable === false) || false;
+}, test.limit.quick);
+test.run('loadFile reads nothing of a second name of a file in spirit/state/', 0.8, function () {
+  return (!!LINKED.r && LINKED.hardMade === true && LINKED.r.hardLoad === null) || false;
+}, test.limit.quick);
+test.run('statFile tells nothing of a second name of a file in spirit/state/', 0.8, function () {
+  return (!!LINKED.r && LINKED.hardMade === true && LINKED.r.hardStat === null) || false;
 }, test.limit.quick);
