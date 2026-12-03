@@ -2,7 +2,7 @@
 > grantFace are deleted. A name now lives on the relay's own members row (a node asks for it with `relay.face`), and
 > the relay serves its members' faces itself (goal/G30.9): `bash/face-setup` writes the relay's face domain
 > (`spirit/state/face.json`) and the Caddy site for `*.<domain>`, a certificate fetched on demand once the relay
-> answers `GET /spirit/relay/faceAllowed` with 200 (`/face/allowed` until goal/G49.42). This page is kept as the record of the face node; the steps below no longer
+> answers `GET /face/allowed` with 200. This page is kept as the record of the face node; the steps below no longer
 > run.
 
 # The face on spirit-3: `*.face.spirit.andyflinn.com`

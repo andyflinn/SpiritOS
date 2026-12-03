@@ -39,8 +39,6 @@ if (require.main === module && process.argv.slice(2).indexOf('--relay') !== -1) 
 const fs = require('fs');
 const path = require('path');
 const limits = spirit.requireScript('spirit/limits/script.js');
-// THE ADDRESS CADDY ASKS BEFORE A FACE'S CERTIFICATE, at its own folder's path (goal/G49.42; why it is no file: its route.md).
-const FACE_ALLOWED = spirit.requireScript('spirit/relay/faceAllowed/script.js');
 // THE DEBUG TEST ROUTES (goal/G41.19, spirit/DEBUG/test/script.md): both servers hand every request to DEBUG.js first, as
 // debugFirst below; with DEBUG off it answers nothing.
 const DEBUG = spirit.requireScript('spirit/DEBUG/script.js');
@@ -693,7 +691,7 @@ if (IS_RELAY && (process.argv.includes('--help') || process.argv.includes('-h'))
     'Usage: node spirit/server/script.js --relay [--port <number>] [--ram <MB>] [--disc <MB>]\n\n' +
     '  Runs a public relay: a node with the spirit.relay branch mounted on it. From outside\n' +
     '  it answers only its one door, POST /spirit, the calls of spirit.relay (post, reply,\n' +
-    '  stream and the rest), the faces\' files and the address Caddy asks (/spirit/relay/faceAllowed);\n' +
+    '  stream and the rest), the faces\' files and the address Caddy asks (/face/allowed);\n' +
     '  a post to the relay itself is answered by the node, as any node answers one.\n' +
     '  Binds 0.0.0.0 (not loopback) and accepts any Host, since a relay is meant\n' +
     '  to be reached from the internet; loopback with its own Host is the owner\'s, as on a node.\n\n' +
@@ -1216,11 +1214,11 @@ const server = http.createServer((req, res) => {
   // Both halves of this gate are what make this a PERSONAL node: the
   // connection must come from this machine, and name it.
   // ON A RELAY, EVERY OTHER REQUEST IS THE RELAY'S (goal/G49.37): the internet's, and Caddy's, which proxies from loopback
-  // with the relay's own name as its Host. What it answers is the relay's one door, its faces and the face-allowed address
-  // (relayPart). And on a relay, from loopback too, what only the relay answers: a home node's upload, named in its header, and
-  // the address Caddy asks before a face's certificate (spirit/relay/faceAllowed/script.js), which Caddy asks at 127.0.0.1.
+  // with the relay's own name as its Host. What it answers is the relay's one door, its faces and /face/allowed (relayPart).
+  // And on a relay, from loopback too, what only the relay answers: a home node's upload, named in its header, and the address
+  // Caddy asks before a face's certificate (/face/allowed), which Caddy asks at 127.0.0.1.
   const owners = isLoopbackAddress(req.socket.remoteAddress) && isValidHost(req.headers.host);
-  const relays = !!relayAt && (!owners || !!req.headers['x-spirit-call'] || String(req.url || '').split('?')[0] === FACE_ALLOWED.ADDRESS);
+  const relays = !!relayAt && (!owners || !!req.headers['x-spirit-call'] || String(req.url || '').split('?')[0] === '/face/allowed');
   if (relays) { relayAt.handle(req, res); return; }
   if (!owners) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -2788,10 +2786,14 @@ function handle(req, res) {
   if (!parsed) return;
   const url = parsed.url;
   const pathname = parsed.pathname;
-  // THE FACE-ALLOWED ADDRESS (goal/G49.42, moved from /face/allowed into the namespace): GET /spirit/relay/faceAllowed?domain=<host>
-  // answers 200 for a face this relay serves now, on any host; Caddy asks it before it fetches a certificate for that name on demand
-  // (bash/face-setup), and Caddy can ask nothing but an address. Its code and why it is no file: spirit/relay/faceAllowed/.
-  if (req.method === 'GET' && pathname === FACE_ALLOWED.ADDRESS) { FACE_ALLOWED.answer(relay, url, res); return; }
+  // THE ONE ADDRESS LEFT (Q10): /face/allowed?domain=<host> answers 200 for a face this relay serves now, on any host: Caddy asks it
+  // before it fetches a certificate for that name on demand (bash/face-setup), and Caddy can ask nothing but an address. Why it is no file: ./route.md.
+  if (req.method === 'GET' && pathname === '/face/allowed') {
+    const asked = relay.faceAt(url.searchParams.get('domain') || '');
+    res.writeHead(asked.ok ? 200 : 404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end(asked.ok ? 'ok' : 'no');
+    return;
+  }
   if (req.method === 'POST' && pathname === '/spirit') { relayDoor(req, res); return; }
   // A MEMBER'S FACE (goal/G30.9): its host is <face>.<the face domain>. EVERY FILE A FACE ASKS IS SERVED BY THE NODE'S OWN STATIC
   // ROUTE (goal/G49.15, box v16: "the static file serving logic should be the exact same on the relay as it is on the node."): "/" is
