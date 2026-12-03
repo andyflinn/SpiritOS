@@ -6,8 +6,10 @@
 #   1. spirit/state/face.json { "domain": "<domain>" }, which tells the relay which host is a face. Without it the
 #      relay serves no face.
 #   2. a Caddy site for *.<domain> with a certificate per face fetched ON DEMAND, after Caddy has asked the relay
-#      whether the name is a face it serves now: GET /face/allowed?domain=<name>, 200 or 404. So only real faces get
-#      a certificate, and a scanner's random names get none.
+#      whether the name is a face it serves now: GET /spirit/relay/faceAllowed?domain=<name>, 200 or 404. So only real
+#      faces get a certificate, and a scanner's random names get none. (goal/G49.42: the address stands at the folder
+#      that answers it, spirit/relay/faceAllowed/; until 2026-12-03 it was /face/allowed, so a Caddyfile written before
+#      asks the old address and must be given this one.)
 #
 #   Andy, 2026-10-21: "certificates and DNS, the ./bash folder on spirit.andyflinn.com will provide tools for setting
 #   up the caddy, if it doesn't exist yet...", and "new/improved ./bash/scripts will facilitate all or most of that".
@@ -24,7 +26,7 @@ have caddy || die "caddy is not installed — run ./bash/tls first"
 FACE_DOMAIN="${SPIRIT_FACE_DOMAIN:-$DOMAIN}"
 SITES_DIR=/etc/caddy/sites
 SITE_FILE="$SITES_DIR/faces.$FACE_DOMAIN.caddy"
-ASK_URL="http://127.0.0.1:$NODE_PORT/face/allowed"
+ASK_URL="http://127.0.0.1:$NODE_PORT/spirit/relay/faceAllowed"
 FACE_JSON="$RUN_DIR/spirit/state/face.json"
 
 # ── 1. THE RELAY'S FACE DOMAIN ────────────────────────────────────────
