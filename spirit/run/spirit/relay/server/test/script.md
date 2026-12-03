@@ -20,6 +20,10 @@ the same day as the nodes (no backward compatibility before alpha).
   with a 4xx of their own, never a 404 or no-such-verb; the old routes under api and under /spirit/relay answer 404 or 405.
 - **A face's "/" is fixed** (goal/G49.42; Andy: *"the face-subdomains have a fixed "/" handling. nothing else...."*): with a
   `run://index.html` in the relay's tree, served to a face at `/index.html`, a face's `/` still serves face.html.
+- **The relay's own "/" for the world** (box v16: *"allow the relay owner to install a simple static website on the VPS"*;
+  G49.42): with that `run://index.html`, `/` asked under the relay's own name, as Caddy passes a visitor on from loopback,
+  answers it.
+  Under that name, as anywhere, `spirit/state/` is refused (Andy, G49.42: *"spirit/state should be refused anywhere..."*).
 - **The address Caddy asks** (box v20: *"the face allowed question stays a plain address, GET /face/allowed?domain=<name>"*;
   its document spirit/face/allowed.md): asked at 127.0.0.1, `GET /face/allowed?domain=<a face's host>` answers 200, and for a
   name the relay serves no face at, 404.

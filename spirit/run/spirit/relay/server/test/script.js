@@ -114,6 +114,21 @@ test.run('with a run://index.html in the relay\'s tree, a face serves it at /ind
 test.run('with a run://index.html in the relay\'s tree, a face\'s "/" still serves face.html', 0.2, function () {
   return (!!indexed && indexed.status === 200 && indexed.body.equals(fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'face.html')))) || false;
 }, test.limit.quick);
+// The relay's own "/" for the world (box v16: "the relay will serve most files outsite of spirit.state will simply allow the
+// relay owner to install a simple static website on the VPS"; G49.42, Andy agreeing to cw's "'/' serves run://index.html when the
+// owner put one there ... only for the node's and relay's own address, never for a face's host"): asked under the relay's own
+// name, as Caddy passes a visitor on from loopback, "/" is the owner's index.html.
+test.run('with a run://index.html in the relay\'s tree, "/" asked under the relay\'s own name, as Caddy passes it on, answers it', 0.4, async function () {
+  if (!indexed || !SAME.R || !SAME.R.up) return false;
+  const r = await getOf(SAME.R.port, 'zzrelay.example.org', '/');
+  return (r.status === 200 && r.body.toString('utf8') === INDEX) || false;
+}, test.limit.quick);
+// Andy, G49.42: "spirit/state should be refused anywhere...": under the relay's own name too.
+test.run('asked under the relay\'s own name, /spirit/state/identity.json is refused', 0.8, async function () {
+  if (!SAME.R || !SAME.R.up || !SAME.R.run || !fs.existsSync(path.join(SAME.R.run, 'spirit', 'state', 'identity.json'))) return false;
+  const r = await getOf(SAME.R.port, 'zzrelay.example.org', '/spirit/state/identity.json');
+  return (r.status >= 400 && r.status < 500) || false;
+}, test.limit.quick);
 test.after(function () { try { if (SAME.R && SAME.R.run) fs.rmSync(path.join(SAME.R.run, 'index.html'), { force: true }); } catch (e) { /* scratch */ } });
 // THE ADDRESS CADDY ASKS (box v20: "the face allowed question stays a plain address, GET /face/allowed?domain=<name>, since Caddy
 // can ask nothing else"; goal/G49.42, its route.md, spirit/server/route.md): asked at 127.0.0.1, the name in ?domain=, before
