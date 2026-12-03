@@ -2808,6 +2808,11 @@ function handle(req, res) {
     common.serveStatic(ROOT_DIR, pathname, res);
     return;
   }
+  // THE RELAY'S OWN ADDRESS (goal/G49.42; Andy, agreeing to "'/' serves run://index.html when the owner put one there ... only for
+  // the node's and relay's own address, never for a face's host": "i agree", "GO!"; box v16: "allow the relay owner to install a
+  // simple static website on the VPS"): a GET at the relay's own name is the same static route as a face's, its "/" the owner's
+  // run://index.html when there is one, else the face page.
+  if (req.method === 'GET') { common.serveStatic(ROOT_DIR, pathname, res, { own: true }); return; }
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
   res.end('Not found');
 }
