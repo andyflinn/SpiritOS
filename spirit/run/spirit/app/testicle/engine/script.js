@@ -1041,9 +1041,12 @@ function setResult(script, suite, name, verified, severity, scriptHash, suiteHas
 // run may as well continue...."). The stop is the server's own (it started the run), never an answer the test must wait for.
 // ONE SLOT PER SUITE (goal/G49.42, box v2, Andy's Go: "One slot per suite in testicle's top ten: today one new rule can fill all
 // ten"): the current reds walked from the most severe down, a red taken only when neither its script nor its suite is among those
-// taken already, so the ten are ten different scripts in ten different suites.
+// taken already, so the ten are ten different scripts in ten different suites. THE WALK IS BOUNDED (wsl, on 85a3ee3cf: "with 200
+// reds of one new rule it reads all 200 each time"; Andy: searches are bounded): it reads at most TOP_WALK reds, most severe first,
+// down the current-rows index, and takes what it found by then.
 const TOP_SCRIPTS = 10;
-const redsBySeverity = db.prepare('SELECT script, suite, severity FROM testicle WHERE current = 1 AND verified = 0 ORDER BY severity DESC, script, suite');
+const TOP_WALK = 500;
+const redsBySeverity = db.prepare('SELECT script, suite, severity FROM testicle WHERE current = 1 AND verified = 0 ORDER BY severity DESC, tested DESC LIMIT ' + TOP_WALK);
 const topScripts = {
   all: function () {
     const out = [];
