@@ -32,7 +32,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     return a;
   }
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): the rowForm, asked as this file runs.
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/fuckingGarbage/joinLink/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/rowForm/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/inviteForm/script.js');
   var store = window.spirit && typeof window.spirit.requireScript === 'function' ? Promise.resolve(Promise.resolve(window.spirit.readyPromise)) : Promise.resolve();
@@ -136,11 +135,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     if (!key) return Promise.resolve({ ok: false, text: 'no relay to send it to' });
     // Through the spirit object (goal/G32.2): spirit.requireScript('spirit/contact/script.js')'s answer.join answers the reply's body, or refuses with
     // the node's words; the relay named by its row's public key (goal/G49.11).
-    // THE CALLER'S LINK (goal/G40.10, box v25): the link the mail is to open, from spirit/fuckingGarbage/joinLink/script.js
-    // (goal/G49.23, box v21: "joinLink to spirit/fuckingGarbage/joinLink/script.js, the join form requiring it by that path");
-    // with none, the node puts its own face on the loopback.
-    var J = ANSWER['spirit/fuckingGarbage/joinLink/script.js'];
-    var joinLink = J && typeof J.joinLink === 'function' ? String(J.joinLink() || '') : '';
+    // THE CALLER'S LINK (goal/G40.10, box v25): the link the mail is to open, this page's own address opening the join app; with
+    // none, the node puts its own face on the loopback. Made here, its only user (goal/G49.42; Andy: "spirit.fuckingGarbage????"),
+    // where a garbage-folder helper of its own made it before.
+    var loc = window.location || {};
+    var joinLink = String(loc.origin || '') + String(loc.pathname || '') + '?app=join';
     var args = { key: key, email: email, code: '' };
     if (joinLink) args.link = joinLink;
     return spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return s.join(args); }).then(function (said) {

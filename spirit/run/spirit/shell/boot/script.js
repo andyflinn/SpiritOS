@@ -276,9 +276,8 @@
     });
   }
 
-  // The old shell's fact row and the caller's join link stood here, on the shell's hand-made object; since goal/G49.23 (box v22
-  // Part 1) each is a script of its own, spirit/fuckingGarbage/factRow/script.js and spirit/fuckingGarbage/joinLink/script.js,
-  // required by its readers.
+  // The old shell's fact row and the caller's join link stood here, on the shell's hand-made object; since goal/G49.42 each is
+  // drawn by its one reader, the contact detail and the join form.
 
   // THE MAILED JOIN LINK (goal/G40.10): the relay mails /?join=<code>&relay=<its key>&app=join. Read here, before
   // the address is cleared; once the page is up the code goes to contact.join, at the relay this node lists under that key

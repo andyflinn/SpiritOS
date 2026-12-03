@@ -32,9 +32,15 @@
   }
   // What it reads, it asks for itself, as it runs (goal/G49.9; rule/26).
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/type/string/label/script.js');
-  // ITS FACT ROWS FROM spirit/fuckingGarbage/factRow/script.js (goal/G49.23, box v21: "factRow to spirit/fuckingGarbage/factRow/script.js,
-  // the contact detail requiring it by that path"), no longer off spirit.shell.
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/fuckingGarbage/factRow/script.js');
+  // ITS FACT ROWS, ITS OWN (goal/G49.42; Andy: "spirit.fuckingGarbage????"): the label-and-value row it was the only user of, a
+  // garbage-folder helper of its own before, now drawn here, so nothing of a garbage folder stands on the spirit object.
+  // pairs: [[label, value], ...], each escaped.
+  function factRow(pairs) {
+    var esc = window.spirit.escapeHtml;
+    return '<div class="fact-row">' + (pairs || []).map(function (pair) {
+      return '<div class="fact"><span class="fact-label">' + esc(String(pair[0])) + '</span><span class="fact-value">' + esc(String(pair[1])) + '</span></div>';
+    }).join('') + '</div>';
+  }
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/contact/ownerBadge/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/contact/script.js');
   function contacts() { var b = ANSWER['spirit/contact/script.js']; return (b && b.client) || null; }
@@ -244,7 +250,7 @@ function cdRender() {
   //
   // NO COUNTERS (goal/G43.14; Andy: "KILL those fields in shadow-roll, KILL the functionality, KILL it!"): unanswered inbound
   // and the two rates went, even for a row that still carries them.
-  var facts = ANSWER['spirit/fuckingGarbage/factRow/script.js'].factRow([
+  var facts = factRow([
     ['Public Handle', cdPerson.publicLabel || '(none)'],
     ['My Label', cdPerson.myLabel || '(none)'],
     ['Storage', spirit.formatBytes(cdPerson.bytesHeld || 0)],
@@ -901,7 +907,7 @@ function ndReportHtml() {
   // which with one browser across several relays is a per-relay answer.
   if (!ndBadge.owned && ndBadge.claimed) {
     var c = ndBadge.roll || {};
-    return ndPanel('relay', 'ℹ️', 'What this relay says', ANSWER['spirit/fuckingGarbage/factRow/script.js'].factRow([
+    return ndPanel('relay', 'ℹ️', 'What this relay says', factRow([
       ['Owner', c.owner || '(unknown)'],
       ['You', c.myLabel || '(unknown)'],
     ]));
@@ -942,7 +948,7 @@ function ndReportHtml() {
     ['Connected', report.present == null ? '(unknown)' : report.present],
   ];
   return ndPanel('relay', 'ℹ️', 'What this relay says',
-    ANSWER['spirit/fuckingGarbage/factRow/script.js'].factRow(facts.concat(ndGovernorFacts(report))));
+    factRow(facts.concat(ndGovernorFacts(report))));
 }
 
 // ── THE MONITOR'S TWO PANELS, AS ROWS (cycle 1) ─────────────────────
@@ -1386,12 +1392,12 @@ function ndAllocationHtml() {
   // DISC IN GB (goal/G30.15; Andy: "disc should be measured in GB, not MB"); the relay keeps MB.
   var gb = function (mb) { return mb === undefined || mb === null ? 'not known' : (Math.round(Number(mb) / 1024 * 100) / 100) + ' GB'; };
   return ndPanel('allocation', 'ℹ️', 'Memory and disc',
-    ANSWER['spirit/fuckingGarbage/factRow/script.js'].factRow([
+    factRow([
       ['Memory set', ram + ' MB'], ['Memory running', run.ramLimitMB + ' MB'],
       ['The box can give', (room.ramMaxMB !== undefined ? room.ramMaxMB + ' MB' : 'not known')],
       ['The relay at rest', (run.atRestMB || 0) + ' MB'], ['Members served now', run.members === undefined || run.members === null ? 'no limit' : run.members],
     ]) +
-    ANSWER['spirit/fuckingGarbage/factRow/script.js'].factRow([
+    factRow([
       ['Disc set', gb(disc)], ['Disc running', gb(run.discLimitMB)],
       ['The box can give', gb(room.discMaxMB)],
       ['The roll uses', (roll.discUsedMB || 0) + ' MB'],
