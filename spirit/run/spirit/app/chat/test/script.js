@@ -71,15 +71,18 @@ test.run('on a scratch node with the chat app switched on, the chat server answe
 }, test.limit.slow, { why: 'it starts a scratch node and waits for chat' });
 
 // ── the node finds it as the branch spirit.app.chat, its folder in dots (goal/G49.19) ──
-test.run('asked for the interface of the branch spirit.app.chat, the node answers chat\'s interface file word for word', 0.2, async function () {
+// Asked with a branch, the node answers that branch's verb names, [] for a branch it does not serve (goal/G49.41, Q9: "when call with
+// a valid branch, a list of verbs"); the interface file itself is the caller's own copy.
+test.run('asked for the branch spirit.app.chat, the node answers a list holding every verb of chat\'s interface file', 0.2, async function () {
   if (!X.call) return false;
+  const own = Object.keys(X.verbs || {});
   const fam = await X.call('api', { branch: 'spirit.app.chat' });
-  return fam.status === 200 && !!fam.body && fam.body.interface === fs.readFileSync(FILE, 'utf8') ? true : false;
+  return (fam.status === 200 && Array.isArray(fam.body) && own.length > 0 && own.every(function (v) { return fam.body.indexOf(v) !== -1; })) || false;
 }, test.limit.quick);
-test.run('asked for the interface of the old branch chatClerver, the node answers none', 0.2, async function () {
+test.run('asked for the old branch chatClerver, the node answers no verb', 0.2, async function () {
   if (!X.call) return false;
   const old = await X.call('api', { branch: 'chatClerver' });
-  return !(old.status === 200 && old.body && old.body.interface) ? true : false;
+  return (old.status === 200 && Array.isArray(old.body) && old.body.length === 0) || false;
 }, test.limit.quick);
 
 // ── every verb it lists is served as spirit.app.chat.<verb> (goal/G49.19) ──

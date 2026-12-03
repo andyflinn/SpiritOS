@@ -76,18 +76,22 @@ test.after(function () {
   try { if (node.child) node.child.kill(); } catch (e) { /* gone */ }
   try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
 });
+// The node answers api as a list of branch names, and {api: {branch}} as that branch's verb names (goal/G49.41, Q9).
+const verbsOf = async function (branch) { const r = await ask(W.node.base, 'api', { branch: branch }); return Array.isArray(r.body) ? r.body : []; };
 test.run('a scratch node comes up, and its api is read', 0.2, async function () {
   W.node = await scratchNode();
   if (!W.node.up) return false;
-  W.tree = (await ask(W.node.base, 'api', {})).body;
-  return (!!W.tree && typeof W.tree === 'object') || false;
+  const list = (await ask(W.node.base, 'api', {})).body;
+  W.list = Array.isArray(list) ? list : null;
+  return (!!W.list && W.list.length > 0) || false;
 }, test.limit.slow, { why: 'it starts a scratch node and asks its api' });
-test.run('the node serves spirit.bundle.entry with its four verbs', 0.2, function () {
-  const b = W.tree && W.tree[BRANCH];
-  return (!!b && ['add', 'delete', 'get', 'search'].every(function (v) { return !!b[v]; })) || false;
+test.run('the node serves spirit.bundle.entry with its four verbs', 0.2, async function () {
+  if (!W.list || W.list.indexOf(BRANCH) === -1) return false;
+  const v = await verbsOf(BRANCH);
+  return ['add', 'delete', 'get', 'search'].every(function (x) { return v.indexOf(x) !== -1; }) || false;
 }, test.limit.quick);
 test.run('the node serves no spirit.branch any more', 0.2, function () {
-  return (!!W.tree && !W.tree['spirit.branch']) || false;
+  return (!!W.list && W.list.indexOf('spirit.branch') === -1) || false;
 }, test.limit.quick);
 test.run('get without its path is refused at the door, 400', 0.2, async function () {
   if (!W.node || !W.node.up) return false;
