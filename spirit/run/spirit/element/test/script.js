@@ -758,7 +758,8 @@ test.after(stopAll);
     await c4.send('Page.navigate', { url: N4.base + '/' });
     await until(function () { return c4.evaluate('!!(window.spirit && window.spirit.readyPromise && spirit.app && spirit.app.activeApp)'); }, 20000);
     await c4.evaluate('spirit.app.activeApp({ key: "spirit.app.chat", active: true }); spirit.app.activeApp({ key: "spirit.app.testicle", active: true }); spirit.app.activeApp({ key: "spirit.app.starter", active: true }); true');
-    const served = await until(function () { return call(N4.base, 'api').then(function (r) { return !!(r.body && r.body['spirit.app.chat'] && r.body['spirit.app.testicle']); }); }, 60000);
+    // The node answers api as a list of branch names (goal/G49.41, Q9): served once both are named in it.
+    const served = await until(function () { return call(N4.base, 'api').then(function (r) { return Array.isArray(r.body) && r.body.indexOf('spirit.app.chat') !== -1 && r.body.indexOf('spirit.app.testicle') !== -1; }); }, 60000);
     await c4.send('Page.navigate', { url: N4.base + '/' });
     await until(function () { return c4.evaluate('document.readyState === "complete" && !!window.spirit'); }, 20000);
     await sleep(3000);
