@@ -18,6 +18,11 @@ the same day as the nodes (no backward compatibility before alpha).
   `spirit/server/script.js`; face.html at `/`. No FACE_FILES in either.
 - **Its verbs at the one door** (goal/G49.25): `spirit.relay.post` and `spirit.relay.reply` at POST /spirit refuse bad arguments
   with a 4xx of their own, never a 404 or no-such-verb; the old routes under api and under /spirit/relay answer 404 or 405.
+- **A face's "/" is fixed** (goal/G49.42; Andy: *"the face-subdomains have a fixed "/" handling. nothing else...."*): with a
+  `run://index.html` in the relay's tree, served to a face at `/index.html`, a face's `/` still serves face.html.
+- **The address Caddy asks** (box v20: *"the face allowed question stays a plain address, GET /face/allowed?domain=<name>"*;
+  its document spirit/face/allowed.md): asked at 127.0.0.1, `GET /face/allowed?domain=<a face's host>` answers 200, and for a
+  name the relay serves no face at, 404.
 - **The face page takes no token from its address** (goal/G41.29; the box: *"The login-email must not carry a link"*):
   asked with `/?<token>`, the page at `/` serves face.html and sets no login cookie. The token is pasted into the Log in field only.
 - **Only the face's own page posts to its /face/ routes** (goal/G41.30, the review, RC2: *"on every /face/* POST, require

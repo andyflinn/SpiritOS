@@ -96,6 +96,39 @@ test.run('the face page asked with a token in its address serves face.html', 0.2
 test.run('the face page asked with a token in its address sets no login cookie', 0.8, function () {
   return (!!tokened && !tokened.cookie.some(function (c) { return /spirit_face=[^;]+/.test(c) && !/spirit_face=;/.test(c); })) || false;
 }, test.limit.quick);
+// A FACE'S "/" IS FIXED (goal/G49.42; Andy: "the face-subdomains have a fixed "/" handling. nothing else....", "do those
+// things! GO!"): with a run://index.html in the relay's tree, served at its own path, a face's "/" is still face.html.
+const INDEX = '<!DOCTYPE html><title>zz the owner\'s own page</title>\n';
+let indexed = null;
+test.run('with a run://index.html in the relay\'s tree, a face serves it at /index.html', 0.2, async function () {
+  if (!SAME.R || !SAME.R.up || !SAME.R.members || !SAME.R.members.harbour || !SAME.R.run) return false;
+  fs.writeFileSync(path.join(SAME.R.run, 'index.html'), INDEX);
+  const H = SAME.R.members.harbour.host;
+  for (let i = 0; i < 40; i += 1) {
+    const r = await getOf(SAME.R.port, H, '/index.html');
+    if (r.status === 200 && r.body.toString('utf8') === INDEX) { indexed = await getOf(SAME.R.port, H, '/'); return true; }
+    await sleep(250);
+  }
+  return false;
+}, test.limit.slow, { why: 'it waits for the relay to see a file written into its tree' });
+test.run('with a run://index.html in the relay\'s tree, a face\'s "/" still serves face.html', 0.2, function () {
+  return (!!indexed && indexed.status === 200 && indexed.body.equals(fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'face.html')))) || false;
+}, test.limit.quick);
+test.after(function () { try { if (SAME.R && SAME.R.run) fs.rmSync(path.join(SAME.R.run, 'index.html'), { force: true }); } catch (e) { /* scratch */ } });
+// THE ADDRESS CADDY ASKS (box v20: "the face allowed question stays a plain address, GET /face/allowed?domain=<name>, since Caddy
+// can ask nothing else"; goal/G49.42, its route.md, spirit/server/route.md): asked at 127.0.0.1, the name in ?domain=, before
+// Caddy fetches a certificate for that name; 200 for a face the relay serves, 404 for any other.
+const askedAt = function (p) { return getOf(SAME.R.port, '127.0.0.1:' + SAME.R.port, p); };
+test.run('asked at 127.0.0.1, GET /face/allowed?domain=<a face\'s host> answers 200', 0.4, async function () {
+  if (!SAME.R || !SAME.R.up || !SAME.R.members || !SAME.R.members.harbour) return false;
+  const r = await askedAt('/face/allowed?domain=' + encodeURIComponent(SAME.R.members.harbour.host));
+  return r.status === 200 || false;
+}, test.limit.quick);
+test.run('asked at 127.0.0.1, GET /face/allowed?domain=<a name it serves no face at> answers 404', 0.8, async function () {
+  if (!SAME.R || !SAME.R.up) return false;
+  const r = await askedAt('/face/allowed?domain=' + encodeURIComponent('zznoface.example.org'));
+  return r.status === 404 || false;
+}, test.limit.quick);
 // THE RELAY'S VERBS AT ITS ONE DOOR (goal/G49.25, box v25: "the entire set of relay verbs moves into spirit.relay.<verb>, with only
 // ONE, SINGLE door: /spirit"; until then goal/G49.18's post and reply routes under /spirit/relay). A verb that is there answers
 // bad arguments with a refusal of its own, a 4xx that is no 404 and no no-such-verb; the old relay names under api, and the routes

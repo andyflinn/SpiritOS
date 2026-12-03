@@ -35,6 +35,14 @@ Box v20: no product script serves or calls /face/call, /face/file, /face/stream 
 Caddy at GET /face/allowed; the relay branch hands out exactly the 25 verbs of box v24 (Q13), faceFile gone, join and joinConfirm in (Q17); no
 product script names MEMBER_VERBS. The member bundle at join and leave is asserted once the relay runs at the one door.
 
+Every GET that is no file is an exception with a document of its own (goal/G49.42; Andy: *"http GET routes are usually the
+equivalent of /folder/file.ext paths ... with a few exceptions like "/""*, *"explain all the deviations as exceptions in documents
+like spirit/face/allowed.md or something????"*, *"do those things! GO!"*). A document is a tracked .md under spirit/ whose first
+line starts `GET /` and names its addresses. At least one stands; every address the servers' code compares a request's path with
+(after `===` or `!==`, in `startsWith`, or as a `PREFIX`, in spirit/server/script.js, spirit/DEBUG/script.js and the relay's
+scripts) is the one door, `/spirit`, or named in exactly one document; every address a document names is in a product script's
+code.
+
 The presence moves: spirit/presence/script.js to spirit/relay/presence/script.js, spirit/presenceNode/script.js to spirit/contact/nodePresence/script.js; nothing at the old paths, no product script requires them.
 
 ## The helpers it hands out (serveCommon's until goal/G49.25)
@@ -81,6 +89,9 @@ overwrites a description somebody typed.
 Andy: *"can we delete run://shell/, run://spirit/shell/index.html, and make face.html the default for "/" ???"* The box: *"In spirit/server/script.js, the home page is face.html."*
 
 - `GET /` answers 200, as `text/html`, with `spirit/shell/face.html` byte for byte, as it stands on the disc.
+- With a `run://index.html` in the node's tree, `GET /` answers it byte for byte, and `/spirit/shell/face.html` still answers
+  face.html; with it taken away, `GET /` is face.html again (goal/G49.42; Andy: *"i'd add a run://index.html check to allow a
+  user to override spirit/shell/face.html"*, *"do those things! GO!"*).
 - Opened in a real Chrome, the page at `/` has the spirit object, `spirit.readyPromise` settles, and it loads face.html's own scripts.
 
 ### What it must try to break

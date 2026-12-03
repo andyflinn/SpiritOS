@@ -290,6 +290,41 @@ function productHits(args) {
   try { out = execL('git', ['grep', '-l'].concat(args, ['--', 'spirit/run/spirit/*.js', ':!spirit/run/spirit/**/test/**', ':!spirit/run/spirit/test/**']), { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { out = ''; }
   return out.split('\n').filter(Boolean);
 }
+// The lines of the product scripts that match, comment lines left out.
+function productLines(args) {
+  let out = '';
+  try { out = execL('git', ['grep', '-h'].concat(args, ['--', 'spirit/run/spirit/*.js', ':!spirit/run/spirit/**/test/**', ':!spirit/run/spirit/test/**']), { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { out = ''; }
+  return out.split('\n').filter(function (l) { return l && !/^\s*(\/\/|\*)/.test(l); });
+}
+// Every exception's document: a tracked .md under spirit/ whose first line starts "GET /", with the addresses that line names,
+// each word that starts with /. Where it stands is the writer's (spirit/face/allowed.md, Andy's own example; a route.md beside the
+// code); its first line makes it one.
+function routeMds() {
+  let out = '';
+  try { out = execL('git', ['grep', '-l', '-E', '^GET /', '--', 'spirit/run/spirit/*.md'], { cwd: REPO_ROOT, encoding: 'utf8' }); } catch (e) { out = ''; }
+  return out.split('\n').filter(Boolean).map(function (rel) {
+    let first = ''; try { first = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8').split('\n')[0]; } catch (e) { first = ''; }
+    const words = /^GET \//.test(first) ? (first.match(/(^|[\s`'"(,])\/[^\s`'",)]*/g) || []) : [];
+    return { rel: rel, addresses: words.map(function (w) { return w.replace(/^[\s`'"(,]/, ''); }) };
+  }).filter(function (m) { return m.addresses.length > 0; });
+}
+// An address as the code compares it: its query and its <placeholders> cut off.
+function addressBase(a) { return String(a).split('?')[0].split('<')[0]; }
+// The addresses the server code compares a request's path with: a quoted path after === or !==, in startsWith, or a PREFIX, in the
+// one server, the relay's scripts and the debug routes.
+function comparedAddresses() {
+  let files = ['spirit/run/spirit/server/script.js', 'spirit/run/spirit/DEBUG/script.js'];
+  try { files = files.concat(execL('git', ['ls-files', '--', 'spirit/run/spirit/relay/**/script.js', 'spirit/run/spirit/relay/script.js'], { cwd: REPO_ROOT, encoding: 'utf8' }).split('\n').filter(function (f) { return f && !/\/test\//.test(f); })); } catch (e) { /* the two */ }
+  const found = [];
+  files.forEach(function (rel) {
+    let src = ''; try { src = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'); } catch (e) { return; }
+    src.split('\n').filter(function (l) { return !/^\s*(\/\/|\*)/.test(l); }).forEach(function (l) {
+      const re = /(?:[!=]==\s*|startsWith\(\s*|PREFIX\s*=\s*)['"`](\/[^'"`]*)['"`]/g;
+      let m; while ((m = re.exec(l))) { if (found.indexOf(m[1]) === -1) found.push(m[1]); }
+    });
+  });
+  return found;
+}
 test.run('the relay branch stands in the tree: spirit/relay/script.js hands out its verbs, its node work in spirit/relay/server/script.js', 0.4, function () {
   let b = null; try { b = require(path.join(RUN, 'spirit', 'relay', 'script.js')); } catch (e) { b = null; }
   return (!!b && !!b.verbs && Object.keys(b.verbs).length > 0 && fs.existsSync(path.join(RUN, 'spirit', 'relay', 'server', 'script.js'))) || false;
@@ -309,6 +344,31 @@ test.run('one door for the faces too: no product script serves or calls /face/ca
 test.run('the server still answers Caddy at GET /face/allowed', 0.4, function () {
   return serverCode().indexOf("'/face/allowed'") !== -1 || false;
 }, test.limit.quick);
+// EVERY GET THAT IS NO FILE IS AN EXCEPTION WITH A DOCUMENT OF ITS OWN (goal/G49.42; Andy: "http GET routes are usually the
+// equivalent of /folder/file.ext paths ... with a few exceptions like "/"", "explain all the deviations as exceptions in documents
+// like spirit/face/allowed.md or something????", "do those things! GO!"). Each is a .md whose first line starts "GET /" and names its
+// address or addresses, the rest why (G49.42). The addresses the servers compare a request's path
+// with are read from their code: each is the one door, POST /spirit (goal/G49.18), or named in exactly one exception's document (a .md whose
+// first line starts "GET /"); and each address such a document names is in the code of a product script.
+test.run('a document stands for each GET that is no file: at least one .md under spirit/ whose first line starts GET /', 0.4, function () {
+  return routeMds().length > 0 || false;
+}, test.limit.quick);
+test.run('every address the servers compare a request\'s path with is the door /spirit or named in exactly one such document', 0.6, function () {
+  const mds = routeMds();
+  const compared = comparedAddresses();
+  if (!mds.length || !compared.length) return false;
+  return compared.every(function (c) {
+    if (c === '/spirit') return true;
+    return mds.filter(function (m) { return m.addresses.map(addressBase).indexOf(c) !== -1; }).length === 1;
+  }) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('every address such a document names is in the code of a product script', 0.4, function () {
+  const mds = routeMds();
+  if (!mds.length) return false;
+  return mds.every(function (m) {
+    return m.addresses.every(function (a) { return productLines(['-F', "'" + addressBase(a)]).length > 0; });
+  }) || false;
+}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
 // "The member verbs (card, face, removePeer, rename, search, and post, reply, stream, face answer, face stream) sit in one bundle";
 // "the relay's member verbs and owner verbs lists, and the gate that reads them" go.
 // Its verbs, by name (box v24, Q13, Andy: "yes"): "for members post, reply and stream; the home node's uploads, named in a header,
@@ -653,6 +713,34 @@ test.run('the body of "/" is spirit/shell/face.html as it stands on the disc', 0
   if (!W.r) return false;
   return W.body === W.face || false;
 }, test.limit.quick);
+// THE OWNER'S OWN "/" (goal/G49.42; Andy: "i'd add a run://index.html check to allow a user to override spirit/shell/face.html",
+// "do those things! GO!"): with a run://index.html in the node's tree "/" answers it; face.html still answers at its own path;
+// the file taken away, "/" is face.html again.
+const OWN_INDEX = '<!DOCTYPE html><title>zz the owner\'s own page</title>\n';
+const homeIs = async function (want) {
+  for (let i = 0; i < 40; i += 1) {
+    const r = await fetch(W.node.base + '/').then(function (x) { return x.text().then(function (b) { return { status: x.status, body: b }; }); }, function () { return { status: 0, body: '' }; });
+    if (r.status === 200 && r.body === want) return true;
+    await sleep(250);
+  }
+  return false;
+};
+test.run('with a run://index.html in the node\'s tree, "/" answers it, byte for byte', 0.4, async function () {
+  if (!W.node || !W.node.up || !W.node.run) return false;
+  fs.writeFileSync(path.join(W.node.run, 'index.html'), OWN_INDEX);
+  return homeIs(OWN_INDEX);
+}, test.limit.slow, { why: 'it waits for the node to see a file written into its tree' });
+test.run('with a run://index.html in the node\'s tree, /spirit/shell/face.html still answers face.html', 0.4, async function () {
+  if (!W.node || !W.node.up || !W.node.run || !fs.existsSync(path.join(W.node.run, 'index.html'))) return false;
+  const r = await fetch(W.node.base + '/spirit/shell/face.html').then(function (x) { return x.text().then(function (b) { return { status: x.status, body: b }; }); }, function () { return { status: 0, body: '' }; });
+  return (r.status === 200 && r.body === W.face) || false;
+}, test.limit.quick);
+test.run('with run://index.html taken away again, "/" answers face.html', 0.4, async function () {
+  if (!W.node || !W.node.up || !W.node.run) return false;
+  fs.rmSync(path.join(W.node.run, 'index.html'), { force: true });
+  return homeIs(W.face);
+}, test.limit.slow, { why: 'it waits for the node to see a file taken out of its tree' });
+test.after(function () { try { if (W.node && W.node.run) fs.rmSync(path.join(W.node.run, 'index.html'), { force: true }); } catch (e) { /* scratch */ } });
 
 // THE DOOR AT /spirit (goal/G49.18, box v6: "both node and relay server have at the root of their path-routes the stupid API/
 // node. of course this must be 'spirit'"; the node's old door, under api, becomes /spirit). The old address is written in
