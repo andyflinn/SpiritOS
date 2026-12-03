@@ -83,7 +83,8 @@ const OWN_FAKE = function (paths, name) {
 const GENERAL_FAKE = function (paths, kind) {
   return head(paths) +
     // slowFor: a script it judges slowly, ms before its green.
-    "given.forEach(function (rel) { (C.tests || [{ title: " + JSON.stringify(kind + ' judges it') + ", outcome: 'green' }]).forEach(function (t) { const slow = (C.slowFor || {})[rel]; test.run(t.title, t.severity || 0.5, body(slow ? { outcome: 'slow', ms: slow } : t), slow ? test.limit.slow : test.limit.quick, slow ? { script: rel, why: 'it waits on purpose' } : { script: rel }); }); });\n";
+    // severityFor: the severity it reports for one script handed, in place of the test's own.
+    "given.forEach(function (rel) { (C.tests || [{ title: " + JSON.stringify(kind + ' judges it') + ", outcome: 'green' }]).forEach(function (t) { const slow = (C.slowFor || {})[rel]; test.run(t.title, (C.severityFor || {})[rel] || t.severity || 0.5, body(slow ? { outcome: 'slow', ms: slow } : t), slow ? test.limit.slow : test.limit.quick, slow ? { script: rel, why: 'it waits on purpose' } : { script: rel }); }); });\n";
 };
 // The fake classifier (cw: "for each script it is handed: one check titled exactly it loads, so it can be classified, severity 0.8,
 // with the script as its script; before it passes, testicle's script verb, op set, with script, browserOnly and nodeOnly"): the
@@ -419,6 +420,84 @@ test.run('a press during none\'s slow run jumps it: none stopped, the pressed ru
   const nd = startOf(NDS, from)[0];
   return (!!jumped && !!was && !!mid && mid.id === was.id && !!e0 && e0.at - n0.at < 1700 && !!nd && nd.at >= e0.at && !!again) || false;
 }, test.limit.slow, { why: 'it waits out a stopped run and its re-run' });
+
+// ── SEVERITY MAY GO DOWN (goal/G49.42, box v2; Andy, the mirror rule draft: "Severity that only rises was a mistake, because it
+// prevents reprioritising a group"; cw's shape: "every report sets the row's severity to what the suite says now, on a flip too,
+// never the higher of old and new"). It retires G45.1's "only if the new severity is higher". ──
+const severityNow = function (title) { const c = current(tables(), ND, NDS, title); return c ? Number(c.severity) : null; };
+const reported = async function (what, title, sev) {
+  say(NDS, { tests: [{ title: title, outcome: what, severity: sev }] });
+  const from = runlog().length;
+  await press(ND, NDS);
+  await until(function () { return Promise.resolve(startOf(NDS, from).some(function (l) { return !!endOf(l); })); }, 10000);
+  await idle(15000);
+};
+let lowered = false;
+test.run('a red reported again at a lower severity holds the lower one: node answers at 0.9, then at 0.3', 0.8, async function () {
+  if (!slowRan) return false;
+  await reported('red', 'node answers', 0.9);
+  const high = severityNow('node answers');
+  await reported('red', 'node answers', 0.3);
+  lowered = high === 0.9 && severityNow('node answers') === 0.3;
+  return lowered || false;
+}, test.limit.slow, { why: 'it waits for two runs' });
+test.run('a red flipping to green holds the green\'s severity, lower than the red\'s: node answers green at 0.2', 0.8, async function () {
+  if (!slowRan) return false;
+  await reported('red', 'node answers', 0.9);
+  await reported('green', 'node answers', 0.2);
+  const c = current(tables(), ND, NDS, 'node answers');
+  say(NDS, {});
+  return (!!c && yes(c.verified) && Number(c.severity) === 0.2) || false;
+}, test.limit.slow, { why: 'it waits for two runs' });
+
+// ── ONE SLOT PER SUITE IN THE TOP TEN (goal/G49.42, box v2; the draft: "one severe rule that is red in ten scripts still takes all
+// ten. One slot per suite closes that"; cw's shape: "the current reds walked from most severe down, a red taken only when neither
+// its script nor its suite is already among those taken ... a change to one of those scripts runs its red suites first, as
+// today"). The general fake red on all three, none's the most severe: the general suite's one slot is none's, so browser and
+// node, red in that suite alone, hold no place. ──
+let generalRed = false;
+test.run('the general fake red on all three, none at 0.9, browser and node at 0.6', 0.6, async function () {
+  if (!slowRan) return false;
+  await idle(20000);
+  say(GEN, { tests: [{ title: 'general judges it', outcome: 'red' }], severityFor: (function () { const o = {}; o[NONE] = 0.9; o[BR] = 0.6; o[ND] = 0.6; return o; }()) });
+  THREE.forEach(touch);
+  generalRed = !!(await until(function () {
+    const t = tables();
+    return Promise.resolve(THREE.every(function (f) { const c = current(t, f, GEN, 'general judges it'); return !!c && !yes(c.verified); }));
+  }, 20000)) && !!(await idle(30000));
+  const t = tables();
+  const sev = function (f) { const c = current(t, f, GEN, 'general judges it'); return c ? Number(c.severity) : null; };
+  generalRed = generalRed && sev(NONE) === 0.9 && sev(BR) === 0.6 && sev(ND) === 0.6;
+  return generalRed || false;
+}, test.limit.slow, { why: 'it waits for the general run over all three' });
+// A slow own run of one script, and a change to another during it: did the change stop the run?
+const changeDuring = async function (runScript, runSuite, title, changed) {
+  say(runSuite, { tests: [{ title: title, outcome: 'slow', ms: 2000 }] });
+  const from = runlog().length;
+  await press(runScript, runSuite);
+  if (!(await until(function () { return Promise.resolve(startOf(runSuite, from).length > 0); }, 5000))) return null;
+  await sleep(300);
+  touch(changed);
+  await until(function () { return Promise.resolve(startOf(runSuite, from).some(function (l) { return !!endOf(l); })); }, 12000);
+  await idle(20000);
+  const n = startOf(runSuite, from)[0], e = endOf(n);
+  return e ? { stopped: e.at - n.at < 1700 } : null;
+};
+test.run('a change to none, holding the general suite\'s slot, during browser\'s slow run stops it', 0.8, async function () {
+  if (!generalRed) return false;
+  const r = await changeDuring(BR, BRS, 'browser answers', NONE);
+  return (!!r && r.stopped) || false;
+}, test.limit.slow, { why: 'it waits out a stopped run and what follows' });
+test.run('a change to browser, red only in the general suite whose slot is none\'s, during none\'s slow run waits its turn', 0.8, async function () {
+  if (!generalRed) return false;
+  const r = await changeDuring(NONE, NONES, 'script answers', BR);
+  // Put back as it was: the general fake green on all three again, the own tests as before.
+  say(GEN, {}); say(BRS, {}); say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 400 }] });
+  THREE.forEach(touch);
+  await until(function () { const t = tables(); return Promise.resolve(THREE.every(function (f) { const c = current(t, f, GEN, 'general judges it'); return !!c && yes(c.verified); })); }, 20000);
+  await idle(30000);
+  return (!!r && !r.stopped) || false;
+}, test.limit.slow, { why: 'it waits out a slow run and what follows' });
 
 // ── THE ORDER OF THE QUEUE (goal/G47.1, box v128: "a change to one of the scripts holding the most severe current reds runs its
 // red suites first"; goal/G48.4: "the most results as quickly as possible", greens quicker first) ──
