@@ -79,7 +79,8 @@ const KEEP = { suite: ['script'] };
 // every check judged an empty list (goal/G47.1, Andy's reds on spirit/element/search/contact/script.js).
 // The branch picker shows branch folders alone (spirit/element/search/branch/script.js isBranch: kind folder, branch true); a copy of
 // the file row it holds first drew nothing (goal/G49.41, cw: "60 held, 0 drawn").
-const FORCE = { testicle: { current: true, verified: false }, suite: { script: OPTIONS.suite.script }, contact: { relay: false, blocked: false, keep: true }, branch: { kind: 'folder', branch: true } };
+// The api list handed a party's answer shows every folder that answer names (spirit/element/search/api/list/script.js), so its planted rows are folders.
+const FORCE = { testicle: { current: true, verified: false }, suite: { script: OPTIONS.suite.script }, contact: { relay: false, blocked: false, keep: true }, branch: { kind: 'folder', branch: true }, api: { kind: 'folder' } };
 // A long value with no place to break: a row and a detail must wrap or clip it.
 const LONG = 'zzLongValue' + 'W'.repeat(300);
 // THE FIELD THAT NAMES A ROW, ITS OWN LONG VALUE ON EVERY PLANTED ROW (goal/G49.41: the api list's row names itself by name, which equals
@@ -163,8 +164,9 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
     R.made.length = 0;
     // THE API LIST HANDED A TREE OF ITS OWN (goal/G49.41: its own tree is the node's, read again whole whenever a server job changes,
     // which wiped every row planted in it, and the list never grew; red on "the list scrolls"): another party's tree, as the
-    // introSpector hands it (options.tree), kept and never read again, its branches the planted rows' keys.
-    if (name === 'api') OPTIONS.api = { party: 'zzparty', tree: function () { var t = {}; for (var j = 0; j < ROWS; j++) t['zz-plant-' + j] = { zzverb: {} }; return Promise.resolve(t); } };
+    // introSpector hands it (options.tree), kept and never read again, its branches the planted rows' keys. The answer is a list of
+    // branch names (goal/G49.41, Q9: "the ask when empty should only return branches with permitted verbs").
+    if (name === 'api') OPTIONS.api = { party: 'zzparty', tree: function () { var t = []; for (var j = 0; j < ROWS; j++) t.push('zz-plant-' + j); return Promise.resolve(t); } };
     try { window.zzMade = maker.create(under, Object.assign({ face: 'pane', open: stack.open }, OPTIONS[name] || {})); } catch (e) { R.fail = true; return R; }
     return wait(1500).then(function () {
       var mine = R.made.filter(function (x) { return x.host && under.contains(x.host); });
