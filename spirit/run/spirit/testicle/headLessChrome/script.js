@@ -614,6 +614,10 @@ async function chromePage(chrome) {
 function pageSpirit(s, loaded, o) {
   const sp = s || {};
   const opts = o || {};
+  // THE PATH FUNCTIONS EVERY PAGE HAS (goal/G49.27, Andy: "the rules name EXACTLY THOSE FUNCTIONS THAT ARE DOING THAT JOB FOR
+  // EVRYBODY"): spirit.js puts slashedPath, dottedPath, statePath and appParts on a page's spirit object before any element runs, so a
+  // fake page has the spirit object's own, unless the test stands one in.
+  ['slashedPath', 'dottedPath', 'statePath', 'appParts'].forEach(function (n) { if (typeof sp[n] !== 'function') sp[n] = SPIRIT[n]; });
   // real: the paths, or a test of a path (a function answering true for one it loads as it is: a companion client/script.js named as
   // it is asked, say).
   const listed = Object.create(null);

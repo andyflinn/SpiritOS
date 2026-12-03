@@ -12,13 +12,6 @@
 //   spirit.required.spirit.element.search.api.detail.create(host, { branch }) -> { destroy() }
 //     branch   the branch's spirit path, spirit.fs or spirit.app.desk
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
-    return a;
-  }
   var S = window.spirit = window.spirit || {};
 
   function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }
@@ -27,8 +20,10 @@
   function verbsOf(branch) {
     // No branch named, no file to ask for.
     if (!branch) return Promise.resolve({});
-    var dir = typeof S.slashedPath === 'function' ? S.slashedPath(branch) : String(branch).split('.').join('/');
-    return Promise.resolve(keepAnswer(dir + '/script.js')).then(function (b) {
+    // Its file as the spirit object names a folder's parts, in one place (spirit.appParts), the folder by spirit.slashedPath of the
+    // branch's whole path: no path glued here (fullPathRules).
+    var file = S.appParts(S.slashedPath(branch)).script;
+    return Promise.resolve(S.requireScript(file)).then(function (b) {
       return b && b.verbs && typeof b.verbs === 'object' ? b.verbs : {};
     });
   }

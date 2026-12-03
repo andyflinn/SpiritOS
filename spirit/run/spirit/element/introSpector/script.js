@@ -95,7 +95,8 @@
   // <branch>/script.js and are cached in the clients spirit object at their appropriate paths, the same path for local node OR peers",
   // "WHY THE FUCK WOULD A BROWSER USE A DIFFERENT VALIDATION MODULE WHEN CALLING A BRANCH ON A DIFFERENT NODE"): whichever party is asked.
   function verbSpec(fam, verb) {
-    return Promise.resolve(S.requireScript(S.appParts(S.slashedPath(fam)).script)).then(function (b) {
+    var file = S.appParts(S.slashedPath(fam)).script;
+    return Promise.resolve(S.requireScript(file)).then(function (b) {
       return b && b.verbs && typeof b.verbs === 'object' && b.verbs[verb] ? b.verbs[verb] : null;
     }, function () { return null; });
   }

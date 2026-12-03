@@ -30,9 +30,12 @@
   // set into that branch's store, table verbs, '<branch>/verbs/<verb>' -> { name }, and the list is a view of that table. Whichever
   // node is asked, the same path. No api tree, no store branch of one.
   function storeApi() { return ANSWER['spirit/client/script.js'] || null; }
-  function dirOf(branch) { var S = window.spirit; return typeof S.slashedPath === 'function' ? S.slashedPath(branch) : String(branch).split('.').join('/'); }
+  // The branch's script.js as the spirit object names a folder's parts, in one place (spirit.appParts; Andy: "all exeptions are kept to
+  // one sincle script"), its folder by spirit.slashedPath of the branch's whole path: no path glued here (fullPathRules).
   function keepVerbs(branch) {
-    return Promise.resolve(window.spirit.requireScript(dirOf(branch) + '/script.js')).then(function (b) {
+    var S = window.spirit;
+    var file = S.appParts(S.slashedPath(branch)).script;
+    return Promise.resolve(S.requireScript(file)).then(function (b) {
       var store = storeApi();
       var verbs = b && b.verbs && typeof b.verbs === 'object' ? Object.keys(b.verbs) : [];
       if (store && typeof store.setPath === 'function') verbs.forEach(function (v) { store.setPath(branch + '/verbs/' + v, { name: v }); });

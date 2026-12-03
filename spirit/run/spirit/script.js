@@ -441,7 +441,8 @@
     // the local node", the branch's script as text answered by api no more): its script.js, by the branch's path, required here, and
     // what its run put out is the interface.
     if (scriptDefs[fam]) return Promise.resolve(scriptDefs[fam]);
-    return Promise.resolve(requireOne(pathOf[fam] || (slashedPath(fam) + '/script.js'))).then(function () {
+    // Its file as appParts names a folder's parts, here in this one script (Andy: "all exeptions are kept to one sincle script").
+    return Promise.resolve(requireOne(pathOf[fam] || appParts(slashedPath(fam)).script)).then(function () {
       if (!scriptDefs[fam]) throw refusal('no-interface', 'no interface for the branch ' + fam);
       return scriptDefs[fam];
     }, function () { throw refusal('no-interface', 'no interface for the branch ' + fam); });

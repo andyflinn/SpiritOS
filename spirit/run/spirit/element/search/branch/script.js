@@ -29,14 +29,8 @@
   // A VIEW OF THE FS CACHE, NOTHING ASKED OF THE NODE (goal/G49.41; Andy: "the branch picker is supposed to be a motherfucking view of
   // the fs-cache....", "the fs-cache carries knowledge of branches, loaded or not!!!!! active or not!!!"): its branches are the cache's
   // folders marked branch, and a chosen branch's verbs are what its own script.js hands out, loaded as any file, active or not; it never
-  // asks the node for its whole api tree. Each verb as the script lists it (goal/G49.25: "DEBUG is offered as any verb").
-  function verbsOf(branch) {
-    var S = window.spirit;
-    var dir = typeof S.slashedPath === 'function' ? S.slashedPath(branch) : String(branch).split('.').join('/');
-    return Promise.resolve(S.requireScript(dir + '/script.js')).then(function (b) {
-      return b && b.verbs && typeof b.verbs === 'object' ? Object.keys(b.verbs) : [];
-    }, function () { return []; });
-  }
+  // asks the node for its whole api tree. Each verb as the script lists it (goal/G49.25: "DEBUG is offered as any verb"). The verb
+  // half loads that script.js itself and keeps its verbs (spirit/element/search/api/verb/script.js); this half loads it no second time.
   // A BRANCH FOLDER: one the node's file tree marks a branch (spirit.isBranchPath, its script.js and client/script.js).
   function isBranch(row) { return !!row && row.kind === 'folder' && row.branch === true; }
 
@@ -111,8 +105,8 @@
           if (b === root.branch) return;
           root.branch = b;
           root.verb = '';
-          // The branch's own script.js, loaded here as it is picked; the verb half keeps its verbs at the branch's own path in the store.
-          if (verbs) verbsOf(b).then(function () { if (gone || root.branch !== b) return; verbs.show(null, b); });
+          // The verb half loads the branch's own script.js as it is picked, and keeps its verbs at the branch's own path in the store.
+          if (verbs) verbs.show(null, b);
           settle();
         },
       });
