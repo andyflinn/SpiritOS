@@ -121,11 +121,30 @@ const BRANCH_SERVER_FOLDER = /^spirit\/[^/]+\/server\//;
 // outright: './index.html' and 'shell/./natter/session.json' are legitimate
 // and have to keep working (pathJail.js and pathCanonicalization.js both
 // assert it). Canonicalize, then check — don't blanket-refuse.
+// WHERE A PATH REALLY LEADS (goal/G49.42; Andy: "make sure that the run tree outside run://spirit/ cannot have files that reach
+// spirit/state/"): a symbolic link or a Windows junction in the tree is followed to what it points at, and that is the path every
+// gate judges, so run://x linked to spirit/state is spirit/state, and a link out of the run folder is no path of the tree. A path
+// not there yet (a file about to be written) is judged by the real path of its nearest folder that exists, plus the rest.
+const REAL_ROOT = (function () { try { return fs.realpathSync(ROOT_DIR); } catch (e) { return ROOT_DIR; } }());
+function realOf(resolved) {
+  let at = resolved;
+  const rest = [];
+  for (let i = 0; i < 256; i += 1) {
+    try { return path.join.apply(path, [fs.realpathSync(at)].concat(rest.reverse())); } catch (e) { /* not there: one folder up */ }
+    const up = path.dirname(at);
+    if (up === at) return resolved;
+    rest.push(path.basename(at));
+    at = up;
+  }
+  return resolved;
+}
 function canonicalPath(filePath) {
   if (typeof filePath !== 'string') return null;
   const resolved = fsPath(ROOT_DIR, filePath);
   if (!resolved) return null;
-  return path.relative(ROOT_DIR, resolved).replace(/\\/g, '/');
+  const real = path.relative(REAL_ROOT, realOf(resolved));
+  if (real.startsWith('..') || path.isAbsolute(real)) return null;
+  return real.replace(/\\/g, '/');
 }
 
 // THE GATES ARE BLIND TO CASE (goal/G41.30; the report: "Path gates are case-sensitive, so on Windows and macOS GET
