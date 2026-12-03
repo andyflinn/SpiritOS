@@ -199,11 +199,10 @@ function personWorld(person, relayRows) {
     escapeHtml: function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
     formatBytes: function (n) { return String(n) + ' B'; },
     // The shell's fact rows, drawn as the shell draws them: each name with its value, so what the detail shows can be read.
-    shell: { factRow: function (rows) { return '<div class="facts">' + (rows || []).map(function (r) { return '<div>' + String(r[0]) + ' ' + String(r[1]) + '</div>'; }).join('') + '</div>'; } },
     // A PART WITH NO STAND-IN NEVER ARRIVES (goal/G49.9, box v5): the detail keeps only what a require hands back, and an empty
     // answer would be taken for the part itself (fieldInput's attach, the face form's offers); an answer still on its way leaves
     // it out, as a part the page has not loaded yet, and refuses nothing the detail asks without a catch.
-    requireScript: function (p) { const at = String(p).replace(/^\/+/, ''); w.required.push(at); if (at === 'spirit/element/armingButton/script.js') return Promise.resolve(ARMING); if (at === 'spirit/fuckingGarbage/factRow/script.js') return Promise.resolve({ factRow: win.spirit.shell.factRow }); /* goal/G49.23: factRow as its require's answer */
+    requireScript: function (p) { const at = String(p).replace(/^\/+/, ''); w.required.push(at); if (at === 'spirit/element/armingButton/script.js') return Promise.resolve(ARMING);
       const b = branchAt(branches, p, w); return b ? Promise.resolve(b) : new Promise(function () {}); },
     readyPromise: Promise.resolve({}),
     relay: { status: function () { w.statusAsked += 1; w.statusAt = w.calls.length; return Promise.resolve({ body: { rows: relayRows || [] } }); } },
@@ -285,7 +284,6 @@ function relayWorld(rows, relayStatus) {
   win.spirit = {
     escapeHtml: function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
     formatBytes: function (n) { return String(n) + ' B'; },
-    shell: { factRow: function () { return '<div class="facts"></div>'; } },
     // The stream, for its report on the relay event (goal/G41.32).
     eventStream: { subscribe: function (h) { (w.streams = w.streams || []).push(h); return function () {}; } },
     // The node's stream through the data set (goal/G43.5): what a translator keeps of a relay's events, as the page's.
@@ -298,7 +296,7 @@ function relayWorld(rows, relayStatus) {
       if (at === 'spirit/contact/script.js' && !w.client) w.client = { watch: function (h) { (w.watches = w.watches || []).push(h); return function (){}; },
         hear: function (fn) { const h = { onRelayEvent: fn }; (w.streams = w.streams || []).push(h); return function () { w.streams.splice(w.streams.indexOf(h), 1); }; } };
       // A part with no stand-in never arrives, as in the person's world; the owner badge's removal rule is its stand-in here.
-      if (at === 'spirit/element/armingButton/script.js') return Promise.resolve(ARMING); if (at === 'spirit/fuckingGarbage/factRow/script.js') return Promise.resolve({ factRow: win.spirit.shell.factRow }); /* goal/G49.23: factRow as its require's answer */
+      if (at === 'spirit/element/armingButton/script.js') return Promise.resolve(ARMING);
       if (at === 'spirit/contact/ownerBadge/script.js') return Promise.resolve({ removalRefusal: function () { return ''; } });
       const b = branchAt(branches, at, w);
       return b ? Promise.resolve(b) : new Promise(function () {});
@@ -1430,9 +1428,9 @@ test.run('A person\'s label in the contact list is not bold and italic', 0.2, fu
   if (!S.listed) return false;
   return (!!S.personLook && !(S.personLook.weight >= 700 && S.personLook.style === 'italic')) || false;
 }, test.limit.quick);
-// ITS FACT ROWS FROM spirit/fuckingGarbage/factRow/script.js (goal/G49.23, box v21: "factRow to
-// spirit/fuckingGarbage/factRow/script.js, the contact detail requiring it by that path"), never off spirit.shell.
-test.run('the contact detail requires spirit/fuckingGarbage/factRow/script.js and reads no spirit.shell.factRow', 0.2, function () {
+// ITS FACT ROWS, ITS OWN (goal/G49.42; Andy: "spirit.fuckingGarbage????", "GO!"; cw's 2aa771ba0: the fact row made by its one
+// user): the contact detail requires nothing from spirit/fuckingGarbage/, which is gone, and reads no spirit.shell.factRow.
+test.run('the contact detail requires nothing from spirit/fuckingGarbage/ and reads no spirit.shell.factRow', 0.2, function () {
   const c = SRC.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
-  return (/(?:requireScript|keepAnswer)\(\s*['"]spirit\/fuckingGarbage\/factRow\/script\.js['"]/.test(c) && !/spirit\.shell\.factRow/.test(c)) || false;
+  return (!fs.existsSync(path.join(RUN, 'spirit', 'fuckingGarbage')) && !/fuckingGarbage/.test(c) && !/spirit\.shell\.factRow/.test(c)) || false;
 }, test.limit.quick);
