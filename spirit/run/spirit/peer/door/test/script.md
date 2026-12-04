@@ -1,6 +1,6 @@
 # spirit/peer/door/script.js
 
-The door a member's `api` packet comes in by. Its gate is `answer(servers, ask, caller)`. This file specifies the gate
+The door a member's `call` packet comes in by (goal/G49.45). Its gate is `answer(servers, ask, caller)`. This file specifies the gate
 only where a requirement here names it; the rest of the door is specified by its earlier items in its own header.
 
 ## Requirements
@@ -34,3 +34,18 @@ owner-only guards: *"they go now"*.
 ## A registered server goes by its name
 
 goal/G43.12, the box: *"No gate changes for a caller: once a server is registered, the door and the grants go by its name."* (once in `./appServer.js`'s mount part, goal/G47.1). For a server `probe`: a member with no grant asking `probe.ping` is refused and no server is asked; a member granted `probe.ping` reaches it.
+
+### The asks that say what a caller may reach (goal/G49.45, box v11)
+
+Andy: *"if you're at a branch spirit.bundle then you would only as for verbs, if you're at the door, wouldn't you only ask
+"branch"?"*; *"this, "rides in a post of kind 'api' ({ branch: { verb: args } }," is a pretty dumb duplication....."*. The
+shapes agreed in the box's review, on the real branch `spirit.contact`, its verbs read from its own script.js:
+
+- A call is `{ call: '<branch>.<verb>', args }` and reaches its server; the old nested `{ branch: { verb: args } }` reaches
+  none, for a member or the owner. `'api'` and `{ api: { branch } }` are answered no list.
+- `spirit.branch {}` answers `{ branches }`, sorted, cut to the caller's grants: granted nothing, `[]`; the owner named
+  every branch.
+- `spirit.verb { branch, which }` answers `{ verbs }`, sorted: `which: ''` all the caller holds, one verb alone by its name,
+  an ungranted or unknown one `[]`.
+- The door answers both itself: no server is asked.
+- A refusal is judged the gate's only where the same member, granted the verb as well, reaches it.

@@ -323,11 +323,14 @@ const packetCodec = LOADER.requireScript('spirit/peer/packet/script.js');
 let nodeLog = null;
 const arrive = function (body, dir) {
   if (!nodeLog) nodeLog = LOADER.requireScript('spirit/trafficLog/script.js').createTrafficLog({ rootDir: W.node.run });
-  const e = packetCodec.encode('api', body);
+  const e = packetCodec.encode('call', body);
   return nodeLog.note({ dir: dir || 'in', kind: 'request', peer: 'KEY-ZZWAITPEER', hash: e.envelope.id, outcome: 'delivered', payload: e.text });
 };
-const PING = 'api=zzwait.ping x=1';
-const LISTEN = 'api=zzwait.listener by=andy';
+// goal/G49.45, points 4 and 5: a call lands as a post of kind 'call', { call: '<branch>.<verb>', args }, and a wait-row names it
+// call=<branch>.<verb> ("Where it names a verb's path it becomes 'call': the console's wait rows").
+const zz = function (verb, args) { return { call: 'zzwait.' + verb, args: args }; };
+const PING = 'call=zzwait.ping x=1';
+const LISTEN = 'call=zzwait.listener by=andy';
 const TIMEOUT_S = 3;
 // A wait started now, its end awaited later; what arrives meanwhile is written after a second.
 const waitWith = async function (whileWaiting) {
@@ -347,16 +350,24 @@ test.run('wait with no wait-row configured is refused and ends 1', 0.4, async fu
   // Refused as a wait with nothing to wait on, not as a command the console does not know.
   return (p.ended && p.code === 1 && p.out.indexOf('no-such-command') === -1) || false;
 }, test.limit.slow, { why: 'it runs console.js twice' });
-test.run('wait add api=zzwait.ping x=1 is then shown by wait list', 0.4, async function () {
+test.run('wait add call=zzwait.ping x=1 is then shown by wait list', 0.4, async function () {
   if (!up()) return false;
   await go('wait add ' + PING);
   const p = await go('wait list');
   return (p.ended && p.out.indexOf(PING) !== -1) || false;
 }, test.limit.slow, { why: 'it runs console.js twice' });
+test.run('wait add api=zzwait.ping x=1, the old word, is refused, and wait list does not show it', 0.4, async function () {
+  if (!up()) return false;
+  const added = await go('wait add api=zzwait.ping x=1');
+  const p = await go('wait list');
+  // Taken out again where it was kept, so no later wait leans on it.
+  if (p.out.indexOf('api=zzwait.ping') !== -1) await go('wait remove api=zzwait.ping x=1');
+  return (added.ended && added.code !== 0 && p.ended && p.out.indexOf('api=zzwait.ping') === -1) || false;
+}, test.limit.slow, { why: 'it runs console.js twice' });
 test.run('the first wait starts at the newest row: a match that came before it does not wake it, and it times out', 0.4, async function () {
   if (!up()) return false;
   await go('wait timeout ' + TIMEOUT_S);
-  arrive({ zzwait: { ping: { x: 1 } } });
+  arrive(zz('ping', { x: 1 }));
   const t0 = Date.now();
   const p = await waitWith();
   W.waitMs = Date.now() - t0;
@@ -365,9 +376,9 @@ test.run('the first wait starts at the newest row: a match that came before it d
 test.run('wait timeout 3 ends a wait with nothing coming after about 3 s, with a code of its own', 0.4, function () {
   return (typeof W.waitMs === 'number' && W.waitMs >= TIMEOUT_S * 1000 && W.waitMs < TIMEOUT_S * 1000 + 15000) || false;
 }, test.limit.quick);
-test.run('a delivered call matching api=zzwait.ping x=1 wakes the wait: one JSON line naming its wait-row, and it ends 0', 0.4, async function () {
+test.run('a delivered call matching call=zzwait.ping x=1 wakes the wait: one JSON line naming its wait-row, and it ends 0', 0.4, async function () {
   if (!up()) return false;
-  const p = await waitWith(function () { arrive({ zzwait: { ping: { x: 1 } } }); });
+  const p = await waitWith(function () { arrive(zz('ping', { x: 1 })); });
   return woke(p, PING) || false;
 }, test.limit.slow, { why: 'it runs a wait in console.js, woken a second in' });
 test.run('the row one wait read does not wake the next', 0.4, async function () {
@@ -376,26 +387,26 @@ test.run('the row one wait read does not wake the next', 0.4, async function () 
 }, test.limit.slow, { why: 'it waits for a 3 s wait to time out' });
 test.run('a delivered call of zzwait.ping with x=2 does not wake it', 0.4, async function () {
   if (!up()) return false;
-  return timedOut(await waitWith(function () { arrive({ zzwait: { ping: { x: 2 } } }); })) || false;
+  return timedOut(await waitWith(function () { arrive(zz('ping', { x: 2 })); })) || false;
 }, test.limit.slow, { why: 'it waits for a 3 s wait to time out' });
 test.run('an outgoing call of zzwait.ping with x=1 does not wake it', 0.4, async function () {
   if (!up()) return false;
-  return timedOut(await waitWith(function () { arrive({ zzwait: { ping: { x: 1 } } }, 'out'); })) || false;
+  return timedOut(await waitWith(function () { arrive(zz('ping', { x: 1 }), 'out'); })) || false;
 }, test.limit.slow, { why: 'it waits for a 3 s wait to time out' });
 test.run('a match that came while no wait ran wakes the next wait', 0.4, async function () {
   if (!up()) return false;
-  arrive({ zzwait: { ping: { x: 1 } } });
+  arrive(zz('ping', { x: 1 }));
   return woke(await waitWith(), PING) || false;
 }, test.limit.slow, { why: 'it runs a wait in console.js' });
 const bundle = function (bys) { return JSON.stringify(bys.map(function (by, i) { return { run: 'zzrun', n: i + 1, row: { by: by, text: 'line ' + (i + 1) } }; })); };
-test.run('a listener\'s bundle is matched on each entry\'s row: api=zzwait.listener by=andy wakes on a bundle holding one', 0.4, async function () {
+test.run('a listener\'s bundle is matched on each entry\'s row: call=zzwait.listener by=andy wakes on a bundle holding one', 0.4, async function () {
   if (!up()) return false;
   await go('wait add ' + LISTEN);
-  return woke(await waitWith(function () { arrive({ zzwait: { listener: { json: bundle(['bob', 'andy', 'bob']) } } }); }), LISTEN) || false;
+  return woke(await waitWith(function () { arrive(zz('listener', { json: bundle(['bob', 'andy', 'bob']) })); }), LISTEN) || false;
 }, test.limit.slow, { why: 'it runs a wait in console.js, woken a second in' });
-test.run('a bundle whose entries are all by bob does not wake api=zzwait.listener by=andy', 0.4, async function () {
+test.run('a bundle whose entries are all by bob does not wake call=zzwait.listener by=andy', 0.4, async function () {
   if (!up()) return false;
-  return timedOut(await waitWith(function () { arrive({ zzwait: { listener: { json: bundle(['bob', 'bob']) } } }); })) || false;
+  return timedOut(await waitWith(function () { arrive(zz('listener', { json: bundle(['bob', 'bob']) })); })) || false;
 }, test.limit.slow, { why: 'it waits for a 3 s wait to time out' });
 test.run('one wait at a time: a second wait while one runs is refused and ends 1', 0.4, async function () {
   if (!up()) return false;
@@ -412,13 +423,13 @@ test.run('a wait-row added while a wait runs is still in wait list once that wai
   if (!up()) return false;
   const first = run(['wait']);
   await H.sleep(1000);
-  await go('wait add api=zzwait.later z=1');
+  await go('wait add call=zzwait.later z=1');
   // A row that matches nothing arrives meanwhile, so the wait reads the log and moves its pointer while it runs.
-  arrive({ zzwait: { ping: { x: 3 } } });
+  arrive(zz('ping', { x: 3 }));
   const one = await first;
   const p = await go('wait list');
-  const kept = p.ended && p.out.indexOf('api=zzwait.later z=1') !== -1;
-  await go('wait remove api=zzwait.later z=1');
+  const kept = p.ended && p.out.indexOf('call=zzwait.later z=1') !== -1;
+  await go('wait remove call=zzwait.later z=1');
   return (timedOut(one) && kept) || false;
 }, test.limit.slow, { why: 'it waits for a 3 s wait to time out' });
 test.run('wait remove takes the stored string out of wait list', 0.4, async function () {

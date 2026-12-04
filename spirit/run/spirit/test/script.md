@@ -111,10 +111,11 @@ bound by asking a node, so it stays a promise.
 Asks another node and waits for its answer.
 
 - **peer**: the other node's public key, the ID it is reached by.
-- **app**: what on that node takes the post. `'api'` is its spirit door, its branches and their verbs; another word
-  names one app on it.
-- **body**: what is asked, a plain object. For `'api'`: `{ <branch>: { <verb>: args } }`, or `{ api: { branch } }`
-  for a branch's interface.
+- **app**: what on that node takes the post. `'call'` is its spirit door, its branches and their verbs (goal/G49.45);
+  another word names one app on it.
+- **body**: what is asked, a plain object. For `'call'`: `{ call: '<branch>.<verb>', args }`, one shape for every call
+  (goal/G49.45, point 5); `spirit.branch` names the branches the caller may reach, `spirit.verb { branch, which }` a
+  branch's verbs.
 - **how**, all optional: `waitMs`, how long to wait for the answer (30 s by default); `patienceMs`, how long the node
   keeps retrying a busy relay; `kind: 'background'`, a post that may wait behind others. It always posts through this
   VM's own node.
@@ -221,9 +222,9 @@ the page. The Desk element, opened on that same page, asks `desk.items.search` i
 
 **No api up front** (goal/G43.27; Andy: *"MAKE SURE spirit.js doesn't load every fucking api upfront!!!!!!!!!!!!!!"*).
 The red loads the home page in a real browser (headless Chrome) on a scratch node and counts every call to the node's
-door (section 9): the page never asks for the whole api (`api` with no branch); a branch's api is asked only when the
-page calls one of its verbs, and never twice; a branch the page has not touched, required later, costs one `api` call
-then and none on the next. A check that finds nothing to judge is red.
+door (section 9): the page never asks for every branch (`spirit.branch`, or an ask with no branch); a branch's verbs are
+asked only when the page calls one of them, and never twice; a branch the page has not touched, required later, costs one
+ask then and none on the next. A check that finds nothing to judge is red.
 
 **No file it does not need yet** (goal/G43.27; Andy: *"all, spirit.js still seems to be loading all sorts of shit that it
 doesn't need yet."*, *"wsl, I SAID, make sure that spirit.js does NOT load all that shit!!!!!!!!!"*). Every file the page
@@ -355,3 +356,17 @@ Andy: *"i agree that spirit.requireScript() when requiring a branch, should load
 <branch-path>/script.js and <branch-path>/client/script.js"*. In node, spirit.requireScript('spirit/net') answers what
 spirit/net/script.js answers, and spirit/net/client/script.js is loaded with it; a folder that is no branch (spirit/element)
 refuses not-found.
+
+## The asks that say what a caller may reach (goal/G49.45, box v11)
+
+- Point 2b: `spirit.verbs` holds `branch` (no argument) and `verb` (`branch`, `which`); `spirit/branch.json` has an empty
+  request and a reply naming `branches`; `spirit/verb.json` a request naming `branch` and `which` and a reply naming
+  `verbs`. `spirit.apiTree()` is `spirit.branch()`, among the helpers in node and on a page.
+- Point 5: a peer branch's call goes as a post of kind `'call'`, `{ call: '<branch>.<verb>', args }`.
+- Point 4: in the tracked tree no script outside a test folder quotes the word `'api'`; no script or doc names
+  `apiTree`, `relay.api` or an ask `{ api: { branch } }`; no doc quotes `'api'`; no element list takes `api: '<path>'`;
+  `spirit/element/search/api/` is gone and `search/branch/` holds `list`, `row`, `detail`, `verb`; the relay has no verb
+  `api`, nor `spirit/relay/api.json`; DESK.md sets wait rows as `call=<branch>.<verb>` and names no `api=`. Not judged:
+  `andy/`, a root `(draft).md`, ANDYS_RULES_FOR_AGENTS.md (it quotes Andy), and `spirit/word/script.js`, whose word list
+  keeps the word free (*"i want api unused and belonging to 3rd party providers"*). The scan is red when it finds under a
+  hundred scripts.

@@ -353,9 +353,9 @@ function signed(id, text) {
 const OWN = LOADER.requireScript('spirit/relay/server/script.js').OWN;
 function asked(id, e) {
   const body = (e && e.body) || {};
-  const v = body === 'api' ? 'api' : (Object.keys(body)[0] || '');
+  const v = typeof body === 'object' ? (Object.keys(body)[0] || '') : '';
   const verb = OWN.indexOf(v) !== -1 ? v : 'card';
-  const args = v === 'card' ? { card: body.card } : v === 'api' ? {} : body[v];
+  const args = v === 'card' ? { card: body.card } : body[v];
   const packet = signed(id, JSON.stringify({ call: 'spirit.relay.' + verb, args: args }));
   delete packet.to;
   return { verb: verb, args: packet };
@@ -863,8 +863,8 @@ test.after(function () {
 
 // ── A RELAY IS A NODE (goal/G49.37; Andy: "I SAID: GLUE RELAY ONTO NODE, AND NOT GLUE NODE ONTO RELAY", after "relays still don't
 // show me it's node interfaces on introspector") ── A relay answers the asks any node answers, as a node answers them: the plain card
-// ask with its node card in the receipt, and the plain api ask, the one introSpector sends any peer (spirit.peerPost(key, 'api',
-// 'api')), with a tree that holds a node's own branches and spirit.relay among them. A scratch node seated as the relay's owner asks.
+// ask with its node card in the receipt, and the asks introSpector sends any peer, spirit.branch and spirit.verb (goal/G49.45, box v11:
+// "A relay answers branch/verb in place of spirit.relay.api"), with branches that hold a node's own and spirit.relay among them. A scratch node seated as the relay's owner asks.
 const NA = { a: null, relay: null, ka: '', rk: '', stream: null, card: null, own: null, relayTree: null };
 test.after(async function () {
   try { if (NA.stream) NA.stream.close(); } catch (e) { /* gone */ }
@@ -923,7 +923,8 @@ test.run('a scratch node seated as the owner of a scratch relay comes up', 0.2, 
   await sleep(3000);
   if ((await askNA(NA.a, 'spirit.contact.claim', { key: NA.rk, name: 'zzown' })).status !== 201) return false;
   await sleep(1500);
-  NA.own = (await askNA(NA.a, 'api', {})).body;
+  const ownB = (await askNA(NA.a, 'spirit.branch', {})).body;
+  NA.own = ownB && Array.isArray(ownB.branches) ? ownB.branches : null;
   return Array.isArray(NA.own) || false;
 }, test.limit.long, { why: 'it starts a scratch relay and a scratch node, restarts the node and seats it' });
 // The plain card ask, the one a node answers inside its receipt (spirit/peer/post/script.js, answerCard).
@@ -945,9 +946,11 @@ test.run('the relay answers the plain card ask as a node does: its receipt carri
 // answer is the two lists of Q9 (Andy: "the ask when empty should only return branches with permitted verbs, and when call with a valid
 // branch, a list of verbs"), a relay's as a node's: it is a node.
 // To the relay of the first scratch run unless another relay's key is handed (point 11's one-seat relay, goal/G49.43).
-async function peerAskNA(body, to) {
+// goal/G49.45, point 5: one shape for a call, a post of kind 'call', { call: '<branch>.<verb>', args }.
+async function peerAskNA(call, args, to) {
+  const body = { call: call, args: args || {} };
   const code = 'const S = require(' + JSON.stringify(path.join(NA.a.run, 'spirit', 'script.js')) + ');' +
-    'Promise.resolve(S.peerPost(' + JSON.stringify(to || NA.rk) + ', "api", ' + JSON.stringify(body) + ')).then(function (r) { process.stdout.write("\\n@@" + JSON.stringify(r === undefined ? null : r) + "\\n"); process.exit(0); }, function () { process.stdout.write("\\n@@null\\n"); process.exit(0); });';
+    'Promise.resolve(S.peerPost(' + JSON.stringify(to || NA.rk) + ', "call", ' + JSON.stringify(body) + ')).then(function (r) { process.stdout.write("\\n@@" + JSON.stringify(r === undefined ? null : r) + "\\n"); process.exit(0); }, function () { process.stdout.write("\\n@@null\\n"); process.exit(0); });';
   const out = await new Promise(function (resolve) {
     const kid = require('child_process').spawn(process.execPath, ['-e', code], { cwd: NA.a.run, stdio: ['ignore', 'pipe', 'pipe'] });
     let text = '';
@@ -959,10 +962,10 @@ async function peerAskNA(body, to) {
   // In a node process the spirit object resolves the answer's body itself; a refusal is { ok: false, code } (spirit/script.js, peerPost).
   return m ? parsedNA(m[1]) : null;
 }
-test.run('the relay answers the plain api ask, as introSpector sends any peer, with a list of its branch names', 0.4, async function () {
+test.run('the relay answers spirit.branch, as introSpector asks any peer, with its branch names', 0.4, async function () {
   if (!NA.rk || !NA.a) return false;
-  const got = await peerAskNA('api');
-  NA.relayTree = Array.isArray(got) ? got : null;
+  const got = await peerAskNA('spirit.branch', {});
+  NA.relayTree = got && Array.isArray(got.branches) ? got.branches : null;
   return (!!NA.relayTree && NA.relayTree.length > 0 && NA.relayTree.every(function (n) { return typeof n === 'string'; })) || false;
 }, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
 test.run('the relay\'s branch names hold spirit.relay, one more branch beside a node\'s', 0.4, function () {
@@ -978,12 +981,13 @@ test.run('the relay\'s branch names hold every trunk branch a peer may reach tha
 }, test.limit.quick);
 // Asked with its own branch, the owner asking: spirit.relay's verbs, each its relay's own script.js names, and nothing else (Andy: "for the
 // \"owner\" the only check is active/inactive").
-test.run('asked api with spirit.relay, the relay answers its owner every verb of spirit/relay/script.js, sorted, nothing else', 0.4, async function () {
+test.run('asked spirit.verb for spirit.relay, the relay answers its owner every verb of spirit/relay/script.js, sorted, nothing else', 0.4, async function () {
   if (!NA.rk || !NA.a) return false;
-  const got = await peerAskNA({ api: { branch: 'spirit.relay' } });
+  const got = await peerAskNA('spirit.verb', { branch: 'spirit.relay', which: '' });
   let own = [];
-  try { own = Object.keys(((await Promise.resolve(LOADER.requireScript('spirit/relay/script.js'))) || {}).verbs || {}).sort(); } catch (e) { own = []; }
-  return (own.length > 0 && Array.isArray(got) && JSON.stringify(got) === JSON.stringify(own)) || false;
+  try { const v = ((await Promise.resolve(LOADER.requireScript('spirit/relay/script.js'))) || {}).verbs; own = (Array.isArray(v) ? v.slice() : Object.keys(v || {})).sort(); } catch (e) { own = []; }
+  const verbs = got && Array.isArray(got.verbs) ? got.verbs : null;
+  return (own.length > 0 && !!verbs && JSON.stringify(verbs) === JSON.stringify(own)) || false;
 }, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
 // ONE BRANCH ONLY ACTIVATED FOR spirit.IS_RELAY (Andy: "THE RELAY IS A FUCKING NODE, WITH ONE BRANCH THAT'S ONLY ACTIVATED FOR
 // spirit.IS_RELAY"): no branch's server but spirit.relay's switches itself off on a relay, so each answers there as on any node.
@@ -1098,10 +1102,10 @@ test.run('a claim on the relay writes the member\'s row in the relay\'s contact 
 }, test.limit.long, { why: 'it reads the relay\'s node.db for up to 5 s' });
 test.run('spirit.contact answers its owner the same verbs on the relay as on his own node', 0.4, async function () {
   if (!NA.a || !NA.rk) return false;
-  const own = await askNA(NA.a, 'api', { branch: 'spirit.contact' });
-  const there = await peerAskNA({ api: { branch: 'spirit.contact' } });
-  const mine = own && Array.isArray(own.body) ? own.body.slice().sort() : null;
-  const theirs = Array.isArray(there) ? there.slice().sort() : null;
+  const own = await askNA(NA.a, 'spirit.verb', { branch: 'spirit.contact', which: '' });
+  const there = await peerAskNA('spirit.verb', { branch: 'spirit.contact', which: '' });
+  const mine = own && own.body && Array.isArray(own.body.verbs) ? own.body.verbs.slice().sort() : null;
+  const theirs = there && Array.isArray(there.verbs) ? there.verbs.slice().sort() : null;
   return (!!mine && mine.length > 0 && !!theirs && JSON.stringify(mine) === JSON.stringify(theirs)) || false;
 }, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
 test.run('no script of spirit.contact asks spirit.IS_RELAY', 0.2, function () {
@@ -1142,12 +1146,12 @@ test.run('no script keeps a column named publicLabel: no SQL names it, one label
 // The stranger is zzbee, below, once seated: searching the relay by its own verb.
 test.run('the owner gives a member his own name on the relay he owns', 0.2, async function () {
   if (!NA.a || !NA.rk) return false;
-  ONE.labelled = await peerAskNA({ 'spirit.contact': { label: { publicKey: NA.ka, myLabel: 'Zzsecret' } } });
+  ONE.labelled = await peerAskNA('spirit.contact.label', { publicKey: NA.ka, myLabel: 'Zzsecret' });
   return (!!ONE.labelled && ONE.labelled.ok !== false) || false;
 }, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
 test.run('the owner\'s search on his relay matches his own name for a member', 0.4, async function () {
   if (!ONE.labelled) return false;
-  const got = await peerAskNA({ 'spirit.contact': { search: { q: 'Zzsecret' } } });
+  const got = await peerAskNA('spirit.contact.search', { q: 'Zzsecret' });
   const items = got && Array.isArray(got.items) ? got.items : [];
   return items.some(function (i) { return i && i.key === NA.ka; }) || false;
 }, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
@@ -1196,7 +1200,7 @@ test.run('the name the member sent stays beside it on the relay, never overwritt
 }, test.limit.quick);
 test.run('at the owner\'s next connect to his relay, his own names are sent again', 0.6, async function () {
   if (!ONE.kb || !relayRow(ONE.kb)) return false;
-  const stale = await peerAskNA({ 'spirit.contact': { label: { publicKey: ONE.kb, myLabel: 'Zzstale' } } });
+  const stale = await peerAskNA('spirit.contact.label', { publicKey: ONE.kb, myLabel: 'Zzstale' });
   if (!stale || stale.ok === false || !(await rowUntil(ONE.kb, function (x) { return x.myLabel === 'Zzstale'; }, 5000))) return false;
   await NA.a.restart();
   return !!(await rowUntil(ONE.kb, function (x) { return x.myLabel === 'Zzbeemine'; }, 20000)) || false;
@@ -1210,7 +1214,7 @@ test.run('at the owner\'s next connect to his relay, his own names are sent agai
 test.run('on a relay an application for a face name is refused as a relay, where a node refuses it otherwise', 0.6, async function () {
   if (!ONE.seated) return false;
   const node = await askNA(NA.a, 'spirit.contact.face', { key: ONE.kb, name: 'zzface' });
-  const there = await peerAskNA({ 'spirit.contact': { face: { key: ONE.kb, name: 'zzface' } } });
+  const there = await peerAskNA('spirit.contact.face', { key: ONE.kb, name: 'zzface' });
   const notListed = /no relay on this node/;
   return (node.status === 404 && !!node.body && notListed.test(String(node.body.error || '')) && !!there && there.ok === false &&
     there.argument !== 'key' && there.error === 'a relay applies for no face name' && (there.status === undefined || there.status === 403)) || false;
@@ -1270,7 +1274,7 @@ test.run('a node that only asked the full relay\'s card has a row there, kept by
 }, test.limit.long, { why: 'it lists the relay on the second node and reads the relay\'s node.db for up to 10 s' });
 test.run('past its one seat, the owner\'s add-contact on his relay is refused relay-full, and the key is not kept', 0.6, async function () {
   if (!P11.shadow) return false;
-  const said = await peerAskNA({ 'spirit.contact': { accept: { publicKey: ONE.kb } } }, P11.rk);
+  const said = await peerAskNA('spirit.contact.accept', { publicKey: ONE.kb }, P11.rk);
   let r = null;
   let s = null;
   try { s = nodeStore.open(P11.relay.run); r = s.contact.get(ONE.kb); } catch (e) { r = null; } finally { try { if (s && s.close) s.close(); } catch (e) { /* closed */ } }

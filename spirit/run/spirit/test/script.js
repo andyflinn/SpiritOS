@@ -53,15 +53,13 @@ function answer(b) {
   if (!isCall(b)) return FLAT;
   const c = b.call;
   const a = b.args;
-  if (c === 'api' && a.branch === 'spirit.zzDemo') return [200, { interface: DEMO }];
-  // An app's branch, zzApp, its interface at spirit/app/zzApp/script.js (goal/G49.6, the one place), asked and called by its id,
-  // spirit.app.zzApp, its folder's path in dots (goal/G49.19).
-  if (c === 'api' && a.branch === 'spirit.app.zzApp') return [200, { interface: DEMO }];
+  // An app's branch, zzApp, its interface at spirit/app/zzApp/script.js (goal/G49.6, the one place), called by its id,
+  // spirit.app.zzApp, its folder's path in dots (goal/G49.19). No interface is asked of the node: the loader reads the branch's own
+  // files (goal/G49.41).
   if (c === 'spirit.app.zzApp.hello') return [200, { ok: true, said: 'zzApp ' + a.name }];
-  // The event branch's old interface, which processJob reported through, stood in here; since goal/G49.23
-  // (box v22 Part 2) publish is the spirit branch's, its verbs spirit/script.js's own (spirit.verbs), asked of no node.
-  if (c === 'api' && a.branch) return [404, { ok: false, code: 'no-branch', error: 'no branch ' + a.branch }];
-  if (c === 'api') return [200, { 'spirit.zzDemo': { hello: {} }, noSuchGone: {} }];
+  // spirit.branch {} answers { branches } (goal/G49.45, box v11, points 1 and 2b; cw's reply shape, reviewed): the branches this caller
+  // may reach, sorted. In place of the ask 'api' and its tree.
+  if (c === 'spirit.branch') return [200, { branches: ['noSuchGone', 'spirit.zzDemo'] }];
   if (c === 'spirit.zzDemo.hello' && a.name === 'held') return [409, { ok: false, code: 'held', error: 'held by bert' }];
   if (c === 'spirit.zzDemo.hello' && a.name === 'slow') return [504, 'the app server did not answer'];
   if (c === 'spirit.zzDemo.hello') return [200, { ok: true, said: 'hello ' + a.name }];
@@ -121,12 +119,12 @@ function fakeNode() {
         // peerEarly's answer comes before any end of its post is told, and no end ever is (wsl's live case, 2026-11-29: the
         // answer in, the stream gone before the delivered event).
         if (to === 'peerEarly') {
-          const early = packet.encode('api', { said: 'answered by ' + to, to: hash }, { re: hash });
+          const early = packet.encode('call', { said: 'answered by ' + to, to: hash }, { re: hash });
           setTimeout(function () { streams.forEach(function (st) { st.res.write('event: packet\ndata: ' + JSON.stringify({ from: to, text: early.text }) + '\n\n'); }); }, 8);
           return;
         }
         setTimeout(function () { tell({ status: 'delivered' }); }, 10);
-        const reply = packet.encode('api', { said: 'answered by ' + to, to: hash }, { re: hash });
+        const reply = packet.encode('call', { said: 'answered by ' + to, to: hash }, { re: hash });
         setTimeout(function () { streams.forEach(function (st) { st.res.write('event: packet\ndata: ' + JSON.stringify({ from: to, text: reply.text }) + '\n\n'); }); }, to === 'peerLate' ? 2510 : 40);
         return;
       }
@@ -165,7 +163,7 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
   out.same = require(process.argv[2] + '/spirit/script.js') === s && globalThis.spirit === s;
   if (process.argv[3] === 'none') {
     out.require = await code(s.requireScript('spirit/zzDemo/script.js'));
-    out.tree = await code(s.apiTree());
+    out.tree = typeof s.branch === 'function' ? await code(s.branch()) : 'no-function';
     out.noPort = !('port' in s);
   } else {
     const fams = await Promise.all([s.requireScript('spirit/zzDemo/script.js'), s.requireScript('spirit/zzDemo/script.js')]);
@@ -189,7 +187,7 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     out.noBranch = await code(s.requireScript('spirit/noSuchGone/script.js'));
     try { await s.zzDemo.hello({ name: 'held' }); } catch (e) { out.held = [e.code, e.message, e.status]; }
     try { await s.zzDemo.hello({ name: 'slow' }); } catch (e) { out.slow = [e.status, e.message]; }
-    out.tree = Object.keys(await s.apiTree()).sort();
+    try { const bt = typeof s.branch === 'function' ? await s.branch() : null; out.tree = bt && Array.isArray(bt.branches) ? bt.branches : null; } catch (e) { out.tree = null; }
     out.viaRequire = (await s.requireScript('spirit/zzDemo/script.js')) === s.zzDemo;
     out.outcome = [await s.callOutcome(s.zzDemo.hello({ name: 'eve' })), await s.callOutcome(s.zzDemo.hello({ nme: 1 })), await s.callOutcome(s.zzDemo.hello({ name: 'held' })), await s.callOutcome(Promise.reject(new Error()))]
       .map(function (o) { return [o.status, o.body && (o.body.said || o.body.code)]; });
@@ -209,32 +207,37 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     });
     await new Promise(function (r) { setTimeout(r, 100); });
     // The peer's answer, through the node's event stream.
-    out.peerAnswer = await s.peerPost('peerKey9', 'api', { 'spirit.zzDemo': { hello: { name: 'p' } } }, { waitMs: 3000 });
+    // A call to a peer is a post of kind 'call' carrying { call, args }, the envelope a node's own door takes (goal/G49.45, box v11,
+    // point 5; Andy: "this, "rides in a post of kind 'api' ({ branch: { verb: args } }," is a pretty dumb duplication.....").
+    const zz = function (n) { return { call: 'spirit.zzDemo.hello', args: { name: 'zz' + n } }; };
+    out.peerAnswer = await s.peerPost('peerKey9', 'call', { call: 'spirit.zzDemo.hello', args: { name: 'p' } }, { waitMs: 3000 });
     // goal/G49.28, box v11: one open post per peer, and no timer on a delivered post's answer. peerLate's answer comes 2.5 s
     // after delivery, past the waitMs a caller of before asked; peerHold's post stays open until it expires at 2 s.
-    const late = s.peerPost('peerLate', 'api', { zz: 1 }, { waitMs: 1000 });
-    const hold = s.peerPost('peerHold', 'api', { zz: 3 }, { waitMs: 2500 });
+    const late = s.peerPost('peerLate', 'call', zz(1), { waitMs: 1000 });
+    const hold = s.peerPost('peerHold', 'call', zz(3), { waitMs: 2500 });
     await new Promise(function (r) { setTimeout(r, 300); });
-    const lateAgain = s.peerPost('peerLate', 'api', { zz: 2 }, { waitMs: 1000 });
+    const lateAgain = s.peerPost('peerLate', 'call', zz(2), { waitMs: 1000 });
     const t1 = Date.now();
-    out.holdAgain = await s.peerPost('peerHold', 'api', { zz: 4 }, { waitMs: 1500 });
+    out.holdAgain = await s.peerPost('peerHold', 'call', zz(4), { waitMs: 1500 });
     out.holdAgainMs = Date.now() - t1;
-    out.other = await s.peerPost('peerOther', 'api', { zz: 5 }, { waitMs: 3000 });
+    out.other = await s.peerPost('peerOther', 'call', zz(5), { waitMs: 3000 });
     out.late = await late;
     out.lateAgain = await lateAgain;
     out.hold = await hold;
     // A post ends at its caller once its answer is in, whatever the stream told: the next to that peer goes.
-    out.early = await s.peerPost('peerEarly', 'api', { zz: 6 });
-    out.earlyAgain = await s.peerPost('peerEarly', 'api', { zz: 7 });
+    out.early = await s.peerPost('peerEarly', 'call', zz(6));
+    out.earlyAgain = await s.peerPost('peerEarly', 'call', zz(7));
     // The stream gone before the 202: the post ends at its caller, and the next to that peer goes.
-    out.drop = await s.peerPost('peerDrop', 'api', { zz: 8 });
+    out.drop = await s.peerPost('peerDrop', 'call', zz(8));
     await new Promise(function (r) { setTimeout(r, 500); });
-    out.dropAgain = await s.peerPost('peerDrop', 'api', { zz: 9 });
+    out.dropAgain = await s.peerPost('peerDrop', 'call', zz(9));
+    // Anything posted that is not a call of one of zzDemo's verbs counts as asking the peer for more (its interface, its verbs).
     let asks = 0;
+    const isZzCall = function (body) { return !!body && typeof body.call === 'string' && body.call.indexOf('spirit.zzDemo.') === 0; };
     s.peerPost = function (peer, app, body, how) {
-      if (body && body.api) asks++;
+      if (!isZzCall(body)) asks++;
       out.peerHow = how && how.waitMs;
-      return new Promise(function (r) { setTimeout(function () { r(body && body.api ? { interface: '${POISON.replace(/'/g, "\\'")}' } : { said: 'hello from ' + peer }); }, 20); });
+      return new Promise(function (r) { setTimeout(function () { r(!isZzCall(body) ? { interface: '${POISON.replace(/'/g, "\\'")}' } : { said: 'hello from ' + peer }); }, 20); });
     };
     const both = await Promise.all([s.requireScript('spirit/zzDemo/script.js', 'peerKey1', { waitMs: 777 }), s.requireScript('spirit/zzDemo/script.js', 'peerKey1', { waitMs: 777 })]);
     out.peer = [both[0] === both[1], asks, (await both[0].hello({ name: 'x' })).said, s.zzDemo !== both[0]];
@@ -244,14 +247,17 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     // spirit/server/app/script.js", "they're both auto-verbs. MUST BE."): zzDemo's script.js names none, yet its branch has listener,
     // subscribe and unsubscribe, as it has remote, and a call of listener goes to the peer as zzDemo.listener.
     out.peerAuto = ['listener', 'subscribe', 'unsubscribe', 'remote'].filter(function (v) { return typeof both[0][v] === 'function'; });
+    // A peer branch's call goes as a post of kind 'call', { call: '<branch>.<verb>', args } (goal/G49.45, point 5).
     let posted = null;
-    s.peerPost = function (peer, app, body) { posted = body; return Promise.resolve({ heard: true }); };
+    let postedKind = null;
+    s.peerPost = function (peer, app, body) { posted = body; postedKind = app; return Promise.resolve({ heard: true }); };
     try { await both[0].listener({ json: '[]' }); } catch (e) { /* judged by what was posted */ }
-    out.peerListener = !!(posted && posted['spirit.zzDemo'] && posted['spirit.zzDemo'].listener && posted['spirit.zzDemo'].listener.json === '[]');
+    out.peerListener = !!(postedKind === 'call' && posted && posted.call === 'spirit.zzDemo.listener' && posted.args && posted.args.json === '[]');
     // goal/G49.2 (Andy: "assert the \"branch\"", "yes on the two verbs"): subscribe takes {branch, run?, since?}, and goes out so.
     posted = null;
+    postedKind = null;
     try { await both[0].subscribe({ branch: 'zzBranch', since: 3 }); } catch (e) { /* judged by what was posted */ }
-    out.peerSubscribe = !!(posted && posted['spirit.zzDemo'] && posted['spirit.zzDemo'].subscribe && posted['spirit.zzDemo'].subscribe.branch === 'zzBranch' && posted['spirit.zzDemo'].subscribe.since === 3);
+    out.peerSubscribe = !!(postedKind === 'call' && posted && posted.call === 'spirit.zzDemo.subscribe' && posted.args && posted.args.branch === 'zzBranch' && posted.args.since === 3);
   }
   process.stdout.write(JSON.stringify(out));
 }()).catch(function (e) { process.stdout.write(JSON.stringify({ threw: String(e && e.stack || e) })); });
@@ -301,7 +307,7 @@ function page(served) {
         // spirit.peer.post (goal/G49.26: was peer.post) as the node answers it since goal/G49.28 (box v11; the wire names Andy's
         // yes, Q2; card on a card ask's delivered event, cw's, Q3): 202 {hash} at once, then the hash's life on the stream,
         // accepted, try 1, delivered; a card ask's delivered event carrying the card's text and the node's check of it, card;
-        // an api ask's answer then arriving as a packet carrying re (goal/G43.24: a page's spirit.peerPost sends its body in
+        // a call's answer then arriving as a packet carrying re (goal/G43.24: a page's spirit.peerPost sends its body in
         // the packet envelope, as a process's does).
         if (isCall(b) && b.call === 'spirit.peer.post') {
           const P = require(path.join(RUN, 'spirit', 'peer', 'packet', 'script.js'));
@@ -318,8 +324,8 @@ function page(served) {
               return;
             }
             life({ status: 'delivered' });
-            const reply = inner && inner.api ? { interface: DEMO } : { said: 'hello page peer' };
-            tell('packet', { id: 'p' + hash, hash: 'p' + hash, from: to, fromKey: to, text: P.encode('api', reply, { re: hash }).text });
+            const reply = inner && (inner.api || inner.call === 'spirit.verb' || inner.call === 'spirit.branch') ? { interface: DEMO } : { said: 'hello page peer' };
+            tell('packet', { id: 'p' + hash, hash: 'p' + hash, from: to, fromKey: to, text: P.encode('call', reply, { re: hash }).text });
           }, 50);
           return Promise.resolve({ ok: true, status: 202, text: function () { return Promise.resolve(JSON.stringify({ hash: hash })); } });
         }
@@ -400,7 +406,7 @@ test.run('nothing in spirit.js but isNode() and isBrowser() asks where it runs',
 // checkRefusal: goal/G49.42, the one answer to a refused call, used by every receiving side (Andy: "ONE PLACE FOR VALIDATION").
 // checkReply: goal/G49.42, a verb's reply checked by the same function on both sides of the wire (Andy: "write the red to assert
 // that reply types are checked by the same scheme and code, on both sides of the wire"). spirit.replies is a table, as spirit.verbs.
-const MEMBERS = ['DEFAULT_SPIRIT_PORT', 'IS_RELAY', 'MIME_TYPES', 'VERSION', 'apiTree', 'appParts', 'appPath', 'callOutcome', 'checkArgs', 'checkRefusal', 'checkReply', 'debugLog', 'dottedPath', 'escapeHtml', 'eventStream', 'formatBytes', 'isAppPath', 'isBranchPath', 'isBrowser', 'isLoopback', 'isNode', 'logError', 'nodeFacts', 'normalizeParagraph', 'normalizeString', 'peerPost', 'readStream', 'requireScript', 'ruleNames', 'slashedPath', 'statePath'];
+const MEMBERS = ['DEFAULT_SPIRIT_PORT', 'IS_RELAY', 'MIME_TYPES', 'VERSION', 'appParts', 'appPath', 'branch', 'callOutcome', 'checkArgs', 'checkRefusal', 'checkReply', 'debugLog', 'dottedPath', 'escapeHtml', 'eventStream', 'formatBytes', 'isAppPath', 'isBranchPath', 'isBrowser', 'isLoopback', 'isNode', 'logError', 'nodeFacts', 'normalizeParagraph', 'normalizeString', 'peerPost', 'readStream', 'requireScript', 'ruleNames', 'slashedPath', 'statePath'];
 test.run('in node the instance holds exactly its members, and the branches it binds', 0.2, function () {
   return JSON.stringify(Object.keys(s).filter(function (k) { return typeof s[k] !== 'object' || ['MIME_TYPES', 'eventStream', 'nodeFacts'].indexOf(k) !== -1 || Array.isArray(s[k]); }).sort()) === JSON.stringify(MEMBERS) || false;
 }, test.limit.quick);
@@ -683,7 +689,7 @@ test.run('the scratch run root\'s instance is its process\'s one global', 0.2, f
 test.run('spirit.requireScript of the zzDemo interface binds it once for two callers at once, from its own disc, never asking its node', 0.2, function () {
   const o = O(); if (!o) return false;
   const node = T.node;
-  return (!!o.two && o.two[0] === 'hello bert' && o.two[1] === 'hello carl' && !!o.bound && node.asked.filter(function (b) { return b.call === 'api' && b.args && (b.args.branch === 'zzDemo' || b.args.branch === 'spirit.zzDemo'); }).length === 0) || false;
+  return (!!o.two && o.two[0] === 'hello bert' && o.two[1] === 'hello carl' && !!o.bound && node.asked.filter(function (b) { return (b.call === 'api' || b.call === 'spirit.verb') && b.args && (b.args.branch === 'zzDemo' || b.args.branch === 'spirit.zzDemo'); }).length === 0) || false;
 }, test.limit.quick);
 // THE TRUNK HOLDS spirit.js's HELPERS, EACH camelCase WITH AN UPPERCASE LETTER (goal/G49.6; Andy: "Make spirit functions
 // camelCase, you KNOW that the scheme asks for that!", "helpers are camelCase with at least one UPPERCASE letter!!!!"):
@@ -702,8 +708,8 @@ test.run('in node, every name on the spirit instance but its places has an upper
 // that says what it does. In node the instance holds these at start, as it held their old names.
 // processJob is no helper of the spirit object (goal/G49.19, box v13: "spirit.processJob() leaves spirit/script.js and becomes
 // spirit/job/processJob/script.js"; "The spirit object keeps no copy and no member of it").
-const NODE_HELPERS = ['requireScript', 'checkArgs', 'ruleNames', 'callOutcome', 'apiTree', 'logError', 'debugLog', 'eventStream', 'nodeFacts'];
-const PAGE_HELPERS = ['requireScript', 'readyPromise', 'startPage', 'checkArgs', 'ruleNames', 'callOutcome', 'apiTree', 'logError', 'debugLog', 'faceLogin'];
+const NODE_HELPERS = ['requireScript', 'checkArgs', 'ruleNames', 'callOutcome', 'branch', 'logError', 'debugLog', 'eventStream', 'nodeFacts'];
+const PAGE_HELPERS = ['requireScript', 'readyPromise', 'startPage', 'checkArgs', 'ruleNames', 'callOutcome', 'branch', 'logError', 'debugLog', 'faceLogin'];
 test.run('in node, the nine helpers stand under their accepted names', 0.2, function () {
   const o = O(); if (!o || !o.keys) return false;
   return NODE_HELPERS.every(function (k) { return o.keys.indexOf(k) >= 0; });
@@ -725,7 +731,8 @@ test.run('the node\'s refusal keeps its code, its words and its status; a plain-
   const o = O(); if (!o) return false;
   return (!!o.held && o.held[0] === 'held' && o.held[1] === 'held by bert' && o.held[2] === 409 && !!o.slow && o.slow[0] === 504 && o.slow[1] === 'the app server did not answer') || false;
 }, test.limit.quick);
-test.run('spirit.apiTree() answers its node\'s api as it stands', 0.2, function () {
+// goal/G49.45, point 2b: spirit.apiTree() becomes spirit.branch(), the spirit branch's verb answered by the node.
+test.run('spirit.branch() answers its node\'s branches as they stand', 0.2, function () {
   const o = O(); if (!o) return false;
   return JSON.stringify(o.tree) === JSON.stringify(['noSuchGone', 'spirit.zzDemo']) || false;
 }, test.limit.quick);
@@ -861,7 +868,7 @@ test.run('startPage() asks no api but the spirit branch\'s, readyPromise answers
   const ps = T.ps = await started;
   const askedAtStart = wq.fetched.filter(function (f) {
     const b = f.url === '/spirit' ? JSON.parse(f.body) : null;
-    return !!b && b.call === 'api' && !(b.args && b.args.branch === 'spirit');
+    return !!b && (b.call === 'api' || b.call === 'spirit.branch' || b.call === 'spirit.verb') && !(b.args && b.args.branch === 'spirit');
   });
   const goneSaid = await Promise.resolve(wq.spirit.requireScript('spirit/noSuchGone/script.js'))
     .then(function () { return null; }, function (e) { return (e && e.code) || null; });
@@ -1295,8 +1302,24 @@ const SPIRIT_VERBS = {
 test.run('spirit/script.js puts out the spirit branch\'s seven verbs, card, debug, setName, setDescription, rotateCipher, publish and subscribe, each argument a type script by its path', 0.2, function () {
   const v = s.verbs;
   if (!v || typeof v !== 'object') return false;
-  return JSON.stringify(Object.keys(v).sort()) === JSON.stringify(Object.keys(SPIRIT_VERBS).sort()) &&
+  return JSON.stringify(Object.keys(v).filter(function (k) { return k !== 'branch' && k !== 'verb'; }).sort()) === JSON.stringify(Object.keys(SPIRIT_VERBS).sort()) &&
     Object.keys(SPIRIT_VERBS).every(function (k) { return JSON.stringify(v[k] || null) === JSON.stringify(SPIRIT_VERBS[k]); }) || false;
+}, test.limit.quick);
+// THE ASKS THAT SAY WHAT A CALLER MAY REACH (goal/G49.45, box v11, point 2b): "Both are the spirit branch's verbs, spirit.branch
+// and spirit.verb, with spirit/branch.json and spirit/verb.json holding request and reply." The shapes agreed in the box's
+// review: spirit.branch {} → {branches}, spirit.verb {branch, which} → {verbs}.
+function verbFile(name) { try { return JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', name + '.json'), 'utf8')); } catch (e) { return null; } }
+test.run('spirit/script.js puts out spirit.branch with no argument, and spirit.verb taking branch and which', 0.2, function () {
+  const v = s.verbs || {};
+  return (!!v.branch && Object.keys(v.branch).length === 0 && !!v.verb && JSON.stringify(Object.keys(v.verb).sort()) === JSON.stringify(['branch', 'which'])) || false;
+}, test.limit.quick);
+test.run('spirit/branch.json holds an empty request and a reply naming branches', 0.2, function () {
+  const j = verbFile('branch');
+  return (!!j && !!j.request && Object.keys(j.request).length === 0 && !!j.reply && Object.keys(j.reply).indexOf('branches') !== -1) || false;
+}, test.limit.quick);
+test.run('spirit/verb.json holds a request naming branch and which, and a reply naming verbs', 0.2, function () {
+  const j = verbFile('verb');
+  return (!!j && !!j.request && JSON.stringify(Object.keys(j.request).sort()) === JSON.stringify(['branch', 'which']) && !!j.reply && Object.keys(j.reply).indexOf('verbs') !== -1) || false;
 }, test.limit.quick);
 // One call on the node's door, as a page sends it: its status, and its body read as JSON when it is one; a stream is let go
 // once its head has come.
@@ -1338,13 +1361,15 @@ test.run('the page called verbs as it loaded', 0.2, async function () {
   await H.until(function () { return L.page.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 30000);
   await H.sleep(6000);
   L.atLoad = calls();
-  L.verbCalls = L.atLoad.filter(function (c) { return c.call !== 'api'; });
-  L.asked = L.atLoad.filter(function (c) { return c.call === 'api' && c.args && c.args.branch; }).map(function (c) { return String(c.args.branch); });
+  // goal/G49.45: a branch's verb names are asked with spirit.verb {branch, which}, the branches with spirit.branch; 'api' is gone.
+  const isAsk = function (c) { return c.call === 'api' || c.call === 'spirit.verb' || c.call === 'spirit.branch'; };
+  L.verbCalls = L.atLoad.filter(function (c) { return !isAsk(c); });
+  L.asked = L.atLoad.filter(function (c) { return isAsk(c) && c.args && c.args.branch; }).map(function (c) { return String(c.args.branch); });
   return L.verbCalls.length > 0 || false;
 }, test.limit.slow, { why: 'it opens the home page and waits 6 s' });
-test.run('on a real page, the page never asks for the whole api, an api call with no branch', 0.2, function () {
+test.run('on a real page, the page never asks for every branch, spirit.branch or an ask with no branch', 0.2, function () {
   if (!L.atLoad) return false;
-  const whole = L.atLoad.filter(function (c) { return c.call === 'api' && !(c.args && c.args.branch); });
+  const whole = L.atLoad.filter(function (c) { return (c.call === 'api' || c.call === 'spirit.branch' || c.call === 'spirit.verb') && !(c.args && c.args.branch); });
   return !whole.length || false;
 }, test.limit.quick);
 test.run('on a real page, no branch\'s api is asked that the page neither calls nor reads the data of', 0.2, function () {
@@ -1401,10 +1426,12 @@ test.run('on a real page, no branch\'s api is asked twice', 0.2, function () {
 // and {api: {branch}} as that branch's verb names, [] for none (goal/G49.41, Q9).
 test.run('a planted folder of the old branch shape, api.js and data.js and no script.js, is no branch: the node names it in no list and answers no verb for it', 0.2, async function () {
   if (!L.atLoad) return false;
-  const list = await door('api', {});
-  const a = await door('api', { branch: 'zzoldshape' });
-  return (!!list && list.status === 200 && Array.isArray(list.body) && list.body.length > 0 && list.body.indexOf('zzoldshape') === -1
-    && !!a && a.status === 200 && Array.isArray(a.body) && a.body.length === 0) || false;
+  // goal/G49.45: the list is spirit.branch {} → {branches}, a branch's verbs spirit.verb {branch, which} → {verbs}.
+  const list = await door('spirit.branch', {});
+  const a = await door('spirit.verb', { branch: 'zzoldshape', which: '' });
+  const names = list && list.body && list.body.branches;
+  return (!!list && list.status === 200 && Array.isArray(names) && names.length > 0 && names.indexOf('zzoldshape') === -1
+    && !!a && a.status === 200 && !!a.body && Array.isArray(a.body.verbs) && a.body.verbs.length === 0) || false;
 }, test.limit.quick);
 
 // AN APP SWITCHED ON AFTER THE PAGE LOADED WORKS, NO RELOAD (Andy, Q1: "shouldn't it work without making a call, since
@@ -2038,4 +2065,58 @@ test.run('in node, spirit.requireScript of a folder that is no branch refuses no
   let code = '';
   try { await Promise.resolve(s.requireScript('spirit/element')); code = 'answered'; } catch (e) { code = (e && (e.code || (e.body && e.body.code))) || String(e); }
   return code === 'not-found' || false;
+}, test.limit.quick);
+
+// ── THE WORD 'api' GOES (goal/G49.45, box v11, point 4; Andy: "i want api unused and belonging to 3rd party providers") ──
+// "The word 'api' goes everywhere: the ask, the 'api' post, spirit.relay.api, spirit.apiTree, every reader and every doc." Where it
+// named a branch it is 'branch' (the lists' option), where it named a verb's path 'call' (the console's wait rows); a relay answers
+// branch and verb in place of spirit.relay.api; spirit/element/search/api/ folds into spirit/element/search/branch/.
+// Judged: every tracked script outside a test folder (each test is its own suite's), and every tracked doc. Not judged: andy/,
+// a root (draft).md, ANDYS_RULES_FOR_AGENTS.md (it quotes Andy), and spirit/word/script.js, whose word list keeps the word free.
+const API_TRACKED = (function () {
+  const r = spawnSync('git', ['ls-files', '-z'], { cwd: REPO, encoding: 'utf8' });
+  if (r.status !== 0 || !r.stdout) return [];
+  return r.stdout.split('\0').filter(function (f) {
+    return !!f && !/^andy\//.test(f) && !/\(draft\)\.md$/.test(f) && f !== 'ANDYS_RULES_FOR_AGENTS.md' && f !== 'spirit/run/spirit/word/script.js' && !/(^|\/)node_modules\//.test(f);
+  });
+}());
+function apiHits(files, re) {
+  const hits = [];
+  files.forEach(function (f) {
+    let t = ''; try { t = fs.readFileSync(path.join(REPO, f), 'utf8'); } catch (e) { return; }
+    t.split('\n').forEach(function (l, i) { if (re.test(l)) hits.push(f + ':' + (i + 1)); });
+  });
+  return hits;
+}
+const API_SCRIPTS = API_TRACKED.filter(function (f) { return /\.js$/.test(f) && !/(^|\/)test\//.test(f); });
+const API_DOCS = API_TRACKED.filter(function (f) { return /\.md$/.test(f); });
+test.run('the tree scanned holds more than a hundred scripts and docs', 0.2, function () {
+  return (API_SCRIPTS.length > 100 && API_DOCS.length > 10) || false;
+}, test.limit.quick);
+test.run('no script outside a test folder quotes the word \'api\'', 0.2, function () {
+  return (API_SCRIPTS.length > 100 && apiHits(API_SCRIPTS, /'api'|"api"/).length === 0) || false;
+}, test.limit.quick);
+test.run('no script or doc names spirit.apiTree, spirit.relay.api, or an ask { api: { branch } }', 0.2, function () {
+  const all = API_SCRIPTS.concat(API_DOCS);
+  return (all.length > 110 && apiHits(all, /apiTree|relay\.api\b|\{ ?api: ?\{/).length === 0) || false;
+}, test.limit.quick);
+test.run('no doc quotes the word \'api\' as an ask or a post', 0.2, function () {
+  return (API_DOCS.length > 10 && apiHits(API_DOCS, /'api'|"api"/).length === 0) || false;
+}, test.limit.quick);
+test.run('no element list takes the option api: <script path>; a list names its branch', 0.2, function () {
+  return (API_SCRIPTS.length > 100 && apiHits(API_SCRIPTS, /^\s*api: ?'spirit\//).length === 0) || false;
+}, test.limit.quick);
+test.run('spirit/element/search/api/ is gone, and spirit/element/search/branch/ holds its list, row, detail and verb', 0.2, function () {
+  const at = path.join(RUN, 'spirit', 'element', 'search');
+  return (!fs.existsSync(path.join(at, 'api')) && ['list', 'row', 'detail', 'verb'].every(function (k) { return fs.existsSync(path.join(at, 'branch', k, 'script.js')); })) || false;
+}, test.limit.quick);
+test.run('the relay has no verb api: no spirit/relay/api.json, and api is not in its verbs', 0.2, function () {
+  let verbs = null;
+  try { const at = path.join(RUN, 'spirit', 'relay', 'script.js'); delete require.cache[require.resolve(at)]; verbs = require(at).verbs; } catch (e) { verbs = null; }
+  const names = Array.isArray(verbs) ? verbs : Object.keys(verbs || {});
+  return (names.length > 0 && names.indexOf('api') === -1 && !fs.existsSync(path.join(RUN, 'spirit', 'relay', 'api.json'))) || false;
+}, test.limit.quick);
+test.run('DESK.md has the agents set their wait rows as call=<branch>.<verb>, and names no api=', 0.2, function () {
+  let t = ''; try { t = fs.readFileSync(path.join(REPO, 'DESK.md'), 'utf8'); } catch (e) { return false; }
+  return (/wait add call=spirit\.app\.desk\.listener/.test(t) && !/\bapi=/.test(t)) || false;
 }, test.limit.quick);
