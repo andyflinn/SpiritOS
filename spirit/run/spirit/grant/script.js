@@ -12,10 +12,5 @@
 // ITS CLIENT, REQUIRED HERE AND NOWHERE ELSE (goal/G47.1): whoever requires this branch has its rows with it.
 if (typeof require === 'function') require('../script.js').requireScript('spirit/grant/client/script.js'); else window.spirit.requireScript('spirit/grant/client/script.js');
 module.exports = {
-  verbs: {
-    search: { text: 'spirit/type/string/descriptionSelect/script.js?' },
-    get: { key: 'spirit/type/string/IDNew/script.js', path: 'spirit/type/string/word/script.js' },
-    add: { key: 'spirit/type/string/IDNew/script.js', path: 'spirit/type/string/word/script.js' },
-    delete: { key: 'spirit/type/string/ID/script.js', path: 'spirit/type/string/word/script.js' },
-  },
+  verbs: ['search', 'get', 'add', 'delete'],
 };

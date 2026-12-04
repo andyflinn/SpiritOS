@@ -1,3 +1,4 @@
 {
-  "description": "What this node tells strangers about itself: {ok, name, description, publicKey, descriptionMax}. The key exists from the node's first boot, before it listens."
+  "description": "What this node tells strangers about itself: {ok, name, description, publicKey, descriptionMax}. The key exists from the node's first boot, before it listens.",
+  "request": {}
 }

@@ -12,8 +12,8 @@
 //   - The core: the transport, the checks, the helpers (error, formatBytes, escapeHtml), the path functions (slashedPath,
 //     dottedPath, statePath, appParts) and the loader, spirit.requireScript.
 //   - The rest comes from the script.js every branch folder holds (spirit/fs/script.js, spirit/contact/script.js ...; an app's in
-//     its app folder, spirit/app/<name>/script.js), written to this file's standard: module.exports = { verbs: { <verb>:
-//     { <argument>: '<rule>' } }, functions: { <verb>: '<its function>' }, names(call, tools) }. spirit.requireScript loads it by its
+//     its app folder, spirit/app/<name>/script.js), written to this file's standard: module.exports = { verbs: [ '<verb>', ... ],
+//     functions: { <verb>: '<its function>' }, names(call, tools) }, each verb's request and reply in its <verb>.json beside it (THE RULES). spirit.requireScript loads it by its
 //     path and places it at that path on this object (goal/G49.9, G49.23; there is no spirit.required): spirit/contact/script.js at
 //     spirit.contact, its verbs bound on it, spirit.contact.label({...}), every verb an async function answering the reply's body;
 //     a dotted verb is also there in camel case (spirit.app.chat.lineWrite for line.write).
@@ -28,9 +28,10 @@
 // each by its rule (bad-request). A malformed call never leaves. The node stays the gate and checks everything again.
 // A reply that is not 2xx refuses, with its status and the node's own code.
 //
-// THE RULES (the standard a branch's script.js writes to): each argument's rule is the full path of its type file,
-// 'spirit/type/<...>/script.js' (an app's own types under its folder, spirit/app/<name>/type/), and a '?' after it makes the
-// argument optional: setName: { name: 'spirit/type/string/label/script.js' }, publish: { status: 'spirit/type/string/word/script.js?' }.
+// THE RULES (the standard a verb's <verb>.json writes to; goal/G49.42, the one place of a verb's request and reply): its request
+// names each argument's rule, the full path of its type file, 'spirit/type/<...>/script.js' (an app's own types under its folder,
+// spirit/app/<name>/type/), and a '?' after it makes the argument optional: setName.json { request: { name:
+// 'spirit/type/string/label/script.js' } }, publish.json { request: { status: 'spirit/type/string/word/script.js?', ... } }.
 //
 // WHERE IT RUNS: on the face its calls go through window.spirit.transport (the sealed link to the home node); at home
 // through the node's own door (POST /spirit); in node through the node's loopback door at the url it is given.
@@ -411,19 +412,28 @@
   // of their own, and nothing lands on the spirit object"), its client on it; the plain require of this file stays the spirit object.
   var SPIRIT_BRANCH = 'spirit';
   var SPIRIT_PATH = 'spirit/script.js';
-  var SPIRIT_VERBS = {
-    card: {},
-    debug: { debug: 'spirit/type/object/payload/script.js' },
-    setName: { name: 'spirit/type/string/label/script.js' },
-    setDescription: { description: 'spirit/type/string/description/script.js' },
-    rotateCipher: {},
-    publish: { id: 'spirit/type/string/path/script.js', status: 'spirit/type/string/word/script.js?', data: 'spirit/type/object/payload/script.js?', logMessage: 'spirit/type/string/paragraph/script.js?', app: 'spirit/type/object/payload/script.js?' },
-    subscribe: {},
-  };
+  // ITS REQUESTS ARE IN ITS VERB FILES, spirit/<verb>.json (goal/G49.42, the one place; verbTable): in node read as this file loads,
+  // on a page once the branch is first bound. spirit.verbs is the one table; on a page it is filled in place.
+  var SPIRIT_VERB_NAMES = ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe'];
+  var SPIRIT_VERBS = {};
   self.verbs = SPIRIT_VERBS;
   var SPIRIT_DEF = { verbs: SPIRIT_VERBS };
+  var spiritVerbsRead = null;
+  if (isNode()) {
+    var spiritTable = withVerbFiles({ verbs: SPIRIT_VERB_NAMES.slice() }, SPIRIT_PATH).verbs;
+    Object.keys(spiritTable).forEach(function (v) { SPIRIT_VERBS[v] = spiritTable[v]; });
+    spiritVerbsRead = Promise.resolve(SPIRIT_DEF);
+  }
+  function spiritVerbs() {
+    if (!spiritVerbsRead) {
+      var filled = isNode() ? Promise.resolve(withVerbFiles({ verbs: SPIRIT_VERB_NAMES.slice() }, SPIRIT_PATH)) : pageVerbFiles({ verbs: SPIRIT_VERB_NAMES.slice() }, SPIRIT_PATH);
+      spiritVerbsRead = filled.then(function (d) { Object.keys(d.verbs).forEach(function (v) { SPIRIT_VERBS[v] = d.verbs[v]; }); return SPIRIT_DEF; },
+        function (e) { spiritVerbsRead = null; throw e; });
+    }
+    return spiritVerbsRead;
+  }
   function ownInterface(fam) {
-    if (fam === SPIRIT_BRANCH) return Promise.resolve(SPIRIT_DEF);
+    if (fam === SPIRIT_BRANCH) return spiritVerbs();
     if (isNode()) {
       // The path it was asked by (goal/G49.6; Andy: "ASKING FOR THE API BY FUCKING NAME MUST BE FUCKING FORBIDDEN"): never
       // one made from its name.
@@ -608,7 +618,44 @@
   // The fs branch's node processor, the one place in node that reads the disc for spirit.fs (goal/G49.2).
   // NODE'S OWN require, IN ONE PLACE (goal/G49.27; Andy: "all exeptions are kept to one sincle script"): the spirit object loads a
   // file of the tree in node by its run path here and nowhere else; spirit.requireScript is the way for everybody else.
-  function nodeLoad(p) { return require(require('path').join(RUN_ROOT, p)); }
+  function nodeLoad(p) { return withVerbFiles(require(require('path').join(RUN_ROOT, p)), p); }
+  // THE VERB FILE IS THE ONE PLACE OF A VERB'S REQUEST AND REPLY (goal/G49.42; Andy: "ONE SINGLE PLACE FOR EVERY BRANCH VERBS
+  // REQUEST AND REPLY VALIDATION. ASSERTED. NOW!", and of the <verb>.json, "the json format for both sides of verbs"): a branch's
+  // script.js lists its verbs' names, and the loader reads <its folder>/<verb>.json for each, so every caller, node, relay, app
+  // server and page alike, holds the one table, verb to its request, as read from there. A name with no verb file, or a verb file
+  // with no request object, refuses the branch. read(path) answers the file's text, or null.
+  function verbTable(names, dir, read) {
+    var table = {};
+    for (var i = 0; i < names.length; i += 1) {
+      var v = String(names[i]);
+      var at = dir + '/' + v + '.json';
+      var o = parse(read(at));
+      if (!isPlain(o) || !isPlain(o.request)) throw refusal('no-verb-file', at + ' holds no request object');
+      table[v] = o.request;
+    }
+    return table;
+  }
+  function verbDir(p) { return String(p).slice(0, String(p).lastIndexOf('/')); }
+  // In node at once, the module's list turned into its table in place, so every later load of the file holds the table.
+  function withVerbFiles(mod, p) {
+    if (!mod || !Array.isArray(mod.verbs)) return mod;
+    var fs = require('fs');
+    mod.verbs = verbTable(mod.verbs, verbDir(p), function (at) { try { return fs.readFileSync(require('path').join(RUN_ROOT, at), 'utf8'); } catch (e) { return null; } });
+    return mod;
+  }
+  // On a page each verb file got, then the table put in place of the list.
+  function pageVerbFiles(mod, p) {
+    if (!mod || !Array.isArray(mod.verbs)) return Promise.resolve(mod);
+    var names = mod.verbs;
+    var texts = {};
+    return Promise.all(names.map(function (v) {
+      var at = verbDir(p) + '/' + v + '.json';
+      return get(at).then(function (r) { texts[at] = r && r.status === 200 ? text(r.bytes) : null; }, function () { texts[at] = null; });
+    })).then(function () {
+      mod.verbs = verbTable(names, verbDir(p), function (at) { return texts[at]; });
+      return mod;
+    });
+  }
   function nodeFiles() { return nodeLoad('spirit/fs/fileSystem/script.js'); }
   // A COMPONENT IS REQUIRED ONCE, AND ITS TREE WITH IT (goal/G41.3). Andy: "spirit.js require() require implementation
   // MUST, like a node.js require, de-dupe the require, it a script was already loaded", and "lazy-load, is a tree....".
@@ -872,6 +919,10 @@
       // so a file written for both (CodeMirror's) still takes its page branch (G41.7).
       var box = null;
       try { box = injectBoxed(p, text(r.bytes)); } finally { collecting = outer; }
+      return box && box.set ? pageVerbFiles(box.exports, p).then(function () { return { box: box, tree: tree }; }) : { box: box, tree: tree };
+    }).then(function (ran) {
+      var box = ran.box;
+      var tree = ran.tree;
       if (box && box.set) {
         if (!placeable(box.exports)) throw refusal('not-placeable', p + ' exposes ' + typeof box.exports + ': a script exposes an object');
         markPath(box.exports, p);

@@ -161,11 +161,15 @@ function createAppClient(opts) {
   function oneShot(row, request_, caller) {
     const detach = isRun(request_);
     if (detach && row.running) return Promise.resolve(error('already-running', { app: row.app }));
-    if (detach) row.running = true;
-    const turn = row.queue.then(function () { return runOnce(row, request_, caller, detach); });
+    // A RUN IS GOING ONCE THE APP ANSWERED THAT IT STARTED (goal/G49.42; Andy: "why would the node side check the app-specific
+    // shit, when that belongs to the app-server/cgi side?????"): the node checks nothing of the run's arguments; the app's own run
+    // checks them, and only a run it answered started marks the app (runOnce). A run asked while the one before it has not answered
+    // yet waits its turn, and is refused there if that one started.
+    const turn = row.queue.then(function () {
+      if (detach && row.running) return error('already-running', { app: row.app });
+      return runOnce(row, request_, caller, detach);
+    });
     row.queue = turn.then(function () {}, function () {});
-    // A run that never answered started frees its mark at once; one that did keeps it until its process ends (runOnce).
-    if (detach) turn.then(function (r) { if (!r || r.status !== 200) row.running = false; }, function () { row.running = false; });
     return turn;
   }
   // THE NODE RUNS NO APP CODE (goal/G43.32, the box, decided 9; Andy: "appClient.js has no business running or parsing code.
@@ -198,6 +202,7 @@ function createAppClient(opts) {
       // A run that answered works on: its process lets go of the pipe (spirit/server/app/script.js), and ends by itself; the
       // app's mark of a run going lasts until then.
       if (detach && a && !a.refused && a.status === 200) {
+        row.running = !gone;
         ended.then(function () { row.running = false; });
         return a;
       }

@@ -1,8 +1,10 @@
 'use strict';
 // spirit/run/spirit/fs/script.js
 // THE fs BRANCH ON THE SPIRIT OBJECT (goal/G32.1): the files under the node's run folder. Written to spirit.js's standard: every verb the
-// node mounts for this branch, each argument with its rule ('?' optional); the spirit object makes each one a checked
-// async call, spirit.fs.<verb>(args). A verb added to the branch is added here, in the same commit.
+// node mounts for this branch, by name; the spirit object makes each one a checked
+// async call, spirit.fs.<verb>(args). A verb added to the branch is added here and as its <verb>.json, in the same commit.
+// Each verb's request and reply are in its <verb>.json beside this file, the one place (goal/G49.42; Andy: "ONE SINGLE PLACE FOR
+// EVERY BRANCH VERBS REQUEST AND REPLY VALIDATION"); the loader reads them, so this file names the verbs and nothing more.
 // It names no branch of its own: the node maps it (goal/G32.3), answering this text to api {branch}.
 // ITS COMPANION client/script.js, REQUIRED HERE AND NOWHERE ELSE (goal/G47.1; Andy's rule: "every api.js requires it's companion
 // data.js, and is the only script to require that data.js"): whoever requires this branch has its data with it, on a page
@@ -12,13 +14,7 @@ module.exports = {
   // THE NODE HALF (goal/G49.2; Andy: "fix spirit.fs NOW"): in a node process spirit.js answers these verbs through this
   // file, on the process's own disc, and sends only what it does not answer to the node.
   node: 'spirit/fs/node/script.js',
-  verbs: {
-    search: { q: 'spirit/type/string/descriptionSelect/script.js?', contents: 'spirit/type/boolean/script.js?' },
-    stat: { path: 'spirit/type/string/file/script.js' },
-    load: { path: 'spirit/type/string/file/script.js' },
-    save: { path: 'spirit/type/string/file/script.js', content: 'spirit/type/string/fileContent/script.js' },
-    delete: { path: 'spirit/type/string/file/script.js' },
-  },
+  verbs: ['search', 'stat', 'load', 'save', 'delete'],
   // THE KERNEL'S NAMES, async (Andy listed them): what the old shell's apps call, so an app ports by adding await.
   // loadFile and statFile answer null where the node refuses, as the kernel's did; a malformed call still refuses.
   // saveFile and deleteFile answer {ok: false, reason} with the refusal's own words (goal/G33.1), never a bare code.
