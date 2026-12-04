@@ -286,3 +286,12 @@ test.run('the same card with another ownerKey is still refused: this relay sends
   return (r.joins.length === 0 && r.lines.some(function (l) { return /this relay sends no mail, so it takes no join/.test(l); })) || false;
 }, test.limit.quick);
 test.after(function () { try { if (J.home) fs.rmSync(J.home, { recursive: true, force: true }); } catch (e) { /* scratch */ } });
+
+// 16. THE PARTNERS' RANKING GOES (goal/G49.43, box: "hub.js's ranking of rows viaPartner, left from before partners went (goal/G22.6),
+// goes."): the code of spirit/contact/hub/script.js, its comments aside, names no viaPartner.
+test.run('hub.js ranks no row viaPartner: the code names it nowhere', 0.2, function () {
+  let t = '';
+  try { t = fs.readFileSync(path.join(RUN, 'spirit', 'contact', 'hub', 'script.js'), 'utf8'); } catch (e) { return false; }
+  const code = t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
+  return (code.length > 0 && !/viaPartner/.test(code)) || false;
+}, test.limit.quick);

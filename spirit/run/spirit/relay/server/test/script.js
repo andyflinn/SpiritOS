@@ -1034,3 +1034,178 @@ test.run('no script outside spirit/relay loads a relay module unless spirit.IS_R
   walk(top, '');
   return loading.length === 0 || false;
 }, test.limit.quick);
+
+
+// ── ONE ROLL: THE MEMBER ROLL INTO THE CONTACT ROLL (goal/G49.43; Andy: "a REALLY BIG ONE is this alignment of contact and member
+// rolls, the relay.db right now holds 1 table, and i believe its duties should be inside the contact table") ── The relay above,
+// its owner seated by a claim under the name 'zzown'; a second scratch node, zzbee, first a stranger with the relay on its list, then
+// seated by the owner's invite. The relay's roll is read from its own node.db through the one store (spirit/nodeStore, its contact
+// table), as the relay itself reads it.
+const nodeStore = LOADER.requireScript('spirit/nodeStore/script.js');
+const ONE = { b: null, kb: '', streamB: null, labelled: null, seated: false };
+test.after(async function () {
+  try { if (ONE.streamB) ONE.streamB.close(); } catch (e) { /* gone */ }
+  try { if (ONE.b) await ONE.b.release(); } catch (e) { /* gone */ }
+});
+// The relay's contact row for a key, or null: opened, read and closed at once, so nothing is held open beside the relay.
+function relayRow(key) {
+  if (!NA.relay || !key) return null;
+  let s = null;
+  try {
+    s = nodeStore.open(NA.relay.run);
+    return s && s.contact && typeof s.contact.get === 'function' ? s.contact.get(key) : null;
+  } catch (e) { return null; } finally { try { if (s && typeof s.close === 'function') s.close(); } catch (e) { /* closed */ } }
+}
+async function rowUntil(key, fit, ms) {
+  const until = Date.now() + ms;
+  let r = relayRow(key);
+  while (!(r && fit(r)) && Date.now() < until) { await sleep(300); r = relayRow(key); }
+  return (r && fit(r)) ? r : null;
+}
+// A node's post to the relay's own verb, sealed as every node sends it (spirit.peer.post, { app: 'relay', body: { <verb>: args } }),
+// and the relay's answer: the receipt's text on the delivered event, parsed, or null.
+async function relayAsk(n, stream, body) {
+  const r = await askNA(n, 'spirit.peer.post', { to: NA.rk, text: JSON.stringify({ app: 'relay', body: body }) });
+  const hash = r.body && typeof r.body.hash === 'string' ? r.body.hash : '';
+  if (r.status !== 202 || !hash) return null;
+  const until = Date.now() + 15000;
+  let end = null;
+  while (Date.now() < until && !end) {
+    end = stream.events.filter(function (e) { return e.kind === 'spirit.peer' && !!e.data && e.data.hash === hash && ['delivered', 'failed', 'expired'].indexOf(e.data.status) !== -1; })[0] || null;
+    if (!end) await sleep(100);
+  }
+  const text = (r.body && typeof r.body.text === 'string' && r.body.text) || (end && end.data.status === 'delivered' && end.data.text) || '';
+  return text ? { text: text, body: parsedNA(text) } : null;
+}
+test.run('a second scratch node, zzbee, comes up with the relay on its list and no seat there', 0.2, async function () {
+  if (!NA.relay || !NA.relay.up) return false;
+  ONE.b = await scratchNode();
+  if (!ONE.b || !ONE.b.up) return false;
+  ONE.kb = relayAuth.loadIdentity(ONE.b.run).publicKey;
+  if ((await askNA(ONE.b, 'spirit.contact.add', { url: NA.relay.base, label: 'Zz Relay' })).status !== 200) return false;
+  await ONE.b.restart();
+  ONE.streamB = listenNA(ONE.b);
+  await sleep(3000);
+  return true;
+}, test.limit.long, { why: 'it starts a scratch node and restarts it' });
+
+// 7. THE RELAY-ONLY VERBS WRITE THE MEMBER COLUMNS OF contact (box: "The relay-only verbs (claim, join, ...) stay in spirit.relay, which
+// only a relay mounts, and read and write the member columns. spirit.contact's verbs stay the same on every node; no verb asks whether
+// it runs on a relay.")
+test.run('a claim on the relay writes the member\'s row in the relay\'s contact table, flagged member', 0.6, async function () {
+  return !!(await rowUntil(NA.ka, function (x) { return x.member === true; }, 5000)) || false;
+}, test.limit.long, { why: 'it reads the relay\'s node.db for up to 5 s' });
+test.run('spirit.contact answers its owner the same verbs on the relay as on his own node', 0.4, async function () {
+  if (!NA.a || !NA.rk) return false;
+  const own = await askNA(NA.a, 'api', { branch: 'spirit.contact' });
+  const there = await peerAskNA({ api: { branch: 'spirit.contact' } });
+  const mine = own && Array.isArray(own.body) ? own.body.slice().sort() : null;
+  const theirs = Array.isArray(there) ? there.slice().sort() : null;
+  return (!!mine && mine.length > 0 && !!theirs && JSON.stringify(mine) === JSON.stringify(theirs)) || false;
+}, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
+test.run('no script of spirit.contact asks spirit.IS_RELAY', 0.2, function () {
+  const top = path.join(RUN, 'spirit', 'contact');
+  const asking = [];
+  const walk = function (dir) {
+    let names = [];
+    try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    names.forEach(function (d) {
+      if (d.isDirectory()) { if (d.name !== 'test') walk(path.join(dir, d.name)); return; }
+      if (!/\.js$/.test(d.name)) return;
+      const t = fs.readFileSync(path.join(dir, d.name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
+      if (/IS_RELAY/.test(t)) asking.push(path.relative(RUN, path.join(dir, d.name)));
+    });
+  };
+  walk(top);
+  return (fs.existsSync(top) && asking.length === 0) || false;
+}, test.limit.quick);
+
+// 12. ONE LABEL COLUMN (box: "on a relay a member row's label is the name the member sent; publicLabel goes"; Andy: "the re-label my own
+// node already goes out to all relays where the node is seated. this might have a simple solution.")
+test.run('on the relay, a member row\'s label is the name the member sent', 0.4, function () {
+  const r = relayRow(NA.ka);
+  return (!!r && r.label === 'zzown') || false;
+}, test.limit.quick);
+test.run('no script names publicLabel: one label column', 0.4, function () {
+  const hits = require('child_process').spawnSync('git', ['grep', '-l', '-w', 'publicLabel', '--', 'spirit/', ':!*/test/*'], { cwd: RUN, encoding: 'utf8' });
+  return (hits.status === 1 && hits.stdout === '') || false;
+}, test.limit.slow, { why: 'it runs git grep over the scripts' });
+
+// 15. A STRANGER SEES ONLY WHAT A STRANGER MAY SEE (box: "A search matches the whole row as it is served to the one who asks. The owner's
+// search matches every column; a stranger's search on a relay matches, and is answered, only the columns a stranger may see: never
+// myLabel, the face logins, the email or emailVerified."; Andy: "YES, I AGREE, I don't want John to know that i label him "Asshole #13"").
+// The stranger is zzbee, below, once seated: searching the relay by its own verb.
+test.run('the owner gives a member his own name on the relay he owns', 0.2, async function () {
+  if (!NA.a || !NA.rk) return false;
+  ONE.labelled = await peerAskNA({ 'spirit.contact': { label: { publicKey: NA.ka, myLabel: 'Zzsecret' } } });
+  return (!!ONE.labelled && ONE.labelled.ok !== false) || false;
+}, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
+test.run('the owner\'s search on his relay matches his own name for a member', 0.4, async function () {
+  if (!ONE.labelled) return false;
+  const got = await peerAskNA({ 'spirit.contact': { search: { q: 'Zzsecret' } } });
+  const items = got && Array.isArray(got.items) ? got.items : [];
+  return items.some(function (i) { return i && i.key === NA.ka; }) || false;
+}, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
+// The owner's invite seats zzbee, and the owner holds a row for it at home: the world of points 14 and 17.
+test.run('zzbee takes a seat on the relay by the owner\'s invite, and the owner holds a row for it', 0.2, async function () {
+  if (!ONE.streamB || !NA.stream) return false;
+  const inv = await relayAsk(NA.a, NA.stream, { invite: { label: 'zzbee', days: 1 } });
+  const token = (inv && inv.body && inv.body.body && inv.body.body.invite && inv.body.body.invite.token) || '';
+  if (!token) return false;
+  if ((await askNA(ONE.b, 'spirit.contact.claim', { key: NA.rk, name: 'zzbee', invite: token, inviteLabel: 'zzbee' })).status !== 201) return false;
+  await sleep(1500);
+  ONE.seated = (await askNA(NA.a, 'spirit.peer.acquire', { publicKey: ONE.kb, publicLabel: 'Zz Bee' })).status === 201;
+  return ONE.seated || false;
+}, test.limit.long, { why: 'it mints an invite through the relay and seats the second node' });
+
+// 15, the stranger: zzbee once seated, a member who is not the owner (a relay takes no search from a node holding no seat there:
+// its door answers a stranger only the card and the claim, goal/G22.6).
+test.run('a stranger\'s search on the relay finds a member by the name the member sent', 0.4, async function () {
+  if (!ONE.seated) return false;
+  const r = await relayAsk(ONE.b, ONE.streamB, { search: { q: 'zzown' } });
+  ONE.byOwn = r;
+  return (!!r && r.text.indexOf(NA.ka) !== -1) || false;
+}, test.limit.long, { why: 'it posts a search to the relay and waits up to 15 s for its receipt' });
+test.run('a stranger\'s search on the relay is neither matched nor answered by the owner\'s own name, the face logins, the email or emailVerified', 0.6, async function () {
+  if (!ONE.labelled || !ONE.byOwn || ONE.byOwn.text.indexOf(NA.ka) === -1) return false;
+  const byMine = await relayAsk(ONE.b, ONE.streamB, { search: { q: 'Zzsecret' } });
+  return (!!byMine && byMine.text.indexOf(NA.ka) === -1 && !/Zzsecret|faceLogins|"email"|emailVerified|myLabel/.test(ONE.byOwn.text)) || false;
+}, test.limit.long, { why: 'it posts a search to the relay and waits up to 15 s for its receipt' });
+
+// 14. THE OWNER'S OWN NAME GOES TO HIS RELAYS (box: "The owner's own name for a contact (myLabel) is propagated to every relay the owner
+// owns that holds a row for that key: the home node calls the same contact.label there, as the owner it is. At each connect to a relay it
+// owns, the home node sends its own names for the keys that relay holds; no list of pending pushes is kept. The name the contact sent
+// (label) is never overwritten by it."; Andy: "If I'm a relay owner and change the label of a contact on my home node, that label should
+// be propagated to those relays i own, if the contact has a row there as well." and "the simple way. of course.")
+test.run('the owner names zzbee on his home node', 0.2, async function () {
+  if (!ONE.seated) return false;
+  return (await askNA(NA.a, 'spirit.contact.label', { publicKey: ONE.kb, myLabel: 'Zzbeemine' })).status === 200 || false;
+}, test.limit.quick);
+test.run('the owner\'s own name for a contact reaches the relay he owns that holds the key', 0.6, async function () {
+  if (!ONE.seated) return false;
+  return !!(await rowUntil(ONE.kb, function (x) { return x.myLabel === 'Zzbeemine'; }, 15000)) || false;
+}, test.limit.long, { why: 'it reads the relay\'s node.db for up to 15 s' });
+test.run('the name the member sent stays beside it on the relay, never overwritten', 0.4, function () {
+  const r = relayRow(ONE.kb);
+  return (!!r && r.label === 'zzbee' && r.myLabel === 'Zzbeemine') || false;
+}, test.limit.quick);
+test.run('at the owner\'s next connect to his relay, his own names are sent again', 0.6, async function () {
+  if (!ONE.kb || !relayRow(ONE.kb)) return false;
+  const stale = await peerAskNA({ 'spirit.contact': { label: { publicKey: ONE.kb, myLabel: 'Zzstale' } } });
+  if (!stale || stale.ok === false || !(await rowUntil(ONE.kb, function (x) { return x.myLabel === 'Zzstale'; }, 5000))) return false;
+  await NA.a.restart();
+  return !!(await rowUntil(ONE.kb, function (x) { return x.myLabel === 'Zzbeemine'; }, 20000)) || false;
+}, test.limit.long, { why: 'it restarts the owner\'s node and reads the relay\'s node.db for up to 20 s' });
+
+// 17. A RELAY IS NEVER A FACE CLIENT (box: "When spirit.IS_RELAY, an application for a face name on another relay is refused, so a relay's
+// face column holds only its members' names."; Andy: "a relay should never be a face-client. no?"). The same application, by a key both
+// the owner's node and the relay hold, zzbee's: the node refuses it as no relay of its list; the relay, knowing the key as its member's,
+// refuses it as a relay: neither for the key nor as no relay of its list.
+test.run('on a relay an application for a face name is refused as a relay, where a node refuses it otherwise', 0.6, async function () {
+  if (!ONE.seated) return false;
+  const node = await askNA(NA.a, 'spirit.contact.face', { key: ONE.kb, name: 'zzface' });
+  const there = await peerAskNA({ 'spirit.contact': { face: { key: ONE.kb, name: 'zzface' } } });
+  const notListed = /no relay on this node/;
+  return (node.status === 404 && !!node.body && notListed.test(String(node.body.error || '')) && !!there && there.ok === false &&
+    there.argument !== 'key' && !notListed.test(String(there.error || ''))) || false;
+}, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });

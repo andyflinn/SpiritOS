@@ -42,3 +42,8 @@ The box: *"the owner's own node lets his join by email through: its own check ..
 ownerKey"*. On a node seated on no relay, its router a stand-in: a card saying no sendMail whose ownerKey is this node's own lets
 the join through to the relay; the same card with another ownerKey is still refused, "this relay sends no mail, so it takes no
 join".
+
+## The partners' ranking goes (goal/G49.43, point 16)
+
+The box: *"hub.js's ranking of rows viaPartner, left from before partners went (goal/G22.6), goes."* The code of
+`spirit/contact/hub/script.js`, its comments aside, names no `viaPartner`.

@@ -103,3 +103,28 @@ crash."* A post claiming to be from the relay's own owner, with a real signature
 with a 4xx by `spirit.relay.post`, the card ask `spirit.relay.card`, `spirit.relay.reply`, `spirit.relay.faceAnswer` and
 `spirit.relay.faceFeed` (the uploads with the claim in their headers); each call otherwise whole, so the refusal is never the
 branch's argument check.
+
+## One roll: the member roll into the contact roll (goal/G49.43)
+
+Andy: *"a REALLY BIG ONE is this alignment of contact and member rolls, the relay.db right now holds 1 table, and i believe its
+duties should be inside the contact table"*. The relay's roll is read from its own `node.db` through `spirit/nodeStore`, its
+`contact` table.
+
+- **7.** A claim writes the member's row in the relay's contact table, flagged `member`; `spirit.contact` answers its owner the same
+  verbs on the relay as on his node; no script of `spirit/contact` asks `spirit.IS_RELAY`.
+- **12.** On the relay a member row's `label` is the name the member sent; no script names `publicLabel`.
+- **15.** The owner's search on his relay matches his own name for a member (*"I don't want John to know that i label him
+  "Asshole #13""*); a member who is not the owner finds a member by the name that member sent, and is neither matched nor
+  answered by the owner's own name, the face logins, the email or emailVerified.
+- **14.** The owner's own name for a contact reaches the relay he owns that holds the key; the name the member sent stays beside
+  it; overwritten on the relay, it is sent again at the owner's next connect (*"the simple way. of course."*).
+- **17.** On a relay an application for a face name is refused as a relay (*"a relay should never be a face-client"*): not for the
+  key, nor as no relay of its list, where the owner's node refuses the same application as no relay of its list.
+
+#### What its test must try to break
+
+The scratch relay with its owner seated as `zzown`, and a second scratch node `zzbee`, first holding the relay on its list, then
+seated by the owner's invite (minted through the relay's own verb) and acquired by the owner. The relay's rows are read from its
+`node.db` after each act, polled where the act travels. A relay takes no search from a node with no seat (goal/G22.6), so the
+"stranger" is `zzbee` seated, not the owner. Not covered here: point 11's three ways and relay-full past the seats (no verb names
+the owner's own seating yet, and a scratch relay's seats cannot be set from the test).
