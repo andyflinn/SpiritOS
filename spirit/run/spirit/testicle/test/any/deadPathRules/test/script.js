@@ -31,12 +31,21 @@ const DOCS = {
   'QUOTED.md': 'Andy: *"spirit/gone/script.js moves to spirit/here/script.js"*.\n> spirit/alsoGone/script.js was the old place.\n',
   'SHAPES.md': 'Each branch has spirit/<name>/script.js; a test is spirit/*/test/script.js; the root is $RUN/spirit/x.js.\n',
   'PLANTED.md': 'Its test plants spirit/zzGarbage/has.js in a scratch tree.\n',
-  'RUNTIME.md': 'The key is spirit/state/identity.json; a lab tree is lab/node/personal1/spirit/run.\n',
+  'RUNTIME.md': 'The key is spirit/state/identity.json; a lab tree is lab/node/personal1/spirit/run; npm fills spirit/run/node_modules.\n',
   'GONE.md': 'The old file spirit/gone/script.js said so.\n',
   'GONEHOST.md': 'Run bash/goneTool first.\n',
   'GONEFOLDER.md': 'Helpers sat in spirit/goneFolder/.\n',
 };
 Object.keys(DOCS).forEach(function (d) { write(path.join(ROOT, d), DOCS[d]); });
+// The scripts, each a case of its comments, in the run.
+const SCRIPTS = {
+  'spirit/keeps/script.js': "'use strict';\n// spirit/run/spirit/keeps/script.js, beside spirit/here/script.js; Andy: \"spirit/gone/script.js moves here\".\n/* run by bash/tool */\nmodule.exports = {};\n",
+  'spirit/inCode/script.js': "'use strict';\n// Its own path: spirit/run/spirit/inCode/script.js.\nconst OLD = 'spirit/gone/script.js';\nmodule.exports = { OLD: OLD };\n",
+  'spirit/rules/oneRule/script.js': "'use strict';\n// It forbids spirit/goneForbidden/, which is gone.\nmodule.exports = {};\n",
+  'spirit/breaksLine/script.js': "'use strict';\n// Moved from spirit/gone/script.js.\nmodule.exports = {};\n",
+  'spirit/breaksBlock/script.js': "'use strict';\n/* Its helper sat in\n   spirit/goneFolder/. */\nmodule.exports = {};\n",
+};
+Object.keys(SCRIPTS).forEach(function (s) { write(path.join(RUN, s), SCRIPTS[s]); });
 let made = false;
 try {
   require('child_process').execFileSync('git', ['init', '-q'], { cwd: ROOT, stdio: 'ignore' });
@@ -45,18 +54,25 @@ try {
 } catch (e) { made = false; }
 
 // What checks says, kept and not reported: under the title, the verdict for each document, true, false, or null when not judged.
-const V = { docs: null, of: {} };
+const V = { docs: null, of: {}, scripts: null, ofScript: {} };
+const COMMENT_TITLE = 'every path a comment names stands in the repository';
 async function judged() {
   if (V.docs) return V;
   const kept = [];
   const T = { limit: test.limit, run: function () {}, over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
-  RULE.checks('', { test: T, run: RUN, spirit: SPIRIT, node: { node: null }, forbids: {} });
+  RULE.checks('', { test: T, run: RUN, spirit: SPIRIT, node: { node: null }, forbids: { 'spirit/rules/oneRule': ['spirit/goneForbidden/'] } });
+  const two = kept.filter(function (k) { return k.title === COMMENT_TITLE; })[0];
+  if (two) {
+    V.scripts = typeof two.files === 'function' ? await two.files() : two.files;
+    for (const s of (V.scripts || [])) { let v = null; try { v = (await two.judge(s)) === true; } catch (e) { v = null; } V.ofScript[s] = v; }
+  }
   const one = kept.filter(function (k) { return k.title === TITLE; })[0];
   if (!one) return V;
   V.docs = typeof one.files === 'function' ? await one.files() : one.files;
   for (const d of (V.docs || [])) { let v = null; try { v = (await one.judge(d)) === true; } catch (e) { v = null; } V.of[d] = v; }
   return V;
 }
+const saidOf = async function (s) { const v = await judged(); return Object.prototype.hasOwnProperty.call(v.ofScript, s) ? v.ofScript[s] : null; };
 const said = async function (doc) { const v = await judged(); return Object.prototype.hasOwnProperty.call(v.of, doc) ? v.of[doc] : null; };
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
@@ -93,4 +109,23 @@ test.run('a document naming a host script that is gone is red', 0.6, async funct
 }, test.limit.quick);
 test.run('a document naming a folder that is gone is red', 0.6, async function () {
   return (await said('GONEFOLDER.md')) === false;
+}, test.limit.quick);
+test.run('every planted script is judged under the comments\' title', 0.4, async function () {
+  const v = await judged();
+  return (Array.isArray(v.scripts) && Object.keys(SCRIPTS).every(function (s) { return v.scripts.indexOf(s) !== -1; })) || false;
+}, test.limit.quick);
+test.run('a script whose comments name paths that stand, and an old one only in Andy\'s quoted words, keeps the rule', 0.4, async function () {
+  return (await saidOf('spirit/keeps/script.js')) === true;
+}, test.limit.quick);
+test.run('a gone path in a script\'s code, not its comments, is not this rule\'s', 0.4, async function () {
+  return (await saidOf('spirit/inCode/script.js')) === true;
+}, test.limit.quick);
+test.run('a rule module naming in its comments a gone path it hands out as forbidden keeps the rule', 0.4, async function () {
+  return (await saidOf('spirit/rules/oneRule/script.js')) === true;
+}, test.limit.quick);
+test.run('a // comment naming a gone script is red', 0.6, async function () {
+  return (await saidOf('spirit/breaksLine/script.js')) === false;
+}, test.limit.quick);
+test.run('a /* */ comment naming a gone folder is red', 0.6, async function () {
+  return (await saidOf('spirit/breaksBlock/script.js')) === false;
 }, test.limit.quick);
