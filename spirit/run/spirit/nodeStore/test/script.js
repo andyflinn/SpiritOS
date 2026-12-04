@@ -851,8 +851,8 @@ test.run('a new store has no members and no invites', 0.4, function () {
 test.run('members.put stores a member and answers its row with the label as given and empty face fields', 0.4, function () {
   if (!RL.s) return false;
   const m = RL.s.members.put({ publicKey: KEY_A, publicLabel: ' Andy ', claimedAt: Date.parse('2026-01-02T00:00:00.000Z'), card: 'card-a-1' });
-  return !!m && m.publicKey === KEY_A && m.label === ' Andy ' && m.claimedAt === Date.parse('2026-01-02T00:00:00.000Z') &&
-    m.card === 'card-a-1' && m.face === '' && m.faceEmail === '' && m.email === '' && m.emailVerified === false;
+  return !!m && m.publicKey === KEY_A && m.publicLabel === ' Andy ' && m.claimedAt === Date.parse('2026-01-02T00:00:00.000Z') &&
+    m.card === 'card-a-1' && m.faceName === '' && m.faceEmail === '' && m.email === '' && m.emailVerified === false;
 }, test.limit.quick);
 test.run('a member row carries no owner field, since no row knows who owns the relay', 0.8, function () {
   if (!RL.s) return false;
@@ -871,7 +871,7 @@ test.run('members.get answers null for an unknown key, an empty key and null', 0
 test.run('a member put again with no card keeps the card it had', 0.8, function () {
   if (!RL.s) return false;
   const m = RL.s.members.put({ publicKey: KEY_A, publicLabel: 'Andy', claimedAt: Date.parse('2026-01-02T00:00:00.000Z') });
-  return !!m && m.label === 'Andy' && m.card === 'card-a-1' && RL.s.members.count() === 1;
+  return !!m && m.publicLabel === 'Andy' && m.card === 'card-a-1' && RL.s.members.count() === 1;
 }, test.limit.quick);
 test.run('a member put again with a new card takes the new card', 0.4, function () {
   if (!RL.s) return false;
@@ -881,7 +881,7 @@ test.run('a member put again with a new card takes the new card', 0.4, function 
 test.run('members.put with no label stores the empty label', 0.4, function () {
   if (!RL.s) return false;
   const m = RL.s.members.put({ publicKey: KEY_C, claimedAt: Date.parse('2026-01-01T00:00:00.000Z') });
-  return !!m && m.label === '' && m.card === '' && RL.s.members.count() === 2;
+  return !!m && m.publicLabel === '' && m.card === '' && RL.s.members.count() === 2;
 }, test.limit.quick);
 test.run('members.count counts the roll', 0.4, function () {
   if (!RL.s) return false;
@@ -892,7 +892,7 @@ test.run('members.byLabel finds a label trimmed, and answers at most two holders
   if (!RL.s) return false;
   RL.s.members.put({ publicKey: 'relaystore-key-d-' + process.pid, publicLabel: 'Andy ', claimedAt: Date.parse('2026-01-04T00:00:00.000Z') });
   const two = RL.s.members.byLabel('  Andy  ');
-  return two.length === 2 && two.every(function (m) { return m.label.trim() === 'Andy'; });
+  return two.length === 2 && two.every(function (m) { return m.publicLabel.trim() === 'Andy'; });
 }, test.limit.quick);
 test.run('members.byLabel answers every holder up to the limit asked', 0.4, function () {
   if (!RL.s) return false;
@@ -917,14 +917,14 @@ test.run('members.setFace writes a member\'s face name and email, and byFace fin
   if (!RL.s) return false;
   if (RL.s.members.setFace(KEY_A, 'andy', 'andy@example.org') !== true) return false;
   const m = RL.s.members.byFace('andy');
-  return !!m && m.publicKey === KEY_A && m.face === 'andy' && m.faceEmail === 'andy@example.org';
+  return !!m && m.publicKey === KEY_A && m.faceName === 'andy' && m.faceEmail === 'andy@example.org';
 }, test.limit.quick);
 test.run('members.setFace refuses a face name another member holds and leaves both as they were', 0.8, function () {
   if (!RL.s) return false;
   const out = RL.s.members.setFace(KEY_B, 'andy', 'thief@example.org');
   const b = RL.s.members.get(KEY_B) || {};
   const holder = RL.s.members.byFace('andy') || {};
-  return out === false && b.face === '' && holder.publicKey === KEY_A && holder.faceEmail === 'andy@example.org';
+  return out === false && b.faceName === '' && holder.publicKey === KEY_A && holder.faceEmail === 'andy@example.org';
 }, test.limit.quick);
 test.run('members.setFace answers false for a member not on the roll', 0.4, function () {
   if (!RL.s) return false;
