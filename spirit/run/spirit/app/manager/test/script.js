@@ -50,18 +50,19 @@ test.run('spirit/app/client/script.js is there, as in every core branch', 0.2, f
 test.run('spirit/app/search.json is there, as in every core branch', 0.2, function () { return fs.existsSync(path.join(FOLDER, 'search.json')) || false; }, test.limit.quick);
 
 // THE ONE VERB (Andy, box: "the first verb of the app api is app.search", "no filters, just a search string").
-test.run("search, active, icon and label are the branch's verbs, and app.shell is gone", 0.2, function () {
-  let api = null;
+// ITS VERBS AS EVERY CALLER GETS THEM (goal/G49.42, the one place): its script.js names them, the loader puts the table from each
+// <verb>.json in their place; spirit.requireScript hands that table.
+const appVerbs = function () { return Promise.resolve(SPIRIT.requireScript('spirit/app/script.js')).then(function (b) { return (b && b.verbs) || null; }, function () { return null; }); };
+test.run("search, active, icon and label are the branch's verbs, and app.shell is gone", 0.2, async function () {
   // The branch's interface is spirit/app/script.js since goal/G49.20.
-  try { api = require(path.join(FOLDER, 'script.js')); } catch (e) { api = null; }
-  const verbs = W.verbs = api && api.verbs;
+  const verbs = W.verbs = await appVerbs();
   return (!!verbs && Object.keys(verbs).sort().join() === 'active,icon,label,search') || false;
 }, test.limit.quick);
 test.run('search takes one optional search string, q, and no filters', 0.2, function () {
   const verbs = W.verbs;
   // Each argument names its type script by its path, optional with a ? (goal/G49.13): q a string type's, optional.
   const q = !!verbs && !!verbs.search ? String(verbs.search.q) : '';
-  return (Object.keys(verbs.search || {}).join() === 'q' && /^spirit\/type\/string\/[\w/]+\/script\.js\?$/.test(q)) || false;
+  return (!!verbs && Object.keys(verbs.search || {}).join() === 'q' && /^spirit\/type\/string\/[\w/]+\/script\.js\?$/.test(q)) || false;
 }, test.limit.quick);
 
 // A PLUGIN'S DESCRIPTION (Andy, box: "containing identity:icon and identity:label").
@@ -97,7 +98,9 @@ test.after(function () {
 });
 
 // IT GIVES THE NODE ITS API (Andy, box: "sit nicely beside all other branches").
-const inTree = function (name) { const b = (W.tree && W.tree.body) || {}; return !!(b[name] || (b.api && b.api[name]) || (b.branches && b.branches[name])); };
+// Asked with no branch the node answers the list of its branches' names (goal/G49.41, Q9: "when call with a valid branch, a list of
+// verbs"; with none, the branches).
+const inTree = function (name) { const b = W.tree && W.tree.body; return Array.isArray(b) && b.indexOf(name) !== -1; };
 test.run("the node's api names jobs, so this question can answer", 0.2, async function () {
   if (noNode()) return false;
   W.tree = await ask(W.node.base, 'api', {});
@@ -298,8 +301,11 @@ test.run('once its script.js and client/script.js come, the same row says api tr
 
 // ── app.active (goal/G43.9) ──
 // The box: "spirit.app gains a verb: "active"", "app.active { key, active } sets it; only the owner may."
-const V = require(path.join(RUN, 'spirit', 'app', 'script.js')).verbs || {};
-test.run('spirit/app/script.js names the verb with key and active', 0.2, function () {
+// The table as every caller gets it (goal/G49.42), filled by the first test that loads it.
+const V = {};
+const withV = async function () { const v = await appVerbs(); if (v) Object.keys(v).forEach(function (k) { V[k] = v[k]; }); return !!v; };
+test.run('spirit/app/script.js names the verb with key and active', 0.2, async function () {
+  if (!(await withV())) return false;
   return (!!V.active && 'key' in V.active && 'active' in V.active) || false;
 }, test.limit.quick);
 test.run('the verb has its file, active.json', 0.2, function () {
@@ -492,7 +498,7 @@ test.run('app.icon writes node.json', 0.2, async function () {
 }, test.limit.quick);
 // app.shell went (goal/G43.18, Q10): whether an app may be a shell is its <name>.json's alone.
 test.run('the app branch has no verb shell', 0.2, function () {
-  return !V.shell || false;
+  return (Object.keys(V).length > 0 && !V.shell) || false;
 }, test.limit.quick);
 test.run("neither app.label nor app.icon writes the app's own file, its manifest.json", 0.2, function () {
   if (W.sidecarBefore === undefined) return false;
@@ -635,11 +641,17 @@ test.run('each one-shot is a cgi app and a branch: cgi/script.js, script.js and 
     return has(p.cgi) && has(p.script) && has(p.client) && !has(p.server) && !has(p.face) && SPIRIT.isAppPath(d, has, read) === true && SPIRIT.isBranchPath(d, has) === true;
   }) || false;
 }, test.limit.quick);
-test.run("each one-shot's script.js declares the one verb run, taking nothing", 0.4, function () {
-  return C3.every(function (n) {
-    let m = null; try { m = require(appFile(n, 'script.js')); } catch (e) { return false; }
-    return !!m && !!m.verbs && JSON.stringify(Object.keys(m.verbs)) === '["run"]' && JSON.stringify(m.verbs.run) === '{}';
-  }) || false;
+// Its file lists run by name, the loader puts the table from run.json in its place (goal/G49.42, the one place): the name copied as
+// read, the table as every caller gets it.
+test.run("each one-shot's script.js declares the one verb run, taking nothing", 0.4, async function () {
+  let ok = C3.length > 0;
+  for (const n of C3) {
+    let m = null; try { const at = require.resolve(appFile(n, 'script.js')); delete require.cache[at]; m = require(at); } catch (e) { return false; }
+    const listed = m && JSON.stringify(m.verbs);
+    let b = null; try { b = await SPIRIT.requireScript('spirit/app/' + n + '/script.js'); } catch (e) { b = null; }
+    if (!(listed === '["run"]' && !!b && JSON.stringify(Object.keys(b.verbs || {})) === '["run"]' && JSON.stringify(b.verbs.run) === '{}')) ok = false;
+  }
+  return ok || false;
 }, test.limit.quick);
 test.run('each one-shot has its run.json, describing run, taking nothing, and its AGENTS.md', 0.4, function () {
   return C3.every(function (n) {

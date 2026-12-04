@@ -133,8 +133,9 @@ test.run('the owner\'s big answer, larger than one answer may be, comes back who
 test.run('icons\'s interface, its script.js, names its verbs', 0.2, function () {
   if (noNode()) return false;
   let verbs = [];
-  try { verbs = Object.keys(require(path.join(W.s.run, 'spirit', 'app', 'icons', 'script.js')).verbs || {}); } catch (e) { verbs = []; }
-  return verbs.length >= 1 || false;
+  // Its verbs by name since goal/G49.42 (the one place: the loader reads each one's <verb>.json); read fresh, as the file says them.
+  try { const at = require.resolve(path.join(W.s.run, 'spirit', 'app', 'icons', 'script.js')); delete require.cache[at]; const v = require(at).verbs; verbs = Array.isArray(v) ? v.slice() : []; } catch (e) { verbs = []; }
+  return (verbs.length >= 1 && verbs.every(function (n) { return typeof n === 'string' && fs.existsSync(path.join(W.s.run, 'spirit', 'app', 'icons', n + '.json')); })) || false;
 }, test.limit.quick);
 test.run('the process list finds the permanent zzbig server running, once', 0.2, async function () {
   if (noNode()) return false;

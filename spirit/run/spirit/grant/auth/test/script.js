@@ -52,11 +52,13 @@ const BUNDLE = path.join(RUN, 'spirit', 'bundle');
 const ENTRY = path.join(RUN, 'spirit', 'bundle', 'entry');
 const FOUR = 'add,delete,get,search';
 const argsOf = function (v) { return Object.keys(v || {}).sort().join(','); };
-const declared = function (dir) { try { return (require(path.join(dir, 'script.js')) || {}).verbs || {}; } catch (er) { return {}; } };
+// AS EVERY CALLER GETS IT (goal/G49.42, the one place; cw: "a branch's script.js now lists its verbs as names ... the loader puts the
+// table from the verb files in its place"): the branch through spirit.requireScript, its table read from its <verb>.json files.
+const declared = async function (dir) { try { return ((await SPIRIT.requireScript(path.relative(RUN, dir).split(path.sep).join('/') + '/script.js')) || {}).verbs || {}; } catch (er) { return {}; } };
 const optional = function (t) { return typeof t === 'string' && /\?$/.test(t); };
 const numeric = function (t) { return typeof t === 'string' && /spirit\/type\/number\//.test(t); };
 test.run('spirit/bundle/script.js declares search, get, add and delete: get and delete by owner and label, add by a label and an optional owner, no number', 0.2, async function () {
-  b = declared(BUNDLE);
+  b = await declared(BUNDLE);
   const types = [].concat.apply([], FOUR.split(',').map(function (v) { return Object.keys(b[v] || {}).map(function (k) { return b[v][k]; }); }));
   return (argsOf(b) === FOUR && argsOf(b.get) === 'label,owner' && argsOf(b.delete) === 'label,owner' && argsOf(b.add) === 'label,owner' &&
     optional(b.add.owner) && !optional(b.add.label) && argsOf(b.search) === 'owner,text' && optional(b.search.text) && optional(b.search.owner) &&
@@ -64,14 +66,14 @@ test.run('spirit/bundle/script.js declares search, get, add and delete: get and 
 }, test.limit.quick);
 
 test.run('spirit/bundle/entry/script.js declares search, get, add and delete: an owner, a label and a path, the search filters optional, no number', 0.2, async function () {
-  e = declared(ENTRY);
+  e = await declared(ENTRY);
   const types = [].concat.apply([], FOUR.split(',').map(function (v) { return Object.keys(e[v] || {}).map(function (k) { return e[v][k]; }); }));
   const whole3 = function (v) { return argsOf(v) === 'label,owner,path' && !optional(v.owner) && !optional(v.label) && !optional(v.path); };
   return (argsOf(e) === FOUR && whole3(e.add) && whole3(e.get) && whole3(e.delete) && argsOf(e.search) === 'label,owner,path,text' &&
     ['text', 'owner', 'label', 'path'].every(function (k) { return optional(e.search[k]); }) && !types.some(numeric)) ? true : false;
 }, test.limit.quick);
 
-// Each verb's <verb>.json describes it, its request the verb's arguments as its script declares them.
+// Each verb's <verb>.json describes it, its request the verb's arguments as the loaded branch holds them (the same file since goal/G49.42).
 const describes = function (dir, verbs) {
   return FOUR.split(',').every(function (v) {
     const d = readJson(path.join(dir, v + '.json'));

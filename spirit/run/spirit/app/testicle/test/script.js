@@ -32,19 +32,23 @@ const VERBS = TABLES.concat(['run', 'busy', 'preferences', 'subscribe', 'unsubsc
 const OLD = ['red', 'hold', 'script.get', 'script.classify', 'suite.search', 'suite.success', 'testicle.search', 'testicle.set', 'testicle.title'];
 const KEY = { script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js', test: 'a title' };
 
-test.run("testicle's interface script.js loads", 0.2, function () {
+// ITS FILE LISTS THE NAMES, THE LOADER PUTS THE TABLE FROM EACH <verb>.json IN THEIR PLACE (goal/G49.42, the one place): the names
+// and the file's keys copied as read (the loader puts its table and replies on this same export), the table as every caller gets it.
+test.run("testicle's interface script.js loads", 0.2, async function () {
   try { W.api = require(FILE); } catch (e) { return false; }
-  W.verbs = (W.api && W.api.verbs) || {};
-  W.names = Object.keys(W.verbs);
+  W.keys = Object.keys(W.api).filter(function (k) { return k !== 'client'; }).join();
+  W.listed = Array.isArray(W.api.verbs) ? W.api.verbs.slice() : null;
+  W.names = W.listed || [];
+  let b = null; try { b = await spirit.requireScript('spirit/app/testicle/script.js'); } catch (e) { b = null; }
+  W.verbs = (b && b.verbs) || {};
   return true;
 }, test.limit.quick);
 
 // ── its shape ──
 // The loader places client/script.js's object on the interface's own, at .client, once the client has loaded (the new app shape).
-test.run('script.js exports a table of verbs and nothing else, its client beside it once loaded', 0.2, function () {
+test.run('script.js exports the list of its verbs and nothing else, its client beside it once loaded', 0.2, function () {
   if (!W.api) return false;
-  const keys = Object.keys(W.api).filter(function (k) { return k !== 'client'; });
-  return (keys.join() === 'verbs' && isPlain(W.verbs)) || false;
+  return (W.keys === 'verbs' && Array.isArray(W.listed)) || false;
 }, test.limit.quick);
 test.run("every rule is one of spirit.js's standard rules or a type's path, a trailing question mark making it optional", 0.2, function () {
   if (!W.api || !W.names.length) return false;

@@ -25,11 +25,18 @@ const call = function (verb, args) { return spirit.checkArgs('app.' + verb, W.ve
 const passes = function (verb, args) { return !!W.verbs[verb] && call(verb, args) === null; };
 const refusedAs = function (verb, args) { if (!W.verbs[verb]) return ''; const r = call(verb, args); return r ? r.code : ''; };
 
-test.run('the app branch\'s api.js loads', 0.2, function () {
-  try { W.api = require(FILE); } catch (e) { return false; }
-  W.verbs = W.api.verbs || {};
-  W.names = Object.keys(W.verbs);
-  W.functions = W.api.functions || {};
+// THE FILE LISTS ITS VERBS BY NAME, THE LOADER READS THEIR <verb>.json (goal/G49.42; Andy: "ONE SINGLE PLACE FOR EVERY BRANCH VERBS
+// REQUEST AND REPLY VALIDATION"): the file required fresh, what it says copied as read (the loader puts the table in the list's
+// place on that export); the table every caller checks by, from spirit.requireScript, as the node and a page get it.
+test.run('the app branch\'s api.js loads', 0.2, async function () {
+  try { delete require.cache[require.resolve(FILE)]; W.api = require(FILE); } catch (e) { return false; }
+  W.names = Array.isArray(W.api.verbs) ? W.api.verbs.slice() : [];
+  W.keys = Object.keys(W.api);
+  W.functions = Object.assign({}, W.api.functions || {});
+  let b = null;
+  try { b = await S.requireScript('spirit/app/script.js'); } catch (e) { return false; }
+  W.verbs = (b && b.verbs) || {};
+  if (W.names.join() !== Object.keys(W.verbs).join()) return false;
   return true;
 }, test.limit.quick);
 
@@ -37,7 +44,7 @@ test.run('the app branch\'s api.js loads', 0.2, function () {
 // "It names no branch of its own: the node maps it (goal/G32.3)".
 test.run('it exports its verbs and their functions, and nothing else: it names no branch of its own', 0.2, function () {
   if (!W.api) return false;
-  return Object.keys(W.api).sort().join() === 'functions,verbs' || false;
+  return W.keys.slice().sort().join() === 'functions,verbs' || false;
 }, test.limit.quick);
 test.run('every argument rule is one of spirit.js\'s standard rules, a trailing question mark making it optional', 0.2, function () {
   if (!W.api) return false;

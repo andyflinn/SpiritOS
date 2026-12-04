@@ -54,8 +54,10 @@ test.run('the agent is a server the node runs by its folders: server/script.js, 
 }, test.limit.quick);
 // Its branch is at its top, beside agent.js, as spirit/<branch>/ has it (goal/G43.27), each verb with its <verb>.json.
 // goal/G43.15, the box: "The agent's own debug verb and its config.json go. Its switch is serverDEBUG, like any server's."
-test.run('the agent\'s interface declares no debug verb of its own', 0.2, function () {
-  try { X.branch = require(API); } catch (e) { X.branch = null; }
+// ITS VERBS AS EVERY CALLER GETS THEM (goal/G49.42, the one place): its script.js names them, the loader puts the table from each
+// <verb>.json in their place; spirit.requireScript hands that table.
+test.run('the agent\'s interface declares no debug verb of its own', 0.2, async function () {
+  try { X.branch = await SPIRIT.requireScript('spirit/app/agent/script.js'); } catch (e) { X.branch = null; }
   const branch = X.branch;
   return !!branch && !!branch.verbs && !('debug' in branch.verbs) ? true : false;
 }, test.limit.quick);
@@ -167,8 +169,7 @@ test.after(function () { try { if (T.look) T.look.close(); } catch (e) { /* clos
 const TABLES = ['provider', 'model', 'persona', 'job'];
 const V = { verbs: {} };
 test.run('the agent\'s interface declares the four verbs, provider, model, persona and job, and no grant', 0.2, function () {
-  let fam = null;
-  try { delete require.cache[require.resolve(API)]; fam = require(API); } catch (e) { fam = null; }
+  const fam = X.branch;
   const verbs = V.verbs = (fam && fam.verbs) || {};
   return TABLES.every(function (t) { return verbs[t] && typeof verbs[t] === 'object'; }) && !('grant' in verbs) ? true : false;
 }, test.limit.quick);
@@ -298,7 +299,7 @@ test.run('the agent serves with a publisher whose bootstrap hands a subscriber i
 }, test.limit.quick);
 // goal/G43.32: what the publisher serves, its api.js declares (Andy: "for now, it needs to declare them in api.js").
 test.run('the agent\'s api.js declares subscribe and unsubscribe, which the publisher serves', 0.2, function () {
-  const declared = require(path.join(RUN, 'spirit', 'app', 'agent', 'script.js')).verbs || {};
+  const declared = (X.branch && X.branch.verbs) || {};
   return !!declared.subscribe && !!declared.unsubscribe ? true : false;
 }, test.limit.quick);
 test.run('there is no read verb: the page reads the state from the stream', 0.2, function () {

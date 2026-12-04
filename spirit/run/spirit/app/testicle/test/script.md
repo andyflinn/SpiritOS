@@ -6,7 +6,8 @@ every verb it serves, each argument with its rule. Owed since the rule *"every p
 
 ## Requirements (goal/G49.36, box v11)
 
-- It exports `{ verbs }` and nothing else; every rule is one of `spirit.ruleNames` or a type's path.
+- It exports `{ verbs }` and nothing else, its verbs a list of names (goal/G49.42: the loader puts the table from each
+  `<verb>.json` in its place); every rule of that table is one of `spirit.ruleNames` or a type's path.
 - A refactoring like agent (Andy: *"i'm wondering if this app can't be organized like agent where each table gets its
   folder"*): its verbs are `script`, `suite` and `testicle`, one per table, and the app's own `run`, `busy`, `preferences`,
   `subscribe` and `unsubscribe`. None of the old verbs is left: `red` (now a search for red rows), `hold`, `script.get`,

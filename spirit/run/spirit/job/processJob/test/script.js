@@ -34,7 +34,11 @@ function fakeNode() {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       // The event branch's old interface stood in here; since goal/G49.23 publish is the spirit branch's,
       // its verbs spirit/script.js's own (spirit.verbs), asked of no node.
-      res.end(JSON.stringify({ ok: true }));
+      // ANSWERED AS THE NODE ANSWERS (goal/G49.42, replies checked by the caller against spirit/publish.json): the job row
+      // (spirit/eventEngine/script.js handlePublish), here made from what was asked.
+      const a = b.args || {};
+      const now = Date.now();
+      res.end(JSON.stringify(b.call === 'spirit.publish' ? { id: String(a.id || ''), kind: 'job', status: 'running', createdAt: now, updatedAt: now, log: [], data: {}, app: a.app || {} } : { ok: true }));
     });
   });
   return new Promise(function (r) { server.listen(0, '127.0.0.1', function () { r({ server: server, port: server.address().port, asked: asked }); }); });

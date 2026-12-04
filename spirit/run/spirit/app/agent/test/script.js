@@ -42,7 +42,8 @@ const top = path.join(RUN, 'spirit', 'app', 'agent', 'script.js');
 const NOW = VERBS.concat(['subscribe', 'unsubscribe']);
 test.run('spirit/app/agent/script.js is there, in git, with provider, model, persona and job, subscribe and unsubscribe', 0.2, function () {
   if (!X.tracked) return false;
-  try { delete require.cache[top]; X.verbs = Object.keys(require(top).verbs || {}); } catch (e) { X.verbs = []; }
+  // Its verbs by name since goal/G49.42 (the one place: each verb's request and reply are in its <verb>.json, which the loader reads).
+  try { delete require.cache[top]; const v = require(top).verbs; X.verbs = Array.isArray(v) ? v.slice() : []; } catch (e) { X.verbs = []; }
   return X.tracked.indexOf('spirit/run/spirit/app/agent/script.js') !== -1 && JSON.stringify(X.verbs) === JSON.stringify(NOW)
     ? true : false;
 }, test.limit.quick);

@@ -43,12 +43,14 @@ const call = async function (name, args) {
 };
 const lastRun = async function () { const j = await call('spirit.job.get', { key: 'spirit.app.icons' }); return j.body && j.body.job && j.body.job.data ? String(j.body.job.data.pid || '') : ''; };
 
-test.run('the icons interface names its verbs', 0.2, function () {
+// ITS VERBS BY NAME, THEIR RULES FROM THE VERB FILES (goal/G49.42, the one place): the names copied as the file says them, the
+// table as every caller gets it, spirit.requireScript (the loader puts it on this same export, so the names are copied first).
+test.run('the icons interface names its verbs', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
   let api = null;
   try { api = require(FILE); } catch (e) { api = null; }
-  W.api = api;
-  W.verbs = Object.keys((api && api.verbs) || {});
+  W.verbs = api && Array.isArray(api.verbs) ? api.verbs.slice() : [];
+  try { W.api = await S.requireScript('spirit/app/icons/script.js'); } catch (e) { W.api = null; }
   W.v = W.verbs[0];
   return W.verbs.length >= 1 || false;
 }, test.limit.quick);
@@ -57,7 +59,8 @@ test.run('the icons interface names its verbs', 0.2, function () {
 // types at spirit/app/icons/type/, never another app's (goal/G49.39: a type only non-intrinsic apps use stands in the app that uses it).
 test.run('each argument of the icon verb carries a rule', 0.2, function () {
   if (!W.verbs || !W.verbs.length) return false;
-  const rules = W.api.verbs.icon || {};
+  if (!W.api || !W.api.verbs || !W.api.verbs.icon) return false;
+  const rules = W.api.verbs.icon;
   const bad = Object.keys(rules).filter(function (a) { return typeof rules[a] !== 'string' || !(/^[a-z]+\??$/i.test(rules[a]) || /^spirit(\/app\/icons)?\/type(\/[A-Za-z]+)+\/script\.js\??$/.test(rules[a])); });
   return !bad.length || false;
 }, test.limit.quick);

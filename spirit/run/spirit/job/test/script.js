@@ -66,9 +66,10 @@ function mounted(name) {
 // the branch's own script.js): the check is handed this script, its node work declares no request of its own, or this
 // script's, and the node's check, checkedVerbs in spirit/server/script.js, sets each verb's request to the script's entry and runs
 // its handler behind spirit.checkArgs against it.
+// Since goal/G49.42 the request is the branch's alone, its <verb>.json as the loader read it, and the reply beside it.
 const CHECKED_VERBS = [
-  "request: (branch.verbs && branch.verbs[v]) || verbs[v].request, handler: checkedBy(v, verbs[v].handler)",
-  "spirit.checkArgs(name + '.' + verb, branch.verbs[verb],",
+  "request: (branch.verbs && branch.verbs[v]) || {}, reply: (branch.replies || {})[v], handler: common.checkedHandler(name + '.' + v, branch, v, verbs[v].handler)",
+  "spirit.checkArgs(call, (branch && branch.verbs && branch.verbs[verb]) || {}, args)",
 ];
 function takenFromScript(name) {
   const c = W.loaded && W.loaded.checked[name];
@@ -103,9 +104,20 @@ test.run('api.js loads as spirit.js runs it on a page: its text run with module,
     new Function('module', 'exports', 'window', fs.readFileSync(FILE, 'utf8'))(m, m.exports, { spirit: { requireScript: function (p) { W.asked.push(String(p)); return Promise.resolve({}); } } });
     W.api = m.exports;
   } catch (e) { return false; }
-  W.verbs = (W.api && W.api.verbs) || {};
-  W.names = Object.keys(W.verbs);
+  // ITS VERBS BY NAME (goal/G49.42, the one place; cw: "a branch's script.js now lists its verbs as names"): the table is the
+  // loader's, read from the verb files (below).
+  W.names = W.api && Array.isArray(W.api.verbs) ? W.api.verbs.slice() : [];
   return true;
+}, test.limit.quick);
+// ITS TABLE AS EVERY CALLER GETS IT (goal/G49.42; Andy: "ONE SINGLE PLACE FOR EVERY BRANCH VERBS REQUEST AND REPLY VALIDATION"):
+// spirit.requireScript puts in the list's place the table its <verb>.json files describe, one request per name it lists.
+test.run('it lists its verbs by name, and spirit.requireScript hands it with each one\'s request from its <verb>.json', 0.2, async function () {
+  if (!W.names.length || !W.names.every(function (n) { return typeof n === 'string'; })) return false;
+  let b = null; try { b = await LOADER.requireScript('spirit/job/script.js'); } catch (e) { return false; }
+  if (!b || !isPlain(b.verbs)) return false;
+  W.verbs = b.verbs;
+  if (JSON.stringify(Object.keys(W.verbs).sort()) !== JSON.stringify(W.names.slice().sort())) return false;
+  return W.names.every(function (v) { let j = null; try { j = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'job', v + '.json'), 'utf8')); } catch (e) { return false; } return !!j && JSON.stringify(j.request) === JSON.stringify(W.verbs[v]); }) || false;
 }, test.limit.quick);
 test.run('it asks for its companion data.js, spirit/job/client/script.js, and for nothing else', 0.2, function () {
   if (!W.asked) return false;
@@ -118,7 +130,7 @@ test.run('the one server, spirit/server/script.js, mounts the job branch it find
 }, test.limit.quick);
 
 // its shape: verbs, each argument with its rule, no branch name of its own (goal/G32.3: the node maps it)
-test.run('it exports its table of verbs and nothing else: it names no branch of its own', 0.2, function () {
+test.run('it exports its verbs and nothing else: it names no branch of its own', 0.2, function () {
   if (!W.api) return false;
   return Object.keys(W.api).join() === 'verbs' || false;
 }, test.limit.quick);

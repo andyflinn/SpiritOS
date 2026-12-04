@@ -25,9 +25,11 @@ test.after(function () {
 });
 
 // ── the interface: verbs and their rules, and no code ──
+// ITS VERBS BY NAME (goal/G49.42, the one place: each verb's request and reply are in its <verb>.json, which the loader reads): the
+// list copied as the file says it, before anything loads it through spirit.requireScript and puts the table in its place.
 test.run('it lists its verbs', 0.2, function () {
-  try { X.verbs = require(FILE).verbs; } catch (e) { X.verbs = null; }
-  return !!X.verbs && typeof X.verbs === 'object' && Object.keys(X.verbs).length > 0 ? true : false;
+  try { const at = require.resolve(FILE); delete require.cache[at]; const v = require(at).verbs; X.verbs = Array.isArray(v) ? v.slice() : null; } catch (e) { X.verbs = null; }
+  return !!X.verbs && X.verbs.length > 0 ? true : false;
 }, test.limit.quick);
 // AN INTERFACE AND ITS COMPANION DATA, NOTHING ELSE (goal/G47.1; Andy's rule, newer than this check's "requires no code": "every
 // api.js requires it's companion data.js, and is the only script to require that data.js"): every require it makes names
@@ -42,19 +44,19 @@ test.run('it requires nothing but the spirit object and its companion client: it
   return names.length > 0 && names.map(asRun).every(function (n) { return n === 'spirit/script.js' || n === companion; }) ? true : false;
 }, test.limit.quick);
 test.run('it lists line.write, which the server serves', 0.2, function () {
-  return X.verbs && X.verbs['line.write'] ? true : false;
+  return X.verbs && X.verbs.indexOf('line.write') !== -1 ? true : false;
 }, test.limit.quick);
 test.run('it lists line.receive, which the server serves', 0.2, function () {
-  return X.verbs && X.verbs['line.receive'] ? true : false;
+  return X.verbs && X.verbs.indexOf('line.receive') !== -1 ? true : false;
 }, test.limit.quick);
 test.run('it lists chat.read, which the server serves', 0.2, function () {
-  return X.verbs && X.verbs['chat.read'] ? true : false;
+  return X.verbs && X.verbs.indexOf('chat.read') !== -1 ? true : false;
 }, test.limit.quick);
 test.run('it lists chat.search, which the server serves', 0.2, function () {
-  return X.verbs && X.verbs['chat.search'] ? true : false;
+  return X.verbs && X.verbs.indexOf('chat.search') !== -1 ? true : false;
 }, test.limit.quick);
 test.run('it lists chats.search, which the server serves', 0.2, function () {
-  return X.verbs && X.verbs['chats.search'] ? true : false;
+  return X.verbs && X.verbs.indexOf('chats.search') !== -1 ? true : false;
 }, test.limit.quick);
 
 test.run('on a scratch node with the chat app switched on, the chat server answers', 0.2, async function () {
@@ -75,7 +77,7 @@ test.run('on a scratch node with the chat app switched on, the chat server answe
 // a valid branch, a list of verbs"); the interface file itself is the caller's own copy.
 test.run('asked for the branch spirit.app.chat, the node answers a list holding every verb of chat\'s interface file', 0.2, async function () {
   if (!X.call) return false;
-  const own = Object.keys(X.verbs || {});
+  const own = X.verbs || [];
   const fam = await X.call('api', { branch: 'spirit.app.chat' });
   return (fam.status === 200 && Array.isArray(fam.body) && own.length > 0 && own.every(function (v) { return fam.body.indexOf(v) !== -1; })) || false;
 }, test.limit.quick);

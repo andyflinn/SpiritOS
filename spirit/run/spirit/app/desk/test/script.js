@@ -20,27 +20,33 @@ const spirit = globalThis.spirit;
 const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };
 
 // What the world test loads, read by every test after it.
-const W = { api: null, verbs: {}, names: [] };
+const W = { api: null, verbs: {}, names: [], keys: [] };
 // spirit.checkArgs answers null when the call passes, else a refusal carrying its code.
 const call = function (verb, args) { return spirit.checkArgs(verb, W.verbs[verb], args); };
 const passes = function (verb, args) { return call(verb, args) === null; };
 const refusedAs = function (verb, args) { const r = call(verb, args); return r ? r.code : ''; };
 const esc = function (s) { return s.replace(/[.$]/g, '\\$&'); };
 
-test.run('the desk\'s api.js loads', 0.2, function () {
-  try { W.api = require(FILE); } catch (e) { return false; }
+// THE FILE LISTS ITS VERBS BY NAME, THE LOADER READS THEIR <verb>.json (goal/G49.42; Andy: "ONE SINGLE PLACE FOR EVERY BRANCH VERBS
+// REQUEST AND REPLY VALIDATION"): the file required fresh for what it says, its names copied as read (the loader puts the table in
+// the list's place on that export); the table every caller checks by, from spirit.requireScript, as the node and a page get it.
+test.run('the desk\'s api.js loads', 0.2, async function () {
+  try { delete require.cache[require.resolve(FILE)]; W.api = require(FILE); } catch (e) { return false; }
   if (!W.api) return false;
-  W.verbs = W.api.verbs || {};
-  W.names = Object.keys(W.verbs);
+  W.names = Array.isArray(W.api.verbs) ? W.api.verbs.slice() : [];
+  W.keys = Object.keys(W.api);
+  let b = null;
+  try { b = await S.requireScript('spirit/app/desk/script.js'); } catch (e) { return false; }
+  W.verbs = (b && b.verbs) || {};
   return true;
 }, test.limit.quick);
 
 // its shape: verbs, each argument with its rule, no branch name of its own
-test.run('api.js exports a table of verbs, with at least one verb in it', 0.2, function () {
-  return (!!W.api && isPlain(W.verbs) && W.names.length > 0) || false;
+test.run('its script.js lists its verbs by name, at least one, and the loader hands a table of each one\'s arguments', 0.2, function () {
+  return (!!W.api && isPlain(W.verbs) && W.names.length > 0 && W.names.join() === Object.keys(W.verbs).join()) || false;
 }, test.limit.quick);
 test.run('api.js exports nothing but verbs: it names no branch of its own', 0.2, function () {
-  return (!!W.api && Object.keys(W.api).join() === 'verbs') || false;
+  return (!!W.api && W.keys.join() === 'verbs') || false;
 }, test.limit.quick);
 test.run('every verb\'s arguments are a plain object', 0.2, function () {
   if (!W.api) return false;

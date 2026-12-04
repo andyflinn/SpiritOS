@@ -101,8 +101,9 @@ test.run('element/script.js calls no fs save or delete, so the page writes no fi
   return el !== '' && !writes.test(el) ? true : false;
 }, test.limit.quick);
 test.run('script.js names its verbs', 0.2, function () {
-  try { W.verbs = Object.keys(require(path.join(APP, 'script.js')).verbs || {}); } catch (e) { W.verbs = []; }
-  return W.verbs.length >= 1 || false;
+  // Its verbs by name since goal/G49.42 (the one place: the loader reads each one's <verb>.json); read fresh, as the file says them.
+  try { const at = require.resolve(path.join(APP, 'script.js')); delete require.cache[at]; const v = require(at).verbs; W.verbs = Array.isArray(v) ? v.slice() : []; } catch (e) { W.verbs = []; }
+  return (W.verbs.length >= 1 && W.verbs.every(function (n) { return typeof n === 'string' && fs.existsSync(path.join(APP, n + '.json')); })) || false;
 }, test.limit.quick);
 
 // Desk switched on beside it: a permanent server, so the process list is shown to find a running app script.

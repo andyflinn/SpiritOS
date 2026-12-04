@@ -1,7 +1,7 @@
 # spirit/app/server/script.js — its own test
 
 The spirit.app branch's node work (goal/G49.25, Q5; Andy: *"WHY THE FUCK WOULD IT NOT???"* to *"Does a branch's node work live
-at spirit/<branch>/server/script.js, handing its verbs' answers to the scan"*): `verbs(node)`, an answer `{ reply, handler }`
+at spirit/<branch>/server/script.js, handing its verbs' answers to the scan"*): `verbs(node)`, an answer `{ handler }`
 for each verb of `spirit/app/script.js`, over the node's app table; the same on a relay, which is a node (goal/G49.37). Owed since the rule *"every production
 script has its own test"* (goal/G47.1, box v72). The verbs are read from the branch's script; what each answer does is judged
 on a scratch node, at its one door, against the verb's own description, `spirit/app/<verb>.json`. The apps asked of are the
@@ -10,8 +10,8 @@ node's own, read from its search.
 ## Requirements
 
 - `spirit.requireScript` of its path hands back `{ verbs }` and nothing else.
-- On a node, `verbs(node)` hands an answer for each verb `spirit/app/script.js` declares and for no other, each with its reply,
-  an object, and its handler, a function; on a relay (`spirit.IS_RELAY`) the same answers.
+- On a node, `verbs(node)` hands an answer for each verb `spirit/app/script.js` declares and for no other, each its handler, a
+  function, with no request or reply beside it: those stand in `spirit/app/<verb>.json` alone (goal/G49.42); on a relay (`spirit.IS_RELAY`) the same answers.
 - **search** (`search.json`): with no q, `{ ok, items, more }`, each item's label its row as JSON, the row's key the item's; with
   q, fewer apps, the app it names first.
 - **label** (`label.json`): sets the label search shows for that app and answers no rows; an empty label goes back to the

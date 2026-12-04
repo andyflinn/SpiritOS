@@ -61,10 +61,12 @@ test.run('on a node it hands an answer for each verb spirit/app/script.js declar
   const got = handed(false);
   return (!!got && W.declared.length > 0 && same(Object.keys(got).sort(), W.declared)) || false;
 }, test.limit.quick);
-test.run('each answer it hands holds its reply, an object, and its handler, a function', 0.2, function () {
+// ITS REPLY IS IN THE VERB FILE (goal/G49.42; Andy: "ONE SINGLE PLACE FOR EVERY BRANCH VERBS REQUEST AND REPLY VALIDATION"): each
+// verb's request and reply stand in spirit/app/<verb>.json alone, so an answer handed here is its handler and no copy beside it.
+test.run('each answer it hands holds its handler, a function, and no request or reply beside it', 0.2, function () {
   const got = handed(false) || {};
   const verbs = Object.keys(got);
-  return (verbs.length > 0 && verbs.every(function (v) { return !!got[v] && !!got[v].reply && typeof got[v].reply === 'object' && typeof got[v].handler === 'function'; })) || false;
+  return (verbs.length > 0 && verbs.every(function (v) { return !!got[v] && typeof got[v].handler === 'function' && !('reply' in got[v]) && !('request' in got[v]); })) || false;
 }, test.limit.quick);
 // A RELAY IS A NODE (goal/G49.37; Andy: "THE RELAY IS A FUCKING NODE, WITH ONE BRANCH THAT'S ONLY ACTIVATED FOR spirit.IS_RELAY"):
 // on a relay this branch hands the very answers it hands on a node.

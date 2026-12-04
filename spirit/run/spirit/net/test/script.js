@@ -77,9 +77,20 @@ test.run('api.js loads as spirit.js runs it on a page: its text run with module,
     new Function('module', 'exports', 'window', fs.readFileSync(FILE, 'utf8'))(m, m.exports, { spirit: { requireScript: function (p) { W.asked.push(String(p)); return Promise.resolve({}); } } });
     W.api = m.exports;
   } catch (e) { return false; }
-  W.verbs = (W.api && W.api.verbs) || {};
-  W.names = Object.keys(W.verbs);
+  // ITS VERBS BY NAME (goal/G49.42, the one place; cw: "a branch's script.js now lists its verbs as names"): the table is the
+  // loader's, read from the verb files (below).
+  W.names = W.api && Array.isArray(W.api.verbs) ? W.api.verbs.slice() : [];
   return true;
+}, test.limit.quick);
+// ITS TABLE AS EVERY CALLER GETS IT (goal/G49.42; Andy: "ONE SINGLE PLACE FOR EVERY BRANCH VERBS REQUEST AND REPLY VALIDATION"):
+// spirit.requireScript puts in the list's place the table its <verb>.json files describe, one request per name it lists.
+test.run('it lists its verbs by name, and spirit.requireScript hands it with each one\'s request from its <verb>.json', 0.2, async function () {
+  if (!W.names.length || !W.names.every(function (n) { return typeof n === 'string'; })) return false;
+  let b = null; try { b = await LOADER.requireScript('spirit/net/script.js'); } catch (e) { return false; }
+  if (!b || !isPlain(b.verbs)) return false;
+  W.verbs = b.verbs;
+  if (JSON.stringify(Object.keys(W.verbs).sort()) !== JSON.stringify(W.names.slice().sort())) return false;
+  return W.names.every(function (v) { let j = null; try { j = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'net', v + '.json'), 'utf8')); } catch (e) { return false; } return !!j && JSON.stringify(j.request) === JSON.stringify(W.verbs[v]); }) || false;
 }, test.limit.quick);
 test.run('it asks for its companion data.js, spirit/net/client/script.js, and for nothing else', 0.2, function () {
   if (!W.asked) return false;
@@ -91,7 +102,7 @@ test.run('the one server, spirit/server/script.js, mounts the net branch it find
 }, test.limit.quick);
 
 // its shape: verbs, each argument with its rule, no branch name of its own (goal/G32.3: the node maps it)
-test.run('it exports its table of verbs and nothing else: it names no branch of its own', 0.2, function () {
+test.run('it exports its verbs and nothing else: it names no branch of its own', 0.2, function () {
   if (!W.api) return false;
   return Object.keys(W.api).join() === 'verbs' || false;
 }, test.limit.quick);
@@ -121,13 +132,15 @@ test.run('it declares every verb the node mounts for the branch, and no other', 
   if (!node.length) return false;
   return JSON.stringify(node) === JSON.stringify(here) || false;
 }, test.limit.quick);
-test.run('each verb takes the arguments its handler\'s request carries, and no other', 0.2, function () {
+// ITS NODE WORK HANDS A HANDLER ALONE (goal/G49.42; Andy: "ONE SINGLE PLACE FOR EVERY BRANCH VERBS REQUEST AND REPLY VALIDATION.
+// ASSERTED. NOW!"): no request or reply of its own beside a verb's handler; the node sets both from the verb's <verb>.json. Was:
+// each verb takes the arguments its handler's request carries, when the request stood in the node work too.
+test.run('its node work hands each verb a handler and no request or reply of its own: those are its <verb>.json\'s', 0.2, function () {
   if (!W.api) return false;
-  if (!W.mounted) return false;
-  const judged = W.names.filter(function (v) { return Array.isArray(W.mounted[v]); });
-  if (!judged.length) return false;
-  const off = judged.filter(function (v) { return JSON.stringify(W.mounted[v].slice().sort()) !== JSON.stringify(Object.keys(W.verbs[v]).sort()); });
-  return off.length === 0 || false;
+  const c = W.loaded && W.loaded.checked['spirit.net'];
+  const work = c && c.verbs;
+  if (!isPlain(work) || !W.names.length) return false;
+  return W.names.every(function (v) { const e = work[v]; return isPlain(e) && typeof e.handler === 'function' && !('request' in e) && !('reply' in e); }) || false;
 }, test.limit.quick);
 
 test.run('fetch takes an http or https address, and nothing else', 0.2, function () {
