@@ -640,7 +640,7 @@ test.run('typing asks search of the branch at its api path', 0.2, async function
       function (e) { return { status: (e && e.status) || 0, body: (e && e.body) || null }; });
   };
   cs = container();
-  Ls = PS.create(cs, { api: 'spirit/app/srv/api.js', verb: 'search', data: branchOf([]), columns: [{ field: 'name' }] });
+  Ls = PS.create(cs, { branch: 'spirit/app/srv/api.js', verb: 'search', data: branchOf([]), columns: [{ field: 'name' }] });
   cs.type('ro');
   await tick();
   await tick();
@@ -663,7 +663,7 @@ test.run('the branch is bound by requiring its api.js path through the spirit ob
   refuse = null;
   Ls.destroy();
   co = container();
-  Lo = PS.create(co, { api: 'spirit/app/other/api.js', verb: 'find', data: branchOf([]), columns: [{ field: 'name' }] });
+  Lo = PS.create(co, { branch: 'spirit/app/other/api.js', verb: 'find', data: branchOf([]), columns: [{ field: 'name' }] });
   co.type('x');
   await tick();
   await tick();
@@ -673,7 +673,7 @@ test.run('the branch is bound by requiring its api.js path through the spirit ob
 test.run('a dotted verb is a path into the branch', 0.2, async function () {
   Lo.destroy();
   cd = container();
-  Ld = PS.create(cd, { api: 'spirit/app/desk/script.js', verb: 'items.search', data: branchOf([]), columns: [{ field: 'name' }] });
+  Ld = PS.create(cd, { branch: 'spirit/app/desk/script.js', verb: 'items.search', data: branchOf([]), columns: [{ field: 'name' }] });
   cd.type('g');
   await tick();
   await tick();
@@ -1165,10 +1165,10 @@ test.run('once loaded, with nothing preloaded, it draws and ranks: typing ze put
 // ONE VERB FILTER (goal/G43.18; Andy: "WSL, FIX IT, AND DON'T YOU FUCKING DROP TESTS THAT ARE USEFUL!!!!!!!!!!!!!!!"):
 // the box, "apiVerbSelector.js is the verb dropdown filter: search/branch/verb, which branch names too": api and branch load
 // the one shared verb dropdown, never a copy of their own. Code only, comments left out.
-test.run('api and branch both load the one verb filter, search/branch/verb', 0.2, function () {
+test.run('the branch picker and the party selector both load the one verb filter, search/branch/verb', 0.2, function () {
   const codeOnly = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return ''; } };
   const users = ['spirit/element/search/branch/selector/script.js', 'spirit/element/search/branch/script.js', 'spirit/element/search/branch/list/script.js']
-    .filter(function (p) { return /spirit\/element\/search\/api\/verb\/script\.js/.test(codeOnly(p)); });
+    .filter(function (p) { return /spirit\/element\/search\/branch\/verb\/script\.js/.test(codeOnly(p)); });
   return (users.indexOf('spirit/element/search/branch/selector/script.js') !== -1 && users.some(function (p) { return /branch/.test(p); })) || false;
 }, test.limit.quick);
 

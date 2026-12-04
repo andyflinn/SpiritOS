@@ -127,7 +127,7 @@ test.run("its search asks spirit.bundle.entry.search for the bundle's entries, i
   if (!l) return false;
   got = await o.search(o.args(' rea ', {}));
   const a = asked[0] || {};
-  return (o.api === 'spirit/bundle/entry/script.js' && o.verb === 'search' && asked.length === 1 && a.text === 'rea' && a.owner === 'node' && a.label === 'Readers' &&
+  return (o.branch === 'spirit/bundle/entry/script.js' && o.verb === 'search' && asked.length === 1 && a.text === 'rea' && a.owner === 'node' && a.label === 'Readers' &&
     !Object.keys(a).some(function (k) { return typeof a[k] === 'number'; })) || false;
 }, test.limit.quick);
 test.run('the search answers as a reply carrying its items and whether there are more', 0.2, function () {

@@ -130,7 +130,7 @@ test.run("it is a view of the bundle branch's rows as its client keeps them, whi
 test.run('its search asks spirit.bundle.search for the trimmed text, through the spirit object', 0.2, async function () {
   if (!l) return false;
   got = await o.search(o.args('  rea ', {}));
-  return o.api === 'spirit/bundle/script.js' && o.verb === 'search' && asked.length === 1 && asked[0].text === 'rea' ? true : false;
+  return o.branch === 'spirit/bundle/script.js' && o.verb === 'search' && asked.length === 1 && asked[0].text === 'rea' ? true : false;
 }, test.limit.quick);
 test.run('its search answers as a reply, with items and more', 0.2, function () {
   if (!l) return false;

@@ -1005,7 +1005,8 @@ const loopbackVerbs = (function nodeBranches() {
       handles: function (name) { return !!handlerFor(String(name || '')); },
       ask: function (env, caller) {
         const name = String((env && env.call) || '');
-        const args = plain(env && env.args);
+        // As they came: a node branch's call() reads an object alone, an app's own check judges whatever arrived.
+        const args = env ? env.args : {};
         if (handlerFor(name)) {
           return call(name, args).then(function (a) {
             return { status: a.status, body: a.body !== null && a.body !== undefined ? a.body : { ok: a.ok, code: a.code, error: a.error || a.text } };
@@ -1030,7 +1031,7 @@ const loopbackVerbs = (function nodeBranches() {
           // An app's call goes on with its arguments as they came (goal/G49.42): the app's own check judges them, in the sender's words.
           const own2 = ownerOf();
           own2.loopback = true;
-          return d.ask({ call: name, args: plain(body) }, own2);
+          return d.ask({ call: name, args: body }, own2);
         }).then(function (a) {
           rs.writeHead((a && a.status) || 500, { 'Content-Type': 'application/json; charset=utf-8' });
           rs.end(JSON.stringify(a && a.body !== undefined ? a.body : { ok: false, code: 'handler-failed' }));

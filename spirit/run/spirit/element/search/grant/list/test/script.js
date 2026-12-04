@@ -99,7 +99,7 @@ test.run('it is a view of the table its grants table names, here spirit.app.agen
 // WHAT IT NEEDS, IT REQUIRES ITSELF (goal/G43.24): its own data source is the search's options.search, never an api.
 test.run('it hands its search a data source of its own as options.search, and no api', 0.2, function () {
   if (!l) return false;
-  return o.api === undefined && typeof o.search === 'function' ? true : false;
+  return o.branch === undefined && typeof o.search === 'function' ? true : false;
 }, test.limit.quick);
 test.run('its search asks the table\'s search with the text trimmed, and answers as a reply', 0.2, async function () {
   if (!l) return false;

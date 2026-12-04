@@ -271,7 +271,7 @@ test.run('its list is a probabilitySearch in its own box, searched as it is made
 test.run('it searches the agent server\'s provider verb, seated in the branch spirit.app.agent/provider of the store', 0.2, function () {
   if (!T.list) return false;
   // Seated through a handle on that branch, which the search watches (goal/G49.34: a path it cannot watch).
-  return T.list.o.api === 'spirit/app/agent/script.js' && T.list.o.verb === 'provider' && !!T.list.o.data && typeof T.list.o.data.watch === 'function' && T.list.o.data.path === BRANCH('provider') ? true : false;
+  return T.list.o.branch === 'spirit/app/agent/script.js' && T.list.o.verb === 'provider' && !!T.list.o.data && typeof T.list.o.data.watch === 'function' && T.list.o.data.path === BRANCH('provider') ? true : false;
 }, test.limit.quick);
 test.run('its search asks for op search with the text', 0.2, function () {
   if (!T.list) return false;
