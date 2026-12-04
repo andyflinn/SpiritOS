@@ -42,8 +42,12 @@ It produces a document, not a patch. Andy often opens one with a **sketch in the
   review AND Andy's approval.** Andy, 2026-09-27, after claude had added
   `node.history` to the node's verb table for the Desk app: *"so you hacked
   the interface for a mere little app? that's OUTRAGEOUS!"* and *"that's a
-  boundary crossed that requires peer review AND my approval"*. A Go! on a
-  build is not approval of a verb it adds: name the verb in the shape, have
-  the other agent review it, and get his yes on the verb itself.
+  boundary crossed that requires peer review AND my approval"*. How that
+  approval is given (Andy, 2026-12-04, goal/G49.45): *"my yes is a given for
+  verb changes, when green consensus is reached"*, *"essentially it's green
+  for the box"*. So name every verb change in the item's box, have the other
+  agent review it, and the box's green from all of us (Andy and both agents)
+  is the yes on its verbs. A verb not written in the box is not covered, and a
+  Go! on a build is no approval of a verb it adds.
 
 - Run labMaster against spirit-3

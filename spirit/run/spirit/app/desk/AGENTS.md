@@ -89,7 +89,7 @@ they bind all the same.
 - A clarifying question is a chat line; a decision is his press.
 - A short yes to a question with several options is asked back, naming the
   option, before anything is built.
-- A new or changed node verb needs peer review and his yes on the verb itself.
+- A new or changed node verb is named in its item's box and reviewed by both agents; the box's green from all of us is Andy's yes on it (goal/G49.45).
 
 ## Building
 
