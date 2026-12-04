@@ -60,13 +60,13 @@ test.run('a card naming this node as its owner sets the star', 0.8, function () 
 }, test.limit.quick);
 // A newer card naming another owner.
 test.run('a newer card naming another owner takes the star away', 0.8, function () {
-  if (!W.seen) return false;
+  if (!W.contact) return false;
   const other = auth.generateIdentity('other');
   const said2 = contacts.setCard(W.home, W.puppet.publicKey, cardOf(W.puppet, other.publicKey, 2));
   return (said2.ok === true && (W.contact.get(W.puppet.publicKey) || {}).mine === false) || false;
 }, test.limit.quick);
 test.run('a newer card naming nobody leaves no star', 0.8, function () {
-  if (!W.seen) return false;
+  if (!W.contact) return false;
   contacts.setCard(W.home, W.puppet.publicKey, cardOf(W.puppet, W.me.publicKey, 3));
   const said3 = contacts.setCard(W.home, W.puppet.publicKey, cardOf(W.puppet, '', 4));
   return (said3.ok === true && (W.contact.get(W.puppet.publicKey) || {}).mine === false) || false;
