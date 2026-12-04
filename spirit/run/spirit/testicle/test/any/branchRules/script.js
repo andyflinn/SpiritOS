@@ -119,8 +119,12 @@ TARGETS.forEach(function (b) {
 // the one place; a script.js still holding a table is kept as it is, for the rule below that its script.js names no type path.
 const requestOf = function (dir, v) { try { const j = JSON.parse(fs.readFileSync(path.join(RUN, dir, v + '.json'), 'utf8')); return j && j.request && typeof j.request === 'object' && !Array.isArray(j.request) ? j.request : null; } catch (e) { return null; } };
 const withScript = TARGETS.filter(function (b) { return has(b.dir + '/script.js'); }).filter(function (b) {
-  try { b.smod = require(path.join(RUN, b.dir, 'script.js')); } catch (e) { b.smod = { threw: true }; }
+  // READ FRESH, NAMES COPIED: the loader puts the table in the list's place on the cached export, so a script this process loads
+  // through spirit.requireScript (the runner loads the testicle app), before or after, hands the table, not what its file says.
+  const at = path.join(RUN, b.dir, 'script.js');
+  try { delete require.cache[require.resolve(at)]; b.smod = require(at); } catch (e) { b.smod = { threw: true }; }
   const v = b.smod && b.smod.verbs;
+  b.snames = Array.isArray(v) ? v.slice() : null;
   if (Array.isArray(v)) { b.sverbs = {}; v.forEach(function (n) { b.sverbs[n] = requestOf(b.dir, n); }); }
   else b.sverbs = v && typeof v === 'object' ? v : null;
   return !!b.sverbs || !!b.smod.threw;
@@ -170,7 +174,7 @@ if (withScript.length) {
   }, test.limit.quick);
   test.run('its script.js lists its verbs by name alone: a verb\'s request and reply are described in its <verb>.json', 0.6, function () {
     return overAll(withScript, function (b) {
-      const v = b.smod && b.smod.verbs;
+      const v = b.snames;
       return Array.isArray(v) && v.length > 0 && v.every(function (n) { return typeof n === 'string' && /^[A-Za-z][A-Za-z0-9.]*$/.test(n); });
     });
   }, test.limit.quick);
