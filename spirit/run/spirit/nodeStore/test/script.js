@@ -48,7 +48,7 @@ test.run('a second open of the same home, spelled another way, is the same store
 // folds it back in each time, so main file plus side file stay under the cap together"). It replaces the rollback journal: a post
 // waited 11.7 ms on two disk confirmations before it left (cw's find).
 test.run('the file is in write-ahead mode, with incremental vacuum', 0.4, function () {
-  W.s.seen.set('JOURNAL', { keep: true });
+  W.s.contact.set('JOURNAL', { keep: true });
   // An ordinary connection: a read-only one cannot open a file in write-ahead mode (it must map its -shm).
   const peek = new DatabaseSync(W.s.path);
   const jm = String(peek.prepare('PRAGMA journal_mode').get().journal_mode).toLowerCase();
@@ -61,7 +61,7 @@ test.run('the file is in write-ahead mode, with incremental vacuum', 0.4, functi
 test.run('a single write does not wait for the disk: 200 writes average under 1 ms', 0.4, function () {
   const s = nodeStore.open(home());
   const t0 = process.hrtime.bigint();
-  for (let i = 0; i < 200; i += 1) s.seen.set('SYNC' + i, { keep: true });
+  for (let i = 0; i < 200; i += 1) s.contact.set('SYNC' + i, { keep: true });
   const ms = Number(process.hrtime.bigint() - t0) / 1e6 / 200;
   s.close();
   return ms < 1 || false;
@@ -87,151 +87,151 @@ const onDisc = function (dbFile, text) {
 test.run('a forgotten row\'s text leaves the disc, not only the index: node.db and its write-ahead files', 0.8, function () {
   const h = home();
   const s = nodeStore.open(h);
-  s.seen.set('SECRETKEY', { myLabel: 'ZQXJVW-a-name-that-must-go' });
+  s.contact.set('SECRETKEY', { myLabel: 'ZQXJVW-a-name-that-must-go' });
   const before = onDisc(s.path, 'ZQXJVW-a-name-that-must-go');
-  s.seen.forget('SECRETKEY');
+  s.contact.forget('SECRETKEY');
   s.close();
   const after = onDisc(nodeStore.dbPath(h), 'ZQXJVW-a-name-that-must-go');
   return (before === true && after === false) || false;
 }, test.limit.quick);
 test.run('after close the home opens as a new store with every row still there, and closing twice does no harm', 0.8, function () {
-  W.s.seen.put('PERSIST', { label: 'Persisted', seen: 5 });
+  W.s.contact.put('PERSIST', { label: 'Persisted', seen: 5 });
   W.s.close();
   W.s.close();
   const again = nodeStore.open(W.h);
-  const ok = again !== W.s && (again.seen.get('PERSIST') || {}).label === 'Persisted' && !!(again.seen.get('JOURNAL') || {}).keep;
+  const ok = again !== W.s && (again.contact.get('PERSIST') || {}).label === 'Persisted' && !!(again.contact.get('JOURNAL') || {}).keep;
   W.s = again;
   return ok || false;
 }, test.limit.quick);
 
 // ── seen: put ──
 test.run('a put makes the row and answers it as it reads', 0.4, function () {
-  const r = W.s.seen.put('A', { label: 'Alice?', labelRank: 3, seen: 1000 }) || {};
+  const r = W.s.contact.put('A', { label: 'Alice?', labelRank: 3, seen: 1000 }) || {};
   return (r.publicKey === 'A' && r.label === 'Alice?' && r.labelRank === 3 && r.labelAt === 1000 &&
     r.firstSeen === 1000 && r.lastSeen === 1000 && r.present === null && r.relay === false && r.keep === false &&
     r.myLabel === '' && r.card === '' && r.url === '') || false;
 }, test.limit.quick);
 test.run('a surer label replaces the one held, with its rank and time', 0.4, function () {
-  const r = W.s.seen.put('A', { label: 'Alice', labelRank: 1, seen: 2000 }) || {};
+  const r = W.s.contact.put('A', { label: 'Alice', labelRank: 1, seen: 2000 }) || {};
   return (r.label === 'Alice' && r.labelRank === 1 && r.labelAt === 2000) || false;
 }, test.limit.quick);
 test.run('a less sure label does not replace it, though lastSeen moves', 0.4, function () {
-  const r = W.s.seen.put('A', { label: 'Mallory', labelRank: 2, seen: 3000 }) || {};
+  const r = W.s.contact.put('A', { label: 'Mallory', labelRank: 2, seen: 3000 }) || {};
   return (r.label === 'Alice' && r.labelRank === 1 && r.labelAt === 2000 && r.lastSeen === 3000) || false;
 }, test.limit.quick);
 test.run('an equally sure label that came later replaces it', 0.4, function () {
-  const r = W.s.seen.put('A', { label: 'Alice B', labelRank: 1, seen: 3500 }) || {};
+  const r = W.s.contact.put('A', { label: 'Alice B', labelRank: 1, seen: 3500 }) || {};
   return (r.label === 'Alice B' && r.labelAt === 3500) || false;
 }, test.limit.quick);
 test.run('a put with no label keeps the label held', 0.4, function () {
-  const r = W.s.seen.put('A', { seen: 3600 }) || {};
+  const r = W.s.contact.put('A', { seen: 3600 }) || {};
   return (r.label === 'Alice B' && r.labelRank === 1) || false;
 }, test.limit.quick);
 test.run('firstSeen is written once and lastSeen every time', 0.4, function () {
-  const r = W.s.seen.put('A', { seen: 4000 }) || {};
+  const r = W.s.contact.put('A', { seen: 4000 }) || {};
   return (r.firstSeen === 1000 && r.lastSeen === 4000) || false;
 }, test.limit.quick);
 test.run('presence said true, then false, is stored as said', 0.4, function () {
-  const t = (W.s.seen.put('A', { present: true, seen: 4100 }) || {}).present;
-  const f = (W.s.seen.put('A', { present: false, seen: 4200 }) || {}).present;
+  const t = (W.s.contact.put('A', { present: true, seen: 4100 }) || {}).present;
+  const f = (W.s.contact.put('A', { present: false, seen: 4200 }) || {}).present;
   return (t === true && f === false) || false;
 }, test.limit.quick);
 test.run('a caller saying nothing of presence leaves it as it was', 0.8, function () {
-  W.s.seen.put('A', { present: true, seen: 4300 });
-  const r = W.s.seen.put('A', { seen: 4400 }) || {};
+  W.s.contact.put('A', { present: true, seen: 4300 });
+  const r = W.s.contact.put('A', { seen: 4400 }) || {};
   return r.present === true || false;
 }, test.limit.quick);
 test.run('a put marks a row a relay, and a later put that does not say so leaves it a relay', 0.4, function () {
-  const a = (W.s.seen.put('R', { relay: true, seen: 10 }) || {}).relay;
-  const b = (W.s.seen.put('R', { relay: false, seen: 11 }) || {}).relay;
+  const a = (W.s.contact.put('R', { relay: true, seen: 10 }) || {}).relay;
+  const b = (W.s.contact.put('R', { relay: false, seen: 11 }) || {}).relay;
   return (a === true && b === true) || false;
 }, test.limit.quick);
 test.run('get answers null for an unknown key and for none', 0.4, function () {
-  return (W.s.seen.get('NOBODY') === null && W.s.seen.get(null) === null) || false;
+  return (W.s.contact.get('NOBODY') === null && W.s.contact.get(null) === null) || false;
 }, test.limit.quick);
 
 // ── seen: set ──
 test.run('set makes a row nobody has seen, dates 0 and presence unknown, with the fields given', 0.4, function () {
-  const r = W.s.seen.set('C', { keep: true, myLabel: 'Carol', card: 'card-text', face: 'carol' }) || {};
+  const r = W.s.contact.set('C', { keep: true, myLabel: 'Carol', card: 'card-text', face: 'carol' }) || {};
   return (r.keep === true && r.myLabel === 'Carol' && r.card === 'card-text' && r.face === 'carol' &&
     r.firstSeen === 0 && r.lastSeen === 0 && r.present === null && r.label === '') || false;
 }, test.limit.quick);
 test.run('set leaves the fields it is not given alone', 0.4, function () {
-  const r = W.s.seen.set('C', { blocked: true }) || {};
+  const r = W.s.contact.set('C', { blocked: true }) || {};
   return (r.keep === true && r.blocked === true && r.myLabel === 'Carol' && r.card === 'card-text') || false;
 }, test.limit.quick);
 test.run('set writes a flag only from a boolean and a text only from a string', 0.4, function () {
-  const r = W.s.seen.set('C', { keep: 'no', blocked: 0, myLabel: 7, card: null }) || {};
+  const r = W.s.contact.set('C', { keep: 'no', blocked: 0, myLabel: 7, card: null }) || {};
   return (r.keep === true && r.blocked === true && r.myLabel === 'Carol' && r.card === 'card-text') || false;
 }, test.limit.quick);
 test.run('set takes a flag away when given false', 0.4, function () {
-  return (W.s.seen.set('C', { blocked: false }) || {}).blocked === false || false;
+  return (W.s.contact.set('C', { blocked: false }) || {}).blocked === false || false;
 }, test.limit.quick);
 test.run('set writes firstSeen only on a row that has none', 0.4, function () {
-  const a = (W.s.seen.set('C', { firstSeen: 777 }) || {}).firstSeen;
-  const b = (W.s.seen.set('C', { firstSeen: 888 }) || {}).firstSeen;
-  const c = (W.s.seen.set('A', { firstSeen: 5 }) || {}).firstSeen;
+  const a = (W.s.contact.set('C', { firstSeen: 777 }) || {}).firstSeen;
+  const b = (W.s.contact.set('C', { firstSeen: 888 }) || {}).firstSeen;
+  const c = (W.s.contact.set('A', { firstSeen: 5 }) || {}).firstSeen;
   return (a === 777 && b === 777 && c === 1000) || false;
 }, test.limit.quick);
 test.run('set refuses an empty or blank key and makes no row', 0.4, function () {
-  const n = W.s.seen.size();
-  return (W.s.seen.set('', { keep: true }) === null && W.s.seen.set('   ', { keep: true }) === null &&
-    W.s.seen.size() === n) || false;
+  const n = W.s.contact.size();
+  return (W.s.contact.set('', { keep: true }) === null && W.s.contact.set('   ', { keep: true }) === null &&
+    W.s.contact.size() === n) || false;
 }, test.limit.quick);
 
 // ── seen: reads ──
 test.run('flagged answers every row with that flag, newest first, and nothing for an unknown flag', 0.4, function () {
-  W.s.seen.put('M1', { seen: 100 }); W.s.seen.set('M1', { mine: true });
-  W.s.seen.put('M2', { seen: 200 }); W.s.seen.set('M2', { mine: true });
-  const keys = W.s.seen.flagged('mine').map(function (r) { return r.publicKey; });
-  return (keys.join(',') === 'M2,M1' && W.s.seen.flagged('nope').length === 0) || false;
+  W.s.contact.put('M1', { seen: 100 }); W.s.contact.set('M1', { mine: true });
+  W.s.contact.put('M2', { seen: 200 }); W.s.contact.set('M2', { mine: true });
+  const keys = W.s.contact.flagged('mine').map(function (r) { return r.publicKey; });
+  return (keys.join(',') === 'M2,M1' && W.s.contact.flagged('nope').length === 0) || false;
 }, test.limit.quick);
 test.run('listed is the kept and the owned, each once, and nobody else', 0.4, function () {
-  W.s.seen.set('M1', { keep: true });
-  const keys = W.s.seen.listed().map(function (r) { return r.publicKey; }).sort();
+  W.s.contact.set('M1', { keep: true });
+  const keys = W.s.contact.listed().map(function (r) { return r.publicKey; }).sort();
   return keys.join(',') === 'C,JOURNAL,M1,M2' || false;
 }, test.limit.quick);
 test.run('byUrl finds the relay row holding that address, and nobody for an unknown or empty one', 0.4, function () {
-  W.s.seen.set('R', { url: 'wss://relay.example' });
-  return ((W.s.seen.byUrl('wss://relay.example') || {}).publicKey === 'R' && W.s.seen.byUrl('wss://other.example') === null &&
-    W.s.seen.byUrl('') === null) || false;
+  W.s.contact.set('R', { url: 'wss://relay.example' });
+  return ((W.s.contact.byUrl('wss://relay.example') || {}).publicKey === 'R' && W.s.contact.byUrl('wss://other.example') === null &&
+    W.s.contact.byUrl('') === null) || false;
 }, test.limit.quick);
 test.run('forget deletes the row and says whether there was one', 0.4, function () {
-  const n = W.s.seen.size();
-  const a = W.s.seen.forget('M2');
-  const b = W.s.seen.forget('M2');
-  return (a === true && b === false && W.s.seen.size() === n - 1 && W.s.seen.get('M2') === null) || false;
+  const n = W.s.contact.size();
+  const a = W.s.contact.forget('M2');
+  const b = W.s.contact.forget('M2');
+  return (a === true && b === false && W.s.contact.size() === n - 1 && W.s.contact.get('M2') === null) || false;
 }, test.limit.quick);
 
 // ── seen: the change stream ──
 test.run('a listener hears a changed row as it now reads', 0.4, function () {
   W.heard = [];
-  W.stop = W.s.seen.onChange(function (r) { W.heard.push(r); });
-  W.s.seen.set('C', { myLabel: 'Carol C' });
+  W.stop = W.s.contact.onChange(function (r) { W.heard.push(r); });
+  W.s.contact.set('C', { myLabel: 'Carol C' });
   return (W.heard.length === 1 && W.heard[0].publicKey === 'C' && W.heard[0].myLabel === 'Carol C' && W.heard[0].keep === true) || false;
 }, test.limit.quick);
 test.run('a write that changes nothing is not heard', 0.4, function () {
-  W.s.seen.set('C', { myLabel: 'Carol C' });
+  W.s.contact.set('C', { myLabel: 'Carol C' });
   return W.heard.length === 1 || false;
 }, test.limit.quick);
 test.run('a forgotten row is heard as gone', 0.4, function () {
-  W.s.seen.forget('M1');
+  W.s.contact.forget('M1');
   const last = W.heard[W.heard.length - 1] || {};
   return (W.heard.length === 2 && last.publicKey === 'M1' && last.gone === true) || false;
 }, test.limit.quick);
 test.run('a listener that throws stops neither the write nor the next listener', 0.4, function () {
-  const stopBad = W.s.seen.onChange(function () { throw new Error('x'); });
+  const stopBad = W.s.contact.onChange(function () { throw new Error('x'); });
   let second = 0;
-  const stopGood = W.s.seen.onChange(function () { second += 1; });
-  W.s.seen.put('L', { label: 'L', seen: 9 });
+  const stopGood = W.s.contact.onChange(function () { second += 1; });
+  W.s.contact.put('L', { label: 'L', seen: 9 });
   stopBad(); stopGood();
-  return ((W.s.seen.get('L') || {}).label === 'L' && second === 1) || false;
+  return ((W.s.contact.get('L') || {}).label === 'L' && second === 1) || false;
 }, test.limit.quick);
 test.run('the function onChange answers stops it, and a non-function is refused', 0.4, function () {
   W.stop();
   const n = W.heard.length;
-  W.s.seen.set('C', { myLabel: 'Carol D' });
-  const noop = W.s.seen.onChange('not a function');
+  W.s.contact.set('C', { myLabel: 'Carol D' });
+  const noop = W.s.contact.onChange('not a function');
   return (W.heard.length === n && typeof noop === 'function') || false;
 }, test.limit.quick);
 
@@ -239,38 +239,38 @@ test.run('the function onChange answers stops it, and a non-function is refused'
 test.run('a store of unflagged, ignored, kept and owned rows is set up for shedding', 0.2, function () {
   W.sh = nodeStore.open(home());
   const pad = new Array(400).join('x');
-  for (let i = 0; i < 20; i += 1) { W.sh.seen.put('IGN' + i, { label: 'i' + pad, seen: 1 + i }); W.sh.seen.set('IGN' + i, { ignored: true }); }
-  for (let i = 0; i < 200; i += 1) W.sh.seen.put('U' + i, { label: 'u' + pad, seen: 1000 + i });
-  for (let i = 0; i < 5; i += 1) { W.sh.seen.put('K' + i, { label: 'k' + pad, seen: 1 + i }); W.sh.seen.set('K' + i, { keep: true }); }
-  for (let i = 0; i < 5; i += 1) { W.sh.seen.put('O' + i, { label: 'o' + pad, seen: 1 + i }); W.sh.seen.set('O' + i, { mine: true }); }
-  W.full = W.sh.seen.bytes();
-  return (W.sh.seen.size() === 230 && W.sh.seen.sheddable() === 220 && W.full > 0 && W.sh.seen.fileBytes() >= W.full) || false;
+  for (let i = 0; i < 20; i += 1) { W.sh.contact.put('IGN' + i, { label: 'i' + pad, seen: 1 + i }); W.sh.contact.set('IGN' + i, { ignored: true }); }
+  for (let i = 0; i < 200; i += 1) W.sh.contact.put('U' + i, { label: 'u' + pad, seen: 1000 + i });
+  for (let i = 0; i < 5; i += 1) { W.sh.contact.put('K' + i, { label: 'k' + pad, seen: 1 + i }); W.sh.contact.set('K' + i, { keep: true }); }
+  for (let i = 0; i < 5; i += 1) { W.sh.contact.put('O' + i, { label: 'o' + pad, seen: 1 + i }); W.sh.contact.set('O' + i, { mine: true }); }
+  W.full = W.sh.contact.bytes();
+  return (W.sh.contact.size() === 230 && W.sh.contact.sheddable() === 220 && W.full > 0 && W.sh.contact.fileBytes() >= W.full) || false;
 }, test.limit.slow, { why: 'it writes 230 rows and flags 30 of them' });
 test.run('a cap of 0 or one already met sheds nothing', 0.4, function () {
-  return (W.sh.seen.sweepToBytes(0) === 0 && W.sh.seen.sweepToBytes(-5) === 0 && W.sh.seen.sweepToBytes(W.full) === 0 &&
-    W.sh.seen.size() === 230) || false;
+  return (W.sh.contact.sweepToBytes(0) === 0 && W.sh.contact.sweepToBytes(-5) === 0 && W.sh.contact.sweepToBytes(W.full) === 0 &&
+    W.sh.contact.size() === 230) || false;
 }, test.limit.quick);
 test.run('a sweep to half sheds the oldest unflagged rows first and leaves every ignored one while unflagged are left', 0.4, function () {
-  const gone = W.sh.seen.sweepToBytes(Math.floor(W.full / 2));
+  const gone = W.sh.contact.sweepToBytes(Math.floor(W.full / 2));
   let left = 0;
   let oldestLeft = Infinity;
   let newestGone = -1;
   for (let i = 0; i < 200; i += 1) {
-    if (W.sh.seen.get('U' + i)) { left += 1; oldestLeft = Math.min(oldestLeft, i); } else newestGone = Math.max(newestGone, i);
+    if (W.sh.contact.get('U' + i)) { left += 1; oldestLeft = Math.min(oldestLeft, i); } else newestGone = Math.max(newestGone, i);
   }
   let ign = 0;
-  for (let i = 0; i < 20; i += 1) if (W.sh.seen.get('IGN' + i)) ign += 1;
-  return (gone > 0 && left > 0 && ign === 20 && newestGone < oldestLeft && W.sh.seen.bytes() <= Math.floor(W.full / 2)) || false;
+  for (let i = 0; i < 20; i += 1) if (W.sh.contact.get('IGN' + i)) ign += 1;
+  return (gone > 0 && left > 0 && ign === 20 && newestGone < oldestLeft && W.sh.contact.bytes() <= Math.floor(W.full / 2)) || false;
 }, test.limit.quick);
 // A chosen contact or an owned row shed would be the owner's choice undone: 0.8.
 test.run('a sweep to nothing sheds every unflagged and ignored row and never a kept or owned one', 0.8, function () {
-  W.sh.seen.sweepToBytes(1);
+  W.sh.contact.sweepToBytes(1);
   let kept = 0;
-  for (let i = 0; i < 5; i += 1) { if (W.sh.seen.get('K' + i)) kept += 1; if (W.sh.seen.get('O' + i)) kept += 1; }
-  return (W.sh.seen.sheddable() === 0 && kept === 10 && W.sh.seen.size() === 10) || false;
+  for (let i = 0; i < 5; i += 1) { if (W.sh.contact.get('K' + i)) kept += 1; if (W.sh.contact.get('O' + i)) kept += 1; }
+  return (W.sh.contact.sheddable() === 0 && kept === 10 && W.sh.contact.size() === 10) || false;
 }, test.limit.quick);
 test.run('clear empties the table and answers how many went', 0.4, function () {
-  return (W.sh.seen.clear() === 10 && W.sh.seen.size() === 0 && W.sh.seen.clear() === 0) || false;
+  return (W.sh.contact.clear() === 10 && W.sh.contact.size() === 0 && W.sh.contact.clear() === 0) || false;
 }, test.limit.quick);
 
 // ── traffic, the node log ──
@@ -436,20 +436,20 @@ test.run('a grant under a name writes the name as the row\'s myLabel, and has, p
   W.a.auth.grant('P1', 'fs/read', 'Pat');
   W.a.auth.grant('P1', 'desk/post');
   return (W.a.auth.has('P1', 'fs/read') && !W.a.auth.has('P1', 'fs/write') && W.a.auth.paths('P1').join(',') === 'desk/post,fs/read' &&
-    W.a.auth.knownPath('desk/post') && !W.a.auth.knownPath('nope') && (W.a.seen.get('P1') || {}).myLabel === 'Pat') || false;
+    W.a.auth.knownPath('desk/post') && !W.a.auth.knownPath('nope') && (W.a.contact.get('P1') || {}).myLabel === 'Pat') || false;
 }, test.limit.quick);
 test.run('a grant under a name never overwrites the name the owner gave', 0.8, function () {
-  W.a.seen.set('P2', { myLabel: 'Owner name' });
+  W.a.contact.set('P2', { myLabel: 'Owner name' });
   W.a.auth.grant('P2', 'fs/read', 'Other name');
-  return (W.a.seen.get('P2') || {}).myLabel === 'Owner name' || false;
+  return (W.a.contact.get('P2') || {}).myLabel === 'Owner name' || false;
 }, test.limit.quick);
 test.run('a second grant of the same pair throws and leaves one', 0.4, function () {
   let threw = false;
   try { W.a.auth.grant('P1', 'fs/read', 'Again'); } catch (e) { threw = true; }
-  return (threw && W.a.auth.paths('P1').length === 2 && (W.a.seen.get('P1') || {}).myLabel === 'Pat') || false;
+  return (threw && W.a.auth.paths('P1').length === 2 && (W.a.contact.get('P1') || {}).myLabel === 'Pat') || false;
 }, test.limit.quick);
 test.run('label is null with no grant, else myLabel, else the label the ID gave, else nothing', 0.4, function () {
-  W.a.seen.put('P3', { label: 'Self named', seen: 1 });
+  W.a.contact.put('P3', { label: 'Self named', seen: 1 });
   W.a.auth.grant('P3', 'x');
   W.a.auth.grant('P4', 'x');
   return (W.a.auth.label('NOGRANT') === null && W.a.auth.label('P1') === 'Pat' && W.a.auth.label('P3') === 'Self named' &&
@@ -508,15 +508,15 @@ test.run('deleting a bundle takes every entry that names it, and no other bundle
 
 // ── transaction ──
 test.run('a transaction answers what its function answers and keeps its writes', 0.4, function () {
-  const out = W.a.transaction(function () { W.a.seen.set('TX1', { keep: true }); return 42; });
-  return (out === 42 && !!(W.a.seen.get('TX1') || {}).keep) || false;
+  const out = W.a.transaction(function () { W.a.contact.set('TX1', { keep: true }); return 42; });
+  return (out === 42 && !!(W.a.contact.get('TX1') || {}).keep) || false;
 }, test.limit.quick);
 test.run('a transaction whose function throws keeps none of its writes', 0.8, function () {
   let threw = false;
   try {
-    W.a.transaction(function () { W.a.seen.set('TX2', { keep: true }); W.a.auth.grant('TX2', 'p'); throw new Error('x'); });
+    W.a.transaction(function () { W.a.contact.set('TX2', { keep: true }); W.a.auth.grant('TX2', 'p'); throw new Error('x'); });
   } catch (e) { threw = true; }
-  return (threw && W.a.seen.get('TX2') === null && !W.a.auth.has('TX2', 'p')) || false;
+  return (threw && W.a.contact.get('TX2') === null && !W.a.auth.has('TX2', 'p')) || false;
 }, test.limit.quick);
 
 // A FIELD THE CODE HAS AND AN OLD TABLE LACKS IS ADDED AT START (goal/G47.4; Andy: "why would adding one field to a db table
@@ -530,7 +530,7 @@ test.run('an old node.db whose seen table lacks a flag column opens', 0.2, funct
     W.oldHome = ownTemp('old-');
     fs.mkdirSync(path.join(W.oldHome, 'spirit', 'state'), { recursive: true });
     const first = nodeStore.open(W.oldHome);
-    first.seen.set(OLD_KEY, { keep: true, label: 'old' });
+    first.contact.set(OLD_KEY, { keep: true, label: 'old' });
     first.close();
     const raw = new DatabaseSync(path.join(W.oldHome, 'spirit', 'state', 'node.db'));
     raw.exec('DROP INDEX IF EXISTS seen_faceable');
@@ -555,7 +555,7 @@ test.run('the missing column is there once it opens, 0 on the old row', 0.2, fun
 }, test.limit.quick);
 test.run('the old row is kept as it was', 0.2, function () {
   if (!W.old) return false;
-  const row = W.old.seen.get(OLD_KEY);
+  const row = W.old.contact.get(OLD_KEY);
   return (!!row && row.keep === true) || false;
 }, test.limit.quick);
 
