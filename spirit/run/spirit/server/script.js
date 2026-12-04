@@ -837,8 +837,10 @@ let peerRouter = null;
 // THE NODE'S OWN BRANCHES, IN THE NODE (goal/G49.12, box v17; Andy: "spirit/verbTable.js will be deleted, handlers for
 // node-branches are already inside the node process"): each branch's handlers, mounted at the foot of this file, are kept
 // here by branch and verb, and the door below looks every call up here. No claim and no namespace rules ("Reserved names in
-// the namespace are handled by the file system itself and by our naming conventions"), and no argument checks ("verbTables
-// "argument" checks will go, and be later replaced by 49.10's architecture"): a handler reads its own arguments.
+// the namespace are handled by the file system itself and by our naming conventions"). THE ARGUMENTS ARE CHECKED BEFORE THIS
+// TABLE IS REACHED (goal/G49.15, box v23: "the node must use this same script as require to validate incoming requests"): every
+// branch is mounted through checkedVerbs (below, and loadBranches in serveCommon), which checks a call against that branch's own
+// script.js with spirit.checkArgs and refuses 400 before its handler runs; the old verbTable's own argument checks are gone.
 const loopbackVerbs = (function nodeBranches() {
   const answer = Object.create(null);   // 'branch.verb' -> its (req, res) handler
   const shapes = Object.create(null);   // branch -> {verb: {request, reply}}, the node's half of the flat table
