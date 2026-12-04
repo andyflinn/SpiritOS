@@ -558,7 +558,7 @@ function loadBranches(opts) {
   // THE TRUNK ITSELF FIRST (Andy: "spirit is always loaded"): its verbs are its server's own, handed in as o.root, mounted under
   // spirit at the trunk's folder and checked by spirit/script.js's (spirit.verbs).
   if (o.root && typeof o.mount === 'function') {
-    o.mount('spirit', path.join(o.rootDir, 'spirit'), typeof o.check === 'function' ? o.check('spirit', { verbs: spirit.verbs, replies: spirit.replies }, o.root) : o.root);
+    o.mount('spirit', path.join(o.rootDir, 'spirit'), typeof o.check === 'function' ? o.check('spirit', { verbs: spirit.verbs, replies: spirit.verbReplies }, o.root) : o.root);
   }
   return Promise.all(trunkBranches().map(function (t) {
     const name = spirit.dottedPath(t.dir);
@@ -595,6 +595,8 @@ function answered(res, a) {
   res.writeHead(a.status, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(a.body));
 }
+// A res a face call made for itself (faceHome) may hold no getHeader: no type set, then.
+function headerType(res) { return typeof res.getHeader === 'function' ? res.getHeader('content-type') : undefined; }
 function isJsonType(t) { return /^application\/json\b/i.test(String(t || '')); }
 // The handler's writes to res kept back until its end, when the reply is checked; the same res object, so a pipe or a header set
 // on it still reaches it. Only a JSON answer is kept back: one whose type says otherwise is let through as it goes.
@@ -606,7 +608,7 @@ function replyChecked(call, reply, res) {
   const chunks = [];
   let through = false;
   function restore() { res.writeHead = head; res.write = write; res.end = end; }
-  function typeNow() { return headArgs && typeof headArgs[1] === 'object' && headArgs[1] ? (headArgs[1]['Content-Type'] || headArgs[1]['content-type']) : res.getHeader('content-type'); }
+  function typeNow() { return headArgs && typeof headArgs[1] === 'object' && headArgs[1] ? (headArgs[1]['Content-Type'] || headArgs[1]['content-type']) : headerType(res); }
   function letThrough() {
     through = true;
     restore();
@@ -621,7 +623,7 @@ function replyChecked(call, reply, res) {
   };
   res.write = function (c, enc) {
     if (through) return write.apply(res, arguments);
-    if (!headArgs && !isJsonType(res.getHeader('content-type'))) { letThrough(); return write.apply(res, arguments); }
+    if (!headArgs && !isJsonType(headerType(res))) { letThrough(); return write.apply(res, arguments); }
     chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(String(c), typeof enc === 'string' ? enc : 'utf8'));
     return true;
   };
@@ -2219,7 +2221,7 @@ catch (e) {
   // THE SPIRIT BRANCH (goal/G49.23, box v22 Part 2: "the node and event branches verbs move into the spirit branch"; "on the wire
   // they are spirit.card, ... spirit.publish, spirit.subscribe; node.* and event.* are gone"): mounted under its path's name,
   // spirit, its folder spirit/ where its <verb>.json stand, each verb's request and reply in its <verb>.json (goal/G49.42), read by
-  // spirit/script.js (spirit.verbs, spirit.replies), and every call checked against them before its handler, which does what it did before.
+  // spirit/script.js (spirit.verbs, spirit.verbReplies), and every call checked against them before its handler, which does what it did before.
   // THE TRUNK'S OWN NODE WORK IS THIS SERVER'S (goal/G49.25; Andy: "spirit is always loaded"): spirit's server folder is
   // spirit/server/, so its verbs stay here, handed to serveCommon, which mounts them first, before the scan.
   const rootVerbs = Object.assign(SPIRIT_STREAM_VERBS, {

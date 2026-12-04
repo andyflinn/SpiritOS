@@ -468,9 +468,9 @@
   var SPIRIT_VERB_NAMES = ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe'];
   var SPIRIT_VERBS = {};
   self.verbs = SPIRIT_VERBS;
-  // Its replies beside them, spirit.replies, filled in place the same way (goal/G49.42): the node checks what its spirit verbs send by them.
+  // Its replies beside them, spirit.verbReplies, filled in place the same way (goal/G49.42): the node checks what its spirit verbs send by them.
   var SPIRIT_REPLIES = {};
-  self.replies = SPIRIT_REPLIES;
+  self.verbReplies = SPIRIT_REPLIES;
   var SPIRIT_DEF = { verbs: SPIRIT_VERBS, replies: SPIRIT_REPLIES };
   var spiritVerbsRead = null;
   if (isNode()) {
