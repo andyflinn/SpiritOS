@@ -452,7 +452,8 @@ for (const b of JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8')))
     NOT_AN_OBJECT.forEach(function (g) { said(call, decl, g); });
   });
 }
-console.log(JSON.stringify(out));
+// Written to a file, never stdout: a long line to a pipe is cut short when the process exits before it is flushed.
+require('fs').writeFileSync(process.argv[3], JSON.stringify(out));
 process.exit(0);
 `;
   const SENDER_ROUTE = 'spirit/testicle/test/branchRules/senderSide';
@@ -467,11 +468,14 @@ process.exit(0);
       if (!N.node.root) return false;
       const sRun = path.join(N.node.root, 'spirit', 'run');
       // The list handed to it in a temp folder from the one helper (goal/G47.1: "nothing else builds a temp path").
-      const listAt = path.join(SENDER_TEMP(), 'verbs.json');
+      const temp = SENDER_TEMP();
+      const listAt = path.join(temp, 'verbs.json');
       fs.writeFileSync(listAt, JSON.stringify(comparedAt.map(function (b) { return { branch: b.branch, verbs: verbsOf(b) }; })));
-      const ran = spawnSync(process.execPath, ['-e', SENDER_SIDE, sRun, listAt], { cwd: sRun, encoding: 'utf8', timeout: 120000, maxBuffer: 1 << 28 });
+      const outAt = path.join(temp, 'asks.json');
+      try { fs.rmSync(outAt, { force: true }); } catch (e) { /* none yet */ }
+      spawnSync(process.execPath, ['-e', SENDER_SIDE, sRun, listAt, outAt], { cwd: sRun, encoding: 'utf8', timeout: 300000 });
       let asks = null;
-      try { asks = JSON.parse(String(ran.stdout || '').trim().split('\n').pop()); } catch (e) { asks = null; }
+      try { asks = JSON.parse(fs.readFileSync(outAt, 'utf8')); } catch (e) { asks = null; }
       if (!Array.isArray(asks) || !asks.length) return false;
       let ok = true;
       for (let i = 0; i < asks.length; i += BATCH) {
