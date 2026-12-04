@@ -71,7 +71,8 @@ test.run('the launcher refuses a mode it does not know: it exits, with a code th
 }, test.limit.slow, { why: 'it launches the server and waits for it to exit' });
 test.run('a relay the launcher starts with --relay, whose store cannot open, exits 78 for systemd', 0.8, async function () {
   const t = labTree();
-  const db = path.join(t.run, 'spirit', 'state', 'relay.db');
+  // Its store is node.db, a relay's too since goal/G49.43 (point 4).
+  const db = path.join(t.run, 'spirit', 'state', 'node.db');
   fs.mkdirSync(path.dirname(db), { recursive: true }); fs.writeFileSync(db, 'not a database at all, so the store refuses to open');
   const port = await H.freePort();
   const r = launch(t.run, ['--relay', '--port', String(port)]);

@@ -1,7 +1,7 @@
 # spirit/relay/dump/script.js — its own test
 
 What a relay holds, asked over SSH, read-only. Owed
-since the rule *"every production script has its own test"* (goal/G47.1, box v72). A relay.db is made on a scratch root
+since the rule *"every production script has its own test"* (goal/G47.1, box v72). A relay's node.db is made on a scratch root
 with this tree's relayStore.js, owner.json beside it, and `run(rootDir, args, out)` is called in process.
 
 - No verb: the counts, members and invites, exit 0.
@@ -10,7 +10,7 @@ with this tree's relayStore.js, owner.json beside it, and `run(rootDir, args, ou
   one key, not by a row; nobody holding it says so, exit 1.
 - No invite token is printed by any verb.
 - An unknown verb or a missing argument says the usage, exit 1.
-- No relay.db: says so, exit 1, and creates none; the dump leaves relay.db byte for byte as it was.
+- No node.db: says so, exit 1, and creates none; the dump leaves node.db byte for byte as it was.
 
 ## What its test must try to break
 

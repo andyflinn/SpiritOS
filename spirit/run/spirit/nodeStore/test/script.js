@@ -77,7 +77,8 @@ test.run('a queue row written by a process killed at once is there when the stor
   const s = nodeStore.open(h);
   const there = s.queue.all().some(function (q) { return q.hash === 'crashrow'; });
   s.close();
-  return (r.signal === 'SIGKILL' && there) || false;
+  // Windows has no signals: a killed child ends with status 1 there.
+  return ((r.signal === 'SIGKILL' || (process.platform === 'win32' && r.status === 1)) && there) || false;
 }, test.limit.slow, { why: 'it starts a process that writes a row and kills itself' });
 // secure_delete: the table holds whose business this node has been doing, so a row forgotten must leave the disc: 0.8.
 // On the disc means node.db and its write-ahead files together (goal/G49.40, option B): the text sits in the side file once written.

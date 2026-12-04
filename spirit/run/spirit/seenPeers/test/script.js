@@ -230,7 +230,7 @@ test.run('a note sheds too: the bound holds after a write, not only when asked t
   if (!F.store) return false;
   const s = P.createSeenPeers({ store: F.store, maxBytes: Math.floor(F.bytes / 4) });
   s.note('MCowNEWONE', { label: 'n' });
-  return F.store.seen.bytes() <= s.maxBytes || false;
+  return F.store.contact.bytes() <= s.maxBytes || false;
 }, test.limit.quick);
 test.run('roomToAdd counts the store full when kept rows alone spend the cap; then a kept row needs no room, a new one is refused', 0.2, function () {
   if (!F.store) return false;

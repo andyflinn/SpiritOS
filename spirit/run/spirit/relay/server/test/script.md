@@ -106,7 +106,7 @@ branch's argument check.
 
 ## One roll: the member roll into the contact roll (goal/G49.43)
 
-Andy: *"a REALLY BIG ONE is this alignment of contact and member rolls, the relay.db right now holds 1 table, and i believe its
+Andy: *"a REALLY BIG ONE is this alignment of contact and member rolls"*, and of the old store: *"i believe its
 duties should be inside the contact table"*. The relay's roll is read from its own `node.db` through `spirit/nodeStore`, its
 `contact` table.
 

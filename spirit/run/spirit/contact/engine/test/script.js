@@ -47,11 +47,11 @@ test.run('a signed card naming this node as its owner is kept', 0.2, function ()
   W.me = auth.generateIdentity('me');
   fs.writeFileSync(path.join(W.home, 'spirit', 'state', 'identity.json'), JSON.stringify(W.me));
   W.store = nodeStore.open(W.home);
-  W.seen = W.store.seen;
+  W.contact = W.store.contact; // the one table, contact (goal/G49.43, point 1)
   W.puppet = auth.generateIdentity('puppet');
-  W.seen.set(W.puppet.publicKey, { keep: true });
+  W.contact.set(W.puppet.publicKey, { keep: true });
   const said = contacts.setCard(W.home, W.puppet.publicKey, cardOf(W.puppet, W.me.publicKey, 1));
-  W.row = W.seen.get(W.puppet.publicKey) || {};
+  W.row = W.contact.get(W.puppet.publicKey) || {};
   return (said.ok === true && !!W.row.card) || false;
 }, test.limit.quick);
 test.run('a card naming this node as its owner sets the star', 0.8, function () {
@@ -63,13 +63,13 @@ test.run('a newer card naming another owner takes the star away', 0.8, function 
   if (!W.seen) return false;
   const other = auth.generateIdentity('other');
   const said2 = contacts.setCard(W.home, W.puppet.publicKey, cardOf(W.puppet, other.publicKey, 2));
-  return (said2.ok === true && (W.seen.get(W.puppet.publicKey) || {}).mine === false) || false;
+  return (said2.ok === true && (W.contact.get(W.puppet.publicKey) || {}).mine === false) || false;
 }, test.limit.quick);
 test.run('a newer card naming nobody leaves no star', 0.8, function () {
   if (!W.seen) return false;
   contacts.setCard(W.home, W.puppet.publicKey, cardOf(W.puppet, W.me.publicKey, 3));
   const said3 = contacts.setCard(W.home, W.puppet.publicKey, cardOf(W.puppet, '', 4));
-  return (said3.ok === true && (W.seen.get(W.puppet.publicKey) || {}).mine === false) || false;
+  return (said3.ok === true && (W.contact.get(W.puppet.publicKey) || {}).mine === false) || false;
 }, test.limit.quick);
 
 // /spirit on a scratch node, over a raw POST. goal/G49.22: the branch's calls are spirit.contact.<verb> (were contact.<verb>).

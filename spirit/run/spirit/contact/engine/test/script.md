@@ -1,6 +1,6 @@
 # spirit/contact/engine/script.js
 
-The owner's acts on the contacts, rows of the one table (`seen` in node.db): where the star comes from, and the verb that
+The owner's acts on the contacts, rows of the one table (`contact` in node.db, goal/G49.43): where the star comes from, and the verb that
 sets 😏. This test holds one part of it (goal/G47.4).
 
 ## Requirements

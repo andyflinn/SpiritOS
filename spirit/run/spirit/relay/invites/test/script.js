@@ -6,7 +6,7 @@
 //
 // The relay's invites, a waiting room and not a guestbook: add, match, consume (spent is gone), revokeInvite by label,
 // sweepExpired, and the one normalizing of days and token. Run in process on a scratch root under the temp folder,
-// whose relay.db relayStore opens.
+// whose node.db nodeStore opens (.invites, goal/G49.43).
 
 const fs = require('fs');
 const path = require('path');
@@ -20,21 +20,13 @@ let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/invites/' + name + tempAsked); }
 // ITS STORES CLOSED BEFORE ITS FOLDER GOES (goal/G49.7, as spirit/relay/processor/test/script.js does it, goal/G48.4; Andy, of the 0.7s: "it leaves no temp folder behind"): on Windows a
 // folder holding an open database cannot be removed, and nodeStore keeps each store it opened open; every one under the
-// suite's folder (a node.db or a relay.db at <root>/spirit/state) is closed first.
+// suite's folder (a node.db at <root>/spirit/state; a relay keeps no store of its own since goal/G49.43) is closed first.
 function closeStoresUnder(top) {
   const NS = S.requireScript('spirit/nodeStore/script.js');
   (function walk(dir, depth) {
     let names = [];
     try { names = fs.readdirSync(dir); } catch (e) { return; }
     if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) { /* closed */ } }
-    // A relay's own store too (relay.db beside it), which relayStore keeps open the same way.
-    // Through every copy of relayStore this process loaded (a relay made on a scratch tree loads that tree's own), so it is
-    // the store that relay holds open.
-    if (names.indexOf('relay.db') !== -1 && path.basename(dir) === 'state') {
-      Object.keys(require.cache).filter(function (k) { return /[\\/]relayStore\.js$/.test(k); }).forEach(function (k) {
-        try { require.cache[k].exports.open(path.dirname(path.dirname(dir))).close(); } catch (e) { /* closed */ }
-      });
-    }
     if (depth > 6) return;
     names.forEach(function (n) { const p = path.join(dir, n); try { if (fs.statSync(p).isDirectory()) walk(p, depth + 1); } catch (e) { /* gone */ } });
   }(top, 0));
@@ -84,7 +76,9 @@ test.run('add with no token mints one, and with no expiry the invite lives the n
   if (!ROOT) return false;
   const t0 = Date.now();
   const row = I.add(ROOT, { label: 'minted', days: 99 });
-  const ms = Date.parse(row.expiresAt) - t0;
+  // goal/G49.43 point 5: the store keeps its times in ms; the wire may still say ISO. Read either.
+  const at = typeof row.expiresAt === 'number' ? row.expiresAt : Date.parse(row.expiresAt);
+  const ms = at - t0;
   return (/^[0-9a-f]{32}$/.test(row.token) && ms > 15 * 86400000 - 60000 && ms <= 15 * 86400000 + 60000) || false;
 }, test.limit.quick);
 

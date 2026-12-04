@@ -570,15 +570,15 @@ function gateSection() {
   }, test.limit.quick);
   // A VERB WITH A CHECK OF ITS OWN SKIPS THE GATE (appServer.js route: its own accepts() if it has one, else matches):
   // its own check is the only one, so the gate's test does not cover it; the deep garbage goes to those verbs.
-  const G = { seen: [], r: null };
+  const G = { accepted: [], r: null };
   test.run('a verb with an accepts() of its own is asked that alone: garbage it lets through reaches its handler', 0.2, async function () {
     const A = subject();
     const s = A.createAppServer({
-      own: { request: { id: '' }, reply: {}, accepts: function (a) { G.seen.push(a); return true; }, handler: function () { return {}; } },
+      own: { request: { id: '' }, reply: {}, accepts: function (a) { G.accepted.push(a); return true; }, handler: function () { return {}; } },
       shared: { request: { id: '' }, reply: {}, handler: function () { return {}; } },
     });
     G.r = await Promise.all([s.route({ own: { garbage: 12345 } }), s.route({ shared: { garbage: 12345 } })]);
-    return (G.seen.length === 1 && G.r[0].status === 200) || false;
+    return (G.accepted.length === 1 && G.r[0].status === 200) || false;
   }, test.limit.quick);
   test.run('a verb with no check of its own is refused that garbage by the gate', 0.2, function () {
     if (!G.r) return false;
@@ -700,7 +700,7 @@ function stateCachePart() {
     await until(function () { return Promise.resolve(fs.existsSync(saved)); }, 8000);
     await sleep(200);
     try { kid.kill(); } catch (e) { /* gone */ }
-    return { seen: readJson(seen), saved: readJson(saved) };
+    return { rowSeen: readJson(seen), saved: readJson(saved) };
   };
   const noTree = function () { return !id; };
   test.run('the sender\'s file name is its node id', 0.2, function () {
@@ -745,7 +745,7 @@ function stateCachePart() {
   test.run('what it kept in spirit/state/follower/cache/ comes back at its start', 0.2, async function () {
     if (noTree()) return false;
     inCache = await startWith(cache);
-    return (!!inCache.seen && inCache.seen.kept === cache) || false;
+    return (!!inCache.rowSeen && inCache.rowSeen.kept === cache) || false;
   }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
   test.run('its cache.dump writes the cache there again, as spirit/state/follower/cache/<id>.json', 0.2, function () {
     if (!inCache) return false;
@@ -777,31 +777,31 @@ function stateCachePart() {
     const up = await until(function () { return Promise.resolve(fs.existsSync(saved)); }, 8000);
     await sleep(200);
     try { kid.kill(); } catch (e) { /* gone */ }
-    return { up: !!up, seen: readJson(seen), saved: readJson(saved) };
+    return { up: !!up, rowSeen: readJson(seen), saved: readJson(saved) };
   };
   const OTHER = 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=';
   // the attacker: a file named for one sender, holding another's key
   test.run('a cache file named for one sender but holding another\'s key is not read, because a file is read only under its own sender\'s name', 0.8, async function () {
     if (noTree()) return false;
     const swapped = await spoiled(function () { fs.writeFileSync(path.join(cache, id + '.json'), JSON.stringify({ key: OTHER, run: 'r', n: 1, rows: [{ kept: 'swapped' }] })); });
-    return (swapped.up && !swapped.seen) || false;
+    return (swapped.up && !swapped.rowSeen) || false;
   }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
   // the attacker: only a half-written .tmp, as a kill leaves it
   test.run('a .tmp is never read back', 0.2, async function () {
     if (noTree()) return false;
     const half = await spoiled(function () { fs.writeFileSync(path.join(cache, id + '.json.tmp'), JSON.stringify({ key: SENDER, run: 'r', n: 1, rows: [{ kept: 'half' }] })); });
-    return (half.up && !half.seen) || false;
+    return (half.up && !half.rowSeen) || false;
   }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
   // the attacker: a cache file that is no JSON, and one that is JSON of the wrong shape
   test.run('with a broken cache file the server still starts, reads nothing back, and saves', 0.2, async function () {
     if (noTree()) return false;
     const broken = await spoiled(function () { fs.writeFileSync(path.join(cache, id + '.json'), '{"key": "' + SENDER + '", "rows": [ {"kept": '); });
-    return (broken.up && !broken.seen && Array.isArray(broken.saved)) || false;
+    return (broken.up && !broken.rowSeen && Array.isArray(broken.saved)) || false;
   }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
   test.run('with cached rows that are no list, nothing is read back and the server saves on', 0.2, async function () {
     if (noTree()) return false;
     const shape = await spoiled(function () { fs.writeFileSync(path.join(cache, id + '.json'), JSON.stringify({ key: SENDER, run: 7, n: -3, rows: 'not a list' })); });
-    return (shape.up && !shape.seen && Array.isArray(shape.saved)) || false;
+    return (shape.up && !shape.rowSeen && Array.isArray(shape.saved)) || false;
   }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
   test.run('after all of it spirit/state/follower/ holds nothing beside cache/ and its socket', 0.2, function () {
     if (noTree()) return false;

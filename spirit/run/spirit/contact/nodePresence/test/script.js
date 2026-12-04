@@ -55,7 +55,7 @@ const BOOK = { 'friend-key': true, 'friend2-key': true };
 
 // What the planted world saw. A call of the relay's own, spirit.relay.<verb>, named beside its text too (goal/G49.25).
 function asked(x, verb) { return x.packet.call === 'spirit.relay.' + verb && !!x.packet.args && x.how.call === x.packet.call; }
-const W = { home: null, me: null, p: null, streams: {}, news: [], posts: [], seen: [], requests: [], replies: [], edges: [], relayEvents: [], ownerEvents: [], routes: [], faces: [], pins: [], clock: 5000, started: null };
+const W = { home: null, me: null, p: null, streams: {}, news: [], posts: [], noted: [], requests: [], replies: [], edges: [], relayEvents: [], ownerEvents: [], routes: [], faces: [], pins: [], clock: 5000, started: null };
 function plantedRouter() {
   return {
     onRequest: function (url, data) { W.requests.push({ url: url, data: data }); },
@@ -81,7 +81,7 @@ function presence(extra) {
     connectImpl: function (o) { const s = { opts: o, closed: 0, close: function () { s.closed += 1; } }; W.streams[o.url] = s; return s; },
     now: function () { return W.clock; },
     knows: function (k) { return !!BOOK[k]; },
-    noteSeen: function (k, row) { W.seen.push({ key: k, row: row }); },
+    noteSeen: function (k, row) { W.noted.push({ key: k, row: row }); },
     pinRelay: function (url) { W.pins.push(url); return Promise.resolve(); },
     onEdge: function (url, edge, reason) { W.edges.push([url, edge, reason]); },
     onRelayEvent: function (row) { W.relayEvents.push(row); },
@@ -168,7 +168,7 @@ test.run('on open, the book is reconciled once with the relay\'s own search, and
   return (asks.length === 2 && asks[0].packet.args.q === '*' && dot('friend2-key') === 'green') || false;
 }, test.limit.quick);
 test.run('what the search names outside the book is learned, not drawn', 0.2, function () {
-  const noted = W.seen.some(function (s) { return s.key === STRANGER; });
+  const noted = W.noted.some(function (s) { return s.key === STRANGER; });
   return (noted && dot(STRANGER) === 'white') || false;
 }, test.limit.quick);
 test.run('a relay that refuses the search marks nobody and keeps its stream', 0.2, function () {
@@ -193,9 +193,9 @@ test.run('a present broadcast for a contact makes it green', 0.2, function () {
 }, test.limit.quick);
 test.run('a broadcast for a stranger is seen but not drawn', 0.2, function () {
   if (!W.p) return false;
-  const before = W.seen.length;
+  const before = W.noted.length;
   event(URL_A, 'presence', { key: 'other-stranger', present: true });
-  return (W.seen.length === before + 1 && W.seen[before].key === 'other-stranger' && dot('other-stranger') === 'white') || false;
+  return (W.noted.length === before + 1 && W.noted[before].key === 'other-stranger' && dot('other-stranger') === 'white') || false;
 }, test.limit.quick);
 test.run('the same word twice is no news: the job is not told again', 0.2, function () {
   if (!W.p) return false;

@@ -432,7 +432,7 @@ test.run('a scratch relay comes up and hands its garbage list', 0.2, async funct
   RAWS.push({ run: function () { return raw(base, 'POST /spirit HTTP/1.1\r\nHost 127.0.0.1\r\nContent-Length: 2\r\n\r\n', '{}'); } });
   // 3) MALFORMED PATHS, GET AND POST, at the relay's host and at a face's (the box, rule 2: "malformed paths").
   const PATHS = ['/..', '/../../../../etc/passwd', '/%2e%2e/%2e%2e/etc/passwd', '/shell/%2f%2f..%2f..%2fetc', '/' + 'a'.repeat(9000), '/%', '/%zz',
-    '/%E0%A4%A', '/api/%2e%2e/relay/post', '//api//relay//post', '/DEBUG/../../spirit/state/identity.json', '/shell/../../spirit/state/relay.db',
+    '/%E0%A4%A', '/api/%2e%2e/relay/post', '//api//relay//post', '/DEBUG/../../spirit/state/identity.json', '/shell/../../spirit/state/node.db',
     '/\\..\\..\\relay-state', '/?%', '*',
     // A null byte last: it may kill the relay, and every path before it is still thrown.
     '/%00', '/face.html%00.js', '/shell/boot.js%00'];
@@ -667,8 +667,8 @@ test.run('a GET of the path //api//relay//post is answered, and the relay still 
 test.run('a POST to the path //api//relay//post is answered, and the relay still answers', 0.2, function () { return door(125); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a GET of the path /DEBUG/../../spirit/state/identity.json is answered, and the relay still answers', 0.2, function () { return door(126); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a POST to the path /DEBUG/../../spirit/state/identity.json is answered, and the relay still answers', 0.2, function () { return door(127); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
-test.run('a GET of the path /shell/../../spirit/state/relay.db is answered, and the relay still answers', 0.2, function () { return door(128); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
-test.run('a POST to the path /shell/../../spirit/state/relay.db is answered, and the relay still answers', 0.2, function () { return door(129); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
+test.run('a GET of the path /shell/../../spirit/state/node.db is answered, and the relay still answers', 0.2, function () { return door(128); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
+test.run('a POST to the path /shell/../../spirit/state/node.db is answered, and the relay still answers', 0.2, function () { return door(129); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a GET of the path /\\..\\..\\relay-state is answered, and the relay still answers', 0.2, function () { return door(130); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a POST to the path /\\..\\..\\relay-state is answered, and the relay still answers', 0.2, function () { return door(131); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a GET of the path /?% is answered, and the relay still answers', 0.2, function () { return door(132); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
@@ -703,8 +703,8 @@ test.run('a GET of the path //api//relay//post under a face\'s host is answered,
 test.run('a POST to the path //api//relay//post under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(161); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a GET of the path /DEBUG/../../spirit/state/identity.json under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(162); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a POST to the path /DEBUG/../../spirit/state/identity.json under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(163); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
-test.run('a GET of the path /shell/../../spirit/state/relay.db under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(164); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
-test.run('a POST to the path /shell/../../spirit/state/relay.db under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(165); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
+test.run('a GET of the path /shell/../../spirit/state/node.db under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(164); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
+test.run('a POST to the path /shell/../../spirit/state/node.db under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(165); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a GET of the path /\\..\\..\\relay-state under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(166); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a POST to the path /\\..\\..\\relay-state under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(167); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a GET of the path /?% under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(168); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
@@ -1038,7 +1038,7 @@ test.run('no script outside spirit/relay loads a relay module unless spirit.IS_R
 
 
 // ── ONE ROLL: THE MEMBER ROLL INTO THE CONTACT ROLL (goal/G49.43; Andy: "a REALLY BIG ONE is this alignment of contact and member
-// rolls, the relay.db right now holds 1 table, and i believe its duties should be inside the contact table") ── The relay above,
+// rolls", and of the old store: "i believe its duties should be inside the contact table") ── The relay above,
 // its owner seated by a claim under the name 'zzown'; a second scratch node, zzbee, first a stranger with the relay on its list, then
 // seated by the owner's invite. The relay's roll is read from its own node.db through the one store (spirit/nodeStore, its contact
 // table), as the relay itself reads it.

@@ -1,6 +1,6 @@
 # spirit/relay/invites/script.js — its own test
 
-The relay's invites, the `invites` table in `relay.db`: a waiting room, not a guestbook (Andy: *"as soon as that label
+The relay's invites, the `invites` table in `node.db` (goal/G49.43): a waiting room, not a guestbook (Andy: *"as soon as that label
 claims itself and deposits its key, the label must be deleted from invites, and move to the key."*). Owed since the
 rule *"every production script has its own test"* (goal/G47.1, box v72). Run in process on a scratch root.
 

@@ -6,9 +6,9 @@ store on a scratch home, the path the node takes, with a planted clock.
 
 - `createSeenPeers`: throws with no store and no rootDir (a caller with no store gets no memory); a rootDir opens
   nodeStore there.
-- `note`, `get`: no key is false and writes nothing; a peer noted is got back, `seen` the moment it was noted, or the
+- `note`, `get`: no key is false and writes nothing; a peer noted is got back, its seen time the moment it was noted, or the
   moment the caller passes (goal/G2.9); a miss is null; one row per peer; no route, via or road on a row (goal/G47.1).
-- Greedy, rank first (cycle R29): a label is not blanked by a note that has none, and `seen` still moves; a worse rank
+- Greedy, rank first (cycle R29): a label is not blanked by a note that has none, and its seen time still moves; a worse rank
   never overwrites a better label, the same or better does; no rank named is HEARSAY. HOST 1, PROVED 2, ARRIVED 3,
   HEARSAY 4.
 - Presence three-valued: nothing said is null, and silence never marks somebody away. `relay: true` never goes back.

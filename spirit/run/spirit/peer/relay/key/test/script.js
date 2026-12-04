@@ -37,7 +37,7 @@ test.run('a relay row is there to report on', 0.2, function () {
 test.run('it notes the seat the relay says this node holds', 0.2, function () {
   if (!W.home) return false;
   relayKeys.ownerSeat(W.home, URL_A, 'andy');
-  W.a = nodeStore.open(W.home).seen.get(KEY_A) || {};
+  W.a = nodeStore.open(W.home).contact.get(KEY_A) || {};
   return !!W.a.seated || false;
 }, test.limit.quick);
 // A relay that could set the star by its own report would be trusted on its own word: 0.8.
@@ -50,9 +50,9 @@ test.run('the report sets no star, because a report is the relay\'s own word and
 test.run('a report takes no star away either', 0.2, function () {
   if (!W.home) return false;
   relayKeys.accept(W.home, URL_B, KEY_B);
-  nodeStore.open(W.home).seen.set(KEY_B, { mine: true });
+  nodeStore.open(W.home).contact.set(KEY_B, { mine: true });
   relayKeys.ownerSeat(W.home, URL_B, 'andy');
-  W.b = nodeStore.open(W.home).seen.get(KEY_B) || {};
+  W.b = nodeStore.open(W.home).contact.get(KEY_B) || {};
   return !!W.b.mine || false;
 }, test.limit.quick);
 test.run('a report on a starred row still notes the seat', 0.2, function () {

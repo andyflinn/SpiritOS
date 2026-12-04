@@ -81,8 +81,6 @@ test.run('on a scratch node that once heard a route for a peer, chooseRoute for 
   fs.mkdirSync(path.join(W.routeHome, 'spirit', 'state'), { recursive: true });
   try {
     const store = SPIRIT.requireScript('spirit/nodeStore/script.js').open(W.routeHome);
-    // Planted only while the store still takes a route: after this cycle there is nothing to plant.
-    if (store.seen && typeof store.seen.putRoute === 'function') store.seen.putRoute(PEER_KEY, { via: '', at: 'https://heard.example', url: 'https://heard.example', rank: 1, told: Date.now() });
     const hub = require(HUB).createHub(W.routeHome);
     chosen = hub.chooseRoute({ relaysNaming: function () { return []; }, relaysHeld: function () { return ['https://held.example']; } }, PEER_KEY);
   } catch (e) { return false; }

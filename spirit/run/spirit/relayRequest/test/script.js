@@ -48,7 +48,7 @@ function handler(seen) {
     });
   };
 }
-const W = { relay: null, base: null, seen: [], pipe: null, pipeServer: null, pipeSeen: [], root: null, dead: null };
+const W = { relay: null, base: null, heard: [], pipe: null, pipeServer: null, pipeSeen: [], root: null, dead: null };
 
 // Counting sockets opened: http.request and https.request are what relayRequest's lib.request resolves to at call time.
 function counted(fn) {
@@ -60,7 +60,7 @@ function counted(fn) {
 }
 
 test.run('a relay is planted on 127.0.0.1 port 0, with an app server on its pipe and a port nothing listens on', 0.2, async function () {
-  W.relay = http.createServer(handler(W.seen));
+  W.relay = http.createServer(handler(W.heard));
   await new Promise(function (r) { W.relay.listen(0, '127.0.0.1', r); });
   W.base = 'http://127.0.0.1:' + W.relay.address().port;
   W.root = ownTemp('rr-');
@@ -79,28 +79,28 @@ test.run('a relay is planted on 127.0.0.1 port 0, with an app server on its pipe
 // ── relayRequest ──
 test.run('relayRequest brings the method, the path and the JSON body to the relay, and answers its status and text', 0.2, async function () {
   if (!W.base) return false;
-  const n = W.seen.length;
+  const n = W.heard.length;
   const a = await R.relayRequest(W.base, 'POST', '/post?x=1', { hello: 'world' });
-  const s = W.seen[n] || {};
+  const s = W.heard[n] || {};
   return (a.status === 200 && a.text === 'echo POST /post?x=1 {"hello":"world"}' && s.method === 'POST' && s.url === '/post?x=1' && short(Object.keys(a).sort()) === short(['status', 'text'])) || false;
 }, test.limit.quick);
 test.run('relayRequest sets the Host header to the target\'s own, as server.js checks it, with the JSON type and the body\'s length', 0.2, async function () {
   if (!W.base) return false;
-  const n = W.seen.length;
+  const n = W.heard.length;
   // Explicitly: on loopback Node would write the same Host itself, so the options handed to http.request are read too.
   let given = null;
   const h0 = http.request;
   http.request = function (opts) { given = opts && opts.headers; return h0.apply(http, arguments); };
   try { await R.relayRequest(W.base, 'POST', '/h', { a: 'é' }); } finally { http.request = h0; }
-  const h = (W.seen[n] || {}).headers || {};
+  const h = (W.heard[n] || {}).headers || {};
   const host = '127.0.0.1:' + W.relay.address().port;
   return (given && given.Host === host && h.host === host && h['content-type'] === 'application/json' && h['content-length'] === String(Buffer.byteLength('{"a":"é"}'))) || false;
 }, test.limit.quick);
 test.run('relayRequest carries the caller\'s extra headers along', 0.2, async function () {
   if (!W.base) return false;
-  const n = W.seen.length;
+  const n = W.heard.length;
   await R.relayRequest(W.base, 'GET', '/x', null, { 'X-Spirit-Sig': 'sig1' });
-  const s = W.seen[n] || {};
+  const s = W.heard[n] || {};
   return (s.headers && s.headers['x-spirit-sig'] === 'sig1' && s.body === '') || false;
 }, test.limit.quick);
 test.run('relayRequest answers a refusal and never throws it', 0.2, async function () {
@@ -198,7 +198,7 @@ test.run('pipeRequest refuses an answer past answerMax as app-answer-too-large, 
 // ── relayUpload ──
 test.run('relayUpload sends a streamed POST, chunked, as octet-stream, with Host the target\'s, and the writes arrive whole', 0.2, async function () {
   if (!W.base) return false;
-  const n = W.seen.length;
+  const n = W.heard.length;
   const req = R.relayUpload(W.base, '/face/upload', { 'X-Spirit-Sig': 's' });
   const answered = new Promise(function (r) { req.on('response', function (res) { r(res.statusCode); }); req.on('error', function () { r('error'); }); });
   req.write('part one, ');
@@ -206,7 +206,7 @@ test.run('relayUpload sends a streamed POST, chunked, as octet-stream, with Host
   req.end('part two');
   const status = await answered;
   await new Promise(function (r) { setTimeout(r, 30); });
-  const s = W.seen[n] || {};
+  const s = W.heard[n] || {};
   const h = s.headers || {};
   return (status === 200 && s.method === 'POST' && s.url === '/face/upload' && s.body === 'part one, part two' && h['transfer-encoding'] === 'chunked' &&
     h['content-type'] === 'application/octet-stream' && h.host === '127.0.0.1:' + W.relay.address().port && h['x-spirit-sig'] === 's' && !('content-length' in h)) || false;
