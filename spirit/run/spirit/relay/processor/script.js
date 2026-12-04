@@ -15,7 +15,7 @@ const presence = spirit.requireScript('spirit/relay/presence/script.js');
 const routerTable = spirit.requireScript('spirit/router/script.js');
 const relayStatus = spirit.requireScript('spirit/relay/status/script.js');
 // The relay's data on disc (cycle 3): members and invites.
-const relayStore = spirit.requireScript('spirit/relay/store/script.js');
+const nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
 const faceRoute = spirit.requireScript('spirit/relay/faceRoute/script.js');
 // The same validation the file gets at boot, so the owner's `config` verb
 // (reconfigure) cannot accept a figure a restart would then refuse.
@@ -157,33 +157,41 @@ var STRANGER_BAN_START_MS = 1000;
 //   Andy: "storage is actually moved from RAM to DISC, and RAM must become
 //   a DISC-client."
 //
-// The roll and the invites are tables in spirit/state/relay.db
-// (relayStore.js), and every question about them is a query.
+// The roll is the contact table's member rows, the invites a table beside it, in node.db (spirit/nodeStore/script.js;
+// goal/G49.43: the relay keeps no store of its own), and every question about them is a query.
 
 // A HOP'S SHARE OF THE BUDGET (HOP_MARGIN_MS), the partner liveness window
 // (PARTNER_QUIET_MS) and the injected `deps.askPartner` STOOD HERE. This relay
 // no longer carries anything onward to a partner relay: partnering as a
 // permission is gone (Andy's decision, goal/G22.6), and a relay carries
 // posts to its OWN members from any sender instead.
+// A MEMBER ROW AS IT GOES ON THE WIRE: claimedAt an ISO time, as it always was there (goal/G49.43: only the store's times went to ms).
+function onWire(m) {
+  if (!m) return m;
+  var out = {};
+  Object.keys(m).forEach(function (k) { out[k] = m[k]; });
+  out.claimedAt = new Date(Number(m.claimedAt) || 0).toISOString();
+  return out;
+}
 function createRelay(rootDir, deps) {
   deps = deps || {};
   // The clock the stranger address table reads (goal/G22.6), injectable so
   // a suite can pass a ban without waiting it.
   var clock = typeof deps.now === 'function' ? deps.now : Date.now;
   rootDir = rootDir || path.join(__dirname, '..', '..', '..');
-  // THE ROLL AND THE INVITES — on disc, asked by query (cycle 3,
-  // relayStore.js). Nothing of them is resident here.
+  // THE ROLL AND THE INVITES — on disc, asked by query (cycle 3; node.db's
+  // since goal/G49.43). Nothing of them is resident here.
   //
   // Fetched per use rather than held: open() is a cached lookup, so this
   // costs nothing, and a handle closed underneath the relay (a test
   // releasing the file to delete its directory) is simply reopened.
   var store = {
-    get members() { return relayStore.open(rootDir).members; },
-    get invites() { return relayStore.open(rootDir).invites; },
-    transaction: function (fn) { return relayStore.open(rootDir).transaction(fn); },
+    get members() { return nodeStore.open(rootDir).members; },
+    get invites() { return nodeStore.open(rootDir).invites; },
+    transaction: function (fn) { return nodeStore.open(rootDir).transaction(fn); },
     // What the roll occupies on disc — the figure `discLimitMB` bounds
     // (cycle 9). Fetched the same way as the rest: through open().
-    bytes: function () { return relayStore.open(rootDir).bytes(); },
+    bytes: function () { return nodeStore.open(rootDir).members.bytes(); },
   };
 
   // ── THE ACTIVE MEMBERS, IN RAM (cycle 3) ─────────────────────────────
@@ -216,7 +224,7 @@ function createRelay(rootDir, deps) {
   // it like any seat, and his claim on it is taken (claimAttempt).
   if (ownerKey) {
     try {
-      if (!store.members.get(ownerKey)) store.members.put({ publicKey: ownerKey, publicLabel: 'owner', claimedAt: new Date().toISOString(), card: '' });
+      if (!store.members.get(ownerKey)) store.members.put({ publicKey: ownerKey, publicLabel: 'owner', claimedAt: Date.now(), card: '' });
     } catch (e) { /* a store that cannot be written is said by every verb that needs it */ }
   }
   // ── THE STRANGERS' TABLE (goal/G22.6, Andy's decision; see the note on
@@ -447,8 +455,12 @@ function createRelay(rootDir, deps) {
   var config = deps.config || null;
   var atRestMB = 0;
   var allowance = config ? allowanceFor(config.ramLimitMB, atRestMB) : null;
+  // ONE KIND OF CONTACT (goal/G49.43, the box's point 11; Andy: "on my own relays i just want add-contact (from the shadow, for
+  // example) to be subject to the seat limit, i don't want two categories of contacts."): the relay's seats are its never-shed rows,
+  // kept, owned and member alike, so the store's own cap on them is set to the seats, and the owner's add there is refused past them.
   function setAllowance() {
     if (allowance) presentNow.setAllowed(allowance);
+    if (allowance) { try { nodeStore.open(rootDir).setNeverShedCap(Math.floor(allowance / SEAT_STREAMS), 'this relay is full'); } catch (e) { /* the store says why at its next write */ } }
   }
   setAllowance();
   // The relay's own memory at rest, in MB, measured by relayServer at the end of boot (goal/G30.15); the allowance is
@@ -469,7 +481,7 @@ function createRelay(rootDir, deps) {
   // and the boot line all read the same arithmetic.
   //
   // MEASURED FROM THE FILE, NOT COUNTED IN ROWS. What an owner bounded is
-  // disc, and `relayStore.bytes()` is the disc. A per-member estimate
+  // disc, and `members.bytes()` is the disc. A per-member estimate
   // would be a constant that drifts away from the schema silently.
   //
   // A relay built with no configuration — every in-process suite — has no
@@ -537,12 +549,13 @@ function createRelay(rootDir, deps) {
       // exists would imply one.
       return rows.filter(function (row) {
         if (!row) return false;
-        var ends = Date.parse(row.expiresAt || '');
+        var ends = Number(row.expiresAt) || 0;
         return !(ends > 0) || ends > at;
       }).length;
     }
+    // The seats held: every never-shed row, a member, a kept or an owned one (goal/G49.43, point 11: one kind of contact).
     function held() {
-      try { return store.members.count(); } catch (e) { return 0; }
+      try { return nodeStore.open(rootDir).neverShedCount(); } catch (e) { return 0; }
     }
     // The members the allowance serves, three streams a seat (goal/G30.15).
     function members() { return allowance ? Math.floor(allowance / SEAT_STREAMS) : null; }
@@ -591,7 +604,7 @@ function createRelay(rootDir, deps) {
       return { ok: false, status: 501, error: 'this relay has no configuration file to write' };
     }
 
-    var held = store.members.count();
+    var held = seats.held();
     var usedBytes = 0;
     try { usedBytes = store.bytes(); } catch (e) { usedBytes = 0; }
 
@@ -928,8 +941,8 @@ function createRelay(rootDir, deps) {
   //   relay... it lives in the json file on the relay that holds the
   //   relay's key: key and label are a pair, in keyed mode."
   //
-  // WHICH IS WHY IT IS HERE AND NOT IN relay.db, which holds members
-  // and invites and nothing else — decision 0006, a relay stores nothing on
+  // WHICH IS WHY IT IS HERE AND NOT IN THE STORE, which holds members
+  // and invites and nothing else of the relay's — decision 0006, a relay stores nothing on
   // anyone's BEHALF, and the lab persistence test asserted the
   // shape. A relay's own name is not held on anyone's behalf; it is the
   // other half of its own identity, and identity.json has carried a
@@ -979,8 +992,7 @@ function createRelay(rootDir, deps) {
   // partner identity at the door and the partner liveness bench). Removed
   // by Andy's decision (goal/G22.6, 2026-10-13): "Partnering as a permission
   // goes ... a relay carries posts to its members from any relay ... the
-  // partner roll and the partner budget are removed". A relay.db that still
-  // holds a partners table opens as before; nothing reads it.
+  // partner roll and the partner budget are removed".
 
 
   // Owner-only, and enforced by the caller: this is reached from
@@ -1138,7 +1150,7 @@ function createRelay(rootDir, deps) {
   // And it is the SECOND FACTOR. A second factor that can be silently
   // defaulted from the first is not a second factor.
   //
-  // `seen` is how the wrapper below learns whether this attempt got past
+  // The out-parameter seen is how the wrapper below learns whether this attempt got past
   // the rate gate, and under what words. Out-parameter rather than a
   // richer return, so every one of the eleven refusals below stays the
   // single line it is.
@@ -1324,7 +1336,7 @@ function createRelay(rootDir, deps) {
     // The owner's seat made at boot (goal/G30.7) is his to claim: the claim fills it with his name and card.
     var held = findByKey(publicKey);
     if (held && !(ownerClaim && held.publicLabel === 'owner' && !held.card)) {
-      return { ok: false, status: 409, error: 'key already claimed', peer: held };
+      return { ok: false, status: 409, error: 'key already claimed', peer: onWire(held) };
     }
 
     // ── THE DISC BOUND BITES HERE (cycle 9) ──────────────────────────
@@ -1382,16 +1394,16 @@ function createRelay(rootDir, deps) {
 
     var peer = {
       // ONE LABEL. `name` stood here carrying the same string, and went
-      // on 2026-09-15 — see relayStore.js for the one-time import (D8)
-      // and for what a member row holds now.
+      // on 2026-09-15; what a member row holds now is the contact table's (spirit/nodeStore/script.js).
       publicLabel: n,
       publicKey: publicKey,
       // THE ENROLMENT LEDGER'S ONE DATE. Written once, never rewritten:
       // it says when this KEY joined, which stays true whatever the
       // label does later.
-      claimedAt: new Date().toISOString(),
+      // In ms since 1970, as every time in node.db (goal/G49.43, the box's point 5).
+      claimedAt: Date.now(),
       // AN OWNER MARK STOOD HERE. A row does not know who owns the
-      // relay (relayStore.js, 2026-09-19): owner.json, written at install,
+      // relay (2026-09-19): owner.json, written at install,
       // names the one key that does. The claim's ANSWER still says so.
       //
       // ── AND THE CARD THEY ENROLLED WITH (cycle 10, R5 and R13) ────
@@ -1417,7 +1429,7 @@ function createRelay(rootDir, deps) {
     // above. The map used to be `publicKey || n`, which is how a row
     // could be filed under a label.
     store.members.put(peer);
-    return { ok: true, status: 201, peer: peer, owner: ownerClaim };
+    return { ok: true, status: 201, peer: onWire(peer), owner: ownerClaim };
   }
 
   // A SLOT WAS TAKEN, OR SOMEBODY TRIED. The owner hears about both.
@@ -1469,7 +1481,7 @@ function createRelay(rootDir, deps) {
   // actually produces are converted; anything else is re-thrown, because
   // a bug that becomes a polite refusal is a bug nobody ever finds.
   //
-  // WHICH FAILURES THOSE ARE IS THE STORE'S TO SAY (relayStore
+  // WHICH FAILURES THOSE ARE IS THE STORE'S TO SAY (nodeStore
   // isDiscFailure), and it reads SQLite's error CODE rather than its
   // English — the first version of this guard matched on the message and
   // missed a real full disc, whose sentence is "database or disk is
@@ -1479,7 +1491,7 @@ function createRelay(rootDir, deps) {
       return fn();
     } catch (e) {
       var said = String((e && e.message) || e);
-      if (relayStore.isDiscFailure(e)) {
+      if (nodeStore.isDiscFailure(e)) {
         try { console.error('relay: cannot write its own state (' + what + '): ' + said); } catch (e2) { /* nowhere to say it */ }
         return {
           ok: false,
@@ -1659,14 +1671,15 @@ function createRelay(rootDir, deps) {
     // NEVER THE TOKEN. It is the credential, and the one thing on that row
     // the owner already holds by having just made it. A log carrying live
     // tokens would be a stream worth stealing.
-    ownerEvent('invite-minted', { invite: row.label, expiresAt: row.expiresAt, cause: cause });
+    // THE WIRE STILL SAYS AN ISO TIME (goal/G49.43: only the store's times went to ms).
+    ownerEvent('invite-minted', { invite: row.label, expiresAt: new Date(Number(row.expiresAt) || 0).toISOString(), cause: cause });
     return {
       ok: true,
       status: 201,
       invite: {
         token: row.token,
         label: row.label,
-        expiresAt: row.expiresAt,
+        expiresAt: new Date(Number(row.expiresAt) || 0).toISOString(),
         invitedBy: row.invitedBy,
       },
     };
@@ -2658,7 +2671,8 @@ function createRelay(rootDir, deps) {
           return {
             publicKey: row.publicKey,
             publicLabel: row.publicLabel,
-            claimedAt: row.claimedAt,
+            // The wire still says an ISO time (goal/G49.43: only the store's times went to ms).
+            claimedAt: new Date(Number(row.claimedAt) || 0).toISOString(),
             // `owner` and `present` STOOD HERE (2026-09-19). A row does not
             // know who owns the relay, and every row found is connected
             // (walkRoll).
@@ -2990,7 +3004,7 @@ function createRelay(rootDir, deps) {
         rows.push({
           publicKey: p.publicKey,
           publicLabel: labelOf(p),
-          claimedAt: p.claimedAt,
+          claimedAt: new Date(Number(p.claimedAt) || 0).toISOString(),
           via: null,
         });
       }
@@ -3079,6 +3093,10 @@ function createRelay(rootDir, deps) {
       signed = auth.postSignatureFor(who.publicKey, who.id, target ? target.id : to, text, sig);
     } catch (e) { signed = null; }
     if (!signed) return { ok: false, status: 403, error: 'bad post signature' };
+    // A RELAY'S SHADOW ROLL (goal/G49.43, point 11; Andy: "add-contact (from the shadow, for example)"): a key that proved itself to
+    // this relay is noted as seen, a contact row kept by nobody, so its owner can add it as any node adds a key it has seen; the
+    // store sheds such rows past its cap as it sheds every unkept row.
+    try { nodeStore.open(rootDir).contact.put(who.publicKey, { seen: Date.now() }); } catch (e) { /* the next post notes it */ }
 
     // AM I THE TARGET? — asked first, and asked alone.
     //
@@ -4036,7 +4054,7 @@ function createRelay(rootDir, deps) {
   //
   // Andy: "why would the relay not stash my login on my member-row?", "save the cookie 1. after login 2. after
   // re-connect 3. every day", "delete it on logoff/logout", and one login per device. The memory map stays the working
-  // copy; the row holds the cookie's hash and its idle deadline (relayStore faceLogins), so a restarted relay finds a
+  // copy; the row holds the cookie's hash and its idle deadline (the contact row's faceLogins), so a restarted relay finds a
   // login it has never seen in memory and the face's own 5-second retry brings it back.
   var FACE_LOGINS_MAX = 8;                    // devices per member; the oldest goes when a ninth logs in
   var FACE_WRITE_MS = 24 * 60 * 60 * 1000;    // "every day"

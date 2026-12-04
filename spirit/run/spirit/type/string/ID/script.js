@@ -13,7 +13,7 @@ if (typeof module === 'object' && module && module.exports && typeof require ===
   // A KEY THIS NODE KNOWS, READ FROM DISC ON THE NODE SIDE (goal/G48.4; Andy: "the validity check for an ID must either check
   // in the browser data, or node side the shadow roll and the own ID", Q14: "Why can't the ID type not just get it from disc
   // itself?", and Q12: a new key is IDNew's): in a process of a tree that holds a node, its own key (spirit.nodeFacts.key, or
-  // the public key of its identity file), a key in its shadow roll (the seen table of its node.db, opened read-only once and
+  // the public key of its identity file), a key in its shadow roll (the contact table of its node.db, opened read-only once and
   // kept); a tree with no node checks the form only. A store busy for a moment lets the key through rather than stop the
   // call. ON A PAGE, ITS CACHE (Andy: "the shadow roll is in the browser cache as soon as the contact api is loaded"): the
   // page's own node key, or a contact spirit.contact.data holds; until the contact api is loaded, the form decides.
@@ -45,7 +45,7 @@ if (typeof module === 'object' && module && module.exports && typeof require ===
       var own = ownOnDisc = '';
       try { own = ownOnDisc = String(JSON.parse(fs.readFileSync(path.join(state, 'identity.json'), 'utf8')).publicKey || ''); } catch (e) { own = ownOnDisc = ''; }
       var db = new (require('node:sqlite').DatabaseSync)(dbFile, { readOnly: true });
-      var q = db.prepare('SELECT 1 AS k FROM seen WHERE publicKey = ?');
+      var q = db.prepare('SELECT 1 AS k FROM contact WHERE publicKey = ?');
       // A key holding a grant is one the node knows too, its row in the shadow roll or not (a grant with no label writes none).
       var g = db.prepare('SELECT 1 AS k FROM grants WHERE peer_id = ? LIMIT 1');
       knows = function (k) {

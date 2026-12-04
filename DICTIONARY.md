@@ -92,13 +92,13 @@ Format: **term** — aliases — meaning.
 
 ## Allow and invites
 
-**Allow list** — allow.json — Who *may* claim. **Two modes: `open`** (no file — a relay before its first claim) **and `keys`**. `names` was a third and went on 2026-09-15: nothing in the tree ever wrote one, and the two gates that gave it meaning died with the ring. Not the same as who has claimed, which is the members table of `relay.db`.
+**Allow list** — allow.json — Who *may* claim. **Two modes: `open`** (no file — a relay before its first claim) **and `keys`**. `names` was a third and went on 2026-09-15: nothing in the tree ever wrote one, and the two gates that gave it meaning died with the ring. Not the same as who has claimed, which is the member rows of the contact table in `node.db` (goal/G49.43).
 
 **Names-mode** — names allow list — Only listed strings. Not what live Kamatera runs any more (see Keys-mode).
 
 **Keys-mode** — keys allow list — After first-claim-is-owner. Extra claims need a live **invite** (cycle 4). Owner key may reclaim without invite if its member row was lost. **Live Kamatera runs this since the cutover on 2026-09-07, owner `andy`.**
 
-**Invite** — invite row — `{ token, label, expiresAt, invitedBy, consumedAt }` in the invites table of `relay.db`.
+**Invite** — invite row — `{ token, label, expiresAt, invitedBy, consumedAt }` in the invites table of `node.db` (goal/G49.43).
 
 **Token** — invite token, secret — Random hex. Friend needs this plus the label unless we later mint a speakable token.
 
@@ -377,7 +377,7 @@ does not negotiate with you.**
 | 65432 | public relay |
 | 65430 | something the browser should open |
 | harness | `./bash/status` or probe |
-| allow list | the claimed members in `relay.db` |
+| allow list | the member rows of the contact table in `node.db` |
 | token | public label |
 | owner | anyone who claimed |
 | Natter | Relay Chat |

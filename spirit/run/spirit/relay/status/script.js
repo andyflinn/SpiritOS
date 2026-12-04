@@ -51,7 +51,8 @@ function liveInvites(rows, nowMs) {
   return (Array.isArray(rows) ? rows : []).filter(function (row) {
     if (!row || !row.label) return false;
     if (row.consumedAt) return false;
-    var expires = Date.parse(row.expiresAt);
+    // In ms in the store since goal/G49.43.
+    var expires = Number(row.expiresAt) || 0;
     return !(expires < nowMs);
   });
 }
@@ -188,7 +189,8 @@ function report(opts) {
     invites: liveInvites(o.invites, nowMs).map(function (row) {
       return {
         label: String(row.label),
-        expiresAt: String(row.expiresAt || ''),
+        // The owner's page still reads an ISO time (goal/G49.43: only the store's times went to ms).
+        expiresAt: new Date(Number(row.expiresAt) || 0).toISOString(),
         invitedBy: String(row.invitedBy || ''),
       };
     }),

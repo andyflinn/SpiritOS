@@ -41,7 +41,7 @@ function withFaces(o) {
   const send = function (m) { if (process.send) process.send(m); };
   function seat() {
     const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
-    const store = SPIRIT.requireScript('spirit/relay/store/script.js').open(box.rootDir ? box.rootDir() : process.cwd());
+    const store = SPIRIT.requireScript('spirit/nodeStore/script.js').open(box.rootDir ? box.rootDir() : process.cwd());
     const out = { relayKey: box.relayPublicKey(), members: {} };
     names.forEach(function (name) {
       const id = auth.generateIdentity(name);

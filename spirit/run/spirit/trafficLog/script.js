@@ -52,7 +52,7 @@ require('../script.js');
 // in and out, across every app that uses the router.
 //
 // That is the point rather than a side effect. It is also why the rules
-// it shares with the contacts (node.db's `seen` table, once the shadow roll) and the peerfiles are absolute: local, never
+// it shares with the contacts (node.db's contact table, the shadow roll) and the peerfiles are absolute: local, never
 // uploaded, and NEVER ON A RELAY. A node keeping its own traffic is a
 // machine keeping its own record. A relay keeping this same file would be
 // holding everybody's messages — not metadata, the content — which is a
@@ -66,7 +66,7 @@ const fs = require('fs');
 //
 // No row ages out here, whether it was read, refused, ignored or sent;
 // this file sets no window. What bounds the log is node.db's file cap (not
-// the owner's cache cap, which counts only `seen`): Andy,
+// the owner's cache cap, which counts only the contact table): Andy,
 // 2026-10-21: "cap in to 16 MB", "learn to throw out shit, or else my box
 // is gonna grind to a hold very soon". Past nodeStore.MAX_DB_BYTES the
 // table's oldest rows are shed (nodeStore.js, shedToCap), so the log keeps

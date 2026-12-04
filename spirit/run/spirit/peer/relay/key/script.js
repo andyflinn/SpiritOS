@@ -72,12 +72,12 @@ function normalizeUrl(url) {
   return String(url == null ? '' : url).trim().replace(/\/+$/, '');
 }
 
-function seen(rootDir) { return nodeStore.open(rootDir).seen; }
+function contactTable(rootDir) { return nodeStore.open(rootDir).contact; }
 
 // The address a relay answers at, on its own row (goal/G47.1, box v69: "A relay's own address stays ... kept on the
 // relay's own row, where the relay list reads it"): its url, or ''.
 function urlOf(rootDir, key) {
-  const r = seen(rootDir).get(String(key == null ? '' : key).trim());
+  const r = contactTable(rootDir).get(String(key == null ? '' : key).trim());
   return (r && r.url) || '';
 }
 
@@ -95,10 +95,10 @@ function shaped(rootDir, r, url) {
 function byUrl(rootDir, url) {
   const u = normalizeUrl(url);
   if (!u) return null;
-  return shaped(rootDir, seen(rootDir).byUrl(u), u);
+  return shaped(rootDir, contactTable(rootDir).byUrl(u), u);
 }
 function byKey(rootDir, key) {
-  const r = seen(rootDir).get(String(key == null ? '' : key).trim());
+  const r = contactTable(rootDir).get(String(key == null ? '' : key).trim());
   return r && r.relay ? shaped(rootDir, r) : null;
 }
 function rowFor(rootDir, keyOrUrl) {
@@ -143,7 +143,7 @@ function accept(rootDir, url, publicKey, atMs) {
   const u = normalizeUrl(url);
   const given = String(publicKey == null ? '' : publicKey).trim();
   if (!u || !given) return false;
-  const S = seen(rootDir);
+  const S = contactTable(rootDir);
   const here = S.byUrl(u);
   nodeStore.open(rootDir).transaction(function () {
     // The old key at this address loses it; its row stays.
@@ -159,7 +159,7 @@ function accept(rootDir, url, publicKey, atMs) {
 // being one this node accepted.
 function acceptedKeys(rootDir) {
   const out = Object.create(null);
-  seen(rootDir).flagged('relay').forEach(function (r) {
+  contactTable(rootDir).flagged('relay').forEach(function (r) {
     const u = urlOf(rootDir, r.publicKey);
     if (u) out[r.publicKey] = u;
   });
@@ -183,7 +183,7 @@ function setSeated(rootDir, keyOrUrl, on) {
   // 😏 GOES WITH THE SEAT (goal/G41.32, of the star; Andy, of a relay left or one that removes this node: "yes."; goal/G47.4,
   // box v33: faceable "for a relay this node holds a seat on only; it does what own did"): a faceable relay opens this
   // node's face. The star stays: it is the card's owner, not a seat.
-  seen(rootDir).set(row.key, on ? { seated: true } : { seated: false, faceable: false });
+  contactTable(rootDir).set(row.key, on ? { seated: true } : { seated: false, faceable: false });
   return true;
 }
 function seat(rootDir, url) { return setSeated(rootDir, url, true) || !!(byUrl(rootDir, url) || {}).seated; }
@@ -199,13 +199,13 @@ function ownerSeat(rootDir, url, label) {
   if (!String(label == null ? '' : label)) return false;
   const row = byUrl(rootDir, url);
   if (!row || row.seated) return false;
-  seen(rootDir).set(row.key, { seated: true });
+  contactTable(rootDir).set(row.key, { seated: true });
   return true;
 }
 
 // Where this node holds a seat: its home (box v24: "Home is every relay this node is seated on").
 function seatedUrls(rootDir) {
-  return seen(rootDir).flagged('seated')
+  return contactTable(rootDir).flagged('seated')
     .filter(function (r) { return r.relay; })
     .map(function (r) { return urlOf(rootDir, r.publicKey); })
     .filter(Boolean);
@@ -230,13 +230,14 @@ function seatLabel(rootDir, url) {
 function keepFace(rootDir, url, name) {
   const row = byUrl(rootDir, url);
   if (!row) return false;
-  seen(rootDir).set(row.key, { face: String(name || '') });
+  // Another row holding the name (goal/G49.43, point 13: unique on every store) keeps it: false, nothing written.
+  try { contactTable(rootDir).set(row.key, { face: String(name || '') }); } catch (e) { if (/UNIQUE/i.test(String(e && e.message))) return false; throw e; }
   return true;
 }
 // The face name this node holds on that relay, { name }, or null.
 function faceOf(rootDir, url) {
   const row = byUrl(rootDir, url);
-  const r = row && seen(rootDir).get(row.key);
+  const r = row && contactTable(rootDir).get(row.key);
   return r && r.face ? { name: r.face } : null;
 }
 
@@ -245,7 +246,7 @@ function faceOf(rootDir, url) {
 // ownerBadge keeps the rules (which relay is kept, which may go); these are its reads and writes. Kept relays, home
 // first and then oldest first, as { label, url }: the first is the one hub.loadRelayUrl speaks to.
 function listed(rootDir) {
-  return seen(rootDir).flagged('keep')
+  return contactTable(rootDir).flagged('keep')
     .filter(function (r) { return r.relay && !r.blocked; })
     .sort(function (a, b) { return (b.seated - a.seated) || (a.firstSeen - b.firstSeen) || (a.lastSeen - b.lastSeen); })
     .map(function (r) {
@@ -264,7 +265,7 @@ function list(rootDir, url, label, publicKey) {
   const row = byUrl(rootDir, u);
   const fields = { keep: true };
   if (!row.myLabel && label && String(label) !== u) fields.myLabel = String(label);
-  seen(rootDir).set(row.key, fields);
+  contactTable(rootDir).set(row.key, fields);
   return true;
 }
 
@@ -272,7 +273,7 @@ function list(rootDir, url, label, publicKey) {
 function unlist(rootDir, url) {
   const row = byUrl(rootDir, url);
   if (!row || !row.keep) return false;
-  seen(rootDir).set(row.key, { keep: false });
+  contactTable(rootDir).set(row.key, { keep: false });
   return true;
 }
 
@@ -293,7 +294,7 @@ function assertSeeds(rootDir, seeds, atMs) {
     const u = normalizeUrl(s && s.url);
     if (!key || !u || byKey(rootDir, key) || byUrl(rootDir, u)) return;
     accept(rootDir, u, key, atMs);
-    seen(rootDir).set(key, { keep: true, myLabel: String(s.label || '') });
+    contactTable(rootDir).set(key, { keep: true, myLabel: String(s.label || '') });
   });
 }
 

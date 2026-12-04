@@ -3,7 +3,7 @@ SpiritOS - encrypted backup of a node's state (Windows)
 
 transport/R19.1. Machine-side: nothing in SpiritOS calls this. It
 copies the files at the top of spirit\run\spirit\state (the keys,
-node.db, relay.db, config.json) into ONE encrypted file per run, keeps the newest 24, and writes
+node.db, config.json) into ONE encrypted file per run, keeps the newest 24, and writes
 them to D:\countinn@google.com\SpiritOS-data-backup, which syncs to
 Google Drive. Google holds files it cannot read.
 

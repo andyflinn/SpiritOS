@@ -30,7 +30,7 @@ It runs exactly two long-lived processes:
 
 systemd unit: `spirit-relay.service`  
 Working directory: `/root/SpiritOS/spirit/run`  
-State that is **not** in git: `spirit/run/spirit/state/` (`owner.json`, `relay.db`, `identity.json`; `spirit/run/relay-state/` until goal/G43.8).
+State that is **not** in git: `spirit/run/spirit/state/` (`owner.json`, `node.db`, `identity.json`; `spirit/run/relay-state/` until goal/G43.8).
 `owner.json` comes from `install-units`, given `OWNER_KEY`.
 
 ---
@@ -368,7 +368,7 @@ does not need `chmod`.
 
 On the **laptop**, after the box is on HTTPS: a personal node adds the relay
 by its `https://` address (its relays are rows of the node's shadow roll,
-`seen` in `node.db`),
+`contact` in `node.db`),
 and the node's outbound socket (`spirit/run/spirit/relayRequest/script.js`, through
 `assertRelayUrl` in `relayUrl.js`) refuses a remote `http://` address.
 

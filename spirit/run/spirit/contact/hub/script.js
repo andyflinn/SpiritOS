@@ -27,7 +27,7 @@ const relayKeys = require('../../script.js').requireScript('spirit/peer/relay/ke
 //
 // Keyed by the resolved root rather than remembered from the first call,
 // so nothing depends on which caller happened to arrive first — the same
-// rule relayStore and nodeStore already follow, and the reason a suite can
+// rule nodeStore already follows, and the reason a suite can
 // hold two homes at once without them bleeding into each other.
 const shadows = new Map();
 function shadow(rootDir) {
@@ -557,9 +557,10 @@ function createHub(rootDir) {
   // revoke all of its grants at once?" "yes. it should."), { key, path }, on its way to the auth tables' job as a revoked
   // grant (server.js), so every open grants list lets it go.
   var grantsRevoked = require('../../script.js').requireScript('spirit/peer/arrivals/script.js').createFanOut();
+  // A refusal reads as every refusal does, ok false beside its words (goal/G49.43: a relay's full answer is read by its ok).
   function fail(res, status, msg) {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ error: msg }));
+    res.end(JSON.stringify({ ok: false, error: msg }));
   }
 
   // A THROW IN HERE IS AN ANSWER, NEVER A DEAD NODE.
@@ -1163,7 +1164,8 @@ function createHub(rootDir) {
       shadow(rootDir).note(row.publicKey, {
         at: row.atKey, url: row.relay, label: row.publicLabel,
         present: true,
-        rank: row.viaPartner ? ranks.HEARSAY : ranks.HOST,
+        // The relay that answered hosts the row it named: no partner hearsay since partners went (goal/G22.6; goal/G49.43, point 16).
+        rank: ranks.HOST,
       });
       var found = contactBook.byPublicKey(rootDir, row.publicKey);
       if (!found || found.blocked) return;
@@ -1255,6 +1257,8 @@ function createHub(rootDir) {
   // `accept` says listen to this person, `unblock` only takes the block
   // off. Somebody blocked while still waiting goes back to waiting, not
   // into the address book — undoing a no is not the same as saying yes.
+  // A FULL MEMORY'S WORDS ARE THE STORE'S (goal/G49.43, point 11): on a relay its seats, "this relay is full".
+  function fullWords(root) { try { return require('../../script.js').requireScript('spirit/nodeStore/script.js').open(root).neverShedFullWords(); } catch (e) { return 'memory is full of the people you added'; } }
   function handlePeer(req, res, readJsonBody, action, deps) {
     readJsonBody(req).then(function (body) {
       var publicKey = String((body && body.publicKey) || '').trim();
@@ -1301,6 +1305,8 @@ function createHub(rootDir) {
         // node's own event, named contact.rename: Andy, 2026-10-03,
         // "peer labels belong to node." / "so node owns contact.rename".
         contactRenames.note({ key: row.publicKey, caption: caption });
+        // And to every relay this node owns that holds the key (goal/G49.43, point 14).
+        try { contactBook.pushOwnNames(rootDir, row.publicKey); } catch (e) { /* sent again at the next connect */ }
         return;
       }
 
@@ -1351,7 +1357,7 @@ function createHub(rootDir) {
       var adds = action === 'accept' ||
         (action === 'unblock' && before && before.keep);
       if (adds && !shadow(rootDir).roomToAdd(publicKey)) {
-        fail(res, 507, 'memory is full of the people you added');
+        fail(res, 507, fullWords(rootDir));
         return;
       }
 
@@ -1474,7 +1480,7 @@ function createHub(rootDir) {
         // asking nicely.
         // The same refusal as accept (0021): adding needs room.
         if (!shadow(rootDir).roomToAdd(publicKey)) {
-          fail(res, 507, 'memory is full of the people you added');
+          fail(res, 507, fullWords(rootDir));
           return;
         }
         var row = contactBook.acquire(rootDir, {
@@ -1662,7 +1668,6 @@ function createHub(rootDir) {
             relay: url,
             relayLabel: labels[url] || '',
             present: true,
-            viaPartner: !!p.via,
           });
         });
       }).catch(function () { /* a relay that could not answer adds nobody */ });
@@ -1936,6 +1941,10 @@ function createHub(rootDir) {
     if (!deps || !deps.router) return Promise.resolve({ ok: false, status: 503, error: 'no router to ask the relay with' });
     var row = relayKeys.byUrl(rootDir, url);
     if (!row) return Promise.resolve({ ok: false, status: 404, error: 'that relay is not on this node\'s list' });
+    // ONE FACE NAME PER RELAY, NEVER THE SAME ON TWO (goal/G49.43, point 13): a name this node holds on another relay is refused
+    // here, before it is sent.
+    var holder = require('../../script.js').requireScript('spirit/nodeStore/script.js').open(rootDir).contact.byFace(name.toLowerCase());
+    if (holder && holder.publicKey !== row.key) return Promise.resolve({ ok: false, status: 409, error: 'this node holds that face name on another relay' });
     // The relay's own verb by its name (goal/G49.25): spirit.relay.face.
     var made = systemCall('face', { name: name });
     return sendPacket(deps.router, row.url, row.key, made.text, { call: made.call }).then(function (answer) {

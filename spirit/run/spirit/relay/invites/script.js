@@ -1,11 +1,10 @@
 'use strict';
 require('../../script.js');
 
-// The relay's invites — the `invites` table in spirit/state/relay.db
-// (relayStore.js). A row:
+// The relay's invites — the `invites` table in node.db (spirit/nodeStore/script.js; goal/G49.43: "invite should be the nodes
+// as well"). A row, expiresAt in ms since 1970 (the box's point 5):
 //
-//   { "token": "hex", "label": "saint",
-//     "expiresAt": "2026-09-20T00:00:00.000Z", "invitedBy": "andy" }
+//   { "token": "hex", "label": "saint", "expiresAt": 1795046400000, "invitedBy": "andy" }
 //
 // A WAITING ROOM, NOT A GUESTBOOK.
 //
@@ -37,10 +36,10 @@ require('../../script.js');
 const crypto = require('crypto');
 // On disc, and read by query (cycle 3). The same store relay.js holds, so
 // both see one connection.
-const relayStore = spirit.requireScript('spirit/relay/store/script.js');
+const nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
 
 function load(rootDir) {
-  return relayStore.open(rootDir).invites.all();
+  return nodeStore.open(rootDir).invites.all();
 }
 
 function newToken() {
@@ -84,10 +83,10 @@ function add(rootDir, opts) {
   const row = {
     token: normalizeToken(opts && opts.token) || newToken(),
     label: label,
-    expiresAt: (opts && opts.expiresAt) || new Date(Date.now() + days * 86400000).toISOString(),
+    expiresAt: Number(opts && opts.expiresAt) || (Date.now() + days * 86400000),
     invitedBy: (opts && opts.invitedBy) || '',
   };
-  relayStore.open(rootDir).invites.add(row);
+  nodeStore.open(rootDir).invites.add(row);
   return row;
 }
 
@@ -106,7 +105,7 @@ function match(rootDir, token, label) {
   const t = String(token || '').trim();
   const n = String(label || '').trim();
   if (!t || !n) return { ok: false, status: 403, error: 'invite required' };
-  const row = relayStore.open(rootDir).invites.get(t);
+  const row = nodeStore.open(rootDir).invites.get(t);
   // A SPENT TOKEN IS NOW `not found`, and that is the better answer. The
   // check that stood here said `invite already used`, which confirmed to
   // whoever held a dead token that it had been real and had been spent.
@@ -115,7 +114,7 @@ function match(rootDir, token, label) {
   if (!row) return { ok: false, status: 403, error: 'invite not found' };
 
   if (row.label !== n) return { ok: false, status: 403, error: 'invite label mismatch' };
-  if (Date.parse(row.expiresAt) < Date.now()) {
+  if (Number(row.expiresAt) < Date.now()) {
     return { ok: false, status: 403, error: 'invite expired' };
   }
   return { ok: true, invite: row };
@@ -124,7 +123,7 @@ function match(rootDir, token, label) {
 // SPENT IS GONE. The row is returned to the caller — claim still needs
 // the label it was for — and then it is not on this box any more.
 function consume(rootDir, token) {
-  const store = relayStore.open(rootDir);
+  const store = nodeStore.open(rootDir);
   const row = store.invites.get(token);
   if (!row) return null;
   store.invites.remove(token);
@@ -158,7 +157,7 @@ function consume(rootDir, token) {
 function revokeInvite(rootDir, label) {
   const n = String(label || '').trim();
   if (!n) return 0;
-  return relayStore.open(rootDir).invites.removeLabel(n);
+  return nodeStore.open(rootDir).invites.removeLabel(n);
 }
 
 // The other half of "cannot forget": an expired invite is refused for
@@ -171,7 +170,7 @@ function sweepExpired(rootDir, nowMs) {
   const now = nowMs == null ? Date.now() : nowMs;
   // Spent invites are deleted when spent, so an expired one is the only
   // kind left to sweep.
-  return relayStore.open(rootDir).invites.sweepExpired(new Date(now).toISOString());
+  return nodeStore.open(rootDir).invites.sweepExpired(Number(now));
 }
 
 module.exports = {

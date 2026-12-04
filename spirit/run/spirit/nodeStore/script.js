@@ -123,11 +123,68 @@ function available() {
 // THE WHOLE FILE'S CAP, and what goes past it (goal/G30.19; Andy: "cap in to 16 MB"): see shedToCap.
 const MAX_DB_BYTES = 16 * 1024 * 1024;
 const SHED_CHUNK = 256;
+// THE NEVER-SHED ROWS' OWN CAP (goal/G49.43, the box's point 10): kept, owned and member rows are never shed, so they are counted
+// apart, and a keep, an own or a seat past this many is refused, so node.db stays bounded whatever the shedding cannot take. The
+// agents' number to set (Andy: "Both numbers are the agents' to set"): at about 250 bytes a row, 20000 rows are some 5 MB of the 16.
+const MAX_NEVER_SHED = 20000;
 // The write-ahead side file's bound (goal/G49.40): folded in every 256 pages, cut back to 1 MB after.
 const WAL_PAGES = 256;
 const WAL_BYTES = 1024 * 1024;
 // The backlog a page is handed when it opens: the untaken packets of the last day (Andy: "one day.").
 const BACKLOG_MS = 24 * 60 * 60 * 1000;
+
+// ── THE RESCUE, ONCE, AND GONE AFTER THE FLAG DAY (goal/G49.43, the box's point 9; Andy: "data rescue permitted in this item, as
+// follows: after FLAG day, the item includes the removal of the data rescue.") ──
+// The rows of the old table seen, and a relay's members and invites from its relay.db, carried into contact and invites the first
+// time a node or relay opens this store on the new code. One transaction, safe to run twice: a crash halfway leaves the old table
+// and relay.db where they were, and the next open carries them again, a row already there kept, never doubled. A key both in
+// seen and in members is one row, the member's columns added to it. Then seen is dropped and relay.db deleted.
+function rescue(rootDir, db) {
+  const hasSeen = !!db.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'seen'").get();
+  const relayFile = path.join(rootDir, 'spirit', 'state', 'relay.db');
+  const hasRelay = fs.existsSync(relayFile);
+  if (!hasSeen && !hasRelay) return;
+  let members = [];
+  let invites = [];
+  if (hasRelay) {
+    const old = new (driver().DatabaseSync)(relayFile, { readOnly: true });
+    try {
+      const tables = old.prepare("SELECT name FROM sqlite_schema WHERE type = 'table'").all().map(function (t) { return t.name; });
+      if (tables.indexOf('members') !== -1) members = old.prepare('SELECT * FROM members').all();
+      if (tables.indexOf('invites') !== -1) invites = old.prepare('SELECT * FROM invites').all();
+    } finally { old.close(); }
+  }
+  const ms = function (iso) { const t = Date.parse(String(iso || '')); return isFinite(t) ? t : 0; };
+  db.exec('BEGIN');
+  try {
+    if (hasSeen) {
+      const from = db.prepare('PRAGMA table_info(seen)').all().map(function (c) { return c.name; });
+      const into = db.prepare('PRAGMA table_info(contact)').all().map(function (c) { return c.name; });
+      const cols = from.filter(function (c) { return into.indexOf(c) !== -1; });
+      db.exec('INSERT OR IGNORE INTO contact (' + cols.join(', ') + ') SELECT ' + cols.join(', ') + ' FROM seen');
+      db.exec('DROP TABLE seen');
+    }
+    const make = db.prepare('INSERT OR IGNORE INTO contact (publicKey) VALUES (?)');
+    const seat = db.prepare(`UPDATE contact SET member = 1, claimedAt = ?,
+      label = CASE WHEN ? <> '' THEN ? ELSE label END,
+      card = CASE WHEN card = '' THEN ? ELSE card END,
+      faceEmail = ?, email = ?, emailVerified = ?, faceLogins = ?,
+      face = CASE WHEN face = '' AND NOT EXISTS (SELECT 1 FROM contact c WHERE c.face = ? AND c.face <> '') THEN ? ELSE face END
+      WHERE publicKey = ?`);
+    members.forEach(function (m) {
+      const key = String(m.publicKey || '');
+      if (!key) return;
+      make.run(key);
+      const label = String(m.publicLabel || '');
+      seat.run(ms(m.claimedAt), label, label, String(m.card || ''), String(m.faceEmail || ''), String(m.email || ''),
+        m.emailVerified ? 1 : 0, String(m.faceLogins || '[]'), String(m.faceName || ''), String(m.faceName || ''), key);
+    });
+    const inv = db.prepare('INSERT OR IGNORE INTO invites (token, label, expiresAt, invitedBy) VALUES (?, ?, ?, ?)');
+    invites.forEach(function (i) { if (i.token) inv.run(String(i.token), String(i.label || ''), ms(i.expiresAt), String(i.invitedBy || '')); });
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+  if (hasRelay) [relayFile, relayFile + '-journal'].forEach(function (p) { try { fs.unlinkSync(p); } catch (e) { /* not there */ } });
+}
 
 function open(rootDir, opts) {
   const key = path.resolve(rootDir);
@@ -191,36 +248,40 @@ function open(rootDir, opts) {
   // faceable (goal/G47.4, box v33: "😏 is the row field faceable, set by the new verb contact.faceable {key, faceable}"):
   // a relay this node holds a seat on, given full face capability by the owner. In the table as it is made; no table
   // made before it is mended (below).
-  const SEEN_FLAGS = ['keep', 'mine', 'relay', 'ignored', 'blocked', 'seated', 'faceable'];
+  const CONTACT_FLAGS = ['keep', 'mine', 'relay', 'ignored', 'blocked', 'seated', 'faceable', 'member'];
   const GRANT_NAME = "COALESCE(NULLIF(s.myLabel, ''), s.label, '')";
   // EVERY COLUMN BUT THE KEY, ONCE: the table made with them, and any column a table made before lacks added (below).
-  const SEEN_COLUMNS = [
+  const CONTACT_COLUMNS = [
     ['label', "TEXT NOT NULL DEFAULT ''"], ['labelRank', 'INTEGER NOT NULL DEFAULT 4'], ['labelAt', 'INTEGER NOT NULL DEFAULT 0'],
     ['present', 'INTEGER NOT NULL DEFAULT -1'], ['myLabel', "TEXT NOT NULL DEFAULT ''"], ['card', "TEXT NOT NULL DEFAULT ''"],
     ['face', "TEXT NOT NULL DEFAULT ''"], ['firstSeen', 'INTEGER NOT NULL DEFAULT 0'], ['lastSeen', 'INTEGER NOT NULL DEFAULT 0'],
     ['url', "TEXT NOT NULL DEFAULT ''"],
-  ].concat(SEEN_FLAGS.map(function (f) { return [f, 'INTEGER NOT NULL DEFAULT 0']; }));
-  db.exec('CREATE TABLE IF NOT EXISTS seen (publicKey TEXT PRIMARY KEY, ' + SEEN_COLUMNS.map(function (c) { return c[0] + ' ' + c[1]; }).join(', ') + ')');
+    // WHAT ONLY A RELAY'S MEMBER HAS (goal/G49.43, the box's point 2), empty on a plain node: when it was seated (ms), the email
+    // its face name was asked with, the email a join's code proved and that it did, and its face logins as JSON [{ hash, until }].
+    ['claimedAt', 'INTEGER NOT NULL DEFAULT 0'], ['faceEmail', "TEXT NOT NULL DEFAULT ''"], ['email', "TEXT NOT NULL DEFAULT ''"],
+    ['emailVerified', 'INTEGER NOT NULL DEFAULT 0'], ['faceLogins', "TEXT NOT NULL DEFAULT '[]'"],
+  ].concat(CONTACT_FLAGS.map(function (f) { return [f, 'INTEGER NOT NULL DEFAULT 0']; }));
+  db.exec('CREATE TABLE IF NOT EXISTS contact (publicKey TEXT PRIMARY KEY, ' + CONTACT_COLUMNS.map(function (c) { return c[0] + ' ' + c[1]; }).join(', ') + ')');
   // A RELAY'S OWN ADDRESS IS ON ITS ROW (goal/G47.1, the cycle "the route caching goes", box v69: "A relay's own address
   // stays: it is the address the node connects to, kept on the relay's own row, where the relay list reads it"). url is
-  // '' for every row but a relay's; one url is one relay (relayKeys.accept), found on seen_url.
+  // '' for every row but a relay's; one url is one relay (relayKeys.accept), found on contact_url.
   // NO TABLE MADE BEFORE IS MENDED, here or anywhere in this file (Andy, goal/G47.1: "old files or tables should not be
   // mended, THE SHOULD BE FUCKING KILLED AND ELIMINATED FOREVER!"): no column is dropped or renamed.
   // A COLUMN THE TABLE LACKS IS ADDED, its default on every row, before its index is made (Andy, goal/G47.4, after a node.db
   // made before faceable stopped his node: "adding a fucking field is not mending!!!!!!!!!!!!!!!!"). Every column, not the flags
   // alone (goal/G49.37: spirit-3's relay, a node since then, stopped on an old node.db without url).
-  const seenHas = db.prepare('PRAGMA table_info(seen)').all().map(function (c) { return c.name; });
-  SEEN_COLUMNS.forEach(function (c) { if (seenHas.indexOf(c[0]) === -1) db.exec('ALTER TABLE seen ADD COLUMN ' + c[0] + ' ' + c[1]); });
-  db.exec("CREATE INDEX IF NOT EXISTS seen_url ON seen (url) WHERE url <> ''");
+  const contactHas = db.prepare('PRAGMA table_info(contact)').all().map(function (c) { return c.name; });
+  CONTACT_COLUMNS.forEach(function (c) { if (contactHas.indexOf(c[0]) === -1) db.exec('ALTER TABLE contact ADD COLUMN ' + c[0] + ' ' + c[1]); });
+  db.exec("CREATE INDEX IF NOT EXISTS contact_url ON contact (url) WHERE url <> ''");
   // THE FACE NAME THIS NODE HOLDS ON A RELAY, on that relay's row (Andy, 2026-10-26, goal/G40.11: "keep it, on the
   // relay's row, as the node's own fact, like myLabel"): the node set it itself (relay.face, the relay said yes). In the
   // table as it is made; no table made before it is mended (goal/G41.30, no rescue operations).
   // A PARTIAL INDEX PER FLAG, holding only the rows where it is true, and one over the rows with neither keep nor mine,
   // by lastSeen: the line shedding takes. A query uses a partial index only when it repeats its WHERE, which is why
   // the statements below spell those conditions out again.
-  db.exec(SEEN_FLAGS.map(function (f) {
-    return 'CREATE INDEX IF NOT EXISTS seen_' + f + ' ON seen (lastSeen) WHERE ' + f + ' = 1;';
-  }).join('\n') + '\nCREATE INDEX IF NOT EXISTS seen_shed ON seen (lastSeen) WHERE keep = 0 AND mine = 0;');
+  db.exec(CONTACT_FLAGS.map(function (f) {
+    return 'CREATE INDEX IF NOT EXISTS contact_' + f + ' ON contact (lastSeen) WHERE ' + f + ' = 1;';
+  }).join('\n') + '\nCREATE INDEX IF NOT EXISTS contact_shed ON contact (lastSeen) WHERE keep = 0 AND mine = 0 AND member = 0;');
 
   // ── NO ROUTE IS KEPT (goal/G47.1, the cycle "the route caching goes") ──
   //
@@ -388,11 +449,37 @@ function open(rootDir, opts) {
     );
   `);
 
+  // ── THE INVITES, A TABLE OF THEIR OWN (goal/G49.43, the box's point 3; Andy: "invite should be the nodes as well") ──
+  // An invite names no key yet, so it is no row of the roll: a live token, its label, when it expires (ms) and who asked for it,
+  // deleted when spent. Bounded by its own rules: a lifetime, and spent means gone.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS invites (
+      token     TEXT PRIMARY KEY,
+      label     TEXT NOT NULL,
+      expiresAt INTEGER NOT NULL,
+      invitedBy TEXT NOT NULL DEFAULT ''
+    );
+    CREATE INDEX IF NOT EXISTS invites_label ON invites (label);
+  `);
+  // A member's label is searched and shown by it (the relay's labelNorm went with relay.db; point 12: the name the member sent).
+  db.exec('CREATE INDEX IF NOT EXISTS contact_label ON contact (label) WHERE member = 1');
+
+  rescue(rootDir, db);
+
+  // ONE FACE NAME, UNIQUE WHEN SET, THE SAME RULE ON EVERY STORE (goal/G49.43, point 13; Andy: "i prefer the database to have the same
+  // rules, no matter if spirit.IS_RELAY"): on a relay the member's face name under it, on a node the name it holds on that relay's
+  // row. Made after the rescue, which may bring two rows holding one name (a node used to hold one name on two relays): the later
+  // row's name is left empty, the earlier keeps it.
+  db.exec("UPDATE contact SET face = '' WHERE face <> '' AND rowid NOT IN (SELECT MIN(rowid) FROM contact WHERE face <> '' GROUP BY face)");
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS contact_face ON contact (face) WHERE face <> ''");
+
   const q = {
-    get: db.prepare('SELECT * FROM seen WHERE publicKey = ?'),
-    // THE PIN'S ONE LOOKUP (goal/G40.11, on the row since goal/G47.1): whose address a url is, on seen_url (its WHERE
+    get: db.prepare('SELECT * FROM contact WHERE publicKey = ?'),
+    // THE PIN'S ONE LOOKUP (goal/G40.11, on the row since goal/G47.1): whose address a url is, on contact_url (its WHERE
     // repeated).
-    byUrl: db.prepare("SELECT * FROM seen WHERE url = ? AND url <> ''"),
+    byUrl: db.prepare("SELECT * FROM contact WHERE url = ? AND url <> ''"),
+    // Who holds a face name, on contact_face (goal/G49.43, point 13: one name, one row).
+    byFace: db.prepare("SELECT * FROM contact WHERE face = ? AND face <> ''"),
     qPut: db.prepare(`INSERT INTO queue
       (hash, seq, relayUrl, toKey, kind, body, bytes, attempts, atWall, untilWall)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -420,7 +507,7 @@ function open(rootDir, opts) {
     aHas: db.prepare('SELECT 1 FROM grants WHERE peer_id = ? AND path = ?'),
     aPaths: db.prepare('SELECT path FROM grants WHERE peer_id = ? ORDER BY path'),
     aAll: db.prepare(`SELECT g.peer_id AS key, ${GRANT_NAME} AS label, g.path AS path FROM grants g
-      LEFT JOIN seen s ON s.publicKey = g.peer_id ORDER BY label, g.path`),
+      LEFT JOIN contact s ON s.publicKey = g.peer_id ORDER BY label, g.path`),
     aKnownPath: db.prepare('SELECT 1 FROM grants WHERE path = ? LIMIT 1'),
     aGranted: db.prepare('SELECT 1 FROM grants WHERE peer_id = ? LIMIT 1'),
     aGrantPut: db.prepare('INSERT INTO grants (peer_id, path) VALUES (?, ?)'),
@@ -464,25 +551,25 @@ function open(rootDir, opts) {
     //
     // firstSeen is written once, by the insert; `relay` only ever goes from 0 to 1 here (a caller that knows the ID
     // is a relay says so; one that does not leaves it).
-    put: db.prepare(`INSERT INTO seen (publicKey, label, labelRank, labelAt, present, firstSeen, lastSeen, relay)
+    put: db.prepare(`INSERT INTO contact (publicKey, label, labelRank, labelAt, present, firstSeen, lastSeen, relay)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(publicKey) DO UPDATE SET
-        label     = CASE WHEN excluded.label <> '' AND excluded.labelRank <= seen.labelRank
-                         THEN excluded.label ELSE seen.label END,
-        labelRank = CASE WHEN excluded.label <> '' AND excluded.labelRank <= seen.labelRank
-                         THEN excluded.labelRank ELSE seen.labelRank END,
-        labelAt   = CASE WHEN excluded.label <> '' AND excluded.labelRank <= seen.labelRank
-                         THEN excluded.labelAt ELSE seen.labelAt END,
-        present   = CASE WHEN excluded.present < 0 THEN seen.present ELSE excluded.present END,
-        firstSeen = CASE WHEN seen.firstSeen = 0 THEN excluded.firstSeen ELSE seen.firstSeen END,
+        label     = CASE WHEN excluded.label <> '' AND excluded.labelRank <= contact.labelRank
+                         THEN excluded.label ELSE contact.label END,
+        labelRank = CASE WHEN excluded.label <> '' AND excluded.labelRank <= contact.labelRank
+                         THEN excluded.labelRank ELSE contact.labelRank END,
+        labelAt   = CASE WHEN excluded.label <> '' AND excluded.labelRank <= contact.labelRank
+                         THEN excluded.labelAt ELSE contact.labelAt END,
+        present   = CASE WHEN excluded.present < 0 THEN contact.present ELSE excluded.present END,
+        firstSeen = CASE WHEN contact.firstSeen = 0 THEN excluded.firstSeen ELSE contact.firstSeen END,
         lastSeen  = excluded.lastSeen,
-        relay     = MAX(seen.relay, excluded.relay)`),
+        relay     = MAX(contact.relay, excluded.relay)`),
     // A ROW THE OWNER'S OWN ACT MAKES (keep, block, a name, a card) has never been SEEN — a contact added by pasting a
     // key — so its dates are 0 and its presence unknown, which is the truth rather than a guess. set() then writes the
     // fields it was given on it.
-    make: db.prepare('INSERT OR IGNORE INTO seen (publicKey) VALUES (?)'),
-    del: db.prepare('DELETE FROM seen WHERE publicKey = ?'),
-    count: db.prepare('SELECT COUNT(*) AS n FROM seen'),
+    make: db.prepare('INSERT OR IGNORE INTO contact (publicKey) VALUES (?)'),
+    del: db.prepare('DELETE FROM contact WHERE publicKey = ?'),
+    count: db.prepare('SELECT COUNT(*) AS n FROM contact'),
     // ── ONE SHEDDING, AND THE FLAGS DECIDE WHO IS IN LINE (0021, goal/G40.11) ─
     //
     //   Andy: "it's the chosen-mark that gives protection from eviction,
@@ -494,15 +581,17 @@ function open(rootDir, opts) {
     // takes unflagged rows first, then ignored or blocked, oldest first in each; keep and mine never." A
     // kept or owned row is not in the line at all — that is the protection, and it is a WHERE (seen_shed's own), not
     // a weight, so no amount of pressure reaches it.
-    shedCount: db.prepare('SELECT COUNT(*) AS n FROM seen WHERE keep = 0 AND mine = 0'),
-    overflow: db.prepare(`DELETE FROM seen WHERE publicKey IN (
-      SELECT publicKey FROM seen WHERE keep = 0 AND mine = 0
+    shedCount: db.prepare('SELECT COUNT(*) AS n FROM contact WHERE keep = 0 AND mine = 0 AND member = 0'),
+    overflow: db.prepare(`DELETE FROM contact WHERE publicKey IN (
+      SELECT publicKey FROM contact WHERE keep = 0 AND mine = 0 AND member = 0
       ORDER BY CASE WHEN ignored = 1 OR blocked = 1 THEN 1 ELSE 0 END ASC, lastSeen ASC
       LIMIT ?)`),
     // WHO A SEARCH READS (R39, goal/G40.11): the kept and the owned, each flag through its own partial index. Nobody else
     // is listed: a person the network search finds is streamed to the page and stored as nothing (goal/G43.17).
-    listed: db.prepare('SELECT * FROM seen WHERE keep = 1 UNION SELECT * FROM seen WHERE mine = 1'),
-    clear: db.prepare('DELETE FROM seen'),
+    // AND ON A RELAY ITS MEMBERS (goal/G49.43, point 15): the owner's search there matches every column of a member's row, his own name
+    // for it among them; a stranger never reads this list (the relay's own search reads its connected members' labels alone).
+    listed: db.prepare('SELECT * FROM contact WHERE keep = 1 UNION SELECT * FROM contact WHERE mine = 1 UNION SELECT * FROM contact WHERE member = 1'),
+    clear: db.prepare('DELETE FROM contact'),
     pages: db.prepare('PRAGMA page_count'),
     pageSize: db.prepare('PRAGMA page_size'),
     // THE CACHE'S OWN PAGES, AND ONLY THOSE (cycle R16). This file holds
@@ -512,12 +601,57 @@ function open(rootDir, opts) {
     // itself, and at the 1 MB floor could empty it entirely. `dbstat`
     // counts the b-tree pages of the named tables and their indexes.
     cacheBytes: db.prepare(`SELECT COALESCE(SUM(pgsize), 0) AS n FROM dbstat
-      WHERE name IN (SELECT name FROM sqlite_schema WHERE tbl_name = 'seen')`),
+      WHERE name IN (SELECT name FROM sqlite_schema WHERE tbl_name = 'contact')`),
   };
+  // A RELAY'S MEMBERS AND INVITES (goal/G49.43): the statements relay/store held over relay.db, now over contact and invites.
+  const mq = {
+    neverShed: db.prepare('SELECT COUNT(*) AS n FROM contact WHERE keep = 1 OR mine = 1 OR member = 1'),
+    isNeverShed: db.prepare('SELECT 1 FROM contact WHERE publicKey = ? AND (keep = 1 OR mine = 1 OR member = 1)'),
+    get: db.prepare('SELECT * FROM contact WHERE publicKey = ? AND member = 1'),
+    byLabel: db.prepare('SELECT * FROM contact WHERE label = ? AND member = 1 LIMIT ?'),
+    count: db.prepare('SELECT COUNT(*) AS n FROM contact WHERE member = 1'),
+    all: db.prepare('SELECT * FROM contact WHERE member = 1 ORDER BY claimedAt'),
+    // A seat's date is written once: a later put (a rename, a newer card) handing none, or 0, keeps the one there.
+    seat: db.prepare(`UPDATE contact SET member = 1, label = ?, claimedAt = CASE WHEN ? > 0 THEN ? ELSE claimedAt END,
+      card = CASE WHEN ? = '' THEN card ELSE ? END WHERE publicKey = ?`),
+    unseat: db.prepare(`UPDATE contact SET member = 0, claimedAt = 0, face = '', faceEmail = '', email = '', emailVerified = 0,
+      faceLogins = '[]' WHERE publicKey = ? AND member = 1`),
+    dropUnkept: db.prepare('DELETE FROM contact WHERE publicKey = ? AND keep = 0 AND mine = 0 AND member = 0'),
+    byFace: db.prepare('SELECT * FROM contact WHERE face = ? AND member = 1 LIMIT 1'),
+    setFace: db.prepare('UPDATE contact SET face = ?, faceEmail = ? WHERE publicKey = ? AND member = 1'),
+    setEmail: db.prepare('UPDATE contact SET email = ?, emailVerified = 1 WHERE publicKey = ? AND member = 1'),
+    loginsGet: db.prepare('SELECT faceLogins FROM contact WHERE publicKey = ? AND member = 1'),
+    loginsSet: db.prepare('UPDATE contact SET faceLogins = ? WHERE publicKey = ? AND member = 1'),
+    loginsBy: db.prepare('SELECT * FROM contact WHERE member = 1 AND instr(faceLogins, ?) > 0 LIMIT 1'),
+    inviteAll: db.prepare('SELECT * FROM invites ORDER BY expiresAt'),
+    inviteGet: db.prepare('SELECT * FROM invites WHERE token = ?'),
+    inviteByLabel: db.prepare('SELECT * FROM invites WHERE label = ?'),
+    invitePut: db.prepare('INSERT INTO invites (token, label, expiresAt, invitedBy) VALUES (?, ?, ?, ?)'),
+    inviteDel: db.prepare('DELETE FROM invites WHERE token = ?'),
+    inviteDelLabel: db.prepare('DELETE FROM invites WHERE label = ?'),
+    inviteSweep: db.prepare('DELETE FROM invites WHERE expiresAt < ?'),
+  };
+  // A member as the relay's code reads it: the row's own label and face, under the names that code has always used.
+  function member(r) {
+    if (!r) return null;
+    return {
+      publicKey: r.publicKey, publicLabel: r.label || '', claimedAt: Number(r.claimedAt) || 0, card: r.card || '',
+      faceName: r.face || '', faceEmail: r.faceEmail || '', email: r.email || '', emailVerified: !!r.emailVerified,
+    };
+  }
+  // The cap's one check: a row that is not yet kept, owned or a member may become one only below the cap; otherwise the write is
+  // refused, contact-full, and nothing of it is written.
+  let capNeverShed = opts && Number(opts.maxNeverShed) > 0 ? Number(opts.maxNeverShed) : MAX_NEVER_SHED;
+  let capWords = 'memory is full of the people you added';
+  function roomForNeverShed(key) {
+    if (mq.isNeverShed.get(key)) return;
+    if (mq.neverShed.get().n >= capNeverShed) throw Object.assign(new Error('the never-shed rows are at their cap of ' + capNeverShed), { code: 'contact-full' });
+  }
+  function invite(r) { return r ? { token: r.token, label: r.label, expiresAt: Number(r.expiresAt) || 0, invitedBy: r.invitedBy } : null; }
   // Every row with one flag true, newest first, through that flag's partial index (its WHERE is the statement's).
   const byFlag = {};
-  SEEN_FLAGS.forEach(function (f) {
-    byFlag[f] = db.prepare('SELECT * FROM seen WHERE ' + f + ' = 1 ORDER BY lastSeen DESC');
+  CONTACT_FLAGS.forEach(function (f) {
+    byFlag[f] = db.prepare('SELECT * FROM contact WHERE ' + f + ' = 1 ORDER BY lastSeen DESC');
   });
   // The fields set() may write, beside the flags: what the owner calls them and their card.
   // url, a relay's own address (goal/G47.1), set by relayKeys.accept alone.
@@ -533,7 +667,7 @@ function open(rootDir, opts) {
       myLabel: r.myLabel || '', card: r.card || '', face: r.face || '', firstSeen: r.firstSeen, lastSeen: r.lastSeen,
       url: r.url || '',
     };
-    SEEN_FLAGS.forEach(function (f) { out[f] = !!r[f]; });
+    CONTACT_FLAGS.forEach(function (f) { out[f] = !!r[f]; });
     return out;
   }
 
@@ -663,8 +797,8 @@ function open(rootDir, opts) {
     //
     // seenPeers.js keeps the rules of what is learned and when a row goes, contacts.js and relayKeys.js the owner's
     // acts on a row; this is where the rows live. A row comes out as row() above.
-    SEEN_FLAGS: SEEN_FLAGS,
-    seen: {
+    CONTACT_FLAGS: CONTACT_FLAGS,
+    contact: {
       get: function (publicKey) { return row(q.get.get(String(publicKey || ''))); },
       // `present` is three-valued in both directions: true, false, or
       // nothing said. A search answer knows presence; an arriving route
@@ -690,12 +824,13 @@ function open(rootDir, opts) {
         if (!key) return null;
         const cols = [];
         const vals = [];
-        SEEN_FLAGS.forEach(function (k) { if (typeof f[k] === 'boolean') { cols.push(k + ' = ?'); vals.push(f[k] ? 1 : 0); } });
+        CONTACT_FLAGS.forEach(function (k) { if (typeof f[k] === 'boolean') { cols.push(k + ' = ?'); vals.push(f[k] ? 1 : 0); } });
         SET_TEXT.forEach(function (k) { if (typeof f[k] === 'string') { cols.push(k + ' = ?'); vals.push(f[k]); } });
         if (typeof f.firstSeen === 'number' && f.firstSeen > 0) { cols.push('firstSeen = CASE WHEN firstSeen = 0 THEN ? ELSE firstSeen END'); vals.push(f.firstSeen); }
+        if (f.keep === true || f.mine === true || f.member === true) roomForNeverShed(key);
         writing(key, function () {
           q.make.run(key);
-          if (cols.length) db.prepare('UPDATE seen SET ' + cols.join(', ') + ' WHERE publicKey = ?').run(...vals, key);
+          if (cols.length) db.prepare('UPDATE contact SET ' + cols.join(', ') + ' WHERE publicKey = ?').run(...vals, key);
         });
         return row(q.get.get(key));
       },
@@ -707,6 +842,8 @@ function open(rootDir, opts) {
       listed: function () { return q.listed.all().map(row); },
       // Whose address a url is: the row of that relay, or null (the pin's one lookup).
       byUrl: function (url) { return row(q.byUrl.get(String(url || ''))); },
+      // The row holding that face name, or null.
+      byFace: function (name) { return row(q.byFace.get(String(name || ''))); },
       forget: function (publicKey) {
         const key = String(publicKey || '');
         const gone = writing(key, function () { return q.del.run(key).changes > 0; });
@@ -748,7 +885,7 @@ function open(rootDir, opts) {
       fileBytes: function () { return q.pages.get().page_count * q.pageSize.get().page_size; },
       sweepToBytes: function (maxBytes) {
         const cap = Number(maxBytes);
-        if (!(cap > 0) || store.seen.bytes() <= cap) return 0;
+        if (!(cap > 0) || store.contact.bytes() <= cap) return 0;
         let gone = 0;
         // A CHUNK AT A TIME, oldest first, re-measuring between. One row
         // per pass would be one vacuum per row; all-at-once would need to
@@ -757,7 +894,7 @@ function open(rootDir, opts) {
         // an empty store still has a page.
         for (let pass = 0; pass < 64; pass += 1) {
           const left = q.shedCount.get().n;
-          if (!left || store.seen.bytes() <= cap) break;
+          if (!left || store.contact.bytes() <= cap) break;
           gone += q.overflow.run(Math.max(1, Math.ceil(left / 8))).changes;
           db.exec('PRAGMA incremental_vacuum');
         }
@@ -922,7 +1059,7 @@ function open(rootDir, opts) {
         store.transaction(function () {
           q.aGrantPut.run(String(key), String(p));
           const was = row(q.get.get(String(key)));
-          if (label && !(was && was.myLabel)) store.seen.set(String(key), { myLabel: String(label) });
+          if (label && !(was && was.myLabel)) store.contact.set(String(key), { myLabel: String(label) });
         });
       },
       revoke: function (key, p) { return q.aGrantDel.run(String(key), String(p)).changes > 0; },
@@ -949,6 +1086,73 @@ function open(rootDir, opts) {
       del: function (owner, label, p) { return q.entryDel.run(String(owner), String(label), String(p)).changes > 0; },
     },
 
+    // ── A RELAY'S MEMBERS: ROWS OF contact WITH THE MEMBER MARK (goal/G49.43, points 2 and 11) ──
+    // What relay/store answered over relay.db, the same calls. A member is never shed (point 10); put is the one way a row is
+    // seated, whichever way the seat came (a claim, an accepted invite, the owner's own seating); the caller counts the seats.
+    members: {
+      get: function (publicKey) { return member(mq.get.get(String(publicKey || ''))); },
+      // Labels duplicate by design: every holder up to limit.
+      byLabel: function (label, limit) { return mq.byLabel.all(String(label == null ? '' : label).trim(), limit || 2).map(member); },
+      byKeys: function (keys) { return (keys || []).map(function (k) { return member(mq.get.get(String(k || ''))); }).filter(Boolean); },
+      count: function () { return mq.count.get().n; },
+      // The whole roll, row by row: for tools only (relay/dump), it blocks for as long as the walk takes.
+      each: function (fn) { for (const r of mq.all.iterate()) { if (fn(member(r)) === false) break; } },
+      // Seats a key: its label as the member sent it (the relay normalised it at the claim), when (ms), and its card; a rename passes no card and keeps the one held.
+      put: function (m) {
+        const key = String(m.publicKey);
+        const card = String(m.card || '');
+        roomForNeverShed(key);
+        writing(key, function () {
+          q.make.run(key);
+          // In ms; a caller still holding the wire's ISO time is read as one too.
+          const at = Number(m.claimedAt) || Date.parse(String(m.claimedAt || '')) || 0;
+          mq.seat.run(String(m.publicLabel || ''), at, at, card, card, key);
+        });
+        return member(mq.get.get(key));
+      },
+      // A member leaves: its seat and everything only a member has go; the row itself goes too unless it is kept or owned.
+      remove: function (publicKey) {
+        const key = String(publicKey || '');
+        const gone = writing(key, function () { const n = mq.unseat.run(key).changes > 0; mq.dropUnkept.run(key); return n; });
+        if (gone) foldIn();
+        return gone;
+      },
+      byFace: function (name) { return member(mq.byFace.get(String(name || ''))); },
+      // True when written; false when another row holds the name (the unique index) or the key is no member.
+      setFace: function (publicKey, name, email) {
+        try { return mq.setFace.run(String(name || ''), String(email || ''), String(publicKey || '')).changes > 0; }
+        catch (e) { if (/UNIQUE/i.test(String(e && e.message))) return false; throw e; }
+      },
+      setEmail: function (publicKey, email) { return mq.setEmail.run(String(email || ''), String(publicKey || '')).changes > 0; },
+      faceLogins: function (publicKey) {
+        const r = mq.loginsGet.get(String(publicKey || ''));
+        try { const list = JSON.parse((r && r.faceLogins) || '[]'); return Array.isArray(list) ? list : []; } catch (e) { return []; }
+      },
+      setFaceLogins: function (publicKey, list) { return mq.loginsSet.run(JSON.stringify(Array.isArray(list) ? list : []), String(publicKey || '')).changes > 0; },
+      byFaceLogin: function (hash) { const h = String(hash || ''); return h ? member(mq.loginsBy.get('"' + h + '"')) : null; },
+      // What the roll occupies, in bytes: the contact table's own pages (the relay's disc limit is on this).
+      bytes: function () { return q.cacheBytes.get().n; },
+    },
+    // THE INVITES (goal/G49.43, point 3), times in ms.
+    invites: {
+      all: function () { return mq.inviteAll.all().map(invite); },
+      get: function (token) { return invite(mq.inviteGet.get(String(token || ''))); },
+      byLabel: function (label) { return mq.inviteByLabel.all(String(label || '')).map(invite); },
+      add: function (r) { mq.invitePut.run(String(r.token), String(r.label), Number(r.expiresAt) || 0, String(r.invitedBy || '')); return invite(mq.inviteGet.get(String(r.token))); },
+      remove: function (token) { return mq.inviteDel.run(String(token || '')).changes > 0; },
+      removeLabel: function (label) { return mq.inviteDelLabel.run(String(label || '')).changes; },
+      sweepExpired: function (nowMs) { return mq.inviteSweep.run(Number(nowMs) || 0).changes; },
+    },
+
+    // THE NEVER-SHED ROWS, COUNTED AND CAPPED (goal/G49.43, points 10 and 11): on a relay the cap is its seats (relay/processor sets it).
+    neverShedCount: function () { return mq.neverShed.get().n; },
+    neverShedCap: function () { return capNeverShed; },
+    // words: what a write past the cap is refused with, said by whoever set the cap (a relay: "this relay is full").
+    setNeverShedCap: function (n, words) { if (Number(n) > 0) capNeverShed = Math.floor(Number(n)); if (typeof words === 'string' && words) capWords = words; return capNeverShed; },
+    neverShedFullWords: function () { return capWords; },
+    // Whether a keep, an own or a seat for this key would fit under the cap (true for a row already never-shed).
+    roomForNeverShed: function (publicKey) { const k = String(publicKey || ''); return !!mq.isNeverShed.get(k) || mq.neverShed.get().n < capNeverShed; },
+
     transaction: function (fn) {
       db.exec('BEGIN');
       try { const out = fn(); db.exec('COMMIT'); return out; }
@@ -968,6 +1172,7 @@ function open(rootDir, opts) {
 module.exports = {
   open: open,
   MAX_DB_BYTES: MAX_DB_BYTES,
+  MAX_NEVER_SHED: MAX_NEVER_SHED,
   available: available,
   dbPath: dbPath,
 };

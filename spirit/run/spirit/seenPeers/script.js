@@ -115,8 +115,7 @@ var HEARSAY = 4;   // carried by a partner, or unstated
 // ── THE ROWS LIVE ON DISC NOW (cycle R26) ────────────────────
 //
 // This file keeps the RULES — what is worth writing down, what greedy
-// means, when a row goes — and `nodeStore.js` keeps the rows, the way
-// relay.js keeps the rules and relayStore.js keeps the roll.
+// means, when a row goes — and spirit/nodeStore/script.js keeps the rows, a relay's members among them (goal/G49.43).
 //
 // A CALLER WITH NO STORE GETS NO MEMORY, and that is deliberate rather
 // than a fallback: a second in-memory implementation would be a code path
@@ -129,7 +128,7 @@ function createSeenPeers(opts) {
   var maxBytes = opts.maxBytes || MAX_BYTES;
   var store = opts.store || (opts.rootDir ? spirit.requireScript('spirit/nodeStore/script.js').open(opts.rootDir) : null);
   if (!store) throw new Error('seenPeers needs a store: pass rootDir or store');
-  var rows = store.seen;
+  var rows = store.contact;
 
   // THE ONE SHEDDING, AS A QUERY. Unflagged first, then ignored and
   // blocked, then held, oldest first within each; never a kept or owned row
@@ -150,7 +149,7 @@ function createSeenPeers(opts) {
   // was destroyed the moment that person sent anything — greedy about
   // forgetting, which is the opposite of the rule.
   //
-  // `seen` is always refreshed, because the entry WAS seen. That is the
+  // The seen moment is always refreshed, because the entry WAS seen. That is the
   // one field every caller knows by virtue of calling.
   //
   // ── RANK FIRST, RECENCY SECOND (cycle R29) ───────────────────
@@ -179,11 +178,11 @@ function createSeenPeers(opts) {
     if (!key) return false;
 
     // The merge lives in the statement (nodeStore's `put`): a blank field
-    // leaves what is there, a worse-ranked one is refused, and `seen` is
+    // leaves what is there, a worse-ranked one is refused, and the seen moment is
     // always written. Doing it in SQL rather than by reading first keeps
     // it one round trip and makes both rules properties of the write
     // instead of disciplines each caller has to remember.
-    // A caller holding the moment the word was said passes it (`seen`,
+    // A caller holding the moment the word was said passes it (its seen field,
     // goal/G2.9: the proof presenceNode publishes is persisted with its
     // own stamp); everybody else is stamped now.
     var now = (what && typeof what.seen === 'number' && what.seen > 0) ? what.seen : nowFn();
@@ -247,6 +246,8 @@ function createSeenPeers(opts) {
   function roomToAdd(publicKey) {
     var row = rows.get(String(publicKey || '').trim());
     if (row && (row.keep || row.mine)) return true;
+    // THE NEVER-SHED ROWS' OWN CAP (goal/G49.43, points 10 and 11), a relay's seats on a relay: past it nobody new is kept.
+    if (typeof store.roomForNeverShed === 'function' && !store.roomForNeverShed(publicKey)) return false;
     sweep();
     return rows.bytes() <= maxBytes;
   }

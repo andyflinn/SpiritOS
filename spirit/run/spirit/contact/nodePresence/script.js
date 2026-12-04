@@ -539,6 +539,9 @@ function createPresence(opts) {
         seedRelay(url);
         handOverCard(url);
         reconcile(url);
+        // THE OWNER'S OWN NAMES, SENT AGAIN AT EACH CONNECT (goal/G49.43, point 14): a relay this node owns hears every name of its
+        // owner's once more as the stream opens; nothing is kept of the pushes before. A relay it does not own is sent nothing.
+        try { const owned = relayKeys.byUrl(rootDir, url); if (owned && owned.key) spirit.requireScript('spirit/contact/engine/script.js').pushOwnNames(rootDir, '', owned.key); } catch (e) { /* the next connect sends them */ }
         if (onEdge) { try { onEdge(url, 'open', ''); } catch (e) { /* the stream goes on */ } }
         publish('connected to ' + url);
       },

@@ -887,7 +887,7 @@ function relayChanged(url) {
   if (!shadowJob) return;
   try {
     const known = spirit.requireScript('spirit/peer/relay/key/script.js').byUrl(ROOT_DIR, url);
-    const row = known ? spirit.requireScript('spirit/nodeStore/script.js').open(ROOT_DIR).seen.get(known.key) : null;
+    const row = known ? spirit.requireScript('spirit/nodeStore/script.js').open(ROOT_DIR).contact.get(known.key) : null;
     const facts = row ? relayFactsOf(row) : null;
     if (!facts || relayFactsSaid[row.publicKey] === JSON.stringify(facts)) return;
     jobs.ownNews('spirit.contact', 'row', { row: shadowRow(row) });
@@ -896,7 +896,7 @@ function relayChanged(url) {
 try {
   // A CONTACT ROW IS NEWS OF spirit.contact (goal/G43.20, Q1): { row }, nothing else in it.
   shadowJob = jobs.ownJob('spirit.contact');
-  spirit.requireScript('spirit/nodeStore/script.js').open(ROOT_DIR).seen.onChange(function (row) {
+  spirit.requireScript('spirit/nodeStore/script.js').open(ROOT_DIR).contact.onChange(function (row) {
     try { jobs.ownNews('spirit.contact', 'row', { row: shadowRow(row) }); } catch (e) { /* the next change publishes again */ }
   });
 } catch (e) { shadowJob = null; }
@@ -1637,10 +1637,12 @@ if (!nodeStore.available()) {
     ' — a node needs 22.13 or later (nodeStore.js)');
   process.exit(1);
 }
+// A STORE THAT CANNOT OPEN REFUSES THE START, 78, as a relay's always did (a relay keeps its members in it since goal/G49.43): systemd
+// does not restart a process that said so, since a restart cannot mend the file.
 try { nodeStore.open(ROOT_DIR); }
 catch (e) {
   console.error('the node store could not be opened: ' + String(e && e.message || e));
-  process.exit(1);
+  process.exit(78);
 }
 
 // THE OWNER'S SETTINGS, read once at startup and said out loud when they
@@ -2290,8 +2292,23 @@ catch (e) {
     loopbackVerbs.mount(name, dir, verbs);
     if (relayAt && name === RELAY_BRANCH) relayAt.mount(name, verbs);
   };
+  // A RELAY IS NEVER A FACE CLIENT (goal/G49.43, the box's point 17; Andy: "a relay should never be a face-client"): on a relay the
+  // contact branch's face application is refused here, where the node mounts its branches, so no script of spirit.contact asks
+  // which it runs on (point 7: "no verb asks whether it runs on a relay").
+  const RELAY_REFUSES = { 'spirit.contact': ['face'] };
+  const asRelay = function (name, verbs) {
+    if (!relayAt || !RELAY_REFUSES[name]) return verbs;
+    RELAY_REFUSES[name].forEach(function (v) {
+      if (!verbs[v]) return;
+      verbs[v] = Object.assign({}, verbs[v], { handler: function (req, res) {
+        res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, code: 'relay-no-face', error: 'a relay applies for no face name' }));
+      } });
+    });
+    return verbs;
+  };
   const checkBranch = function (name, branch, verbs) {
-    return relayAt && name === RELAY_BRANCH ? relayAt.check(name, branch, verbs) : checkedVerbs(name, branch, verbs);
+    return relayAt && name === RELAY_BRANCH ? relayAt.check(name, branch, verbs) : checkedVerbs(name, branch, asRelay(name, verbs));
   };
   // THE BRANCHES LOAD THEMSELVES (goal/G49.25, box v10: "serveCommon will load the spirit.fs branch explicitly, then load all trunk
   // branches, using the fs-cache"; "the existing logic is used to identify both old and new branches and apps"): the trunk's own
@@ -2455,46 +2472,21 @@ function refuseToStart(why) {
   process.exit(STARTUP_REFUSED);
 }
 
-// ── THE RELAY'S DATA IS ON DISC, OR THERE IS NO RELAY (cycle 3) ──────
+// ── THE RELAY'S MEMBERS ARE ROWS OF THE ONE CONTACT TABLE, ON DISC (cycle 3; goal/G49.43) ──
 //
-// Members and invites live in spirit/state/relay.db
-// through node:sqlite (relayStore.js), and RAM is its client — there is
-// no in-memory copy to fall back on. A Node too old to load the driver
-// (floor 22.13) cannot be a relay, and says so now rather than on the
-// first claim. A plain node never loads this module (spirit.IS_RELAY).
-const relayStore = spirit.IS_RELAY ? spirit.requireScript('spirit/relay/store/script.js') : null;
-if (!relayStore.available()) {
+// Members and invites live in node.db, the contact table's member rows and the invites table (goal/G49.43, the box's points 1 to
+// 4: the relay keeps no store of its own), through node:sqlite, and RAM is its client. A Node too old to load the driver (floor 22.13) cannot be a
+// relay, and says so now rather than on the first claim. Opened here, not on the first request, so a store that cannot be
+// opened stops the start instead of the first member who knocks; its first open on the new code rescues the old store's rows (point 9).
+// No compacting at start any more: node.db gives freed pages back as it goes (auto_vacuum incremental).
+const rollStore = spirit.IS_RELAY ? spirit.requireScript('spirit/nodeStore/script.js') : null;
+if (!rollStore.available()) {
   refuseToStart('node:sqlite is not available in Node ' +
-    process.version + ' — a relay needs 22.13 or later (relayStore.js)');
+    process.version + ' — a relay needs 22.13 or later (spirit/nodeStore/script.js)');
 }
-// Opened here, not on the first request, so a store that cannot be opened
-// — a pre-cycle-3 file that cannot be imported — stops the start instead
-// of the first member who knocks.
-try { relayStore.open(fileSystem.ROOT_DIR); }
+try { rollStore.open(fileSystem.ROOT_DIR); }
 catch (e) {
   refuseToStart(e.message);
-}
-
-// ── COMPACTED BEFORE IT SERVES ANYTHING (cycle 9) ───────────────────
-//
-//   Andy, 2026-09-22: "compacting at restart sound like a good
-//   stop-gap-measure."
-//
-// A deleted row frees a page and does not shorten the file, and cycle 9
-// bounds the roll by the file's size — so without this, an owner who
-// removes members to make room would be refused the shrink he just made
-// room for. Here, before `server.listen`, because `node:sqlite` is
-// synchronous and a VACUUM while serving is dead air for every member.
-// It refuses itself when the disc cannot afford the copy, and says so.
-{
-  const room = relayLimits.measure(ROOT_DIR);
-  const squeezed = relayStore.compact(ROOT_DIR, room.discFreeMB);
-  if (squeezed.ok && squeezed.after < squeezed.before) {
-    console.log('    compacted relay.db: ' + (squeezed.before / 1048576).toFixed(2) + ' MB → ' +
-      (squeezed.after / 1048576).toFixed(2) + ' MB in ' + squeezed.ms + ' ms');
-  } else if (!squeezed.ok && squeezed.why && !/no database yet/.test(squeezed.why)) {
-    console.log('    relay.db NOT compacted: ' + squeezed.why);
-  }
 }
 
 // ── MEMBERS BUT NO OWNER: REFUSE, AND LET SSH DECIDE (cycle 3, B4) ───
@@ -2506,8 +2498,8 @@ catch (e) {
 // not new, so it does not start. No members and no owner is a relay that
 // was never installed: bash/install-units writes owner.json first.
 if (!spirit.requireScript('spirit/relayAuth/script.js').loadOwner(ROOT_DIR) &&
-    relayStore.open(ROOT_DIR).members.count() > 0) {
-  refuseToStart('spirit/state/relay.db holds ' + relayStore.open(ROOT_DIR).members.count() +
+    rollStore.open(ROOT_DIR).members.count() > 0) {
+  refuseToStart('this relay holds ' + rollStore.open(ROOT_DIR).members.count() +
     ' member(s) but spirit/state/owner.json names no owner. Restore owner.json over SSH ' +
     '({ "owner": "<key>" }); the wire cannot prove ownership.');
 }
@@ -2972,13 +2964,12 @@ function restartNow() {
   if (hooks && typeof hooks.leave === 'function') hooks.leave('the owner asked for a restart');
 }
 
-// THE RELAY'S HALF OF THE NODE'S GOODBYE (goal/G49.37): its members told to come back, its store closed. Every commit is already
-// on disc (synchronous=FULL); closing is so the journal is gone before the next process opens the file. Answers the streams told.
+// THE RELAY'S HALF OF THE NODE'S GOODBYE (goal/G49.37): its members told to come back. Its roll is node.db's, which the node's
+// own goodbye closes (goal/G49.43). Answers the streams told.
 function goodbye() {
   let told = 0;
   try { told += relay.presence.goingAway(3000); }
   catch (e) { /* nothing to tell, or already gone */ }
-  try { relayStore.closeAll(); } catch (e) { /* never opened */ }
   return told;
 }
 
@@ -3028,8 +3019,8 @@ function listening(host) {
   // and the owner would need SSH to undo it. So it comes up, says so
   // here and in the owner's report, takes no new claims — and evicts
   // nobody. Andy: "the owner must evict before shrinkage."
-  const usedMB = Math.round((relayStore.open(ROOT_DIR).bytes() / (1024 * 1024)) * 100) / 100;
-  console.log(`    disc limit ${CONFIG.discLimitMB} MB; ${usedMB} MB used by spirit/state/relay.db`);
+  const usedMB = Math.round((rollStore.open(ROOT_DIR).members.bytes() / (1024 * 1024)) * 100) / 100;
+  console.log(`    disc limit ${CONFIG.discLimitMB} MB; ${usedMB} MB used by the contact table`);
   if (CONFIG.overflow) {
     const o = CONFIG.overflow;
     if (o.ramAsked) {

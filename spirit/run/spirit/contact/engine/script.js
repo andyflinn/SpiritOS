@@ -28,7 +28,7 @@ const nodeCard = spirit.requireScript('spirit/nodeCard/script.js');
 const auth = spirit.requireScript('spirit/relayAuth/script.js');
 const ownerBadge = spirit.requireScript('spirit/contact/ownerBadge/script.js');
 
-function seen(rootDir) { return spirit.requireScript('spirit/nodeStore/script.js').open(rootDir).seen; }
+function contactTable(rootDir) { return spirit.requireScript('spirit/nodeStore/script.js').open(rootDir).contact; }
 
 // A table row as a contact row; null for no row.
 function shaped(r) {
@@ -54,7 +54,7 @@ function listens(row) {
 // Everyone the owner's list shows: the kept and owned it listens to, and the
 // blocked, who have to stay visible to be unblocked. A row you cannot see is a decision you cannot reverse.
 function load(rootDir) {
-  const S = seen(rootDir);
+  const S = contactTable(rootDir);
   const out = [];
   const have = Object.create(null);
   S.listed().concat(S.flagged('blocked')).forEach(function (r) {
@@ -74,7 +74,7 @@ function contacts(rootDir) {
 // Any row of the table for that key, kept or not: the front door asks it whether a key is blocked, a post asks it
 // for the card to seal to.
 function byPublicKey(rootDir, publicKey) {
-  return shaped(seen(rootDir).get(String(publicKey == null ? '' : publicKey)));
+  return shaped(contactTable(rootDir).get(String(publicKey == null ? '' : publicKey)));
 }
 
 function byMyLabel(rootDir, myLabel) {
@@ -89,8 +89,8 @@ function byMyLabel(rootDir, myLabel) {
 function noteLabel(rootDir, publicKey, publicLabel) {
   const label = String(publicLabel || '').trim();
   if (!label) return;
-  const was = seen(rootDir).get(publicKey);
-  seen(rootDir).put(publicKey, { label: label, labelRank: 4, labelAt: Date.now(), seen: was ? was.lastSeen : 0 });
+  const was = contactTable(rootDir).get(publicKey);
+  contactTable(rootDir).put(publicKey, { label: label, labelRank: 4, labelAt: Date.now(), seen: was ? was.lastSeen : 0 });
 }
 
 // Coming to know somebody: they wrote to you, they consumed an invite of yours, a human confirmed the key, or they
@@ -99,7 +99,7 @@ function acquire(rootDir, peer) {
   if (!peer || !peer.publicKey) throw new Error('acquire needs publicKey');
   noteLabel(rootDir, peer.publicKey, peer.publicLabel);
   // The relay they were met on is no route kept (goal/G47.1, box v69: "every write of a route (... a contact added)").
-  return shaped(seen(rootDir).set(peer.publicKey, { keep: true }));
+  return shaped(contactTable(rootDir).set(peer.publicKey, { keep: true }));
 }
 
 // Block silences a row without forgetting it. Unblock is the same call, which is why this takes the value rather than
@@ -107,20 +107,20 @@ function acquire(rootDir, peer) {
 // relay as well as a node (box v24): the row is made when there is none.
 function setBlocked(rootDir, publicKey, blocked) {
   if (!publicKey) return null;
-  return shaped(seen(rootDir).set(publicKey, { blocked: !!blocked }));
+  return shaped(contactTable(rootDir).set(publicKey, { blocked: !!blocked }));
 }
 
 // Saying yes to somebody: kept, unblocked. An already-kept row keeps its place and only loses the
 // block.
 function accept(rootDir, publicKey) {
-  const was = seen(rootDir).get(publicKey);
+  const was = contactTable(rootDir).get(publicKey);
   if (!was) return null;
-  return shaped(seen(rootDir).set(publicKey, { keep: true, blocked: false }));
+  return shaped(contactTable(rootDir).set(publicKey, { keep: true, blocked: false }));
 }
 
 function setMyLabel(rootDir, publicKey, myLabel) {
-  if (!seen(rootDir).get(publicKey)) return null;
-  return shaped(seen(rootDir).set(publicKey, { myLabel: String(myLabel || '').trim() }));
+  if (!contactTable(rootDir).get(publicKey)) return null;
+  return shaped(contactTable(rootDir).set(publicKey, { myLabel: String(myLabel || '').trim() }));
 }
 
 // What YOU call that key. myLabel if you have one, else the caption the mailbox shows, else the key itself — a peer
@@ -146,9 +146,9 @@ function labelForKey(rootDir, publicKey, fallbackPublicLabel) {
 // IT DOES NOT UNBLOCK THEM. A blocked row loses the acquaintance and keeps the block, because the flag IS the
 // refusal: clearing it would readmit the person the moment they wrote.
 function forget(rootDir, publicKey) {
-  const was = seen(rootDir).get(publicKey);
+  const was = contactTable(rootDir).get(publicKey);
   if (!was || !(was.keep || was.blocked || was.myLabel)) return null;
-  const row = seen(rootDir).set(publicKey, { keep: false, myLabel: '' });
+  const row = contactTable(rootDir).set(publicKey, { keep: false, myLabel: '' });
   if (row.blocked) return shaped(row);
   return { publicKey: publicKey, forgotten: true };
 }
@@ -209,11 +209,58 @@ function setCard(rootDir, publicKey, cardText) {
   // it, on when it names this node's key (ownerBadge.ownedBy, the one ownership rule), off when it names another or nobody.
   let me = '';
   try { me = auth.loadIdentity(rootDir).publicKey || ''; } catch (e) { me = ''; }
-  seen(rootDir).set(publicKey, { card: String(cardText), mine: !!me && ownerBadge.ownedBy(fields.owner, me) });
+  contactTable(rootDir).set(publicKey, { card: String(cardText), mine: !!me && ownerBadge.ownedBy(fields.owner, me) });
   return { ok: true, first: !held, at: fields.at };
 }
 
+// THE OWNER'S OWN NAMES GO TO THE RELAYS HE OWNS (goal/G49.43, the box's point 14; Andy: "If I'm a relay owner and change the label of
+// a contact on my home node, that label should be propagated to those relays i own, if the contact has a row there as well.", and "the
+// simple way. of course."): each name is the same contact.label asked of that relay as its owner, through peerPost; a relay holding no
+// row for the key refuses it, and nothing is kept of a push that did not arrive, since at each connect to a relay it owns the node sends
+// its names again (pushOwnNames with no key). keys: the one key renamed, or none for every row that holds a name of the owner's.
+// ONE AT A TIME, A PEER TAKING ONE OPEN POST (peerPost refuses a second while one is open, post-open): the names go in a chain per
+// relay, each after the one before it has its answer, and a post-open is tried again a moment later, a few times, then left to the
+// next connect.
+const PUSH_RETRY_MS = 500;
+const PUSH_TRIES = 6;
+const PUSH_WAIT_MS = 10000;
+const pushing = Object.create(null);
+function pushOne(S, relayKey, body) {
+  let tries = 0;
+  const go = function () {
+    // Never held up by one that does not answer: each waits PUSH_WAIT_MS at most.
+    const late = new Promise(function (r) { setTimeout(function () { r({ ok: false, code: 'no-answer' }); }, PUSH_WAIT_MS); });
+    return Promise.race([Promise.resolve(S.peerPost(relayKey, 'api', body)), late]).then(function (a) {
+      if (a && a.ok === false && a.code === 'post-open' && ++tries < PUSH_TRIES) {
+        return new Promise(function (r) { setTimeout(r, PUSH_RETRY_MS); }).then(go);
+      }
+      return a;
+    });
+  };
+  pushing[relayKey] = (pushing[relayKey] || Promise.resolve()).then(go, go).then(null, function () { /* sent again at the next connect */ });
+  return pushing[relayKey];
+}
+function pushOwnNames(rootDir, key, toRelayKey) {
+  const S = spirit;
+  if (typeof S.peerPost !== 'function') return 0;
+  const T = contactTable(rootDir);
+  const owned = T.flagged('mine').filter(function (r) { return r.relay && (!toRelayKey || r.publicKey === toRelayKey); });
+  if (!owned.length) return 0;
+  const rows = key ? [T.get(key)].filter(Boolean) : T.listed();
+  let sent = 0;
+  rows.forEach(function (r) {
+    if (!r.myLabel) return;
+    owned.forEach(function (relay) {
+      if (relay.publicKey === r.publicKey) return;
+      sent += 1;
+      pushOne(S, relay.publicKey, { 'spirit.contact': { label: { publicKey: r.publicKey, myLabel: r.myLabel } } });
+    });
+  });
+  return sent;
+}
+
 module.exports = {
+  pushOwnNames: pushOwnNames,
   forget: forget,
   load: load,
   contacts: contacts,
