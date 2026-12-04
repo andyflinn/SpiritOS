@@ -37,13 +37,10 @@
 // readable, and kept until node.db passes its cap: since goal/G30.19 its
 // oldest rows go then (shedToCap, below; Andy: "learn to throw out shit").
 //
-// ── SEPARATE FROM relay.db, AND NOT A LAYER OVER IT ──────────────────
+// ── A RELAY'S MEMBERS ARE HERE TOO (goal/G49.43) ──────────────────────
 //
-// A relay's store answers for a box's members and invites; this
-// answers for one person's node. They are never the same process —
-// server.js hands off to relayServer.js on `--relay` and loads no node
-// code — so sharing a file would only mean two schemas in one place with
-// nothing able to open both.
+// A relay is a node, and since goal/G49.43 its members and invites are rows of this store, its contact table's member rows and
+// the invites table: no relay keeps a store of its own.
 //
 // ── THE SAME DURABILITY CHOICES, FOR THE SAME REASONS ────────────────
 //
@@ -133,59 +130,6 @@ const WAL_BYTES = 1024 * 1024;
 // The backlog a page is handed when it opens: the untaken packets of the last day (Andy: "one day.").
 const BACKLOG_MS = 24 * 60 * 60 * 1000;
 
-// ── THE RESCUE, ONCE, AND GONE AFTER THE FLAG DAY (goal/G49.43, the box's point 9; Andy: "data rescue permitted in this item, as
-// follows: after FLAG day, the item includes the removal of the data rescue.") ──
-// The rows of the old table seen, and a relay's members and invites from its relay.db, carried into contact and invites the first
-// time a node or relay opens this store on the new code. One transaction, safe to run twice: a crash halfway leaves the old table
-// and relay.db where they were, and the next open carries them again, a row already there kept, never doubled. A key both in
-// seen and in members is one row, the member's columns added to it. Then seen is dropped and relay.db deleted.
-function rescue(rootDir, db) {
-  const hasSeen = !!db.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'seen'").get();
-  const relayFile = path.join(rootDir, 'spirit', 'state', 'relay.db');
-  const hasRelay = fs.existsSync(relayFile);
-  if (!hasSeen && !hasRelay) return;
-  let members = [];
-  let invites = [];
-  if (hasRelay) {
-    const old = new (driver().DatabaseSync)(relayFile, { readOnly: true });
-    try {
-      const tables = old.prepare("SELECT name FROM sqlite_schema WHERE type = 'table'").all().map(function (t) { return t.name; });
-      if (tables.indexOf('members') !== -1) members = old.prepare('SELECT * FROM members').all();
-      if (tables.indexOf('invites') !== -1) invites = old.prepare('SELECT * FROM invites').all();
-    } finally { old.close(); }
-  }
-  const ms = function (iso) { const t = Date.parse(String(iso || '')); return isFinite(t) ? t : 0; };
-  db.exec('BEGIN');
-  try {
-    if (hasSeen) {
-      const from = db.prepare('PRAGMA table_info(seen)').all().map(function (c) { return c.name; });
-      const into = db.prepare('PRAGMA table_info(contact)').all().map(function (c) { return c.name; });
-      const cols = from.filter(function (c) { return into.indexOf(c) !== -1; });
-      db.exec('INSERT OR IGNORE INTO contact (' + cols.join(', ') + ') SELECT ' + cols.join(', ') + ' FROM seen');
-      db.exec('DROP TABLE seen');
-    }
-    const make = db.prepare('INSERT OR IGNORE INTO contact (publicKey) VALUES (?)');
-    const seat = db.prepare(`UPDATE contact SET member = 1, claimedAt = ?,
-      label = CASE WHEN ? <> '' THEN ? ELSE label END,
-      card = CASE WHEN card = '' THEN ? ELSE card END,
-      faceEmail = ?, email = ?, emailVerified = ?, faceLogins = ?,
-      face = CASE WHEN face = '' AND NOT EXISTS (SELECT 1 FROM contact c WHERE c.face = ? AND c.face <> '') THEN ? ELSE face END
-      WHERE publicKey = ?`);
-    members.forEach(function (m) {
-      const key = String(m.publicKey || '');
-      if (!key) return;
-      make.run(key);
-      const label = String(m.publicLabel || '');
-      seat.run(ms(m.claimedAt), label, label, String(m.card || ''), String(m.faceEmail || ''), String(m.email || ''),
-        m.emailVerified ? 1 : 0, String(m.faceLogins || '[]'), String(m.faceName || ''), String(m.faceName || ''), key);
-    });
-    const inv = db.prepare('INSERT OR IGNORE INTO invites (token, label, expiresAt, invitedBy) VALUES (?, ?, ?, ?)');
-    invites.forEach(function (i) { if (i.token) inv.run(String(i.token), String(i.label || ''), ms(i.expiresAt), String(i.invitedBy || '')); });
-    db.exec('COMMIT');
-  } catch (e) { db.exec('ROLLBACK'); throw e; }
-  if (hasRelay) [relayFile, relayFile + '-journal'].forEach(function (p) { try { fs.unlinkSync(p); } catch (e) { /* not there */ } });
-}
-
 function open(rootDir, opts) {
   const key = path.resolve(rootDir);
   if (open_.has(key)) return open_.get(key);
@@ -229,7 +173,7 @@ function open(rootDir, opts) {
 
   // ── ONE TABLE FOR ALL KNOWN IDS (goal/G40.11) ────────────────────────
   //
-  //   Andy, 2026-10-25 and 26, box v24: seen "is the one table. contacts.json, the relays table and the peers table
+  //   Andy, 2026-10-25 and 26, box v24: the shadow roll "is the one table. contacts.json, the relays table and the peers table
   //   move into it and go. The grants table stays its own, keyed by ID."
   //
   // One row per ID other than the node itself. Keyed by ID, so somebody seen a thousand times is one row and growth
@@ -242,7 +186,7 @@ function open(rootDir, opts) {
   //   seated   that ID holds this node: a relay its seat, a node its chosen contacts
   //
   // A CARD IS KEPT ONLY SIGNED BY THE ROW'S ID (contacts.setCard checks it); any other is refused and nothing of it
-  // kept. TIMES ARE MILLISECONDS, unlike relay.db's ISO strings: they are compared and ordered on the shedding path.
+  // kept. TIMES ARE MILLISECONDS: they are compared and ordered on the shedding path.
   // `present` is three-valued: -1 nobody has said, 0 said absent, 1 said present.
 
   // faceable (goal/G47.4, box v33: "😏 is the row field faceable, set by the new verb contact.faceable {key, faceable}"):
@@ -287,7 +231,7 @@ function open(rootDir, opts) {
   //
   //   Andy: "There no more \"partner\" relays, and the way SpiritOS sits now, ID's need exchanging out-of-channel, by
   //   email or what ever. We can probably shut down the \"route-caching\" crap", and "the \"routes\" aren't read by
-  //   anybody in the fucking system". The box, v69: "The node keeps no route of a peer: the table seen_routes is dropped".
+  //   anybody in the fucking system". The box, v69: "The node keeps no route of a peer": no table of routes.
   //
   // A post goes to a relay that names its recipient, else to the first relay held (hub.js chooseRoute); no route ever
   // chose it, and the relay reads no hints since partners went (goal/G22.6). This replaces the ruling "the node must
@@ -381,7 +325,7 @@ function open(rootDir, opts) {
   //     never reused, not even after the newest row is deleted;
   //   - a column for every field a row carries, all allowed empty, and
   //     `extra` for any field this list does not name, so nothing is lost;
-  //   - NOT in the cache cap above: cacheBytes counts only `seen`, so
+  //   - NOT in the cache cap above: cacheBytes counts only the contact table, so
   //     this table never evicts anyone. Its own bound is
   //     the file's (MAX_DB_BYTES, goal/G30.19): past it the oldest rows go
   //     (shedToCap, below).
@@ -417,7 +361,7 @@ function open(rootDir, opts) {
   //   authorization is stored; an empty table is no access for anybody but the owner. "the peer never sees our apiAuth
   //   data": nothing here travels to a member.
   //
-  // THE GRANTS TABLE STAYS ITS OWN, KEYED BY ID (goal/G40.11); its peers table moved into seen, so the name a grant
+  // THE GRANTS TABLE STAYS ITS OWN, KEYED BY ID (goal/G40.11); its peers table moved into the shadow roll, so the name a grant
   // shows is that ID's row's.
   db.exec(`
     CREATE TABLE IF NOT EXISTS grants (
@@ -461,18 +405,14 @@ function open(rootDir, opts) {
     );
     CREATE INDEX IF NOT EXISTS invites_label ON invites (label);
   `);
-  // A member's label is searched and shown by it (the relay's labelNorm went with relay.db; point 12: the name the member sent).
+  // A member's label is searched and shown by it (point 12: the name the member sent).
   // Matched as the relay always matched it, the label trimmed (relay/store's labelNorm), so the index is on that.
   db.exec('DROP INDEX IF EXISTS contact_label');
   db.exec('CREATE INDEX IF NOT EXISTS contact_label_trim ON contact (trim(label)) WHERE member = 1');
 
-  rescue(rootDir, db);
-
   // ONE FACE NAME, UNIQUE WHEN SET, THE SAME RULE ON EVERY STORE (goal/G49.43, point 13; Andy: "i prefer the database to have the same
   // rules, no matter if spirit.IS_RELAY"): on a relay the member's face name under it, on a node the name it holds on that relay's
-  // row. Made after the rescue, which may bring two rows holding one name (a node used to hold one name on two relays): the later
-  // row's name is left empty, the earlier keeps it.
-  db.exec("UPDATE contact SET face = '' WHERE face <> '' AND rowid NOT IN (SELECT MIN(rowid) FROM contact WHERE face <> '' GROUP BY face)");
+  // row.
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS contact_face ON contact (face) WHERE face <> ''");
 
   const q = {
@@ -504,7 +444,7 @@ function open(rootDir, opts) {
     // A backoff that has run out is not worth carrying into a new process.
     bExpired: db.prepare('DELETE FROM queue_backoff WHERE untilWall <= ?'),
     // apiAuth/G1.3: the two exact lookups are the double key's; search walks the joined rows. The name a grant shows
-    // is its ID's row's (goal/G40.11: the peers table moved into seen): what I call them, else what they call
+    // is its ID's row's (goal/G40.11: the peers table moved into the shadow roll): what I call them, else what they call
     // themselves, '' when the table has no row for them.
     aHas: db.prepare('SELECT 1 FROM grants WHERE peer_id = ? AND path = ?'),
     aPaths: db.prepare('SELECT path FROM grants WHERE peer_id = ? ORDER BY path'),
@@ -528,7 +468,7 @@ function open(rootDir, opts) {
     // and left alone when it does not — the callers do not all know the
     // same things, and a search that taught a label must not have it
     // blanked by the next packet that arrives. `excluded` is the row being
-    // inserted; `seen.label` is what is already there.
+    // inserted; contact.label is what is already there.
     // GREEDY, AND NOW ALSO REFUSING A DOWNGRADE. The old statement kept a
     // field when the caller had none; this one additionally keeps it when
     // the caller HAS one but is less entitled to be believed.
@@ -581,7 +521,7 @@ function open(rootDir, opts) {
     //
     // The box (v24): "lastSeen is the staleness: it orders shedding once the cap is reached, never age alone. Shedding
     // takes unflagged rows first, then ignored or blocked, oldest first in each; keep and mine never." A
-    // kept or owned row is not in the line at all — that is the protection, and it is a WHERE (seen_shed's own), not
+    // kept or owned row is not in the line at all — that is the protection, and it is a WHERE (contact_shed's own), not
     // a weight, so no amount of pressure reaches it.
     shedCount: db.prepare('SELECT COUNT(*) AS n FROM contact WHERE keep = 0 AND mine = 0 AND member = 0'),
     overflow: db.prepare(`DELETE FROM contact WHERE publicKey IN (
@@ -605,7 +545,7 @@ function open(rootDir, opts) {
     cacheBytes: db.prepare(`SELECT COALESCE(SUM(pgsize), 0) AS n FROM dbstat
       WHERE name IN (SELECT name FROM sqlite_schema WHERE tbl_name = 'contact')`),
   };
-  // A RELAY'S MEMBERS AND INVITES (goal/G49.43): the statements relay/store held over relay.db, now over contact and invites.
+  // A RELAY'S MEMBERS AND INVITES (goal/G49.43): over the contact table and the invites table.
   const mq = {
     neverShed: db.prepare('SELECT COUNT(*) AS n FROM contact WHERE keep = 1 OR mine = 1 OR member = 1'),
     isNeverShed: db.prepare('SELECT 1 FROM contact WHERE publicKey = ? AND (keep = 1 OR mine = 1 OR member = 1)'),
@@ -920,7 +860,7 @@ function open(rootDir, opts) {
     //
     // Three verbs and no more: has this been heard, remember it, and drop
     // what is too old to matter. Everything a caller needs to decide is in
-    // the answer to `seen`, so no caller has to reason about the window.
+    // the answer to seen(), so no caller has to reason about the window.
     replay: {
       // WINDOW: how long a hash is remembered, and therefore how old a
       // message may be before it is refused for age. The two ARE the same
@@ -1044,7 +984,7 @@ function open(rootDir, opts) {
       },
     },
 
-    // apiAuth/G1.3's table, for apiAuth.js alone. The name a grant shows is its ID's row in seen (goal/G40.11): a
+    // apiAuth/G1.3's table, for apiAuth.js alone. The name a grant shows is its ID's row in the contact table (goal/G40.11): a
     // grant given under a name writes it as myLabel when the row has none (goal/G49.21: the verb that renamed it is gone).
     auth: {
       has: function (key, p) { return !!q.aHas.get(String(key), String(p)); },
@@ -1089,7 +1029,7 @@ function open(rootDir, opts) {
     },
 
     // ── A RELAY'S MEMBERS: ROWS OF contact WITH THE MEMBER MARK (goal/G49.43, points 2 and 11) ──
-    // What relay/store answered over relay.db, the same calls. A member is never shed (point 10); put is the one way a row is
+    // The calls the relay's code has always made of its roll. A member is never shed (point 10); put is the one way a row is
     // seated, whichever way the seat came (a claim, an accepted invite, the owner's own seating); the caller counts the seats.
     members: {
       get: function (publicKey) { return member(mq.get.get(String(publicKey || ''))); },

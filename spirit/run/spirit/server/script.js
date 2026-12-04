@@ -2477,7 +2477,7 @@ function refuseToStart(why) {
 // Members and invites live in node.db, the contact table's member rows and the invites table (goal/G49.43, the box's points 1 to
 // 4: the relay keeps no store of its own), through node:sqlite, and RAM is its client. A Node too old to load the driver (floor 22.13) cannot be a
 // relay, and says so now rather than on the first claim. Opened here, not on the first request, so a store that cannot be
-// opened stops the start instead of the first member who knocks; its first open on the new code rescues the old store's rows (point 9).
+// opened stops the start instead of the first member who knocks.
 // No compacting at start any more: node.db gives freed pages back as it goes (auto_vacuum incremental).
 const rollStore = spirit.IS_RELAY ? spirit.requireScript('spirit/nodeStore/script.js') : null;
 if (!rollStore.available()) {

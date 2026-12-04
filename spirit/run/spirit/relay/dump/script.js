@@ -19,7 +19,7 @@ require('../../script.js');
 // owner has over SSH without it.
 //
 // READS ONLY: node.db asked by SELECTs alone, through a connection of its own, so it is safe beside a running relay and the file is left
-// byte for byte as it was (no table made, no rescue run, no pragma set); a root with no node.db is said so and none is made.
+// byte for byte as it was (no table made, no pragma set); a root with no node.db is said so and none is made.
 
 const fs = require('fs');
 const path = require('path');
