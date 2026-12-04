@@ -944,9 +944,10 @@ test.run('the relay answers the plain card ask as a node does: its receipt carri
 // The plain api ask, as introSpector sends it to any peer: the spirit object's own peerPost, in a process on the asking node's tree. Its
 // answer is the two lists of Q9 (Andy: "the ask when empty should only return branches with permitted verbs, and when call with a valid
 // branch, a list of verbs"), a relay's as a node's: it is a node.
-async function peerAskNA(body) {
+// To the relay of the first scratch run unless another relay's key is handed (point 11's one-seat relay, goal/G49.43).
+async function peerAskNA(body, to) {
   const code = 'const S = require(' + JSON.stringify(path.join(NA.a.run, 'spirit', 'script.js')) + ');' +
-    'Promise.resolve(S.peerPost(' + JSON.stringify(NA.rk) + ', "api", ' + JSON.stringify(body) + ')).then(function (r) { process.stdout.write("\\n@@" + JSON.stringify(r === undefined ? null : r) + "\\n"); process.exit(0); }, function () { process.stdout.write("\\n@@null\\n"); process.exit(0); });';
+    'Promise.resolve(S.peerPost(' + JSON.stringify(to || NA.rk) + ', "api", ' + JSON.stringify(body) + ')).then(function (r) { process.stdout.write("\\n@@" + JSON.stringify(r === undefined ? null : r) + "\\n"); process.exit(0); }, function () { process.stdout.write("\\n@@null\\n"); process.exit(0); });';
   const out = await new Promise(function (resolve) {
     const kid = require('child_process').spawn(process.execPath, ['-e', code], { cwd: NA.a.run, stdio: ['ignore', 'pipe', 'pipe'] });
     let text = '';
@@ -1219,8 +1220,10 @@ test.run('on a relay an application for a face name is refused as a relay, where
 // contact himself ... All three set the one member mark through one function, counted against the relay's seats and refused relay-full past
 // them."; Andy: "and even the owners seating(add-contact) must be refused if it exceeds that limit for spirit.IS_RELAY"). A second relay of
 // one seat (scratchRelay's ramLimitMB, 1 MB), owned by the same owner's node: his own claim takes its one seat, and then an invite, which
-// would promise a seat it no longer has, is refused, the relay full (507, "this relay is full"). The owner seating a contact himself waits
-// on Andy's word on its verb (spirit.relay.seat, asked in goal/G49.43); its red is written against that verb once he says yes.
+// would promise a seat it no longer has, is refused, the relay full (507, "this relay is full"). THE OWNER'S OWN SEAT IS HIS ADD-CONTACT
+// (Andy: "on my own relays i just want add-contact (from the shadow, for example) to be subject to the seat limit, i don't want two
+// categories of contacts."): zzbee, known to that relay only by asking its card (the shadow), is accepted by the owner there, spirit.contact
+// accept, as on any node; past the one seat it is refused relay-full, and zzbee's row is not kept.
 const P11 = { relay: null, rk: '', seated: false };
 test.after(async function () { try { if (P11.relay) await P11.relay.release(); } catch (e) { /* gone */ } });
 test.run('a relay of one seat, owned by the same node, takes its owner\'s claim into that seat', 0.2, async function () {
@@ -1251,3 +1254,26 @@ test.run('past its one seat, the relay refuses the owner\'s invite as full', 0.6
   const said = body && body.body ? body.body : body;
   return (!!said && said.ok === false && said.status === 507 && /^this relay is full/.test(String(said.error || ''))) || false;
 }, test.limit.long, { why: 'it posts an invite to the relay and waits up to 15 s for its receipt' });
+
+test.run('a node that only asked the full relay\'s card has a row there, kept by nobody: the shadow', 0.2, async function () {
+  if (!P11.seated || !ONE.b || !ONE.kb) return false;
+  if ((await askNA(ONE.b, 'spirit.contact.add', { url: P11.relay.base, label: 'Zz One Seat' })).status !== 200) return false;
+  const until = Date.now() + 10000;
+  let r = null;
+  while (!r && Date.now() < until) {
+    let s = null;
+    try { s = nodeStore.open(P11.relay.run); r = s.contact.get(ONE.kb); } catch (e) { r = null; } finally { try { if (s && s.close) s.close(); } catch (e) { /* closed */ } }
+    if (!r) await sleep(300);
+  }
+  P11.shadow = !!r && r.keep !== true && r.member !== true;
+  return P11.shadow || false;
+}, test.limit.long, { why: 'it lists the relay on the second node and reads the relay\'s node.db for up to 10 s' });
+test.run('past its one seat, the owner\'s add-contact on his relay is refused relay-full, and the key is not kept', 0.6, async function () {
+  if (!P11.shadow) return false;
+  const said = await peerAskNA({ 'spirit.contact': { accept: { publicKey: ONE.kb } } }, P11.rk);
+  let r = null;
+  let s = null;
+  try { s = nodeStore.open(P11.relay.run); r = s.contact.get(ONE.kb); } catch (e) { r = null; } finally { try { if (s && s.close) s.close(); } catch (e) { /* closed */ } }
+  return (!!said && said.ok === false && /^this relay is full/.test(String(said.error || '')) && (said.status === undefined || said.status === 507) &&
+    !!r && r.keep !== true && r.member !== true) || false;
+}, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });

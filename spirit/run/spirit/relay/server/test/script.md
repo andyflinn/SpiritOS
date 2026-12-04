@@ -116,8 +116,10 @@ duties should be inside the contact table"*. The relay's roll is read from its o
   *"'publicLabel goes' meant the relay's column ... The field name publicLabel on the wire ... is a wire format: renaming it is a flag
   day of its own and Andy's to order."*); the wire field is not judged.
 - **11.** A relay of one seat (scratchRelay's `ramLimitMB`, 1 MB) owned by the same node takes its owner's claim into that seat;
-  past it, the owner's invite is refused, the relay full (507, *this relay is full*). The owner seating a contact himself waits on
-  Andy's word on its verb (spirit.relay.seat).
+  past it, the owner's invite is refused, the relay full (507, *this relay is full*). The owner's own seat is his add-contact
+  (Andy: *"on my own relays i just want add-contact (from the shadow, for example) to be subject to the seat limit, i don't want two
+  categories of contacts."*): a node that only asked that relay's card has a row there, kept by nobody; the owner's `spirit.contact`
+  `accept` of it on that relay is refused relay-full, and the row is not kept.
 - **15.** The owner's search on his relay matches his own name for a member (*"I don't want John to know that i label him
   "Asshole #13""*); a member who is not the owner finds a member by the name that member sent, and is neither matched nor
   answered by the owner's own name, the face logins, the email or emailVerified.
@@ -131,5 +133,4 @@ duties should be inside the contact table"*. The relay's roll is read from its o
 The scratch relay with its owner seated as `zzown`, and a second scratch node `zzbee`, first holding the relay on its list, then
 seated by the owner's invite (minted through the relay's own verb) and acquired by the owner. The relay's rows are read from its
 `node.db` after each act, polled where the act travels. A relay takes no search from a node with no seat (goal/G22.6), so the
-"stranger" is `zzbee` seated, not the owner. Not covered here: point 11's three ways and relay-full past the seats (no verb names
-the owner's own seating yet, and a scratch relay's seats cannot be set from the test).
+"stranger" is `zzbee` seated, not the owner. Point 11's own-seat is the owner's `accept` on a one-seat relay.
