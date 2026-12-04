@@ -31,13 +31,13 @@
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13; Andy: "The UI elements need to know which spirit/type
   // their fields are and require that type"): the types fieldInput holds its fields to.
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/paragraph/script.js'); }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/branch/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/branch/selector/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/contact/list/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/codeMirror.js');
   var S = window.spirit = window.spirit || {};
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26: "every shell element loads its own elements dynamically through the fucking
   // apirit.require functionality"): the branch selector, the contacts list as its party, and the reply's codeMirror.
-  var parts = Promise.all(['spirit/element/search/branch/script.js', 'spirit/element/search/contact/list/script.js', 'spirit/element/codeMirror.js', 'spirit/element/fieldInput/script.js']
+  var parts = Promise.all(['spirit/element/search/branch/selector/script.js', 'spirit/element/search/contact/list/script.js', 'spirit/element/codeMirror.js', 'spirit/element/fieldInput/script.js']
     .map(function (p) { return S.requireScript(p); }));
 
   function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }
@@ -201,7 +201,7 @@
       var line = part('line');
       var hold = document.createElement('span');
       line.appendChild(hold);
-      var pick = branchPick = ANSWER['spirit/element/search/branch/script.js'].create(line, { branchPlaceholder: 'choose a branch…' });
+      var pick = branchPick = ANSWER['spirit/element/search/branch/selector/script.js'].create(line, { branchPlaceholder: 'choose a branch…' });
       // THE PARTY: the contacts list as a dropdown (goal/G30.20, spirit/element/search/contact/list/script.js), the book and
       // this node's relays; no pick is self, this node.
       picker = ANSWER['spirit/element/search/contact/list/script.js'].create(hold, {
