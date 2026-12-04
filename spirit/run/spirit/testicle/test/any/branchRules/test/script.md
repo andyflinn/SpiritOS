@@ -181,11 +181,12 @@ part is obviously the json format for both sides of verbs"*.
 
 - **Each verb's `<verb>.json` describes its request and its reply**, every field by a type path; a field holding fields is an
   object of them, a list of rows a list of one such object.
-- **No other file holds a copy**: the branch's `script.js` names no type path; its server code (`server/script.js`,
+- **No other file holds a copy**: the branch's `script.js` lists its verbs by name, a list of words (a page function's own argument
+  check, or a manifest's, is no verb's); its server code (`server/script.js`,
   `engine/script.js`, `cgi/script.js`) hands no `request` or `reply` beside a handler.
 
 #### What its test must try to break
 
 The planted `spirit/zznewshape/` as it stands, its ping's arguments in its `script.js` and server code as well as in `ping.json`
 and no reply described, breaks all three; a copy where `ping.json` alone describes the request and the reply, its `script.js`
-reading it and its server code handing a handler only, keeps all three.
+naming the verb alone (`verbs: ['ping']`) and its server code handing a handler only, keeps all three.

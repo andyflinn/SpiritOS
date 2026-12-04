@@ -113,14 +113,21 @@ TARGETS.forEach(function (b) {
 // branch names! PATHS!!!!"): no index of api.js files by a name, and no guess of where a name's api.js may stand.
 // THE NEW SHAPE'S VERBS AND THEIR .json FILES MATCH TOO (goal/G49.31; Andy: "is there no general test that asserts that all
 // verbs in <app>/script.js have their corresponding verb.json"): a branch with no api.js whose script.js declares the verbs
-// keeps the same rule, one to one, its arguments the same; its manifest.json is no verb's.
+// keeps the same rule, one to one; its manifest.json is no verb's.
+// EACH BRANCH AS ITS FILES SAY (goal/G49.42, cw: "a branch's script.js now lists its verbs as names ... and the spirit object's
+// loader puts the table from the verb files in its place"): its names from its script.js, each verb's request from its <verb>.json,
+// the one place; a script.js still holding a table is kept as it is, for the rule below that its script.js names no type path.
+const requestOf = function (dir, v) { try { const j = JSON.parse(fs.readFileSync(path.join(RUN, dir, v + '.json'), 'utf8')); return j && j.request && typeof j.request === 'object' && !Array.isArray(j.request) ? j.request : null; } catch (e) { return null; } };
 const withScript = TARGETS.filter(function (b) { return has(b.dir + '/script.js'); }).filter(function (b) {
   try { b.smod = require(path.join(RUN, b.dir, 'script.js')); } catch (e) { b.smod = { threw: true }; }
-  b.sverbs = b.smod && b.smod.verbs && typeof b.smod.verbs === 'object' && !Array.isArray(b.smod.verbs) ? b.smod.verbs : null;
+  const v = b.smod && b.smod.verbs;
+  if (Array.isArray(v)) { b.sverbs = {}; v.forEach(function (n) { b.sverbs[n] = requestOf(b.dir, n); }); }
+  else b.sverbs = v && typeof v === 'object' ? v : null;
   return !!b.sverbs || !!b.smod.threw;
 });
 if (withScript.length) {
-  test.run('each verb of its script.js has its <verb>.json, each .json a verb but manifest.json, with the same arguments and rules', 0.4, function () {
+  // Its arguments are read from that file by the loader since goal/G49.42 (one place), so there is no second copy to compare.
+  test.run('each verb of its script.js has its <verb>.json, each .json a verb but manifest.json', 0.4, function () {
     return overAll(withScript, function (b) {
       if (!b.sverbs) return false;
       const verbs = Object.keys(b.sverbs);
@@ -130,9 +137,7 @@ if (withScript.length) {
       return verbs.every(function (v) {
         let j = null;
         try { j = JSON.parse(fs.readFileSync(path.join(RUN, b.dir, v + '.json'), 'utf8')); } catch (e) { return false; }
-        if (!j || typeof j !== 'object' || Array.isArray(j)) return false;
-        const sorted = function (o) { const out = {}; Object.keys(o || {}).sort().forEach(function (k) { out[k] = o[k] && typeof o[k] === 'object' ? sorted(o[k]) : o[k]; }); return out; };
-        return JSON.stringify(sorted(j.request || {})) === JSON.stringify(sorted(b.sverbs[v] || {}));
+        return !!j && typeof j === 'object' && !Array.isArray(j);
       });
     });
   }, test.limit.quick);
@@ -141,9 +146,9 @@ if (withScript.length) {
 // ONE PLACE FOR A VERB'S REQUEST AND REPLY (goal/G49.42; Andy: "ONE SINGLE PLACE FOR EVERY BRANCH VERBS REQUEST AND REPLY
 // VALIDATION. ASSERTED. NOW!", and of the verb files: "that part is obviously the json format for both sides of verbs"): each
 // verb's <verb>.json describes its request and its reply, every field by a type path; a field holding fields is an object of
-// them, a list of rows a list of one such object. No other file of the branch holds a copy: its script.js names no type path,
+// them, a list of rows a list of one such object. No other file of the branch holds a copy: its script.js lists its verbs by
+// name, a list of words (a page function's own argument check, or a manifest's, is no verb's and not judged here),
 // its server code (server/, engine/, cgi/) hands no request or reply beside a handler.
-const TYPE_PATH = /spirit\/(?:[A-Za-z0-9]+\/)*type\/[A-Za-z0-9\/]+\/script\.js/;
 function described(d) {
   if (typeof d === 'string') return !!typeOf(d);
   if (Array.isArray(d)) return d.length === 1 && described(d[0]);
@@ -163,8 +168,11 @@ if (withScript.length) {
       });
     });
   }, test.limit.quick);
-  test.run('its script.js names no type path: a verb\'s request and reply are described in its <verb>.json alone', 0.6, function () {
-    return overAll(withScript, function (b) { return !TYPE_PATH.test(code(path.join(RUN, b.dir, 'script.js'))); });
+  test.run('its script.js lists its verbs by name alone: a verb\'s request and reply are described in its <verb>.json', 0.6, function () {
+    return overAll(withScript, function (b) {
+      const v = b.smod && b.smod.verbs;
+      return Array.isArray(v) && v.length > 0 && v.every(function (n) { return typeof n === 'string' && /^[A-Za-z][A-Za-z0-9.]*$/.test(n); });
+    });
   }, test.limit.quick);
   test.run('its server code hands no request or reply beside a handler: a verb\'s <verb>.json is the one place', 0.6, function () {
     return overAll(withScript, function (b) {

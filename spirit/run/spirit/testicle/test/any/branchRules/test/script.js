@@ -65,7 +65,7 @@ test.run('a folder of the old format, its <name>.json naming no kind, is not jud
 test.run('a folder of the old format, its <name>.json naming a kind, is not judged by the old manifest rule', 0.4, async function () {
   return (await verdict(BREAKS, RULE_TITLE)) === null;
 }, test.limit.quick);
-const VERB_FILES = 'each verb of its script.js has its <verb>.json, each .json a verb but manifest.json, with the same arguments and rules';
+const VERB_FILES = 'each verb of its script.js has its <verb>.json, each .json a verb but manifest.json';
 test.run('a new-shape app whose script.js verbs each have their <verb>.json keeps the verb file rule', 0.4, async function () {
   return (await verdict(NEW_KEEPS, VERB_FILES)) === true;
 }, test.limit.quick);
@@ -266,12 +266,13 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
   // ONE PLACE FOR A VERB'S REQUEST AND REPLY (goal/G49.42; Andy: "ONE SINGLE PLACE FOR EVERY BRANCH VERBS REQUEST AND REPLY
   // VALIDATION. ASSERTED. NOW!"): the planted branch as it stands, its ping's arguments in its script.js and its server code
   // as well as in ping.json and no reply described, breaks the three rules; a copy where ping.json alone describes the request
-  // and the reply, its script.js reading it and its server code handing a handler only, keeps them.
+  // and the reply, its script.js naming the verb alone (verbs: ['ping'], as the loader takes it) and its server code handing a
+  // handler only, keeps them.
   const ONE_TITLES = ['each verb\'s <verb>.json describes its request and its reply, every field by a type path',
-    'its script.js names no type path: a verb\'s request and reply are described in its <verb>.json alone',
+    'its script.js lists its verbs by name alone: a verb\'s request and reply are described in its <verb>.json',
     'its server code hands no request or reply beside a handler: a verb\'s <verb>.json is the one place'];
   const ZZ_ONE = {
-    'script.js': "'use strict';\nif (typeof require === 'function') require('../script.js').requireScript('spirit/zznewshape/client/script.js'); else window.spirit.requireScript('spirit/zznewshape/client/script.js');\nmodule.exports = { verbs: { ping: require('./ping.json').request } };\n",
+    'script.js': "'use strict';\nif (typeof require === 'function') require('../script.js').requireScript('spirit/zznewshape/client/script.js'); else window.spirit.requireScript('spirit/zznewshape/client/script.js');\nmodule.exports = { verbs: ['ping'] };\n",
     'ping.json': JSON.stringify({ description: 'Ping.', request: { word: 'spirit/type/string/word/script.js' }, reply: { said: 'spirit/type/string/word/script.js' } }),
     'server/script.js': "'use strict';\nfunction verbs(node) {\n  return { ping: { handler: function (req, res) { node.readJsonBody(req).then(function () { res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }); res.end('{\"said\":\"pong\"}'); }, function (e) { node.bodyRefused(req, res, e); }); } } };\n}\nmodule.exports = { verbs: verbs };\n",
   };

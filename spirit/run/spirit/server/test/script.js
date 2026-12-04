@@ -459,7 +459,8 @@ const RELAY_VERBS = ['post', 'reply', 'stream', 'faceAnswer', 'faceFeed', 'faceC
   'card', 'claim', 'join', 'joinConfirm', 'face', 'search', 'rename', 'removePeer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relayLabel', 'api'];
 test.run('the relay branch hands out exactly the 25 verbs of the box (Q13; faceFile gone, Andy: "if nothing uses it, faceFile goes."; join and joinConfirm, Q17): post, reply, stream, faceAnswer, faceFeed, faceCall, faceEvents, faceState, faceLogin, faceLogout, card, claim, join, joinConfirm, face, search, rename, removePeer, invite, revoke, config, debug, monitor, relayLabel and api', 0.4, function () {
   let b = null; try { b = require(path.join(RUN, 'spirit', 'relay', 'script.js')); } catch (e) { b = null; }
-  const v = Object.keys((b && b.verbs) || {}).sort();
+  // The file lists its verbs by name since goal/G49.42 (one place: the loader puts the table from the verb files in its place).
+  const v = (b && Array.isArray(b.verbs) ? b.verbs.slice() : Object.keys((b && b.verbs) || {})).sort();
   return (v.length === RELAY_VERBS.length && RELAY_VERBS.slice().sort().every(function (n, i) { return v[i] === n; })) || false;
 }, test.limit.quick);
 test.run('no member-verb list: no product script names MEMBER_VERBS', 0.4, function () {
