@@ -18,21 +18,13 @@ let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/relay/' + name + tempAsked); }
 // ITS STORES CLOSED BEFORE ITS FOLDER GOES (goal/G48.4; Andy, of the 0.7s: "it leaves no temp folder behind"): on Windows a
 // folder holding an open database cannot be removed, and nodeStore keeps each store it opened open; every one under the
-// suite's folder (a node.db or a relay.db at <root>/spirit/state) is closed first.
+// suite's folder (a node.db at <root>/spirit/state, the one store a relay keeps too, goal/G49.43) is closed first.
 function closeStoresUnder(top) {
   const NS = S.requireScript('spirit/nodeStore/script.js');
   (function walk(dir, depth) {
     let names = [];
     try { names = fs.readdirSync(dir); } catch (e) { return; }
     if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) { /* closed */ } }
-    // A relay's own store too (relay.db beside it), which relayStore keeps open the same way.
-    // Through every copy of relayStore this process loaded (a relay made on a scratch tree loads that tree's own), so it is
-    // the store that relay holds open.
-    if (names.indexOf('relay.db') !== -1 && path.basename(dir) === 'state') {
-      Object.keys(require.cache).filter(function (k) { return /[\\/]relayStore\.js$/.test(k); }).forEach(function (k) {
-        try { require.cache[k].exports.open(path.dirname(path.dirname(dir))).close(); } catch (e) { /* closed */ }
-      });
-    }
     if (depth > 6) return;
     names.forEach(function (n) { const p = path.join(dir, n); try { if (fs.statSync(p).isDirectory()) walk(p, depth + 1); } catch (e) { /* gone */ } });
   }(top, 0));
@@ -134,7 +126,7 @@ test.run('asked with the member\'s own email, the relay mails a login', 0.2, fun
     R.relay.join(bert.publicKey, 'bert@example.org', NODE, '');
     const code = ((/[?&]join=([A-Za-z0-9_-]+)/.exec((R.mails[R.mails.length - 1] || {}).text || '')) || [])[1] || '';
     R.relay.joinConfirm(bert.publicKey, code, '');
-    S.requireScript('spirit/relay/store/script.js').open(R.home).members.setFace(bert.publicKey, 'harbour', 'bert@example.org');
+    S.requireScript('spirit/nodeStore/script.js').open(R.home).members.setFace(bert.publicKey, 'harbour', 'bert@example.org');
     R.later(2 * 60 * 1000);
     const before = R.mails.length;
     R.relay.faceLogin('harbour', 'bert@example.org');
@@ -413,7 +405,7 @@ test.run('with no mail driver loaded the card says no sendMail, whatever the own
   const R = scratchRelay(true);
   const owner = ownerOfCard(R);
   let set = false;
-  try { set = S.requireScript('spirit/relay/store/script.js').open(R.home).members.setEmail(owner, 'owner@example.org'); } catch (e) { set = false; }
+  try { set = S.requireScript('spirit/nodeStore/script.js').open(R.home).members.setEmail(owner, 'owner@example.org'); } catch (e) { set = false; }
   MS.noMail = R;
   return (!!owner && set === true && sendsMail(R) === false) || false;
 }, test.limit.slow, { why: 'it plants a scratch relay, a copy of the tree' });

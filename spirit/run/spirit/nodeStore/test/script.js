@@ -521,9 +521,11 @@ test.run('a transaction whose function throws keeps none of its writes', 0.8, fu
 
 // A FIELD THE CODE HAS AND AN OLD TABLE LACKS IS ADDED AT START (goal/G47.4; Andy: "why would adding one field to a db table
 // crash a node?????", "and why does the node not just fucking add the field???", "fucking bullshit, adding a fucking field is
-// not mending!!!!!!!!!!!!!!!!"). An old node.db is made here: a store opened, one contact row written, closed, and the seen
-// table's faceable column taken out again (its index first), as a node.db made before faceable has it. Opened again, the
-// store comes up, the column is there with 0 on the old row, and the row is kept.
+// not mending!!!!!!!!!!!!!!!!"). An old node.db is made here: a store opened, one contact row written, closed, and that table
+// turned back into the old one, named seen, with its faceable column taken out (its indexes first), as a node.db made before
+// faceable and before the one roll has it. SINCE THE ONE ROLL (goal/G49.43, box point 9: "the rows of seen are carried into
+// contact ... when a node or relay first starts on the new code"), opened again, the store comes up, the row is in contact with
+// the missing flag at 0, kept as it was, and seen is gone.
 const OLD_KEY = 'MCowBQYDK2VwAyEAoldTableOldTableOldTableOldTableOldTableOld=';
 test.run('an old node.db whose seen table lacks a flag column opens', 0.2, function () {
   try {
@@ -533,7 +535,9 @@ test.run('an old node.db whose seen table lacks a flag column opens', 0.2, funct
     first.contact.set(OLD_KEY, { keep: true, label: 'old' });
     first.close();
     const raw = new DatabaseSync(path.join(W.oldHome, 'spirit', 'state', 'node.db'));
-    raw.exec('DROP INDEX IF EXISTS seen_faceable');
+    raw.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'contact' AND sql IS NOT NULL").all()
+      .forEach(function (i) { raw.exec('DROP INDEX IF EXISTS "' + i.name + '"'); });
+    raw.exec('ALTER TABLE contact RENAME TO seen');
     raw.exec('ALTER TABLE seen DROP COLUMN faceable');
     W.oldLacked = !raw.prepare('PRAGMA table_info(seen)').all().some(function (c) { return c.name === 'faceable'; });
     raw.close();
@@ -542,16 +546,17 @@ test.run('an old node.db whose seen table lacks a flag column opens', 0.2, funct
   try { W.old = nodeStore.open(W.oldHome); } catch (e) { W.old = null; }
   return !!W.old || false;
 }, test.limit.quick);
-test.run('the missing column is there once it opens, 0 on the old row', 0.2, function () {
+test.run('its row is in contact once it opens, the missing column there with 0 on it, and seen is gone', 0.2, function () {
   if (!W.old) return false;
   const raw = new DatabaseSync(path.join(W.oldHome, 'spirit', 'state', 'node.db'), { readOnly: true });
-  let has = false; let value = null;
+  let has = false; let value = null; let seenLeft = true;
   try {
-    has = raw.prepare('PRAGMA table_info(seen)').all().some(function (c) { return c.name === 'faceable'; });
-    const r = has ? raw.prepare('SELECT faceable FROM seen WHERE publicKey = ?').get(OLD_KEY) : null;
+    has = raw.prepare('PRAGMA table_info(contact)').all().some(function (c) { return c.name === 'faceable'; });
+    const r = has ? raw.prepare('SELECT faceable FROM contact WHERE publicKey = ?').get(OLD_KEY) : null;
     value = r ? r.faceable : null;
+    seenLeft = raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'seen'").all().length > 0;
   } catch (e) { has = false; } finally { raw.close(); }
-  return (has && value === 0) || false;
+  return (has && value === 0 && !seenLeft) || false;
 }, test.limit.quick);
 test.run('the old row is kept as it was', 0.2, function () {
   if (!W.old) return false;
@@ -820,8 +825,226 @@ test.run('no tracked script opens a database that waits for the disc: no synchro
   return hits.length === 0 || false;
 }, test.limit.slow, { why: 'it reads every tracked script' });
 
+
+// ── THE RELAY'S ROLL AND WAITING ROOM, NOW IN node.db (goal/G49.43, box points 2, 3 and 5: "What only a member has becomes columns of
+// contact", "The invites move into node.db as a table of their own", "One kind of time: milliseconds"; cw: ".members and .invites
+// move into nodeStore with relay/store's own API unchanged"). Folded from the relay store's own test, which goes with that store
+// (point 4): the same calls on nodeStore.open(home).members and .invites, times in ms, the one label column (point 12) and the one
+// face column (point 13). members.byKeys and members.each are not carried over: no product script calls them.
+const RL = {};
+const KEY_A = 'relaystore-key-a-' + process.pid;
+const KEY_B = 'relaystore-key-b-' + process.pid;
+const KEY_C = 'relaystore-key-c-' + process.pid;
+const NOBODY = 'relaystore-nobody-' + process.pid;
+test.run('a home for the relay\'s roll opens, its store handing members and invites', 0.2, function () {
+  RL.h = home();
+  try { RL.s = nodeStore.open(RL.h); } catch (e) { RL.s = null; return false; }
+  if (!RL.s.members || !RL.s.invites) { RL.s = null; return false; }
+  return true;
+}, test.limit.quick);
+test.run('a new store has no members and no invites', 0.4, function () {
+  if (!RL.s) return false;
+  return RL.s.members.count() === 0 && RL.s.invites.all().length === 0;
+}, test.limit.quick);
+
+// ── members ────────────────────────────────────────────────────────
+test.run('members.put stores a member and answers its row with the label as given and empty face fields', 0.4, function () {
+  if (!RL.s) return false;
+  const m = RL.s.members.put({ publicKey: KEY_A, label: ' Andy ', claimedAt: Date.parse('2026-01-02T00:00:00.000Z'), card: 'card-a-1' });
+  return !!m && m.publicKey === KEY_A && m.label === ' Andy ' && m.claimedAt === Date.parse('2026-01-02T00:00:00.000Z') &&
+    m.card === 'card-a-1' && m.face === '' && m.faceEmail === '' && m.email === '' && m.emailVerified === false;
+}, test.limit.quick);
+test.run('a member row carries no owner field, since no row knows who owns the relay', 0.8, function () {
+  if (!RL.s) return false;
+  const m = RL.s.members.get(KEY_A) || {};
+  return !!m.publicKey && !('owner' in m);
+}, test.limit.quick);
+test.run('members.get reads a member back by its key', 0.4, function () {
+  if (!RL.s) return false;
+  const m = RL.s.members.get(KEY_A);
+  return !!m && m.publicKey === KEY_A && m.card === 'card-a-1';
+}, test.limit.quick);
+test.run('members.get answers null for an unknown key, an empty key and null', 0.4, function () {
+  if (!RL.s) return false;
+  return RL.s.members.get(NOBODY) === null && RL.s.members.get('') === null && RL.s.members.get(null) === null;
+}, test.limit.quick);
+test.run('a member put again with no card keeps the card it had', 0.8, function () {
+  if (!RL.s) return false;
+  const m = RL.s.members.put({ publicKey: KEY_A, label: 'Andy', claimedAt: Date.parse('2026-01-02T00:00:00.000Z') });
+  return !!m && m.label === 'Andy' && m.card === 'card-a-1' && RL.s.members.count() === 1;
+}, test.limit.quick);
+test.run('a member put again with a new card takes the new card', 0.4, function () {
+  if (!RL.s) return false;
+  const m = RL.s.members.put({ publicKey: KEY_A, label: 'Andy', claimedAt: Date.parse('2026-01-02T00:00:00.000Z'), card: 'card-a-2' });
+  return !!m && m.card === 'card-a-2';
+}, test.limit.quick);
+test.run('members.put with no label stores the empty label', 0.4, function () {
+  if (!RL.s) return false;
+  const m = RL.s.members.put({ publicKey: KEY_C, claimedAt: Date.parse('2026-01-01T00:00:00.000Z') });
+  return !!m && m.label === '' && m.card === '' && RL.s.members.count() === 2;
+}, test.limit.quick);
+test.run('members.count counts the roll', 0.4, function () {
+  if (!RL.s) return false;
+  RL.s.members.put({ publicKey: KEY_B, label: 'Andy', claimedAt: Date.parse('2026-01-03T00:00:00.000Z') });
+  return RL.s.members.count() === 3;
+}, test.limit.quick);
+test.run('members.byLabel finds a label trimmed, and answers at most two holders by default', 0.4, function () {
+  if (!RL.s) return false;
+  RL.s.members.put({ publicKey: 'relaystore-key-d-' + process.pid, label: 'Andy ', claimedAt: Date.parse('2026-01-04T00:00:00.000Z') });
+  const two = RL.s.members.byLabel('  Andy  ');
+  return two.length === 2 && two.every(function (m) { return m.label.trim() === 'Andy'; });
+}, test.limit.quick);
+test.run('members.byLabel answers every holder up to the limit asked', 0.4, function () {
+  if (!RL.s) return false;
+  return RL.s.members.byLabel('Andy', 10).length === 3 && RL.s.members.byLabel('Andy', 1).length === 1;
+}, test.limit.quick);
+test.run('members.byLabel compares exactly: another case or an unknown label finds nobody', 0.4, function () {
+  if (!RL.s) return false;
+  return RL.s.members.byLabel('andy', 10).length === 0 && RL.s.members.byLabel('Nobody here', 10).length === 0;
+}, test.limit.quick);
+test.run('members.remove takes a member off the roll and answers true', 0.4, function () {
+  if (!RL.s) return false;
+  const k = 'relaystore-key-d-' + process.pid;
+  return RL.s.members.remove(k) === true && RL.s.members.get(k) === null && RL.s.members.count() === 3;
+}, test.limit.quick);
+test.run('members.remove of an unknown key or null answers false and removes nobody', 0.4, function () {
+  if (!RL.s) return false;
+  return RL.s.members.remove(NOBODY) === false && RL.s.members.remove(null) === false && RL.s.members.count() === 3;
+}, test.limit.quick);
+
+// ── the face name and email ────────────────────────────────────────
+test.run('members.setFace writes a member\'s face name and email, and byFace finds the member', 0.4, function () {
+  if (!RL.s) return false;
+  if (RL.s.members.setFace(KEY_A, 'andy', 'andy@example.org') !== true) return false;
+  const m = RL.s.members.byFace('andy');
+  return !!m && m.publicKey === KEY_A && m.face === 'andy' && m.faceEmail === 'andy@example.org';
+}, test.limit.quick);
+test.run('members.setFace refuses a face name another member holds and leaves both as they were', 0.8, function () {
+  if (!RL.s) return false;
+  const out = RL.s.members.setFace(KEY_B, 'andy', 'thief@example.org');
+  const b = RL.s.members.get(KEY_B) || {};
+  const holder = RL.s.members.byFace('andy') || {};
+  return out === false && b.face === '' && holder.publicKey === KEY_A && holder.faceEmail === 'andy@example.org';
+}, test.limit.quick);
+test.run('members.setFace answers false for a member not on the roll', 0.4, function () {
+  if (!RL.s) return false;
+  return RL.s.members.setFace(NOBODY, 'ghost', '') === false && RL.s.members.byFace('ghost') === null;
+}, test.limit.quick);
+test.run('two members with no face name do not collide', 0.4, function () {
+  if (!RL.s) return false;
+  return RL.s.members.setFace(KEY_B, '', '') === true && RL.s.members.setFace(KEY_C, '', '') === true;
+}, test.limit.quick);
+test.run('members.byFace of an unknown name answers null', 0.4, function () {
+  if (!RL.s) return false;
+  return RL.s.members.byFace('nobody-by-that-name') === null;
+}, test.limit.quick);
+test.run('a face name set to empty frees it for another member', 0.4, function () {
+  if (!RL.s) return false;
+  if (RL.s.members.setFace(KEY_A, '', '') !== true) return false;
+  if (RL.s.members.setFace(KEY_B, 'andy', 'b@example.org') !== true) return false;
+  const m = RL.s.members.byFace('andy') || {};
+  return m.publicKey === KEY_B;
+}, test.limit.quick);
+test.run('members.setEmail writes the email as verified', 0.4, function () {
+  if (!RL.s) return false;
+  if (RL.s.members.setEmail(KEY_A, 'proved@example.org') !== true) return false;
+  const m = RL.s.members.get(KEY_A) || {};
+  return m.email === 'proved@example.org' && m.emailVerified === true;
+}, test.limit.quick);
+test.run('members.setEmail answers false for a member not on the roll', 0.4, function () {
+  if (!RL.s) return false;
+  return RL.s.members.setEmail(NOBODY, 'x@example.org') === false;
+}, test.limit.quick);
+
+// ── face logins ────────────────────────────────────────────────────
+test.run('a member with no face logins has an empty list', 0.4, function () {
+  if (!RL.s) return false;
+  const l = RL.s.members.faceLogins(KEY_A);
+  return Array.isArray(l) && l.length === 0;
+}, test.limit.quick);
+test.run('members.setFaceLogins stores the list and faceLogins reads it back', 0.4, function () {
+  if (!RL.s) return false;
+  const list = [{ hash: 'hash-one-' + process.pid, until: 1000 }, { hash: 'hash-two-' + process.pid, until: 2000 }];
+  if (RL.s.members.setFaceLogins(KEY_A, list) !== true) return false;
+  return JSON.stringify(RL.s.members.faceLogins(KEY_A)) === JSON.stringify(list);
+}, test.limit.quick);
+test.run('members.byFaceLogin finds the member holding a login hash', 0.8, function () {
+  if (!RL.s) return false;
+  const m = RL.s.members.byFaceLogin('hash-two-' + process.pid);
+  return !!m && m.publicKey === KEY_A;
+}, test.limit.quick);
+test.run('members.byFaceLogin of part of a hash, an unknown hash or an empty one answers null', 0.8, function () {
+  if (!RL.s) return false;
+  return RL.s.members.byFaceLogin('hash-two-') === null && RL.s.members.byFaceLogin('hash-none') === null &&
+    RL.s.members.byFaceLogin('') === null && RL.s.members.byFaceLogin(null) === null;
+}, test.limit.quick);
+test.run('members.setFaceLogins of something not a list stores an empty list', 0.4, function () {
+  if (!RL.s) return false;
+  if (RL.s.members.setFaceLogins(KEY_C, [{ hash: 'h', until: 1 }]) !== true) return false;
+  if (RL.s.members.setFaceLogins(KEY_C, { hash: 'h' }) !== true) return false;
+  const l = RL.s.members.faceLogins(KEY_C);
+  return Array.isArray(l) && l.length === 0;
+}, test.limit.quick);
+test.run('face logins of a member not on the roll: setting answers false and reading an empty list', 0.4, function () {
+  if (!RL.s) return false;
+  const l = RL.s.members.faceLogins(NOBODY);
+  return RL.s.members.setFaceLogins(NOBODY, [{ hash: 'x', until: 1 }]) === false && Array.isArray(l) && l.length === 0;
+}, test.limit.quick);
+test.run('a member\'s face logins go with the row when it is removed', 0.8, function () {
+  if (!RL.s) return false;
+  const k = 'relaystore-key-e-' + process.pid;
+  RL.s.members.put({ publicKey: k, label: 'leaver', claimedAt: Date.parse('2026-01-05T00:00:00.000Z') });
+  RL.s.members.setFaceLogins(k, [{ hash: 'hash-leaver-' + process.pid, until: 1 }]);
+  if (!RL.s.members.byFaceLogin('hash-leaver-' + process.pid)) return false;
+  RL.s.members.remove(k);
+  return RL.s.members.byFaceLogin('hash-leaver-' + process.pid) === null && RL.s.members.faceLogins(k).length === 0;
+}, test.limit.quick);
+
+// ── invites ────────────────────────────────────────────────────────
+test.run('invites.add stores an invite and answers its row, invitedBy empty when not given', 0.4, function () {
+  if (!RL.s) return false;
+  const r = RL.s.invites.add({ token: 'tok-late', label: 'Bob', expiresAt: Date.parse('2099-01-01T00:00:00.000Z') });
+  return !!r && r.token === 'tok-late' && r.label === 'Bob' && r.expiresAt === Date.parse('2099-01-01T00:00:00.000Z') && r.invitedBy === '';
+}, test.limit.quick);
+test.run('invites.get reads an invite by its token and answers null for an unknown one', 0.4, function () {
+  if (!RL.s) return false;
+  RL.s.invites.add({ token: 'tok-early', label: 'Bob', expiresAt: Date.parse('2000-01-01T00:00:00.000Z'), invitedBy: KEY_A });
+  const r = RL.s.invites.get('tok-early') || {};
+  return r.invitedBy === KEY_A && RL.s.invites.get('tok-none') === null && RL.s.invites.get(null) === null;
+}, test.limit.quick);
+test.run('a token added twice is refused with a constraint error and the first stays', 0.8, function () {
+  if (!RL.s) return false;
+  try { RL.s.invites.add({ token: 'tok-late', label: 'Mallory', expiresAt: Date.parse('2099-01-01T00:00:00.000Z') }); return false; } catch (e) { RL.uniqueError = e; }
+  return (RL.s.invites.get('tok-late') || {}).label === 'Bob';
+}, test.limit.quick);
+test.run('invites.all answers the waiting room in the order of expiry', 0.4, function () {
+  if (!RL.s) return false;
+  RL.s.invites.add({ token: 'tok-mid', label: 'Carol', expiresAt: Date.parse('2050-01-01T00:00:00.000Z') });
+  return RL.s.invites.all().map(function (r) { return r.token; }).join(',') === 'tok-early,tok-mid,tok-late';
+}, test.limit.quick);
+test.run('invites.byLabel answers every invite with that exact label', 0.4, function () {
+  if (!RL.s) return false;
+  const bob = RL.s.invites.byLabel('Bob').map(function (r) { return r.token; }).sort().join(',');
+  return bob === 'tok-early,tok-late' && RL.s.invites.byLabel('bob').length === 0 && RL.s.invites.byLabel(null).length === 0;
+}, test.limit.quick);
+test.run('invites.sweepExpired removes the invites expired before now and answers how many', 0.4, function () {
+  if (!RL.s) return false;
+  const n = RL.s.invites.sweepExpired(Date.parse('2026-11-16T00:00:00.000Z'));
+  return n === 1 && RL.s.invites.get('tok-early') === null && !!RL.s.invites.get('tok-late');
+}, test.limit.quick);
+test.run('invites.remove spends one invite and answers true, and false for one not there', 0.4, function () {
+  if (!RL.s) return false;
+  return RL.s.invites.remove('tok-mid') === true && RL.s.invites.get('tok-mid') === null &&
+    RL.s.invites.remove('tok-mid') === false && RL.s.invites.remove(null) === false;
+}, test.limit.quick);
+test.run('invites.removeLabel removes every invite for a label and answers how many', 0.4, function () {
+  if (!RL.s) return false;
+  RL.s.invites.add({ token: 'tok-bob-2', label: 'Bob', expiresAt: Date.parse('2098-01-01T00:00:00.000Z') });
+  return RL.s.invites.removeLabel('Bob') === 2 && RL.s.invites.all().length === 0 && RL.s.invites.removeLabel('Bob') === 0;
+}, test.limit.quick);
+
 test.after(function () {
-  [W.s, W.sh, W.t, W.q, W.a, W.old, C.s, C.r2 && C.r2.store].forEach(function (s) { if (s) s.close(); });
+  [W.s, W.sh, W.t, W.q, W.a, W.old, C.s, C.r2 && C.r2.store, RL.s].forEach(function (s) { if (s) s.close(); });
   try { fs.rmSync(tempFolder.path('spirit/test/nodeStore'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ }
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { /* scratch */ }
 });

@@ -1126,8 +1126,12 @@ test.run('on the relay, a member row\'s label is the name the member sent', 0.4,
   const r = relayRow(NA.ka);
   return (!!r && r.label === 'zzown') || false;
 }, test.limit.quick);
-test.run('no script names publicLabel: one label column', 0.4, function () {
-  const hits = require('child_process').spawnSync('git', ['grep', '-l', '-w', 'publicLabel', '--', 'spirit/', ':!*/test/*'], { cwd: RUN, encoding: 'utf8' });
+// POINT 12 READ AS THE STORE (cw: "'publicLabel goes' meant the relay's column ... The field name publicLabel on the wire (contact.claim's
+// reply, peer.acquire, the search rows, the page's contact detail) is a wire format: renaming it is a flag day of its own and Andy's to
+// order."): no script holds a column or SQL named publicLabel, a CREATE, ALTER, INSERT, SELECT, UPDATE or INDEX naming it, or a column
+// defined by that name; the wire field is not judged here.
+test.run('no script keeps a column named publicLabel: no SQL names it, one label column', 0.4, function () {
+  const hits = require('child_process').spawnSync('git', ['grep', '-l', '-E', '(CREATE|ALTER|INSERT|SELECT|UPDATE|INDEX).*\\bpublicLabel\\b|\\bpublicLabel[[:space:]]+(TEXT|INTEGER)', '--', 'spirit/', ':!*/test/*'], { cwd: RUN, encoding: 'utf8' });
   return (hits.status === 1 && hits.stdout === '') || false;
 }, test.limit.slow, { why: 'it runs git grep over the scripts' });
 
@@ -1200,12 +1204,50 @@ test.run('at the owner\'s next connect to his relay, his own names are sent agai
 // 17. A RELAY IS NEVER A FACE CLIENT (box: "When spirit.IS_RELAY, an application for a face name on another relay is refused, so a relay's
 // face column holds only its members' names."; Andy: "a relay should never be a face-client. no?"). The same application, by a key both
 // the owner's node and the relay hold, zzbee's: the node refuses it as no relay of its list; the relay, knowing the key as its member's,
-// refuses it as a relay: neither for the key nor as no relay of its list.
+// refuses it as a relay: with 403 and the words 'a relay applies for no face name' (cw, the refusal it builds), neither for the key nor as
+// no relay of its list. A peer's answer carries the relay's refusal body; its status, where it travels with it, is 403.
 test.run('on a relay an application for a face name is refused as a relay, where a node refuses it otherwise', 0.6, async function () {
   if (!ONE.seated) return false;
   const node = await askNA(NA.a, 'spirit.contact.face', { key: ONE.kb, name: 'zzface' });
   const there = await peerAskNA({ 'spirit.contact': { face: { key: ONE.kb, name: 'zzface' } } });
   const notListed = /no relay on this node/;
   return (node.status === 404 && !!node.body && notListed.test(String(node.body.error || '')) && !!there && there.ok === false &&
-    there.argument !== 'key' && !notListed.test(String(there.error || ''))) || false;
+    there.argument !== 'key' && there.error === 'a relay applies for no face name' && (there.status === undefined || there.status === 403)) || false;
 }, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
+
+// 11. PAST THE SEATS, REFUSED (box: "Three ways to a member mark, one path: a claim, an accepted invite, and the relay owner seating a
+// contact himself ... All three set the one member mark through one function, counted against the relay's seats and refused relay-full past
+// them."; Andy: "and even the owners seating(add-contact) must be refused if it exceeds that limit for spirit.IS_RELAY"). A second relay of
+// one seat (scratchRelay's ramLimitMB, 1 MB), owned by the same owner's node: his own claim takes its one seat, and then an invite, which
+// would promise a seat it no longer has, is refused, the relay full (507, "this relay is full"). The owner seating a contact himself waits
+// on Andy's word on its verb (spirit.relay.seat, asked in goal/G49.43); its red is written against that verb once he says yes.
+const P11 = { relay: null, rk: '', seated: false };
+test.after(async function () { try { if (P11.relay) await P11.relay.release(); } catch (e) { /* gone */ } });
+test.run('a relay of one seat, owned by the same node, takes its owner\'s claim into that seat', 0.2, async function () {
+  if (!NA.a || !NA.stream) return false;
+  P11.relay = await scratchRelay({ owner: relayAuth.loadIdentity(NA.a.run), ramLimitMB: 1 });
+  if (!P11.relay || !P11.relay.up) return false;
+  P11.rk = relayAuth.loadIdentity(P11.relay.run).publicKey;
+  if ((await askNA(NA.a, 'spirit.contact.add', { url: P11.relay.base, label: 'Zz One Seat' })).status !== 200) return false;
+  await NA.a.restart();
+  NA.stream = listenNA(NA.a);
+  await sleep(3000);
+  P11.seated = (await askNA(NA.a, 'spirit.contact.claim', { key: P11.rk, name: 'zzone' })).status === 201;
+  return P11.seated || false;
+}, test.limit.long, { why: 'it starts a scratch relay, restarts the owner\'s node and seats it' });
+test.run('past its one seat, the relay refuses the owner\'s invite as full', 0.6, async function () {
+  if (!P11.seated) return false;
+  const r = await askNA(NA.a, 'spirit.peer.post', { to: P11.rk, text: JSON.stringify({ app: 'relay', body: { invite: { label: 'zztwo', days: 1 } } }) });
+  const hash = r.body && typeof r.body.hash === 'string' ? r.body.hash : '';
+  if (r.status !== 202 || !hash) return false;
+  const until = Date.now() + 15000;
+  let end = null;
+  while (Date.now() < until && !end) {
+    end = NA.stream.events.filter(function (e) { return e.kind === 'spirit.peer' && !!e.data && e.data.hash === hash && ['delivered', 'failed', 'expired'].indexOf(e.data.status) !== -1; })[0] || null;
+    if (!end) await sleep(100);
+  }
+  const text = (r.body && typeof r.body.text === 'string' && r.body.text) || (end && end.data.status === 'delivered' && end.data.text) || '';
+  const body = parsedNA(text);
+  const said = body && body.body ? body.body : body;
+  return (!!said && said.ok === false && said.status === 507 && /^this relay is full/.test(String(said.error || ''))) || false;
+}, test.limit.long, { why: 'it posts an invite to the relay and waits up to 15 s for its receipt' });

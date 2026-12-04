@@ -5,7 +5,9 @@
 // "every production script has its own test" (goal/G47.1, box v72).
 //
 // What a relay holds, asked over SSH, read-only: run(rootDir, args, out) answers an exit code and says its lines through
-// `out`. A relay.db is made on a scratch root under the temp folder with this tree's relayStore.js, owner.json beside it.
+// `out`. A relay's members are made on a scratch root under the temp folder with this tree's node store, owner.json beside it.
+// THE ONE STORE (goal/G49.43, box points 4, 12 and 5: "no relay keeps a store of its own"; "one label column";
+// "one kind of time: milliseconds"): the members are rows of node.db, written through nodeStore's members, labelled label.
 
 const fs = require('fs');
 const path = require('path');
@@ -18,7 +20,9 @@ const tempFolder = require('../../../tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/relayDump/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/relayDump'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
-const relayStore = S.requireScript('spirit/relay/store/script.js');
+const nodeStore = S.requireScript('spirit/nodeStore/script.js');
+const DB = function (root) { return path.join(root, 'spirit', 'state', 'node.db'); };
+const MS = function (iso) { return Date.parse(iso); };
 const D = S.requireScript('spirit/relay/dump/script.js');
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
@@ -27,20 +31,22 @@ function key(n) { return 'MCowBQYDK2VwAyEA' + (String(n) + 'A'.repeat(43)).slice
 const OWNER = key('owner');
 const W = { root: null, empty: null };
 
-test.run('a relay.db holds 12 members with the label "crowd", one "solo" and the owner, and two invites', 0.2, function () {
-  if (!relayStore.available()) return false;
+test.run('the relay\'s node.db holds 12 members with the label "crowd", one "solo" and the owner, and two invites', 0.2, function () {
+  if (!nodeStore.available()) return false;
   W.root = ownTemp('relayDump-');
   W.empty = ownTemp('relayDump-empty-');
-  const s = relayStore.open(W.root);
-  for (let i = 0; i < 12; i += 1) s.members.put({ publicKey: key('m' + i), publicLabel: 'crowd', claimedAt: '2026-11-0' + (i % 9 + 1) + 'T00:00:00.000Z' });
-  s.members.put({ publicKey: key('solo'), publicLabel: 'solo', claimedAt: '2026-11-10T00:00:00.000Z' });
-  s.members.put({ publicKey: OWNER, publicLabel: 'andy', claimedAt: '2026-11-10T00:00:00.000Z' });
-  s.members.put({ publicKey: key('m-andy'), publicLabel: 'andy', claimedAt: '2026-11-11T00:00:00.000Z' });
-  s.invites.add({ token: 'secret-token-1', label: 'ann', expiresAt: '2099-01-01T00:00:00.000Z', invitedBy: '' });
-  s.invites.add({ token: 'secret-token-2', label: 'ben', expiresAt: '2099-01-01T00:00:00.000Z', invitedBy: '' });
+  let s = null;
+  try { s = nodeStore.open(W.root); } catch (e) { return false; }
+  if (!s.members || !s.invites) { try { s.close(); } catch (e) { /* closed */ } return false; }
+  for (let i = 0; i < 12; i += 1) s.members.put({ publicKey: key('m' + i), label: 'crowd', claimedAt: MS('2026-11-0' + (i % 9 + 1) + 'T00:00:00.000Z') });
+  s.members.put({ publicKey: key('solo'), label: 'solo', claimedAt: MS('2026-11-10T00:00:00.000Z') });
+  s.members.put({ publicKey: OWNER, label: 'andy', claimedAt: MS('2026-11-10T00:00:00.000Z') });
+  s.members.put({ publicKey: key('m-andy'), label: 'andy', claimedAt: MS('2026-11-11T00:00:00.000Z') });
+  s.invites.add({ token: 'secret-token-1', label: 'ann', expiresAt: MS('2099-01-01T00:00:00.000Z'), invitedBy: '' });
+  s.invites.add({ token: 'secret-token-2', label: 'ben', expiresAt: MS('2099-01-01T00:00:00.000Z'), invitedBy: '' });
   s.close();
   fs.writeFileSync(path.join(W.root, 'spirit', 'state', 'owner.json'), JSON.stringify({ owner: OWNER }));
-  return fs.existsSync(path.join(W.root, 'spirit', 'state', 'relay.db')) || false;
+  return fs.existsSync(DB(W.root)) || false;
 }, test.limit.quick);
 
 test.run('with no verb it says only the counts of members and invites', 0.2, function () {
@@ -52,7 +58,7 @@ test.run('the key verb prints one member, as JSON', 0.2, function () {
   if (!W.root) return false;
   const r = said(W.root, ['key', key('solo')]);
   let m = null; try { m = JSON.parse(r.lines.join('\n')); } catch (e) { m = null; }
-  return (r.code === 0 && m && m.publicKey === key('solo') && m.publicLabel === 'solo') || false;
+  return (r.code === 0 && m && m.publicKey === key('solo') && m.label === 'solo') || false;
 }, test.limit.quick);
 test.run('the key verb says so for an unknown key, and exits 1', 0.2, function () {
   if (!W.root) return false;
@@ -87,20 +93,20 @@ test.run('an unknown verb, or a verb without its argument, says the usage and ex
   const got = [said(W.root, ['roll']), said(W.root, ['key']), said(W.root, ['label'])];
   return got.every(function (r) { return r.code === 1 && r.lines.length === 1 && /^usage: /.test(r.lines[0]); }) || false;
 }, test.limit.quick);
-test.run('with no relay.db under the root it says so, exits 1 and makes none, being read-only', 0.2, function () {
+test.run('with no node.db under the root it says so, exits 1 and makes none, being read-only', 0.2, function () {
   if (!W.empty) return false;
   const r = said(W.empty, []);
-  return (r.code === 1 && /^no relay\.db under /.test(r.lines[0]) && !fs.existsSync(path.join(W.empty, 'spirit', 'state', 'relay.db'))) || false;
+  // Its words are the dump's own; the box names none.
+  return (r.code === 1 && r.lines.length === 1 && !fs.existsSync(DB(W.empty))) || false;
 }, test.limit.quick);
-test.run('the dump writes nothing: the relay.db is byte for byte as before', 0.2, function () {
+test.run('the dump writes nothing: the node.db is byte for byte as before', 0.2, function () {
   if (!W.root) return false;
-  const f = path.join(W.root, 'spirit', 'state', 'relay.db');
+  const f = DB(W.root);
   const before = fs.readFileSync(f);
   said(W.root, []); said(W.root, ['label', 'crowd']); said(W.root, ['key', OWNER]);
   return Buffer.compare(before, fs.readFileSync(f)) === 0 || false;
 }, test.limit.quick);
 test.run('the scratch roots are removed at the end', 0.2, function () {
-  try { relayStore.closeAll(); } catch (e) { /* none open */ }
   [W.root, W.empty].forEach(function (d) { if (d) fs.rmSync(d, { recursive: true, force: true }); });
   return !(W.root && fs.existsSync(W.root)) || false;
 }, test.limit.quick);

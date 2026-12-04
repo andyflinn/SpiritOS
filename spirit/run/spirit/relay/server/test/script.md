@@ -112,7 +112,12 @@ duties should be inside the contact table"*. The relay's roll is read from its o
 
 - **7.** A claim writes the member's row in the relay's contact table, flagged `member`; `spirit.contact` answers its owner the same
   verbs on the relay as on his node; no script of `spirit/contact` asks `spirit.IS_RELAY`.
-- **12.** On the relay a member row's `label` is the name the member sent; no script names `publicLabel`.
+- **12.** On the relay a member row's `label` is the name the member sent; no script keeps a column named `publicLabel` (no SQL naming it, no column defined by that name). Read as the store (cw:
+  *"'publicLabel goes' meant the relay's column ... The field name publicLabel on the wire ... is a wire format: renaming it is a flag
+  day of its own and Andy's to order."*); the wire field is not judged.
+- **11.** A relay of one seat (scratchRelay's `ramLimitMB`, 1 MB) owned by the same node takes its owner's claim into that seat;
+  past it, the owner's invite is refused, the relay full (507, *this relay is full*). The owner seating a contact himself waits on
+  Andy's word on its verb (spirit.relay.seat).
 - **15.** The owner's search on his relay matches his own name for a member (*"I don't want John to know that i label him
   "Asshole #13""*); a member who is not the owner finds a member by the name that member sent, and is neither matched nor
   answered by the owner's own name, the face logins, the email or emailVerified.

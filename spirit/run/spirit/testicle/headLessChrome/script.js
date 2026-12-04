@@ -305,6 +305,10 @@ async function scratchRelay(o) {
   auth.writeOwner(run, owner.publicKey);
   fs.mkdirSync(path.join(run, 'spirit', 'state'), { recursive: true });
   if (opts.faceDomain) fs.writeFileSync(path.join(run, 'spirit', 'state', 'face.json'), JSON.stringify({ domain: opts.faceDomain }));
+  // ITS SEATS (goal/G49.43, point 11: "counted against the relay's seats and refused relay-full past them"): o.ramLimitMB written as
+  // its spirit/state/config.json before it boots, as an owner writes it (spirit/relay/configHelper); its seats are what that RAM serves,
+  // never fewer than one (spirit/relay/processor allowanceFor), so 1 MB is a relay of one seat.
+  if (opts.ramLimitMB) fs.writeFileSync(path.join(run, 'spirit', 'state', 'config.json'), JSON.stringify({ ramLimitMB: opts.ramLimitMB, discLimitMB: 64 }));
   const port = await freePort();
   // THE ONE SERVER, STARTED AS A RELAY (goal/G49.25, box v16: "spirit/server/script.js is THE server, for node and relay alike";
   // "spirit.server.relay goes."): node runs spirit/server/script.js --relay itself, since it starts a server only when it is the

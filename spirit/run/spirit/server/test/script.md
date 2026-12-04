@@ -198,7 +198,7 @@ old one; spirit/peer/script.js hands out post and acquire; no product script cal
 
 relayConfig to spirit/relay/configHelper, relayLimits, relayStore, relayStatus and relayDump to spirit/relay/limits, store, status,
 dump: at the new paths, none at the old, required by no product script; the relaySelf folder gone, each of its files (read from git at
-69e84b672) in spirit/relay/; relayAuth, relayRequest and relayUrl stay in the trunk.
+69e84b672) in spirit/relay/; relayAuth, relayRequest and relayUrl stay in the trunk. The relay's store then went altogether (goal/G49.43, point 4: *"no relay keeps a store of its own"*): spirit/relay/store/script.js stands no more, like relayStore before it, and no product script requires either.
 
 ## Search's two scripts in their folders (goal/G49.26, box v12)
 

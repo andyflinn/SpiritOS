@@ -95,10 +95,11 @@ lost the rows.
 
 Andy: *"why would adding one field to a db table crash a node?????"*, *"and why does the node not just fucking add the
 field???"*, *"fucking bullshit, adding a fucking field is not mending!!!!!!!!!!!!!!!!"*. An old node.db is made in the test:
-a store opened, a contact row written, closed, and the seen table's faceable column taken out (its index first).
+a store opened, a contact row written, closed, and that table turned back into the old one, named seen, its faceable column
+taken out (its indexes first). Since the one roll (goal/G49.43, point 9) the rescue carries it into contact.
 
-- Opened again, the store comes up (today it throws "no such column: faceable", as Andy's node did).
-- The column is there, 0 on the old row.
+- Opened again, the store comes up (before goal/G47.4 it threw "no such column: faceable", as Andy's node did).
+- The row is in contact, the column there, 0 on the row; seen is gone.
 - The old row is kept as it was.
 
 ## The member roll into the contact roll (goal/G49.43, box v14)
@@ -130,3 +131,20 @@ unchanged, times in ms; the rescue inside `open`.
   table (SQL on it, its indexes, `store.seen`); no tracked script sets synchronous FULL. Not judged: `andy/`, publishData's
   reports in `platform/`, a root `(draft).md`, and until the flag day this store and its test, which hold the rescue and its
   red (point 9: removed again in this item).
+
+### The relay's roll and waiting room in `node.db` (goal/G49.43, points 2, 3, 5, 12, 13)
+
+Folded from the relay store's own test, which goes with that store (point 4); cw: *".members and .invites move into nodeStore
+with relay/store's own API unchanged"*. The same calls on `nodeStore.open(home).members` and `.invites`, times in milliseconds,
+the label column `label` and the face column `face`:
+
+- `members.put` stores or replaces a member by key and answers its row, the label as given, no label `''`; put again with no
+  card it keeps its card, with one it takes the new card; a row names no owner. `get`, `count`, `remove` as before.
+- `members.byLabel(label, limit)` trims the label, compares exactly, two holders by default.
+- `members.setFace` writes a face name and email, refuses a name another member holds, frees a name set to empty; `byFace`
+  finds the holder. `members.setEmail` writes the email verified.
+- `members.setFaceLogins` / `faceLogins` / `byFaceLogin`: a list stored and read back, a hash found whole only, a list gone
+  with its row.
+- `invites.add` / `get` / `all` (by expiry) / `byLabel` / `sweepExpired(ms)` / `remove` / `removeLabel`; a token added twice
+  is refused and the first stays.
+- `members.byKeys` and `members.each` are not carried over: no product script calls them.
