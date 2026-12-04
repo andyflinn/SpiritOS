@@ -5,7 +5,7 @@
 // file painting icons loading the icon element.
 // goal/G49.27 (the box, Andy's Go: "the general file's seven parts ... each become such a module; generalRules is split
 // further by topic"; "a new standard is a new folder, not a longer file"): its checks came from the one general rules
-// module, spirit/testicle/test/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
+// module, the old general rules module (split into the rule modules with goal/G49.27), moved here unchanged in what they check and in their titles.
 // Its runner is spirit/testicle/run/none/script.js. Its own test: ./test/script.js. A rule module hands out { appliesTo, resource, own, forbids, checks }:
 //   appliesTo(scriptPath)      whether a path handed may be one this module judges (the runner asks it before checks)
 //   resource                   'none' | 'node' | 'browser' | 'relay': what its checks stand on
@@ -27,7 +27,7 @@ const test = tools.test;
 const fs = require('fs');
 const path = require('path');
 const RUN = tools.run;
-// A SCRIPT'S SOURCE WITH LF LINE ENDINGS (goal/G47.1, Andy's red on spirit/app/icons/element.js, 'its code reaches no element
+// A SCRIPT'S SOURCE WITH LF LINE ENDINGS (goal/G47.1, Andy's red on the icons app's old element.js, 'its code reaches no element
 // through spirit.elements', for a comment): a Windows checkout writes CRLF, a line split at LF keeps its CR, and the pattern
 // dropping a line's comment (.*$, which stops at a CR) left the comment in, read as code. Read from the run judged.
 function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\r\n?/g, '\n'); }
@@ -45,7 +45,7 @@ const rel = full ? path.relative(RUN, full).split(path.sep).join('/') : arg;
 // "the test knows fucking well, which are elements scripts in ./shell/js/"): an app is shell/<app>/<app>.js, an element any script
 // under spirit/element/. Anything else in its reach is neither, and is not mounted.
 // THE AGENT TABLES' PAGES (goal/G41.27; Andy, Q5: "it covers them, too"): the tables' shared element, its row editor
-// (goal/G41.28) and each table's list and editor live in spirit/app/agent/table/ since goal/G43.12, which no pattern below
+// (goal/G41.28) and each table's list and editor lived in a table/ folder of the agent app since goal/G43.12, which no pattern below
 // matches; there they are neither, and are not mounted. spirit/app/agent/server/script.js is an element by the new-folder rule.
 // WHAT IS A PAGE MODULE (goal/G43.32; Andy: "helpers with no create are no fucking elements. they live in require.
 // element scripts place their factories in spirit.required.<their path>"): a file is mounted when it is an element script;

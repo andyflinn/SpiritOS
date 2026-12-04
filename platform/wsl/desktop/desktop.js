@@ -41,7 +41,7 @@
 // ── ONE DOOR ─────────────────────────────────────────────────────────
 //
 // This file serves a page, so it reaches twice — require('http') for its own
-// server, and the page's fetch back to it — counted at 2 in spirit/test/oneDoor.js with
+// server, and the page's fetch back to it — counted at 2 by the old one-door test, with
 // Andy's words (AGENT.md, Comms). It talks to no node and no peer. Linux
 // paths are built with path.posix: this only ever runs in WSL, and a suite
 // that loads it on Windows must still see Linux paths.

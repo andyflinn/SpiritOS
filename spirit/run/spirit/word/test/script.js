@@ -359,10 +359,10 @@ test.run('a browser opens the page of a scratch node, for the asks below', 0.2, 
 }, test.limit.slow, { why: 'it starts a scratch node and opens it in Chrome' });
 
 // NO ASK FOR A word.json THE PAGE KNOWS IS NOT THERE (goal/G43.32). cw, measured on Andy's node: opening Files
-// made 1821 requests, 1818 of them 404, all fs.load of a word.json (spirit/app/word.json alone 712 times). Andy:
+// made 1821 requests, 1818 of them 404, all fs.load of a word.json (the app folder's word.json alone 712 times). Andy:
 // "wsl, add a test to test/word.js to make sure this won't happend again." The page holds the node's file list
 // (spirit.client.fs), so word.js asks only for a word.json the list holds, and each of those once until the stream
-// says it changed. One word.json is planted on the scratch node (spirit/app/word.json, the word zzword); then many
+// says it changed. One word.json is planted on the scratch node (the app folder's, the word zzword); then many
 // checks along many paths, every call the page sends recorded as it leaves.
 // on a page: no word.json asked that the file list does not hold, each one held asked once; word.js as spirit.requireScript
 // hands it back (goal/G49.23: no spirit.required).

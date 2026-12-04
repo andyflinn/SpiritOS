@@ -490,7 +490,7 @@ test.run('app.icon writes node.json', 0.2, async function () {
   const iconed = await ask(W.node.base, 'spirit.app.icon', { key: idOf('agent'), icon: '🧪' });
   return (iconed.status === 200 && stateRead('agent').icon === '🧪') || false;
 }, test.limit.quick);
-// app.shell went (goal/G43.18, Q10): whether an app may be a shell is its <name>.json's alone; spirit/test/nodeShell.js.
+// app.shell went (goal/G43.18, Q10): whether an app may be a shell is its <name>.json's alone.
 test.run('the app branch has no verb shell', 0.2, function () {
   return !V.shell || false;
 }, test.limit.quick);

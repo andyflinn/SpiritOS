@@ -57,7 +57,7 @@ const cur = function (g, change) { return { change: change || 0, current: g }; }
 
 
 // The one file holds what the desk knows of its rows at the receiving end: the translator, and the cache rules (keep,
-// shed, answer), which it requires from ./cacheRules/script.js in node and exports (goal/G41.24, goal/G41.28). That no other file or doc names another way is spirit/test/spirit-branches.js's, for the whole repo.
+// shed, answer), which it requires from ./cacheRules/script.js in node and exports (goal/G41.24, goal/G41.28). That no other file or doc names another way is the general rules', for the whole repo.
 // What the tests below make, each in order, read by the tests after it.
 let inNode, CACHE, DESK_API, w, wb, wt, threw, wn, ws, chat, checks, wm;
 

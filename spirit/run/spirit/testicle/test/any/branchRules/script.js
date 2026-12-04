@@ -23,7 +23,6 @@ function checks(scriptPath, tools) {
 const ARGS = scriptPath ? [scriptPath] : [];
 const test = tools.test;
 
-// spirit/run/spirit/test/script-sibling-branchRules.js
 // EVERY RULE OF A BRANCH, JUDGED ON EACH BRANCH FOLDER (goal/G43.32; spec: ./script-sibling-branchRules.md). A general test,
 // beside spirit.js, outside every branch. Andy: "make sure nobody can add an app implementing a branch, without adhering to
 // the rules, this means that a test outside of each branch must assert this.", "such a general test must therefore
@@ -31,8 +30,8 @@ const test = tools.test;
 // script-sibling-branchRules?", and to Q7: "branch test only needs to associate a failure with either spirit/<name>/ or
 // spirit/app/<name>/".
 //
-//   node spirit/test/script-sibling-branchRules.js spirit/app/desk     one branch, its folder the argument
-//   node spirit/test/script-sibling-branchRules.js                     every branch
+//   SPIRIT_RULE_MODULES=spirit/testicle/test/any/branchRules node spirit/testicle/run/node/script.js spirit/app/desk   one branch, its folder the argument
+//   SPIRIT_RULE_MODULES=spirit/testicle/test/any/branchRules node spirit/testicle/run/node/script.js                   every branch
 //
 // Each rule is one test (goal/G47.2: one title per test, unique in its suite): its answer names every branch folder that
 // breaks it. A rule is said only when a branch it applies to is judged, so none passes on nothing.

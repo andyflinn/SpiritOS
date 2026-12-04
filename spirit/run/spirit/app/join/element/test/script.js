@@ -1,8 +1,8 @@
 'use strict';
 require('../../../../script.js');
 
-// spirit/run/spirit/app/join/test/element.js
-// The tests of spirit/app/join/element.js, and of no other module (spec: ./join.md; goal/G43.26). Since G43.26 the app is a
+// spirit/run/spirit/app/join/element/test/script.js
+// The tests of spirit/app/join/element/script.js, and of no other module (spec: ./join.md; goal/G43.26). Since G43.26 the app is a
 // wrapper mounted the new shell's way: all of Join is joinList (spirit/element/joinList/script.js, tested in
 // spirit/element/joinList/test/script.js). The browser file runs in node on a BARE window (rule/26): joinList is put on the page
 // only once the app requires it, a stand-in that keeps what the app handed it.
@@ -10,7 +10,7 @@ require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-// spirit/app/join/test/ -> the run root, four up.
+// spirit/app/join/element/test/ -> the run root, five up.
 const RUN = path.resolve(__dirname, '../../../../..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');

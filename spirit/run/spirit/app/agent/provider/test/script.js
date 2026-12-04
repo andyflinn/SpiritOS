@@ -1,7 +1,7 @@
 'use strict';
 
 // spirit/run/spirit/app/agent/provider/test/script.js
-// The tests of spirit/app/agent/table/provider/, its server.js, list.js and row.js, and of no other module
+// The tests of the provider table, spirit/app/agent/provider/, its server.js, list.js and row.js, and of no other module
 // (spec: ./server.md; goal/G41.4, goal/G41.18). What the tables share is tested in ../../test/. The server is made on
 // a scratch agent.db as agent/server/server.js makes it, with the model table beside it for ask, and the provider ask reaches is a
 // stand-in on 127.0.0.1; the plugins themselves are tested in ../../../provider/. The page files run in node on a window
@@ -482,7 +482,7 @@ test.run('the provider editor\'s fields in order: label, url, API key as a secre
 
 // ── row.js requires the agent branch's api.js, whose data.js takes the provider table's rows from the stream (goal/G41.16, G41.28) ──
 // Andy: "get rid of thos FUCKING data.js scripts, DIDN't WE INSIST on the PROPER way to do this shit?": what the stream
-// means for this table, spirit/app/agent/table/data.js until G41.16, is the agent branch's data.js's
+// means for this table, a data.js of its own until G41.16, is the agent branch's data.js's
 // (spirit/app/agent/client/script.js, goal/G41.28), loaded with the row element; it files the rows under the
 // node that served them, and is read at its path, spirit.app.agent.client, the branch named by the app's id (goal/G49.19; goal/G49.23: the store hands out no
 // branch by name).

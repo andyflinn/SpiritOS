@@ -1,7 +1,7 @@
 'use strict';
 
 // spirit/run/spirit/app/agent/job/test/script.js
-// The tests of spirit/app/agent/table/job/, its server.js, list.js and row.js, and of no other module
+// The tests of the job table, spirit/app/agent/job/, its server.js, list.js and row.js, and of no other module
 // (spec: ./server.md; goal/G41.4). What the tables share is tested in ../../test/. The server is made on a scratch
 // agent.db as agent/server/server.js makes it; the page files run in node on a window of their own, the shared elements stubs that
 // keep what they were handed. One test.run per test (goal/G47.2).
@@ -266,7 +266,7 @@ test.run("the job editor's fields in order: label, loop flag, job code, provider
 
 // ── row.js requires the agent branch's api.js, whose data.js takes the job table's rows from the stream (goal/G41.16, G41.28) ──
 // Andy: "get rid of thos FUCKING data.js scripts, DIDN't WE INSIST on the PROPER way to do this shit?": what the stream
-// means for this table, spirit/app/agent/table/data.js until G41.16, is the agent branch's data.js's
+// means for this table, a data.js of its own until G41.16, is the agent branch's data.js's
 // (spirit/app/agent/client/script.js, goal/G41.28), loaded with the row element; it files the rows under the
 // node that served them, and is read at its path, spirit.app.agent.client, the branch named by the app's id (goal/G49.19; goal/G49.23: the store hands out no
 // branch by name).

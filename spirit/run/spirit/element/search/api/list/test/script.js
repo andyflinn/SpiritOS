@@ -191,7 +191,7 @@ test.run("load lists the fs cache's branches another party's answer names, by th
 function nestSearch(o) { Object.keys(o).forEach(function (k) { if (k !== 'search' && k.indexOf('search.') !== 0) return; var v = o[k]; delete o[k]; var ks = k.split('.'); var at = o; ks.slice(0, -1).forEach(function (p) { at = at[p] = at[p] || {}; }); var last = ks[ks.length - 1]; at[last] = Object.assign(at[last] || {}, v); }); return o; }
 // ONE TREE, THE FS CACHE (goal/G49.41; Andy: "there's only ONE tree, and that's the fs-cache"; cw: the fs-cache rule is for the lists that
 // pick from this node's own branches): on this node the branch list never asks the node for its api tree, and never loads the api tree
-// index of spirit/fuckingGarbage/. Judged on everything the world above did with it.
+// index of the old fuckingGarbage folder. Judged on everything the world above did with it.
 test.run('on this node the branch list never asks the node for its api tree (spirit.apiTree)', 0.4, function () {
   if (!w) return false;
   return !w.treeAsked || false;

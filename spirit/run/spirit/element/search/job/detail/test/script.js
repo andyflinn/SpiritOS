@@ -1,7 +1,7 @@
 'use strict';
 
 // spirit/run/spirit/element/search/job/detail/test/script.js
-// The tests of spirit/element/search/job/detail/script.js, spirit/element/jobDetail.js until goal/G43.32, and of no other module (spec: ./script.md; goal/G43.29, box v3): "The detail
+// The tests of spirit/element/search/job/detail/script.js, jobDetail.js until goal/G43.32, and of no other module (spec: ./script.md; goal/G43.29, box v3): "The detail
 // is today's shell/jobsDetails dialog, drawn by a spirit/element/ file of its own", and "Each works exactly as the old one".
 // Written from reading the old module: its facts (Status, Id, Kind, Updated); Cancel for a process or a user-operated
 // server, never a node's own job; Delete once the job is terminal, the screen going with the job; the job's last events,

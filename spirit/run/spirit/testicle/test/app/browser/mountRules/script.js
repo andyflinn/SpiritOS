@@ -157,7 +157,7 @@ function scriptOf(app) {
   const el = 'spirit/app/' + app + '/element.js';
   return TARGETS.indexOf(own) !== -1 ? own : TARGETS.indexOf(el) !== -1 ? el : '';
 }
-// The app selector itself (spirit/app/app/) is the one drawing the tiles, not one drawn.
+// The app selector itself (the old app app) is the one drawing the tiles, not one drawn.
 const judgedApps = function () { return Array.from(new Set(TARGETS.map(appOf))).filter(function (a) { return a !== 'app' && !!manifestOf(a) && !!scriptOf(a); }); };
 function declared(app) {
   const m = manifestOf(app) || {};

@@ -67,7 +67,7 @@ test.run('model.json describes the model verb', 0.2, function () { return descri
 test.run('persona.json describes the persona verb', 0.2, function () { return describes(verbJson('persona')) ? true : false; }, test.limit.quick);
 test.run('job.json describes the job verb', 0.2, function () { return describes(verbJson('job')) ? true : false; }, test.limit.quick);
 
-// ── 4. no file names spirit/app/agent/api/ ──
+// ── 4. no file names the old api/ folder ──
 test.run('no file names spirit/app/agent/api/', 0.2, function () {
   if (!X.tracked) return false;
   const naming = X.tracked.filter(function (f) { return !SELF.test(f) && /\.(js|md|json|html|txt)$/.test(f); })

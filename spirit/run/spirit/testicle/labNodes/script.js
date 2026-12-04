@@ -16,7 +16,7 @@
 //
 // Lab's repo is repo://lab/repo/. Its only source is the checkout: a snapshot is the checkout's spirit/run as it stands on
 // disk, read by lab's own index (its work tree named as the checkout's), so the checkout's index, refs and objects are never
-// written. The snapshot is a commit on lab's local branch lab/snapshot. Each lab node is a git worktree of lab's repo in
+// written. The snapshot is a commit on lab's local snapshot branch, BRANCH below. Each lab node is a git worktree of lab's repo in
 // repo://lab/node/<name>/, switched to the snapshot and cleaned (git clean -x: spirit/state/ and whatever a test planted go)
 // before it is handed out. The lock is repo://lab/node/<name>.lock, holding the pid of the process it was handed to; a lock
 // whose holder has ended is free. The node a holder started is stopped when the holder ends, or by the next taker.
@@ -87,7 +87,7 @@ function ensureRepo() {
 }
 
 // THE FILES UNDER TEST: the checkout's spirit/run as it stands, its commit and its uncommitted edits (new files too, what
-// .gitignore keeps out stays out), one commit on lab/snapshot. Answers its sha.
+// .gitignore keeps out stays out), one commit on the snapshot branch. Answers its sha.
 // A GIT LOCK LEFT BY A KILLED RUN (goal/G47.1; Andy: "the issue of not cleaning up git locks after aborted failed tests needs
 // fixing in the system with verification"): on Windows a killed process takes the git it started with it, and git's own lock
 // stays. One left in lab's repo at 11:14 on Andy's node failed every hand-out after it. Each lock is removed only by the one
@@ -144,7 +144,7 @@ async function take(kind, skip) {
     await sleep(250);
   }
 }
-// A HOLDER OF THE WHOLE POOL WAITS FOR NOTHING (goal/G47.1: spirit/element/test/search.js made four worlds, each on a lab node it
+// A HOLDER OF THE WHOLE POOL WAITS FOR NOTHING (goal/G47.1: the old search test made four worlds, each on a lab node it
 // frees only after every test has run, and the fourth waited forever for one of three): it is told so, at once.
 function selfStarved(kind, pool) {
   if (!pool.every(function (n) { return held.has(n); })) return;

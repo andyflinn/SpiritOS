@@ -96,7 +96,7 @@ const call = function (verb, args) { return spirit.checkArgs('spirit.contact.' +
 const passes = function (verb, args) { return !!W.verbs[verb] && call(verb, args) === null; };
 const refusedAs = function (verb, args) { if (!W.verbs[verb]) return ''; const r = call(verb, args); return r ? r.code : ''; };
 
-// goal/G49.22: spirit/contact/api.js is spirit/contact/script.js, its data.js spirit/contact/client/script.js.
+// goal/G49.22: the contact branch's interface is spirit/contact/script.js, its client spirit/contact/client/script.js.
 test.run('script.js loads as spirit.js runs it on a page: its text run with module, exports and spirit.requireScript of the page', 0.2, function () {
   try {
     const m = { exports: {} };
@@ -115,7 +115,7 @@ test.run('it asks for its companion client, spirit/contact/client/script.js, and
   if (!W.asked) return false;
   return W.asked.length === 1 && W.asked[0] === 'spirit/contact/client/script.js' ? true : false;
 }, test.limit.quick);
-// goal/G49.25: the one server mounts every trunk branch the fs cache marks; spirit/server/node/script.js is gone.
+// goal/G49.25: the one server mounts every trunk branch the fs cache marks.
 test.run('the one server, spirit/server/script.js, mounts the contact branch it finds in the fs cache as spirit.contact', 0.2, function () {
   return mounted('spirit.contact').then(function (m) { W.mounted = m; return !!W.mounted || false; }, function () { return false; });
 }, test.limit.quick);

@@ -3,7 +3,7 @@
 // spirit/run/spirit/peer/arrivals/test/script.js
 // ARRIVALS.JS MARKS NO ADMITTED (goal/G43.23, item 6, after goal/G43.17; spec: ./script.md). Andy, G43.17: "Didn't i say remove ALL
 // code referencing "admit" and "hold". it was a hair-brained scheme, and it HAS TO GO."
-// Moved here from spirit/test/nodeStore-noAdmitHold.js (goal/G43.28; Andy: "you WILL FUCKING PLACE TESTS WHERE THEY FUCKING
+// Moved here from the old noAdmitHold test (goal/G43.28; Andy: "you WILL FUCKING PLACE TESTS WHERE THEY FUCKING
 // BELONG"): beside the file whose code it reads. Each file's code is read with its comments left out. No node, no port.
 
 const fs = require('fs');

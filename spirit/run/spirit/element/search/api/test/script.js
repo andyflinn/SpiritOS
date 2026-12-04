@@ -263,7 +263,7 @@ test.run("the pane, destroyed, leaves its box", 0.2, function () {
 }, test.limit.quick);
 // ONE TREE, THE FS CACHE (goal/G49.41; Andy: "WHAT THE FUCK IS AN API-TREE??????? - there's only ONE tree, and that's the fs-cache and
 // it's derivatives in the spirit object and the server routes..."): the api search and its branch list, on this node, never ask the node
-// for its api tree (the index of spirit/fuckingGarbage/ is deleted, eeb922321). Judged on everything the world above did with them.
+// for its api tree (the old fuckingGarbage index is deleted, eeb922321). Judged on everything the world above did with them.
 test.run('the api search and its branch list never ask the node for its api tree (spirit.apiTree)', 0.4, function () {
   if (!w) return false;
   return !w.treeAsked || false;

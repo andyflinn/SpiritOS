@@ -13,7 +13,7 @@ require('../script.js');
 //
 //   tempFolder(route, { run }) -> the folder's absolute path, made, and empty
 //   tempFolder.path(route, { run }) -> the same path, nothing made or removed: for whoever checks it is gone
-//     route  a job's route (spirit.app.publishData) or a suite's path (spirit/app/publishData/test/publishData): letters,
+//     route  a job's route (spirit.app.publishData) or a suite's path (spirit/app/publishData/test/script.js, its .js left off): letters,
 //            digits, dot, dash, underscore and slash; no empty part, no '.' or '..' part
 //     run    the run folder whose node it is (default: the run folder this file lives in); its node is named by its key,
 //            spirit/state/identity.json, and a run with no key yet by its own path, hashed the same way

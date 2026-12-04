@@ -1,8 +1,8 @@
 'use strict';
 require('../../../script.js');
 
-// spirit/run/spirit/app/icons/test/api.js
-// The tests of spirit/app/icons/api.js, and of no other module (spec: ./api.md; goal/G43.19, box v16). The box, 7: "api.js is
+// spirit/run/spirit/app/icons/test/script.js
+// The tests of spirit/app/icons/script.js, its interface (once api.js), and of no other module (spec: ./api.md; goal/G43.19, box v16). The box, 7: "api.js is
 // the branch's interface, the verbs and arguments the node checks a call against and a page binds by, not the code that
 // handles a call (Andy: "appClient does NOT route to api.js, that file has a different purpose")"; Q5: "api.js at the app's
 // top with no api/ folder"; 5: "the api branch is icons, and icons.<verb> can be granted to a peer like any branch". A
@@ -62,7 +62,7 @@ test.run('each argument of the icon verb carries a rule', 0.2, function () {
   return !bad.length || false;
 }, test.limit.quick);
 // goal/G47.1, Andy: "every api.js requires it's companion data.js, and is the only script to require that data.js": the one
-// path it asks for, in node and on a page, is spirit/app/icons/data.js (spirit.js itself, its door in node, aside).
+// path it asks for, in node and on a page, is spirit/app/icons/client/script.js (spirit.js itself, its door in node, aside).
 test.run('the icons interface handles nothing: it requires only its companion client', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
   const code = fs.readFileSync(FILE, 'utf8').replace(/\/\/.*$/gm, '');
@@ -139,7 +139,7 @@ test.run('an op that is no id is refused', 0.2, async function () {
 }, test.limit.quick);
 test.run('an op that is no id is refused by a run of the app, not by the node', 0.2, byRun, test.limit.quick);
 
-// "a page binds by" it: its verbs on a page are what spirit.requireScript('spirit/app/icons/api.js') answers (goal/G49.9)
+// "a page binds by" it: its verbs on a page are what spirit.requireScript('spirit/app/icons/script.js') answers (goal/G49.9)
 test.run('on a page, spirit.requireScript of its interface answers icon as a function', 0.2, async function () {
   if (!W.up) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });

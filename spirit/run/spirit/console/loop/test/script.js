@@ -127,7 +127,7 @@ test.run('"path <<" makes the prompt "spirit: " again', 0.4, async function () {
   const ok = await type(W.t, 'path <<', 'spirit: ');
   return (!!ok && at() === '') || false;
 }, test.limit.slow, { why: 'it types into the loop and waits for its prompt' });
-// spirit/node/ is gone since goal/G49.23 (box v22 Part 2): another branch, spirit.bundle, where neither path can be used,
+// The old node branch is gone since goal/G49.23 (box v22 Part 2): another branch, spirit.bundle, where neither path can be used,
 // and the node's verbs, card among them, are the spirit branch's, at the root.
 test.run('then "path bundle" makes the prompt "spirit.bundle: "', 0.4, async function () {
   if (!W.t || W.t.ended) return false;

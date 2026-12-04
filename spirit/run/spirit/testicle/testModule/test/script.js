@@ -81,7 +81,7 @@ test.run('no test file named after a script with a dash and more is read, on its
 
 // THE BLAST RADIUS OF A script.js (goal/G49.41; Andy: "re-test all test in ./file/ child-scopes and ../ and ../../ and ../../../ but
 // NOT ../othername/..."; cw's find: since scripts moved into folders, a change to spirit/element/search/script.js named the tests of
-// a folder spirit/element/search/script/, which is none, and the line upward looked for <folder>.js, so the search test made up for it
+// a folder script/ under spirit/element/search/, which is none, and the line upward looked for <folder>.js, so the search test made up for it
 // by judging all 12 searches in one run). The components of <folder>/script.js are <folder>/ and below; the scripts above it are
 // the script.js of each folder up. Judged on a planted tree of its own.
 const FOLD = { top: null, part: null };
@@ -193,7 +193,7 @@ test.run('on the blast radius of spirit/app/desk/server/script.js, the node runn
 // A -CHILD- TEST BESIDE A FOLDER HOLDING SCRIPT.JS (goal/G49.5, box v5: "the test system's rule widens by one case, so they
 // still count: a -child- test is a general test beside ./<name>.js, or beside a folder ./<name>/ holding script.js; it judges
 // that script and everything in ./<name>/"; Andy: "b."). On this tree: spirit/element/test/search-child-general.js stands
-// beside spirit/element/search/, which holds spirit/element/search/script.js and no spirit/element/search.js.
+// beside spirit/element/search/, which holds spirit/element/search/script.js and no search.js beside it.
 test.run('a -child- test beside a folder holding script.js judges a script in that folder, on its blast radius', 0.2, function () {
   if (fs.existsSync(path.join(RUN, 'spirit', 'element', 'search.js')) || !fs.existsSync(path.join(RUN, 'spirit', 'element', 'search', 'script.js'))) return false;
   // The job search and its components below it (goal/G49.41: <folder>/script.js reaches <folder>/ and below), nothing beside it.

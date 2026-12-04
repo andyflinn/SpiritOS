@@ -74,7 +74,7 @@ const fs = require('fs');
 //
 // IT IS NEVER REWRITTEN ON EVERY PACKET. A write adds one row to node.db's
 // `traffic` table and is O(1). Nothing above this file knows where the rows
-// live (spirit/test/storeOwnership.js).
+// live.
 
 // ── THE TABLE IN node.db (transport/R19.3) ────────────────────────────
 //

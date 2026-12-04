@@ -33,7 +33,7 @@ test.after(async function () {
 // A caller in a child process of the scratch node: it requires spirit/fs/dataset/script.js and nothing else, and prints, every half second,
 // the rows asked about (null while there is none) and whether the tree is whole.
 // goal/G49.23: the store hands no branch out by name; the fs branch is named by its branch's path, spirit.fs.
-// AN OLD-SHAPE FOLDER, PLANTED (goal/G49.23: spirit/node, the old example, is gone, box v22 Part 2; goal/G49.34: with desk moved, no
+// AN OLD-SHAPE FOLDER, PLANTED (goal/G49.23: the old node branch, the old example, is gone, box v22 Part 2; goal/G49.34: with desk moved, no
 // folder of the tree is of the old shape any more, so one is planted in the scratch node's tree before the caller asks): it holds
 // api.js and data.js, and neither script.js nor its own <name>.json.
 const OLD_SHAPE = 'spirit/zzoldshape';
@@ -153,7 +153,7 @@ test.run('spirit.js knows nothing of fs streaming: it names neither followStream
 // the loopback client, that's really the only place where fileServable() should be used to filter the publish stream",
 // "only brosers can be efectively gated from file access", "go". A node process's spirit.fs branch holds the server code and
 // the node's own state folder; a page's holds neither, while it holds a file a page may be served, so it was judged.
-// goal/G49.25: the node's server code is the one server, spirit/server/script.js; spirit/server/node/script.js is gone.
+// goal/G49.25: the node's server code is the one server, spirit/server/script.js.
 test.run('a node process\'s dataset holds spirit/server/script.js, which no page may be served', 0.2, async function () {
   if (!up() || !W.kid) return false;
   return (await until(function () { return !!row('spirit/server/script.js'); }, 10000)) || false;
@@ -176,7 +176,7 @@ test.run('a page on the node holds the whole servable tree in the spirit.fs bran
   for (let i = 0; i < 100; i++) { P.rows = await pageRows(); if (P.rows && P.rows.ready && P.rows.desk) break; await H.sleep(300); }
   return (!!P.rows && P.rows.ready && P.rows.desk && P.rows.count > 100) || false;
 }, test.limit.slow, { why: 'it opens a page in Chrome and waits for the tree' });
-// goal/G49.25: the one server's code, as spirit/server/node/script.js was before.
+// goal/G49.25: the one server's code, as the old node server script was before.
 test.run('a page\'s dataset holds no spirit/server/script.js', 0.2, function () {
   return (!!P.rows && P.rows.ready && P.rows.desk && P.rows.server === false) || false;
 }, test.limit.quick);

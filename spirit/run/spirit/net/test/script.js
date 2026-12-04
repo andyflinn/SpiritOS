@@ -85,7 +85,7 @@ test.run('it asks for its companion data.js, spirit/net/client/script.js, and fo
   if (!W.asked) return false;
   return W.asked.length === 1 && W.asked[0] === 'spirit/net/client/script.js' ? true : false;
 }, test.limit.quick);
-// goal/G49.25: the one server mounts every trunk branch the fs cache marks; spirit/server/node/script.js is gone.
+// goal/G49.25: the one server mounts every trunk branch the fs cache marks.
 test.run('the one server, spirit/server/script.js, mounts the net branch it finds in the fs cache', 0.2, function () {
   return mounted('spirit.net').then(function (m) { W.mounted = m; return !!W.mounted || false; }, function () { return false; });
 }, test.limit.quick);

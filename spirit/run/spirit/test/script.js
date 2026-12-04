@@ -58,7 +58,7 @@ function answer(b) {
   // spirit.app.zzApp, its folder's path in dots (goal/G49.19).
   if (c === 'api' && a.branch === 'spirit.app.zzApp') return [200, { interface: DEMO }];
   if (c === 'spirit.app.zzApp.hello') return [200, { ok: true, said: 'zzApp ' + a.name }];
-  // The event branch's interface, spirit/event/api.js, which processJob reported through, stood in here; since goal/G49.23
+  // The event branch's old interface, which processJob reported through, stood in here; since goal/G49.23
   // (box v22 Part 2) publish is the spirit branch's, its verbs spirit/script.js's own (spirit.verbs), asked of no node.
   if (c === 'api' && a.branch) return [404, { ok: false, code: 'no-branch', error: 'no branch ' + a.branch }];
   if (c === 'api') return [200, { 'spirit.zzDemo': { hello: {} }, noSuchGone: {} }];
@@ -1246,8 +1246,8 @@ test.run('in a process, requiring spirit.js gives spirit.client, the cache', 0.2
 }, test.limit.quick);
 
 // ── 8. A MODULE THAT DOES NOT LOAD spirit.js FIRST GOES RED ──────────
-// The module rules are in spirit/testicle/test/any/generalRules/script.js since goal/G47.1, box v94, 2; their own test,
-// a module whose first require is not spirit.js goes red, is that rule module's: spirit/testicle/test/any/generalRules/test/script.js.
+// The module rules are in the old general rules module (split into the rule modules with goal/G49.27) since goal/G47.1, box v94, 2; their own test,
+// a module whose first require is not spirit.js goes red, is that rule module's.
 
 // ── 9. NO API UP FRONT, ON A REAL PAGE (goal/G43.27) ──────────
 // Andy: "MAKE SURE spirit.js doesn't load every fucking api upfront!!!!!!!!!!!!!!", and (G41.3) "lazy-load, is a
@@ -1485,7 +1485,7 @@ test.run('after its node restarts on the same port, the page\'s stream comes bac
   return !!back || false;
 }, test.limit.slow, { why: 'it restarts the node and waits for the stream' });
 
-// The element move's checks (goal/G43.5) judge the tree, not spirit.js: they are the general tests' now, spirit/testicle/test/any/generalRules/script.js
+// The element move's checks (goal/G43.5) judge the tree, not spirit.js: they are the general tests' now, the old general rules module (split into the rule modules with goal/G49.27)
 // (no file names the old shell folder of the elements, none reaches an element through spirit.elements, none through spirit.element for one spirit/element/
 // does not define) and spirit/testicle/test/browser/pageRules/script.js (every element module loads on a page, its factory at its path on the spirit object, goal/G49.23).
 // Andy, goal/G47.1: "1, 2 and 3 Belong in spirit/test/script.js", "the rest belong in motherfucking script-sibling-general/browser/node respectively".
@@ -1593,7 +1593,7 @@ test.run('the relay serves /spirit/script.js', 0.2, function () { return relaySe
 test.run('the relay serves /spirit/shell/seal/script.js', 0.2, function () { return relayServes('/spirit/shell/seal/script.js'); }, test.limit.quick);
 // WHAT THE RELAY SERVES (goal/G49.15, box v16: "the relay list goes. tests must not care."; "the static file serving logic
 // should be the exact same on the relay as it is on the node"): judged in the relay's own test,
-// spirit/relay/server/test/script.js, against a node (goal/G49.25: was spirit/server/relay/test/script.js).
+// spirit/relay/server/test/script.js, against a node (goal/G49.25).
 
 // the box: "The login is spirit.login, in spirit.js, no app ... and draws the one field when logged out"
 function faceUrl() { return 'http://' + NAME + '.' + DOMAIN + ':' + FL.R.port + '/'; }

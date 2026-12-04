@@ -117,7 +117,7 @@ test.run('the verb half is shown the chosen branch', 0.2, async function () {
 }, test.limit.quick);
 // A VIEW OF THE FS CACHE, NOTHING ASKED OF THE NODE (goal/G49.41; Andy: "the branch picker is supposed to be a motherfucking view of the
 // fs-cache...."): its branches are the cache's folders marked branch, and a chosen branch's verbs come from what the cache holds; it never
-// asks the node for its whole api tree (the index of spirit/fuckingGarbage/ is deleted, eeb922321).
+// asks the node for its whole api tree (the old fuckingGarbage index is deleted, eeb922321).
 test.run('picking a branch, the branch picker never asks the node for its whole api tree', 0.2, function () {
   if (!verbs) return false;
   return treeAsked === 0 || false;

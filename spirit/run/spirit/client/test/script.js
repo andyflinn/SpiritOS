@@ -467,7 +467,6 @@ test.run("on a page, a branch's probability decides what goes: past 1 MB its low
 }, test.limit.slow, { why: 'it feeds 1400 rows of 1 KB through a page copy' });
 
 // THE CACHES PART, once data-caches.js.
-// Once spirit/run/spirit/test/data-caches.js.
 // ONE CACHE CODE IN THE BROWSER AND IN NODE, THE DATA SET'S SIDE (goal/G41.28; spec: ./script.md). A test by name of
 // spirit/client/script.js, the data set. Andy, on G41.28: "WSL, make sure you assert that every branch in the api tree HAS a
 // clientCacheManager, AND the a node.js Process like DeskClient uses the Exact same code as the browser for the cache
@@ -614,7 +613,6 @@ test.run('no file in the repo names a replaced way, neither running uncached nor
 // branch, judged on each branch folder in spirit/testicle/test/any/branchRules/script.js (goal/G43.32, goal/G47.1).
 
 // THE BRANCHES PART, once data-branches.js.
-// Once spirit/run/spirit/test/data-branches.js.
 // The tests of goal/G43.7 (spec: ./script.md). Andy, the box: "we rename it spirit/client/script.js and it IS the the spirit.required.spirit.data
 // object", "ALL "clientCacheManager.js" files will be converted to "data.js" files with the SAME pattern." Every check is per
 // branch, so the count of what is owed falls as each branch moves.

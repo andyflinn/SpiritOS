@@ -89,7 +89,7 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
 // THE BRANCH PART USES THE NODE ITS RUN IS HANDED (goal/G47.1; Andy: "are the tests not ordered in the general test so that all
 // tests requiring a scratch node can use the same one?", then "fix it, with red and code"): handed a list, the runner ran every
 // part once a script, and its branch part booted a node of its own for each. Folded here from
-// spirit/test/test/spirit-sibling-general.js (goal/G49.27: one test file per module; it runs spirit/testicle/run/node/script.js,
+// the old general runner's test (goal/G49.27: one test file per module; it runs spirit/testicle/run/node/script.js,
 // its runner, on this module alone, SPIRIT_RULE_MODULES). Here the runner is handed a node, as testicle hands one
 // (SPIRIT_MOUNT_BASE, SPIRIT_MOUNT_RUN), at an address in front of a real scratch node that counts what reaches it, and two
 // scripts in two branches: their node worlds come up, and the calls they make reach the handed node.

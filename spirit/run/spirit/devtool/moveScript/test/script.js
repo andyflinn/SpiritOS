@@ -27,7 +27,7 @@ function rs(p) { return RS + "('" + p + "')"; }
 const OLD = 'spirit/element/foo.js';
 const NEW = 'spirit/element/foo/script.js';
 
-// The scratch run root: what a move of spirit/element/foo.js to spirit/element/foo/script.js must find and fix.
+// The scratch run root: what a move of OLD to NEW must find and fix.
 // Its dotted name at its place since goal/G49.23, on the spirit object itself: spirit.element.foo (no spirit.required).
 const PLANT = {
   'spirit/script.js': "'use strict';\n",
@@ -114,8 +114,8 @@ test.run('a spirit.requireScript of it names its new path', 0.4, function () {
   return (t.indexOf(rs('spirit/element/foo/script.js')) !== -1 && t.indexOf(rs('spirit/element/foo.js')) === -1) || false;
 }, test.limit.quick);
 // PATHS ONLY (goal/G49.9, box v5: "a move then changes only paths: G49.5's element batch becomes paths only, and moveScript drops
-// its dotted-name rewriting"; "a folder's script.js stands at its folder's own name"): spirit/element/foo/script.js stands where
-// spirit/element/foo.js stood, so the move leaves every dotted name as it was.
+// its dotted-name rewriting"; "a folder's script.js stands at its folder's own name"): NEW stands where
+// OLD stood, so the move leaves every dotted name as it was.
 test.run('its dotted name is left as it was where it is read, since a folder\'s script.js stands at its folder\'s name', 0.4, function () {
   const t = read(moved(), 'spirit/element/bar.js') || '';
   return (t.indexOf('spirit.element.foo.create') !== -1 && t.indexOf('foo.script') === -1) || false;

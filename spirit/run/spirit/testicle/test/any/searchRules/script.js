@@ -22,7 +22,6 @@ function checks(scriptPath, tools) {
 const ARGS = scriptPath ? [scriptPath] : [];
 const test = tools.test;
 
-// spirit/run/spirit/test/script-sibling-searchRules.js <file>
 // THE SEARCH RULE OF A MODULE (goal/G41.28), run once per file it judges, the file its argument, as
 // ./script-sibling-generalRules.js is for a module (spec: ./script-sibling-searchRules.md). Its name is its reach
 // (./TEST_SYSTEM.md): a -sibling- test beside spirit.js judges every module in spirit/run/ and below, a server and a

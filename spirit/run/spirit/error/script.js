@@ -62,7 +62,7 @@ require('../script.js');
 //
 // **An error nobody catalogued says nothing about presence.** `unknown`
 // has presence null, so a sentence added next month cannot quietly paint
-// somebody red. The suite (spirit/test/spiritErrors.js) scans the .js files
+// somebody red. The suite scans the .js files
 // directly in spirit/run/spirit/ (not its subfolders) for error sentences
 // and fails on any this file does not know.
 

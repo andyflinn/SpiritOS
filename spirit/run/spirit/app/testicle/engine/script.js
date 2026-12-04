@@ -317,7 +317,7 @@ if (DEBUG) console.error('testicle: debug mode, its scope ' + DEBUG_SCOPE);
 // list), so once the queue is empty each runner is run once with no argument, none, node, browser, the box's order. Once per
 // change of the tree: wholeAt keeps, per runner, the tree's change time (treeChangedAt) its last whole run started on, and a
 // runner is owed one only when the tree changed since; a server just started knows no last run, so each is owed one.
-// In debug mode the runners are stand-ins its own test plants, the same paths under spirit/app/testicle/temp/.
+// In debug mode the runners are stand-ins its own test plants, the same paths under a temp folder of its own.
 const WHOLE_RUNNERS = ['spirit/testicle/run/none/script.js', 'spirit/testicle/run/node/script.js', 'spirit/testicle/run/browser/script.js'].map(function (p) { return (DEBUG ? DEBUG_SCOPE + 'temp/' : '') + p; });
 const wholeAt = Object.create(null);
 function wholeOwed() {
@@ -438,7 +438,7 @@ let waitedFor = '';
 // headless chromes are loitering about before AND after ever fucking run.", "but noooo, it has to an elaborate design with
 // as many failure points as possible!"): before every job, and when the runner has nothing left to choose, every process
 // still holding or running on a node of this tree's lab (repo://lab/node/<name>.lock and .pid) is ended with all it started,
-// those files go, and every headless Chrome on a profile of this tree's (spirit/test/headLessChrome's temp route) is ended.
+// those files go, and every headless Chrome on a profile of this tree's (headLessChrome's temp route) is ended.
 // Testicle is the one run on its tree; nothing else is asked. Only the node and Chrome it hands its own runs are spared.
 let idle = true;
 const LAB_NODES = path.join(RUN, '..', '..', 'lab', 'node');

@@ -32,7 +32,7 @@ function fakeNode() {
       try { b = JSON.parse(body || '{}'); } catch (e) { b = {}; }
       asked.push(b);
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      // The event branch's interface, spirit/event/api.js, stood in here; since goal/G49.23 publish is the spirit branch's,
+      // The event branch's old interface stood in here; since goal/G49.23 publish is the spirit branch's,
       // its verbs spirit/script.js's own (spirit.verbs), asked of no node.
       res.end(JSON.stringify({ ok: true }));
     });

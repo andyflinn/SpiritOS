@@ -106,7 +106,7 @@ test.run('it registers its create on the spirit object at its own path, spirit.e
 
 // what the fs-watcher's stream means for data.files, in the type's own element (goal/G41.16)
 // Andy: "get rid of thos FUCKING data.js scripts, DIDN't WE INSIST on the PROPER way to do this shit?": the file tree's
-// translation, spirit/element/search/file/data.js until G41.16, was this element's (G30.18), and is since goal/G41.28 the
+// translation, a data.js of this element's until G41.16, was this element's (G30.18), and is since goal/G41.28 the
 // fs branch's data.js's, which the fs api.js it requires brings.
 test.run('before the tree is whole, data.files is not ready', 0.2, function () {
   if (noRow()) return false;
@@ -309,9 +309,9 @@ test.run('a file inside carries the colours on its path elements too, and the fi
   const inside = await row('spirit/app/script.js', 'file');
   return inside.app === 'lightblue' && inside.spirit === 'lightblue' && inside['script.js'] === 'lightpurple' ? true : false;
 }, test.limit.slow, { why: 'the page waits 1.5 s for the row to paint' });
-// A folder no word names stays plain (goal/G43.32: spirit/jobs, plain before, is spirit/job, one of word.js's words, below).
+// A folder no word names stays plain (goal/G43.32: the old jobs folder, plain before, is spirit/job, one of word.js's words, below).
 // goal/G49.23: client is one of word.js's words now (Andy's 29893dfab), and the store stands at spirit.client, so spirit/client
-// is light blue; spirit/hub, which no word names, is the plain folder. spirit/hub.js is spirit/contact/hub/script.js, whose name is a
+// is light blue; a hub folder, which no word names, is the plain folder. The hub is spirit/contact/hub/script.js, whose name is a
 // word, so the plain file is one whose name no word names, spirit/iconSet.json.
 test.run('spirit/hub is not reserved and has no colour', 0.2, async function () {
   if (!row) return false;

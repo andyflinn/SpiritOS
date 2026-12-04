@@ -191,13 +191,13 @@ const BOTTOMS = {
 //   suites    what drives it, MEASURED by an agent; empty until then, and an empty run is its red.
 //   item      the desk item that asked for it.
 //
-// The list's doors name serverSurface.js, everyVerb.js and agentOnboard.js as their suites; spirit/test/agentOnboard.js
+// The list's doors name serverSurface.js, everyVerb.js and agentOnboard.js as their suites; agentOnboard.js
 // is not in the tree.
 //
 // Each door becomes a row of BOTTOMS under doorKey(), so the probe in a child process, given the same key, rebuilds the
 // same row from the same file.
 //
-// THE LIST'S HOME IS THIS ONE CONSTANT, LIST_HOME: spirit/test/stackFrameList.json, beside the stack-frame tests
+// THE LIST'S HOME IS THIS ONE CONSTANT, LIST_HOME, the stackFrameList.json it names, beside the stack-frame tests
 // (goal/G43.22). A run that names another list in SPIRIT_STACKS_LIST has the runner and every probed child read that list, a
 // suite's scratch list included.
 const LIST_HOME = path.join(REPO, 'spirit', 'test', 'stackFrameList.json');
@@ -249,8 +249,8 @@ try {
 // anything that reaches endpoint. do it." A frame carries, after its own function, every named function its position
 // is written inside in the source, innermost first, each after " in ":
 //
-//   spirit/run/spirit/peerPost.js:657 in sendAttempt in createPeerPost
-//   spirit/run/spirit/peerPost.js:899:post in createPeerPost
+//   spirit/run/spirit/peer/post/script.js:657 in sendAttempt in createPeerPost
+//   spirit/run/spirit/peer/post/script.js:899:post in createPeerPost
 //
 // WHY: peerPost's instance functions (post, onRequest, holdStreams, sendAttempt, pump ...) are all written inside
 // createPeerPost, which has returned long before any of them runs, so no live frame names it. The source does.
@@ -918,7 +918,7 @@ if (require.main === module) {
   const argv = process.argv.slice(2);
   const all = argv.indexOf('--all') !== -1;
   // The value after `--bottom` is not a suite name: taken as one, the
-  // runner would look for `spirit/test/fs-write`, find nothing, and report
+  // runner would look for a suite named fs-write, find nothing, and report
   // "(no verdict)" with zero calls — a run that measured nothing.
   const named = argv.filter(function (a, i) {
     return a.indexOf('--') !== 0 && argv[i - 1] !== '--bottom';

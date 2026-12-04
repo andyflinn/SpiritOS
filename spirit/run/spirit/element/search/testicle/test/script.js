@@ -1,6 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/element/search/test/testicle.js
+// spirit/run/spirit/element/search/testicle/test/script.js
 // The tests of spirit/element/search/testicle/script.js, the testicle search, and of the parts in its folder, and of no other module
 // (spec: ./script.md; goal/G47.1, the cycle "the testicle search"). The box: "the testicle search,
 // spirit/element/search/testicle/script.js, with its companion folder holding its row and detail", "a script selector,

@@ -625,7 +625,6 @@ function putBackTheRealSpirit() {
 
 // THE AGENTSFILE PART, once appServer-agentsFile.js.
 function agentsFilePart() {
-  // Once spirit/run/spirit/test/appServer-agentsFile.js.
   // THE AGENT'S AGENTS.md THROUGH spirit.fs.loadFile AT ITS PATH (goal/G43.27, requirement 8; spec: ./script.md),
   // not through the branch's FS: appServer.js's AGENTS paragraph. Andy: "easily changed, no?". appServer.js read as it is.
 
@@ -654,7 +653,6 @@ function agentsFilePart() {
 
 // THE STATECACHE PART, once appServer-stateCache.js.
 function stateCachePart() {
-  // Once spirit/run/spirit/test/appServer-stateCache.js.
   // The tests of spirit/server/app/script.js by name: ITS CACHE IN spirit/state/<name>/cache/ (goal/G43.20, its box; spec:
   // ./script.md). Andy: "cache, which is written by spirit/server/app/script.js was ALWAYS supposed to go into
   // spirit/state/<name>/cache/", and "NO FUCKING RESCUE CODE, MOVE YOUR OWN deskClient cache where it belongs." A throwaway

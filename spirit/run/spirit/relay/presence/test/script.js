@@ -1,6 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/presence/test/script.js
+// spirit/run/spirit/relay/presence/test/script.js
 // The tests of spirit/relay/presence/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
 // "every production script has its own test" (goal/G47.1, box v72).
 //

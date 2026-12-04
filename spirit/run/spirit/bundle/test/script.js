@@ -3,7 +3,7 @@
 // spirit/run/spirit/bundle/test/script.js
 // THE TESTS OF spirit/bundle/script.js, the spirit.bundle branch, and of no other script (goal/G49.21, box v24: "the bundle table, a new
 // branch", "spirit/bundle/script.js (the spirit.bundle branch, a table interface)", "spirit/bundle/client/script.js", "verbs: search,
-// get, add, delete"; the auth tables as orthogonal branches of their own, spirit/auth/ "finally deleted").
+// get, add, delete"; the auth tables as orthogonal branches of their own, the old auth folder "finally deleted").
 
 const fs = require('fs');
 const path = require('path');

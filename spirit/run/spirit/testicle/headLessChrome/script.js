@@ -11,7 +11,7 @@ const fs = require('fs');
 const net = require('net');
 const path = require('path');
 // CHROME PROFILES FROM THE ONE TEMP HELPER (goal/G47.1, the box: "nothing else builds a temp path"): each under a route of
-// this file's own, spirit/test/headLessChrome, named by a random suffix (never a process id), so a profile its watcher removes
+// this file's own, PROFILES below, named by a random suffix (never a process id), so a profile its watcher removes
 // after the test has ended is no suite's leftover.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const PROFILES = 'spirit/test/headLessChrome';
@@ -160,7 +160,7 @@ function syncTree(from, to) {
 // DEBUG page is answered only then). Answers { child, base, port, up, debug }.
 // A LAB NODE'S HOME IS IN ITS OWN TREE (goal/G47.1, wsl: "every scratch node's backup writes into the real
 // ~/.SpiritOS/backups (374 folders)"): spirit/state/config.json's spiritHome, the one setting backup reads for where it
-// copies to (spirit/app/backup/backup.js spiritHome), set to <tree>/.spiritHome unless the test set one; the reset clears it.
+// copies to (the backup app's spiritHome), set to <tree>/.spiritHome unless the test set one; the reset clears it.
 function homeInTree(run) {
   const file = path.join(run, 'spirit', 'state', 'config.json');
   let cfg = {};

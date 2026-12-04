@@ -140,12 +140,11 @@ test.run('fileServable keeps index.html open', 0.2, function () { return (ask('f
 test.run('fileServable keeps spirit/element/icon/script.js open', 0.2, function () { return (ask('fileServable', 'spirit/element/icon/script.js') === true) ? true : false; }, test.limit.quick);
 
 // THE NOPREFERENCES PART, once fileSystem-noPreferences.js.
-// Once spirit/run/spirit/test/fileSystem-noPreferences.js.
 // THE NODE WRITES NO preferences.json (goal/G43.17; spec: ./script.md). Andy: "i want to remove that
-// information and all the code that references it, gone.", "go do it!". spirit/fileSystem.js held preferences.json as the
+// information and all the code that references it, gone.", "go do it!". the old fileSystem.js held preferences.json as the
 // node's one writable root file (WRITABLE_ROOT_FILES) until 7bfb9514, so what the node writes is judged beside it
 // (goal/G43.28; Andy: "you WILL FUCKING PLACE TESTS WHERE THEY FUCKING BELONG"; moved from
-// spirit/test/nodeSettings-noPreferences.js). A real node on a scratch copy of the tracked files. Neither Andy's node nor
+// the old nodeSettings-noPreferences test). A real node on a scratch copy of the tracked files. Neither Andy's node nor
 // an agent's is touched.
 // fileSystem-noPreferences: the node writes no preferences.json (goal/G43.17).
 // Andy: "i want to remove that information and all the code that references it, gone."
@@ -167,7 +166,6 @@ test.run('the node writes no preferences.json', 0.2, function () {
 }, test.limit.quick);
 
 // THE VENDOREDFOLDERS PART, once fileSystem-vendoredFolders.js.
-// Once spirit/run/spirit/test/fileSystem-vendoredFolders.js.
 // ONE LIST OF VENDORED FOLDERS, IN fileSystem.js (goal/G43.25; spec: ./script.md). Andy: "can we hide those
 // suckers in spirit/jobs/ for now? without the damn node_modules container?". fileSystem.js keeps the one list of vendored
 // folders that every walker reads; the node's file scan lists nothing of them; vendor code is servable, never writable. The
@@ -209,7 +207,7 @@ test.run('spirit/fs/chokidar/index.js is servable but not writable', 0.8, functi
 test.run('spirit/fs/readdirp/index.js is servable but not writable', 0.8, function () { return servedOnly('spirit/fs/readdirp/index.js'); }, test.limit.quick);
 test.run('spirit/element/codeMirror/lib/codemirror.js is servable but not writable', 0.8, function () { return servedOnly('spirit/element/codeMirror/lib/codemirror.js'); }, test.limit.quick);
 // The walkers: that no code skips node_modules by its own name, every walker reading the one list above, is the general
-// test's, spirit/testicle/test/any/generalRules/script.js, over every file (goal/G47.1); once a list of the walkers at one old commit here.
+// test's, the old general rules module (split into the rule modules with goal/G49.27), over every file (goal/G47.1); once a list of the walkers at one old commit here.
 
 // NO LINK OUTSIDE spirit/ REACHES spirit/state/ (goal/G49.42; Andy: "pleas make sure that the run tree outside run://spirit/ cannot
 // have files that reach spirit/state/ by referencing http-paths like ../../spirit/state/....."). A link in the run tree, to the

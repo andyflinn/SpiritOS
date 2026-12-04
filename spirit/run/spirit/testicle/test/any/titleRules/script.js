@@ -22,7 +22,6 @@ function checks(scriptPath, tools) {
 const ARGS = scriptPath ? [scriptPath] : [];
 const test = tools.test;
 
-// spirit/run/spirit/test/script-sibling-titleRules.js [file or folder]
 // EVERY TEST ONE test.run, ITS TITLE A PLAIN AND STEADY STRING, UNIQUE IN ITS SUITE, WITH ITS SEVERITY AND TIME LIMIT (goal/G45.3,
 // goal/G47.2; spec: ./script-sibling-titleRules.md). The
 // box: "every test's title is a plain string; it is steady, with no count, value, path or number built into it; and it is
@@ -30,10 +29,10 @@ const test = tools.test;
 // on its own folder." A test's title is what failed when it is red, and the key it is kept by (goal/G45.1: "A test's key is
 // its description, nothing else"), so a title that changes from run to run makes a new test each run.
 //
-//   node spirit/test/script-sibling-titleRules.js spirit/app/desk          every suite under that folder
-//   node spirit/test/script-sibling-titleRules.js spirit/app/desk/server/script.js  that production file's own suite
-//   node spirit/test/script-sibling-titleRules.js spirit/client/test/script.js      that suite (a file in a test/ folder)
-//   node spirit/test/script-sibling-titleRules.js                          every suite of the tree
+//   SPIRIT_RULE_MODULES=spirit/testicle/test/any/titleRules node spirit/testicle/run/none/script.js spirit/app/desk          every suite under that folder
+//   SPIRIT_RULE_MODULES=spirit/testicle/test/any/titleRules node spirit/testicle/run/none/script.js spirit/app/desk/server/script.js  that production file's own suite
+//   SPIRIT_RULE_MODULES=spirit/testicle/test/any/titleRules node spirit/testicle/run/none/script.js spirit/client/test/script.js      that suite (a file in a test/ folder)
+//   SPIRIT_RULE_MODULES=spirit/testicle/test/any/titleRules node spirit/testicle/run/none/script.js                          every suite of the tree
 //
 // A suite is a .js file in a folder named test, not one of spirit/test/'s tools. A TEST is one call to the reporter,
 // test.run(title, severity, body, limit) (goal/G47.2; Andy: "Every test inside every suite has its unique (within the

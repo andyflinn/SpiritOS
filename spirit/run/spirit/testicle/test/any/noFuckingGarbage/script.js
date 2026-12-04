@@ -22,7 +22,6 @@ function checks(scriptPath, tools) {
 const ARGS = scriptPath ? [scriptPath] : [];
 const test = tools.test;
 
-// spirit/run/spirit/test/script-sibling-noFuckingGarbage.js [file]
 // NO GARBAGE IN A TEST FOLDER (goal/G43.27, spec: ./script-sibling-noFuckingGarbage.md). Andy: "fucking wsl now is
 // starting to motherfucking put tests into the run:/ folder that are NOT bound by the fucking product test system: A NEW
 // FUCKING WAY TO INTRODUCE GARBAGE AND STALE SHIT!!!!!!!!!!!!!!!!!", "wsl: add a general test:

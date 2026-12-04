@@ -1020,7 +1020,7 @@ test.run('over the real spirit.client, two rows filed apart in the branch but sh
   window.spirit.client = undefined;
   // goal/G49.23: run as the page's loader runs it, the store stands at spirit.client.
   try { PAGE_LOAD.runAsPage('spirit/client/script.js'); } catch (e) { return false; }
-  // The node's grants, as a node's stream hands them (spirit/grant/client/script.js; goal/G49.21, once spirit/auth/data.js),
+  // The node's grants, as a node's stream hands them (spirit/grant/client/script.js; goal/G49.21),
   // the branch the Grants app's list views.
   // goal/G49.23: the client files into the data set once requireScript('spirit/client/script.js') has handed it back, a promise;
   // this window's loader was taken away above, so for the client's ask it answers the data set this test ran, and goes again.
@@ -1135,7 +1135,7 @@ test.run('it requires spirit/search/string/script.js, spirit/search/object/scrip
       setTimeout(function () {
         // Each answer is what its file exposes (goal/G49.9, box v5; Andy: "spirit.requireScript must allways return either an object
         // or a function... or fail/throw"): the three files run as the page's loader runs them, fieldInput a stand-in, any other {}.
-        // goal/G49.23: the list limiter is spirit/listLimiter/script.js (goal/G49.5's move), no longer spirit/listLimiter.js.
+        // goal/G49.23: the list limiter is spirit/listLimiter/script.js (goal/G49.5's move).
         if (/^spirit\/(search\/(string|object)\/script\.js|listLimiter\/script\.js)$/.test(rel)) resolve(PAGE_LOAD.runAsPage(path.join(RUN, rel)));
         // THE DATA SET IS requireScript's ANSWER TOO (goal/G49.23): the one the page holds at each read, as above.
         else if (rel === 'spirit/client/script.js') resolve(new Proxy({}, { get: function (t, k) { const D = window.spirit.client; return D ? D[k] : undefined; } }));

@@ -1,6 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/element/search/test/suite.js
+// spirit/run/spirit/element/search/suite/test/script.js
 // The tests of spirit/element/search/suite/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
 // "every production script has its own test" (goal/G47.1, box v72). The suite selector: a thin element over its own list,
 // ./suite/list.js, which it loads itself.
@@ -42,7 +42,7 @@ function scratch() {
   const on = path.join(run, 'spirit', 'state', 'app', 'testicle');
   fs.mkdirSync(on, { recursive: true });
   fs.writeFileSync(path.join(on, 'node.json'), JSON.stringify({ active: true }));
-  // THE GENERAL SUITES TAKEN AWAY, as spirit/element/search/test/testicle.js does: each keeps its name, so its reach, and
+  // THE GENERAL SUITES TAKEN AWAY, as spirit/element/search/testicle/test/script.js does: each keeps its name, so its reach, and
   // judges and reports nothing.
   const gen = generalFor(run, A);
   execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)

@@ -5,7 +5,7 @@
 // path a file that exists.
 // goal/G49.27 (the box, Andy's Go: "the general file's seven parts ... each become such a module; generalRules is split
 // further by topic"; "a new standard is a new folder, not a longer file"): its checks came from the one general rules
-// module, spirit/testicle/test/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
+// module, the old general rules module (split into the rule modules with goal/G49.27), moved here unchanged in what they check and in their titles.
 // Its runner is spirit/testicle/run/none/script.js. Its own test: ./test/script.js. A rule module hands out { appliesTo, resource, own, forbids, checks }:
 //   appliesTo(scriptPath)      whether a path handed may be one this module judges (the runner asks it before checks)
 //   resource                   'none' | 'node' | 'browser' | 'relay': what its checks stand on
@@ -136,7 +136,7 @@ function checks(scriptPath, tools) {
 const ARGS = scriptPath ? [scriptPath] : [];
 const test = tools.test;
 const RUN = tools.run;
-// A SCRIPT'S SOURCE WITH LF LINE ENDINGS (goal/G47.1, Andy's red on spirit/app/icons/element.js, 'its code reaches no element
+// A SCRIPT'S SOURCE WITH LF LINE ENDINGS (goal/G47.1, Andy's red on the icons app's old element.js, 'its code reaches no element
 // through spirit.elements', for a comment): a Windows checkout writes CRLF, a line split at LF keeps its CR, and the pattern
 // dropping a line's comment (.*$, which stops at a CR) left the comment in, read as code. Read from the run judged.
 function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\r\n?/g, '\n'); }

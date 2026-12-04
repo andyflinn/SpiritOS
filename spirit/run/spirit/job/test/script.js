@@ -112,7 +112,7 @@ test.run('it asks for its companion data.js, spirit/job/client/script.js, and fo
   return W.asked.length === 1 && W.asked[0] === 'spirit/job/client/script.js' ? true : false;
 }, test.limit.quick);
 // MOUNTED UNDER ITS PATH'S NAME, spirit.job (goal/G49.19, the shape spirit.fs took in goal/G49.15).
-// goal/G49.25: the one server mounts every trunk branch the fs cache marks; spirit/server/node/script.js is gone.
+// goal/G49.25: the one server mounts every trunk branch the fs cache marks.
 test.run('the one server, spirit/server/script.js, mounts the job branch it finds in the fs cache as spirit.job', 0.2, function () {
   return mounted('spirit.job').then(function (m) { W.mounted = m; return !!W.mounted || false; }, function () { return false; });
 }, test.limit.quick);

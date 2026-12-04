@@ -3,7 +3,7 @@ require('../../../script.js');
 
 // spirit/run/spirit/relay/server/test/script.js
 // The tests of spirit/relay/server/script.js, the relay's node work, run by the one server as a relay (spirit/server/script.js
-// --relay), and of no other module, in this one file (spec: ./script.md; goal/G41.3). Moved here from spirit/server/relay/test/ by
+// --relay), and of no other module, in this one file (spec: ./script.md; goal/G41.3). Moved here from the old relay server folder by
 // goal/G49.25 (box v16: "spirit.server.relay goes."; box v25: the relay's verbs are spirit.relay.<verb> at ONE door, POST /spirit). Its
 // sections: the attacker's garbage at the relay's door (goal/G41.30), after its own: how it serves a
 // face its files, the same static rule as the node's, on a scratch relay and node (goal/G49.15); the /face/ posts
@@ -72,7 +72,7 @@ test.run('the relay serves /spirit/shell/shell.css as the node does', 0.2, funct
 test.run('the relay serves /spirit/element/codeMirror/lib/codemirror.js as the node does', 0.2, function () { return sameAsNode('/spirit/element/codeMirror/lib/codemirror.js'); }, test.limit.quick);
 // Refused by both: the state, the servers' own code, the file system's own script.
 test.run('the relay refuses /spirit/state/identity.json as the node does', 0.8, function () { return sameAsNode('/spirit/state/identity.json'); }, test.limit.quick);
-// The relay's own code, at its places since goal/G49.25 (spirit/server/relay/script.js is gone): its node work and the one server.
+// The relay's own code, at its places since goal/G49.25 (the old relay server script is gone): its node work and the one server.
 test.run('the relay refuses /spirit/relay/server/script.js, its node work, as the node does', 0.8, function () { return sameAsNode('/spirit/relay/server/script.js'); }, test.limit.quick);
 test.run('the relay refuses /spirit/server/script.js, the one server, as the node does', 0.8, function () { return sameAsNode('/spirit/server/script.js'); }, test.limit.quick);
 test.run('the relay refuses /spirit/fs/fileSystem/script.js as the node does', 0.8, function () { return sameAsNode('/spirit/fs/fileSystem/script.js'); }, test.limit.quick);

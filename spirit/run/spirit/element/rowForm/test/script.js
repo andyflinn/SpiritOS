@@ -98,7 +98,7 @@ test.run('its bubble and the search bubble of probabilitySearch carry one class,
 }, test.limit.quick);
 test.run('probabilitySearch keeps no copy of the bubble\'s style of its own', 0.2, function () {
   if (!m) return false;
-  // SEARCH names spirit/element/probabilitySearch.js, gone since goal/G43.18 (the search is spirit/element/search/script.js): this
+  // SEARCH names the old probabilitySearch element, gone since goal/G43.18 (the search is spirit/element/search/script.js): this
   // check reads nothing and passes whatever the search writes.
   // DISCREPANCY WITH ANDY's RULES: a check that judged nothing is red, never a green (goal/G41.28; Andy, on a check that
   // passed on nothing: "You fucking fudge tests to get away with total fucking sloppyness!"); this one is green on an

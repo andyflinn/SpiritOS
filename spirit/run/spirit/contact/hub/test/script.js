@@ -3,8 +3,7 @@ require('../../../script.js');
 
 // spirit/run/spirit/contact/hub/test/script.js
 // HUB.JS DECODES NO PACKET ITSELF (goal/G43.23, item 8; spec: ./script.md). The box: "hub.js decodes packets
-// itself, against the one decoder (G16.5)." The one decoder is arrivals.js envelopeOf (spirit/test/oneDecoder.js judges
-// it, but only over the top-level files beside hub.js and not hub.js's packet.decode of a relay's answer). hub.js's code
+// itself, against the one decoder (G16.5)." The one decoder is arrivals.js envelopeOf. hub.js's code
 // is read with its comments left out. No node, no port.
 
 const fs = require('fs');

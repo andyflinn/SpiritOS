@@ -109,7 +109,7 @@ test.run('the page has no spirit.app.monitor.createApp, nor any monitor on spiri
   return W.h.createApp === 'undefined' && W.h.old === 'undefined' ? true : false;
 }, test.limit.quick);
 
-// Its tiles are the element's, tested in spirit/element/monitor/test/spirit.js; here, that the app shows them.
+// Its tiles are the element's, tested in the element's own tests under spirit/element/monitor/; here, that the app shows them.
 test.run('opened, it shows the six tiles', 0.2, async function () {
   if (!W.create) return false;
   await js('(function () { var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:0;top:0;width:800px;height:240px;display:flex;flex-direction:column"; window.__box = d; window.__made = window.spirit.app.monitor.element.create(d); return true; })()');

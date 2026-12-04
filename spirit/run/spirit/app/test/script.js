@@ -60,7 +60,7 @@ test.run('its verbs are search, active, label and icon', 0.2, function () {
 }, test.limit.quick);
 // "A verb added to the branch is added here, in the same commit": the node mounts what this file lists, and no more. What it
 // mounts is read as the one server boots its branches (common.loadBranches, spirit/server/script.js), not from a file: the old
-// spirit/server/node/script.js went when the node and the relay became one server (goal/G49.25, G49.37).
+// The old node server script went when the node and the relay became one server (goal/G49.25, G49.37).
 test.run('each verb is one the node mounts for the app branch, spirit.app, with the same arguments', 0.2, async function () {
   if (!W.api) return false;
   const common = spirit.requireScript('spirit/server/script.js');

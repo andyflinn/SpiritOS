@@ -26,7 +26,7 @@ const KEY = LOADER.requireScript('spirit/type/string/ID/script.js').defaultValue
 const NOT_KEY = 'not-a-key';
 
 // THE TABLE THE NODE MOUNTS (goal/G49.25: the branches load themselves; the peer branch's node work, the table the node mounts
-// under peer, is spirit/peer/server/script.js's verbs(node), where spirit/server/node/script.js's loopbackVerbs.mount('peer', ...)
+// under peer, is spirit/peer/server/script.js's verbs(node), where the old node server script's loopbackVerbs.mount('peer', ...)
 // stood): the table it hands a node, each verb with its request's arguments. Its handlers are not run, so node is empty.
 function mounted() {
   const table = LOADER.requireScript('spirit/peer/server/script.js').verbs({});

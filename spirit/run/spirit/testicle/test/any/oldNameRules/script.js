@@ -4,7 +4,7 @@
 // the verbs' old names, processJob as a member, a <verb>.warning.txt, a route under /api/, the deleted verifier.
 // goal/G49.27 (the box, Andy's Go: "the general file's seven parts ... each become such a module; generalRules is split
 // further by topic"; "a new standard is a new folder, not a longer file"): its checks came from the one general rules
-// module, spirit/testicle/test/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
+// module, the old general rules module (split into the rule modules with goal/G49.27), moved here unchanged in what they check and in their titles.
 // Its runner is spirit/testicle/run/none/script.js. Its own test: ./test/script.js. A rule module hands out { appliesTo, resource, own, forbids, checks }:
 //   appliesTo(scriptPath)      whether a path handed may be one this module judges (the runner asks it before checks)
 //   resource                   'none' | 'node' | 'browser' | 'relay': what its checks stand on
@@ -62,7 +62,7 @@ if (!String(ARGS[0] || '')) {
   test.over('spirit/fieldRules/ is gone, and no product script names it', 0.6, function () {
     return shFs.existsSync(shPath.join(SH.run, 'spirit', 'fieldRules')) ? null : products();
   }, function (f) { return !/fieldRules/.test(unforbidden(f, rawText(f))); }, test.limit.quick);
-  // NO BUILD STAMP IN THE PRODUCT (goal/G49.13; Andy: "THAT KIND OF SHIT IS NOT PART OF THE PRODUCT!!!"): spirit/buildStamp/
+  // NO BUILD STAMP IN THE PRODUCT (goal/G49.13; Andy: "THAT KIND OF SHIT IS NOT PART OF THE PRODUCT!!!"): the buildStamp folder
   // is gone, and no product script names it.
   test.over('spirit/buildStamp/ is gone, and no product script names it', 0.6, function () {
     return shFs.existsSync(shPath.join(SH.run, 'spirit', 'buildStamp')) ? null : products();

@@ -35,7 +35,7 @@ test.run('the server requires the watcher by its path, spirit/fs/server/script.j
 }, test.limit.quick);
 // A branch's and an app's mark are the spirit object's (goal/G49.27; Andy: "all exeptions are kept to one sincle script").
 // The old branch shape's api mark went with goal/G49.38 (Andy: "removing ALL legacy app AND branch support"): its condition,
-// spirit/fs/filter/api, is gone, and the watcher requires the live condition alone.
+// the old filter api folder, is gone, and the watcher requires the live condition alone.
 test.run('the watcher requires the live flag condition by its path, spirit/fs/filter/live/script.js, and no api condition, and takes the branch and app marks from spirit.isBranchPath and spirit.isAppPath', 0.2, function () {
   const c = codeOf('spirit/fs/server/script.js');
   return (c.indexOf("requireScript('spirit/fs/filter/live/script.js')") !== -1 && c.indexOf('spirit/fs/filter/api') === -1 && !fs.existsSync(path.join(RUN, 'spirit', 'fs', 'filter', 'api')) && c.indexOf('spirit.isBranchPath') !== -1 && c.indexOf('spirit.isAppPath') !== -1) || false;
@@ -48,7 +48,7 @@ test.run('nothing is left in spirit/job/chokidar/ or spirit/job/readdirp/', 0.2,
 // hide those suckers in spirit/jobs/ for now? without the damn node_modules container?". The two libraries sit in spirit/job/,
 // job.js's own folder, and job.js is the user that brings them: they move whole, chokidar finds readdirp by path, job.js
 // requires it by path, its fs-watcher job works as before, nothing names spirit/run/node_modules. deskClient's use is
-// spirit/app/deskClient/server/test/server.js, its chokidar part; fileSystem.js's one list of vendored folders is
+// the old deskClient server test, its chokidar part; fileSystem.js's one list of vendored folders is
 // ./fileSystem.js, its vendoredFolders part. The tree read as it is; the watcher run in a child process on a scratch folder.
 
 // The tree before the move: the commit the red was written on, which holds spirit/run/node_modules/.

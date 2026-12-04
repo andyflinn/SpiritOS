@@ -400,7 +400,7 @@ async function session() {
   const P = { stage: 'chrome', fail: false };
   const chrome = findChrome();
   if (!chrome) { P.fail = true; return P; }
-  // ITS OWN APP'S SERVER ON TOO (goal/G47.1, cleaning, Andy's testicle's first red: spirit/app/backup/api.js never loaded,
+  // ITS OWN APP'S SERVER ON TOO (goal/G47.1, cleaning, Andy's testicle's first red: the backup app's api.js never loaded,
   // "no interface for the branch backup", since backup was not turned on on the scratch node): a script of
   // spirit/app/<name>/ is loaded with <name>'s server running, as on a node that uses it.
   // APP-OWNED ELEMENTS, THEIR SERVER STARTED FIRST (goal/G47.1; Andy: "for any element in a spirit/app/<name>/<name>.json

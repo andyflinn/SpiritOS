@@ -5,7 +5,7 @@
 // test, owed since the rule "every production script has its own test" (goal/G47.1, box v72). One test's detail: its
 // history of flips, what testicle's face shows in a closable tab when a test row is clicked.
 //
-// The world of spirit/element/search/test/testicle.js, as it is: a real node on a scratch copy of the tracked files,
+// The world of spirit/element/search/testicle/test/script.js, as it is: a real node on a scratch copy of the tracked files,
 // testicle turned on there, the general suites stubbed, tests of planted scripts set through the testicle verb, op set, and
 // the detail mounted alone in a real Chrome on / (spirit/shell/face.html). Neither Andy's node nor an agent's is touched.
 
@@ -43,7 +43,7 @@ function scratch() {
   const on = path.join(run, 'spirit', 'state', 'app', 'testicle');
   fs.mkdirSync(on, { recursive: true });
   fs.writeFileSync(path.join(on, 'node.json'), JSON.stringify({ active: true }));
-  // THE GENERAL SUITES TAKEN AWAY, as spirit/element/search/test/testicle.js does: each keeps its name, so its reach, and
+  // THE GENERAL SUITES TAKEN AWAY, as spirit/element/search/testicle/test/script.js does: each keeps its name, so its reach, and
   // judges and reports nothing.
   execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
     .filter(function (f) { return /(^|\/)test\/[^/]*-(sibling|child)-[^/]*\.js$/.test(f); })

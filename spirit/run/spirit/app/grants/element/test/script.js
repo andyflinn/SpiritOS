@@ -17,7 +17,7 @@ const os = require('os');
 const path = require('path');
 const vm = require('vm');
 const { spawn, execSync } = require('child_process');
-// spirit/app/grants/test/ -> the run root, four up.
+// spirit/app/grants/element/test/ -> the run root, five up.
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');

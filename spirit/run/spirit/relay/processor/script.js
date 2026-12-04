@@ -930,7 +930,7 @@ function createRelay(rootDir, deps) {
   //
   // WHICH IS WHY IT IS HERE AND NOT IN relay.db, which holds members
   // and invites and nothing else — decision 0006, a relay stores nothing on
-  // anyone's BEHALF, and spirit/test/labPersistence.js now asserts the
+  // anyone's BEHALF, and the lab persistence test asserted the
   // shape. A relay's own name is not held on anyone's behalf; it is the
   // other half of its own identity, and identity.json has carried a
   // `name` field since the day keys existed. It was simply never

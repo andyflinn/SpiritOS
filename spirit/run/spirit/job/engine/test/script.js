@@ -874,12 +874,11 @@ test.run('with backup\'s app folder gone, the state layout holds with nothing ou
 // spirit/fs/server/test/script.js.
 
 // 5. that no file names spirit/run/node_modules, and .gitignore keeps no exception for it, is the general test's,
-// spirit/testicle/test/any/generalRules/script.js (goal/G47.1): a rule of every file, not of job.js.
+// the old general rules module (split into the rule modules with goal/G49.27) (goal/G47.1): a rule of every file, not of job.js.
 
 // THE MOUNT PART, once appServer-mount.js, then a part of ./appServer.js's test (moved here, goal/G47.1: the node starting
 // a server from spirit/app/<name>/ is job.js's work; appServer.js is the router inside that server).
 function mountPart() {
-  // Once spirit/run/spirit/test/appServer-mount.js.
   // The tests of the node starting a server from spirit/app/<name>/ (spec: ./appServer.md; goal/G43.12). Andy: "JUST loading
   // functional server and associating the <name> as "branch" name, in the new namespace". A real node on a scratch copy of the
   // tracked files gets throwaway apps planted in that copy (probe, quiet, always), nothing kept in the repo (Andy, Q10: "then write

@@ -59,7 +59,7 @@ appApp();
 
 // NO APP IS A SHELL ANY MORE (goal/G49.4, box v15; Andy: "the app manifests shell:true goes, and all the logic that goes
 // with it"): no app's <name>.json carries shell.true. Its shell.mount and shell.tile stay, which give an app its face and
-// its tile; and spirit/app/app/, the shell app, is gone (Andy: "spirit/app/app will be deleted."). A NEW-FORMAT MANIFEST (goal/G49.29,
+// its tile; and the app app, the shell app, is gone (Andy: "spirit/app/app will be deleted."). A NEW-FORMAT MANIFEST (goal/G49.29,
 // box v15: icon, label, intrinsic, remote, nothing else; goal/G49.32) holds no shell at all: its face is its element/script.js.
 // No count of the apps is asked (goal/G47.4): every manifest.json of the tree is judged; the old <name>.json is no manifest since
 // goal/G49.38, and is not judged.

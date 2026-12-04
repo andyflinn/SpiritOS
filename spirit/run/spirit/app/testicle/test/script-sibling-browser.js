@@ -2,7 +2,7 @@
 // spirit/run/spirit/app/testicle/test/script-sibling-browser.js [<script> ...]
 // TESTICLE'S OWN -browser GENERAL TEST (goal/G47.1, box v143: "its general tests there: spirit/app/testicle/test/
 // script-sibling-general.js, script-sibling-node.js and script-sibling-browser.js, each with a dumb test or two; in debug
-// mode these are the only general tests testicle sees"). A -sibling- general test beside spirit/app/testicle/testicle.js: it
+// mode these are the only general tests testicle sees"). A -sibling- general test beside spirit/app/testicle/script.js: it
 // judges spirit/app/testicle/ and below (spirit/testicle/testModule/script.js). Its spec: ./script-sibling-browser.md. A check of what a page would load, one test a script.
 // No argument, every script it judges; each argument, that one, its result reported for it.
 const fs = require('fs');

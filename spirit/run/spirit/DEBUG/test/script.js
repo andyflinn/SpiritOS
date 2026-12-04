@@ -62,7 +62,7 @@ async function startNode(run) {
 }
 // A relay whose process has its spirit object switched on (debug) before the relay loads: a scratch relay has no owner
 // to send its DEBUG verb. THE ONE SERVER, STARTED AS A RELAY (goal/G49.25, box v16: "spirit/server/script.js is THE server, for
-// node and relay alike"; spirit/server/relay/script.js is gone): the lab's scratchRelay (spirit/testicle/headLessChrome/script.js) starts it
+// node and relay alike"; the old relay server script is gone): the lab's scratchRelay (spirit/testicle/headLessChrome/script.js) starts it
 // with --relay, its DEBUG set first by o.debug, in a lab tree of its own.
 async function startRelay(run, debug) {
   const r = await LABH.scratchRelay({ debug: !!debug });
@@ -83,7 +83,7 @@ const PAGE = '/DEBUG/spirit/element/workBench/headLessBrowser.html';
 // A server whose api the node serves: testicle, an app of spirit/app/, turned on in the scratch copy (goal/G43.20: every
 // server is an app, and none runs until its owner turns it on).
 // Its module is its folder, spirit/app/testicle, whose script.js DEBUG reads (spirit.appParts): the old <name>/<name>.js address
-// went with goal/G49.38, and spirit/app/testicle/testicle/ is now the testicle table's own folder (goal/G49.36).
+// went with goal/G49.38, and the testicle app's old testicle/ folder is now the testicle table's own folder (goal/G49.36).
 const GARBAGE = '/DEBUG/spirit/app/testicle/garbageArguments.json';
 // Its branch on the wire is its id, its folder's path in dots (goal/G49.19).
 const TESTICLE = 'spirit.app.testicle';
@@ -521,7 +521,7 @@ test.run('a file outside a test/ folder, the element\'s own script, is refused',
 
 test.run('a server script is refused', 0.8, async function () {
   if (!node || !node.up) return false;
-  // goal/G49.25: the one server's code, spirit/server/serveCommon/script.js gone.
+  // goal/G49.25: the one server's code, the old serveCommon script gone.
   rd = await refused('/DEBUG/spirit/server/script.js', {});
   return (rd.fine) ? true : false;
 }, test.limit.quick);

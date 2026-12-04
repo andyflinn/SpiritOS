@@ -17,17 +17,16 @@ function runRel(a) {
 }
 const GIVEN = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; }).map(runRel);
 
-// ── folderRules (was spirit/element/test/search-child-folderRules.js) ──
+// ── folderRules ──
 function folderRules(ARGS) {
 
-// spirit/run/spirit/element/test/search-child-folderRules.js [file]
 // EVERY SEARCH, THE SAME SHAPE (goal/G43.32; spec: ./search-child-folderRules.md). Andy: "cw, we certainly want, in this
 // item, uniformity, in the search elements and their folders, contain list, row an detail elements.", "all the others
 // should adhere to the directory structure, as implied by MANY design decisions.". A -child- general test beside
 // spirit/element/search/script.js (../../test/TEST_SYSTEM.md): it judges search.js and search/ and below.
 //
-//   node spirit/element/test/search-child-folderRules.js spirit/element/search/contact/script.js     the search the file is of
-//   node spirit/element/test/search-child-folderRules.js                                      every search
+//   node spirit/element/test/search-child-general.js spirit/element/search/contact/script.js     the search the file is of
+//   node spirit/element/test/search-child-general.js                                      every search
 //
 // Judged on disc, from the files and their code with comments left out. What each element places on a page is judged by
 // spirit/testicle/test/browser/pageRules/script.js.
@@ -154,10 +153,9 @@ test.run('a contact row opens the contact detail alone, whatever the contact is'
 }, test.limit.quick);
 }
 
-// ── listRowsOwnTheirPanel (was spirit/element/test/search-child-listRowsOwnTheirPanel.js) ──
+// ── listRowsOwnTheirPanel ──
 function listRowsOwnTheirPanel(ARGS) {
 
-// spirit/run/spirit/element/test/search-child-listRowsOwnTheirPanel.js [file]
 // A LIST ROW'S PANEL OWNS ITS PARTS (goal/G43.19, spec: ./search-child-listRowsOwnTheirPanel.md). Andy: "all: cw just did an
 // emergency fix for me, which could be asserted with a general test spirit/element/test/search-child-listRowsOwnTheirPanel.js",
 // and "wsl? can you please add such a test now?". What cw fixed at 19329f1d: a second item's details, mounted in a layer

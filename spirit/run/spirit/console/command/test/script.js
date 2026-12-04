@@ -138,7 +138,7 @@ test.run('"path <<" at the root is refused with an error, and the path stays the
 // command: \"api search\" will return a JSON.stringify(search,null,2) desription. period." What the branch has is read from
 // this tree's own files, by the test only: its api.js names the verbs, each <verb>.json describes one.
 // The verbs an api.js names, read in a process of its own, so this test's spirit object stays its own. The spirit branch
-// (goal/G49.23, box v22 Part 2: the node branch's verbs are the spirit branch's, spirit/node/ gone), rel '', is
+// (goal/G49.23, box v22 Part 2: the node branch's verbs are the spirit branch's, the old node branch gone), rel '', is
 // spirit/script.js, its verbs spirit.verbs.
 const verbsOf = function (rel) {
   const r = require('child_process').spawnSync(process.execPath, ['-e', 'process.stdout.write(JSON.stringify(Object.keys(require(process.argv[1]).verbs || {}).sort()))', rel ? path.join(W.node.run, 'spirit', rel, 'api.js') : path.join(W.node.run, 'spirit', 'script.js')], { encoding: 'utf8', timeout: 30000 });
@@ -156,7 +156,7 @@ const describes = function (out, verb, file) {
     o.description === file.description && JSON.stringify(o.request) === JSON.stringify(file.request);
 };
 // "api" AT THE ROOT NO LONGER REFUSES (goal/G49.23, box v22 Part 2): the root is the spirit branch, and its verbs answer
-// (the check below); the old check that the root has no api.js went with spirit/node/.
+// (the check below); the old check that the root has no api.js went with the old node branch.
 // The spirit branch at the root, spirit, where spirit.nodeFacts' verbs stood at node (goal/G49.23, box v22 Part 2).
 test.run('"api" at the root, the spirit branch, lists its verbs in JSON, by name only and sorted, as spirit.verbs names them', 0.4, async function () {
   if (!up()) return false;
@@ -300,7 +300,7 @@ test.run('a yes/no argument is read as true or false: at spirit.contact, search 
 test.run('the command history rolls at 256: after 300 more lines it holds 256, the newest last', 0.4, async function () {
   if (!up()) return false;
   const lines = [];
-  // A folder that is there, spirit/node/ gone since goal/G49.23.
+  // A folder that is there, the old node branch gone since goal/G49.23.
   for (let i = 0; i < 150; i += 1) { lines.push('path app'); lines.push('path <<'); }
   await run([], lines.join('\n') + '\n');
   const h = history();

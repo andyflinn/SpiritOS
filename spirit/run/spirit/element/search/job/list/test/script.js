@@ -1,7 +1,7 @@
 'use strict';
 
 // spirit/run/spirit/element/search/job/list/test/script.js
-// The tests of spirit/element/search/job/list/script.js, spirit/element/job.js until goal/G43.32, and of no other module (spec: ./script.md; goal/G43.29, box v3): what the Job
+// The tests of spirit/element/search/job/list/script.js, job.js until goal/G43.32, and of no other module (spec: ./script.md; goal/G43.29, box v3): what the Job
 // Monitor draws, moved out of shell/job/job.js. The box: "Each works exactly as the old one, merely placed where it now
 // belongs", "What it draws is in separate files of spirit/element/, and the old apps' code moves there", and Q1: "a job row
 // opens detail panel overtop of jobs." Written from reading the old module: every job of the node a row, its columns the

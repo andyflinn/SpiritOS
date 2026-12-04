@@ -845,7 +845,7 @@ test.run('testState.md says the day and the UTC time it was made, a minute withi
 test.run('generalTests.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('generalTests.md'); }, test.limit.quick);
 test.run('ownSuites.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('ownSuites.md'); }, test.limit.quick);
 test.run('relayMemory.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('relayMemory.md'); }, test.limit.quick);
-// NO HARNESS STEP: it went with the old harness (Andy's commit "KILL!", e9c6cb8c, removed spirit/test/measurePlatform.js).
+// NO HARNESS STEP: it went with the old harness (Andy's commit "KILL!", e9c6cb8c, removed the old measurePlatform test).
 test.run('the whole run has no harness step, so nothing runs measurePlatform', 0.2, function () {
   if (!WR.ready) return false;
   return (!!w && !onJob(w, 'measurePlatform') && !onJob(w, 'harness and capacity')) ? true : false;

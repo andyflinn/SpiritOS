@@ -66,7 +66,7 @@ test.run('a laid page named after no module nor folder is red', 0.4, async funct
 // missing one. Over the whole tree (handed nothing, or spirit.js) it judges every production script; handed one script, that
 // one, by the same check. One check, not one per script", "Vendored scripts are left out of the check"; Andy: "damn right,
 // every missing script-companion-suite is a red at 0.2", and "it is ok to exclude the vendored scripts."). Folded here from
-// spirit/test/test/spirit-sibling-general.js (goal/G49.27: one test file per module). A scratch copy of the tracked files of
+// the old general runner's test (goal/G49.27: one test file per module). A scratch copy of the tracked files of
 // spirit/run, in a git index of its own (the rule asks git which files are tracked), with planted scripts: has.js with its
 // own test, lacks.js with none, and a script in a vendored folder with none. Its runner, spirit/testicle/run/none/script.js, runs
 // there as its own process; with no environment.json, its reporter reports to no node.

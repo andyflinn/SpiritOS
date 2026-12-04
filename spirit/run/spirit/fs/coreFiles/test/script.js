@@ -115,7 +115,6 @@ test.run('spirit/app/info/manifest.json says intrinsic true', 0.2, function () {
 test.run('spirit/app/grants/manifest.json says intrinsic true', 0.2, function () { return (core.appIntrinsic(path.resolve(RUN, '..', '..'), 'spirit/app/grants') === true) ? true : false; }, test.limit.quick);
 
 // THE DEPENDENCY PART, once coreFiles-dependency.js.
-// Once spirit/run/spirit/test/coreFiles-dependency.js.
 // WHAT A CORE FILE LOADS IS CORE (goal/G41.30; Andy: "it looks like we better make sure that those files that core files
 // depend on, are core-files, too."). A core file is grant-locked (spirit/fs/coreFiles/script.js); a file it loads that is not
 // could be rewritten by any page, and the core file would run what was written. So every file a core file loads must be
@@ -183,7 +182,6 @@ test.run('every file a core file loads is core', 0.8, function () {
 }, test.limit.quick);
 
 // THE INFOGRANTS PART, once coreFiles-infoGrants.js.
-// Once spirit/run/spirit/test/coreFiles-infoGrants.js.
 // INFO AND GRANTS ARE INTRINSIC BY THEIR OWN <name>.json, NOT BY coreFiles.js'S LIST (goal/G43.24, requirement 2; spec:
 // ./script.md). Andy: "i just moved them, didn't fix the manifest.", "no i want those apps to basically be
 // wrappers for spirit/element/ things....". coreFiles.js loaded as it is.

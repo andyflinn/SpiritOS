@@ -281,7 +281,7 @@ test.run('a row not in the book and a relay expand to nothing, asking nothing', 
 }, test.limit.quick);
 
 // ── WHAT THE STREAM MEANS FOR CONTACTS, IN THE TYPE'S OWN ELEMENT (goal/G41.16; Andy: "get rid of thos FUCKING data.js
-// scripts, DIDN't WE INSIST on the PROPER way to do this shit?"). The contacts' translation, spirit/element/search/contact/data.js
+// scripts, DIDN't WE INSIST on the PROPER way to do this shit?"). The contacts' translation, a data.js of this element's
 // until then, was the row element's (G30.18: "rowElements carry the listeners and painters a subject needs for real-time
 // updates"), and is since goal/G41.28 the contact branch's cache manager's (spirit/contact/client/script.js), which only its api.js
 // requires: the row element requires no data script.
@@ -361,7 +361,7 @@ test.run('a job of another type changes no contact', 0.2, function () {
 // ── noHeld (once row-noHeld.js): THE CONTACT ROW OFFERS NO heldActions (goal/G43.23, item 6, after goal/G43.17;
 // spec: ./script.md, its noHeld section). Andy, G43.17: "Didn't i say remove ALL code referencing "admit" and "hold". it
 // was a hair-brained scheme, and it HAS TO GO."
-// Moved here from spirit/test/nodeStore-noAdmitHold.js (goal/G43.28; Andy: "you WILL FUCKING PLACE TESTS WHERE THEY FUCKING
+// Moved here from the old noAdmitHold test (goal/G43.28; Andy: "you WILL FUCKING PLACE TESTS WHERE THEY FUCKING
 // BELONG"): beside the file whose code it reads. Each file's code is read with its comments left out. No node, no port.
 // A file's code, comments blanked (line numbers kept); null when the file is not there.
 function code(file) {

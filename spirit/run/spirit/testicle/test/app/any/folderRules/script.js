@@ -176,7 +176,7 @@ function appRules(all) {
     test.run('the app\'s data.js, or client/script.js in the new format, is there', 0.4, function () {
       return each(withApi, function (f) { return isFile(f.data) ? true : false; });
     }, test.limit.quick);
-    // Each verb's <verb>.json: judged on every branch, both ways and with its arguments, by spirit/testicle/test/any/generalRules/script.js
+    // Each verb's <verb>.json: judged on every branch, both ways and with its arguments, by the old general rules module (split into the rule modules with goal/G49.27)
     // (goal/G47.4, "api.js and <verb>.json files match precisely"), which replaced this one-way check of the apps.
   }
   // Rule 7 (goal/G48.5, the box: "an app's server-only files stand in spirit/app/<name>/server/; its server portion MUST be

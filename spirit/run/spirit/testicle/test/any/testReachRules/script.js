@@ -22,7 +22,6 @@ function checks(scriptPath, tools) {
 const ARGS = scriptPath ? [scriptPath] : [];
 const test = tools.test;
 
-// spirit/run/spirit/test/script-sibling-testReachRules.js [file]
 // NO PRODUCTION MODULE LOADS A TEST FILE (goal/G41.30, spec: ./script-sibling-testReachRules.md). The box: "1) no
 // production module loads or requires any test file, with the exception of DEBUG.js." Its name is its reach
 // (./TEST_SYSTEM.md): a -sibling- test beside spirit.js judges every production module in spirit/run/ and below.

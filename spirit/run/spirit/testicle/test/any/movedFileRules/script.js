@@ -4,7 +4,7 @@
 // trunk, auth and contact branches, each interface holding its verbs, each engine its code.
 // goal/G49.27 (the box, Andy's Go: "the general file's seven parts ... each become such a module; generalRules is split
 // further by topic"; "a new standard is a new folder, not a longer file"): its checks came from the one general rules
-// module, spirit/testicle/test/any/generalRules/script.js, moved here unchanged in what they check and in their titles.
+// module, the old general rules module (split into the rule modules with goal/G49.27), moved here unchanged in what they check and in their titles.
 // Its runner is spirit/testicle/run/none/script.js. Its own test: ./test/script.js. A rule module hands out { appliesTo, resource, own, forbids, checks }:
 //   appliesTo(scriptPath)      whether a path handed may be one this module judges (the runner asks it before checks)
 //   resource                   'none' | 'node' | 'browser' | 'relay': what its checks stand on
@@ -56,7 +56,7 @@ if (!String(ARGS[0] || '')) {
   test.run('spirit/app/api.js is gone', 0.2, function () { return !inTree('spirit/app/api.js') || false; }, test.limit.quick);
   test.run('spirit/app/data.js is gone', 0.2, function () { return !inTree('spirit/app/data.js') || false; }, test.limit.quick);
   // SOME TRUNK MOVES, AND THE AUTH TABLES AS BRANCHES (goal/G49.21, box v24): "spirit/client/packet.js -->
-  // spirit/peer/packet/script.js", apiTreeIndex and boxes into spirit/fuckingGarbage/, "delete the directory spirit/client/";
+  // spirit/peer/packet/script.js", apiTreeIndex and boxes into the fuckingGarbage folder, "delete the directory spirit/client/";
   // "spirit/apiAuth/ --> spirit/grant/auth/"; the grant, bundle and branch tables each a branch, spirit/<table>/script.js and
   // spirit/<table>/client/script.js; "spirit/authTableInterface/ --> spirit/grant/tables/ (only used to pillage for parts, then
   // deleted)"; "the spirit/auth/ is finally deleted"; "the peer and relabel verbs go. die. perish."
@@ -71,7 +71,7 @@ if (!String(ARGS[0] || '')) {
   test.run('spirit/bundle/script.js is there', 0.2, function () { return inTree('spirit/bundle/script.js') || false; }, test.limit.quick);
   test.run('spirit/bundle/client/script.js is there', 0.2, function () { return inTree('spirit/bundle/client/script.js') || false; }, test.limit.quick);
   // The branch table went (goal/G49.39, box v12, 33142d15a; Andy: "ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely
-  // and profoundly IDIOTIC"): a branch is named by its path, so spirit/branch/ is gone.
+  // and profoundly IDIOTIC"): a branch is named by its path, so the old branch folder is gone.
   test.run('spirit/branch is gone', 0.2, function () { return !inTree('spirit/branch') || false; }, test.limit.quick);
   test.run('spirit/boxes is gone', 0.2, function () { return !inTree('spirit/boxes') || false; }, test.limit.quick);
   test.run('spirit/apiAuth is gone', 0.2, function () { return !inTree('spirit/apiAuth') || false; }, test.limit.quick);

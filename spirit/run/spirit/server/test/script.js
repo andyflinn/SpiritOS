@@ -1320,7 +1320,7 @@ test.after(function () {
 
 // ── THE CEREMONIAL KILLING OF THE OWNER BRANCH (goal/G49.24, box v18; Andy: "the \"owner\" shit is already handled by the grant
 // system", "dump that whole owner branch", "put the ceremonial killing of the owner branch in the box, with all the shit that can
-// go, puppet sender and all.") ── Gone: spirit/owner/ whole, spirit/ownerPost/, spirit/puppetStream/, spirit/fuckingGarbage/boxes.js;
+// go, puppet sender and all.") ── Gone: the owner folder whole, ownerPost, puppetStream, the boxes of fuckingGarbage;
 // no product script names the puppet sender, its receiver or the command signing (peerOwnerPost, puppetDoor, ownerCommandIn,
 // commandMessage). Stays: who owns a node, puppetMode's puppetIn.
 test.run('spirit/owner/ is gone, and no product script requires a file of it', 0.4, function () {

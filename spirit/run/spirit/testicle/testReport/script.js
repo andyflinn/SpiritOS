@@ -150,7 +150,7 @@ let testicle = null;
 let reportsOut = 0;
 const reportsLanded = [];
 // EACH REPORT AT ONCE, NONE WAITING FOR THE ONE BEFORE (goal/G49.8; Andy: "make it smaller! make it faster! do it.", after the
-// timing of spirit/testicle/test/any/generalRules/script.js: 41 checks a script, each waiting its report's round trip): a test's report goes out the
+// timing of the old general rules module (split into the rule modules with goal/G49.27): 41 checks a script, each waiting its report's round trip): a test's report goes out the
 // moment the test ends, and the next test starts without waiting for it to land. IN ORDER WHERE IT COUNTS (goal/G47.1, box
 // v129: a general test's success for one script comes before any result of the next): a script's success is sent only once
 // every report of its tests has landed (testicle erases a title a completed run did not report), and the run waits for that

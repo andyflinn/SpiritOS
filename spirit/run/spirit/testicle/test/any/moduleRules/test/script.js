@@ -5,7 +5,7 @@ const SPIRIT = require('../../../../../script.js');
 // THE MODULE RULES ON A TREE OF ITS OWN (goal/G49.27; spec: ./script.md). The box: "Each module has its own test ... planting a
 // tiny script breaking a rule and one keeping it, so a module that passes everything is red." ../script.js judges what
 // is planted, its tests kept here and not reported, and the verdict of the rule's title is read. Its checks came from the
-// one general rules module, spirit/testicle/test/any/generalRules/script.js, with the checks of its own test that judge them.
+// one general rules module, the old general rules module (split into the rule modules with goal/G49.27), with the checks of its own test that judge them.
 
 const fs = require('fs');
 const path = require('path');
@@ -49,7 +49,7 @@ test.run('a planted script that starts with a plain require is red', 0.4, async 
 }, test.limit.quick);
 
 // THE RUNNER JUDGING THESE RULES IN A SCRATCH TREE (goal/G47.1; folded into the general rules' own test from
-// spirit/test/test/spirit-sibling-general.js, moved here with the checks they judge, goal/G49.27): a scratch copy of the tracked
+// the old general runner's test, moved here with the checks they judge, goal/G49.27): a scratch copy of the tracked
 // files of spirit/run, in a git index of its own, with planted scripts; its runner, spirit/testicle/run/none/script.js (this
 // module alone: SPIRIT_RULE_MODULES), runs there as its own process, handed one planted script, and the verdict of one of this
 // module's titles is read from what it prints. With no environment.json its reporter reports to no node.

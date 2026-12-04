@@ -7,7 +7,7 @@ require('../../script.js');
 // section at the end: nodeRun, shell.
 // The tests of spirit/element/script.js, the one shell and app selector, and of no other module (spec: ./script.md; goal/G43.2;
 // moved from spirit/element/script.js by goal/G49.4).
-// Since goal/G43.32 the app app's main element (it was spirit/app/appSelector.js). A real Chrome on a
+// Since goal/G43.32 the app app's main element (it was the app selector of the app app). A real Chrome on a
 // scratch node's face page; neither Andy's node nor an agent's is touched.
 // goal/G49.23: no spirit.required; what spirit.requireScript placed stands on the spirit object itself (spirit.element.<path>,
 // spirit.app, the app branch with its functions searchApp, iconApp, activeApp and labelApp on it, the store at spirit.client).

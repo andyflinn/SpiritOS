@@ -140,7 +140,7 @@ test.run('pressed with no email, it says why on a line below the bubble, not in 
   return (!!m.said && m.saidBelow) ? true : false;
 }, test.limit.quick);
 // ITS JOIN LINK, ITS OWN (goal/G49.42; Andy: "spirit.fuckingGarbage????", "GO!"; cw's 2aa771ba0: the join link made by its one
-// user): the join form requires nothing from spirit/fuckingGarbage/, which is gone, and reads nothing off spirit.shell.
+// user): the join form requires nothing from the old fuckingGarbage folder, which is gone, and reads nothing off spirit.shell.
 test.run('the join form requires nothing from spirit/fuckingGarbage/ and reads no spirit.shell', 0.2, function () {
   const c = fs.readFileSync(path.join(RUN, 'spirit', 'element', 'joinForm', 'script.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
   return (!fs.existsSync(path.join(RUN, 'spirit', 'fuckingGarbage')) && !/fuckingGarbage/.test(c) && !/\bshell\s*\.\s*joinLink|spirit\.shell\b/.test(c)) || false;

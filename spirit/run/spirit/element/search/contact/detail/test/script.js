@@ -1429,7 +1429,7 @@ test.run('A person\'s label in the contact list is not bold and italic', 0.2, fu
   return (!!S.personLook && !(S.personLook.weight >= 700 && S.personLook.style === 'italic')) || false;
 }, test.limit.quick);
 // ITS FACT ROWS, ITS OWN (goal/G49.42; Andy: "spirit.fuckingGarbage????", "GO!"; cw's 2aa771ba0: the fact row made by its one
-// user): the contact detail requires nothing from spirit/fuckingGarbage/, which is gone, and reads no spirit.shell.factRow.
+// user): the contact detail requires nothing from the old fuckingGarbage folder, which is gone, and reads no spirit.shell.factRow.
 test.run('the contact detail requires nothing from spirit/fuckingGarbage/ and reads no spirit.shell.factRow', 0.2, function () {
   const c = SRC.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
   return (!fs.existsSync(path.join(RUN, 'spirit', 'fuckingGarbage')) && !/fuckingGarbage/.test(c) && !/spirit\.shell\.factRow/.test(c)) || false;

@@ -72,7 +72,7 @@ function rule0() {
   test.run('the job branch, spirit/job/, holds api.js and data.js', 0.4, function () {
     return (isFile('spirit/job/script.js') && isFile('spirit/job/client/script.js')) ? true : false;
   }, test.limit.quick);
-  // The event branch's verbs are the spirit branch's since goal/G49.23 (box v22 Part 2), spirit/event/ gone: they stand in
+  // The event branch's verbs are the spirit branch's since goal/G49.23 (box v22 Part 2), the event branch gone: they stand in
   // spirit/script.js (spirit.verbs), each verb's file spirit/<verb>.json.
   test.run('the event branch\'s verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json', 0.4, function () {
     return (isFile('spirit/script.js') && isFile('spirit/subscribe.json') && isFile('spirit/publish.json')) ? true : false;
