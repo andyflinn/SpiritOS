@@ -173,3 +173,19 @@ wire....."*, *"i need asserted type checking for everything that goes on the wir
 On the planted `spirit/zznewshape/`, judged alone against the scratch node: from the copy whose `script.js` is the node's, the
 rule keeps; from a copy whose `ping` takes `spirit/type/number/integer/script.js` where the node's takes a word, the sender's
 script.js drifted from the receiver's, it is red.
+
+## One place for a verb's request and reply (goal/G49.42)
+
+Andy: *"ONE SINGLE PLACE FOR EVERY BRANCH VERBS REQUEST AND REPLY VALIDATION. ASSERTED. NOW!"*, and of the verb files: *"that
+part is obviously the json format for both sides of verbs"*.
+
+- **Each verb's `<verb>.json` describes its request and its reply**, every field by a type path; a field holding fields is an
+  object of them, a list of rows a list of one such object.
+- **No other file holds a copy**: the branch's `script.js` names no type path; its server code (`server/script.js`,
+  `engine/script.js`, `cgi/script.js`) hands no `request` or `reply` beside a handler.
+
+#### What its test must try to break
+
+The planted `spirit/zznewshape/` as it stands, its ping's arguments in its `script.js` and server code as well as in `ping.json`
+and no reply described, breaks all three; a copy where `ping.json` alone describes the request and the reply, its `script.js`
+reading it and its server code handing a handler only, keeps all three.

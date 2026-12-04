@@ -138,6 +138,41 @@ if (withScript.length) {
   }, test.limit.quick);
 }
 
+// ONE PLACE FOR A VERB'S REQUEST AND REPLY (goal/G49.42; Andy: "ONE SINGLE PLACE FOR EVERY BRANCH VERBS REQUEST AND REPLY
+// VALIDATION. ASSERTED. NOW!", and of the verb files: "that part is obviously the json format for both sides of verbs"): each
+// verb's <verb>.json describes its request and its reply, every field by a type path; a field holding fields is an object of
+// them, a list of rows a list of one such object. No other file of the branch holds a copy: its script.js names no type path,
+// its server code (server/, engine/, cgi/) hands no request or reply beside a handler.
+const TYPE_PATH = /spirit\/(?:[A-Za-z0-9]+\/)*type\/[A-Za-z0-9\/]+\/script\.js/;
+function described(d) {
+  if (typeof d === 'string') return !!typeOf(d);
+  if (Array.isArray(d)) return d.length === 1 && described(d[0]);
+  if (d && typeof d === 'object') return Object.keys(d).every(function (k) { return described(d[k]); });
+  return false;
+}
+const verbFile = function (b, v) { try { return JSON.parse(fs.readFileSync(path.join(RUN, b.dir, v + '.json'), 'utf8')); } catch (e) { return null; } };
+const SERVER_CODE = ['server/script.js', 'engine/script.js', 'cgi/script.js'];
+if (withScript.length) {
+  test.run('each verb\'s <verb>.json describes its request and its reply, every field by a type path', 0.6, function () {
+    return overAll(withScript, function (b) {
+      if (!b.sverbs) return false;
+      return Object.keys(b.sverbs).every(function (v) {
+        const j = verbFile(b, v);
+        return !!j && !!j.request && typeof j.request === 'object' && !Array.isArray(j.request) && described(j.request) &&
+          Object.prototype.hasOwnProperty.call(j, 'reply') && described(j.reply);
+      });
+    });
+  }, test.limit.quick);
+  test.run('its script.js names no type path: a verb\'s request and reply are described in its <verb>.json alone', 0.6, function () {
+    return overAll(withScript, function (b) { return !TYPE_PATH.test(code(path.join(RUN, b.dir, 'script.js'))); });
+  }, test.limit.quick);
+  test.run('its server code hands no request or reply beside a handler: a verb\'s <verb>.json is the one place', 0.6, function () {
+    return overAll(withScript, function (b) {
+      return SERVER_CODE.every(function (rel) { return !has(b.dir + '/' + rel) || !/(^|[\s{,])(request|reply)\s*:/.test(code(path.join(RUN, b.dir, rel))); });
+    });
+  }, test.limit.quick);
+}
+
 // EVERY BRANCH HOLDS ITS AGENTS.md (goal/G49.31; Andy: "every BRANCH must hold AGENTS.md and <verb>.json files"): not empty;
 // what it says is the branch's own. An app that is no branch holds none (spirit/testicle/test/app/any/appTreeRules/script.js).
 // A branch is one that serves an interface: an old one with its api.js, a new one with script.js and client/script.js. An old

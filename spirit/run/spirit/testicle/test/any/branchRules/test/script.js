@@ -262,4 +262,38 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     if (!H.base || !COPY3.run) return false;
     return said(await runAlone(COPY3.run), SYM_TITLE) === false;
   }, test.limit.long, { why: 'it runs the node runner on the drifted copy' });
+
+  // ONE PLACE FOR A VERB'S REQUEST AND REPLY (goal/G49.42; Andy: "ONE SINGLE PLACE FOR EVERY BRANCH VERBS REQUEST AND REPLY
+  // VALIDATION. ASSERTED. NOW!"): the planted branch as it stands, its ping's arguments in its script.js and its server code
+  // as well as in ping.json and no reply described, breaks the three rules; a copy where ping.json alone describes the request
+  // and the reply, its script.js reading it and its server code handing a handler only, keeps them.
+  const ONE_TITLES = ['each verb\'s <verb>.json describes its request and its reply, every field by a type path',
+    'its script.js names no type path: a verb\'s request and reply are described in its <verb>.json alone',
+    'its server code hands no request or reply beside a handler: a verb\'s <verb>.json is the one place'];
+  const ZZ_ONE = {
+    'script.js': "'use strict';\nif (typeof require === 'function') require('../script.js').requireScript('spirit/zznewshape/client/script.js'); else window.spirit.requireScript('spirit/zznewshape/client/script.js');\nmodule.exports = { verbs: { ping: require('./ping.json').request } };\n",
+    'ping.json': JSON.stringify({ description: 'Ping.', request: { word: 'spirit/type/string/word/script.js' }, reply: { said: 'spirit/type/string/word/script.js' } }),
+    'server/script.js': "'use strict';\nfunction verbs(node) {\n  return { ping: { handler: function (req, res) { node.readJsonBody(req).then(function () { res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }); res.end('{\"said\":\"pong\"}'); }, function (e) { node.bodyRefused(req, res, e); }); } } };\n}\nmodule.exports = { verbs: verbs };\n",
+  };
+  const COPY4 = { run: '' };
+  test.after(function () { try { fs.rmSync(tempFolder.path(COPY_ROUTE + '4'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+  test.run('judged against that node, the planted branch with copies of its ping\'s arguments and no reply described breaks the three one-place rules', 0.6, async function () {
+    if (!H.base || !COPY.run) return false;
+    const out = await runAlone(COPY.run);
+    return ONE_TITLES.every(function (t) { return said(out, t) === false; }) || false;
+  }, test.limit.long, { why: 'it runs the node runner on the planted branch' });
+  test.run('a copy is made whose ping.json alone describes the ping\'s request and reply', 0.2, function () {
+    if (!COPY.run) return false;
+    const root4 = tempFolder(COPY_ROUTE + '4');
+    fs.cpSync(path.dirname(path.dirname(COPY.run)), root4, { recursive: true });
+    COPY4.run = path.join(root4, 'spirit', 'run');
+    Object.keys(ZZ_ONE).forEach(function (rel) { fs.writeFileSync(path.join(COPY4.run, 'spirit', 'zznewshape', ...rel.split('/')), ZZ_ONE[rel]); });
+    execFileSync('git', ['add', '-A'], { cwd: root4, stdio: 'ignore' });
+    return fs.readFileSync(path.join(COPY4.run, 'spirit', 'zznewshape', 'ping.json'), 'utf8') === ZZ_ONE['ping.json'] || false;
+  }, test.limit.long, { why: 'it copies the planted tree' });
+  test.run('judged against that node, that copy keeps the three one-place rules', 0.6, async function () {
+    if (!H.base || !COPY4.run) return false;
+    const out = await runAlone(COPY4.run);
+    return ONE_TITLES.every(function (t) { return said(out, t) === true; }) || false;
+  }, test.limit.long, { why: 'it runs the node runner on the one-place copy' });
 }
