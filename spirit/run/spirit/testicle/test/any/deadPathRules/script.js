@@ -39,16 +39,53 @@ function namedPaths(text, quoted) {
   }
   return found;
 }
-// A document quotes Andy *"..."*; a comment quotes him "...".
-const DOC_QUOTE = /\*"[^"]*"\*/g;
+// A document quotes Andy *"..."*, up to the first "* (a quote of his may hold \" or a plain " inside; cw's find), within one
+// paragraph; a comment quotes him "...".
+const DOC_QUOTE = /\*"(?:[^\n]|\n(?![ \t]*\n))*?"\*/g;
 const COMMENT_QUOTE = /"[^"\n]*"/g;
-// The comments of a script: every /* */ block, and what follows // where it starts a line or follows a space.
+// The comments of a script, read as JavaScript reads them: every /* */ block and every // to its line's end, and never what
+// stands inside a string, a template or a regular expression (a '/*' in a // comment or in a string opens no block; cw's find).
+// A / starts a regular expression where a value is expected: at the start, after an operator or an opening bracket, or after
+// a word such as return.
+const REGEX_AFTER = /[(,=:[!&|?{};+\-*%<>~^]/;
+const REGEX_WORD = /(?:^|[^\w$])(?:return|typeof|case|in|of|void|delete|throw|new|else|do|yield|await)\s*$/;
 function commentsOf(src) {
+  const s = String(src || '');
+  const n = s.length;
   const out = [];
-  const rest = String(src || '').replace(/\/\*[\s\S]*?\*\//g, function (c) { out.push(c); return ''; });
-  rest.split('\n').forEach(function (l) { const m = /(^|\s)\/\/(.*)$/.exec(l); if (m) out.push(m[2]); });
+  let prev = '';
+  let i = 0;
+  while (i < n) {
+    const c = s[i];
+    const d = s[i + 1];
+    if (c === '/' && d === '/') { const e = s.indexOf('\n', i); const end = e === -1 ? n : e; out.push(s.slice(i + 2, end)); i = end; continue; }
+    if (c === '/' && d === '*') { const e = s.indexOf('*/', i + 2); const end = e === -1 ? n : e + 2; out.push(s.slice(i, end)); i = end; continue; }
+    if (c === "'" || c === '"' || c === '`') {
+      let j = i + 1;
+      while (j < n && s[j] !== c) { if (s[j] === '\\') j += 1; else if (c !== '`' && s[j] === '\n') break; j += 1; }
+      i = j + 1; prev = c; continue;
+    }
+    if (c === '/' && (prev === '' || REGEX_AFTER.test(prev) || REGEX_WORD.test(s.slice(Math.max(0, i - 12), i)))) {
+      let j = i + 1;
+      let inClass = false;
+      while (j < n && s[j] !== '\n') {
+        if (s[j] === '\\') j += 1;
+        else if (s[j] === '[') inClass = true;
+        else if (s[j] === ']') inClass = false;
+        else if (s[j] === '/' && !inClass) break;
+        j += 1;
+      }
+      i = j + 1; prev = '/'; continue;
+    }
+    if (!/\s/.test(c)) prev = c;
+    i += 1;
+  }
   return out.join('\n');
 }
+// NOT THE RULE'S DOCUMENTS: Andy's own notes, andy/ (cw: "the andy/ folder is Andy's own notes"; left as he wrote them), and
+// the reports publishData writes into platform/ (spirit/app/publishData/cgi/script.js, ./agentReadme/script.js): a platform
+// folder's own .md files and platform/README.md, rewritten from testicle's rows at every publish.
+const NOT_JUDGED_DOC = /^andy\/|^platform\/README\.md$|^platform\/(windows|wsl|ubuntu)\/[^/]+\.md$/;
 
 function checks(scriptPath, tools) {
   if (String(scriptPath || '')) return;
@@ -64,7 +101,7 @@ function checks(scriptPath, tools) {
   const documents = function () {
     let out = '';
     try { out = require('child_process').execFileSync('git', ['ls-files', '--', '*.md'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { return null; }
-    const docs = out.split('\n').filter(Boolean).map(asRun).filter(function (f) { return !(vendored && vendored.holds(f)) && fs.existsSync(inRepo(f)); });
+    const docs = out.split('\n').filter(Boolean).filter(function (f) { return !NOT_JUDGED_DOC.test(f); }).map(asRun).filter(function (f) { return !(vendored && vendored.holds(f)) && fs.existsSync(inRepo(f)); });
     return docs.length ? docs : null;
   };
   // A MODULE'S OWN FORBIDDEN NAMES ARE NOT ITS FAULT (as spirit/testicle/test/any/oldNameRules/script.js): in a rule module's

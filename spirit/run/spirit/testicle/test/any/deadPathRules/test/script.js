@@ -35,7 +35,12 @@ const DOCS = {
   'GONE.md': 'The old file spirit/gone/script.js said so.\n',
   'GONEHOST.md': 'Run bash/goneTool first.\n',
   'GONEFOLDER.md': 'Helpers sat in spirit/goneFolder/.\n',
+  'ESCAPED.md': 'Andy: *"the \\"old\\" one, spirit/gone/script.js, goes"*, and *"a "plain" quote, spirit/alsoGone/x.js, too"*.\n',
+  'andy/NOTES.md': 'Andy\'s own notes name spirit/gone/script.js.\n',
+  'platform/wsl/testState.md': 'A report publishData wrote names spirit/gone/script.js.\n',
 };
+// Not the rule's documents: Andy's own notes and the reports publishData writes.
+const LEFT_OUT = ['andy/NOTES.md', 'platform/wsl/testState.md'];
 Object.keys(DOCS).forEach(function (d) { write(path.join(ROOT, d), DOCS[d]); });
 // The scripts, each a case of its comments, in the run.
 const SCRIPTS = {
@@ -44,6 +49,10 @@ const SCRIPTS = {
   'spirit/rules/oneRule/script.js': "'use strict';\n// It forbids spirit/goneForbidden/, which is gone.\nmodule.exports = {};\n",
   'spirit/breaksLine/script.js': "'use strict';\n// Moved from spirit/gone/script.js.\nmodule.exports = {};\n",
   'spirit/breaksBlock/script.js': "'use strict';\n/* Its helper sat in\n   spirit/goneFolder/. */\nmodule.exports = {};\n",
+  'spirit/slashStarInLine/script.js': "'use strict';\n// every type under spirit/type/* is read\nconst OLD = 'spirit/gone/script.js';\n/* run by bash/tool */\nmodule.exports = { OLD: OLD };\n",
+  'spirit/slashStarInString/script.js': "'use strict';\nconst G = 'spirit/*';\nconst OLD = \"spirit/gone/script.js\";\nconst T = `spirit/alsoGone/x.js`;\nconst E = '*/';\nmodule.exports = { G: G, OLD: OLD, T: T, E: E };\n",
+  'spirit/inRegex/script.js': "'use strict';\nconst R = /\\/\\/ spirit\\/gone\\/script\\.js/;\nconst U = 'see // spirit/gone/script.js';\nmodule.exports = { R: R, U: U };\n",
+  'spirit/afterString/script.js': "'use strict';\nconst A = '/*';\n// Moved from spirit/gone/script.js.\nmodule.exports = { A: A };\n",
 };
 Object.keys(SCRIPTS).forEach(function (s) { write(path.join(RUN, s), SCRIPTS[s]); });
 let made = false;
@@ -80,7 +89,7 @@ test.run('it hands out appliesTo, its resource none, own false, its forbids and 
 }, test.limit.quick);
 test.run('the planted repository is a git tree, and every planted document is judged, by its path in the run where it lies there', 0.4, async function () {
   const v = await judged();
-  const want = Object.keys(DOCS).map(function (d) { return d.indexOf('spirit/run/') === 0 ? d.slice('spirit/run/'.length) : d; });
+  const want = Object.keys(DOCS).filter(function (d) { return LEFT_OUT.indexOf(d) === -1; }).map(function (d) { return d.indexOf('spirit/run/') === 0 ? d.slice('spirit/run/'.length) : d; });
   return (made && Array.isArray(v.docs) && want.every(function (d) { return v.docs.indexOf(d) !== -1; })) || false;
 }, test.limit.quick);
 test.run('a document naming a script, a host script and a folder that stand keeps the rule', 0.4, async function () {
@@ -100,6 +109,13 @@ test.run('a planted zz name is not judged', 0.4, async function () {
 }, test.limit.quick);
 test.run('what a running node makes, spirit/state/ and the lab\'s trees, is not judged', 0.4, async function () {
   return (await said('RUNTIME.md')) === true;
+}, test.limit.quick);
+test.run('a quote of Andy holding escaped or plain quotes inside ends at its "*, so the paths inside it are his and left alone', 0.4, async function () {
+  return (await said('ESCAPED.md')) === true;
+}, test.limit.quick);
+test.run('Andy\'s own notes, andy/, and the reports publishData writes into platform/ are not judged', 0.4, async function () {
+  const v = await judged();
+  return (Array.isArray(v.docs) && LEFT_OUT.every(function (d) { return v.docs.indexOf(d) === -1; })) || false;
 }, test.limit.quick);
 test.run('a document naming a script that is gone is red', 0.6, async function () {
   return (await said('GONE.md')) === false;
@@ -122,6 +138,18 @@ test.run('a gone path in a script\'s code, not its comments, is not this rule\'s
 }, test.limit.quick);
 test.run('a rule module naming in its comments a gone path it hands out as forbidden keeps the rule', 0.4, async function () {
   return (await saidOf('spirit/rules/oneRule/script.js')) === true;
+}, test.limit.quick);
+test.run('a /* inside a // comment opens no block: the code below it is not read as a comment', 0.4, async function () {
+  return (await saidOf('spirit/slashStarInLine/script.js')) === true;
+}, test.limit.quick);
+test.run('a /* or */ inside a string or a template opens and closes no block', 0.4, async function () {
+  return (await saidOf('spirit/slashStarInString/script.js')) === true;
+}, test.limit.quick);
+test.run('a // inside a regular expression or a string is no comment', 0.4, async function () {
+  return (await saidOf('spirit/inRegex/script.js')) === true;
+}, test.limit.quick);
+test.run('a // comment after a string holding /* is still read, and naming a gone script it is red', 0.6, async function () {
+  return (await saidOf('spirit/afterString/script.js')) === false;
 }, test.limit.quick);
 test.run('a // comment naming a gone script is red', 0.6, async function () {
   return (await saidOf('spirit/breaksLine/script.js')) === false;
