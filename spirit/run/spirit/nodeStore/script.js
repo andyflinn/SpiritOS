@@ -462,7 +462,9 @@ function open(rootDir, opts) {
     CREATE INDEX IF NOT EXISTS invites_label ON invites (label);
   `);
   // A member's label is searched and shown by it (the relay's labelNorm went with relay.db; point 12: the name the member sent).
-  db.exec('CREATE INDEX IF NOT EXISTS contact_label ON contact (label) WHERE member = 1');
+  // Matched as the relay always matched it, the label trimmed (relay/store's labelNorm), so the index is on that.
+  db.exec('DROP INDEX IF EXISTS contact_label');
+  db.exec('CREATE INDEX IF NOT EXISTS contact_label_trim ON contact (trim(label)) WHERE member = 1');
 
   rescue(rootDir, db);
 
@@ -608,7 +610,7 @@ function open(rootDir, opts) {
     neverShed: db.prepare('SELECT COUNT(*) AS n FROM contact WHERE keep = 1 OR mine = 1 OR member = 1'),
     isNeverShed: db.prepare('SELECT 1 FROM contact WHERE publicKey = ? AND (keep = 1 OR mine = 1 OR member = 1)'),
     get: db.prepare('SELECT * FROM contact WHERE publicKey = ? AND member = 1'),
-    byLabel: db.prepare('SELECT * FROM contact WHERE label = ? AND member = 1 LIMIT ?'),
+    byLabel: db.prepare('SELECT * FROM contact WHERE trim(label) = ? AND member = 1 LIMIT ?'),
     count: db.prepare('SELECT COUNT(*) AS n FROM contact WHERE member = 1'),
     all: db.prepare('SELECT * FROM contact WHERE member = 1 ORDER BY claimedAt'),
     // A seat's date is written once: a later put (a rename, a newer card) handing none, or 0, keeps the one there.
