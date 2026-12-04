@@ -5,7 +5,7 @@
 // it an improvement on the current run-rowForm in app and isolate it as spirit/element/monitor/task/script.js". Its contract and
 // its test: ./test/script.md and ./test/task.js.
 //
-//   spirit.required.spirit.element.monitor.task.create(container, { id }) -> { destroy() }
+//   spirit.element.monitor.task.create(container, { id }) -> { destroy() }
 //     id   the app's job id, spirit.app.<name>: a run's job id is its app's route (spirit/job/engine/script.js, goal/G43.20)
 //
 // IT SHOWS ONLY FOR A CGI APP WITH A VERB run (goal/G49.31, box v9; goal/G49.32, box v7: the old node.run kind is gone, its last apps
@@ -17,7 +17,7 @@
 // node's to refuse (already-running). A press is the rowForm's, so the button is busy until the node answers; a refusal is said
 // below the bubble, the mounter's line. It follows its one job through the jobs branch's cache (spirit/job/client/script.js).
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

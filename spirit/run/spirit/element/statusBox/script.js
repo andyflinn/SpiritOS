@@ -7,7 +7,7 @@
 // just spirit/app/testicle/element/<element-name>.js", "element/statusBox.js (the monitor row with its status box)"). It was
 // monitorRow in ../element.js. Its test: ./test/statusBox.js.
 //
-//   spirit.required.spirit.element.statusBox.create(container) -> { destroy() }
+//   spirit.element.statusBox.create(container) -> { destroy() }
 //
 // THE MONITOR ROW (goal/G47.1, the box: "testicle's face has a monitor row above the workbench. It shows first the busy status
 // in icon form, 🛌 idle (sleeping), 🚶‍➡️ working, as the server streams it ...; then the last change", "The row has a constant
@@ -22,7 +22,7 @@
 // last-change line, the doing text, "<x> of <n> reported" and the ⏳ count (wsl's red: "The ⏳ count goes; suites owed
 // replaces it").
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

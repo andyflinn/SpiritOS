@@ -4,12 +4,12 @@
 // well, in spirit/app/ then i can re-use them as is in the config right side panel of agent", Q4: "yes."). Its row as Andy drew
 // it for the detail: "row 0: rowForm: [✏️] "Icon" [iconSelector:dropdown] [Change]".
 //
-//   spirit.required.spirit.element.search.app.changeAppIcon.create(host, { key }) -> { destroy() }
+//   spirit.element.search.app.changeAppIcon.create(host, { key }) -> { destroy() }
 //
 // It shows the row's icon in spirit.app.client and follows it; a pick is held until Change, which asks the node, spirit.requireScript('spirit/app/script.js')'s answer.iconApp,
 // and the row the stream then brings redraws it.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

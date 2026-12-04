@@ -4,12 +4,12 @@
 // SHIT INTO THE NEW!", and "the join icon sits next to all other icons on a shell (SO IT's A FCUKING APP, LIKE IT ALWAYS
 // WAS)". Its contract and its test: ./test/script.md and ./test/script.js.
 //
-//   spirit.required.spirit.app.join.element.create(container, {}) -> { destroy() }
+//   spirit.app.join.element.create(container, {}) -> { destroy() }
 //
 // A WRAPPER, MOUNTED THE NEW SHELL'S WAY, as spirit/app/info/element/script.js is: it loads joinList (spirit/element/joinList/script.js),
 // which holds all of Join, and mounts it. Its steps are the join list's own (goal/G49.37: they left the manifest).
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

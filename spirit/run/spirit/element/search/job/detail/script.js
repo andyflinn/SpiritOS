@@ -6,7 +6,7 @@
 // folders, contain list, row an detail elements."), spirit/element/jobDetail.js before. Its contract and its test:
 // ./test/script.md and ./test/detail.js.
 //
-//   spirit.required.spirit.element.search.job.detail.create(host, { id, title, close }) -> { destroy() }
+//   spirit.element.search.job.detail.create(host, { id, title, close }) -> { destroy() }
 //     id     the job it shows, and nothing else
 //     title  called with { icon, label } as the job's status changes (the layer's bar)
 //     close  called once the job is deleted: there is nobody left to show
@@ -27,7 +27,7 @@
 // (spirit.job.client, spirit/job/client/script.js), which keeps every job's events whatever is on screen, so a reopen shows what
 // came meanwhile. It repaints when its job changes there.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

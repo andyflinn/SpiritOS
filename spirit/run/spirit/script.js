@@ -1,38 +1,36 @@
 'use strict';
-// spirit/run/spirit/script.js (goal/G43.18: moved from the run root, served at /spirit.js as before)
-// THE SPIRIT OBJECT (goal/G32.1): the node api for face apps, one file. face.html loads it first, by a script tag, from
-// the relay or the home node (goal/G41.19); the home node's index.html loads it; a server process requires it.
-// THE ONE DOOR (goal/G40.1; at the run root until goal/G43.18, in spirit/ since, line 1). Every script that is not the
-// node or a relay server installs it first, as the global spirit, "and then use[s] that object properly" (Andy). The node and the relay require it first too (server.js, relayServer.js): they are its embodiments.
+// spirit/run/spirit/script.js
+// THE SPIRIT OBJECT (goal/G32.1): the node api in JavaScript, one file. The face page (spirit/shell/face.html) loads it first, by a
+// script tag at /spirit/script.js, from the home node or, on a face, from the relay (goal/G41.19); every server process, the node
+// and the relay alike (spirit/server/script.js), requires it first: they are its embodiments.
+// THE ONE DOOR (goal/G40.1). Every script installs it first, as the global spirit, "and then use[s] that object properly" (Andy).
 // Andy: "a spirit face-app needs a damn spirit object, that packages all neccessary loopback calls on the home node into
 // something easy to use", and "the whole node api (not appServer API's) must be provided in JavaScript form, as an
 // asyncFunction set."
 //
 // WHAT IT IS
-//   - The core: the transport, the checks, the helpers (error, formatBytes, escapeHtml) and the assembling.
+//   - The core: the transport, the checks, the helpers (error, formatBytes, escapeHtml), the path functions (slashedPath,
+//     dottedPath, statePath, appParts) and the loader, spirit.requireScript.
 //   - The rest comes from the script.js every branch folder holds (spirit/fs/script.js, spirit/contact/script.js ...; an app's in
 //     its app folder, spirit/app/<name>/script.js), written to this file's standard: module.exports = { verbs: { <verb>:
-//     { <argument>: '<rule>' } }, functions: { <verb>: '<its function>' }, names(call, tools) }. One member per branch: spirit.required.spirit.fs.api.load({path}),
-//     spirit.required.spirit.contact.api.label({...}) ..., every verb an async function answering the reply's body; a dotted verb is also
-//     there in camel case (spirit.required.spirit.app.chat.api.lineWrite for line.write).
-//   - WHERE A MEMBER COMES FROM (goal/G32.3). Andy, 2026-10-22: "the api.js files should not assume the namespace they
-//     will occupy in the spirit object, that mapping belongs to the node". The names are the branches the verb api
-//     answers; each branch's interface is api {branch}, the text of its script.js as the node reads it, run here as a
-//     module and bound under the name the node gave. No path of the page's own, and no branch's script.js names itself.
+//     { <argument>: '<rule>' } }, functions: { <verb>: '<its function>' }, names(call, tools) }. spirit.requireScript loads it by its
+//     path and places it at that path on this object (goal/G49.9, G49.23; there is no spirit.required): spirit/contact/script.js at
+//     spirit.contact, its verbs bound on it, spirit.contact.label({...}), every verb an async function answering the reply's body;
+//     a dotted verb is also there in camel case (spirit.app.chat.lineWrite for line.write).
+//   - WHERE AN INTERFACE COMES FROM (goal/G32.3; Andy, 2026-10-22: "the api.js files should not assume the namespace they will
+//     occupy in the spirit object, that mapping belongs to the node"): always this side's own copy of the branch's script.js, at the
+//     branch's path, for the home node and for any peer alike (goal/G49.41; Andy: "the verbs ALWAYS come from the local node's
+//     <branch>/script.js"). A node's api verb answers only which branches and verbs this caller may reach (Q9), never a script's
+//     text; no branch's script.js names its own place.
 //
 // THE CHECK IS COMPLETE (Andy: "the pages check must be complete"): before a call goes out, every argument is checked
 // against its verb's declaration: no argument the verb does not name (no-such-argument), every required one present,
 // each by its rule (bad-request). A malformed call never leaves. The node stays the gate and checks everything again.
 // A reply that is not 2xx refuses, with its status and the node's own code.
 //
-// THE RULES (the standard a branch's script.js writes to; '?' after a rule makes the argument optional):
-//   text        any string                      flag      '' or 'yes'
-//   name        a label, by its type            number    a finite number
-//   description a description, by its type     bool      true or false
-//   paragraph   a paragraph, by its type        object    a plain object
-//   key         a peer's public key             list      an array
-//   path        a path inside the node's run folder, relative, no '..'
-//   url         an http or https address        id        a non-empty string
+// THE RULES (the standard a branch's script.js writes to): each argument's rule is the full path of its type file,
+// 'spirit/type/<...>/script.js' (an app's own types under its folder, spirit/app/<name>/type/), and a '?' after it makes the
+// argument optional: setName: { name: 'spirit/type/string/label/script.js' }, publish: { status: 'spirit/type/string/word/script.js?' }.
 //
 // WHERE IT RUNS: on the face its calls go through window.spirit.transport (the sealed link to the home node); at home
 // through the node's own door (POST /spirit); in node through the node's loopback door at the url it is given.
@@ -182,7 +180,7 @@
   // A RULE THAT NAMES A TYPE (goal/G48.4, the box: "a type identifier is ALWAYS spirit.type.*"; wsl's red: "an argument's
   // rule is spirit.type.<...>, a trailing ? making it optional, and its type file spirit/type/<...>.js is there"): the type
   // file's isValid asked, '' when it answers true, its error's words when it throws. On the node the file is required; on a
-  // page it is what spirit.required holds, and a type not loaded there yet is left to the node, which checks every call again.
+  // page it is what the spirit object holds, and a type not loaded there yet is left to the node, which checks every call again.
   // null for a rule that is not a type's.
   // A TYPE IS NAMED BY ITS FILE'S FULL PATH, spirit/type/string/label/script.js (goal/G49.13; Andy: "FIX THE FUCKING
   // DYNAMICALLY CREATED spirit/type/* SHIT!!!!!!!!!!!!!"): the rule is that path, handed to the loader as it is, never made from a
@@ -335,7 +333,7 @@
       var named = def.functions && def.functions[verb];
       if (named) { out[named] = function (args) { return call(verb, args); }; return; }
       out[verb] = function (args) { return call(verb, args); };
-      // line.write is spirit.required.spirit.app.chat.api.lineWrite as well.
+      // line.write is spirit.app.chat.lineWrite as well.
       var camel = verb.replace(/\.([a-zA-Z0-9])/g, function (m, c) { return c.toUpperCase(); });
       if (camel !== verb && !(camel in out)) out[camel] = out[verb];
     });
@@ -459,7 +457,7 @@
   }
   function bindOn(ask, getFile, fam, own) {
     return ownInterface(fam).then(function (def) {
-      // The branch's script.js, kept for its place at spirit.required.<its path> (goal/G43.32; requireOne).
+      // The branch's script.js, kept for its place at its path on the spirit object (goal/G43.32; requireOne).
       if (def) interfaceDefs[fam] = def;
       if (!def || !def.verbs) throw refusal('no-interface', 'the interface of ' + fam + ' names no verbs');
       // Only this process's own branch: a peer's calls always go to the peer.
@@ -480,7 +478,7 @@
   // ONE PLACE FOR A BRANCH (goal/G49.6; Andy: "I WANT THAT FUCKING TRUNK OF THE spirit NAMESPACE FUCKING CLEARED OUT!!!", and of
   // G40.6 beside G43.32/G49.5, "AND WHICH FUCKING RULING DO YOU THINK APPLIES??????": the later, "spirit.requireScript() places the
   // loaded script at the exact same path"): the branch's functions are kept here, never on spirit.<branch>, and its script.js
-  // carries them at spirit.required.<its path> (requireOne, below), the one place a caller reaches them.
+  // carries them at its path on the spirit object (requireOne, below), the one place a caller reaches them.
   var asking = {};
   var bound = {};
   var members = Object.create(null);
@@ -490,7 +488,7 @@
   // The script.js path a branch was asked by, the one place it stands (goal/G49.6: a branch is asked by its path alone).
   function apiPathOf(fam) { return pathOf[fam]; }
   // The branch's functions onto its script.js object (the module in node, the interface the node handed over on a page), the
-  // names it holds already kept as they are; it stands at spirit.required.<its path>, and is what a caller is answered.
+  // names it holds already kept as they are; it stands at its path on the spirit object, and is what a caller is answered.
   function carried(fam, m) {
     if (fam === SPIRIT_BRANCH) {
       var own = {};
@@ -600,7 +598,7 @@
   // can load its needed components there."; "the loaders name should be spirit.requireScript()"; the key "a second argument
   // in spirit.requireScript(), by default it's null (owner node) otherwise it's a peer ID". The one async loader, the same on a
   // page and in node. path is from the run root. A branch's script.js, spirit/<name>/script.js (a node branch's) or
-  // spirit/app/<name>/script.js (an app's), binds that branch and places it at spirit.required.<its path>, from this VM's node,
+  // spirit/app/<name>/script.js (an app's), binds that branch and places it at its path on the spirit object, from this VM's node,
   // or with a key as that peer's branch (how, in node, is peerPost's waiting). Any other path is a component: in node
   // required, answering its module.exports; on a page got and run as a plain script (a stylesheet put on as a style),
   // answering an empty object.
@@ -627,9 +625,9 @@
     return new Promise(function (resolve) { document.addEventListener('DOMContentLoaded', function () { resolve(); }, { once: true }); });
   }
   // EVERY SCRIPT REQUIRED STANDS AT spirit.required.<its path> (goal/G43.32). Andy: "spirit.requireScript() both on the node, AND
-  // on the browser should simply install every script required, at the following point: spirit.required.<path.of.fucking.
+  // on the browser should simply install every script required, at the following point: spirit.<path.of.fucking.
   // script>. - no name collisions - easily checkable if script is already loaded." One key per folder of its run-root path,
-  // its name without .js the last: spirit/relayUrl/script.js at spirit.required.spirit.relayUrl. On the node it is the module's
+  // its name without .js the last: spirit/relayUrl/script.js at spirit.relayUrl. On the node it is the module's
   // exports; on a page, where a script installs itself as it runs, an empty object marks it loaded.
   // ON THE SPIRIT OBJECT ITSELF (goal/G49.23, box v21, Part 1: "spirit.requireScript() places it's return objects in the spirit
   // object, and no longer on spirit.required.spirit"): the tree's root step spirit is the spirit object, so spirit/fs/script.js
@@ -645,8 +643,8 @@
   // A PLACE'S OWN MEMBER, or undefined (goal/G49.23): the walks ask the object itself, never what it inherits, so the spirit object
   // read while it is still loading in node (a module's exports in a circular require) makes node warn of nothing on stderr.
   function own(o, k) { return o && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined; }
-  // Its first levels made here, so a reader asking spirit.required.spirit.element.<x> before any helper ran reads undefined
-  // instead of throwing (goal/G43.32). Holders, as any folder's place: spirit/app/manager/script.js takes spirit.required.spirit.app
+  // Its first levels made here, so a reader asking spirit.element.<x> before any helper ran reads undefined
+  // instead of throwing (goal/G43.32). Holders, as any folder's place: spirit/app/manager/script.js takes spirit.app
   // and keeps the spirit/app/ scripts placed under it.
   // THE ELEMENTS STAND HERE TOO (goal/G49.5; Andy, of his G43.32 Q5: "that ruling is reversed, since the element factory is
   // fine where it is loaded"): an element's factory is at spirit.required.<its path>, put there by the loader from the
@@ -654,7 +652,7 @@
   // A PATH'S PLACE, ITS KEYS (goal/G49.9, box v5; Andy: "every single script into it's own named folder, is exactly so that
   // anything exposed by the script has a private (own) contained inside of the spirit object"): one key per folder, the
   // file's name without .js the last, and a folder's script.js at its folder's own name: spirit/element/busyButton/script.js
-  // at spirit.required.spirit.element.busyButton, the folder's other scripts under it.
+  // at spirit.element.busyButton, the folder's other scripts under it.
   function placeKeys(p) {
     var keys = String(p).replace(/^\/+/, '').replace(/\.js$/, '').split('/').filter(Boolean);
     if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop();
@@ -1322,9 +1320,9 @@
         return { ok: false, code: 'not-posted', error: 'the node stream could not open: ' + ((e && e.message) || e) };
       });
     };
-    // THE CACHE COMES WITH THE CLIENT (goal/G41.3, Q2), in a process as on a page: spirit.required.spirit.data, filled by each type's
+    // THE CACHE COMES WITH THE CLIENT (goal/G41.3, Q2), in a process as on a page: the spirit object, filled by each type's
     // translator, which its type loads; a process follows a stream only through appServer's listener.
-    // Through the one loader, as every component is; in a process its require runs at once, so spirit.required.spirit.data is there now.
+    // Through the one loader, as every component is; in a process its require runs at once, so the spirit object is there now.
     module.exports = self;
     // NO spirit.dataStore (goal/G49.23, box v22 Part 1; Andy: "no spirit.dataStore"): the spirit object loads its own client and
     // keeps the store for itself; an element reads a branch's rows from the branch spirit.requireScript hands back.

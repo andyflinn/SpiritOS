@@ -5,7 +5,7 @@
 // figure is an element of its own (./job/*.js) and later branches' tiles take the same shape. Its contract and its test:
 // ./test/script.md and ./test/value.js.
 //
-//   spirit.required.spirit.element.monitor.value.create(container, { icon, label, value, mode }) -> { set(value), destroy() }
+//   spirit.element.monitor.value.create(container, { icon, label, value, mode }) -> { set(value), destroy() }
 //     mode         how it is shown: tile, the default. Row comes later (the box); until it does, a mode it does not know is
 //                  drawn as a tile
 //     set(value)   writes the value again, as text, every time, a value the same as before too: a tile that fills itself from
@@ -13,7 +13,7 @@
 //
 // Its look is the shared tile's: .stat-tile, its icon the icon element, then .value and .label.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

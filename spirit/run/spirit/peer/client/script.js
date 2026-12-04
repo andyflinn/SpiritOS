@@ -3,10 +3,10 @@
 // WHAT A CLIENT KNOWS OF THE peer BRANCH, IN ITS OWN FOLDER (goal/G41.28). Andy: "WSL, make sure you assert that every
 // branch in the api tree HAS a clientCacheManager"; its branch script requires it, and no other file does.
 //
-// IT KEEPS NO ROWS, AND NAMES NO BRANCH: peer.post carries a packet and peer.acquire files a key, whose row the contact branch's manager keeps (spirit.required.spirit.data.contact.data).
+// IT KEEPS NO ROWS, AND NAMES NO BRANCH: peer.post carries a packet and peer.acquire files a key, whose row the contact branch's manager keeps (spirit.contact.data).
 // What it does keep is each open post's hash, by peer, until its end (goal/G49.28, below).
 // A verb of this branch that comes to answer rows a client reads again names its branch here, and its readers ask
-// spirit.required.spirit.data.peer.data for them, as every branch's readers do.
+// spirit.peer.data for them, as every branch's readers do.
 (function client(given, out) {
   // WHAT IT PUTS OUT, ITS READS (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client, where the loader puts the
   // branch's client/script.js by its path"): the object is put out as the file runs, so
@@ -107,7 +107,7 @@
   OUT.LIFE_MAX_MS = LIFE_MAX_MS;
   }
 
-  // Its reads stand at spirit.required.spirit.data.peer.data as every branch's do, and it has none yet.
+  // Its reads stand at spirit.peer.data as every branch's do, and it has none yet.
   var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : given;
   // ON A PAGE, THE DATA SET AS spirit.requireScript HANDS IT BACK (goal/G49.23; goal/G49.9: never read at its place): this file runs
   // again with it once it has loaded.

@@ -14,11 +14,11 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // specific) elements go into spirit/app/chat/element/"), what was chatter.js, the face of this node's chat server
 // (./server/server.js), goal/G4.9 to G4.11. Its contract and its test: ./test/element.md and ./test/element.js.
 //
-//   spirit.required.spirit.app.chat.element.create(container, { open }) -> { destroy() }
+//   spirit.app.chat.element.create(container, { open }) -> { destroy() }
 //
 // The chat server is faceless and knows keys only; this element is everything a person sees. It asks its server through
 // the chat branch spirit.requireScript binds (spirit.chat.<verb>), and hears every kept line through the chat branch's cache
-// (spirit.required.spirit.data['spirit.app.chat'].data); nothing is handed to it (goal/G43.24). It builds with the shell's elements: the peer pane is the contact
+// (spirit.app.chat.client); nothing is handed to it (goal/G43.24). It builds with the shell's elements: the peer pane is the contact
 // search (spirit/element/search/contact/script.js) in pane face, every name a contactLabel.
 //
 // THREE PANES (the objects pane on the right is empty until file transfer, goal/G4.12):
@@ -36,7 +36,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // IT PUTS NO NAME ON THE WINDOW (goal/G47.1; Andy: "a test \"does NOT pullute the windows namespace\" NOW!!!!"): the whole
 // file runs inside one function, so its names stay its own; what it shares is its element, on the spirit object.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
@@ -82,7 +82,7 @@ var chInterfaces = window.spirit && typeof window.spirit.requireScript === 'func
 
 // THE LINES ARE THE chat BRANCH'S CACHE (goal/G41.28; Andy: "anything not using the new spiritData.js and it's
 // buddies clientCacheManager.js must do so in this item. no exceptions."): every line a read, a search or a send brings is
-// kept by the branch's cache manager (spirit.required.spirit.data['spirit.app.chat'].data.keep), and every line the server publishes too; the window places
+// kept by the branch's cache manager (spirit.app.chat.client.keep), and every line the server publishes too; the window places
 // a line of the open chat from there (its watch), and an arrival (its published) is read, made current and scrolled to.
 // chLines holds the window's own elements, each with the line it paints.
 function chData() { return (window.spirit && keptRows('spirit/app/chat/script.js')) || null; }
@@ -356,7 +356,7 @@ function chSend() {
   });
 }
 
-// A LINE THE SERVER PUBLISHED, once the branch's cache keeps it (spirit.required.spirit.data['spirit.app.chat'].data.published): every kept line, written or
+// A LINE THE SERVER PUBLISHED, once the branch's cache keeps it (spirit.app.chat.client.published): every kept line, written or
 // received. The window has placed it already (its watch); another chat's line marks the peer list again only, and a new
 // line of the open chat is read, made current and scrolled to.
 function chArrived(peer, l, fresh) {
@@ -582,8 +582,8 @@ function chMount(container) {
     // chat.search for the open chat's lines; nothing is asked until words are typed. A row is keyed by its chat as
     // well, so a line of another chat held from an earlier search never stands for this one; a press puts the line
     // in view when the window holds it.
-    // A VIEW OF THE CHATS' LINES IN spirit.required.spirit.data (goal/G41.28): the probability search over the lines the chat
-    // branch's cache keeps (spirit.required.spirit.data['spirit.app.chat'].data.branch), each line the shared row element; the open chat's alone, by the
+    // A VIEW OF THE CHATS' LINES IN the spirit object (goal/G41.28): the probability search over the lines the chat
+    // branch's cache keeps (spirit.app.chat.client.branch), each line the shared row element; the open chat's alone, by the
     // who filter. Asked of the chat server's chat.search once words are typed; every line found is seated in the branch and
     // so joins the history (Andy, 2026-10-18: "all found lines are added to the chat, if they're missing, that won't
     // hurt"), each by its time.
@@ -694,9 +694,9 @@ function chMount(container) {
       chKeep(C.watch(function (peer, line) { if (peer && peer === chPeer) chUpsert(line); }));
       chKeep(C.published(chArrived));
     }, function () { /* no lines are kept: the chat says so as it is read */ });
-    // THE STREAM BACK AFTER A DROP (Andy: "this should work without a hickup"): spirit.required.spirit.data forgets what it kept on a
+    // THE STREAM BACK AFTER A DROP (Andy: "this should work without a hickup"): the spirit object forgets what it kept on a
     // reconnect, and the chat branch's cache says so (forgot), so the chats and the open chat are asked again. The element
-    // takes no stream of its own (only spirit.required.spirit.data does).
+    // takes no stream of its own (only the spirit object does).
     Promise.resolve(keepAnswer('spirit/app/chat/script.js')).then(function () {
       var C = chData();
       if (C && typeof C.forgot === 'function') chKeep(C.forgot(function () { if (chPane) chPane.refresh(); chMarkChats(); if (chPeer) chOpen(chPeer); }));

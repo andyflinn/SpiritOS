@@ -182,7 +182,7 @@ function start(rootDir, jobs) {
   // each already held; a relay holds no row for most of them under spirit/, and would work every one out again from the disc, in
   // the moments its first requests come. The seed has them already.
   const watcher = spirit.requireScript('spirit/fs/chokidar/index.js').watch(rootDir, { ignored: ignored, ignoreInitial: spirit.IS_RELAY, persistent: true });
-  // Each command goes into spirit.required.spirit.data.fs first, then up the stream, so what a page is handed is what the node holds.
+  // Each command goes into spirit.fs first, then up the stream, so what a page is handed is what the node holds.
   const send = function (command) { fsWrite(command); if (jobs) jobs.updateJob(job.id, { data: { command: command } }); };
   // A folder whose flags turned is sent again as a createDirectory with its new row. On a relay a folder that gained a mark
   // comes in as a new row, and one that lost its last goes (kept above).

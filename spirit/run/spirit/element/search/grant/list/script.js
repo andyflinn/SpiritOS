@@ -18,7 +18,7 @@
 // search seats its rows there, and the stream keeps them current through the table's branch's cache manager (the
 // node's grants: the auth branch's, goal/G41.28), so one grant appears or goes and nothing is read again.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

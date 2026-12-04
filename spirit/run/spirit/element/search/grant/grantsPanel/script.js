@@ -27,7 +27,7 @@
 // made from, so the bundle's entries (spirit.bundle.entry) are read here, and each becomes one grant through the grants table,
 // the entry's path as it is, a path already granted counted done (goal/G49.39: no number, a path).
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

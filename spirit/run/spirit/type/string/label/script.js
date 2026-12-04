@@ -4,7 +4,7 @@
 // defaultValue() returns a default value that passes validation, and isValid(something) return boolean true if something is
 // valid and throws and error if something is NOT valid."): a label, a few words, never empty, nothing invisible, at most 64
 // bytes (goal/G48.4: its limit came from the old rules file). The same file on
-// the node and on a page: on the node it is this module, on a page it stands at spirit.required.spirit.type.string.label.
+// the node and on a page: on the node it is this module, on a page it stands at spirit.type.string.label.
 // Its test: ./test/label.js.
 (function (root) {
   var MAX_BYTES = 64;

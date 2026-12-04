@@ -9,7 +9,7 @@
 // appropriate paths, the same path for local node OR peers"): the branch's script.js, required by its path, hands out its verbs,
 // each with the fields it takes; a peer's branch is read the same way. No api tree, no index of one.
 //
-//   spirit.required.spirit.element.search.api.detail.create(host, { branch }) -> { destroy() }
+//   spirit.element.search.detail.create(host, { branch }) -> { destroy() }
 //     branch   the branch's spirit path, spirit.fs or spirit.app.desk
 (function () {
   var S = window.spirit = window.spirit || {};

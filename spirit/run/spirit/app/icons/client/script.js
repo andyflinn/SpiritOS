@@ -3,7 +3,7 @@
 // WHAT A CLIENT KNOWS OF THE ICON SET, IN THE icons BRANCH'S OWN FOLDER (goal/G43.19; the box: "it implements a
 // database-table interface, also reflected in api.js and data.js"). A page loads it through its branch script (spirit/app/icons/script.js), the one file that requires it.
 //
-// THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (the Icons face) asks spirit.required.spirit.data['spirit.app.icons'].data.
+// THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (the Icons face) asks spirit.app.icons.client.
 //   icons   glyph -> { glyph, keywords }, what icon.search answered (seated by the list that is a view of it), and every
 //           row a run publishes: { icons: { row } } for a row added or changed, { icons: { glyph, removed: true } } for one
 //           gone, as the job's app of spirit.app.icons (the box, 10: "data.js on every open page follows that one job").

@@ -11,7 +11,7 @@ if (typeof require === 'function') require('../../script.js'); // node only: a p
 // session. A browser whose WebCrypto lacks X25519 answers supported() false and the face runs unsealed, warned.
 //
 // Every call is a promise (WebCrypto is asynchronous). Served by the relay beside face.html and loaded by spirit.js's
-// link (requireOne) onto spirit.required.shell.seal; also a module, so the suites can hold it against spirit/seal/script.js.
+// link (requireOne) onto spirit.shell.seal; also a module, so the suites can hold it against spirit/seal/script.js.
 
 (function (root) {
   'use strict';
@@ -93,6 +93,6 @@ if (typeof require === 'function') require('../../script.js'); // node only: a p
   var api = { LABEL: LABEL, supported: supported, newKey: newKey, seal: seal, open: open, toB64: toB64, fromB64: fromB64 };
   // WHAT IT HANDS OUT GOES THROUGH THE LOADER (goal/G49.23, box v9: "spirit.requireScript() places it's return objects"; goal/G49.9:
   // a script reaches another only through what spirit.requireScript hands back): on a page as in node, the module box the loader
-  // hands every own script; it places the object at its path, and nothing here writes spirit.required.
+  // hands every own script; it places the object at its path, and nothing here writes the spirit object.
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 }(typeof window !== 'undefined' ? window : globalThis));

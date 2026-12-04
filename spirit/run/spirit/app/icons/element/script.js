@@ -13,7 +13,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // THE ICONS FACE (goal/G43.19, box v16; Q6: icons gets icons/server/server.js and browserIcons.js, as desk has them). Its contract and
 // its test: ./test/script.md and ./test/script.js.
 //
-//   spirit.required.spirit.app.icons.icons.create(container, { open }) -> { destroy() }; also spirit.elements.iconsFace, which icons.js's
+//   spirit.app.icons.icons.create(container, { open }) -> { destroy() }; also spirit.elements.iconsFace, which icons.js's
 //   stand-in calls while it waited for this file
 //
 // The app's own icon set (the box: "the page asks icons through its api branch; only ./server/server.js writes the table, the
@@ -24,7 +24,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // app selector's open, its ✕ back to the list) or in one of its own, its keywords edited or the icon removed. It mounts as an app of spirit/app/ does, by the app selector's tile: no old shell's
 // activateApp any more (the box: "its tile opens no face").
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

@@ -3,11 +3,11 @@
 // THE TYPE spirit.type.string.IDNew (goal/G48.4, Q12; Andy: "similar to <type>Select.js <type>New.js expands to allowable
 // values."): the key an argument brings in to be added, a contact, a peer, a grant: every key spirit.type.string.ID takes,
 // and a well-formed key nobody here has seen yet. The same file on the node and on a page: on the node it is this module,
-// on a page it stands at spirit.required.spirit.type.string.IDNew. Its test: ./test/IDNew.js.
+// on a page it stands at spirit.type.string.IDNew. Its test: ./test/IDNew.js.
 // On the node the spirit object first, as every file of the tree takes it (the general rules).
 if (typeof module === 'object' && module && module.exports && typeof require === 'function') require('../../../script.js');
 (function (root) {
-  // spirit.type.string.ID, through spirit.requireScript: on the node its module at once, on a page what spirit.required holds.
+  // spirit.type.string.ID, through spirit.requireScript: on the node its module at once, on a page what the spirit object holds.
   var S0 = root && root.spirit;
   // Kept from what spirit.requireScript hands back (goal/G49.9): on the node its module at once, on a page once it is loaded.
   var IDT = null;

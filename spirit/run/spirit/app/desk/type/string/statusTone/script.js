@@ -3,7 +3,7 @@
 // THE TYPE spirit.app.desk.type.string.statusTone (goal/G48.4, the box: "options for a multiple-choice will be held in a separate script file for each
 // field type that has its own options. so that interpreters of data descriptions can use the same function for validation"):
 // the tone of a Desk item's status word, one of its OPTIONS (item.status.json: "'test' or 'code' when the word is a file your checkout changed"). The same file on the node and on a page: on the node it is this module,
-// on a page it stands at spirit.required.spirit.type.string.statusTone. Its test: ./test/script.js.
+// on a page it stands at spirit.type.string.statusTone. Its test: ./test/script.js.
 (function (root) {
   var OPTIONS = ['test', 'code'];
   function no(why) { throw new Error(why); }

@@ -26,7 +26,7 @@
 //
 // NO I/O, NO CLOCK, NO STATE.
 
-// In node the module beside it; in a page the one at spirit.required.spirit.search.string, read when it is called (goal/G41.18): a
+// In node the module beside it; in a page the one at spirit.search.string, read when it is called (goal/G41.18): a
 // part that loads both itself may have this one run first, so nothing is read from the page as this file loads.
 // On a page, the string match as spirit.requireScript hands it back (goal/G49.23), kept once it has loaded; this file's own
 // load waits for it, being part of its tree.
@@ -87,6 +87,6 @@ function probabilityStringObjectMatch(string, object) {
   return table.reduce(function (sum, row) { return sum + probabilityStringMatch(string, row.objectString) * row.weight; }, 0);
 }
 
-// IN NODE AND IN A PAGE ALIKE (goal/G27.14): a page finds it at spirit.required.spirit.search.object.
+// IN NODE AND IN A PAGE ALIKE (goal/G27.14): a page finds it at spirit.search.object.
 if (typeof module !== 'undefined' && module && module.exports) module.exports = { measureObject: measureObject, probabilityStringObjectMatch: probabilityStringObjectMatch };
 }());

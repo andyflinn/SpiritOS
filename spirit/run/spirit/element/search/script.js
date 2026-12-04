@@ -16,7 +16,7 @@
 //   - Rows drawn by each search's row part (goal/G30.18) when the app gives element(row): each row's element paints its own cells
 //     and repaints a field that changes on the stream; destroy drops them all.
 //
-// spirit.required.spirit.element.search.create(container, {   (the probabilitySearch)
+// spirit.element.search.create(container, {   (the probabilitySearch)
 //   api, verb                  the script.js path of the branch searched and its search verb: the list requires that script.js
 //                              itself, by its path (goal/G43.24; Andy: "every element that accesses ANY api must require
 //                              them themselves"; goal/G49.6: "ASKING FOR THE API BY FUCKING NAME MUST BE FUCKING
@@ -63,10 +63,10 @@
 //   press(key): what a press on that row does (its fold, its details, else its pick), for a tile part that hands its press on
 //   (goal/G47.4: a tile part decides what a press does; the file search's folder tile opens its folder).
 //
-// spirit.required.spirit.element.search.order(entries, state) is the list's pure heart: what it draws, in order. entries [{ key, row, at,
+// spirit.element.search.order(entries, state) is the list's pure heart: what it draws, in order. entries [{ key, row, at,
 // gone, el }], state { words, values, filters, sort: { field, direction }, columns, score }.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
@@ -306,7 +306,7 @@
     var own = container.firstElementChild || container;
     // THE SEARCH WORDS STOP AT THEIR LIMIT (goal/G41.27; Andy: "of course search words need a limit, search words must
     // follow the description rules."): fieldInput holds them to the description rule as they are typed.
-    // fieldInput is a helper, not an element: it stands at spirit.required.<its path> (goal/G43.32; Andy: "they live in require").
+    // fieldInput is a helper, not an element: it stands at its path on the spirit object (goal/G43.32; Andy: "they live in require").
     // ITS PART, WAITED FOR (goal/G47.1; -browser: "every input it draws has a maxlength"): fieldInput was asked for as this file
     // ran; a search made before it is in attaches once it is, never left with its words unheld.
     function holdWords() {

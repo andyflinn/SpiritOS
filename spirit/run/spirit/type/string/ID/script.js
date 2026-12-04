@@ -3,7 +3,7 @@
 // THE TYPE spirit.type.string.ID (goal/G48.4, the box: "a type script.js is an object containing static functions ... defaultValue()
 // returns a default value that passes validation, and isValid(something) return boolean true if something is valid and throws
 // and error if something is NOT valid."): an ID, a public key (the box: "spirit/type/string/ID/script.js (public keys)"): an Ed25519 key in its SPKI form, base64, as every key on this network is written, always 60 characters.
-// The same file on the node and on a page: on the node it is this module, on a page it stands at spirit.required.type.string.ID.
+// The same file on the node and on a page: on the node it is this module, on a page it stands at spirit.type.string.ID.
 // Its test: ./test/ID.js.
 // On the node the spirit object first, as every file of the tree takes it (the general rules).
 if (typeof module === 'object' && module && module.exports && typeof require === 'function') require('../../../script.js');
@@ -16,7 +16,7 @@ if (typeof module === 'object' && module && module.exports && typeof require ===
   // the public key of its identity file), a key in its shadow roll (the seen table of its node.db, opened read-only once and
   // kept); a tree with no node checks the form only. A store busy for a moment lets the key through rather than stop the
   // call. ON A PAGE, ITS CACHE (Andy: "the shadow roll is in the browser cache as soon as the contact api is loaded"): the
-  // page's own node key, or a contact spirit.required.spirit.data.contact.data holds; until the contact api is loaded, the form decides.
+  // page's own node key, or a contact spirit.contact.data holds; until the contact api is loaded, the form decides.
   var knows;
   var ownOnDisc = '';
   // ON A PAGE, THE CONTACT BRANCH AS spirit.requireScript HANDS IT BACK (goal/G49.23, box v22 Part 1: a branch's rows are its client's,

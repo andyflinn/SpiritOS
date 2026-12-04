@@ -11,7 +11,7 @@
 // mix, and every grant row repaints from that watch through its table's index. A row asks and draws nothing of its own
 // (rule/19).
 //
-//   spirit.required.spirit.element.search.grant.row.create(row, opts) -> a row of kind grant
+//   spirit.element.search.grant.row.create(row, opts) -> a row of kind grant
 //     row            a grant row, its id and whose grant it is in the fields its table names
 //     opts.grants    the grants table, required: { branch, key, label, revoke(id, path), watch(fn(id + newline + path,
 //                    row)) }; branch is a handle on the table's branch, as its client hands it out (<client>.handle(branch),
@@ -19,7 +19,7 @@
 //   A grant shows as it is, whether a server serves its path today or not (goal/G47.4; Andy: "get rid of that deprecated
 //   filter ... what the hell is it even for?").
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

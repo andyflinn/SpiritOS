@@ -40,7 +40,7 @@ function isManifest(p) { const parts = String(p).split('/'); return parts.length
 
 // goal/G43.6, Andy, box: "spirit.app also holds the branch's verb, search, so no app may take the name of a verb."
 // The branch's interface through spirit.requireScript (goal/G43.32; since goal/G49.20 spirit/app/script.js, a branch of the new
-// shape): in node placed at once at its folder's own name, spirit.required.spirit.app, the verbs read from there; the binding it
+// shape): in node placed at once at its folder's own name, spirit.app, the verbs read from there; the binding it
 // also starts asks this node, which this file needs nothing of.
 // The verbs as spirit.requireScript hands the branch back (goal/G49.23; goal/G49.9: never read at its place), kept once bound:
 // they are asked only when a folder is judged, never as this file loads.

@@ -8,12 +8,12 @@
 // bundle selector is over its list. The list draws the node's jobs from the store (spirit/client/script.js), each row ./row/script.js, and a
 // press opens ./detail/script.js over it.
 //
-//   spirit.required.spirit.element.search.job.create(container, options) -> root
+//   spirit.element.search.job.create(container, options) -> root
 //     options.open   the mounter's panel stack's open, where a job's detail opens; with none, the list's own stack
 //     options.face, options.placeholder, options.pick   handed to the list: 'dropdown' a closed field (box v123), else the pane
 //     root.destroy() lets its list go, and takes itself out of its container
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

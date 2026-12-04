@@ -3,7 +3,7 @@
 // ONE APP, AS A ROW ELEMENT (goal/G43.2), as spirit/element/search/bundle/row/script.js is one bundle. row.js does the
 // shared work; this file says what an app is. Its contract and its test: ./test/script.md and ./test/row.js.
 //
-//   spirit.required.spirit.element.search.app.row.create(row) -> a row of kind app; row { key, label, icon }
+//   spirit.element.search.app.row.create(row) -> a row of kind app; row { key, label, icon }
 //
 // WHO PAINTS, LISTENS (Andy, G41.32): one watch on spirit.app.client for every app row on the page, each change to the rows
 // of that key. A row asks nothing of its own; what it shows is what the stream said.
@@ -11,7 +11,7 @@
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
@@ -21,7 +21,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   // What it reads, it asks for itself, as it runs (goal/G49.9; rule/26).
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/row/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
-  // On spirit.required since goal/G43.18, as its file is in spirit/element/search/app/.
+  // On the spirit object since goal/G43.18, as its file is in spirit/element/search/app/.
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): through spirit.requireScript.
   ['spirit/element/row/script.js', 'spirit/element/icon/script.js', 'spirit/element/search/app/rowFormAppActive/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
   var storeReady = Promise.resolve(window.spirit.readyPromise);

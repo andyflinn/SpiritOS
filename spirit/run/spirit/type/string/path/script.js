@@ -3,7 +3,7 @@
 // THE TYPE spirit.type.string.path (goal/G48.4, the box: "a type script.js is an object containing static functions ... defaultValue()
 // returns a default value that passes validation, and isValid(something) return boolean true if something is valid and throws
 // and error if something is NOT valid."): a path, which designates a folder, a container, and always starts with spirit (the box: "a path designates a folder, it always designates a container"; "must always start with spirit"): names joined by dots, at most 1024 bytes.
-// The same file on the node and on a page: on the node it is this module, on a page it stands at spirit.required.type.string.path.
+// The same file on the node and on a page: on the node it is this module, on a page it stands at spirit.type.string.path.
 // Its test: ./test/path.js.
 (function (root) {
   var MAX_BYTES = 1024;

@@ -4,13 +4,13 @@
 // replaces spirit/element/monitor/spirit.js: it lays out the six job tiles. The monitor app's wrapper mounts it, and the old
 // file goes."). Its contract and its test: ./test/script.md and ./test/job.js.
 //
-//   spirit.required.spirit.element.monitor.job.create(container) -> { destroy() }
+//   spirit.element.monitor.job.create(container) -> { destroy() }
 //
 // The six, in this order, each an element of its own in ./job/ that fills itself from the node's spirit job: memory, CPU,
 // uptime, event loop delay (p99), connections, jobs running. It reads nothing itself; each tile watches what it shows.
 // THE ELEMENTS IT LAYS OUT, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1): a require made while this file runs is part of its tree.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

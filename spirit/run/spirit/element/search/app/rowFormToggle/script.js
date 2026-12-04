@@ -4,13 +4,13 @@
 // appSelector:detail", "it is configurable with a description of what is being toggled." Its contract and its test:
 // ./test/script.md and ./test/rowFormToggle.js.
 //
-//   spirit.required.spirit.element.search.app.rowFormToggle.create(host, { on, words, press }) -> { root, set(on, words), destroy() }
+//   spirit.element.search.app.rowFormToggle.create(host, { on, words, press }) -> { root, set(on, words), destroy() }
 //
 // It draws the state it is handed, 🟢 with a 🔴 button when on, 🔴 with a 🟢 button when off, and the words beside. A press only
 // calls press, and the button is busy until what press answers settles: the state changes when its owner says so, by set
 // (rule/19: draw only what the server says).
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

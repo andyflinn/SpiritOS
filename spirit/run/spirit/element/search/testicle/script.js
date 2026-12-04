@@ -8,11 +8,11 @@
 // goal/G47.1, the search cycle, the box: "The UI gets its first non-closable tab in the workbench centre pane: the testicle
 // search, spirit/element/search/testicle/script.js, with its companion folder holding its row and detail."
 //
-//   spirit.required.spirit.element.search.testicle.create(container, { pick, face }) -> { destroy() }
+//   spirit.element.search.testicle.create(container, { pick, face }) -> { destroy() }
 //     pick   called with (row, key) when a test row is clicked: testicle's face opens its detail in a closable tab
 //     face   'dropdown' or 'pane' (the default), handed to its list (box v123: "every search supports both pane and dropdown")
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

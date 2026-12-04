@@ -6,7 +6,7 @@
 // Icons app's pane shows. The box: "every branch's search is search/<branch>.js, the selector, and its folder holds
 // list.js, row.js and detail.js". Its test: ./test/icon.js.
 //
-//   spirit.required.spirit.element.search.icon.create(container, options) -> root
+//   spirit.element.search.icon.create(container, options) -> root
 //     root.value     the glyph chosen, the value it was made with until one is (goal/G41.1: a glyph, never a key)
 //     root.row       the icon chosen, { glyph, keywords }, null until one is
 //     one bubbling `change` on a pick; refresh(), redraw(), destroy() as the list's
@@ -14,7 +14,7 @@
 //     options.exclude  glyphs already spoken for, kept off the list (glyphs, not keys: what collides is the picture)
 //     options.face     'pane' or the default 'dropdown'; options.placeholder, options.all, options.empty as the list's
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

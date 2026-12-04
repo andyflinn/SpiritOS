@@ -5,9 +5,9 @@
 // the job as kept. row.js does the shared work; this file says what a job is. Its contract and its test:
 // ./test/script.md and ./test/row.js.
 //
-//   spirit.required.spirit.element.search.job.row.create(job, { latest }) -> the row element
+//   spirit.element.search.job.row.create(job, { latest }) -> the row element
 //     latest()   the id of the job that changed last: its row carries the one green dot
-//   spirit.required.spirit.element.search.job.row.mark(id) repaints the dot of every row of that job: the list marks the job
+//   spirit.element.search.job.row.mark(id) repaints the dot of every row of that job: the list marks the job
 //     that was last and the one that is now, as the dot hops (a row repaints only what changed in its own job, so the row the dot
 //     leaves would keep it)
 //   .kindOf(job)    node, server or transient
@@ -16,7 +16,7 @@
 //
 // The list watches the branch and draws its rows again from it (spirit/element/search/script.js), so a row has no dispatch.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

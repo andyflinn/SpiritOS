@@ -5,7 +5,7 @@
 // finding someone, as one to-do list (goal/G30.1, box v39). No face steps (goal/G43.26; Andy: "now remove these two steps
 // from \"join\" - Configure your node's remote control - Open your face"): a face is named in Info.
 //
-//   spirit.required.spirit.element.joinList.create(container, {}) -> { destroy() }
+//   spirit.element.joinList.create(container, {}) -> { destroy() }
 //
 // The steps are its own (goal/G49.37, the box: "they leave the manifest", "they go into spirit/element/joinList/script.js, the one
 // file that reads them, as its own list"), each with its name, icon and the fact that ends it. Where the user stands is the join news on the node's spirit job (spirit/job/joinStepsJob/script.js), heard in the jobs branch's cache
@@ -19,7 +19,7 @@
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/job/script.js','spirit/contact/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

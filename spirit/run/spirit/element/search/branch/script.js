@@ -16,7 +16,7 @@
 //     options.all           the branch half's first row, every branch (a filter's unchosen)
 //     options.face          'pane': the branch folders' list alone, filling its box, a press choosing the branch; else the dropdowns
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

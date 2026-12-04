@@ -15,8 +15,8 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // "list.js (an face-shell compatible interface to the table for browsers, with search-list using the probablility-group of elements in shell/js/)" and "row.js (a
 // panel element, to maintain and edit one row of the table)".
 //
-//   spirit.required.spirit.app.agent.element.table.list.create(container, { table, detail, row, add }) -> { refresh, destroy }
-//     a title row, an Add button and a probabilitySearch pane over the table's branch of spirit.required.spirit.data, shown at once,
+//   spirit.app.agent.element.table.list.create(container, { table, detail, row, add }) -> { refresh, destroy }
+//     a title row, an Add button and a probabilitySearch pane over the table's branch of the spirit object, shown at once,
 //     each row by its icon and its label alone (LIST_COLUMNS); Add gives the new row its table's icon;
 //     picking a row, or adding one, opens row(box, key, added, row) in the detail pane; add(open), when given, is what
 //     Add does instead of opening the editor in Add mode. detail is the page's: detail.open(make, { table, id, row }) makes that row's closable
@@ -24,7 +24,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 //     { icon, name, title }. Andy, on G41.4:
 //     "make the detail-panel take over the middle pane of the workBench UI please", so the agent page hands its
 //     workBench's centre.
-//   spirit.required.spirit.app.agent.element.table.row.create(container, { table, id, added, look, fields, required }) -> { destroy }, an element
+//   spirit.app.agent.element.table.row.create(container, { table, id, added, look, fields, required }) -> { destroy }, an element
 //   of its own (./row.js), which builds on agentDetail, below:
 //     one row's fields as inputs, each saved as it changes (no Save), and Delete, under a title row; added says the row was
 //     just made by Add; fields
@@ -42,7 +42,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // EVERY ELEMENT LISTENS BY ITSELF, THROUGH THE ONE FRAMEWORK (Andy, on G41.4: "make sure that all element LISTEN to what
 // needs listening to, by themselves, automatically. This should also be a general implementation. if those table
 // searches and list were make properly from a probability framework, this should not have happened"): a table is its
-// branch of spirit.required.spirit.data, the agent branch's cache manager's (spirit.required.spirit.data['spirit.app.agent'].data.branch(table), goal/G41.28), which the
+// branch of the spirit object, the agent branch's cache manager's (spirit.app.agent.client.branch(table), goal/G41.28), which the
 // stream keeps current. A list is probabilitySearch
 // with that branch as its data, so a search's answer is seated there and any write redraws it; an editor watches its
 // row's path there. Nothing here hears the stream by hand.
@@ -55,7 +55,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
@@ -79,8 +79,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     return agent().then(function (a) { return a[table](args); }).then(function (body) { return body || {}; }, function (e) { return { refused: whyOf(e) }; });
   }
   function needs(paths) { return Promise.all(paths.map(function (p) { return spirit.requireScript(p); })); }
-  // A TABLE'S BRANCH IS THE agent BRANCH'S CACHE (goal/G41.28): its whole path in spirit.required.spirit.data, as the branch's own
-  // client/script.js keeps it (spirit.required.spirit.data['spirit.app.agent'].data), loaded with this element, as part of its tree. A page where it could
+  // A TABLE'S BRANCH IS THE agent BRANCH'S CACHE (goal/G41.28): its whole path in the spirit object, as the branch's own
+  // client/script.js keeps it (spirit.app.agent.client), loaded with this element, as part of its tree. A page where it could
   // not be loaded (the agent server not running on its node, so the branch is not there) is refused, never drawn
   // without its branch.
   Promise.resolve(spirit.requireScript('spirit/app/agent/script.js')).catch(function () { /* not on this page: whenBranch says so */ });

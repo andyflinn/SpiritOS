@@ -8,7 +8,7 @@
 // only", "testicle's face calls no verbs in this round: it shows a file pane in the leftmost workBench pane, and nothing
 // else", "The file viewer is the existing file list with a filter for production *.js files: no new list."
 //
-//   spirit.required.spirit.app.testicle.element.create(container, options) -> { destroy() }
+//   spirit.app.testicle.element.create(container, options) -> { destroy() }
 //
 // The left pane's file list draws the fs branch's mirror of the tree, which the list loads.
 //
@@ -27,7 +27,7 @@
 // script's tab; the script tabs stay closable". A test's tab is named by its full key without the flip, so a second click on
 // the same test makes its tab active and opens no second.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

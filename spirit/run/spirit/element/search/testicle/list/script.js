@@ -14,7 +14,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // testicle search (../script.js) draws in the first, non-closable tab of testicle's face. Its row is ../row/script.js; a
 // row clicked is handed to pick, and testicle's face opens its detail (../detail/script.js) in a closable tab.
 //
-//   spirit.required.spirit.element.search.testicle.list.create(container, { pick, face }) -> { destroy() }
+//   spirit.element.search.testicle.list.create(container, { pick, face }) -> { destroy() }
 //     face   'dropdown' or 'pane' (the default), the shared search's (box v123: "every search supports both pane and dropdown")
 //
 // The box: "The search has a script selector, unselected (all) the default", "The script selector: the file search as a
@@ -25,14 +25,14 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // result first, as an icon, ❌ for a failure, ✅ for a success; severity second; the title third; then the script name (no
 // path), then the suite name (no path)".
 //
-// A VIEW OF testicle's TEST ROWS IN spirit.required.spirit.data (goal/G41.28): the probability search over the testicle branch testicle's
-// cache manager keeps (spirit.required.spirit.data['spirit.app.testicle'].data, spirit/app/testicle/client/script.js), its current rows only, by a filter not
+// A VIEW OF testicle's TEST ROWS IN the spirit object (goal/G41.28): the probability search over the testicle branch testicle's
+// cache manager keeps (spirit.app.testicle.client, spirit/app/testicle/client/script.js), its current rows only, by a filter not
 // drawn: the branch keeps a flipped test's replaced row beside its current one. The server publishes every row it writes,
 // so a test set anywhere shows by itself. What the branch does not hold yet is asked of testicle's testicle verb, op search, the reds
 // first, and kept there; words, a filter or a selector ask it again, sent with what is chosen, so the server narrows before
 // it cuts; answer after answer while it says more, up to 100 tests. The page narrows the branch by the same choices.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

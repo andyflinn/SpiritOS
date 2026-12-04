@@ -2,12 +2,12 @@
 // spirit/run/spirit/app/agent/element/table/persona/list/script.js
 // THE PERSONA TABLE IN THE PAGE (goal/G41.4): a persona, its rows in a search list, a row picked opening in its
 // editor (../row/script.js) in the page's detail pane. Built on the tables' shared element (../list/script.js).
-//   spirit.required.spirit.app.agent.element.table.persona.list.create(container, detail) -> { refresh, destroy }   detail: the page's detail pane (../list/script.js)
+//   spirit.app.agent.element.table.persona.list.create(container, detail) -> { refresh, destroy }   detail: the page's detail pane (../list/script.js)
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/agent/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

@@ -4,7 +4,7 @@
 // hides itself", "configured text: "turn on|off DEBUG <app-label>"", "it will use the OWNER-ONLYE VERB DEBUG in the appServer",
 // Q1: it hides while its server is not running. Its contract and its test: ./test/script.md and ./test/serverDEBUG.js.
 //
-//   spirit.required.spirit.element.search.app.serverDEBUG.create(host, { key }) -> { destroy() }
+//   spirit.element.search.app.serverDEBUG.create(host, { key }) -> { destroy() }
 //
 // The state is the server's job's, data.debug, as the node streams it (appServer.js puts it there on every change), read from
 // the jobs branch's cache; a press asks the server's DEBUG {on}, and the job's next change redraws it.
@@ -12,7 +12,7 @@
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js','spirit/app/script.js','spirit/job/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

@@ -3,11 +3,11 @@
 // THE TYPE spirit.type.string.relay (goal/G48.4, the box: "a type identifier is ALWAYS spirit.type.*"; relay.get takes
 // either, hub.js: a relay's ID or its URL): a relay, named by its key as spirit.type.string.IDNew takes it, or by its address
 // as spirit.type.string.URL takes it. The same file on the node and on a page: on the node it is this module, on a page it
-// stands at spirit.required.spirit.type.string.relay.
+// stands at spirit.type.string.relay.
 // On the node the spirit object first, as every file of the tree takes it (the general rules).
 if (typeof module === 'object' && module && module.exports && typeof require === 'function') require('../../../script.js');
 (function (root) {
-  // IDNew and URL, through spirit.requireScript: on the node their modules at once, on a page what spirit.required holds.
+  // IDNew and URL, through spirit.requireScript: on the node their modules at once, on a page what the spirit object holds.
   var S0 = root && root.spirit;
   // Kept from what spirit.requireScript hands back (goal/G49.9): on the node its module at once, on a page once it is loaded.
   var loaded = { IDNew: null, URL: null };

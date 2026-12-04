@@ -4,10 +4,10 @@
 // branch of the API tree as a clientCacheManager, and clients can use that to organize their spirit.required.spirit.data", and the box:
 // "the clientCacheManager stores the in-RAM cache EXACTLY the same in spirit.required.spirit.data, in the browser AND in an appServer
 // running in client mode." A page loads it through its branch script (spirit/fs/script.js), the one file that requires it; it runs the translator into that page's
-// spirit.required.spirit.data, under the node that served the tree.
+// the spirit object, under the node that served the tree.
 //
 // THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (the files rows and list, the Apps, the Icons, the
-// face's boot) asks spirit.required.spirit.data.fs.data (below), never a branch by name.
+// face's boot) asks spirit.fs.data (below), never a branch by name.
 //   files   path -> { kind, size, modified, core }, the node's file tree as its spirit.fs streams it
 //   icons   glyph -> { glyph, keywords }, the icon set, a file the branch serves, as the icons list last read it
 //           (goal/G41.28, moved here from the icons list element): a set read again replaces it whole

@@ -15,7 +15,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // you're doing with this monolith style of coding, your avoiding precise quality control"). It was fileDetail in
 // ../element.js. Its test: ./test/scriptDetail.js.
 //
-//   spirit.required.spirit.element.scriptDetail.create(container, { script }) -> { destroy() }
+//   spirit.element.scriptDetail.create(container, { script }) -> { destroy() }
 //
 // THE FILE DETAIL (goal/G47.1, the UI cycle). The box: "The detail shows as title row the full file name, and below it a
 // standard testicle.suite.search", "The tab opens first, with its title line; then file.get runs, and below the title line it
@@ -25,7 +25,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // is there, nothing shows in that place"), read from the fs branch's mirror of the tree, and only once the tree is whole.
 // Mounted with no script it draws its empty box and asks nothing.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

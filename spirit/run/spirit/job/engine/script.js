@@ -507,7 +507,7 @@ function installJobs(port) {
   }
 
   // THE APPS FROM THE ONE FS DATASET, NEVER FROM THE DISC (goal/G49.2, "No more scanning folders outside new system"; Andy:
-  // "fix job.js"): the folders directly in spirit/app/ and the files in them, as this process's spirit.required.spirit.data.fs holds them
+  // "fix job.js"): the folders directly in spirit/app/ and the files in them, as this process's spirit.fs holds them
   // (spirit/fs/dataset/script.js), fed by the watcher the node starts first (spirit/fs/server/script.js).
   function inTree(rel) { return !!fsDataset().file(rel); }
   // EVERY APP FOLDER OF THE TREE (goal/G49.19): the folders the dataset flags app, wherever they stand, by their run paths.

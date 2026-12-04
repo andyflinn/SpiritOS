@@ -35,7 +35,7 @@
 
 // limits.js IS dual target — the relay and server.js read it too, which is
 // why it stays up in spirit/ while this file sits in spirit/client/. Required
-// from one directory up on the node, read off `window.spirit.required.spirit.limits` in the
+// from one directory up on the node, read off `window.spirit.limits` in the
 // page. spirit.js requires limits.js before packet.js for exactly that
 // reason (spirit.peerPost).
 var limits = (typeof process !== 'undefined' && process.versions && process.versions.node)
@@ -382,7 +382,7 @@ if (typeof process !== 'undefined' && process.versions && process.versions.node)
 } else if (typeof window !== 'undefined') {
   // WHAT IT HANDS OUT GOES THROUGH THE LOADER (goal/G49.23, box v9: "spirit.requireScript() places it's return objects"; goal/G49.9:
   // a script reaches another only through what spirit.requireScript hands back): on a page as in node, the module box the loader
-  // hands every own script; it places the object at its path, and nothing here writes spirit.required. The object was put out
+  // hands every own script; it places the object at its path, and nothing here writes the spirit object. The object was put out
   // as this file ran (below), and is filled here.
   Object.keys(packetApi).forEach(function (k) { pageOut[k] = packetApi[k]; });
 }

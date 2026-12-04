@@ -23,7 +23,7 @@
 //                                           columns name by it; the status lines above carry the full path (Andy: "the status box show
 //                                           the fucking full names, the columns have limited horizontal space").
 //
-// On a page it stands at spirit.required.spirit.element.testicleWords; on the node it is this module.
+// On a page it stands at spirit.element.testicleWords; on the node it is this module.
 (function (root) {
   // THE LAST NAME, NEVER A PATH (goal/G49.41; Andy, 2026-12-01, over box v11's folder path: "the name to display, is the final
   // ..../*.js name, and if that is script.js, display the fucking folder name that comes before it"): server for

@@ -4,11 +4,11 @@
 // over job/list.js. testicle's (goal/G47.1, the UI cycle, the box: "Since testicle is intrinsic, its elements go into
 // spirit/element/ in the standard way: the suite search is spirit/element/search/suite/script.js and its folder").
 //
-//   spirit.required.spirit.element.search.suite.create(container, { script, face, placeholder, all, pick }) -> { destroy() }
+//   spirit.element.search.suite.create(container, { script, face, placeholder, all, pick }) -> { destroy() }
 //     script   the production script whose suites it lists, scoped to run://
 //     face, placeholder, all, pick   handed to its list as they are (./list/script.js)
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

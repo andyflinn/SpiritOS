@@ -4,7 +4,7 @@
 // resides in spirit.app.monitor, in the new format of app plugins, under one namespace." Its contract and its test:
 // ./test/element.md and ./test/element.js. Since goal/G43.32 it is the app's main element (rule 4).
 //
-//   spirit.required.spirit.app.monitor.element.create(container) -> { destroy() }
+//   spirit.app.monitor.element.create(container) -> { destroy() }
 //
 // It shows one element, the spirit job's monitor, spirit/element/monitor/job/script.js (it was ./spirit.js; goal/G47.1, the box, the
 // monitor tiles): six tiles, each an element of its own (goal/G47.1, Q24; Andy: "one
@@ -12,7 +12,7 @@
 // THE ELEMENT IT SHOWS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1): a require made while this file runs is part of its tree.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/element/monitor/job/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

@@ -3,7 +3,7 @@
 // ONE SHELL ELEMENT: the contact selector, the peer picker apps build their screens with.
 //
 //   Andy, 2026-10-02 (goal/G2.14): "i can guarantee you: there will be many" —
-//   so one file per element, each adding itself to window.spirit.required,
+//   so one file per element, each adding itself to window.spirit,
 //   which the shell hands to apps at mount as api.ui.element.
 //
 // A THIN SELECTOR OVER THE ONE CONTACT LIST, spirit/element/search/contact/list/script.js, WHICH IT LOADS ITSELF (rule/26),
@@ -12,7 +12,7 @@
 // that list alone did (any ID table, the caller's hidden filters, a mark column) the contact list does now. Its contract and
 // its test: ./test/script.md and ./test/contact.js.
 //
-//   spirit.required.spirit.element.search.contact.create(container, options) -> root
+//   spirit.element.search.contact.create(container, options) -> root
 //     root.value   the chosen key, '' while none is; root.row the chosen row, null while none is; one bubbling `change` on
 //                  a pick; refresh() asks again; mark(key, status) repaints that row's mark from what the list holds, never
 //                  asking the node
@@ -28,7 +28,7 @@
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/contact/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

@@ -8,14 +8,14 @@
 // its branch editor as a closable tab (goal/G41.32). The grants app draws it in its Bundles tab ("the Grant app must use
 // the bundleEditor in its "Bundle" tab"). A bundle is an owner and a label; its entries are its detail's (goal/G49.39).
 //
-//   spirit.required.spirit.element.bundleEditor.create(box, { tabs, tabLabel }) -> { destroy() }
+//   spirit.element.bundleEditor.create(box, { tabs, tabLabel }) -> { destroy() }
 //     box  the space it fills; tabs the tabContainer the pane opens tabs in;
 //     tabLabel(row) what names those tabs, its mounter's (the agent app's browserAgent.js), handed on to ../search/bundle/script.js
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/bundle/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

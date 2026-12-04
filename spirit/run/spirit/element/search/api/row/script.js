@@ -6,9 +6,9 @@
 // read again replaces the list's rows whole, so there is no dispatch. Its contract and its test: ./test/script.md and
 // ./test/row.js.
 //
-//   spirit.required.spirit.element.search.api.row.create({ name }) -> the row element
+//   spirit.element.search.row.create({ name }) -> the row element
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

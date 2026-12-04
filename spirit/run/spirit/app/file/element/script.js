@@ -13,7 +13,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // FILES, AN ELEMENT (goal/G43.17; Andy: "file should be the same as files is. i don't want to loose all the nice stuff files
 // has..."). The old shell's Files app, moved. Its contract and its test: ./test/file.md and ./test/file.js.
 //
-//   spirit.required.spirit.app.file.element.create(container, { open }) -> { destroy() }
+//   spirit.app.file.element.create(container, { open }) -> { destroy() }
 //     open(key, spec): the stack file was opened in, handed by its mounter, so a file covers ALL of file, its bar too (Andy:
 //     "when a file is clicked on on "file", then the file viewer pops up overtop of ALL the "file" app...."). Without one,
 //     file keeps a stack over its own list.
@@ -23,7 +23,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // media for video, image and audio, fstat alone for anything else (Q1: "file really just has two "openers", text and media").
 // A contents match opens text at its line, the words marked. Its ✕ hides the file, so pressing it again shows it as it was.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

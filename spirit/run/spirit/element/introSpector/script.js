@@ -4,8 +4,8 @@
 // (spirit/app/introSpector/element/script.js) draws, moved here from shell/introSpector/introSpector.js (goal/G30.5) and
 // working as it did. Its contract and its test: ./test/script.md and ./test/introSpector.js.
 //
-//   spirit.required.spirit.element.introSpector.create(container) -> { destroy() }
-//   spirit.required.spirit.element.introSpector.fieldsOf(request), .argsOf(fields, texts)   the form, without a page
+//   spirit.element.introSpector.create(container) -> { destroy() }
+//   spirit.element.introSpector.fieldsOf(request), .argsOf(fields, texts)   the form, without a page
 //
 //   Andy, 2026-10-20: "I want an intrinsic app: introSpector", and why: "this all happens because i want to SEE", and "it's
 //   also another way i can check on your work."
@@ -18,7 +18,7 @@
 //   - a relay: a node, asked as a peer node is; its spirit.relay verbs called as the relay's own, by spirit.peerPost to its key.
 // No branches back: the dropdowns hide and the input pane says so. The party is the contacts list as a dropdown.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
@@ -207,7 +207,7 @@
             : { kind: relay ? 'relay' : 'peer', key: key, name: String(row.name || key) };
           show('');
           say('asking ' + party.name + ' for its api…');
-          // EACH PARTY'S TREE IN spirit.required.spirit.data (goal/G48.4; Andy: "fix the introSpector, too"): self is this node's own branch,
+          // EACH PARTY'S TREE IN the spirit object (goal/G48.4; Andy: "fix the introSpector, too"): self is this node's own branch,
           // a peer or a relay is the branch under its own node, named by its key or its address.
           pick.load(function (branch) { return treeOf(party, branch); }, party.key || 'self');
         },

@@ -12,7 +12,7 @@
 // as its own script.js on this node hands them out (below), narrowed to names, the asked node's permitted verbs, when handed;
 // with no branch it hides, lists nothing and clears the choice.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

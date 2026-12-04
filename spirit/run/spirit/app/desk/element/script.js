@@ -3,13 +3,13 @@
 // THE DESK ON A PAGE (goal/G43.27, requirement 23): the page half of ../server/script.js, as spirit/app/agent/element/script.js is the
 // agent's. Andy: "look at agent.js, that's how it's done...", "NO FUCKING HACKS.".
 //
-//   spirit.required.spirit.app.desk.element.create(container, { title, open }) -> { destroy() }
+//   spirit.app.desk.element.create(container, { title, open }) -> { destroy() }
 //
-// The shell's app selector launches it (spirit/element/script.js). It draws the Desk page, spirit.required.spirit.app.desk.element.desk.desk
+// The shell's app selector launches it (spirit/element/script.js). It draws the Desk page, spirit.app.desk.element.desk.desk
 // (./desk/script.js), which it requires itself, so it is loaded once that is (spirit.requireScript answers once its tree
 // has). A dialog the page opens goes in the mounter's stack through open.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

@@ -5,10 +5,10 @@
 // Andy: "fstat is a file-info viewer"), which it loads itself (rule/26). The Files app opens it for a file neither of its
 // openers takes (Andy: "let fstat pop up for unknows file types (❔) only"). Its test: ./test/detail.js.
 //
-//   spirit.required.spirit.element.search.file.detail.create(host, { path }) -> { destroy() }
+//   spirit.element.search.file.detail.create(host, { path }) -> { destroy() }
 //     path   the file's path on the home node; fstat shows its MIME type at once, then its size, changed and created
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

@@ -5,14 +5,14 @@
 //
 // IT KEEPS NOTHING, AND NAMES NO BRANCH: net.fetch answers one fetch the node made for the caller, not a row anyone reads again.
 // A verb of this branch that comes to answer rows a client reads again names its branch here, and its readers ask
-// spirit.required.spirit.data.net.data for them, as every branch's readers do.
+// spirit.net.data for them, as every branch's readers do.
 (function client(given, out) {
   // WHAT IT PUTS OUT, ITS READS (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client, where the loader puts the
   // branch's client/script.js by its path"): the object is put out as the file runs, so
   // the loader places it, and filled with what the store made once it has come back.
   var OUT = out || {};
   if (!out && typeof module !== 'undefined' && module) module.exports = OUT;
-  // Its reads stand at spirit.required.spirit.data.net.data as every branch's do, and it has none yet.
+  // Its reads stand at spirit.net.data as every branch's do, and it has none yet.
   var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : given;
   // ON A PAGE, THE DATA SET AS spirit.requireScript HANDS IT BACK (goal/G49.23; goal/G49.9: never read at its place): this file runs
   // again with it once it has loaded.

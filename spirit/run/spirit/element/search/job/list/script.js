@@ -6,7 +6,7 @@
 // row an detail elements."), spirit/element/job.js before; its row is ../row/script.js and its detail ./detail.js.
 // Its contract and its test: ./test/script.md and ./test/list.js.
 //
-//   spirit.required.spirit.element.search.job.list.create(container, { open }) -> { destroy() }
+//   spirit.element.search.job.list.create(container, { open }) -> { destroy() }
 //     open   the mounter's panel stack's open (the app selector's); with none, a stack of its own over its page
 //     face   'dropdown' a closed field opening to the same list (box v123: "every search supports both pane and dropdown");
 //            anything else, the pane it always was. placeholder and pick(row, key), the dropdown's, as probabilitySearch's
@@ -24,7 +24,7 @@
 // ID when no search term is active"): with no words the list keeps its rows in the order they came, and the stream hands the
 // jobs over in id order, a new job last; an update never moves a row.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

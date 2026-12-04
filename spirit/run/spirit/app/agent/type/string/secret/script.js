@@ -4,7 +4,7 @@
 // never comes out ... a line of up to 1024 bytes with no spaces?"): a secret such as a provider's API key: no spaces,
 // nothing invisible, at most 1024 bytes. Empty is no secret at all: a provider on this machine takes none (the agent app's
 // openai.js: "with none, no Authorization header (a local server takes none)"), and its form sends "" for none. The same file on the node and on a page: on the node it is this module, on a
-// page it stands at spirit.required.spirit.type.string.secret. Its test: ./test/secret.js.
+// page it stands at spirit.type.string.secret. Its test: ./test/secret.js.
 (function (root) {
   var MAX_BYTES = 1024;
   var BAD = [[0x0, 0x1F], [0x7F, 0x9F], [0xAD, 0xAD], [0x200B, 0x200F], [0x2028, 0x202E], [0x2060, 0x2064], [0x2066, 0x206F], [0xFEFF, 0xFEFF]];

@@ -5,7 +5,7 @@
 //
 //   Andy: "i want an intrinsic app info, in which, for now the user can maintain both fields in this file, more to come."
 //
-//   spirit.required.spirit.element.nodeInfo.create(container, { open }) -> { destroy() }
+//   spirit.element.nodeInfo.create(container, { open }) -> { destroy() }
 //     open(key, spec)  the stack its mounter opens layers in (the shell's, appSelector.js): the rotate key dialog opens over
 //                      all of Info there. Without one, nodeInfo keeps a stack over itself (panel.js), as file does.
 //
@@ -30,7 +30,7 @@
 // Each by its script.js path, never by a name (goal/G49.6): the relay and node branches.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/contact/script.js', 'spirit/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

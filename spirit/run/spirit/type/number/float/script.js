@@ -3,7 +3,7 @@
 // THE TYPE spirit.type.number.float (goal/G48.4, Q23; Andy: "spirit.type.number.float", to "The relay detail's disc field
 // takes gigabytes with two decimals, and no type holds a decimal"): a number that may have a fractional part, any finite
 // number, such as a disc size of 1.5 gigabytes. The same file on the node and on a page: on the node it is this module, on
-// a page it stands at spirit.required.spirit.type.number.float. Its test: ./test/float.js.
+// a page it stands at spirit.type.number.float. Its test: ./test/float.js.
 (function (root) {
   function no(why) { throw new Error(why); }
   var T = {

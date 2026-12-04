@@ -3,7 +3,7 @@
 // ONE SHELL ELEMENT: the contact label, a contact's name by key.
 //
 //   Andy, 2026-10-02 (goal/G2.14): "i can guarantee you: there will be many" —
-//   so one file per element, each adding itself to window.spirit.required,
+//   so one file per element, each adding itself to window.spirit,
 //   which the shell hands to apps at mount: boot.js (spirit/shell/boot/script.js) as api.ui.element.
 //
 // ── WHAT IT SHOWS IS THE NODE'S, NOT ITS OWN (goal/G4.13) ─────────────
@@ -29,7 +29,7 @@
 // contact.rename").
 
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

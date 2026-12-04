@@ -78,7 +78,7 @@
   var subscribers = [];
   // THE FACE LINK'S SNAPSHOT: what this face's stream hands a subscriber that comes late, as spirit.js's own stream keeps
   // its own (spirit.eventStream). It is the stream, not a store: every reader reads the jobs from the jobs branch's cache
-  // (spirit.required.spirit.data.job.data, goal/G41.28), which this stream feeds.
+  // (spirit.job.data, goal/G41.28), which this stream feeds.
   var linkJobs = {};
   var presence = {};
   var streamStopped = false;
@@ -226,7 +226,7 @@
   // state-storage") ───────────────────────────────────────────────────────────────────────────────────────────────
   // Its element is loaded and made in the page's area, at home and on a face alike; one that does not load is said in the banner.
   function loadShell() {
-    // What spirit.requireScript hands back is the shell itself (goal/G49.9: never read at its spirit.required path).
+    // What spirit.requireScript hands back is the shell itself (goal/G49.9: never read at its path on the spirit object).
     return Promise.resolve(spirit.requireScript('spirit/element/script.js')).then(function (E) {
       desktop.innerHTML = '';
       // THE SHELL'S AREA IS NO DESKTOP GRID (Andy, of his face.html: "all icons of the app.search are in a thin strip in the left
@@ -291,7 +291,7 @@
     joinCode = '';
     // Join's steps come with the link that needs them (goal/G43.27), required here.
     Promise.all([window.spirit.requireScript('spirit/element/joinSteps/script.js'), Promise.resolve(spirit.readyPromise).then(function () { return spirit.requireScript('spirit/contact/script.js'); }).then(function (sp) { return sp.search({ q: '*', relay: true }); })]).then(function (got) {
-      // Join's steps as spirit.requireScript hands them back (goal/G49.9: never read at their spirit.required place).
+      // Join's steps as spirit.requireScript hands them back (goal/G49.9: never read at their the spirit object place).
       var S = got[0];
       var s = got[1];
       var url = S ? S.linkRelay(joinRelayKey, (s && s.items) || []) : '';

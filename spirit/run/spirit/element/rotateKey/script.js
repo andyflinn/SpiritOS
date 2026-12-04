@@ -8,7 +8,7 @@
 //   invoke the rotate key dialog." And on G43.24: "it's just a panel that opens exactly overtop of the calling panel,
 //   new-shell-style.", "like fstat".
 //
-//   spirit.required.spirit.element.rotateKey.create(container) -> { destroy() }; its arming button hears a click elsewhere itself (goal/G43.24),
+//   spirit.element.rotateKey.create(container) -> { destroy() }; its arming button hears a click elsewhere itself (goal/G43.24),
 //   so it is mounted with its container alone
 //
 // nodeInfo opens it as a layer over Info through panel.js (spirit/element/nodeInfo/script.js), as file opens fstat. The explanation
@@ -17,7 +17,7 @@
 // disarmed and without an old result: two presses must mean two presses in this visit. The rotation is the node branch's
 // own verb, spirit.requireScript('spirit/script.js')'s answer.rotateCipher.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

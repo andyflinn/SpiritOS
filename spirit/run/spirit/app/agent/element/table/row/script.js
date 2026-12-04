@@ -13,9 +13,9 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // ONE ROW OF THE AGENT'S TABLES, EDITED IN THE PAGE (goal/G41.4), an element of its own (goal/G41.28; the general test:
 // a file registers one element). Each table's row.js names its fields and builds on this one; the title row, the
 // field line, the table's searches and the one way to its server are the tables' shared element's (./script.js,
-// spirit.required.spirit.app.agent.element.table.list), which this file loads as part of its tree.
+// spirit.app.agent.element.table.list), which this file loads as part of its tree.
 //
-//   spirit.required.spirit.app.agent.element.table.row.create(container, { table, id, added, look, fields, required }) -> { destroy }
+//   spirit.app.agent.element.table.row.create(container, { table, id, added, look, fields, required }) -> { destroy }
 //     one row's fields as inputs, under a title row; added says the row was just made by Add; fields
 //     [{ field, label, kind }], the row's icon always the first before them; the kinds are listed in ./script.js.
 //
@@ -27,7 +27,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
@@ -319,7 +319,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         if (typeof container.dispatchEvent === 'function' && typeof CustomEvent === 'function') container.dispatchEvent(new CustomEvent('agent-row-added', { bubbles: true, detail: { table: o.table, id: o.id, row: a } }));
       });
     }
-    // THE ROW AS spirit.required.spirit.data HOLDS IT: what the stream writes there repaints this editor, a delete says so. Asked of the
+    // THE ROW AS the spirit object HOLDS IT: what the stream writes there repaints this editor, a delete says so. Asked of the
     // agent branch's cache, which alone names its addresses: its table's branch, watch(id, fn) (spirit/app/agent/client/script.js).
     var unwatch = function () {};
     function attach() {

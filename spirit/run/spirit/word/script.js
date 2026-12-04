@@ -166,7 +166,7 @@
     });
   }
   // WHAT IT HANDS OUT GOES THROUGH THE LOADER (goal/G49.23, box v22 Part 1: objects stand on the spirit object by their path, no
-  // longer under spirit.required): its module box on a page; the loader places it at spirit.word and hands it back.
+  // longer under the spirit object): its module box on a page; the loader places it at spirit.word and hands it back.
   var WORD = {
     check: function (at, word) {
       var w = wordOf(word);

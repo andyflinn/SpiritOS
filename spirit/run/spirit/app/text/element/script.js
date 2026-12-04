@@ -14,7 +14,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // mounted"; Andy, since: "please show the full media viewer or text editor (including the file picker) even when launched from
 // files."). A text file, edited on the codeMirror element's edit mode, and saved. Its contract and its test: ./test/text.md and ./test/text.js.
 //
-//   spirit.required.spirit.app.text.element.create(container, { path, words, line, title }) -> { destroy() }
+//   spirit.app.text.element.create(container, { path, words, line, title }) -> { destroy() }
 //     words, line: a file found by its contents opens with the words marked, at that line.
 //     title({ file }): told the name of the file shown, for the title bar of whoever mounts it ("[✏️] "Text Editor:" +
 //     file-name").
@@ -30,7 +30,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

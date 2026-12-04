@@ -2,11 +2,11 @@
 // spirit/run/spirit/app/chat/client/script.js
 // WHAT A CLIENT KNOWS OF THE CHATS, IN THE chat BRANCH'S OWN FOLDER (goal/G41.28; the branch is chat since goal/G43.31). Andy: "anything not using the
 // new spiritData.js and it's buddies clientCacheManager.js must do so in this item. no exceptions." A page loads it
-// through its branch script (spirit/app/chat/script.js), the one file that requires it; it keeps the chats' lines in that page's spirit.required.spirit.data, under the node that
+// through its branch script (spirit/app/chat/script.js), the one file that requires it; it keeps the chats' lines in that page's spirit object, under the node that
 // served them.
 //
 // THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (Chatter's window and its search) asks
-// spirit.required.spirit.data['spirit.app.chat'].data (below), never a branch by name.
+// spirit.app.chat.client (below), never a branch by name.
 //   lines   peer + newline + sent + ':' + seq -> the line { peer, sent, seq, at, text, receivedAt, re, refused }
 //   chats   peer -> that chat's row as chats.search answers it { at, sent, seq, unanswered }
 // Every line the server publishes ({ line }, goal/G4.2: each kept line, written or received, and each change of a
@@ -53,7 +53,7 @@
     //   watch(fn)           fn(peer, line) on every line kept or changed; answers its release
     //   published(fn)       fn(peer, line, fresh) for a line the server published, once kept (an arrival, not a read);
     //                       fresh when it was not kept before (a new line, not a mark changed); answers its release
-    //   forgot(fn)          fn() when the cache forgot every line (the stream came back: spirit.required.spirit.data forgets on a reconnect,
+    //   forgot(fn)          fn() when the cache forgot every line (the stream came back: the spirit object forgets on a reconnect,
     //                       goal/G41.3), so a reader asks again what it shows; answers its release
     //   branch              the lines' whole path, for a list that is a view of it (probabilitySearch's data)
     var chatReads = {

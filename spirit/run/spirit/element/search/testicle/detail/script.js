@@ -14,7 +14,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // tab when a test row of the testicle search is clicked (the box: "The testicle detail is a history of flips, and opens in a
 // closable tab when a test row is clicked").
 //
-//   spirit.required.spirit.element.search.testicle.detail.create(container, { script, suite, test }) -> { destroy() }
+//   spirit.element.search.testicle.detail.create(container, { script, suite, test }) -> { destroy() }
 //
 // The box: "testicle.search answers the current rows by default; given a valid test title, {script, suite, test, text}, it
 // answers every row matching that script, suite and title, current or not, newest first. A test's history in its detail
@@ -23,7 +23,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // out. It asks again whenever testicle publishes a row of this test. Between the title and the rows (goal/G47.4): the
 // title's rename form (testicle.title), the full script path and the full suite path.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

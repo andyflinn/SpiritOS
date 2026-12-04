@@ -7,12 +7,12 @@
 // armingButton [Revoke], which must revoke/delete that grant in the database"), in one rowForm. Its test:
 // ./test/detail.js.
 //
-//   spirit.required.spirit.element.search.grant.detail.create(host, { row, grants }) -> { destroy() }
+//   spirit.element.search.grant.detail.create(host, { row, grants }) -> { destroy() }
 //     row      the grant row, its id and whose grant it is in the fields its table names
 //     grants   the grants table, as the list takes it: { key, label, revoke(id, path), watch(fn(id + newline + path, row)) }
 // What a press did is said below the bubble, the mounter's line (rowForm). Unconfigured, it draws a note and throws nothing.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

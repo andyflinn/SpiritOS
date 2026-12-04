@@ -2,11 +2,11 @@
 // spirit/run/spirit/contact/client/script.js
 // WHAT A CLIENT KNOWS OF A NODE'S CONTACTS, IN THE contact BRANCH'S OWN FOLDER (goal/G41.28). Andy: "We're not done until
 // every branch of the API tree as a clientCacheManager, and clients can use that to organize their spirit.required.spirit.data". A page
-// loads it through its branch script (spirit/contact/script.js), the one file that requires it; it runs the translator into that page's spirit.required.spirit.data, under the node
+// loads it through its branch script (spirit/contact/script.js), the one file that requires it; it runs the translator into that page's spirit object, under the node
 // that served the rows.
 //
 // THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (the contacts rows and list, the contact
-// selector) asks spirit.required.spirit.data.contact.data (below), never a branch by name.
+// selector) asks spirit.contact.data (below), never a branch by name.
 //   contacts   key -> the contact row: what a contact search answered (seated by the lists that are a view of it),
 //              present from the spirit.contact job, a row the network found from the peer-search job, name from a rename
 // What the stream means for contacts (goal/G41.16; moved here from the contacts row element): the spirit.contact job

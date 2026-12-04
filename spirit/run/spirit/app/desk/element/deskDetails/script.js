@@ -30,7 +30,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // IT PUTS NO NAME ON THE WINDOW (goal/G47.1; Andy: "a test \"does NOT pullute the windows namespace\" NOW!!!!"): the whole
 // file runs inside one function, so its names stay its own; what it shares is its element, on the spirit object.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
@@ -771,10 +771,10 @@ function ddRename() {
 // EACH PANEL ITS OWN ANSWER. Andy: "lazy load the panels when thy open". The facts first, then the box, the
 // checks and the chat, each asked on its own, so no answer carries the sum of them.
 // THE ITEM KEPT WHOLE (goal/G33.3). Andy: Desk clients keep what they learned of the current goal "like face-apps do",
-// one cache for deskClient and this page: spirit.required.spirit.data (spirit/client/script.js) with the desk's translator
+// one cache for deskClient and this page: the spirit object (spirit/client/script.js) with the desk's translator
 // (the desk's client/script.js), which the desk's publishes keep current. An item opened before is shown from it; its panels
 // are asked once, when it is first opened, and after a gap.
-// Asked of the cache's manager (goal/G41.28): spirit.required.spirit.data['spirit.app.desk'].data answers an item's parts; no branch is named here.
+// Asked of the cache's manager (goal/G41.28): spirit.app.desk.client answers an item's parts; no branch is named here.
 function ddKept() { var s = typeof window !== 'undefined' && window.spirit; return s && keptRows('spirit/app/desk/script.js') && typeof keptRows('spirit/app/desk/script.js').part === 'function' ? keptRows('spirit/app/desk/script.js') : null; }
 function ddForget(id) { var K = ddKept(); if (K && id) K.forget(id); }
 // How many items of a goal are still open (neither done nor closed), as the page holds their facts.
@@ -832,7 +832,7 @@ function ddLoad() {
   });
 }
 
-// AN ELEMENT OF THE DESK APP (goal/G43.27, requirement 23): spirit.required.spirit.app.desk.element.deskDetails.deskDetails, made in a layer over the Desk page,
+// AN ELEMENT OF THE DESK APP (goal/G43.27, requirement 23): spirit.app.desk.element.deskDetails.deskDetails, made in a layer over the Desk page,
 // which hands it the page's own way to the node (opts.via: verb, escapeHtml, onPublished, closeDialog, setScreenTitle).
 var ddApp = {
   mount: function (container, api) {

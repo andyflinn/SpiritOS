@@ -3,7 +3,7 @@
 // THE TYPE spirit.type.string.glyph (goal/G48.4, the box: "a type script.js is an object containing static functions ... defaultValue()
 // returns a default value that passes validation, and isValid(something) return boolean true if something is valid and throws
 // and error if something is NOT valid."): a glyph, one character as a reader sees one, at most 32 bytes, so an emoji joined from parts fits too (Andy: "glyphs are capped at 32 bytes, one character.").
-// The same file on the node and on a page: on the node it is this module, on a page it stands at spirit.required.type.string.glyph.
+// The same file on the node and on a page: on the node it is this module, on a page it stands at spirit.type.string.glyph.
 // Its test: ./test/glyph.js.
 (function (root) {
   var MAX_BYTES = 32;

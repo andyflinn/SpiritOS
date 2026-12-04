@@ -19,11 +19,11 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 //
 // The face of the desk server (spirit/run/spirit/app/desk): the List tab. Every read and every press is a desk.<verb> ask on the flat
 // apiDoor (deskAsk); what changes arrives as the desk server's publish, kept by the desk branch's cache manager in
-// spirit.required.spirit.data['spirit.app.desk'].data, and the page draws from there. It keeps nothing in its own folder. A row is keyed by its full
+// spirit.app.desk.client, and the page draws from there. It keeps nothing in its own folder. A row is keyed by its full
 // id (goal/G<n> or goal/G<n>.<m>) and opens the item's dialog (spirit/app/desk/element/deskDetails).
 
 // WHAT IT NEEDS, IT GETS ITSELF (goal/G43.24, requirement 9; goal/G43.27, requirement 23): the page is an element of the new
-// shell, spirit.required.spirit.app.desk.element.desk.desk, mounted by the Desk app (spirit/app/desk/deskBrowser.js). It is handed no api: deskVia is
+// shell, spirit.app.desk.element.desk.desk, mounted by the Desk app (spirit/app/desk/deskBrowser.js). It is handed no api: deskVia is
 // built here from the one spirit object, a branch's verb asked through it, its escape, the desk server's publishes heard on
 // the stream through the data set's translator (the desk branch's cache manager keeps them first), and a dialog opened as a
 // layer over the page through panel.js (the mounter's open, or the page's own stack).
@@ -35,7 +35,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // IT PUTS NO NAME ON THE WINDOW (goal/G47.1; Andy: "a test \"does NOT pullute the windows namespace\" NOW!!!!"): the whole
 // file runs inside one function, so its names stay its own; what it shares is its element, on the spirit object.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
@@ -133,9 +133,9 @@ var deskVia = {
 };
 // THE LIST IS THE DESK SERVER'S (desk/G2.6). Andy: "The server determines all the
 // content to be drawn." "no pulling". ITS ROWS ARE spirit.data's (goal/G41.28; Andy: "the FUCKING desk cache is NOT to
-// be found in spirit.required.spirit.data.data.desk... something keeps throwing out that shit", and "doesn't the fucking ...
+// be found in spirit.data.desk... something keeps throwing out that shit", and "doesn't the fucking ...
 // clientCacheManager.js take care of that"): the desk's rows the cache manager keeps, every goal pushed and every
-// search answer seated there, read through spirit.required.spirit.data['spirit.app.desk'].data. The page keeps no rows of its own, so a search that answers
+// search answer seated there, read through spirit.app.desk.client. The page keeps no rows of its own, so a search that answers
 // few rows drops none; what the toggles leave out is decided here, in the order goal, then its members.
 function deskKept() { return (typeof window !== 'undefined' && window.spirit && keptRows('spirit/app/desk/script.js')) || null; }
 function deskIdOrder(a, b) {
@@ -289,7 +289,7 @@ function deskSearchItems() {
   };
   return deskAsk('items.search', { text: text, currentGoalOnly: deskFilter.currentGoalOnly, goalsOnly: deskFilter.goalsOnly, includeClosed: deskFilter.includeClosed })
     .then(function (r) {
-      // The answer seated in the desk's branch of spirit.required.spirit.data, beside what is there: nothing held is dropped.
+      // The answer seated in the desk's branch of the spirit object, beside what is there: nothing held is dropped.
       var K = deskKept();
       if (forCurrent) ((r && r.items) || []).forEach(function (it) { try { var row = JSON.parse(it.label); if (row.goal === '' && !deskSearchedGoal) deskSearchedGoal = row.id; } catch (e) { /* not a row */ } });
       if (K && typeof K.seat === 'function') K.seat((r && r.items) || []);
@@ -361,7 +361,7 @@ function deskOnPublished(obj) {
 //   them itself at mount: "it is ok for apps to know about other apps and their shared elements. i like this solution."
 //   Once per page: a second app finds each there.
 // THE DESK'S TRANSLATOR (goal/G33.3, goal/G41.24): the desk's client/script.js, from the node that served this page;
-// spirit.required.spirit.data keeps the current goal for this page and the item dialog, as deskClient keeps it in node. Loaded once.
+// the spirit object keeps the current goal for this page and the item dialog, as deskClient keeps it in node. Loaded once.
 var DESK_DATA = '/spirit/app/desk/client/script.js';
 // EVERY PART THROUGH THE ONE LOADER (goal/G41.11; rule/21: "always look for existing code", and Andy, on the add-rule
 // dropdown that sometimes never appeared: "FIX IT"): spirit.requireScript, never a script tag of its own. It loads a part once
@@ -523,7 +523,7 @@ function deskAddGoal() {
 // ── THE LIST, ON THE PROBABILITY SEARCH (goal/G40.12) ─────────────────
 //
 // The element in its pane face (spirit/element/search/script.js): the search box, the filters in the row above it, its
-// one call on the wire. IT IS A VIEW OF THE DESK'S BRANCH OF spirit.required.spirit.data (goal/G41.28), the cache manager's (its data
+// one call on the wire. IT IS A VIEW OF THE DESK'S BRANCH OF the spirit object (goal/G41.28), the cache manager's (its data
 // option, deskKept().branch), which every publish keeps current; items.search's answers to the words are seated in it. Each row is a row element
 // (spirit/element/row/script.js) painting the List's cells (deskRowCellParts); a publish redraws the list, and a row's element
 // repaints the cells that changed. A press in a row is the page's (data-press), a press on the row opens it.

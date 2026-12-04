@@ -2,11 +2,11 @@
 // spirit/run/spirit/app/agent/client/script.js
 // WHAT A CLIENT KNOWS OF THE AGENT SERVER'S TABLES, IN THE agent BRANCH'S OWN FOLDER (goal/G41.28). Andy: "We're not done
 // until every branch of the API tree as a clientCacheManager, and clients can use that to organize their spirit.required.spirit.data". A
-// page loads it through its branch script (spirit/app/agent/script.js), the one file that requires it; it runs the translator into that page's spirit.required.spirit.data, under the
+// page loads it through its branch script (spirit/app/agent/script.js), the one file that requires it; it runs the translator into that page's spirit object, under the
 // node that served the rows.
 //
 // THE BRANCHES ARE THIS FILE'S, AND ONLY THIS FILE NAMES THEM: every reader (the agent tables' lists and editors) asks
-// spirit.required.spirit.data['spirit.app.agent'].data (below), never a branch by name.
+// spirit.app.agent.client (below), never a branch by name.
 //   job, model, persona, provider   id -> the row, one branch per table of the agent server
 // The agent server publishes each row as it changes, its job's app { agent: { table, row } }, or { agent: { table, id,
 // removed } } for one gone (./table/rowTable.js), moved here from the four tables' row elements (goal/G41.16): the row is

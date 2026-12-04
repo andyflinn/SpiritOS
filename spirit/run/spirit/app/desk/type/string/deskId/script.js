@@ -4,7 +4,7 @@
 // all!"): a Desk goal or item as the desk names it today, desk/engine/script.js GOAL_RE and idOf: goal/G<goal>, or goal/G<goal>.<item>.
 // Q17 (Andy: "yes.") renames them spirit.app.desk.item.<goal>.<item>; this type follows the name the desk writes, and changes
 // with it. The same file on the node and on a page: on the node it is this module, on a page it stands at
-// spirit.required.spirit.type.string.deskId.
+// spirit.type.string.deskId.
 (function (root) {
   var RE = /^goal\/G\d+(\.\d+)?$/;
   function no(why) { throw new Error(why); }

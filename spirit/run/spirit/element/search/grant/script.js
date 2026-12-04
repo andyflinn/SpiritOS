@@ -6,11 +6,11 @@
 // detail.js"; Andy: "cw, we certainly want, in this item, uniformity, in the search elements and their folders,
 // contain list, row an detail elements."). Its test: ./test/script.js, the list judged through it.
 //
-//   spirit.required.spirit.element.search.grant.create(container, options) -> the list's { list, refresh(), destroy() }
+//   spirit.element.search.grant.create(container, options) -> the list's { list, refresh(), destroy() }
 //     options        handed to the list as they are (grants, filters, selectors, empty); the list is drawn in the container itself, so a
 //                    pane fills the box it is given
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

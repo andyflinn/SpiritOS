@@ -4,14 +4,14 @@
 // tile mode. Its tile.js draws its tile and decides what a press does"). The file search hands it to the shared search as its
 // tile part (../list/script.js). Its contract and its test: ./test/script.md and ./test/tile.js.
 //
-//   spirit.required.spirit.element.search.file.tile.create(row, { icon, press(row, key) }) -> the tile's node;
+//   spirit.element.search.file.tile.create(row, { icon, press(row, key) }) -> the tile's node;
 //     row { key or path, kind }, icon the glyph the file search chose for it
 //
 // The tile as the file search drew it (goal/G43.17, Q14: "a file's tile shows its kind's icon and its name"): the icon through
 // the icon element, a tile-bar the shared search draws the relevance into (goal/G43.6), and the file's name, the last part of
 // its path. A press on it is press(row, key): the file search does what a press on its row does, a folder opening or shutting.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

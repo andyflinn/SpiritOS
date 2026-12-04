@@ -3,11 +3,11 @@
 // THE TYPE spirit.type.string.labelSelect (goal/G48.4; Andy: "<type>Select.js requires <type>.js, when validating
 // <type>Select.js FIRST checks for \"\", and returns true if the value is \"\", it otherwise it lets <type>.js handle the
 // check"): a label that may be left empty, as a desk profile's name, "" for none, else a label as spirit.type.string.label is. The same file on the node and on a
-// page: on the node it is this module, on a page it stands at spirit.required.spirit.type.string.labelSelect.
+// page: on the node it is this module, on a page it stands at spirit.type.string.labelSelect.
 // On the node the spirit object first, as every file of the tree takes it (the general rules).
 if (typeof module === 'object' && module && module.exports && typeof require === 'function') require('../../../script.js');
 (function (root) {
-  // spirit.type.string.label, through spirit.requireScript: on the node its module at once, on a page what spirit.required
+  // spirit.type.string.label, through spirit.requireScript: on the node its module at once, on a page what the spirit object
   // holds.
   var S0 = root && root.spirit;
   // Kept from what spirit.requireScript hands back (goal/G49.9): on the node its module at once, on a page once it is loaded.

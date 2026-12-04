@@ -4,13 +4,13 @@
 // tile mode. Its tile.js draws its tile and decides what a press does"). The app search hands it to the shared search as its
 // tile part (../list/script.js). Its contract and its test: ./test/script.md and ./test/tile.js.
 //
-//   spirit.required.spirit.element.search.app.tile.create(row, { press(row, key) }) -> the tile's node; row { key, label, icon }
+//   spirit.element.search.app.tile.create(row, { press(row, key) }) -> the tile's node; row { key, label, icon }
 //
 // The tile as the app search always drew it (goal/G43.6, Andy: "A tile: its image, the relevance, its label."): the app's icon
 // through the icon element, a tile-bar the shared search draws the relevance into, and the app's label. A press on it is
 // press(row, key): the app search picks the app, as a press on its row does.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

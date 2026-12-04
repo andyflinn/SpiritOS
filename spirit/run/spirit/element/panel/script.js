@@ -3,7 +3,7 @@
 // WHAT MOUNTS COVERS ITS MOUNTER (goal/G43.17; Q12, Andy: "yes." to panel, in spirit/element/panel/script.js). Its contract and its
 // test: ./test/script.md and ./test/panel.js.
 //
-//   spirit.required.spirit.element.panel.create(host, under) -> stack
+//   spirit.element.panel.create(host, under) -> stack
 //     host    the pane the mounter draws in; its layers go into it
 //     under   what the mounter shows there, covered while a layer is open
 //   stack.open(key, { icon, label, fill(pane, closed), remote }) -> layer
@@ -21,7 +21,7 @@
 // "file" app...."; Q17, the outer ✕ line goes): a layer opened while another shows covers it, bar and all, and its ✕ shows
 // that one again; an element opened in a layer opens what it opens in the same stack (file, its viewers).
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

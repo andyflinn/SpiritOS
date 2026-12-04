@@ -2,13 +2,13 @@
 // spirit/run/spirit/element/search/app/detail/script.js
 // ONE APP'S DETAIL (goal/G43.2). Its contract and its test: ./test/script.md and ./test/detail.js.
 //
-//   spirit.required.spirit.element.search.app.detail.create(host, { row, panel }) -> { destroy() }
+//   spirit.element.search.app.detail.create(host, { row, panel }) -> { destroy() }
 //     panel true: the form under a title bar, which says the icon and label already.
 //
 // Its icon and label, the same row element a list row is, so nothing has to keep the two in sync (G30.18), and its
 // (de)activate button (goal/G43.9, Q2: "in the detail as well.").
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

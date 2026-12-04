@@ -6,14 +6,14 @@
 // detail.js"; Andy: "cw, we certainly want, in this item, uniformity, in the search elements and their folders,
 // contain list, row an detail elements."). Its test: ./test/script.js, the list judged through it.
 //
-//   spirit.required.spirit.element.search.app.create(container, options) -> the list's { list, refresh(), destroy() }
+//   spirit.element.search.app.create(container, options) -> the list's { list, refresh(), destroy() }
 //     options        handed to the list as they are (face, toggle, onFace, visible, pick, servers, shells); the list is drawn in the container itself, so a
 //                    pane fills the box it is given
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

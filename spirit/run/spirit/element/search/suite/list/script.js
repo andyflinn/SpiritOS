@@ -13,7 +13,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // THE SUITE LIST, AN ELEMENT (goal/G47.1, the UI cycle): the suites of one production file, what testicle's file detail
 // draws through the suite selector (../script.js). Its row is ../row/script.js; no row opens a detail.
 //
-//   spirit.required.spirit.element.search.suite.list.create(container, { script, face, placeholder, all, pick }) -> { destroy() }
+//   spirit.element.search.suite.list.create(container, { script, face, placeholder, all, pick }) -> { destroy() }
 //     script   the production script whose suite rows it lists, scoped to run://; '' for every suite, each once (goal/G47.1,
 //              the box: "with the script selector blank (all scripts), the suite selector lists every suite, each once")
 //     face, placeholder, all, pick   handed to the search as they are: the testicle search's suite selector draws it as a
@@ -25,12 +25,12 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // and its status; the words narrow among them", "The UI must listen to changes on all tables it interacts with, and the
 // server, of course, publishes changes".
 //
-// A VIEW OF testicle's SUITE ROWS IN spirit.required.spirit.data (goal/G41.28): the probability search over the suite branch testicle's
-// cache manager keeps (spirit.required.spirit.data['spirit.app.testicle'].data, spirit/app/testicle/client/script.js), only the given file's rows, by a filter
+// A VIEW OF testicle's SUITE ROWS IN the spirit object (goal/G41.28): the probability search over the suite branch testicle's
+// cache manager keeps (spirit.app.testicle.client, spirit/app/testicle/client/script.js), only the given file's rows, by a filter
 // not drawn. The server publishes every row it writes, so a suite written for the file shows by itself. What the branch
 // does not hold yet is asked once, of testicle's suite verb, op search, with no words, and kept there; words ask it again.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

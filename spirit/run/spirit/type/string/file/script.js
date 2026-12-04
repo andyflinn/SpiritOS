@@ -4,7 +4,7 @@
 // to "is that the whole path with slashes, as the file verbs take it today, spirit/app/desk/item.get.json?"): a file, one
 // string, its whole path from the run folder with slashes: names joined by /, never one that leaves the run folder (no
 // leading /, no drive, no .. and no . part, no backslash), nothing invisible, at most 1024 bytes. The same file on the node
-// and on a page: on the node it is this module, on a page it stands at spirit.required.spirit.type.string.file.
+// and on a page: on the node it is this module, on a page it stands at spirit.type.string.file.
 // Its test: ./test/file.js.
 (function (root) {
   var MAX_BYTES = 1024;

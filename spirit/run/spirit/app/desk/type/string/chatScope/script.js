@@ -3,7 +3,7 @@
 // THE TYPE spirit.app.desk.type.string.chatScope (goal/G48.4, the box: "options for a multiple-choice will be held in a separate script
 // file for each field type that has its own options"): how wide desk's chat.search looks, one of its OPTIONS: '' or goal the
 // id's own chat, items on a goal its chat and every item's in it (desk/engine/script.js chat.search). The same file on the node and on a page: on
-// the node it is this module, on a page it stands at spirit.required.spirit.type.string.chatScope.
+// the node it is this module, on a page it stands at spirit.type.string.chatScope.
 (function (root) {
   var OPTIONS = ['', 'goal', 'items'];
   function no(why) { throw new Error(why); }

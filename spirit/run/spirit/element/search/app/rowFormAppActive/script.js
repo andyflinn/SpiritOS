@@ -4,7 +4,7 @@
 // "activate/deacivate" should be an element, too, that self-hides if the app is intrinsic, that way nobody that uses that element
 // can forget to hide it....". Its contract and its test: ./test/script.md and ./test/rowFormAppActive.js.
 //
-//   spirit.required.spirit.element.search.app.rowFormAppActive.create(host, { key }) -> { destroy() }
+//   spirit.element.search.app.rowFormAppActive.create(host, { key }) -> { destroy() }
 //
 // It follows the app's row in spirit.app.client (the row's active and intrinsic); a press asks the node, spirit.requireScript('spirit/app/script.js')'s answer.activeApp, and
 // the row the stream then brings redraws it. Its words name what the app mounts, from its folders: face, server, or both.
@@ -12,7 +12,7 @@
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js','spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

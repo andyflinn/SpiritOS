@@ -9,7 +9,7 @@
 // shell element loads its own elements dynamically through the fucking apirit.require functionality"). The list draws
 // the node's bundles (spirit.bundle.search) and each row (bundle/row.js).
 //
-//   spirit.required.spirit.element.search.bundle.create(container, options) -> root
+//   spirit.element.search.bundle.create(container, options) -> root
 //     root.value   the chosen bundle's key (owner, newline, label), '' while none is; no number (goal/G49.39, box v12)
 //     root.row     the chosen bundle, { owner, label }, null while none is
 //     one bubbling `change` on a pick; refresh() asks again
@@ -24,7 +24,7 @@
 //     options.owner      an app server's path: only the bundles it owns are listed (goal/G41.25)
 //     options.placeholder, options.all, options.empty   handed to the list
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

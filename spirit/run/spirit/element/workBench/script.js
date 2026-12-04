@@ -6,7 +6,7 @@
 // and a movable border between each side pane and the centre. Its contract and its test: ./test/script.md and
 // ./test/workBench.js.
 //
-//   window.spirit.required.spirit.element.workBench.create(container, { left, right, changed }) -> { center, press, shown, width, destroy }
+//   window.spirit.element.workBench.create(container, { left, right, changed }) -> { center, press, shown, width, destroy }
 //     left, right    [{ name, icon, title, mount(box) }]: a tool's mount is called once, the first time it shows, with a
 //                    box of its own inside its side's pane; the box is kept, so a tool shown again keeps what it drew
 //     changed(side, name)  optional: called each time the tool shown on a side changes, name '' when the side collapses
@@ -34,7 +34,7 @@
 // lightly brighter background color"): on each strip the icon of the tool shown carries data-current, a brighter
 // background and a dark border, the others none; a collapsed side marks none.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

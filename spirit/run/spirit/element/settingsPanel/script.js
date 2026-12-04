@@ -14,7 +14,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // own, just spirit/app/testicle/element/<element-name>.js", "element/settingsPanel.js (the ⚙ settings panel)"). It was
 // configPanel in ../element.js. Its test: ./test/settingsPanel.js.
 //
-//   spirit.required.spirit.element.settingsPanel.create(container) -> { destroy() }
+//   spirit.element.settingsPanel.create(container) -> { destroy() }
 //
 // THE CONFIGURATION PANEL (goal/G47.1, box v79, 2): "this icon will open a panel in the left workbech pane, titled: \"⚙
 // Configuration\"", "the one switch it maintains in a rowForm is: interactive | auto where the default will be
@@ -23,7 +23,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // form. NO SAVE (box v80, 2: "the switch is the same style form the app uses for toggles (rowFormToggle); a change is sent to
 // the server at once, and the server streams it back, which sets the switch"): on is interactive, off auto.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

@@ -3,7 +3,7 @@
 // contained in the motherfucking spirit objects"): a page loads this file through a script tag, so the whole of it runs
 // inside one function, and what it hands out goes onto the spirit object or module.exports, never the window.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

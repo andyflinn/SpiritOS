@@ -3,12 +3,12 @@
 // ONE APP'S LABEL, ONE rowForm (goal/G43.15; Andy: "i thought you'd make the changeAppLabel and changeAppIcon form elements as
 // well, in spirit/app/ then i can re-use them as is in the config right side panel of agent", Q4: "yes.").
 //
-//   spirit.required.spirit.element.search.app.changeAppLabel.create(host, { key }) -> { destroy() }
+//   spirit.element.search.app.changeAppLabel.create(host, { key }) -> { destroy() }
 //
 // Its input holds the row's label in spirit.app.client and follows it while it is not being typed in; Change asks the node,
 // spirit.requireScript('spirit/app/script.js')'s answer.labelApp, and the row the stream then brings redraws it.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

@@ -7,12 +7,12 @@
 //   and on G43.24: "no i want those apps to basically be wrappers for spirit/element/ things....", "box that these apps must
 //   mount in the new format of the new shell."
 //
-//   spirit.required.spirit.app.info.element.create(container, { open }) -> { destroy() }
+//   spirit.app.info.element.create(container, { open }) -> { destroy() }
 //
 // A WRAPPER, MOUNTED THE NEW SHELL'S WAY, as spirit/app/file/element/script.js is: it loads nodeInfo (spirit/element/nodeInfo/script.js),
 // which holds all of Info, and mounts it, handing on the stack its mounter opens layers in.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

@@ -8,7 +8,7 @@
 // "a line saying what a press did (a refusal, a result) is the mounter's, below the bubble, not in it." Its contract and
 // its test: ./test/script.md and ./test/rowForm.js.
 //
-//   spirit.required.spirit.element.rowForm.create(container, { icon, button, press }) -> { root, span, button }
+//   spirit.element.rowForm.create(container, { icon, button, press }) -> { root, span, button }
 //     icon the glyph, button the button's words. The mounter drops its form elements into span. The form sends nothing.
 //     ITS BUTTON IS ITS OWN TO HEAR (goal/G47.1, Q20; Andy: "mark the button busy from press until the mounter's answer
 //     comes"): it is a busyButton (../busyButton/script.js), so a press marks it busy and calls press(), the mounter's request, and
@@ -17,7 +17,7 @@
 //
 // Its look is shell.css's: the bubble (.shell-bubble) and the row (.shell-row-form).
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

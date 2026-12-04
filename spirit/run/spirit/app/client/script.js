@@ -1,9 +1,9 @@
 'use strict';
 // spirit/run/spirit/app/client/script.js
 // WHAT A CLIENT KNOWS OF A NODE'S APPS, IN THE app BRANCH'S OWN FOLDER (goal/G43.2). A page loads it through
-// its branch script (spirit/app/script.js), the one file that requires it; it runs the translator into that page's spirit.required.spirit.data, under the node that served the rows.
+// its branch script (spirit/app/script.js), the one file that requires it; it runs the translator into that page's spirit object, under the node that served the rows.
 //
-// THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (the app row and list) asks spirit.required.spirit.data.app.data
+// THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (the app row and list) asks spirit.app.data
 // (below), never a branch by name.
 //   apps   key -> { key, label, icon, active, intrinsic, nodeMount, nodeRemote, cgi, shellMount, api }, what app.search answered (seated by the list that is a view of it), and the
 //          whole table the apps news of the node's own job spirit.app holds (spirit/app/manager/script.js): a key it no longer names is gone.

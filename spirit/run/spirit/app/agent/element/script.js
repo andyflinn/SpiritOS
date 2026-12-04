@@ -14,7 +14,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // loopback and through a relay alike. Its contract and its test: ./test/browserAgent.md and ./test/browserAgent.js. Loaded
 // on a page by ./agent.js.
 //
-//   spirit.required.spirit.app.agent.element.create(container) -> { destroy() }
+//   spirit.app.agent.element.create(container) -> { destroy() }
 //
 // AN ELEMENT (goal/G43.13): it reads only its container; the { title, open } the appSelector's launch hands it go unread. It keeps no state of its own: the tick
 // box that showed the server's DEBUG in the old shell's title went with that title (Andy: "yes, delete the tick box.").
@@ -35,7 +35,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // Each by its script.js path, never by a name (goal/G49.6): the app branch.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
@@ -174,7 +174,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         // instead of 🐞, and that panel will show..."): the one DEBUG switch every server has, kept by the node. Above it the app's
         // icon and label, as the appSelector's detail shows them (Q4; Andy: "both above the debug thinggie...").
         right: [{ name: 'server', icon: '⚙', title: 'The agent server', mount: function (box) {
-          // Each part as spirit.requireScript hands it back (goal/G49.9), never read at its spirit.required place, and named
+          // Each part as spirit.requireScript hands it back (goal/G49.9), never read at its place on the spirit object, and named
           // by its full path written out (goal/G49.13; Andy: "YOU FUCKING FIX THE CALLERS AND REMOVE THE MOTHERFUCKING SHIM").
           Promise.all([spirit.requireScript('spirit/element/search/app/changeAppIcon/script.js'), spirit.requireScript('spirit/element/search/app/changeAppLabel/script.js'), spirit.requireScript('spirit/element/search/app/serverDEBUG/script.js')]).then(function (parts) {
             if (gone) return;

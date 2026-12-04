@@ -447,7 +447,7 @@ function chooseUrl(urls, wanted) {
 
 // The node side gets everything. The browser gets the rules it has to
 // obey and nothing that would need a filesystem — the relay panel
-// (element/search/contact/detail.js, a relay's details) reads window.spirit.required.spirit.ownerBadge,
+// (element/search/contact/detail.js, a relay's details) reads window.spirit.ownerBadge,
 // and if this script never loaded it finds no
 // helper and draws no Remove at all, which is the safe way to be wrong.
 if (isNode) {
@@ -474,7 +474,7 @@ if (isNode) {
 } else if (typeof window !== 'undefined') {
   // WHAT IT HANDS OUT GOES THROUGH THE LOADER (goal/G49.23, box v9: "spirit.requireScript() places it's return objects"; goal/G49.9:
   // a script reaches another only through what spirit.requireScript hands back): on a page as in node, the module box the loader
-  // hands every own script; it places the object at its path, and nothing here writes spirit.required.
+  // hands every own script; it places the object at its path, and nothing here writes the spirit object.
   if (typeof module !== 'undefined' && module) module.exports = {
     normalizeUrl: normalizeUrl,
     removalRefusal: removalRefusal,

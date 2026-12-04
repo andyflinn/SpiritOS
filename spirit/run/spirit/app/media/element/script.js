@@ -5,7 +5,7 @@
 // files."). An image, a sound or a video, filling its box. It took
 // over what the old media viewer element did, which is gone (Q7). Its contract and its test: ./test/media.md and ./test/media.js.
 //
-//   spirit.required.spirit.app.media.element.create(container, { path, title }) -> { destroy() }
+//   spirit.app.media.element.create(container, { path, title }) -> { destroy() }
 //     title({ file, icon }): told the file shown and its kind's icon, for the title bar of whoever mounts it (Andy: "the medias
 //     own icon or the media viewer's icon if no file is selcted yet").
 //
@@ -19,7 +19,7 @@
 // start from its first pieces goes through MediaSource; one it cannot (an MP4 with its index at the end) plays once complete,
 // from memory. The pieces stay while it is open, so playing again plays from memory; destroy() (or the next file) drops them.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

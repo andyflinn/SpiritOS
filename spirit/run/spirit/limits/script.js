@@ -414,7 +414,7 @@ if (typeof process !== 'undefined' && process.versions && process.versions.node)
 } else if (typeof window !== 'undefined') {
   // WHAT IT HANDS OUT GOES THROUGH THE LOADER (goal/G49.23, box v9: "spirit.requireScript() places it's return objects"; goal/G49.9:
   // a script reaches another only through what spirit.requireScript hands back): on a page as in node, the module box the loader
-  // hands every own script; it places the object at its path, and nothing here writes spirit.required.
+  // hands every own script; it places the object at its path, and nothing here writes the spirit object.
   if (typeof module !== 'undefined' && module) module.exports = limitsApi;
 }
 }());

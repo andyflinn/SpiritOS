@@ -2,8 +2,8 @@
 // spirit/run/spirit/grant/client/script.js
 // WHAT A CLIENT KNOWS OF A NODE'S GRANTS (goal/G49.21, box v24: "spirit/grant/client/script.js (what was the grant portion of
 // spirit/auth/data.js)"). Loaded by its branch's script (spirit/grant/script.js), the one file that requires it; it runs the
-// translator into that page's spirit.required.spirit.data, under the node that served the rows.
-// THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader asks spirit.required.spirit.data.grant.data (below).
+// translator into that page's spirit object, under the node that served the rows.
+// THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader asks spirit.grant.data (below).
 //   rows   key + newline + path -> the grant row, a row of node.db's grant table
 // The rows come on the node's own job spirit.grant, each grant given or taken back, gone when taken back.
 // Every event ends in set or del; it asks nothing.

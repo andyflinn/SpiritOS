@@ -6,7 +6,7 @@
 // left pane (🧠Models) and replaces that panes [provider models] buttons. the center pane panel goes. the [Ask] button will
 // no longer spit out a list, and simply update the agent.model table"): a rowForm since goal/G41.27, ❓
 // [providerSelector:dropdown] [Ask], the model list below it following the updated table by the stream. A refusal is said on one line, the provider's reason.
-//   spirit.required.spirit.app.agent.element.table.model.list.create(container, detail) -> { refresh, destroy }   detail: the page's detail pane (../list/script.js)
+//   spirit.app.agent.element.table.model.list.create(container, detail) -> { refresh, destroy }   detail: the page's detail pane (../list/script.js)
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/agent/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
@@ -15,7 +15,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 // is part of its tree, so what its Ask writes shows there.
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/element/table/list/script.js')).catch(function () {});
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

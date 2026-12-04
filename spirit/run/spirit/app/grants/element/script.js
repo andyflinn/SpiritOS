@@ -8,7 +8,7 @@
 //   want those apps to basically be wrappers for spirit/element/ things....", "box that these apps must mount in the new
 //   format of the new shell."
 //
-//   spirit.required.spirit.app.grants.element.create(container, opts) -> { destroy() }
+//   spirit.app.grants.element.create(container, opts) -> { destroy() }
 //
 // A WRAPPER, MOUNTED THE NEW SHELL'S WAY, as spirit/app/file/element/script.js is: it loads its elements and mounts them, nothing of
 // its own. Two tabs (goal/G41.13), in the tab container: Grants, the grants panel (spirit/element/search/grant/grantsPanel/script.js) configured
@@ -18,7 +18,7 @@
 // owner-bundle (Andy: "Grants: <owner>-<bundle>."). Every change goes through the loopback verbs apiAuth.js answers, each
 // element asking them itself.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

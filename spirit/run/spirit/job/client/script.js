@@ -2,17 +2,17 @@
 // spirit/run/spirit/job/client/script.js
 // WHAT A CLIENT KNOWS OF A NODE'S JOBS, IN THE jobs BRANCH'S OWN FOLDER (goal/G41.28). Andy: "anything not using the new
 // spiritData.js and it's buddies clientCacheManager.js must do so in this item. no exceptions." A page loads it through
-// its branch script (spirit/job/script.js), the one file that requires it; it keeps the node's jobs in that page's spirit.required.spirit.data, under the node that served them.
+// its branch script (spirit/job/script.js), the one file that requires it; it keeps the node's jobs in that page's spirit object, under the node that served them.
 //
 // THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (the Jobs app and its details dialog, Stats, the
-// face's boot) asks spirit.required.spirit.data.job.data (below), never a branch by name.
+// face's boot) asks spirit.job.data (below), never a branch by name.
 //   jobs     id -> the job as the stream last handed it
 //   events   id -> { lines: [{ at, json }] }, the job's last EVENT_WINDOW events, oldest falling off the top (moved here
 //            from the job details dialog, goal/G29.14): an event is what a job publishes, its app object when it differs
 //            from the one heard before; for spirit.fs the tree command each change carries (goal/G4.25), and for the
 //            node's other jobs (spirit, spirit.contact) their data, each time it changes. Nothing is asked of the node.
 // Every job the node's stream hands over is kept as it came, and one the stream deletes goes; a connect hands the whole
-// set again (spirit.required.spirit.data forgets on a snapshot). It asks nothing.
+// set again (the spirit object forgets on a snapshot). It asks nothing.
 (function client(given, out) {
   // WHAT IT PUTS OUT, ITS READS (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client, where the loader puts the
   // branch's client/script.js by its path"): the object is put out as the file runs, so

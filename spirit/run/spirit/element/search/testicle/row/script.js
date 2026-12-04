@@ -3,7 +3,7 @@
 // A TEST ROW, AN ELEMENT (goal/G47.1, the search cycle): one row of testicle's test table as ../list/script.js and
 // ../detail/script.js draw it, on the shared row element (spirit/element/row/script.js).
 //
-//   spirit.required.spirit.element.search.testicle.row.create(row) -> the row element
+//   spirit.element.search.testicle.row.create(row) -> the row element
 //
 // The box: "The columns, in this order: the result first, as an icon, ❌ for a failure, ✅ for a success; severity
 // second; the title third; then the script name (no path), then the suite name (no path)", "The test row also shows its
@@ -11,7 +11,7 @@
 // name only, no path; hovering over a script or a suite shows its full name as a tooltip", "The test title is shown in
 // full."
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);

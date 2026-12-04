@@ -8,8 +8,8 @@
 // it, before it lands; deleting always works. It never says how far past the limit the text went: it simply does not get
 // there. A glyph's field also holds to one character, as spirit.type.string.glyph's isValid does.
 //
-//   spirit.required.spirit.element.fieldInput.fits(value, type) -> true when the type's limit takes it
-//   spirit.required.spirit.element.fieldInput.attach(input, type) -> the input, its maxlength the type's bytes and the bytes
+//   spirit.element.fieldInput.fits(value, type) -> true when the type's limit takes it
+//   spirit.element.fieldInput.attach(input, type) -> the input, its maxlength the type's bytes and the bytes
 //                                                     held as typed; type: a spirit/type/<...>/script.js path
 (function (root) {
   // A TYPE IS ITS FILE'S FULL PATH, spirit/type/string/label/script.js (goal/G49.13; Andy: "FIX THE FUCKING DYNAMICALLY CREATED

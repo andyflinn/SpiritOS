@@ -1,11 +1,11 @@
 'use strict';
 // spirit/run/spirit/app/testicle/client/script.js
 // WHAT A CLIENT KNOWS OF TESTICLE'S SERVER, IN THE testicle BRANCH'S OWN FOLDER (goal/G41.28, goal/G47.1). A page loads it
-// through its branch script (spirit/app/testicle/script.js), the one file that requires it; it runs the translator into that page's spirit.required.spirit.data, under the node that served
+// through its branch script (spirit/app/testicle/script.js), the one file that requires it; it runs the translator into that page's spirit object, under the node that served
 // the rows.
 //
 // THE BRANCHES ARE THIS FILE'S, AND ONLY THIS FILE NAMES THEM: every reader (the suite search, testicle's face) asks
-// spirit.required.spirit.data['spirit.app.testicle'].data (below), never a branch by name.
+// spirit.app.testicle.client (below), never a branch by name.
 //   script         name -> the script row { name, hash, deleted, changed }
 //   suite          script|suite -> the suite row { key, script, suite, test, status, deleted, outcome, changed }
 //   testicle       script|suite|test|id -> each test row the server published, the replaced one and the
@@ -23,7 +23,7 @@
   var OUT = out || {};
   if (!out && typeof module !== 'undefined' && module) module.exports = OUT;
   var TABLES = ['script', 'suite', 'testicle'];
-  // The monitor's one row, in its own branch (spirit.required.spirit.data keeps rows as branch/key): what the stream last said of busy and
+  // The monitor's one row, in its own branch (the spirit object keeps rows as branch/key): what the stream last said of busy and
   // of the last change.
   var MONITOR = 'monitor/now';
   // The preferences, one row of their own: what the preferences verb answered last, or the stream told since.

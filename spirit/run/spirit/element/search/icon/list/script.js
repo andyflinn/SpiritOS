@@ -11,7 +11,7 @@
 // branch's cache (spirit.fs.client.icons), and the list draws that branch. Each list watches the file's row and reads it
 // again when it changes, and the fs tree for it coming back whole after a reconnect forgot the set; lists read together
 // read once. This ends
-// the set as a constant held beside spirit.required.spirit.data (goal/G43.11, "we make it a constant"): his newer words.
+// the set as a constant held beside the spirit object (goal/G43.11, "we make it a constant"): his newer words.
 //
 //   set() -> the set, { glyph: [keywords] }, as the fs cache holds it, read once when it holds none; the icon selector
 //            offers the same one
@@ -24,7 +24,7 @@
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its spirit.required place).
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
