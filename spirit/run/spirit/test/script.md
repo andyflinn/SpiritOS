@@ -361,10 +361,11 @@ refuses not-found.
 
 - Point 2b: `spirit.verbs` holds `branch` (no argument) and `verb` (`branch`, `which`); `spirit/branch.json` has an empty
   request and a reply naming `branches`; `spirit/verb.json` a request naming `branch` and `which` and a reply naming
-  `verbs`. `spirit.apiTree()` is `spirit.branch()`, among the helpers in node and on a page.
+  `verbs`. The old tree reader is `spirit.branch()`, among the helpers in node and on a page.
 - Point 5: a peer branch's call goes as a post of kind `'call'`, `{ call: '<branch>.<verb>', args }`.
-- Point 4: in the tracked tree no script outside a test folder quotes the word `'api'`; no script or doc names
-  `apiTree`, `relay.api` or an ask `{ api: { branch } }`; no doc quotes `'api'`; no element list takes `api: '<path>'`;
+- Point 4: in the tracked tree no script outside a test folder quotes the word api as a string; no script or doc names
+  the old tree reader, the relay's api verb or the nested list ask; no doc quotes the word as a string; no element list
+  takes the option api with a script path;
   `spirit/element/search/api/` is gone and `search/branch/` holds `list`, `row`, `detail`, `verb`; the relay has no verb
   `api`, nor `spirit/relay/api.json`; DESK.md sets wait rows as `call=<branch>.<verb>` and names no `api=`. Not judged:
   `andy/`, a root `(draft).md`, ANDYS_RULES_FOR_AGENTS.md (it quotes Andy), and `spirit/word/script.js`, whose word list

@@ -38,11 +38,11 @@ goal/G43.12, the box: *"No gate changes for a caller: once a server is registere
 ### The asks that say what a caller may reach (goal/G49.45, box v11)
 
 Andy: *"if you're at a branch spirit.bundle then you would only as for verbs, if you're at the door, wouldn't you only ask
-"branch"?"*; *"this, "rides in a post of kind 'api' ({ branch: { verb: args } }," is a pretty dumb duplication....."*. The
+"branch"?"*, and of the old nested post, *"a pretty dumb duplication"*. The
 shapes agreed in the box's review, on the real branch `spirit.contact`, its verbs read from its own script.js:
 
 - A call is `{ call: '<branch>.<verb>', args }` and reaches its server; the old nested `{ branch: { verb: args } }` reaches
-  none, for a member or the owner. `'api'` and `{ api: { branch } }` are answered no list.
+  none, for a member or the owner. The old list asks, the word api alone or naming a branch, are answered no list.
 - `spirit.branch {}` answers `{ branches }`, sorted, cut to the caller's grants: granted nothing, `[]`; the owner named
   every branch.
 - `spirit.verb { branch, which }` answers `{ verbs }`, sorted: `which: ''` all the caller holds, one verb alone by its name,
