@@ -2,5 +2,13 @@
   "description": "Size and timestamps of one file the node will serve, by its path under the run folder; 404 when there is no such file or it is not served.",
   "request": {
     "path": "spirit/type/string/file/script.js"
+  },
+  "reply": {
+    "size": "spirit/type/number/integer/script.js?",
+    "mtimeMs": "spirit/type/number/float/script.js?",
+    "birthtimeMs": "spirit/type/number/float/script.js?",
+    "ok": "spirit/type/boolean/script.js?",
+    "code": "spirit/type/string/word/script.js?",
+    "error": "spirit/type/string/label/script.js?"
   }
 }

@@ -4,9 +4,10 @@
 // spirit/<branch>/server/script.js, handing its verbs' answers to the scan"): the answers the node server held until this item,
 // moved whole. serveCommon's scan mounts them under peer, the branch's own word.
 //
-//   verbs(node) -> { <verb>: { request, reply, handler } }; node is what the node server hands every branch (spirit/server/node/
+//   verbs(node) -> { <verb>: { handler } }; node is what the node server hands every branch (spirit/server/node/
 //                  script.js, branchNode): here the hub and the router, built once the node is up and so asked for at each call.
 //                  A relay posts its own way: none there.
+//                  Each verb's request and reply are in its <verb>.json beside spirit/peer/script.js (goal/G49.42).
 //
 // ANYBODY WHO IS NOT THIS NODE (stage 4d, 2026-09-15). Uniformly wire, and every one of these fails the same way when the box is
 // offline, which is the whole reason the flag is on the namespace.
@@ -20,10 +21,10 @@ require('../../script.js');
 function verbs(node) {
   return {
     // goal/G49.28: no via; it answers 202 { hash } at once, the post's life on the spirit.peer stream.
-    'post': { request: { to: '', text: '', patienceMs: 0, kind: '' }, reply: { hash: '' }, handler: function (rq, rs) {
+    'post': { handler: function (rq, rs) {
       node.hub.handlePost(rq, rs, node.readJsonBody, { router: node.router() });
     } },
-    'acquire': { request: { publicKey: '', publicLabel: '', url: '' }, reply: { publicKey: '', publicLabel: '', keep: false }, handler: function (rq, rs) { node.hub.handleContact(rq, rs, node.readJsonBody); } },
+    'acquire': { handler: function (rq, rs) { node.hub.handleContact(rq, rs, node.readJsonBody); } },
   };
 }
 

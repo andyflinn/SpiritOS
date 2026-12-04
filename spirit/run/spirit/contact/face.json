@@ -3,5 +3,11 @@
   "request": {
     "key": "spirit/type/string/ID/script.js",
     "name": "spirit/type/string/label/script.js"
+  },
+  "reply": {
+    "ok": "spirit/type/boolean/script.js",
+    "url": "spirit/type/string/URL/script.js",
+    "name": "spirit/type/string/label/script.js",
+    "email": "spirit/type/string/email/script.js"
   }
 }

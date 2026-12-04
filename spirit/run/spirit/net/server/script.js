@@ -4,8 +4,10 @@
 // spirit/<branch>/server/script.js, handing its verbs' answers to the scan"): the answer the node server held until this item,
 // moved whole. serveCommon's scan mounts it under net, the branch's own word.
 //
-//   verbs(node) -> { fetch: { request, reply, handler } }; node is what the node server hands every branch (spirit/server/node/
+//   verbs(node) -> { fetch: { handler } }; node is what the node server hands every branch (spirit/server/node/
 //                  script.js, branchNode): here its body reader and its refusals. A relay fetches nothing for a page: none there.
+//                  Its request is in fetch.json beside spirit/net/script.js (goal/G49.42); it has no reply there, since the
+//                  outside answer crosses as it comes, whatever its type.
 //
 // Generic outbound-request proxy: knows nothing about any specific service. A browser fetch() straight to another site is
 // blocked by CORS whenever that site sends no Access-Control-Allow-Origin header; server-to-server requests are not subject to
@@ -37,7 +39,7 @@ function verbs(node) {
   const readJsonBody = node.readJsonBody;
   return {
     // The target's own body and status come back, whatever they are. WIRE: it reaches the internet, so being offline fails it.
-    'fetch': { request: { url: '', method: '', headers: {}, body: '', timeoutMs: 0 }, reply: {}, handler: function (req, res) {
+    'fetch': { handler: function (req, res) {
       readJsonBody(req).then(function (body) {
         if (!body.url) {
           res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });

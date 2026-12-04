@@ -3,5 +3,10 @@
   "request": {
     "url": "spirit/type/string/URL/script.js",
     "label": "spirit/type/string/label/script.js?"
+  },
+  "reply": {
+    "ok": "spirit/type/boolean/script.js",
+    "url": "spirit/type/string/URL/script.js",
+    "relayKey": "spirit/type/string/IDNew/script.js"
   }
 }

@@ -4,5 +4,8 @@
     "key": "spirit/type/string/word/script.js",
     "active": "spirit/type/boolean/script.js"
   },
+  "reply": {
+    "ok": "spirit/type/boolean/script.js"
+  },
   "parameters": "key is the app's folder name, active true or false."
 }

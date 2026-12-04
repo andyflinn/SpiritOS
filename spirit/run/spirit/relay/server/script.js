@@ -5,7 +5,7 @@
 // moves into spirit.relay.<verb>, with only ONE, SINGLE door"). They are the relay's own routes until this item, moved whole into
 // verbs; what a relay is stays in spirit/relay/processor/script.js. On a node nothing (box v25: "spirit.relay will not be exposed").
 //
-//   verbs(node) -> { <verb>: { reply, handler } }; node is what the relay's server hands its branch (spirit/server/script.js,
+//   verbs(node) -> { <verb>: { handler } }, each verb's request and reply in its spirit/relay/<verb>.json (goal/G49.42); node is what the relay's server hands its branch (spirit/server/script.js,
 //                  startRelay): relay, the processor's relay; the helpers it answers HTTP with; streamSink, spiritErrors and the
 //                  stream's numbers. A handler reads its arguments as every handler does (readJsonBody), and an upload's from the
 //                  request's headers, its body passed on as it arrives (Q10).
@@ -130,8 +130,8 @@ function verbs(node) {
   const out = {
     // A member posts to a member, or to this relay. A post carries no hints (goal/G47.1, box v69): the arguments are checked by
     // spirit/relay/script.js, which names none.
-    'post': { reply: {}, handler: function (req, res) { posted(req, res); } },
-    'reply': { reply: {}, handler: function (req, res) {
+    'post': { handler: function (req, res) { posted(req, res); } },
+    'reply': { handler: function (req, res) {
       readJsonBody(req).then(function (b) {
         const body = b || {};
         const result = relay.routeReply(body.from, body.hash, body.text, body.sig);
@@ -141,7 +141,7 @@ function verbs(node) {
     // ONE HELD CONNECTION PER IDENTITY, carrying who is reachable. Its sink is no response: relay.js and presence.js hold it and
     // neither knows what http is (streamSink.js says why its head is written lazily, and why it cuts a reader that stopped, R35).
     // The sink is declared after the teardown it may call, so a stream cut for not reading is torn down by the cut.
-    'stream': { reply: {}, handler: function (req, res) {
+    'stream': { handler: function (req, res) {
       readJsonBody(req).then(function (b) {
         const body = b || {};
         let torndown = false;
@@ -175,13 +175,13 @@ function verbs(node) {
         req.on('error', teardown);
       }).catch(function () { badBody(res); });
     } },
-    'faceAnswer': { reply: {}, handler: upload(true) },
-    'faceFeed': { reply: {}, handler: upload(false) },
+    'faceAnswer': { handler: upload(true) },
+    'faceFeed': { handler: upload(false) },
     // The face's request, whole, as it came: sealed, a { get } for a file, or a piece of a large one (goal/G33.1); the relay reads none.
-    'faceCall': { reply: {}, handler: function (req, res) { faceAsk(req, res, function (a) { return a.request && typeof a.request === 'object' ? a.request : {}; }); } },
+    'faceCall': { handler: function (req, res) { faceAsk(req, res, function (a) { return a.request && typeof a.request === 'object' ? a.request : {}; }); } },
     // The face's own stream of live updates. here is the face's Connect here press (goal/G30.12): it moves the stream from another
     // device; key is the face's sealing key (goal/G30.11), handed to the home node in face-open.
-    'faceEvents': { reply: {}, handler: function (req, res) {
+    'faceEvents': { handler: function (req, res) {
       const at = faceOf(req, res);
       if (!at) return;
       readJsonBody(req).then(function (b) {
@@ -191,13 +191,13 @@ function verbs(node) {
         if (!said.ok) res.end(JSON.stringify({ type: 'refused', status: said.status, code: said.code || '', error: said.error }) + '\n');
       }).catch(function () { badBody(res); });
     } },
-    'faceState': { reply: {}, handler: function (req, res) {
+    'faceState': { handler: function (req, res) {
       const at = faceOf(req, res);
       if (!at) return;
       const s = relay.faceSession(faceCookie(req));
       json(res, 200, { ok: true, face: at.name, loggedIn: !!(s.ok && s.name === at.name) });
     } },
-    'faceLogin': { reply: {}, handler: function (req, res) {
+    'faceLogin': { handler: function (req, res) {
       const at = faceOf(req, res);
       if (!at) return;
       readJsonBody(req).then(function (b) {
@@ -206,7 +206,7 @@ function verbs(node) {
         json(res, 200, { ok: true, loggedIn: !!said.loggedIn });
       }).catch(function () { json(res, 400, { ok: false, error: 'the body is not json' }); });
     } },
-    'faceLogout': { reply: {}, handler: function (req, res) {
+    'faceLogout': { handler: function (req, res) {
       const at = faceOf(req, res);
       if (!at) return;
       relay.faceLogout(faceCookie(req));
@@ -216,7 +216,7 @@ function verbs(node) {
   };
   // ITS OWN VERBS, today's signed packet addressed to this relay (Q11): the post's own path, its text naming the verb, which must be
   // the verb called.
-  OWN.forEach(function (v) { out[v] = { reply: {}, handler: function (req, res) { posted(req, res, 'spirit.relay.' + v); } }; });
+  OWN.forEach(function (v) { out[v] = { handler: function (req, res) { posted(req, res, 'spirit.relay.' + v); } }; });
   return out;
 }
 

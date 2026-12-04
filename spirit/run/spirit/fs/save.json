@@ -3,5 +3,6 @@
   "request": {
     "path": "spirit/type/string/file/script.js",
     "content": "spirit/type/string/fileContent/script.js"
-  }
+  },
+  "reply": {}
 }

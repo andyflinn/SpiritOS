@@ -214,7 +214,7 @@ function ranked(walk, room) {
 //   The box: "Every desk table's interface has its probability search, mandatory and made by one shared component
 //   rather than written per table".
 //
-// tableSearch(spec) makes the verb: spec.request (the arguments beside text, each '' or its kind), spec.rows(a, st,
+// tableSearch(spec) makes the verb: its request and reply are in the verb's <verb>.json (goal/G49.42); spec.rows(a, st,
 // caller) -> [{ key, label, row?, probability? }] in the walk's order (newest first where there is an order), and
 // spec.room (ANSWER_ROOM unless said). Each row ranks by text against the whole row (probabilityStringObjectMatch):
 // row, the row as its table's get serves it, when the answer's label carries less than that, else the label; unless
@@ -222,7 +222,6 @@ function ranked(walk, room) {
 // text every probability is 0 and the walk's order stands. A table's verb is this and nothing else.
 function tableSearch(spec) {
   return {
-    request: Object.assign({ text: '' }, spec.request || {}), reply: { items: [{ key: '', label: '' }], more: false },
     accepts: spec.accepts,
     handler: function (a, caller) {
       const text = String((a && a.text) || '').trim();
@@ -1203,7 +1202,6 @@ appServer.serve({
   // Each label is one item's facts as JSON; the goal's row also carries
   // design mode, the waiting-on-you count and the live agents.
   'items.search': tableSearch({
-    request: { currentGoalOnly: false, goalsOnly: false, includeClosed: false },
     rows: function (a) { return searchItems(a).map(function (x) { return { key: JSON.parse(x.json).id, label: x.json, probability: x.probability }; }); },
   }),
   // EACH PANEL ITS OWN ANSWER. Andy: "what kind of app doesn't measure the sum of its packets?" and "lazy load the
@@ -1211,7 +1209,6 @@ appServer.serve({
   // no answer carries the sum of them and each fits one answer by itself.
   // No items.find (goal/G33.7, the approved verb list: "agents only; items.search covers it").
   'item.get': {
-    request: { id: '' }, reply: { item: '', version: 0, change: 0 },
     handler: function (a) {
       const s = walkState();
       const it = s.items[String(a.id)];
@@ -1220,7 +1217,6 @@ appServer.serve({
     },
   },
   'item.box': {
-    request: { id: '' }, reply: { box: '', version: 0 },
     handler: function (a) {
       const it = walkState().items[String(a.id)];
       if (!it) throw refused('no-such-item');
@@ -1231,7 +1227,6 @@ appServer.serve({
   // answer, and checksMore when some were left out. Kept by Andy's word on goal/G48.8 Q8 ("whatever you want"): the one read
   // the details dialog loads an item's red Qs and grants with.
   'item.checks': {
-    request: { id: '' }, reply: { checks: [{ number: '', kind: '', words: '', test: '', state: '', by: '', at: '' }], checksMore: false },
     handler: function (a) {
       const it = walkState().items[String(a.id)];
       if (!it) throw refused('no-such-item');
@@ -1246,7 +1241,6 @@ appServer.serve({
   // stuff?" Its newest lines, through the same bucket, in a whole answer of its own; oldest first.
   'item.chat': {
     // goal/G21.1: each line carries its writer's key beside its label (by).
-    request: { id: '' }, reply: { chat: [{ by: '', at: '', text: '', key: '' }], chatMore: false },
     handler: function (a) {
       const st = walkState();
       let it = st.items[String(a.id)];
@@ -1275,7 +1269,6 @@ appServer.serve({
   'chat.search': tableSearch({
     // since and before are UTC times, milliseconds since 1970, 0 for no limit (goal/G48.4, Q5, Andy: "times are fucking
     // numbers ... spirit.type.number.UTC"); a line's own time stays as the desk writes it, read as a time to compare.
-    request: { id: '', by: '', since: 0, before: 0, scope: '' },
     room: SEARCH_ROOM,
     rows: function (a, st) {
       const id = String(a.id);
@@ -1323,7 +1316,6 @@ appServer.serve({
   // refused by the door as no-such-argument. Decided by Andy.
   // An add never moves the current goal (goal/G9.13).
   'goal.add': {
-    request: { title: '' }, reply: { id: '', change: 0 },
     handler: function (a, caller) {
       const w = writerOf(caller);
       const title = String(a.title || '').trim();
@@ -1346,7 +1338,6 @@ appServer.serve({
   // '', is its goal; else an item of that goal, kept on the new item as its blocks. Nothing else of the G48.8 cut's
   // blocks comes back: no block, unblock or block.targets.
   'item.add': {
-    request: { goal: '', title: '', blocks: '' }, reply: { id: '', change: 0 },
     accepts: function (x) {
       if (!x || typeof x !== 'object' || Array.isArray(x)) return false;
       return Object.keys(x).every(function (k) { return k === 'goal' || k === 'title' || k === 'blocks'; }) &&
@@ -1375,7 +1366,6 @@ appServer.serve({
   // corrections." An alteration names the version it was written against and
   // is refused if the box has moved on, so nothing is silently overwritten.
   'box.write': {
-    request: { id: '', text: '', version: 0 }, reply: { change: 0, version: 0 },
     handler: function (a, caller) {
       const w = writerOf(caller);
       // A BOX STAYS UNDER THE PAYLOAD (goal/G33.4, the box v31: a larger box write is refused, so a box is always read
@@ -1399,7 +1389,6 @@ appServer.serve({
     },
   },
   'check.add': {
-    request: { id: '', kind: '', words: '', test: '' }, reply: { change: 0 },
     handler: function (a, caller) {
       const w = writerOf(caller);
       // G (a grant) and Q (a question) are the waiting list (goal/G4.20 points 10-11), beside C and T.
@@ -1418,7 +1407,6 @@ appServer.serve({
     },
   },
   'check.set': {
-    request: { id: '', check: '', state: '' }, reply: { change: 0 },
     handler: function (a, caller) {
       const w = writerOf(caller);
       if (['open', 'passed', 'failed', 'granted', 'answered'].indexOf(a.state) === -1) throw refusedWhy('bad-request', 'a check is open, passed, failed, granted or answered');
@@ -1440,7 +1428,6 @@ appServer.serve({
     },
   },
   'chat.add': {
-    request: { id: '', text: '' }, reply: { change: 0 },
     handler: function (a, caller) {
       const w = writerOf(caller);
       // MAX_PAYLOAD AT THE DOOR (desk/G3.3). Andy: "in the db yes, but in the sent messages ther MUST be a MAX_PAYLOAD".
@@ -1468,14 +1455,13 @@ appServer.serve({
     },
   },
   // "rename (you)": Andy's alone.
-  'item.rename': { request: { id: '', title: '' }, reply: { change: 0 }, handler: function (a, caller) { ownerOnly(caller); const w = writerOf(caller); return { change: write('item.rename', Object.assign({}, a, { by: w.by, key: w.key })).change }; } },
+  'item.rename': { handler: function (a, caller) { ownerOnly(caller); const w = writerOf(caller); return { change: write('item.rename', Object.assign({}, a, { by: w.by, key: w.key })).change }; } },
   // HIS DELETE (goal/G9.7, widened by goal/G24.9): his alone, never a goal, in design mode or out of it. It is offered in the item's buttons, so the refusal and the button cannot drift
   // apart.
   // A VERB AND NOT A PRESS, BY HIS WORD. Asked which, Andy answered "press." on 2026-10-09 and then, on the same
   // question: "make it a verb, plus the arm able delete button." The later word is the one in force. Do not turn it
   // back into a press without asking him again.
   'item.delete': {
-    request: { id: '' }, reply: { change: 0 },
     handler: function (a, caller) {
       ownerOnly(caller);
       const w = writerOf(caller);
@@ -1486,7 +1472,6 @@ appServer.serve({
   },
   // tone (goal/G33.11), optional: 'test' or 'code' when the word is a file the agent's checkout changed (its deskClient).
   'item.status': {
-    request: { id: '', word: '', tone: '' }, reply: { change: 0 },
     accepts: function (x) {
       if (!x || typeof x !== 'object' || Array.isArray(x)) return false;
       return Object.keys(x).every(function (k) { return ['id', 'word', 'tone'].indexOf(k) !== -1; }) &&
@@ -1498,7 +1483,6 @@ appServer.serve({
   // done also by Andy alone ("completions ... can be forced by the user"),
   // marked alone.
   'press': {
-    request: { id: '', what: '' }, reply: { change: 0 },
     handler: function (a, caller) {
       if (PRESSES.indexOf(a.what) === -1) throw refusedWhy('bad-request', 'no press is called ' + JSON.stringify(String(a.what)));
       if (OWNER_PRESSES.indexOf(a.what) !== -1) ownerOnly(caller);

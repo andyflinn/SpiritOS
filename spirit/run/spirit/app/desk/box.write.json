@@ -4,5 +4,9 @@
     "id": "spirit/app/desk/type/string/deskId/script.js",
     "text": "spirit/app/desk/type/string/box/script.js",
     "version": "spirit/type/number/integer/script.js"
+  },
+  "reply": {
+    "change": "spirit/type/number/integer/script.js",
+    "version": "spirit/type/number/integer/script.js"
   }
 }

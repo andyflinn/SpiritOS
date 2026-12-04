@@ -3,5 +3,10 @@
   "request": {
     "key": "spirit/type/string/IDNew/script.js",
     "path": "spirit/type/string/word/script.js"
+  },
+  "reply": {
+    "key": "spirit/type/string/IDNew/script.js",
+    "label": "spirit/type/string/labelSelect/script.js",
+    "path": "spirit/type/string/word/script.js"
   }
 }

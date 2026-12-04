@@ -138,13 +138,16 @@ function refusal(code, extra) {
 }
 
 function checkVerbs(verbs) {
-  if (!isPlain(verbs)) throw new Error('appServer: verbs must be an object of {name: {request, reply, handler}}');
+  if (!isPlain(verbs)) throw new Error('appServer: verbs must be an object of {name: {handler}}');
   Object.keys(verbs).forEach(function (name) {
     if (RESERVED.indexOf(name) !== -1) throw new Error('appServer: "' + name + '" is reserved and cannot be a verb');
     if (!VERB_RE.test(name)) throw new Error('appServer: "' + name + '" is not a verb name');
     const v = verbs[name];
-    if (!isPlain(v) || typeof v.handler !== 'function' || !isPlain(v.request) || !('reply' in v)) {
-      throw new Error('appServer: verb "' + name + '" needs request (an object), reply and handler');
+    // A VERB IS ITS HANDLER (goal/G49.42; Andy: "ONE SINGLE PLACE FOR EVERY BRANCH VERBS REQUEST AND REPLY VALIDATION"): its request and
+    // its reply are its <verb>.json's, beside the app's script.js, and withChecked checks both by them; appServer's own auto-verbs
+    // still hand theirs here, having no verb file.
+    if (!isPlain(v) || typeof v.handler !== 'function') {
+      throw new Error('appServer: verb "' + name + '" needs a handler');
     }
     // background: true marks every answer of this verb no-rush (fileTransfer
     // goal/G1.3; Andy: "same for responses."). The server declares its own
@@ -189,7 +192,8 @@ function createAppServer(verbs, opts) {
     if (gated) return gated;
     if (!Object.prototype.hasOwnProperty.call(verbs, name)) return Promise.resolve(refusal('no-such-verb', { verb: name }));
     const args = req[name];
-    const fits = typeof verbs[name].accepts === 'function' ? verbs[name].accepts(args) : matches(verbs[name].request, args);
+    // A verb with no check of its own and no request to match is refused, never let through unchecked.
+    const fits = typeof verbs[name].accepts === 'function' ? verbs[name].accepts(args) : isPlain(verbs[name].request) && matches(verbs[name].request, args);
     if (!fits) return Promise.resolve(refusal('no-such-argument', { verb: name }));
     // A background verb's answers all carry the mark, refusals included:
     // they are answers of the same verb (fileTransfer goal/G1.3).
@@ -204,7 +208,8 @@ function createAppServer(verbs, opts) {
       // THE REPLY IS CHECKED TOO (wsl-claude's review; Andy: "go for the
       // proposed fix"). What arrives is the verb's declared shape or
       // nothing (D11), so a reply that is not is the verb's failure.
-      if (!matches(verbs[name].reply, reply, true)) return marked(refusal('handler-failed', { verb: name, why: 'reply does not match its prototype' }));
+      // An auto-verb's own reply, handed here (an app's verbs are checked by their <verb>.json in withChecked).
+      if (verbs[name].reply !== undefined && !matches(verbs[name].reply, reply, true)) return marked(refusal('handler-failed', { verb: name, why: 'reply does not match its prototype' }));
       return marked({ status: 200, body: reply });
     }, function (e) {
       // A DECLARED REFUSAL PASSES THROUGH (slim/G1.2): a handler that throws
@@ -926,7 +931,9 @@ function withChecked(verbs, script) {
   // One that cannot be had leaves every call refused, never unchecked.
   const NO_VERBS = {};
   let defined = null;
-  try { defined = Promise.resolve(spirit.requireScript(apiPath)).then(function (b) { return b && b.verbs && typeof b.verbs === 'object' ? b.verbs : NO_VERBS; }, function () { return null; }); } catch (e) { return verbs; }
+  // Its replies with them (goal/G49.42), as the loader read them from the same verb files.
+  let replies = {};
+  try { defined = Promise.resolve(spirit.requireScript(apiPath)).then(function (b) { replies = (b && b.replies) || {}; return b && b.verbs && typeof b.verbs === 'object' ? b.verbs : NO_VERBS; }, function () { return null; }); } catch (e) { return verbs; }
   const out = Object.assign({}, verbs);
   Object.keys(out).forEach(function (v) {
     if (!out[v] || typeof out[v].handler !== 'function') return;
@@ -958,7 +965,15 @@ function withChecked(verbs, script) {
           } else if (!shapeFits(given[0])) {
             throw shapeRefused();
           }
-          return own.apply(self, given);
+          // ITS REPLY BY ITS <verb>.json, THE ONE CHECK THE CALLER RUNS ON IT AS IT ARRIVES (goal/G49.42; Andy: "write the red to assert
+          // that reply types are checked by the same scheme and code, on both sides of the wire"): one that does not fit is not sent.
+          return Promise.resolve(own.apply(self, given)).then(function (reply) {
+            if (declared && Object.prototype.hasOwnProperty.call(replies, v)) {
+              const badReply = spirit.checkReply(branch + '.' + v, replies[v], reply);
+              if (badReply) throw Object.assign(new Error(String(badReply.message)), { checked: spirit.checkRefusal(badReply) });
+            }
+            return reply;
+          });
         });
       },
     });

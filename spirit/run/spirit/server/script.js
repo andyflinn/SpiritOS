@@ -558,7 +558,7 @@ function loadBranches(opts) {
   // THE TRUNK ITSELF FIRST (Andy: "spirit is always loaded"): its verbs are its server's own, handed in as o.root, mounted under
   // spirit at the trunk's folder and checked by spirit/script.js's (spirit.verbs).
   if (o.root && typeof o.mount === 'function') {
-    o.mount('spirit', path.join(o.rootDir, 'spirit'), typeof o.check === 'function' ? o.check('spirit', { verbs: spirit.verbs }, o.root) : o.root);
+    o.mount('spirit', path.join(o.rootDir, 'spirit'), typeof o.check === 'function' ? o.check('spirit', { verbs: spirit.verbs, replies: spirit.replies }, o.root) : o.root);
   }
   return Promise.all(trunkBranches().map(function (t) {
     const name = spirit.dottedPath(t.dir);
@@ -583,7 +583,79 @@ function loadBranches(opts) {
   })).then(function (names) { return names.filter(Boolean); });
 }
 
+// ── ONE CHECK OF A CALL AND OF ITS REPLY, THE NODE'S BRANCHES AND THE RELAY'S ALIKE (goal/G49.42) ──────────────────────────────
+// Andy: "ONE SINGLE PLACE FOR EVERY BRANCH VERBS REQUEST AND REPLY VALIDATION. ASSERTED. NOW!", and "it is supposed to be the same
+// CODE!!!!!". checkedHandler(call, branch, verb, handler): the handler behind the one check, spirit.checkArgs on the arguments as they
+// came, by branch.verbs[verb], the request its <verb>.json describes; a refused call is answered spirit.checkRefusal's way and never
+// reaches the handler. The reply branch.replies[verb] describes is checked the same way before it leaves (spirit.checkReply): a JSON
+// answer of 2xx that does not fit is not sent, the node answers bad-reply instead, in the words the caller's own check would use. Any
+// other answer (a refusal, a stream, a file) goes out as the handler wrote it. A body that is no JSON goes to the handler, which
+// refuses it in its own read.
+function answered(res, a) {
+  res.writeHead(a.status, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(a.body));
+}
+function isJsonType(t) { return /^application\/json\b/i.test(String(t || '')); }
+// The handler's writes to res kept back until its end, when the reply is checked; the same res object, so a pipe or a header set
+// on it still reaches it. Only a JSON answer is kept back: one whose type says otherwise is let through as it goes.
+function replyChecked(call, reply, res) {
+  const head = res.writeHead;
+  const write = res.write;
+  const end = res.end;
+  let headArgs = null;
+  const chunks = [];
+  let through = false;
+  function restore() { res.writeHead = head; res.write = write; res.end = end; }
+  function typeNow() { return headArgs && typeof headArgs[1] === 'object' && headArgs[1] ? (headArgs[1]['Content-Type'] || headArgs[1]['content-type']) : res.getHeader('content-type'); }
+  function letThrough() {
+    through = true;
+    restore();
+    if (headArgs) head.apply(res, headArgs);
+    chunks.forEach(function (c) { write.call(res, c); });
+  }
+  res.writeHead = function (status, a, b) {
+    headArgs = Array.prototype.slice.call(arguments);
+    if (typeof a === 'string') headArgs = [status, b];
+    if (!isJsonType(typeNow())) { letThrough(); return res; }
+    return res;
+  };
+  res.write = function (c, enc) {
+    if (through) return write.apply(res, arguments);
+    if (!headArgs && !isJsonType(res.getHeader('content-type'))) { letThrough(); return write.apply(res, arguments); }
+    chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(String(c), typeof enc === 'string' ? enc : 'utf8'));
+    return true;
+  };
+  res.end = function (c, enc, cb) {
+    if (through) return end.apply(res, arguments);
+    if (typeof c === 'function') { cb = c; c = undefined; } else if (typeof enc === 'function') { cb = enc; enc = undefined; }
+    if (c !== undefined && c !== null) chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(String(c), typeof enc === 'string' ? enc : 'utf8'));
+    restore();
+    const status = headArgs ? headArgs[0] : res.statusCode;
+    const text = Buffer.concat(chunks);
+    let body;
+    let parsed = false;
+    try { body = JSON.parse(text.toString('utf8')); parsed = true; } catch (e) { parsed = false; }
+    const bad = status >= 200 && status < 300 && parsed && isJsonType(typeNow()) ? spirit.checkReply(call, reply, body) : null;
+    if (bad) { answered(res, spirit.checkRefusal(bad)); if (cb) cb(); return res; }
+    if (headArgs) head.apply(res, headArgs);
+    return end.call(res, text, cb);
+  };
+  return res;
+}
+function checkedHandler(call, branch, verb, handler) {
+  const replies = (branch && branch.replies) || {};
+  const reply = Object.prototype.hasOwnProperty.call(replies, verb) ? replies[verb] : undefined;
+  return function (req, res) {
+    return readJsonBody(req).then(function (args) {
+      const bad = spirit.checkArgs(call, (branch && branch.verbs && branch.verbs[verb]) || {}, args);
+      if (bad) { answered(res, spirit.checkRefusal(bad)); return null; }
+      return handler(req, reply === undefined ? res : replyChecked(call, reply, res));
+    }, function () { return handler(req, res); });
+  };
+}
+
 module.exports = {
+  checkedHandler: checkedHandler,
   loadFs: loadFs,
   loadBranches: loadBranches,
   writeEnvironment: writeEnvironment,
@@ -2105,36 +2177,19 @@ catch (e) {
   // spirit.checkArgs against branch.verbs[verb] before the handler runs, and refuses 400 with the check's code. spirit.fs's
   // and spirit.job's alike.
   // A WHOLE MOUNT'S VERBS CHECKED SO (goal/G49.22): each verb's request is its branch script's, and its handler runs behind the check.
+  // ITS REPLY TOO, BY THE SAME CHECK (goal/G49.42): common.checkedHandler, the relay's as well.
   function checkedVerbs(name, branch, verbs) {
-    const checkedBy = checkedByBranch(name, branch);
     Object.keys(verbs).forEach(function (v) {
-      verbs[v] = Object.assign({}, verbs[v], { request: (branch.verbs && branch.verbs[v]) || verbs[v].request, handler: checkedBy(v, verbs[v].handler) });
+      verbs[v] = Object.assign({}, verbs[v], { request: (branch.verbs && branch.verbs[v]) || {}, reply: (branch.replies || {})[v], handler: common.checkedHandler(name + '.' + v, branch, v, verbs[v].handler) });
     });
     return verbs;
-  }
-  function checkedByBranch(name, branch) {
-    return function (verb, handler) {
-      return function (req, res) {
-        return readJsonBody(req).then(function (body) {
-          // The arguments as they came (goal/G49.42): spirit.checkArgs refuses what is no object in the sender's own words.
-          const bad = spirit.checkArgs(name + '.' + verb, branch.verbs[verb], body);
-          if (bad) {
-            const refused = spirit.checkRefusal(bad);
-            res.writeHead(refused.status, { 'Content-Type': 'application/json; charset=utf-8' });
-            res.end(JSON.stringify(refused.body));
-            return null;
-          }
-          return handler(req, res);
-        }, function () { return handler(req, res); });
-      };
-    };
   }
   // THE EVENTS BRANCH (goal/G40.6): the node's one dispatcher, owner only like fs. subscribe is a stream (its handler
   // keeps the response open); publish is a process's state or object on its own job, where job.update stood.
   // Since goal/G49.23 (box v22 Part 2) these two are the spirit branch's, mounted with the node's verbs below.
   const SPIRIT_STREAM_VERBS = {
-    'subscribe': { request: {}, reply: {}, handler: events.handleSubscribe },
-    'publish': { request: { id: '', status: '', data: {}, logMessage: '', app: {} }, reply: JOB, handler: events.handlePublish },
+    'subscribe': { handler: events.handleSubscribe },
+    'publish': { handler: events.handlePublish },
   };
 
   // THE app BRANCH'S TABLE (goal/G43.2), the plugins in its folder (spirit/app/manager/script.js), handed to the spirit.app branch's
@@ -2163,21 +2218,21 @@ catch (e) {
   // "More to come" is Andy's, and is why this is a namespace.
   // THE SPIRIT BRANCH (goal/G49.23, box v22 Part 2: "the node and event branches verbs move into the spirit branch"; "on the wire
   // they are spirit.card, ... spirit.publish, spirit.subscribe; node.* and event.* are gone"): mounted under its path's name,
-  // spirit, its folder spirit/ where its <verb>.json stand, each verb's arguments from spirit/script.js (spirit.verbs) and every
-  // call checked against them before its handler, which does what it did before.
+  // spirit, its folder spirit/ where its <verb>.json stand, each verb's request and reply in its <verb>.json (goal/G49.42), read by
+  // spirit/script.js (spirit.verbs, spirit.replies), and every call checked against them before its handler, which does what it did before.
   // THE TRUNK'S OWN NODE WORK IS THIS SERVER'S (goal/G49.25; Andy: "spirit is always loaded"): spirit's server folder is
   // spirit/server/, so its verbs stay here, handed to serveCommon, which mounts them first, before the scan.
   const rootVerbs = Object.assign(SPIRIT_STREAM_VERBS, {
-    'card': { request: {}, reply: { ok: true, name: '', description: '', publicKey: '', descriptionMax: 0 }, handler: function (rq, rs) { hub.handleNodeCard(rq, rs); } },
+    'card': { handler: function (rq, rs) { hub.handleNodeCard(rq, rs); } },
     // THE NODE'S OWN DEBUG (desk/G2.5), shaped like relay.debug: {debug: {}} reads,
     // {debug: {on}} sets; both answer the state that resulted. "node.debug: yes."
     // RAM only, off at every start.
-    'debug': { request: { debug: { on: false } }, reply: { ok: true, debug: false }, handler: proxyVerb(function (b) {
+    'debug': { handler: proxyVerb(function (b) {
       const d = b && b.debug;
       return { ok: true, debug: spirit.debugLog(d && typeof d.on === 'boolean' ? d.on : undefined) };
     }) },
-    'setName': { request: { name: '' }, reply: { ok: true, status: 0, name: '' }, handler: function (rq, rs) { hub.handleNodeName(rq, rs, readJsonBody); } },
-    'setDescription': { request: { description: '' }, reply: { ok: true, status: 0, description: '' }, handler: function (rq, rs) {
+    'setName': { handler: function (rq, rs) { hub.handleNodeName(rq, rs, readJsonBody); } },
+    'setDescription': { handler: function (rq, rs) {
       hub.handleNodeDescription(rq, rs, readJsonBody);
     } },
     // ROTATE THIS NODE'S CIPHER KEY (cycle-10/R13): nodeCard.rotate says
@@ -2186,7 +2241,7 @@ catch (e) {
     // written about it (goal/G47.1, Q16: the owner rows went, "NOBODY READ THAT
     // SHIT"). Reached from Info's rotate-key dialog, behind the shell's
     // two-press button.
-    'rotateCipher': { request: {}, reply: { relays: 0, ok: true, at: 0 }, handler: function (rq, rs) {
+    'rotateCipher': { handler: function (rq, rs) {
       readJsonBody(rq).then(function () {
         const said = spirit.requireScript('spirit/nodeCard/script.js').rotate(ROOT_DIR);
         let relays = 0;
@@ -2704,19 +2759,8 @@ function check(name, branch, verbs) {
   const out = {};
   Object.keys(verbs).forEach(function (v) {
     const handler = verbs[v].handler;
-    out[v] = Object.assign({}, verbs[v], { request: (branch.verbs && branch.verbs[v]) || verbs[v].request, handler: UPLOADS.indexOf(name + '.' + v) !== -1 ? handler : function (req, res) {
-      return readJsonBody(req).then(function (args) {
-        // The arguments as they came (goal/G49.42), as the node's own branches are checked.
-        const bad = spirit.checkArgs(name + '.' + v, (branch.verbs && branch.verbs[v]) || {}, args);
-        if (bad) {
-          const refused = spirit.checkRefusal(bad);
-          res.writeHead(refused.status, { 'Content-Type': 'application/json; charset=utf-8' });
-          res.end(JSON.stringify(refused.body));
-          return null;
-        }
-        return handler(req, res);
-      });
-    } });
+    // The node's own check, common.checkedHandler, request and reply (goal/G49.42).
+    out[v] = Object.assign({}, verbs[v], { request: (branch.verbs && branch.verbs[v]) || {}, reply: (branch.replies || {})[v], handler: UPLOADS.indexOf(name + '.' + v) !== -1 ? handler : common.checkedHandler(name + '.' + v, branch, v, handler) });
   });
   return out;
 }

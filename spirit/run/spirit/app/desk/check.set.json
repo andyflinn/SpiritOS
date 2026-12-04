@@ -4,5 +4,8 @@
     "id": "spirit/app/desk/type/string/deskId/script.js",
     "check": "spirit/type/string/word/script.js",
     "state": "spirit/app/desk/type/string/checkState/script.js"
+  },
+  "reply": {
+    "change": "spirit/type/number/integer/script.js"
   }
 }

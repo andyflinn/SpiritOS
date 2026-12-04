@@ -1,4 +1,7 @@
 {
   "description": "One copy of the node's state, spirit/state/ (every process's state and node.db, never the keys), into <spiritHome>/backups/<node>/spirit/state/; it takes nothing. Answers {started} at once and copies on; what it did, its lastCheck, lastCopy and lastError, goes out on the backup app's job. A run asked while one goes is refused, already-running.",
-  "request": {}
+  "request": {},
+  "reply": {
+    "started": "spirit/type/boolean/script.js"
+  }
 }

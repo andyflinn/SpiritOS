@@ -3,5 +3,15 @@
   "parameters": "q is optional.",
   "request": {
     "q": "spirit/type/string/descriptionSelect/script.js?"
+  },
+  "reply": {
+    "ok": "spirit/type/boolean/script.js",
+    "items": [
+      {
+        "key": "spirit/type/string/path/script.js",
+        "label": "spirit/type/string/description/script.js"
+      }
+    ],
+    "more": "spirit/type/boolean/script.js"
   }
 }

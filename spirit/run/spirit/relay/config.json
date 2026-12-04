@@ -6,5 +6,11 @@
     "text": "spirit/type/string/fileContent/script.js",
     "sig": "spirit/type/string/signature/script.js",
     "budgetMs": "spirit/type/number/integer/script.js?"
+  },
+  "reply": {
+    "ok": "spirit/type/boolean/script.js",
+    "status": "spirit/type/number/integer/script.js",
+    "hash": "spirit/type/string/fileContent/script.js",
+    "grantedMs": "spirit/type/number/integer/script.js"
   }
 }

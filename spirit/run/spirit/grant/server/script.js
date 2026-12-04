@@ -4,7 +4,7 @@
 // spirit/<branch>/server/script.js, handing its verbs' answers to the scan"): the answers the node server held until this item,
 // moved whole. serveCommon's scan mounts them under spirit.grant, each call checked against spirit/grant/script.js first.
 //
-//   verbs(node) -> { <verb>: { reply, handler } }; node is what the node server hands every branch (spirit/server/script.js,
+//   verbs(node) -> { <verb>: { handler } }, each verb's request and reply in its <verb>.json (goal/G49.42); node is what the node server hands every branch (spirit/server/script.js,
 //                  branchNode): here the owner's allow-table, spirit/grant/auth/script.js's, and its answer wrapper. A relay keeps
 //                  no grants of this kind: none there.
 //
@@ -15,10 +15,10 @@ require('../../script.js');
 function verbs(node) {
   const auth = node.apiAuth;
   return {
-    'search': { reply: node.LIST, handler: node.authVerb(auth.search) },
-    'get': { reply: { allowed: false }, handler: node.authVerb(auth.query) },
-    'add': { reply: { key: '', label: '', path: '' }, handler: node.authVerb(auth.grant) },
-    'delete': { reply: { revoked: true }, handler: node.authVerb(auth.revoke) },
+    'search': { handler: node.authVerb(auth.search) },
+    'get': { handler: node.authVerb(auth.query) },
+    'add': { handler: node.authVerb(auth.grant) },
+    'delete': { handler: node.authVerb(auth.revoke) },
   };
 }
 

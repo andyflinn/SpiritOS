@@ -5,5 +5,8 @@
     "text": "spirit/type/string/json/script.js",
     "patienceMs": "spirit/type/number/integer/script.js?",
     "kind": "spirit/type/string/word/script.js?"
+  },
+  "reply": {
+    "hash": "spirit/type/string/description/script.js"
   }
 }

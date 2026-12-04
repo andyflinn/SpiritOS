@@ -752,6 +752,12 @@ define('bad-request', {
     'publicKey and url required', 'publicKey required', 'that key is this node', 'key required', 'path outside the run folder'],
   prefixes: ['policy must be one of:'],
 });
+define('bad-reply', {
+  status: 500, presence: NONE, retry: 'no', fault: 'target',
+  texts: ['the reply does not fit its verb file'],
+  note: 'goal/G49.42. A reply its <verb>.json refuses, in the words of the one check: the server answers this instead of sending ' +
+    'it, and the caller refuses it the same way as it arrives (spirit.checkReply).',
+});
 
 // ── THE FILESERVER'S REFUSALS LEFT TOO (goal/G16.11) ─────────────
 //

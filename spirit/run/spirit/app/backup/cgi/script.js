@@ -214,7 +214,6 @@ function copyOnce() {
 
 appServer.serve({
   run: {
-    request: {}, reply: { started: true },
     handler: function () { setImmediate(copyOnce); return { started: true }; },
   },
 // No peer user: backup is the owner's housekeeping (apiAuth/G1.10).

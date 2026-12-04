@@ -2,5 +2,9 @@
   "description": "Add a goal by title; answers its id. Only on Andy's word.",
   "request": {
     "title": "spirit/type/string/description/script.js"
+  },
+  "reply": {
+    "id": "spirit/app/desk/type/string/deskId/script.js",
+    "change": "spirit/type/number/integer/script.js"
   }
 }

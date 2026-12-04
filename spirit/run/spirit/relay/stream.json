@@ -3,5 +3,6 @@
   "request": {
     "key": "spirit/type/string/IDNew/script.js",
     "sig": "spirit/type/string/signature/script.js"
-  }
+  },
+  "reply": {}
 }

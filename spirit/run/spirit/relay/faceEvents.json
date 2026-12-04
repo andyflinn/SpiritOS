@@ -3,5 +3,6 @@
   "request": {
     "here": "spirit/type/boolean/script.js?",
     "key": "spirit/type/string/fileContent/script.js?"
-  }
+  },
+  "reply": {}
 }

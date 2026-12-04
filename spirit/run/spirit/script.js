@@ -207,26 +207,68 @@
   function check(name, spec, args) {
     var a = args === undefined ? {} : args;
     if (!isPlain(a)) return refusal('bad-request', name + ': its arguments are an object');
+    return fieldsFault(name, spec, a, '');
+  }
+  // ROWS AND FIELDS INLINE, CHECKED BY THIS SAME FUNCTION (goal/G49.42; Andy: "i need asserted type checking for everything that goes on
+  // the wire. always."): a field described by a type path is judged by its type ('?' after it: it may be left out); one described by an
+  // object holds fields of its own, judged the same way, no field more or less; one described by a list of one description is a list
+  // whose every row is so described. at: the field's place above this object ('' at the top), so a refusal names the field whole,
+  // items[2].key.
+  function fieldsFault(name, spec, a, at) {
     var keys = Object.keys(a);
     for (var i = 0; i < keys.length; i++) {
-      if (!Object.prototype.hasOwnProperty.call(spec, keys[i])) return refusal('no-such-argument', name + ' takes no argument ' + keys[i], { argument: keys[i] });
+      if (!Object.prototype.hasOwnProperty.call(spec, keys[i])) return refusal('no-such-argument', name + ' takes no argument ' + at + keys[i], { argument: at + keys[i] });
     }
     var names = Object.keys(spec);
     for (var j = 0; j < names.length; j++) {
       var arg = names[j];
-      var raw = String(spec[arg]);
-      var optional = raw.charAt(raw.length - 1) === '?';
-      var bare = optional ? raw.slice(0, -1) : raw;
-      var rule = typeRule(bare) || RULES[bare];
-      if (!rule) return refusal('bad-request', name + ': no rule ' + raw + ' for ' + arg);
+      var d = spec[arg];
+      var optional = typeof d === 'string' && d.charAt(d.length - 1) === '?';
+      if (typeof d === 'string' && !ruleOf(d)) return refusal('bad-request', name + ': no rule ' + d + ' for ' + at + arg);
       if (a[arg] === undefined) {
         if (optional) continue;
-        return refusal('bad-request', name + ' needs ' + arg, { argument: arg });
+        return refusal('bad-request', name + ' needs ' + at + arg, { argument: at + arg });
       }
-      var why = rule(a[arg]);
-      if (why) return refusal('bad-request', name + ': ' + arg + ' must be ' + why, { argument: arg });
+      var bad = valueFault(name, d, a[arg], at + arg);
+      if (bad) return bad;
     }
     return null;
+  }
+  function ruleOf(d) {
+    var raw = String(d);
+    var bare = raw.charAt(raw.length - 1) === '?' ? raw.slice(0, -1) : raw;
+    return typeRule(bare) || RULES[bare] || null;
+  }
+  function valueFault(name, d, v, place) {
+    if (typeof d === 'string') {
+      var rule = ruleOf(d);
+      if (!rule) return refusal('bad-request', name + ': no rule ' + d + ' for ' + place);
+      var why = rule(v);
+      return why ? refusal('bad-request', name + ': ' + place + ' must be ' + why, { argument: place }) : null;
+    }
+    if (Array.isArray(d)) {
+      if (d.length !== 1) return refusal('bad-request', name + ': no rule for ' + place);
+      if (!Array.isArray(v)) return refusal('bad-request', name + ': ' + place + ' must be a list', { argument: place });
+      for (var k = 0; k < v.length; k++) {
+        var row = valueFault(name, d[0], v[k], place + '[' + k + ']');
+        if (row) return row;
+      }
+      return null;
+    }
+    if (isPlain(d)) {
+      if (!isPlain(v)) return refusal('bad-request', name + ': ' + place + ' must be an object', { argument: place });
+      return fieldsFault(name, d, v, place + '.');
+    }
+    return refusal('bad-request', name + ': no rule for ' + place);
+  }
+  // A VERB'S REPLY CHECKED BY THE SAME FUNCTION, ON BOTH SIDES OF THE WIRE (goal/G49.42; Andy: "write the red to assert that reply
+  // types are checked by the same scheme and code, on both sides of the wire"): the reply its <verb>.json describes, judged as a
+  // request is; what it refuses is refused bad-reply, in the check's own words, by the server before it sends and by the caller as it
+  // arrives. null when it fits.
+  function checkReply(name, spec, value) {
+    var bad = check(name + ' reply', spec, value);
+    if (!bad) return null;
+    return refusal('bad-reply', bad.message, bad.argument !== undefined ? { argument: bad.argument } : null);
   }
 
   // ── ONE POST AND ONE GET (goal/G40.6) ────────────────────────────────────────────────────────────────────────────
@@ -324,7 +366,16 @@
       var send = function () { return ask(name, args || {}); };
       return Promise.resolve(isSearch(verb) ? serialized(verb, args, send) : send()).then(function (r) {
         var status = r && r.status;
-        if (status >= 200 && status < 300) return r.body !== undefined && r.body !== null ? r.body : {};
+        if (status >= 200 && status < 300) {
+          var got = r.body !== undefined && r.body !== null ? r.body : {};
+          // THE REPLY CHECKED AS IT ARRIVES (goal/G49.42), by its <verb>.json and the one function the server checked it with.
+          var replies = def.replies || {};
+          if (Object.prototype.hasOwnProperty.call(replies, verb)) {
+            var badReply = checkReply(name, replies[verb], got);
+            if (badReply) throw badReply;
+          }
+          return got;
+        }
         var b = (r && r.body) || {};
         throw refusal(String(b.code || 'refused'), saidWhy(r, status), { status: status, body: b });
       });
@@ -417,17 +468,21 @@
   var SPIRIT_VERB_NAMES = ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe'];
   var SPIRIT_VERBS = {};
   self.verbs = SPIRIT_VERBS;
-  var SPIRIT_DEF = { verbs: SPIRIT_VERBS };
+  // Its replies beside them, spirit.replies, filled in place the same way (goal/G49.42): the node checks what its spirit verbs send by them.
+  var SPIRIT_REPLIES = {};
+  self.replies = SPIRIT_REPLIES;
+  var SPIRIT_DEF = { verbs: SPIRIT_VERBS, replies: SPIRIT_REPLIES };
   var spiritVerbsRead = null;
   if (isNode()) {
-    var spiritTable = withVerbFiles({ verbs: SPIRIT_VERB_NAMES.slice() }, SPIRIT_PATH).verbs;
-    Object.keys(spiritTable).forEach(function (v) { SPIRIT_VERBS[v] = spiritTable[v]; });
+    var spiritRead = withVerbFiles({ verbs: SPIRIT_VERB_NAMES.slice() }, SPIRIT_PATH);
+    Object.keys(spiritRead.verbs).forEach(function (v) { SPIRIT_VERBS[v] = spiritRead.verbs[v]; });
+    Object.keys(spiritRead.replies).forEach(function (v) { SPIRIT_REPLIES[v] = spiritRead.replies[v]; });
     spiritVerbsRead = Promise.resolve(SPIRIT_DEF);
   }
   function spiritVerbs() {
     if (!spiritVerbsRead) {
       var filled = isNode() ? Promise.resolve(withVerbFiles({ verbs: SPIRIT_VERB_NAMES.slice() }, SPIRIT_PATH)) : pageVerbFiles({ verbs: SPIRIT_VERB_NAMES.slice() }, SPIRIT_PATH);
-      spiritVerbsRead = filled.then(function (d) { Object.keys(d.verbs).forEach(function (v) { SPIRIT_VERBS[v] = d.verbs[v]; }); return SPIRIT_DEF; },
+      spiritVerbsRead = filled.then(function (d) { Object.keys(d.verbs).forEach(function (v) { SPIRIT_VERBS[v] = d.verbs[v]; }); Object.keys(d.replies).forEach(function (v) { SPIRIT_REPLIES[v] = d.replies[v]; }); return SPIRIT_DEF; },
         function (e) { spiritVerbsRead = null; throw e; });
     }
     return spiritVerbsRead;
@@ -626,21 +681,39 @@
   // with no request object, refuses the branch. read(path) answers the file's text, or null.
   function verbTable(names, dir, read) {
     var table = {};
+    var replies = {};
     for (var i = 0; i < names.length; i += 1) {
       var v = String(names[i]);
       var at = dir + '/' + v + '.json';
       var o = parse(read(at));
       if (!isPlain(o) || !isPlain(o.request)) throw refusal('no-verb-file', at + ' holds no request object');
       table[v] = o.request;
+      if (Object.prototype.hasOwnProperty.call(o, 'reply')) replies[v] = o.reply;
     }
-    return table;
+    return { verbs: table, replies: replies };
   }
+  // ITS REPLIES BESIDE IT (goal/G49.42): mod.replies, verb to the reply its <verb>.json describes, for each verb whose file has one; the
+  // server checks what it sends by it, the caller what arrives, both with checkReply.
   function verbDir(p) { return String(p).slice(0, String(p).lastIndexOf('/')); }
-  // In node at once, the module's list turned into its table in place, so every later load of the file holds the table.
+  // In node at once, the module's list turned into its table in place, so every later load of the file holds the table. A branch
+  // still written with its table (a test's planted one) keeps it, and gets the replies its verb files describe.
   function withVerbFiles(mod, p) {
-    if (!mod || !Array.isArray(mod.verbs)) return mod;
+    if (!mod || !mod.verbs || typeof mod.verbs !== 'object' || mod.replies) return mod;
     var fs = require('fs');
-    mod.verbs = verbTable(mod.verbs, verbDir(p), function (at) { try { return fs.readFileSync(require('path').join(RUN_ROOT, at), 'utf8'); } catch (e) { return null; } });
+    var read = function (at) { try { return fs.readFileSync(require('path').join(RUN_ROOT, at), 'utf8'); } catch (e) { return null; } };
+    if (Array.isArray(mod.verbs)) {
+      var t = verbTable(mod.verbs, verbDir(p), read);
+      mod.verbs = t.verbs;
+      mod.replies = t.replies;
+      return mod;
+    }
+    if (String(p).slice(-9) !== 'script.js') return mod;
+    var replies = {};
+    Object.keys(mod.verbs).forEach(function (v) {
+      var o = parse(read(verbDir(p) + '/' + v + '.json'));
+      if (isPlain(o) && Object.prototype.hasOwnProperty.call(o, 'reply')) replies[v] = o.reply;
+    });
+    mod.replies = replies;
     return mod;
   }
   // On a page each verb file got, then the table put in place of the list.
@@ -652,7 +725,9 @@
       var at = verbDir(p) + '/' + v + '.json';
       return get(at).then(function (r) { texts[at] = r && r.status === 200 ? text(r.bytes) : null; }, function () { texts[at] = null; });
     })).then(function () {
-      mod.verbs = verbTable(names, verbDir(p), function (at) { return texts[at]; });
+      var t = verbTable(names, verbDir(p), function (at) { return texts[at]; });
+      mod.verbs = t.verbs;
+      mod.replies = t.replies;
       return mod;
     });
   }
@@ -1054,11 +1129,13 @@
   // THE ONE ANSWER TO A REFUSED CALL (goal/G49.42; Andy: "it is supposed to be the same CODE!!!!!", "assert the equal response to
   // garbage/invalid verb arguments on both sides of the wire"): what checkArgs refused, as every receiving side answers it, the node's
   // door, the relay and every app server alike: status 400, the check's own code and words unchanged, and the argument it names.
+  // A reply checkReply refused is answered the same way, status 500: the server's fault, not the caller's.
   self.checkRefusal = function (bad) {
     var body = { ok: false, code: String((bad && bad.code) || 'bad-request'), error: String((bad && bad.message) || 'bad-request') };
     if (bad && bad.argument !== undefined) body.argument = bad.argument;
-    return { status: 400, body: body };
+    return { status: body.code === 'bad-reply' ? 500 : 400, body: body };
   };
+  self.checkReply = checkReply;
   self.ruleNames = Object.keys(RULES);
   self.callOutcome = outcome;
   self.apiTree = tree;

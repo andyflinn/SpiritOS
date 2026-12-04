@@ -5,5 +5,14 @@
     "currentGoalOnly": "spirit/type/boolean/script.js",
     "goalsOnly": "spirit/type/boolean/script.js",
     "includeClosed": "spirit/type/boolean/script.js"
+  },
+  "reply": {
+    "items": [
+      {
+        "key": "spirit/app/desk/type/string/deskId/script.js",
+        "label": "spirit/type/string/json/script.js"
+      }
+    ],
+    "more": "spirit/type/boolean/script.js"
   }
 }

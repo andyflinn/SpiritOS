@@ -3,5 +3,10 @@
   "request": {
     "publicKey": "spirit/type/string/ID/script.js",
     "myLabel": "spirit/type/string/labelSelect/script.js"
+  },
+  "reply": {
+    "publicKey": "spirit/type/string/IDNew/script.js",
+    "myLabel": "spirit/type/string/label/script.js",
+    "caption": "spirit/type/string/label/script.js"
   }
 }

@@ -4,5 +4,9 @@
     "to": "spirit/type/string/IDNew/script.js",
     "text": "spirit/type/string/paragraph/script.js",
     "re": "spirit/type/object/payload/script.js?"
+  },
+  "reply": {
+    "seq": "spirit/type/number/integer/script.js",
+    "outcome": "spirit/type/string/word/script.js"
   }
 }

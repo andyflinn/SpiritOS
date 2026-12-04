@@ -3,5 +3,9 @@
   "request": {
     "label": "spirit/type/string/label/script.js",
     "owner": "spirit/type/string/word/script.js?"
+  },
+  "reply": {
+    "owner": "spirit/type/string/word/script.js",
+    "label": "spirit/type/string/label/script.js"
   }
 }

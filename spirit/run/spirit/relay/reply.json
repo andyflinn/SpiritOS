@@ -5,5 +5,10 @@
     "hash": "spirit/type/string/fileContent/script.js",
     "text": "spirit/type/string/fileContent/script.js",
     "sig": "spirit/type/string/signature/script.js"
+  },
+  "reply": {
+    "ok": "spirit/type/boolean/script.js",
+    "status": "spirit/type/number/integer/script.js",
+    "delivered": "spirit/type/boolean/script.js"
   }
 }

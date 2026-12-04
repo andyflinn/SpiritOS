@@ -4,8 +4,9 @@
 // spirit/<branch>/server/script.js, handing its verbs' answers to the scan"): the answers the node server held until this item,
 // moved whole. serveCommon's scan mounts them under spirit.job, each call checked against spirit/job/script.js first.
 //
-//   verbs(node) -> { <verb>: { reply, handler } }; node is what the node server hands every branch (spirit/server/script.js,
+//   verbs(node) -> { <verb>: { handler } }; node is what the node server hands every branch (spirit/server/script.js,
 //                  branchNode): here its job table, its body reader and its refusals. A relay keeps no jobs: none there.
+//                  Each verb's request and reply are in its <verb>.json beside spirit/job/script.js (goal/G49.42).
 //
 // THE LOCAL WAY TO A SERVER PROCESS (the jobs api verb) STOOD HERE until goal/G30.6. Andy, 2026-10-20: "jobs is for launching and
 // tracking appServer processes and other local (transient) processes, it is NOT meant to be some kind of api-hub." LOCAL: a job is
@@ -25,9 +26,9 @@ function verbs(node) {
     res.end(text);
   }
   return {
-    'search': { reply: node.LIST, handler: node.proxyVerb(function (b) { return node.nodeSearches.jobsSearch(b); }) },
-    'get': { reply: { ok: true, key: '', job: node.JOB }, handler: node.proxyVerb(function (b) { return node.nodeSearches.jobsGet(b); }) },
-    'create': { reply: node.JOB, handler: function (req, res) {
+    'search': { handler: node.proxyVerb(function (b) { return node.nodeSearches.jobsSearch(b); }) },
+    'get': { handler: node.proxyVerb(function (b) { return node.nodeSearches.jobsGet(b); }) },
+    'create': { handler: function (req, res) {
       readJsonBody(req).then(function (body) {
         // The script's manifest decides: a one-shot, or a user-operated server (processes/G1.3, jobs.startJob). No opt-in to
         // cleaning up (goal/G29.16): every transient job removes itself when it ends, unless it failed.
@@ -53,7 +54,7 @@ function verbs(node) {
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
     // The id is a field, beside the verb.
-    'cancel': { reply: node.JOB, handler: function (req, res) {
+    'cancel': { handler: function (req, res) {
       return readJsonBody(req).then(function (body) {
         const job = jobs.cancelJob(String((body && body.id) || ''));
         if (!job) { notFound(res, 'Not found'); return; }
@@ -61,7 +62,7 @@ function verbs(node) {
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
     // 204, no body.
-    'delete': { reply: {}, handler: function (req, res) {
+    'delete': { handler: function (req, res) {
       return readJsonBody(req).then(function (body) {
         if (!jobs.deleteJob(String((body && body.id) || ''))) { notFound(res, 'Not found, or job is not yet in a terminal state'); return; }
         res.writeHead(204);

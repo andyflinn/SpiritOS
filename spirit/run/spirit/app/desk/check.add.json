@@ -5,5 +5,8 @@
     "kind": "spirit/app/desk/type/string/checkKind/script.js",
     "words": "spirit/app/desk/type/string/paragraphSelect/script.js",
     "test": "spirit/type/string/fileSelect/script.js"
+  },
+  "reply": {
+    "change": "spirit/type/number/integer/script.js"
   }
 }

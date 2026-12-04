@@ -5,5 +5,14 @@
     "owner": "spirit/type/string/word/script.js?",
     "label": "spirit/type/string/label/script.js?",
     "path": "spirit/type/string/word/script.js?"
+  },
+  "reply": {
+    "items": [
+      {
+        "key": "spirit/type/string/fileContent/script.js",
+        "label": "spirit/type/string/json/script.js"
+      }
+    ],
+    "more": "spirit/type/boolean/script.js"
   }
 }

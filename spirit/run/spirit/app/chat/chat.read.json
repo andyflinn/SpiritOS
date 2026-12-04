@@ -4,5 +4,14 @@
     "peer": "spirit/type/string/IDNew/script.js",
     "before": "spirit/app/chat/type/number/UTC/script.js?",
     "after": "spirit/app/chat/type/number/UTC/script.js?"
+  },
+  "reply": {
+    "items": [
+      {
+        "key": "spirit/type/string/label/script.js",
+        "label": "spirit/type/string/json/script.js"
+      }
+    ],
+    "more": "spirit/type/boolean/script.js"
   }
 }

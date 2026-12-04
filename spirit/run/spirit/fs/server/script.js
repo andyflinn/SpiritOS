@@ -293,8 +293,8 @@ function start(rootDir, jobs) {
 }
 
 // THE spirit.fs BRANCH'S NODE WORK (goal/G49.25, Q5; Andy: "WHY THE FUCK WOULD IT NOT???" to "Does a branch's node work live at
-// spirit/<branch>/server/script.js, handing its verbs' answers to the scan"): verbs(node) -> { <verb>: { reply, handler } }, the
-// answers the node server held until this item, moved whole. serveCommon's scan mounts them under spirit.fs, each call checked by
+// spirit/<branch>/server/script.js, handing its verbs' answers to the scan"): verbs(node) -> { <verb>: { handler } }, the
+// answers the node server held until this item, moved whole; each verb's request and reply are in its <verb>.json (goal/G49.42). serveCommon's scan mounts them under spirit.fs, each call checked by
 // spirit/fs/script.js first. node is what the node server hands every branch (spirit/server/script.js, branchNode). A relay
 // answers them as any node does (goal/G49.37: a relay is a node).
 //
@@ -322,7 +322,7 @@ function verbs(node) {
     // A path the file system will not take (goal/G41.30): the caller's, so a 400.
     if (result.reason === 'bad-path') {
       res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Bad request: the file system refused this path');
+      res.end('Bad request, the file system refused this path');
       return;
     }
     res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -333,8 +333,8 @@ function verbs(node) {
   const FS_UNBOUNDED = { max: Infinity };
   return {
     // The node's files by path (puppets/G2). spirit.fs.stat stays the "get".
-    'search': { reply: node.LIST, handler: node.proxyVerb(function (b) { return node.nodeSearches.fsSearch(b); }) },
-    'stat': { reply: { size: 0, mtimeMs: 0, birthtimeMs: 0 }, handler: function (req, res) {
+    'search': { handler: node.proxyVerb(function (b) { return node.nodeSearches.fsSearch(b); }) },
+    'stat': { handler: function (req, res) {
       return readJsonBody(req).then(function (body) {
         const stats = fileSystem.statFile(String((body && body.path) || ''));
         // A FILE THAT IS NOT THERE IS THE PROTOCOL'S NO, NOT AN HTTP FAILURE (goal/G49.25, Q18; Andy: "it's no http failure when i ask a
@@ -346,7 +346,7 @@ function verbs(node) {
     // THE READ AS A VERB (goal/G14.8): a file's text by path, through loadFile, so fileServable decides as it does for the
     // static route; 404 by name when there is none. Andy, 2026-10-10: "i'm more inclined to deny URL fetch, and allow
     // loadFile, it's much narrower."
-    'load': { reply: { path: '', text: '' }, handler: function (req, res) {
+    'load': { handler: function (req, res) {
       return readJsonBody(req, FS_UNBOUNDED).then(function (body) {
         const filePath = String((body && body.path) || '');
         const text = fileSystem.loadFile(filePath);
@@ -360,12 +360,12 @@ function verbs(node) {
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
     // No annotations and no annotate: ANNOTATIONS ARE THE NODE'S ONLY (goal/G43.20). The two writes answer 204, no body.
-    'save': { reply: {}, handler: function (req, res) {
+    'save': { handler: function (req, res) {
       readJsonBody(req, FS_UNBOUNDED).then(function (body) {
         writeFsResult(res, fileSystem.saveFile(body.path, body.content));
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
-    'delete': { reply: {}, handler: function (req, res) {
+    'delete': { handler: function (req, res) {
       readJsonBody(req).then(function (body) {
         writeFsResult(res, fileSystem.deleteFile(body.path));
       }).catch(function (e) { bodyRefused(req, res, e); });

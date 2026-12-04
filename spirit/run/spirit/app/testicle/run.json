@@ -4,5 +4,8 @@
     "script": "spirit/type/string/file/script.js",
     "suite": "spirit/type/string/file/script.js",
     "testicle": "spirit/type/string/description/script.js?"
+  },
+  "reply": {
+    "started": "spirit/type/boolean/script.js"
   }
 }

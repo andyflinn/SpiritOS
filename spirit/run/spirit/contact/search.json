@@ -8,5 +8,15 @@
     "relay": "spirit/type/boolean/script.js?",
     "seated": "spirit/type/boolean/script.js?",
     "blocked": "spirit/type/boolean/script.js?"
+  },
+  "reply": {
+    "ok": "spirit/type/boolean/script.js",
+    "items": [
+      {
+        "key": "spirit/type/string/IDNew/script.js",
+        "label": "spirit/type/string/json/script.js"
+      }
+    ],
+    "more": "spirit/type/boolean/script.js"
   }
 }

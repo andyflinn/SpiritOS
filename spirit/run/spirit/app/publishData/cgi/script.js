@@ -540,6 +540,6 @@ function work() {
 }
 if (process.argv.indexOf('--pipe') !== -1) {
   spirit.requireScript('spirit/server/app/script.js').serve({
-    run: { request: {}, reply: { started: true }, handler: function () { setImmediate(work); return { started: true }; } },
+    run: { handler: function () { setImmediate(work); return { started: true }; } },
   });
 } else work();

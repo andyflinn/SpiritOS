@@ -4,5 +4,10 @@
     "owner": "spirit/type/string/word/script.js",
     "label": "spirit/type/string/label/script.js",
     "path": "spirit/type/string/word/script.js"
+  },
+  "reply": {
+    "owner": "spirit/type/string/word/script.js",
+    "label": "spirit/type/string/label/script.js",
+    "path": "spirit/type/string/word/script.js"
   }
 }

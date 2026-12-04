@@ -241,7 +241,6 @@ appServer.serve({
   //   - Refused and unsent lines stay in the record and go again, in their order, before the next new one.
   //   - One line, one packet: a line too large to travel is refused before anything is kept or posted.
   'line.write': {
-    request: { to: '', text: '', re: { writer: '', seq: 0 } }, reply: { seq: 0, outcome: '' },
     handler: function (a, caller) {
       ownerOnly(caller);
       const to = String(a.to);
@@ -290,7 +289,6 @@ appServer.serve({
   // node?"): the peers and their names are the node's (contact.search). This answers what only this server holds: one
   // row per peer a line has crossed with, its newest line and its unanswered count, newest first.
   'chats.search': {
-    request: {}, reply: { items: [{ key: '', label: '' }], more: false },
     handler: function (a, caller) {
       ownerOnly(caller);
       const rows = peerRows();
@@ -319,7 +317,6 @@ appServer.serve({
   // A PEER'S LINE ARRIVES (goal/G4.2). The writer is the caller's key, proven by the sealed packet; the door let it
   // in only under the grant this node gave (G4.6). Kept once, as received; the same line again is answered kept.
   'line.receive': {
-    request: { seq: 0, at: 0, text: '', re: { writer: '', seq: 0 } }, reply: { kept: true },
     handler: function (a, caller) {
       const peer = caller && caller.key ? String(caller.key) : '';
       if (!peer) throw refused('not-granted');
@@ -347,8 +344,8 @@ appServer.serve({
   // selected one are added to the chat, so that context is visible...", then "chat.read gains after"): with after,
   // the lines newer than it, oldest first, so the first is the one right after; before is then not read.
   'chat.read': {
-    // before and after are UTC times, 0 for none (goal/G48.4, Q5), read against the kept text times.
-    request: { peer: '', before: 0, after: 0 }, reply: { items: [{ key: '', label: '' }], more: false },
+    // before and after are UTC times, 0 for none (goal/G48.4, Q5), read against the kept text times. Its request and reply are in
+    // chat.read.json beside ../script.js, as every verb's here (goal/G49.42).
     handler: function (a, caller) {
       ownerOnly(caller);
       const before = a.before ? keptAt(Number(a.before)) : '';
@@ -364,7 +361,6 @@ appServer.serve({
   // the probability modules on their text, newest first on a tie; a line that does not match is left out; who is me
   // (the lines this node wrote), them (the other person's) or both ('' too). Cut by bytes, said by more.
   'chat.search': {
-    request: { peer: '', text: '', who: '' }, reply: { items: [{ key: '', label: '' }], more: false },
     handler: function (a, caller) {
       ownerOnly(caller);
       const words = String(a.text || '').trim();

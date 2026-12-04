@@ -3,5 +3,8 @@
   "request": {
     "key": "spirit/type/string/ID/script.js",
     "path": "spirit/type/string/word/script.js"
+  },
+  "reply": {
+    "revoked": "spirit/type/boolean/script.js"
   }
 }

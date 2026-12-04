@@ -39,7 +39,6 @@ function once() {
 }
 appServer.serve({
   run: {
-    request: {}, reply: { started: true },
     handler: function () { setImmediate(once); return { started: true }; },
   },
 // No peer user: this is the owner's housekeeping (apiAuth/G1.10).

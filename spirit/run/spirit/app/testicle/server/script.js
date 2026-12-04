@@ -26,7 +26,7 @@ function rest(a) { const out = Object.assign({}, a); delete out.op; return out; 
 
 appServer.serve({
   script: {
-    request: { op: '', script: '' }, reply: {}, accepts: anObject,
+    accepts: anObject,
     handler: function (a) {
       if (a.op === 'get') return engine.scriptGet({ name: a.script });
       if (a.op === 'set') return engine.classify(rest(a));
@@ -34,7 +34,7 @@ appServer.serve({
     },
   },
   suite: {
-    request: { op: '' }, reply: {}, accepts: anObject,
+    accepts: anObject,
     handler: function (a) {
       if (a.op === 'search') {
         const found = engine.suiteSearch(Object.assign({ text: '' }, rest(a), { result: undefined }));
@@ -48,7 +48,7 @@ appServer.serve({
     },
   },
   testicle: {
-    request: { op: '' }, reply: {}, accepts: anObject,
+    accepts: anObject,
     handler: function (a, caller) {
       if (a.op === 'search') {
         // RED IS A SEARCH (box v11: "a search for red rows, most severe first"): no words, no key, result red is what red answered.
@@ -65,15 +65,14 @@ appServer.serve({
     },
   },
   run: {
-    request: { script: '', suite: '' }, reply: {}, accepts: anObject,
+    accepts: anObject,
     handler: function (a) { return engine.run(a); },
   },
   preferences: {
-    request: {}, reply: { interactive: true }, accepts: anObject,
+    accepts: anObject,
     handler: function (a) { return engine.setPreferences(a); },
   },
   busy: {
-    request: {}, reply: false,
     handler: function () { return engine.busy(); },
   },
 }, {

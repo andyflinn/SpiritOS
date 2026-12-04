@@ -112,7 +112,6 @@ function rowTable(db, def, publish) {
   function given(a) { return Object.keys(fields).filter(function (f) { return a[f] !== undefined; }); }
 
   const verb = {
-    request: { op: '' }, reply: {},
     accepts: function (a) { return !!a && typeof a === 'object' && !Array.isArray(a); },
     handler: function (a) {
       const spec = byOp[a.op];

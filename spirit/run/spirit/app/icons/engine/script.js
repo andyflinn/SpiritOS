@@ -142,8 +142,6 @@ function publish(row) { return Promise.resolve(spirit.requireScript('spirit/job/
 
 appServer.serve({
   icon: {
-    request: { op: '', glyph: '', keywords: '', text: '' },
-    reply: {},
     accepts: accepts,
     handler: function (a) {
       if (!accepts(a)) throw bad('op one of ' + OPS.join(', ') + '; a glyph for get, add, set and delete');

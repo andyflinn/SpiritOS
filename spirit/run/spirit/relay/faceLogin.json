@@ -2,5 +2,9 @@
   "description": "A face browser logs in with the text its home node sealed for it: text.",
   "request": {
     "text": "spirit/type/string/fileContent/script.js"
+  },
+  "reply": {
+    "ok": "spirit/type/boolean/script.js",
+    "loggedIn": "spirit/type/boolean/script.js"
   }
 }

@@ -4,5 +4,8 @@
     "branch": "spirit/type/string/word/script.js",
     "run": "spirit/type/string/word/script.js?",
     "since": "spirit/type/number/integer/script.js?"
+  },
+  "reply": {
+    "subscribed": "spirit/type/boolean/script.js"
   }
 }

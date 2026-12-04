@@ -5,5 +5,8 @@
     "at": "spirit/app/chat/type/number/UTC/script.js",
     "text": "spirit/type/string/paragraph/script.js",
     "re": "spirit/type/object/payload/script.js?"
+  },
+  "reply": {
+    "kept": "spirit/type/boolean/script.js"
   }
 }
