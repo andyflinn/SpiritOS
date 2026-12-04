@@ -38,10 +38,10 @@ test.run('the relay\'s node.db holds 12 members with the label "crowd", one "sol
   let s = null;
   try { s = nodeStore.open(W.root); } catch (e) { return false; }
   if (!s.members || !s.invites) { try { s.close(); } catch (e) { /* closed */ } return false; }
-  for (let i = 0; i < 12; i += 1) s.members.put({ publicKey: key('m' + i), label: 'crowd', claimedAt: MS('2026-11-0' + (i % 9 + 1) + 'T00:00:00.000Z') });
-  s.members.put({ publicKey: key('solo'), label: 'solo', claimedAt: MS('2026-11-10T00:00:00.000Z') });
-  s.members.put({ publicKey: OWNER, label: 'andy', claimedAt: MS('2026-11-10T00:00:00.000Z') });
-  s.members.put({ publicKey: key('m-andy'), label: 'andy', claimedAt: MS('2026-11-11T00:00:00.000Z') });
+  for (let i = 0; i < 12; i += 1) s.members.put({ publicKey: key('m' + i), publicLabel: 'crowd', claimedAt: MS('2026-11-0' + (i % 9 + 1) + 'T00:00:00.000Z') });
+  s.members.put({ publicKey: key('solo'), publicLabel: 'solo', claimedAt: MS('2026-11-10T00:00:00.000Z') });
+  s.members.put({ publicKey: OWNER, publicLabel: 'andy', claimedAt: MS('2026-11-10T00:00:00.000Z') });
+  s.members.put({ publicKey: key('m-andy'), publicLabel: 'andy', claimedAt: MS('2026-11-11T00:00:00.000Z') });
   s.invites.add({ token: 'secret-token-1', label: 'ann', expiresAt: MS('2099-01-01T00:00:00.000Z'), invitedBy: '' });
   s.invites.add({ token: 'secret-token-2', label: 'ben', expiresAt: MS('2099-01-01T00:00:00.000Z'), invitedBy: '' });
   s.close();

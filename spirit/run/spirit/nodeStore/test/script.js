@@ -850,7 +850,7 @@ test.run('a new store has no members and no invites', 0.4, function () {
 // ── members ────────────────────────────────────────────────────────
 test.run('members.put stores a member and answers its row with the label as given and empty face fields', 0.4, function () {
   if (!RL.s) return false;
-  const m = RL.s.members.put({ publicKey: KEY_A, label: ' Andy ', claimedAt: Date.parse('2026-01-02T00:00:00.000Z'), card: 'card-a-1' });
+  const m = RL.s.members.put({ publicKey: KEY_A, publicLabel: ' Andy ', claimedAt: Date.parse('2026-01-02T00:00:00.000Z'), card: 'card-a-1' });
   return !!m && m.publicKey === KEY_A && m.label === ' Andy ' && m.claimedAt === Date.parse('2026-01-02T00:00:00.000Z') &&
     m.card === 'card-a-1' && m.face === '' && m.faceEmail === '' && m.email === '' && m.emailVerified === false;
 }, test.limit.quick);
@@ -870,12 +870,12 @@ test.run('members.get answers null for an unknown key, an empty key and null', 0
 }, test.limit.quick);
 test.run('a member put again with no card keeps the card it had', 0.8, function () {
   if (!RL.s) return false;
-  const m = RL.s.members.put({ publicKey: KEY_A, label: 'Andy', claimedAt: Date.parse('2026-01-02T00:00:00.000Z') });
+  const m = RL.s.members.put({ publicKey: KEY_A, publicLabel: 'Andy', claimedAt: Date.parse('2026-01-02T00:00:00.000Z') });
   return !!m && m.label === 'Andy' && m.card === 'card-a-1' && RL.s.members.count() === 1;
 }, test.limit.quick);
 test.run('a member put again with a new card takes the new card', 0.4, function () {
   if (!RL.s) return false;
-  const m = RL.s.members.put({ publicKey: KEY_A, label: 'Andy', claimedAt: Date.parse('2026-01-02T00:00:00.000Z'), card: 'card-a-2' });
+  const m = RL.s.members.put({ publicKey: KEY_A, publicLabel: 'Andy', claimedAt: Date.parse('2026-01-02T00:00:00.000Z'), card: 'card-a-2' });
   return !!m && m.card === 'card-a-2';
 }, test.limit.quick);
 test.run('members.put with no label stores the empty label', 0.4, function () {
@@ -885,12 +885,12 @@ test.run('members.put with no label stores the empty label', 0.4, function () {
 }, test.limit.quick);
 test.run('members.count counts the roll', 0.4, function () {
   if (!RL.s) return false;
-  RL.s.members.put({ publicKey: KEY_B, label: 'Andy', claimedAt: Date.parse('2026-01-03T00:00:00.000Z') });
+  RL.s.members.put({ publicKey: KEY_B, publicLabel: 'Andy', claimedAt: Date.parse('2026-01-03T00:00:00.000Z') });
   return RL.s.members.count() === 3;
 }, test.limit.quick);
 test.run('members.byLabel finds a label trimmed, and answers at most two holders by default', 0.4, function () {
   if (!RL.s) return false;
-  RL.s.members.put({ publicKey: 'relaystore-key-d-' + process.pid, label: 'Andy ', claimedAt: Date.parse('2026-01-04T00:00:00.000Z') });
+  RL.s.members.put({ publicKey: 'relaystore-key-d-' + process.pid, publicLabel: 'Andy ', claimedAt: Date.parse('2026-01-04T00:00:00.000Z') });
   const two = RL.s.members.byLabel('  Andy  ');
   return two.length === 2 && two.every(function (m) { return m.label.trim() === 'Andy'; });
 }, test.limit.quick);
@@ -993,7 +993,7 @@ test.run('face logins of a member not on the roll: setting answers false and rea
 test.run('a member\'s face logins go with the row when it is removed', 0.8, function () {
   if (!RL.s) return false;
   const k = 'relaystore-key-e-' + process.pid;
-  RL.s.members.put({ publicKey: k, label: 'leaver', claimedAt: Date.parse('2026-01-05T00:00:00.000Z') });
+  RL.s.members.put({ publicKey: k, publicLabel: 'leaver', claimedAt: Date.parse('2026-01-05T00:00:00.000Z') });
   RL.s.members.setFaceLogins(k, [{ hash: 'hash-leaver-' + process.pid, until: 1 }]);
   if (!RL.s.members.byFaceLogin('hash-leaver-' + process.pid)) return false;
   RL.s.members.remove(k);
