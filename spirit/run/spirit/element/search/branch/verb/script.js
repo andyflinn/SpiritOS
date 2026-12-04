@@ -29,14 +29,14 @@
   // peers"): the branch's script.js, required by its path (which brings its client and so its store), hands out its verbs; each is
   // set into that branch's store, table verbs, '<branch>/verbs/<verb>' -> { name }, and the list is a view of that table. Whichever
   // node is asked, the same path. No api tree, no store branch of one.
-  function storeApi() { return ANSWER['spirit/client/script.js'] || null; }
+  function storeOf() { return ANSWER['spirit/client/script.js'] || null; }
   // The branch's script.js as the spirit object names a folder's parts, in one place (spirit.appParts; Andy: "all exeptions are kept to
   // one sincle script"), its folder by spirit.slashedPath of the branch's whole path: no path glued here (fullPathRules).
   function keepVerbs(branch) {
     var S = window.spirit;
     var file = S.appParts(S.slashedPath(branch)).script;
     return Promise.resolve(S.requireScript(file)).then(function (b) {
-      var store = storeApi();
+      var store = storeOf();
       var verbs = b && b.verbs && typeof b.verbs === 'object' ? Object.keys(b.verbs) : [];
       if (store && typeof store.setPath === 'function') verbs.forEach(function (v) { store.setPath(branch + '/verbs/' + v, { name: v }); });
     }, function () { /* no script: no verbs */ });
@@ -46,7 +46,7 @@
     var at = function () { return branchOf() + '/verbs'; };
     return {
       get path() { return at(); },
-      whole: function () { var s = storeApi(); return (s && branchOf() && s.getPath(at())) || {}; },
+      whole: function () { var s = storeOf(); return (s && branchOf() && s.getPath(at())) || {}; },
       rows: function () { var w = this.whole(); return Object.keys(w).map(function (k) { return Object.assign({ key: k }, w[k]); }); },
       seat: function () {},
       watch: function () { return function () {}; },
@@ -54,7 +54,7 @@
     };
   }
 
-  function createApiVerbSelector(options) {
+  function createVerbSelector(options) {
     options = options || {};
     var root = document.createElement('span');
     root.className = 'verb-selector' + (options.className ? ' ' + options.className : '');
@@ -107,5 +107,5 @@
   // options) appends the control to the container and answers it.
   // ITS PLACE ON THE SPIRIT OBJECT, AS ON DISC (goal/G43.18, Q5): merged into, so a search and the parts in its folder load in any order.
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
-  module.exports = { create: function (container, options) { var root = createApiVerbSelector(options); container.appendChild(root); return root; } };
+  module.exports = { create: function (container, options) { var root = createVerbSelector(options); container.appendChild(root); return root; } };
 })();

@@ -10,7 +10,7 @@ test is `./script.js`.
 
 - **Built on probabilitySearch**, as a dropdown (`face: 'dropdown'`); nothing of `shellCreateListSearch` (goal/G40.8).
 - **It loads probabilitySearch itself**, through `spirit.requireScript` (goal/G41.3).
-- `spirit.required.spirit.element.search.api.list.create(container, { face, placeholder, all, tree })` appends its root element to the container and
+- `spirit.required.spirit.element.search.branch.list.create(container, { face, placeholder, all, tree })` appends its root element to the container and
   answers it (box v23: *"every element gets a container and appends itself"*); `createAppServerSelector` no more.
   `root.value` the chosen branch, `''` for none; `root.tree` the tree it was drawn from.
 - Its rows are the branches the party's answer names (spirit.branch, goal/G49.45): sorted, a refusal (`{ ok: false }`) naming none.

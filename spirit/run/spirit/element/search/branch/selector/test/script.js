@@ -1,6 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/element/search/branch/test/script.js
+// spirit/run/spirit/element/search/branch/selector/test/script.js
 // The tests of spirit/element/search/branch/selector/script.js, and of no other module (spec: ./script.md; goal/G41.14). It was
 // apiBranchSelector.js, renamed (Andy: "apiBranchSelector.js will be RENAMED apiBranchSelector.js, which is the proper
 // name for it"), its verb half kept (Andy: "apiBranchSelector.js will use apiVerbSelector as part of itself, because
@@ -11,11 +11,11 @@
 // branch's reads are the spirit branch's), as a page's spirit.requireScript('spirit/script.js') hands it, the page's node known as spirit.startPage makes it known (spirit.nodeFacts.key, then
 // its own client's store). One test.run per test (goal/G47.2).
 
-const LOADER = require('../../../../script.js');
+const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
@@ -33,7 +33,7 @@ function placedAnswer(p, w) {
   no.catch(function () {});
   return no;
 }
-const JS = path.join(__dirname, '..', '..', '..');
+const JS = path.join(__dirname, '..', '..', '..', '..');
 // What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/element/search/branch/selector/script.js';
 const FILE = path.join(RUN, SUBJECT);
@@ -83,8 +83,7 @@ function world() {
   const win = {
     // goal/G49.23: an element stands on the spirit object at its path (spirit.element.<...>).
     spirit: { element: {}, escapeHtml: function (s) { return String(s); },
-      // What readyPromise answers is the spirit instance itself (goal/G49.6), whose apiTree reads the node's tree.
-      readyPromise: Promise.resolve({ apiTree: function () { w.treeAsked = (w.treeAsked || 0) + 1; return Promise.resolve(TREE); } }) },
+      readyPromise: Promise.resolve({}) },
     document: { createElement: function (t) { return node(t); } },
     Event: function (type) { this.type = type; },
     setTimeout: setTimeout, Promise: Promise, JSON: JSON, Object: Object,
@@ -147,12 +146,12 @@ test.run('it names no shellCreateListSearch', 0.2, function () {
   const names = /shellCreateListSearch/.test(fs.readFileSync(FILE, 'utf8').replace(/\/\/.*$/gm, ''));
   return !names ? true : false;
 }, test.limit.quick);
-test.run('it registers apiBranchSelector with a create, and createApiBranchSelector and createApiBranchSelector no more', 0.2, async function () {
+test.run('it registers the branch selector with a create at its path, and createApiBranchSelector no more', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
   w = world();
   await settle();
-  made = w.E.search.api;
-  return made && typeof made.create === 'function' && !('createApiBranchSelector' in w.E) && !('createApiBranchSelector' in w.E) ? true : false;
+  made = w.E.search.branch.selector;
+  return made && typeof made.create === 'function' && !('createApiBranchSelector' in w.E) ? true : false;
 }, test.limit.quick);
 test.run('it loads its two halves itself, the branch list search/branch/list and the verb selector', 0.2, function () {
   if (!made || typeof made.create !== 'function') return false;

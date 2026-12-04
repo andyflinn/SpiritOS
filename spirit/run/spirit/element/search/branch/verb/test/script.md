@@ -6,7 +6,7 @@ it is the verb half of the branch selector, `spirit/element/search/branch/select
 
 ## Requirements
 
-- A shell element of its own: it adds `create(container, options)` at `window.spirit.required.search.api.verb`, and
+- A shell element of its own: it adds `create(container, options)` at `window.spirit.required.spirit.element.search.branch.verb`, and
   `createApiVerbSelector` no more. The control is appended to the container and answered (box v23: *"every element gets
   a container and appends itself"*).
 - **Built on probabilitySearch**, as a dropdown (`face: 'dropdown'`); nothing of `shellCreateListSearch` (goal/G40.8).

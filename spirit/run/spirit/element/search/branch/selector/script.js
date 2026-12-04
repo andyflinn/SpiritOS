@@ -54,7 +54,7 @@
   // pane only, and api.js, dropdown only)"): options.face 'pane' is the branch list itself, filling the box it is given, a row
   // pressed opening its branch's verbs (the list's detail), so there is no verb half; root.branch and root.value are the
   // branch pressed.
-  function createApiPane(options) {
+  function createSelectorPane(options) {
     var root = document.createElement('div');
     root.className = 'branch-selector-face-pane fill' + (options.className ? ' ' + options.className : '');
     if (root.style) root.style.overflow = 'hidden';
@@ -79,9 +79,9 @@
     return root;
   }
 
-  function createApiBranchSelector(options) {
+  function createBranchSelector(options) {
     options = options || {};
-    if (options.face === 'pane') return createApiPane(options);
+    if (options.face === 'pane') return createSelectorPane(options);
     var root = document.createElement('div');
     root.className = 'branch-selector' + (options.className ? ' ' + options.className : '');
     // Its box declares its constraint (goal/G47.1, -browser): what it holds stays inside; a dropdown's list is a popover, above it.
@@ -148,5 +148,5 @@
   // options) appends the control to the container and answers it.
   // ITS PLACE ON THE SPIRIT OBJECT, AS ON DISC (goal/G43.18, Q5): merged into, so a search and the parts in its folder load in any order.
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
-  module.exports = { create: function (container, options) { var root = createApiBranchSelector(options); container.appendChild(root); return root; } };
+  module.exports = { create: function (container, options) { var root = createBranchSelector(options); container.appendChild(root); return root; } };
 })();

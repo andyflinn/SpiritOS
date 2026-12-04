@@ -54,10 +54,10 @@ test.run('the detail runs on a bare window, the branch scripts it asks stood in'
   const answer = PAGE_LOAD.runAsPage(FILE);
   await settle();
   const SE = global.window.spirit.element || {};
-  D = SE.search && SE.search.api && SE.search.api.detail === answer ? answer : null;
+  D = SE.search && SE.search.branch && SE.search.branch.detail === answer ? answer : null;
   return true;
 }, test.limit.quick);
-test.run('it places itself at spirit.element.search.api.detail, with a create', 0.2, function () {
+test.run('it places itself at spirit.element.search.branch.detail, with a create', 0.2, function () {
   return D && typeof D.create === 'function' ? true : false;
 }, test.limit.quick);
 // ONE TREE, THE FS CACHE (goal/G49.41; Andy: "there's only ONE tree, and that's the fs-cache"; "whether the introspector asks it's own node

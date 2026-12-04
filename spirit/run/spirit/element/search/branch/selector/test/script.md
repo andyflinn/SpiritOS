@@ -3,12 +3,12 @@
 The branch selector (goal/G41.14): a branch of an api tree, and a verb of it, side by side. It was `apiBranchSelector.js`,
 renamed (Andy: *"apiBranchSelector.js will be RENAMED apiBranchSelector.js, which is the proper name for it."*), its
 verb half kept (Andy: *"apiBranchSelector.js will use apiVerbSelector as part of itself, because the verb selector
-NEEDs the branch selector to have any meaning at all."*). Since goal/G43.18 it is in `spirit/element/search/branch/selector/script.js`; since goal/G43.32 the api search's selector, its branch half the branch list, `search/branch/list`, and its verb half `search/branch/verb`. Its test is `./script.js`.
+NEEDs the branch selector to have any meaning at all."*). Since goal/G43.18 it is in `spirit/element/search/branch/selector/script.js`; since goal/G43.32 the branch search's selector, its branch half the branch list, `search/branch/list`, and its verb half `search/branch/verb`. Its test is `./script.js`.
 
 ## Requirements
 
 - `spirit/element/search/branch/selector/script.js` is there and the old apiBranchSelector file of spirit/element is not; the rename leaves no copy.
-- It registers `spirit.required.spirit.element.search.api.create(container, options)`, and `createApiBranchSelector` and
+- It registers `spirit.required.spirit.element.search.branch.selector.create(container, options)` (goal/G49.45), and
   `createApiBranchSelector` no more. The control is appended to the container and answered (box v23: *"every element
   gets a container and appends itself"*).
 - Nothing of `shellCreateListSearch` (goal/G40.8).
