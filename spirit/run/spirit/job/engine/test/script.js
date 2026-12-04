@@ -586,7 +586,7 @@ test.run("the node's own jobs are exactly spirit, spirit.app, spirit.bundle, spi
   }
   RT.ownIds = RT.own.map(function (o) { return o.id; }).sort();
   return JSON.stringify(RT.ownIds) === JSON.stringify(OWN) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it asks the node for every job in turn' });
 // A BRANCH IS NAMED BY ITS SPIRIT PATH (Andy: "ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely and profoundly
 // IDIOTIC"): each of the node's own job ids is the path of a branch of the tree, spirit.bundle.entry as much as spirit.fs; two
 // parts at most no longer holds since a branch may stand under another (goal/G49.39).
@@ -744,7 +744,7 @@ test.after(async function () {
 test.run('there are apps that say node.mount true', 0.2, async function () {
   for (const name of SL.servers) await sask('spirit.app.active', { key: appId(name), active: true });
   return SL.servers.length >= 1 ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it switches every server app on, one call each' });
 // EACH APP SERVER STARTS AND ANSWERS ITS INTERFACE, AND ITS STATE FOLDER HOLDS ONLY WHAT IT MAY: rules about each app, so they
 // are judged per app from its own manifest in spirit/testicle/test/app/browser/mountRules/script.js (goal/G47.4; Andy: "you make bloody well sure
 // that such stupid hard-coded tests move to app-child-* immediately"). This file keeps what is about the job system.
@@ -851,7 +851,7 @@ test.run('app.active refuses every name of no app', 0.2, async function () {
     if (r.status >= 200 && r.status < 300 && r.body && r.body.ok !== false) took.push(k);
   }
   return !took.length ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it refuses twelve names, one call each' });
 test.run('no folder appeared at the run root after the bad names', 0.2, async function () {
   await H.sleep(2000);
   const outside = fs.readdirSync(SL.run).filter(function (n) { return ['relay-state', 'process', 'x'].indexOf(n) !== -1; });
