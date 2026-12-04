@@ -1048,9 +1048,11 @@ function peekCall(req) {
   return readJsonBody(req, { max: Infinity })
     .then(function (body) {
       const keys = body && typeof body === 'object' && !Array.isArray(body) ? Object.keys(body) : [];
-      const a = keys.length === 2 && keys.indexOf('call') !== -1 && keys.indexOf('args') !== -1 ? body.args : null;
-      if (!a || typeof a !== 'object' || Array.isArray(a) || typeof body.call !== 'string' || body.call === '') return null;
-      common.useBody(req, a);
+      if (!(keys.length === 2 && keys.indexOf('call') !== -1 && keys.indexOf('args') !== -1) || typeof body.call !== 'string' || body.call === '') return null;
+      // ARGUMENTS THAT ARE NO OBJECT GO ON TO THE BRANCH'S CHECK (goal/G49.42; Andy: "assert the equal response to garbage/invalid verb
+      // arguments on both sides of the wire"): the door judges only the call's shape; what the arguments are, the branch's own
+      // script.js judges with spirit.checkArgs, in the very words the sender's check uses ("<verb>: its arguments are an object").
+      common.useBody(req, body.args);
       return body.call;
     })
     .catch(function () { return null; });
@@ -2113,7 +2115,8 @@ catch (e) {
     return function (verb, handler) {
       return function (req, res) {
         return readJsonBody(req).then(function (body) {
-          const bad = spirit.checkArgs(name + '.' + verb, branch.verbs[verb], body && typeof body === 'object' && !Array.isArray(body) ? body : {});
+          // The arguments as they came (goal/G49.42): spirit.checkArgs refuses what is no object in the sender's own words.
+          const bad = spirit.checkArgs(name + '.' + verb, branch.verbs[verb], body);
           if (bad) {
             res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
             res.end(JSON.stringify({ ok: false, code: bad.code, error: bad.message, argument: bad.argument }));
@@ -2701,7 +2704,8 @@ function check(name, branch, verbs) {
     const handler = verbs[v].handler;
     out[v] = Object.assign({}, verbs[v], { request: (branch.verbs && branch.verbs[v]) || verbs[v].request, handler: UPLOADS.indexOf(name + '.' + v) !== -1 ? handler : function (req, res) {
       return readJsonBody(req).then(function (args) {
-        const bad = spirit.checkArgs(name + '.' + v, (branch.verbs && branch.verbs[v]) || {}, args && typeof args === 'object' && !Array.isArray(args) ? args : {});
+        // The arguments as they came (goal/G49.42), as the node's own branches are checked.
+        const bad = spirit.checkArgs(name + '.' + v, (branch.verbs && branch.verbs[v]) || {}, args);
         if (bad) {
           res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
           res.end(JSON.stringify({ ok: false, code: bad.code, error: bad.message, argument: bad.argument }));

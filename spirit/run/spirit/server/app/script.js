@@ -929,20 +929,32 @@ function withChecked(verbs, script) {
   Object.keys(out).forEach(function (v) {
     if (!out[v] || typeof out[v].handler !== 'function') return;
     const own = out[v].handler;
+    const request = out[v].request;
+    // A verb's own acceptance test, when it has one, stands where the script declares nothing.
+    const ownAccepts = typeof out[v].accepts === 'function' ? out[v].accepts : null;
+    const shapeFits = function (args) { return ownAccepts ? ownAccepts(args) : matches(request, args); };
+    const shapeRefused = function () { return Object.assign(new Error('no-such-argument'), { refusal: 'no-such-argument', extra: { verb: v } }); };
     out[v] = Object.assign({}, out[v], {
+      // THE SCRIPT'S CHECK JUDGES, NOT THE SHAPE MATCH (goal/G49.42; Andy: "assert the equal response to garbage/invalid verb arguments
+      // on both sides of the wire"): route's own key match ran first and refused an unknown or missing argument in words of its own;
+      // a verb the app's script.js declares now goes straight to spirit.checkArgs below, the sender's very check and words. A verb it
+      // does not declare keeps the old shape match there.
+      accepts: function () { return true; },
       handler: function () {
         const self = this;
         const given = arguments;
         return defined.then(function (declaredVerbs) {
           if (!declaredVerbs) throw Object.assign(new Error('its interface did not load'), { refusal: 'bad-request', extra: { why: branch + ': its interface did not load' } });
           // A branch's script.js that declares no verbs checks nothing, the auto-verbs neither, as before.
-          if (declaredVerbs === NO_VERBS) return own.apply(self, given);
+          if (declaredVerbs === NO_VERBS) { if (!shapeFits(given[0])) throw shapeRefused(); return own.apply(self, given); }
           const declared = Object.prototype.hasOwnProperty.call(declaredVerbs, v);
           // A verb neither its script.js nor AUTO_RULES declares goes on unchecked, as before.
           const rule = declared ? declaredVerbs[v] : AUTO_RULES[v];
           if (rule) {
             const bad = spirit.checkArgs(branch + '.' + v, rule, given[0]);
             if (bad) throw Object.assign(new Error(String(bad.message || 'bad-request')), { refusal: bad.refusal && errors.byCode(bad.refusal) ? bad.refusal : 'bad-request', extra: { why: String(bad.message || '') } });
+          } else if (!shapeFits(given[0])) {
+            throw shapeRefused();
           }
           return own.apply(self, given);
         });
