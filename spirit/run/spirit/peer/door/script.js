@@ -66,8 +66,9 @@ function treeBranches() {
     entries.forEach(function (e) {
       if (!e.isDirectory() || SKIP.indexOf(e.name) !== -1) return;
       const q = dir + '/' + e.name;
-      if (q === 'spirit/app') return;
       if (q === 'spirit/relay' && !S.IS_RELAY) return;
+      // spirit/app is a node branch itself (search, active, label, icon); what lies under it are the apps, listed as served, never here.
+      if (q === 'spirit/app') { if (S.isBranchPath(q, has)) found.push(q); return; }
       if (S.isBranchPath(q, has)) found.push(q);
       walk(q);
     });
