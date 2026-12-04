@@ -1,6 +1,6 @@
 # wsl
 
-**Measured Wednesday, December 2, 2026, 23:15 UTC, against `7d0d17986`.**
+**Measured Friday, December 4, 2026, 15:05 UTC, against `7c2a2b5f0`.**
 
 | | |
 |---|---|

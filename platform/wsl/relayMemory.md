@@ -1,8 +1,8 @@
 # What a member costs a relay: wsl
 
-**Measured Wednesday, December 2, 2026, 23:17 UTC by publishData at `7d0d17986`.**
+**Measured Friday, December 4, 2026, 15:08 UTC by publishData at `7c2a2b5f0`.**
 
-- the relay at rest: 118 MB
-- an idle member: 58 KB, measured: one node stream's cost, the slope fitted through 100 to 400 members on a lab relay, a garbage collection forced before each read, times its 3 streams
-- a member at full blast: 193 KB, its idle cost and 3 stream buffers full, 45 KB each, computed
-- at 512 MB: at least 2094 members at full blast, up to 7005 idle
+- the relay at rest: 119 MB
+- an idle member: 60 KB, measured: one node stream's cost, the slope fitted through 100 to 400 members on a lab relay, a garbage collection forced before each read, times its 3 streams
+- a member at full blast: 195 KB, its idle cost and 3 stream buffers full, 45 KB each, computed
+- at 512 MB: at least 2061 members at full blast, up to 6693 idle

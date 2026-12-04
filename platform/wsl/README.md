@@ -1,6 +1,6 @@
 # Info and Measurements on wsl
 
-Measurements were taken on **Wednesday, December 2, 2026, 23:17 UTC** for repository commit **7d0d17986**
+Measurements were taken on **Friday, December 4, 2026, 15:08 UTC** for repository commit **7c2a2b5f0**
 
 ## The Machine the Measurements come from
 
@@ -13,23 +13,23 @@ Measurements were taken on **Wednesday, December 2, 2026, 23:17 UTC** for reposi
 
 ## Summary
 
-- A SpiritOS relay given 512 MB of RAM serves at least 2,094 members with every stream full, and up to 7,005 idle ones.
-- A SpiritOS node at rest uses 121 MB of RAM.
-- A call to a node on its own machine answers in 0.9 ms, the slowest in 2.6 ms.
-- A card request through a relay takes 18.4 ms, the slowest 38.1 ms; sealing and signing take 0.9 ms of it.
-- One relay, given one full core of this machine, could carry about 425 requests a second (2.4 ms of its processor time per request, in the six-node round).
+- A SpiritOS relay given 512 MB of RAM serves at least 2,061 members with every stream full, and up to 6,693 idle ones.
+- A SpiritOS node at rest uses 122 MB of RAM.
+- A call to a node on its own machine answers in 1.4 ms, the slowest in 3.9 ms.
+- A card request through a relay takes 22.8 ms, the slowest 38.5 ms; sealing and signing take 0.9 ms of it.
+- One relay, given one full core of this machine, could carry about 182 requests a second (5.5 ms of its processor time per request, in the six-node round).
 
 Through one relay, a request:
 
 | Round | Per-sender | Total | Runtime | Slowest | Fastest | Average | Wait | Flight | Relay | Refused |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ✅ 1 pair at once | 180 | 180 | 3.4 s | 20 ms | 4 ms | 5.9 ms | 0.8 ms | 5.1 ms | 2.7 ms | 0 |
-| ✅ 2 pairs at once | 180 | 360 | 3.7 s | 21 ms | 4 ms | 6.3 ms | 1 ms | 5.3 ms | 2.6 ms | 0 |
-| ✅ 3 pairs at once | 180 | 540 | 4 s | 26 ms | 4 ms | 6.3 ms | 0.9 ms | 5.4 ms | 2.4 ms | 0 |
-| ✅ 3 nodes each to all the others | 180 | 540 | 4.3 s | 24 ms | 4 ms | 7.7 ms | 0.8 ms | 6.9 ms | 2.3 ms | 0 |
-| ✅ 4 nodes each to all the others | 180 | 720 | 5.1 s | 1384 ms | 4 ms | 13 ms | 1.1 ms | 11.9 ms | 2.2 ms | 0 |
-| ✅ 5 nodes each to all the others | 180 | 900 | 6.2 s | 553 ms | 4 ms | 12.4 ms | 1.4 ms | 11 ms | 2.4 ms | 0 |
-| ✅ 6 nodes each to all the others | 180 | 1,080 | 6.7 s | 263 ms | 4 ms | 10.6 ms | 1.3 ms | 9.4 ms | 2.4 ms | 0 |
+| ✅ 1 pair at once | 180 | 180 | 4.3 s | 22 ms | 7 ms | 8.9 ms | 1.2 ms | 7.7 ms | 6.9 ms | 0 |
+| ✅ 2 pairs at once | 180 | 360 | 4.6 s | 43 ms | 7 ms | 9.4 ms | 1.1 ms | 8.3 ms | 6.2 ms | 0 |
+| ✅ 3 pairs at once | 180 | 540 | 4.8 s | 32 ms | 6 ms | 9.9 ms | 1.1 ms | 8.8 ms | 5.9 ms | 0 |
+| ✅ 3 nodes each to all the others | 180 | 540 | 5.1 s | 54 ms | 6 ms | 11.4 ms | 1.1 ms | 10.3 ms | 5.4 ms | 0 |
+| ✅ 4 nodes each to all the others | 180 | 720 | 6.4 s | 559 ms | 6 ms | 16 ms | 2.2 ms | 13.8 ms | 5.6 ms | 0 |
+| ✅ 5 nodes each to all the others | 180 | 900 | 6.1 s | 46 ms | 6 ms | 13.5 ms | 1.1 ms | 12.4 ms | 5.3 ms | 0 |
+| ✅ 6 nodes each to all the others | 180 | 1,080 | 7 s | 55 ms | 7 ms | 15.2 ms | 1.3 ms | 13.9 ms | 5.5 ms | 0 |
 
 <sub>Round: who sends at the same time.</sub><br>
 <sub>Per-sender: requests each sender sends.</sub><br>
@@ -43,9 +43,9 @@ Through one relay, a request:
 <sub>Relay: the relay's own processor time per request, read from the operating system before and after the round, in milliseconds.</sub><br>
 <sub>Refused: requests the relay turned away, or that needed a second try.</sub><br>
 
-- The product tree, right now, has 129 outstanding issues in the test database.
-- The leading module responsible for that count is spirit/element/codeMirror.js, with 19 of them.
-- The leading test suite contributing to the error count is spirit/testicle/run/browser/script.js, with 24 of them.
+- The product tree, right now, has 138 outstanding issues in the test database.
+- The leading module responsible for that count is spirit/element/codeMirror.js, with 20 of them.
+- The leading test suite contributing to the error count is spirit/testicle/run/none/script.js, with 44 of them.
 
 ## Details
 
