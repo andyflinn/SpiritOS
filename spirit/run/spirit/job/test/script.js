@@ -127,7 +127,7 @@ test.run('it asks for its companion data.js, spirit/job/client/script.js, and fo
 // goal/G49.25: the one server mounts every trunk branch the fs cache marks.
 test.run('the one server, spirit/server/script.js, mounts the job branch it finds in the fs cache as spirit.job', 0.2, function () {
   return mounted('spirit.job').then(function (m) { W.mounted = m; return !!W.mounted || false; }, function () { return false; });
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads the one server to mount the branch, which takes past a second on Windows' });
 
 // its shape: verbs, each argument with its rule, no branch name of its own (goal/G32.3: the node maps it)
 test.run('it exports its verbs and nothing else: it names no branch of its own', 0.2, function () {
