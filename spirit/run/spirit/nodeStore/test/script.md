@@ -100,3 +100,33 @@ a store opened, a contact row written, closed, and the seen table's faceable col
 - Opened again, the store comes up (today it throws "no such column: faceable", as Andy's node did).
 - The column is there, 0 on the old row.
 - The old row is kept as it was.
+
+## The member roll into the contact roll (goal/G49.43, box v14)
+
+Andy: *"a REALLY BIG ONE is this alignment of contact and member rolls, the relay.db right now holds 1 table, and i believe
+its duties should be inside the contact table, where the "seen" name should be replaced by contact."*; *"i forgot about the
+invite table, invite should be the nodes as well."*; *"i prefer speed, especially for a relay, that form of data loss dies not
+concern me. a seating of a member can be re-done."* cw's names: `open(root).contact` (the row as before plus `member`,
+`claimedAt` in ms, `faceEmail`, `email`, `emailVerified`, `faceLogins`), `.members` and `.invites` moved in with their API
+unchanged, times in ms; the rescue inside `open`.
+
+- Point 1: node.db holds the table `contact` keyed by `publicKey`, none of the old table in a new node.db; `contact` hands a
+  row set by key back once, one row per key.
+- Point 2: `contact` has the flag `member` and `claimedAt`, `faceEmail`, `email`, `emailVerified`, `faceLogins`, one `face`
+  column, no `faceName` or `publicLabel`; on a plain node a row's member columns are empty.
+- Point 3: an `invites` table of its own, keyed by `token`, no public key; the store hands `invites` and `members`.
+- Point 5: `claimedAt`, `lastSeen` and `expiresAt` are INTEGER; an invite's time in ms reads back the same number.
+- Point 6: a forgotten contact row's text and a removed invite's label leave node.db and its write-ahead files.
+- Point 10: a sweep to nothing sheds every plain row and never a kept, owned or member one; the never-shed rows have a cap
+  of their own, `MAX_NEVER_SHED` (a number above 0; its value the agents', set small in the test by `open(root, { maxNeverShed })`),
+  and past it a keep, an own and a join (`members.put`) are refused, the rows held kept.
+- Point 13: a face name is unique when set; many rows hold none.
+- Point 9: an old home planted by plain SQL (seen in node.db; members and invites in relay.db, ISO dates) is opened: every
+  key once in `contact`; a key in both one row with its member columns added, `claimedAt` in ms; a row of seen alone keeps
+  its flags and names and is no member; a member alone is a member row; the invites in node.db, `expiresAt` in ms; opened
+  again nothing doubles; after a run that stopped halfway (part of `contact` written, the old tables still there) no row is
+  lost or doubled.
+- Points 4, 8, 18: `spirit/relay/store/` is gone; no tracked file (code, tests, docs) names relay.db, or the old table as a
+  table (SQL on it, its indexes, `store.seen`); no tracked script sets synchronous FULL. Not judged: `andy/`, publishData's
+  reports in `platform/`, a root `(draft).md`, and until the flag day this store and its test, which hold the rescue and its
+  red (point 9: removed again in this item).
