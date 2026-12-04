@@ -738,7 +738,7 @@ function stateCachePart() {
     cache = path.join(state, 'cache');
     if (nodeId.length > 10) id = nodeId;
     return nodeId.length > 10 || false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it copies the whole tracked tree into a temp folder' });
 
   // "cache ... was ALWAYS supposed to go into spirit/state/<name>/cache/": read back from there
   let inCache = null;
