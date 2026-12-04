@@ -219,11 +219,16 @@ const ESC_SLASH = '\u0000s';
 // The rules are type paths since goal/G48.4 (each argument of its script.js names its type by its full path, spirit.type.<...>):
 // spirit.type.number.* a number, spirit.type.boolean true or false, spirit.type.object.* JSON. A list is spirit.type.string.json,
 // a string of JSON, so it goes as typed.
+// AN APP'S OWN TYPES TOO (goal/G49.42, wsl's find: "spirit/app/desk/type/number/UTC/script.js, goes as text: chat.search
+// since=<ms> is refused"): the kind is the folder after a type/ folder, wherever that type/ folder stands, spirit/type/ or an
+// app's own spirit/app/<name>/type/.
+const TYPE_KIND = /(^|\/)type\/(number|boolean|object)(\/|$)/;
 function valueOf(rule, text) {
   const r = String(rule || '').replace(/\?$/, '');
-  if (r.indexOf('spirit/type/number/') === 0) return text.trim() === '' ? text : Number(text);
-  if (r === 'spirit/type/boolean/script.js') return text === 'true' ? true : text === 'false' ? false : text;
-  if (r.indexOf('spirit/type/object/') === 0) { try { return JSON.parse(text); } catch (e) { return text; } }
+  const kind = (TYPE_KIND.exec(r) || [])[2] || '';
+  if (kind === 'number') return text.trim() === '' ? text : Number(text);
+  if (kind === 'boolean') return text === 'true' ? true : text === 'false' ? false : text;
+  if (kind === 'object') { try { return JSON.parse(text); } catch (e) { return text; } }
   return text;
 }
 // EXECUTING A VERB (the box, ## executing verbs: "at a branch, a line typed as its usage shows ... executes that verb, and
