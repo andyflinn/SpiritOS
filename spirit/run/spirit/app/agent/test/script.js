@@ -71,7 +71,10 @@ test.run('job.json describes the job verb', 0.2, function () { return describes(
 // ── 4. no file names the old api/ folder ──
 test.run('no file names spirit/app/agent/api/', 0.2, function () {
   if (!X.tracked) return false;
-  const naming = X.tracked.filter(function (f) { return !SELF.test(f) && /\.(js|md|json|html|txt)$/.test(f); })
+  // NOT THE REPORTS (goal/G49.42): the files publishData rewrites into platform/ from testicle's rows at every publish (platform/README.md
+  // and a platform folder's own files, spirit/app/publishData/cgi/script.js PUBLISHED) quote this test's own title; they name no folder.
+  const REPORT = /^platform\/README\.md$|^platform\/(windows|wsl|ubuntu)\/[^/]+$/;
+  const naming = X.tracked.filter(function (f) { return !SELF.test(f) && !REPORT.test(f) && /\.(js|md|json|html|txt)$/.test(f); })
     .filter(function (f) { return (/spirit\/app\/agent\/api\/|app\/agent\/api\b(?!\.js)|'agent', 'api'/).test(fs.readFileSync(path.join(REPO, f), 'utf8')); });
   return !naming.length ? true : false;
 }, test.limit.quick);
