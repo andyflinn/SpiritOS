@@ -57,7 +57,7 @@ test.run('it names no shellCreateListSearch', 0.2, function () {
 }, test.limit.quick);
 
 // a shell element of its own, on probabilitySearch
-test.run('it adds apiVerbSelector with a create to window.spirit.element.search.api.verb, and createApiVerbSelector no more', 0.2, async function () {
+test.run('it adds the branch verb selector with a create to window.spirit.element.search.branch.verb, and createApiVerbSelector no more', 0.2, async function () {
   if (!SRC) return false;
   // A BARE WINDOW (rule/26): probabilitySearch is on the page only once the selector requires it.
   w = { lists: [], required: [] };
@@ -98,9 +98,9 @@ test.run('it adds apiVerbSelector with a create to window.spirit.element.search.
   win.spirit.fs.client = win.spirit.client.makeStore({}, 'spirit.fs', function () { return {}; });
   made = await pageRequire(SUBJECT);
   await settle();
-  // goal/G43.32, G49.23: it stands at its path on the spirit object, spirit.element.search.api.verb, and is its require's answer.
+  // goal/G43.32, G49.23: it stands at its path on the spirit object, spirit.element.search.branch.verb, and is its require's answer.
   E = (win.spirit.element || {});
-  if (!(E.search && E.search.api && E.search.api.verb === made)) made = null;
+  if (!(E.search && E.search.branch && E.search.branch.verb === made)) made = null;
   return made && typeof made.create === 'function' && !('createApiVerbSelector' in E) ? true : false;
 }, test.limit.quick);
 test.run('it loads probabilitySearch itself', 0.2, function () {

@@ -127,9 +127,9 @@ test.run('it loads probabilitySearch itself', 0.2, function () {
 }, test.limit.quick);
 
 // the server half: a probabilitySearch dropdown of the node's branches
-test.run('it places itself at spirit.element.search.api.list, with a create, and createAppServerSelector no more', 0.2, function () {
+test.run('it places itself at spirit.element.search.branch.list, with a create, and createAppServerSelector no more', 0.2, function () {
   if (!w) return false;
-  made = w.E.search.api.list;
+  made = w.E.search.branch.list;
   return made && typeof made.create === 'function' && !('createAppServerSelector' in w.E) ? true : false;
 }, test.limit.quick);
 // Box v23: "every element gets a container and appends itself".

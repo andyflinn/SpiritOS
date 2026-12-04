@@ -71,7 +71,8 @@ test.run('the app search and the app detail load', 0.2, async function () {
 // branch's object, not data.js's, so its rules stand in the app branch's own test.
 // Andy: "the helpes must not be words there either, this goes for all spirit.app contained objects."
 // spirit.app: no helper is a word, on it or on an app it holds. The auto-verbs every bound branch has, remote, listener,
-// subscribe and unsubscribe (spirit.js, goal/G47.5), are its verbs, not helpers, and are left out.
+// subscribe and unsubscribe (spirit.js, goal/G47.5), and verb (goal/G49.45, box point 2: "The spirit object offers it on every
+// branch (spirit.bundle.verb())"), are its verbs, not helpers, and are left out.
 // WHAT IS AN APP, THE SYSTEM SAYS (goal/G49.23; Andy: "the test should only assert how the system must work, and the
 // system has clear rules for old and new format branches and apps", "another fucking hardcoded list (in the tests) that
 // will fucking break as soon as somebody makes and app at spirit/shitstrom/client/"): the apps are what the app branch's
@@ -82,7 +83,7 @@ test.run('spirit.app holds keys, and no app in it has a createApp, monitor\'s be
   try { W.onApp = JSON.parse(await W.chrome.evaluate('(function () { var S = window.spirit; var APPS = []; return Promise.all(["spirit/app/monitor/element/script.js"].map(function (p) { return Promise.resolve(S.requireScript(p)).then(null, function () { return null; }); })).then(function () {' +
     ' return Promise.resolve(S.requireScript("spirit/app/script.js")).then(function (b) { return b.searchApp({ q: "" }); }).then(function (r) { var rows = (r && (r.items || r.rows)) || (Array.isArray(r) ? r : []); APPS = rows.map(function (x) { return String((x && (x.key || (x.row && x.row.key))) || ""); }).filter(Boolean); }); }).then(function () {' +
     ' var out = { keys: Object.keys(S.app || {}), words: [] };' +
-    ' var AUTO = ["remote", "listener", "subscribe", "unsubscribe"];' +
+    ' var AUTO = ["remote", "listener", "subscribe", "unsubscribe", "verb"];' +
     ' out.keys.forEach(function (k) { var v = S.app[k]; if (typeof v === "function" && !/[A-Z]/.test(k) && AUTO.indexOf(k) === -1) out.words.push(k);' +
     ' });' +
     ' out.judged = APPS.length;' +
