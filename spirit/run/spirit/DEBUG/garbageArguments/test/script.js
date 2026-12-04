@@ -25,8 +25,8 @@ const BADS = [/\u0000/, /[\uD800-\uDBFF](?![\uDC00-\uDFFF])/, /[\u0001-\u001F]/,
 // A planted verb of three arguments, one of each of three kinds, and one of none.
 const REQ = { name: 'abc', count: 3, on: false };
 const TREE = { thing: { put: { request: REQ, reply: {} }, ping: { request: {}, reply: {} } } };
-const node = { kind: 'node', api: function () { return TREE; } };
-const relay = { kind: 'relay', api: function () { return TREE; } };
+const node = { kind: 'node', verbs: function () { return TREE; } };
+const relay = { kind: 'relay', verbs: function () { return TREE; } };
 
 // What the world makes, for the tests after it.
 let N = null, L = null, Rl = null, put = [], ping = [];
@@ -58,7 +58,7 @@ test.run('make answers null for a server that says nothing about itself', 0.2, a
 }, test.limit.quick);
 test.run('the branch is the module\'s name, so a module of another name, with no verbs of its own in the tree, gets null', 0.2, async function () {
   const got = await G.make({ module: 'spirit/app/thing/other', ext: 'json', server: node });
-  const none = await G.make({ module: 'spirit/app/x/thing', ext: 'json', server: { kind: 'node', api: function () { return { thing: {} }; } } });
+  const none = await G.make({ module: 'spirit/app/x/thing', ext: 'json', server: { kind: 'node', verbs: function () { return { thing: {} }; } } });
   return (got === null && none === null) || false;
 }, test.limit.quick);
 

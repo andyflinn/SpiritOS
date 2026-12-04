@@ -1163,13 +1163,13 @@ test.run('once loaded, with nothing preloaded, it draws and ranks: typing ze put
 }, test.limit.quick);
 
 // ONE VERB FILTER (goal/G43.18; Andy: "WSL, FIX IT, AND DON'T YOU FUCKING DROP TESTS THAT ARE USEFUL!!!!!!!!!!!!!!!"):
-// the box, "apiVerbSelector.js is the verb dropdown filter: search/api/verb.js, which branch names too": api and branch load
+// the box, "apiVerbSelector.js is the verb dropdown filter: search/branch/verb, which branch names too": api and branch load
 // the one shared verb dropdown, never a copy of their own. Code only, comments left out.
-test.run('api and branch both load the one verb filter, search/api/verb.js', 0.2, function () {
+test.run('api and branch both load the one verb filter, search/branch/verb', 0.2, function () {
   const codeOnly = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return ''; } };
-  const users = ['spirit/element/search/api/script.js', 'spirit/element/search/branch/script.js', 'spirit/element/search/branch/list/script.js']
+  const users = ['spirit/element/search/branch/selector/script.js', 'spirit/element/search/branch/script.js', 'spirit/element/search/branch/list/script.js']
     .filter(function (p) { return /spirit\/element\/search\/api\/verb\/script\.js/.test(codeOnly(p)); });
-  return (users.indexOf('spirit/element/search/api/script.js') !== -1 && users.some(function (p) { return /branch/.test(p); })) || false;
+  return (users.indexOf('spirit/element/search/branch/selector/script.js') !== -1 && users.some(function (p) { return /branch/.test(p); })) || false;
 }, test.limit.quick);
 
 // The parts that were once files of their own (search-bubble.js, search-popup.js, search-tiles.js): one

@@ -4,7 +4,7 @@ Its test is `./script.js`: a real Chrome on a scratch node's face page. The app 
 
 ## Requirements
 
-- Every row the app cache (`spirit.app.client`) holds once the `apps` job has come carries the node row's fields and no other: `key`, `label`, `icon`, `active`, `intrinsic`, `nodeMount`, `nodeRemote`, `cgi`, `shellMount`, `api`; no `run`, `runOnly` or `shell`.
+- Every row the app cache (`spirit.app.client`) holds once the `apps` job has come carries the node row's fields and no other: `key`, `label`, `icon`, `active`, `intrinsic`, `nodeMount`, `nodeRemote`, `cgi`, `shellMount`, `branch` (named `api` until goal/G49.45); no `run`, `runOnly` or `shell`.
 - A cgi app's row says `cgi` true; its detail shows Activate, a cgi app being switched on like any other (goal/G49.31).
 - The tiles draw apps before the job and show an app's new label once the job has reached the page; an app's detail shows Activate.
 - The apps are found in the tree by their manifest.json and folders (goal/G49.29), never by name.

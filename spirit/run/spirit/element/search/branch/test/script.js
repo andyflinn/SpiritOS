@@ -16,7 +16,7 @@ const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const FILES = 'spirit/element/search/file/script.js';
-const VERBS = 'spirit/element/search/api/verb/script.js';
+const VERBS = 'spirit/element/search/branch/verb/script.js';
 
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 const settle = async function () { for (let i = 0; i < 20; i++) await tick(); };

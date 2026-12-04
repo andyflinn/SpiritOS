@@ -1,5 +1,5 @@
 'use strict';
-// spirit/run/spirit/element/search/api/detail/script.js
+// spirit/run/spirit/element/search/branch/detail/script.js
 // ONE BRANCH'S VERBS, THE API SEARCH'S DETAIL (goal/G43.32; Andy: "uniformity, in the search elements and their folders,
 // contain list, row an detail elements."): what a branch is: each verb it serves and the fields its request takes. It shows; it
 // asks nothing and changes nothing. Its contract and its test:
@@ -33,7 +33,7 @@
     var branch = String(o.branch || '');
     var gone = false;
     var box = document.createElement('div');
-    box.className = 'api-branch-detail fill';
+    box.className = 'branch-detail fill';
     // Its box declares its constraint (goal/G47.1, -browser): what it holds stays inside; a dropdown's list is a popover, above it.
     // IT SCROLLS ITS OWN BODY, filling its host under the panel's title bar, which stays (Q21, Andy: the panel itself scrolling
     // is "the wrong spot"); it has no toolbar of its own, so the whole of it scrolls.
@@ -42,11 +42,11 @@
     verbsOf(branch).then(function (all) {
       if (gone) return;
       var verbs = Object.keys(all).sort();
-      box.innerHTML = '<div class="api-branch-detail-name">' + esc(branch) + '</div>' + (verbs.length ? verbs.map(function (v) {
+      box.innerHTML = '<div class="branch-detail-name">' + esc(branch) + '</div>' + (verbs.length ? verbs.map(function (v) {
         var spec = all[v];
         var req = spec && typeof spec === 'object' ? Object.keys(spec) : [];
-        return '<div class="api-branch-detail-verb" data-verb="' + esc(v) + '"><span class="api-branch-detail-path">' + esc(branch + '.' + v) + '</span> ' +
-          '<span class="api-branch-detail-request">' + esc(req.length ? '{ ' + req.join(', ') + ' }' : '{}') + '</span></div>';
+        return '<div class="branch-detail-verb" data-verb="' + esc(v) + '"><span class="branch-detail-path">' + esc(branch + '.' + v) + '</span> ' +
+          '<span class="branch-detail-request">' + esc(req.length ? '{ ' + req.join(', ') + ' }' : '{}') + '</span></div>';
       }).join('') : '<div class="job-log-empty">no verbs</div>');
     }, function () { if (!gone) box.textContent = 'The branch ' + branch + ' could not be read.'; });
     return {

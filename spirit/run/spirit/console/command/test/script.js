@@ -131,7 +131,7 @@ test.run('"path <<" at the root is refused with an error, and the path stays the
   const p = await go('path <<');
   return refused(p, '') || false;
 }, test.limit.slow, { why: 'it runs console.js as a child process' });
-// THE api COMMAND (goal/G48.3, the box): "if I'm at a branch folder, this command without arguments lists all verbs, in
+// THE verb COMMAND (named api until goal/G49.45, box v11, point 4; goal/G48.3, the box): "if I'm at a branch folder, this command without arguments lists all verbs, in
 // simple json format, sorted by name. This is a simple list, without any detailed description. IN JSON FORMAT!!!!"; "if
 // there's no branch's api.js it returns a json error."; "if the api command names a verb: it returns that verbs
 // command-line-format in json, human and machine readable, with a field \"usage\" at the very bottom". Andy: "the console
@@ -155,49 +155,49 @@ const describes = function (out, verb, file) {
   return keys[keys.length - 1] === 'usage' && typeof o.usage === 'string' && o.usage.split(' ')[0] === verb &&
     o.description === file.description && JSON.stringify(o.request) === JSON.stringify(file.request);
 };
-// "api" AT THE ROOT NO LONGER REFUSES (goal/G49.23, box v22 Part 2): the root is the spirit branch, and its verbs answer
+// "verb" AT THE ROOT NO LONGER REFUSES (goal/G49.23, box v22 Part 2): the root is the spirit branch, and its verbs answer
 // (the check below); the old check that the root has no api.js went with the old node branch.
 // The spirit branch at the root, spirit, where spirit.nodeFacts' verbs stood at node (goal/G49.23, box v22 Part 2).
-test.run('"api" at the root, the spirit branch, lists its verbs in JSON, by name only and sorted, as spirit.verbs names them', 0.4, async function () {
+test.run('"verb" at the root, the spirit branch, lists its verbs in JSON, by name only and sorted, as spirit.verbs names them', 0.4, async function () {
   if (!up()) return false;
   await go('path <<');
   if (at() !== '') return false;
-  const p = await go('api');
+  const p = await go('verb');
   const want = verbsOf('');
   const got = json(p.out);
   return (!!want && want.length > 0 && Array.isArray(got) && JSON.stringify(got) === JSON.stringify(want)) || false;
 }, test.limit.slow, { why: 'it runs console.js twice and spirit.js in a child' });
-test.run('"api card" at the root, the spirit branch, answers spirit/card.json\'s description and request in JSON, with "usage" at the very bottom', 0.4, async function () {
+test.run('"verb card" at the root, the spirit branch, answers spirit/card.json\'s description and request in JSON, with "usage" at the very bottom', 0.4, async function () {
   if (!up() || at() !== '') return false;
-  const p = await go('api card');
+  const p = await go('verb card');
   return describes(p.out, 'card', fileOf('', 'card')) || false;
 }, test.limit.slow, { why: 'it runs console.js as a child process' });
 test.run('a verb\'s answer is printed as JSON.stringify(it, null, 2)', 0.4, async function () {
   if (!up() || at() !== '') return false;
-  const p = await go('api card');
+  const p = await go('verb card');
   const o = json(p.out);
   return (!!o && typeof o.usage === 'string' && String(p.out).trim() === JSON.stringify(o, null, 2)) || false;
 }, test.limit.slow, { why: 'it runs console.js as a child process' });
-test.run('"api nope", a verb the spirit branch does not have, answers a JSON error, and the path stays', 0.4, async function () {
+test.run('"verb nope", a verb the spirit branch does not have, answers a JSON error, and the path stays', 0.4, async function () {
   if (!up() || at() !== '') return false;
-  const p = await go('api nope');
+  const p = await go('verb nope');
   return refused(p, '') || false;
 }, test.limit.slow, { why: 'it runs console.js as a child process' });
-test.run('"api item.get" at spirit.app.desk answers item.get.json\'s description and request, its usage naming item.get and its id', 0.4, async function () {
+test.run('"verb item.get" at spirit.app.desk answers item.get.json\'s description and request, its usage naming item.get and its id', 0.4, async function () {
   if (!up()) return false;
   await go('path <<');
   await go('path app.desk');
   if (at() !== 'app.desk') return false;
-  const p = await go('api item.get');
+  const p = await go('verb item.get');
   const o = json(p.out);
   return (describes(p.out, 'item.get', fileOf('app/desk', 'item.get')) && /\bid=/.test(o.usage)) || false;
 }, test.limit.slow, { why: 'it runs console.js three times' });
 // WHAT IT LISTS IS WHAT THE CONSOLE OFFERS (goal/G48.8; Andy: "wsl, let the verb list be checked by a general test like
 // app-child-general"): which verbs those are, an app's api.js verbs and its server's auto-verbs, is judged for every app by
-// spirit/testicle/test/app/any/folderRules/script.js (rule 8); here "api" prints that same list, sorted.
-test.run('"api" at spirit.app.desk prints the verbs the console offers there, sorted', 0.4, async function () {
+// spirit/testicle/test/app/any/folderRules/script.js (rule 8); here "verb" prints that same list, sorted.
+test.run('"verb" at spirit.app.desk prints the verbs the console offers there, sorted', 0.4, async function () {
   if (!up() || at() !== 'app.desk') return false;
-  const p = await go('api');
+  const p = await go('verb');
   let offered = null;
   try { offered = await LOADER.requireScript('spirit/console/command/script.js').verbsAt('app.desk'); } catch (e) { offered = null; }
   const want = offered && typeof offered === 'object' ? Object.keys(offered).sort() : null;
@@ -215,12 +215,12 @@ test.run('the console offers no remote and no DEBUG at spirit.app.backup, a cgi 
   try { offered = await LOADER.requireScript('spirit/console/command/script.js').verbsAt('app.backup'); } catch (e) { offered = null; }
   return (!!offered && 'run' in offered && !('remote' in offered) && !('DEBUG' in offered)) || false;
 }, test.limit.slow, { why: 'it loads the command processor and reads the tree' });
-test.run('"api" at spirit.app.agent.test, a folder with no api.js, answers a JSON error', 0.4, async function () {
+test.run('"verb" at spirit.app.agent.test, a folder with no api.js, answers a JSON error', 0.4, async function () {
   if (!up()) return false;
   await go('path <<');
   await go('path app.agent.test');
   if (at() !== 'app.agent.test') return false;
-  const p = await go('api');
+  const p = await go('verb');
   const r = refused(p, 'app.agent.test');
   await go('path <<');
   return r || false;

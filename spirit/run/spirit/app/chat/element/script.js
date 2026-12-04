@@ -620,7 +620,7 @@ function chMount(container) {
             return { status: 200, body: { items: items, more: !!(b && b.more) } };
           });
         },
-        api: 'spirit/app/chat/script.js',
+        branch: 'spirit/app/chat/script.js',
         verb: 'chat.search',
         args: function (text, filters) { return { text: text, who: filters.who === 'both' ? '' : filters.who }; },
         columns: [{ field: 'at', label: 'When', sort: 'date' }, { field: 'who', label: '' }, { field: 'text', label: 'Line' }],

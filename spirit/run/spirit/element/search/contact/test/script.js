@@ -85,7 +85,7 @@ test.run('create appends its root to the container it is given and answers that 
   if (!made || typeof made.create !== 'function') return false;
   box = element('div');
   const from = required.length;
-  drop = made.create(box, { placeholder: 'choose an ID…', all: 'every ID', table: 'loopback://api/agent/job', key: 'id', label: 'title', data: 'b/branch' });
+  drop = made.create(box, { placeholder: 'choose an ID…', all: 'every ID', table: 'spirit.app.agent.job', key: 'id', label: 'title', data: 'b/branch' });
   await settle();
   d = lists[0];
   // What the picker required as it ran and as it drew, kept apart from what the runner asks of the page between tests.
@@ -102,7 +102,7 @@ test.run('the dropdown is the list in its dropdown face, drawn into its root wit
 }, test.limit.quick);
 test.run('an ID table is handed on whole, with its table, key, label and data', 0.2, function () {
   if (!box) return false;
-  return !!d && d.o.table === 'loopback://api/agent/job' && d.o.key === 'id' && d.o.label === 'title' && d.o.data === 'b/branch' ? true : false;
+  return !!d && d.o.table === 'spirit.app.agent.job' && d.o.key === 'id' && d.o.label === 'title' && d.o.data === 'b/branch' ? true : false;
 }, test.limit.quick);
 test.run('at first nothing is chosen, so the value is empty and the row is null', 0.2, function () {
   if (!box) return false;

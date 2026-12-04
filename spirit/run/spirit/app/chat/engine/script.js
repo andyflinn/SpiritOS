@@ -88,10 +88,10 @@ function refused(code, why) { const e = new Error(code); e.refusal = code; if (w
 function ownerOnly(caller) { if (!caller || caller.owner !== true) throw refused('not-owner'); }
 // THE NODE THROUGH THE ONE SPIRIT OBJECT (goal/G32.3, goal/G40.6): the branch bound on it, then one call of it,
 // {status, body}, or {status: 0} when the node did not answer at all. The node is this VM's own (spirit.js).
-function onNode(api, call) {
+function onNode(branch, call) {
   // The branch's script.js, required by the caller by its full path, where its functions stand (goal/G49.6: spirit holds no branch), handed to the call
   // (goal/G49.13; Andy: "NO FUCKING PATH TRANSLATORS FROM SINGLE BRANCH-WORD TO FUCKING BRANCH PATH").
-  return spirit.callOutcome(Promise.resolve(api).then(function (api) { return call(api); }));
+  return spirit.callOutcome(Promise.resolve(branch).then(function (b) { return call(b); }));
 }
 
 const getPeer = db.prepare('SELECT peer, highestSent, highestReceived, bornAt FROM peers WHERE peer = ?');
@@ -134,15 +134,14 @@ function utcOf(at) { const t = Date.parse(String(at || '')); return isFinite(t) 
 function keptAt(utc) { return new Date(utc).toISOString(); }
 // The chat app on the peer's node by its id, its folder in dots (goal/G49.19, box v13: no app on the wire by a word).
 const APP_ID = 'spirit.app.chat';
+// A call in the one shape (goal/G49.45, box v11, point 5): { call: '<branch>.<verb>', args }, posted as kind 'call'.
 function bodyOf(l) {
-  const body = {};
-  body[APP_ID] = { 'line.receive': { seq: l.seq, at: utcOf(l.at), text: l.text, re: { writer: l.reWriter, seq: l.reSeq } } };
-  return body;
+  return { call: APP_ID + '.line.receive', args: { seq: l.seq, at: utcOf(l.at), text: l.text, re: { writer: l.reWriter, seq: l.reSeq } } };
 }
 // One post of one line, and what came back: kept, or the peer's refusal (its door's, sealed) kept as proof that
 // contact was attempted (goal/G4.6, Andy: "the writers keeps refusals, they are proof that contact was attempted.").
 function post(to, l) {
-  return spirit.peerPost(to, 'api', bodyOf(l), { patienceMs: PATIENCE_MS }).then(function (got) {
+  return spirit.peerPost(to, 'call', bodyOf(l), { patienceMs: PATIENCE_MS }).then(function (got) {
     if (got && got.kept === true) markRefused.run('', '', to, l.seq);
     else markRefused.run(String((got && (got.code || got.error)) || 'no-answer'), new Date().toISOString(), to, l.seq);
     publishLine(to, 1, l.seq);
@@ -248,7 +247,7 @@ appServer.serve({
       const re = { writer: String((a.re && a.re.writer) || ''), seq: Number((a.re && a.re.seq) || 0) };
       const text = String(a.text);
       // Measured before anything is asked, with the largest number this line could carry.
-      const made = packet.encode('api', bodyOf({ seq: Number.MAX_SAFE_INTEGER, at: new Date().toISOString(), text: text, reWriter: re.writer, reSeq: re.seq }));
+      const made = packet.encode('call', bodyOf({ seq: Number.MAX_SAFE_INTEGER, at: new Date().toISOString(), text: text, reWriter: re.writer, reSeq: re.seq }));
       if (!made || !made.ok || !limits.fitsSealed(made.text)) throw refused('line-too-large');
       return onNode(spirit.requireScript('spirit/contact/script.js'), function (contact) { return contact.get({ key: to }); }).then(function (r) {
         // A key the book never saw is nobody's block; a book that does not answer cannot vouch for one.

@@ -141,7 +141,7 @@ async function ownScratch() {
   const post = function (call, args) {
     return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
   };
-  const up = await until(function () { return post('api').then(function (r) { return r.status === 200; }); }, 60000);
+  const up = await until(function () { return post('spirit.branch', {}).then(function (r) { return r.status === 200; }); }, 60000);
   // spirit.debug, node.debug before goal/G49.23 (box v22 Part 2).
   if (up) await post('spirit.debug', { debug: { on: true } }).catch(function () { /* the page loads without it */ });
   return { root: root, base: base, child: child, up: up };
@@ -167,14 +167,14 @@ async function handedScratch() {
     return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) })
       .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
   };
-  const up = await until(function () { return post('api').then(function (r) { return r.status === 200; }); }, 30000);
+  const up = await until(function () { return post('spirit.branch', {}).then(function (r) { return r.status === 200; }); }, 30000);
   if (!up) return { root: path.dirname(path.dirname(run)), base: base, child: null, up: false, handed: true };
   // EACH APP BY ITS ID, spirit.app.<folder name> (goal/G49.19: an app's branch is its id): by its folder name
   // alone the node answered "no app chat" and every classifying run waited out 15 s for an app that never came (goal/G49.41).
   const apps = serverApps(run).map(function (app) { return 'spirit.app.' + path.basename(app); });
   await Promise.all(apps.map(async function (name) {
     await post('spirit.app.active', { key: name, active: true });
-    await until(function () { return post('api', { branch: name }).then(function (r) { return Array.isArray(r.body) && r.body.length > 0; }); }, 15000);
+    await until(function () { return post('spirit.verb', { branch: name, which: '' }).then(function (r) { return !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.length > 0; }); }, 15000);
   }));
   return { root: path.dirname(path.dirname(run)), base: base, child: null, up: true, handed: true };
 }

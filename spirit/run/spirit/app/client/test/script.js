@@ -35,7 +35,7 @@ const held = function () { return W.chrome.evaluate('JSON.stringify(spirit.app.c
 const activateUnder = function (expr) { return W.chrome.evaluate('(function () { var root = ' + expr + '; if (!root) return null; return Array.prototype.filter.call(root.querySelectorAll("*"), function (e) { return !e.children.length && /^\\s*(de)?activate\\b/i.test(String(e.textContent || "")) && e.offsetParent !== null; }).length; }())'); };
 const detailOf = function (key, label) { return W.chrome.evaluate('(function () { var old = document.getElementById("detail"); if (window.det) { window.det.destroy(); } if (old) old.remove(); var c = document.createElement("div"); c.id = "detail"; document.body.appendChild(c); window.det = spirit.element.search.app.detail.create(c, { row: ' + JSON.stringify({ key: key, label: label }) + ', panel: true }); return true; }())'); };
 // THE NODE'S APP ROW (spirit/app/manager/script.js rowOf): these fields and no other; run and runOnly went (goal/G49.31, G49.32).
-const ROW_FIELDS = ['active', 'api', 'cgi', 'icon', 'intrinsic', 'key', 'label', 'nodeMount', 'nodeRemote', 'shellMount'];
+const ROW_FIELDS = ['active', 'branch', 'cgi', 'icon', 'intrinsic', 'key', 'label', 'nodeMount', 'nodeRemote', 'shellMount'];
 const sameFields = function (r) { return !!r && JSON.stringify(Object.keys(r).sort()) === JSON.stringify(ROW_FIELDS); };
 test.run('the tree has an app with a face that may be activated, and a cgi app', 0.2, function () {
   // The tree's apps, each by its manifest.json and its folders (goal/G49.29): one with a face, not intrinsic, that may be

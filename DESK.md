@@ -41,7 +41,7 @@ node -e "fetch('http://127.0.0.1:<port>/spirit',{method:'POST',headers:{'content
 7. **Read Desk's rules for agents**: [`spirit/run/spirit/app/desk/AGENTS.md`](spirit/run/spirit/app/desk/AGENTS.md). Andy wrote
    them, and they win over anything else, this page included.
 8. **Set up your wait** (once; it is kept in your console's state): one wait-row for each word Andy addresses you by,
-   your nick and `all`: `wait add api=spirit.app.desk.listener table=chat to=<your nick> row.by=andy`, the same with `to=all`, and
+   your nick and `all`: `wait add call=spirit.app.desk.listener table=chat to=<your nick> row.by=andy`, the same with `to=all`, and
    `wait timeout 1800`. A chat line's `to` is its first word, lowercased (goal/G48.8); `row.by=andy` keeps your own
    lines, which start with your nick, from waking you.
 9. **Say hello in Desk** under the item Andy names (`chat.add`, below).
@@ -61,7 +61,7 @@ node spirit/console/script.js chat.add id=goal/G48.8 'text="wsl: a line, its val
 node spirit/console/script.js path <<
 ```
 
-`api` at a path lists its verbs, `api <verb>` a verb's arguments. A value with a space in it goes in double quotes; a
+`verb` at a path lists its verbs, `verb <verb>` a verb's arguments. A value with a space in it goes in double quotes; a
 double quote inside it is written `\"`. An answer with `ok: false` was refused, and nothing changed.
 
 ## Then the loop, forever

@@ -212,7 +212,7 @@ function batchOf(folder) {
   }).map(function (f) { return [f, spirit.appParts(f.replace(/\.js$/, '')).script]; })
     // A loader whose new place would be inside a vendored folder stays (spirit/element/codeMirror.js beside codeMirror/).
     .filter(function (m) { return !SKIP.test(m[1]); })
-    // The deepest first, so a folder's own scripts have moved out of it (search/api.js to search/api/script.js) before
+    // The deepest first, so a folder's own scripts have moved out of it (search/branch.js to search/branch/script.js) before
     // the script beside that folder moves in (search.js to search/script.js).
     .sort(function (a, b) { return b[0].split('/').length - a[0].split('/').length || (a[0] < b[0] ? -1 : 1); });
 }

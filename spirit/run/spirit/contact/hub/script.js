@@ -800,8 +800,7 @@ function createHub(rootDir) {
   function relayAsked(text) {
     let p = null;
     try { p = JSON.parse(String(text || '')); } catch (e) { return null; }
-    // The api ask is the word api (introSpector's), every other a verb and its arguments.
-    if (p && p.app === 'relay' && p.body === 'api') return systemCall('api', {});
+    // A verb and its arguments; what a relay lets a caller reach is asked of the node it is (goal/G49.45), never here.
     const body = p && p.app === 'relay' && p.body && typeof p.body === 'object' && !Array.isArray(p.body) ? p.body : null;
     if (!body || Object.keys(body).length !== 1) return null;
     const verb = Object.keys(body)[0];

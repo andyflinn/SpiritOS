@@ -181,9 +181,9 @@ test.run('the Grants tab is the grants panel, made in the tab\'s box and answere
 
 // the app configures the panel: the contacts, and the node's grants (goal/G41.16)
 // Andy: "the callers (Grants and agent shell apps should boody well know how to configure the damn grantsPanel element".
-test.run('the panel\'s ID table is the contacts\', loopback://api/contact/search', 0.2, function () {
+test.run('the panel\'s ID table is the contacts\', spirit.contact.search', 0.2, function () {
   if (!U.p) return false;
-  return U.p.cfg.ids && U.p.cfg.ids.table === 'loopback://api/contact/search' ? true : false;
+  return U.p.cfg.ids && U.p.cfg.ids.table === 'spirit.contact.search' ? true : false;
 }, test.limit.quick);
 test.run('the panel\'s grants table is the node\'s, the one the panel offers by name as grantsPanel.nodeGrants', 0.2, function () {
   if (!U.p) return false;
@@ -287,7 +287,7 @@ test.run('a scratch node comes up for the bundle lines', 0.2, async function () 
   const port = await H.freePort();
   B.child = LABH.startNodeOn(B.s.run, port);
   B.base = 'http://127.0.0.1:' + port;
-  B.up = !!(await H.until(function () { return home('api').then(function (r) { return r.status === 200; }); }, 60000));
+  B.up = !!(await H.until(function () { return home('spirit.branch').then(function (r) { return r.status === 200; }); }, 60000));
   return B.up || false;
 }, test.limit.slow, { why: 'it starts a scratch node and waits for it' });
 test.run('a Chrome page opens for the bundle lines', 0.2, async function () {
@@ -562,7 +562,7 @@ async function wboot(run) {
   const port = await H.freePort();
   const child = LABH.startNodeOn(run, port);
   const base = 'http://127.0.0.1:' + port;
-  const up = await H.until(function () { return wcall(base, 'api').then(function (r) { return r.status === 200; }); }, 60000);
+  const up = await H.until(function () { return wcall(base, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
   return { child: child, base: base, up: !!up };
 }
 // THE PAGE'S HANDS: everything judged is what shows in #zzBox; a hidden layer never counts.

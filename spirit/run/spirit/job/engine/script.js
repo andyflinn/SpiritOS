@@ -391,7 +391,7 @@ function installJobs(port) {
   //
   // Every app with a server/script.js which is switched on is started with the node, and kept
   // running. THE NODE NAMES ITS PIPE (desk/G1.6, appPair D15): each server starts with --pipe <the name the node chose>, and
-  // is registered with `client` (appClient) so 'api' and calls reach it. ITS JOB KEPT BY NAME: at boot, and again whenever
+  // is registered with `client` (appClient) so calls reach it. ITS JOB KEPT BY NAME: at boot, and again whenever
   // its active is written (followApp, below). The node it runs on is the one startNodeServers was handed.
   const nodeServers = new Map();   // an app's folder -> its server job
   let serverHost = null;            // { rootDir, client }, from startNodeServers

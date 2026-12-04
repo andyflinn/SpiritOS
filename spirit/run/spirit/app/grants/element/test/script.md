@@ -23,7 +23,7 @@ panel's `grantsPanel.nodeGrants` since goal/G43.24, and what the panel draws and
 - `create(container)` empties the container and makes one `tabContainer` in it with two tabs: `grants` (*Grants*), then
   `bundles` (*Bundles*).
   - The Grants tab is the grants panel, made in the tab's box: `ids` the contacts' table,
-    `loopback://api/contact/search`; `grants` the node's own, `grantsPanel.nodeGrants`; nothing else, no api.
+    `spirit.contact.search`; `grants` the node's own, `grantsPanel.nodeGrants`; nothing else, no api.
   - The Bundles tab is the bundle editor, made in the tab's box, handed this app's own tabContainer to open each
     bundle's tab in (Andy: *"in the Grants app, this will be the grant app's tabContainer."*) and a `tabLabel` naming each
     tab owner-bundle, `node` when no owner is said (Andy: *"Grants: <owner>-<bundle>."*); nothing else, no api.

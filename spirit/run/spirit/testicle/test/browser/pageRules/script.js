@@ -129,8 +129,9 @@ const WATCH = String.raw`(function () {
   var READ_VERB = /\.(search|get|list|status|card|read|tree|history|load|loadFile|ls|stat)$/;
   function isWrite(body) {
     var b = null; try { b = JSON.parse(String(body || '')); } catch (e) { return null; }
-    // Spirit's own asks are no write: the stream (spirit.subscribe, event.subscribe before goal/G49.23) and a branch's interface (api).
-    if (!b || typeof b.call !== 'string' || b.call === 'spirit.subscribe' || b.call === 'api') return null;
+    // Spirit's own asks are no write: the stream (spirit.subscribe, event.subscribe before goal/G49.23) and the node's lists, spirit.branch
+    // and spirit.verb (api before goal/G49.45).
+    if (!b || typeof b.call !== 'string' || b.call === 'spirit.subscribe' || b.call === 'spirit.branch' || b.call === 'spirit.verb') return null;
     var op = b.args && b.args.op;
     if (op ? READ_OPS.indexOf(String(op)) !== -1 : READ_VERB.test(b.call)) return null;
     // DEBUG asked without on reads the switch; only DEBUG with on writes it (goal/G49.41, cw's trace of serverDEBUG's ask).
@@ -184,8 +185,9 @@ const WATCH = String.raw`(function () {
     W.net.push(Object.assign({ kind: 'fetch', url: String(url) }, caller()));
     // A write is the module's: made with its code on the way, spirit carrying it.
     // EVERY BRANCH IT CALLS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING INTERFACES IT FUCKING NEEDS"): the
-    // branch of each call its code made, read or write, spirit's own asks (the stream, an interface) left out.
-    if (moduleMade()) { try { var cb = JSON.parse(String((o && o.body) || '')); var fam = cb && typeof cb.call === 'string' && cb.call !== 'api' && cb.call !== 'spirit.subscribe' ? cb.call : ''; if (fam && W.branches.indexOf(fam) === -1) W.branches.push(fam); } catch (e) { /* no call */ } }
+    // branch of each call its code made, read or write, spirit's own asks (the stream, the node's lists spirit.branch and spirit.verb;
+    // goal/G49.45) left out.
+    if (moduleMade()) { try { var cb = JSON.parse(String((o && o.body) || '')); var fam = cb && typeof cb.call === 'string' && cb.call !== 'spirit.branch' && cb.call !== 'spirit.verb' && cb.call !== 'spirit.subscribe' ? cb.call : ''; if (fam && W.branches.indexOf(fam) === -1) W.branches.push(fam); } catch (e) { /* no call */ } }
     var w = moduleMade() ? isWrite(o && o.body) : null;
     if (!w) return realFetch.apply(this, arguments);
     W.writes.push(w); opened();
@@ -417,11 +419,11 @@ async function session() {
   const node = P.node = await scratchNode({ shared: true, servers: SERVERS.servers.concat(ownServer && SERVERS.servers.indexOf(ownId) === -1 ? [ownId] : []) });
   if (!node.up) { P.fail = true; return P; }
   if (!node.debug) { P.fail = true; return P; }
-  // Served once the node answers its branch's verb names, [] before (goal/G49.41, Q9).
+  // Served once the node answers its branch's verb names, spirit.verb's { verbs }, [] before (goal/G49.45; goal/G49.41, Q9).
   if (ownServer) {
     const served = await until(function () {
-      return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'api', args: { branch: ownId } }) })
-        .then(function (r) { return r.json(); }).then(function (b) { return Array.isArray(b) && b.length > 0; }, function () { return false; });
+      return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.verb', args: { branch: ownId, which: '' } }) })
+        .then(function (r) { return r.json(); }).then(function (b) { return !!b && Array.isArray(b.verbs) && b.verbs.length > 0; }, function () { return false; });
     }, 30000);
     if (!served) { P.fail = true; return P; }
   }

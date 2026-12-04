@@ -591,7 +591,7 @@ function deskMountList() {
       // publishes, which ask again.
       search: function (args, verb) { return deskVia.verb('spirit/app/desk/script.js', verb, args); },
       published: function (fn) { return typeof deskVia.onPublished === 'function' ? deskVia.onPublished(fn, 'desk') : function () {}; },
-      api: 'spirit/app/desk/script.js', verb: 'items.search',
+      branch: 'spirit/app/desk/script.js', verb: 'items.search',
       args: function (text, values) {
         var want = deskListFilter(values);
         var moved = want.currentGoalOnly !== deskFilter.currentGoalOnly || want.goalsOnly !== deskFilter.goalsOnly || want.includeClosed !== deskFilter.includeClosed;

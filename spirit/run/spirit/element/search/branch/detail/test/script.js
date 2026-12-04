@@ -1,7 +1,7 @@
 'use strict';
 
-// spirit/run/spirit/element/search/api/detail/test/script.js
-// The tests of spirit/element/search/api/detail/script.js, and of no other module (spec: ./script.md; goal/G43.32).
+// spirit/run/spirit/element/search/branch/detail/test/script.js
+// The tests of spirit/element/search/branch/detail/script.js, and of no other module (spec: ./script.md; goal/G43.32).
 // The browser file runs in node on a bare window; a branch's verbs come from that branch's own script.js, stand-ins here.
 
 const fs = require('fs');

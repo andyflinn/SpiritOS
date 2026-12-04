@@ -134,7 +134,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
           }, function (e) { return { status: (e && e.status) || 500, body: { ok: false, error: String((e && e.message) || e) } }; });
         },
         data: keptRows('spirit/app/icons/script.js').handle('icons'),
-        api: 'spirit/app/icons/script.js',
+        branch: 'spirit/app/icons/script.js',
         verb: 'icon',
         face: 'pane',
         placeholder: 'choose an icon…',

@@ -73,18 +73,18 @@ test.run('on a scratch node with the chat app switched on, the chat server answe
 }, test.limit.slow, { why: 'it starts a scratch node and waits for chat' });
 
 // ── the node finds it as the branch spirit.app.chat, its folder in dots (goal/G49.19) ──
-// Asked with a branch, the node answers that branch's verb names, [] for a branch it does not serve (goal/G49.41, Q9: "when call with
-// a valid branch, a list of verbs"); the interface file itself is the caller's own copy.
+// Asked spirit.verb with a branch and which '', the node answers that branch's verb names, { verbs }, [] for a branch it does not serve
+// (goal/G49.45; goal/G49.41, Q9: "when call with a valid branch, a list of verbs"); the interface file itself is the caller's own copy.
 test.run('asked for the branch spirit.app.chat, the node answers a list holding every verb of chat\'s interface file', 0.2, async function () {
   if (!X.call) return false;
   const own = X.verbs || [];
-  const fam = await X.call('api', { branch: 'spirit.app.chat' });
-  return (fam.status === 200 && Array.isArray(fam.body) && own.length > 0 && own.every(function (v) { return fam.body.indexOf(v) !== -1; })) || false;
+  const fam = await X.call('spirit.verb', { branch: 'spirit.app.chat', which: '' });
+  return (fam.status === 200 && fam.body && Array.isArray(fam.body.verbs) && own.length > 0 && own.every(function (v) { return fam.body.verbs.indexOf(v) !== -1; })) || false;
 }, test.limit.quick);
 test.run('asked for the old branch chatClerver, the node answers no verb', 0.2, async function () {
   if (!X.call) return false;
-  const old = await X.call('api', { branch: 'chatClerver' });
-  return (old.status === 200 && Array.isArray(old.body) && old.body.length === 0) || false;
+  const old = await X.call('spirit.verb', { branch: 'chatClerver', which: '' });
+  return (old.status === 200 && old.body && Array.isArray(old.body.verbs) && old.body.verbs.length === 0) || false;
 }, test.limit.quick);
 
 // ── every verb it lists is served as spirit.app.chat.<verb> (goal/G49.19) ──

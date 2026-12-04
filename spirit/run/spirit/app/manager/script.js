@@ -89,8 +89,9 @@ function createApp(opts) {
       // the one thing that gives it a tile (goal/G49.29).
       shellMount: facts.face === true,
       // A BRANCH OF ITS OWN (goal/G43.27; Andy: "an app must have an api.js"): since goal/G49.15 its script.js and client/script.js, the
-      // folder's branch mark in the dataset (goal/G49.2, Q1: "sure, retrofit that"); the old api mark is gone (goal/G49.38).
-      api: ((tree().file(dir) || {}).branch) === true };
+      // folder's branch mark in the dataset (goal/G49.2, Q1: "sure, retrofit that"); the old api mark is gone (goal/G49.38). Named
+      // branch since goal/G49.45 (box v11, point 4: "Where it names a branch instead, it becomes 'branch'").
+      branch: ((tree().file(dir) || {}).branch) === true };
   }
   // THE APP FOLDERS FROM THE ONE FS DATASET, NEVER FROM THE DISC (goal/G49.2; goal/G49.19): every folder the dataset flags app,
   // wherever it stands. One directly in spirit/app/ may not take a verb's name (goal/G43.6).

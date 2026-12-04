@@ -115,7 +115,7 @@
                 return { status: 200, body: { ok: true, items: items, more: !!(r && r.more) } };
               });
             },
-            api: serverFile, verb: 'remote',
+            branch: serverFile, verb: 'remote',
             args: function () { return {}; },
             name: function (row) { return String((row && (row.label || row.key)) || ''); },
             columns: [{ field: 'label', label: 'Remote', sort: 'text' }],

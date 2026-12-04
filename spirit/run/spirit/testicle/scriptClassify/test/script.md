@@ -10,8 +10,8 @@ arguments, the run folder its working folder, a message channel, nothing handed,
 Chrome. It runs in a lab tree (headLessChrome's `scratchTree`) holding this tree's classifier and four planted scripts
 (`spirit/zzClassify/`): one that needs the node (`require`, `process`), one that needs a page (`window`), one that throws as
 it loads anywhere, and one it is not handed. The tree's `spirit/state/environment.json` names a stand-in node this test
-stands up, as `../../testReport/test/script.js` does: it answers testicle's interface with testicle's real `api.js` and keeps
-every `testicle.set`, `suite.success` and `script.classify`. No live node is touched.
+stands up, as `../../testReport/test/script.js` does: it keeps every `testicle.set`, `suite.success`
+and `script.classify`; testicle's interface is read from disc, never asked of the node (goal/G49.41, goal/G49.45). No live node is touched.
 
 ## The checks
 

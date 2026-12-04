@@ -678,8 +678,8 @@ module.exports = {
   parseRequestPath: parseRequestPath,
   answerClientErrors: answerClientErrors,
   refuseListenError: refuseListenError,
-  // debugFirst(req, res, server): true when DEBUG.js answered, and the caller must stop. server.api() answers the
-  // server's api tree, { <branch>: { <verb>: { request, reply } } }.
+  // debugFirst(req, res, server): true when DEBUG.js answered, and the caller must stop. server.verbs() answers the
+  // verbs it serves, each with its verb file's request and reply, { <branch>: { <verb>: { request, reply } } }.
   debugFirst: DEBUG.answer,
 };
 
@@ -973,54 +973,13 @@ const loopbackVerbs = (function nodeBranches() {
       if (ran && typeof ran.then === 'function') ran.then(null, failed);
     });
   }
-  // A flat table's answer (goal/G49.41, Q9): the one shaping of both api answers, the peer gate's (spirit/peer/door/script.js answerList).
-  function answerFrom(flat, branch) { return spirit.requireScript('spirit/peer/door/script.js').answerList(flat, branch); }
-  // THE ONE DOOR TO THE FLAT TABLE (goal/G30.4): 'api' is one flat object, this node's branches and its apps' side by side;
-  // {branch: {verb: {args}}} runs a node branch through call and hands anything else to the apps. It gates nothing: the gate
-  // is apiDoor's. opts.owner() is the caller the owner's own calls carry.
+  // THE ONE DOOR (goal/G30.4): this node's branches and its apps' side by side; a call is { call: '<branch>.<verb>', args }
+  // (goal/G49.45, box v11, point 5), a node branch's run through call and anything else handed to the app that serves it. It gates
+  // nothing: the gate is the peer door's (spirit/peer/door/script.js). opts.owner() is the caller the owner's own calls carry.
+  // WHAT A CALLER MAY REACH IS ASKED WITH spirit.branch AND spirit.verb (goal/G49.45, box v11, points 1 to 3): the spirit branch's
+  // own verbs, mounted with it, answered from disc by the peer door's answer() (no server asked), never by an app.
   function door(apps, opts) {
     const ownerOf = opts && typeof opts.owner === 'function' ? opts.owner : function () { return { owner: true }; };
-    // WHAT api ANSWERS (goal/G49.41, Q9; Andy: "the ask when empty should only return branches with permitted verbs, and when call with a
-    // valid branch, a list of verbs. MAX_PAYLOAD won't fit the whole thing....", "bounded by listLimiter, of course"; "the caller can then
-    // get the interfaces for those verbs from the local node"): 'api' answers the dotted names of the branches holding a verb, sorted;
-    // {api: {branch}} that branch's verb names, sorted. Nothing else: fields and types are the caller's own <branch>/script.js. Each list
-    // bounded by the listLimiter to what a reply may be built to (PLAINTEXT_MAX). The branch's script.js as text is answered no more.
-    function asksBranch(body) {
-      return !!body && typeof body === 'object' && !Array.isArray(body) && Object.keys(body).length === 1 && body.api && typeof body.api === 'object' && typeof body.api.branch === 'string';
-    }
-    // The node's flat table, this node's branches and its apps' side by side, { branch: { verb: spec } }: what the two answers are cut
-    // from, the grants' check reads, and the peer gate strips to a member's grants. Kept inside the node.
-    function flatTable(caller) {
-      return Promise.resolve(apps && typeof apps.ask === 'function' ? apps.ask('api', caller) : { status: 200, body: {} }).then(function (r) {
-        const flat = Object.assign({}, (r && r.body && typeof r.body === 'object') ? r.body : {});
-        const own = tree();
-        Object.keys(own).forEach(function (ns) { flat[ns] = own[ns]; });
-        return flat;
-      });
-    }
-    const d = {
-      flat: flatTable,
-      ask: function (body, caller) {
-        if (asksBranch(body)) return flatTable(caller).then(function (flat) { return { status: 200, body: answerFrom(flat, body.api.branch) }; });
-        if (body === 'api') return flatTable(caller).then(function (flat) { return { status: 200, body: answerFrom(flat, null) }; });
-        const isObj = body && typeof body === 'object' && !Array.isArray(body);
-        const ns = isObj && Object.keys(body).length === 1 ? Object.keys(body)[0] : '';
-        if (ns && shapes[ns]) {
-          const inner = body[ns];
-          if (!inner || typeof inner !== 'object' || Array.isArray(inner) || Object.keys(inner).length !== 1) {
-            return Promise.resolve({ status: 400, body: { ok: false, code: 'bad-request', error: 'one verb, as {branch: {verb: {args}}}' } });
-          }
-          const v = Object.keys(inner)[0];
-          return call(ns + '.' + v, inner[v]).then(function (a) {
-            return { status: a.status, body: a.body !== null && a.body !== undefined ? a.body : { ok: a.ok, code: a.code, error: a.error || a.text } };
-          });
-        }
-        return Promise.resolve(apps && typeof apps.ask === 'function' ? apps.ask(body, caller) : { status: 404, body: { ok: false, code: 'app-not-served' } });
-      },
-    };
-    // THE DOOR'S OWN FRONT (goal/G30.5): the loopback door (/spirit) asks this for a verb's handler. A node branch's
-    // verb keeps its own (req, res) handler; 'api' answers the flat table; 'branch.verb' goes through ask, args the call's
-    // own (goal/G41.15). The caller is the owner, on loopback, so its answer is bound by no ANSWER_MAX (goal/G41.28).
     // AN APP'S CALL, BY THE APP'S ID (goal/G49.19, box: "ALL aspects of jobs/processes identify them by the full path of their
     // branch"; "no 'desk' on the wire when it MUST be spirit.app.desk"): an app is served under its folder's path in dots,
     // spirit.app.desk, and a call names the app and then its verb, spirit.app.desk.chat.add. The app is the longest served id
@@ -1031,29 +990,47 @@ const loopbackVerbs = (function nodeBranches() {
       ids.forEach(function (id) { if (id.length > best.length && name.length > id.length + 1 && name.indexOf(id + '.') === 0) best = id; });
       return best;
     }
+    // What the node hands its app server: { <verb>: args }, under the app's id, the adapter's knock (spirit/app/adapter/script.js).
     function askOf(name, app, args) {
       const asked = {};
       asked[app] = {};
       asked[app][name.slice(app.length + 1)] = args;
       return asked;
     }
+    function plain(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+    const d = {
+      // The ids of the apps served now, the switched-off left out: what the peer door's lists read beside the node's own branches.
+      apps: function () { return apps && typeof apps.served === 'function' ? apps.served() : []; },
+      // Whether a node branch's verb has its handler mounted here: the peer door lists no verb nothing answers.
+      handles: function (name) { return !!handlerFor(String(name || '')); },
+      ask: function (env, caller) {
+        const name = String((env && env.call) || '');
+        const args = plain(env && env.args);
+        if (handlerFor(name)) {
+          return call(name, args).then(function (a) {
+            return { status: a.status, body: a.body !== null && a.body !== undefined ? a.body : { ok: a.ok, code: a.code, error: a.error || a.text } };
+          });
+        }
+        const app = servedApp(name);
+        if (!app) return Promise.resolve({ status: 400, body: { ok: false, code: 'no-such-verb', error: 'no such verb: ' + name } });
+        return Promise.resolve(apps.ask(askOf(name, app, args), caller));
+      },
+    };
+    // THE DOOR'S OWN FRONT (goal/G30.5): the loopback door (/spirit) asks this for a verb's handler. A node branch's verb keeps its
+    // own (req, res) handler, spirit.branch and spirit.verb among them; an app's 'branch.verb' goes through ask, args the call's own
+    // (goal/G41.15). The caller is the owner, on loopback, so its answer is bound by no ANSWER_MAX (goal/G41.28).
     d.handlerFor = function (verb) {
       const name = String(verb || '');
       const own = handlerFor(name);
       if (own) return own;
       // A branch nobody serves is no verb at all: the door refuses it.
-      const app = name === 'api' ? '' : servedApp(name);
-      if (name !== 'api' && !app) return null;
+      if (!servedApp(name)) return null;
       return function (rq, rs) {
         return readBody(rq).then(function (body) {
           // An app's call goes on with its arguments as they came (goal/G49.42): the app's own check judges them, in the sender's words.
-          const plain = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
-          let asked = name;
-          if (name === 'api' && typeof plain.branch === 'string') asked = { api: { branch: plain.branch } };
-          else if (name !== 'api') asked = askOf(name, app, body);
           const own2 = ownerOf();
           own2.loopback = true;
-          return d.ask(asked, own2);
+          return d.ask({ call: name, args: plain(body) }, own2);
         }).then(function (a) {
           rs.writeHead((a && a.status) || 500, { 'Content-Type': 'application/json; charset=utf-8' });
           rs.end(JSON.stringify(a && a.body !== undefined ? a.body : { ok: false, code: 'handler-failed' }));
@@ -1065,11 +1042,8 @@ const loopbackVerbs = (function nodeBranches() {
     d.call = function (verb, args) {
       const name = String(verb || '');
       if (handlerFor(name)) return call(name, args);
-      if (name !== 'api' && !d.handlerFor(name)) return Promise.resolve({ ok: false, status: 400, code: 'no-such-verb', error: 'no such verb', verb: name });
-      let asked = name;
-      if (name === 'api' && args && typeof args.branch === 'string') asked = { api: { branch: args.branch } };
-      else if (name !== 'api') asked = askOf(name, servedApp(name), args && typeof args === 'object' && !Array.isArray(args) ? args : {});
-      return Promise.resolve(d.ask(asked, ownerOf())).then(function (a) {
+      if (!servedApp(name)) return Promise.resolve({ ok: false, status: 400, code: 'no-such-verb', error: 'no such verb', verb: name });
+      return Promise.resolve(d.ask({ call: name, args: plain(args) }, ownerOf())).then(function (a) {
         const status = (a && a.status) || 500;
         return { ok: status < 400, status: status, body: a ? a.body : null };
       });
@@ -1078,8 +1052,24 @@ const loopbackVerbs = (function nodeBranches() {
   }
   return { mount: mount, call: call, tree: tree, door: door, handlerFor: handlerFor, namespaces: namespaces };
 }());
-// The flat apiDoor (goal/G30.4), set once the app client exists below; /spirit dispatches through it (goal/G30.5).
+// The node's one door (goal/G30.4), set once the app client exists below; /spirit dispatches through it (goal/G30.5).
 let nodeDoor = null;
+// WHAT THIS NODE SERVES, WITH EACH VERB'S DESCRIPTION (goal/G49.45): the peer door's table from disc (its node branches and the apps
+// served now), each verb with the request and reply of its own <verb>.json (goal/G49.42, the one place). What the grants' check reads
+// to tell a served path, and DEBUG's garbage is made from. Kept inside the node; never on the wire (box v11, point 3).
+function servedTree() {
+  const table = spirit.requireScript('spirit/peer/door/script.js').branchTable(nodeDoor);
+  const out = {};
+  Object.keys(table).forEach(function (b) {
+    out[b] = {};
+    table[b].forEach(function (v) {
+      let file = null;
+      try { file = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, spirit.slashedPath(b), v + '.json'), 'utf8')); } catch (e) { file = null; }
+      out[b][v] = { request: file && file.request && typeof file.request === 'object' ? file.request : {}, reply: (file && file.reply) || {} };
+    });
+  });
+  return out;
+}
 // This node's face (goal/G30.13), built on nodeDoor once it exists; presence hands it the relay's face events.
 let faceHome = null;
 // THE DECLARATION FORM (goal/G10.5), MOUNTED (goal/G30.4): each module's verbs are {request, reply, handler},
@@ -1312,11 +1302,11 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // THE DEBUG TEST ROUTES FIRST, before every route and the api door (goal/G41.19, spirit/DEBUG/test/script.md): with DEBUG off
-  // they answer nothing. The node's api tree is what its door answers to 'api'.
+  // THE DEBUG TEST ROUTES FIRST, before every route and the door (goal/G41.19, spirit/DEBUG/test/script.md): with DEBUG off
+  // they answer nothing. What it makes garbage from is servedTree, each served verb with its verb file's request and reply.
   if (common.debugFirst(req, res, {
     kind: 'node',
-    api: function () { return nodeDoor ? nodeDoor.flat().then(function (f) { return f || {}; }, function () { return {}; }) : {}; },
+    verbs: function () { return nodeDoor ? servedTree() : {}; },
   })) return;
 
   // Too big is answered once, before any route — see serveCommon.js.
@@ -1521,9 +1511,10 @@ const server = http.createServer((req, res) => {
           res.end('Body too large: ' + common.bodyBytes(req) + ' of ' + spirit.requireScript('spirit/limits/script.js').BODY_MAX);
           return;
         }
-        // THROUGH THE FLAT apiDoor (goal/G30.5; Andy, 2026-10-20: "the api query belongs to the apiDoor"): a node
-        // branch verb keeps its handler, 'api' is the door's flat table, branch.verb reaches the app that serves it.
-        const run = nodeDoor ? nodeDoor.handlerFor(verb) : null;        if (!run) {
+        // THROUGH THE ONE DOOR (goal/G30.5; Andy, 2026-10-20: "the api query belongs to the apiDoor"): a node branch verb keeps its
+        // handler, spirit.branch and spirit.verb among them (goal/G49.45), branch.verb reaches the app that serves it.
+        const run = nodeDoor ? nodeDoor.handlerFor(verb) : null;
+        if (!run) {
           res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
           // A REFUSAL HAS ITS CODE (goal/G49.39, wsl's red: a verb gone, spirit.branch's, is refused as every refusal is, ok false and its code).
           res.end(JSON.stringify({ ok: false, code: 'no-such-verb', error: 'no such verb: ' + verb }));
@@ -1926,14 +1917,14 @@ catch (e) {
       log: function (line) { console.log(line); },
     });
 
-    // ── 'api': A KNOWN SENDER ASKS WHAT THIS NODE'S APPS OFFER ────────
+    // ── A KNOWN SENDER CALLS THIS NODE ────────
     //
-    // appPair/G1.3, a node verb with Andy's yes on it ("yes to all of wsl
-    // points"). apiDoor.js says the rest; appClient answers it. Only the
-    // front door's 'known' counts.
-    arrivals.witness(spirit.requireScript('spirit/peer/door/script.js').createApiDoor({
+    // appPair/G1.3, in one shape since goal/G49.45: a post of kind 'call', { call, args }, gated by the sender's grants
+    // (spirit/peer/door/script.js says the rest). Only the front door's 'known' counts.
+    arrivals.witness(spirit.requireScript('spirit/peer/door/script.js').createCallDoor({
       // The gate shapes api itself, from the node's flat table, the whole of what this node serves (goal/G49.41, Q9).
-      servers: { ask: function (body, who) { return body === 'api' ? nodeDoor.flat(who).then(function (f) { return { status: 200, body: f }; }) : nodeDoor.ask(body, who); } },
+      // A call goes to the node's door; the two asks are the peer door's own, from disc and the apps served now (goal/G49.45).
+      servers: { ask: function (env, who) { return nodeDoor.ask(env, who); }, apps: function () { return nodeDoor.apps(); }, handles: function (n) { return nodeDoor.handles(n); } },
       // `how` carries a background answer's mark to the queue (fileTransfer goal/G1.3).
       post: function (relayUrl, toKey, text, how) { return peerRouter.post(relayUrl, toKey, text, how); },
       encode: wire.encode,
@@ -2123,7 +2114,7 @@ catch (e) {
   // auth (apiAuth/G1.4, its own branch since goal/G30.6): the owner's allow-table, loopback only. An answer is the verb's object as is; a refusal is the catalogue's, by name.
   const apiAuth = spirit.requireScript('spirit/grant/auth/script.js').createApiAuth({
     rootDir: ROOT_DIR,
-    tree: function () { return nodeDoor.flat().then(function (f) { return f || {}; }, function () { return {}; }); },
+    tree: function () { return Promise.resolve(nodeDoor ? servedTree() : {}); },
   });
   // THE BUNDLES ON THE STREAM (goal/G41.14; Andy: "EVERY FUCKING element MUST FUCKING LISTING to anything that changes
   // their data set. and the SHELL's spirit fucking object is supposed to hold ALL cached data, and propagate updates to
@@ -2226,7 +2217,21 @@ catch (e) {
   // spirit/script.js (spirit.verbs, spirit.verbReplies), and every call checked against them before its handler, which does what it did before.
   // THE TRUNK'S OWN NODE WORK IS THIS SERVER'S (goal/G49.25; Andy: "spirit is always loaded"): spirit's server folder is
   // spirit/server/, so its verbs stay here, handed to serveCommon, which mounts them first, before the scan.
+  // WHAT THE OWNER MAY REACH (goal/G49.45, box v11, points 1, 2 and 2b): spirit.branch and spirit.verb on his own door, answered as
+  // a peer's are, by the peer door's answer() from disc and the apps served now; for him the only check is active.
+  function reachVerb(verb) {
+    return function (rq, rs) {
+      readJsonBody(rq).then(function (body) {
+        return spirit.requireScript('spirit/peer/door/script.js').answer(nodeDoor, { call: 'spirit.' + verb, args: body || {} }, { owner: true });
+      }).then(function (a) {
+        rs.writeHead(a.status, { 'Content-Type': 'application/json; charset=utf-8' });
+        rs.end(JSON.stringify(a.body));
+      }, function (e) { bodyRefused(rq, rs, e); });
+    };
+  }
   const rootVerbs = Object.assign(SPIRIT_STREAM_VERBS, {
+    'branch': { handler: reachVerb('branch') },
+    'verb': { handler: reachVerb('verb') },
     'card': { handler: function (rq, rs) { hub.handleNodeCard(rq, rs); } },
     // THE NODE'S OWN DEBUG (desk/G2.5), shaped like relay.debug: {debug: {}} reads,
     // {debug: {on}} sets; both answer the state that resulted. "node.debug: yes."
@@ -2808,7 +2813,7 @@ function relayDoor(req, res) {
 }
 
 // { relay: { <verb>: { request, reply } } }, from spirit/relay/<verb>.json, for DEBUG.js's garbageArguments.
-function relayApiTree() {
+function relayVerbTree() {
   const dir = path.join(__dirname, '..', 'relay');
   const out = {};
   fs.readdirSync(dir).filter(function (f) { return /\.json$/.test(f); }).forEach(function (f) {
@@ -2823,9 +2828,9 @@ function relayApiTree() {
 function handle(req, res) {
   // NO LOOPBACK OR HOST GATE, which is the node's first line and not this one's: a relay is meant to be reached from the internet.
   // What stands in for that gate is the one door, each of its verbs gated by its own proof.
-  // THE DEBUG TEST ROUTES FIRST (goal/G41.19, spirit/DEBUG/test/script.md): with DEBUG off they answer nothing. The relay's api tree
-  // is its verbs' own files in spirit/relay/, as relay.js answers 'api' to the owner.
-  if (common.debugFirst(req, res, { kind: 'relay', api: relayApiTree })) return;
+  // THE DEBUG TEST ROUTES FIRST (goal/G41.19, spirit/DEBUG/test/script.md): with DEBUG off they answer nothing. What it makes
+  // garbage from is the relay's verbs' own files in spirit/relay/.
+  if (common.debugFirst(req, res, { kind: 'relay', verbs: relayVerbTree })) return;
   // The home node's uploads to its face have no size cap (goal/G30.14, Andy's yes): piped through as they arrive, never held whole.
   const upload = req.method === 'POST' && UPLOADS.indexOf(String(req.headers['x-spirit-call'] || '')) !== -1;
   if (!upload && common.refuseTooBig(req, res)) return;

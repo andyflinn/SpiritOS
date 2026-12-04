@@ -57,7 +57,7 @@ function scratchCopy() {
 async function startNode(run) {
   const port = await freePort();
   const child = LABH.startNodeOn(run, port);
-  const up = await until(function () { return call(port, 'api').then(function (r) { return r.status === 200; }); }, 60000);
+  const up = await until(function () { return call(port, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
   return { port: port, child: child, up: up };
 }
 // A relay whose process has its spirit object switched on (debug) before the relay loads: a scratch relay has no owner
@@ -118,7 +118,7 @@ const PROTOS = [
 const P5 = PROTOS[3];
 
 async function entries(proto) {
-  const made = await gen.make({ ext: 'json', module: 'spirit/app/probe/probe', server: { kind: 'node', api: function () { return { probe: { verb: { request: proto, reply: {} } } }; } } });
+  const made = await gen.make({ ext: 'json', module: 'spirit/app/probe/probe', server: { kind: 'node', verbs: function () { return { probe: { verb: { request: proto, reply: {} } } }; } } });
   const list = made && typeof made.body === 'string' ? JSON.parse(made.body) : [];
   return list.filter(function (e) { return e && e.call === 'probe.verb' && !e.also; }).map(function (e) { return e.args; });
 }
@@ -396,9 +396,9 @@ test.run('the node\'s DEBUG page names the module it mounts, spirit/element/work
 
 // GARBAGE, the node, DEBUG on.
 // testicle'S VERBS COME FROM ITS OWN SERVER (goal/G43.32, requirement 9: appServer loads the app's api.js), so its
-// garbage is asked once the node's api names them, not while its server is still starting. The node answers {api: {branch}} as that
-// branch's verb names (goal/G49.41, Q9).
-const testicleVerbs = function () { return call(N, 'api', { branch: TESTICLE }).then(function (r) { const v = json(r); return Array.isArray(v) ? v : []; }); };
+// garbage is asked once the node's api names them, not while its server is still starting. The node answers spirit.verb with
+// {branch, which: ''} as that branch's verb names, { verbs } (goal/G49.45).
+const testicleVerbs = function () { return call(N, 'spirit.verb', { branch: TESTICLE, which: '' }).then(function (r) { const v = json(r); return v && Array.isArray(v.verbs) ? v.verbs : []; }); };
 test.run('the node\'s api names the testicle server\'s verbs', 0.2, async function () {
   if (!node || !node.up) return false;
   upNow = await until(function () { return testicleVerbs().then(function (v) { return v.length > 1; }); }, 30000);
@@ -463,7 +463,7 @@ test.run('each lone bad string, the shape kept, is answered by its handler: neve
 
 test.run('the node still answers its api after the garbage', 0.2, async function () {
   if (!node || !node.up) return false;
-  still = await call(N, 'api');
+  still = await call(N, 'spirit.branch');
   return (still.status === 200) ? true : false;
 }, test.limit.quick);
 

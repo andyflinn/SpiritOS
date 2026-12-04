@@ -76,8 +76,10 @@ test.run('desk.js knows no team chat goal, goal/G0', 0.2, function () {
   return (!!desk && !/goal\/G0['"]/.test(desk)) || false;
 }, test.limit.quick);
 
-// A desk server of the tree, on a scratch state folder: what its api serves, and what a fresh one holds.
-test.run('a scratch desk answers api with its verbs, item.get among them', 0.2, async function () {
+// A desk server of the tree, on a scratch state folder: what its api serves, and what a fresh one holds. An app server answers
+// no 'api' since goal/G49.45 (the node reads a branch's verbs from its script.js on disc, goal/G49.41): the desk is asked until
+// it answers a call of its own, and its verbs are its interface's, spirit/app/desk/script.js, the one its server serves.
+test.run('a scratch desk answers, and its interface names its verbs, item.get among them', 0.2, async function () {
   // A unix socket's path is short (108 bytes): the helper's folder for this suite gives a socket path of 91 on Linux
   // (/tmp/spirit/<node>/spirit/app/desk/test/nodeDesk/spn1/spirit/state/app/desk/door.sock); Windows has named pipes.
   const scratch = W.scratch = ownTemp('spn');
@@ -90,12 +92,13 @@ test.run('a scratch desk answers api with its verbs, item.get among them', 0.2, 
   const client2 = appClient.createAppClient({ rootDir: scratch });
   if (typeof client2.register === 'function') client2.register(ID, pipe);
   const ask = W.ask = function (body) { return client2.ask(body).then(function (r) { return r || {}; }, function () { return {}; }); };
-  let api = {};
+  let on = false;
   const until = Date.now() + 15000;
   // Asked until the desk listens: before that the client answers app-not-running for it.
-  while (Date.now() < until) { const r = await ask('api'); const b = r && r.body && (r.body[ID] || r.body); if (b && typeof b === 'object' && b.ok !== false && Object.keys(b).length) { api = b; break; } await new Promise(function (r2) { setTimeout(r2, 200); }); }
-  W.api = api[ID] || api;
-  const verbs = W.verbs = Object.keys(W.api);
+  while (Date.now() < until) { const r = await ask({ [ID]: { 'item.get': { id: 'goal/G0' } } }); const b = r && r.body; if (r.status && r.status !== 503 && !(b && b.code === 'app-not-running')) { on = true; break; } await new Promise(function (r2) { setTimeout(r2, 200); }); }
+  let own = [];
+  try { const at = require.resolve(path.join(DESK, 'script.js')); delete require.cache[at]; const v = require(at).verbs; own = Array.isArray(v) ? v.slice() : []; } catch (e) { own = []; }
+  const verbs = W.verbs = on ? own : [];
   return (verbs.length > 5 && verbs.indexOf('item.get') !== -1) || false;
 }, test.limit.slow, { why: 'it starts a desk server as a process' });
 test.run('its api serves no verb of a plugin', 0.2, function () {

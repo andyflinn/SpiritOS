@@ -8,7 +8,7 @@ selection filtered to "branch" folders selects a branch, and a verb-dropdown the
 ## Requirements
 
 - It loads its two halves itself (rule/26): the file selector (`spirit/element/search/file/script.js`) and the verb dropdown
-  (`spirit/element/search/api/verb/script.js`).
+  (`spirit/element/search/branch/verb/script.js`).
 - It registers `spirit.element.search.branch.create(container, options)`, which appends its root (class `branch-picker`) to the
   container and answers it, nothing chosen: `.branch`, `.verb` and `.value` `''`.
 - Its branch half is the file selector as a dropdown, `options.placeholder` and `options.all` handed on, listing branch folders

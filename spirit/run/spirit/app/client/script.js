@@ -5,7 +5,7 @@
 //
 // THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (the app row and list) asks spirit.app.data
 // (below), never a branch by name.
-//   apps   key -> { key, label, icon, active, intrinsic, nodeMount, nodeRemote, cgi, shellMount, api }, what app.search answered (seated by the list that is a view of it), and the
+//   apps   key -> { key, label, icon, active, intrinsic, nodeMount, nodeRemote, cgi, shellMount, branch }, what app.search answered (seated by the list that is a view of it), and the
 //          whole table the apps news of the node's own job spirit.app holds (spirit/app/manager/script.js): a key it no longer names is gone.
 // Every event ends in set or del; it asks nothing.
 (function client(given, out) {
@@ -33,7 +33,7 @@
         // shell gone (goal/G49.31, box v9; wsl's red).
         Object.keys(all).forEach(function (k) {
           var r = all[k] || {};
-          V.set(APPS + '/' + k, { key: k, label: String(r.label || ''), icon: String(r.icon || ''), active: r.active === true, intrinsic: r.intrinsic === true, nodeMount: r.nodeMount === true, nodeRemote: r.nodeRemote !== false, cgi: r.cgi === true, shellMount: r.shellMount === true, api: r.api === true });
+          V.set(APPS + '/' + k, { key: k, label: String(r.label || ''), icon: String(r.icon || ''), active: r.active === true, intrinsic: r.intrinsic === true, nodeMount: r.nodeMount === true, nodeRemote: r.nodeRemote !== false, cgi: r.cgi === true, shellMount: r.shellMount === true, branch: r.branch === true });
         });
       },
     });

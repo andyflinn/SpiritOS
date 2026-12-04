@@ -114,7 +114,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       search: function (args) { return search(args, function (next, at) { scores = next; lines = at; }); },
       // A view of the node's file tree, the branch the fs branch's manager keeps (spirit.fs.client's handle).
       data: fsReads().handle('files'),
-      api: 'spirit/fs/script.js',
+      branch: 'spirit/fs/script.js',
       verb: 'search',
       face: o.face,
       placeholder: o.placeholder || 'choose a file…',

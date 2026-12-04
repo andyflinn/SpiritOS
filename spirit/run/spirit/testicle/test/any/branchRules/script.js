@@ -318,18 +318,20 @@ function raw(call, args) {
     .then(function (r) { clearTimeout(timer); return r; });
 }
 function up() { return !!N.node && N.node.up; }
-// WHAT THE NODE ANSWERS api (goal/G49.41, Q9; Andy: "the ask when empty should only return branches with permitted verbs, and when call
-// with a valid branch, a list of verbs"): api a list of branch names, {api: {branch}} that branch's verb names. Waited for once, until
+// WHAT THE NODE ANSWERS spirit.branch AND spirit.verb (goal/G49.45; goal/G49.41, Q9; Andy: "the ask when empty should only return branches
+// with permitted verbs, and when call with a valid branch, a list of verbs"): spirit.branch its branch names, { branches }; spirit.verb
+// {branch, which: ''} that branch's verb names, { verbs }. Waited for once, until
 // the list names every branch judged here; then each branch's verbs, asked of it, kept by its name (null when none).
 async function treeOf() {
   if (N.tree) return N.tree;
   const tree = {};
   await H.until(function () {
-    return raw('api', {}).then(function (r) { const names = Array.isArray(r.body) ? r.body : []; return onNode.every(function (b) { return names.indexOf(b.branch) !== -1; }); });
+    return raw('spirit.branch', {}).then(function (r) { const names = r.body && Array.isArray(r.body.branches) ? r.body.branches : []; return onNode.every(function (b) { return names.indexOf(b.branch) !== -1; }); });
   }, 60000);
   for (const b of onNode) {
-    const r = await raw('api', { branch: b.branch });
-    tree[b.branch] = r.status === 200 && Array.isArray(r.body) && r.body.length ? r.body : null;
+    const r = await raw('spirit.verb', { branch: b.branch, which: '' });
+    const verbs = r.body && Array.isArray(r.body.verbs) ? r.body.verbs : null;
+    tree[b.branch] = r.status === 200 && verbs && verbs.length ? verbs : null;
   }
   N.tree = tree;
   return tree;
@@ -376,8 +378,9 @@ if (onNode.length || relayHere.length) {
   // THE RELAY BRANCH, ON A NODE, IS HIDDEN (goal/G49.25): the node's api list names no spirit.relay.
   if (relayHere.length) test.run("on a node the api list names no spirit.relay: the relay branch is a relay's only", 0.4, async function () {
     if (!up()) return false;
-    const r = await raw('api', {});
-    return (Array.isArray(r.body) && r.body.indexOf('spirit.relay') === -1 && r.body.length > 0) || false;
+    const r = await raw('spirit.branch', {});
+    const names = r.body && Array.isArray(r.body.branches) ? r.body.branches : null;
+    return (!!names && names.indexOf('spirit.relay') === -1 && names.length > 0) || false;
   }, test.limit.quick);
   // <branch>: on a node, named in its api list with verbs of its own. Its script.js is the caller's own copy: the node answers its
   // verb names, never the file (goal/G49.41, Q9: "the caller can then get the interfaces for those verbs from the local node").

@@ -1,19 +1,19 @@
-# spirit/element/search/api/script.js
+# spirit/element/search/branch/selector/script.js
 
 The branch selector (goal/G41.14): a branch of an api tree, and a verb of it, side by side. It was `apiBranchSelector.js`,
 renamed (Andy: *"apiBranchSelector.js will be RENAMED apiBranchSelector.js, which is the proper name for it."*), its
 verb half kept (Andy: *"apiBranchSelector.js will use apiVerbSelector as part of itself, because the verb selector
-NEEDs the branch selector to have any meaning at all."*). Since goal/G43.18 it is in `spirit/element/search/api/script.js`; since goal/G43.32 the api search's selector, its branch half the branch list, `search/api/list.js`, and its verb half `search/api/verb.js`. Its test is `./script.js`.
+NEEDs the branch selector to have any meaning at all."*). Since goal/G43.18 it is in `spirit/element/search/branch/selector/script.js`; since goal/G43.32 the api search's selector, its branch half the branch list, `search/branch/list`, and its verb half `search/branch/verb`. Its test is `./script.js`.
 
 ## Requirements
 
-- `spirit/element/search/api/script.js` is there and the old apiBranchSelector file of spirit/element is not; the rename leaves no copy.
+- `spirit/element/search/branch/selector/script.js` is there and the old apiBranchSelector file of spirit/element is not; the rename leaves no copy.
 - It registers `spirit.required.spirit.element.search.api.create(container, options)`, and `createApiBranchSelector` and
   `createApiBranchSelector` no more. The control is appended to the container and answered (box v23: *"every element
   gets a container and appends itself"*).
 - Nothing of `shellCreateListSearch` (goal/G40.8).
 - It is built from its two halves: the branch dropdown, the app-server selector in the same file, and the verb selector,
-  `spirit/element/search/api/verb/script.js`, which it loads itself (rule/26). Two probabilitySearch dropdowns. Its halves
+  `spirit/element/search/branch/verb/script.js`, which it loads itself (rule/26). Two probabilitySearch dropdowns. Its halves
   require the node branch's interface, `spirit/script.js` since goal/G49.23, which brings the api tree's data.js, and no data script
   themselves (goal/G47.1: only an api.js requires its companion data.js).
 - Its branches are the tree's; one that did not answer is left out. `options.all` is what the branch half reads

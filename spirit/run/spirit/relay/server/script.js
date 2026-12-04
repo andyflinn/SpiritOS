@@ -18,7 +18,7 @@ require('../../script.js');
 
 // NO FS VERBS (Andy, goal/G49.25: "THER's NO LONGER ANY FUCKING FS. verbs on spirit.relay!!!!!!!!!!!!!!!"; "those were imitations of
 // a long dropped, auto verb feature on the node").
-const OWN = ['card', 'claim', 'join', 'joinConfirm', 'face', 'search', 'rename', 'removePeer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relayLabel', 'api'];
+const OWN = ['card', 'claim', 'join', 'joinConfirm', 'face', 'search', 'rename', 'removePeer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relayLabel'];
 // THE MEMBER BUNDLE (goal/G49.25, box v25: "The member verbs (card, face, removePeer, rename, search, and post, reply, stream, face
 // answer, face stream) sit in one bundle, granted to each key on the relay's member roll as it joins and revoked as it leaves. The
 // owner, by the relay's owner key, holds every verb"): the roll is the grant, a key holds the bundle while it is on it. The relay's

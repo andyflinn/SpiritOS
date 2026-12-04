@@ -42,7 +42,8 @@ const TABLE_OPS = ['add', 'delete', 'get', 'search'];
 function createApiAuth(opts) {
   const o = opts || {};
   const rootDir = o.rootDir;
-  // The live tree, to tell a served path: (nodeDoor.ask('api')).body, as server.js hands it. Grant and branch need it.
+  // The live tree, to tell a served path: what the node serves, each branch and its verbs (server.js servedTree, goal/G49.45). Grant
+  // and branch need it.
   const servedTree = typeof o.tree === 'function' ? o.tree : function () { return Promise.resolve({}); };
   const store = function () { return nodeStore.open(rootDir).auth; };
   // The two bundle tables, nodeStore's.

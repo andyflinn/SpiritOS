@@ -1,7 +1,7 @@
 'use strict';
 
-// spirit/run/spirit/element/search/api/list/test/script.js
-// The tests of spirit/element/search/api/list/script.js, the branch list, the app-server selector of search/api.js until
+// spirit/run/spirit/element/search/branch/list/test/script.js
+// The tests of spirit/element/search/branch/list/script.js, the branch list, the app-server selector of search/api.js until
 // goal/G43.32, and of no other module (spec: ./script.md; goal/G41.5). The browser file runs in node on a window of their own: probabilitySearch is a
 // stub that keeps every list it was asked to make; on this node its branches are the fs cache's folders marked branch, the fs branch's
 // client's files handle (Andy, goal/G49.41: "there's only ONE tree, and that's the fs-cache"), stood in here.

@@ -177,7 +177,7 @@ async function startNode(lab, port) {
   lab.started(child.pid);
   const base = 'http://127.0.0.1:' + at;
   const up = await until(function () {
-    return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'api', args: {} }) }).then(function (r) { return r.status === 200; });
+    return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.status === 200; });
   }, 60000);
   // spirit.debug, node.debug before goal/G49.23 (box v22 Part 2).
   const debug = up ? await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.debug', args: { debug: { on: true } } }) })
@@ -203,7 +203,7 @@ async function handed(opts) {
   if (run && typeof opts.before === 'function') await opts.before(run);
   for (const name of opts.servers || []) {
     await post('spirit.app.active', { key: name, active: true });
-    await until(function () { return post('api', { branch: name }).then(function (r) { return Array.isArray(r.body) && r.body.length > 0; }); }, 30000);
+    await until(function () { return post('spirit.verb', { branch: name, which: '' }).then(function (r) { return !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.length > 0; }); }, 30000);
   }
   const theRuns = function () { return Promise.reject(new Error('a handed node is its run\'s: ask scratchNode({ own: true }) for one to stop or restart')); };
   return { base: base, root: run ? path.dirname(path.dirname(run)) : '', run: run, child: null, up: true, debug: true, shared: true,

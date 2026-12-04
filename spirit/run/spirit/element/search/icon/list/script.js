@@ -111,7 +111,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     list = ANSWER['spirit/element/search/script.js'].create(host, {
       // Its own data source (goal/G43.24), which finds nothing: the rows are the fs cache's icons branch.
       search: function () { return Promise.resolve({ status: 200, body: { ok: true, items: [], more: false } }); },
-      api: 'spirit/fs/script.js',
+      branch: 'spirit/fs/script.js',
       verb: 'search',
       data: F().handle('icons'),
       face: o.face,

@@ -20,15 +20,16 @@ box leaves open is guessed. What is written is read from the disc, what runs fro
   `icons/server/server.js`, `browserIcons.js`. `icons.json` keeps node mount false and shell mount true (the box, 1).
 - **One file the node and the page load** (the box, 7): `icons.js`, run in node, does `require('./server/server.js')`.
   Neither `icons.js` nor `browserIcons.js` mounts through `spirit.shell.activateApp`, nor writes through the fs branch.
-- **No process of its own** (the box, 1): switched on and idle, nothing runs `icons.js`; after the api tree, an Add, or
+- **No process of its own** (the box, 1): switched on and idle, nothing runs `icons.js`; after the branch list, an Add, or
   five Adds, its run has ended.
-- **The api tree asks it** (the box, 8): the tree holds the icons branch, naming every verb of `api.js`.
+- **The node's lists name it** (the box, 8): `spirit.branch` holds the icons branch, and `spirit.verb` names every verb of its
+  interface (goal/G49.45).
 - **One job, open while it is on** (the box, 10): `spirit.app.icons`, the same job after its runs.
 - **Its tile opens its face** (the box: "its tile opens no face"): the add row, ➕, an icon to paste, its keywords, comma
   separated, and Add.
 - **An Add through it is a run, ended**: it writes the icon into `spirit/state/app/icons/data/iconSet.json`, and no
   `icons.js` runs after; after the runs it is the same job, `spirit.app.icons`, still open.
-- **Switched off** (the box, 4): `icons.<verb>` answers `app-not-served`, the tree holds no icons branch, its job is no
+- **Switched off** (the box, 4): `icons.<verb>` answers `app-not-served`, the branch list holds no icons branch, its job is no
   longer open, nothing runs. Switched on again, its branch is back with no restart of the node.
 
 What the face does is `./browserIcons.md`'s, what the table holds `./server/server.md`'s, what a page keeps `./data.md`'s, the

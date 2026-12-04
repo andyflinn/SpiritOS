@@ -140,8 +140,8 @@ const ask = async function (call, args) {
 };
 const none = function () { return iconsProcesses(W.node.root).length === 0; };
 
-// the box, 1: "icons has no running process"; 8: the node's api asks it, and its run ends. The node answers api as a list of branch
-// names, and {api: {branch}} as that branch's verb names (goal/G49.41, Q9).
+// the box, 1: "icons has no running process"; 8: the node's api asks it, and its run ends. The node answers spirit.branch as its
+// branch names, { branches }, and spirit.verb {branch, which: ''} as that branch's verb names, { verbs } (goal/G49.45; goal/G49.41, Q9).
 test.run('the process list finds the permanent desk.js running, once', 0.2, async function () {
   if (!W.ready) return false;
   return await until(function () { return Promise.resolve(iconsProcesses(W.node.root, 'desk').length === 1); }, 15000) ? true : false;
@@ -150,16 +150,17 @@ test.run('switched on and idle, no process runs icons.js', 0.2, function () {
   if (!W.ready) return false;
   return none() || false;
 }, test.limit.quick);
-const listed = function (t) { return !!(t && t.status === 200 && Array.isArray(t.body) && t.body.indexOf(ID) !== -1); };
+const branchesOf = function (t) { return t && t.status === 200 && t.body && Array.isArray(t.body.branches) ? t.body.branches : null; };
+const listed = function (t) { const b = branchesOf(t); return !!(b && b.indexOf(ID) !== -1); };
 test.run('the node\'s api list names the icons branch', 0.2, async function () {
   if (!W.ready) return false;
-  return listed(await ask('api', {})) || false;
+  return listed(await ask('spirit.branch', {})) || false;
 }, test.limit.quick);
 // Its one verb, icon, written out so that its check has a plain title.
 test.run('the icons branch names the verb icon', 0.2, async function () {
   if (!W.ready) return false;
-  const verbs = await ask('api', { branch: ID });
-  return verbs.status === 200 && Array.isArray(verbs.body) && verbs.body.indexOf('icon') !== -1 || false;
+  const verbs = await ask('spirit.verb', { branch: ID, which: '' });
+  return verbs.status === 200 && verbs.body && Array.isArray(verbs.body.verbs) && verbs.body.verbs.indexOf('icon') !== -1 || false;
 }, test.limit.quick);
 test.run('once the list is answered, no icons.js runs', 0.2, async function () {
   if (!W.ready) return false;
@@ -273,8 +274,9 @@ test.run('switched off, spirit.app.icons.icon answers app-not-served', 0.2, asyn
 }, test.limit.slow, { why: 'it waits 1.5 s, then asks the node' });
 test.run('switched off, the node\'s api list names no icons branch', 0.2, async function () {
   if (!W.ready) return false;
-  const tOff = await ask('api', {});
-  return tOff.status === 200 && Array.isArray(tOff.body) && tOff.body.indexOf(ID) === -1 || false;
+  const tOff = await ask('spirit.branch', {});
+  const b = branchesOf(tOff);
+  return !!b && b.indexOf(ID) === -1 || false;
 }, test.limit.quick);
 test.run('switched off, the spirit.app.icons job is no longer open', 0.2, async function () {
   if (!W.ready) return false;
@@ -293,6 +295,6 @@ test.run('Icons is switched on again', 0.2, async function () {
 }, test.limit.quick);
 test.run('switched on again, the icons branch is back with no restart of the node', 0.2, async function () {
   if (!W.ready) return false;
-  const back = await until(function () { return ask('api', {}).then(listed); }, 10000);
+  const back = await until(function () { return ask('spirit.branch', {}).then(listed); }, 10000);
   return back ? true : false;
 }, test.limit.quick);

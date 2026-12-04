@@ -10,6 +10,8 @@ Andy, the box: *"the apps and plugin system goes."*, *"there will only be goals,
 - `desk/server/server.js` mounts no plugin and asks none for a refusal; the desk's api serves no verb of a plugin (`stackFrameChecks.*`, `vision.*`, `fallout.*`).
 - goal/G47.1, Q16 (Andy, of old box versions: *"ALL OF THEM. KILL THEM."*): the desk's api serves `item.box` and no
   `item.box.search`.
+- The desk's api is its interface, `spirit/app/desk/script.js`, read from disc once the scratch desk answers a call of its own: an
+  app server answers no `api` since goal/G49.45.
 - Andy (Q5): *"G0 goes, from ui and server, kept in database."*: `desk/server/server.js` names no `goal/G0`, and a fresh desk holds none.
 
 ## What went, in the desk's own test (goal/G47.4)

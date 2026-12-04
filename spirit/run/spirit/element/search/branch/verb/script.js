@@ -1,10 +1,10 @@
 'use strict';
-// spirit/run/spirit/element/search/api/verb/script.js
+// spirit/run/spirit/element/search/branch/verb/script.js
 // ONE SHELL ELEMENT: the verb dropdown, the verbs of one branch (goal/G41.5).
 //
 //   Andy, 2026-10-27: "the Dropdowns for branch and verb MUST be new or updated shell elements for those data types.
 //   including test folders." The branch half is the branch list (../list/script.js, the app-server selector until
-//   goal/G43.32); this is the verb half, and the branch selector (spirit/element/search/api/script.js) holds the two side by side.
+//   goal/G43.32); this is the verb half, and the branch selector (spirit/element/search/branch/selector/script.js) holds the two side by side.
 //
 // spirit.requireScript('spirit/element/search/script.js')'s answer.api.verb.create(container, options) -> root, the control: root.value is the chosen verb, '' for its first option, All
 // Verbs, every verb (goal/G41.14; Andy: "the apiVerbSelector element MUST offer a (valid) All option at the top, which
@@ -57,7 +57,7 @@
   function createApiVerbSelector(options) {
     options = options || {};
     var root = document.createElement('span');
-    root.className = 'api-verb-selector' + (options.className ? ' ' + options.className : '');
+    root.className = 'verb-selector' + (options.className ? ' ' + options.className : '');
     // Its box declares its constraint (goal/G47.1, -browser): what it holds stays inside; a dropdown's list is a popover, above it.
     if (root.style) root.style.overflow = 'hidden';
     root.hidden = true;

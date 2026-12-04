@@ -8,7 +8,7 @@ Andy, box: *"we build a skeleton core-api-branch, not a separate server, precise
 
 - `spirit/app/manager/script.js` beside `spirit/app/`, which holds what every core branch holds: `api.js`, `AGENTS.md`, `data.js`, `search.json`.
 - One verb, `app.search`, one optional search string, no filters: *"it's minimum, no filters, just a search string."* A filter is refused at the door.
-- The node's api names the branch beside the others.
+- The node's branch list (`spirit.branch`, goal/G49.45) names the branch beside the others.
 - `spirit/app/text/manifest.json` has `identity.icon` and `identity.label`: the text editor stands for the dummy server app
   these were written on, gone since 25a95142, as it is not intrinsic and mounts no server. The plugins are exactly the folders of `spirit/app/` the app rule takes (`spirit.isAppPath`). No app may take the name of a verb of the branch: a folder named `search` is no app (goal/G43.6).
 - It answers as other searches do, key and label rows. It finds the text editor on an empty search and on its label, and not on words that fit nothing. The row carries the icon.

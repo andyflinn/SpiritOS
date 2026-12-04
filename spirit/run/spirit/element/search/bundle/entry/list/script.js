@@ -61,7 +61,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       search: search,
       // A view of the node's entries, the rows the entry branch's client keeps (spirit.bundle.entry.client's handle).
       data: ENTRIES().handle('rows'),
-      api: 'spirit/bundle/entry/script.js',
+      branch: 'spirit/bundle/entry/script.js',
       verb: 'search',
       face: o.face,
       placeholder: o.placeholder || 'choose an entry…',

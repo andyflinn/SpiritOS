@@ -43,15 +43,18 @@ test.after(async function () {
 });
 
 // goal/G43.20: no branch carries an FS set.
-// The node answers api as a list of branch names, and {api: {branch}} as that branch's verb names (goal/G49.41, Q9).
+// The node answers spirit.branch as its branch names, { branches }, and spirit.verb {branch, which: ''} as that branch's verb names,
+// { verbs } (goal/G49.45; goal/G49.41, Q9).
 test.run('no branch the node lists holds a file system verb', 0.2, async function () {
   if (noNode()) return false;
-  const list = (await post('api', {})).body;
-  if (!Array.isArray(list) || !list.length) return false;
+  const got = (await post('spirit.branch', {})).body;
+  const list = got && Array.isArray(got.branches) ? got.branches : null;
+  if (!list || !list.length) return false;
   const withFs = [];
   for (const b of list) {
-    const verbs = (await post('api', { branch: b })).body;
-    if (!Array.isArray(verbs) || verbs.some(function (v) { return /^FS\./.test(v); })) withFs.push(b);
+    const answered = (await post('spirit.verb', { branch: b, which: '' })).body;
+    const verbs = answered && Array.isArray(answered.verbs) ? answered.verbs : null;
+    if (!verbs || verbs.some(function (v) { return /^FS\./.test(v); })) withFs.push(b);
   }
   return withFs.length === 0 || false;
 }, test.limit.quick);

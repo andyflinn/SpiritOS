@@ -1,5 +1,5 @@
 'use strict';
-// spirit/run/spirit/element/search/api/list/script.js
+// spirit/run/spirit/element/search/branch/list/script.js
 // THE BRANCH LIST, THE API SEARCH'S LIST (goal/G43.32; Andy: "uniformity, in the search elements and their folders, contain
 // list, row an detail elements."): the app-server selector of apiAuth/G1.8, which stood in ../script.js beside the branch
 // selector it is half of. Each row is ../row/script.js; in a pane, a row pressed opens its branch's verbs, ./detail.js.
@@ -29,8 +29,8 @@
   }
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (goal/G41.3; Andy: "lazy-load, is a tree...."): the list, its row and its detail, and the
   // fs branch, whose cache it is a view of.
-  var parts = Promise.all([keepAnswer('spirit/element/search/script.js'), keepAnswer('spirit/element/search/api/row/script.js'),
-    keepAnswer('spirit/element/search/api/detail/script.js'), keepAnswer('spirit/fs/script.js')]);
+  var parts = Promise.all([keepAnswer('spirit/element/search/script.js'), keepAnswer('spirit/element/search/branch/row/script.js'),
+    keepAnswer('spirit/element/search/branch/detail/script.js'), keepAnswer('spirit/fs/script.js')]);
   // ONE TREE, THE FS CACHE (goal/G49.41; Andy: "there's only ONE tree, and that's the fs-cache and it's derivatives in the spirit object and
   // the server routes", "the fs-cache carries knowledge of branches, loaded or not!!!!! active or not!!!", "WHY WOULD the fs branch on a peer
   // have a different fucking name than the fs branch on the local node????????????"): the list is a view of the fs branch's cache, its
@@ -43,7 +43,7 @@
   // branch of the node itself is always there.
   function callable(row) { return row.app !== true || row.live === true; }
   function dotted(p) { return typeof window.spirit.dottedPath === 'function' ? window.spirit.dottedPath(String(p || '')) : String(p || '').split('/').join('.'); }
-  // The branches a party's answer names (goal/G49.41, Q9: api answers the dotted names of the branches holding a permitted verb).
+  // The branches a party's answer names (goal/G49.45: spirit.branch answers the dotted names of the branches holding a permitted verb).
   function answeredIn(names) {
     var out = Object.create(null);
     (Array.isArray(names) ? names : []).forEach(function (k) { out[String(k)] = true; });
@@ -93,7 +93,7 @@
         } }],
         columns: [{ field: 'name' }],
         name: function (row) { return nameOf(row, row && (row.key || row.path)); },
-        element: function (row, key) { return ANSWER['spirit/element/search/api/row/script.js'].create(Object.assign({}, row, { name: nameOf(row, key) })); },
+        element: function (row, key) { return ANSWER['spirit/element/search/branch/row/script.js'].create(Object.assign({}, row, { name: nameOf(row, key) })); },
         pick: function (row, key) {
           root.value = row ? nameOf(row, key || row.key) : '';
           root.dispatchEvent(new Event('change', { bubbles: true }));
@@ -101,7 +101,7 @@
         // A PANE'S PRESS: the branch's verbs under the list, from the branch's own script.js on this node (the detail).
         details: isPane ? function (row, key) {
           clearDetail();
-          detail = ANSWER['spirit/element/search/api/detail/script.js'].create(detailBox, { branch: nameOf(row, key) });
+          detail = ANSWER['spirit/element/search/branch/detail/script.js'].create(detailBox, { branch: nameOf(row, key) });
         } : undefined,
         empty: 'No server matches.',
       });

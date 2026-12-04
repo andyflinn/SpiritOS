@@ -128,7 +128,7 @@ test.run('the owner\'s big answer, larger than one answer may be, comes back who
 // spirit/app/<name>/<name>.js with the request, instead of routing it to a server, like a cgi-script, and that process
 // lives only as long as the request." Icons is the first one-shot app; its verbs are its own api.js's.
 // The box, 3: a one-shot row, the script spirit/app/<name>/<name>.js started per call; 8: the node's api asks it too.
-// The node answers api as a list of branch names (goal/G49.41, Q9: "the ask when empty should only return branches with permitted verbs").
+// The node answers spirit.branch as its branch names, { branches } (goal/G49.45; goal/G49.41, Q9: "the ask when empty should only return branches with permitted verbs").
 // Icons is a cgi app since goal/G49.35: its interface is its script.js (api.js before).
 test.run('icons\'s interface, its script.js, names its verbs', 0.2, function () {
   if (noNode()) return false;
@@ -146,30 +146,31 @@ test.run('icons is switched on and no permanent process runs its cgi script', 0.
   if (noNode()) return false;
   return runsOf(W.s.root, 'icons').length === 0 || false;
 }, test.limit.quick);
-const names = function (r) { return (r && r.status === 200 && Array.isArray(r.body)) ? r.body : []; };
-test.run('the node\'s api list names icons, its branch asked of its one-shot row', 0.2, async function () {
-  if (noNode()) return false;
-  W.list = await post('api', {});
-  return names(W.list).indexOf('spirit.app.icons') !== -1 || false;
-}, test.limit.quick);
-test.run('the node\'s api list names the permanent row, zzbig, beside icons', 0.2, function () {
-  return names(W.list).indexOf(ID) !== -1 || false;
-}, test.limit.quick);
-test.run('the run that answered the list has ended', 0.2, async function () {
-  if (noNode()) return false;
-  return (await H.until(function () { return Promise.resolve(runsOf(W.s.root, 'icons').length === 0); }, 3000)) || false;
-}, test.limit.slow, { why: 'it waits for the icons run to end' });
-
-// The box, 9: "one run per app at a time: calls to the same one-shot app wait their turn".
-test.run('of six api lists asked at once, each names the icons branch', 0.2, async function () {
+const names = function (r) { return (r && r.status === 200 && r.body && Array.isArray(r.body.branches)) ? r.body.branches : []; };
+// THE LIST STARTS NO RUN (goal/G49.45, box v11: the door answers spirit.branch from disc and asks no server): a one-shot app is
+// named in it without being started.
+test.run('spirit.branch names icons, a one-shot app, and starts no run of its cgi script', 0.2, async function () {
   if (noNode()) return false;
   const watch = H.watchRuns(W.s.root, 'icons', { base: W.base });
-  const many = await Promise.all([0, 1, 2, 3, 4, 5].map(function () { return post('api', {}); }));
+  W.list = await post('spirit.branch', {});
+  await H.sleep(300);
+  const w = await watch.stop();
+  return (names(W.list).indexOf('spirit.app.icons') !== -1 && w.seen === 0) || false;
+}, test.limit.slow, { why: 'it watches the runs while the node lists its branches' });
+test.run('spirit.branch names the permanent row, zzbig, beside icons', 0.2, function () {
+  return names(W.list).indexOf(ID) !== -1 || false;
+}, test.limit.quick);
+
+// The box, 9: "one run per app at a time: calls to the same one-shot app wait their turn". Six calls of its own verb at once.
+test.run('of six calls of icons\' icon { op: search } asked at once, each is answered', 0.2, async function () {
+  if (noNode()) return false;
+  const watch = H.watchRuns(W.s.root, 'icons', { base: W.base });
+  const many = await Promise.all([0, 1, 2, 3, 4, 5].map(function () { return post('spirit.app.icons.icon', { op: 'search', text: '' }); }));
   await H.sleep(300);
   W.watched = await watch.stop();
-  return many.every(function (r) { return names(r).indexOf('spirit.app.icons') !== -1; }) || false;
-}, test.limit.slow, { why: 'it asks the node six api lists at once' });
-test.run('runs of icons\' cgi script were seen while the lists were answered', 0.2, function () {
+  return many.every(function (r) { return !!r && r.status === 200; }) || false;
+}, test.limit.slow, { why: 'it calls the one-shot app six times at once' });
+test.run('runs of icons\' cgi script were seen while the calls were answered', 0.2, function () {
   if (!W.watched) return false;
   const { seen, pids } = W.watched;
   return (seen >= 1 || pids >= 2) || false;
@@ -178,7 +179,7 @@ test.run('there are never two runs of icons\' cgi script at once', 0.2, function
   if (!W.watched) return false;
   return W.watched.most <= 1 || false;
 }, test.limit.quick);
-test.run('no run of icons\' cgi script is left running after the six lists', 0.2, async function () {
+test.run('no run of icons\' cgi script is left running after the six calls', 0.2, async function () {
   if (noNode()) return false;
   return (await H.until(function () { return Promise.resolve(runsOf(W.s.root, 'icons').length === 0); }, 3000)) || false;
 }, test.limit.slow, { why: 'it waits for the icons runs to end' });

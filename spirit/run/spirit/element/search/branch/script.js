@@ -4,7 +4,7 @@
 // takes the place of the api picker in grants and bundles; Andy: "a file selection filtered to \"branch\" folders selects a branch, and a verb-dropdown then
 // optionally can limit the grant to a verb"). Two halves side by side: the file selector (spirit/element/search/file/script.js)
 // in its folder mode, listing only the folders the node's file tree marks as branches, and the verb dropdown
-// (spirit/element/search/api/verb/script.js), shown once a branch is chosen, listing the verbs the branch's own script.js hands out. A branch is named by its spirit path
+// (spirit/element/search/branch/verb/script.js), shown once a branch is chosen, listing the verbs the branch's own script.js hands out. A branch is named by its spirit path
 // (spirit.slashedPath's other way, spirit.dottedPath), never by a number.
 //
 //   create(container, options) -> root, the control
@@ -24,19 +24,19 @@
     return a;
   }
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): its two halves.
-  var parts = Promise.all(['spirit/element/search/file/script.js', 'spirit/element/search/api/verb/script.js']
+  var parts = Promise.all(['spirit/element/search/file/script.js', 'spirit/element/search/branch/verb/script.js']
     .map(function (p) { return window.spirit.requireScript ? keepAnswer(p) : null; }).concat([Promise.resolve(window.spirit.readyPromise)]));
   // A VIEW OF THE FS CACHE, NOTHING ASKED OF THE NODE (goal/G49.41; Andy: "the branch picker is supposed to be a motherfucking view of
   // the fs-cache....", "the fs-cache carries knowledge of branches, loaded or not!!!!! active or not!!!"): its branches are the cache's
   // folders marked branch, and a chosen branch's verbs are what its own script.js hands out, loaded as any file, active or not; it never
   // asks the node for its whole api tree. Each verb as the script lists it (goal/G49.25: "DEBUG is offered as any verb"). The verb
-  // half loads that script.js itself and keeps its verbs (spirit/element/search/api/verb/script.js); this half loads it no second time.
+  // half loads that script.js itself and keeps its verbs (spirit/element/search/branch/verb/script.js); this half loads it no second time.
   // A BRANCH FOLDER: one the node's file tree marks a branch (spirit.isBranchPath, its script.js and client/script.js).
   function isBranch(row) { return !!row && row.kind === 'folder' && row.branch === true; }
 
   // AND A PANE (box v123: "every search supports both pane and dropdown; a selector with only one is red"; Andy: "any search must
   // support both pane AND dropdown"): options.face 'pane' is the branch folders' list itself, filling the box it is given, a row
-  // pressed choosing its branch, so there is no verb half, as the api picker's pane has none (spirit/element/search/api/script.js).
+  // pressed choosing its branch, so there is no verb half, as the api picker's pane has none (spirit/element/search/branch/selector/script.js).
   function createBranchPane(o) {
     var root = document.createElement('div');
     root.className = 'branch-picker-face-pane fill';
@@ -110,7 +110,7 @@
           settle();
         },
       });
-      verbs = ANSWER['spirit/element/search/api/verb/script.js'].create(root, {});
+      verbs = ANSWER['spirit/element/search/branch/verb/script.js'].create(root, {});
       verbs.addEventListener('change', function (event) {
         quiet(event);
         root.verb = verbs.value || '';

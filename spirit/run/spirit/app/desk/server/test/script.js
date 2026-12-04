@@ -5,7 +5,7 @@ require('../../../../script.js');
 // The tests of spirit/app/desk/server/script.js, and of no other module (spec: ./script.md; goal/G41.11). The desk runs as it
 // runs on a node: a process on its own pipe and a state folder of its own, seeded with a goal before it starts. A
 // pretend node stands where Andy's node is: it keeps what the desk publishes for his pages and what it sends each
-// subscribed desk in client mode, and answers a branch's interface the way a node's door does.
+// subscribed desk in client mode; a branch's interface the desk reads from its own disc, never asking the node (goal/G49.45).
 
 const fs = require('fs');
 const path = require('path');
@@ -40,7 +40,7 @@ function runCopy(dir, port) {
 }
 
 // THE DESK IS KNOWN BY ITS ID (goal/G49.19): its folder's path in dots, spirit.app.desk; its pipe from its folder, its row, its
-// calls, its branch in the api tree and the branch a subscribe names by that id.
+// calls, its branch in the node's branch list and the branch a subscribe names by that id.
 const ID = 'spirit.app.desk';
 const DIR = 'spirit/app/desk';
 const CW = { key: 'MCowBQYDK2VwAyEA' + 'deskProductTestCW'.padEnd(43, 'A') + '=', label: 'claude-windows' };
@@ -97,20 +97,11 @@ function plantOldRules(stateDir) {
     db.prepare('INSERT INTO rule_chat (rule, seq, at, by, creator, text, born) VALUES (?, ?, ?, ?, ?, ?, ?)').run(1, 1, at, 'andy', 'andy', 'an old line', 1);
   } finally { db.close(); }
 }
-// A branch's interface, as a node's door answers {api: {branch}}.
-function interfaceOf(body) {
-  if (!body || !body.api || typeof body.api.branch !== 'string' || !/^[A-Za-z]\w*(\.[A-Za-z]\w*)*$/.test(body.api.branch)) return null;
-  const f = body.api.branch;
-  // A node branch's, or an app's by its id, its folder's path in dots (spirit.app.desk is spirit/app/desk/script.js; goal/G49.19).
-  // A new-shape branch's is its script.js (goal/G49.34: api.js --> script.js), an old-shape one's its api.js.
-  const tried = [path.join(RUN, ...SPIRIT.slashedPath(f).split('/'), 'script.js'), path.join(RUN, 'spirit', f, 'api.js'), path.join(RUN, ...SPIRIT.slashedPath(f).split('/'), 'api.js')];
-  for (const file of tried) if (fs.existsSync(file)) return { branch: f, interface: fs.readFileSync(file, 'utf8') };
-  return { ok: false, code: 'no-interface' };
-}
 function entriesOf(got) { return Array.isArray(got) ? got : got && Array.isArray(got.rows) ? got.rows : got ? [got] : []; }
 // ANDY'S NODE AS THE DESK SEES IT, on its one door (POST /spirit {verb, ...}): his pages' publishes
 // (spirit.publish, the row as app; goal/G49.23 Part 2: event.* are spirit.*) into pages; the event stream peerPost reads its answers on (spirit.subscribe); a
-// branch's interface (api {branch}); each post to a subscriber's desk listener (peer.post) into posts as {to, json},
+// each post to a subscriber's desk listener (peer.post, a packet of kind 'call', { call: '<branch>.listener', args }; goal/G49.45)
+// into posts as {to, json},
 // every row of it into sent as {to, row}.
 // A job (spirit.job.create {command, args}) is started for real, as a node starts it, and kept in jobs with its exit.
 function pretendNode() {
@@ -131,7 +122,6 @@ function pretendNode() {
       if (b.verb !== 'spirit.peer.post') {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         if (b.verb === 'spirit.publish') { if (b.app) pages.push(b.app); res.end('{"ok":true}'); return; }
-        if (b.verb === 'api' && typeof b.branch === 'string') { res.end(JSON.stringify(interfaceOf({ api: { branch: b.branch } }))); return; }
         res.end('{"ok":true}'); return;
       }
       const hash = 'H' + Date.now() + Math.random();
@@ -140,10 +130,11 @@ function pretendNode() {
       const tell = function (kind, data) { setImmediate(function () { streams.forEach(function (s) { try { s.write('event: ' + kind + '\ndata: ' + JSON.stringify(data) + '\n\n'); } catch (e) { /* gone */ } }); }); };
       let ask = null; try { ask = packet.decode(b.text); } catch (e) { ask = null; }
       const body = (ask && ask.body) || {};
-      let answer = interfaceOf(body);
-      // A subscriber is another node's desk in client mode (goal/G47.5): deskClient went with goal/G48.8.
-      const sl = body[ID] && body[ID].listener;
-      if (!answer && sl) {
+      let answer = null;
+      // A subscriber is another node's desk in client mode (goal/G47.5): deskClient went with goal/G48.8. Its listener is called
+      // as { call: '<branch>.listener', args: { json } } (goal/G49.45).
+      const sl = body.call === ID + '.listener' && body.args && typeof body.args === 'object' ? body.args : null;
+      if (sl) {
         let got = null; try { got = JSON.parse(sl.json); } catch (e) { got = null; }
         posts.push({ to: String(b.to), json: sl.json, got: got });
         // A delivery is one bundle of entries (spirit/server/app/script.js, goal/G41.12): { run, n, row, full? }, or the end of a
@@ -154,7 +145,7 @@ function pretendNode() {
         // A subscriber that is away: its post is seen and never answered, so it ends failed, as a relay ends one with no receipt.
         if (deaf.has(String(b.to))) { tell('spirit.peer', { hash: hash, status: 'failed', why: 'no-answer' }); return; }
       }
-      const made = packet.encode('api', answer || { ok: false, code: 'no-verb' }, { re: hash });
+      const made = packet.encode('call', answer || { ok: false, code: 'no-such-verb' }, { re: hash });
       tell('spirit.peer', { hash: hash, status: 'delivered' });
       tell('packet', { from: String(b.to), text: made.text });
     });
@@ -189,6 +180,9 @@ const wholeOf = function (rows) { return rows.filter(function (r) { return r && 
 const sideOf = function (rows) { return rows.filter(function (r) { return r && typeof r.table === 'string' && !r.verb; }); };
 const lastOf = function (rows) { return rows[rows.length - 1]; };
 
+// A desk listens once a call of its own is answered, whatever the answer, never app-not-running: an app server answers no 'api'
+// since goal/G49.45.
+const listens = function (r) { return !!(r && r.status && r.status !== 503 && !(r.body && r.body.code === 'app-not-running')); };
 const startDesk = async function (name, values, sessions) {
   if (!W.node || !W.SERVER) return null;
   const root = path.join(W.scratch, name);
@@ -203,7 +197,7 @@ const startDesk = async function (name, values, sessions) {
     // Its job id is the app's id, as the node starts it (goal/G49.19); spirit.publish refuses any other (goal/G49.23 Part 2).
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'], env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }) }));
   let on = false;
-  for (let i = 0; i < 60 && !on; i++) { await sleep(150); try { const r = await c.ask('api'); on = !!(r.body && r.body[ID] && r.body[ID].ok !== false); } catch (e) { /* not yet */ } }
+  for (let i = 0; i < 60 && !on; i++) { await sleep(150); try { on = listens(await c.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } })); } catch (e) { /* not yet */ } }
   if (!on) return null;
   return function (verb, args, caller) { const q = {}; q[verb] = args; return c.ask({ [ID]: q }, caller).then(function (r) { return (r && r.body) || {}; }, function () { return {}; }); };
 };
@@ -235,7 +229,7 @@ test.run('a desk server starts for this suite', 0.2, async function () {
     env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }),
   });
   let up = false;
-  for (let i = 0; i < 60 && !up; i++) { await sleep(150); try { const r = await W.client.ask('api'); up = !!(r.body && r.body[ID] && r.body[ID].ok !== false); } catch (e) { /* not yet */ } }
+  for (let i = 0; i < 60 && !up; i++) { await sleep(150); try { up = listens(await W.client.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } })); } catch (e) { /* not yet */ } }
   if (!up) return false;
   W.up = true;
   await call('subscribe', { branch: ID }, CW);
@@ -324,13 +318,16 @@ test.run('an item answers no rules and no phase rules', 0.2, async function () {
 }, test.limit.quick);
 // THE LISTENER AND THE PUBLISHER'S VERBS, AUTO-VERBS OF EVERY appServer (goal/G47.5; Andy: "the streamListener must be an
 // auto-verb of spirit/server/app/script.js!", "they're both auto-verbs. MUST BE.", "PLEASE call the damn thing jus \"listener\", we
-// won't start using camelCase on intrinsic verbs"): the desk, a publisher only, names listener, subscribe, unsubscribe and
-// remote in its api tree in server mode, and no streamListener.
-test.run('the desk names listener, subscribe, unsubscribe and remote in its api tree in server mode, and no streamListener', 0.2, async function () {
+// won't start using camelCase on intrinsic verbs"): the desk, a publisher only, serves listener, subscribe, unsubscribe and
+// remote in server mode, and no streamListener. An app server answers no 'api' tree since goal/G49.45, so each is asked with an
+// argument no verb takes: a verb it serves refuses the argument, one it does not serve answers no-such-verb; no handler runs.
+const askedWrong = async function (v) { try { return await W.client.ask({ [ID]: { [v]: { zzNoSuchArgument: 1 } } }); } catch (e) { return null; } };
+const servesVerb = async function (v) { const r = await askedWrong(v); return !!(r && r.status && r.status !== 503 && r.body && r.body.code !== 'no-such-verb'); };
+const lacksVerb = async function (v) { const r = await askedWrong(v); return !!(r && r.body && r.body.code === 'no-such-verb'); };
+test.run('the desk serves listener, subscribe, unsubscribe and remote in server mode, and no streamListener', 0.2, async function () {
   if (!W.up) return false;
-  let t = null; try { t = (await W.client.ask('api')).body; } catch (e) { t = null; }
-  const desk = (t && t[ID]) || {};
-  return (['listener', 'subscribe', 'unsubscribe', 'remote'].every(function (v) { return v in desk; }) && !('streamListener' in desk)) || false;
+  const served = await Promise.all(['listener', 'subscribe', 'unsubscribe', 'remote'].map(servesVerb));
+  return (served.every(Boolean) && await lacksVerb('streamListener')) || false;
 }, test.limit.quick);
 test.run('a goal answers no rules and no phase rules', 0.2, async function () {
   if (!W.up) return false;

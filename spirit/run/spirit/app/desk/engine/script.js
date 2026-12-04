@@ -13,7 +13,7 @@
 //       --state, beside --pipe; this process never works it out itself, so
 //       a test hands it a temp folder and the live record is never touched.
 //   D4  the local shell reaches it by its verbs (desk.<verb>) on the loopback door, a known
-//       member by an 'api' packet; both end in appClient.ask.
+//       member by a post of kind 'call'; both end in appClient.ask.
 //   D12 no reply carries 'ok': that key is an error's (appServer.js).
 //
 // Free-form documents travel as JSON text (a desk verb's json, an item's

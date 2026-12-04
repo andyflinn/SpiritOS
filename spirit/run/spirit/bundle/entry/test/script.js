@@ -76,13 +76,14 @@ test.after(function () {
   try { if (node.child) node.child.kill(); } catch (e) { /* gone */ }
   try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
 });
-// The node answers api as a list of branch names, and {api: {branch}} as that branch's verb names (goal/G49.41, Q9).
-const verbsOf = async function (branch) { const r = await ask(W.node.base, 'api', { branch: branch }); return Array.isArray(r.body) ? r.body : []; };
+// The node answers spirit.branch as its branch names, { branches }, and spirit.verb {branch, which: ''} as that branch's verb names,
+// { verbs } (goal/G49.45; goal/G49.41, Q9).
+const verbsOf = async function (branch) { const r = await ask(W.node.base, 'spirit.verb', { branch: branch, which: '' }); return r.body && Array.isArray(r.body.verbs) ? r.body.verbs : []; };
 test.run('a scratch node comes up, and its api is read', 0.2, async function () {
   W.node = await scratchNode();
   if (!W.node.up) return false;
-  const list = (await ask(W.node.base, 'api', {})).body;
-  W.list = Array.isArray(list) ? list : null;
+  const list = (await ask(W.node.base, 'spirit.branch', {})).body;
+  W.list = list && Array.isArray(list.branches) ? list.branches : null;
   return (!!W.list && W.list.length > 0) || false;
 }, test.limit.slow, { why: 'it starts a scratch node and asks its api' });
 test.run('the node serves spirit.bundle.entry with its four verbs', 0.2, async function () {

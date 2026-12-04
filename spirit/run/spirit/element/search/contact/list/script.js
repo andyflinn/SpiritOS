@@ -35,8 +35,10 @@
 //
 // THE CONFIGURABLE ID TABLE (goal/G41.13, Andy, Q2: "the loopback-api-location of the ID table, which must be formed like the
 // shadow roll : key:ID (ID-field-rules, label (label-field rules)", "table:\"loopback://api/contact/search\"", and "if
-// neccessary: key field name ... label field name"): opts.table names any ID table of the shadow roll's shape as
-// loopback://api/<branch>/<verb>, searched through the spirit object at that branch and verb with the words typed: a search
+// neccessary: key field name ... label field name"): opts.table names any ID table of the shadow roll's shape by its verb's spirit
+// path, as a call names it, spirit.app.agent.job (goal/G49.45; Andy: "WHY ARE YOU NOT USING THE spirit-PATH???? I JUST FUCKING DON't
+// GET THIS TRANSLATION SHIT", "i'd expect a verb call to look like this: path - args...."), its branch the path up to its last dot
+// and its verb the last word; searched through the spirit object at that branch and verb with the words typed: a search
 // verb takes { text }, a table's one verb (the agent tables') { op: 'search', text }. opts.key and opts.label
 // name the fields of a row's label json its ID and its label are in; without them the item's key is the ID and the row's
 // label (or name) its label. opts.data the branch its caller keeps them in. No table, or the contacts' own, is the contacts.
@@ -108,9 +110,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 
   // The ID table opts.table names, { branch, verb }, or null for the contacts (none named, or the contacts' own).
   function tableOf(o) {
-    var m = /^loopback:\/\/api\/([^/]+)\/([^/]+)$/.exec(String(o.table || ''));
-    if (!m || (m[1] === 'contact' && m[2] === 'search')) return null;
-    return { name: m[1], verb: m[2] };
+    var t = String(o.table || '');
+    var at = t.lastIndexOf('.');
+    if (at < 1 || t === 'spirit.contact.search') return null;
+    return { name: t.slice(0, at), verb: t.slice(at + 1) };
   }
   function parseRow(item) {
     var key = String((item && item.key) || '');

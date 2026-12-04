@@ -42,8 +42,8 @@ test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/job'), { r
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const { scratchNode, sleep, until } = H;
 // AN APP IS KNOWN BY ITS ID, ITS FOLDER'S PATH IN DOTS (goal/G49.19): spirit/app/zzserve is spirit.app.zzserve, its key, its
-// name in the node's api list and the head of its calls. The node answers api as a list of branch names, and {api: {branch}}
-// as that branch's verb names, [] while it is off (goal/G49.41, Q9).
+// name in the node's api list and the head of its calls. The node answers spirit.branch as its branch names, { branches }, and
+// spirit.verb {branch, which: ''} as that branch's verb names, { verbs }, [] while it is off (goal/G49.45; goal/G49.41, Q9).
 const appId = function (name) { return SPIRIT.dottedPath('spirit/app/' + name); };
 // THE JOB ASKS THE FS CACHE, NEVER THE DISC (goal/G49.19): an app planted while the node runs is started or switched only once
 // the node's app list, read from that cache, holds its folder as an app, under its id.
@@ -419,7 +419,7 @@ test.run('with DEBUG on, zzErrLine is in the job\'s log', 0.2, function () {
 // permanent ones ... Switched off, its row goes, and a call to it answers app-not-served". Each thing that would run
 // writes a marker, so "it ran" is read from the disc.
 // the box, 4: a cgi app switched on at boot is registered with the permanent ones
-const branches = async function () { const t = await door('api', {}); return t.status === 200 && Array.isArray(t.body) ? t.body : []; };
+const branches = async function () { const t = await door('spirit.branch', {}); return t.status === 200 && t.body && Array.isArray(t.body.branches) ? t.body.branches : []; };
 test.run('the cgi app\'s script.js names its verbs', 0.2, function () {
   J.iconVerbs = [];
   try { J.iconVerbs = Object.keys(require(path.join(J.run, 'spirit', 'app', 'zzshot', 'script.js')).verbs || {}); } catch (e) { J.iconVerbs = []; }
@@ -468,7 +468,7 @@ const notOneShot = async function (name, files) {
   if (files.on !== false) await door('spirit.app.active', { key: appId(name), active: true });
   await sleep(WAIT_MS);
   const c = await door(appId(name) + '.zz', {});
-  await door('api', {});
+  await door('spirit.branch', {});
   await sleep(WAIT_MS);
   const served = !/^2/.test(String(c.status)) && (await branches()).indexOf(appId(name)) === -1;
   return { notServed: served, neverRan: !fs.existsSync(mark(name)) };
@@ -682,7 +682,7 @@ test.run('every id that is no route is answered as no job, with nothing found an
   return !crashed.length ? true : false;
 }, test.limit.quick);
 test.run('the node still answers after all the crooked starts and ids', 0.2, async function () {
-  const still = await rask('api', {});
+  const still = await rask('spirit.branch', {});
   return still.status === 200 ? true : false;
 }, test.limit.quick);
 
@@ -714,7 +714,7 @@ const sask = function (call, args) {
     .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
 };
 const answersApi = function (name) {
-  return H.until(function () { return sask('api', { branch: appId(name) }).then(function (r) { return r.status === 200 && Array.isArray(r.body) && r.body.length > 0; }); }, 30000);
+  return H.until(function () { return sask('spirit.verb', { branch: appId(name), which: '' }).then(function (r) { return r.status === 200 && !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.length > 0; }); }, 30000);
 };
 
 // stateLayout: spirit/state/app/<name>/ (spirit.statePath, goal/G49.17) holds node.json, cache/, data/ and door.sock, and nothing else; no relay-state
@@ -731,7 +731,7 @@ test.run('the node starts on a scratch tree with no relay-state folder', 0.2, as
   SL.port = await H.freePort();
   SL.child = LABH.startNodeOn(SL.run, SL.port);
   SL.base = 'http://127.0.0.1:' + SL.port;
-  const up = await H.until(function () { return sask('api', {}).then(function (r) { return r.status === 200; }); }, 60000);
+  const up = await H.until(function () { return sask('spirit.branch', {}).then(function (r) { return r.status === 200; }); }, 60000);
   return up ? true : false;
 }, test.limit.slow, { why: 'it starts a node on a scratch tree' });
 test.after(async function () {
@@ -832,7 +832,7 @@ test.run('the node comes back after a kill', 0.2, async function () {
   // Until it has gone, not a fixed 1.5 s (goal/G49.41).
   await H.until(function () { return Promise.resolve(killed.exitCode !== null || killed.signalCode !== null); }, 5000);
   SL.child = LABH.startNodeOn(SL.run, SL.port);
-  const back = await H.until(function () { return sask('api', {}).then(function (r) { return r.status === 200; }); }, 60000);
+  const back = await H.until(function () { return sask('spirit.branch', {}).then(function (r) { return r.status === 200; }); }, 60000);
   return back ? true : false;
 }, test.limit.slow, { why: 'it kills the node and waits for it to come back' });
 test.run('every switched-on app server starts again after the kill', 0.2, async function () {
@@ -864,7 +864,7 @@ test.run('the node still answers with an app server\'s folder gone under it', 0.
   if (!SL.servers[0]) return false;
   fs.rmSync(path.join(SL.run, 'spirit', 'app', SL.servers[0]), { recursive: true, force: true });
   await H.sleep(4000);
-  const alive = await sask('api', {});
+  const alive = await sask('spirit.branch', {});
   return alive.status === 200 ? true : false;
 }, test.limit.slow, { why: 'it removes an app folder and waits 4 s' });
 test.run('with backup\'s app folder gone, the state layout holds with nothing out of place', 0.2, function () { return layoutHolds(); }, test.limit.quick);
@@ -1001,7 +1001,7 @@ function mountPart() {
     const port = await freePort();
     const child = LABH.startNodeOn(run, port);
     const base = 'http://127.0.0.1:' + port;
-    const up = await until(function () { return call(base, 'api').then(function (r) { return r.status === 200; }); }, 60000);
+    const up = await until(function () { return call(base, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
     // When it first answered: a check of what the boot must NOT start waits what is left of its time since then (goal/G49.41).
     return { child: child, base: base, up: !!up, at: Date.now() };
   }
@@ -1250,10 +1250,11 @@ function mountPart() {
   let verbs = [];
   test.run('the node\'s api list names probe, and its branch the verb ping', 0.2, async function () {
     if (noNode()) return false;
-    const list = (await call(N.base, 'api')).body;
-    const own = (await call(N.base, 'api', { branch: MODULE })).body;
-    verbs = Array.isArray(own) ? own : [];
-    return (Array.isArray(list) && list.indexOf(MODULE) !== -1 && verbs.indexOf('ping') !== -1) || false;
+    const got = (await call(N.base, 'spirit.branch')).body;
+    const list = got && Array.isArray(got.branches) ? got.branches : null;
+    const own = (await call(N.base, 'spirit.verb', { branch: MODULE, which: '' })).body;
+    verbs = own && Array.isArray(own.verbs) ? own.verbs : [];
+    return (!!list && list.indexOf(MODULE) !== -1 && verbs.indexOf('ping') !== -1) || false;
   }, test.limit.quick);
   test.run('its verbs are the script.js\'s at the top of the app folder, never the decoy\'s in branch/', 0.2, function () {
     return (verbs.indexOf('ping') !== -1 && verbs.indexOf('decoy') === -1) || false;

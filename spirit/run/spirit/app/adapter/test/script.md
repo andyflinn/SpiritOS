@@ -30,8 +30,8 @@ Andy: *"there will simply be two kinds, permanent or one-shot processes."*, and 
 
 - The world: the process list finds the permanent server's script running, once, so it can judge a run.
 - Icons switched on and idle: nothing runs `icons.js`.
-- The api tree holds icons, asked of its one-shot row (the box, 8), the permanent row beside it; the run that answered has ended.
-- The box, 9: six trees asked at once each hold icons; a run was seen; never two runs of `icons.js` at once; none is left running.
+- The node's branch list (`spirit.branch`, `{ branches }`, goal/G49.45) holds icons and the permanent row beside it, and starts no run of icons: the door lists from disc and asks no server.
+- The box, 9: six calls of icons' `icon { op: search }` asked at once are each answered; a run was seen; never two runs of its cgi script at once; none is left running.
 
 ## The node runs no app code (goal/G43.32)
 

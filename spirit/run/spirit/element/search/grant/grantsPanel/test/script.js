@@ -70,7 +70,7 @@ const TREE = { fs: { search: {}, loadFile: {} }, jobs: { list: {} } };
 // in, every call recorded.
 function config(w) {
   return {
-    ids: { table: 'loopback://api/agent/job', key: 'id', label: 'label' },
+    ids: { table: 'spirit.app.agent.job', key: 'id', label: 'label' },
     grants: { branch: 'agent.grant', key: 'job_id', label: 'job',
       // Its rows as a grants table answers them (goal/G47.4): { key, label } with the row as JSON in label, every one at once.
       // w.searchCap set, it answers that many at most and says more, as one packet does.
@@ -784,7 +784,7 @@ test.run('grantsPanel.nodeGrants has search, grant, revoke and watch, and no str
 test.run('the panel takes nodeGrants as a grants table, and configured with it says nothing is missing', 0.2, async function () {
   if (!g || !A) return false;
   const panelOk = node('ok');
-  GP.create(panelOk, { ids: { table: 'loopback://api/contact/search' }, grants: g });
+  GP.create(panelOk, { ids: { table: 'spirit.contact.search' }, grants: g });
   await settle();
   return !/not configured/.test(panelOk.kids.map(function (k) { return k.textContent; }).join(' ')) ? true : false;
 }, test.limit.quick);

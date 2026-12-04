@@ -99,7 +99,7 @@ async function labNode(lab) {
   const child = spawn(process.execPath, ['spirit/server/script.js', '--port', String(port)], { cwd: got.run, stdio: 'ignore', windowsHide: true });
   got.started(child.pid);
   const base = 'http://127.0.0.1:' + port;
-  const up = await until(function () { return call(base, 'api', {}).then(function (r) { return r.status === 200; }); }, UP_MS);
+  const up = await until(function () { return call(base, 'spirit.branch', {}).then(function (r) { return r.status === 200; }); }, UP_MS);
   if (!up) { await stop(child); got.release(); throw new Error('a lab node did not come up'); }
   const card = (await call(base, 'spirit.card', {})).body || {};
   return { lab: got, child: child, base: base, key: String(card.publicKey || ''),

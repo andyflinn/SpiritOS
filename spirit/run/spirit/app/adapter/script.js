@@ -16,10 +16,10 @@ require('../../script.js');
 //   hands it to the process it starts (jobs.startNodeServers, --pipe); the
 //   process is known here by that pipe from then on (register).
 //
-//   THE KNOCK. ask('api') asks every server its verb tree; ask({app: {verb:
-//   {args}}}) hands one verb to one server over its pipe and brings back
-//   its reply as it came (appPair/G1 D10, D11). The flat door (the node's door (server/node.js),
-//   /spirit) and a member's 'api' packet (apiDoor.js) both end here.
+//   THE KNOCK. ask({app: {verb: {args}}}) hands one verb to one server over
+//   its pipe and brings back its reply as it came (appPair/G1 D10, D11). The
+//   node's door (/spirit) and a member's call (spirit/peer/door) both end here.
+//   What a caller may reach is the door's to answer from disc (goal/G49.45).
 //
 // WHAT LEFT WITH goal/G13.2 (Andy, 2026-10-10, "no \"face\" crap belongs
 // into node."): readServers, the "serves" flag, startAll spawning
@@ -89,17 +89,15 @@ function createAppClient(opts) {
   const request = o.request || relayRequest.pipeRequest;
   const table = Object.create(null);
 
-  // ── THE NODE'S 'api' (appPair/G1.3) ───────────────────────────────
+  // ── A CALL TO AN APP (appPair/G1.3) ───────────────────────────────
   //
   // DECIDED in the design session (Desk, appPair/G1), not this file's to
-  // undo. Only the node receives 'api' (D2). It asks every server at
-  // once, each within DOOR_WAIT_MS (D16), keeps no copy (D6), and answers
-  // {app: tree}; a server that does not answer is its error in the
-  // tree (D14). A call {app: {verb: {args}}} hands {verb: {args}} to that
+  // undo. A call {app: {verb: {args}}} hands {verb: {args}} to that
   // server and brings back its reply as it came (D10, D11). The node refuses
   // only what it cannot route, and checks no verb or argument: those are
   // the server's (D9). Every error is {ok: false, code, error} from
-  // spiritErrors (D12).
+  // spiritErrors (D12). WHAT A CALLER MAY REACH IS NO SERVER'S TO ANSWER (goal/G49.45, box v11): the door answers spirit.branch
+  // and spirit.verb from disc and the apps served(), below; no server is knocked for its list.
   function error(code, extra) {
     const e = errors.byCode(code);
     const body = { ok: false, code: code, error: e ? e.text : code };
@@ -226,19 +224,7 @@ function createAppClient(opts) {
 
   // `caller` (apiAuth/G1.13): forwarded to every server this ask knocks on.
   function ask(body, caller) {
-    if (body === 'api') {
-      // A one-shot app switched off is remembered and not served (register's serve, below): no branch of the tree.
-      const names = Object.keys(table).filter(function (n) { return !table[n].off; });
-      return Promise.all(names.map(function (app) {
-        // A branch is what that server answered, or its error (D14).
-        return knock(table[app], 'api', caller).then(function (r) { return r.body; });
-      })).then(function (parts) {
-        const tree = {};
-        names.forEach(function (app, i) { tree[app] = parts[i]; });
-        return { status: 200, body: tree };
-      });
-    }
-    if (!isPlain(body) || Object.keys(body).length !== 1) return Promise.resolve(error('bad-request', { why: "'api', or one app as {app: {verb: {args}}}" }));
+    if (!isPlain(body) || Object.keys(body).length !== 1) return Promise.resolve(error('bad-request', { why: 'one app as {app: {verb: {args}}}' }));
     const app = Object.keys(body)[0];
     if (!APP_RE.test(app) || !isPlain(body[app])) return Promise.resolve(error('bad-request', { why: 'an app name, then {verb: {args}}' }));
     if (!Object.prototype.hasOwnProperty.call(table, app) || table[app].off) return Promise.resolve(error('app-not-served', { app: app }));
@@ -248,6 +234,9 @@ function createAppClient(opts) {
   return {
     ask: ask,
     apps: function () { return Object.keys(table); },
+    // The apps served now, a switched-off one left out (goal/G49.45; wsl: "answers built from disc must still leave out branches not
+    // active"): what spirit.branch and spirit.verb list beside the node's own branches.
+    served: function () { return Object.keys(table).filter(function (n) { return !table[n].off; }); },
     // The running server processes, the one-shot apps left out (goal/G47.5, part 2: a page's connect is passed on to each
     // of these, and a knock on a one-shot app would start it).
     servers: function () { return Object.keys(table).filter(function (n) { return !table[n].oneShot && !table[n].off; }); },
@@ -279,7 +268,7 @@ function createAppClient(opts) {
     },
     // SWITCHED OFF, IT IS REMEMBERED AND NOT SERVED (goal/G43.19, box v16, 4; Andy: "the appClient is supposed to fucking
     // remember the icons app, because it will find it when it scans for appServers."): its row stays, marked off, so the
-    // door still routes a call to it and the answer is app-not-served; the api tree leaves it out. On again, it is served.
+    // door still routes a call to it and the answer is app-not-served; spirit.branch leaves it out. On again, it is served.
     serve: function (name, on) {
       const n = String(name || '');
       const row = Object.prototype.hasOwnProperty.call(table, n) ? table[n] : null;

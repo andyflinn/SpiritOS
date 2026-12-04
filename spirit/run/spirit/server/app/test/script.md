@@ -169,7 +169,9 @@ Andy: *"for a always-on server it would always run in one of two modes. by defau
 Asked of the one-process server on its pipe, this node SELF, the sibling PUBLISHER (whose branch under its key answers
 ping as the sibling):
 
-- remote is an auto-verb: the api tree names it.
+- The server answers no api tree (goal/G49.45): the bare word `api` is refused 400 bad-request, as any body that is not one
+  `{verb: {args}}`.
+- remote is an auto-verb: asked with an argument it does not take, it is refused by its argument check, never no-such-verb.
 - Called empty by the owner it answers `{ current, items, more }`, current this node in server mode; its list holds this
   node first, each row only a key and a label. A peer asking remote is refused.
 - `remote { id: PUBLISHER }` switches to client mode and answers `{ current }` alone, naming that peer; the choice is kept
@@ -192,7 +194,8 @@ ping as the sibling):
   intrinsic verbs"*): the test's deliveries post listener, and the stand-in's branches answer listener.
 - The listener and the publisher's verbs are auto-verbs of every appServer (Andy: *"they're both auto-verbs. MUST BE."*):
   a server with a publisher only (as the desk is) and one with a stream only (as deskClient is), each a child process,
-  name listener, subscribe, unsubscribe and remote, and no listener.
+  serve listener, subscribe, unsubscribe and remote, and no streamListener: each verb asked with an argument no verb takes is
+  refused by its argument check when served, no-such-verb when not (no api tree since goal/G49.45).
 
 ## In client mode it caches its sibling (goal/G47.5)
 

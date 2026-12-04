@@ -1,7 +1,7 @@
 'use strict';
 
-// spirit/run/spirit/element/search/api/verb/test/script.js
-// The tests of spirit/element/search/api/verb/script.js, and of no other module (spec: ./script.md; goal/G41.5). The browser
+// spirit/run/spirit/element/search/branch/verb/test/script.js
+// The tests of spirit/element/search/branch/verb/script.js, and of no other module (spec: ./script.md; goal/G41.5). The browser
 // file runs in node on a window of its own: probabilitySearch is a stub that keeps every list it was asked to make; a branch's verbs
 // come from its own script.js, stood in here, kept in the store (the real spirit/client/script.js) at '<branch>/verbs' (goal/G49.41).
 
@@ -13,7 +13,7 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 // What it judges, by its run-root path, the one place it is named (goal/G49.6).
-const SUBJECT = 'spirit/element/search/api/verb/script.js';
+const SUBJECT = 'spirit/element/search/branch/verb/script.js';
 const FILE = path.join(RUN, SUBJECT);
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
@@ -48,7 +48,7 @@ const rows = function () {
   return all.filter(function (r) { return (l.opts.filters || []).every(function (f) { return f.test(r) > 0; }); }).map(function (r) { return r.name; }).sort();
 };
 
-test.run('spirit/element/search/api/verb/script.js exists', 0.2, function () {
+test.run('spirit/element/search/branch/verb/script.js exists', 0.2, function () {
   return fs.existsSync(FILE) || false;
 }, test.limit.quick);
 test.run('it names no shellCreateListSearch', 0.2, function () {
@@ -66,7 +66,7 @@ test.run('it adds apiVerbSelector with a create to window.spirit.element.search.
   // function... or fail/throw"): the search, its list part and the spirit branch, each an object.
   const SEARCH = { create: function (host, opts) { const l = { host: host, opts: opts, redrawn: 0,
     redraw: function () { l.redrawn += 1; }, refresh: function () {}, destroy: function () {} }; w.lists.push(l); return l; } };
-  const STANDS = { 'spirit/element/search/script.js': SEARCH, 'spirit/element/search/api/list/script.js': {}, 'spirit/fs/script.js': FS_SCRIPT,
+  const STANDS = { 'spirit/element/search/script.js': SEARCH, 'spirit/element/search/branch/list/script.js': {}, 'spirit/fs/script.js': FS_SCRIPT,
     // goal/G49.23, box v22 Part 2: the spirit branch, spirit/script.js, carries its client (the store, spirit.client) as client,
     // as the loader's branch does, read at each use.
     'spirit/script.js': Object.defineProperty({}, 'client', { get: function () { return (win && win.spirit && win.spirit.client) || undefined; } }) };

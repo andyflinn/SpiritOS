@@ -337,7 +337,7 @@ test.run('a table names its branch and verb, has no contact filters, nothing to 
   window.spirit.readyPromise = Promise.resolve({ agent: { job: function (b) { tableAsked.push(b); return Promise.resolve({ items: [{ key: 'row1', label: JSON.stringify({ id: 'KJ', title: 'Night job' }) }] }); } },
     spirit: { contact: { search: function (b) { tableAsked.push({ contact: b }); return Promise.resolve({ items: [] }); } } } });
   global.spirit = window.spirit;
-  L.create({ isConnected: true, addEventListener: function () {} }, { table: 'loopback://api/spirit.app.agent/job', key: 'id', label: 'title', face: 'dropdown' });
+  L.create({ isConnected: true, addEventListener: function () {} }, { table: 'spirit.app.agent/job', key: 'id', label: 'title', face: 'dropdown' });
   to = made.opts;
   return typeof to.search === 'function' && to.filters.length === 0 && to.details === undefined && to.columns.map(function (c) { return c.field; }).join(',') === 'label'
     ? true : false;
@@ -359,7 +359,7 @@ test.run('a table\'s row is a plain row of its label, no contact', 0.2, function
 }, test.limit.quick);
 test.run('naming the contacts\' own table is the same as naming none', 0.2, function () {
   if (!L) return false;
-  L.create({ isConnected: true, addEventListener: function () {} }, { table: 'loopback://api/contact/search' });
+  L.create({ isConnected: true, addEventListener: function () {} }, { table: 'spirit.contact.search' });
   const res = !!made.opts.data && typeof made.opts.data.whole === 'function' && made.opts.data.path === CD.branch && made.opts.filters.length === L.filters.length ? true : false;
   window.spirit.readyPromise = realReady;
   global.spirit = window.spirit;

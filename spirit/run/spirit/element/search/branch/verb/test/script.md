@@ -1,8 +1,8 @@
-# spirit/element/search/api/verb/script.js
+# spirit/element/search/branch/verb/script.js
 
 The verb dropdown (goal/G41.5; Andy: "the Dropdowns for branch and verb MUST be new or updated shell elements for those
 data types. including test folders."): one shell element, the verbs of one branch of an api tree. Since goal/G41.14
-it is the verb half of the branch selector, `spirit/element/search/api/script.js`.
+it is the verb half of the branch selector, `spirit/element/search/branch/selector/script.js`.
 
 ## Requirements
 
@@ -14,7 +14,7 @@ it is the verb half of the branch selector, `spirit/element/search/api/script.js
 - Its root carries `value`, the chosen verb. Its first option, at the top, reads `All Verbs`: a valid choice whose value is the
   empty string, every verb (Andy, goal/G41.14: *"the apiVerbSelector element MUST offer a (valid) \"All Verbs\" option at the
   top, which results in an empty string as \"value\""*).
-- `root.show(tree, server)` lists that branch's verbs, `apiTreeIndex.verbs(tree, server)`, DEBUG among them
+- `root.show(tree, server)` lists that branch's verbs as its script.js names them, DEBUG among them
   (goal/G49.25; Andy: *"the only thing i'd hard-code protect from is ownership change"*, *"they go now"*)
   (DEPENDENCIES is gone, goal/G41.24), and shows the root; with no server it hides, lists nothing, and clears the choice.
 - A pick sets `value` and fires a bubbling `change`.

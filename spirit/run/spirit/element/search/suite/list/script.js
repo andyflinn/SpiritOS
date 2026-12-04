@@ -73,7 +73,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
         search: function (args) {
           return ask((args && args.text) || '').then(function (b) { return { status: 200, body: { items: (b && b.items) || [], more: !!(b && b.more) } }; });
         },
-        api: 'spirit/app/testicle/script.js',
+        branch: 'spirit/app/testicle/script.js',
         verb: 'suite',
         args: function (text) { return { op: 'search', script: script, text: text }; },
         columns: [

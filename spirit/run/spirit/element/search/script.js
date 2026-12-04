@@ -97,9 +97,9 @@
   // A VERB OF A BRANCH, REQUIRED BY ITS script.js PATH (goal/G43.24; goal/G49.6: never by a name): verb called on the branch
   // spirit.requireScript answers for that path, once the page is ready; a dotted verb is a path into it (a.b is f.a.b);
   // answered { status, body } by spirit.callOutcome, as the list reads it.
-  function viaSpirit(api, verb, args) {
+  function viaSpirit(branch, verb, args) {
     var S = window.spirit;
-    return S.callOutcome(Promise.resolve(S.readyPromise).then(function () { return S.requireScript(String(api)); }).then(function (f) {
+    return S.callOutcome(Promise.resolve(S.readyPromise).then(function () { return S.requireScript(String(branch)); }).then(function (f) {
       var at = String(verb || '').split('.');
       var owner = f;
       for (var i = 0; i < at.length - 1; i++) owner = owner ? owner[at[i]] : null;
@@ -605,10 +605,10 @@
     // through the lent slot, one at a time.
     var lent = [];
     // WHAT IT NEEDS, IT REQUIRES ITSELF (goal/G43.24): its own data source if the mounter gave one, else verb asked
-    // of the branch at o.api, its script.js path; it is handed no branch.
-    var asks = typeof o.search === 'function' || (!!o.api && !!o.verb);
+    // of the branch at o.branch, its script.js path (the option named api until goal/G49.45, box v11, point 4).
+    var asks = typeof o.search === 'function' || (!!o.branch && !!o.verb);
     function send(verb, args) {
-      var asked = typeof o.search === 'function' ? Promise.resolve(o.search(args, verb)) : viaSpirit(o.api, verb, args);
+      var asked = typeof o.search === 'function' ? Promise.resolve(o.search(args, verb)) : viaSpirit(o.branch, verb, args);
       return asked.then(function (r) {
         var body = r && r.body;
         if (!r || r.status !== 200 || !body || body.ok === false) throw new Error((body && (body.error || body.code)) || 'no answer');

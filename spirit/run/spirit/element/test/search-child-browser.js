@@ -79,7 +79,7 @@ const KEEP = { suite: ['script'] };
 // every check judged an empty list (goal/G47.1, Andy's reds on spirit/element/search/contact/script.js).
 // The branch picker shows branch folders alone (spirit/element/search/branch/script.js isBranch: kind folder, branch true); a copy of
 // the file row it holds first drew nothing (goal/G49.41, cw: "60 held, 0 drawn").
-// The api list handed a party's answer shows every folder that answer names (spirit/element/search/api/list/script.js), so its planted rows are folders.
+// The api list handed a party's answer shows every folder that answer names (spirit/element/search/branch/list/script.js), so its planted rows are folders.
 const FORCE = { testicle: { current: true, verified: false }, suite: { script: OPTIONS.suite.script }, contact: { relay: false, blocked: false, keep: true }, branch: { kind: 'folder', branch: true }, api: { kind: 'folder' } };
 // A long value with no place to break: a row and a detail must wrap or clip it.
 const LONG = 'zzLongValue' + 'W'.repeat(300);

@@ -80,15 +80,15 @@ async function world() {
   W.chrome = await chromeStarted;
   if (!W.node.up || !W.node.debug) { W.fail = true; return; }
   // Every app server judged answers its verbs before any page is opened (Andy: "a server MUST be mounted if a
-  // mountable server exists in that app folder before a test is conducted"): asked with its branch, the node answers its verb names,
-  // [] while it is not served (goal/G49.41, Q9).
+  // mountable server exists in that app folder before a test is conducted"): asked spirit.verb with its branch, the node answers its verb
+  // names, { verbs }, [] while it is not served (goal/G49.45; goal/G49.41, Q9).
   const silent = [];
   // Which answered, kept for each app's own check below (goal/G47.4: the jobs test's per-app lines moved here).
   W.answered = {};
   for (const a of apps) {
     const ok = await until(function () {
-      return fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'api', args: { branch: idOf(a) } }) })
-        .then(function (r) { return r.json(); }).then(function (b) { return Array.isArray(b) && b.length > 0; }, function () { return false; });
+      return fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.verb', args: { branch: idOf(a), which: '' } }) })
+        .then(function (r) { return r.json(); }).then(function (b) { return !!b && Array.isArray(b.verbs) && b.verbs.length > 0; }, function () { return false; });
     }, 30000);
     W.answered[a] = !!ok;
     if (!ok) silent.push(a);

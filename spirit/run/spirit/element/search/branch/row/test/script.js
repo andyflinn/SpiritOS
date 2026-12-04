@@ -1,7 +1,7 @@
 'use strict';
 
-// spirit/run/spirit/element/search/api/row/test/script.js
-// The tests of spirit/element/search/api/row/script.js, and of no other module (spec: ./script.md; goal/G43.32). The
+// spirit/run/spirit/element/search/branch/row/test/script.js
+// The tests of spirit/element/search/branch/row/script.js, and of no other module (spec: ./script.md; goal/G43.32). The
 // browser file runs in node on a bare window; the shared row element is a stand-in that keeps the spec it is handed.
 
 const fs = require('fs');

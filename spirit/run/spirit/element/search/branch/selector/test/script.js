@@ -1,11 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/element/search/api/test/script.js
-// The tests of spirit/element/search/api/script.js, and of no other module (spec: ./script.md; goal/G41.14). It was
+// spirit/run/spirit/element/search/branch/test/script.js
+// The tests of spirit/element/search/branch/selector/script.js, and of no other module (spec: ./script.md; goal/G41.14). It was
 // apiBranchSelector.js, renamed (Andy: "apiBranchSelector.js will be RENAMED apiBranchSelector.js, which is the proper
 // name for it"), its verb half kept (Andy: "apiBranchSelector.js will use apiVerbSelector as part of itself, because
 // the verb selector NEEDs the branch selector to have any meaning at all."). The browser file runs in node on a BARE
-// window (rule/26): its two halves, the branch list search/api/list.js and the verb half search/api/verb.js, are put there real once required;
+// window (rule/26): its two halves, the branch list search/branch/list and the verb half search/branch/verb, are put there real once required;
 // probabilitySearch is a stand-in that keeps every list it was asked to make; the node's api tree is the spirit
 // object's answer, kept by the spirit branch's client, spirit/client/script.js (goal/G41.28; goal/G49.23 Part 2: the node
 // branch's reads are the spirit branch's), as a page's spirit.requireScript('spirit/script.js') hands it, the page's node known as spirit.startPage makes it known (spirit.nodeFacts.key, then
@@ -35,7 +35,7 @@ function placedAnswer(p, w) {
 }
 const JS = path.join(__dirname, '..', '..', '..');
 // What it judges, by its run-root path, the one place it is named (goal/G49.6).
-const SUBJECT = 'spirit/element/search/api/script.js';
+const SUBJECT = 'spirit/element/search/branch/selector/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const OLD = path.join(JS, 'apiBranchSelector.js');
 
@@ -76,9 +76,9 @@ function world() {
   const STANDS = {
     'spirit/element/search/script.js': function (win) { const at = win.spirit.element; at.search = Object.assign(at.search || {}, { create: function (host, opts) { const l = { host: host, opts: opts, redrawn: 0, value: '', row: null,
       redraw: function () { l.redrawn += 1; }, refresh: function () {}, destroy: function () {} }; w.lists.push(l); return l; } }); },
-    // Its two halves (goal/G43.32): the branch list, search/api/list.js, and the verb half, search/api/verb.js.
-    'spirit/element/search/api/list/script.js': real('search/api/list/script.js'),
-    'spirit/element/search/api/verb/script.js': real('search/api/verb/script.js'),
+    // Its two halves (goal/G43.32): the branch list, search/branch/list, and the verb half, search/branch/verb.
+    'spirit/element/search/branch/list/script.js': real('search/branch/list/script.js'),
+    'spirit/element/search/branch/verb/script.js': real('search/branch/verb/script.js'),
   };
   const win = {
     // goal/G49.23: an element stands on the spirit object at its path (spirit.element.<...>).
@@ -96,7 +96,7 @@ function world() {
   // comes through readyPromise), and the list's row and detail, which no check here opens.
   // goal/G49.23, box v22 Part 2: the spirit branch carries its client (the store, spirit.client) as client, as the loader's
   // branch does, read at each use.
-  const ANSWERS = { 'spirit/fs/script.js': FS_SCRIPT, 'spirit/app/desk/script.js': DESK_SCRIPT, 'spirit/script.js': Object.defineProperty({}, 'client', { get: function () { return win.spirit.client; } }), 'spirit/element/search/api/row/script.js': { create: function () { return {}; } }, 'spirit/element/search/api/detail/script.js': { create: function () { return {}; } } };
+  const ANSWERS = { 'spirit/fs/script.js': FS_SCRIPT, 'spirit/app/desk/script.js': DESK_SCRIPT, 'spirit/script.js': Object.defineProperty({}, 'client', { get: function () { return win.spirit.client; } }), 'spirit/element/search/branch/row/script.js': { create: function () { return {}; } }, 'spirit/element/search/branch/detail/script.js': { create: function () { return {}; } } };
   win.window = win;
   // The page's spirit.requireScript, as spirit.js hands it (spirit/testicle/headLessChrome/script.js pageSpirit).
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: ['spirit/client/script.js', SUBJECT] });
@@ -136,7 +136,7 @@ const names = function (l) {
 let w, made, box, fam, seen, vl, fl, verbBox;
 
 // renamed, the old name gone
-test.run('spirit/element/search/api/script.js is there', 0.2, function () {
+test.run('spirit/element/search/branch/selector/script.js is there', 0.2, function () {
   return fs.existsSync(FILE) ? true : false;
 }, test.limit.quick);
 test.run('spirit/element/apiBranchSelector.js is gone, so the rename leaves no copy', 0.2, function () {
@@ -154,9 +154,9 @@ test.run('it registers apiBranchSelector with a create, and createApiBranchSelec
   made = w.E.search.api;
   return made && typeof made.create === 'function' && !('createApiBranchSelector' in w.E) && !('createApiBranchSelector' in w.E) ? true : false;
 }, test.limit.quick);
-test.run('it loads its two halves itself, the branch list search/api/list.js and the verb selector', 0.2, function () {
+test.run('it loads its two halves itself, the branch list search/branch/list and the verb selector', 0.2, function () {
   if (!made || typeof made.create !== 'function') return false;
-  return w.required.indexOf('spirit/element/search/api/list/script.js') !== -1 && w.required.indexOf('spirit/element/search/api/verb/script.js') !== -1 ? true : false;
+  return w.required.indexOf('spirit/element/search/branch/list/script.js') !== -1 && w.required.indexOf('spirit/element/search/branch/verb/script.js') !== -1 ? true : false;
 }, test.limit.quick);
 // goal/G47.1, Andy: "every api.js requires it's companion data.js, and is the only script to require that data.js".
 // ONE TREE (goal/G49.41): the branch list reads the fs branch's script and its client's files; no data script, no api tree.

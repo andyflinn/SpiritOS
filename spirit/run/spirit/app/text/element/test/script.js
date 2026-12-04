@@ -39,7 +39,7 @@ async function boot(run) {
   const port = await freePort();
   const child = LABH.startNodeOn(run, port);
   const base = 'http://127.0.0.1:' + port;
-  const up = await until(function () { return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'api', args: {} }) }).then(function (r) { return r.status === 200; }, function () { return false; }); }, 60000);
+  const up = await until(function () { return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.status === 200; }, function () { return false; }); }, 60000);
   return { child: child, base: base, up: !!up };
 }
 

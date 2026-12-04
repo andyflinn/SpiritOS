@@ -32,7 +32,7 @@ a route under /spirit/relay/; none names OWNER_VERBS. The member verbs passing t
 box names them.
 
 Box v20: no product script serves or calls /face/call, /face/file, /face/stream or /face/api; the server still answers
-Caddy at GET /face/allowed; the relay branch hands out exactly the 25 verbs of box v24 (Q13), faceFile gone, join and joinConfirm in (Q17); no
+Caddy at GET /face/allowed; the relay branch hands out exactly the 24 verbs of box v24 (Q13), faceFile gone, join and joinConfirm in (Q17), api gone (goal/G49.45); no
 product script names MEMBER_VERBS. The member bundle at join and leave is asserted once the relay runs at the one door.
 
 Every GET that is no file is an exception with a document of its own (goal/G49.42; Andy: *"http GET routes are usually the
@@ -120,7 +120,8 @@ passing: the server MUST not CRASH or HANG."*
   The list names agent too, but agent is an app of `spirit/app/` now, started by `active` in its `node.json`, which a
   sidecar does not set. Neither Andy's node nor an agent's is touched.
 - **Introspect** (the box: *"introspect: each server's own api answer says its verbs and the shape of their
-  arguments"*): the node's own api answer, every branch and verb with its request shape.
+  arguments"*): the node's own lists, every branch (`spirit.branch`, `{ branches }`) and each one's verbs (`spirit.verb`,
+  `{ verbs }`; goal/G49.45), each verb with its request shape from its branch's own `script.js`.
 - **Then throw garbage**, raw: over a bare socket, never through `spirit.js`, the request as written.
 - It says up front how many asks it will make.
 
@@ -171,7 +172,7 @@ What it reports without judging (not a crash, so not red by the box's words): ho
   scratchRelay).
 - **The shared gate in memory** (the box: *"Every permutation is thrown at that check directly, in memory"*) is
   `spirit/server/app/test/script.js`'s, not this file's.
-- **A server not up judges nothing**: every server it turns on must be in the api answer, on the scratch node and on
+- **A server not up judges nothing**: every server it turns on must be in the node's `spirit.branch` answer, on the scratch node and on
   each throwaway node, or the run is red saying which.
 - **The file routes hand out nothing outside what they serve** (goal/G47.6, box: *"the node's file routes refuse ../, also
   encoded"*): the climbing addresses above check only that the node answers and lives; one more check reads the answers:

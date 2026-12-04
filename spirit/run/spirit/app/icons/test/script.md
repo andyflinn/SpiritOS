@@ -9,7 +9,7 @@ A scratch node with Icons switched on, raw calls and a real Chrome on its face p
 ## Requirements
 
 - It names its verbs, each argument with a rule; it requires only its companion `spirit/app/icons/client/script.js` (goal/G47.1).
-- `api {branch: icons}` answers this file, word for word.
+- `spirit.verb {branch: spirit.app.icons, which: ''}` names every verb of this file (goal/G49.45).
 - A call it allows starts a run; on a page, `spirit.requireScript('spirit/app/icons/script.js')` answers its verbs, which answer a search, and refuses an argument it does not name.
 
 ## What its test must try to break

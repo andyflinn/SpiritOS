@@ -3,7 +3,7 @@
 // will generate the most garbage arguments, that could be thrown at the api, and check the responses.", "it can do that
 // for any version of a relay as well".
 //
-// Made from what the server says about itself: its api tree, { <branch>: { <verb>: { request, reply } } }, the request a
+// Made from what the server serves: server.verbs(), { <branch>: { <verb>: { request, reply } } }, each verb's file, the request a
 // prototype of the arguments (each key's value of its type). The branch is the module's name: /DEBUG/spirit/app/
 // desk/desk/garbageArguments.json is the desk server's. Each entry is a body for that server's door as it
 // is: on a node { call: '<branch>.<verb>', args }, on a relay its ask, { body: { <verb>: args } }.
@@ -122,9 +122,9 @@ function garbageFor(request) {
 }
 
 function make(o) {
-  if (o.ext !== 'json' || !o.server || typeof o.server.api !== 'function') return Promise.resolve(null);
+  if (o.ext !== 'json' || !o.server || typeof o.server.verbs !== 'function') return Promise.resolve(null);
   const named = o.module.slice(o.module.lastIndexOf('/') + 1);
-  return Promise.resolve(o.server.api()).then(function (tree) {
+  return Promise.resolve(o.server.verbs()).then(function (tree) {
     // A RELAY'S ONE GROUP, AS ITS TREE NAMES IT (goal/G49.12): its module is spirit/relay/processor since the flag day, and
     // its tree still calls its one group relay; a node's server is named by its module's last part, as before.
     const groups = tree && typeof tree === 'object' ? Object.keys(tree) : [];

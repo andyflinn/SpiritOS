@@ -98,12 +98,12 @@ test.after(function () {
 });
 
 // IT GIVES THE NODE ITS API (Andy, box: "sit nicely beside all other branches").
-// Asked with no branch the node answers the list of its branches' names (goal/G49.41, Q9: "when call with a valid branch, a list of
-// verbs"; with none, the branches).
-const inTree = function (name) { const b = W.tree && W.tree.body; return Array.isArray(b) && b.indexOf(name) !== -1; };
+// spirit.branch answers the list of the node's branch names, { branches } (goal/G49.45; goal/G49.41, Q9: "when call with a valid branch,
+// a list of verbs"; with none, the branches).
+const inTree = function (name) { const b = W.tree && W.tree.body; return !!b && Array.isArray(b.branches) && b.branches.indexOf(name) !== -1; };
 test.run("the node's api names jobs, so this question can answer", 0.2, async function () {
   if (noNode()) return false;
-  W.tree = await ask(W.node.base, 'api', {});
+  W.tree = await ask(W.node.base, 'spirit.branch', {});
   // The job branch by its path since goal/G49.19, spirit.job.
   return inTree('spirit.job') || false;
 }, test.limit.quick);
@@ -273,14 +273,14 @@ test.run('spirit/app/manager/script.js scans no folder on disc: no readdirSync a
   const c = appCode();
   return (c.length > 0 && !/\breaddirSync\b|\breaddir\b|\bexistsSync\b/.test(c)) || false;
 }, test.limit.quick);
-// AN APP ROW'S api IS THE CACHE'S FLAG (goal/G49.2, Q1; Andy: "sure, retrofit that where we would have put the flag in 49.1"): since
+// AN APP ROW'S branch IS THE CACHE'S FLAG (named api until goal/G49.45, box v11, point 4; goal/G49.2, Q1; Andy: "sure, retrofit that where we would have put the flag in 49.1"): since
 // goal/G49.38 the old api mark went, so the flag is the branch mark, script.js beside client/script.js. On the scratch node an app
-// of the new format with its face alone has a row with api false; once its script.js and client/script.js come, true.
+// of the new format with its face alone has a row with branch false; once its script.js and client/script.js come, true.
 async function apiOf(key) {
   const row = (rows(await ask(W.node.base, 'spirit.app.search', { q: '' })) || []).filter(function (i) { return i.key === key; })[0];
-  return row ? (parsed(row.label) || {}).api : undefined;
+  return row ? (parsed(row.label) || {}).branch : undefined;
 }
-test.run('an app with its face alone, no script.js and client/script.js, has a row with api false', 0.2, async function () {
+test.run('an app with its face alone, no script.js and client/script.js, has a row with branch false', 0.2, async function () {
   if (noNode()) return false;
   const dir = scratchApp('zzapiflag');
   fs.mkdirSync(path.join(dir, 'element'), { recursive: true });
@@ -289,7 +289,7 @@ test.run('an app with its face alone, no script.js and client/script.js, has a r
   const listed = await until(function () { return apiOf(idOf('zzapiflag')).then(function (a) { return a !== undefined; }); }, 5000);
   return (listed && (await apiOf(idOf('zzapiflag'))) === false) || false;
 }, test.limit.slow, { why: 'it plants an app and waits for the app list' });
-test.run('once its script.js and client/script.js come, the same row says api true', 0.2, async function () {
+test.run('once its script.js and client/script.js come, the same row says branch true', 0.2, async function () {
   if (noNode()) return false;
   fs.mkdirSync(path.join(scratchApp('zzapiflag'), 'client'), { recursive: true });
   fs.writeFileSync(path.join(scratchApp('zzapiflag'), 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");

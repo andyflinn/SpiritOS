@@ -11,10 +11,11 @@
 //   also another way i can check on your work."
 //
 // One line at the top: [party, self by default] [branch] [verb]. Pane 1 is the chosen verb's form with a call button; pane 2
-// the reply, read-only, in CodeMirror. Picking a party asks it for api, and what comes back is all it shows: grants alone
-// decide (Andy: "the user sees what he's allowed to use/call").
-//   - self: the node's api answer (spirit.apiTree), and a call through the branch spirit.requireScript binds;
-//   - a peer node: api by spirit.peerPost, which that node answers cut to the grants it gave this node;
+// the reply, read-only, in CodeMirror. Picking a party asks it for its branches and their verbs
+// (spirit.branch, spirit.verb; goal/G49.45), and what comes back is all it shows: grants alone decide (Andy: "the user sees what he's
+// allowed to use/call").
+//   - self: the node's own answer (spirit.branch()), and a call through the branch spirit.requireScript binds;
+//   - a peer node: asked by spirit.peerPost, which that node answers cut to the grants it gave this node;
 //   - a relay: a node, asked as a peer node is; its spirit.relay verbs called as the relay's own, by spirit.peerPost to its key.
 // No branches back: the dropdowns hide and the input pane says so. The party is the contacts list as a dropdown.
 (function () {
@@ -30,13 +31,13 @@
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13; Andy: "The UI elements need to know which spirit/type
   // their fields are and require that type"): the types fieldInput holds its fields to.
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/paragraph/script.js'); }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/api/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/branch/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/contact/list/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/codeMirror.js');
   var S = window.spirit = window.spirit || {};
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26: "every shell element loads its own elements dynamically through the fucking
   // apirit.require functionality"): the branch selector, the contacts list as its party, and the reply's codeMirror.
-  var parts = Promise.all(['spirit/element/search/api/script.js', 'spirit/element/search/contact/list/script.js', 'spirit/element/codeMirror.js', 'spirit/element/fieldInput/script.js']
+  var parts = Promise.all(['spirit/element/search/branch/script.js', 'spirit/element/search/contact/list/script.js', 'spirit/element/codeMirror.js', 'spirit/element/fieldInput/script.js']
     .map(function (p) { return S.requireScript(p); }));
 
   function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }
@@ -77,17 +78,24 @@
   function bodyOf(got) { return got !== undefined && got !== null ? got : { ok: false, error: 'no answer' }; }
   function refusalOf(e) { return { ok: false, error: String((e && e.message) || e) }; }
   // EVERY PARTY ASKED, THIS NODE TOO (goal/G49.41; Andy: "introSpector asks ALL nodes separately for their branches, including the local
-  // node."): what a party answers to api, the branches it serves to this caller; self is this node's own answer (spirit.apiTree).
-  // WHAT A PARTY IS ASKED (goal/G49.41, Q9): no branch, the branches it lets this node reach; a branch, that branch's permitted verb
-  // names. Self's branches are this node's answer (spirit.apiTree); its owner reaches every verb, so a branch of self asks nothing.
+  // node."): a party is asked spirit.branch, the branches it lets this caller reach, and spirit.verb { branch, which: '' }, a branch's
+  // verbs (goal/G49.45, box v11, points 1 and 2); self is this node's own answer (spirit.branch()). Its owner reaches every verb, so a
+  // branch of self asks nothing. Answered here as a list of names, or a refusal ({ ok: false }) passed through.
+  function namesOf(field) {
+    return function (got) {
+      var b = bodyOf(got);
+      return b && Array.isArray(b[field]) ? b[field] : b;
+    };
+  }
   function treeOf(party, branch) {
     if (party.kind === 'self') {
       if (branch) return Promise.resolve(null);
-      return Promise.resolve(S.readyPromise).then(function (s) { return s.apiTree(); }).then(bodyOf, function (e) { return refusalOf(e); });
+      return Promise.resolve(S.readyPromise).then(function (s) { return s.branch(); }).then(namesOf('branches'), function (e) { return refusalOf(e); });
     }
     // A RELAY IS A NODE (goal/G49.37; Andy: "relays still don't show me it's node interfaces on introspector"): asked by its row's
-    // public key for api like any party, it answers its node's branches, spirit.relay among them, cut to the caller's grants.
-    return S.peerPost(party.key, 'api', branch ? { api: { branch: branch } } : 'api').then(bodyOf);
+    // public key like any party, it answers its node's branches, spirit.relay among them, cut to the caller's grants.
+    if (!branch) return S.peerPost(party.key, 'call', { call: 'spirit.branch', args: {} }).then(namesOf('branches'));
+    return S.peerPost(party.key, 'call', { call: 'spirit.verb', args: { branch: branch, which: '' } }).then(namesOf('verbs'));
   }
   // The branches an answer names: its list of dotted names; a refusal names none.
   function branchesIn(answer) { return Array.isArray(answer) ? answer.filter(function (k) { return typeof k === 'string' && k; }) : []; }
@@ -114,9 +122,8 @@
       body[verb] = args;
       return S.peerPost(party.key, 'relay', body).then(bodyOf);
     }
-    body[fam] = {};
-    body[fam][verb] = args;
-    return S.peerPost(party.key, 'api', body).then(bodyOf);
+    // Every other a call in the one shape (goal/G49.45, box v11, point 5), a post of kind 'call'.
+    return S.peerPost(party.key, 'call', { call: fam + '.' + verb, args: args }).then(bodyOf);
   }
 
   function create(container) {
@@ -127,7 +134,7 @@
     var picker = null;
     // THE BRANCH AND VERB PICKER, KEPT TO BE DESTROYED WITH IT (goal/G48.4, Andy: "make sure that elements get cleaned up"):
     // its two lists put listeners on the page.
-    var apiPick = null;
+    var branchPick = null;
     // Its spacing is shell.css's (box v109: "style issues like margin, padding and gap do NOT belong in UI scripts"): the line's
     // .introspector-line, its blocks 1em apart by .stack (rule/2). Its box keeps what it holds inside (-browser: overflow).
     container.innerHTML =
@@ -194,7 +201,7 @@
       var line = part('line');
       var hold = document.createElement('span');
       line.appendChild(hold);
-      var pick = apiPick = ANSWER['spirit/element/search/api/script.js'].create(line, { branchPlaceholder: 'choose a branch…' });
+      var pick = branchPick = ANSWER['spirit/element/search/branch/script.js'].create(line, { branchPlaceholder: 'choose a branch…' });
       // THE PARTY: the contacts list as a dropdown (goal/G30.20, spirit/element/search/contact/list/script.js), the book and
       // this node's relays; no pick is self, this node.
       picker = ANSWER['spirit/element/search/contact/list/script.js'].create(hold, {
@@ -206,7 +213,7 @@
           party = !row ? { kind: 'self', key: '', name: 'self' }
             : { kind: relay ? 'relay' : 'peer', key: key, name: String(row.name || key) };
           show('');
-          say('asking ' + party.name + ' for its api…');
+          say('asking ' + party.name + ' for its branches…');
           // EACH PARTY'S TREE IN the spirit object (goal/G48.4; Andy: "fix the introSpector, too"): self is this node's own branch,
           // a peer or a relay is the branch under its own node, named by its key or its address.
           pick.load(function (branch) { return treeOf(party, branch); }, party.key || 'self');
@@ -235,8 +242,8 @@
       destroy: function () {
         gone = true;
         if (picker && typeof picker.destroy === 'function') picker.destroy();
-        if (apiPick && typeof apiPick.destroy === 'function') apiPick.destroy();
-        picker = null; apiPick = null;
+        if (branchPick && typeof branchPick.destroy === 'function') branchPick.destroy();
+        picker = null; branchPick = null;
         reply = null;
         container.innerHTML = '';
       },

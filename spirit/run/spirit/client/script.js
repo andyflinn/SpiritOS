@@ -449,7 +449,7 @@
   //   card.keep(fields)  the node's card (spirit.card's answer, or one field a save stored), merged;  card.get()  it or null;
   //   card.watch(fn)     fn(card) on every change, answering its release
   // NO API TREE KEPT (goal/G49.41; Andy: "there's only ONE tree, and that's the fs-cache"): a branch's verbs stand in that branch's own
-  // store at '<branch>/verbs', from its script.js (spirit/element/search/api/verb/script.js); a node's branches are the fs cache's.
+  // store at '<branch>/verbs', from its script.js (spirit/element/search/branch/verb/script.js); a node's branches are the fs cache's.
   makeStore(api, 'spirit', function (HOME) {
     var CARD = 'nodeCard';
     return {

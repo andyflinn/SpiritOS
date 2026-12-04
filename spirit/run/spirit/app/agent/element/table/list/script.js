@@ -155,7 +155,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     var columns = o.columns || columnsOf(o.table);
     var s = ANSWER['spirit/element/search/script.js'].create(host, Object.assign({
       // WHAT IT NEEDS, THE SEARCH REQUIRES ITSELF (goal/G43.24): it asks agent.<table> through the spirit object; no api.
-      api: 'spirit/app/agent/script.js', verb: o.table, data: handleOf(o.table),
+      branch: 'spirit/app/agent/script.js', verb: o.table, data: handleOf(o.table),
       args: function (text) { return { op: 'search', text: text }; },
       columns: columns,
       name: function (r) { return nameOf(r, columns); },

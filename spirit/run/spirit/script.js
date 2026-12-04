@@ -389,6 +389,30 @@
       var camel = verb.replace(/\.([a-zA-Z0-9])/g, function (m, c) { return c.toUpperCase(); });
       if (camel !== verb && !(camel in out)) out[camel] = out[verb];
     });
+    // EVERY BRANCH ANSWERS verb (goal/G49.45, box v11, point 2: "The spirit object offers it on every branch it binds,
+    // spirit.bundle.verb(), sent to the door; no branch's code changes."): verb(which) asks the door this branch was bound from, its
+    // own node's or a peer's, spirit.verb { branch, which }, which '' for all or one verb's name; answered { verbs }, the ones this
+    // caller may call. A branch naming a verb of its own called verb keeps it (the spirit branch's is that same ask).
+    if (!('verb' in out)) {
+      out.verb = function (which) {
+        var w = typeof which === 'string' ? which : (which && typeof which.which === 'string' ? which.which : '');
+        var args = { branch: fam, which: w };
+        // On a page the spirit branch's verb files may not be read yet; the door checks the call again.
+        var bad = SPIRIT_VERBS.verb ? check('spirit.verb', SPIRIT_VERBS.verb, args) : null;
+        if (bad) return Promise.reject(bad);
+        return Promise.resolve(ask('spirit.verb', args)).then(function (r) {
+          var status = r && r.status;
+          if (status >= 200 && status < 300) {
+            var got = r.body !== undefined && r.body !== null ? r.body : {};
+            var badReply = SPIRIT_REPLIES.verb ? checkReply('spirit.verb', SPIRIT_REPLIES.verb, got) : null;
+            if (badReply) throw badReply;
+            return got;
+          }
+          var b = (r && r.body) || {};
+          throw refusal(String(b.code || 'refused'), saidWhy(r, status), { status: status, body: b });
+        });
+      };
+    }
     // NO FS SET (goal/G43.20): a branch's files are spirit.fs's, by the path its id names.
     // EVERY SERVER'S DEBUG (desk/G2.5, appServer's own verb), bound by hand (goal/G43.15): {} reads it, {on} sets it, and it
     // answers {debug}. A branch's script.js does not list it, so serverDEBUG would find no such function without this.
@@ -465,7 +489,8 @@
   var SPIRIT_PATH = 'spirit/script.js';
   // ITS REQUESTS ARE IN ITS VERB FILES, spirit/<verb>.json (goal/G49.42, the one place; verbTable): in node read as this file loads,
   // on a page once the branch is first bound. spirit.verbs is the one table; on a page it is filled in place.
-  var SPIRIT_VERB_NAMES = ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe'];
+  // branch and verb since goal/G49.45 (box v11, point 2b): the asks that say what a caller may reach.
+  var SPIRIT_VERB_NAMES = ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe', 'branch', 'verb'];
   var SPIRIT_VERBS = {};
   self.verbs = SPIRIT_VERBS;
   // Its replies beside them, spirit.verbReplies, filled in place the same way (goal/G49.42): the node checks what its spirit verbs send by them.
@@ -607,23 +632,12 @@
     }, function (e) { delete asking[fam]; throw e; });
     return asking[fam];
   }
-  // A PEER'S BRANCH (goal/G33.4, box v38), held under its key. Its calls are packed as the far node's apiDoor takes them
-  // ('api', {api: {branch}}, {branch: {verb: args}}) and sent by spirit.peerPost; the apiDoor answers the body alone: ok
-  // false is a refusal, 409, or 0 when the post never reached the peer or nothing answered.
-  // fam: the branch these calls are of, its name as the wire has it (spirit.app.desk), so a call splits after it, never at
-  // its first dot (goal/G49.19: an app named by its path holds dots of its own).
-  function peerAsk(key, how, fam) {
+  // A PEER'S BRANCH (goal/G33.4, box v38), held under its key. Its calls go as a post of kind 'call' holding { call, args }, the
+  // envelope a node's own door takes (goal/G49.45, box v11, point 5), sent by spirit.peerPost; the far door answers the body alone:
+  // ok false is a refusal, 409, or 0 when the post never reached the peer or nothing answered.
+  function peerAsk(key, how) {
     return function (verb, args) {
-      var n = String(verb || '');
-      var body;
-      if (n === 'api') body = args && args.branch ? { api: { branch: String(args.branch) } } : 'api';
-      else {
-        var at = fam && n.indexOf(fam + '.') === 0 ? fam.length : n.indexOf('.');
-        body = {};
-        body[n.slice(0, at)] = {};
-        body[n.slice(0, at)][n.slice(at + 1)] = args || {};
-      }
-      return Promise.resolve(self.peerPost(key, 'api', body, how)).then(function (got) {
+      return Promise.resolve(self.peerPost(key, 'call', { call: String(verb || ''), args: args || {} }, how)).then(function (got) {
         var refused = !!got && typeof got === 'object' && got.ok === false;
         var unreached = refused && (got.code === 'not-posted' || got.code === 'no-answer');
         return { status: unreached ? 0 : refused ? 409 : 200, body: got, text: '' };
@@ -636,14 +650,15 @@
     var k = String(key);
     var held = (peers[k] = peers[k] || {});
     if (held[fam]) return held[fam];
-    held[fam] = bindOn(peerAsk(k, how, fam), noFile, fam).then(null, function (e) { delete held[fam]; throw e; });
+    held[fam] = bindOn(peerAsk(k, how), noFile, fam).then(null, function (e) { delete held[fam]; throw e; });
     return held[fam];
   }
 
-  // spirit.apiTree() -> the node's api answer as it stands: every branch and verb this caller may call.
-  function tree() {
-    return post('api', {}).then(function (r) {
-      if (r && r.status >= 200 && r.status < 300) return r.body || {};
+  // spirit.branch() -> { branches }: the spirit branch's verb spirit.branch, asked of this VM's node (goal/G49.45, box v11, point 2b:
+  // the old tree reader becomes spirit.branch()): the branches this caller may reach, sorted.
+  function branches() {
+    return post('spirit.branch', {}).then(function (r) {
+      if (r && r.status >= 200 && r.status < 300) return r.body || { branches: [] };
       throw refusal('refused', 'the node answered ' + (r && r.status), { status: r && r.status });
     });
   }
@@ -1138,7 +1153,7 @@
   self.checkReply = checkReply;
   self.ruleNames = Object.keys(RULES);
   self.callOutcome = outcome;
-  self.apiTree = tree;
+  self.branch = branches;
   self.requireScript = requireOne;
   self.appPath = appPath;
 

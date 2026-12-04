@@ -1,5 +1,5 @@
 'use strict';
-// spirit/run/spirit/element/search/api/script.js
+// spirit/run/spirit/element/search/branch/selector/script.js
 // ONE SHELL ELEMENT: the branch selector, a factory apps build their screens with.
 //
 //   Andy, 2026-10-02 (goal/G2.14): "i can guarantee you: there will be many" —
@@ -11,7 +11,7 @@
 //
 // It keeps its verb half (goal/G41.14; Andy: "apiBranchSelector.js will use apiVerbSelector as part of itself,
 // because the verb selector NEEDs the branch selector to have any meaning at all."). Built from its two halves
-// (goal/G41.5): the branch dropdown, ./list/script.js, and the verb dropdown, search/api/verb.js, which it
+// (goal/G41.5): the branch dropdown, ./list/script.js, and the verb dropdown, search/branch/verb, which it
 // loads itself. It only puts them side by side and joins their choices into one path.
 //
 // THE API SEARCH, ITS SELECTOR (goal/G43.32; Andy: "uniformity, in the search elements and their folders, contain list,
@@ -28,11 +28,11 @@
     return a;
   }
   // What it reads, it asks for itself, as it runs (goal/G49.9; rule/26).
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/api/list/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/api/verb/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/branch/list/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/branch/verb/script.js');
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (goal/G41.3; Andy: "lazy-load, is a tree...."): its two halves, the branch list and
   // the verb half, its filter.
-  var parts = Promise.all(['spirit/element/search/api/list/script.js', 'spirit/element/search/api/verb/script.js'].map(function (p) {
+  var parts = Promise.all(['spirit/element/search/branch/list/script.js', 'spirit/element/search/branch/verb/script.js'].map(function (p) {
     return window.spirit.requireScript ? window.spirit.requireScript(p) : null;
   }));
 
@@ -56,7 +56,7 @@
   // branch pressed.
   function createApiPane(options) {
     var root = document.createElement('div');
-    root.className = 'api-branch-selector-face-pane fill' + (options.className ? ' ' + options.className : '');
+    root.className = 'branch-selector-face-pane fill' + (options.className ? ' ' + options.className : '');
     if (root.style) root.style.overflow = 'hidden';
     root.branch = '';
     root.verb = '';
@@ -65,7 +65,7 @@
     var gone = false;
     parts.then(function () {
       if (gone) return;
-      branches = ANSWER['spirit/element/search/api/list/script.js'].create(root, { face: 'pane', tree: options.tree, party: options.party });
+      branches = ANSWER['spirit/element/search/branch/list/script.js'].create(root, { face: 'pane', tree: options.tree, party: options.party });
       branches.addEventListener('change', function (event) {
         if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
         root.branch = root.value = branches.value || '';
@@ -83,14 +83,14 @@
     options = options || {};
     if (options.face === 'pane') return createApiPane(options);
     var root = document.createElement('div');
-    root.className = 'api-branch-selector' + (options.className ? ' ' + options.className : '');
+    root.className = 'branch-selector' + (options.className ? ' ' + options.className : '');
     // Its box declares its constraint (goal/G47.1, -browser): what it holds stays inside; a dropdown's list is a popover, above it.
     if (root.style) root.style.overflow = 'hidden';
     // SIDE BY SIDE (goal/G29.7; Andy, 2026-10-18: "get those two selector, server and verb NEXT to each other, not
     // stacked"): the pair is one inline row in the line it stands in.
     root.style.display = 'inline-flex';
     root.style.alignItems = 'center';
-    // Their gap, 1em, is shell.css's .api-branch-selector (goal/G47.1, box v109).
+    // Their gap, 1em, is shell.css's .branch-selector (goal/G47.1, box v109).
     root.branch = '';
     root.verb = '';
     root.value = '';
@@ -105,15 +105,15 @@
     }
     function quiet(event) { if (event && typeof event.stopPropagation === 'function') event.stopPropagation(); }
     var made = parts.then(function () {
-      branches = ANSWER['spirit/element/search/api/list/script.js'].create(root, { placeholder: options.branchPlaceholder, all: options.all, tree: options.tree, party: options.party });
-      verbs = ANSWER['spirit/element/search/api/verb/script.js'].create(root, { party: branches.party });
+      branches = ANSWER['spirit/element/search/branch/list/script.js'].create(root, { placeholder: options.branchPlaceholder, all: options.all, tree: options.tree, party: options.party });
+      verbs = ANSWER['spirit/element/search/branch/verb/script.js'].create(root, { party: branches.party });
       branches.addEventListener('change', function (event) {
         quiet(event);
         if (branches.value === root.branch) return;
         root.branch = branches.value || '';
         root.verb = '';
-        // WHICH OF THE BRANCH'S VERBS THE ASKED NODE LETS THIS ONE REACH (goal/G49.41, Q9: {api: {branch}} answers that branch's permitted
-        // verb names): asked of the party through the load's own ask, handed the branch; this node's owner reaches every verb.
+        // WHICH OF THE BRANCH'S VERBS THE ASKED NODE LETS THIS ONE REACH (goal/G49.45: spirit.verb { branch, which: '' } answers that branch's
+        // permitted verb names): asked of the party through the load's own ask, handed the branch; this node's owner reaches every verb.
         var b = root.branch;
         if (b && typeof asker === 'function') Promise.resolve(asker(b)).then(function (names) { if (root.branch === b) verbs.show(Array.isArray(names) ? names : null, b); }, function () { if (root.branch === b) verbs.show([], b); });
         else verbs.show(null, b);

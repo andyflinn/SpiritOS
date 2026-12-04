@@ -84,5 +84,7 @@ Andy: *"Next we kill rules from desk. nobody observes them"*, *"are we ready to 
 
 ## The listener and the publisher's verbs (goal/G47.5)
 
-The desk, a publisher only, names listener, subscribe, unsubscribe and remote in its api tree in server mode, and no
-streamListener (Andy: *"they're both auto-verbs. MUST BE."*, *"PLEASE call the damn thing jus \"listener\""*).
+The desk, a publisher only, serves listener, subscribe, unsubscribe and remote in server mode, and no
+streamListener (Andy: *"they're both auto-verbs. MUST BE."*, *"PLEASE call the damn thing jus \"listener\""*). An app
+server answers no api tree since goal/G49.45: each verb is asked with an argument no verb takes, refused by the argument
+check when served, no-such-verb when not; no handler runs.

@@ -18,7 +18,7 @@ require('../../script.js');
 //
 // DECIDED in the design session (Desk, appPair/G1), not this file's to undo:
 //
-//   'api' answers {verb: {request, reply}}, handlers left out (D3, D10).
+//   What it serves is no ask of its own since goal/G49.45: the node's door lists its verbs from its script.js on disc.
 //   A call is {verb: {args}}, one verb (D10). The args are key-matched
 //   against the verb's request prototype: exactly its keys, each value of
 //   the prototype value's type, nested objects the same way. A mismatch is
@@ -30,7 +30,7 @@ require('../../script.js');
 //   server is the shabe that arrives as reply to the caller").
 //   Every error is {ok: false, code, error}, a code spiritErrors knows
 //   (D12: "our error-register should generate them"). So 'ok' can never be
-//   a verb name, and neither can 'api' (D13, D14).
+//   a verb name (D13, D14).
 //   Validation is here; authorization is the node's (apiDoor.js, the
 //   gate of apiAuth/G1.2). Who asked reaches a verb as its second
 //   argument since apiAuth/G1.13, from the headers the node sets (below).
@@ -47,7 +47,8 @@ const limits = spirit.requireScript('spirit/limits/script.js');
 // spirit/streamBundle/script.js"): the publisher packs with it, both listeners unpack with it.
 const streamBundle = spirit.requireScript('spirit/streamBundle/script.js');
 
-const RESERVED = ['api', 'ok'];
+// ok stays no verb's name: an answer's ok is its own (the old ask of an app's list went with goal/G49.45; the door lists from disc).
+const RESERVED = ['ok'];
 const VERB_RE = /^[A-Za-z_][A-Za-z0-9_.-]{0,63}$/;
 
 function isPlain(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
@@ -174,8 +175,6 @@ function createAppServer(verbs, opts) {
   // THE MODE'S GATE (goal/G47.5, withRemote below): gate(verb, args, caller) answers a promise of { status, body } for a
   // call client mode takes away from this server's own verbs (sent on to the sibling, or refused), or null to go on.
   const gate = opts && typeof opts.gate === 'function' ? opts.gate : null;
-  const tree = {};
-  Object.keys(verbs).forEach(function (name) { tree[name] = { request: verbs[name].request, reply: verbs[name].reply }; });
   // Verbs born after start (fileTransfer goal/G1.3): a hash-verb appears when
   // a file lands and goes when it is deleted. Only these may be dropped — a
   // fixed verb or DEBUG never leaves a running server.
@@ -185,7 +184,6 @@ function createAppServer(verbs, opts) {
   // who asked (apiAuth/G1.13), handed to the handler as its second
   // argument; a handler that takes (args) alone is unchanged.
   function route(req, caller) {
-    if (req === 'api') return Promise.resolve({ status: 200, body: tree });
     if (!isPlain(req) || Object.keys(req).length !== 1) return Promise.resolve(refusal('bad-request', { why: 'one verb per call, as {verb: {args}}' }));
     const name = Object.keys(req)[0];
     const gated = gate ? gate(name, req[name], caller) : null;
@@ -300,7 +298,7 @@ function createAppServer(verbs, opts) {
     route: route,
     // ── VERBS BORN AND DROPPED AT RUNTIME (fileTransfer goal/G1.3) ────
     //
-    // The api answers from the current table, so a change shows at once.
+    // spirit.verb lists an app's verbs from its script.js on disc (goal/G49.45), so a verb born here is not listed.
     // No republished announce: Andy, "nah, files added or dropped are
     // implicitly know to the user."
     addVerb: function (name, declaration) {
@@ -311,13 +309,11 @@ function createAppServer(verbs, opts) {
       one[name] = declaration;
       checkVerbs(one);
       verbs[name] = declaration;
-      tree[name] = { request: declaration.request, reply: declaration.reply };
       runtime[name] = true;
     },
     dropVerb: function (name) {
       if (!runtime[name]) throw new Error('appServer: "' + name + '" is not a runtime verb and cannot be dropped');
       delete verbs[name];
-      delete tree[name];
       delete runtime[name];
     },
     // Listen on the pipe the node named, and on nothing else. A socket file
@@ -909,6 +905,10 @@ function withAgents(verbs, script) {
 // page runs, against what the branch's script.js puts out, loaded by its path, before the handler. THE AUTO-VERBS' ARGUMENTS NAME THEIR TYPES TOO (goal/G48.4, the box: "a type identifier is ALWAYS spirit.type.*";
 // Andy: "aren't there more undefined args?"): appServer's own DEBUG, listener and remote, which no branch's script.js declares, are
 // checked by the same spirit.checkArgs against AUTO_RULES; a verb neither declares goes on unchecked, as before.
+// THE VERBS EVERY SERVER GETS BESIDE ITS script.js'S (goal/G49.45): what run() composes for every app below (withDebug, withRemote,
+// withPublisher), named here once, so the node's door lists them for every served app from disc (spirit/peer/door/script.js
+// branchTable) and the grants' check knows them served. A server gaining or losing one changes this list in the same edit.
+const AUTO_VERBS = ['DEBUG', 'listener', 'remote', 'subscribe', 'unsubscribe'];
 const AUTO_RULES = {
   DEBUG: { on: 'spirit/type/boolean/script.js?' },
   listener: { json: 'spirit/type/string/json/script.js' },
@@ -1364,6 +1364,7 @@ module.exports = {
   serve: serve,
   matches: matches,
   RESERVED: RESERVED,
+  AUTO_VERBS: AUTO_VERBS,
 };
 
 // THE NODE STARTS EVERY SERVER PROCESS THROUGH THE LAUNCHER, THE APP'S SCRIPT AFTER --app (goal/G48.5, the box: "the node starts

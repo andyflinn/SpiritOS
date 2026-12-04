@@ -14,12 +14,12 @@
 //   a face's browser  faceCall, faceEvents (its live stream), faceState, faceLogin, faceLogout (no faceFile: the GET it stood for had
 //                     no caller left; a face asks a file in its faceCall, { get }, sealed as every call)
 //   its own           card, claim, join, joinConfirm, face, search, rename, removePeer, invite, revoke, config, debug, monitor,
-//                     relayLabel, api (join and joinConfirm: Andy, "EVERY relay verb is in a node-branch"): each
+//                     relayLabel (join and joinConfirm: Andy, "EVERY relay verb is in a node-branch"): each
 //                     today's signed packet, { from, text, sig }, its text { call, args } naming the verb (Q11, Andy: "same as today.")
 //
 // ITS COMPANION client/script.js, REQUIRED HERE AND NOWHERE ELSE (goal/G47.1; Andy's rule: every branch's script requires its
 // client): whoever requires this branch has its client with it.
 if (typeof require === 'function') require('../script.js').requireScript('spirit/relay/client/script.js'); else window.spirit.requireScript('spirit/relay/client/script.js');
 module.exports = {
-  verbs: ['post', 'reply', 'stream', 'faceAnswer', 'faceFeed', 'faceCall', 'faceEvents', 'faceState', 'faceLogin', 'faceLogout', 'card', 'claim', 'join', 'joinConfirm', 'face', 'search', 'rename', 'removePeer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relayLabel', 'api'],
+  verbs: ['post', 'reply', 'stream', 'faceAnswer', 'faceFeed', 'faceCall', 'faceEvents', 'faceState', 'faceLogin', 'faceLogout', 'card', 'claim', 'join', 'joinConfirm', 'face', 'search', 'rename', 'removePeer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relayLabel'],
 };

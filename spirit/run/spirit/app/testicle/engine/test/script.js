@@ -167,7 +167,7 @@ async function boot() {
   const child = LABH.startNodeOn(s.run, port, { stdio: ['ignore', 'ignore', err] });
   N = { child: child, base: 'http://127.0.0.1:' + port, up: false };
   // Up means testicle answers, not only the node.
-  N.up = !!(await until(function () { return call('api').then(function (r) { return r.status === 200; }); }, 60000) &&
+  N.up = !!(await until(function () { return call('spirit.branch').then(function (r) { return r.status === 200; }); }, 60000) &&
     await until(function () { return call('spirit.app.testicle.preferences', {}).then(function (r) { return r.status === 200; }); }, 60000));
   return N.up;
 }

@@ -41,7 +41,7 @@ A cgi app (goal/G49.31, box v9; the one-shot kind's heir) is an app with `cgi/sc
 
 The apps judged are the test's own, planted in the scratch tree before the node starts (goal/G47.4; Andy: *"you make bloody well sure that such stupid hard-coded tests move"*): `zzshot`, a cgi app, and `zzserve`, a permanent server answering one verb, both in the one format left (goal/G49.38): `manifest.json` and folders. No app of the tree is named.
 
-- The cgi app, on in its `node.json` at boot, is in the api tree with no `app.active` asked, the planted server beside it.
+- The cgi app, on in its `node.json` at boot, is in the node's branch list (`spirit.branch`, goal/G49.45) with no `app.active` asked, the planted server beside it.
 - Switched off, a call to it answers `app-not-served` and the tree holds it no more; on again, it is back with no restart.
 - The attacker: a `cgi/script.js` with `script.js` and no `client/script.js`, one with `client/script.js` and no `script.js`, and a cgi app never switched on are not served, and their script never runs (a marker on the disc).
 

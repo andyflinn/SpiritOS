@@ -9,7 +9,7 @@ Read from the disc; then on a scratch node of its own with the app switched on, 
 ## Requirements
 
 - It lists its verbs, `line.write`, `line.receive`, `chat.read`, `chat.search` and `chats.search` among them, and requires nothing but spirit.js and its companion `client/script.js` (Andy's rule: "every api.js requires it's companion data.js").
-- `api {branch: chat}` answers this file word for word; `api {branch: chatClerver}` answers none.
+- `spirit.verb {branch: spirit.app.chat, which: ''}` names every verb of this file; `spirit.verb {branch: chatClerver, which: ''}` answers none (goal/G49.45).
 - Every verb it lists is a verb of the node as `chat.<verb>`: none answers no-such-verb.
 
 ## What its test must try to break

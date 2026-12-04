@@ -2,18 +2,17 @@
 require('../../script.js');
 
 // spirit/run/spirit/peer/door/script.js
-// A MEMBER ASKS THE NODE FOR 'api' — appPair/G1.3.
+// A MEMBER CALLS THE NODE — appPair/G1.3, in one shape since goal/G49.45.
 //
 //   Andy, 2026-09-28: "peerPost is the wire to the api introspection", and
-//   his yes on the verb itself, "yes to all of wsl points" (Desk, appPair/G1:
-//   the node's 'api' verb over peerPost). A NEW NODE VERB: changing it needs
-//   peer review and his yes again (CLAUDE.md, "You do not").
+//   his yes on the verb itself, "yes to all of wsl points" (Desk, appPair/G1).
+//   Since goal/G49.45 (box v11) a peer's call is a post of kind 'call' holding
+//   { call: '<branch>.<verb>', args }, the envelope the node's own door takes,
+//   and what it may reach is asked with spirit.branch and spirit.verb.
 //
-// An arrivals witness: it reads packets
-// of app 'api' only. The body is 'api'
-// or {app: {verb: {args}}} (D10); the node's appClient answers it
-// (appClient.ask), and the answer goes back to the asker as a packet of app
-// 'api' that answers the ask's hash, flat, exactly as it came (D11).
+// An arrivals witness: it reads packets of kind 'call' only; the node's door
+// answers the call (servers.ask), and the answer goes back to the asker as a
+// packet of kind 'call' that answers the ask's hash, flat, exactly as it came.
 //
 // ONLY A KNOWN SENDER IS ANSWERED: isKnown is the front door's 'known' (hub.frontDoor), and a stranger gets no reply at
 // all.
@@ -38,66 +37,143 @@ function refusal(code, error) {
   return { status: 403, body: { ok: false, code: code, error: error } };
 }
 
-// WHAT api ANSWERS, FROM A FLAT TABLE (goal/G49.41, Q9; Andy: "the ask when empty should only return branches with permitted verbs, and
-// when call with a valid branch, a list of verbs", "bounded by listLimiter, of course"): branch null, the dotted names of the branches
-// holding a verb (an object, not { ok: false }, with at least one key); else that branch's verb names. Sorted, bounded by the listLimiter
-// to PLAINTEXT_MAX. The one shaping of both answers: a member's here, from its stripped table, and the owner's at the node's own door.
-function answerList(flat, branch) {
-  const f = flat && typeof flat === 'object' ? flat : {};
-  const live = function (b) { return b && typeof b === 'object' && !Array.isArray(b) && b.ok !== false; };
-  const names = branch === null || branch === undefined
-    ? Object.keys(f).filter(function (k) { return live(f[k]) && Object.keys(f[k]).length > 0; })
-    : (live(f[String(branch)]) ? Object.keys(f[String(branch)]) : []);
+// THE BRANCHES THIS DOOR SERVES, FROM DISC (goal/G49.45, box v11, points 1 to 3; cw and wsl, reviewed: "the node needs to ask its
+// servers nothing ... the door builds its branch and verb answers from those", and wsl: "answers built from disc must still leave out
+// branches not active"): { branch: [verb names] }, the trunk spirit with its own verbs, every node branch of the tree (a folder under
+// spirit/ with the branch mark, spirit.isBranchPath, outside spirit/app/; spirit/relay on a relay alone, as the fs cache marks it), and
+// each app servers.apps() names as served now, the switched-off left out. A branch's verb names are its script.js's list, read from
+// this node's own disc; what a verb takes and answers is never here (point 3). The node branches are read once: they change with the
+// code, and the code changes with a restart.
+const path = require('path');
+const fs = require('fs');
+const RUN_ROOT = path.join(__dirname, '..', '..', '..');
+const SKIP = ['node_modules', 'test', 'state', '.git'];
+let nodeBranches = null;
+function verbNamesAt(scriptPath) {
+  try {
+    const v = require(path.join(RUN_ROOT, scriptPath)).verbs;
+    return Array.isArray(v) ? v.slice() : Object.keys(v || {});
+  } catch (e) { return []; }
+}
+function treeBranches() {
+  if (nodeBranches) return nodeBranches;
+  const S = require('../../script.js');
+  const has = function (q) { return fs.existsSync(path.join(RUN_ROOT, q)); };
+  const found = [];
+  (function walk(dir) {
+    let entries = [];
+    try { entries = fs.readdirSync(path.join(RUN_ROOT, dir), { withFileTypes: true }); } catch (e) { return; }
+    entries.forEach(function (e) {
+      if (!e.isDirectory() || SKIP.indexOf(e.name) !== -1) return;
+      const q = dir + '/' + e.name;
+      if (q === 'spirit/app') return;
+      if (q === 'spirit/relay' && !S.IS_RELAY) return;
+      if (S.isBranchPath(q, has)) found.push(q);
+      walk(q);
+    });
+  }('spirit'));
+  const out = {};
+  out.spirit = Object.keys(S.verbs || {});
+  found.forEach(function (dir) { out[S.dottedPath(dir)] = verbNamesAt(S.appParts(dir).script); });
+  nodeBranches = out;
+  return out;
+}
+// servers.handles(call), where the node gives it: whether a node branch's verb has its node work mounted; a verb its script.js names
+// that nothing answers is reached by no call, so no list names it (a branch with no node work is listed with none, and so not at all).
+function branchTable(servers) {
+  const S = require('../../script.js');
+  const tree = treeBranches();
+  const handles = servers && typeof servers.handles === 'function' ? servers.handles : null;
+  const out = {};
+  Object.keys(tree).forEach(function (b) {
+    out[b] = handles ? tree[b].filter(function (v) { return handles(b + '.' + v); }) : tree[b].slice();
+  });
+  const apps = servers && typeof servers.apps === 'function' ? (servers.apps() || []) : [];
+  // An app's verbs are its script.js's and the auto-verbs its appServer gives every server (spirit/server/app/script.js AUTO_VERBS).
+  const auto = apps.length ? S.requireScript('spirit/server/app/script.js').AUTO_VERBS : [];
+  apps.forEach(function (id) {
+    const own = verbNamesAt(S.appParts(S.slashedPath(String(id))).script);
+    out[String(id)] = own.concat(auto.filter(function (v) { return own.indexOf(v) === -1; }));
+  });
+  return out;
+}
+// The branch a call is of: the longest branch of the table it starts with, followed by a dot (goal/G49.19: an app's id holds dots of
+// its own, spirit.app.desk, and so may a verb, chat.add); a branch no table holds is the call up to its last dot.
+function splitCall(call, table) {
+  const c = String(call || '');
+  let best = '';
+  Object.keys(table).forEach(function (b) { if (b.length > best.length && c.length > b.length + 1 && c.indexOf(b + '.') === 0) best = b; });
+  if (!best) { const at = c.lastIndexOf('.'); best = at > 0 ? c.slice(0, at) : ''; }
+  return { branch: best, verb: best ? c.slice(best.length + 1) : c };
+}
+// A list as a reply may carry it: sorted, bounded by the listLimiter to PLAINTEXT_MAX (goal/G49.41, Q9; Andy: "bounded by listLimiter,
+// of course").
+function bounded(names) {
   const S = require('../../script.js');
   const cap = S.requireScript('spirit/limits/script.js').PLAINTEXT_MAX;
   const bucket = S.requireScript('spirit/listLimiter/script.js').createProbabilityBucket(cap);
-  names.sort().forEach(function (n) { bucket.seatFor(1, n); });
+  names.slice().sort().forEach(function (n) { bucket.seatFor(1, n); });
   return bucket.serialize(null, cap).items;
 }
 
-// A member's api is the tree stripped to its grants (apiAuth/G1): a granted app keeps its verbs; a granted verb keeps that verb
-// alone. Exact strings, no prefix, no case folding.
+// A member's grants decide (apiAuth/G1): a granted branch reaches its every verb; a granted branch.verb that verb alone. Exact
+// strings, no prefix, no case folding.
 // ONE PERMISSION CHECK (goal/G49.41; Andy: "make sure that the permission check is THE SAME CODE THAT IS USED TO VALIDATE DURING A VERB
-// CALL. PRECISELY. NO SECOND MOTHERFUCKING CHECK LOGIC!!!!"): a key's paths grant a verb when they hold its branch whole or that exact
-// branch.verb. What api answers a member and whether a member's call runs are both this function. The spirit.peer branch is no member's,
-// granted or not (goal/G49.28, Andy: "it has my word"), so this function says so too, and no list names it.
-function granted(paths, app, verb) {
-  if (app === 'spirit.peer') return false;
-  return paths.indexOf(app) !== -1 || paths.indexOf(app + '.' + verb) !== -1;
+// CALL. PRECISELY. NO SECOND MOTHERFUCKING CHECK LOGIC!!!!"): what spirit.branch and spirit.verb answer a member and whether a member's
+// call runs are both this function. The spirit.peer branch is no member's, granted or not (goal/G49.28, Andy: "it has my word"), so
+// this function says so too, and no list names it.
+function granted(paths, branch, verb) {
+  if (branch === 'spirit.peer') return false;
+  return paths.indexOf(branch) !== -1 || paths.indexOf(branch + '.' + verb) !== -1;
 }
-function stripTree(tree, paths) {
-  const kept = {};
-  Object.keys(tree || {}).forEach(function (app) {
-    const verbs = tree[app];
-    if (!verbs || typeof verbs !== 'object') return;
-    Object.keys(verbs).forEach(function (verb) {
-      if (granted(paths, app, verb)) {
-        (kept[app] = kept[app] || {})[verb] = verbs[verb];
-      }
-    });
-  });
-  return kept;
+// THE TWO ASKS (goal/G49.45, box v11, points 1, 2 and 2b; Andy: "if you're at a branch spirit.bundle then you would only as for verbs,
+// if you're at the door, wouldn't you only ask "branch"?", "the door it is."): spirit.branch {} answers { branches }, the branches
+// holding a verb this caller reaches; spirit.verb { branch, which } answers { verbs }, that branch's verbs it reaches, which '' for all
+// or one verb's name. paths null is the owner: for him the only check is active (Andy: "and for the "owner" the only check is
+// active/inactive."), which the table already is. Both answered by the door itself, no server asked.
+function reachable(table, paths, branch) {
+  const verbs = Object.prototype.hasOwnProperty.call(table, branch) ? table[branch] : [];
+  return verbs.filter(function (v) { return paths === null || granted(paths, branch, v); });
+}
+function asked(call, args, table, paths) {
+  if (call === 'spirit.branch') {
+    return { branches: bounded(Object.keys(table).filter(function (b) { return reachable(table, paths, b).length > 0; })) };
+  }
+  const which = String(args.which || '');
+  const verbs = reachable(table, paths, String(args.branch || ''));
+  return { verbs: bounded(which ? verbs.filter(function (v) { return v === which; }) : verbs) };
+}
+const ASKS = ['spirit.branch', 'spirit.verb'];
+
+// ONE SHAPE FOR A CALL (goal/G49.45, box v11, point 5; Andy, of the old nested post: "is a pretty dumb duplication....."): { call: '<branch>.<verb>', args }, the envelope a node's own door takes, nothing beside them; any
+// other shape is refused bad-request before the gate, the owner's too.
+function envelopeOf(ask) {
+  if (!ask || typeof ask !== 'object' || Array.isArray(ask)) return null;
+  const keys = Object.keys(ask);
+  if (keys.length !== 2 || typeof ask.call !== 'string' || !ask.call) return null;
+  if (!ask.args || typeof ask.args !== 'object' || Array.isArray(ask.args)) return null;
+  return ask;
 }
 
 // THE ONE WAY IN (desk/G1 D4): a member's packet ends in this, so the gate has
 // one place to live. caller is { owner: true } for the owner (the flat door
 // passes it for loopback and puppeteering, goal/G30.6; a missing caller counts as the owner — Andy: "a call from your
-// own machine counts as you"), else { key, auth } for a member.
+// own machine counts as you"), else { key, auth } for a member. servers: { ask(envelope, who), apps() }, apps the ids served now.
 function answer(servers, ask, caller) {
   const c = caller || { owner: true };
+  const env = envelopeOf(ask);
+  if (!env) return Promise.resolve({ status: 400, body: { ok: false, code: 'bad-request', error: 'a call is { call: "<branch>.<verb>", args: { ... } }, nothing else beside them' } });
   // The caller rides on to the servers (apiAuth/G1.13): the owner as
   // handed (the flat door gives his mark, key and name), a member as its
   // verified key with the label the auth table holds for it — never the
   // auth handle, which is the gate's own and no server's business.
-  const asksList = ask === 'api' || (!!ask && typeof ask === 'object' && !Array.isArray(ask) && Object.keys(ask).length === 1 && ask.api && typeof ask.api === 'object');
   if (c.owner === true) {
+    if (ASKS.indexOf(env.call) !== -1) return Promise.resolve({ status: 200, body: asked(env.call, env.args, branchTable(servers), null) });
     const own = { owner: true };
     if (typeof c.key === 'string' && c.key) own.key = c.key;
     if (typeof c.label === 'string' && c.label) own.label = c.label;
-    // FOR THE OWNER THE ONLY CHECK IS ACTIVE (Andy: "and for the \"owner\" the only check is active/inactive."): the flat table is what
-    // is served, the active branches; no grant strips it.
-    if (asksList) return Promise.resolve(servers.ask('api', own)).then(function (r) { return { status: 200, body: answerList(r && r.body, ask === 'api' ? null : String(ask.api.branch || '')) }; });
-    return Promise.resolve(servers.ask(ask, own));
+    if (c.loopback === true) own.loopback = true;
+    return Promise.resolve(servers.ask(env, own));
   }
   const who = { key: c.key };
   try {
@@ -113,40 +189,21 @@ function answer(servers, ask, caller) {
     // The gate fails closed: grants it cannot read grant nothing.
     return Promise.resolve(refusal('store-unavailable', 'the grants cannot be read: ' + e.message));
   }
-  // WHAT A MEMBER IS ANSWERED TO api (goal/G49.41, Q9; Andy: "the only important information a peers supplied is: WHICH verbs are
-  // reachable (based on it's auth module)", "the ask when empty should only return branches with permitted verbs, and when call with a
-  // valid branch, a list of verbs"): the node's flat table stripped to this key's grants, then 'api' the branches holding a granted verb,
-  // {api: {branch}} that branch's granted verb names. The servers' 'api' is the node's flat table, the whole of what it serves.
-  const asksBranch = !!ask && typeof ask === 'object' && !Array.isArray(ask) && Object.keys(ask).length === 1 && ask.api && typeof ask.api === 'object';
-  // A key reaching nothing is answered an empty list, as the call check would refuse each verb.
-  if (ask === 'api' || asksBranch) {
-    const fam = asksBranch ? String(ask.api.branch || '') : null;
-    if (!paths.length) return Promise.resolve({ status: 200, body: [] });
-    return Promise.resolve(servers.ask('api', who)).then(function (r) {
-      return { status: 200, body: answerList(stripTree(r && r.body, paths), fam) };
-    });
-  }
-  // A call runs only when its app or its exact app.verb is granted; a
-  // granted app's missing verb is the server's to answer, never the gate's.
+  const table = branchTable(servers);
+  // The two asks are answered to every known caller with no grant of their own, cut to its grants; the gate does not refuse the
+  // question itself (box v11, point 2b). A key reaching nothing is answered empty lists.
+  if (ASKS.indexOf(env.call) !== -1) return Promise.resolve({ status: 200, body: asked(env.call, env.args, table, paths) });
+  // A call runs only when its branch or its exact branch.verb is granted; a granted branch's missing verb is the server's to answer,
+  // never the gate's.
   // THE AGENTS SPECIAL CASE STOOD HERE (goal/G29.19): AGENTS and AGENTS.introspect opened by any grant in the app and
   // introspect's answer cut to the granted verbs. The AGENTS verbs are gone (goal/G30.4).
-  const apps = (ask && typeof ask === 'object' && !Array.isArray(ask)) ? Object.keys(ask) : [];
-  const grantedVerb = function (app, verb) { return granted(paths, app, verb); };
-  let named = 0;
-  for (const app of apps) {
-    // THE PEER BRANCH IS ITS OWN NODE'S ALONE (goal/G49.28; Andy: "it makes little sense to allow peerPost to be a remote api, that
-    // would only invide recursion loops"; "it has my word"): a peer calling it is refused, even with a grant. The second
-    // hard-coded refusal, beside ownership change.
-    if (app === 'spirit.peer') return Promise.resolve(refusal('not-granted', 'spirit.peer answers only its own node\'s faces and loopback clients'));
-    const verbs = ask[app];
-    if (!verbs || typeof verbs !== 'object') return Promise.resolve(refusal('not-granted', String(app) + ' asks nothing grantable'));
-    for (const verb of Object.keys(verbs)) {
-      named += 1;
-      if (!grantedVerb(app, verb)) return Promise.resolve(refusal('not-granted', app + '.' + verb + ' is not granted to this key'));
-    }
-  }
-  if (!named) return Promise.resolve(refusal('not-granted', 'the ask names no app.verb'));
-  return Promise.resolve(servers.ask(ask, who));
+  const split = splitCall(env.call, table);
+  // THE PEER BRANCH IS ITS OWN NODE'S ALONE (goal/G49.28; Andy: "it makes little sense to allow peerPost to be a remote api, that
+  // would only invide recursion loops"; "it has my word"): a peer calling it is refused, even with a grant. The second
+  // hard-coded refusal, beside ownership change.
+  if (split.branch === 'spirit.peer') return Promise.resolve(refusal('not-granted', 'spirit.peer answers only its own node\'s faces and loopback clients'));
+  if (!split.branch || !granted(paths, split.branch, split.verb)) return Promise.resolve(refusal('not-granted', env.call + ' is not granted to this key'));
+  return Promise.resolve(servers.ask(env, who));
 }
 
 // opts: { servers: {ask}, post(relay, toKey, text), encode, decode, isKnown(key), auth: {pathsOf(key)}, log }
@@ -157,15 +214,15 @@ function answer(servers, ask, caller) {
 // nothing and refused a member's search of the owner's lines. Removed by goal/G16.4,
 // Andy 2026-10-10: "an andy-door sounds bad." and "remove it." The node names no owner.
 
-function createApiDoor(opts) {
+function createCallDoor(opts) {
   const o = opts || {};
   const say = o.log || function () {};
 
   function reply(message, answer, kind) {
-    let made = o.encode('api', answer, { re: message.hash });
+    let made = o.encode('call', answer, { re: message.hash });
     // Too big for a packet is said, never dropped.
     if (!made || !made.text) {
-      made = o.encode('api', { ok: false, code: 'answer-too-large', error: 'answer too large for a packet' }, { re: message.hash });
+      made = o.encode('call', { ok: false, code: 'answer-too-large', error: 'answer too large for a packet' }, { re: message.hash });
       if (!made || !made.text) return Promise.resolve();
     }
     // A server that marked its answer background has it posted so, the word
@@ -176,7 +233,7 @@ function createApiDoor(opts) {
     // a promise, and a read that threw there ("database is locked") escaped the catch below and ended the whole node. Made in a
     // then, every failure of it, thrown or rejected, is this one answer logged as not sent; the node lives on.
     return Promise.resolve().then(function () { return o.post(message.relay || '', message.fromKey, made.text, how); }).catch(function (e) {
-      say('api door: the answer to ' + String(message.hash).slice(0, 8) + ' could not be sent: ' + e.message);
+      say('call door: the answer to ' + String(message.hash).slice(0, 8) + ' could not be sent: ' + e.message);
     });
   }
 
@@ -188,7 +245,7 @@ function createApiDoor(opts) {
     // discarding the ones that were not its own. arrivals.js reads it
     // once now and hands it over.
     const info = message.envelope;
-    if (!info || info.app !== 'api') return;
+    if (!info || info.app !== 'call') return;
     // AN ANSWER IS NEVER ASKED. A packet carrying 're' is a reply, and
     // answering it made two nodes (or one asking itself) answer each other
     // forever, about 9 a second (wsl-claude's hand check on a857b52).
@@ -197,9 +254,9 @@ function createApiDoor(opts) {
     return answer(o.servers, info.body, { key: message.fromKey, auth: o.auth }).then(function (r) {
       return reply(message, r ? r.body : null, r && r.kind);
     }, function (e) {
-      say('api door: ' + e.message);
+      say('call door: ' + e.message);
     });
   };
 }
 
-module.exports = { createApiDoor: createApiDoor, answer: answer, answerList: answerList };
+module.exports = { createCallDoor: createCallDoor, answer: answer, branchTable: branchTable };

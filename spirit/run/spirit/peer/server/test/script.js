@@ -276,16 +276,17 @@ test.run('a post to a key A cannot seal to is refused, and its answer holds no h
 }, test.limit.long, { why: 'the node asks the stranger for its card before it refuses' });
 
 // A peer is refused the verb, even granted it; and the stream is no peer's.
-// B asks A over the api door, its ask an api envelope; A's answer arrives on B's stream as a packet from A carrying re.
+// B asks A over the peer door, its ask a packet of kind 'call' holding { call, args } (goal/G49.45); A's answer arrives on B's
+// stream as a packet of kind 'call' from A carrying re.
 async function askOfA(ask) {
   if (!T.streamB) return null;
   const from = T.streamB.events.length;
-  const r = await askAt(T.b, NAME + '.post', { to: T.ka, text: JSON.stringify({ v: 1, app: 'api', body: ask }) });
+  const r = await askAt(T.b, NAME + '.post', { to: T.ka, text: JSON.stringify({ v: 1, app: 'call', body: ask }) });
   if (!r.status || r.status >= 400) return null;
   const until = Date.now() + 15000;
   while (Date.now() < until) {
     const got = T.streamB.events.slice(from).filter(function (e) { return e.kind === 'packet' && e.data && e.data.fromKey === T.ka; })
-      .map(function (e) { return parsed(e.data.text); }).filter(function (p) { return p && p.app === 'api' && p.re; })[0];
+      .map(function (e) { return parsed(e.data.text); }).filter(function (p) { return p && p.app === 'call' && p.re; })[0];
     if (got) return got.body;
     await pause(50);
   }
@@ -295,14 +296,14 @@ test.run('B, granted spirit.peer by A, asking A for spirit.peer.post is refused'
   if (!T.streamB || !T.kb) return false;
   const g = await askAt(T.a, 'spirit.grant.add', { key: T.kb, path: 'spirit.peer' });
   if (g.status !== 200 && g.status !== 201) return false;
-  const said = await askOfA({ 'spirit.peer': { post: { to: T.rk, text: JSON.stringify({ app: 'relay', body: { card: true } }) } } });
+  const said = await askOfA({ call: 'spirit.peer.post', args: { to: T.rk, text: JSON.stringify({ app: 'relay', body: { card: true } }) } });
   return (!!said && said.ok === false) || false;
 }, test.limit.long, { why: 'B posts its ask to A through the scratch relay and waits up to 15 s for A\'s answer' });
 test.run('B, granted spirit by A, asking A for spirit.subscribe is refused', 0.2, async function () {
   if (!T.streamB || !T.kb) return false;
   const g = await askAt(T.a, 'spirit.grant.add', { key: T.kb, path: 'spirit' });
   if (g.status !== 200 && g.status !== 201) return false;
-  const said = await askOfA({ spirit: { subscribe: {} } });
+  const said = await askOfA({ call: 'spirit.subscribe', args: {} });
   return (!!said && said.ok === false) || false;
 }, test.limit.long, { why: 'B posts its ask to A through the scratch relay and waits up to 15 s for A\'s answer' });
 

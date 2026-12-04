@@ -13,7 +13,7 @@
 //                                             (a wait timed out), printed() to call once out is printed (a wait's pointer)
 //   state()   -> { path, history }            as the state file holds it now
 //
-/// ITS COMMANDS: path (goal/G48.2, the box, ### behavior), and api (goal/G48.3, below run's helpers).
+/// ITS COMMANDS: path (goal/G48.2, the box, ### behavior), and verb (goal/G48.3, below run's helpers; named api until goal/G49.45).
 // path:
 //   path          shows the path stored in state
 //   path <        to the parent; refused at the root
@@ -89,7 +89,7 @@ function pathCommand(s, arg) {
   return there(to).then(function (yes) { return yes ? moved(s, to) : refused(s, 'no-such-path', 'no such path: ' + shown(to)); });
 }
 
-// THE api COMMAND (goal/G48.3, the box: "if I'm at a branch folder, this command without arguments lists all verbs, in
+// THE verb COMMAND (named api until goal/G49.45, box v11, point 4: the word api goes; cw's name, as spirit.verb; goal/G48.3, the box: "if I'm at a branch folder, this command without arguments lists all verbs, in
 // simple json format, sorted by name", "if there's no branch's api.js it returns a json error", "if the api command names
 // a verb: it returns that verbs command-line-format in json, human and machine readable, with a field \"usage\" at the very
 // bottom"; Andy: "the console command: \"api search\" will return a JSON.stringify(search,null,2) desription"). The branch
@@ -170,7 +170,7 @@ function usageOf(verb, request) {
     return /\?$/.test(rule) ? '[' + one + ']' : one;
   })).join(' ');
 }
-function apiCommand(s, verb, line) {
+function verbCommandOf(s, verb, line) {
   return verbsAt(s.path).then(function (verbs) {
     if (!verbs) return refused(s, 'no-branch', 'no branch here: ' + shown(s.path) + ' has no script.js');
     if (!verb) { logged(s, line); return { ok: true, out: JSON.stringify(Object.keys(verbs).sort(), null, 2), path: s.path }; }
@@ -270,7 +270,7 @@ function verbCommand(s, verbs, words, line) {
 //   wait                       blocks until a wait-row matches or the timeout passes: a match prints one JSON line per row
 //                              with its wait-row and ends 0, a timeout says nothing came and ends WAIT_TIMED_OUT, no
 //                              wait-row is refused; one wait at a time on a node
-//   wait add api=<branch>.<verb> [<field>=<value> ...]    a wait-row, stored as typed
+//   wait add call=<branch>.<verb> [<field>=<value> ...]   a wait-row, stored as typed
 //   wait remove <the stored string>                       takes it out
 //   wait list                  the configured wait-rows
 //   wait timeout <seconds>     the timeout, kept in state
@@ -279,13 +279,13 @@ const WAIT_POLL_MS = 500;
 const WAIT_READ_MAX = 500;
 const WAIT_LOCK = path.join(RUN, 'spirit', 'state', 'console', 'wait.pid');
 
-// A wait-row as words: { name, filters: [[field, value]] }, or null when it is no api=<branch>.<verb> first. The name is the
-// whole call, branch and verb: a branch named by its path holds dots of its own (goal/G49.19: spirit.app.desk.listener), so it
-// is split only against what arrived (callOf, below), never at its first dot.
+// A wait-row as words: { name, filters: [[field, value]] }, or null when it is no call=<branch>.<verb> first (goal/G49.45, box v11,
+// point 4: "Where it names a verb's path, <branch>.<verb>, it becomes 'call'"; the old api= is no wait-row). The name is the whole
+// call, branch and verb, as the call that arrives names it (goal/G49.19: spirit.app.desk.listener).
 function waitRowOf(text) {
   const words = wordsOf(text);
   if (!words || !words.length) return null;
-  const m = /^api=([A-Za-z]\w*(?:\.[A-Za-z]\w*)*\.\S+)$/.exec(words[0]);
+  const m = /^call=([A-Za-z]\w*(?:\.[A-Za-z]\w*)*\.\S+)$/.exec(words[0]);
   if (!m) return null;
   const filters = [];
   for (let i = 1; i < words.length; i++) {
@@ -295,14 +295,11 @@ function waitRowOf(text) {
   }
   return { name: m[1], filters: filters };
 }
-// The call of an arrived body a wait-row names: { branch, verb, call } for the body's branch the name starts with, followed by
-// a dot, the longest when more do; null when none does.
-function callOf(body, name) {
-  let best = '';
-  Object.keys(body).forEach(function (k) { if (k.length > best.length && name.length > k.length + 1 && name.indexOf(k + '.') === 0) best = k; });
-  if (!best || !body[best] || typeof body[best] !== 'object') return null;
-  const verb = name.slice(best.length + 1);
-  return Object.prototype.hasOwnProperty.call(body[best], verb) ? { branch: best, verb: verb, call: body[best][verb] } : null;
+// The arguments of an arrived call a wait-row names: a body { call, args } (goal/G49.45, box v11, point 5: one shape for a call) whose
+// call is the name; null for any other.
+function argsOf(body, name) {
+  if (!body || body.call !== name) return null;
+  return body.args && typeof body.args === 'object' && !Array.isArray(body.args) ? body.args : {};
 }
 // A field of an object by its name, a dotted name reaching inside.
 function fieldOf(o, name) { return String(name).split('.').reduce(function (v, k) { return v !== null && typeof v === 'object' ? v[k] : undefined; }, o); }
@@ -316,11 +313,10 @@ function matchesOf(row, rows) {
   const out = [];
   rows.forEach(function (text) {
     const w = waitRowOf(text);
-    const c = w ? callOf(env.body, w.name) : null;
-    if (!c || c.call === undefined) return;
-    const args = c.call && typeof c.call === 'object' ? c.call : {};
-    const base = { wait: text, at: row.at, peer: row.peer || '', app: env.app, api: c.branch + '.' + c.verb };
-    if (c.verb === 'listener' && typeof args.json === 'string') {
+    const args = w ? argsOf(env.body, w.name) : null;
+    if (!args) return;
+    const base = { wait: text, at: row.at, peer: row.peer || '', app: env.app, call: w.name };
+    if (/\.listener$/.test(w.name) && typeof args.json === 'string') {
       (spirit.requireScript('spirit/streamBundle/script.js').unpack(args.json) || []).forEach(function (e) {
         if (matches(e.row || {}, w.filters)) out.push(Object.assign({ entry: e }, base));
       });
@@ -346,7 +342,7 @@ function waitCommand(s, words, line) {
   if (sub === 'add' || sub === 'remove') {
     const text = words.slice(1).join(' ');
     if (sub === 'add') {
-      if (!waitRowOf(text)) return Promise.resolve(refused(s, 'bad-argument', 'wait add api=<branch>.<verb> [<field>=<value> ...]'));
+      if (!waitRowOf(text)) return Promise.resolve(refused(s, 'bad-argument', 'wait add call=<branch>.<verb> [<field>=<value> ...]'));
       if (s.waits.indexOf(text) !== -1) return Promise.resolve(refused(s, 'already-there', 'already a wait-row: ' + text));
       s.waits.push(text);
     } else {
@@ -358,7 +354,7 @@ function waitCommand(s, words, line) {
     return Promise.resolve({ ok: true, out: JSON.stringify(s.waits, null, 2), path: s.path });
   }
   if (sub) return Promise.resolve(refused(s, 'no-such-command', 'no such command: wait ' + words.join(' ')));
-  if (!s.waits.length) return Promise.resolve(refused(s, 'no-waits', 'no wait-row is configured: wait add api=<branch>.<verb> first'));
+  if (!s.waits.length) return Promise.resolve(refused(s, 'no-waits', 'no wait-row is configured: wait add call=<branch>.<verb> first'));
   if (liveLock()) return Promise.resolve(refused(s, 'already-waiting', 'a wait already runs on this node'));
   fs.mkdirSync(path.dirname(WAIT_LOCK), { recursive: true });
   fs.writeFileSync(WAIT_LOCK, String(process.pid));
@@ -416,7 +412,9 @@ function run(line) {
   if (words === null) return Promise.resolve(refused(s, 'open-quote', 'a quote is left open: ' + String(line).trim()));
   if (!words.length) return Promise.resolve({ ok: true, out: '', path: s.path });
   if (words[0] === 'path' && words.length <= 2) return pathCommand(s, words[1] || '');
-  if (words[0] === 'api' && words.length <= 2) return apiCommand(s, words[1] || '', line);
+  // A bare verb name or none is the command; field=value words are a verb's own arguments, so the spirit branch's verb, spirit.verb,
+  // is still typed at the path spirit (verb branch=spirit.fs which=).
+  if (words[0] === 'verb' && words.length <= 2 && (words[1] || '').indexOf('=') === -1) return verbCommandOf(s, words[1] || '', line);
   if (words[0] === 'wait') return waitCommand(s, words.slice(1), line);
   // A verb of the branch at the path, typed with its arguments.
   return verbsAt(s.path).then(function (verbs) {

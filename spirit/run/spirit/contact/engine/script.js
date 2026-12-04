@@ -230,7 +230,7 @@ function pushOne(S, relayKey, body) {
   const go = function () {
     // Never held up by one that does not answer: each waits PUSH_WAIT_MS at most.
     const late = new Promise(function (r) { setTimeout(function () { r({ ok: false, code: 'no-answer' }); }, PUSH_WAIT_MS); });
-    return Promise.race([Promise.resolve(S.peerPost(relayKey, 'api', body)), late]).then(function (a) {
+    return Promise.race([Promise.resolve(S.peerPost(relayKey, 'call', body)), late]).then(function (a) {
       if (a && a.ok === false && a.code === 'post-open' && ++tries < PUSH_TRIES) {
         return new Promise(function (r) { setTimeout(r, PUSH_RETRY_MS); }).then(go);
       }
@@ -253,7 +253,8 @@ function pushOwnNames(rootDir, key, toRelayKey) {
     owned.forEach(function (relay) {
       if (relay.publicKey === r.publicKey) return;
       sent += 1;
-      pushOne(S, relay.publicKey, { 'spirit.contact': { label: { publicKey: r.publicKey, myLabel: r.myLabel } } });
+      // A call in the one shape (goal/G49.45, box v11, point 5): { call, args }, a post of kind 'call'.
+      pushOne(S, relay.publicKey, { call: 'spirit.contact.label', args: { publicKey: r.publicKey, myLabel: r.myLabel } });
     });
   });
   return sent;

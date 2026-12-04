@@ -50,7 +50,7 @@ test.run('the party is self (this node) until a pick', 0.2, async function () {
   text = function () { return chrome.evaluate('String((document.getElementById("box") || {}).innerText || "")'); };
   html = function () { return chrome.evaluate('String((document.getElementById("box") || {}).innerHTML || "")'); };
   reply = function () { return chrome.evaluate('(function () { var cm = document.querySelector("#box .CodeMirror"); return cm && cm.CodeMirror ? cm.CodeMirror.getValue() : null; }())'); };
-  SEL = 'document.querySelector("#box .api-branch-selector")';
+  SEL = 'document.querySelector("#box .branch-selector")';
   // one line: [party, self by default] [branch] [verb]; the form says what to choose
   return (await until(function () { return html().then(function (h) { return /self \(this node\)/.test(h); }); }, 10000)) ? true : false;
 }, test.limit.quick);

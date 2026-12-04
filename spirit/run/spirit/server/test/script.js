@@ -35,7 +35,7 @@ function launch(run, args) {
   L.kids.push(kid);
   return r;
 }
-function answers(port) { return fetch('http://127.0.0.1:' + port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'api', args: {} }) }).then(function (r) { return r.status === 200; }, function () { return false; }); }
+function answers(port) { return fetch('http://127.0.0.1:' + port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.status === 200; }, function () { return false; }); }
 async function nodeComesUp(modeArgs) {
   const t = labTree();
   const port = await H.freePort();
@@ -216,6 +216,9 @@ function askNode(call, args) {
   return fetch(PLANTED.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) })
     .then(function (r) { return r.json().then(function (b) { return b; }, function () { return null; }); }, function () { return null; });
 }
+// The node's two lists (goal/G49.45): spirit.branch answers { branches }, spirit.verb { verbs }; anything else is no list.
+function branchList(b) { return b && Array.isArray(b.branches) ? b.branches : null; }
+function verbList(b) { return b && Array.isArray(b.verbs) ? b.verbs : null; }
 function statusOf(rel) { return fetch(PLANTED.node.base + '/' + rel).then(function (r) { return r.status; }, function () { return 0; }); }
 test.run('a scratch node comes up on a tree with planted trunk branches: spirit/zzLoaded, a folder of the old shape spirit/zzOld, and a marked spirit/relay', 0.4, async function () {
   PLANTED.node = await H.scratchNode({ own: true, before: plantBranches });
@@ -223,14 +226,13 @@ test.run('a scratch node comes up on a tree with planted trunk branches: spirit/
   if (!PLANTED.node || !PLANTED.node.up) return false;
   const end = Date.now() + 30000;
   while (Date.now() < end) {
-    // Its api answer, the names of its active branches with a verb (Q9, f21f30bab).
-    const t = await askNode('api', {});
-    PLANTED.tree = Array.isArray(t) ? t : null;
+    // Its spirit.branch answer, the names of its active branches with a verb (Q9, f21f30bab; goal/G49.45).
+    PLANTED.tree = branchList(await askNode('spirit.branch', {}));
     if (PLANTED.tree && PLANTED.tree.indexOf('spirit.fs') !== -1) break;
     await new Promise(function (r) { setTimeout(r, 500); });
   }
   return !!(PLANTED.tree && PLANTED.tree.indexOf('spirit.fs') !== -1) || false;
-}, test.limit.long, { why: 'it starts a scratch node and polls its api answer' });
+}, test.limit.long, { why: 'it starts a scratch node and polls its spirit.branch answer' });
 // BOTH SIDES CHECK A REPLY BY ITS <verb>.json (goal/G49.42; Andy: "write the red to assert that reply types are checked by the same
 // scheme and code, on both sides of the wire.", "ONE SINGLE PLACE FOR EVERY BRANCH VERBS REQUEST AND REPLY VALIDATION. ASSERTED.
 // NOW!"): spirit/zzReply's say, described in say.json alone. The node: a reply say.json takes goes out as its handler made it; one
@@ -298,22 +300,23 @@ test.run('the node and the caller refuse that reply with the same code and the s
   const n = REPLY.node && REPLY.node.body;
   return (!!b && !!n && typeof b.code === 'string' && b.code === n.code && b.words === n.error) || false;
 }, test.limit.quick);
-// THE API ASK, SMALL (goal/G49.41, Q9; Andy: "the ask when empty should only return branches with permitted verbs, and when call with a valid
+// THE API ASK, SMALL (goal/G49.41, Q9; its two verbs since goal/G49.45, spirit.branch and spirit.verb; Andy: "the ask when empty should only return branches with permitted verbs, and when call with a valid
 // branch, a list of verbs. MAX_PAYLOAD won't fit the whole thing...."; "the caller can then get the interfaces for those verbs from the local
-// node"): asked api with nothing, the node answers its branches the caller has a permitted verb in, by dotted name, sorted, nothing else;
-// asked with a branch, that branch's permitted verb names. The owner asks here, so every verb is permitted: spirit.fs's are the ones its own
+// node"): asked spirit.branch, the node answers its branches the caller has a permitted verb in, by dotted name, sorted, nothing else;
+// asked spirit.verb with a branch and which '', that branch's permitted verb names. The owner asks here, so every verb is permitted: spirit.fs's are the ones its own
 // script.js hands out.
 const SMALL = { branches: null, verbs: null };
-test.run('asked api with nothing, the node answers a sorted list of the dotted names of its branches with a permitted verb, nothing else', 0.4, async function () {
+test.run('asked spirit.branch, the node answers a sorted list of the dotted names of its branches with a permitted verb, nothing else', 0.4, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
-  SMALL.branches = await askNode('api', {});
+  const got = await askNode('spirit.branch', {});
+  SMALL.branches = branchList(got);
   const b = SMALL.branches;
   return (Array.isArray(b) && b.length > 0 && b.every(function (n) { return typeof n === 'string' && /^spirit(\.[A-Za-z0-9]+)*$/.test(n); }) &&
     b.indexOf('spirit.fs') !== -1 && JSON.stringify(b) === JSON.stringify(b.slice().sort())) || false;
 }, test.limit.quick);
-test.run("asked api with a branch, the node answers that branch's permitted verb names, sorted, as its own script.js hands them out", 0.4, async function () {
+test.run("asked spirit.verb with a branch, the node answers that branch's permitted verb names, sorted, as its own script.js hands them out", 0.4, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
-  SMALL.verbs = await askNode('api', { branch: 'spirit.fs' });
+  SMALL.verbs = verbList(await askNode('spirit.verb', { branch: 'spirit.fs', which: '' }));
   let own = [];
   try { own = Object.keys((await Promise.resolve(S.requireScript('spirit/fs/script.js'))).verbs || {}).sort(); } catch (e) { own = []; }
   return (own.length > 0 && Array.isArray(SMALL.verbs) && JSON.stringify(SMALL.verbs) === JSON.stringify(own)) || false;
@@ -322,35 +325,35 @@ test.run("asked api with a branch, the node answers that branch's permitted verb
 // anwsers an an ask branch with a list of permitted verbs ONLY if that branch is active."): an app switched off on the scratch node
 // (spirit.app.active), spirit.app.chat, is in neither answer, and switched on again after.
 const OFF = 'spirit.app.chat';
-test.run('with an app switched off, asked api with nothing, the node leaves that app out', 0.4, async function () {
+test.run('with an app switched off, asked spirit.branch, the node leaves that app out', 0.4, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
   const off = await askNode('spirit.app.active', { key: OFF, active: false });
   if (!off || off.ok === false) return false;
   await new Promise(function (r) { setTimeout(r, 1000); });
-  SMALL.offBranches = await askNode('api', {});
-  SMALL.offVerbs = await askNode('api', { branch: OFF });
+  SMALL.offBranches = branchList(await askNode('spirit.branch', {}));
+  SMALL.offVerbs = verbList(await askNode('spirit.verb', { branch: OFF, which: '' }));
   await askNode('spirit.app.active', { key: OFF, active: true });
   const b = SMALL.offBranches;
   return (Array.isArray(b) && b.indexOf('spirit.fs') !== -1 && b.indexOf(OFF) === -1) || false;
 }, test.limit.slow, { why: 'it switches an app off on its scratch node, asks, and switches it on again' });
-test.run('with an app switched off, asked api with that branch, the node names none of its verbs', 0.4, function () {
+test.run('with an app switched off, asked spirit.verb with that branch, the node names none of its verbs', 0.4, function () {
   if (!SMALL.offBranches) return false;
   return (!Array.isArray(SMALL.offVerbs) || SMALL.offVerbs.length === 0) || false;
 }, test.limit.quick);
 // A BRANCH NO CALL REACHES IS NOT NAMED (Andy, Q9: "the ask when empty should only return branches with permitted verbs"; cw: a trunk branch
 // with no node work is mounted with no verbs): spirit.zzLoaded, a new-shape branch whose server/script.js is never served, is left out.
-test.run('its api answer leaves out spirit.zzLoaded, a branch with no node work, whose verbs no call reaches', 0.4, function () {
+test.run('its spirit.branch answer leaves out spirit.zzLoaded, a branch with no node work, whose verbs no call reaches', 0.4, function () {
   const t = PLANTED.tree;
   return (!!t && t.indexOf('spirit.fs') !== -1 && t.indexOf('spirit.zzLoaded') === -1) || false;
 }, test.limit.quick);
 // NO OLD BRANCH SHAPE (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support", "I'm talking about removing
 // ALL legacy app AND branch support"): a folder holding api.js and data.js and no script.js is no branch; the node mounts nothing
 // for it, under its word or its path.
-test.run('its api answer names no zzOld: a folder of the old branch shape, api.js and data.js and no script.js, is no branch', 0.4, function () {
+test.run('its spirit.branch answer names no zzOld: a folder of the old branch shape, api.js and data.js and no script.js, is no branch', 0.4, function () {
   const t = PLANTED.tree;
   return (!!t && t.indexOf('spirit.fs') !== -1 && t.indexOf('spirit.zzOld') === -1 && t.indexOf('zzOld') === -1) || false;
 }, test.limit.quick);
-test.run('its api answer names no spirit.relay: a node does not serve the relay branch', 0.4, function () {
+test.run('its spirit.branch answer names no spirit.relay: a node does not serve the relay branch', 0.4, function () {
   const t = PLANTED.tree;
   return (!!t && t.indexOf('spirit.fs') !== -1 && t.indexOf('spirit.relay') === -1 && t.indexOf('relay') === -1) || false;
 }, test.limit.quick);
@@ -456,9 +459,10 @@ test.run('every address such a document names is in the code of a product script
 // faceAnswer and faceFeed; a face's browser faceCall, faceFile, faceEvents (its live stream), faceState, faceLogin and faceLogout;
 // and its own, as today's signed packet, card, claim, face, search, rename, removePeer, invite, revoke, config, debug, monitor,
 // relayLabel and api." With the join by email as today (Q17, Andy: "why the hell would they not?"): join and joinConfirm. The names are his decision, so they are written here; the branch hands out these and no other.
+// api went with goal/G49.45 (the node's door answers 'api' no more; a peer asks spirit.branch and spirit.verb): 24 verbs.
 const RELAY_VERBS = ['post', 'reply', 'stream', 'faceAnswer', 'faceFeed', 'faceCall', 'faceEvents', 'faceState', 'faceLogin', 'faceLogout',
-  'card', 'claim', 'join', 'joinConfirm', 'face', 'search', 'rename', 'removePeer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relayLabel', 'api'];
-test.run('the relay branch hands out exactly the 25 verbs of the box (Q13; faceFile gone, Andy: "if nothing uses it, faceFile goes."; join and joinConfirm, Q17): post, reply, stream, faceAnswer, faceFeed, faceCall, faceEvents, faceState, faceLogin, faceLogout, card, claim, join, joinConfirm, face, search, rename, removePeer, invite, revoke, config, debug, monitor, relayLabel and api', 0.4, function () {
+  'card', 'claim', 'join', 'joinConfirm', 'face', 'search', 'rename', 'removePeer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relayLabel'];
+test.run('the relay branch hands out exactly the 24 verbs of the box (Q13; faceFile gone, Andy: "if nothing uses it, faceFile goes."; join and joinConfirm, Q17; api gone, goal/G49.45): post, reply, stream, faceAnswer, faceFeed, faceCall, faceEvents, faceState, faceLogin, faceLogout, card, claim, join, joinConfirm, face, search, rename, removePeer, invite, revoke, config, debug, monitor and relayLabel', 0.4, function () {
   let b = null; try { b = require(path.join(RUN, 'spirit', 'relay', 'script.js')); } catch (e) { b = null; }
   // The file lists its verbs by name since goal/G49.42 (one place: the loader puts the table from the verb files in its place).
   const v = (b && Array.isArray(b.verbs) ? b.verbs.slice() : Object.keys((b && b.verbs) || {})).sort();
@@ -1094,22 +1098,23 @@ function broke(r) {
 
 // garbage: the attacker's garbage at every door (goal/G41.30)
 
-// A scratch node up, its app servers named in its api: answers { node, base, plain } or null.
+// A scratch node up, its app servers named in its spirit.branch answer, { branches } (goal/G49.45): answers { node, base, plain } or null.
+// The plain call's body, {"call":"spirit.branch","args":{}}, is 34 bytes, its Content-Length.
 async function upNode() {
   const node = await scratchNode({ servers: SERVERS.map(function (n) { return S.dottedPath('spirit/app/' + n); }) });
   if (!node.up) return { node: node, base: '', plain: null };
   const base = node.base;
   const host = new URL(base).host;
-  const plain = async function () { const r = await raw(base, 'POST /spirit HTTP/1.1\r\nHost: ' + host + '\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: 24\r\n\r\n', '{"call":"api","args":{}}', { ms: PLAIN_MS }); return r && r.status === 200; };
+  const plain = async function () { const r = await raw(base, 'POST /spirit HTTP/1.1\r\nHost: ' + host + '\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: 34\r\n\r\n', '{"call":"spirit.branch","args":{}}', { ms: PLAIN_MS }); return r && r.status === 200; };
   let t = null;
   for (let i = 0; i < 60; i++) {
-    t = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'api', args: {} }) }).then(function (r) { return r.json(); }).catch(function () { return null; });
-    if (t && SERVER_IDS.every(function (s) { return t[s]; })) break;
+    t = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.json(); }).catch(function () { return null; });
+    if (SERVER_IDS.every(function (s) { return branchList(t) && branchList(t).indexOf(s) !== -1; })) break;
     await sleep(500);
   }
   // A SERVER NOT UP JUDGES NOTHING: its verbs would answer "no such verb", which is no crash, and pass on nothing. So
   // every server it turned on must be in the api answer, or the run says which is not.
-  const missing = SERVER_IDS.filter(function (s) { return !(t && t[s]); });
+  const missing = SERVER_IDS.filter(function (s) { return !(branchList(t) && branchList(t).indexOf(s) !== -1); });
   return { node: node, base: base, plain: plain, missing: missing };
 }
 const G = { node: null, base: '', plain: null, tree: null, asks: [], RAWS: [], readingAsks: [], actingAsks: [], actingVerbs: [], killer: false, made: [] };
@@ -1120,21 +1125,21 @@ test.run('the scratch node for the garbage comes up, with every app server it tu
   if (!node.up) return false;
   const base = G.base = node.base;
   HOST = new URL(base).host;
-  G.plain = async function () { const r = await raw(base, postHead('/spirit', 24), '{"call":"api","args":{}}', { ms: PLAIN_MS }); return r && r.status === 200; };
-  // Its app servers come up after the node: wait until the api names them. Its answer is the names of its active branches with a verb, each
-  // branch's verb names asked of it apart (Q9, f21f30bab); a verb's fields are its branch's own script.js's, as a caller takes them from
+  G.plain = async function () { const r = await raw(base, postHead('/spirit', 34), '{"call":"spirit.branch","args":{}}', { ms: PLAIN_MS }); return r && r.status === 200; };
+  // Its app servers come up after the node: wait until spirit.branch names them. Its answer is the names of its active branches with a verb,
+  // { branches }, each branch's verb names asked of it apart, spirit.verb's { verbs } (Q9, f21f30bab; goal/G49.45); a verb's fields are its branch's own script.js's, as a caller takes them from
   // its local node (Andy: "the caller can then get the interfaces for those verbs from the local node").
-  const ask = function (args) { return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'api', args: args }) }).then(function (r) { return r.json(); }).catch(function () { return null; }); };
+  const ask = function (call, args) { return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args }) }).then(function (r) { return r.json(); }).catch(function () { return null; }); };
   let names = null;
   for (let i = 0; i < 60; i++) {
-    names = await ask({});
+    names = branchList(await ask('spirit.branch', {}));
     if (Array.isArray(names) && SERVER_IDS.every(function (s) { return names.indexOf(s) !== -1; })) break;
     await sleep(500);
   }
   if (!Array.isArray(names)) { G.tree = null; return false; }
   const tree = {};
   for (const fam of names) {
-    const verbs = await ask({ branch: fam });
+    const verbs = verbList(await ask('spirit.verb', { branch: fam, which: '' }));
     let own = {};
     try { own = ((await Promise.resolve(S.requireScript(S.slashedPath(fam) + '/script.js'))) || {}).verbs || {}; } catch (e) { own = {}; }
     tree[fam] = {};
@@ -1165,9 +1170,9 @@ test.run('the scratch node for the garbage comes up, with every app server it tu
     { head: null, type: undefined, body: '{"call":"spirit.card","args":{"constructor":{"x":1}}}' },
     { head: null, type: undefined, body: '{"call":"__proto__","args":{}}' },
     { head: null, type: undefined, body: '{"call":"constructor.prototype","args":{}}' },
-    { head: null, type: null, body: '{"call":"api","args":{}}' },
-    { head: null, type: 'text/plain', body: '{"call":"api","args":{}}' },
-    { head: null, type: 'multipart/form-data', body: '{"call":"api","args":{}}' },
+    { head: null, type: null, body: '{"call":"spirit.branch","args":{}}' },
+    { head: null, type: 'text/plain', body: '{"call":"spirit.branch","args":{}}' },
+    { head: null, type: 'multipart/form-data', body: '{"call":"spirit.branch","args":{}}' },
     { head: null, type: undefined, body: Buffer.from([0x7b, 0xff, 0xfe, 0xc3, 0x28, 0x7d]) },
     { head: 'GARBAGE /spirit NOPE\r\n\r\n', body: '' },
     { head: 'POST /spirit HTTP/1.1\r\nHost 127.0.0.1\r\nContent-Length: 2\r\n\r\n', body: '{}' },

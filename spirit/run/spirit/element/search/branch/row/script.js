@@ -1,5 +1,5 @@
 'use strict';
-// spirit/run/spirit/element/search/api/row/script.js
+// spirit/run/spirit/element/search/branch/row/script.js
 // ONE BRANCH OF AN API TREE, AS A ROW ELEMENT (goal/G43.32; Andy: "uniformity, in the search elements and their folders,
 // contain list, row an detail elements."): the row of the branch list (../list/script.js), its one field the branch's name,
 // what the list drew before as its name column. row.js does the shared work; this file says what a branch is. A tree

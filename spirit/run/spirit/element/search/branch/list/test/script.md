@@ -1,4 +1,4 @@
-# spirit/element/search/api/list/script.js, the branch list
+# spirit/element/search/branch/list/script.js, the branch list
 
 The app-server selector (apiAuth/G1.8; goal/G41.5): a dropdown of the branches a party's api tree lists. Grants and
 introspector build their lines with it, through the branch selector, `../api.js`. It stood in that file until goal/G43.32;
@@ -13,7 +13,7 @@ test is `./script.js`.
 - `spirit.required.spirit.element.search.api.list.create(container, { face, placeholder, all, tree })` appends its root element to the container and
   answers it (box v23: *"every element gets a container and appends itself"*); `createAppServerSelector` no more.
   `root.value` the chosen branch, `''` for none; `root.tree` the tree it was drawn from.
-- Its rows are `apiTreeIndex.servers(tree)`: sorted, a branch that did not answer (`{ ok: false }`) left out.
+- Its rows are the branches the party's answer names (spirit.branch, goal/G49.45): sorted, a refusal (`{ ok: false }`) naming none.
 - `all` is what its None reads; None clears the value.
 - A pick sets `root.value` and fires a bubbling `change`.
 - **Any party's tree** (goal/G30.5): `options.tree` or `root.load(fn)` lists the branches of the tree `fn` answers and

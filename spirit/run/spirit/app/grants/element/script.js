@@ -43,7 +43,7 @@
       tabs = ANSWER['spirit/element/tabContainer/script.js'].create(container, {
         tabs: [
           { name: 'grants', label: 'Grants', mount: function (box) {
-            return ANSWER['spirit/element/search/grant/grantsPanel/script.js'].create(box, { ids: { table: 'loopback://api/contact/search' }, grants: ANSWER['spirit/element/search/grant/grantsPanel/script.js'].nodeGrants });
+            return ANSWER['spirit/element/search/grant/grantsPanel/script.js'].create(box, { ids: { table: 'spirit.contact.search' }, grants: ANSWER['spirit/element/search/grant/grantsPanel/script.js'].nodeGrants });
           } },
           { name: 'bundles', label: 'Bundles', mount: function (box) {
             return ANSWER['spirit/element/bundleEditor/script.js'].create(box, { tabs: tabs, tabLabel: function (row) { return String(row.owner || 'node') + '-' + String(row.label || ''); } });

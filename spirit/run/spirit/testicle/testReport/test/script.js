@@ -158,14 +158,14 @@ function scratchTree(port) {
 
 // testicle's branch on the wire is its id, its folder's path in dots (goal/G49.19).
 const TESTICLE = 'spirit.app.testicle';
-// The fake node: its door, /spirit, answering testicle's interface and keeping each spirit.app.testicle.testicle (op set).
+// The fake node: its door, /spirit, keeping each spirit.app.testicle.testicle (op set). The reporter reads testicle's interface from
+// its own disc and asks the node for none (goal/G49.41; the node's 'api' ask gone with goal/G49.45), so the fake answers none.
 function fakeNode() {
   const sets = [];
   const asked = [];
   // goal/G47.1, box v129: testicle.suite (op set) {script, suite, success}, each kept, and every report in the order it came.
   const successes = [];
   const order = [];
-  const iface = fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js'), 'utf8');
   const server = http.createServer(function (req, res) {
     let body = '';
     req.on('data', function (c) { body += c; });
@@ -175,7 +175,6 @@ function fakeNode() {
       asked.push(msg && msg.call);
       const send = function (status, obj) { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
       if (req.method !== 'POST' || req.url !== '/spirit' || !msg) return send(404, { ok: false, code: 'not-found' });
-      if (msg.call === 'api' && msg.args && msg.args.branch === TESTICLE) return send(200, { branch: TESTICLE, interface: iface });
       // THE MIGRATED VERBS (goal/G49.36, box v11: "testicle: search, and set for what set, title and hold set today"; "suite: search, and
       // set for what success sets today"): a report is testicle with op set, a suite's success suite with op set.
       const setOf = function (verb) { return msg.call === TESTICLE + '.' + verb && msg.args && msg.args.op === 'set'; };
@@ -494,7 +493,6 @@ const FLOOD = [
 ].join('\n') + '\n';
 function slowNode(ms) {
   const landed = {};
-  const iface = fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js'), 'utf8');
   const server = http.createServer(function (req, res) {
     let body = '';
     req.on('data', function (c) { body += c; });
@@ -503,7 +501,6 @@ function slowNode(ms) {
       try { msg = JSON.parse(body); } catch (e) { msg = null; }
       const send = function (status, obj) { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
       if (!msg) return send(404, { ok: false });
-      if (msg.call === 'api' && msg.args && msg.args.branch === TESTICLE) return send(200, { branch: TESTICLE, interface: iface });
       // When the suite's success came (goal/G49.8, below): after every report of its tests, or before some.
       if (msg.call === TESTICLE + '.suite' && msg.args && msg.args.op === 'set' && landed.success === undefined) landed.success = Date.now();
       if (msg.call === TESTICLE + '.testicle' && msg.args && msg.args.op === 'set' && /^flood \d+$/.test(String(msg.args.test))) {

@@ -2167,7 +2167,8 @@ function createRelay(rootDir, deps) {
   // A CALL BY ITS NAME, AND NO OTHER SHAPE (goal/G49.25, box v25: "its own, as today's signed packet", its text "{ call, args } naming
   // the verb"; Q11, Andy: "same as today."; and "WHY IS THERE AN OLD AND A NEW SHAPE FOR FUCKING REQUESTS TO A RELAY???????"): a text
   // { call: "spirit.relay.<verb>", args }, its verb the one called (named), is the ask { v: 1, body: { <verb>: args } } every verb
-  // below reads, the card's its own value (args.card, or true for the card ask), the api ask the word api. Any other text is no ask.
+  // below reads, the card's its own value (args.card, or true for the card ask). Any other text is no ask. What a caller may reach on a
+  // relay is asked of the node it is, spirit.branch and spirit.verb (goal/G49.45, box v11, point 4), as of every node.
   function asCalled(plain, named) {
     var parsed = null;
     try { parsed = JSON.parse(String(plain || '')); } catch (e) { return null; }
@@ -2176,8 +2177,7 @@ function createRelay(rootDir, deps) {
     var args = parsed.args && typeof parsed.args === 'object' && !Array.isArray(parsed.args) ? parsed.args : {};
     var verb = m[1];
     var body = {};
-    if (verb === 'api') body = 'api';
-    else if (verb === 'card') body.card = args.card !== undefined ? args.card : true;
+    if (verb === 'card') body.card = args.card !== undefined ? args.card : true;
     else body[verb] = args;
     return JSON.stringify({ v: 1, body: body });
   }
@@ -2536,35 +2536,9 @@ function createRelay(rootDir, deps) {
       ? { ok: false, status: 403, code: 'not-granted', error: 'that verb is not open to you on this relay' }
       : { ok: false, status: 404, error: 'no such peer' };
   }
-  // A VERB'S DESCRIPTION, its file in spirit/relay/ above this one, read by the relay for its api answer; no verb reads that folder for
-  // a caller (goal/G49.25, Andy: "THER's NO LONGER ANY FUCKING FS. verbs on spirit.relay").
-  function verbFile(v) {
-    try { var o = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', v + '.json'), 'utf8')); return o && typeof o === 'object' ? o : {}; }
-    catch (e) { return {}; }
-  }
-
-  // ── THE RELAY'S API, FOR EVERY MEMBER (goal/G30.5) ────────────────────
-  //
-  //   Andy, 2026-10-20: "the relay will reply to api queries for ALL members, not just the owner", in the same shape
-  //   as the node's api ("why would i do that, if not to give the relay-api the same shape as the nodes api?").
-  //
-  // The body 'api' answers { 'spirit.relay': { <verb>: { description, request, reply } } }, cut to what the caller holds: a
-  // member the member bundle's own verbs, the owner every verb. Each entry is read from the verb's file in spirit/relay/; a file
-  // declares no reply, so reply is {}.
-  function relayApi(owner) {
-    var out = {};
-    RELAY_BRANCH.OWN.filter(function (v) { return ['api', 'claim', 'join', 'joinConfirm'].indexOf(v) === -1 && (owner || RELAY_BRANCH.MEMBER.indexOf(v) !== -1); }).forEach(function (v) {
-      var file = verbFile(v);
-      out[v] = {
-        description: typeof file.description === 'string' ? file.description : '',
-        request: file.request && typeof file.request === 'object' ? file.request : {},
-        reply: file.reply && typeof file.reply === 'object' ? file.reply : {},
-      };
-    });
-    // UNDER THE BRANCH'S OWN NAME, as a node answers its branches (goal/G49.25, box v25: spirit.relay "implemented properly as a
-    // system branch"; Andy: "the relays relay brach was supposed to be like a node branch"): spirit.relay, each verb its own.
-    return { 'spirit.relay': out };
-  }
+  // THE RELAY'S OWN LIST OF ITS VERBS STOOD HERE (goal/G30.5), a relay verb of its own. Gone with goal/G49.45 (box v11, point 4: "A
+  // relay is asked as every door is: it answers branch and verb"): the node this relay is answers spirit.branch and spirit.verb,
+  // spirit.relay among its branches, cut to the caller's grants.
 
   function answerSelfInner(hash, text, who) {
     var asked = null;
@@ -2573,7 +2547,6 @@ function createRelay(rootDir, deps) {
     var body = (asked && asked.body) || null;
     var out = { ok: false, status: 404, error: 'no such peer' };
     var owner = isOwner(who);
-    if (body === 'api') return sendSelfAnswer(hash, who, relayApi(owner));
 
     // THE GATE comes first (goal/G30.3; goal/G49.25, grants only): a verb the caller does not hold is refused before any verb
     // below can see it.
@@ -3004,7 +2977,8 @@ function createRelay(rootDir, deps) {
         rows.push({
           publicKey: p.publicKey,
           publicLabel: labelOf(p),
-          claimedAt: new Date(Number(p.claimedAt) || 0).toISOString(),
+          // The store's ms, as it is: the reply makes it the wire's ISO time, once (a second conversion read every seat as 1970).
+          claimedAt: Number(p.claimedAt) || 0,
           via: null,
         });
       }

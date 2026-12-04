@@ -669,7 +669,7 @@ test.after(stopAll);
     const port = await freePort();
     const child = LABH.startNodeOn(run, port);
     const base = 'http://127.0.0.1:' + port;
-    const up = await until(function () { return call(base, 'api').then(function (r) { return r.status === 200; }); }, 60000);
+    const up = await until(function () { return call(base, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
     return { child: child, base: base, up: !!up };
   }
   function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
@@ -758,8 +758,8 @@ test.after(stopAll);
     await c4.send('Page.navigate', { url: N4.base + '/' });
     await until(function () { return c4.evaluate('!!(window.spirit && window.spirit.readyPromise && spirit.app && spirit.app.activeApp)'); }, 20000);
     await c4.evaluate('spirit.app.activeApp({ key: "spirit.app.chat", active: true }); spirit.app.activeApp({ key: "spirit.app.testicle", active: true }); spirit.app.activeApp({ key: "spirit.app.starter", active: true }); true');
-    // The node answers api as a list of branch names (goal/G49.41, Q9): served once both are named in it.
-    const served = await until(function () { return call(N4.base, 'api').then(function (r) { return Array.isArray(r.body) && r.body.indexOf('spirit.app.chat') !== -1 && r.body.indexOf('spirit.app.testicle') !== -1; }); }, 60000);
+    // The node answers spirit.branch as its branch names, { branches } (goal/G49.45; goal/G49.41, Q9): served once both are named in it.
+    const served = await until(function () { return call(N4.base, 'spirit.branch').then(function (r) { const b = r.body && Array.isArray(r.body.branches) ? r.body.branches : []; return b.indexOf('spirit.app.chat') !== -1 && b.indexOf('spirit.app.testicle') !== -1; }); }, 60000);
     await c4.send('Page.navigate', { url: N4.base + '/' });
     await until(function () { return c4.evaluate('document.readyState === "complete" && !!window.spirit'); }, 20000);
     await sleep(3000);

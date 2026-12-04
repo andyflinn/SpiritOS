@@ -423,22 +423,27 @@ async function child(mode) {
   }
   if (mode === 'publisherOnly' || mode === 'streamOnly') {
     // A server of one side alone (goal/G47.5): a publisher with no stream, as the desk is, or a stream with no publisher, as
-    // deskClient is. It reports the verbs its api tree names.
+    // deskClient is. It reports which verbs it serves: an app server answers no 'api' tree since goal/G49.45, so each is asked with
+    // an argument no verb takes; a verb it serves refuses the argument, one it does not answers no-such-verb, and no handler runs.
     const A = subject();
     const one = mode === 'publisherOnly'
       ? { publisher: { bootstrap: function () { return []; }, waitMs: 5000 } }
       : { stream: { module: FAM, translator: TRANSLATOR } };
     A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, one);
     await tick(300);
-    out.verbs = await new Promise(function (resolve) {
-      const req = http.request({ socketPath: PIPE, path: '/', method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Spirit-Caller': SELF, 'X-Spirit-Owner': '1', 'X-Spirit-Loopback': '1' } }, function (res) {
-        const chunks = [];
-        res.on('data', function (c) { chunks.push(c); });
-        res.on('end', function () { let b = null; try { b = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (e) { b = null; } resolve(b ? Object.keys(b).sort() : []); });
+    const served = function (verb) {
+      return new Promise(function (resolve) {
+        const req = http.request({ socketPath: PIPE, path: '/', method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Spirit-Caller': SELF, 'X-Spirit-Owner': '1', 'X-Spirit-Loopback': '1' } }, function (res) {
+          const chunks = [];
+          res.on('data', function (c) { chunks.push(c); });
+          res.on('end', function () { let b = null; try { b = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (e) { b = null; } resolve(!!res.statusCode && !!b && b.code !== 'no-such-verb'); });
+        });
+        req.on('error', function () { resolve(false); });
+        req.end(JSON.stringify({ [verb]: { zzNoSuchArgument: 1 } }));
       });
-      req.on('error', function () { resolve([]); });
-      req.end(JSON.stringify('api'));
-    });
+    };
+    out.verbs = [];
+    for (const v of ['listener', 'ping', 'remote', 'streamListener', 'subscribe', 'unsubscribe']) { if (await served(v)) out.verbs.push(v); }
   }
   process.stdout.write('RESULT ' + JSON.stringify(out) + '\n');
   process.exit(0);
@@ -1063,7 +1068,7 @@ function ownPart() {
         res.on('end', function () { let b = null; try { b = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (e) { b = null; } resolve({ status: res.statusCode, body: b }); });
       });
       req.on('error', function () { resolve({ status: 0, body: null }); });
-      // The tree is asked as the bare word api (appServer.js route); a verb as { verb: args }.
+      // A verb as { verb: args }; the bare word api, the tree it answered before goal/G49.45, is sent as it is, to be refused.
       req.end(JSON.stringify(verb === 'api' ? 'api' : { [verb]: args }));
     });
   };
@@ -1117,11 +1122,19 @@ function ownPart() {
     return r.status === 200 && !!r.body && r.body.owner === true && r.body.loopback === false || false;
   }, test.limit.quick);
   test.after(function () { try { fs.rmSync(remoteFile, { force: true }); } catch (e) { /* none */ } });
-  test.run('remote is an auto-verb: the api tree names it', 0.2, async function () {
+  // NO api TREE (goal/G49.45): the node reads a branch's verbs from its script.js on disc, so an app server answers the bare word
+  // api no more; route refuses it as any body that is not one {verb: {args}}, bad-request.
+  test.run('the app server refuses the bare word api, bad-request: it answers no api tree', 0.2, async function () {
     if (noServer()) return false;
     globalThis.spirit.nodeFacts = Object.assign({}, globalThis.spirit.nodeFacts || {}, { key: SELF, label: 'this node' });
     const t = await asOwner('api', {});
-    return (t.status === 200 && !!t.body && 'remote' in t.body) || false;
+    return (t.status === 400 && !!t.body && t.body.code === 'bad-request') || false;
+  }, test.limit.quick);
+  // remote asked with an argument it does not take: refused by its argument check, never no-such-verb, and no handler runs.
+  test.run('remote is an auto-verb: the server serves it', 0.2, async function () {
+    if (noServer()) return false;
+    const t = await asOwner('remote', { zzNoSuchArgument: 1 });
+    return (t.status >= 400 && t.status < 500 && !!t.body && typeof t.body.code === 'string' && t.body.code !== 'no-such-verb') || false;
   }, test.limit.quick);
   test.run('remote called empty by the owner answers { current, items, more }, current this node in server mode', 0.2, async function () {
     if (noServer()) return false;

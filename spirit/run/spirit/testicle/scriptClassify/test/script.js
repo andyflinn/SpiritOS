@@ -9,7 +9,7 @@ const SPIRIT = require('../../../script.js');
 // HOW IT IS TRIED (testReport's test's way, spirit/testicle/testReport/test/script.js): a lab tree (headLessChrome's
 // scratchTree) holding this tree's classifier, three planted scripts (one for the node, one for a page, one that fails to
 // load) and one more it is not handed. Its environment.json names the port of a stand-in node this test stands up, which
-// answers testicle's interface with testicle's real api.js and keeps every report it is sent. The classifier boots its own
+// keeps every report it is sent; testicle's interface is read from disc, never asked of the node (goal/G49.41, goal/G49.45). The classifier boots its own
 // scratch node and Chrome, as it does when nothing is handed. Neither Andy's node nor an agent's is touched.
 
 const fs = require('fs');
@@ -39,11 +39,10 @@ const HANDED = [NODE, PAGE, BROKEN];
 
 // testicle's branch on the wire is its id, its folder's path in dots (goal/G49.19).
 const TESTICLE = 'spirit.app.testicle';
-// The stand-in node: its door, /spirit, answering testicle's interface and keeping each report, suite success and class it is
+// The stand-in node: its door, /spirit, keeping each report, suite success and class it is
 // sent: the migrated verbs testicle, suite and script, each with op set (goal/G49.36, box v11), op kept apart from the row.
 function standInNode() {
   const kept = { set: [], success: [], classify: [] };
-  const iface = fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js'), 'utf8');
   const server = http.createServer(function (req, res) {
     let body = '';
     req.on('data', function (c) { body += c; });
@@ -52,7 +51,6 @@ function standInNode() {
       try { msg = JSON.parse(body); } catch (e) { msg = null; }
       const send = function (status, obj) { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
       if (req.method !== 'POST' || req.url !== '/spirit' || !msg) return send(404, { ok: false, code: 'not-found' });
-      if (msg.call === 'api' && msg.args && msg.args.branch === TESTICLE) return send(200, { branch: TESTICLE, interface: iface });
       const verb = String(msg.call || '').indexOf(TESTICLE + '.') === 0 ? String(msg.call).slice(TESTICLE.length + 1) : '';
       const isSet = !!msg.args && msg.args.op === 'set';
       const row = function () { const a = Object.assign({}, msg.args); delete a.op; return a; };
