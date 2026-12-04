@@ -9,10 +9,10 @@ run in the run root it moves in. Exit code 0 for a move made, any other for a re
 
 ## What its test plants and asks
 
-A scratch run root holding `spirit/element/foo.js`, its test `test/foo.js`, its `test/foo.md`, a page fixture of its
+A scratch run root holding an element `foo.js` in its `spirit/element/`, its test `test/foo.js`, its `test/foo.md`, a page fixture of its
 test `test/foo-laid.html`, and the files that name it: a relative require, a `spirit.requireScript`, its dotted name
 `spirit.required.spirit.element.foo`, a `path.join` of its pieces, a script tag, a doc. One move to
-`spirit/element/foo/script.js`, and then:
+`foo/script.js` in that same folder, and then:
 
 - the file is at its new place and gone from the old; its own `require('../script.js')` is one level deeper
 - its test is at `foo/test/script.js`, its `.md` at `foo/test/script.md`, the fixture in `foo/test/`

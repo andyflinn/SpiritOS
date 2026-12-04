@@ -26,8 +26,8 @@ grant on the item. It needs nothing of the desk's.
 
 ### A core file's companion test files are core (goal/G41.29)
 
-Andy: "the red for a core file is a core file, too", and "change spirit/coreFiles as well, by making a coreFiles-companion
-files in the test-folder core files as well."
+Andy: *"the red for a core file is a core file, too"*, and *"change spirit/coreFiles as well, by making a coreFiles-companion
+files in the test-folder core files as well."*
 
 - A file in a `test/` folder beside a core file, named after it (`test/<name>.js`, `test/<name>.md`), is core:
   `spirit/shell/boot/test/script.js` and `spirit/shell/boot/test/script.md` for `spirit/shell/boot/script.js`, `spirit/app/grants/element/test/script.md` for the

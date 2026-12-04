@@ -14,7 +14,7 @@ permutations are deliberate, conscious choices"*. The test judges testicle's boo
 fake stream in their own tests, and its production scripts by every general test on a real node.
 
 - **A scratch node, testicle on in debug mode** (box v143). Since goal/G49.41 (cw, 3c10aa123, ab2cbd8a0, 624e5edbb) debug mode runs
-  nothing real: the classifier and the general tests are stand-ins the test plants under `spirit/app/testicle/temp/`, at their own
+  nothing real: the classifier and the general tests are stand-ins the test plants under the git-ignored `temp/` of `spirit/app/testicle/`, at their own
   paths (`temp/spirit/testicle/scriptClassify/script.js`, `temp/spirit/test/script-sibling-{general,node,browser}.js`); no node and
   Chrome are handed; a run's limit is 10 s (cw, d20aa40a4), above a test's own 1 s.
 - **The three fakes:** `temp/spirit/script.js` (none: neither browser nor node only; the module the general stand-ins stand
@@ -309,8 +309,8 @@ Andy: *"the testicle tests set the testicle server to \"debug\". in debug mode, 
   mode the only general tests testicle sees, beside the planted worlds' own.
 - In debug mode, once the start is worked off, testicle's scripts are only those under `spirit/app/testicle/`, and the
   classifier judged only those.
-- Every planted world lives under the git-ignored `spirit/app/testicle/temp/` (`.gitignore` keeps it out, git holds nothing
-  there); no `spirit/zz...` or `spirit/aa...` folder is in the tree.
+- Every planted world lives under the git-ignored `temp/` of `spirit/app/testicle/` (`.gitignore` keeps it out, git holds nothing
+  there); no `spirit/zz...` or `aa...` folder is in the tree.
 - The suites that concern a file, in the checks, are only those under `spirit/app/testicle/` (and the classifier's).
 
 ## A run killed at its time limit (goal/G47.1, box v154)

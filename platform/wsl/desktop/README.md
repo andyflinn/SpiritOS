@@ -60,7 +60,7 @@ can start only what is listed.
 - Only the programs Andy lists: *"it should only list chrome, and later on
   gimp and the stuff i actually use."* The list is
   `~/.config/wsl-desktop/apps.json`, on his machine and out of git.
-- Counted in `spirit/test/oneDoor.js` at **2** — `require('http')` for its
+- Counted in the old oneDoor test (deleted in the KILL! commit e9c6cb8c) at **2** — `require('http')` for its
   server, and the page's own `fetch` back to itself — with `platform/`
   walked, as `agents.js` and `grokReview.js` were before they went (goal/G3.2,
   goal/G29.20): *"wsl may proceed with the desktop project"* (Andy,

@@ -7,7 +7,7 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 ## Requirements
 
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `none`, own `false`.
-- On a planted git tree with no `spirit/app/appSelector.js`, *"the shell app, spirit/app/appSelector.js and spirit/app/appSelector/ are gone"* is green; with one, red.
+- On a planted git tree with no appSelector.js at the top of its `spirit/app/`, *"the shell app, spirit/app/appSelector.js and spirit/app/appSelector/ are gone"* is green; with one, red.
 
 - No app manifest carries a shell (goal/G49.4; goal/G49.29, box v15; goal/G49.32): a `manifest.json` holds no `shell` at all.
   Every manifest of the tree is judged, with no count of the apps. Planted: one with no shell keeps it, one with a `shell` is red;

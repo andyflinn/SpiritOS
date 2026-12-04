@@ -282,5 +282,5 @@ The box: *"Tile mode is a search's own: a search that has a tile.js, beside its 
 
 Andy: *"i want to see every single fucking grant row that matches the fucking search, and not only one of many for a
 fucking branch when the fucking verbs were fucking granted separetely."* Over the real spirit.required.spirit.data and the auth branch's
-data (spirit/client/script.js, spirit/auth/data.js), two grants of one contact, filed apart in the branch by key and path but
+data (spirit/client/script.js, spirit/grant/client/script.js since goal/G49.21), two grants of one contact, filed apart in the branch by key and path but
 sharing the key field (the contact's key), are drawn as two rows.

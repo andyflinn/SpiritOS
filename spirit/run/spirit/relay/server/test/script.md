@@ -1,7 +1,7 @@
 # spirit/relay/server/script.js
 
 The spirit.relay branch's node work: the relay's verbs, spirit.relay.<verb> at its one door, POST /spirit, run by the one server
-started as a relay (`spirit/server/script.js --relay`). Its test moved here from spirit/server/relay/test/ with goal/G49.25 (box
+started as a relay (`spirit/server/script.js --relay`). Its test moved here from the server's relay test folder with goal/G49.25 (box
 v16: *"spirit.server.relay goes."*; box v25: *"the entire set of relay verbs moves into spirit.relay.<verb>, with only ONE, SINGLE
 door: /spirit"*). This test holds parts of it: how it serves a face its files, the face page and a token in its
 address (goal/G41.29), and who may post to the face's routes (goal/G41.30). A scratch relay with a face and a scratch node

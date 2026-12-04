@@ -2,7 +2,7 @@
 
 Kept for the identity-vs-perception thinking it records. For how labMaster
 works see [design/cleanup/2026-09-11-labmaster.md](../../../design/cleanup/2026-09-11-labmaster.md).
-(`spirit/test/labPopulate.js`, which built a lab world in one command, went
+(labPopulate, which built a lab world in one command, went
 in goal/G43.23.)
 
 Not spirit-3. Not pretty UI.
@@ -10,14 +10,12 @@ Not spirit-3. Not pretty UI.
 ## What this pack is
 
 - `spirit/run/spirit/contact/script.js` — the private contacts book on a personal node, rows of the one table `seen` in `node.db` (goal/G40.11)
-- `spirit/test/identityPerception.js` — two johns as two keys; captions stay local
+- the identityPerception test — two johns as two keys; captions stay local (deleted in the KILL! commit e9c6cb8c)
 - labMaster — sticks, not a new framework
 
 ## Unit test
 
-```
-node spirit/test/identityPerception.js
-```
+None since the identityPerception test went (KILL! commit e9c6cb8c).
 
 ## labMaster (laptop)
 

@@ -2,8 +2,8 @@
 
 // spirit/run/spirit/server/test/script.js
 // The tests of spirit/server/script.js, in this one file (spec: ./script.md): the launcher (goal/G48.5), the one server
-// (goal/G49.25), the helpers it hands out (serveCommon's until goal/G49.25, their test spirit/server/serveCommon/test/script.js
-// then), and the node it starts (spirit/server/node/script.js until goal/G49.25, its test spirit/server/node/test/script.js then):
+// (goal/G49.25), the helpers it hands out (serveCommon's until goal/G49.25, their own test file then), and the node it starts
+// (the node server's own script until goal/G49.25, its own test file then):
 // box v16, "spirit/server/script.js is THE server, for node and relay alike"; one test file per module.
 
 const S = require('../../script.js');
@@ -105,11 +105,11 @@ test.run('spirit/server/script.js hands --app to spirit/server/app/script.js, an
 }, test.limit.quick);
 
 // ── ONE SERVER (goal/G49.25, box v16) ──
-// "spirit/server/script.js is THE server, for node and relay alike: the actual node server, spirit/server/node/script.js, moves
-// into it."; "spirit.server.serveCommon goes: spirit/server/script.js takes ALL of its jobs"; "spirit.server.relay goes."
+// "spirit/server/script.js is THE server, for node and relay alike: the actual node server, spirit/server/node/script.js, moves into it.";
+// "spirit.server.serveCommon goes: spirit/server/script.js takes ALL of its jobs"; "spirit.server.relay goes."
 function serverCode() {
   let t = ''; try { t = fs.readFileSync(path.join(RUN, 'spirit', 'server', 'script.js'), 'utf8'); } catch (e) { return ''; }
-  // Whole comment lines only (// and the lines of a /* */ block that start one): a /* inside a string or a glob must not
+  // Whole comment lines only (// and the lines of a comment block that start one): a block opener inside a string or a glob must not
   // cut the code after it.
   return t.replace(/^\s*\/\*[\s\S]*?\*\/\s*$/gm, '').replace(/^\s*\/\/.*$/gm, '');
 }
@@ -397,7 +397,7 @@ test.run('spirit/presenceNode/script.js moved to spirit/contact/nodePresence/scr
 
 // ══ THE HELPERS IT HANDS OUT (serveCommon's; goal/G49.25, box v16: "spirit.server.serveCommon goes: spirit/server/script.js
 // takes ALL of its jobs") ══
-// Until goal/G49.25 the test of spirit/server/serveCommon/script.js, owed since the rule "every production script has its own
+// Until goal/G49.25 the test of serveCommon's own script, owed since the rule "every production script has its own
 // test" (goal/G47.1, box v72). What the node and the relay both answer HTTP with: reading a body, sending a file, refusing too big
 // or malformed, the first-run defaults. In process, from spirit/server/script.js required (so it starts nothing): a planted res,
 // a planted request stream, a planted server and socket, and a scratch home for what it writes; process.exit and console.error
@@ -675,7 +675,7 @@ test.run('debugFirst is DEBUG.js\'s answer, handed every request first', 0.2, fu
   return C.debugFirst === spirit.requireScript('spirit/DEBUG/script.js').answer || false;
 }, test.limit.quick);
 
-// ══ THE NODE IT STARTS (spirit/server/node/script.js until goal/G49.25, box v16: "the actual node server ... moves into it") ══
+// ══ THE NODE IT STARTS (the node server's own script until goal/G49.25, box v16: "the actual node server ... moves into it") ══
 // Its sections: the attacker's garbage at every door of a node (goal/G41.30), after its own. goal/G43.30: "/" is the face. Andy:
 // "can we delete run://shell/, run://spirit/shell/index.html, and make face.html the default for "/" ???"; the box: "In
 // spirit/server/script.js, the home page is face.html." A scratch node of its own (spirit/testicle/headLessChrome/script.js); its "/" asked

@@ -1,6 +1,6 @@
 # model/
 
-`spirit/run/spirit/app/agent/table/model/` is the model table (goal/G41.4): one model of one provider. Its test is
+`spirit/run/spirit/app/agent/model/` is the model table (goal/G41.4): one model of one provider. Its test is
 `./server.js`. What every table shares is specified in `../../test/`.
 
 Andy, box v22: *"a model table, keyed by ID same as the shadow-roll (with Label and Description, provider-key, and

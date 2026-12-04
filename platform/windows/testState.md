@@ -24,7 +24,7 @@
 - ❌ `spirit/app/adapter/script.js` `spirit/app/adapter/test/script.js` of six trees asked at once, each holds the icons branch (severity 0.2, 2026-12-02T21:51:37.922Z)
 - ❌ `spirit/app/adapter/script.js` `spirit/app/adapter/test/script.js` the api tree holds icons, its branch asked of its one-shot row (severity 0.2, 2026-12-02T21:51:36.053Z)
 - ❌ `spirit/app/adapter/script.js` `spirit/app/adapter/test/script.js` the api tree holds the permanent row, zzbig, beside icons, as today (severity 0.2, 2026-12-02T21:51:36.070Z)
-- ❌ `spirit/app/agent/script.js` `spirit/app/agent/test/script.js` no file names spirit/app/agent/api/ (severity 0.7, 2026-12-02T21:35:57.991Z)
+- ❌ `spirit/app/agent/script.js` `spirit/app/agent/test/script.js` no file names the agent's old api folder (severity 0.7, 2026-12-02T21:35:57.991Z)
 - ❌ `spirit/app/agent/server/script.js` `spirit/app/agent/server/test/script.js` after the restart, the agent's tile opens the app (severity 0.2, 2026-12-02T21:53:10.153Z)
 - ❌ `spirit/app/agent/server/script.js` `spirit/app/agent/server/test/script.js` the agent's row is in the appSelector's pane (severity 0.7, 2026-12-02T21:52:38.385Z)
 - ❌ `spirit/app/agent/server/script.js` `spirit/app/agent/server/test/script.js` the provider row made before the restart is there (severity 0.7, 2026-12-02T21:53:11.642Z)

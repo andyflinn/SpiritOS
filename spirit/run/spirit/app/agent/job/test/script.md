@@ -1,6 +1,6 @@
 # job/
 
-`spirit/run/spirit/app/agent/table/job/` is the job table (goal/G41.4). Its test is `./server.js`. What every table shares
+`spirit/run/spirit/app/agent/job/` is the job table (goal/G41.4). Its test is `./server.js`. What every table shares
 is specified in `../../test/`.
 
 Andy, box v22: *"a job table. keyed by ID same as the shadow-roll (with Label and Description, boolean loop-flag (not

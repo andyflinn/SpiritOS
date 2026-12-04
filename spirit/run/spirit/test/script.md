@@ -6,7 +6,7 @@
 
 **spirit.js is the only JavaScript client interface to the SpiritOS core.** Every module and every page loads it
 first and does everything through it. A module whose first require is not spirit.js goes red
-(`spirit/testicle/test/any/generalRules/script.js`).
+(`spirit/testicle/test/any/moduleRules/script.js`).
 
 ## Its role
 
@@ -149,7 +149,7 @@ The names of the rules a declaration may use:
 | `key` | a peer's public key, an Ed25519 key in SPKI form, base64 |
 | `url` | an http or https address |
 | `path` | a path inside the run folder: relative, no drive, no `..` |
-| `name`, `description`, `paragraph` | a text by the field rules of `spirit/fieldRules/script.js` |
+| `name`, `description`, `paragraph` | a text by its type, `spirit/type/string/label/script.js`, `description/script.js` or `paragraph/script.js` |
 
 ### `outcome(call)`
 
@@ -255,7 +255,7 @@ spirit.js hands out no `spirit.core`: what a server needs is spirit.js's own.
 | `spirit.jobs.report(patch)`, `log(text)`, `complete(data)`, `fail(error)` | | the job's own state and its three common forms; `no-job` outside a job |
 
   start, progress and end resolve once the node has them, so awaited calls arrive in order. When the jobs branch is
-  bound (`spirit.requireScript('spirit/jobs/api.js')`), its verbs are added to the same `spirit.jobs`.
+  bound (`spirit.requireScript('spirit/job/script.js')`), its verbs are added to the same `spirit.jobs`.
 - **How a face gets it** (goal/G41.19; Andy: "LOAD IT WITH A FUCKING SCRIPT TAG!"): `face.html` loads it by one tag,
   `<script src="/spirit.js"></script>`, and no other script. The node and the relay serve `face.html` byte for byte as
   it is on disk (`sendFile` of `spirit/server/script.js`, goal/G49.25); no server pastes spirit.js into a page, and

@@ -2,7 +2,7 @@
 
 Testicle's own -node general test (goal/G47.1, box v143: *"its general tests there: spirit/app/testicle/test/script-sibling-general.js,
 script-sibling-node.js and script-sibling-browser.js, each with a dumb test or two; in debug mode these are the only general
-tests testicle sees"*). A `-sibling-` general test beside `spirit/app/testicle/testicle.js`: it judges `spirit/app/testicle/`
+tests testicle sees"*). A `-sibling-` general test beside `spirit/app/testicle/test/script.js`: it judges `spirit/app/testicle/`
 and below (`spirit/testicle/testModule/script.js`).
 
     node spirit/app/testicle/test/script-sibling-node.js [<script> ...]

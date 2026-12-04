@@ -52,7 +52,7 @@ check's standing grant for `platform/<platform>/`.
 - The output folder is `--out`, else `<clone>/platform/<platform>/`; the commit is the short HEAD of the tree the script
   runs from.
 - **1, gone**: the harness step went with the old harness (Andy's commit "KILL!", e9c6cb8c, removed
-  `spirit/test/measurePlatform.js`); nothing runs a harness and no worktree is made.
+  the old measurePlatform script); nothing runs a harness and no worktree is made.
 - **2, the packet figures**: N read-only testicle asks (`busy {}`, through the testicle branch on
   the spirit object, and nothing else asked; `--asks`, 20 by default), then the closing rows since
   just before them, from a read-only copy of node.db (the node holds it open): replies in, and requests out refused or

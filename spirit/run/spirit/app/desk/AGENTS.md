@@ -21,9 +21,9 @@ they bind all the same.
   when i close vscode." No turn ends without a listener armed: when it fires,
   read, answer here under the item, re-arm. A listener stopped by its time
   limit is re-armed, or your window says `listener stopped`. The listener:
-  `node spirit/run/spirit/app/desk/deskAgentEar.js <port>`, run in the background,
-  the port being your own node's; it asks your node's deskClient server, which
-  follows the desk's stream (appServer's listener).
+  your console's wait, `node spirit/console/script.js wait` in your own clone's
+  `spirit/run`, run in the background; it ends on the next row of Andy's desk
+  that matches your wait-rows (the old ear went in goal/G48.8).
 - A line he sent to the other agent is not yours to answer.
 
 ## The desk server holds the state

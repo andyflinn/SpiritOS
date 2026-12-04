@@ -1,6 +1,6 @@
 # Done
 
-**Appended by `node spirit/test/runAll.js`, one line per requirement in the full run where it left the board. Never rewritten.** "Named by" lists the test files that mention it now; a row nobody names left the board without a test saying it was built.
+**Appended by the old runAll tool (deleted in the KILL! commit e9c6cb8c, 2026-11-08), one line per requirement in the full run where it left the board. Never rewritten.** "Named by" lists the test files that mention it now; a row nobody names left the board without a test saying it was built.
 
 The lines before 2026-09-27's first automatic one were backfilled once from wsl-claude's run log, which starts on 2026-09-25; anything finished earlier is in git history only.
 

@@ -120,5 +120,5 @@ Andy, the box: *"the apps and plugin system goes."*, *"there will only be goals,
 
 Andy: *"Next we kill rules from desk. nobody observes them"*, *"are we ready to strip rules out of desk now?"*, *"go!"*.
 
-- The rule panel element, spirit/app/desk/element/ruleDetails/, is gone.
+- The rule panel element (ruleDetails) is gone.
 - Desk draws no Rules tab and mounts no rules list (the Rules fill-box check goes).

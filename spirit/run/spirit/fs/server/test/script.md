@@ -8,7 +8,7 @@ required by the node"*). `start(rootDir, jobs)` answers its job.
 
 - spirit/fs/server/script.js is there and answers start; job/script.js names no chokidar, no folderFlags and no
   startFsWatcherJob; the node requires it by its path; it requires the live flag condition by its,
-  spirit/fs/filter/live/script.js, and no api condition (goal/G49.38), and takes the branch and app marks from spirit.isBranchPath and spirit.isAppPath; nothing is left in spirit/job/chokidar/ or spirit/job/readdirp/.
+  spirit/fs/filter/live/script.js, and no api condition (goal/G49.38), and takes the branch and app marks from spirit.isBranchPath and spirit.isAppPath; no chokidar or readdirp folder is left in spirit/job/.
 
 ## The flags on a folder's row
 
@@ -21,7 +21,7 @@ spirit/state/<name>/node.json written active true makes it live, changed to acti
 
 goal/G43.25, moved with the watcher by goal/G49.15. The two libraries sit in `spirit/job/`, job.js's own folder, and job.js is the user that brings them.
 
-Andy: "can we hide those suckers in spirit/jobs/ for now? without the damn node_modules container?"
+Andy: *"can we hide those suckers in spirit/jobs/ for now? without the damn node_modules container?"*
 
 The tree is read as it is. The watcher runs in a child process on a scratch folder inside spirit/run, removed afterwards. No node and no port are used. The tree before the move is commit 2fb29140, which holds spirit/run/node_modules/.
 
@@ -42,7 +42,7 @@ The tree is read as it is. The watcher runs in a child process on a scratch fold
   no `script.js`) neither api nor branch, and no folder of the tree is marked api.
 - **No file names spirit/run/node_modules.** That covers the .gitignore exception and the two installers.
 
-deskClient's use of the library is the chokidar part of `spirit/app/deskClient/server/test/server.md`; fileSystem.js's one list of vendored folders is the vendoredFolders part of `./fileSystem.md`.
+deskClient's use of the library was the chokidar part of its server's spec, deleted with deskClient on 2026-11-21 (`6867211cf`); fileSystem.js's one list of vendored folders is the vendoredFolders part of `./fileSystem.md`.
 
 ## A relay's cache (goal/G49.25)
 

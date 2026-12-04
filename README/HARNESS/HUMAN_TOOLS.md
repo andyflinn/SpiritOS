@@ -13,29 +13,25 @@ the source.*
 npm test
 ```
 
-Same as `node spirit/test/runAll.js`. Six suites run at once, so the
-output interleaves. To watch it bubble past in order:
-
-```
-node spirit/test/runAll.js --serial
-```
+Same as `node spirit/run/spirit/app/testicle/testAll/script.js`, the product
+test-all (goal/G47.6): it runs the suites one at a time through testicle's
+queue. (The old runAll tool it replaced, deleted in the KILL! commit e9c6cb8c,
+ran six at once and took `--serial`.)
 
 The run takes every suite directly in `spirit/test/` and every product test folder under `spirit/run/` (`spirit/run/spirit/testicle/testModule/script.js`, `testsFor`); `--list` prints them and runs nothing.
 
-To run only some of it, give a bare word — it is a substring match on the
-filename, no flag:
+To run only some of it, name the scripts; each one's own suite runs:
 
 ```
-node spirit/test/runAll.js relay      # every suite with "relay" in its name
-node spirit/test/runAll.js label
+node spirit/run/spirit/app/testicle/testAll/script.js spirit/relay/script.js
 ```
 
 The last line is the count, e.g. `63 suites, 1626 green, 2 red` (on 2026-09-15).
 
 **One suite is deliberately left out of that count** and only ever run by
 hand: `testTemplate.js`, which fails on purpose — it is the worked example of
-what red looks like. It is named in `spirit/test/notASuite.js`, beside the
-helpers there that are not suites at all. (`liveRelay.js`, the suite that opened
+what red looks like. It was named in the old notASuite list (deleted with
+runAll in e9c6cb8c), beside the helpers there that are not suites at all. (`liveRelay.js`, the suite that opened
 sockets to spirit-3, was deleted as a stale test in goal/G43.23, 885f1ab5.
 `liveFrontDoor.js`, deleted with it, was restored and runs in the harness.)
 
@@ -43,7 +39,7 @@ The lab suites, which spawn real relays and nodes, are in the harness since
 2026-09-15 (`runAll.js`, *THE LAB SUITES ARE IN THE HARNESS*); `runAll.js`
 starts labMaster before the first lane.
 
-The world builder this page also described, `spirit/test/labPopulate.js`, was
+The world builder this page also described, labPopulate, was
 deleted as a stale test in goal/G43.23 (885f1ab5). The worlds it built went
 in goal/G47.3, with nothing left to read them.
 

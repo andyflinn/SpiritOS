@@ -42,7 +42,7 @@ address map (serveCommon's PAGE_FILES and pageFile) is gone. spirit.js loads it 
 
 ## No icon table on the face (goal/G41.1, box v19-v20)
 
-- `spirit/client/iconIndex.js` (kernel's ICON table under another name) and `spirit/client/chatLog.js` are gone.
+- The client's old iconIndex.js (kernel's ICON table under another name) and chatLog.js are gone.
 - boot loads neither and names no icon table: a step's icon and a manifest's icon are drawn as the glyph they are.
 - Every app manifest names its icon as the glyph itself, never a key.
 

@@ -22,7 +22,7 @@ judged in its rotate part (once `./nodeInfo-rotate.js`), the sections below.
   form and the rotate row.
 - **Its two fields are the two elements** (goal/G41.6): changeMyLabel in the name slot, changeMyDescription in the
   description slot, each made with its container alone (no api handed); each holds its own rule, check and save.
-- **The card**: it requires the node branch's interface (`spirit.requireScript('spirit/node/api.js')`, which brings its data.js; no data.js
+- **The card**: it requires the node branch's interface (`spirit.requireScript('spirit/script.js')`, the spirit branch since goal/G49.23, which brings its data.js; no data.js
   itself), asks `spirit.required.spirit.node.api.card({})`
   once and keeps the answer in `spirit.required.spirit.data.node.data.card` (goal/G41.28), from which each field draws itself. A refusal
   is said in the node's words and nothing is kept; no answer is said as *node.card did not answer*.

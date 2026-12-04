@@ -36,7 +36,7 @@ and this file.
   what it caught; a worker that ends with nothing caught has loaded, whatever its exit code (an app server that exits at
   once, *"no --state"*, has loaded).
 - *"a load that is not complete in 3 seconds counts as crash/hang: not classifyable"*, on either side.
-- *"classify hard-codes server.js and relayServer.js as node-only"*: `spirit/server/script.js` and `spirit/server/relay/script.js` are
+- *"classify hard-codes server.js and relayServer.js as node-only"*: `spirit/server/script.js`, which the relay's server went into in goal/G49.25, is
   never loaded.
 - One test per script, titled `it loads, so it can be classified`, severity 0.8 (*"its severity is 0.8"*), reported for that script (testReport's
   `opts.script`). Classified, it tells the node's testicle by its `script` verb, `{op: "set", script, browserOnly, nodeOnly}`

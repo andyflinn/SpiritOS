@@ -2,7 +2,7 @@
 
 goal/G43.23, item 8. Its test is `./script.js`: hub.js's code read with its comments left out.
 
-The box: *"hub.js decodes packets itself, against the one decoder (G16.5)."* G16.5, Andy: *"yes. we fix redundant code now."* The one decoder is `arrivals.js` `envelopeOf`; `spirit/test/oneDecoder.js` judges it, and does not see hub.js's `packet.decode` of a relay's answer.
+The box: *"hub.js decodes packets itself, against the one decoder (G16.5)."* G16.5, Andy: *"yes. we fix redundant code now."* The one decoder is `arrivals.js` `envelopeOf`; the old oneDecoder test judged it (deleted in the KILL! commit e9c6cb8c), and did not see hub.js's `packet.decode` of a relay's answer.
 
 ## Requirements
 

@@ -16,7 +16,7 @@ The set of open connections *is* the presence. There is no announce message,
 no heartbeat protocol, no last-seen timestamp, and no timeout to tune: a
 socket dying is an absence.
 
-## New file: `spirit/run/js/presence.js`
+## New file: the presence module (today `spirit/run/spirit/relay/presence/script.js`)
 
 The connection registry, the way `deviceHandshake.js` is the slot registry —
 same reason, to keep `relay.js` from growing a second subsystem inside
@@ -115,7 +115,7 @@ data: {"key":"MCow…","present":true}
   bug that matters most here: a socket that dies without a clean close
   leaves a peer reading as present forever, which is the relay lying.
 
-## Tests — `spirit/test/presenceStream.js`
+## Tests — the presence stream test (deleted 2026-11-08 in `e9c6cb8c1`; the module's test today is `spirit/run/spirit/relay/presence/test/script.js`)
 
 Drive `createRelay` in process with fake sinks. No sockets.
 

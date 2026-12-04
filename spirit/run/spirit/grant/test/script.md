@@ -2,7 +2,7 @@
 
 THE TESTS OF spirit/grant/script.js, the spirit.grant branch, and of no other script (goal/G49.21, box v24: "the grant table, a new
 branch", "spirit/grant/script.js (the spirit.grant branch, a table interface)", "spirit/grant/client/script.js", "verbs: search,
-get, add, delete"; the auth tables as orthogonal branches of their own, spirit/auth/ "finally deleted").
+get, add, delete"; the auth tables as orthogonal branches of their own, the old auth folder "finally deleted").
 
 ## What it judges
 

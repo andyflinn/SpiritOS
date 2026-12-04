@@ -18,7 +18,7 @@ require('../../script.js');
 //   createRouteCache(opts)          the puppet's memory of the owner's answers
 //
 // The appFaceApp that held the route cache went with goal/G30.1; nameOf and faceLabel are the relay's now, and
-// createRouteCache has no caller but spirit/test/faceRouteSuite.js.
+// createRouteCache had no caller but the old faceRouteSuite test (deleted in the KILL! commit e9c6cb8c).
 // DISCREPANCY WITH ANDY's RULES: Andy, 2026-10-12 (goal/G19.10, quoted below): "there shall be no test helpers inside
 // node." createRouteCache (and routeSignatureHolds, routeMessage) stay in this node module with a test as their only
 // caller.
@@ -26,7 +26,7 @@ require('../../script.js');
 // NO TEST HELPERS IN THE NODE (goal/G19.10). Andy, 2026-10-12: "there shall
 // be no test helpers inside node." answerRoute (the owner signing a route)
 // and routeIsSigned (the holding node's check on one) had no caller but
-// spirit/test/faceRouteSuite.js, so they live there now. Signed routes stay
+// the old faceRouteSuite test, so they lived there (deleted with it in the KILL! commit e9c6cb8c). Signed routes stay
 // readable by the cache, through routeMessage below, for the day a node signs
 // them; that day the signer and the holder's check come back as code with a
 // caller.

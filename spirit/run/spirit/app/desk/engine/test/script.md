@@ -6,7 +6,7 @@ Andy, the box: *"the apps and plugin system goes."*, *"there will only be goals,
 
 ## Requirements
 
-- The plugin folders are gone: `spirit/app/desk/plugins/`, `spirit/app/desk/element/desk/plugins/`, and `shell/stackFrameCheckDetail/`.
+- The plugin folders are gone: the desk's own plugins folder, the one in its desk element, and `shell/stackFrameCheckDetail/`.
 - `desk/server/server.js` mounts no plugin and asks none for a refusal; the desk's api serves no verb of a plugin (`stackFrameChecks.*`, `vision.*`, `fallout.*`).
 - goal/G47.1, Q16 (Andy, of old box versions: *"ALL OF THEM. KILL THEM."*): the desk's api serves `item.box` and no
   `item.box.search`.

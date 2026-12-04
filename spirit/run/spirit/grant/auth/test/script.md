@@ -17,7 +17,7 @@ equivalent to what exists without the fucking numbers"*).
   - `spirit/bundle/entry/script.js`: `search { text?, owner?, label?, path? }`, `get`, `add` and `delete { owner, label, path }`.
 - Each `<verb>.json` describes its verb and its request; the bundle's `add.json` names the owner; the bundle branch has no set
   and no rename verb (goal/G41.26, Andy: *"A bundles label is determined when it's added, and cannot be modified."*).
-- The numbered branch table of old has no verbs left: `spirit/branch/` is gone.
+- The numbered branch table of old has no verbs left: its old branch folder is gone.
 - `createApiAuth` answers `bundle(a)` and `entry(a)` beside grant and revoke, and no `branch`.
 - The node keeps two tables in `node.db`, built from scratch (box v12; Andy: *"any data in branch and bundle table is
   considered 100% expendable"*), and makes the old `branch`, `bundles` and `bundle_paths` no more:

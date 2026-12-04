@@ -1,6 +1,6 @@
 # persona/
 
-`spirit/run/spirit/app/agent/table/persona/` is the persona table (goal/G41.4). Its test is `./server.js`. What every
+`spirit/run/spirit/app/agent/persona/` is the persona table (goal/G41.4). Its test is `./script.js`. What every
 table shares is specified in `../../test/`.
 
 Andy, box v22: *"a persona table. keyed by ID same as the shadow-roll (with Label and Description, and a

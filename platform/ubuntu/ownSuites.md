@@ -428,8 +428,8 @@
 - `spirit/fs/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/fs/server/script.js`, its suite `spirit/fs/server/test/script.js`: 74 green, 0 red
 - `spirit/fs/server/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
-- `spirit/fuckingGarbage/factRow/script.js`, its suite `spirit/fuckingGarbage/factRow/test/script.js`: 7 green, 0 red
-- `spirit/fuckingGarbage/joinLink/script.js`, its suite `spirit/fuckingGarbage/joinLink/test/script.js`: 6 green, 0 red
+- the fact row helper (folded into `spirit/element/search/contact/detail/script.js` since, goal/G49.42), its own suite: 7 green, 0 red
+- the join link helper (folded into `spirit/element/joinForm/script.js` since, goal/G49.42), its own suite: 6 green, 0 red
 - `spirit/git/push/script.js`, its suite `spirit/git/push/test/script.js`: 11 green, 0 red
 - `spirit/git/push/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/grant/auth/script.js`, its suite `spirit/grant/auth/test/script.js`: 100 green, 0 red

@@ -21,7 +21,7 @@ decisions."*
 ### Requirements
 
 - A search is a `.js` in `spirit/element/search/` or a folder there holding scripts; `test/` is none.
-- The job branch has its search, `spirit/element/search/job/script.js`; `spirit/element/job.js` and `jobDetail.js` are gone
+- The job branch has its search, `spirit/element/search/job/script.js`; the old job element and `jobDetail.js` are gone
   from `spirit/element/` (the box: *"The job search is made from spirit/element/job.js and jobDetail.js."*).
 - For each search `<name>`:
   - `search/<name>/script.js` is the selector, an element whose `module.exports` offers a create, placed by its own path.
@@ -64,7 +64,7 @@ What cw fixed at 19329f1d: after one item was closed, every other item opened wi
 details were mounted in a layer of their own, a closed layer is hidden and kept, and the details found their parts with
 `document.getElementById`, so a second item's mount found the first item's hidden parts and drew there.
 
-    node spirit/element/test/search-child-listRowsOwnTheirPanel.js [file]
+    node spirit/element/test/search-child-general.js [file]
 
 **Its name is its reach** (`../../../test/TEST_SYSTEM.md`): a `-child-` test beside `spirit/element/search/script.js` judges
 `search.js` and every module in `spirit/element/search/` and below. Given a file it judges that one, as `testModule.js`

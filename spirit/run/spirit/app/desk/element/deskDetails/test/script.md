@@ -151,7 +151,7 @@ Andy, the box: *"the apps and plugin system goes."*, *"there will only be goals,
 
 ## The noSharedLeftovers part: dropped
 
-The plugin leftovers once in `shell/shared` (goal/G43.23, item 10): `shell/` is gone with all it held, and a require of a file that is not there is `spirit/testicle/test/any/generalRules/script.js`'s. Their checks are dropped (goal/G47.1).
+The plugin leftovers once in `shell/shared` (goal/G43.23, item 10): `shell/` is gone with all it held, and a require of a file that is not there is `spirit/testicle/test/any/moduleRules/script.js`'s. Their checks are dropped (goal/G47.1).
 
 ## Rules go out of Desk (goal/G47.4, box v36)
 

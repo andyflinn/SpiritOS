@@ -1,4 +1,4 @@
-# spirit/app/join/element.js
+# spirit/app/join/element/script.js
 
 The Join app (goal/G43.26; Andy: *"JOIN IS A FUCKING APP"*): a wrapper mounted the new shell's way, as Info is. All of
 Join is joinList (`spirit/element/joinList/script.js`, tested in `spirit/element/joinList/test/script.js`, which draws the steps); its

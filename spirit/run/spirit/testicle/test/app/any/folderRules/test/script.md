@@ -29,19 +29,19 @@ spirit/testicle/test/app/any/folderRules/script.js works that is my decision."*
 **Rule 0, job and event.** Andy: *"\"jobs\" and it's face spirit/app/jobs/ will be renamed, \"job\" (singular) and the
 same will happen for \"events\", which will be renamed \"event\""*.
 - No file or folder is named `jobs` or `events` (`jobs/`, `jobs.js`, `jobs-<what>.js` and the like).
-- `spirit/job/` and `spirit/event/` are branches, with `api.js` and `data.js`; `spirit/app/job/` is the face.
-- `spirit/job/script.js` declares search, get, create, cancel and delete; `spirit/event/api.js` subscribe and publish:
+- `spirit/job/` and the event branch (its verbs the spirit branch's since goal/G49.23) are branches, with `api.js` and `data.js`; `spirit/app/job/` is the face.
+- `spirit/job/script.js` declares search, get, create, cancel and delete; the spirit branch (`spirit/script.js`, the event branch's api.js until goal/G49.23) subscribe and publish:
   the words unchanged. Andy: *"all, the verb changes are approved."*
 - No product file calls a verb by its old name (`'jobs.get'`, `'events.publish'` ...), nor `spirit.jobs` or
   `spirit.events`.
 
 **The app app** (the box, decided).
-- `spirit/app/app/app.json` says `shell.true` true.
-- `spirit/app/app/element.js` is its element (today's app selector).
-- `spirit/app/shell/`, `spirit/app/appSelector.js` and `spirit/app/appSelector/` are gone.
+- The app app's manifest said `shell.true` true (the app app and every `shell.true` gone since goal/G49.4).
+- Its element was today's app selector (`spirit/element/script.js` since goal/G49.4).
+- The old shell app, the app selector script and its folder are gone.
 - The app branch is intrinsic: changeAppIcon, changeAppLabel, detail, rowFormAppActive, rowFormSetShell,
   rowFormToggle and serverDEBUG stand in `spirit/element/search/app/`.
-- The node's default shell is `app` (`spirit/nodeShell.js`).
+- The node's default shell was `app` (the nodeShell script, gone with every shell choice in goal/G49.4).
 
 **The sub-folders.** `spirit/app/test/` is the app branch's own test folder, the one sub-folder with no manifest. For
 every other sub-folder `spirit/app/<name>/`:
@@ -61,7 +61,7 @@ every other sub-folder `spirit/app/<name>/`:
   app's folder holds none but `element.js`; a non-intrinsic app's others stand in its `element/`.
 - Rule 6: *"an app that serves verbs must also contain, in the spirit/app/[name]/ folder a valid api.js, a data.js and a
   json description file for each verb it serves."* An app with a server has an `api.js`. With one, it loads and declares
-  verbs and `data.js` is there. Each verb's `<verb>.json` is judged by `spirit/testicle/test/any/generalRules/script.js` on every branch, apps
+  verbs and `data.js` is there. Each verb's `<verb>.json` is judged by `spirit/testicle/test/any/branchRules/script.js` on every branch, apps
   and system alike, both ways and with its arguments (goal/G47.4).
 - Rule 8 (goal/G48.8; Andy: *"wsl, let the verb list be checked by a general test like app-child-general"*): what the
   console offers at `spirit.app.<name>`, asked of `spirit/console/command/script.js`'s `verbsAt`, is the app's `api.js` verbs,

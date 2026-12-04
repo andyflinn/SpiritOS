@@ -1,4 +1,4 @@
-# spirit/app/desk/api.js
+# spirit/app/desk/script.js
 
 The desk server's interface (goal/G32.3): every verb the desk serves, each argument with its rule, written to
 spirit.js's standard (`'?'` after a rule makes it optional). The node answers this text to `api {branch}` and maps it to

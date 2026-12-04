@@ -2,7 +2,7 @@
 
 goal/G47.1, the cycle "the testicle search". testicle's list of tests: the standard search (`spirit/element/search/script.js`) over
 `testicle.testicle.search`, a view of the testicle branch `spirit/app/testicle/client/script.js` keeps, the current rows shown. Its
-folder `spirit/app/testicle/element/search/testicle/` holds its `row.js` and its `detail.js`. testicle's face mounts it in
+folder `spirit/element/search/testicle/` holds its `row/` and its `detail/`. testicle's face mounts it in
 the first, non-closable tab of its centre pane (`spirit/app/testicle/element/test/script.js` judges that, and the detail a test row
 opens).
 

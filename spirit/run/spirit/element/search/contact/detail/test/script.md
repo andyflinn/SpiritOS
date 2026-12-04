@@ -59,7 +59,7 @@ Andy: *"KILL those fields in shadow-roll, KILL the functionality, KILL it!"*
 ## A relay (once detail-relay.js)
 
 One relay (goal/G41.32), drawn by the one contact detail since goal/G43.32 (Andy: *"the contact list already knows the difference
-between contact types. so should the detail panel."*); `spirit/element/search/contact/relayPanel.js` until then. Its test is
+between contact types. so should the detail panel."*); the old relayPanel element until then. Its test is
 the relay part of `./script.js` (once `./detail-relay.js`). `spirit.required.spirit.element.search.contact.detail.create(container, { key, layer, relay: true })`, a panel with no `open`
 of its own (goal/G43.18; it was a page on the navigation, goal/G40.8). It reads that relay's row by contact.search and contact.get (goal/G49.11) as it is drawn, and listens after
 that: the relayRowStream section below. Its panels fold; the owner's panels (Memory and disc, Invites)

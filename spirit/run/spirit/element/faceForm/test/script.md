@@ -25,7 +25,7 @@ Asked of a real browser, the real rowForm composed: `./faceForm-laid.html`, open
 - **Its Ask is the rowForm's button**, the only one.
 - **A face only on a faceable relay** (goal/G47.4, box v33: 😏 faceable *"is what opens the face and the face forms"*; it was the star, goal/G43.18): `offers` answers true for a seated faceable relay and false for one that is not.
 - **With no relay this node is seated on and faceable, it draws nothing** (Andy: *"doesn't show up if the user has zero verified
-  emails anywhere"*); this was asked of the old markup in `spirit/test/spiritInUse.js` until goal/G41.27.
+  emails anywhere"*); this was asked of the old markup in the old spiritInUse test until goal/G41.27.
 - **A press with no face name** says so on a line below the bubble, not in it.
 - **A press with a face name** asks the relay through the rowForm's `press` (goal/G47.1, Q20; Andy: *"mark the button busy from press until the mounter's answer comes"*): Ask stays busy, disabled with its turning mark, while the relay is asked. Enter in the name presses Ask.
 

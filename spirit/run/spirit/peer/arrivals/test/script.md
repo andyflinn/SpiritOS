@@ -1,6 +1,6 @@
 # arrivals.js marks no admitted
 
-goal/G43.23, item 6 (after goal/G43.17). Its test is `./script.js`, moved here from `spirit/test/nodeStore-noAdmitHold.js` (goal/G43.28): beside the file whose code it reads, its comments left out.
+goal/G43.23, item 6 (after goal/G43.17). Its test is `./script.js`, moved here from the old nodeStore-noAdmitHold test (goal/G43.28): beside the file whose code it reads, its comments left out.
 
 Andy, G43.17: *"Didn't i say remove ALL code referencing "admit" and "hold". it was a hair-brained scheme, and it HAS TO GO."* The box: *"admit/hold left (G43.17): the traffic log's admitted mark (peerPost, trafficLog, arrivals, nodeStore), heldActions in the contact row, chatClerver's held / contact.accept code, the preferences migration in client/shell.js."*
 

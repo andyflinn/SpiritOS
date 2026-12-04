@@ -31,7 +31,7 @@ No agents talk to each other through it: each agent sees itself as the only agen
 ## Requirements (goal/G41.21, box v17)
 
 - **agent.grant is removed altogether**: agent.db holds four tables, provider, model, persona and job. The interface declares four
-  verbs, no grant, and `spirit/app/agent/table/grant` is gone.
+  verbs, no grant, and the old grant table folder is gone.
 - The provider table has `model`; the job table `bundle`, `provider` and `persona`.
 
 ### No description, no model name (goal/G41.21)

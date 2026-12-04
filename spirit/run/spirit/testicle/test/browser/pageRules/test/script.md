@@ -34,7 +34,7 @@ checks of generalRules, every title kept: every product script required on a pag
 every element script's factory at spirit.<path minus spirit>, every page module's own page green, and for a file its page:
 mounted by itself, nothing thrown, nothing missing, no console error, its box kept, its pictographs in the icon element,
 its fields stopping at their limits, its calls through spirit, its redraws, its writes, its searches, its destroy.
-The file-reading checks of generalRules are `spirit/testicle/test/any/generalRules/script.js's`, its node checks `spirit/testicle/test/node/placeRules/script.js's`.
+The file-reading checks of generalRules are the topic modules of `spirit/testicle/test/any/` (generalRules split by topic in goal/G49.27), its node checks `spirit/testicle/test/node/placeRules/script.js's`.
 
 **Its rule modules** (goal/G49.27, step 2b): this file is the runner of `spirit/testicle/test/browser/placeRules/script.js` (given no file: the tree's rules and every page module, each run again through this file) and `spirit/testicle/test/browser/pageRules/script.js` (given a file: its page), every title kept; handed several scripts, it boots the run's one node and one Chrome. Each module's own test is beside it, `test/script.js`.
 
@@ -50,7 +50,9 @@ generalRules' contract as it stood (its page parts are this test's):
 The general rules of a module, a shell app or an element (goal/G41.18), the page rules judged in a real browser. It runs
 once per file, the file its argument:
 
-    node spirit/test/script-sibling-generalRules.js shell/agent/agent.js
+    node spirit/testicle/run/browser/script.js shell/agent/agent.js
+
+(Today the runner of its resource, browser, which runs every module of that resource; the old runner of this spec is gone.)
 
 **Its name is its reach** (`./TEST_SYSTEM.md`; Andy: *"the NAME of the file should tell testModule.js which
 folder this it belongs to. there are some nameing standards that are supposed to tell the product test system, which
@@ -72,9 +74,9 @@ is an app (from the path pattern), why the fuck would would it need manifests fo
 
 - an **app** is `shell/<app>/<app>.js`;
 - an **element** is any script under `spirit/element/`. The agent tables' pages (goal/G41.27; Andy, Q5: *"it covers
-  them, too"*) have been in `spirit/app/agent/table/` since goal/G43.12, which no pattern of the test matches, so today
+  them, too"*) were in the agent app's table folder from goal/G43.12 (in `spirit/app/agent/job/` and its siblings since goal/G49.30), which no pattern of the test matched, so today
   none of them is counted as an element;
-- also an element: `spirit/app/app/element.js` and the files of `spirit/app/appSelector/` (goal/G43.2), and an app of
+- also an element: the app app's element.js (`spirit/element/script.js` since goal/G49.4) and the files of the old appSelector folder (goal/G43.2; in `spirit/element/search/app/` since goal/G43.32), and an app of
   the new folder, `spirit/app/<name>/<name>.js` (goal/G43.2);
 - anything else in its reach (any other module) is neither, is not mounted, and its run says
   so.
@@ -84,7 +86,7 @@ run of this test alone takes every shell module `testModule.js` gives it that is
 node, each file in a run of its own so each is recorded under its own module. That run records one line per file, named by the address
 it opened: green when the file's own run had no red.
 
-    node spirit/test/script-sibling-generalRules.js
+    node spirit/testicle/run/browser/script.js
 
 **Every test name starts with the path** (Andy: *"please start the test descriptions always with the exact URL to the
 server, without \"/DEBUG\" service"*; box v13: *"EVERY MOTHERFUCKING TEST NAME in the product three STARTS WITH THE
@@ -243,7 +245,7 @@ box is its own check, named by the element's path and the box's id chain."*
 - **Every field stops at its limit** (goal/G41.27; Andy: *"in the general UI tests (headless browser), any input field
   must be checked for size-limits, and get a "red" if it violates that rule."*): every text field it draws (a textarea,
   or an input of type text, email, search, url, tel or password, shown and editable), after its tools are pressed, is
-  typed twice the longest field the rules allow (`spirit/fieldRules/script.js`, its largest `*MAX_BYTES`) through the
+  typed twice the longest field the rules allow (the type files of `spirit/type/string/`, their largest `MAX_BYTES`; fieldRules went in goal/G49.13) through the
   browser's own input (`Input.insertText`, which fires `beforeinput` as typing does), and keeps no more than that. A
   field nothing holds keeps it all. Each field it lets through is named by its id chain and its placeholder.
 - **Every button pressed, one at a time**, after the fields are judged, each watched from the press until the node has
@@ -305,7 +307,7 @@ box is its own check, named by the element's path and the box's id chain."*
     the verifier's run only for an item open, which a bare mount never has; its own test is run, and the check is green
     only when its check *"a verifier publish taken into spirit.data redraws the run"* passed. So for Join (Andy,
     goal/G43.32: *"cw, yes"*, to *"shall join's own test prove that it redraws, as you ruled for deskDetails in Q24?"*):
-    `spirit/element/joinList/script.js` and the Join app that mounts it, `spirit/app/join/element.js`, draw only the join news on
+    `spirit/element/joinList/script.js` and the Join app that mounts it, `spirit/app/join/element/script.js`, draw only the join news on
     the spirit job, which a marked row cannot change; `spirit/element/joinList/test/script.js` is run, and the check is green only
     when its check *"a new join on the spirit job, taken into spirit.data, redraws the steps"* passed;
   - in its code, since a bare mount seldom has a row to change: a module whose code sends a write (an op that changes a
@@ -345,13 +347,13 @@ editor's scroller still is.
 - A list that hands its search a matched(); a search made with no data branch, or fed by its own rows(); a row drawn
   that its branch does not hold.
 
-**The app branch's selector is an element too** (goal/G43.2): `spirit/app/app/element.js` and the three files beside it in `spirit/app/appSelector/` are judged as the shell's elements are.
+**The app branch's selector is an element too** (goal/G43.2): the app app's element.js (`spirit/element/script.js` since goal/G49.4) and the three files beside it in the old appSelector folder (in `spirit/element/search/app/` since goal/G43.32) are judged as the shell's elements are.
 
 #### Requirements (goal/G43.30): run://process is named nowhere
 
 Andy, goal/G43.20: *"that whole run://process folder NEEDS killing with ALL references to it in code, test and documentation."*; goal/G43.30: *"WSL, your tests make sure that none of the affected modules even mention "spirit/run/process/""*.
 
-- **Every file it judges** names neither `spirit/run/process` nor `run://process`, in its code or its comments: the whole text is read.
+- **Every file it judges** names neither the run tree's process folder nor `run://process`, in its code or its comments: the whole text is read.
 - **Run with no file** (every module): every tracked `.js`, `.html` and `.json` of spirit/run/ outside a test folder and the vendored folders is read the same way, and none may name it; the count read is said, and none read is red.
 
 #### What its test must try to break (goal/G43.30)

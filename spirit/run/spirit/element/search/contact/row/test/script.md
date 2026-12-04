@@ -43,7 +43,7 @@ HTML name; a blank name; a relay that is also kept; acting a verb the row lacks;
 
 ## What the stream means for contacts (goal/G41.16)
 
-The contacts' translation, `spirit/element/search/contact/data.js` until G41.16, then this element's, is since goal/G41.28 the contact
+The contacts' translation, the contact search's data.js until G41.16, then this element's, is since goal/G41.28 the contact
 branch's cache manager's (`spirit/contact/client/script.js`), which this element gets through `spirit/contact/script.js`, the one script that requires it (Andy: *"get rid of thos FUCKING
 data.js scripts, DIDN't WE INSIST on the PROPER way to do this shit?"*; G30.18: rowElements carry the listeners a subject
 needs). The manager registers one translation with `spirit.required.spirit.data.addTranslator` as it loads; the element requires no data
@@ -65,7 +65,7 @@ a foreign job carrying contact-shaped data.
 
 ## The contact row offers no heldActions (once row-noHeld.js)
 
-goal/G43.23, item 6 (after goal/G43.17). Its test is the noHeld part of `./script.js` (once `./row-noHeld.js`), moved here from `spirit/test/nodeStore-noAdmitHold.js` (goal/G43.28): beside the file whose code it reads, its comments left out.
+goal/G43.23, item 6 (after goal/G43.17). Its test is the noHeld part of `./script.js` (once `./row-noHeld.js`), moved here from the old nodeStore-noAdmitHold test of spirit/test (goal/G43.28): beside the file whose code it reads, its comments left out.
 
 Andy, G43.17: *"Didn't i say remove ALL code referencing "admit" and "hold". it was a hair-brained scheme, and it HAS TO GO."* The box: *"admit/hold left (G43.17): the traffic log's admitted mark (peerPost, trafficLog, arrivals, nodeStore), heldActions in the contact row, chatClerver's held / contact.accept code, the preferences migration in client/shell.js."*
 

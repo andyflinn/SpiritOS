@@ -13,7 +13,7 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 
 ## The branch part uses the node its run is handed
 
-goal/G47.1; folded here from `spirit/test/test/spirit-sibling-general.js` (goal/G49.27: one test file per module). It runs the runner, the old -general runner of spirit/test/, and stands here because the part being run is this module's. Andy: *"are the tests not ordered in the general test so that all tests requiring a scratch node can use the same one?"*, then *"fix it, with red and code"*. Handed a list, the runner runs every part once a script; its branch part booted a node of its own for each.
+goal/G47.1; folded here from the old spirit-sibling-general test of spirit/test (goal/G49.27: one test file per module). It runs the runner, the old -general runner of spirit/test/, and stands here because the part being run is this module's. Andy: *"are the tests not ordered in the general test so that all tests requiring a scratch node can use the same one?"*, then *"fix it, with red and code"*. Handed a list, the runner runs every part once a script; its branch part booted a node of its own for each.
 
 The runner is run on `spirit/bundle/script.js` and `spirit/zznewshape/script.js`, handed a node as testicle hands one (`SPIRIT_MOUNT_BASE`, `SPIRIT_MOUNT_RUN`): an address in front of a real scratch node that counts what reaches it.
 
@@ -27,7 +27,10 @@ The runner is run on `spirit/bundle/script.js` and `spirit/zznewshape/script.js`
 Every rule of a branch, judged on each branch folder (goal/G43.32). A general test beside `spirit.js`, outside every
 branch. Run once per branch folder, the folder its argument; given none, every branch:
 
-    node spirit/test/script-sibling-branchRules.js spirit/app/desk
+    node spirit/testicle/run/node/script.js spirit/app/desk
+
+(Today the runner of its resource, node, which runs every module of that resource; the old script-sibling-branchRules.js
+was folded into the one general test in goal/G47.1, box v94.)
 
 Andy: *"make sure nobody can add an app implementing a branch, without adhering to the rules, this means that a test
 outside of each branch must assert this."*, *"such a general test must therefore "recognize" a branch folder, and assert

@@ -253,7 +253,7 @@ SPIRIT_CLONE_DIR=/root/SpiritOS
 
 ## More than one clone on this box
 
-A second clone (the face node was one, until its `bash/face-install` went with
+A second clone (the face node was one, until its face-install script went with
 goal/G30.1) is a second checkout with its own `spirit/state/` and `.env`, not a second machine and not a second Unix
 user — `bash/ONE-OPERATOR.md` still stands, and root is still spirit.
 
@@ -369,7 +369,7 @@ does not need `chmod`.
 On the **laptop**, after the box is on HTTPS: a personal node adds the relay
 by its `https://` address (its relays are rows of the node's shadow roll,
 `seen` in `node.db`),
-and the node's outbound socket (`spirit/run/spirit/relayRequest.js`, through
+and the node's outbound socket (`spirit/run/spirit/relayRequest/script.js`, through
 `assertRelayUrl` in `relayUrl.js`) refuses a remote `http://` address.
 
 Lab relays on `http://127.0.0.1:654xx` stay allowed (loopback only).

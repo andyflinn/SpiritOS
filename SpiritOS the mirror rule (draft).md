@@ -64,7 +64,7 @@ Read this way, the 25 or so folders at the top of `spirit/` that hold only `scri
 
 ## Where master breaks the rule today
 
-The branches mirror, and the one slot nearly holds: the run folder holds `spirit/` and nothing else. The test page's `window.spiritMount` and `spirit/fuckingGarbage/` were the other breaks of the one slot; both are gone (G49.42: `d2fc817da`, `2aa771ba0`), and a page, `globalThis` and run:// are now each checked for anything beside spirit. The breaks left are below, and each is checkable by a whole-tree test. (`spirit/DEBUG/` beside `debug.json` is none: the folder is the loopback test routes module, the verb is the node's debug flag, two things with two names; Andy, G49.42.)
+The branches mirror, and the one slot nearly holds: the run folder holds `spirit/` and nothing else. The test page's `window.spiritMount` and the garbage folder were the other breaks of the one slot; both are gone (G49.42: `d2fc817da`, `2aa771ba0`), and a page, `globalThis` and run:// are now each checked for anything beside spirit. The breaks left are below, and each is checkable by a whole-tree test. (`spirit/DEBUG/` beside `debug.json` is none: the folder is the loopback test routes module, the verb is the node's debug flag, two things with two names; Andy, G49.42.)
 
 | Break | Where | What the rule would say |
 | --- | --- | --- |
@@ -189,7 +189,7 @@ The first function: is this md still true of its script. Input is one md and one
 
 Its limit: it detects an md that disagrees with its script. It cannot tell that both are wrong together.
 
-What to take from history. deskAgent was removed on 2026-11-01 in `a3e255bb`. The commit before holds `spirit/run/process/js/deskAgent/deskAgent.js`, 2,002 lines, with the completion call at line 701, in the same OpenAI shape. That call and what it learned about token limits and aborts are worth taking. The rest was a full agent with tools and a seat in Desk, which asks a small model to follow a long conversation. A cognitive function is the opposite shape: no seat, no conversation, no tools.
+What to take from history. deskAgent was removed on 2026-11-01 in `a3e255bb`. The commit before holds deskAgent's own script, 2,002 lines, with the completion call at line 701, in the same OpenAI shape. That call and what it learned about token limits and aborts are worth taking. The rest was a full agent with tools and a seat in Desk, which asks a small model to follow a long conversation. A cognitive function is the opposite shape: no seat, no conversation, no tools.
 
 Andy decides: the verb shape; free text or typed result (typed is proposed); which model confirms a cognitive red.
 

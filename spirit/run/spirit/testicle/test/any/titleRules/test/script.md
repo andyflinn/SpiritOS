@@ -23,10 +23,12 @@ is unique within its suite."*, *"Run on a folder, it judges that folder's suites
 changes no other suite."* A title is what failed when a test is red, and the key a test is kept by (goal/G45.1: *"A test's
 key is its description, nothing else"*): a title that changes from run to run is a new test each run.
 
-    node spirit/test/script-sibling-titleRules.js spirit/app/desk          every suite under that folder
-    node spirit/test/script-sibling-titleRules.js spirit/app/desk/server/script.js  that production file's own suite
-    node spirit/test/script-sibling-titleRules.js spirit/client/test/script.js      that suite
-    node spirit/test/script-sibling-titleRules.js                          every suite of the tree
+It runs today in the runner of the resource none, with every other module of that resource:
+
+    node spirit/testicle/run/none/script.js spirit/app/desk          every suite under that folder
+    node spirit/testicle/run/none/script.js spirit/app/desk/server/script.js  that production file's own suite
+    node spirit/testicle/run/none/script.js spirit/client/test/script.js      that suite
+    node spirit/testicle/run/none/script.js                          every suite of the tree
 
 #### What it reads
 

@@ -17,7 +17,10 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 No production module loads a test file (goal/G41.30). The box: *"1) no production module loads or requires any test
 file, with the exception of DEBUG.js."*
 
-    node spirit/test/script-sibling-testReachRules.js [file]
+    node spirit/testicle/run/none/script.js [file]
+
+(Today the runner of its resource, none, which runs every module of that resource; the old
+script-sibling-testReachRules.js was folded into the one general test in goal/G47.1, box v94.)
 
 **Its name is its reach** (`./TEST_SYSTEM.md`): a `-sibling-` test named after `spirit.js` (at `spirit/script.js`, beside
 this test folder since goal/G43.32) judges every production module in `spirit/run/` and below. Given a file it judges

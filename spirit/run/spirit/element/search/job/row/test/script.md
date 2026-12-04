@@ -1,7 +1,7 @@
 # spirit/element/search/job/row/script.js, one job as a row
 
 The job search's row (goal/G43.32; Andy: *"uniformity, in the search elements and their folders, contain list, row an
-detail elements."*): the row the job list drew itself before (`spirit/element/job.js`, goal/G43.29). Its test is
+detail elements."*): the row the job list drew itself before (the old job element, goal/G43.29). Its test is
 `./script.js`: the browser file run in node on a bare window, the shared row element, the icon element and the
 progress bar stand-ins, so what is judged is what this file says a job is.
 

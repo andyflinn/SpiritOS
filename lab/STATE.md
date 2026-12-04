@@ -1,6 +1,6 @@
 # The lab suites are in the harness
 
-**Every suite that spawns real processes runs in `node spirit/test/runAll.js`.**
+**Every suite that spawns real processes runs in the product test-all, `node spirit/run/spirit/app/testicle/testAll/script.js` (npm test).**
 This directory holds the lab itself: `labMaster.js`, its panel
 (`labMastPanel.html`), `ensureMaster.js`, `labPaths.js`, and this note.
 

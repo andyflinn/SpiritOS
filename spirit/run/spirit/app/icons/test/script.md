@@ -1,4 +1,4 @@
-# spirit/app/icons/api.js, the icons branch's interface
+# spirit/app/icons/script.js, the icons branch's interface
 
 Its test is `./api.js`. The box (goal/G43.19, v16), 7: *"api.js is the branch's interface, the verbs and arguments the node checks a call against and a page binds by, not the code that handles a call (Andy: "appClient does NOT route to api.js, that file has a different purpose")"*; Q5: *"api.js at the app's top with no api/ folder"*; 5: *"the api branch is icons"*.
 
@@ -8,9 +8,9 @@ A scratch node with Icons switched on, raw calls and a real Chrome on its face p
 
 ## Requirements
 
-- It names its verbs, each argument with a rule; it requires only its companion `spirit/app/icons/data.js` (goal/G47.1).
+- It names its verbs, each argument with a rule; it requires only its companion `spirit/app/icons/client/script.js` (goal/G47.1).
 - `api {branch: icons}` answers this file, word for word.
-- A call it allows starts a run; on a page, `spirit.requireScript('spirit/app/icons/api.js')` answers its verbs, which answer a search, and refuses an argument it does not name.
+- A call it allows starts a run; on a page, `spirit.requireScript('spirit/app/icons/script.js')` answers its verbs, which answer a search, and refuses an argument it does not name.
 
 ## What its test must try to break
 

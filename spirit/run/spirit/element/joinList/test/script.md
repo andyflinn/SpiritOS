@@ -1,6 +1,6 @@
 # spirit/element/joinList/script.js
 
-All of Join (goal/G43.26): the Join app (`spirit/app/join/element.js`) only mounts it. Its steps are join.json's, read once;
+All of Join (goal/G43.26): the Join app (`spirit/app/join/element/script.js`) only mounts it. Its steps are join.json's, read once;
 where the node stands is the join news on the node's spirit job, as the jobs branch's cache keeps it
 (`spirit.required.spirit.data.job.data`), and the steps are drawn by `spirit.required.spirit.element.joinSteps`.
 
@@ -31,7 +31,7 @@ Q24?"*): a marked row in the jobs or the contacts cannot change the steps it dra
 The box: the steps *"leave the manifest"* and *"go into spirit/element/joinList/script.js, the one file that reads them, as its own
 list: Join, then Find someone, each with its name, icon, text and the fact that ends it, as join.json holds them today"*. So:
 
-- the list names no `spirit/app/join/join.json`, and its world hands it no file: what it draws is its own list;
+- the list names no join.json, the Join app's old manifest (gone in goal/G49.37), and its world hands it no file: what it draws is its own list;
 - it draws Join ✉️ then Find someone 🔍, the open step Join with its text, Find someone marked optional;
 - seated, Join (its fact `email`, a seat) is done and Find someone (its fact `contact`) is the open step, its text shown.
 

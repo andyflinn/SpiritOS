@@ -11,8 +11,8 @@ in the bundle detail a row pressed opens. So the editor names no description and
 - **It adds node-owned bundles alone** (goal/G41.32; Andy: *"A user can only create, change and delete node-owned bundles and
   branches, and sees the others read-only"*, which overturns mounting it for an app server, goal/G41.25).
 
-- It loads what it uses itself (rule/26): `spirit/element/fieldInput/script.js` and `spirit/element/search/bundle/script.js`, and the auth
-  branch's interface (`spirit.requireScript('spirit/auth/api.js')`, which brings its data.js; goal/G41.28), whose bundles it
+- It loads what it uses itself (rule/26): `spirit/element/fieldInput/script.js` and `spirit/element/search/bundle/script.js`, and the bundle
+  branch's interface (`spirit.requireScript('spirit/bundle/script.js')`; the auth branch's api.js until goal/G49.21), whose bundles it
   adds to; it requires no data.js itself.
 - It registers `spirit.required.bundleEditor.create(container, opts)`, which answers `{ destroy }`. Drawn, it asks the
   node nothing.

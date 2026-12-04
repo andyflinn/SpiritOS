@@ -31,7 +31,7 @@ nothing else drawn; its `destroy()` empties the host. It never falls back to one
 - It loads what it uses itself (rule/26): `spirit/element/search/contact/script.js`, `spirit/element/search/bundle/script.js`,
   the branch picker `spirit/element/search/branch/script.js` (goal/G49.39, in place of the api picker), `spirit/element/search/grant/script.js`
   and `spirit/element/rowForm/script.js`, the grant branch's interface (`spirit/grant/script.js`, for nodeGrants) and the entry
-  branch's (`spirit/bundle/entry/script.js`), each bringing its own client; no data script, not `spirit/branch/script.js`, and not the
+  branch's (`spirit/bundle/entry/script.js`), each bringing its own client; no data script, not the old branch script (deleted in goal/G49.39), and not the
   job branch's interface: since goal/G47.4 it follows no server jobs.
 - The panel (`create`) names no grants table and no ID table: no grant verb of its own, not nodeGrants, no agent verb, no
   loopback location. The node's bundles and their entries are the one dictionary both kinds of grant are made from, so reading
@@ -59,7 +59,7 @@ nothing else drawn; its `destroy()` empties the host. It never falls back to one
   the grants table's watch, and the panel says it arrived (rule/19).
 - **No warning before a grant** (goal/G43.27; Andy: *"compare that to giving a linux user root authority, he then can fuck up
   the whole system, not our problem."*): it reads no `<verb>.warning.txt` and asks the owner nothing; the grant goes out at
-  once. `spirit/auth/grant.warning.txt` is gone.
+  once. The auth branch's old grant.warning.txt is gone.
 
 ### grantsPanel.nodeGrants, the node's own grants table (goal/G43.24)
 
@@ -137,7 +137,7 @@ Andy: *"i just moved them, didn't fix the manifest."*, *"no i want those apps to
 
 ## The noWarning part: spirit/element/search/grant/grantsPanel/script.js: no warning on a grant
 
-goal/G43.27, requirement 7. Its test is `./script.js`, "Grant reads no <verb>.warning.txt" and "grantsPanel.js holds no warning reading and no confirm"; that none is left in the tree is `spirit/testicle/test/any/generalRules/script.js`'s (goal/G47.1).
+goal/G43.27, requirement 7. Its test is `./script.js`, "Grant reads no <verb>.warning.txt" and "grantsPanel.js holds no warning reading and no confirm"; that none is left in the tree is `spirit/testicle/test/any/oldNameRules/script.js`'s (goal/G47.1).
 
 Andy: "compare that to giving a linux user root authority, he then can fuck up the whole system, not our problem."
 
@@ -145,7 +145,7 @@ Andy: "compare that to giving a linux user root authority, he then can fuck up t
 
 - **7. No warning on a grant.**
   - grantsPanel reads no `<verb>.warning.txt`.
-  - `spirit/auth/grant.warning.txt` is gone, and no `<verb>.warning.txt` is left: grantsPanel was their one reader.
+  - The auth branch's old grant.warning.txt is gone, and no `<verb>.warning.txt` is left: grantsPanel was their one reader.
 
 ## One failed path stops no other (goal/G47.5)
 

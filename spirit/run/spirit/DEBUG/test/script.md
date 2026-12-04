@@ -18,7 +18,7 @@ Andy, on G41.19:
 - `spirit/run/spirit/DEBUG/script.js`, required by the one server, `spirit/server/script.js` (serveCommon's code since goal/G49.25).
 - One generator script per kind of answer, in `spirit/run/spirit/DEBUG/`: `headLessBrowser.js` and
   `garbageArguments.js`. `DEBUG.js` only reads the address and hands it to that script.
-- `spirit/run/shell/mount.html` is gone: the page is made from the address.
+- The old shell's mount page is gone: the page is made from the address.
 - **No mount files at all** (box v23: *"no manifests at this point, because special cases can be handled by the
   elements own test script"*): no `<module>-headLessBrowser.json` is left in `spirit/run`, the grants panel's included.
 - Neither `DEBUG.js` nor its `DEBUG/` folder can be fetched by a browser (the test asks them with DEBUG on).

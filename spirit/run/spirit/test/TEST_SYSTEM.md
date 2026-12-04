@@ -100,10 +100,10 @@ An item that names one file therefore gets the right tests without listing them.
 
 ## Running them
 
-- The harness (`node spirit/test/runAll.js`) reaches the run tree through `testModule.js` and runs each entry as its
+- The harness (`node spirit/run/spirit/app/testicle/testAll/script.js`, npm test) reaches the run tree through `testModule.js` and runs each entry as its
   own suite, a general test with its file as the argument. No test of the run tree runs twice.
 - Every test reports through `spirit/run/spirit/testicle/testReport/script.js`, the product tree's own reporter (goal/G40.13), which
-  prints the lines of the old one (`spirit/test/testSupport.js`) without requiring anything of `spirit/test/`, so the
+  prints the lines of the old one (the testSupport reporter, deleted 2026-11-08 in `e9c6cb8c1`) without requiring anything of `spirit/test/`, so the
   verifier records it as it records any suite.
 - **One call per test** (goal/G47.2; Andy: *"Every test inside every suite has its unique (within the suite) title. Every
   test supplies its severity and reports itself to testicle"*): `test.run(title, severity, body, limit)`, its title one

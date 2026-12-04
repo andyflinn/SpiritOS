@@ -13,7 +13,7 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 
 ## The runner judging the garbage rule in a scratch tree
 
-goal/G47.1, the cycle "missing tests reported"; folded here from `spirit/test/test/spirit-sibling-general.js` (goal/G49.27: one test file per module). The box: *"script-sibling-noFuckingGarbage also reports missing tests, in one check, "every production script has its own test", severity 0.2: red while any production script has no own test, test/<name>.js beside it, its answer naming every script missing one. Over the whole tree (handed nothing, or spirit.js) it judges every production script; handed one script, that one, by the same check. One check, not one per script"*, and *"Vendored scripts are left out of the check"*.
+goal/G47.1, the cycle "missing tests reported"; folded here from the old spirit-sibling-general test of spirit/test (goal/G49.27: one test file per module). The box: *"script-sibling-noFuckingGarbage also reports missing tests, in one check, "every production script has its own test", severity 0.2: red while any production script has no own test, test/<name>.js beside it, its answer naming every script missing one. Over the whole tree (handed nothing, or spirit.js) it judges every production script; handed one script, that one, by the same check. One check, not one per script"*, and *"Vendored scripts are left out of the check"*.
 
 A scratch copy of the tracked files of spirit/run, in a git index of its own, with planted scripts: `spirit/zzGarbage/has.js` with `test/has.js` and its `.md`, `spirit/zzGarbage/lacks.js` with no test, and `spirit/element/codeMirror/zzVendored.js` in a vendored folder with no test. the old -general runner of spirit/test/ runs there as its own process; with no environment.json its reporter reports to no node.
 
@@ -31,7 +31,10 @@ folder that are NOT bound by the fucking product test system: A NEW FUCKING WAY 
 SHIT!!!!!!!!!!!!!!!!!"*, *"wsl: add a general test: script-sibling-noFuckingGarbage tests.... thing..."*, and *"wsl:
 every test in run:/ MUST MATCH a production file."*
 
-    node spirit/test/script-sibling-noFuckingGarbage.js [file]
+    node spirit/testicle/run/none/script.js [file]
+
+(Today the runner of its resource, none, which runs every module of that resource; the old
+script-sibling-noFuckingGarbage.js was folded into the one general test in goal/G47.1, box v94.)
 
 **Its name is its reach** (`./TEST_SYSTEM.md`): a `-sibling-` test named after `spirit.js` (at `spirit/script.js`, beside
 this test folder since goal/G43.32) judges every tracked file in a `test/` folder of `spirit/run/` and below, vendor
@@ -69,7 +72,7 @@ the `test/` folder beside it named after it; handed a file in a test folder, tha
 
 - A plain test named after no module beside the tools in `spirit/test/`.
 - A test in `test/test/` of a file that is not in `test/` (`test/test/oneDoor.js`, before goal/G43.27 deleted it).
-- A test named after no module beside its folder (`spirit/app/test/deskMove.js`, before goal/G43.27 renamed it), and a
+- A test named after no module beside its folder (the app tree's test deskMove.js, before goal/G43.27 renamed it), and a
   `<what>-<more>.js` whose first word is no module beside the folder.
 - A `.js` without its `.md`, an `.md` without its `.js`.
 - A `test/<name>-<what>.js` of a script that has its one test file, `test/<name>.js`.

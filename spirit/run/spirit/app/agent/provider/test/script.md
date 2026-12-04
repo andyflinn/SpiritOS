@@ -1,6 +1,6 @@
 # provider/
 
-`spirit/run/spirit/app/agent/table/provider/` is the provider table (goal/G41.4): a model provider, its url and its API
+`spirit/run/spirit/app/agent/provider/` is the provider table (goal/G41.4): a model provider, its url and its API
 key. Its test is `./server.js`. What every table shares is specified in `../../test/`.
 
 Andy, box v22: *"a provider table. keyed by ID same as the shadow-roll (with Label and Description, URL, and API_KEY

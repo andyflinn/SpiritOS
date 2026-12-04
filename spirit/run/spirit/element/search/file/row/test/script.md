@@ -10,7 +10,7 @@ Since goal/G41.28 the tree is the fs branch's cache: its translator and its bran
 data.js"*); the test brings it as a page does, the page's node known (`spirit.nodeFacts.key`, `data.homeNode`).
 
 Andy, goal/G41.16: *"get rid of thos FUCKING data.js scripts, DIDN't WE INSIST on the PROPER way to do this shit?"*: the
-file tree's translation, `spirit/element/search/file/data.js` until G41.16, was this element's (G30.18: rowElements carry the listeners
+file tree's translation, the file search's own data.js until G41.16, was this element's (G30.18: rowElements carry the listeners
 a subject needs), and is since goal/G41.28 the fs branch's data.js's, which the fs api.js it requires brings.
 
 ## Requirements

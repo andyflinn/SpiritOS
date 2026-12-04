@@ -243,7 +243,7 @@ for a machine the program does not run on; every correction Andy made
 moved one of those back to the owner's node, five times, and neither
 agent saw the pattern from inside. Then the first draft of this entry
 over-corrected into **two kinds of thing**, which the tree refutes:
-sixteen of the seventeen apps under `spirit/run/app` are neither public
+sixteen of the seventeen apps under `spirit/run/spirit/app` are neither public
 nor autonomous, so *public* and *autonomous* cannot be what the word
 means.
 

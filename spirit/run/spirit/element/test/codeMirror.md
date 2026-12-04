@@ -3,8 +3,8 @@
 The CodeMirror shell element (goal/G41.7; Andy, Q1: "make codeMirror a shell element by the same name. and make sure
 that it supports both read and edit-mode, and that the text viewer uses that new element as well."). One CodeMirror 5
 on a file's text, in one of two modes. The text element (`spirit/app/text/element/script.js`) edits with it; deskDetails,
-introSpector, jobDetail and the agent tables' rows draw with it. The text viewer (`spirit/element/textViewer.js`) and the
-TextEditor app are gone. It replaces `spirit/element/textView.js`, which is gone.
+introSpector, jobDetail and the agent tables' rows draw with it. The text viewer (the old textViewer element) and the
+TextEditor app are gone. It replaces the old textView element, which is gone.
 
 ## API
 
@@ -49,7 +49,7 @@ goal/G43.5: `spirit/element/codeMirror.js`'s part of the element move. Its test 
 
 ### Requirements
 
-- *"ALL move the fucking library inside run::/spirit/element/codeMirror/"*. CodeMirror's 15 files, licence included, stand there (that no file names its old place is `spirit/testicle/test/any/generalRules/script.js`'s). On a real page the element draws from there with its sheet and search, and asks no other place.
+- *"ALL move the fucking library inside run::/spirit/element/codeMirror/"*. CodeMirror's 15 files, licence included, stand there (that no file names its old place is `spirit/testicle/test/any/elementHomeRules/script.js`'s). On a real page the element draws from there with its sheet and search, and asks no other place.
 - Since goal/G49.15 (box v16): the page starts with `window.CodeMirror` on it, from face.html's tags, and no product file but
   `spirit/shell/face.html` and `spirit/fs/fileSystem/script.js` (its one list of vendored folders) names the library's folder.
 

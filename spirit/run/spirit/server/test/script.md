@@ -3,7 +3,7 @@
 The one server (goal/G49.25, box v16): the launcher (goal/G48.5), which requires spirit.js and starts one server by its
 mode, --node (the default), --relay or --app; the helpers it hands out when required (serveCommon's until goal/G49.25);
 and the node it starts. Its test, all of it: `./script.js` (one test file per module: the tests of
-spirit/server/serveCommon/script.js and spirit/server/node/script.js folded in here when their code did).
+the old serveCommon and node server scripts folded in here when their code did).
 
 ## What its test judges
 
@@ -12,14 +12,14 @@ spirit/server/serveCommon/script.js and spirit/server/node/script.js folded in h
 - A relay it starts with --relay, whose store cannot open, exits 78, for systemd (bash/systemd/spirit-relay.service).
 - No tracked file names an old path: none of the three moved core files, none of the four node<Name>.js.
 - No file stands at an old path.
-- It hands --app to spirit/server/app/script.js, and requires neither spirit/server/node/ nor spirit/server/relay/.
+- It hands --app to spirit/server/app/script.js, and requires neither the old node server folder nor the old relay server folder.
 
 Each start runs in a lab tree of its own, which it lets go once its check is done.
 
 ## One server (goal/G49.25, box v16)
 
-spirit/server/script.js is the node and the relay; --app still goes to spirit/server/app/script.js. spirit/server/node/,
-relay/ and serveCommon/ hold no script.js. Launched with --relay it sets spirit.IS_RELAY true in the statement right after its
+spirit/server/script.js is the node and the relay; --app still goes to spirit/server/app/script.js. The old node, relay and serveCommon
+folders under spirit/server/ hold no script.js. Launched with --relay it sets spirit.IS_RELAY true in the statement right after its
 require of spirit/script.js, and no other product script sets it true. Required by another script it starts nothing (the
 process ends by itself) and hands out every helper serveCommon handed out at f3e398ecb. It requires spirit/fs/script.js and
 mounts, by a written name, only spirit and spirit.fs. A scratch node with planted trunk branches serves spirit.zzLoaded (new
@@ -43,7 +43,7 @@ line starts `GET /` and names its addresses. At least one stands; every address 
 scripts) is the one door, `/spirit`, or named in exactly one document; every address a document names is in a product script's
 code.
 
-The presence moves: spirit/presence/script.js to spirit/relay/presence/script.js, spirit/presenceNode/script.js to spirit/contact/nodePresence/script.js; nothing at the old paths, no product script requires them.
+The presence moves: the old presence script to spirit/relay/presence/script.js, the old presenceNode script to spirit/contact/nodePresence/script.js; nothing at the old paths, no product script requires them.
 
 ## The helpers it hands out (serveCommon's until goal/G49.25)
 
@@ -82,7 +82,7 @@ A body joined chunk by chunk (U+FFFD in a signed request); a refused body that g
 taken from the first, sender-written X-Forwarded-For entry; a NUL or bad escape that kills the process; a restart that
 overwrites a description somebody typed.
 
-## The node it starts (spirit/server/node/script.js until goal/G49.25)
+## The node it starts (the old node server script until goal/G49.25)
 
 ### Requirements (goal/G43.30)
 
@@ -181,12 +181,12 @@ What it reports without judging (not a crash, so not red by the box's words): ho
 #### Reads the cache, never the disc (goal/G49.2)
 
 The node's part of spirit/server/script.js, startNode() between its banners "THE NODE" and "THE RELAY", comments left out,
-asks the disc for no file and lists no folder: no existsSync, no readdirSync (until goal/G49.25, spirit/server/node/script.js).
+asks the disc for no file and lists no folder: no existsSync, no readdirSync (until goal/G49.25, the old node server script).
 
 ## The owner branch killed (goal/G49.24, box v18)
 
-Gone: spirit/owner/, spirit/ownerPost/, spirit/puppetStream/, spirit/fuckingGarbage/boxes.js, none required by a product script;
-no product script names peerOwnerPost, puppetDoor, ownerCommandIn or commandMessage. Gone too: spirit/puppetMode/ (Andy: "get rid of spirit.puppetMode, too."). Stays: relayAuth.loadOwner, which reads
+Gone: the owner, ownerPost and puppetStream branches and the boxes helper of the garbage folder, none required by a product script;
+no product script names peerOwnerPost, puppetDoor, ownerCommandIn or commandMessage. Gone too: the puppetMode branch (Andy: "get rid of spirit.puppetMode, too."). Stays: relayAuth.loadOwner, which reads
 who owns a node from owner.json.
 
 ## The peer branch migrated (goal/G49.26, box v8)
@@ -197,9 +197,9 @@ old one; spirit/peer/script.js hands out post and acquire; no product script cal
 ## The relay's own under the relay branch (goal/G49.26, box v10, Q1)
 
 relayConfig to spirit/relay/configHelper, relayLimits, relayStore, relayStatus and relayDump to spirit/relay/limits, store, status,
-dump: at the new paths, none at the old, required by no product script; spirit/relaySelf/ gone, each of its files (read from git at
+dump: at the new paths, none at the old, required by no product script; the relaySelf folder gone, each of its files (read from git at
 69e84b672) in spirit/relay/; relayAuth, relayRequest and relayUrl stay in the trunk.
 
 ## Search's two scripts in their folders (goal/G49.26, box v12)
 
-spirit/search/string.js and object.js at spirit/search/string/script.js and object/script.js, none at the old paths, required by no product script.
+search's string.js and object.js at spirit/search/string/script.js and object/script.js, none at the old paths, required by no product script.

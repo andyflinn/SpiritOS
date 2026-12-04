@@ -4,7 +4,7 @@ Working notes, not a spec. A rule lands here **after** it has been decided on a 
 
 `AGENT.md` owns the product rules. This file owns the look. Where they overlap (chrome that is not useful), `AGENT.md` wins and this file points at it.
 
-**Many of the examples below name apps that have since left the tree:** Relay Chat (2026-09-25), Natter (goal/G30.7), Stats and Apps (2026-11-07), and Processes, Groups and Contacts as `index.html` or `shell/` apps, with Contacts Details, the dialog the examples call (goal/G40.8, 54c4274f). The dialogs in the tree today are `shell/jobsDetails`, `spirit/app/desk/element/deskDetails`, `shell/ruleDetails`, `shell/falloutHistory` and the rotateKey element, `spirit/element/rotateKey.js`. The rules were decided on those screens and stand; where an example names one of them, read it as the case the rule was found on, not as a screen to look at. The classes and shell mechanisms named here (`.start-job-form`, `.stat-tile`, `.fact-row`, `is-dialog`, `callDialog`, `armUntilElsewhere`, `assertOneHiddenApp`) are still in `spirit/run/spirit/shell/shell.css` and `spirit/run/spirit/client/shell.js`.
+**Many of the examples below name apps that have since left the tree:** Relay Chat (2026-09-25), Natter (goal/G30.7), Stats and Apps (2026-11-07), and Processes, Groups and Contacts as `index.html` or `shell/` apps, with Contacts Details, the dialog the examples call (goal/G40.8, 54c4274f). The dialogs in the tree today are `shell/jobsDetails`, `spirit/app/desk/element/deskDetails`, `shell/ruleDetails`, `shell/falloutHistory` and the rotateKey element, `spirit/element/rotateKey/script.js`. The rules were decided on those screens and stand; where an example names one of them, read it as the case the rule was found on, not as a screen to look at. The classes and shell mechanisms named here (`.start-job-form`, `.stat-tile`, `.fact-row`, `is-dialog`, `callDialog`, `armUntilElsewhere`, `assertOneHiddenApp`) were in `spirit/run/spirit/shell/shell.css` and the old client shell script; the classes are still in the first, and the second went in goal/G43.30.
 
 ---
 
@@ -116,7 +116,7 @@ That is deliberately **the opposite way round from `.stat-tile`**, where a 22px 
 
 ### A viewer steps out of its own way, and nothing else does
 
-Two callers pass `{replace: true}` to `launchApp` today, both in `spirit/client/shell.js`, and each is a launcher finishing with the file it was showing (a third, Start Job, left with the launchers' job form, goal/G30.16):
+Two callers passed `{replace: true}` to `launchApp`, both in the old client shell script (deleted in goal/G43.30), and each is a launcher finishing with the file it was showing (a third, Start Job, left with the launchers' job form, goal/G30.16):
 
 | where | you leave for |
 |---|---|
@@ -225,7 +225,7 @@ What the shell still cannot do for you: **`open()` must let go of the last subje
 - **The disarm must be harmless twice.** The confirming press runs the app's own handler first, which acts and clears its own flag; the disarm that follows is against a state that is already gone. A repaint from state is idempotent by construction and is what every caller uses.
 - **One loaded button at a time is the app's own job.** The shell cannot do this half: the click that arms the second button is precisely the click it is told to ignore, so the first button's disarm never fires. A screen with two confirms clears the other flag when it arms one.
 
-**Why it is in the shell and not in each app.** Eight controls across three apps had two-press confirms and each disarmed on its own terms or not at all. A rule implemented once per app is a rule that is true of the apps somebody remembered — and the failure is invisible, because an armed button that should have reset looks exactly like one that was just armed. `spirit/test/armedButtons.js` finds every app that arms anything and fails if it does not ask.
+**Why it is in the shell and not in each app.** Eight controls across three apps had two-press confirms and each disarmed on its own terms or not at all. A rule implemented once per app is a rule that is true of the apps somebody remembered — and the failure is invisible, because an armed button that should have reset looks exactly like one that was just armed. The armedButtons test found every app that arms anything and failed if it did not ask; it went in the KILL! commit e9c6cb8c.
 
 That suite also checks the **handle** each app guards on actually exists. A silent `if (someApi && someApi.armUntilElsewhere)` on a name the file never had passes a naive grep and does nothing at run time — which happened while this was being written.
 
@@ -324,7 +324,7 @@ The exception is a row the handle does not identify — nobody claimed one, or s
 
 ## 7. Test the relationship, not the number
 
-CSS regressions are invisible until somebody looks. Where a rule is a *relationship* — an info row is the size of the titlebar; Open with sits the same distance below the bubble as the preview does below it — assert that, not the pixel value. Changing both deliberately then stays green; changing one does not. (`spirit/test/natterIntrinsic.js` was the example; it went with Natter, goal/G30.7.)
+CSS regressions are invisible until somebody looks. Where a rule is a *relationship* — an info row is the size of the titlebar; Open with sits the same distance below the bubble as the preview does below it — assert that, not the pixel value. Changing both deliberately then stays green; changing one does not. (the natterIntrinsic test was the example; it went with Natter, goal/G30.7.)
 
 **A source check must not be able to match its own comment.** Four of these in one sitting: a fold count that found the sentence in `files.js` explaining why a rebuilt `<details>` comes back closed; a "chat never calls `/api/hub/peer`" check that found the comment saying it does not; a "Last log is gone" check that found the comment naming the column it removed. Every one is a check that can fail — or pass — for a reason nobody meant.
 
