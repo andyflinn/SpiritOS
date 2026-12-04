@@ -1,7 +1,7 @@
 # spirit/nodeStore/script.js — its own test
 
 The node's machine state on disc: one sqlite file, `spirit/state/node.db` under a node home, holding the one table of
-known IDs (`seen`), the post queue and its backoff, the replay index, the node log
+known IDs (`contact`), the post queue and its backoff, the replay index, the node log
 (`traffic`), the API grants and the bundles with their entries. Owed since the rule *"every production script has its
 own test"* (goal/G47.1, box v72). On a scratch folder under the OS temp dir, every row written and read back through
 the module's own functions.
@@ -23,7 +23,7 @@ the module's own functions.
 - `secure_delete` on: a row forgotten leaves the disc, not only the index; the disc is `node.db` and its `-wal` and `-shm` together,
   read before the forget (the text is there) and after it (it is gone).
 
-### `seen`, the one table of known IDs (goal/G40.11)
+### `contact`, the one table of known IDs (goal/G40.11, goal/G49.43)
 
 - `put(key, what)` makes the row or updates it greedily: a label is taken only when given and its rank is no worse
   (`<=`) than the one held, with its rank and `labelAt`; `present` is three-valued (true, false, or nothing said, which
@@ -95,11 +95,10 @@ lost the rows.
 
 Andy: *"why would adding one field to a db table crash a node?????"*, *"and why does the node not just fucking add the
 field???"*, *"fucking bullshit, adding a fucking field is not mending!!!!!!!!!!!!!!!!"*. An old node.db is made in the test:
-a store opened, a contact row written, closed, and that table turned back into the old one, named seen, its faceable column
-taken out (its indexes first). Since the one roll (goal/G49.43, point 9) the rescue carries it into contact.
+a store opened, a contact row written, closed, and the faceable column taken out of that table (its indexes first).
 
 - Opened again, the store comes up (before goal/G47.4 it threw "no such column: faceable", as Andy's node did).
-- The row is in contact, the column there, 0 on the row; seen is gone.
+- The column is there, 0 on the old row.
 - The old row is kept as it was.
 
 ## The member roll into the contact roll (goal/G49.43, box v14)
@@ -109,7 +108,7 @@ its duties should be inside the contact table, where the "seen" name should be r
 invite table, invite should be the nodes as well."*; *"i prefer speed, especially for a relay, that form of data loss dies not
 concern me. a seating of a member can be re-done."* cw's names: `open(root).contact` (the row as before plus `member`,
 `claimedAt` in ms, `faceEmail`, `email`, `emailVerified`, `faceLogins`), `.members` and `.invites` moved in with their API
-unchanged, times in ms; the rescue inside `open`.
+unchanged, times in ms.
 
 - Point 1: node.db holds the table `contact` keyed by `publicKey`, none of the old table in a new node.db; `contact` hands a
   row set by key back once, one row per key.
@@ -122,15 +121,10 @@ unchanged, times in ms; the rescue inside `open`.
   of their own, `MAX_NEVER_SHED` (a number above 0; its value the agents', set small in the test by `open(root, { maxNeverShed })`),
   and past it a keep, an own and a join (`members.put`) are refused, the rows held kept.
 - Point 13: a face name is unique when set; many rows hold none.
-- Point 9: an old home planted by plain SQL (seen in node.db; members and invites in relay.db, ISO dates) is opened: every
-  key once in `contact`; a key in both one row with its member columns added, `claimedAt` in ms; a row of seen alone keeps
-  its flags and names and is no member; a member alone is a member row; the invites in node.db, `expiresAt` in ms; opened
-  again nothing doubles; after a run that stopped halfway (part of `contact` written, the old tables still there) no row is
-  lost or doubled.
 - Points 4, 8, 18: `spirit/relay/store/` is gone; no tracked file (code, tests, docs) names relay.db, or the old table as a
   table (SQL on it, its indexes, `store.seen`); no tracked script sets synchronous FULL. Not judged: `andy/`, publishData's
-  reports in `platform/`, a root `(draft).md`, and until the flag day this store and its test, which hold the rescue and its
-  red (point 9: removed again in this item).
+  reports in `platform/`, a root `(draft).md`, and this test, which names what it looks for. The store itself is judged: the
+  rescue is gone from it (point 9: "After the flag day the rescue code is removed again, in this item").
 
 ### The relay's roll and waiting room in `node.db` (goal/G49.43, points 2, 3, 5, 12, 13)
 

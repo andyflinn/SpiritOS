@@ -522,13 +522,11 @@ test.run('a transaction whose function throws keeps none of its writes', 0.8, fu
 
 // A FIELD THE CODE HAS AND AN OLD TABLE LACKS IS ADDED AT START (goal/G47.4; Andy: "why would adding one field to a db table
 // crash a node?????", "and why does the node not just fucking add the field???", "fucking bullshit, adding a fucking field is
-// not mending!!!!!!!!!!!!!!!!"). An old node.db is made here: a store opened, one contact row written, closed, and that table
-// turned back into the old one, named seen, with its faceable column taken out (its indexes first), as a node.db made before
-// faceable and before the one roll has it. SINCE THE ONE ROLL (goal/G49.43, box point 9: "the rows of seen are carried into
-// contact ... when a node or relay first starts on the new code"), opened again, the store comes up, the row is in contact with
-// the missing flag at 0, kept as it was, and seen is gone.
+// not mending!!!!!!!!!!!!!!!!"). An old node.db is made here: a store opened, one contact row written, closed, and the faceable
+// column taken out of that table (its indexes first), as a node.db made before faceable has it. Opened again, the store comes up,
+// the missing flag is there at 0 and the row kept as it was.
 const OLD_KEY = 'MCowBQYDK2VwAyEAoldTableOldTableOldTableOldTableOldTableOld=';
-test.run('an old node.db whose seen table lacks a flag column opens', 0.2, function () {
+test.run('an old node.db whose contact table lacks a flag column opens', 0.2, function () {
   try {
     W.oldHome = ownTemp('old-');
     fs.mkdirSync(path.join(W.oldHome, 'spirit', 'state'), { recursive: true });
@@ -538,26 +536,24 @@ test.run('an old node.db whose seen table lacks a flag column opens', 0.2, funct
     const raw = new DatabaseSync(path.join(W.oldHome, 'spirit', 'state', 'node.db'));
     raw.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'contact' AND sql IS NOT NULL").all()
       .forEach(function (i) { raw.exec('DROP INDEX IF EXISTS "' + i.name + '"'); });
-    raw.exec('ALTER TABLE contact RENAME TO seen');
-    raw.exec('ALTER TABLE seen DROP COLUMN faceable');
-    W.oldLacked = !raw.prepare('PRAGMA table_info(seen)').all().some(function (c) { return c.name === 'faceable'; });
+    raw.exec('ALTER TABLE contact DROP COLUMN faceable');
+    W.oldLacked = !raw.prepare('PRAGMA table_info(contact)').all().some(function (c) { return c.name === 'faceable'; });
     raw.close();
   } catch (e) { return false; }
   if (!W.oldLacked) return false;
   try { W.old = nodeStore.open(W.oldHome); } catch (e) { W.old = null; }
   return !!W.old || false;
 }, test.limit.quick);
-test.run('its row is in contact once it opens, the missing column there with 0 on it, and seen is gone', 0.2, function () {
+test.run('once it opens, the missing column is in contact with 0 on the old row', 0.2, function () {
   if (!W.old) return false;
   const raw = new DatabaseSync(path.join(W.oldHome, 'spirit', 'state', 'node.db'), { readOnly: true });
-  let has = false; let value = null; let seenLeft = true;
+  let has = false; let value = null;
   try {
     has = raw.prepare('PRAGMA table_info(contact)').all().some(function (c) { return c.name === 'faceable'; });
     const r = has ? raw.prepare('SELECT faceable FROM contact WHERE publicKey = ?').get(OLD_KEY) : null;
     value = r ? r.faceable : null;
-    seenLeft = raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'seen'").all().length > 0;
   } catch (e) { has = false; } finally { raw.close(); }
-  return (has && value === 0 && !seenLeft) || false;
+  return (has && value === 0) || false;
 }, test.limit.quick);
 test.run('the old row is kept as it was', 0.2, function () {
   if (!W.old) return false;
@@ -703,101 +699,11 @@ test.run('a face name is unique when set: a second row cannot take a name one ro
   return ok || false;
 }, test.limit.quick);
 
-// Point 9: "The rows are rescued once: the members of relay.db and the rows of seen are carried into contact (and the invites into
-// node.db) when a node or relay first starts on the new code. The rescue runs in one transaction and is safe to run twice: a crash
-// halfway, then a restart, neither loses rows nor doubles them; a key found both in seen and in members becomes one row, its member
-// columns added to the contact row." cw: the rescue runs inside nodeStore.open. An old home is planted by plain SQL, the tables as
-// they stand today: seen in node.db (K1 kept, K2), members and invites in relay.db (K2 and K3, an invite with an ISO date).
-const OLD_SEEN = "CREATE TABLE seen (publicKey TEXT PRIMARY KEY, label TEXT NOT NULL DEFAULT '', labelRank INTEGER NOT NULL DEFAULT 4, " +
-  "labelAt INTEGER NOT NULL DEFAULT 0, present INTEGER NOT NULL DEFAULT -1, myLabel TEXT NOT NULL DEFAULT '', card TEXT NOT NULL DEFAULT '', " +
-  "face TEXT NOT NULL DEFAULT '', firstSeen INTEGER NOT NULL DEFAULT 0, lastSeen INTEGER NOT NULL DEFAULT 0, url TEXT NOT NULL DEFAULT '', " +
-  "keep INTEGER NOT NULL DEFAULT 0, mine INTEGER NOT NULL DEFAULT 0, relay INTEGER NOT NULL DEFAULT 0, ignored INTEGER NOT NULL DEFAULT 0, " +
-  "blocked INTEGER NOT NULL DEFAULT 0, seated INTEGER NOT NULL DEFAULT 0, faceable INTEGER NOT NULL DEFAULT 0)";
-const OLD_RELAY = "CREATE TABLE members (publicKey TEXT PRIMARY KEY, publicLabel TEXT NOT NULL DEFAULT '', labelNorm TEXT NOT NULL DEFAULT '', " +
-  "claimedAt TEXT NOT NULL DEFAULT '', card TEXT NOT NULL DEFAULT '', faceName TEXT NOT NULL DEFAULT '', faceEmail TEXT NOT NULL DEFAULT '', " +
-  "email TEXT NOT NULL DEFAULT '', emailVerified INTEGER NOT NULL DEFAULT 0, faceLogins TEXT NOT NULL DEFAULT '[]');" +
-  "CREATE TABLE invites (token TEXT PRIMARY KEY, label TEXT NOT NULL, expiresAt TEXT NOT NULL, invitedBy TEXT NOT NULL DEFAULT '');";
-const CLAIMED_ISO = '2026-12-01T10:00:00.000Z';
-const EXPIRES_ISO = '2027-01-01T00:00:00.000Z';
-function plantOld(withHalfDone) {
-  const h = ownTemp('rescue-');
-  const state = path.join(h, 'spirit', 'state');
-  fs.mkdirSync(state, { recursive: true });
-  const n = new DatabaseSync(path.join(state, 'node.db'));
-  n.exec(OLD_SEEN);
-  n.prepare('INSERT INTO seen (publicKey, label, myLabel, keep, lastSeen) VALUES (?, ?, ?, ?, ?)').run('K1', 'One', 'my one', 1, 1000);
-  n.prepare('INSERT INTO seen (publicKey, label, lastSeen) VALUES (?, ?, ?)').run('K2', 'Both', 2000);
-  // A RESTART AFTER A RUN THAT WROTE PART OF THE NEW TABLE: K2 already in contact, the old tables still there.
-  if (withHalfDone) n.exec("CREATE TABLE contact (publicKey TEXT PRIMARY KEY, label TEXT NOT NULL DEFAULT ''); INSERT INTO contact (publicKey, label) VALUES ('K2', 'Both');");
-  n.close();
-  const r = new DatabaseSync(path.join(state, 'relay.db'));
-  r.exec(OLD_RELAY);
-  r.prepare('INSERT INTO members (publicKey, publicLabel, claimedAt, faceName, faceEmail, email, emailVerified, faceLogins) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-    .run('K2', 'Both', CLAIMED_ISO, 'bob', 'bob@face', 'bob@mail', 1, '[{"hash":"h2","until":5}]');
-  r.prepare('INSERT INTO members (publicKey, publicLabel, claimedAt) VALUES (?, ?, ?)').run('K3', 'Member only', CLAIMED_ISO);
-  r.prepare('INSERT INTO invites (token, label, expiresAt, invitedBy) VALUES (?, ?, ?, ?)').run('T1', 'Invited', EXPIRES_ISO, 'K2');
-  r.close();
-  return h;
-}
-const rescued = function (h) {
-  let s = null;
-  try { s = nodeStore.open(h); } catch (e) { return null; }
-  const peek = new DatabaseSync(nodeStore.dbPath(h));
-  try {
-    return {
-      contact: peek.prepare('SELECT * FROM contact ORDER BY publicKey').all(),
-      invites: peek.prepare('SELECT * FROM invites').all(),
-      store: s,
-    };
-  } catch (e) { return null; } finally { peek.close(); }
-};
-test.run('on its first open on the new code, the rows of seen and the members of relay.db are in contact, each key once', 0.8, function () {
-  C.rh = plantOld(false);
-  C.r1 = rescued(C.rh);
-  if (!C.r1) return false;
-  return C.r1.contact.map(function (r) { return r.publicKey; }).join() === 'K1,K2,K3' || false;
-}, test.limit.quick);
-test.run('a key in both becomes one row: its contact row with its member columns added, claimedAt in ms', 0.8, function () {
-  if (!C.r1) return false;
-  const k2 = C.r1.contact.filter(function (r) { return r.publicKey === 'K2'; })[0];
-  return (!!k2 && k2.member === 1 && k2.face === 'bob' && k2.faceEmail === 'bob@face' && k2.email === 'bob@mail' && k2.emailVerified === 1 &&
-    k2.faceLogins === '[{"hash":"h2","until":5}]' && k2.claimedAt === Date.parse(CLAIMED_ISO) && k2.lastSeen === 2000) || false;
-}, test.limit.quick);
-test.run('a row of seen alone keeps its flags and names and is no member; a member alone is a member row', 0.8, function () {
-  if (!C.r1) return false;
-  const k1 = C.r1.contact.filter(function (r) { return r.publicKey === 'K1'; })[0];
-  const k3 = C.r1.contact.filter(function (r) { return r.publicKey === 'K3'; })[0];
-  return (!!k1 && k1.keep === 1 && k1.myLabel === 'my one' && k1.label === 'One' && k1.member === 0 &&
-    !!k3 && k3.member === 1 && k3.claimedAt === Date.parse(CLAIMED_ISO)) || false;
-}, test.limit.quick);
-test.run('the invites of relay.db are in node.db\'s invites, expiresAt in ms', 0.8, function () {
-  if (!C.r1) return false;
-  return (C.r1.invites.length === 1 && C.r1.invites[0].token === 'T1' && C.r1.invites[0].label === 'Invited' &&
-    C.r1.invites[0].expiresAt === Date.parse(EXPIRES_ISO)) || false;
-}, test.limit.quick);
-test.run('opened again, the rescue doubles nothing', 0.8, function () {
-  if (!C.r1) return false;
-  C.r1.store.close();
-  C.r2 = rescued(C.rh);
-  if (!C.r2) return false;
-  const k2 = C.r2.contact.filter(function (r) { return r.publicKey === 'K2'; })[0];
-  return (C.r2.contact.length === 3 && C.r2.invites.length === 1 && !!k2 && k2.member === 1 && k2.face === 'bob') || false;
-}, test.limit.quick);
-test.run('after a run that stopped halfway, a restart loses no row and doubles none', 0.8, function () {
-  const h = plantOld(true);
-  const r = rescued(h);
-  if (!r) return false;
-  const keys = r.contact.map(function (x) { return x.publicKey; }).join();
-  const k2 = r.contact.filter(function (x) { return x.publicKey === 'K2'; })[0];
-  r.store.close();
-  return (keys === 'K1,K2,K3' && r.invites.length === 1 && !!k2 && k2.member === 1 && k2.email === 'bob@mail') || false;
-}, test.limit.quick);
-
 // Points 4, 8 and 18, over the tracked tree. Point 4: "relay.db goes: no relay keeps a store of its own." Point 8: "Every reader of
 // the members table and of seen reads contact; nothing names seen or relay.db afterwards, code, tests or docs." Point 18: "node.db
 // keeps writing for speed, on a relay too (WAL, synchronous NORMAL) ... relay.db's wait for the disc goes with it."
-// UNTIL THE FLAG DAY (point 9: "After the flag day the rescue code is removed again, in this item"): the rescue in this store and
-// its red above name the old file and table, and are judged by point 8 once they are removed with it.
+// The store is judged with the rest (point 9: "After the flag day the rescue code is removed again, in this item"); this test is not,
+// since it names what it looks for.
 const REPO = path.resolve(RUN, '..', '..');
 const trackedFiles = function () {
   return require('child_process').execFileSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
@@ -805,7 +711,7 @@ const trackedFiles = function () {
 };
 // Andy's own notes (andy/), the reports publishData rewrites (platform/), and a draft in the repository's root, Andy's scaffolding while he
 // writes it (CLAUDE.md: "That root file is scaffolding — Andy deletes it once the thinking has moved"), are not judged.
-const NOT_JUDGED = /(^|\/)node_modules\/|^andy\/|^[^/]+\(draft\)\.md$|^platform\/README\.md$|^platform\/(windows|wsl|ubuntu)\/[^/]+$|^spirit\/run\/spirit\/nodeStore\/(script\.js|test\/)/;
+const NOT_JUDGED = /(^|\/)node_modules\/|^andy\/|^[^/]+\(draft\)\.md$|^platform\/README\.md$|^platform\/(windows|wsl|ubuntu)\/[^/]+$|^spirit\/run\/spirit\/nodeStore\/test\//;
 const OLD_TABLE = /\b(FROM|INTO|UPDATE|TABLE|JOIN)\s+seen\b|\bseen_[a-z]+\b|\.seen\.|`seen`|\bthe seen table\b|\btable,? seen\b/;
 test.run('spirit/relay/store/ is gone: no relay keeps a store of its own', 0.8, function () {
   return !fs.existsSync(path.join(RUN, 'spirit', 'relay', 'store')) || false;
