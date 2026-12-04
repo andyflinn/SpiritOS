@@ -99,6 +99,18 @@ test.run('the owner asking spirit.branch is named spirit.contact', 0.2, async fu
   return (!!b && Array.isArray(b.branches) && b.branches.indexOf(C) !== -1) || false;
 }, test.limit.quick);
 
+// spirit/app is a branch of its own, the one that switches the apps (search, active, label, icon), beside the apps under it: the
+// node mounts it as any trunk branch, so the door names it as one too (point 1, "the door answers 'branch'").
+const APP = (function () { const at = path.join(RUN, 'spirit', 'app', 'script.js'); try { delete require.cache[require.resolve(at)]; const v = require(at).verbs; return Array.isArray(v) ? v.slice() : Object.keys(v || {}); } catch (e) { return []; } }());
+test.run('the owner asking spirit.branch is named spirit.app, a branch the node serves beside its apps', 0.8, async function () {
+  const b = await bodyOf(branchAsk(), OWNER);
+  return (APP.length > 0 && !!b && Array.isArray(b.branches) && b.branches.indexOf('spirit.app') !== -1) || false;
+}, test.limit.quick);
+test.run('the owner asking spirit.verb for spirit.app is answered every verb its script.js names', 0.8, async function () {
+  const b = await bodyOf(verbAsk('spirit.app', ''), OWNER);
+  return (APP.length > 0 && !!b && Array.isArray(b.verbs) && JSON.stringify(b.verbs.slice().sort()) === JSON.stringify(APP.slice().sort())) || false;
+}, test.limit.quick);
+
 // ── points 2 and 2b: spirit.verb { branch, which } ──
 test.run('a member granted spirit.contact, asking spirit.verb with which \'\', is answered { verbs }: every verb spirit.contact names', 0.8, async function () {
   const b = await bodyOf(verbAsk(C, ''), member([C]));
