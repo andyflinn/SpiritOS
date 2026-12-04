@@ -6,7 +6,7 @@ goal/G49.27, step 3. The box (Andy's Go): *"one runner per resource starts it on
 
 - **No central list.** Every folder under `spirit/testicle/test/` holding `script.js`, outside a `test/` folder, is a rule module, pulled in by `spirit.requireScript` by its full path (`found()`). `SPIRIT_RULE_MODULES`, when set, names a folder under it: only the modules in it run.
 - **A module that does not load, or whose checks throw, is red** under a fixed title of its own (the titles the old runners said), or *"a general part of it makes its tests without throwing"* for a module that had none.
-- **Every module is handed** the reporter (its own, naming the module on each test), the run root, the spirit object, the run's node holder, and the forbids of every module found, by folder (Andy: *"All, cw's way"*).
+- **Every module is handed** the reporter (its own, naming the module on each test), the run root, the spirit object, the run's node holder, and the forbids of every module found, by folder (Andy: *"All, cw's way"*), also in a run narrowed by `SPIRIT_RULE_MODULES` to one module, which runs that one alone (goal/G49.42: a verdict never depends on which other modules run).
 - **A module with `own: true` gets a node holder of its own**, empty; every other module the run's one (`runModules`).
 - **Each red is said on stderr the moment it ends**: `❌ <script> | <module> | <title>` (spirit/testicle/testReport/script.js, `opts.module`).
 - The node and browser runners (`../node/script.js`, `../browser/script.js`) take `found`, `runModules`, `needed` and `timed` from here.
@@ -19,6 +19,6 @@ The test plants six tiny modules in a tree of its own (one of each resource, one
 - a module that judges only a file handed (its `appliesTo('')` false, as the page rules) runs on a script handed, never on the whole tree;
 - each test a module says names its module;
 - a module with `own: true` gets a node holder of its own, a sharing one the run's;
-- every module is handed the forbids of every module found;
+- every module is handed the forbids of every module found, narrowed to one module or not;
 - a setup step that does not come up within its limit is not up (`timed`);
 - a resource is needed only when one of its modules applies to a script handed (`needed`).

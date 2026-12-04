@@ -39,7 +39,7 @@ function givenOf(argv) {
 // load, or hands out no checks and no appliesTo, is found with module null: a part that throws (threw, below).
 // SPIRIT_RULE_MODULES, when set, is a folder under spirit/testicle/test/: only the modules in it run (a page script judged
 // in a run of its own by spirit/testicle/test/browser/placeRules/script.js runs the page rules alone, as it did before).
-function found(root, load) {
+function found(root, load, every) {
   const at = root || RUN;
   const pull = load || function (rel) { return SPIRIT.requireScript(rel); };
   const dirs = [];
@@ -52,7 +52,7 @@ function found(root, load) {
     names.filter(function (d) { return d.isDirectory() && d.name !== 'test'; }).map(function (d) { return d.name; }).sort()
       .forEach(function (n) { into(rel + '/' + n); });
   }(GENERAL));
-  const only = String(process.env.SPIRIT_RULE_MODULES || '').replace(/\/+$/, '');
+  const only = every ? '' : String(process.env.SPIRIT_RULE_MODULES || '').replace(/\/+$/, '');
   return dirs.sort(function (a, b) { return a.dir < b.dir ? -1 : a.dir > b.dir ? 1 : 0; }).filter(function (d) { const dir = d.dir; return !only || dir === only || dir.indexOf(only + '/') === 0; }).map(function (d) {
     let m = null;
     try { m = pull(d.file); } catch (e) { m = null; }
@@ -61,10 +61,12 @@ function found(root, load) {
 }
 // EACH MODULE'S FORBIDDEN NAMES, BY ITS FOLDER (goal/G49.27; Andy: "All, cw's way"): the name rules skip exactly these, and only
 // in that module's own files (its script.js and its test/); a module that does not load forbids nothing. Every module found
-// hands its own, whichever runner runs the name rules.
-function forbidsOf(list) {
+// hands its own, whichever runner runs the name rules. A RUN NARROWED BY SPIRIT_RULE_MODULES JUDGES AS THE WHOLE RUN DOES
+// (goal/G49.42): the modules it runs are the ones named, the forbids still every module's found under root (found's every).
+function forbidsOf(list, root, load) {
   const out = {};
-  list.forEach(function (r) { if (r.module && Array.isArray(r.module.forbids)) out[r.dir] = r.module.forbids.map(String); });
+  const all = process.env.SPIRIT_RULE_MODULES ? list.concat(found(root, load, true)) : list;
+  all.forEach(function (r) { if (r.module && Array.isArray(r.module.forbids)) out[r.dir] = r.module.forbids.map(String); });
   return out;
 }
 

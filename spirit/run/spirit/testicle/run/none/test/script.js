@@ -109,6 +109,16 @@ test.run('every module is handed the forbids of every module found, by its folde
   if (f && !(G + 'zzFileOnly' in f)) return false;
   return (!!f && f[G + 'zzPage'] && f[G + 'zzPage'][0] === 'zzzzPage' && f[G + 'zzNone'][0] === 'zzzzNone' && !(G + 'zzBroken' in f)) || false;
 }, test.limit.quick);
+// A RUN NARROWED TO ONE MODULE (SPIRIT_RULE_MODULES) JUDGES AS THE WHOLE RUN DOES (goal/G49.42; a name another module forbids in its
+// own files was red when only the name rule ran, green in the whole run): the module run is the one named, the forbids every module's.
+test.run('narrowed by SPIRIT_RULE_MODULES to one module, it runs that one and still hands the forbids of every module found', 0.4, function () {
+  const was = process.env.SPIRIT_RULE_MODULES;
+  process.env.SPIRIT_RULE_MODULES = G + 'zzNone';
+  let list = [];
+  let f = null;
+  try { list = NONE.found(PLANT, LOAD); f = NONE.forbidsOf(list, PLANT, LOAD); } finally { if (was === undefined) delete process.env.SPIRIT_RULE_MODULES; else process.env.SPIRIT_RULE_MODULES = was; }
+  return (list.map(function (r) { return r.dir; }).join() === G + 'zzNone' && !!f && !!f[G + 'zzPage'] && f[G + 'zzPage'][0] === 'zzzzPage' && f[G + 'zzNone'][0] === 'zzzzNone') || false;
+}, test.limit.quick);
 test.run('a setup step that does not come up within its limit is not up', 0.4, async function () {
   const late = await NONE.timed(function () { return new Promise(function () {}); }, 200);
   const refused = await NONE.timed(function () { return Promise.reject(new Error('no')); }, 200);
