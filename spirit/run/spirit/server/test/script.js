@@ -178,6 +178,7 @@ function clientOf(name) {
     "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) branch(got, OUT); }); return; }\n" +
     "  D.makeStore(OUT, '" + name + "', function () { return {}; });\n}());\n";
 }
+const ZZ_REPLY_SAY = { description: 'Says a word back.', request: { word: 'spirit/type/string/word/script.js' }, reply: { said: 'spirit/type/string/word/script.js' } };
 function plantBranches(run) {
   const put = function (rel, text) { const f = path.join(run, rel); if (fs.existsSync(f)) return; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
   ['zzLoaded', 'relay'].forEach(function (b) {
@@ -188,6 +189,18 @@ function plantBranches(run) {
   });
   put('spirit/zzLoaded/get.json', JSON.stringify({ description: 'One row by its number.', request: { id: 'spirit/type/number/integer/script.js' } }, null, 2) + '\n');
   put('spirit/zzLoaded/server/script.js', "'use strict';\n// its node work (goal/G49.25's test): never served\nmodule.exports = {};\n");
+  // ONE PLACE FOR A VERB'S REQUEST AND REPLY (goal/G49.42): spirit/zzReply, its verb say described in say.json alone, request and
+  // reply; its node work hands a handler only, answering a reply say.json takes, or, for the word bad, one it refuses.
+  put('spirit/zzReply/script.js', "'use strict';\n// a planted trunk branch, its verb described in its <verb>.json alone (goal/G49.42's test)\n" +
+    "if (typeof require === 'function') require('../script.js').requireScript('spirit/zzReply/client/script.js'); else window.spirit.requireScript('spirit/zzReply/client/script.js');\n" +
+    "module.exports = { verbs: { say: require('./say.json').request } };\n");
+  put('spirit/zzReply/client/script.js', clientOf('spirit.zzReply'));
+  put('spirit/zzReply/say.json', JSON.stringify(ZZ_REPLY_SAY, null, 2) + '\n');
+  put('spirit/zzReply/server/script.js', "'use strict';\n// its node work (goal/G49.42's test): a handler only\n" +
+    "function verbs(node) {\n  return { say: { handler: function (req, res) { node.readJsonBody(req).then(function (a) {\n" +
+    "    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });\n" +
+    "    res.end(JSON.stringify({ said: a && a.word === 'bad' ? 12345 : String(a && a.word) }));\n" +
+    "  }, function (e) { node.bodyRefused(req, res, e); }); } } };\n}\nmodule.exports = { verbs: verbs };\n");
   put('spirit/zzOld/api.js', "'use strict';\n// a planted trunk branch, old shape (goal/G49.25's test)\n" +
     "if (typeof require === 'function') require('../script.js').requireScript('spirit/zzOld/data.js'); else window.spirit.requireScript('spirit/zzOld/data.js');\n" +
     "module.exports = { verbs: {} };\n");
@@ -217,6 +230,73 @@ test.run('a scratch node comes up on a tree with planted trunk branches: spirit/
   }
   return !!(PLANTED.tree && PLANTED.tree.indexOf('spirit.fs') !== -1) || false;
 }, test.limit.long, { why: 'it starts a scratch node and polls its api answer' });
+// BOTH SIDES CHECK A REPLY BY ITS <verb>.json (goal/G49.42; Andy: "write the red to assert that reply types are checked by the same
+// scheme and code, on both sides of the wire.", "ONE SINGLE PLACE FOR EVERY BRANCH VERBS REQUEST AND REPLY VALIDATION. ASSERTED.
+// NOW!"): spirit/zzReply's say, described in say.json alone. The node: a reply say.json takes goes out as its handler made it; one
+// it refuses is not sent, the node answers a refusal. The caller: a spirit object of a tree of its own (a lab tree, the branch planted
+// alike) whose node is a stand-in that answers say as the handler does, so the caller's own check on arrival is what judges; it takes
+// the good reply and refuses the bad one, with the same code and the same words as the node.
+const REPLY = { node: {}, sender: null, standIn: null };
+test.after(function () { try { if (REPLY.standIn) REPLY.standIn.close(); } catch (e) { /* closed */ } });
+test.run('a reply its <verb>.json describes goes out from the node as the handler made it', 0.6, async function () {
+  if (!PLANTED.node || !PLANTED.node.up) return false;
+  const r = await fetch(PLANTED.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.zzReply.say', args: { word: 'fine' } }) })
+    .then(function (x) { return x.text().then(function (t) { let b = null; try { b = JSON.parse(t); } catch (e) { b = null; } return { status: x.status, body: b }; }); }, function () { return { status: 0, body: null }; });
+  return (r.status === 200 && !!r.body && r.body.said === 'fine' && Object.keys(r.body).length === 1) || false;
+}, test.limit.quick);
+test.run('a reply its <verb>.json refuses is not sent by the node: it answers a refusal with a code', 0.6, async function () {
+  if (!PLANTED.node || !PLANTED.node.up) return false;
+  const r = await fetch(PLANTED.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.zzReply.say', args: { word: 'bad' } }) })
+    .then(function (x) { return x.text().then(function (t) { let b = null; try { b = JSON.parse(t); } catch (e) { b = null; } return { status: x.status, body: b }; }); }, function () { return { status: 0, body: null }; });
+  REPLY.node = r;
+  return (r.status >= 400 && !!r.body && typeof r.body.code === 'string' && r.body.code !== '' && typeof r.body.error === 'string' && r.body.said === undefined) || false;
+}, test.limit.quick);
+test.run('a caller of its own, its node a stand-in answering as the handler does, has its answers to a good and a bad reply', 0.2, async function () {
+  const http = require('http');
+  REPLY.standIn = http.createServer(function (req, res) {
+    const chunks = [];
+    req.on('data', function (c) { chunks.push(c); });
+    req.on('end', function () {
+      let b = null; try { b = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (e) { b = null; }
+      const word = b && b.args && b.args.word;
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ said: word === 'bad' ? 12345 : String(word) }));
+    });
+  });
+  await new Promise(function (r) { REPLY.standIn.listen(0, '127.0.0.1', r); });
+  const t = labTree();
+  plantBranches(t.run);
+  const env = path.join(t.run, 'spirit', 'state', 'environment.json');
+  let cur = {}; try { cur = JSON.parse(fs.readFileSync(env, 'utf8')) || {}; } catch (e) { cur = {}; }
+  cur.PORT = REPLY.standIn.address().port;
+  fs.mkdirSync(path.dirname(env), { recursive: true });
+  fs.writeFileSync(env, JSON.stringify(cur));
+  const outAt = path.join(path.dirname(path.dirname(t.run)), 'zzReplyCaller.json');
+  const CALLER = "const fs = require('fs');\nconst s = require(process.argv[1] + '/spirit/script.js');\n" +
+    "Promise.resolve(s.requireScript('spirit/zzReply/script.js')).then(function (b) { return Promise.all(['fine', 'bad'].map(function (w) { return Promise.resolve().then(function () { return b.say({ word: w }); }).then(function (r) { return { word: w, reply: r }; }, function (e) { return { word: w, code: e && e.code, words: e && e.message }; }); })); })" +
+    ".then(function (out) { fs.writeFileSync(process.argv[2], JSON.stringify(out)); }, function (e) { fs.writeFileSync(process.argv[2], JSON.stringify({ threw: String(e) })); }).then(function () { process.exit(0); });\n";
+  await new Promise(function (resolve) {
+    const kid = require('child_process').spawn(process.execPath, ['-e', CALLER, t.run, outAt], { cwd: t.run, stdio: 'ignore' });
+    const timer = setTimeout(function () { try { kid.kill(); } catch (e) { /* gone */ } }, 60000);
+    kid.on('exit', function () { clearTimeout(timer); resolve(); });
+  });
+  try { REPLY.sender = JSON.parse(fs.readFileSync(outAt, 'utf8')); } catch (e) { REPLY.sender = null; }
+  return Array.isArray(REPLY.sender) && REPLY.sender.length === 2 || false;
+}, test.limit.slow, { why: 'it starts a caller process of its own' });
+const callerSaid = function (w) { return Array.isArray(REPLY.sender) ? REPLY.sender.filter(function (x) { return x.word === w; })[0] : null; };
+test.run('the caller takes a reply its <verb>.json describes, as it arrives', 0.6, function () {
+  const g = callerSaid('fine');
+  return (!!g && !!g.reply && g.reply.said === 'fine' && !g.code) || false;
+}, test.limit.quick);
+test.run('the caller refuses a reply its <verb>.json refuses, as it arrives', 0.6, function () {
+  const b = callerSaid('bad');
+  return (!!b && !b.reply && typeof b.code === 'string' && b.code !== '' && typeof b.words === 'string' && b.words !== '') || false;
+}, test.limit.quick);
+test.run('the node and the caller refuse that reply with the same code and the same words', 0.6, function () {
+  const b = callerSaid('bad');
+  const n = REPLY.node && REPLY.node.body;
+  return (!!b && !!n && typeof b.code === 'string' && b.code === n.code && b.words === n.error) || false;
+}, test.limit.quick);
 // THE API ASK, SMALL (goal/G49.41, Q9; Andy: "the ask when empty should only return branches with permitted verbs, and when call with a valid
 // branch, a list of verbs. MAX_PAYLOAD won't fit the whole thing...."; "the caller can then get the interfaces for those verbs from the local
 // node"): asked api with nothing, the node answers its branches the caller has a permitted verb in, by dotted name, sorted, nothing else;

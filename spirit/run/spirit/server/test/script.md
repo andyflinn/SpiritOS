@@ -203,3 +203,17 @@ dump: at the new paths, none at the old, required by no product script; the rela
 ## Search's two scripts in their folders (goal/G49.26, box v12)
 
 search's string.js and object.js at spirit/search/string/script.js and object/script.js, none at the old paths, required by no product script.
+
+## Both sides check a reply by its `<verb>.json` (goal/G49.42)
+
+Andy: *"write the red to assert that reply types are checked by the same scheme and code, on both sides of the wire."*, *"ONE SINGLE
+PLACE FOR EVERY BRANCH VERBS REQUEST AND REPLY VALIDATION. ASSERTED. NOW!"*
+
+On the planted node, `spirit/zzReply`'s verb `say` is described in `say.json` alone, request `{ word }` and reply `{ said }`, both
+words; its node work hands a handler only, answering `{ said: <the word> }`, or `{ said: 12345 }` for the word `bad`.
+
+- A reply `say.json` describes goes out from the node as the handler made it.
+- A reply it refuses is not sent: the node answers a refusal with a code.
+- A caller of its own (a lab tree, the branch planted alike, its node a stand-in answering as the handler does) takes the good
+  reply and refuses the bad one as it arrives.
+- The node and the caller refuse the bad reply with the same code and the same words.
