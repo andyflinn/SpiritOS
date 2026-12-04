@@ -972,10 +972,11 @@ const loopbackVerbs = (function nodeBranches() {
       if (name !== 'api' && !app) return null;
       return function (rq, rs) {
         return readBody(rq).then(function (body) {
-          const args = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+          // An app's call goes on with its arguments as they came (goal/G49.42): the app's own check judges them, in the sender's words.
+          const plain = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
           let asked = name;
-          if (name === 'api' && typeof args.branch === 'string') asked = { api: { branch: args.branch } };
-          else if (name !== 'api') asked = askOf(name, app, args);
+          if (name === 'api' && typeof plain.branch === 'string') asked = { api: { branch: plain.branch } };
+          else if (name !== 'api') asked = askOf(name, app, body);
           const own2 = ownerOf();
           own2.loopback = true;
           return d.ask(asked, own2);
@@ -2118,8 +2119,9 @@ catch (e) {
           // The arguments as they came (goal/G49.42): spirit.checkArgs refuses what is no object in the sender's own words.
           const bad = spirit.checkArgs(name + '.' + verb, branch.verbs[verb], body);
           if (bad) {
-            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-            res.end(JSON.stringify({ ok: false, code: bad.code, error: bad.message, argument: bad.argument }));
+            const refused = spirit.checkRefusal(bad);
+            res.writeHead(refused.status, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify(refused.body));
             return null;
           }
           return handler(req, res);
@@ -2707,8 +2709,9 @@ function check(name, branch, verbs) {
         // The arguments as they came (goal/G49.42), as the node's own branches are checked.
         const bad = spirit.checkArgs(name + '.' + v, (branch.verbs && branch.verbs[v]) || {}, args);
         if (bad) {
-          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-          res.end(JSON.stringify({ ok: false, code: bad.code, error: bad.message, argument: bad.argument }));
+          const refused = spirit.checkRefusal(bad);
+          res.writeHead(refused.status, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify(refused.body));
           return null;
         }
         return handler(req, res);

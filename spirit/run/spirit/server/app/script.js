@@ -212,6 +212,8 @@ function createAppServer(verbs, opts) {
       // (D12), so an app can say line-too-large rather than handler-failed.
       // Its own key, not e.code: a system error's code (ENOENT) must never
       // pass for a refusal. Anything else a handler throws stays handler-failed.
+      // THE CHECK'S OWN ANSWER (goal/G49.42): a call spirit.checkArgs refused goes out as spirit.checkRefusal made it, as the node's door answers it.
+      if (e && e.checked && typeof e.checked === 'object' && e.checked.body) return marked(e.checked);
       if (e && typeof e.refusal === 'string' && knownCode(e.refusal)) return marked(refusal(e.refusal, Object.assign({ verb: name }, e.extra && typeof e.extra === 'object' ? e.extra : {})));
       return marked(refusal('handler-failed', { verb: name }));
     });
@@ -952,7 +954,7 @@ function withChecked(verbs, script) {
           const rule = declared ? declaredVerbs[v] : AUTO_RULES[v];
           if (rule) {
             const bad = spirit.checkArgs(branch + '.' + v, rule, given[0]);
-            if (bad) throw Object.assign(new Error(String(bad.message || 'bad-request')), { refusal: bad.refusal && errors.byCode(bad.refusal) ? bad.refusal : 'bad-request', extra: { why: String(bad.message || '') } });
+            if (bad) throw Object.assign(new Error(String(bad.message || 'bad-request')), { checked: spirit.checkRefusal(bad) });
           } else if (!shapeFits(given[0])) {
             throw shapeRefused();
           }

@@ -1000,6 +1000,14 @@
   self.isAppPath = isAppPath;
   self.appParts = appParts;
   self.checkArgs = check;
+  // THE ONE ANSWER TO A REFUSED CALL (goal/G49.42; Andy: "it is supposed to be the same CODE!!!!!", "assert the equal response to
+  // garbage/invalid verb arguments on both sides of the wire"): what checkArgs refused, as every receiving side answers it, the node's
+  // door, the relay and every app server alike: status 400, the check's own code and words unchanged, and the argument it names.
+  self.checkRefusal = function (bad) {
+    var body = { ok: false, code: String((bad && bad.code) || 'bad-request'), error: String((bad && bad.message) || 'bad-request') };
+    if (bad && bad.argument !== undefined) body.argument = bad.argument;
+    return { status: 400, body: body };
+  };
   self.ruleNames = Object.keys(RULES);
   self.callOutcome = outcome;
   self.apiTree = tree;
