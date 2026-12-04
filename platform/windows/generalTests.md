@@ -1,17 +1,17 @@
 # The general tests
 
-**Written Wednesday, December 2, 2026, 23:15 UTC by publishData at `7d0d17986`.**
+**Written Friday, December 4, 2026, 15:06 UTC by publishData at `7c2a2b5f0`.**
 
 | test | reach | slowest | fastest | average | green | red | probability of failure |
 |---|---|---|---|---|---|---|---|
-| ✅ `spirit/app/testicle/test/script-sibling-browser.js` | 3 | 0.3 s | 0.1 s | 0.2 s | 9 | 0 | 0 |
-| ✅ `spirit/app/testicle/test/script-sibling-general.js` | 7 | 0.4 s | 0.1 s | 0.2 s | 21 | 0 | 0 |
-| ✅ `spirit/app/testicle/test/script-sibling-node.js` | 6 | 0.5 s | 0.2 s | 0.2 s | 18 | 0 | 0 |
-| ❌ `spirit/element/test/search-child-browser.js` | 52 | 0.8 s | 0.1 s | 0.2 s | 185 | ❌ 12 | 0.061 |
-| ❌ `spirit/element/test/search-child-general.js` | 41 | 5.6 s | 0.5 s | 2.7 s | 571 | ❌ 3 | 0.005 |
-| ❌ `spirit/testicle/run/browser/script.js` | 171 | 18 s | 0.1 s | 2.1 s | 2579 | ❌ 26 | 0.01 |
-| ❌ `spirit/testicle/run/node/script.js` | 1 | 100 s | 100 s | 100 s | 19 | ❌ 5 | 0.208 |
-| ❌ `spirit/testicle/run/none/script.js` | 19 | 7.5 s | 0.5 s | 1.9 s | 1152 | ❌ 20 | 0.017 |
+| ✅ `spirit/app/testicle/test/script-sibling-browser.js` | 3 | 0.5 s | 0.3 s | 0.4 s | 9 | 0 | 0 |
+| ✅ `spirit/app/testicle/test/script-sibling-general.js` | 7 | 0.5 s | 0.2 s | 0.4 s | 21 | 0 | 0 |
+| ✅ `spirit/app/testicle/test/script-sibling-node.js` | 6 | 0.6 s | 0.2 s | 0.4 s | 18 | 0 | 0 |
+| ❌ `spirit/element/test/search-child-browser.js` | 52 | 61 s | 0.2 s | 1.4 s | 199 | ❌ 2 | 0.01 |
+| ❌ `spirit/element/test/search-child-general.js` | 36 | 5.6 s | 0.5 s | 2.7 s | 502 | ❌ 2 | 0.004 |
+| ❌ `spirit/testicle/run/browser/script.js` | 223 | 20 s | 0.1 s | 2.4 s | 3353 | ❌ 21 | 0.006 |
+| ❌ `spirit/testicle/run/node/script.js` | 1 | 162 s | 162 s | 162 s | 29 | ❌ 2 | 0.065 |
+| ❌ `spirit/testicle/run/none/script.js` | 37 | 19 s | 0.1 s | 1.8 s | 182 | ❌ 44 | 0.195 |
 
 <sub>test: the general test; ✅ when none of its checks is red.</sub><br>
 <sub>reach: how many script files it tested.</sub><br>
