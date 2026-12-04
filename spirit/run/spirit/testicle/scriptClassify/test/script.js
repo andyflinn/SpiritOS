@@ -56,7 +56,9 @@ function standInNode() {
       const row = function () { const a = Object.assign({}, msg.args); delete a.op; return a; };
       if (verb === 'testicle' && isSet) { kept.set.push(row()); return send(200, { ok: true }); }
       if (verb === 'suite' && isSet) { kept.success.push(row()); return send(200, { ok: true }); }
-      if (verb === 'script' && isSet) { kept.classify.push(row()); return send(200, { ok: true }); }
+      // The script row as spirit/app/testicle/script.json describes its reply (goal/G49.42: the caller checks every reply by it,
+      // and since goal/G49.45 this stand-in hands no interface of its own, so the one on disc judges).
+      if (verb === 'script' && isSet) { const kind = row(); kept.classify.push(kind); return send(200, { name: kind.script, hash: 'zzhash', deleted: false, changed: 0, reClassify: false, browserOnly: kind.browserOnly === true, nodeOnly: kind.nodeOnly === true }); }
       return send(404, { ok: false, code: 'no-such-verb' });
     });
   });
