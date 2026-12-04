@@ -226,4 +226,40 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     });
     return (said(out, NEW_TITLES[0]) === false && said(out, NEW_TITLES[1]) === false) || false;
   }, test.limit.long, { why: 'it runs the node runner on the wider copy' });
+
+  // BOTH SIDES OF THE WIRE REFUSE ALIKE (goal/G49.42; Andy: "assert the equal response to garbage/invalid verb arguments on both
+  // sides of the wire....."): judged on the planted branch alone, once from the copy whose script.js is the node's, once from a
+  // copy whose ping takes another type than the node's (a sender's script.js drifted from the receiver's).
+  const SYM_TITLE = 'every garbage call to its branch is refused by the sender and by the node with the same code and the same words';
+  const ZZ_DRIFT = ZZ_NEW['script.js'].replace("ping: { word: 'spirit/type/string/word/script.js' }", "ping: { word: 'spirit/type/number/integer/script.js' }");
+  const runAlone = function (copyRun) {
+    const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
+    return new Promise(function (resolve) {
+      const kid = require('child_process').spawn(process.execPath, [path.join(copyRun, 'spirit', 'testicle', 'run', 'node', 'script.js'), 'spirit/zznewshape/script.js'], { cwd: copyRun, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
+      let o = '';
+      kid.stdout.on('data', function (d) { o += d; });
+      kid.stderr.on('data', function (d) { o += d; });
+      const timer = setTimeout(function () { try { kid.kill(); } catch (e) { /* gone */ } }, 280000);
+      kid.on('exit', function () { clearTimeout(timer); resolve(o); });
+    });
+  };
+  test.run('judged against that node, the planted branch whose script.js is the node\'s keeps the rule that both sides refuse alike', 0.6, async function () {
+    if (!H.base || !COPY.run) return false;
+    return said(await runAlone(COPY.run), SYM_TITLE) === true;
+  }, test.limit.long, { why: 'it runs the node runner on the planted branch' });
+  const COPY3 = { run: '' };
+  test.after(function () { try { fs.rmSync(tempFolder.path(COPY_ROUTE + '3'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+  test.run('a copy is made whose planted branch\'s ping takes another type than the node\'s', 0.2, function () {
+    if (!COPY.run) return false;
+    const root3 = tempFolder(COPY_ROUTE + '3');
+    fs.cpSync(path.dirname(path.dirname(COPY.run)), root3, { recursive: true });
+    COPY3.run = path.join(root3, 'spirit', 'run');
+    fs.writeFileSync(path.join(COPY3.run, 'spirit', 'zznewshape', 'script.js'), ZZ_DRIFT);
+    execFileSync('git', ['add', '-A'], { cwd: root3, stdio: 'ignore' });
+    return (ZZ_DRIFT !== ZZ_NEW['script.js'] && fs.readFileSync(path.join(COPY3.run, 'spirit', 'zznewshape', 'script.js'), 'utf8') === ZZ_DRIFT) || false;
+  }, test.limit.long, { why: 'it copies the planted tree' });
+  test.run('judged against that node, the drifted copy breaks the rule that both sides refuse alike', 0.6, async function () {
+    if (!H.base || !COPY3.run) return false;
+    return said(await runAlone(COPY3.run), SYM_TITLE) === false;
+  }, test.limit.long, { why: 'it runs the node runner on the drifted copy' });
 }

@@ -40,9 +40,9 @@ function namedPaths(text, quoted) {
   return found;
 }
 // A document quotes Andy *"..."*, up to the first "* (a quote of his may hold \" or a plain " inside; cw's find), within one
-// paragraph; a comment quotes him "...".
+// paragraph; a comment quotes him "...", over as many comment lines as his words run.
 const DOC_QUOTE = /\*"(?:[^\n]|\n(?![ \t]*\n))*?"\*/g;
-const COMMENT_QUOTE = /"[^"\n]*"/g;
+const COMMENT_QUOTE = /"[^"]*"/g;
 // The comments of a script, read as JavaScript reads them: every /* */ block and every // to its line's end, and never what
 // stands inside a string, a template or a regular expression (a '/*' in a // comment or in a string opens no block; cw's find).
 // A / starts a regular expression where a value is expected: at the start, after an operator or an opening bracket, or after

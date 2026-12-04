@@ -153,3 +153,23 @@ serves is its `script.js`, word for word; it serves exactly the verbs its `scrip
 This test plants `spirit/zznewshape/`, its `script.js`, `client/script.js`, `server/script.js` (the node work that serves its one verb),
 `ping.json` and `AGENTS.md`, the same in the runner's copy and on the node: the four checks are green on it. A second copy declares a
 verb, pong, the node does not serve: its placing, its interface and its verbs are red.
+
+## Both sides of the wire refuse alike (goal/G49.42)
+
+Andy: *"I consider it a felony if not both sides of the wire use the exact same <branch>/script.js to validate request
+argument."*, *"get wsl's proposal done, assert the equal response to garbage/invalid verb arguments on both sides of the
+wire....."*, *"i need asserted type checking for everything that goes on the wire. always."*
+
+- **Every garbage call is refused alike by the sender and by the node**: for every verb of every branch the node serves, apps
+  switched on among them, the garbage is each argument of a wrong type, each required one left out, one the verb does not
+  name, each argument given in turn every kind JSON.parse makes that its type refuses, and arguments that are no object. Each is
+  asked of the sender, `spirit.checkArgs` with the verb's rules from the judged tree's own `<branch>/script.js`, in a process of
+  the node's own run root, so the keys it knows are the node's; and sent raw to the node over http. Each must be refused by
+  both, a 4xx from the node, with the same `code` and the same words (`error`, the sender's `message`). A call the sender
+  takes, a verb with an argument no type file judges, or a node that does not name the branch, is red.
+
+#### What its test must try to break
+
+On the planted `spirit/zznewshape/`, judged alone against the scratch node: from the copy whose `script.js` is the node's, the
+rule keeps; from a copy whose `ping` takes `spirit/type/number/integer/script.js` where the node's takes a word, the sender's
+script.js drifted from the receiver's, it is red.

@@ -266,7 +266,7 @@ const N = { node: null, tree: null };
 function raw(call, args) {
   const c = new AbortController();
   const timer = setTimeout(function () { c.abort(); }, ASK_MS);
-  return fetch(N.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }), signal: c.signal })
+  return fetch(N.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args === undefined ? {} : args }), signal: c.signal })
     .then(function (r) { return r.text().then(function (t) { let body = null; try { body = JSON.parse(t); } catch (e) { body = null; } return { status: r.status, body: body, text: t }; }); },
       function () { return { status: 0, body: null, text: '' }; })
     .then(function (r) { clearTimeout(timer); return r; });
@@ -412,6 +412,83 @@ if (onNode.length || relayHere.length) {
       }
       return ok;
     }, test.limit.slow, { why: 'it sends every broken call to the node over http' });
+  }
+
+  // BOTH SIDES OF THE WIRE REFUSE ALIKE (goal/G49.42; Andy: "I consider it a felony if not both sides of the wire use the exact
+  // same <branch>/script.js to validate request argument.", "get wsl's proposal done, assert the equal response to
+  // garbage/invalid verb arguments on both sides of the wire.....", "i need asserted type checking for everything that goes on
+  // the wire. always."). The sender is a spirit object of the node's own world, a process of the scratch node's run root (a
+  // key it knows is the node's: spirit/type/string/ID/script.js reads them from its tree's spirit/state/), its check
+  // spirit.checkArgs asked with each verb's rules from THIS tree's <branch>/script.js; the other side is the node, the same call
+  // sent raw over http. Each garbage call must be refused on both, with the same code and the same words.
+  // The garbage, per verb: the broken calls above (each argument of a wrong type, each required one left out, one the verb
+  // does not name); each argument given, in turn, every kind JSON.parse makes that the sender refuses (a kind it takes is never
+  // sent, as it would reach the handler); and arguments that are no object.
+  const SENDER_SIDE = `
+const SPIRIT = require(process.argv[1] + '/spirit/script.js');
+const TRIES = ${JSON.stringify(TRIES)};
+const GARBAGE_KINDS = ['garbage', 12345, true, null, { x: 'garbage' }, [1, 2, 3]];
+const NOT_AN_OBJECT = [[1, 2, 3], 'garbage', 12345, null];
+${typeOf.toString()}
+${takes.toString()}
+${wrongFor.toString()}
+${goodFor.toString()}
+${asksFor.toString()}
+const out = [];
+const said = function (call, decl, args) { const r = SPIRIT.checkArgs(call, decl, args); out.push({ call: call, args: args, refused: !!r, code: r ? r.code : null, words: r ? r.message : null }); return !!r; };
+for (const b of JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8'))) {
+  Object.keys(b.verbs).forEach(function (v) {
+    const decl = b.verbs[v];
+    const call = b.branch + '.' + v;
+    asksFor(b.branch, v, decl).forEach(function (a) { if (a.unjudged) out.push({ call: call, unjudged: true }); else said(call, decl, a.args); });
+    const keys = decl && typeof decl === 'object' && !Array.isArray(decl) ? Object.keys(decl) : [];
+    const base = {};
+    keys.forEach(function (k) { const T = typeOf(decl[k]); if (T && !/\\?$/.test(String(decl[k]))) base[k] = goodFor(T); });
+    keys.forEach(function (k) {
+      GARBAGE_KINDS.forEach(function (g) {
+        const args = Object.assign({}, base); args[k] = g;
+        if (SPIRIT.checkArgs(call, decl, args)) said(call, decl, args);
+      });
+    });
+    NOT_AN_OBJECT.forEach(function (g) { said(call, decl, g); });
+  });
+}
+console.log(JSON.stringify(out));
+process.exit(0);
+`;
+  const SENDER_ROUTE = 'spirit/testicle/test/branchRules/senderSide';
+  const SENDER_TEMP = function () { return SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder(SENDER_ROUTE); };
+  test.after(function () { try { fs.rmSync(SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder.path(SENDER_ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+  const comparedAt = onNode.filter(function (b) { return Object.keys(verbsOf(b)).length > 0; });
+  if (comparedAt.length) {
+    test.run('every garbage call to its branch is refused by the sender and by the node with the same code and the same words', 0.6, async function () {
+      if (!up()) return false;
+      await treeOf();
+      if (comparedAt.some(function (b) { return !branchIn(b); })) return false;
+      if (!N.node.root) return false;
+      const sRun = path.join(N.node.root, 'spirit', 'run');
+      // The list handed to it in a temp folder from the one helper (goal/G47.1: "nothing else builds a temp path").
+      const listAt = path.join(SENDER_TEMP(), 'verbs.json');
+      fs.writeFileSync(listAt, JSON.stringify(comparedAt.map(function (b) { return { branch: b.branch, verbs: verbsOf(b) }; })));
+      const ran = spawnSync(process.execPath, ['-e', SENDER_SIDE, sRun, listAt], { cwd: sRun, encoding: 'utf8', timeout: 120000, maxBuffer: 1 << 28 });
+      let asks = null;
+      try { asks = JSON.parse(String(ran.stdout || '').trim().split('\n').pop()); } catch (e) { asks = null; }
+      if (!Array.isArray(asks) || !asks.length) return false;
+      let ok = true;
+      for (let i = 0; i < asks.length; i += BATCH) {
+        const got = await Promise.all(asks.slice(i, i + BATCH).map(function (a) {
+          if (a.unjudged || !a.refused) return Promise.resolve(false);
+          // The node, asked up to three times when it leaves a call unanswered (as the door's check above).
+          const once = function (left) { return raw(a.call, a.args).then(function (r) { return r.status === 0 && left > 0 ? once(left - 1) : r; }); };
+          return once(2).then(function (r) {
+            const body = r.body || {};
+            return r.status >= 400 && r.status < 500 && body.code === a.code && body.error === a.words;
+          });
+        }));
+        if (got.indexOf(false) !== -1) ok = false;
+      }
+      return ok;
+    }, test.limit.slow, { why: 'it sends every garbage call to the node over http' });
   }
 
   // EACH data.js FETCHED BY ITS PATH (goal/G47.1, box v182: "It is loaded by that path with spirit.requireScript, data.js exactly

@@ -52,6 +52,7 @@ const SCRIPTS = {
   'spirit/slashStarInLine/script.js': "'use strict';\n// every type under spirit/type/* is read\nconst OLD = 'spirit/gone/script.js';\n/* run by bash/tool */\nmodule.exports = { OLD: OLD };\n",
   'spirit/slashStarInString/script.js': "'use strict';\nconst G = 'spirit/*';\nconst OLD = \"spirit/gone/script.js\";\nconst T = `spirit/alsoGone/x.js`;\nconst E = '*/';\nmodule.exports = { G: G, OLD: OLD, T: T, E: E };\n",
   'spirit/inRegex/script.js': "'use strict';\nconst R = /\\/\\/ spirit\\/gone\\/script\\.js/;\nconst U = 'see // spirit/gone/script.js';\nmodule.exports = { R: R, U: U };\n",
+  'spirit/quoteOverLines/script.js': "'use strict';\n// Andy: \"spirit/gone/script.js will be deleted, handlers for\n// it move to spirit/alsoGone/x.js\", as he said.\nmodule.exports = {};\n",
   'spirit/afterString/script.js': "'use strict';\nconst A = '/*';\n// Moved from spirit/gone/script.js.\nmodule.exports = { A: A };\n",
 };
 Object.keys(SCRIPTS).forEach(function (s) { write(path.join(RUN, s), SCRIPTS[s]); });
@@ -147,6 +148,9 @@ test.run('a /* or */ inside a string or a template opens and closes no block', 0
 }, test.limit.quick);
 test.run('a // inside a regular expression or a string is no comment', 0.4, async function () {
   return (await saidOf('spirit/inRegex/script.js')) === true;
+}, test.limit.quick);
+test.run('Andy\'s words quoted over two comment lines are his and left alone', 0.4, async function () {
+  return (await saidOf('spirit/quoteOverLines/script.js')) === true;
 }, test.limit.quick);
 test.run('a // comment after a string holding /* is still read, and naming a gone script it is red', 0.6, async function () {
   return (await saidOf('spirit/afterString/script.js')) === false;
