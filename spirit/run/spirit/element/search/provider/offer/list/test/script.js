@@ -103,3 +103,13 @@ test.run('in a pane of one provider an add the node refuses says why', 0.2, asyn
 test.run('destroy empties its container', 0.2, async function () {
   return (await page('(function () { var m = T.mounts.g; if (!m || !m.made) return false; m.made.destroy(); return m.box.innerHTML === ""; }())')) === true;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
+// goal/G49.48, box v13 point 12: the user's own filters narrow, nothing picked being all.
+test.run('a provider picked in the user\'s dropdown leaves only that provider\'s pairings', 0.2, async function () {
+  await mount('h', { face: 'dropdown' });
+  await open('h');
+  const had = await says('h', 'zpairone');
+  const opened = await soon(function () { return page("(function () { var b = T.shown('h', 'button').filter(function (x) { return /all providers/.test(x.textContent); })[0]; if (!b) return false; b.click(); return true; }())"); });
+  const picked = await press('h', 'zbeta');
+  const none = await says('h', '(no pairings)');
+  return (!!had && !!opened && !!picked && !!none && (await text('h')).indexOf('zpairone') === -1) || false;
+}, test.limit.slow, { why: 'it waits for the page to draw' });
