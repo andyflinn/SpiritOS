@@ -1,0 +1,114 @@
+'use strict';
+// spirit/run/spirit/element/search/provider/offer/detail/script.js
+// ONE PAIRING, EDITED (goal/G49.47, box v19; Q3): icon, label, model and the two prices, each saved when it is left; the api,
+// what was spent and since when, shown only.
+//
+//   create(host, { id, title, close }) -> { destroy() }
+// THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
+// INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
+if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/provider/offer/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
+(function () {
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
+  var ANSWER = {};
+  function keepAnswer(p) {
+    var a = window.spirit.requireScript(p);
+    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
+    return a;
+  }
+  var BRANCH = 'spirit/provider/offer/script.js';
+  // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13).
+  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/number/float/script.js'); }
+  var parts = Promise.all(['spirit/element/fieldInput/script.js', BRANCH].map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
+  function line(box, words, node) {
+    var l = document.createElement('div');
+    l.className = 'fact';
+    var s = document.createElement('span');
+    s.className = 'fact-label';
+    s.textContent = words;
+    l.appendChild(s);
+    l.appendChild(node);
+    box.appendChild(l);
+    return node;
+  }
+  function note(box) {
+    var n = document.createElement('div');
+    n.className = 'job-manifest-note';
+    n.style.overflow = 'hidden';
+    box.appendChild(n);
+    return n;
+  }
+
+  function mount(host, o) {
+    var id = String(o.id || '');
+    host.innerHTML = '<div data-offer="detail" class="fill" style="overflow:auto"></div>';
+    var box = host.firstElementChild;
+    var S = ANSWER[BRANCH];
+    var held = {};
+    var inputs = {};
+    function why(e) { return (e && (e.message || e.refusal)) || 'not saved'; }
+    function save(change) {
+      said.textContent = '';
+      return S.set(Object.assign({ id: id }, change)).then(read, function (e) { said.textContent = why(e); });
+    }
+    function field(name, words) {
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.size = 30;
+      input.maxLength = 128;
+      inputs[name] = line(box, words, input);
+      return input;
+    }
+    function own(input, name) { input.addEventListener('change', function () { var change = {}; change[name] = input.value; save(change); }); }
+    function setting(input, name, number) {
+      input.addEventListener('change', function () {
+        var s = Object.assign({}, held.settings);
+        s[name] = number ? Number(input.value || 0) : input.value;
+        save({ settings: s });
+      });
+    }
+    var iconIn = field('icon', 'Icon');
+    ANSWER['spirit/element/fieldInput/script.js'].attach(iconIn, 'spirit/type/string/glyph/script.js');
+    own(iconIn, 'icon');
+    var labelIn = field('label', 'Label');
+    ANSWER['spirit/element/fieldInput/script.js'].attach(labelIn, 'spirit/type/string/label/script.js');
+    own(labelIn, 'label');
+    var modelIn = field('model', 'Model');
+    ANSWER['spirit/element/fieldInput/script.js'].attach(modelIn, 'spirit/type/string/label/script.js');
+    setting(modelIn, 'model', false);
+    var inIn = field('priceIn', 'Price in, per million');
+    ANSWER['spirit/element/fieldInput/script.js'].attach(inIn, 'spirit/type/number/float/script.js');
+    setting(inIn, 'priceIn', true);
+    var outIn = field('priceOut', 'Price out, per million');
+    ANSWER['spirit/element/fieldInput/script.js'].attach(outIn, 'spirit/type/number/float/script.js');
+    setting(outIn, 'priceOut', true);
+    var api = line(box, 'Api', document.createElement('span'));
+    var spent = line(box, 'Spent', document.createElement('span'));
+    var since = line(box, 'Since', document.createElement('span'));
+    var said = note(box);
+    function show(r) {
+      held = r;
+      var s = r.settings || {};
+      var v = { icon: r.icon, label: r.label, model: s.model, priceIn: s.priceIn, priceOut: s.priceOut };
+      Object.keys(inputs).forEach(function (k) { if (document.activeElement !== inputs[k]) inputs[k].value = v[k] == null ? '' : String(v[k]); });
+      api.textContent = String(r.api || '');
+      spent.textContent = (Number(r.spent) || 0).toFixed(4);
+      since.textContent = String(r.spentSince || '');
+      if (typeof o.title === 'function') o.title({ icon: String(r.icon || ''), label: String(r.label || '') });
+    }
+    function read() { return S.get({ id: id }).then(show, function (e) { said.textContent = why(e); }); }
+    var off = S.client.watch(function (k, v) {
+      if (String(k) !== id) return;
+      if (v) show(v); else if (typeof o.close === 'function') o.close();
+    });
+    read();
+    return { destroy: function () { if (off) off(); host.innerHTML = ''; } };
+  }
+
+  function create(host, options) {
+    var gone = false;
+    var made = null;
+    parts.then(function () { if (!gone) made = mount(host, options || {}); });
+    return { destroy: function () { gone = true; if (made) made.destroy(); made = null; host.innerHTML = ''; } };
+  }
+  module.exports = { create: create };
+}());

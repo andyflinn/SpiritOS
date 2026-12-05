@@ -1,0 +1,142 @@
+'use strict';
+// spirit/run/spirit/element/search/provider/detail/script.js
+// ONE PROVIDER, EDITED (goal/G49.47, box v19; the fields as proposed in its chat, Q3): icon, label, url and plugin, each saved
+// when it is left; the key, write only, saying set or not set, with its removal; what was spent, since when, and whether it is
+// unusable, shown only; below, its pairings (../offer/script.js); at the bottom its Delete.
+//
+//   create(host, { id, open, title, close }) -> { destroy() }
+//
+// THE PAGE ONLY PROPOSES (rule/19): a change goes to the node, and what is shown is what its get and its stream bring.
+// A SECRET IS NEVER SHOWN (the box, point 12).
+// THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
+// INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
+if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/provider/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
+(function () {
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
+  var ANSWER = {};
+  function keepAnswer(p) {
+    var a = window.spirit.requireScript(p);
+    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
+    return a;
+  }
+  var BRANCH = 'spirit/provider/script.js';
+  // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13).
+  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/URL/script.js'); window.spirit.requireScript('spirit/type/string/wordSelect/script.js'); window.spirit.requireScript('spirit/type/string/fileContent/script.js'); }
+  var parts = Promise.all(['spirit/element/fieldInput/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js',
+    'spirit/element/search/provider/offer/script.js', BRANCH]
+    .map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
+  function line(box, words, node) {
+    var l = document.createElement('div');
+    l.className = 'fact';
+    var s = document.createElement('span');
+    s.className = 'fact-label';
+    s.textContent = words;
+    l.appendChild(s);
+    l.appendChild(node);
+    box.appendChild(l);
+    return node;
+  }
+  function note(box) {
+    var n = document.createElement('div');
+    n.className = 'job-manifest-note';
+    n.style.overflow = 'hidden';
+    box.appendChild(n);
+    return n;
+  }
+
+  function mount(host, o) {
+    var id = String(o.id || '');
+    host.innerHTML = '<div data-provider="detail" class="fill" style="height:100%;overflow:auto"></div>';
+    var box = host.firstElementChild;
+    var S = ANSWER[BRANCH];
+    var inputs = {};
+    function why(e) { return (e && (e.message || e.refusal)) || 'not saved'; }
+    function save(change) {
+      said.textContent = '';
+      return S.set(Object.assign({ id: id }, change)).then(read, function (e) { said.textContent = why(e); });
+    }
+    // A FIELD SAVES WHEN IT IS LEFT WITH ANOTHER TEXT.
+    function field(name, words, size) {
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.size = size;
+      input.maxLength = 1024;
+      input.style.maxWidth = '100%';
+      inputs[name] = line(box, words, input);
+      input.addEventListener('change', function () { var change = {}; change[name] = input.value; save(change); });
+      return input;
+    }
+    ANSWER['spirit/element/fieldInput/script.js'].attach(field('icon', 'Icon', 3), 'spirit/type/string/glyph/script.js');
+    ANSWER['spirit/element/fieldInput/script.js'].attach(field('label', 'Label', 30), 'spirit/type/string/label/script.js');
+    ANSWER['spirit/element/fieldInput/script.js'].attach(field('url', 'Url', 40), 'spirit/type/string/URL/script.js');
+    ANSWER['spirit/element/fieldInput/script.js'].attach(field('plugin', 'Plugin', 20), 'spirit/type/string/wordSelect/script.js');
+    // THE KEY: only typed text is saved, so tabbing through never touches it; its removal is its own arming button.
+    var key = document.createElement('input');
+    key.type = 'password';
+    key.autocomplete = 'off';
+    key.maxLength = 1024;
+    key.size = 40;
+    key.style.maxWidth = '100%';
+    ANSWER['spirit/element/fieldInput/script.js'].attach(key, 'spirit/type/string/fileContent/script.js');
+    line(box, 'Key', key);
+    key.addEventListener('change', function () {
+      if (!key.value) return;
+      var secret = key.value;
+      key.value = '';
+      save({ secrets: { key: secret } });
+    });
+    // Its removal, a button in a line of its own, so it keeps its own width.
+    var removeBox = document.createElement('div');
+    removeBox.style.overflow = 'hidden';
+    removeBox.style.textAlign = 'center';
+    removeBox.style.flex = '0 0 auto';
+    box.appendChild(removeBox);
+    var remove = ANSWER['spirit/element/armingButton/script.js'].create(removeBox, { label: 'Remove key', run: function () { return save({ secrets: { key: '' } }); } });
+    var spent = line(box, 'Spent', document.createElement('span'));
+    var since = line(box, 'Since', document.createElement('span'));
+    var state = line(box, 'State', document.createElement('span'));
+    var said = note(box);
+    var pairingBox = document.createElement('div');
+    pairingBox.style.overflow = 'hidden';
+    pairingBox.style.height = '22em';
+    pairingBox.style.flex = '0 0 auto';
+    pairingBox.style.display = 'flex';
+    pairingBox.style.flexDirection = 'column';
+    box.appendChild(pairingBox);
+    var pairings = ANSWER['spirit/element/search/provider/offer/script.js'].create(pairingBox, { provider: id, open: o.open });
+    var del = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: '❌', button: 'Delete' });
+    del.span.textContent = 'Delete this provider';
+    var delSaid = note(box);
+    ANSWER['spirit/element/armingButton/script.js'].attach(del.button, { label: 'Delete', run: function () {
+      delSaid.textContent = '';
+      return S.delete({ id: id }).then(null, function (e) { delSaid.textContent = why(e); });
+    } });
+
+    // What the node holds, into the page; a field being typed in is left alone.
+    function show(r) {
+      Object.keys(inputs).forEach(function (k) { if (document.activeElement !== inputs[k]) inputs[k].value = String(r[k] || ''); });
+      var set = (r.secretsSet || []).indexOf('key') !== -1;
+      key.placeholder = set ? 'set; type to replace' : 'not set';
+      remove.disabled = !set;
+      spent.textContent = (Number(r.spent) || 0).toFixed(4);
+      since.textContent = String(r.spentSince || '');
+      state.textContent = r.unusable ? '⚠️ unusable: it last failed' : 'ok';
+      if (typeof o.title === 'function') o.title({ icon: String(r.icon || ''), label: String(r.label || '') });
+    }
+    function read() { return S.get({ id: id }).then(show, function (e) { said.textContent = why(e); }); }
+    var off = S.client.watch(function (k, v) {
+      if (String(k) !== id) return;
+      if (v) show(v); else if (typeof o.close === 'function') o.close();
+    });
+    read();
+    return { destroy: function () { if (off) off(); pairings.destroy(); host.innerHTML = ''; } };
+  }
+
+  function create(host, options) {
+    var gone = false;
+    var made = null;
+    parts.then(function () { if (!gone) made = mount(host, options || {}); });
+    return { destroy: function () { gone = true; if (made) made.destroy(); made = null; host.innerHTML = ''; } };
+  }
+  module.exports = { create: create };
+}());

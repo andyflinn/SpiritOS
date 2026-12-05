@@ -1,0 +1,109 @@
+'use strict';
+// spirit/run/spirit/element/search/provider/list/script.js
+// THE PROVIDER LIST (goal/G49.47, box v19; the fields as proposed in its chat, Q3): a one-row form that adds a provider, and the
+// providers below, each a row (../row/script.js) whose press opens its detail (../detail/script.js) over the list.
+//
+//   create(container, { open }) -> { destroy() }
+//
+// A VIEW OF THE NODE'S PROVIDERS: spirit.provider.search seats its rows, and the node's stream keeps them current through the
+// branch's client.
+// THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
+// INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
+if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/provider/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
+(function () {
+  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
+  var ANSWER = {};
+  function keepAnswer(p) {
+    var a = window.spirit.requireScript(p);
+    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
+    return a;
+  }
+  var BRANCH = 'spirit/provider/script.js';
+  // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13).
+  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/URL/script.js'); }
+  var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/provider/row/script.js', 'spirit/element/search/provider/detail/script.js',
+    'spirit/element/panel/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', BRANCH]
+    .map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
+
+  function mount(container, o) {
+    container.innerHTML = '<div data-providers="list" class="fill" style="overflow:hidden"></div>';
+    var box = container.firstElementChild;
+    var stack = typeof o.open === 'function' ? null : ANSWER['spirit/element/panel/script.js'].create(container, box);
+    var openOver = typeof o.open === 'function' ? o.open : function (k, spec) { return stack.open(k, spec); };
+    var form = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: '➕', button: 'Add', press: function () { return add(); } });
+    function field(placeholder, size) {
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = placeholder;
+      input.size = size;
+      form.span.appendChild(input);
+      return input;
+    }
+    var icon = field('icon', 3);
+    ANSWER['spirit/element/fieldInput/script.js'].attach(icon, 'spirit/type/string/glyph/script.js');
+    var label = field('label', 16);
+    ANSWER['spirit/element/fieldInput/script.js'].attach(label, 'spirit/type/string/label/script.js');
+    var url = field('url, such as http://127.0.0.1:8888/v1', 30);
+    ANSWER['spirit/element/fieldInput/script.js'].attach(url, 'spirit/type/string/URL/script.js');
+    var said = document.createElement('div');
+    said.className = 'job-manifest-note';
+    said.style.overflow = 'hidden';
+    box.appendChild(said);
+    var listBox = document.createElement('div');
+    listBox.className = 'fill';
+    listBox.style.overflow = 'hidden';
+    box.appendChild(listBox);
+
+    function add() {
+      said.textContent = '';
+      return ANSWER[BRANCH].add({ icon: icon.value, label: label.value, url: url.value }).then(function () {
+        icon.value = ''; label.value = ''; url.value = '';
+        list.refresh();
+      }, function (e) { said.textContent = (e && (e.message || e.refusal)) || 'not added'; });
+    }
+    function search(args) {
+      return ANSWER[BRANCH].search({ text: String((args && args.text) || '').trim() }).then(function (got) {
+        return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
+      });
+    }
+    function openOne(row) {
+      var id = String((row && row.id) || '');
+      if (!id) return;
+      var layer = null;
+      Promise.resolve(openOver('provider/' + id, { icon: String(row.icon || '🔌'), label: String(row.label || ''), fill: function (host) {
+        return ANSWER['spirit/element/search/provider/detail/script.js'].create(host, {
+          id: id, open: openOver,
+          title: function (t) { if (layer) layer.set(t); },
+          close: function () { if (layer) layer.hide(); },
+        });
+      } })).then(function (l) { layer = l; });
+    }
+    var list = ANSWER['spirit/element/search/script.js'].create(listBox, {
+      search: search,
+      data: ANSWER[BRANCH].client.handle('rows'),
+      branch: BRANCH,
+      verb: 'search',
+      args: function (text) { return { text: text }; },
+      columns: [
+        { field: 'icon', label: '' },
+        { field: 'label', label: 'Provider', sort: 'text' },
+        { field: 'url', label: 'Url', sort: 'text' },
+        { field: 'spent', label: 'Spent', sort: 'number' },
+        { field: 'unusable', label: '' },
+      ],
+      element: function (row) { return ANSWER['spirit/element/search/provider/row/script.js'].create(row); },
+      details: openOne,
+      empty: '(no providers)',
+    });
+    list.refresh();
+    return { destroy: function () { list.destroy(); if (stack) stack.destroy(); container.innerHTML = ''; } };
+  }
+
+  function create(container, options) {
+    var gone = false;
+    var made = null;
+    parts.then(function () { if (!gone) made = mount(container, options || {}); }, function () { container.textContent = 'Providers could not be loaded.'; });
+    return { destroy: function () { gone = true; if (made) made.destroy(); made = null; container.innerHTML = ''; } };
+  }
+  module.exports = { create: create };
+}());
