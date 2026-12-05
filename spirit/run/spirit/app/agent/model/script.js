@@ -17,6 +17,10 @@ require('../../../script.js');
 // list of more than 0 models changes a pairing's rows (goal/G41.18: "only if a provider answers with a list of more than 0
 // models"). The models of a pairing that is gone are removed. A fill in which nothing was listed or removed and a pairing
 // failed is refused, saying why. Every change goes through the verb, so it is published.
+//
+// IT MUST ANSWER WHILE THE PAGE STILL WAITS (found live, goal/G49.48; Andy: "Not filled: the app server did not answer in
+// time"): the node gives a call into this server some seconds only, so the providers are asked at once, not one after
+// another, and one pairing's changes are written in one transaction, not a write to the disk for each row.
 const { rowTable } = spirit.requireScript('spirit/app/agent/row/script.js');
 
 const API = 'spirit/api/openaiChat';
@@ -79,6 +83,12 @@ function table(ctx) {
     }));
   }
 
+  // The changes work() makes, written to the disk once.
+  function atOnce(work) {
+    ctx.db.exec('BEGIN');
+    try { const made = work(); ctx.db.exec('COMMIT'); return made; } catch (e) { ctx.db.exec('ROLLBACK'); throw e; }
+  }
+
   // One pairing's list put in the table; answers how many rows it added and removed.
   function update(offerId, names) {
     const have = ctx.db.prepare('SELECT id, label FROM "model" WHERE offer = ?').all(offerId);
@@ -114,21 +124,23 @@ function table(ctx) {
       if (pairings.indexOf(id) !== -1) continue;
       const p = await pairing(id);
       if (p.there === true) pairings.push(id);
-      else if (p.there === false) counted.removed += removeAll(id);
+      else if (p.there === false) counted.removed += atOnce(function () { return removeAll(id); });
     }
-    const failed = [];
-    let listed = 0;
-    for (const id of pairings) {
+    const answers = await Promise.all(pairings.map(async function (id) {
       const p = await pairing(id);
       if (p.there === true) icons[id] = p.icon;
-      const got = namesIn(await onNode(spirit.requireScript('spirit/api/openaiChat/script.js'), function (chat) { return chat.models({ offer: id }); }));
-      if (!got.names) { failed.push((p.icon ? p.icon + ' ' : '') + got.why); continue; }
+      return { id: id, icon: p.icon, got: namesIn(await onNode(spirit.requireScript('spirit/api/openaiChat/script.js'), function (chat) { return chat.models({ offer: id }); })) };
+    }));
+    const failed = [];
+    let listed = 0;
+    answers.forEach(function (a) {
+      if (!a.got.names) { failed.push((a.icon ? a.icon + ' ' : '') + a.got.why); return; }
       listed += 1;
-      if (!got.names.length) continue;
-      const one = update(id, got.names);
+      if (!a.got.names.length) return;
+      const one = atOnce(function () { return update(a.id, a.got.names); });
       counted.added += one.added;
       counted.removed += one.removed;
-    }
+    });
     if (failed.length && !listed && !counted.removed) throw refuse('provider-failed', failed.join('; '));
     return counted;
   }
