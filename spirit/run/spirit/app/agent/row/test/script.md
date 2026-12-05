@@ -1,12 +1,12 @@
 # rowTable.js
 
-`spirit/run/spirit/app/agent/row/script.js` is one keyed table of `agent.db` and its one verb (goal/G41.4). It holds
+`spirit/run/spirit/app/agent/row/script.js` is one keyed table of `agent.db` and its verbs (goal/G41.4). It holds
 what the provider, model, persona and job tables share. Each table's `server.js` names its own fields and nothing else.
 Its test is `./rowTable.js`.
 
 ## Requirements
 
-- `rowTable(db, def, publish)` answers `{ verb, required, has, label, icon }`, `required` a copy of `def.required`.
+- `rowTable(db, def, publish)` answers `{ verbs, required, has, label, icon }`, `verbs` the table's `add`, `set`, `delete`, `get` and `search`, each with a `handler` of its own (goal/G49.50), `required` a copy of `def.required`.
   - `def` is `{ name, fields: { field: rule }, secret: [field], check(args, db), deleted(id), shows(row), listed: [field],
     required: [field] }`, each rule one of spirit.js's.
 - The table is named `def.name`. It has `id`, the one primary key, then `privateKey`, `sealPublicKey` and
@@ -22,12 +22,12 @@ Its test is `./rowTable.js`.
   process except the model providers API"; "The private halves of that set stay in the agent process"):
   - No answer and no published row carries `privateKey`, `sealPrivateKey` or a field `def.secret` names.
   - In place of each secret, a row says `<field>Set`, true or false.
-- The verb is flat: `{ op, ...fields }`.
+- One verb for each action, and none switches on an argument (goal/G49.50, box v2, point 1):
   - `add {fields}` answers `{ id }` alone.
   - `set {id, fields}` changes what it names and keeps the rest; it answers `{ id }`.
   - `delete {id}` removes the row, tells `def.deleted(id)`, and answers `{ id }`.
   - `get {id}` answers the row: bools as bools, lists as lists, no secret.
-  - `search {text}` answers `{ items, more }`, one answer at most. Each item is `{ key: id, label: JSON }`, ranked
+  - `search {text, fields? to narrow}` answers `{ items, more }`, one answer at most. Each item is `{ key: id, label: JSON }`, ranked
     best first. With no words it answers every row that fits.
   - **A search answers only what a list shows** (goal/G41.18; Andy: *"only the ID and the fields shown in a table,
     that's all it needs."*, and *"that exactly what GET is for, to bring in the rest for detail panels etc..."*): the
@@ -37,8 +37,7 @@ Its test is `./rowTable.js`.
   - add and set publish `{ agent: { table, row } }`, the row as get shows it;
   - delete publishes `{ agent: { table, id, removed: true } }`.
 - A refusal says why, in its `extra.why`:
-  - an op it does not know is refused `bad-request`, naming the ops;
-  - an argument it does not declare is refused `no-such-argument`, naming it;
+  - an argument it does not declare is refused `no-such-argument`, naming it, an `op` among them (goal/G49.50);
   - `def.check`'s words are refused `bad-request`;
   - a row that is not there is refused `no-such-row`.
   - A refused add writes no row.
@@ -48,7 +47,7 @@ Its test is `./rowTable.js`.
 
 ## Requirements (goal/G41.21, box v17)
 
-- **A search narrowed by a field**: a search naming one of the table's own fields (`{ op: 'search', text, providerId }`)
+- **A search narrowed by a field**: a search naming one of the table's own fields (`search { text, parentId }`)
   answers only the rows whose field holds that value, ranked by the words as before; a value no row holds answers no
   rows; a search naming no field answers every row.
 
@@ -75,7 +74,7 @@ through a single-row "get", using a probabilityStringObjectMatch."*
 - A private half, a seal private key or a secret in a get, a search or a published row.
 - A set that empties the fields it did not name.
 - An add refused, by the table's check or a stray argument, that writes a row anyway.
-- An argument it does not declare taken in silence. The face's calls once carried `verb` ("Not added: job takes no
+- An argument it does not declare, an `op` among them, taken in silence. The face's calls once carried `verb` ("Not added: job takes no
   argument verb").
 - A narrowed search answering another row's rows, or refusing the field.
 - A row made, or emptied, without a mandatory field; a refusal that does not name it.

@@ -168,8 +168,8 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     await until(async function () { return !!(await call('spirit.app.agent.DEBUG', {})); }, 30000);
     const p = await call('spirit.provider.add', { icon: '🦙', label: 'local', url: 'http://127.0.0.1:' + B.server.address().port + '/v1' });
     await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (p || {}).id, icon: '🅰', label: 'one', default: true });
-    await call('spirit.app.agent.model', { op: 'fill' });
-    const made = await call('spirit.app.agent.job', { op: 'add', icon: '🧰', label: 'red job' });
+    await call('spirit.app.agent.model.fill', {});
+    const made = await call('spirit.app.agent.job.add', { icon: '🧰', label: 'red job' });
     B.chrome = await chromePage(findChrome());
     B.job = (made || {}).id || '';
     if (!made || !B.chrome || B.chrome.error) return false;
@@ -182,7 +182,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
   // goal/G49.49, point 11, asked at the surface: "The job's editor has a field \"Max tokens\", empty for none."
   const NUMBER = "document.querySelector('#row input[inputmode=numeric]')";
   const typed = function (v) { return page('(function () { var i = ' + NUMBER + '; if (!i) return false; i.focus(); i.value = ' + JSON.stringify(v) + "; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); i.blur(); return true; })()"); };
-  const kept = async function (n) { return until(async function () { const r = await call('spirit.app.agent.job', { op: 'get', id: B.job }); return !!r && r.maxTokens === n; }, 8000); };
+  const kept = async function (n) { return until(async function () { const r = await call('spirit.app.agent.job.get', { id: B.job }); return !!r && r.maxTokens === n; }, 8000); };
   test.run('in the editor, Max tokens stands empty for a job with none', 0.2, async function () {
     if (!B.job) return false;
     return (await until(function () { return page('(function () { var i = ' + NUMBER + "; return !!i && i.value === '' && document.getElementById('row').innerText.indexOf('Max tokens') !== -1; })()"); }, 8000)) ? true : false;

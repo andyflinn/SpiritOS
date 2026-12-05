@@ -502,14 +502,14 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
     // active is its one switch (goal/G43.13); the app is known and called by its id, spirit.app.agent (goal/G49.19).
     await home('spirit.app.active', { key: 'spirit.app.agent', active: true });
     M = null;
-    await until(function () { return home('spirit.app.agent.model', { op: 'add', icon: ICON.model, label: 'zzModel' }).then(function (a) { M = a; return a.status === 200 && !!(a.body && a.body.id); }); }, 20000);
+    await until(function () { return home('spirit.app.agent.model.add', { icon: ICON.model, label: 'zzModel' }).then(function (a) { M = a; return a.status === 200 && !!(a.body && a.body.id); }); }, 20000);
     return (!!(M && M.body && M.body.id)) ? true : false;
   }, test.limit.slow, { why: 'it starts a scratch node and sets a model' });
   test.run('a persona and a job are added', 0.2, async function () {
     if (STOP) return false;
     if (!(M && M.body && M.body.id)) { STOP = true; return false; }
-    Pe = await home('spirit.app.agent.persona', { op: 'add', icon: ICON.persona, label: 'zzPersona', persona: 'zz', model: M.body.id });
-    J = await home('spirit.app.agent.job', { op: 'add', icon: ICON.job, label: 'zzJob', job: 'zz', model: M.body.id, persona: Pe.body && Pe.body.id });
+    Pe = await home('spirit.app.agent.persona.add', { icon: ICON.persona, label: 'zzPersona', persona: 'zz', model: M.body.id });
+    J = await home('spirit.app.agent.job.add', { icon: ICON.job, label: 'zzJob', job: 'zz', model: M.body.id, persona: Pe.body && Pe.body.id });
     return (Pe.status === 200 && J.status === 200) ? true : false;
   }, test.limit.quick);
   test.run('a bundle of the node\'s is added', 0.2, async function () {
@@ -655,7 +655,7 @@ async function tabOpens(kind, row) {
   test.run('the model\'s header follows its row', 0.2, async function () {
     if (STOP) return false;
 
-    await home('spirit.app.agent.model', { op: 'set', id: M.body.id, label: 'zzModelTwo' });
+    await home('spirit.app.agent.model.set', { id: M.body.id, label: 'zzModelTwo' });
     await waitTab(ICON.model + ' zzModelTwo');
     return ((await tabOf(ICON.model + ' zzModelTwo')).length === 1 && (await tabOf(ICON.model + ' zzModel')).length === 0) ? true : false;
   }, test.limit.quick);
@@ -669,7 +669,7 @@ async function tabOpens(kind, row) {
   }, test.limit.quick);
   test.run('the model is still there', 0.2, async function () {
     if (STOP) return false;
-    return ((await home('spirit.app.agent.model', { op: 'get', id: M.body.id })).status === 200) ? true : false;
+    return ((await home('spirit.app.agent.model.get', { id: M.body.id })).status === 200) ? true : false;
   }, test.limit.quick);
   // ── a closed tab listens no more ──
   test.run('a tab opened again has one listener for the tab and one for its editor', 0.2, async function () {
@@ -698,7 +698,7 @@ async function tabOpens(kind, row) {
     if (STOP) return false;
 
     hadJob = (await tabOf(ICON.job + ' zzJob')).length === 1;
-    await home('spirit.app.agent.job', { op: 'delete', id: J.body.id });
+    await home('spirit.app.agent.job.delete', { id: J.body.id });
     await until(function () { return tabOf(ICON.job + ' zzJob').then(function (t) { return !t.length; }); }, 5000);
     return (hadJob && (await tabOf(ICON.job + ' zzJob')).length === 0) ? true : false;
   }, test.limit.quick);
@@ -900,7 +900,9 @@ async function tabOpens(kind, row) {
     win.window = win;
     // The agent server: every verb answers an empty table. Its rows, client, are what its client/script.js put out, as the loader
     // hands a new-format branch back (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client"; goal/G49.30).
-    const branch = new Proxy({}, { get: function (o, verb) { if (verb === 'then') return undefined; if (verb === 'client') return loaded['spirit/app/agent/client/script.js'] || null; if (verb === 'data') return undefined; return function () { return Promise.resolve({ items: [], more: false }); }; } });
+    const branch = new Proxy({}, { get: function (o, verb) { if (verb === 'then') return undefined; if (verb === 'client') return loaded['spirit/app/agent/client/script.js'] || null; if (verb === 'data') return undefined; const ask = function () { return Promise.resolve({ items: [], more: false }); };
+      // A table's actions, each a verb of its own (goal/G49.50): agent.<table>.<action>.
+      return TABLES.indexOf(verb) === -1 ? ask : { add: ask, set: ask, delete: ask, get: ask, search: ask, fill: ask, run: ask }; } });
     // A selector stand-in in the shell's element shape (goal/G41.19): create(container, options) appends it and answers it.
     const selector = { create: function (c) { const s = document.createElement('span'); c.appendChild(s); return s; } };
     // THE STAND-INS BY THEIR PATH, HANDED AS requireScript's ANSWERS (goal/G49.23: no spirit.required; the elements keep what the
@@ -1018,7 +1020,8 @@ async function paneFills(t) {
       strip = function (name) { return w.document.querySelectorAll('[data-tool]').filter(function (b) { return b.getAttribute('data-tool') === name; })[0]; };
 
       // goal/G41.21: the grant tool went with agent.grant.
-      want = [['model', 'model'], ['persona', 'persona'], ['job', 'job']];
+      // Each list asks its table's own search verb (goal/G49.50, box v2).
+      want = [['model', 'model.search'], ['persona', 'persona.search'], ['job', 'job.search']];
       // One tool at a time, each check its own plain title (goal/G45.6: a title has no value built into it).
 
     }());
@@ -1073,7 +1076,7 @@ async function paneFills(t) {
     // The branch's reads at its client's path on the page (goal/G49.23: the store hands out no branch by name). A handle, which the
     // search watches, at the table's branch (goal/G49.34: a path it cannot watch, and a saved row never reached the list).
     AD = (((w.win.spirit || {}).app || {}).agent || {}).client;
-    off = all.filter(function (p) { return !AD || !p.o.data || typeof p.o.data.watch !== 'function' || p.o.data.path !== AD.branch(p.o.verb); });
+    off = all.filter(function (p) { return !AD || !p.o.data || typeof p.o.data.watch !== 'function' || p.o.data.path !== AD.branch(String(p.o.verb).split('.')[0]); });
     return (!!AD && all.length >= 3 && !off.length) ? true : false;
   }, test.limit.quick);
 }

@@ -58,7 +58,7 @@ test.run('it has server.js, and list.js and row.js in the app\'s element folder'
 }, test.limit.quick);
 
 // ── server.js: the table in agent.db ──
-test.run('server.js, given its context, answers the table with its verb and its has function', 0.2, function () {
+test.run('server.js, given its context, answers the table with its verbs add, set, delete, get and search and its has function', 0.2, function () {
   if (!fs.existsSync(path.join(DIR, 'script.js'))) return false;
   X.scratch = ownTemp('spirit-persona');
   const db = X.db = new DatabaseSync(path.join(X.scratch, 'agent.db'));
@@ -66,7 +66,7 @@ test.run('server.js, given its context, answers the table with its verb and its 
   ctx.tables.grant = { dropJob: function (id) { X.dropped.push(id); } };
   const t = X.t = ctx.tables.persona = S.requireScript('spirit/app/agent/persona/script.js').table(ctx);
   X.cols = db.prepare('PRAGMA table_info("persona")').all().map(function (c) { return c.name; });
-  return t && t.verb && typeof t.verb.handler === 'function' && typeof t.has === 'function' ? true : false;
+  return t && t.verbs && ['add', 'set', 'delete', 'get', 'search'].every(function (v) { return !!t.verbs[v] && typeof t.verbs[v].handler === 'function'; }) && typeof t.has === 'function' ? true : false;
 }, test.limit.quick);
 // Andy, box v22: "with Label and Description, and a codeMirror-field for the persona-description i give it with every prompt".
 // goal/G41.21, Andy: "and where the fuck is my bundle field in persona-table and the fucking picker for a bundle with the
@@ -90,18 +90,18 @@ test.run('the persona table has no other column', 0.2, function () { return X.co
 const B = { pid: '' };
 test.run('a persona keeps no bundle: a set naming one leaves no bundle on it', 0.2, function () {
   if (!X.t) return false;
-  B.pid = call(X.t.verb, { op: 'add', icon: '🎭', label: 'Without a bundle', persona: 'p' }).id;
-  try { call(X.t.verb, { op: 'set', id: B.pid, bundle: '7' }); } catch (e) { /* refused is right too */ }
-  const got = call(X.t.verb, { op: 'get', id: B.pid });
+  B.pid = call(X.t.verbs.add, { icon: '🎭', label: 'Without a bundle', persona: 'p' }).id;
+  try { call(X.t.verbs.set, { id: B.pid, bundle: '7' }); } catch (e) { /* refused is right too */ }
+  const got = call(X.t.verbs.get, { id: B.pid });
   return got && !('bundle' in got) && got.persona === 'p' ? true : false;
 }, test.limit.quick);
 test.run('a persona keeps its model, with its text as it was', 0.2, function () {
   if (!B.pid) return false;
   // A model's id is a public key, as every row's is.
   const M = require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
-  call(X.t.verb, { op: 'set', id: B.pid, model: M });
-  const withM = call(X.t.verb, { op: 'get', id: B.pid });
-  call(X.t.verb, { op: 'delete', id: B.pid });
+  call(X.t.verbs.set, { id: B.pid, model: M });
+  const withM = call(X.t.verbs.get, { id: B.pid });
+  call(X.t.verbs.delete, { id: B.pid });
   return withM && withM.model === M && withM.persona === 'p' ? true : false;
 }, test.limit.quick);
 
@@ -109,19 +109,19 @@ test.run('a persona keeps its model, with its text as it was', 0.2, function () 
 const TEXT = 'You are careful.\nYou answer short.';
 test.run('a persona is added with its text, kept as typed, lines and all', 0.2, function () {
   if (!X.t) return false;
-  X.added = call(X.t.verb, { op: 'add', icon: '🎭', label: 'Careful', persona: TEXT });
-  const got = X.added.id ? call(X.t.verb, { op: 'get', id: X.added.id }) : null;
+  X.added = call(X.t.verbs.add, { icon: '🎭', label: 'Careful', persona: TEXT });
+  const got = X.added.id ? call(X.t.verbs.get, { id: X.added.id }) : null;
   return got && got.persona === TEXT && got.label === 'Careful' ? true : false;
 }, test.limit.quick);
 test.run('a set of its label keeps its text', 0.2, function () {
   if (!X.added || !X.added.id) return false;
-  call(X.t.verb, { op: 'set', id: X.added.id, label: 'Renamed' });
-  return call(X.t.verb, { op: 'get', id: X.added.id }).persona === TEXT ? true : false;
+  call(X.t.verbs.set, { id: X.added.id, label: 'Renamed' });
+  return call(X.t.verbs.get, { id: X.added.id }).persona === TEXT ? true : false;
 }, test.limit.quick);
 test.run('a persona deleted takes no grants with it, because grants are a job\'s', 0.2, function () {
   if (!X.added || !X.added.id) return false;
   const dropped = X.dropped;
-  return dropped.length === 0 && (call(X.t.verb, { op: 'delete', id: X.added.id }).id === X.added.id) && dropped.length === 0 ? true : false;
+  return dropped.length === 0 && (call(X.t.verbs.delete, { id: X.added.id }).id === X.added.id) && dropped.length === 0 ? true : false;
 }, test.limit.quick);
 
 // ── server.js: no invalid persona row (goal/G41.21) ──
@@ -131,9 +131,9 @@ const rowsNow = function () { return X.db.prepare('SELECT COUNT(*) AS n FROM "pe
 test.run('an add without its icon or its label, or with a label of blanks, is refused, and makes no row', 0.2, function () {
   if (!X.t) return false;
   V.before = rowsNow();
-  V.noIcon = call(X.t.verb, { op: 'add', label: 'No icon' });
-  V.noLabel = call(X.t.verb, { op: 'add', icon: '🎭' });
-  const blank = call(X.t.verb, { op: 'add', icon: '🎭', label: '  ' });
+  V.noIcon = call(X.t.verbs.add, { label: 'No icon' });
+  V.noLabel = call(X.t.verbs.add, { icon: '🎭' });
+  const blank = call(X.t.verbs.add, { icon: '🎭', label: '  ' });
   return [V.noIcon, V.noLabel, blank].every(function (r) { return r.refusal && !r.id; }) && rowsNow() === V.before ? true : false;
 }, test.limit.quick);
 test.run('each refusal names the field missing', 0.2, function () {
@@ -142,14 +142,14 @@ test.run('each refusal names the field missing', 0.2, function () {
 }, test.limit.quick);
 test.run('a persona with its icon and its label is added', 0.2, function () {
   if (!X.t) return false;
-  V.whole = call(X.t.verb, { op: 'add', icon: '🎭', label: 'Whole' });
+  V.whole = call(X.t.verbs.add, { icon: '🎭', label: 'Whole' });
   return V.whole.id && rowsNow() === V.before + 1 ? true : false;
 }, test.limit.quick);
 test.run('a change that would empty its label is refused, and the row is kept', 0.2, function () {
   if (!V.whole || !V.whole.id) return false;
-  const emptied = call(X.t.verb, { op: 'set', id: V.whole.id, label: '' });
-  const verdict = emptied.refusal && call(X.t.verb, { op: 'get', id: V.whole.id }).label === 'Whole' ? true : false;
-  call(X.t.verb, { op: 'delete', id: V.whole.id });
+  const emptied = call(X.t.verbs.set, { id: V.whole.id, label: '' });
+  const verdict = emptied.refusal && call(X.t.verbs.get, { id: V.whole.id }).label === 'Whole' ? true : false;
+  call(X.t.verbs.delete, { id: V.whole.id });
   return verdict;
 }, test.limit.quick);
 
@@ -159,10 +159,10 @@ test.run('a change that would empty its label is refused, and the row is kept', 
 test.run('a search answers the id, the icon and the label of a row, nothing else', 0.2, function () {
   if (!X.t) return false;
   const t = X.t;
-  const listedId = call(t.verb, { op: 'add', icon: '🧪', label: 'Listed one' }).id;
+  const listedId = call(t.verbs.add, { icon: '🧪', label: 'Listed one' }).id;
   let listedRow = null;
-  try { listedRow = (call(t.verb, { op: 'search', text: 'Listed one' }).items || []).map(function (i) { return JSON.parse(i.label); }).filter(function (r) { return r.id === listedId; })[0]; } catch (e) { listedRow = null; }
-  call(t.verb, { op: 'delete', id: listedId });
+  try { listedRow = (call(t.verbs.search, { text: 'Listed one' }).items || []).map(function (i) { return JSON.parse(i.label); }).filter(function (r) { return r.id === listedId; })[0]; } catch (e) { listedRow = null; }
+  call(t.verbs.delete, { id: listedId });
   return listedRow && listedRow.icon === '🧪' && listedRow.label === 'Listed one' && JSON.stringify(Object.keys(listedRow).sort()) === '["icon","id","label"]' ? true : false;
 }, test.limit.quick);
 

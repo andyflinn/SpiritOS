@@ -15,7 +15,7 @@ Andy, box v22: *"row.js (a panel element, to maintain and edit one row of the ta
   configured and throws nothing; its `destroy` empties the box (goal/G41.19, box v23), as the table does.
 - **A row's editor**, `agentRow.create(container, { table, id, added, look, fields, required })`, handed no api
   (goal/G43.24): its pick lists and its Delete each reach what they need themselves:
-  - Its row is the one at `<node>/agent/<table>/<id>` in spirit.required.spirit.data. It asks `{ op: 'get', id }` as it opens, whatever the
+  - Its row is the one at `<node>/agent/<table>/<id>` in spirit.required.spirit.data. It asks `<table>.get {id}` as it opens, whatever the
     branch holds, and puts the answer there: a search answers only what a list shows, so a row in the branch may be
     slim (goal/G41.18; Andy: *"that exactly what GET is for, to bring in the rest for detail panels etc..."*).
   - Its title row says Add while the row is new, and Change once saved or when opened from the list.
@@ -26,10 +26,10 @@ Andy, box v22: *"row.js (a panel element, to maintain and edit one row of the ta
   - **It follows its row by itself** (Andy: *"make sure that all element LISTEN to what needs listening to, by
     themselves, automatically"*): a row written to its path shows at once, and a row deleted there says `Deleted.`
   - **The page only proposes (rule/19):**
-    - A field changed sends the whole row, `{ op: 'set', id, ...every field it shows }` (goal/G41.21, below).
+    - A field changed sends the whole row, `<table>.set {id, ...every field it shows}` (goal/G41.21, below).
     - The row changes only by the stream, never by what was typed.
     - A save taken says `Saved.` and Change. A refused one says `Not saved: <the server's reason>`.
-    - Delete calls `{ op: 'delete', id }`.
+    - Delete calls `<table>.delete {id}`.
   - `destroy` empties its box, and it hears its row no more.
 
 ## Requirements (goal/G41.21, box v17)
@@ -37,12 +37,12 @@ Andy, box v22: *"row.js (a panel element, to maintain and edit one row of the ta
 - **A field changed saves the whole row at once; there is no Save** (Andy: *"and why the fuck does a row not
   automatically save when i make a change to a field?"*, and on Q2: *"yes, send the whole row for update. it costs
   nothing, and we don't need more fucking verbs than necessary."*): the editor draws no Save button; an edit of a field
-  (its change event), a tick, or a pick sends `{ op: set, id, ...every field it shows }` by
+  (its change event), a tick, or a pick sends `<table>.set {id, ...every field it shows}` by
   itself. A refused save says the server's reason. The editor still
   draws only what the stream brings (rule/19).
 - **Delete is an are-you-sure button** (Andy: *"and why are the 'Delete' buttons in the detail panels not
   armingButtons?"*): the editor loads `spirit/element/armingButton/script.js` itself and attaches its Delete button; a first press
-  deletes nothing, the second calls `{ op: delete, id }` once.
+  deletes nothing, the second calls `<table>.delete {id}` once.
 
 ### A pick saves, whatever else is unpicked (goal/G41.21)
 
@@ -62,7 +62,7 @@ Only when all fields, including icon, are filled, will the "Add" button not resp
 - In Add mode the editor asks no get, saves nothing when a field changes, has no Delete, and its bottom button says
   `Add new <name>`.
 - Pressed with a mandatory field (`o.required`) empty, it makes nothing and says which; what was typed stays.
-- With every mandatory field filled, it adds the whole row once (`{ op: add, ...every field }`), and the editor is the
+- With every mandatory field filled, it adds the whole row once (`<table>.add {...every field}`), and the editor is the
   new row's from then on, its title Change.
 
 ### An output field (goal/G41.21)

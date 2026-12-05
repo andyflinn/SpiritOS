@@ -12,7 +12,7 @@ keep what they were handed.
 - It names no columns of its own: the shared table's columns for `model` stand (tested there).
 - A row picked opens in the model row editor.
 - Under the title stands a row form, `?` and `Ask`, holding the provider dropdown with its chat api filter set by this
-  screen. Ask calls the model verb's `fill`, with the picked provider or with none for all, and is held until the answer
+  screen. Ask calls the verb `model.fill` (goal/G49.50), with the picked provider or with none for all, and is held until the answer
   comes. Under the row it says it is asking, then how many were added and removed and who did not answer, or why it was
   refused. Making the list asks nothing.
 - `refresh` refreshes the shared table; `destroy` destroys it and empties the container, and a fill answered late says

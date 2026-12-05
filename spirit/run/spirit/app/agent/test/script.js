@@ -39,15 +39,17 @@ test.run('the tracked files on disk are read', 0.2, function () {
 
 // ── 1. the agent's branch at the app's top ──
 const top = path.join(RUN, 'spirit', 'app', 'agent', 'script.js');
-// The four tables' verbs, and the publisher's subscribe and unsubscribe (goal/G43.32; Andy: "for now, it needs to declare
-// them in api.js").
+// The tables' verbs, one for each action (goal/G49.50, box v2; Andy: "ASSERT THAT THIS OP SHIT IS ILLEGAL. THEN WE GO ... FIX THEM ALL"),
+// and the publisher's subscribe and unsubscribe (goal/G43.32; Andy: "for now, it needs to declare them in api.js").
 // Without provider since goal/G49.48: agent's own provider table gave way to the provider system.
-const NOW = ['model', 'persona', 'job', 'subscribe', 'unsubscribe'];
-test.run('spirit/app/agent/script.js is there, in git, with model, persona and job, subscribe and unsubscribe', 0.2, function () {
+const NOW = ['persona.add', 'persona.set', 'persona.delete', 'persona.get', 'persona.search',
+  'model.add', 'model.set', 'model.delete', 'model.get', 'model.search', 'model.fill',
+  'job.add', 'job.set', 'job.delete', 'job.get', 'job.search', 'job.run', 'subscribe', 'unsubscribe'];
+test.run('spirit/app/agent/script.js is there, in git, with a verb for each action of persona, model and job, subscribe and unsubscribe, and no other', 0.2, function () {
   if (!X.tracked) return false;
   // Its verbs by name since goal/G49.42 (the one place: each verb's request and reply are in its <verb>.json, which the loader reads).
   try { delete require.cache[top]; const v = require(top).verbs; X.verbs = Array.isArray(v) ? v.slice() : []; } catch (e) { X.verbs = []; }
-  return X.tracked.indexOf('spirit/run/spirit/app/agent/script.js') !== -1 && JSON.stringify(X.verbs) === JSON.stringify(NOW)
+  return X.tracked.indexOf('spirit/run/spirit/app/agent/script.js') !== -1 && JSON.stringify(X.verbs.slice().sort()) === JSON.stringify(NOW.slice().sort())
     ? true : false;
 }, test.limit.quick);
 test.run('spirit/app/agent/api/ is gone', 0.2, function () {
@@ -63,12 +65,102 @@ test.run('no app keeps an ./api/ folder', 0.2, function () {
 test.run('spirit/job/get.json is there to serve as the shape', 0.2, function () {
   return fs.existsSync(path.join(RUN, 'spirit', 'job', 'get.json')) ? true : false;
 }, test.limit.quick);
-// One check per verb, each its own plain title (goal/G45.6).
+// ONE VERB PER ACTION, ITS REQUEST AND REPLY DECLARED FIELD BY FIELD IN ITS OWN VERB FILE (goal/G49.50, box v2, point 1). Each
+// verb below has the box's own fields: NEED a field that must be given, MAY one that may be left out.
 function verbJson(v) { let d = null; try { d = JSON.parse(read('spirit/app/agent/' + v + '.json')); } catch (e) { d = null; } return d; }
 function describes(d) { return !!d && typeof d.description === 'string' && d.description.trim().length > 0; }
-test.run('model.json describes the model verb', 0.2, function () { return describes(verbJson('model')) ? true : false; }, test.limit.quick);
-test.run('persona.json describes the persona verb', 0.2, function () { return describes(verbJson('persona')) ? true : false; }, test.limit.quick);
-test.run('job.json describes the job verb', 0.2, function () { return describes(verbJson('job')) ? true : false; }, test.limit.quick);
+const NEED = true, MAY = false;
+function asked(want, got) {
+  if (!got || typeof got !== 'object' || Array.isArray(got)) return false;
+  if (JSON.stringify(Object.keys(got).sort()) !== JSON.stringify(Object.keys(want).sort())) return false;
+  return Object.keys(want).every(function (k) {
+    if (typeof want[k] === 'object') return asked(want[k], got[k]);
+    if (typeof got[k] === 'object') return want[k] === NEED;
+    return /\?$/.test(got[k]) === !want[k];
+  });
+}
+// reply: the fields it declares; exact, those and no other; else (get answers the row) at least those.
+function declares(v, request, reply, exact) {
+  const d = verbJson(v);
+  if (!describes(d) || !asked(request, d.request) || !d.reply || typeof d.reply !== 'object') return false;
+  const has = Object.keys(d.reply);
+  return exact ? JSON.stringify(has.sort()) === JSON.stringify(reply.slice().sort()) : reply.every(function (k) { return has.indexOf(k) !== -1; });
+}
+// persona.add {icon, label, persona?, model?} -> {id}
+test.run('the verb persona.add declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('persona.add', { icon: NEED, label: NEED, persona: MAY, model: MAY }, ['id'], true);
+}, test.limit.quick);
+// persona.set {id, icon?, label?, persona?, model?} -> {id}
+test.run('the verb persona.set declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('persona.set', { id: NEED, icon: MAY, label: MAY, persona: MAY, model: MAY }, ['id'], true);
+}, test.limit.quick);
+// persona.delete {id} -> {id}
+test.run('the verb persona.delete declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('persona.delete', { id: NEED }, ['id'], true);
+}, test.limit.quick);
+// persona.get {id} -> the row
+test.run('the verb persona.get declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('persona.get', { id: NEED }, ['id', 'icon', 'label', 'persona', 'model'], false);
+}, test.limit.quick);
+// persona.search {text?, icon?, label?, persona?, model?} -> {items, more}
+test.run('the verb persona.search declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('persona.search', { text: MAY, icon: MAY, label: MAY, persona: MAY, model: MAY }, ['items', 'more'], true);
+}, test.limit.quick);
+// model.add {icon?, label?, offer?, capabilities?, task?} -> {id}
+test.run('the verb model.add declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('model.add', { icon: MAY, label: MAY, offer: MAY, capabilities: MAY, task: MAY }, ['id'], true);
+}, test.limit.quick);
+// model.set {id, icon?, label?, offer?, capabilities?, task?} -> {id}
+test.run('the verb model.set declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('model.set', { id: NEED, icon: MAY, label: MAY, offer: MAY, capabilities: MAY, task: MAY }, ['id'], true);
+}, test.limit.quick);
+// model.delete {id} -> {id}
+test.run('the verb model.delete declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('model.delete', { id: NEED }, ['id'], true);
+}, test.limit.quick);
+// model.get {id} -> the row
+test.run('the verb model.get declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('model.get', { id: NEED }, ['id', 'icon', 'label', 'offer', 'capabilities', 'task'], false);
+}, test.limit.quick);
+// model.search {text?, icon?, label?, offer?, capabilities?, task?} -> {items, more}
+test.run('the verb model.search declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('model.search', { text: MAY, icon: MAY, label: MAY, offer: MAY, capabilities: MAY, task: MAY }, ['items', 'more'], true);
+}, test.limit.quick);
+// model.fill {provider?} -> {added, removed, failed}
+test.run('the verb model.fill declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('model.fill', { provider: MAY }, ['added', 'removed', 'failed'], true);
+}, test.limit.quick);
+// job.add {icon, label, job?, model?, maxTokens?} -> {id}
+test.run('the verb job.add declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('job.add', { icon: NEED, label: NEED, job: MAY, model: MAY, maxTokens: MAY }, ['id'], true);
+}, test.limit.quick);
+// job.set {id, icon?, label?, job?, model?, maxTokens?} -> {id}
+test.run('the verb job.set declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('job.set', { id: NEED, icon: MAY, label: MAY, job: MAY, model: MAY, maxTokens: MAY }, ['id'], true);
+}, test.limit.quick);
+// job.delete {id} -> {id}
+test.run('the verb job.delete declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('job.delete', { id: NEED }, ['id'], true);
+}, test.limit.quick);
+// job.get {id} -> the row
+test.run('the verb job.get declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('job.get', { id: NEED }, ['id', 'icon', 'label', 'job', 'model', 'maxTokens'], false);
+}, test.limit.quick);
+// job.search {text?, icon?, label?, job?, model?, maxTokens?} -> {items, more}
+test.run('the verb job.search declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('job.search', { text: MAY, icon: MAY, label: MAY, job: MAY, model: MAY, maxTokens: MAY }, ['items', 'more'], true);
+}, test.limit.quick);
+// job.run {id, values, callback} -> {run}
+test.run('the verb job.run declares in its own file its request, field by field, and its reply', 0.2, function () {
+  return declares('job.run', { id: NEED, values: NEED, callback: { call: NEED, args: NEED, into: NEED } }, ['run'], true);
+}, test.limit.quick);
+// Point 3: "The old verbs go, with no alias; ... the op type files go."
+test.run('the old verbs persona, model and job are gone, their verb files with them', 0.2, function () {
+  return X.verbs.length > 0 && ['persona', 'model', 'job'].every(function (v) { return X.verbs.indexOf(v) === -1 && !fs.existsSync(path.join(RUN, 'spirit', 'app', 'agent', v + '.json')); }) ? true : false;
+}, test.limit.quick);
+test.run('the op types tableOp, modelOp and jobOp are gone', 0.2, function () {
+  return ['tableOp', 'modelOp', 'jobOp'].every(function (t) { return !fs.existsSync(path.join(RUN, 'spirit', 'app', 'agent', 'type', 'string', t, 'script.js')); }) ? true : false;
+}, test.limit.quick);
 
 // ── 4. no file names the old api/ folder ──
 test.run('no file names spirit/app/agent/api/', 0.2, function () {
@@ -186,14 +278,14 @@ const refused = function (r) { return !!r.body && r.status >= 400 && r.status < 
 const shownRow = function (i) { let o = {}; try { o = JSON.parse(i.label); } catch (e) { o = {}; } return Object.assign({ id: i.key }, o); };
 // The model rows by their names, each read whole; null when the table was not answered.
 async function models() {
-  const r = await agent('model', { op: 'search', text: '' });
+  const r = await agent('model.search', { text: '' });
   if (!ok(r) || !Array.isArray(r.body.items)) return null;
   const out = {};
-  for (const i of r.body.items.map(shownRow)) { const g = await agent('model', { op: 'get', id: i.id }); if (ok(g)) out[g.body.label] = Object.assign({ found: i }, g.body); }
+  for (const i of r.body.items.map(shownRow)) { const g = await agent('model.get', { id: i.id }); if (ok(g)) out[g.body.label] = Object.assign({ found: i }, g.body); }
   return out;
 }
 const names = function (m) { return m ? Object.keys(m).sort().join(',') : null; };
-const askFill = function (provider) { return agent('model', provider === undefined ? { op: 'fill' } : { op: 'fill', provider: provider }); };
+const askFill = function (provider) { return agent('model.fill', provider === undefined ? {} : { provider: provider }); };
 // What a fill answered, as added+removed-failed; empty when refused or not so shaped.
 const counts = function (r) { return ok(r) && Array.isArray(r.body.failed) ? r.body.added + '+' + r.body.removed + '-' + r.body.failed.length : ''; };
 async function fill(provider) { return counts(await askFill(provider)); }
@@ -218,7 +310,7 @@ test.run('a scratch node comes up with the agent on and two pairings of a stand-
 }, test.limit.slow, { why: 'a node and the agent server are started' });
 test.run('the agent answers no provider verb any more', 0.2, async function () {
   const up = ok(await agent('DEBUG', {}));
-  return (up && refused(await agent('provider', { op: 'search', text: '' }))) || false;
+  return (up && refused(await agent('provider.search', { text: '' }))) || false;
 }, test.limit.quick);
 // THE PROVIDER PICKED, OR ALL (goal/G49.48, box v10, point 11: "? [provider dropdown] [Ask]"; "spirit.app.agent.model with op
 // fill takes provider, a provider row's id, or nothing for all, and answers {added, removed, failed}").
@@ -383,23 +475,23 @@ test.run('the next Ask writes the task into it', 0.2, async function () {
 test.run('a persona takes a model', 0.2, async function () {
   const m = await models();
   if (!m || !m['m-other']) return false;
-  N.persona = idOf(await agent('persona', { op: 'add', icon: '🧙', label: 'zz', persona: 'zz', model: m['m-other'].id }));
-  const g = await agent('persona', { op: 'get', id: N.persona });
+  N.persona = idOf(await agent('persona.add', { icon: '🧙', label: 'zz', persona: 'zz', model: m['m-other'].id }));
+  const g = await agent('persona.get', { id: N.persona });
   return (N.persona !== '' && ok(g) && g.body.model === m['m-other'].id) || false;
 }, test.limit.quick);
 test.run('a job takes a model', 0.2, async function () {
   const m = await models();
   if (!m || !m['m-one']) return false;
-  const id = idOf(await agent('job', { op: 'add', icon: '🧰', label: 'zz', job: 'zz', model: m['m-one'].id }));
-  const g = await agent('job', { op: 'get', id: id });
+  const id = idOf(await agent('job.add', { icon: '🧰', label: 'zz', job: 'zz', model: m['m-one'].id }));
+  const g = await agent('job.get', { id: id });
   return (id !== '' && ok(g) && g.body.model === m['m-one'].id) || false;
 }, test.limit.quick);
 test.run('a persona naming a provider is refused', 0.2, async function () {
-  return (N.persona !== '' && refused(await agent('persona', { op: 'set', id: N.persona, provider: N.persona }))) || false;
+  return (N.persona !== '' && refused(await agent('persona.set', { id: N.persona, provider: N.persona }))) || false;
 }, test.limit.quick);
 test.run('a job naming a provider is refused', 0.2, async function () {
   const m = await models();
-  return (!!m && !!m['m-one'] && refused(await agent('job', { op: 'add', icon: '🧰', label: 'yy', provider: m['m-one'].id }))) || false;
+  return (!!m && !!m['m-one'] && refused(await agent('job.add', { icon: '🧰', label: 'yy', provider: m['m-one'].id }))) || false;
 }, test.limit.quick);
 test.run('a deleted pairing leaves its model listed until the next fill', 0.2, async function () {
   const d = await call('spirit.provider.offer.delete', { id: N.other });

@@ -11,6 +11,7 @@ codeMirror-field for the persona-description i give it with every prompt)"*.
 - It has `server.js`, `list.js` and `row.js`.
 - `server.js(ctx)` makes the `persona` table on `ctx.db` with the shared rowTable. Its columns are the key set, the
   icon and label, then `persona` and `model` (below), and nothing else.
+- It answers `{ verbs, has, ... }`, the verbs `add`, `set`, `delete`, `get` and `search`, each its own (goal/G49.50).
 - `persona` is its text, kept as typed, lines and all. A set of another field keeps it.
 - A persona deleted takes no grants: grants are a job's.
 - **A search answers the id, the icon and the label of a row, nothing else** (goal/G41.18; Andy: *"only the ID and

@@ -10,7 +10,7 @@ No agents talk to each other through it: each agent sees itself as the only agen
 
 - `spirit/app/agent/engine/script.js`, the server. The node starts `agent.js` (`./agent.md`), which loads it.
 - `spirit/app/agent/manifest.json`, its manifest, in the new shape: `node.mount` true, no `kind`, no `operated`.
-- `spirit/app/agent/script.js`, its interface, and one `<verb>.json` per verb beside it: one verb per table, model, persona and job, and the publisher's subscribe and unsubscribe; no `debug`
+- `spirit/app/agent/script.js`, its interface, and one `<verb>.json` per verb beside it: one verb for each action of model, persona and job (goal/G49.50), and the publisher's subscribe and unsubscribe; no `debug`
   (goal/G43.15, below).
 
 ## Its state
@@ -31,9 +31,9 @@ No agents talk to each other through it: each agent sees itself as the only agen
 ## Requirements (goal/G41.21, goal/G49.48)
 
 - **agent.db holds three tables, model, persona and job**: agent.grant is gone (goal/G41.21), and so is the agent's own
-  provider table (goal/G49.48, box v7). The interface declares those three verbs, and no old table folder is left.
+  provider table (goal/G49.48, box v7). The interface declares a verb for each action of each (goal/G49.50), and no old table folder is left.
 - A model keeps `offer` and `capabilities`; a persona `persona` and `model`; a job `loop`, `job`, `persona` and `model`.
-  A persona's model is declared as the job's is.
+  `persona.add`'s model is declared as `job.add`'s is.
 
 ### No description, no model name (goal/G41.21)
 
@@ -47,8 +47,9 @@ Andy: *"ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS
 
 - Every table has `id` (an ed25519 public key, as the shadow-roll keys a row), `privateKey`, `sealPublicKey`,
   `sealPrivateKey`, `icon`, `label`, keyed by `id` alone, camelCase as the shadow-roll is (cw).
-- **One verb per table**, flat as every branch verb is (cw): `{op, ...fields}`, add answers the new id, set, delete, get
-  and search (items and more); any other op refused.
+- **One verb per action** (goal/G49.50, box v2; Andy: *"ASSERT THAT THIS OP SHIT IS ILLEGAL. THEN WE GO ... FIX THEM
+  ALL"*): `<table>.add` answers the new id, `.set`, `.delete`, `.get` and `.search` (items and more), `model.fill` and
+  `job.run`; the old verbs `model`, `persona` and `job` are served no more, with no alias.
 - **The key set at add-row** (Andy: *"including the rest of the key-set stored on that table row"*).
 - **No private key leaves the process** (Andy: *"The private halves of that set stay in the agent process"*): no answer
   of add, set, get or search carries one.

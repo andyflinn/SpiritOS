@@ -9,6 +9,7 @@ for the model, for the agent-app), and a codeMirror-field for the job-descriptio
 ## Requirements
 
 - It has `server.js`, `list.js` and `row.js`.
+- It answers `{ verbs, has, ... }`, the verbs `add`, `set`, `delete`, `get`, `search` and `run`, each its own (goal/G49.50).
 - `server.js(ctx)` makes the `job` table on `ctx.db` with the shared rowTable. Its columns are the key set, the icon and
   label, then `job`, `model` and `maxTokens`, and nothing else (goal/G49.49: *"it loses loop and persona (Andy)"*).
 - `job` is its text, the prompt header, kept as typed. An add naming `loop` or `persona` is refused.
@@ -59,8 +60,8 @@ Andy: *"ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS
 
 ## A run (goal/G49.49, box v7)
 
-Andy: *"i prefer the PUT-approach, it then must configure the return-call as well...."*. The verb is `spirit.app.agent.job`,
-op `run`: `{id, values, callback: {call, args, into}}`, `values` and `callback` objects. Asked of a scratch node with
+Andy: *"i prefer the PUT-approach, it then must configure the return-call as well...."*. The verb is `spirit.app.agent.job.run`
+(goal/G49.50): `{id, values, callback: {call, args, into}}`, `values` and `callback` objects. Asked of a scratch node with
 the agent and the desk on and a stand-in provider; the callback is `spirit.app.desk.chat.add`, the item's id in `args`,
 the text into `text`.
 

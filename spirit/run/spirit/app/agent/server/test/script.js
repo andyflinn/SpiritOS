@@ -162,9 +162,9 @@ function filesUnder(dir) {
 
     // Rows for the tables to show, made by the server's verbs; a persona and a job name their model
     // (goal/G49.48).
-    M = await call(N.base, MODULE + '.model', { op: 'add', icon: '🧬', label: ROWS.model });
-    Pe = await call(N.base, MODULE + '.persona', { op: 'add', icon: '🧙', label: ROWS.persona, persona: 'zz', model: M.body && M.body.id });
-    J = await call(N.base, MODULE + '.job', { op: 'add', icon: '🧰', label: ROWS.job, job: 'zz', model: M.body && M.body.id });
+    M = await call(N.base, MODULE + '.model.add', { icon: '🧬', label: ROWS.model });
+    Pe = await call(N.base, MODULE + '.persona.add', { icon: '🧙', label: ROWS.persona, persona: 'zz', model: M.body && M.body.id });
+    J = await call(N.base, MODULE + '.job.add', { icon: '🧰', label: ROWS.job, job: 'zz', model: M.body && M.body.id });
     return ([M, Pe, J].every(function (r) { return r.status === 200 && r.body && r.body.id; })) ? true : false;
   }, test.limit.quick);
   // ── the box: "The Agent's tile opens, its tables work, and its rows are there" ──
@@ -201,7 +201,7 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
     if (STOP) return false;
 
     // The server publishes a row on its job, under its module id; the branch's client/script.js on the page takes it into the store, read at spirit.app.agent.client (goal/G49.23).
-    added = await call(N.base, MODULE + '.persona', { op: 'add', icon: '🧪', label: 'zzLive', persona: 'zz' });
+    added = await call(N.base, MODULE + '.persona.add', { icon: '🧪', label: 'zzLive', persona: 'zz' });
     liveId = added.body && added.body.id;
     return (!!liveId) ? true : false;
   }, test.limit.quick);

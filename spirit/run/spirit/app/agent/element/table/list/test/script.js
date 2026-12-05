@@ -74,11 +74,15 @@ function world() {
     // ITS ROWS ON THE BRANCH, AT ITS CLIENT (goal/G49.38: no old-shape branch is left, so no .data; goal/G49.39: a branch's rows live at
     // spirit.<branch path>.client): the real client/script.js's, once it has run.
     if (table === 'client') return w.agentRows;
-    return function (args) {
-      w.calls.push({ table: table, args: args });
-      const a = w.answer ? w.answer(table, args) : { id: 'KNEW' };
-      return a instanceof Error ? Promise.reject(a) : Promise.resolve(a);
-    };
+    // A table's actions, each a verb of its own (goal/G49.50): agent.<table>.<action>(args).
+    return new Proxy({}, { get: function (t, verb) {
+      if (verb === 'then') return undefined;
+      return function (args) {
+        w.calls.push({ table: table, verb: verb, args: args });
+        const a = w.answer ? w.answer(table, args, verb) : { id: 'KNEW' };
+        return a instanceof Error ? Promise.reject(a) : Promise.resolve(a);
+      };
+    } });
   } });
   return w;
 }
@@ -268,14 +272,14 @@ test.run('its list is a probabilitySearch in its own box, searched as it is made
   T.list = w.searches[0];
   return T.list && T.list.host === the(T.left, 'list') && T.list.refreshed >= 1 ? true : false;
 }, test.limit.quick);
-test.run('it searches the agent server\'s provider verb, seated in the branch spirit.app.agent/provider of the store', 0.2, function () {
+test.run('it searches the agent server\'s provider.search verb, seated in the branch spirit.app.agent/provider of the store', 0.2, function () {
   if (!T.list) return false;
   // Seated through a handle on that branch, which the search watches (goal/G49.34: a path it cannot watch).
-  return T.list.o.branch === 'spirit/app/agent/script.js' && T.list.o.verb === 'provider' && !!T.list.o.data && typeof T.list.o.data.watch === 'function' && T.list.o.data.path === BRANCH('provider') ? true : false;
+  return T.list.o.branch === 'spirit/app/agent/script.js' && T.list.o.verb === 'provider.search' && !!T.list.o.data && typeof T.list.o.data.watch === 'function' && T.list.o.data.path === BRANCH('provider') ? true : false;
 }, test.limit.quick);
-test.run('its search asks for op search with the text', 0.2, function () {
+test.run('its search asks with the text, and names no op', 0.2, function () {
   if (!T.list) return false;
-  return JSON.stringify(T.list.o.args('ab')) === JSON.stringify({ op: 'search', text: 'ab' }) ? true : false;
+  return JSON.stringify(T.list.o.args('ab')) === JSON.stringify({ text: 'ab' }) ? true : false;
 }, test.limit.quick);
 test.run('every row is shown by its icon and its label alone (Andy: "will only show: icon and label")', 0.2, function () {
   if (!T.list) return false;
@@ -305,7 +309,7 @@ test.run('pressing Add asks the server nothing: no row is made', 0.2, async func
   w.answer = function () { return { id: 'KNEW' }; };
   ADD.opened0 = T.rows.length;
   the(T.left, 'add').click(); await settle();
-  return !w.calls.some(function (c) { return c.args && c.args.op === 'add'; }) ? true : false;
+  return !w.calls.some(function (c) { return c.verb === 'add' || (c.args && c.args.op); }) ? true : false;
 }, test.limit.quick);
 test.run('it opens an editor with no row of its own, in Add mode', 0.2, function () {
   if (!T.list) return false;

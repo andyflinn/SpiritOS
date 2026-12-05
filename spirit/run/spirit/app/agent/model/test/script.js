@@ -60,14 +60,14 @@ test.run('it has server.js, and list.js and row.js in the app\'s element folder'
 }, test.limit.quick);
 
 // ── script.js: the table in agent.db ──
-test.run('script.js, handed a context, answers the model table with its verb and its has function', 0.2, function () {
+test.run('script.js, handed a context, answers the model table with its verbs add, set, delete, get, search and fill, and has', 0.2, function () {
   if (!fs.existsSync(path.join(DIR, 'script.js'))) return false;
   X.scratch = ownTemp('spirit-model');
   const db = X.db = new DatabaseSync(path.join(X.scratch, 'agent.db'));
   const ctx = X.ctx = { db: db, dbFile: path.join(X.scratch, 'agent.db'), tables: {}, publish: function (x) { X.published.push(x); } };
   const t = X.t = ctx.tables.model = SPIRIT.requireScript('spirit/app/agent/model/script.js').table(ctx);
   X.cols = db.prepare('PRAGMA table_info("model")').all().map(function (c) { return c.name; });
-  return t && t.verb && typeof t.verb.handler === 'function' && typeof t.has === 'function' ? true : false;
+  return t && t.verbs && ['add', 'set', 'delete', 'get', 'search', 'fill'].every(function (v) { return !!t.verbs[v] && typeof t.verbs[v].handler === 'function'; }) && typeof t.has === 'function' ? true : false;
 }, test.limit.quick);
 // goal/G49.48, box v7: "model: id, icon, label (model name as provider lists it), offer (in place of providerId), capabilities".
 // One check per column, each its own plain title (goal/G45.6: a title names no value built into it).
@@ -89,33 +89,33 @@ test.run('the model table has no other column: no providerId, no model name, and
 // scratch node (../../test/).
 test.run('a model keeps its label, the model name, and its capabilities as a list', 0.2, async function () {
   if (!X.t) return false;
-  X.added = call(X.t.verb, { op: 'add', label: 'unsloth/Qwen3-30B-A3B-Instruct-GGUF', capabilities: JSON.stringify(['text', 'tools']) });
-  const got = X.added.id ? await call(X.t.verb, { op: 'get', id: X.added.id }) : null;
+  X.added = call(X.t.verbs.add, { label: 'unsloth/Qwen3-30B-A3B-Instruct-GGUF', capabilities: JSON.stringify(['text', 'tools']) });
+  const got = X.added.id ? await call(X.t.verbs.get, { id: X.added.id }) : null;
   return got && got.label === 'unsloth/Qwen3-30B-A3B-Instruct-GGUF' && JSON.stringify(got.capabilities) === '["text","tools"]' ? true : false;
 }, test.limit.quick);
 test.run('capabilities that are not a list of words are refused', 0.2, function () {
   if (!X.t) return false;
-  return call(X.t.verb, { op: 'add', label: 'Lost', capabilities: '{"text":true}' }).refusal === 'bad-request' ? true : false;
+  return call(X.t.verbs.add, { label: 'Lost', capabilities: '{"text":true}' }).refusal === 'bad-request' ? true : false;
 }, test.limit.quick);
 test.run('a model naming a providerId is refused', 0.2, function () {
   if (!X.t) return false;
   const gone = SPIRIT.requireScript('spirit/relayAuth/script.js').generateIdentity('').publicKey;
-  return !!call(X.t.verb, { op: 'add', label: 'Old', providerId: gone }).refusal || false;
+  return !!call(X.t.verbs.add, { label: 'Old', providerId: gone }).refusal || false;
 }, test.limit.quick);
 // goal/G49.48, box v10: "fill takes provider or nothing", and nothing besides.
 test.run('fill with any other argument is refused', 0.2, function () {
   if (!X.added || !X.added.id) return false;
-  return !!call(X.t.verb, { op: 'fill', provider: X.added.id, id: X.added.id }).refusal || false;
+  return !!call(X.t.verbs.fill, { provider: X.added.id, id: X.added.id }).refusal || false;
 }, test.limit.quick);
 test.run('a model with no pairing is got with an empty offerIcon', 0.2, async function () {
   if (!X.added || !X.added.id) return false;
-  const got = await call(X.t.verb, { op: 'get', id: X.added.id });
+  const got = await call(X.t.verbs.get, { id: X.added.id });
   return got && got.offerIcon === '' ? true : false;
 }, test.limit.quick);
 // goal/G41.18, Andy: "only the ID and the fields shown in a table, that's all it needs".
 test.run('a search answers the id, the label, offerIcon and task, nothing else', 0.2, async function () {
   if (!X.t) return false;
-  const r = await call(X.t.verb, { op: 'search', text: 'Qwen' });
+  const r = await call(X.t.verbs.search, { text: 'Qwen' });
   let found = null;
   try { found = Object.assign({ id: r.items[0].key }, JSON.parse(r.items[0].label)); } catch (e) { found = null; }
   return found && found.id === X.added.id && JSON.stringify(Object.keys(found).sort()) === '["id","label","offerIcon","task"]' ? true : false;
@@ -123,7 +123,7 @@ test.run('a search answers the id, the label, offerIcon and task, nothing else',
 test.run('each model row the server publishes carries offerIcon', 0.2, function () {
   if (!X.t) return false;
   X.published.length = 0;
-  call(X.t.verb, { op: 'add', label: 'second' });
+  call(X.t.verbs.add, { label: 'second' });
   const pub = X.published.filter(function (x) { return x.agent && x.agent.table === 'model' && x.agent.row; })[0];
   return pub && pub.agent.row.offerIcon === '' ? true : false;
 }, test.limit.quick);

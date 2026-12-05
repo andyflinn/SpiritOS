@@ -92,11 +92,15 @@ function world() {
     // ITS ROWS ON THE BRANCH, AT ITS CLIENT (goal/G49.38: no old-shape branch is left, so no .data; goal/G49.39: a branch's rows live at
     // spirit.<branch path>.client): the real client/script.js's, once it has run.
     if (table === 'client') return w.agentRows;
-    return function (args) {
-      w.calls.push({ table: table, args: args });
-      const a = w.answer ? w.answer(table, args) : { id: 'KNEW' };
-      return a instanceof Error ? Promise.reject(a) : Promise.resolve(a);
-    };
+    // A table's actions, each a verb of its own (goal/G49.50): agent.<table>.<action>(args).
+    return new Proxy({}, { get: function (t, verb) {
+      if (verb === 'then') return undefined;
+      return function (args) {
+        w.calls.push({ table: table, verb: verb, args: args });
+        const a = w.answer ? w.answer(table, args, verb) : { id: 'KNEW' };
+        return a instanceof Error ? Promise.reject(a) : Promise.resolve(a);
+      };
+    } });
   } });
   return w;
 }
@@ -224,11 +228,11 @@ let r = null;
 test.run('with the row not in its branch, the editor asks persona for a get by its id', 0.2, async function () {
   if (!E.agentRow) return false;
   w.calls.length = 0;
-  w.answer = function (table, a) { return a.op === 'get' ? Object.assign({}, ROW) : { id: 'KR' }; };
+  w.answer = function (table, a, v) { return v === 'get' ? Object.assign({}, ROW) : { id: 'KR' }; };
   ed = box('editor');
   r = E.agentRow.create(ed, { table: 'persona', id: 'KR', added: true, look: look, fields: FIELDS });
   await settle();
-  return w.calls.length === 1 && JSON.stringify(w.calls[0].args) === JSON.stringify({ op: 'get', id: 'KR' }) ? true : false;
+  return w.calls.length === 1 && w.calls[0].verb === 'get' && JSON.stringify(w.calls[0].args) === JSON.stringify({ id: 'KR' }) ? true : false;
 }, test.limit.quick);
 test.run('the editor puts the answer at the persona row\'s path under the node\'s agent branch, where the stream writes it', 0.2, function () {
   if (!ed) return false;
@@ -268,12 +272,12 @@ const addButtonOf = function (b) { return Object.keys(b.parts).filter(function (
 test.run('with no row, the editor asks no get', 0.2, async function () {
   if (!E.agentRow) return false;
   w.calls.length = 0;
-  w.answer = function (table, a) { return a.op === 'add' ? { id: 'KADD' } : (a.op === 'get' ? { id: 'KADD', icon: '🏢', label: 'Fresh', url: 'https://fresh.example' } : { id: 'KADD' }); };
+  w.answer = function (table, a, v) { return v === 'get' ? { id: 'KADD', icon: '🏢', label: 'Fresh', url: 'https://fresh.example' } : { id: 'KADD' }; };
   A.ea = box('adding');
   A.ra = E.agentRow.create(A.ea, { table: 'persona', id: '', added: true, look: look, required: ['icon', 'label', 'url'],
     fields: [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'url', label: 'URL', kind: 'url' }] });
   await settle(); await settle();
-  return !w.calls.some(function (c) { return c.args && c.args.op === 'get'; }) ? true : false;
+  return !w.calls.some(function (c) { return c.verb === 'get' || (c.args && c.args.op); }) ? true : false;
 }, test.limit.quick);
 test.run('the editor\'s bottom button says Add new Persona, and there is no Delete', 0.2, function () {
   if (!A.ea) return false;
@@ -285,13 +289,13 @@ test.run('in Add mode a field changed saves nothing', 0.2, async function () {
   A.addBtn = addButtonOf(A.ea);
   the(A.ea, 'label').value = 'Fresh';
   the(A.ea, 'label').fire('change'); await settle();
-  return !w.calls.some(function (c) { return c.args && (c.args.op === 'add' || c.args.op === 'set'); }) ? true : false;
+  return !w.calls.some(function (c) { return c.verb === 'add' || c.verb === 'set' || (c.args && c.args.op); }) ? true : false;
 }, test.limit.quick);
 test.run('pressed with the URL empty, Add makes nothing and says the URL is missing', 0.2, async function () {
   if (!A.ea) return false;
   if (A.addBtn) A.addBtn.click(); await settle();
   const said = A.ea.innerHTML + ' ' + Object.keys(A.ea.parts).map(function (k) { return String(A.ea.parts[k].textContent || ''); }).join(' ');
-  return !w.calls.some(function (c) { return c.args && c.args.op === 'add'; }) && /url/i.test(said) && /not added|missing|required/i.test(said)
+  return !w.calls.some(function (c) { return c.verb === 'add' || (c.args && c.args.op); }) && /url/i.test(said) && /not added|missing|required/i.test(said)
     ? true : false;
 }, test.limit.quick);
 test.run('with every mandatory field filled, Add adds the whole row once, asking persona to add its icon, label and url', 0.2, async function () {
@@ -299,7 +303,7 @@ test.run('with every mandatory field filled, Add adds the whole row once, asking
   the(A.ea, 'url').value = 'https://fresh.example';
   const addBtn2 = addButtonOf(A.ea) || A.addBtn;
   if (addBtn2) addBtn2.click(); await settle(); await settle();
-  const adds = w.calls.filter(function (c) { return c.args && c.args.op === 'add'; });
+  const adds = w.calls.filter(function (c) { return c.verb === 'add'; });
   return adds.length === 1 && adds[0].table === 'persona' && adds[0].args.icon === '🏢' && adds[0].args.label === 'Fresh' && adds[0].args.url === 'https://fresh.example'
     ? true : false;
 }, test.limit.quick);
@@ -325,7 +329,7 @@ test.run('a row written to its path shows at once, with nothing listening by han
 // Andy: "and why the fuck does a row not automatically save when i make a change to a field?", and on Q2, does the Save
 // button go: "yes, send the whole row for update. it costs nothing, and we don't need more fucking verbs than
 // necessary."
-const sets = function () { return w.calls.filter(function (c) { return c.args && c.args.op === 'set'; }); };
+const sets = function () { return w.calls.filter(function (c) { return c.verb === 'set'; }); };
 test.run('the editor has no Save button', 0.2, function () {
   if (!ed) return false;
   return !the(ed, 'save') && !/>\s*Save\s*</.test(ed.innerHTML) ? true : false;
@@ -338,7 +342,7 @@ test.run('changing the label saves the whole row at once, every field and its ic
   const whole = sets()[0];
   // The whole row as the editor shows it: every field, the icon its chooser shows (the table's while the row has none:
   // "all table rows will have an icon, by default the tables icon").
-  return sets().length === 1 && whole.table === 'persona' && JSON.stringify(whole.args) === JSON.stringify({ op: 'set', id: 'KR', icon: '🏢', label: 'Typed', url: 'https://one.example', on: true, tags: JSON.stringify(['a', 'b']) })
+  return sets().length === 1 && whole.table === 'persona' && JSON.stringify(whole.args) === JSON.stringify({ id: 'KR', icon: '🏢', label: 'Typed', url: 'https://one.example', on: true, tags: JSON.stringify(['a', 'b']) })
     ? true : false;
 }, test.limit.quick);
 test.run('the editor draws nothing it typed into the row: the row changes only by the server\'s stream', 0.2, function () {
@@ -380,13 +384,13 @@ test.run('the editor\'s Delete button is an armingButton, loaded by the editor i
 test.run('a first press of Delete deletes nothing: it arms', 0.2, async function () {
   if (!ed) return false;
   the(ed, 'delete').click(); await settle();
-  return !w.calls.some(function (c) { return c.args && c.args.op === 'delete'; }) ? true : false;
+  return !w.calls.some(function (c) { return c.verb === 'delete' || (c.args && c.args.op); }) ? true : false;
 }, test.limit.quick);
 test.run('the second press of Delete asks persona once to delete the row by its id', 0.2, async function () {
   if (!ed) return false;
   the(ed, 'delete').click(); await settle();
-  const deletes = w.calls.filter(function (c) { return c.args && c.args.op === 'delete'; });
-  return deletes.length === 1 && JSON.stringify(deletes[0].args) === JSON.stringify({ op: 'delete', id: 'KR' }) ? true : false;
+  const deletes = w.calls.filter(function (c) { return c.verb === 'delete'; });
+  return deletes.length === 1 && JSON.stringify(deletes[0].args) === JSON.stringify({ id: 'KR' }) ? true : false;
 }, test.limit.quick);
 test.run('once the row is deleted from its branch, the editor says Deleted.', 0.2, async function () {
   if (!ed) return false;
@@ -403,12 +407,12 @@ let r2 = null;
 test.run('the editor asks persona for a get by its id, though the branch holds a row', 0.2, async function () {
   if (!E.agentRow) return false;
   w.calls.length = 0;
-  w.answer = function (table, a) { return a.op === 'get' ? { id: 'KS', icon: '🧪', label: 'Seated', url: 'https://whole.example' } : { id: 'KS' }; };
+  w.answer = function (table, a, v) { return v === 'get' ? { id: 'KS', icon: '🧪', label: 'Seated', url: 'https://whole.example' } : { id: 'KS' }; };
   D.setPath(rowPath('persona', 'KS'), { id: 'KS', icon: '🧪', label: 'Seated' });
   ed2 = box('editor2');
   r2 = E.agentRow.create(ed2, { table: 'persona', id: 'KS', added: false, look: look, fields: FIELDS });
   await settle();
-  return w.calls.length === 1 && JSON.stringify(w.calls[0].args) === JSON.stringify({ op: 'get', id: 'KS' }) ? true : false;
+  return w.calls.length === 1 && w.calls[0].verb === 'get' && JSON.stringify(w.calls[0].args) === JSON.stringify({ id: 'KS' }) ? true : false;
 }, test.limit.quick);
 test.run('the whole row then goes where the stream writes it, with its fields shown', 0.2, function () {
   if (!ed2) return false;
@@ -439,7 +443,7 @@ const O = { eo: null, ro: null, before: 0, asked: [] };
 test.run('an output field with shown() shows the words it resolves to for the row\'s value', 0.2, async function () {
   if (!E.agentRow) return false;
   w.calls.length = 0;
-  w.answer = function (table, a) { return a.op === 'get' ? { id: 'KM', icon: '🧠', label: 'A model', offer: 'KOUT' } : { id: 'KM' }; };
+  w.answer = function (table, a, v) { return v === 'get' ? { id: 'KM', icon: '🧠', label: 'A model', offer: 'KOUT' } : { id: 'KM' }; };
   O.before = w.searches.length;
   O.eo = box('output');
   O.ro = E.agentRow.create(O.eo, { table: 'model', id: 'KM', added: false, look: look,
@@ -456,7 +460,7 @@ test.run('a save of the row never sends the output field', 0.2, async function (
   if (!O.eo) return false;
   the(O.eo, 'label').value = 'Renamed';
   the(O.eo, 'label').fire('change'); await settle();
-  const set = w.calls.filter(function (c) { return c.args && c.args.op === 'set'; })[0];
+  const set = w.calls.filter(function (c) { return c.verb === 'set'; })[0];
   const verdict = set && set.args.label === 'Renamed' && !('offer' in set.args) ? true : false;
   O.ro.destroy();
   return verdict;
@@ -469,12 +473,14 @@ test.run('a save of the row never sends the output field', 0.2, async function (
 // persona and model tables on a scratch agent.db: a job whose persona and model are not picked yet.
 const J = { scratch: '', sctx: null, ej: null, rj: null, before: 0, PZ: '', JZ: '' };
 test.after(function () { if (J.scratch) fs.rmSync(J.scratch, { recursive: true, force: true }); });
-const viaTables = function (table, a) {
-  try { return J.sctx.tables[table].verb.handler(a); } catch (e) { return refused(String((e.extra && e.extra.why) || e.message)); }
+// A verb asked of the real tables by its name, <table>.<action> (goal/G49.50).
+const viaTables = function (name, a) {
+  const at = String(name).split('.');
+  try { return J.sctx.tables[at[0]].verbs[at[1]].handler(a); } catch (e) { return refused(String((e.extra && e.extra.why) || e.message)); }
 };
 const saidNow = function () { return J.ej.innerHTML + ' ' + Object.keys(J.ej.parts).map(function (k) { return String(J.ej.parts[k].textContent || ''); }).join(' '); };
 const pickIn = function (table, key) {
-  const s = w.searches.slice(J.before).filter(function (x) { return x.o && x.o.verb === table; }).pop();
+  const s = w.searches.slice(J.before).filter(function (x) { return x.o && x.o.verb === table + '.search'; }).pop();
   if (!s) return false;
   s.value = key; s.row = { id: key, label: table };
   if (typeof s.o.pick === 'function') s.o.pick(s.row, key);
@@ -492,24 +498,24 @@ test.run('picking a persona, with the model not picked yet, saves the job with t
   try {
     ['model', 'persona', 'job'].forEach(function (n) { J.sctx.tables[n] = S.requireScript('spirit/app/agent/' + n + '/script.js').table(J.sctx); });
   } finally { global.spirit = pageSpiritObj; }
-  J.PZ = viaTables('persona', { op: 'add', icon: '🎭', label: 'A reviewer', persona: 'You review.' }).id;
-  J.JZ = viaTables('job', { op: 'add', icon: '📋', label: 'A job' }).id;
+  J.PZ = viaTables('persona.add', { icon: '🎭', label: 'A reviewer', persona: 'You review.' }).id;
+  J.JZ = viaTables('job.add', { icon: '📋', label: 'A job' }).id;
   w.calls.length = 0;
-  w.answer = viaTables;
+  w.answer = function (table, a, v) { return viaTables(table + '.' + v, a); };
   J.before = w.searches.length;
   J.ej = box('real-job');
   J.rj = E.agentRow.create(J.ej, { table: 'job', id: J.JZ, added: false, look: look, fields: [{ field: 'label', label: 'Label', kind: 'name' },
     { field: 'persona', label: 'Persona', kind: 'pick', pick: 'persona' }, { field: 'model', label: 'Model', kind: 'pick', pick: 'model' }] });
   await settle(); await settle();
   const picked = pickIn('persona', J.PZ); await settle(); await settle();
-  const after = viaTables('job', { op: 'get', id: J.JZ });
+  const after = viaTables('job.get', { id: J.JZ });
   return picked && after.persona === J.PZ && !/Not saved/.test(saidNow()) ? true : false;
 }, test.limit.quick);
 test.run('picking a model saves the job, and nothing says Not saved', 0.2, async function () {
   if (!J.ej) return false;
-  const M = viaTables('model', { op: 'add', label: 'a-model' }).id;
+  const M = viaTables('model.add', { label: 'a-model' }).id;
   const picked = pickIn('model', M); await settle(); await settle();
-  const after = viaTables('job', { op: 'get', id: J.JZ });
+  const after = viaTables('job.get', { id: J.JZ });
   const verdict = picked && after.model === M && after.persona === J.PZ && !/Not saved/.test(saidNow()) ? true : false;
   J.rj.destroy();
   return verdict;
@@ -551,7 +557,7 @@ async function typeAndLeave(words) {
   return inPage("(function () { var i = document.querySelector('#zzcode [id$=\"-label\"]'); if (!i) return false; i.focus(); return document.activeElement === i; }())");
 }
 const holds = function (table, field, id, words) {
-  return PAGE_LOAD.until(async function () { const r = await nodeAsk(table, { op: 'get', id: id }); return !!r && String(r[field] || '').indexOf(words) !== -1; }, 4000);
+  return PAGE_LOAD.until(async function () { const r = await nodeAsk(table + '.get', { id: id }); return !!r && String(r[field] || '').indexOf(words) !== -1; }, 4000);
 };
 const saysSaved = function () { return PAGE_LOAD.until(async function () { return String(await inPage(saysIn)) === 'Saved.'; }, 4000); };
 
@@ -559,8 +565,8 @@ test.run('a scratch node comes up with a persona and a job, and Chrome on its pa
   B.node = await PAGE_LOAD.scratchNode({ servers: ['spirit.app.agent'] });
   if (!B.node || !B.node.up) return false;
   const up = await PAGE_LOAD.until(async function () { return !!(await nodeAsk('DEBUG', {})); }, 15000);
-  const p = await nodeAsk('persona', { op: 'add', icon: '🧙', label: 'zzPersona', persona: 'first' });
-  const j = await nodeAsk('job', { op: 'add', icon: '🧰', label: 'zzJob', job: 'first' });
+  const p = await nodeAsk('persona.add', { icon: '🧙', label: 'zzPersona', persona: 'first' });
+  const j = await nodeAsk('job.add', { icon: '🧰', label: 'zzJob', job: 'first' });
   B.persona = (p && p.id) || '';
   B.job = (j && j.id) || '';
   B.chrome = await PAGE_LOAD.chromePage(PAGE_LOAD.findChrome());

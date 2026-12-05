@@ -27,9 +27,9 @@ the table)"*.
   `agent.<table>` through the spirit object itself (goal/G43.24):
   - Its title row is the table's icon and title, from `detail.look(table)`.
   - It has an Add button.
-  - Its list is a `probabilitySearch` over the agent server's verb for that table, seated in the branch
+  - Its list is a `probabilitySearch` over the agent server's `<table>.search` verb (goal/G49.50), seated in the branch
     `<node>/agent/<table>` of spirit.required.spirit.data. It is searched as it is made (*"must be immediately shown"*), asking
-    `{ op: 'search', text }`.
+    `{ text }`: no verb takes an op.
   - Every row is shown by its icon and its label alone (*"will only show: icon and label"*). A picker names a row the
     same way.
   - Given `columns`, the list shows those in place of icon and label (goal/G41.18: the model table shows its provider's

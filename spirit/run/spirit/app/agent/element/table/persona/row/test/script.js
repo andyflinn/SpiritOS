@@ -162,8 +162,8 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     await until(async function () { return !!(await call('spirit.app.agent.DEBUG', {})); }, 30000);
     const p = await call('spirit.provider.add', { icon: '🦙', label: 'local', url: 'http://127.0.0.1:' + B.server.address().port + '/v1' });
     await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (p || {}).id, icon: '🅰', label: 'one', default: true });
-    await call('spirit.app.agent.model', { op: 'fill' });
-    const made = await call('spirit.app.agent.persona', { op: 'add', icon: '🧰', label: 'red persona' });
+    await call('spirit.app.agent.model.fill', {});
+    const made = await call('spirit.app.agent.persona.add', { icon: '🧰', label: 'red persona' });
     B.chrome = await chromePage(findChrome());
     if (!made || !B.chrome || B.chrome.error) return false;
     await B.chrome.send('Page.navigate', { url: B.node.base + '/' });

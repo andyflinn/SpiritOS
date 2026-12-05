@@ -207,10 +207,10 @@ test.run('a scratch node with the agent, a persona with a model, and the chat pa
   await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (p || {}).id, icon: '🅰', label: 'one', default: true });
   const two = await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (q || {}).id, icon: '🅱', label: 'two' });
   N.other = (two || {}).id || '';
-  await call('spirit.app.agent.model', { op: 'fill' });
-  const found = await call('spirit.app.agent.model', { op: 'search', text: 'm-other' });
+  await call('spirit.app.agent.model.fill', {});
+  const found = await call('spirit.app.agent.model.search', { text: 'm-other' });
   const model = found && found.items && found.items.map(shownRow).filter(function (i) { return i.label === 'm-other'; })[0];
-  const made = await call('spirit.app.agent.persona', { op: 'add', icon: '🧙', label: 'red persona', persona: SYSTEM, model: (model || {}).id });
+  const made = await call('spirit.app.agent.persona.add', { icon: '🧙', label: 'red persona', persona: SYSTEM, model: (model || {}).id });
   N.persona = (made || {}).id || '';
   N.chrome = await chromePage(findChrome());
   if (!N.chrome || N.chrome.error) return false;
@@ -346,14 +346,14 @@ test.run('after a send that failed, the next line asks again, and the one after 
   return (went && again === 1 && quiet === 0) || false;
 }, test.limit.long, { why: 'lines go out and back' });
 test.run('before the first line to another model it asks, and again before the first line back', 0.2, async function () {
-  const find = async function (name) { const f = await call('spirit.app.agent.model', { op: 'search', text: name }); const m = f && f.items && f.items.map(shownRow).filter(function (i) { return i.label === name; })[0]; return (m || {}).id || ''; };
+  const find = async function (name) { const f = await call('spirit.app.agent.model.search', { text: name }); const m = f && f.items && f.items.map(shownRow).filter(function (i) { return i.label === name; })[0]; return (m || {}).id || ''; };
   const one = await find('m-one');
   const other = await find('m-other');
   if (!one || !other) return false;
-  await call('spirit.app.agent.persona', { op: 'set', id: N.persona, model: one });
+  await call('spirit.app.agent.persona.set', { id: N.persona, model: one });
   const first = await asksFor('toone', '/v1/models');
   const second = await asksFor('toonemore', '/v1/models');
-  await call('spirit.app.agent.persona', { op: 'set', id: N.persona, model: other });
+  await call('spirit.app.agent.persona.set', { id: N.persona, model: other });
   const back = await asksFor('backagain', OTHER);
   return (first === 1 && second === 0 && back === 1) || false;
 }, test.limit.long, { why: 'lines go out and back' });
@@ -414,10 +414,10 @@ test.run('a second pane, with a persona of a model anew, is drawn for the waitin
   const q = rows && rows.items && rows.items[0];
   const made = await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: q && (q.key || q.id), icon: '🅲', label: 'three' });
   C.offer = (made || {}).id || '';
-  await call('spirit.app.agent.model', { op: 'fill' });
-  const found = await call('spirit.app.agent.model', { op: 'search', text: 'm-other' });
+  await call('spirit.app.agent.model.fill', {});
+  const found = await call('spirit.app.agent.model.search', { text: 'm-other' });
   const model = found && found.items && found.items.map(shownRow).filter(function (i) { return i.label === 'm-other'; })[0];
-  const p = await call('spirit.app.agent.persona', { op: 'add', icon: '🧙', label: 'second persona', persona: SYSTEM, model: (model || {}).id });
+  const p = await call('spirit.app.agent.persona.add', { icon: '🧙', label: 'second persona', persona: SYSTEM, model: (model || {}).id });
   C.persona = (p || {}).id || '';
   const drawn = await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/app/agent/element/chatPane/script.js'); }).then(function (P) { var old = document.getElementById('chat'); if (old) old.remove(); var d = document.createElement('div'); d.id = 'chat'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;display:flex;flex-direction:column'; document.body.appendChild(d); P.create(d, { persona: { id: '" + C.persona + "', label: 'second persona' } }); return true; }, function () { return false; })");
   await sleep(1500);

@@ -47,7 +47,8 @@ function world() {
       W.tables.push(t); return t;
     },
     // As the shared element's call answers: the verb's body, a refusal as { refused: why }.
-    call: function (table, args) { W.asks.push([table, args]); return Promise.resolve(W.answer); },
+    // Kept as the verb asked, <table>.<action>, and its arguments, however the call is handed them.
+    call: function () { const a = Array.prototype.slice.call(arguments); W.asks.push([a.filter(function (x) { return typeof x === 'string'; }).join('.'), a.filter(function (x) { return x && typeof x === 'object'; })[0] || {}]); return Promise.resolve(W.answer); },
   };
   STANDS[ROW] = { create: function (box, id, added, detail) { const r = { box: box, id: id, added: added, detail: detail }; W.rows.push(r); return r; } };
   STANDS[ROWFORM] = { create: function (host, o) { const f = { host: host, o: o, span: {} }; W.forms.push(f); return f; } };
@@ -141,7 +142,7 @@ test.run('the shared table is given no button of its own', 0.2, function () {
 test.run('making the list asks nothing', 0.2, function () {
   return (!!E.t && W.asks.length === 0) || false;
 }, test.limit.quick);
-test.run('Ask with nothing picked asks the model verb\'s fill with no provider, and is held until the answer comes', 0.2, async function () {
+test.run('Ask with nothing picked asks the verb model.fill with no provider, and is held until the answer comes', 0.2, async function () {
   if (!form()) return false;
   let open = null, done = false;
   W.answer = new Promise(function (r) { open = r; });
@@ -152,7 +153,7 @@ test.run('Ask with nothing picked asks the model verb\'s fill with no provider, 
   const early = done;
   open({ added: 3, removed: 1, failed: [] });
   await settle();
-  return (!!held && typeof held.then === 'function' && early === false && done === true && JSON.stringify(W.asks) === JSON.stringify([['model', { op: 'fill' }]])) || false;
+  return (!!held && typeof held.then === 'function' && early === false && done === true && JSON.stringify(W.asks) === JSON.stringify([['model.fill', {}]])) || false;
 }, test.limit.quick);
 test.run('while it waits it says it is asking, and after it how many were added and removed', 0.2, function () {
   return (!!E.waiting && /asking/i.test(E.waiting) && /\b3\b/.test(said()) && /\b1\b/.test(said())) || false;
@@ -163,7 +164,7 @@ test.run('Ask with a provider picked asks the fill for that provider', 0.2, asyn
   W.answer = { added: 0, removed: 0, failed: [] };
   await press();
   await settle();
-  return JSON.stringify(W.asks[W.asks.length - 1]) === JSON.stringify(['model', { op: 'fill', provider: 'P1' }]) || false;
+  return JSON.stringify(W.asks[W.asks.length - 1]) === JSON.stringify(['model.fill', { provider: 'P1' }]) || false;
 }, test.limit.quick);
 test.run('a provider that did not answer is named under the row, beside what was added', 0.2, async function () {
   if (!form()) return false;

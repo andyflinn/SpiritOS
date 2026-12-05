@@ -163,19 +163,22 @@ test.run('there is a job table, with its keys, label, loop, job, persona and mod
 test.run('the job table is keyed by its id alone', 0.2, function () { return keyedTable('job'); }, test.limit.quick);
 test.after(function () { try { if (T.look) T.look.close(); } catch (e) { /* closed */ } });
 
-// ── goal/G41.4, G49.48: one verb per table, in its branch interface, each in its own folder; grant gone ──
+// ── goal/G41.4, G49.48, G49.50: one verb for each action of a table, in its branch interface, each table in its own folder; grant gone ──
 const TABLES = ['model', 'persona', 'job'];
+const ACTIONS = ['persona.add', 'persona.set', 'persona.delete', 'persona.get', 'persona.search',
+  'model.add', 'model.set', 'model.delete', 'model.get', 'model.search', 'model.fill',
+  'job.add', 'job.set', 'job.delete', 'job.get', 'job.search', 'job.run'];
 const V = { verbs: {} };
-test.run('the agent\'s interface declares the three table verbs, model, persona and job, and no provider and no grant', 0.2, function () {
+test.run('the agent\'s interface declares a verb for each action of model, persona and job, and no provider and no grant', 0.2, function () {
   const fam = X.branch;
   const verbs = V.verbs = (fam && fam.verbs) || {};
-  return TABLES.every(function (t) { return verbs[t] && typeof verbs[t] === 'object'; }) && !('grant' in verbs) && !('provider' in verbs) ? true : false;
+  return ACTIONS.every(function (v) { return verbs[v] && typeof verbs[v] === 'object'; }) && !Object.keys(verbs).some(function (v) { return /^(grant|provider)\b/.test(v); }) ? true : false;
 }, test.limit.quick);
 // goal/G49.48: a persona's model is declared as the job's is, a key the call may leave out; a key is
 // spirit.type.string.IDNew (goal/G48.4, Q13, Andy: "for now, use IDNew.js for them.").
-test.run('the persona verb takes a model, declared as the job\'s, and no provider', 0.2, function () {
-  const verbs = V.verbs;
-  return verbs.persona && verbs.job && verbs.persona.model === verbs.job.model && /^spirit\/type\/string\/IDNew\/script\.js\??$/.test(String(verbs.persona.model || '')) && !('provider' in verbs.persona) && !('provider' in verbs.job) ? true : false;
+test.run('persona.add takes a model, declared as job.add\'s, and no provider', 0.2, function () {
+  const p = V.verbs['persona.add'], j = V.verbs['job.add'];
+  return p && j && p.model === j.model && /^spirit\/type\/string\/IDNew\/script\.js\??$/.test(String(p.model || '')) && !('provider' in p) && !('provider' in j) ? true : false;
 }, test.limit.quick);
 // goal/G49.30, box v19: "<app>/table/job/server.js --> <app>/job/script.js" and the elements by the standard rule.
 test.run('each table has a folder of its own name under spirit/app/agent with its script.js, and its list and row each a folder with its script.js', 0.2, function () {
@@ -189,16 +192,15 @@ test.run('each table has a folder of its own name under spirit/app/agent with it
 test.run('the grant table\'s folder spirit/app/agent/table/grant is gone', 0.2, function () {
   return !fs.existsSync(path.join(RUN, 'spirit', 'app', 'agent', 'table', 'grant')) ? true : false;
 }, test.limit.quick);
-test.run('the server serves each of the three table verbs', 0.2, async function () {
+test.run('the server serves a verb for each action of each table', 0.2, async function () {
   if (!X.up) return false;
   const served = (await ask('DEBUG', {})).status === 200;
-  const answers = {};
-  for (const t of TABLES) answers[t] = await ask(t, {});
-  return served && TABLES.every(function (t) { return !(answers[t].body && answers[t].body.code === 'no-such-verb') && !/no.such.verb|unknown verb/i.test(short(answers[t])); }) ? true : false;
+  const answers = [];
+  for (const v of ACTIONS) answers.push(await ask(v, {}));
+  return served && answers.every(function (a) { return !(a.body && a.body.code === 'no-such-verb') && !/no.such.verb|unknown verb/i.test(short(a)); }) ? true : false;
 }, test.limit.quick);
 
-// The verb's shape, as cw named it for the build: flat, as every branch verb is, <table> {op, ...fields}, op one of
-// add (answers the new id), set, delete, get (the row without the private halves of its keys) and search.
+// ONE VERB PER ACTION (goal/G49.50, box v2, point 1: "No verb switches on an argument. Each action is its own verb").
 // ── goal/G41.4: add makes a row with its key set; set changes it; delete removes it ──
 // The shadow-roll's kind of ID: an ed25519 public key, SPKI DER in base64 (spirit/relayAuth/script.js generateIdentity).
 const isKey = function (k) { return typeof k === 'string' && /^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$/.test(k); };
@@ -207,7 +209,7 @@ const leaks = function (r) { const s = JSON.stringify(r || {}); return R.secrets
 const rowOf = function (t, id) { return t && isKey(id) ? R.look2.prepare('SELECT * FROM ' + JSON.stringify(t) + ' WHERE id = ?').get(id) : null; };
 test.run('adding a persona answers the new row\'s id, an ed25519 public key as the shadow-roll keys a row', 0.2, async function () {
   if (!X.up) return false;
-  const added = R.added = await ask('persona', { op: 'add', icon: '🎭', label: 'A reviewer', persona: 'You review code.' });
+  const added = R.added = await ask('persona.add', { icon: '🎭', label: 'A reviewer', persona: 'You review code.' });
   R.pid = added.body && added.body.id;
   R.look2 = new DatabaseSync(X.db, { readOnly: true });
   T.tables = R.look2.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(function (r) { return r.name; });
@@ -227,13 +229,13 @@ test.run('the add\'s answer carries no private key', 0.8, function () {
 }, test.limit.quick);
 test.run('setting a persona changes the field it names, keeps the rest, and answers no private key', 0.8, async function () {
   if (!isKey(R.pid)) return false;
-  const changed = await ask('persona', { op: 'set', id: R.pid, label: 'A reviewer, renamed' });
+  const changed = await ask('persona.set', { id: R.pid, label: 'A reviewer, renamed' });
   const row2 = rowOf(tableOf('persona'), R.pid);
   return changed.status === 200 && !!row2 && row2.label === 'A reviewer, renamed' && row2.persona === 'You review code.' && leaks(changed) === 0 ? true : false;
 }, test.limit.quick);
 test.run('adding a model keys its own row', 0.2, async function () {
   if (!isKey(R.pid)) return false;
-  const modelAdd = await ask('model', { op: 'add', label: 'test-model-1', capabilities: JSON.stringify(['text']) });
+  const modelAdd = await ask('model.add', { label: 'test-model-1', capabilities: JSON.stringify(['text']) });
   R.mid = modelAdd.body && modelAdd.body.id;
   const mrow = rowOf(tableOf('model'), R.mid);
   return isKey(R.mid) && R.mid !== R.pid && !!mrow && mrow.label === 'test-model-1' ? true : false;
@@ -241,34 +243,37 @@ test.run('adding a model keys its own row', 0.2, async function () {
 // goal/G49.48: a job names its persona and its model; no bundle since goal/G49.39 (box v12).
 test.run('setting a job\'s persona and model keeps them, and the job holds no bundle', 0.2, async function () {
   if (!isKey(R.mid)) return false;
-  const jobAdd = await ask('job', { op: 'add', icon: '📋', label: 'Code review', loop: true, job: 'Review the diff.' });
+  const jobAdd = await ask('job.add', { icon: '📋', label: 'Code review', loop: true, job: 'Review the diff.' });
   R.jid = jobAdd.body && jobAdd.body.id;
   if (!isKey(R.jid)) return false;
-  const jSet = await ask('job', { op: 'set', id: R.jid, persona: R.pid, model: R.mid });
+  const jSet = await ask('job.set', { id: R.jid, persona: R.pid, model: R.mid });
   const jrow = rowOf(tableOf('job'), R.jid);
   return jSet.status === 200 && jrow && !('bundle' in jrow) && jrow.persona === R.pid && jrow.model === R.mid ? true : false;
 }, test.limit.quick);
 test.run('getting a persona answers the row without the private halves of its keys', 0.8, async function () {
   if (!isKey(R.pid)) return false;
-  const got = await ask('persona', { op: 'get', id: R.pid });
+  const got = await ask('persona.get', { id: R.pid });
   return got.status === 200 && got.body && got.body.label === 'A reviewer, renamed' && R.secrets.length === 2 && leaks(got) === 0 && !('privateKey' in got.body) && !('sealPrivateKey' in got.body) ? true : false;
 }, test.limit.quick);
 test.run('searching personas answers items and more, as every search does, with the row among them and no private key', 0.8, async function () {
   if (!isKey(R.pid)) return false;
-  const found = await ask('persona', { op: 'search', text: 'renamed' });
+  const found = await ask('persona.search', { text: 'renamed' });
   return found.status === 200 && found.body && Array.isArray(found.body.items) && typeof found.body.more === 'boolean' && found.body.items.some(function (i) { return i && i.key === R.pid; }) && R.secrets.length === 2 && leaks(found) === 0
     ? true : false;
 }, test.limit.quick);
 test.run('deleting a persona removes its row', 0.2, async function () {
   if (!isKey(R.pid)) return false;
-  const gone = await ask('persona', { op: 'delete', id: R.pid });
+  const gone = await ask('persona.delete', { id: R.pid });
   return gone.status === 200 && !rowOf(tableOf('persona'), R.pid) ? true : false;
 }, test.limit.quick);
-test.run('any other action of the verb is refused', 0.2, async function () {
+// goal/G49.50, point 3: "The old verbs go, with no alias".
+test.run('the server serves no verb persona, model or job any more, whatever op it is handed', 0.2, async function () {
   if (!X.up) return false;
-  const junk = await ask('persona', { op: 'fly' });
+  const served = (await ask('DEBUG', {})).status === 200;
+  const answers = [];
+  for (const t of TABLES) answers.push(await ask(t, { op: 'search', text: '' }));
   if (R.look2) R.look2.close();
-  return V.verbs.persona && !(junk.body && junk.body.code === 'no-such-verb') && !(junk.status === 200 && junk.body && junk.body.ok !== false) ? true : false;
+  return served && answers.every(function (a) { return a.status !== 200 || (a.body && a.body.ok === false); }) ? true : false;
 }, test.limit.quick);
 // What the server publishes: read in its code, since a test server's stream reaches no node.
 test.run('the table servers publish their rows to the stream', 0.2, async function () {

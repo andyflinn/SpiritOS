@@ -58,7 +58,7 @@ test.run('it has server.js, and list.js and row.js in the app\'s element folder'
 }, test.limit.quick);
 
 // ── server.js: the table in agent.db ──
-test.run('server.js, given its context, answers the table, its verb and has', 0.2, function () {
+test.run('server.js, given its context, answers the table, its verbs add, set, delete, get, search and run, and has', 0.2, function () {
   if (!fs.existsSync(path.join(DIR, 'script.js'))) return false;
   X.scratch = ownTemp('spirit-job');
   const db = X.db = new DatabaseSync(path.join(X.scratch, 'agent.db'));
@@ -66,7 +66,7 @@ test.run('server.js, given its context, answers the table, its verb and has', 0.
   ctx.tables.grant = { dropJob: function (id) { X.dropped.push(id); } };
   const t = X.t = ctx.tables.job = S.requireScript('spirit/app/agent/job/script.js').table(ctx);
   X.cols = db.prepare('PRAGMA table_info("job")').all().map(function (c) { return c.name; });
-  return t && t.verb && typeof t.verb.handler === 'function' && typeof t.has === 'function' ? true : false;
+  return t && t.verbs && ['add', 'set', 'delete', 'get', 'search', 'run'].every(function (v) { return !!t.verbs[v] && typeof t.verbs[v].handler === 'function'; }) && typeof t.has === 'function' ? true : false;
 }, test.limit.quick);
 // Andy, box v22: "with Label and Description, boolean loop-flag (not for the model, for the agent-app), and a codeMirror-field for the
 // job-description that may come with a prompt".
@@ -98,24 +98,24 @@ test.run('the job table has no other column', 0.2, function () { return X.cols.l
 const TEXT = 'Read the news.\nSay what changed.';
 test.run('a job is added with its text, kept as typed', 0.2, function () {
   if (!X.t) return false;
-  X.added = call(X.t.verb, { op: 'add', icon: '📋', label: 'News', job: TEXT });
-  const got = X.added.id ? call(X.t.verb, { op: 'get', id: X.added.id }) : null;
+  X.added = call(X.t.verbs.add, { icon: '📋', label: 'News', job: TEXT });
+  const got = X.added.id ? call(X.t.verbs.get, { id: X.added.id }) : null;
   return got && got.job === TEXT ? true : false;
 }, test.limit.quick);
 test.run('an add naming loop is refused', 0.2, function () {
   if (!X.t) return false;
-  const r = call(X.t.verb, { op: 'add', icon: '📋', label: 'Looped', loop: true });
+  const r = call(X.t.verbs.add, { icon: '📋', label: 'Looped', loop: true });
   return (!!r.refusal && !r.id) || false;
 }, test.limit.quick);
 test.run('an add naming a persona is refused', 0.2, function () {
   if (!X.t) return false;
-  const r = call(X.t.verb, { op: 'add', icon: '📋', label: 'Persona-ed', persona: require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64') });
+  const r = call(X.t.verbs.add, { icon: '📋', label: 'Persona-ed', persona: require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64') });
   return (!!r.refusal && !r.id) || false;
 }, test.limit.quick);
 
 // ── server.js: a job's token limit (goal/G49.49, point 11; the verb "takes and answers maxTokens, a whole number, 0 for none,
 // less than 0 refused") ──
-const jobRow = function (extra) { const r = call(X.t.verb, Object.assign({ op: 'add', icon: '📋', label: 'Limited' }, extra)); return { added: r, row: r.id ? call(X.t.verb, { op: 'get', id: r.id }) : null }; };
+const jobRow = function (extra) { const r = call(X.t.verbs.add, Object.assign({ icon: '📋', label: 'Limited' }, extra)); return { added: r, row: r.id ? call(X.t.verbs.get, { id: r.id }) : null }; };
 test.run('a job added with no token limit answers maxTokens 0', 0.2, function () {
   if (!X.t) return false;
   const r = jobRow({});
@@ -125,8 +125,8 @@ test.run('a job keeps its token limit, and a set of 0 takes it away', 0.2, funct
   if (!X.t) return false;
   const r = jobRow({ maxTokens: 450 });
   if (!r.row || r.row.maxTokens !== 450) return false;
-  call(X.t.verb, { op: 'set', id: r.added.id, maxTokens: 0 });
-  return call(X.t.verb, { op: 'get', id: r.added.id }).maxTokens === 0 || false;
+  call(X.t.verbs.set, { id: r.added.id, maxTokens: 0 });
+  return call(X.t.verbs.get, { id: r.added.id }).maxTokens === 0 || false;
 }, test.limit.quick);
 test.run('a token limit below 0, or no whole number, is refused, and makes no row', 0.2, function () {
   if (!X.t || !jobRow({ maxTokens: 1 }).added.id) return false;
@@ -139,9 +139,9 @@ const keyOf = function () { return require('crypto').generateKeyPairSync('ed2551
 test.run('a job keeps its model, its text as it was, and no loop, persona or bundle', 0.2, function () {
   if (!X.added || !X.added.id) return false;
   const P = keyOf();
-  call(X.t.verb, { op: 'set', id: X.added.id, model: P });
-  try { call(X.t.verb, { op: 'set', id: X.added.id, bundle: '7' }); } catch (e) { /* refused is right too */ }
-  const two = call(X.t.verb, { op: 'get', id: X.added.id });
+  call(X.t.verbs.set, { id: X.added.id, model: P });
+  try { call(X.t.verbs.set, { id: X.added.id, bundle: '7' }); } catch (e) { /* refused is right too */ }
+  const two = call(X.t.verbs.get, { id: X.added.id });
   return two && !('bundle' in two) && !('loop' in two) && !('persona' in two) && two.model === P && two.job === TEXT ? true : false;
 }, test.limit.quick);
 
@@ -149,9 +149,9 @@ test.run('a job keeps its model, its text as it was, and no loop, persona or bun
 // "With it go ... the job's delete hook that dropped a job's grants": a job's grant is its bundle, deleted with it.
 test.run('deleting a job drops it, and asks no grant table for anything', 0.2, function () {
   if (!X.added || !X.added.id) return false;
-  const verdict = call(X.t.verb, { op: 'delete', id: X.added.id }).id === X.added.id && X.dropped.length === 0 ? true : false;
-  const other = call(X.t.verb, { op: 'add', icon: '📋', label: 'Other' });
-  call(X.t.verb, { op: 'set', id: other.id, label: 'Still' });
+  const verdict = call(X.t.verbs.delete, { id: X.added.id }).id === X.added.id && X.dropped.length === 0 ? true : false;
+  const other = call(X.t.verbs.add, { icon: '📋', label: 'Other' });
+  call(X.t.verbs.set, { id: other.id, label: 'Still' });
   return verdict;
 }, test.limit.quick);
 
@@ -162,9 +162,9 @@ const rowsNow = function () { return X.db.prepare('SELECT COUNT(*) AS n FROM "jo
 test.run('an add without its icon or its label, or with a label of blanks, is refused, and makes no row', 0.2, function () {
   if (!X.t) return false;
   V.before = rowsNow();
-  V.noIcon = call(X.t.verb, { op: 'add', label: 'No icon' });
-  V.noLabel = call(X.t.verb, { op: 'add', icon: '📋' });
-  const blank = call(X.t.verb, { op: 'add', icon: '📋', label: '  ' });
+  V.noIcon = call(X.t.verbs.add, { label: 'No icon' });
+  V.noLabel = call(X.t.verbs.add, { icon: '📋' });
+  const blank = call(X.t.verbs.add, { icon: '📋', label: '  ' });
   return [V.noIcon, V.noLabel, blank].every(function (r) { return r.refusal && !r.id; }) && rowsNow() === V.before ? true : false;
 }, test.limit.quick);
 test.run('each refusal names the field missing', 0.2, function () {
@@ -173,14 +173,14 @@ test.run('each refusal names the field missing', 0.2, function () {
 }, test.limit.quick);
 test.run('with its icon and its label, it is added', 0.2, function () {
   if (!X.t) return false;
-  V.whole = call(X.t.verb, { op: 'add', icon: '📋', label: 'Whole' });
+  V.whole = call(X.t.verbs.add, { icon: '📋', label: 'Whole' });
   return V.whole.id && rowsNow() === V.before + 1 ? true : false;
 }, test.limit.quick);
 test.run('a change that would empty its label is refused, the row kept', 0.2, function () {
   if (!V.whole || !V.whole.id) return false;
-  const emptied = call(X.t.verb, { op: 'set', id: V.whole.id, label: '' });
-  const verdict = emptied.refusal && call(X.t.verb, { op: 'get', id: V.whole.id }).label === 'Whole' ? true : false;
-  call(X.t.verb, { op: 'delete', id: V.whole.id });
+  const emptied = call(X.t.verbs.set, { id: V.whole.id, label: '' });
+  const verdict = emptied.refusal && call(X.t.verbs.get, { id: V.whole.id }).label === 'Whole' ? true : false;
+  call(X.t.verbs.delete, { id: V.whole.id });
   return verdict;
 }, test.limit.quick);
 
@@ -190,10 +190,10 @@ test.run('a change that would empty its label is refused, the row kept', 0.2, fu
 test.run('a search answers the id, the icon and the label of a row, nothing else', 0.2, function () {
   if (!X.t) return false;
   const t = X.t;
-  const listedId = call(t.verb, { op: 'add', icon: '🧪', label: 'Listed one' }).id;
+  const listedId = call(t.verbs.add, { icon: '🧪', label: 'Listed one' }).id;
   let listedRow = null;
-  try { listedRow = (call(t.verb, { op: 'search', text: 'Listed one' }).items || []).map(function (i) { return JSON.parse(i.label); }).filter(function (r) { return r.id === listedId; })[0]; } catch (e) { listedRow = null; }
-  call(t.verb, { op: 'delete', id: listedId });
+  try { listedRow = (call(t.verbs.search, { text: 'Listed one' }).items || []).map(function (i) { return JSON.parse(i.label); }).filter(function (r) { return r.id === listedId; })[0]; } catch (e) { listedRow = null; }
+  call(t.verbs.delete, { id: listedId });
   return listedRow && listedRow.icon === '🧪' && listedRow.label === 'Listed one' && JSON.stringify(Object.keys(listedRow).sort()) === '["icon","id","label"]' ? true : false;
 }, test.limit.quick);
 
@@ -387,14 +387,14 @@ async function door(name, args) {
   } catch (e) { return { ok: false, body: {} }; }
 }
 const found = async function (name) {
-  const r = await door('spirit.app.agent.model', { op: 'search', text: name });
+  const r = await door('spirit.app.agent.model.search', { text: name });
   const rows = (r.body.items || []).map(function (i) { return Object.assign({ id: i.key }, JSON.parse(i.label)); });
   const row = rows.filter(function (x) { return x.label === name; })[0];
   return row ? row.id : '';
 };
 const newItem = async function () { const r = await door('spirit.app.desk.item.add', { goal: N.goal, title: 'a spare item' }); return r.body.id || ''; };
-const newJob = async function (label, header, model, more) { const r = await door('spirit.app.agent.job', Object.assign({ op: 'add', icon: '📋', label: label, job: header, model: model }, more || {})); return r.body.id || ''; };
-const runInto = function (job, item, values) { return door('spirit.app.agent.job', { op: 'run', id: job, values: values || {}, callback: { call: 'spirit.app.desk.chat.add', args: { id: item }, into: 'text' } }); };
+const newJob = async function (label, header, model, more) { const r = await door('spirit.app.agent.job.add', Object.assign({ icon: '📋', label: label, job: header, model: model }, more || {})); return r.body.id || ''; };
+const runInto = function (job, item, values) { return door('spirit.app.agent.job.run', { id: job, values: values || {}, callback: { call: 'spirit.app.desk.chat.add', args: { id: item }, into: 'text' } }); };
 const lines = async function (item) { const r = await door('spirit.app.desk.item.chat', { id: item }); return (r.body.chat || []).map(function (l) { return String(l.text); }); };
 const jobLine = async function (item, ms) {
   let got = '';
@@ -420,13 +420,13 @@ test.run('a scratch node with the agent and the desk on, and a model of each of 
   const at = 'http://127.0.0.1:' + STAND.server.address().port;
   N.node = await scratchNode({ servers: ['spirit.app.agent', 'spirit.app.desk'] });
   if (!N.node || !N.node.up) return false;
-  await until(async function () { return (await door('spirit.app.agent.job', { op: 'search' })).ok && (await door('spirit.app.desk.item.get', { id: 'goal/G0' })).body.code !== 'app-not-running'; }, 30000);
+  await until(async function () { return (await door('spirit.app.agent.job.search', {})).ok && (await door('spirit.app.desk.item.get', { id: 'goal/G0' })).body.code !== 'app-not-running'; }, 30000);
   const pairings = [['local-run', '/v1'], ['gone-run', '/gone/v1'], ['busy-run', '/busy/v1']];
   for (let i = 0; i < pairings.length; i++) {
     const p = await door('spirit.provider.add', { icon: '🦙', label: pairings[i][0], url: at + pairings[i][1] });
     await door('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: p.body.id, icon: '🅰', label: pairings[i][0], default: i === 0 });
   }
-  await door('spirit.app.agent.model', { op: 'fill' });
+  await door('spirit.app.agent.model.fill', {});
   const names = ['m-run', 'm-gone', 'm-idle'];
   for (let i = 0; i < names.length; i++) N.models[names[i]] = await found(names[i]);
   const g = await door('spirit.app.desk.goal.add', { title: 'runs' });
@@ -493,7 +493,7 @@ test.run('a job whose model is gone: the line says so', 0.2, async function () {
   const item = await newItem();
   const job = await newJob('Gone job', 'gonejob', N.models['m-gone']);
   if (!item || !job) return false;
-  await door('spirit.app.agent.model', { op: 'delete', id: N.models['m-gone'] });
+  await door('spirit.app.agent.model.delete', { id: N.models['m-gone'] });
   const ran = await runInto(job, item, {});
   const line = ran.ok ? await jobLine(item) : '';
   return (line.indexOf('from: Gone job') === 0 && /model/i.test(line.slice('from: Gone job'.length)) && completions('gonejob').length === 0) || false;
