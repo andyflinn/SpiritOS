@@ -17,8 +17,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   }
   var BRANCH = 'spirit/provider/offer/script.js';
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13).
-  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/number/float/script.js'); }
-  var parts = Promise.all(['spirit/element/fieldInput/script.js', BRANCH].map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
+  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/description/script.js'); window.spirit.requireScript('spirit/type/number/float/script.js'); }
+  var parts = Promise.all(['spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', BRANCH].map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
   function line(box, words, node) {
     var l = document.createElement('div');
     l.className = 'fact';
@@ -38,6 +38,22 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     return n;
   }
 
+  // THE ICON IS CHOSEN WITH THE ICON PICKER, spirit/element/search/icon/script.js (goal/G49.47; Andy: "you give me an icon
+  // input without an icon picker????????????"). The picker takes no value after it is made, so another value makes it anew.
+  function iconPick(host, changed) {
+    var at = document.createElement('span');
+    host.appendChild(at);
+    var picker = null;
+    var held = '';
+    function make(v) {
+      if (picker) picker.destroy();
+      held = String(v || '');
+      picker = ANSWER['spirit/element/search/icon/script.js'].create(at, { value: held, placeholder: 'icon' });
+      picker.addEventListener('change', function () { held = String(picker.value || ''); if (changed) changed(held); });
+    }
+    make('');
+    return { value: function () { return held; }, show: function (v) { if (String(v || '') !== held) make(v); }, clear: function () { make(''); }, destroy: function () { if (picker) picker.destroy(); picker = null; } };
+  }
   function mount(host, o) {
     var id = String(o.id || '');
     host.innerHTML = '<div data-offer="detail" class="fill" style="overflow:auto"></div>';
@@ -66,14 +82,12 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         save({ settings: s });
       });
     }
-    var iconIn = field('icon', 'Icon');
-    ANSWER['spirit/element/fieldInput/script.js'].attach(iconIn, 'spirit/type/string/glyph/script.js');
-    own(iconIn, 'icon');
+    var icon = iconPick(line(box, 'Icon', document.createElement('div')), function (v) { save({ icon: v }); });
     var labelIn = field('label', 'Label');
     ANSWER['spirit/element/fieldInput/script.js'].attach(labelIn, 'spirit/type/string/label/script.js');
     own(labelIn, 'label');
     var modelIn = field('model', 'Model');
-    ANSWER['spirit/element/fieldInput/script.js'].attach(modelIn, 'spirit/type/string/label/script.js');
+    ANSWER['spirit/element/fieldInput/script.js'].attach(modelIn, 'spirit/type/string/description/script.js');
     setting(modelIn, 'model', false);
     var inIn = field('priceIn', 'Price in, per million');
     ANSWER['spirit/element/fieldInput/script.js'].attach(inIn, 'spirit/type/number/float/script.js');
@@ -87,6 +101,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var said = note(box);
     function show(r) {
       held = r;
+      icon.show(r.icon);
       var s = r.settings || {};
       var v = { icon: r.icon, label: r.label, model: s.model, priceIn: s.priceIn, priceOut: s.priceOut };
       Object.keys(inputs).forEach(function (k) { if (document.activeElement !== inputs[k]) inputs[k].value = v[k] == null ? '' : String(v[k]); });
@@ -101,7 +116,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       if (v) show(v); else if (typeof o.close === 'function') o.close();
     });
     read();
-    return { destroy: function () { if (off) off(); host.innerHTML = ''; } };
+    return { destroy: function () { if (off) off(); icon.destroy(); host.innerHTML = ''; } };
   }
 
   function create(host, options) {

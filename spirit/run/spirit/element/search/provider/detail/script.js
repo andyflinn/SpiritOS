@@ -22,7 +22,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   var BRANCH = 'spirit/provider/script.js';
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13).
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/URL/script.js'); window.spirit.requireScript('spirit/type/string/wordSelect/script.js'); window.spirit.requireScript('spirit/type/string/fileContent/script.js'); }
-  var parts = Promise.all(['spirit/element/fieldInput/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js',
+  var parts = Promise.all(['spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js',
     'spirit/element/search/provider/offer/script.js', BRANCH]
     .map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
   function line(box, words, node) {
@@ -44,6 +44,22 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     return n;
   }
 
+  // THE ICON IS CHOSEN WITH THE ICON PICKER, spirit/element/search/icon/script.js (goal/G49.47; Andy: "you give me an icon
+  // input without an icon picker????????????"). The picker takes no value after it is made, so another value makes it anew.
+  function iconPick(host, changed) {
+    var at = document.createElement('span');
+    host.appendChild(at);
+    var picker = null;
+    var held = '';
+    function make(v) {
+      if (picker) picker.destroy();
+      held = String(v || '');
+      picker = ANSWER['spirit/element/search/icon/script.js'].create(at, { value: held, placeholder: 'icon' });
+      picker.addEventListener('change', function () { held = String(picker.value || ''); if (changed) changed(held); });
+    }
+    make('');
+    return { value: function () { return held; }, show: function (v) { if (String(v || '') !== held) make(v); }, clear: function () { make(''); }, destroy: function () { if (picker) picker.destroy(); picker = null; } };
+  }
   function mount(host, o) {
     var id = String(o.id || '');
     host.innerHTML = '<div data-provider="detail" class="fill" style="height:100%;overflow:auto"></div>';
@@ -66,7 +82,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       input.addEventListener('change', function () { var change = {}; change[name] = input.value; save(change); });
       return input;
     }
-    ANSWER['spirit/element/fieldInput/script.js'].attach(field('icon', 'Icon', 3), 'spirit/type/string/glyph/script.js');
+    var icon = iconPick(line(box, 'Icon', document.createElement('div')), function (v) { save({ icon: v }); });
     ANSWER['spirit/element/fieldInput/script.js'].attach(field('label', 'Label', 30), 'spirit/type/string/label/script.js');
     ANSWER['spirit/element/fieldInput/script.js'].attach(field('url', 'Url', 40), 'spirit/type/string/URL/script.js');
     ANSWER['spirit/element/fieldInput/script.js'].attach(field('plugin', 'Plugin', 20), 'spirit/type/string/wordSelect/script.js');
@@ -114,6 +130,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 
     // What the node holds, into the page; a field being typed in is left alone.
     function show(r) {
+      icon.show(r.icon);
       Object.keys(inputs).forEach(function (k) { if (document.activeElement !== inputs[k]) inputs[k].value = String(r[k] || ''); });
       var set = (r.secretsSet || []).indexOf('key') !== -1;
       key.placeholder = set ? 'set; type to replace' : 'not set';
@@ -129,7 +146,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       if (v) show(v); else if (typeof o.close === 'function') o.close();
     });
     read();
-    return { destroy: function () { if (off) off(); pairings.destroy(); host.innerHTML = ''; } };
+    return { destroy: function () { if (off) off(); icon.destroy(); pairings.destroy(); host.innerHTML = ''; } };
   }
 
   function create(host, options) {

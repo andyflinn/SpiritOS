@@ -22,9 +22,25 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13).
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/URL/script.js'); }
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/provider/row/script.js', 'spirit/element/search/provider/detail/script.js',
-    'spirit/element/panel/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', BRANCH]
+    'spirit/element/panel/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', BRANCH]
     .map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
 
+  // THE ICON IS CHOSEN WITH THE ICON PICKER, spirit/element/search/icon/script.js (goal/G49.47; Andy: "you give me an icon
+  // input without an icon picker????????????"). The picker takes no value after it is made, so another value makes it anew.
+  function iconPick(host, changed) {
+    var at = document.createElement('span');
+    host.appendChild(at);
+    var picker = null;
+    var held = '';
+    function make(v) {
+      if (picker) picker.destroy();
+      held = String(v || '');
+      picker = ANSWER['spirit/element/search/icon/script.js'].create(at, { value: held, placeholder: 'icon' });
+      picker.addEventListener('change', function () { held = String(picker.value || ''); if (changed) changed(held); });
+    }
+    make('');
+    return { value: function () { return held; }, show: function (v) { if (String(v || '') !== held) make(v); }, clear: function () { make(''); }, destroy: function () { if (picker) picker.destroy(); picker = null; } };
+  }
   function mount(container, o) {
     container.innerHTML = '<div data-providers="list" class="fill" style="overflow:hidden"></div>';
     var box = container.firstElementChild;
@@ -39,8 +55,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       form.span.appendChild(input);
       return input;
     }
-    var icon = field('icon', 3);
-    ANSWER['spirit/element/fieldInput/script.js'].attach(icon, 'spirit/type/string/glyph/script.js');
+    var icon = iconPick(form.span);
     var label = field('label', 16);
     ANSWER['spirit/element/fieldInput/script.js'].attach(label, 'spirit/type/string/label/script.js');
     var url = field('url, such as http://127.0.0.1:8888/v1', 30);
@@ -56,8 +71,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 
     function add() {
       said.textContent = '';
-      return ANSWER[BRANCH].add({ icon: icon.value, label: label.value, url: url.value }).then(function () {
-        icon.value = ''; label.value = ''; url.value = '';
+      return ANSWER[BRANCH].add({ icon: icon.value(), label: label.value, url: url.value }).then(function () {
+        icon.clear(); label.value = ''; url.value = '';
         list.refresh();
       }, function (e) { said.textContent = (e && (e.message || e.refusal)) || 'not added'; });
     }
@@ -96,7 +111,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       empty: '(no providers)',
     });
     list.refresh();
-    return { destroy: function () { list.destroy(); if (stack) stack.destroy(); container.innerHTML = ''; } };
+    return { destroy: function () { icon.destroy(); list.destroy(); if (stack) stack.destroy(); container.innerHTML = ''; } };
   }
 
   function create(container, options) {

@@ -18,11 +18,27 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   var BRANCH = 'spirit/provider/offer/script.js';
   var API = 'spirit/api/openaiChat';
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13).
-  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/number/float/script.js'); }
+  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/description/script.js'); window.spirit.requireScript('spirit/type/number/float/script.js'); }
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/provider/offer/row/script.js', 'spirit/element/search/provider/offer/detail/script.js',
-    'spirit/element/panel/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', BRANCH]
+    'spirit/element/panel/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', BRANCH]
     .map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
 
+  // THE ICON IS CHOSEN WITH THE ICON PICKER, spirit/element/search/icon/script.js (goal/G49.47; Andy: "you give me an icon
+  // input without an icon picker????????????"). The picker takes no value after it is made, so another value makes it anew.
+  function iconPick(host, changed) {
+    var at = document.createElement('span');
+    host.appendChild(at);
+    var picker = null;
+    var held = '';
+    function make(v) {
+      if (picker) picker.destroy();
+      held = String(v || '');
+      picker = ANSWER['spirit/element/search/icon/script.js'].create(at, { value: held, placeholder: 'icon' });
+      picker.addEventListener('change', function () { held = String(picker.value || ''); if (changed) changed(held); });
+    }
+    make('');
+    return { value: function () { return held; }, show: function (v) { if (String(v || '') !== held) make(v); }, clear: function () { make(''); }, destroy: function () { if (picker) picker.destroy(); picker = null; } };
+  }
   function mount(host, o) {
     var provider = String(o.provider || '');
     host.innerHTML = '<div data-offers="list" class="fill" style="overflow:hidden"></div>';
@@ -42,12 +58,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       form.span.appendChild(input);
       return input;
     }
-    var icon = field('icon', 3);
-    ANSWER['spirit/element/fieldInput/script.js'].attach(icon, 'spirit/type/string/glyph/script.js');
+    var icon = iconPick(form.span);
     var label = field('label', 14);
     ANSWER['spirit/element/fieldInput/script.js'].attach(label, 'spirit/type/string/label/script.js');
     var model = field('model', 20);
-    ANSWER['spirit/element/fieldInput/script.js'].attach(model, 'spirit/type/string/label/script.js');
+    ANSWER['spirit/element/fieldInput/script.js'].attach(model, 'spirit/type/string/description/script.js');
     var priceIn = field('price in', 8);
     ANSWER['spirit/element/fieldInput/script.js'].attach(priceIn, 'spirit/type/number/float/script.js');
     var priceOut = field('price out', 8);
@@ -64,9 +79,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 
     function add() {
       say(null);
-      return ANSWER[BRANCH].add({ api: API, provider: provider, icon: icon.value, label: label.value,
+      return ANSWER[BRANCH].add({ api: API, provider: provider, icon: icon.value(), label: label.value,
         settings: { model: model.value, priceIn: Number(priceIn.value || 0), priceOut: Number(priceOut.value || 0) } }).then(function () {
-        [icon, label, model, priceIn, priceOut].forEach(function (i) { i.value = ''; });
+        icon.clear();
+        [label, model, priceIn, priceOut].forEach(function (i) { i.value = ''; });
         list.refresh();
       }, say);
     }
@@ -111,7 +127,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       empty: '(no pairings)',
     });
     list.refresh();
-    return { destroy: function () { list.destroy(); if (stack) stack.destroy(); host.innerHTML = ''; } };
+    return { destroy: function () { icon.destroy(); list.destroy(); if (stack) stack.destroy(); host.innerHTML = ''; } };
   }
 
   function create(host, options) {
