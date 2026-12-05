@@ -12,7 +12,8 @@
 // {model: its label, messages: the persona's text as system, then the conversation}"). The persona and its model are read at
 // each send, so a model changed in its editor is the next line's. WHILE IT WAITS IT SAYS SO AND NAMES THE MODEL (box point 7);
 // the answer appears when it is complete. What is not answered is said with why under the line, and the line is back in the input. THE
-// BEFORE A LINE GOES, THE PROVIDER IS ASKED WHAT IT HAS LOADED (box v13, point 13): where its list says and the persona's
+// BEFORE A CHAT'S FIRST LINE, AND AFTER ONE NOT ANSWERED, THE PROVIDER IS ASKED WHAT IT HAS LOADED (goal/G49.48, box v13,
+// point 13; since goal/G49.49, box v14, point 15, not before every line, see checked below): where its list says and the persona's
 // model is not loaded, the pane names the loaded one and holds the line; sent again, it goes. A list that does not say lets
 // the line go; one not in within a few seconds does too, and the pane says it could not check. THE
 // WHILE IT WAITS it names the model, counts the time waited and offers Stop (box v16, point 7): Stop ends the waiting, the
@@ -167,6 +168,11 @@
     }
     // The model a held line waits to be sent again for.
     var switchTo = '';
+    // THE MODEL THE LAST LINE WAS ANSWERED BY, ASKED AFTER AND FOUND WELL (goal/G49.49, box v14, point 15; Andy: "ask on the first
+    // line and when an error occurs, then ask again"): a line to it goes without asking the provider what is loaded. Any other
+    // model, the first line, and the line after one that failed or could not be checked, ask. It replaces the asking before
+    // every line (goal/G49.48).
+    var checked = '';
     // The context size each model last showed, in tokens.
     var sizes = {};
     // The wait now standing, so a pane closed ends its count.
@@ -201,8 +207,10 @@
             return Promise.all([CHAT, LIMITER, ANSWERS]).then(function (parts) {
               var chat = parts[0];
               var again = switchTo === m.id;
+              var known = checked === m.id;
               switchTo = '';
-              return (again ? Promise.resolve({}) : loadedFor(chat, parts[2], m.offer, m.label)).then(function (found) {
+              checked = '';
+              return (again || known ? Promise.resolve({}) : loadedFor(chat, parts[2], m.offer, m.label)).then(function (found) {
                 if (found.size) sizes[m.id] = found.size;
                 if (found.wait) {
                   switchTo = m.id;
@@ -213,7 +221,9 @@
                 var messages = fitted(parts[1], p.persona, talk, text, sizes[m.id] || 0);
                 var words = (found.unchecked ? 'Could not check which model is loaded. ' : '') + 'Waiting for ' + m.label + '…';
                 return waitFor(words, function () { return chat.complete({ offer: m.offer, body: { model: m.label, messages: messages } }); }).then(function (r) {
-                  return { words: parts[2].wordsOf(r), finished: r.finished === true };
+                  var words = parts[2].wordsOf(r);
+                  if (!found.unchecked) checked = m.id;
+                  return { words: words, finished: r.finished === true };
                 }, function (e) {
                   if (e && e.stopped) throw e;
                   throw new Error(refusedWhy(e, m.label));
