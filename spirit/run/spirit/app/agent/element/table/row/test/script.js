@@ -589,3 +589,16 @@ test.run('a persona\'s text typed and left a second time is saved too', 0.2, fun
 test.run('a job\'s text typed and left is saved', 0.2, function () { return saved('job'); }, test.limit.slow, HELD);
 test.run('a job\'s text typed and left says Saved.', 0.2, function () { return said('job'); }, test.limit.slow, SAID);
 test.run('a job\'s text typed and left a second time is saved too', 0.2, function () { return savedAgain('job'); }, test.limit.slow, HELD);
+// Closed is left too: the editor taken down with the cursor still in the field.
+test.run('a persona\'s text typed and not yet left is saved when its editor is closed', 0.2, async function () {
+  if (!B.persona || !(await editorOf('persona', B.persona))) return false;
+  // Opened and settled, as a person finds it.
+  await PAGE_LOAD.sleep(500);
+  const there = await inPage("(function () { var c = document.querySelector('#zzcode .CodeMirror').CodeMirror; c.focus(); c.setCursor(c.lineCount(), 0); return c.hasFocus(); }())");
+  if (!there) return false;
+  await B.chrome.send('Input.insertText', { text: ' zzclosed' });
+  await PAGE_LOAD.sleep(400);
+  if (!(await inPage("document.querySelector('#zzcode .CodeMirror').CodeMirror.getValue().indexOf('zzclosed') !== -1"))) return false;
+  await inPage('window.zzrow.destroy(); window.zzrow = null; true');
+  return !!(await holds('persona', 'persona', B.persona, 'zzclosed')) || false;
+}, test.limit.slow, HELD);
