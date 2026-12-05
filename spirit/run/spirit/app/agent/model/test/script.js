@@ -1,11 +1,10 @@
 'use strict';
 
 // spirit/run/spirit/app/agent/model/test/script.js
-// The tests of the model table, spirit/app/agent/model/, its server.js, list.js and row.js, and of no other module
-// (spec: ./server.md; goal/G41.4, goal/G41.18, goal/G41.26). What the tables share is tested in ../../test/. The Update
-// model list pane is gone (goal/G41.26): its Ask form sits at the top of the model list, tested here. The server is made on a scratch agent.db as agent/server/server.js
-// makes it, beside the provider table it names; the page files run in node on a window of their own, the shared
-// elements stubs that keep what they were handed.
+// The tests of the model table, spirit/app/agent/model/, its script.js, and of its list and row elements as the page loads
+// them (spec: ./script.md; goal/G41.4, goal/G41.18, goal/G49.48). What the tables share is tested in ../../test/, each
+// element in its own folder, and filling from the providers on a scratch node in ../../test/. The server is made on a
+// scratch agent.db as the app's server makes it; the page files run in node on a window of their own.
 
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
@@ -50,42 +49,8 @@ function call(verb, a) { try { return verb.handler(a); } catch (e) { return { re
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 const settle = async function () { for (let i = 0; i < 10; i++) await tick(); };
 const AGENT = 'spirit/app/agent/script.js';
-// A box: its markup makes a part per id, each with its own listeners; a new markup makes new parts.
-function box(name) {
-  let html = '';
-  const b = { name: name, parts: {}, isConnected: true,
-    get innerHTML() { return html; },
-    set innerHTML(v) {
-      html = String(v); b.parts = {};
-      const re = /<([a-z]+)\b[^>]*>/gi; let m;
-      while ((m = re.exec(html))) { const id = /\bid="([^"]+)"/.exec(m[0]); if (id) b.parts[id[1]] = part(m[0], id[1]); }
-    },
-    get textContent() { return html.replace(/<[^>]*>/g, ''); },
-    querySelector: function (sel) { return sel.charAt(0) === '#' ? b.parts[sel.slice(1)] || null : null; },
-    appendChild: function (c) { return c; },
-    addEventListener: function () {},
-  };
-  return b;
-}
-function part(tag, id) {
-  const heard = {};
-  const n = { tag: tag, id: id, isConnected: true, children: [], style: {}, innerHTML: '', textContent: '', className: '',
-    addEventListener: function (type, fn) { (heard[type] = heard[type] || []).push(fn); },
-    appendChild: function (c) { n.children.push(c); return c; },
-    querySelector: function () { return null; },
-    click: function () { (heard.click || []).slice().forEach(function (fn) { fn({}); }); } };
-  return n;
-}
-function the(b, end) { const k = Object.keys(b.parts).filter(function (id) { return id.slice(-end.length - 1) === '-' + end; })[0]; return k ? b.parts[k] : null; }
-// Everything a box shows: its markup and what was written into its parts since.
-function shown(b) { return b.innerHTML + Object.keys(b.parts).map(function (k) { return String(b.parts[k].innerHTML || '') + String(b.parts[k].textContent || ''); }).join(''); }
-
-// THE ELEMENT NAMES SINCE goal/G43.18: a stand-in keyed by its place, 'search.contact' and so on, nested where the page has it.
-function nestSearch(o) { Object.keys(o).forEach(function (k) { if (k !== 'search' && k.indexOf('search.') !== 0) return; var v = o[k]; delete o[k]; var ks = k.split('.'); var at = o; ks.slice(0, -1).forEach(function (p) { at = at[p] = at[p] || {}; }); var last = ks[ks.length - 1]; at[last] = Object.assign(at[last] || {}, v); }); return o; }
-
 // What the tests make, for the tests after them.
-const X = { scratch: '', db: null, ctx: null, t: null, published: [], cols: [], provider: null, added: null, gone: '', found: null,
-  made: null, E: {}, pane: null, list: null, o: null, rf: null, drop: null, askBtn: null, ab: null, r: null, AD: null, BRANCH: '' };
+const X = { scratch: '', db: null, ctx: null, t: null, published: [], cols: [], added: null, made: null, E: {}, list: null, o: null, r: null, AD: null, BRANCH: '' };
 test.after(function () { try { if (X.scratch) fs.rmSync(X.scratch, { recursive: true, force: true }); } catch (e) { /* the scratch folder is the system's to clear */ } });
 
 // ── its files ──
@@ -94,18 +59,17 @@ test.run('it has server.js, and list.js and row.js in the app\'s element folder'
   return files.every(function (f) { return fs.existsSync(f); }) ? true : false;
 }, test.limit.quick);
 
-// ── server.js: the table in agent.db ──
-test.run('server.js, handed a context, answers the model table with its verb and its has function', 0.2, function () {
+// ── script.js: the table in agent.db ──
+test.run('script.js, handed a context, answers the model table with its verb and its has function', 0.2, function () {
   if (!fs.existsSync(path.join(DIR, 'script.js'))) return false;
   X.scratch = ownTemp('spirit-model');
   const db = X.db = new DatabaseSync(path.join(X.scratch, 'agent.db'));
   const ctx = X.ctx = { db: db, dbFile: path.join(X.scratch, 'agent.db'), tables: {}, publish: function (x) { X.published.push(x); } };
-  ctx.tables.provider = SPIRIT.requireScript('spirit/app/agent/provider/script.js').table(ctx);
   const t = X.t = ctx.tables.model = SPIRIT.requireScript('spirit/app/agent/model/script.js').table(ctx);
   X.cols = db.prepare('PRAGMA table_info("model")').all().map(function (c) { return c.name; });
   return t && t.verb && typeof t.verb.handler === 'function' && typeof t.has === 'function' ? true : false;
 }, test.limit.quick);
-// Andy, box v22: "with Label and Description, provider-key, and model-name and capabilities"; then, goal/G41.21: "i decided that model, does NOT need a name field, which i also NEVER FUCKING ASKED FOR, and the label hold the model name as provided by the provider, and is output only in the models UI."
+// goal/G49.48, box v7: "model: id, icon, label (model name as provider lists it), offer (in place of providerId), capabilities".
 // One check per column, each its own plain title (goal/G45.6: a title names no value built into it).
 const has = function (c) { return X.cols.indexOf(c) !== -1 ? true : false; };
 test.run('the model table has an id column', 0.2, function () { return has('id'); }, test.limit.quick);
@@ -114,141 +78,78 @@ test.run('the model table has a sealPublicKey column', 0.2, function () { return
 test.run('the model table has a sealPrivateKey column', 0.2, function () { return has('sealPrivateKey'); }, test.limit.quick);
 test.run('the model table has an icon column', 0.2, function () { return has('icon'); }, test.limit.quick);
 test.run('the model table has a label column', 0.2, function () { return has('label'); }, test.limit.quick);
-test.run('the model table has a providerId column', 0.2, function () { return has('providerId'); }, test.limit.quick);
+test.run('the model table has an offer column, the pairing it came from', 0.2, function () { return has('offer'); }, test.limit.quick);
 test.run('the model table has a capabilities column', 0.2, function () { return has('capabilities'); }, test.limit.quick);
-test.run('the model table has no other column, and no model name column, as the label holds the model name', 0.2, function () {
+test.run('the model table has no other column: no providerId, no model name, and no offerIcon, which is shown, not kept', 0.2, function () {
   return X.cols.length === 8 ? true : false;
 }, test.limit.quick);
 
-// ── server.js: a model names a provider that is there ──
-test.run('a model is added with its provider\'s id, its label the model name as the provider gives it', 0.2, function () {
+// Rows with no pairing: reading one asks the node for nothing. A model with a pairing, and its offerIcon, are judged on a
+// scratch node (../../test/).
+test.run('a model keeps its label, the model name, and its capabilities as a list', 0.2, async function () {
   if (!X.t) return false;
-  X.provider = call(X.ctx.tables.provider.verb, { op: 'add', icon: '🏢', label: 'Anthropic', url: 'https://api.anthropic.example' });
-  X.added = call(X.t.verb, { op: 'add', label: 'claude-opus-5-5', providerId: X.provider.id, capabilities: JSON.stringify(['text', 'tools']) });
-  X.got = X.added.id ? call(X.t.verb, { op: 'get', id: X.added.id }) : null;
-  const got = X.got;
-  return got && got.providerId === X.provider.id && got.label === 'claude-opus-5-5' ? true : false;
+  X.added = call(X.t.verb, { op: 'add', label: 'unsloth/Qwen3-30B-A3B-Instruct-GGUF', capabilities: JSON.stringify(['text', 'tools']) });
+  const got = X.added.id ? await call(X.t.verb, { op: 'get', id: X.added.id }) : null;
+  return got && got.label === 'unsloth/Qwen3-30B-A3B-Instruct-GGUF' && JSON.stringify(got.capabilities) === '["text","tools"]' ? true : false;
 }, test.limit.quick);
-test.run('an added model\'s capabilities are a list', 0.2, function () {
-  const got = X.got;
-  return got && JSON.stringify(got.capabilities) === '["text","tools"]' ? true : false;
-}, test.limit.quick);
-test.run('a model naming a provider that is not there is refused, saying so', 0.2, function () {
+test.run('capabilities that are not a list of words are refused', 0.2, function () {
   if (!X.t) return false;
-  X.gone = SPIRIT.requireScript('spirit/relayAuth/script.js').generateIdentity('').publicKey;
-  const noProvider = call(X.t.verb, { op: 'add', label: 'Lost', providerId: X.gone });
-  return noProvider.refusal === 'bad-request' && /no provider/.test(noProvider.why) ? true : false;
+  return call(X.t.verb, { op: 'add', label: 'Lost', capabilities: '{"text":true}' }).refusal === 'bad-request' ? true : false;
 }, test.limit.quick);
-test.run('a set naming a provider that is not there is refused too, and the model keeps its provider', 0.2, function () {
+test.run('a model naming a providerId is refused', 0.2, function () {
+  if (!X.t) return false;
+  const gone = SPIRIT.requireScript('spirit/relayAuth/script.js').generateIdentity('').publicKey;
+  return !!call(X.t.verb, { op: 'add', label: 'Old', providerId: gone }).refusal || false;
+}, test.limit.quick);
+// goal/G49.48, box v7: "spirit.app.agent.model with op fill, no other argument".
+test.run('fill with any other argument is refused', 0.2, function () {
   if (!X.added || !X.added.id) return false;
-  return call(X.t.verb, { op: 'set', id: X.added.id, providerId: X.gone }).refusal === 'bad-request' && call(X.t.verb, { op: 'get', id: X.added.id }).providerId === X.provider.id ? true : false;
+  return !!call(X.t.verb, { op: 'fill', id: X.added.id }).refusal || false;
 }, test.limit.quick);
-
-// ── server.js: a model is shown with its provider's icon (goal/G41.18) ──
-// Andy, box v17: "the model will [icon] \"model-name\", where the [icon] will be the provider-icon, associated with the
-// provider-key on the model row". The server says it with the row (rowTable's shows), so the
-// list draws only what the server sends (rule/19).
-test.run('a model\'s get carries providerIcon, the icon of its provider row', 0.2, function () {
+test.run('a model with no pairing is got with an empty offerIcon', 0.2, async function () {
   if (!X.added || !X.added.id) return false;
-  call(X.ctx.tables.provider.verb, { op: 'set', id: X.provider.id, icon: '🅰' });
-  const shownGet = call(X.t.verb, { op: 'get', id: X.added.id });
-  return shownGet && shownGet.providerIcon === '🅰' ? true : false;
+  const got = await call(X.t.verb, { op: 'get', id: X.added.id });
+  return got && got.offerIcon === '' ? true : false;
 }, test.limit.quick);
-test.run('each row a search finds carries its provider\'s icon too', 0.2, function () {
+// goal/G41.18, Andy: "only the ID and the fields shown in a table, that's all it needs".
+test.run('a search answers the id, the label and offerIcon, nothing else', 0.2, async function () {
   if (!X.t) return false;
-  try { X.found = JSON.parse((call(X.t.verb, { op: 'search', text: 'opus' }).items || [])[0].label); } catch (e) { X.found = null; }
-  return X.found && X.found.providerIcon === '🅰' ? true : false;
+  const r = await call(X.t.verb, { op: 'search', text: 'Qwen' });
+  let found = null;
+  try { found = Object.assign({ id: r.items[0].key }, JSON.parse(r.items[0].label)); } catch (e) { found = null; }
+  return found && found.id === X.added.id && JSON.stringify(Object.keys(found).sort()) === '["id","label","offerIcon"]' ? true : false;
 }, test.limit.quick);
-// goal/G41.18, Andy: "only the ID and the fields shown in a table, that's all it needs": the model list shows the
-// provider's icon and the model name.
-test.run('a search answers the id and what the model list shows, the label (the model name) and the provider\'s icon, nothing else', 0.2, function () {
-  const found = X.found;
-  return found && JSON.stringify(Object.keys(found).sort()) === '["id","label","providerIcon"]' ? true : false;
-}, test.limit.quick);
-test.run('each model row the server publishes carries its provider\'s icon', 0.2, function () {
-  if (!X.provider) return false;
+test.run('each model row the server publishes carries offerIcon', 0.2, function () {
+  if (!X.t) return false;
   X.published.length = 0;
-  call(X.t.verb, { op: 'add', label: 'claude-sonnet-5-5', providerId: X.provider.id });
+  call(X.t.verb, { op: 'add', label: 'second' });
   const pub = X.published.filter(function (x) { return x.agent && x.agent.table === 'model' && x.agent.row; })[0];
-  return pub && pub.agent.row.providerIcon === '🅰' ? true : false;
-}, test.limit.quick);
-test.run('a model with no provider has an empty providerIcon', 0.2, function () {
-  if (!X.t) return false;
-  const bare = call(X.t.verb, { op: 'add', label: 'Bare' });
-  return bare.id && call(X.t.verb, { op: 'get', id: bare.id }).providerIcon === '' ? true : false;
-}, test.limit.quick);
-test.run('the provider\'s icon is shown, not kept: the model table has no providerIcon column', 0.2, function () {
-  if (!X.db) return false;
-  const cols2 = X.db.prepare('PRAGMA table_info("model")').all().map(function (c) { return c.name; });
-  return cols2.indexOf('providerIcon') === -1 ? true : false;
+  return pub && pub.agent.row.offerIcon === '' ? true : false;
 }, test.limit.quick);
 
 // ── the page: list.js and row.js ──
-const opened = [];
-const detail = { open: function (make) { opened.push(make); }, look: function (t2) { return { icon: '🧠', name: 'Model', title: 'Models', table: t2 }; } };
+const detail = { open: function () {}, look: function (t2) { return { icon: '🧠', name: 'Model', title: 'Models', table: t2 }; } };
 test.run('list.js and row.js place the agent app\'s model list and model row elements on the spirit object', 0.2, function () {
-  const made = X.made = { tables: [], rows: [], required: [], searches: [], busy: [], calls: [], answer: null, forms: [] };
-  made.branch = new Proxy({}, { get: function (o, table) {
-    if (table === 'then') return undefined;
-    return function (args) { made.calls.push({ table: table, args: args }); const a = made.answer ? made.answer(table, args) : {}; return a instanceof Error ? Promise.reject(a) : Promise.resolve(a); };
-  } });
-  const STAND = nestSearch({
-    // The providerSelector:dropdown and the busyButton, each tested in its own folder: stand-ins that keep what they were
-    // handed, as the Update model list pane's test had them.
-    'search': { create: function (host, o) { const s2 = { host: host, o: o, value: '', row: null, refresh: function () {}, destroy: function () { s2.destroyed = true; } }; made.searches.push(s2); return s2; } },
-    // The one-row form (goal/G41.27), tested in its own folder: a stand-in answering { root, span, button } as the real
-    // one does, its root appended to the container it is given.
-    rowForm: { create: function (c, o) {
-      const f = { container: c, opts: o || {}, root: part('<div>', ''), span: part('<span>', ''), button: part('<button>', '') };
-      f.button.textContent = String((o && o.button) || ''); f.root.appendChild(f.span); f.root.appendChild(f.button);
-      // As the real one: a click calls its press, and what the press answers is what its busy button waits on.
-      f.answers = [];
-      f.button.addEventListener('click', function () { if (typeof f.opts.press === 'function') f.answers.push(f.opts.press()); });
-      if (c && typeof c.appendChild === 'function') c.appendChild(f.root);
-      made.forms.push(f); return f;
-    } },
-    busyButton: { attach: function (button, opts) { const a = { button: button, opts: opts || {}, answers: [] }; made.busy.push(a); button.addEventListener('click', function () { if (typeof a.opts.run === 'function') a.answers.push(a.opts.run()); }); return button; } },
-    // The agent tables' shared search (../../list/script.js, agentDetail.search), the providerSelector it makes: a
-    // stand-in that hands the search element what the real one does (rule/29): its data the table's branch, as the agent
-    // branch's data.js names it (spirit.app.agent.client.branch, goal/G41.28, G49.19, G49.23); the search element its stand-in above (goal/G49.23).
-    agentDetail: { search: function (host, o2, more) { const AD2 = (((global.window.spirit || {}).app || {}).agent || {}).client; const s3 = STAND.search.create(host, Object.assign({ server: 'agent', verb: o2.table, data: AD2 ? AD2.branch(o2.table) : '' }, more || {})); s3.refresh(); return s3; } },
-    agentTable: { create: function (c, o) { made.tables.push({ c: c, o: o }); return { refresh: function () { made.refreshed = true; }, destroy: function () { made.destroyed = true; } }; } },
+  const made = X.made = { tables: [], rows: [], required: [] };
+  const STAND = {
+    agentTable: { create: function (c, o) { made.tables.push({ c: c, o: o }); return { say: function () {}, refresh: function () { made.refreshed = true; }, destroy: function () { made.destroyed = true; } }; } },
     agentRow: { create: function (c, o) { made.rows.push({ c: c, o: o }); return { destroy: function () {} }; } },
-  });
-  // goal/G43.32: the stand-ins stand where the page files read them, at their path on the spirit object itself (goal/G49.23:
-  // no spirit.required); the shared table element's pieces (once agentDetail) with its create.
-  global.window = { spirit: {
-    element: { search: STAND.search, rowForm: STAND.rowForm, busyButton: STAND.busyButton },
-    app: { agent: { element: { table: { list: Object.assign({}, STAND.agentDetail, STAND.agentTable), row: STAND.agentRow } } } } } };
+  };
+  global.window = { spirit: { element: {}, app: { agent: { element: { table: { list: STAND.agentTable, row: STAND.agentRow } } } } } };
   global.spirit = global.window.spirit;
-  // The page's one loader: asked for a branch's api.js, it runs that branch's real data.js once, as the real api.js
-  // requires its companion data.js; the data set (spirit/client/script.js) is run below.
-  const ANSWERS = { 'spirit/element/search/script.js': STAND.search, 'spirit/element/rowForm/script.js': STAND.rowForm, 'spirit/element/busyButton/script.js': STAND.busyButton,
-    'spirit/app/agent/element/table/list/script.js': Object.assign({}, STAND.agentDetail, STAND.agentTable), 'spirit/app/agent/element/table/row/script.js': STAND.agentRow };
+  const ANSWERS = { 'spirit/app/agent/element/table/list/script.js': STAND.agentTable, 'spirit/app/agent/element/table/row/script.js': STAND.agentRow };
   const ran = {};
   global.window.spirit.requireScript = function (p) {
     made.required.push(String(p));
-    // The store, run below as the page's loader runs it, handed as the answer (goal/G49.23): a data.js keeps it so.
+    // The store, run below as the page's loader runs it, handed as the answer (goal/G49.23).
     if (p === 'spirit/client/script.js') return Promise.resolve(STORE);
-    const m = /^spirit\/(.+)\/api\.js$/.exec(String(p));
-    const companion = m ? 'spirit/' + m[1] + '/data.js' : '';
-    if (companion && !ran[companion] && fs.existsSync(path.join(RUN, companion))) { ran[companion] = true; PAGE_LOAD.runAsPage(path.join(RUN, companion)); }
-    // A NEW-FORMAT BRANCH (goal/G49.30): its script.js asked brings its client/script.js, as the real loader does for a branch.
+    // A BRANCH'S script.js ASKED BRINGS ITS client/script.js (goal/G49.30), as the real loader does.
     const branchOf = (/^(spirit\/(?:app\/)?[^/]+)\/script\.js$/.exec(String(p)) || [])[1];
-    if (branchOf && !ran[branchOf + '/client'] && fs.existsSync(path.join(RUN, branchOf, 'client', 'script.js'))) { ran[branchOf + '/client'] = true; PAGE_LOAD.runAsPage(path.join(RUN, branchOf, 'client', 'script.js')); }
-    // ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ...
-    // never by writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a
-    // function... or fail/throw"): the agent branch's api.js, the search, rowForm and busyButton, the shared table and row
-    // elements, the page files' own answers once they ran, an object for anything else. The stand-ins also stay at their
-    // places above, since the shared table stand-in's search reads the search element there.
-    if (p === AGENT) return Promise.resolve(made.branch);
+    if (branchOf && !ran[branchOf] && fs.existsSync(path.join(RUN, branchOf, 'client', 'script.js'))) { ran[branchOf] = true; PAGE_LOAD.runAsPage(path.join(RUN, branchOf, 'client', 'script.js')); }
     return Promise.resolve(Object.prototype.hasOwnProperty.call(ANSWERS, p) ? ANSWERS[p] : {});
   };
   // A page's spirit (spirit/testicle/headLessChrome/script.js pageSpirit), so each file is placed at its path as it runs.
   SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
-  // The page's one data set (spirit/client/script.js), which spirit.js brings with the client: the stream lands there, under
-  // the node that served it (goal/G41.28), the page's own once node.card has answered, kept as spirit.nodeFacts.key. A branch's
-  // data.js is loaded by its api.js, through the stand-in above.
   STORE = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'client', 'script.js'));
   global.window.spirit.nodeFacts = { key: HOME_KEY };
   ['list/script.js', 'row/script.js'].forEach(function (f) { ANSWERS[path.relative(RUN, path.join(EL, f)).split(path.sep).join('/')] = PAGE_LOAD.runAsPage(path.join(EL, f)); });
@@ -258,8 +159,7 @@ test.run('list.js and row.js place the agent app\'s model list and model row ele
 }, test.limit.quick);
 test.run('list.js requires the shared element and its own row element', 0.2, async function () {
   if (!X.E.modelTable || !X.E.modelRow) return false;
-  X.pane = box('models');
-  X.list = X.E.modelTable.create(X.pane, detail);
+  X.list = X.E.modelTable.create({ innerHTML: '' }, detail);
   await settle();
   const made = X.made;
   return made.required.indexOf('spirit/app/agent/element/table/list/script.js') !== -1 && made.required.indexOf('spirit/app/agent/element/table/model/row/script.js') !== -1 ? true : false;
@@ -269,107 +169,6 @@ test.run('the model list builds on agentTable, in its box, for the model table, 
   const made = X.made;
   const o = X.o = made.tables[0] && made.tables[0].o;
   return made.tables.length === 1 && !!made.tables[0].c && o.table === 'model' && !('api' in o) && o.detail === detail && o.add === false ? true : false;
-}, test.limit.quick);
-// goal/G41.18, box v17: the list shows "[icon] \"model-name\"", the provider's icon.
-test.run('the model list shows each model by its provider\'s icon and its label, the model name', 0.2, function () {
-  const o = X.o;
-  const shownBy = ((o && o.columns) || []).map(function (c) { return c.from || c.field; });
-  return JSON.stringify(shownBy) === '["providerIcon","label"]' ? true : false;
-}, test.limit.quick);
-
-// ── the Ask form at the top of 🧠 Models, the Update model list pane gone (goal/G41.26) ──
-// Andy, box: "the middle pane (🧠 Update model list): The form \"from [Pick a provider ▾] [Ask]\" moves to the top of
-// the left pane (🧠Models) and replaces that panes [provider models] buttons. the center pane panel goes. the [Ask]
-// button will no longer spit out a list, and simply update the agent.model table".
-test.run('the list is handed no provider models button', 0.2, function () {
-  if (!X.o) return false;
-  const o = X.o;
-  return !((o && o.buttons) || []).some(function (b2) { return b2 && b2.label === 'provider models'; }) ? true : false;
-}, test.limit.quick);
-test.run('the Update model list pane is gone: model/updatePanel.js and its test no longer exist', 0.2, function () {
-  return !fs.existsSync(path.join(DIR, 'updatePanel.js')) && !fs.existsSync(path.join(__dirname, '..', '..', 'table', 'model', 'test', 'updatePanel.js')) && !fs.existsSync(path.join(__dirname, '..', '..', 'table', 'model', 'test', 'updatePanel.md'))
-    ? true : false;
-}, test.limit.quick);
-test.run('nothing loads the Update model list pane', 0.2, function () {
-  if (!X.made) return false;
-  return X.made.required.indexOf('spirit/app/agent/table/model/updatePanel.js') === -1 && !X.E.modelUpdate ? true : false;
-}, test.limit.quick);
-test.run('the model list loads what its Ask form uses itself: the search element and the rowForm', 0.2, function () {
-  if (!X.made) return false;
-  const made = X.made;
-  return made.required.indexOf('spirit/element/search/script.js') !== -1 && made.required.indexOf('spirit/element/rowForm/script.js') !== -1 ? true : false;
-}, test.limit.quick);
-// goal/G41.27, Andy: "agent: left panel. \n\n[❓] [Pick a provider ▾] [Ask]": the form is a rowForm, ❓, the
-// providerSelector:dropdown in its span, Ask its button; the word from at its start goes, as new and grant did.
-test.run('the Ask form is one rowForm, its icon ❓ and its button Ask', 0.2, function () {
-  if (!X.made) return false;
-  const made = X.made;
-  const rf = X.rf = made.forms[0];
-  X.drop = made.searches.filter(function (x) { return x.o && x.o.verb === 'provider'; })[0];
-  X.askBtn = rf ? rf.button : the(X.pane, 'ask');
-  return made.forms.length === 1 && rf.opts.icon === '❓' && rf.opts.button === 'Ask' ? true : false;
-}, test.limit.quick);
-test.run('the Ask form\'s span holds the providerSelector:dropdown, showing Pick a provider, and nothing else', 0.2, function () {
-  if (!X.made) return false;
-  const rf = X.rf, drop = X.drop;
-  const inSpan = !!rf && !!drop && (drop.host === rf.span || rf.span.children.indexOf(drop.host) !== -1) && rf.span.children.length <= 1;
-  return !!drop && drop.o.face === 'dropdown' && drop.o.server === 'agent' && drop.o.data === 'spirit.app.agent/provider' && drop.o.placeholder === 'Pick a provider' && inSpan
-    ? true : false;
-}, test.limit.quick);
-test.run('the word from is gone, and it draws no Ask button of its own', 0.2, function () {
-  if (!X.pane) return false;
-  return !/>\s*from\s*</.test(X.pane.innerHTML) && !/<button\b[^>]*>\s*Ask\s*</.test(X.pane.innerHTML) ? true : false;
-}, test.limit.quick);
-// At the top: the list is drawn into a part of the pane below the form, never over it.
-test.run('the form is at the top of the pane, the model list below it', 0.2, function () {
-  if (!X.made) return false;
-  const made = X.made, rf = X.rf, pane = X.pane;
-  const listAt = made.tables[0] && made.tables[0].c && made.tables[0].c.id ? pane.innerHTML.indexOf('id="' + made.tables[0].c.id + '"') : -1;
-  const formAt = rf && rf.container && rf.container.id ? pane.innerHTML.indexOf('id="' + rf.container.id + '"') : -1;
-  return formAt !== -1 && listAt > formAt ? true : false;
-}, test.limit.quick);
-test.run('Ask with no provider chosen asks nothing', 0.2, async function () {
-  if (!X.askBtn || !X.drop) return false;
-  X.askBtn.click(); await settle();
-  return !X.made.calls.some(function (c) { return c.args && c.args.op === 'ask'; }) ? true : false;
-}, test.limit.quick);
-test.run('Ask asks the provider table for the chosen provider\'s models through the agent\'s interface, by its id', 0.2, async function () {
-  if (!X.askBtn || !X.drop) return false;
-  const made = X.made;
-  X.drop.value = 'KP';
-  made.calls.length = 0;
-  made.answer = function () { return { models: [{ label: 'claude-alpha' }, { label: 'claude-beta' }], updated: true }; };
-  X.askBtn.click(); await settle();
-  return made.calls.length === 1 && made.calls[0].table === 'provider' && JSON.stringify(made.calls[0].args) === JSON.stringify({ op: 'ask', id: 'KP' }) ? true : false;
-}, test.limit.quick);
-test.run('Ask spits out no list: the model table it updated is the list below', 0.2, function () {
-  if (!X.askBtn || !X.drop) return false;
-  const after = shown(X.pane);
-  return after.indexOf('claude-alpha') === -1 && after.indexOf('claude-beta') === -1 && after.indexOf('model list updated') === -1 ? true : false;
-}, test.limit.quick);
-// ASK IS THE ROWFORM'S PRESS (goal/G47.1, Q20; Andy: "mark the button busy from press until the mounter's answer comes"):
-// the rowForm's button is a busy button already, so no second one is attached to it.
-test.run('the ask is the rowForm\'s press, and no busyButton of its own is attached to Ask', 0.2, function () {
-  if (!X.askBtn || !X.drop) return false;
-  const ab = X.ab = X.rf;
-  return !!ab && typeof ab.opts.press === 'function' && !X.made.busy.some(function (x) { return x.button === X.askBtn; }) ? true : false;
-}, test.limit.quick);
-const W8 = { letGo: null, settled: false };
-test.run('the request it hands the rowForm waits while the provider has not answered', 0.2, async function () {
-  const ab = X.ab;
-  if (!ab) return false;
-  X.made.answer = function () { return new Promise(function (r) { W8.letGo = r; }); };
-  const before = ab.answers.length;
-  X.askBtn.click(); await settle();
-  Promise.resolve(ab.answers[before]).then(function () { W8.settled = true; }, function () { W8.settled = true; });
-  await settle();
-  return !W8.settled ? true : false;
-}, test.limit.quick);
-test.run('the request the rowForm is handed settles once the provider answers', 0.2, async function () {
-  if (!X.ab) return false;
-  if (W8.letGo) W8.letGo({ models: [], updated: false });
-  await settle();
-  return W8.settled ? true : false;
 }, test.limit.quick);
 test.run('the model list\'s refresh and destroy are the shared element\'s', 0.2, function () {
   if (!X.list) return false;
@@ -390,16 +189,11 @@ test.run('its title row has the model table\'s look', 0.2, function () {
   return r && r.look && r.look.icon === '🧠' && r.look.table === 'model' ? true : false;
 }, test.limit.quick);
 // goal/G41.21, Andy: "In model, the fucking <provider> field is OUTPUT ONLY. I NEVER ordered a fucking picker for
-// that.............": the provider is shown (kind output, the provider table's row by its icon and label), never picked.
-test.run('the model editor\'s fields are all shown, never picked: its label, its provider and its capabilities', 0.2, function () {
+// that.............": the pairing it came from is shown, never picked.
+test.run('the model editor\'s fields are all shown, never picked: its label, its offer and its capabilities', 0.2, function () {
   const r = X.r;
-  return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'output', ''], ['providerId', 'output', 'provider'], ['capabilities', 'output', '']])
+  return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'output', ''], ['offer', 'output', ''], ['capabilities', 'output', '']])
     ? true : false;
-}, test.limit.quick);
-test.run('the provider is picked from a search of the provider table', 0.2, function () {
-  const r = X.r;
-  const provField = r && r.fields.filter(function (f) { return f.field === 'providerId'; })[0];
-  return provField && provField.pick === 'provider' ? true : false;
 }, test.limit.quick);
 
 // ── row.js requires the agent branch's api.js, whose data.js takes the model table's rows from the stream (goal/G41.16, G41.28) ──
