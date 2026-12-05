@@ -94,6 +94,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     var icons = {};
     // The picked rows already asked of their table, once each.
     var pickAsked = {};
+    // True while the editor is drawn anew: an editor taken from the page then loses focus, which is not the user leaving it.
+    var painting = false;
+    // A CODE FIELD SAVES WHEN IT IS LEFT, AS EVERY FIELD DOES (goal/G49.48; Andy: "those codeMirror items, they don't report
+    // \"saved\" and don't save when left"): left with its text changed, the row is saved.
+    function changed(f) { var cm = editors[f.field]; return !!cm && !!row && cm.value() !== String(row[f.field] || ''); }
     var note = '';
     var added = o.added === true;
     // THE ADD MODE (Andy: "the detail panel has and \"Add\" mode, with an \"Add new <persona|job>\" button at the
@@ -123,6 +128,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     }
     function paint() {
       if (gone) return;
+      painting = true;
+      try { draw(); } finally { painting = false; }
+    }
+    function draw() {
       Object.keys(picks).forEach(function (k) { picks[k].destroy(); });
       picks = {};
       editors = {};
@@ -171,7 +180,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         if (f.kind === 'code') {
           needs(['spirit/element/codeMirror.js']).then(function () {
             return ANSWER['spirit/element/codeMirror.js'].create(el, { mode: 'edit', text: String(row[f.field] || ''), path: f.field + '.md' });
-          }).then(function (cm) { editors[f.field] = cm; }, function () {
+          }).then(function (cm) {
+            editors[f.field] = cm;
+            if (cm.cm && typeof cm.cm.on === 'function') cm.cm.on('blur', function () { if (!gone && !painting && editors[f.field] === cm && el.isConnected && changed(f)) save(); });
+          }, function () {
             // A PAGE WITHOUT THE LIBRARY (goal/G49.41; the browser general test: "nothing it runs throws"): codeMirror.js refuses
             // when the page holds no CodeMirror (face.html loads it, box v16); the field's text is shown as it stands, and said.
             if (gone || !el.isConnected) return;
@@ -303,7 +315,12 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     });
     }
     if (adding) { row = {}; paint(); } else attach();
-    return { destroy: function () { gone = true; unwatch(); dropIcons(); Object.keys(picks).forEach(function (k) { picks[k].destroy(); }); container.innerHTML = ''; } };
+    // Closed with a code field changed and not yet left, it is saved as it goes.
+    function lastSave() {
+      if (adding || !row || !fields.some(function (f) { return f.kind === 'code' && changed(f); })) return;
+      call(o.table, changes());
+    }
+    return { destroy: function () { lastSave(); gone = true; unwatch(); dropIcons(); Object.keys(picks).forEach(function (k) { picks[k].destroy(); }); container.innerHTML = ''; } };
   }
 
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
