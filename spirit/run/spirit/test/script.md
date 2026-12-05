@@ -380,3 +380,12 @@ loaded, on every field check (the relay's post check cost 1.5 ms of processor ti
 
 - After a type has checked a field once, checking another value against it makes no file system call, and a value the
   type refuses is still refused.
+
+## Nothing is required twice (goal/G49.45)
+
+Andy: "wsl, re-requiring is STRICTLY forbidden. make sure of it."
+
+- No product script (every `.js` under `spirit/`, test folders and state aside) calls `require(` or `requireScript(` inside a function that can run more than once: what a script needs, it names at its top and keeps.
+- Allowed: the file's top, the module's own wrapper called on the spot, and a function handed straight to that call (a factory).
+- Judged: a call naming its file by a quoted string or a constant in capitals. A call whose file is only a variable is a loader and is not judged.
+- Read from the code, comments and strings blanked. `SPIRIT_SHOW_REQUIRES=1` prints each place found as file:line.
