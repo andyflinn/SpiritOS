@@ -196,9 +196,9 @@ test.run('every argument of every verb names a spirit/type/<...>/script.js that 
 // it in loadFs, and the node boots through loadFs; the old node server script is gone.
 test.run('the node requires spirit/fs/script.js', 0.2, function () {
   let c = ''; try { c = fsNew.readFileSync(path.join(RUN, 'spirit', 'server', 'script.js'), 'utf8'); } catch (e) { c = ''; }
-  const loadFs = c.indexOf('function loadFs(');
-  const body = loadFs === -1 ? '' : c.slice(loadFs, c.indexOf('\n}', loadFs));
-  return (body.indexOf("requireScript('spirit/fs/script.js')") !== -1 && c.indexOf('common.loadFs(ROOT_DIR, jobs);') !== -1) || false;
+  // At the file's own level since goal/G49.46 (Andy: "re-requiring is STRICTLY forbidden"): the one server holds the fs branch's
+  // script as it runs, and loadFs, which the node boots through, starts its watcher.
+  return (c.indexOf("requireScript('spirit/fs/script.js')") !== -1 && c.indexOf('common.loadFs(ROOT_DIR, jobs);') !== -1) || false;
 }, test.limit.quick);
 const NODE = { n: null };
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');

@@ -46,6 +46,17 @@ const limits = spirit.requireScript('spirit/limits/script.js');
 // A STREAM'S BUNDLE IN ONE PLACE (goal/G48.7; Andy: "i would NOT want that to be done in two places", "the module is
 // spirit/streamBundle/script.js"): the publisher packs with it, both listeners unpack with it.
 const streamBundle = spirit.requireScript('spirit/streamBundle/script.js');
+// NOTHING IS REQUIRED TWICE (goal/G49.46; Andy: "re-requiring is STRICTLY forbidden."): what every server asks for is required
+// here, once, and held in a name. A branch's require is its binding, a promise: refused (a process with no node), it says so
+// to whoever waits on it, and is let go here so a mere require of this file fails nothing.
+const streamData = spirit.requireScript('spirit/client/script.js');
+const processJob = spirit.requireScript('spirit/job/processJob/script.js');
+const peerClient = spirit.requireScript('spirit/peer/client/script.js');
+const introSpector = spirit.requireScript('spirit/introSpector/script.js');
+const coreFiles = spirit.requireScript('spirit/fs/coreFiles/script.js');
+const grantBranch = spirit.requireScript('spirit/grant/script.js');
+const contactBranch = spirit.requireScript('spirit/contact/script.js');
+[grantBranch, contactBranch].forEach(function (b) { Promise.resolve(b).then(null, function () { /* said to whoever waits on it */ }); });
 
 // ok stays no verb's name: an answer's ok is its own (the old ask of an app's list went with goal/G49.45; the door lists from disc).
 const RESERVED = ['ok'];
@@ -381,7 +392,7 @@ function withDebug(verbs) {
 function reportDebug() {
   // Quietly, when this process has no job to report on (a suite's stand-in, a server started by hand): report refuses no-job.
   try {
-    Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').report({ data: { debug: spirit.debugLog() === true } })).catch(function () { /* not started by a node */ });
+    Promise.resolve(processJob.report({ data: { debug: spirit.debugLog() === true } })).catch(function () { /* not started by a node */ });
   } catch (e) { /* not started by a node */ }
 }
 
@@ -432,11 +443,7 @@ const RUN_ROOT = path.resolve(__dirname, '..', '..', '..');
 // are. A client with no cache export keeps every row and sheds the oldest first. What a shed row wrote into the store goes with it.
 const CACHE_LIMIT = limits.CACHE_MAX;
 const CACHE_SAVE_MS = 10;
-let streamData = null;
-function dataSet() {
-  if (!streamData) streamData = spirit.requireScript('spirit/client/script.js');
-  return streamData;
-}
+function dataSet() { return streamData; }
 // THE ONE CACHE: { key, run, n, rows: [{ row, paths }], pushing: [{ row, paths }] | null, saving }; paths are what the row wrote
 // into the client's store (spirit/client/script.js recording), so a row that goes takes them with it.
 function blank(key) { return { key: String(key || ''), run: '', n: 0, rows: [], pushing: null, saving: null }; }
@@ -452,14 +459,17 @@ function cacheDir() { return path.join(stateHome, 'cache'); }
 function cacheFile(key) { return path.join(cacheDir(), dataSet().nodeId(key) + '.json'); }
 // The branch whose rows the cache holds: the stream it follows, or in client mode its own, the sibling's.
 function cacheBranch() { return following && following.module ? following.module : remote.name; }
+// The clients loaded, by their file: the files differ from call to call, so what was loaded is kept (goal/G49.46).
+const clients = new Map();
 // That branch's client on this node, or null: none there, no cache. Its client/script.js, beside its script.js (goal/G41.24;
 // Andy: "deskClient can get it form its own disc"), named by spirit.slashedPath (goal/G49.19).
 function clientOf(branch) {
   if (!branch || !/^[A-Za-z]\w*(\.[A-Za-z]\w*)*$/.test(String(branch))) return null;
   // Its client's path as the spirit object names a folder's parts in one place (spirit.appParts; Andy: "all exeptions are kept to one sincle script"), so no path is glued here (fullPathRules).
   const file = spirit.appParts(spirit.slashedPath(String(branch))).client;
+  if (clients.has(file)) return clients.get(file);
   if (!fs.existsSync(path.join(RUN_ROOT, file))) return null;
-  try { return spirit.requireScript(file); } catch (e) { return null; }
+  try { const client = spirit.requireScript(file); clients.set(file, client); return client; } catch (e) { return null; }
 }
 // The client's own store, held by the client itself (goal/G49.39): its view, and a whole path this server recorded let go through it.
 function storeOfBranch() { return dataSet().storeView(clientOf(cacheBranch())); }
@@ -703,9 +713,16 @@ function appApiPath(id) {
   return parts.script;
 }
 // A PEER'S INTERFACE, BOUND UNDER ITS KEY: the interface's whole path held in a name, as the loader takes it (fullPathRules).
+// The peers and apps differ from call to call, so what was loaded is kept by key and path (goal/G49.46); a refused one is not kept.
+const faces = new Map();
 function peerFace(id, key) {
   const face = appApiPath(id);
-  return spirit.requireScript(face, key);
+  const at = String(key) + ' ' + face;
+  if (faces.has(at)) return faces.get(at);
+  const bound = spirit.requireScript(face, key);
+  faces.set(at, bound);
+  Promise.resolve(bound).then(null, function () { if (faces.get(at) === bound) faces.delete(at); });
+  return bound;
 }
 // ONE AT A TIME TO EACH PEER (goal/G49.28, the box: "one open post per peer: while a client has a post open to a peer, it never
 // sends a second peerPost to that peer"; "each starting when the one before has ended"; wsl's finds on his node: this server's own
@@ -715,7 +732,6 @@ function peerFace(id, key) {
 // client refused, a post to that peer still open (post-open: nothing was posted), waits for the peer to be free and goes again.
 // A peer with nothing queued holds no entry.
 const peerChains = new Map();
-function peerClient() { return spirit.requireScript('spirit/peer/client/script.js'); }
 function refusedOpen(r) { return !!r && typeof r === 'object' && !!r.body && r.body.code === 'post-open'; }
 function onePerPeer(key, ask) {
   const k = String(key || '');
@@ -723,9 +739,9 @@ function onePerPeer(key, ask) {
   let free = null;
   const freed = new Promise(function (resolve) { free = resolve; });
   const run = before.then(function () {
-    const off = peerClient().watch(k, function (s) { if (s === 'closed') free(); });
+    const off = peerClient.watch(k, function (s) { if (s === 'closed') free(); });
     const once = function () {
-      return Promise.resolve(ask()).then(function (r) { return refusedOpen(r) ? peerClient().whenFree(k).then(once) : r; });
+      return Promise.resolve(ask()).then(function (r) { return refusedOpen(r) ? peerClient.whenFree(k).then(once) : r; });
     };
     const done = once();
     done.then(function () { off(); free(); }, function () { off(); free(); });
@@ -859,7 +875,7 @@ function withPublisher(verbs, opts) {
 function subscribersFromGrants(name) {
   if (!publisher) return Promise.resolve(0);
   readListeners();
-  return spirit.callOutcome(spirit.requireScript('spirit/grant/script.js').then(function (grant) { return grant.search({ text: name }); })).then(function (r) {
+  return spirit.callOutcome(grantBranch.then(function (grant) { return grant.search({ text: name }); })).then(function (r) {
     // spirit.grant.search answers the new search (goal/G29.7): items {key, label}, each label {name, key, path} as JSON. Read as
     // records, as it once answered, it restored nobody, and after every restart the desk sent its clients nothing
     // (found 2026-10-27, goal/G41.11: his "all:" lines woke nobody once the clients no longer subscribed again on a
@@ -888,7 +904,7 @@ function subscribersFromGrants(name) {
 // spirit/jobs/ ...", "i think the shape needs alignment."): a server is spirit/app/<name>/server/script.js, its branch's script.js at the app folder's top (goal/G49.29).
 function withAgents(verbs, script) {
   const resolved = path.resolve(String(script || ''));
-  spirit.requireScript('spirit/introSpector/script.js').stale(path.dirname(resolved), Object.keys(verbs)).forEach(function (file) {
+  introSpector.stale(path.dirname(resolved), Object.keys(verbs)).forEach(function (file) {
     console.error('appServer: ' + file + ' names a verb this server does not declare');
   });
   return Object.assign({}, verbs);
@@ -1038,7 +1054,7 @@ function refreshRemote() {
   if (remote.refreshing) return;
   remote.refreshing = true;
   const me = selfKey();
-  Promise.resolve(spirit.requireScript('spirit/contact/script.js')).then(function (c) {
+  Promise.resolve(contactBranch).then(function (c) {
     return c && typeof c.search === 'function' ? c.search({ q: '', keep: true }) : { items: [] };
   }).then(function (got) {
     const people = ((got && got.items) || []).filter(function (i) { return i && i.key && i.key !== me; }).slice(0, REMOTE_ASK_MAX);
@@ -1105,7 +1121,7 @@ function listenToSibling() {
     asked = typeof s.subscribe === 'function' ? s.subscribe(key, remote.name).catch(function () { return false; }) : Promise.resolve(false);
   } else {
     const position = C.run ? { branch: remote.name, run: C.run, since: C.n } : { branch: remote.name };
-    asked = spirit.callOutcome(Promise.resolve(spirit.requireScript('spirit/grant/script.js')).then(function (grant) { return grant.add({ key: key, path: remote.name + '.listener' }); })).then(function () {
+    asked = spirit.callOutcome(Promise.resolve(grantBranch).then(function (grant) { return grant.add({ key: key, path: remote.name + '.listener' }); })).then(function () {
       return onePerPeer(key, function () {
         return spirit.callOutcome(Promise.resolve(peerFace(remote.name, key)).then(function (p) {
           if (!p || typeof p.subscribe !== 'function') throw Object.assign(new Error('the sibling takes no subscribe'), { status: 0 });
@@ -1137,7 +1153,7 @@ function switchRemote(id) {
 // IT SAYS IT IN ITS manifest.json (goal/G49.29, box v15: "remote:spirit.type.boolean (only applies to appservers and is
 // presumed to be true if not specified)"): its remote false, read by the one reader, coreFiles' appFacts (the old <name>.json's node.remote no more, goal/G49.38).
 function remoteRefused(id) {
-  const facts = spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(RUN_ROOT, '..', '..'), spirit.slashedPath(String(id)));
+  const facts = coreFiles.appFacts(path.resolve(RUN_ROOT, '..', '..'), spirit.slashedPath(String(id)));
   return !!facts && facts.remote === false;
 }
 function withRemote(verbs, name) {
@@ -1297,7 +1313,7 @@ function serve(verbs, opts) {
     const k = String(key || '');
     if (!k || !verbs.listener) return Promise.resolve(false);
     followed.add(k);
-    return spirit.callOutcome(spirit.requireScript('spirit/grant/script.js').then(function (grant) { return grant.add({ key: k, path: name + '.listener' }); })).then(function (r) {
+    return spirit.callOutcome(grantBranch.then(function (grant) { return grant.add({ key: k, path: name + '.listener' }); })).then(function (r) {
       return r.status === 200 || (r.body && r.body.code === 'already-granted');
     });
   };
