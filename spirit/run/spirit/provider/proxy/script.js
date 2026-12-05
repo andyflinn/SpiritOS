@@ -6,7 +6,7 @@
 // loads the api's own code, spirit/api/<name>/proxy/script.js, sends what that code builds to the url on the provider row, and
 // streams the answer back.
 //
-//   from the node   { id, api, args: { offer?, body } }
+//   from the node   { id, api, verb, args: { offer?, ... } }   the arguments of the api's verb
 //   to the node     { id, refused: { code, why } }          nothing was answered
 //                   { id, piece }                           the next piece of the answer, a json text written as it comes
 //                   { id, done: true, offer, provider }     the answer is whole as sent; the rows it changed
@@ -17,17 +17,33 @@
 // status opening it, whether it finished whole closing it.
 // NO COST (Andy: "throw out model and cost shit from the provider/api system"): what a provider counted stands in its own answer.
 // NO LIMITS AND NO FILTERS OF OURS (point 21).
+// NO WAIT OF ITS OWN (goal/G49.48, box point 6: "The proxy waits as long as a provider takes to answer"): the call goes by
+// http/https.request, which sets no limit; node's fetch gave up after five minutes.
 //
 // A SECRET GOES ONLY TO THE URL ON ITS ROW (point 10): the api's code names a path under it, never a host, and no secret goes into
 // a message to the node.
 require('../../script.js');
 const path = require('path');
+const http = require('http');
+const https = require('https');
 const nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
 
 const MEMORY_EVERY_MS = 30000;
 const RUN_ROOT = path.resolve(__dirname, '..', '..', '..');
 
 function parsed(text) { try { const v = JSON.parse(text); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch (e) { return null; } }
+
+// The request sent, resolving to the provider's reply as soon as its head is in; the body follows on the reply. A redirect is
+// not followed.
+function asked(url, ask, headers) {
+  return new Promise(function (done, failed) {
+    const target = new URL(url);
+    const lib = target.protocol === 'https:' ? https : http;
+    const out = lib.request(target, { method: ask.method, headers: headers, agent: false }, done);
+    out.on('error', failed);
+    out.end(ask.body);
+  });
+}
 
 // The proxy over a run root; send(message) is its link to the node.
 function proxy(rootDir, send) {
@@ -61,28 +77,29 @@ function proxy(rootDir, send) {
     const secrets = parsed(provider.secrets) || {};
     // THE API'S OWN CODE, HERE AND NOWHERE IN THE NODE (point 13), by the folder the pairing names.
     const code = spirit.requireScript(m.api + '/proxy/script.js');
-    const ask = code.request(m.args.body, settings);
+    const ask = code.request(m.verb, m.args || {}, settings);
     const headers = Object.assign({}, ask.headers);
     // A ROW WITH NO PLUGIN HOLDS ONE PLAIN KEY, sent the way the OpenAI shape takes it, or none.
     if (secrets.key) headers.authorization = 'Bearer ' + secrets.key;
     let answer = null;
     try {
-      answer = await fetch(String(provider.url).replace(/\/+$/, '') + ask.path, { method: ask.method, headers: headers, body: ask.body, redirect: 'manual' });
+      answer = await asked(String(provider.url).replace(/\/+$/, '') + ask.path, ask, headers);
     } catch (e) {
       marked(provider.id, true);
-      send({ id: m.id, refused: { code: 'provider-unreachable', why: String((e && e.cause && e.cause.code) || 'the provider could not be reached') }, offer: offer.id, provider: provider.id });
+      send({ id: m.id, refused: { code: 'provider-unreachable', why: String((e && e.code) || 'the provider could not be reached') }, offer: offer.id, provider: provider.id });
       return;
     }
-    send({ id: m.id, piece: '{"status":' + answer.status + ',"body":"' });
+    send({ id: m.id, piece: '{"status":' + answer.statusCode + ',"body":"' });
     // The pieces on as they come, each as it stands inside a json string.
     let finished = true;
     const decoder = new TextDecoder();
     const on = function (text) { if (!text) return; send({ id: m.id, piece: JSON.stringify(text).slice(1, -1) }); };
     try {
-      if (answer.body) for await (const part of answer.body) on(decoder.decode(part, { stream: true }));
+      for await (const part of answer) on(decoder.decode(part, { stream: true }));
       on(decoder.decode());
+      if (!answer.complete) finished = false;
     } catch (e) { finished = false; }
-    const good = answer.status >= 200 && answer.status < 300;
+    const good = answer.statusCode >= 200 && answer.statusCode < 300;
     marked(provider.id, !good);
     send({ id: m.id, piece: '","finished":' + finished + '}' });
     send({ id: m.id, done: true, offer: offer.id, provider: provider.id });

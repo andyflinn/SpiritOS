@@ -5,8 +5,9 @@
 // (spirit/provider/proxy/script.js) with this folder's own code, ./proxy/script.js, and the settings ./settings.json types, none for this api.
 //   complete {offer?, body}   offer names a pairing, none is the default; body is the OpenAI request, its model
 //                             in it. The node streams the answer; what a caller gets of the whole is {status, body, finished}.
+//   models {offer?}           the models that pairing's provider has (goal/G49.48), answered as complete is
 // ITS CLIENT, REQUIRED HERE AND NOWHERE ELSE (goal/G47.1).
 if (typeof require === 'function') require('../../script.js').requireScript('spirit/api/openaiChat/client/script.js'); else window.spirit.requireScript('spirit/api/openaiChat/client/script.js');
 module.exports = {
-  verbs: ['complete'],
+  verbs: ['complete', 'models'],
 };

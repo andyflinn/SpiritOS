@@ -81,7 +81,7 @@ function listed(call) {
 }
 
 // THE PROXY, ONE PER NODE (the box, point 11): forked at the first api branch mounted, started again if it dies; the calls it held
-// then are refused. relay(api, args, res) sends a call to it and writes its answer into res as it comes.
+// then are refused. relay(api, verb, args, res) sends a call to it and writes its answer into res as it comes.
 const PROXY_AGAIN_MS = 1000;
 const PROXY_JOB = 'spirit.provider.proxy';
 const held = { child: null, node: null, calls: new Map(), next: 0, tables: null };
@@ -139,11 +139,11 @@ function startOnce(node, offerTables) {
   }
   if (!held.child) startProxy();
 }
-function relay(api, args, res) {
+function relay(api, verb, args, res) {
   if (!held.child || !held.child.connected) { refusedInto(res, 'proxy-down', 'the proxy is not running'); return; }
   const id = ++held.next;
   held.calls.set(id, res);
-  held.child.send({ id: id, api: api, args: args });
+  held.child.send({ id: id, api: api, verb: verb, args: args });
 }
 
 function verbs(node) {
