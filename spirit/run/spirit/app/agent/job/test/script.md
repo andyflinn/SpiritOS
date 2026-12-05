@@ -72,15 +72,14 @@ the text into `text`.
 - A variable of the header with no value refuses the run, naming it; the model is not asked.
 - A failed model call, a model gone, and a model the provider says is not loaded each make the callback, saying why;
   the last names the loaded model, and no completion is asked.
-- An answer longer than `most` bytes is cut to it and marked as cut; characters a chat line refuses are taken out, line
-  breaks and tabs kept.
+- Characters a chat line refuses are taken out of the answer, line breaks and tabs kept.
 - A callback nothing answers is tried again and lands when the app is back, the model asked once.
-- A run naming a callback is accepted from the owner over loopback, and refused from a peer and from the owner when not
-  over loopback (asked of an agent server on a scratch state folder, through its pipe).
+
+Not asked of it (Andy): an owner check on a run (*"OWNER CHECK, THAT JUST PLAIN STUPID, YOU'RE KILLING ANY CHANCE THAT THIS CAN WORK VIA REMOTE"*), nor the cut of a too-long answer (*"don't worry about that either, it's not part of the fundamentals"*).
 
 Not covered: that a refused or timed-out callback is not repeated, and that a callback given up on is published as news.
 
 ### What its test must try to break
 
 A run that waits for its model; a variable left unfilled or filled twice; a history or tools sent; a failure that leaves
-no line; a switch of the loaded model; a line a chat refuses; a lost callback; a callback accepted from a peer.
+no line; a switch of the loaded model; a line a chat refuses; a lost callback.

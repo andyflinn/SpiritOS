@@ -343,7 +343,6 @@ function standIn(q, s) {
     const said = Array.isArray(b.messages) && b.messages.length ? String(b.messages[b.messages.length - 1].content) : '';
     if (said.indexOf('failjob') !== -1) return send(500, { error: { message: 'boomword broke' } });
     let words = 'answerword';
-    if (said.indexOf('longjob') !== -1) words = 'é'.repeat(1000);
     if (said.indexOf('dirtyjob') !== -1) words = 'a​b\u0007c\nd\te';
     const answer = function () { send(200, { choices: [{ index: 0, message: { role: 'assistant', content: words }, finish_reason: 'stop' }] }); };
     if (said.indexOf('slowjob') !== -1) { setTimeout(answer, 14000).unref(); return; }
@@ -367,7 +366,7 @@ const found = async function (name) {
 };
 const newItem = async function () { const r = await door('spirit.app.desk.item.add', { goal: N.goal, title: 'a spare item' }); return r.body.id || ''; };
 const newJob = async function (label, header, model) { const r = await door('spirit.app.agent.job', { op: 'add', icon: '📋', label: label, job: header, model: model }); return r.body.id || ''; };
-const runInto = function (job, item, values, most) { return door('spirit.app.agent.job', { op: 'run', id: job, values: values || {}, callback: { call: 'spirit.app.desk.chat.add', args: { id: item }, into: 'text', most: most || 2048 } }); };
+const runInto = function (job, item, values) { return door('spirit.app.agent.job', { op: 'run', id: job, values: values || {}, callback: { call: 'spirit.app.desk.chat.add', args: { id: item }, into: 'text', most: 2048 } }); };
 const lines = async function (item) { const r = await door('spirit.app.desk.item.chat', { id: item }); return (r.body.chat || []).map(function (l) { return String(l.text); }); };
 const jobLine = async function (item, ms) {
   let got = '';
@@ -375,11 +374,11 @@ const jobLine = async function (item, ms) {
   return got;
 };
 // One run of a job with that header on a fresh item: { ran, line, item }.
-const oneRun = async function (label, header, model, most) {
+const oneRun = async function (label, header, model) {
   const item = await newItem();
   const job = await newJob(label, header, model);
   if (!item || !job) return { ran: null, line: '', item: item };
-  const ran = await runInto(job, item, {}, most);
+  const ran = await runInto(job, item, {});
   return { ran: ran, line: ran.ok ? await jobLine(item) : '', item: item };
 };
 test.after(async function () {
@@ -454,10 +453,6 @@ test.run('a model the provider says is not loaded is not switched to: the line n
   const r = await oneRun('Idle job', 'idlejob', N.models['m-idle']);
   return (r.line.indexOf('from: Idle job') === 0 && r.line.indexOf('m-busy') !== -1 && completions('idlejob').length === 0) || false;
 }, test.limit.slow, { why: 'the provider is asked' });
-test.run('an answer longer than the callback holds is cut to its most bytes and marked as cut', 0.2, async function () {
-  const r = await oneRun('Long job', 'longjob', N.models['m-run'], 600);
-  return (r.line.indexOf('from: Long job/m-run/local-run\n\néé') === 0 && Buffer.byteLength(r.line) <= 600 && /cut/i.test(r.line) && r.line.indexOf('�') === -1) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
 test.run('characters a chat line refuses are taken out of the answer, line breaks and tabs kept', 0.2, async function () {
   const r = await oneRun('Dirty job', 'dirtyjob', N.models['m-run']);
   return (r.line === 'from: Dirty job/m-run/local-run\n\nabc\nd\te') || false;
@@ -475,49 +470,4 @@ test.run('a callback that nothing answers is tried again, and lands when the app
   const line = ran.ok ? await jobLine(item, 45000) : '';
   return (line === 'from: Late job/m-run/local-run\n\nanswerword' && completions('latejob').length === 1) || false;
 }, test.limit.long, { why: 'the desk is switched off and on' });
-}
-
-// "A callback is accepted from the owner only, over loopback, never from a peer": an agent server of the tree on a scratch
-// state folder, asked through its own pipe as the node would for each caller.
-{
-const appClient = S.requireScript('spirit/app/adapter/script.js');
-const ID = 'spirit.app.agent';
-const O = { kid: null, ask: null, job: '' };
-const PEER = { key: 'MCowBQYDK2VwAyEAred/peer/key/for/the/run/test000000000=', label: 'peer' };
-const run = function (caller) { return O.ask({ job: { op: 'run', id: O.job, values: {}, callback: { call: 'spirit.app.desk.chat.add', args: { id: 'goal/G1' }, into: 'text', most: 2048 } } }, caller); };
-const added = function (r) { return !!(r.body && r.body.run); };
-const refusedAsCaller = function (r) { return !!r.status && !added(r) && /owner|peer|loopback|not-yours|only you/i.test(JSON.stringify(r.body || {})); };
-test.after(function () { try { if (O.kid) O.kid.kill(); } catch (e) { /* gone */ } });
-test.run('a scratch agent server takes a job and its model', 0.2, async function () {
-  const scratch = ownTemp('run');
-  const state = path.join(scratch, 'state');
-  fs.mkdirSync(state, { recursive: true });
-  const pipe = appClient.pipePathFor(scratch, 'spirit/app/agent', process.platform);
-  if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
-  O.kid = require('child_process').spawn(process.execPath, [path.join(RUN, 'spirit', 'app', 'agent', 'server', 'script.js'), '{}', '--pipe', pipe, '--state', state], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
-  const client = appClient.createAppClient({ rootDir: scratch });
-  if (typeof client.register === 'function') client.register(ID, pipe);
-  O.ask = function (one, caller) { const o = {}; o[ID] = one; return client.ask(o, caller).then(function (r) { return r || {}; }, function () { return {}; }); };
-  const owner = { owner: true, loopback: true };
-  const until = Date.now() + 15000;
-  while (Date.now() < until) { const r = await O.ask({ job: { op: 'search' } }, owner); if (r.status === 200) break; await new Promise(function (d) { setTimeout(d, 200); }); }
-  const offer = require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
-  const m = await O.ask({ model: { op: 'add', label: 'm-x', offer: offer } }, owner);
-  const j = await O.ask({ job: { op: 'add', icon: '📋', label: 'Owner job', job: 'plain', model: (m.body && m.body.id) || offer } }, owner);
-  O.job = (j.body && j.body.id) || '';
-  return O.job !== '' || false;
-}, test.limit.slow, { why: 'it starts an agent server as a process' });
-test.run('a run naming a callback is accepted from the owner over loopback', 0.2, async function () {
-  if (!O.job) return false;
-  const r = await run({ owner: true, loopback: true });
-  return (r.status === 200 && added(r)) || false;
-}, test.limit.slow, { why: 'the server is asked' });
-test.run('a run naming a callback is refused from a peer', 0.2, async function () {
-  if (!O.job || !added(await run({ owner: true, loopback: true }))) return false;
-  return refusedAsCaller(await run(PEER)) || false;
-}, test.limit.slow, { why: 'the server is asked' });
-test.run('a run naming a callback is refused from the owner when not over loopback', 0.2, async function () {
-  if (!O.job || !added(await run({ owner: true, loopback: true }))) return false;
-  return refusedAsCaller(await run({ owner: true })) || false;
-}, test.limit.slow, { why: 'the server is asked' });
 }
