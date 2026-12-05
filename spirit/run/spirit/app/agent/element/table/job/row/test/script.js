@@ -171,6 +171,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     await call('spirit.app.agent.model', { op: 'fill' });
     const made = await call('spirit.app.agent.job', { op: 'add', icon: '🧰', label: 'red job' });
     B.chrome = await chromePage(findChrome());
+    B.job = (made || {}).id || '';
     if (!made || !B.chrome || B.chrome.error) return false;
     await B.chrome.send('Page.navigate', { url: B.node.base + '/' });
     await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
@@ -178,6 +179,22 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     const opened = await until(function () { return page("(function () { var b = Array.prototype.filter.call(document.querySelectorAll('#row button'), function (x) { return /Pick a model/.test(x.textContent); })[0]; if (!b) return false; b.click(); return true; })()"); }, 8000);
     return (drawn === true && !!opened) || false;
   }, test.limit.long, { why: 'a node, the agent server and a browser are started' });
+  // goal/G49.49, point 11, asked at the surface: "The job's editor has a field \"Max tokens\", empty for none."
+  const NUMBER = "document.querySelector('#row input[inputmode=numeric]')";
+  const typed = function (v) { return page('(function () { var i = ' + NUMBER + '; if (!i) return false; i.focus(); i.value = ' + JSON.stringify(v) + "; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); i.blur(); return true; })()"); };
+  const kept = async function (n) { return until(async function () { const r = await call('spirit.app.agent.job', { op: 'get', id: B.job }); return !!r && r.maxTokens === n; }, 8000); };
+  test.run('in the editor, Max tokens stands empty for a job with none', 0.2, async function () {
+    if (!B.job) return false;
+    return (await until(function () { return page('(function () { var i = ' + NUMBER + "; return !!i && i.value === '' && document.getElementById('row').innerText.indexOf('Max tokens') !== -1; })()"); }, 8000)) ? true : false;
+  }, test.limit.slow, { why: 'the page draws the row' });
+  test.run('a number typed there is saved as the job\'s limit', 0.2, async function () {
+    if (!B.job) return false;
+    return ((await typed('450')) === true && !!(await kept(450))) || false;
+  }, test.limit.slow, { why: 'the page saves the row' });
+  test.run('emptied again, the job has no limit', 0.2, async function () {
+    if (!B.job || !(await kept(450))) return false;
+    return ((await typed('')) === true && !!(await kept(0))) || false;
+  }, test.limit.slow, { why: 'the page saves the row' });
   test.run('its model dropdown offers a model with a task named too', 0.2, async function () {
     const t = function () { return page("(document.getElementById('row') || {}).innerText || ''"); };
     const shown = await until(async function () { return String(await t()).indexOf('m-plain') !== -1; }, 8000);

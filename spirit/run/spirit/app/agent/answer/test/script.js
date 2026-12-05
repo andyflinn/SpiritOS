@@ -11,9 +11,9 @@ const said = function (fn) { try { fn(); return ''; } catch (e) { return String(
 const list = function (data) { return { status: 200, body: JSON.stringify({ data: data }) }; };
 const chat = function (content) { return { status: 200, body: JSON.stringify({ choices: [{ message: { content: content } }] }), finished: true }; };
 
-test.run('it hands out onNode, whyOf, within, loadedIn, saidBy and wordsOf', 0.2, function () {
+test.run('it hands out onNode, whyOf, within, loadedIn, saidBy, wordsOf and atTokenLimit', 0.2, function () {
   A = S.requireScript('spirit/app/agent/answer/script.js');
-  return (!!A && Object.keys(A).sort().join(',') === 'loadedIn,onNode,saidBy,whyOf,within,wordsOf' && Object.keys(A).every(function (k) { return typeof A[k] === 'function'; })) || false;
+  return (!!A && Object.keys(A).sort().join(',') === 'atTokenLimit,loadedIn,onNode,saidBy,whyOf,within,wordsOf' && Object.keys(A).every(function (k) { return typeof A[k] === 'function'; })) || false;
 }, test.limit.quick);
 test.run('onNode answers status 200 with what the call answered, and the status a refused call came with', 0.4, async function () {
   if (!A) return false;
@@ -49,4 +49,9 @@ test.run('wordsOf gives the answer\'s words, and refuses with why when there are
   return (A.wordsOf(chat('hello')) === 'hello' && /500: boom/.test(said(function () { A.wordsOf({ status: 500, body: '{"error":"boom"}' }); })) &&
     /cut short/.test(said(function () { A.wordsOf({ status: 200, body: '{"cho', finished: false }); })) &&
     /holds no words/.test(said(function () { A.wordsOf({ status: 200, body: '{}', finished: true }); }))) || false;
+}, test.limit.quick);
+test.run('atTokenLimit says whether the model stopped its answer at a limit of tokens', 0.4, function () {
+  if (!A) return false;
+  const at = function (reason) { return { status: 200, body: JSON.stringify({ choices: [{ finish_reason: reason }] }) }; };
+  return (A.atTokenLimit(at('length')) === true && A.atTokenLimit(at('stop')) === false && A.atTokenLimit({ status: 200, body: 'no json' }) === false) || false;
 }, test.limit.quick);

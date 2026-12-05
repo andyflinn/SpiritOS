@@ -24,3 +24,7 @@ A field dropped, renamed or of another kind; a mandatory field the server names 
 another container or for another table; a row element made after its destroy.
 
 Its model dropdown offers every model, one with a task named too (goal/G49.48, box point 14), asked of a real browser.
+
+Asked of a real browser too (goal/G49.49, point 11): the field "Max tokens" stands empty for a job with none, a number
+typed there is saved, and emptied again the job has no limit.
+
