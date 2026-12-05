@@ -159,6 +159,8 @@ function standIn(q, s) {
   q.on('end', function () {
     const b = parsedBody(raw) || {};
     STAND.asked.push({ url: q.url, body: b });
+    // A line carrying failline is refused by the provider: a send that fails.
+    if (/completions$/.test(q.url) && Array.isArray(b.messages) && b.messages.length && String(b.messages[b.messages.length - 1].content).indexOf('failline') !== -1) { s.writeHead(500, { 'content-type': 'application/json' }); s.end('{"error":{"message":"planted failure"}}'); return; }
     s.writeHead(200, { 'content-type': 'application/json' });
     if (STAND.slow === q.url) { const late = setTimeout(function () { s.end(JSON.stringify({ object: 'list', data: [] })); }, 20000); late.unref(); return; }
     if (STAND.lists[q.url]) { s.end(JSON.stringify({ object: 'list', data: STAND.lists[q.url].map(function (id) { return typeof id === 'string' ? { id: id } : id; }) })); return; }
@@ -238,6 +240,17 @@ test.run('the next line carries the conversation so far', 0.2, async function ()
   const m = (chats()[1] && chats()[1].body.messages) || [];
   return (m.map(function (x) { return x.role; }).join(',') === 'system,user,assistant,user' && m[1].content === 'firstline' && m[2].content === 'replyword1' && m[3].content === 'secondline') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
+// goal/G49.49, box point 15 and test 12 (Andy: "ask on the first line and when an error occurs, then ask again"): "The persona
+// chat asks which model the provider has loaded before a chat's first line, before the first line to another model, and before
+// the next line after a send that failed or could not check; other lines go unasked."
+const OTHERLIST = '/other/v1/models';
+const completionsAt = function () { return STAND.asked.map(function (x, i) { return /completions$/.test(x.url) ? i : -1; }).filter(function (i) { return i !== -1; }); };
+const asksIn = function (from, url) { return STAND.asked.slice(from).filter(function (x) { return x.url === url; }).length; };
+test.run('a chat\'s second line goes without asking which model is loaded', 0.2, function () {
+  const at = completionsAt();
+  if (at.length !== 2) return false;
+  return STAND.asked.slice(at[0] + 1, at[1]).every(function (x) { return x.url !== OTHERLIST; }) || false;
+}, test.limit.quick);
 test.run('while it waits, the pane names the model it waits for', 0.2, async function () {
   await until(async function () { return (await text()).indexOf('replyword2') !== -1; }, 8000);
   await send('slowline');
@@ -252,10 +265,16 @@ test.run('while it waits, the pane names the model it waits for', 0.2, async fun
 const OTHER = '/other/v1/models';
 const NOTLOADED = [{ id: 'm-other', loaded: false }, { id: 'm-busy', loaded: true, status: 'loaded' }];
 const lastAsk = function (from) { return STAND.asked.slice(from).map(function (x) { return x.url; }); };
+// The chat closed and drawn anew for the persona: a chat with no line yet.
+const redrawn = async function () {
+  await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/app/agent/element/chatPane/script.js'); }).then(function (P) { var old = document.getElementById('chat'); if (old) old.remove(); var d = document.createElement('div'); d.id = 'chat'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;display:flex;flex-direction:column'; document.body.appendChild(d); P.create(d, { persona: { id: '" + N.persona + "', label: 'red persona' } }); return true; })");
+  await sleep(1500);
+};
 const lines = function (a, line) { return ((a && a.body.messages) || []).filter(function (x) { return x.content === line; }).length; };
 test.run('with the persona\'s model not loaded, a line sent is held back and the pane names the loaded model', 0.2, async function () {
   await until(async function () { return (await text()).indexOf('replyword3') !== -1; }, 8000);
   STAND.lists[OTHER] = NOTLOADED;
+  await redrawn();
   const n = chats().length;
   const from = STAND.asked.length;
   await send('heldline');
@@ -275,6 +294,7 @@ test.run('sent again, the line goes, once, to the persona\'s model', 0.2, async 
 test.run('with the persona\'s model loaded, the provider is asked first and the line goes at once', 0.2, async function () {
   await sleep(500);
   STAND.lists[OTHER] = [{ id: 'm-other', loaded: true, status: 'loaded' }, { id: 'm-busy', loaded: false }];
+  await redrawn();
   const n = chats().length;
   const from = STAND.asked.length;
   await send('readyline');
@@ -285,6 +305,7 @@ test.run('with the persona\'s model loaded, the provider is asked first and the 
 test.run('a provider that does not answer which is loaded gets the line within a few seconds, and the pane says it could not check', 0.2, async function () {
   await sleep(500);
   STAND.slow = OTHER;
+  await redrawn();
   const n = chats().length;
   await send('blindslowline');
   const went = await until(function () { return Promise.resolve(chats().length === n + 1); }, 12000);
@@ -293,8 +314,50 @@ test.run('a provider that does not answer which is loaded gets the line within a
   STAND.lists[OTHER] = ['m-other'];
   return (!!went && !!said) || false;
 }, test.limit.long, { why: 'it waits out a provider that does not answer' });
-test.run('with the pairing deleted, a line sent is refused and the pane says why', 0.2, async function () {
+// A line sent and its answer awaited; answers how often url was asked for it.
+const asksFor = async function (line, url) {
+  const n = chats().length;
+  const from = STAND.asked.length;
+  await send(line);
+  await until(function () { return Promise.resolve(chats().length === n + 1); }, 12000);
+  await until(async function () { return (await text()).indexOf('replyword' + (n + 1)) !== -1; }, 8000);
+  await sleep(300);
+  return chats().length === n + 1 ? asksIn(from, url) : -1;
+};
+// A line the provider refuses, and the refusal shown.
+const failed = async function (line) {
+  const n = chats().length;
+  await send(line);
+  await until(function () { return Promise.resolve(chats().length === n + 1); }, 12000);
+  await until(async function () { return (await text()).indexOf('planted failure') !== -1; }, 8000);
+  await sleep(300);
+  return chats().length === n + 1;
+};
+test.run('after a line it could not check, the next asks again, and the one after goes unasked', 0.2, async function () {
   await sleep(3500); // the line before is answered late, and a send while waiting is not taken
+  const again = await asksFor('afterblind', OTHER);
+  const quiet = await asksFor('quietone', OTHER);
+  return (again === 1 && quiet === 0) || false;
+}, test.limit.long, { why: 'lines go out and back' });
+test.run('after a send that failed, the next line asks again, and the one after goes unasked', 0.2, async function () {
+  const went = await failed('failline1');
+  const again = await asksFor('afterfail', OTHER);
+  const quiet = await asksFor('quiettwo', OTHER);
+  return (went && again === 1 && quiet === 0) || false;
+}, test.limit.long, { why: 'lines go out and back' });
+test.run('before the first line to another model it asks, and again before the first line back', 0.2, async function () {
+  const find = async function (name) { const f = await call('spirit.app.agent.model', { op: 'search', text: name }); const m = f && f.items && f.items.map(shownRow).filter(function (i) { return i.label === name; })[0]; return (m || {}).id || ''; };
+  const one = await find('m-one');
+  const other = await find('m-other');
+  if (!one || !other) return false;
+  await call('spirit.app.agent.persona', { op: 'set', id: N.persona, model: one });
+  const first = await asksFor('toone', '/v1/models');
+  const second = await asksFor('toonemore', '/v1/models');
+  await call('spirit.app.agent.persona', { op: 'set', id: N.persona, model: other });
+  const back = await asksFor('backagain', OTHER);
+  return (first === 1 && second === 0 && back === 1) || false;
+}, test.limit.long, { why: 'lines go out and back' });
+test.run('with the pairing deleted, a line sent is refused and the pane says why', 0.2, async function () {
   const d = await call('spirit.provider.offer.delete', { id: N.other });
   const n = chats().length;
   await send('lastline');
@@ -325,6 +388,14 @@ async function exchanged(line) {
   await until(async function () { return (await text()).indexOf('replyword' + (n + 1)) !== -1; }, 8000);
   await sleep(300);
   return chats().length === n + 1 ? chats()[n] : null;
+}
+// A send the provider refuses, so that the next line asks for the list again (goal/G49.49, point 15).
+async function recheck() {
+  const n = chats().length;
+  await send('failline');
+  await until(function () { return Promise.resolve(chats().length === n + 1); }, 8000);
+  await until(async function () { return (await text()).indexOf('planted failure') !== -1; }, 8000);
+  await sleep(300);
 }
 const messagesOf = function (a) { return (a && a.body.messages) || []; };
 const bytesOf = function (m) { return m.reduce(function (n, x) { return n + Buffer.byteLength(String(x.content)); }, 0); };
@@ -360,8 +431,10 @@ test.run('with no size ever shown for the model, nothing is cut', 0.2, async fun
 }, test.limit.long, { why: 'six lines go out and back' });
 test.run('with a context of 400 tokens, the persona and the line go, the newest lines with their answers, in chat order, some 900 bytes at most, and the oldest are left out', 0.2, async function () {
   const before = [];
+  await recheck();
   STAND.lists[MODELS] = loadedAt(100000);
   await exchanged('short');
+  await recheck();
   STAND.lists[MODELS] = loadedAt(400);
   before.push(longLine('now1'));
   const a = await exchanged(before[0]);
@@ -375,13 +448,16 @@ test.run('the chat still shows the lines it left out', 0.2, async function () {
   return (C.cut && t.indexOf(longLine('kept1')) !== -1 && t.indexOf(longLine('now1')) !== -1) || false;
 }, test.limit.quick);
 test.run('every send fills anew: with a large context again, the lines left out before go again', 0.2, async function () {
+  await recheck();
   STAND.lists[MODELS] = loadedAt(100000);
   const m = messagesOf(await exchanged('again'));
   return (C.cut && inPieces(m) && holds(m, longLine('kept1')) && holds(m, longLine('now1'))) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 test.run('a list that names no size for the model leaves the size it last showed: the line that switches is cut to it', 0.2, async function () {
+  await recheck();
   STAND.lists[MODELS] = loadedAt(400);
   for (const tag of ['kept1', 'kept2', 'kept3', 'kept4', 'kept5']) await exchanged(longLine(tag));
+  await recheck();
   STAND.lists[MODELS] = elsewhere(100000);
   const n = chats().length;
   await send(longLine('switch'));
@@ -392,6 +468,8 @@ test.run('a list that names no size for the model leaves the size it last showed
   return (held && cutTo400(m, longLine('switch'))) || false;
 }, test.limit.long, { why: 'lines go out and back' });
 test.run('when the persona and the line alone do not fit, nothing is sent and the chat says so', 0.2, async function () {
+  STAND.lists[MODELS] = loadedAt(100000);
+  await recheck();
   STAND.lists[MODELS] = loadedAt(20);
   const says = function (t) { return (t.match(/\bfit|context|too (long|big|large)/gi) || []).length; };
   const was = says(await text());
