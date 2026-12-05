@@ -26,7 +26,7 @@ const ok = function (r) { return r.status === 200 && !!r.body && r.body.ok !== f
 const refused = function (r) { return !!r.body && r.status >= 400 && r.status < 500 && !/^no-such-(verb|branch)$/.test(String(r.body.code || '')); };
 const idOf = function (r) { return ok(r) && typeof r.body.id === 'string' ? r.body.id : ''; };
 const row = async function (id) { const r = await ask('get', { id: id }); return ok(r) ? r.body : null; };
-const full = function (provider, more) { return Object.assign({ api: API, provider: provider, icon: '💬', label: 'chat', settings: { model: 'red-model', priceIn: 2, priceOut: 10 } }, more || {}); };
+const full = function (provider, more) { return Object.assign({ api: API, provider: provider, icon: '💬', label: 'chat' }, more || {}); };
 
 test.run('a scratch node comes up, with two provider rows', 0.2, async function () {
   W.node = await scratchNode();
@@ -44,17 +44,12 @@ test.run('get answers the pairing\'s api, provider, icon, label and default', 0.
   const g = await row(W.first);
   return (!!W.first && !!g && g.api === API && g.provider === W.one && g.icon === '💬' && g.label === 'chat' && g.default === true) || false;
 }, test.limit.quick);
-test.run('get answers the pairing\'s settings: model, priceIn and priceOut', 0.2, async function () {
+test.run('a pairing holds no spent and no spentSince', 0.2, async function () {
   const g = await row(W.first);
-  const s = g && g.settings;
-  return (!!s && s.model === 'red-model' && s.priceIn === 2 && s.priceOut === 10) || false;
-}, test.limit.quick);
-test.run('a new pairing has spent nothing', 0.2, async function () {
-  const g = await row(W.first);
-  return (!!g && g.spent === 0) || false;
+  return (!!g && !('spent' in g) && !('spentSince' in g)) || false;
 }, test.limit.quick);
 test.run('the same api and provider may stand in two rows, each with its own id', 0.2, async function () {
-  W.second = idOf(await ask('add', full(W.one, { label: 'other model', settings: { model: 'red-model-2', priceIn: 0, priceOut: 0 } })));
+  W.second = idOf(await ask('add', full(W.one, { label: 'other' })));
   return (W.second !== '' && W.second !== W.first) || false;
 }, test.limit.quick);
 test.run('an api has one default row: setting default on another takes it from the first', 0.2, async function () {
@@ -66,20 +61,16 @@ test.run('an api has one default row: setting default on another takes it from t
 test.run('add naming a provider row that is not there is refused', 0.2, async function () {
   return (!!W.first && refused(await ask('add', full(W.first)))) || false;
 }, test.limit.quick);
-test.run('add with a setting of the wrong type is refused', 0.2, async function () {
-  return (!!W.first && refused(await ask('add', full(W.one, { settings: { model: 'red-model', priceIn: 'dear', priceOut: 10 } })))) || false;
-}, test.limit.quick);
-test.run('add naming spent is refused: the node writes it', 0.2, async function () {
-  return (!!W.first && refused(await ask('add', full(W.one, { spent: 5 })))) || false;
-}, test.limit.quick);
-test.run('add naming spentSince is refused: the node writes it', 0.2, async function () {
-  return (!!W.first && refused(await ask('add', full(W.one, { spentSince: '2020-01-01T00:00:00.000Z' })))) || false;
-}, test.limit.quick);
-test.run('set naming spent is refused: the node writes it', 0.2, async function () {
-  return (!!W.first && refused(await ask('set', { id: W.first, spent: 5 }))) || false;
-}, test.limit.quick);
-test.run('set naming spentSince is refused: the node writes it', 0.2, async function () {
-  return (!!W.first && refused(await ask('set', { id: W.first, spentSince: '2020-01-01T00:00:00.000Z' }))) || false;
+// NO MODEL AND NO PRICE (goal/G49.47; Andy: "throw out model and cost shit from the provider/api system"): sent anyway, they are
+// refused, or the row made holds none of them.
+test.run('a pairing of openaiChat takes no model and no price', 0.2, async function () {
+  const r = await ask('add', full(W.one, { label: 'sent a model', settings: { model: 'red-model', priceIn: 2, priceOut: 10 } }));
+  if (refused(r)) return !!W.first || false;
+  const id = idOf(r);
+  const g = id ? await row(id) : null;
+  if (id) await ask('delete', { id: id });
+  const s = (g && g.settings) || {};
+  return (!!g && !('model' in s) && !('priceIn' in s) && !('priceOut' in s)) || false;
 }, test.limit.quick);
 
 test.run('search answers items and more, narrowed by api', 0.2, async function () {

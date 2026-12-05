@@ -66,9 +66,9 @@ test.run('a secret never comes out of get', 0.2, async function () {
   const g = await row(W.id);
   return (!!g && g.text.indexOf(SECRET) === -1 && !('secrets' in g.row)) || false;
 }, test.limit.quick);
-test.run('a new row has spent nothing', 0.2, async function () {
+test.run('a row holds no spent and no spentSince', 0.2, async function () {
   const g = await row(W.id);
-  return (!!g && g.row.spent === 0) || false;
+  return (!!g && !('spent' in g.row) && !('spentSince' in g.row)) || false;
 }, test.limit.quick);
 test.run('a second row may have the same url', 0.2, async function () {
   const r = await ask('add', full({ label: 'twin' }));
@@ -89,24 +89,11 @@ test.run('a row with no secret is taken, and its secretsSet names none', 0.2, as
     return refused(await ask('add', a)) || false;
   }, test.limit.quick);
 });
-const NODE_WRITES = { unusable: true, spent: 5, spentSince: '2020-01-01T00:00:00.000Z' };
 test.run('add naming unusable is refused: the node writes it', 0.2, async function () {
-  return refused(await ask('add', full({ unusable: NODE_WRITES.unusable }))) || false;
-}, test.limit.quick);
-test.run('add naming spent is refused: the node writes it', 0.2, async function () {
-  return refused(await ask('add', full({ spent: NODE_WRITES.spent }))) || false;
-}, test.limit.quick);
-test.run('add naming spentSince is refused: the node writes it', 0.2, async function () {
-  return refused(await ask('add', full({ spentSince: NODE_WRITES.spentSince }))) || false;
+  return refused(await ask('add', full({ unusable: true }))) || false;
 }, test.limit.quick);
 test.run('set naming unusable is refused: the node writes it', 0.2, async function () {
-  return (!!W.id && refused(await ask('set', { id: W.id, unusable: NODE_WRITES.unusable }))) || false;
-}, test.limit.quick);
-test.run('set naming spent is refused: the node writes it', 0.2, async function () {
-  return (!!W.id && refused(await ask('set', { id: W.id, spent: NODE_WRITES.spent }))) || false;
-}, test.limit.quick);
-test.run('set naming spentSince is refused: the node writes it', 0.2, async function () {
-  return (!!W.id && refused(await ask('set', { id: W.id, spentSince: NODE_WRITES.spentSince }))) || false;
+  return (!!W.id && refused(await ask('set', { id: W.id, unusable: true }))) || false;
 }, test.limit.quick);
 
 // ── set ──

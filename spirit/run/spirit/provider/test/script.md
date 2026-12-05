@@ -7,7 +7,8 @@ scratch node at its one door. The names are the item's box's.
 
 - `add {icon, label, url, plugin?, secrets?}` answers `{id}`; icon, label and url are required. The row stands in node.db,
   in a table named `provider`. Two rows may have the same url.
-- `unusable`, `spent` and `spentSince` are the node's: an `add` or `set` naming one is refused. A new row has spent 0.
+- `unusable` is the node's: an `add` or `set` naming it is refused.
+- No cost is kept: a row holds no `spent` and no `spentSince`.
 - Secrets go in as names and values and never come out of `get` or `search`; `get` answers the names set, `secretsSet`.
 - `set {id, ...}` answers `{id}` and changes what it names; secrets not named are kept.
 - `search {text}` answers `{items, more}`.

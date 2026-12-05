@@ -42,7 +42,7 @@ test.run('a scratch node comes up with a provider and a pairing, and Chrome on i
   if (!W.node || !W.node.up) return false;
   const p = await call('spirit.provider.add', { icon: '🦙', label: 'seeded', url: 'http://127.0.0.1:8888/v1', secrets: { key: KEY } });
   W.provider = (p && p.id) || '';
-  const o = await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: W.provider, icon: '💬', label: 'seedchat', default: true, settings: { model: 'unsloth/DeepSeek-R1-Distill-Qwen-32B-unsloth-bnb-4bit-GGUF:Q4_K_M', priceIn: 1, priceOut: 2 } });
+  const o = await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: W.provider, icon: '💬', label: 'seedchat', default: true });
   W.offer = (o && o.id) || '';
   W.chrome = await chromePage(findChrome());
   if (!W.chrome || W.chrome.error) return false;
@@ -107,12 +107,22 @@ test.run('deleting a provider a pairing names takes two presses, is refused, and
   const said = await soon(async function () { const t = await page('T.text()'); return /pairing/i.test(String(t).split('Delete this provider')[1] || ''); });
   return (pressed === true && said && !!(await row())) || false;
 }, test.limit.slow, { why: 'it waits for the node to answer' });
-test.run('a pairing opens with its model whole, long as it is', 0.2, async function () {
+// NO MODEL AND NO COST ON ANY SCREEN (goal/G49.47; Andy: "throw out model and cost shit from the provider/api system"). Judged
+// only once the detail and its pairing are drawn: what is not drawn proves nothing.
+const SAYS = "(function () { return [T.text()].concat(T.shown('input').map(function (i) { return i.placeholder; })).join(' '); })()";
+const GONE = /model|price|spent|since/i;
+test.run('the provider\'s detail and its pairing rows show no model and no cost', 0.2, async function () {
+  const t = await page(SAYS);
+  return (typeof t === 'string' && t.indexOf('seedchat') !== -1 && !GONE.test(t)) || false;
+}, test.limit.quick);
+test.run('a pairing opens with its label to edit, and no model and no cost', 0.2, async function () {
   await page("(function () { var c = T.shown('td[data-field=label]').filter(function (e) { return e.textContent.trim() === 'seedchat'; })[0]; if (c) { c.scrollIntoView(); c.click(); } })()");
-  return (await soon(function () { return page("!!T.valued('unsloth/DeepSeek-R1-Distill-Qwen-32B-unsloth-bnb-4bit-GGUF:Q4_K_M')"); })) || false;
+  const open = await soon(function () { return page("!!T.valued('seedchat')"); });
+  const t = await page(SAYS);
+  return (open && typeof t === 'string' && !GONE.test(t)) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
-test.run('a pairing\'s price changed and left is saved', 0.2, async function () {
-  const typed = await page("(function () { var i = T.valued('2'); if (!i) return false; T.type(i, '7'); return true; })()");
-  const saved = await soon(async function () { const o = await call('spirit.provider.offer.get', { id: W.offer }); return !!o && o.settings.priceOut === 7 && o.settings.priceIn === 1; });
+test.run('a pairing\'s label changed and left is saved', 0.2, async function () {
+  const typed = await page("(function () { var i = T.valued('seedchat'); if (!i) return false; T.type(i, 'rechat'); return true; })()");
+  const saved = await soon(async function () { const o = await call('spirit.provider.offer.get', { id: W.offer }); return !!o && o.label === 'rechat'; });
   return (typed === true && saved) || false;
 }, test.limit.slow, { why: 'it waits for the node to hold it' });
