@@ -23,7 +23,7 @@ async function call(name, args) {
 }
 const ask = function (verb, args) { return call('spirit.provider.offer.' + verb, args); };
 const ok = function (r) { return r.status === 200 && !!r.body && r.body.ok !== false; };
-const refused = function (r) { return !!r.body && r.status >= 400 && r.status < 500 && !/^no-such/.test(String(r.body.code || '')); };
+const refused = function (r) { return !!r.body && r.status >= 400 && r.status < 500 && !/^no-such-(verb|branch)$/.test(String(r.body.code || '')); };
 const idOf = function (r) { return ok(r) && typeof r.body.id === 'string' ? r.body.id : ''; };
 const row = async function (id) { const r = await ask('get', { id: id }); return ok(r) ? r.body : null; };
 const full = function (provider, more) { return Object.assign({ api: API, provider: provider, icon: '💬', label: 'chat', settings: { model: 'red-model', priceIn: 2, priceOut: 10 } }, more || {}); };

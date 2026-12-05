@@ -28,7 +28,7 @@ async function ask(verb, args) {
 }
 const ok = function (r) { return r.status === 200 && !!r.body && r.body.ok !== false; };
 // A refusal the table gives for what it was asked, never a branch or verb that is not there.
-const refused = function (r) { return !!r.body && r.status >= 400 && r.status < 500 && !/^no-such/.test(String(r.body.code || '')); };
+const refused = function (r) { return !!r.body && r.status >= 400 && r.status < 500 && !/^no-such-(verb|branch)$/.test(String(r.body.code || '')); };
 const row = async function (id) { const r = await ask('get', { id: id }); return ok(r) ? { row: r.body, text: r.text } : null; };
 const full = function (more) { return Object.assign({ icon: '🦙', label: 'local', url: URL_ONE }, more || {}); };
 const namesOf = function (x) { return Array.isArray(x) ? x.slice().sort().join(',') : ''; };
