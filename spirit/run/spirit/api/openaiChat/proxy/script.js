@@ -7,9 +7,10 @@
 // THE BODY GOES AS GIVEN, its model the caller's (Andy: "throw out model and cost shit from the provider/api system").
 // models (goal/G49.48; Andy: "the openaiChat DOES need a verb to fetch model lists"): the provider's list, asked and
 // answered as it sends it.
-function request(verb, args) {
-  if (verb === 'models') return { path: '/models', method: 'GET', headers: {} };
-  return { path: '/chat/completions', method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(args.body) };
-}
-
-module.exports = { request: request };
+(function () {
+  function request(verb, args) {
+    if (verb === 'models') return { path: '/models', method: 'GET', headers: {} };
+    return { path: '/chat/completions', method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(args.body) };
+  }
+  module.exports = { request: request };
+}());

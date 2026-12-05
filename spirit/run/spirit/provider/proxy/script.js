@@ -45,6 +45,13 @@ function asked(url, ask, headers) {
   });
 }
 
+// Each api's own code, required once, at its first call.
+const CODE = new Map();
+function codeOf(api) {
+  if (!CODE.has(api)) CODE.set(api, spirit.requireScript(api + '/proxy/script.js'));
+  return CODE.get(api);
+}
+
 // The proxy over a run root; send(message) is its link to the node.
 function proxy(rootDir, send) {
   const store = function () { return nodeStore.open(rootDir); };
@@ -76,7 +83,7 @@ function proxy(rootDir, send) {
     const settings = parsed(offer.settings) || {};
     const secrets = parsed(provider.secrets) || {};
     // THE API'S OWN CODE, HERE AND NOWHERE IN THE NODE (point 13), by the folder the pairing names.
-    const code = spirit.requireScript(m.api + '/proxy/script.js');
+    const code = codeOf(m.api);
     const ask = code.request(m.verb, m.args || {}, settings);
     const headers = Object.assign({}, ask.headers);
     // A ROW WITH NO PLUGIN HOLDS ONE PLAIN KEY, sent the way the OpenAI shape takes it, or none.

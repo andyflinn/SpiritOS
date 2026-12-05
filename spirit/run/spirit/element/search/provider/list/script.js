@@ -23,7 +23,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13).
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/URL/script.js'); }
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/provider/row/script.js', 'spirit/element/search/provider/detail/script.js',
-    'spirit/element/panel/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', BRANCH]
+    'spirit/element/panel/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', 'spirit/provider/offer/script.js', BRANCH]
     .map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
 
   // THE ICON IS CHOSEN WITH THE ICON PICKER, spirit/element/search/icon/script.js (goal/G49.47; Andy: "you give me an icon
@@ -49,7 +49,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
     });
   }
-  var OFFER = 'spirit/provider/offer/script.js';
   // THE HIDDEN API FILTER (goal/G49.48, box v10; Andy: "a search/select for an api provider would have 2 filters (dropdowns)
   // that could be hidden or not"): with ofApi, only the providers that serve that api, as the pairing rows of it name them,
   // read from the node with each search.
@@ -57,7 +56,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var ids = {};
     return {
       search: function (args) {
-        return Promise.all([searched(args), window.spirit.requireScript(OFFER).then(function (offer) { return offer.search({ text: '', api: ofApi }); })]).then(function (got) {
+        return Promise.all([searched(args), ANSWER['spirit/provider/offer/script.js'].search({ text: '', api: ofApi })]).then(function (got) {
           ids = {};
           ((got[1] && got[1].items) || []).forEach(function (i) { try { ids[JSON.parse(i.label).provider] = true; } catch (e) { /* no row */ } });
           got[0].body.items = got[0].body.items.filter(function (i) { return ids[String(i.key)]; });

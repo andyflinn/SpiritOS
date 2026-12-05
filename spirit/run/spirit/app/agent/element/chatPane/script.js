@@ -24,8 +24,15 @@
 //   spirit.app.agent.element.chatPane.create(container, { persona }) -> { destroy() }   persona: the row picked, { id, label }
 // ITS OWN APP'S script.js AND client/script.js, LOADED AS IT RUNS (goal/G47.1, the box: an element under spirit/app/ "is red unless it
 // loaded its own app's api.js and data.js").
-if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/agent/script.js', 'spirit/api/openaiChat/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
+// The branches it calls, each required once, as this file runs (goal/G49.48; Andy: "i only forbid requiring more than once.").
 (function () {
+  function asked(p) {
+    var a = window.spirit && typeof window.spirit.requireScript === 'function' ? Promise.resolve(window.spirit.requireScript(p)) : Promise.reject(new Error('not on this page: ' + p));
+    a.catch(function () { /* said at the send that needs it */ });
+    return a;
+  }
+  var AGENT = asked('spirit/app/agent/script.js');
+  var CHAT = asked('spirit/api/openaiChat/script.js');
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
@@ -140,7 +147,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       log.scrollTop = log.scrollHeight;
       return d;
     }
-    function branch(p) { return Promise.resolve(window.spirit.requireScript(p)); }
     // One row of an agent table, refused with why in the words given.
     function rowOf(agent, table, id, gone) {
       return agent[table]({ op: 'get', id: id }).catch(function (e) { throw new Error(e && e.body && e.body.code === 'no-such-row' ? gone : whyOf(e)); });
@@ -148,12 +154,12 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     // The model a held line waits to be sent again for.
     var switchTo = '';
     function ask(text) {
-      return branch('spirit/app/agent/script.js').then(function (agent) {
+      return AGENT.then(function (agent) {
         return rowOf(agent, 'persona', String(persona.id || ''), 'this persona is gone').then(function (p) {
           if (!p.model) throw new Error('this persona has no model: give it one in Personas');
           return rowOf(agent, 'model', p.model, 'this persona\'s model is gone from the model list').then(function (m) {
             var messages = (p.persona ? [{ role: 'system', content: p.persona }] : []).concat(talk, [{ role: 'user', content: text }]);
-            return branch('spirit/api/openaiChat/script.js').then(function (chat) {
+            return CHAT.then(function (chat) {
               var again = switchTo === m.id;
               switchTo = '';
               return (again ? Promise.resolve({}) : loadedFor(chat, m.offer, m.label)).then(function (found) {

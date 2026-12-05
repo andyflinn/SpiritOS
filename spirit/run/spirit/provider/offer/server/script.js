@@ -32,11 +32,11 @@ function verbs(node) {
   const rows = function () { return store().offers; };
   const none = function (id) { return { refusal: 'no-such-offer', why: 'no pairing ' + id }; };
   const others = function (api, id) { return rows().all().filter(function (r) { return r.api === api && r.id !== id; }); };
-  // THE TREE IS THE LIST OF APIS (the box, point 8): an api is a folder spirit/api/<name>, holding its settings.json, the types of
+  // THE TREE IS THE LIST OF APIS (the box, point 8): an api is a folder spirit/api/<name>, holding proxy/settings.json, the types of
   // a pairing's settings (the box: "each checked by a type the api folder declares"). null when it is no api.
   function settingsOf(api) {
     if (!/^spirit\/api\/[A-Za-z0-9_-]+$/.test(api)) return null;
-    try { return JSON.parse(fs.readFileSync(path.join(node.rootDir, api, 'settings.json'), 'utf8')); } catch (e) { return null; }
+    try { return JSON.parse(fs.readFileSync(path.join(node.rootDir, api, 'proxy', 'settings.json'), 'utf8')); } catch (e) { return null; }
   }
   // Why a change is refused, null when it is not; api and settings are the row's as it would stand. A provider that is not there is
   // a fault of the request, as a wrong setting is.

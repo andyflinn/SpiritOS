@@ -126,10 +126,42 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       Object.keys(icons).forEach(function (k) { if (icons[k] && typeof icons[k].destroy === 'function') icons[k].destroy(); });
       icons = {};
     }
+    // WHERE THE USER IS, KEPT THROUGH A REDRAW (goal/G49.48; wsl, of leaving a code field into another: "the save redraws the
+    // editor and your cursor is gone there"): the focused input, its caret and what is typed in it and not yet saved, or the
+    // focused code field and its caret.
+    function placeHeld() {
+      var at = typeof document === 'object' && document ? document.activeElement : null;
+      if (!at) return null;
+      var f = fields.filter(function (k) { var el = input(k); return !!el && (el === at || (typeof el.contains === 'function' && el.contains(at))); })[0];
+      if (!f) return null;
+      var cm = f.kind === 'code' && editors[f.field] && editors[f.field].cm;
+      if (cm) return { field: f.field, cursor: cm.getCursor() };
+      if (input(f) !== at || at.type !== 'text') return null;
+      return { field: f.field, typed: at.value !== at.defaultValue ? at.value : null, from: at.selectionStart, to: at.selectionEnd };
+    }
+    function putBack(held) {
+      var f = fields.filter(function (k) { return k.field === held.field; })[0];
+      var el = f && input(f);
+      if (!el || held.cursor) return;
+      if (held.typed !== null) el.value = held.typed;
+      el.focus();
+      if (typeof el.setSelectionRange === 'function') el.setSelectionRange(held.from, held.to);
+    }
+    // The code field the user was in, until its new editor is made.
+    var codeHeld = null;
+    // Code typed and not yet saved, kept through a redraw: each field's text until its new editor holds it again.
+    var typedCode = {};
+    function holdTyped() {
+      Object.keys(editors).forEach(function (k) { var cm = editors[k]; if (cm.value() !== cm.shown) typedCode[k] = cm.value(); else delete typedCode[k]; });
+    }
     function paint() {
       if (gone) return;
+      var held = placeHeld();
+      holdTyped();
+      codeHeld = held && held.cursor ? held : codeHeld;
       painting = true;
       try { draw(); } finally { painting = false; }
+      if (held) putBack(held);
     }
     function draw() {
       Object.keys(picks).forEach(function (k) { picks[k].destroy(); });
@@ -182,6 +214,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
             return ANSWER['spirit/element/codeMirror.js'].create(el, { mode: 'edit', text: String(row[f.field] || ''), path: f.field + '.md' });
           }).then(function (cm) {
             editors[f.field] = cm;
+            cm.shown = cm.value();
+            if (typedCode[f.field] !== undefined && cm.cm) { cm.cm.setValue(typedCode[f.field]); delete typedCode[f.field]; }
+            if (codeHeld && codeHeld.field === f.field && cm.cm) { cm.cm.focus(); cm.cm.setCursor(codeHeld.cursor); codeHeld = null; }
             if (cm.cm && typeof cm.cm.on === 'function') cm.cm.on('blur', function () { if (!gone && !painting && editors[f.field] === cm && el.isConnected && changed(f)) save(); });
           }, function () {
             // A PAGE WITHOUT THE LIBRARY (goal/G49.41; the browser general test: "nothing it runs throws"): codeMirror.js refuses

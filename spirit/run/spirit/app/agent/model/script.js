@@ -26,14 +26,16 @@ require('../../../script.js');
 const { rowTable } = spirit.requireScript('spirit/app/agent/row/script.js');
 
 const API = 'spirit/api/openaiChat';
+// The node's branches it calls, each required once (goal/G49.48; Andy: "i only forbid requiring more than once.").
+const OFFER = spirit.requireScript('spirit/provider/offer/script.js');
+const PROVIDER = spirit.requireScript('spirit/provider/script.js');
+const CHAT = spirit.requireScript('spirit/api/openaiChat/script.js');
 // A model list's wait inside one fill, under the node's wait for a call into this server.
 const LIST_WAIT_MS = 8000;
 
 function refuse(code, why) { const e = new Error(why); e.refusal = code; e.extra = { why: why }; return e; }
-// One call of a node's verb, {status, body}, status 0 when the node did not answer at all (spirit.callOutcome). Each branch by
-// its full path, written out (goal/G49.13).
+// One call of a node's verb, {status, body}, status 0 when the node did not answer at all (spirit.callOutcome).
 function onNode(branch, call) { return spirit.callOutcome(Promise.resolve(branch).then(function (b) { return call(b); })); }
-function offerBranch() { return spirit.requireScript('spirit/provider/offer/script.js'); }
 function whyOf(r) { const b = (r && r.body) || {}; return String((b.extra && b.extra.why) || b.error || (r && r.status ? 'refused with ' + r.status : 'the node did not answer')); }
 // A call's answer, or {status: 0} saying so once the wait is over.
 function within(ms, answer) {
@@ -84,14 +86,14 @@ function table(ctx) {
   // A pairing read from the node: { there: true, icon }, { there: false } when it is gone or no longer the chat api's, {} when
   // the node did not say.
   function pairing(id) {
-    return onNode(offerBranch(), function (offer) { return offer.get({ id: id }); }).then(function (r) {
+    return onNode(OFFER, function (offer) { return offer.get({ id: id }); }).then(function (r) {
       if (r.status === 200 && r.body && r.body.id) return r.body.api === API ? { there: true, icon: String(r.body.icon || '') } : { there: false };
       return r.body && r.body.code === 'no-such-offer' ? { there: false } : {};
     });
   }
   // A provider's icon and label, as a failed fill names it.
   function providerName(id) {
-    return onNode(spirit.requireScript('spirit/provider/script.js'), function (provider) { return provider.get({ id: id }); }).then(function (r) {
+    return onNode(PROVIDER, function (provider) { return provider.get({ id: id }); }).then(function (r) {
       return r.status === 200 && r.body && r.body.label ? (r.body.icon ? r.body.icon + ' ' : '') + r.body.label : '';
     });
   }
@@ -148,14 +150,14 @@ function table(ctx) {
   async function fill(providerId) {
     const gone = await dropGone();
     const ask = providerId ? { text: '', api: API, provider: providerId } : { text: '', api: API };
-    const found = await onNode(offerBranch(), function (offer) { return offer.search(ask); });
+    const found = await onNode(OFFER, function (offer) { return offer.search(ask); });
     if (found.status !== 200 || !found.body || !Array.isArray(found.body.items)) throw refuse('provider-failed', 'the providers could not be read: ' + whyOf(found));
     const offers = found.body.items.map(function (i) { return Object.assign({ id: String(i.key) }, JSON.parse(i.label)); });
     if (!offers.length && providerId) throw refuse('provider-failed', 'that provider serves no chat api');
     // ASKED AT ONCE.
     const answers = await Promise.all(offers.map(async function (offer) {
       icons[offer.id] = String(offer.icon || '');
-      const list = onNode(spirit.requireScript('spirit/api/openaiChat/script.js'), function (chat) { return chat.models({ offer: offer.id }); });
+      const list = onNode(CHAT, function (chat) { return chat.models({ offer: offer.id }); });
       const got = namesIn(await within(LIST_WAIT_MS, list));
       return { offer: offer, got: got, who: got.models ? '' : (await providerName(offer.provider)) || String(offer.label || '') };
     }));
