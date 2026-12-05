@@ -128,7 +128,8 @@ function bounded(names) {
 // call runs are both this function. The spirit.peer branch is no member's, granted or not (goal/G49.28, Andy: "it has my word"), so
 // this function says so too, and no list names it.
 function granted(paths, branch, verb) {
-  if (branch === 'spirit.peer') return false;
+  // NOR ANY API OF spirit.api (goal/G49.47, box v18: "calls are the owner's alone, grants come later"): spending is his.
+  if (branch === 'spirit.peer' || branch.indexOf('spirit.api.') === 0) return false;
   return paths.indexOf(branch) !== -1 || paths.indexOf(branch + '.' + verb) !== -1;
 }
 // THE TWO ASKS (goal/G49.45, box v11, points 1, 2 and 2b; Andy: "if you're at a branch spirit.bundle then you would only as for verbs,

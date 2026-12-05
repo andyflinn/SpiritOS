@@ -26,7 +26,9 @@ function shown(r) {
 const NEEDED = { refusal: 'default-needed', why: 'an api with rows keeps one default: mark another row first' };
 
 function verbs(node) {
-  const t = provider.table(node, JOB);
+  const own = provider.table(node, JOB);
+  // Every change of a pairing may change which apis are listed.
+  const t = Object.assign({}, own, { told: function (row, gone) { provider.changed(); own.told(row, gone); } });
   const store = function () { return nodeStore.open(node.rootDir); };
   const rows = function () { return store().offers; };
   const none = function (id) { return { refusal: 'no-such-offer', why: 'no pairing ' + id }; };
@@ -109,4 +111,4 @@ function verbs(node) {
   };
 }
 
-module.exports = { verbs: verbs };
+module.exports = { verbs: verbs, shown: shown, JOB: JOB };

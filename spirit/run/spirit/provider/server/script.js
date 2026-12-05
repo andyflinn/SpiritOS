@@ -16,6 +16,9 @@ const { generateIdentity } = spirit.requireScript('spirit/relayAuth/script.js');
 const { createProbabilityBucket } = spirit.requireScript('spirit/listLimiter/script.js');
 const { probabilityStringObjectMatch } = spirit.requireScript('spirit/search/object/script.js');
 const limits = spirit.requireScript('spirit/limits/script.js');
+const spiritErrors = spirit.requireScript('spirit/error/script.js');
+const childProcess = require('child_process');
+const path = require('path');
 
 const JOB = 'spirit.provider';
 const SEARCH_ROOM = limits.ANSWER_MAX - Buffer.byteLength(JSON.stringify({ items: [], more: false }), 'utf8');
@@ -65,7 +68,87 @@ function secretsAfter(held, change) {
 }
 const BAD_SECRETS = { refusal: 'bad-request', why: 'secrets is an object of names, each a word, and their values' };
 
+// THE APIS WITH A PROVIDER (the box, point 15: "an api with no provider is an inactive branch"), worked out from the pairing table
+// and held until a pairing changes (changed(), the offer branch's server calls it): no list asks the table again.
+const active = { root: '', apis: null };
+function changed() { active.apis = null; }
+// Whether a call, spirit.api.<name>.<verb>, is of an api that has a default pairing.
+function listed(call) {
+  const api = spirit.slashedPath(String(call).split('.').slice(0, 3).join('.'));
+  if (!active.root) return false;
+  if (!active.apis) active.apis = new Set(nodeStore.open(active.root).offers.all().filter(function (r) { return r['default']; }).map(function (r) { return r.api; }));
+  return active.apis.has(api);
+}
+
+// THE PROXY, ONE PER NODE (the box, point 11): forked at the first api branch mounted, started again if it dies; the calls it held
+// then are refused. relay(api, args, res) sends a call to it and writes its answer into res as it comes.
+const PROXY_AGAIN_MS = 1000;
+const PROXY_JOB = 'spirit.provider.proxy';
+const held = { child: null, node: null, calls: new Map(), next: 0, tables: null };
+function refusedInto(res, code, why) {
+  const e = spiritErrors.byCode(code);
+  res.writeHead((e && e.status) || 502, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify({ ok: false, code: code, error: e ? e.text : code, extra: { why: String(why || '') } }));
+}
+function rowsChanged(offerId, providerId) {
+  const store = nodeStore.open(held.node.rootDir);
+  const o = offerId && store.offers.get(offerId);
+  const p = providerId && store.providers.get(providerId);
+  if (o) held.tables.offer.told(held.shownOffer(o));
+  if (p) held.tables.provider.told(shown(p));
+}
+function heard(m) {
+  if (m.memory !== undefined) {
+    if (held.node.jobs) try { held.node.jobs.ownNews(PROXY_JOB, 'memory', { memory: m.memory }); } catch (e) { /* the next report */ }
+    return;
+  }
+  const res = held.calls.get(m.id);
+  if (m.piece !== undefined) {
+    if (!res) return;
+    if (!res.headersSent) res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.write(m.piece);
+    return;
+  }
+  held.calls.delete(m.id);
+  if (m.offer || m.provider) rowsChanged(m.offer, m.provider);
+  if (!res) return;
+  if (m.refused) refusedInto(res, m.refused.code, m.refused.why);
+  else res.end();
+}
+function startProxy() {
+  const child = childProcess.fork(path.join(held.node.rootDir, spirit.appParts('spirit/provider/proxy').script), [held.node.rootDir], { cwd: held.node.rootDir, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+  held.child = child;
+  child.on('message', heard);
+  const gone = function () {
+    if (held.child !== child) return;
+    held.child = null;
+    held.calls.forEach(function (res) { if (res.headersSent) res.destroy(); else refusedInto(res, 'proxy-down', 'the proxy ended'); });
+    held.calls.clear();
+    const again = setTimeout(function () { if (!held.child) startProxy(); }, PROXY_AGAIN_MS);
+    if (again.unref) again.unref();
+  };
+  child.on('exit', gone);
+  child.on('error', gone);
+}
+function startOnce(node, offerTables) {
+  if (!held.node) {
+    held.node = node;
+    held.tables = { provider: table(node, JOB), offer: table(node, offerTables.job) };
+    held.shownOffer = offerTables.shown;
+    if (node.jobs) node.jobs.ownJob(PROXY_JOB);
+  }
+  if (!held.child) startProxy();
+}
+function relay(api, args, res) {
+  if (!held.child || !held.child.connected) { refusedInto(res, 'proxy-down', 'the proxy is not running'); return; }
+  const id = ++held.next;
+  held.calls.set(id, res);
+  held.child.send({ id: id, api: api, args: args });
+}
+
 function verbs(node) {
+  active.root = node.rootDir;
+  changed();
   const t = table(node, JOB);
   const rows = function () { return nodeStore.open(node.rootDir).providers; };
   const none = function (id) { return { refusal: 'no-such-provider', why: 'no provider ' + id }; };
@@ -112,4 +195,4 @@ function verbs(node) {
 }
 
 // What it hands out: an object holding its functions (goal/G49.16; Andy: "A FUNCTION MUST ALWAYS BE INSTALLED INSIDE A CONTAINING OBJECT. PERIOD!").
-module.exports = { verbs: verbs, table: table };
+module.exports = { verbs: verbs, table: table, listed: listed, changed: changed, startOnce: startOnce, relay: relay };

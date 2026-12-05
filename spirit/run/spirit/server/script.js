@@ -658,7 +658,9 @@ function checkedHandler(call, branch, verb, handler) {
     return readJsonBody(req).then(function (args) {
       const bad = spirit.checkArgs(call, (branch && branch.verbs && branch.verbs[verb]) || {}, args);
       if (bad) { answered(res, spirit.checkRefusal(bad)); return null; }
-      return handler(req, reply === undefined ? res : replyChecked(call, reply, res));
+      // AN API'S ANSWER IS STREAMED (goal/G49.47, box v18, point 20): it goes out as it comes, and is checked by this same reply
+      // where it arrives, never held here to be checked.
+      return handler(req, reply === undefined || String(call).indexOf('spirit.api.') === 0 ? res : replyChecked(call, reply, res));
     }, function () { return handler(req, res); });
   };
 }
@@ -748,6 +750,8 @@ const relayConfig = spirit.IS_RELAY && RUNS_NODE ? spirit.requireScript('spirit/
 const relayLimits = spirit.IS_RELAY && RUNS_NODE ? spirit.requireScript('spirit/relay/limits/script.js') : null;
 const createRelay = spirit.IS_RELAY && RUNS_NODE ? spirit.requireScript('spirit/relay/processor/script.js') : null;
 const sendMail = spirit.IS_RELAY && RUNS_NODE ? spirit.requireScript('spirit/sendMail/script.js') : null;
+// Which apis have a provider, for the door's lists (goal/G49.47). A relay keeps none.
+const providerServer = !spirit.IS_RELAY && RUNS_NODE ? spirit.requireScript('spirit/provider/server/script.js') : null;
 // The member bundle (spirit/relay/server/script.js, MEMBER).
 const memberBundle = spirit.IS_RELAY && RUNS_NODE ? spirit.requireScript('spirit/relay/server/script.js').MEMBER : [];
 
@@ -1051,7 +1055,8 @@ const loopbackVerbs = (function nodeBranches() {
       // The ids of the apps served now, the switched-off left out: what the peer door's lists read beside the node's own branches.
       apps: function () { return apps && typeof apps.served === 'function' ? apps.served() : []; },
       // Whether a node branch's verb has its handler mounted here: the peer door lists no verb nothing answers.
-      handles: function (name) { return !!handlerFor(String(name || '')); },
+      // An api with no provider is listed by no door (goal/G49.47, box v18, point 15).
+      handles: function (name) { const n = String(name || ''); return !!handlerFor(n) && (n.indexOf('spirit.api.') !== 0 || (!!providerServer && providerServer.listed(n))); },
       ask: function (env, caller) {
         const name = String((env && env.call) || '');
         // As they came: a node branch's call() reads an object alone, an app's own check judges whatever arrived.
@@ -1555,8 +1560,9 @@ const server = http.createServer((req, res) => {
           res.end(JSON.stringify({ ok: false, code: 'bad-request', error: 'a call is { call: "<branch>.<verb>", args: { ... } }, nothing else beside them' }));
           return;
         }
-        // Every verb but the proxy and the owner's fs.save and fs.load keeps the packet's bound (goal/G33.10).
-        if (['spirit.net.fetch', 'spirit.fs.save', 'spirit.fs.load'].indexOf(verb) === -1 && common.bodyBytes(req) > limits.BODY_MAX) {
+        // Every verb but the proxy and the owner's fs.save and fs.load keeps the packet's bound (goal/G33.10), and an api's call
+        // goes past it too, on this machine (goal/G49.47, box v18, point 19): a chat carries its whole context.
+        if (['spirit.net.fetch', 'spirit.fs.save', 'spirit.fs.load'].indexOf(verb) === -1 && verb.indexOf('spirit.api.') !== 0 && common.bodyBytes(req) > limits.BODY_MAX) {
           res.writeHead(413, { 'Content-Type': 'text/plain; charset=utf-8' });
           res.end('Body too large: ' + common.bodyBytes(req) + ' of ' + limits.BODY_MAX);
           return;

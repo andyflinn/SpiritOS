@@ -717,6 +717,11 @@ define('no-such-provider', { status: 404, texts: ['no such provider'] });
 define('no-such-offer', { status: 404, texts: ['no such pairing'] });
 define('provider-in-use', { status: 409, texts: ['a pairing names that provider'] });
 define('default-needed', { status: 409, texts: ['that api keeps one default'] });
+// goal/G49.47: an api's call. No pairing behind it; the provider not reached; the proxy not running, or failing at the call.
+define('api-inactive', { status: 409, texts: ['that api has no provider'] });
+define('provider-unreachable', { status: 502, texts: ['the provider could not be reached'], fault: 'target' });
+define('proxy-down', { status: 503, texts: ['the proxy is not running'], fault: 'node' });
+define('proxy-failed', { status: 502, texts: ['the proxy could not make the call'], fault: 'node' });
 define('store-unavailable', { status: 503, texts: ['the grants cannot be read'], fault: 'node' });
 define('no-governor', { status: 404, texts: ['no Governor'] });
 define('no-such-request', { status: 404, texts: ['no such request'] });
