@@ -305,7 +305,10 @@ test.run('with every mandatory field filled, Add adds the whole row once, asking
 }, test.limit.quick);
 test.run('once added, the editor is the new row\'s, with the title Change', 0.2, function () {
   if (!A.ea) return false;
-  const verdict = /<b>Change<\/b>/.test(A.ea.innerHTML) && !/Add new Persona/.test(A.ea.innerHTML) ? true : false;
+  // The form is drawn once (goal/G49.48): the title then stands in its own part, written there alone.
+  const head = the(A.ea, 'head');
+  const title = head && typeof head.innerHTML === 'string' ? head.innerHTML : A.ea.innerHTML;
+  const verdict = /<b>Change<\/b>/.test(title) && !/Add new Persona/.test(title) ? true : false;
   A.ra.destroy();
   return verdict;
 }, test.limit.quick);
