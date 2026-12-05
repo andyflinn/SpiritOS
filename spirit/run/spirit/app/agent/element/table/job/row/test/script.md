@@ -21,3 +21,5 @@ was handed. The same world as the other tables' `row` tests.
 
 A field dropped, renamed or of another kind; a mandatory field the server names left out; the row element made in
 another container or for another table; a row element made after its destroy.
+
+Its model dropdown offers every model, one with a task named too (goal/G49.48, box point 14), asked of a real browser.

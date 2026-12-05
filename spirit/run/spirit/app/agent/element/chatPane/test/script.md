@@ -49,4 +49,7 @@ Judged on a scratch node with the agent on, a stand-in provider and headless Chr
 - A line sent with Enter goes to the pairing of the persona's model, with that model's name: the persona's text as system,
   then the conversation so far and the line.
 - The pane shows the line and the answer; while it waits it names the model.
+- Before a line goes the provider is asked which models it has loaded (box point 13). Where it says and the persona's
+  model is not loaded, the pane names the loaded one and the line goes only when sent again. Where it does not answer
+  within a few seconds the line goes, and the pane says it could not check.
 - With the pairing deleted the line is refused, and the pane says why.

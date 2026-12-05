@@ -150,7 +150,7 @@ const NODE = require('../../../../../script.js').requireScript('spirit/testicle/
 const { scratchNode, chromePage, findChrome, until, sleep } = NODE;
 const N = { node: null, chrome: null, one: '', other: '', persona: '' };
 
-const STAND = { server: null, port: 0, asked: [], lists: { '/v1/models': ['m-one', 'm-two'], '/other/v1/models': ['m-other'] } };
+const STAND = { server: null, port: 0, asked: [], slow: '', lists: { '/v1/models': ['m-one', 'm-two'], '/other/v1/models': ['m-other'] } };
 const parsedBody = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
 function standIn(q, s) {
   let raw = '';
@@ -160,7 +160,8 @@ function standIn(q, s) {
     const b = parsedBody(raw) || {};
     STAND.asked.push({ url: q.url, body: b });
     s.writeHead(200, { 'content-type': 'application/json' });
-    if (STAND.lists[q.url]) { s.end(JSON.stringify({ object: 'list', data: STAND.lists[q.url].map(function (id) { return { id: id }; }) })); return; }
+    if (STAND.slow === q.url) { const late = setTimeout(function () { s.end(JSON.stringify({ object: 'list', data: [] })); }, 20000); late.unref(); return; }
+    if (STAND.lists[q.url]) { s.end(JSON.stringify({ object: 'list', data: STAND.lists[q.url].map(function (id) { return typeof id === 'string' ? { id: id } : id; }) })); return; }
     const said = Array.isArray(b.messages) && b.messages.length ? String(b.messages[b.messages.length - 1].content) : '';
     const n = STAND.asked.filter(function (x) { return /completions$/.test(x.url); }).length;
     const answer = function () { s.end(JSON.stringify({ choices: [{ index: 0, message: { role: 'assistant', content: 'replyword' + n }, finish_reason: 'stop' }] })); };
@@ -244,12 +245,59 @@ test.run('while it waits, the pane names the model it waits for', 0.2, async fun
   const t = await text();
   return (chats().length === 3 && t.indexOf('replyword3') === -1 && t.indexOf('m-other') !== -1) || false;
 }, test.limit.slow, { why: 'the stand-in answers late' });
-test.run('with the pairing deleted, a line sent is refused and the pane says why', 0.2, async function () {
+// ASKED BEFORE IT IS SENT (goal/G49.48, box v13, point 13: "the chat asks the provider which models it has loaded. If the
+// provider says and the persona's model is not loaded, the chat says so, names the loaded one, and sends only when Andy
+// sends again"). The stand-in marks its list as Unsloth does: loaded true, status loaded.
+const OTHER = '/other/v1/models';
+const NOTLOADED = [{ id: 'm-other', loaded: false }, { id: 'm-busy', loaded: true, status: 'loaded' }];
+const lastAsk = function (from) { return STAND.asked.slice(from).map(function (x) { return x.url; }); };
+const lines = function (a, line) { return ((a && a.body.messages) || []).filter(function (x) { return x.content === line; }).length; };
+test.run('with the persona\'s model not loaded, a line sent is held back and the pane names the loaded model', 0.2, async function () {
   await until(async function () { return (await text()).indexOf('replyword3') !== -1; }, 8000);
+  STAND.lists[OTHER] = NOTLOADED;
+  const n = chats().length;
+  const from = STAND.asked.length;
+  await send('heldline');
+  const named = await until(async function () { return (await text()).indexOf('m-busy') !== -1; }, 8000);
+  await sleep(500);
+  return (!!named && lastAsk(from).indexOf(OTHER) !== -1 && chats().length === n) || false;
+}, test.limit.slow, { why: 'the provider is asked' });
+test.run('sent again, the line goes, once, to the persona\'s model', 0.2, async function () {
+  const n = chats().length;
+  await send('heldline');
+  await until(function () { return Promise.resolve(chats().length === n + 1); }, 8000);
+  await sleep(500);
+  const a = chats()[n];
+  const m = (a && a.body.messages) || [];
+  return (chats().length === n + 1 && a.body.model === 'm-other' && m.length > 0 && m[m.length - 1].content === 'heldline' && lines(a, 'heldline') === 1) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('with the persona\'s model loaded, the provider is asked first and the line goes at once', 0.2, async function () {
+  await sleep(500);
+  STAND.lists[OTHER] = [{ id: 'm-other', loaded: true, status: 'loaded' }, { id: 'm-busy', loaded: false }];
+  const n = chats().length;
+  const from = STAND.asked.length;
+  await send('readyline');
+  await until(function () { return Promise.resolve(chats().length === n + 1); }, 8000);
+  const urls = lastAsk(from);
+  return (chats().length === n + 1 && urls.indexOf(OTHER) !== -1 && urls.indexOf(OTHER) < urls.indexOf('/other/v1/chat/completions')) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('a provider that does not answer which is loaded gets the line within a few seconds, and the pane says it could not check', 0.2, async function () {
+  await sleep(500);
+  STAND.slow = OTHER;
+  const n = chats().length;
+  await send('blindline');
+  const went = await until(function () { return Promise.resolve(chats().length === n + 1); }, 12000);
+  const said = await until(async function () { return /(could not|couldn't) check/i.test(await text()); }, 8000);
+  STAND.slow = '';
+  STAND.lists[OTHER] = ['m-other'];
+  return (!!went && !!said) || false;
+}, test.limit.long, { why: 'it waits out a provider that does not answer' });
+test.run('with the pairing deleted, a line sent is refused and the pane says why', 0.2, async function () {
+  await sleep(1000);
   const d = await call('spirit.provider.offer.delete', { id: N.other });
   const n = chats().length;
   await send('lastline');
   const said = await until(async function () { return /pairing|offer/i.test((await text()).split('lastline')[1] || ''); }, 8000);
-  return (!!d && n === 3 && !!said && chats().length === 3) || false;
+  return (!!d && n > 0 && !!said && chats().length === n) || false;
 }, test.limit.slow, { why: 'the node answers the refusal' });
 }

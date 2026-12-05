@@ -25,4 +25,6 @@ Judged on a scratch node with the agent on, against a stand-in provider.
   away. A deleted pairing's models stay until the next fill, also one that finds no chat provider left.
 - A provider that refuses, or whose list is not in within a few seconds, is named in `failed` with why, its models kept.
   A fill in which none answered, or one naming no provider of the chat api, is refused `provider-failed`.
+- A model keeps `task`, the provider's word for its task, empty when it names none, written by Ask, and shown with a
+  searched row. An agent table made before `task` gets the column at start, its rows kept.
 - A persona and a job take `model`; naming `provider` is refused.

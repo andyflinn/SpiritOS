@@ -139,3 +139,43 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
   await settle();
   return W.made.length === n || false;
 }, test.limit.quick);
+
+// ITS MODEL DROPDOWN, ASKED OF A REAL BROWSER (goal/G49.48, box v13, point 14: "A persona's model dropdown leaves out every
+// model with any task named; a job's offers all"). A scratch node with the agent on, models asked from a stand-in provider.
+(function () {
+  const { scratchNode, chromePage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+  const B = { node: null, chrome: null, server: null };
+  test.after(async function () {
+    try { if (B.chrome && B.chrome.kid) B.chrome.kid.kill(); } catch (e) { /* gone */ }
+    try { if (B.server) B.server.close(); } catch (e) { /* gone */ }
+    try { if (B.node) await B.node.release(); } catch (e) { /* gone */ }
+  });
+  const call = async function (name, args) {
+    try { const r = await fetch(B.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
+  };
+  const page = function (x) { return B.chrome && B.chrome.evaluate ? B.chrome.evaluate(x) : Promise.resolve(undefined); };
+  test.run('in a real browser, a job row is drawn on a node holding a model with a task and one without', 0.2, async function () {
+    B.server = require('http').createServer(function (q, s) { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ object: 'list', data: [{ id: 'm-plain' }, { id: 'm-painter', task: 'text-to-image' }] })); });
+    await new Promise(function (r) { B.server.listen(0, '127.0.0.1', r); });
+    B.node = await scratchNode({ servers: ['spirit.app.agent'] });
+    if (!B.node || !B.node.up) return false;
+    await until(async function () { return !!(await call('spirit.app.agent.DEBUG', {})); }, 30000);
+    const p = await call('spirit.provider.add', { icon: '🦙', label: 'local', url: 'http://127.0.0.1:' + B.server.address().port + '/v1' });
+    await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (p || {}).id, icon: '🅰', label: 'one', default: true });
+    await call('spirit.app.agent.model', { op: 'fill' });
+    const made = await call('spirit.app.agent.job', { op: 'add', icon: '🧰', label: 'red job' });
+    B.chrome = await chromePage(findChrome());
+    if (!made || !B.chrome || B.chrome.error) return false;
+    await B.chrome.send('Page.navigate', { url: B.node.base + '/' });
+    await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+    const drawn = await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/app/agent/element/table/job/row/script.js'); }).then(function (R) { var d = document.createElement('div'); d.id = 'row'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); R.create(d, '" + made.id + "', false, { look: function (t) { return { icon: '•', name: t }; } }); return true; }, function () { return false; })");
+    const opened = await until(function () { return page("(function () { var b = Array.prototype.filter.call(document.querySelectorAll('#row button'), function (x) { return /Pick a model/.test(x.textContent); })[0]; if (!b) return false; b.click(); return true; })()"); }, 8000);
+    return (drawn === true && !!opened) || false;
+  }, test.limit.long, { why: 'a node, the agent server and a browser are started' });
+  test.run('its model dropdown offers a model with a task named too', 0.2, async function () {
+    const t = function () { return page("(document.getElementById('row') || {}).innerText || ''"); };
+    const shown = await until(async function () { return String(await t()).indexOf('m-plain') !== -1; }, 8000);
+    await new Promise(function (r) { setTimeout(r, 500); });
+    return (!!shown && String(await t()).indexOf('m-painter') !== -1) || false;
+  }, test.limit.slow, { why: 'the page draws the dropdown' });
+}());

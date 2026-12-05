@@ -162,7 +162,7 @@ function standIn(q, s) {
     if (STAND.refuse === q.url || (STAND.refuse === '*' && /models$/.test(q.url))) { s.writeHead(401, { 'content-type': 'application/json' }); s.end(JSON.stringify({ detail: 'Not authenticated' })); return; }
     if (STAND.slow === q.url) { const late = setTimeout(function () { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ object: 'list', data: [{ id: 'm-late' }] })); }, 15000); late.unref(); return; }
     s.writeHead(200, { 'content-type': 'application/json' });
-    if (STAND.lists[q.url]) { s.end(JSON.stringify({ object: 'list', data: STAND.lists[q.url].map(function (id) { return { id: id }; }) })); return; }
+    if (STAND.lists[q.url]) { s.end(JSON.stringify({ object: 'list', data: STAND.lists[q.url].map(function (id) { return typeof id === 'string' ? { id: id } : id; }) })); return; }
     const said = Array.isArray(b.messages) && b.messages.length ? String(b.messages[b.messages.length - 1].content) : '';
     const n = STAND.asked.filter(function (x) { return /completions$/.test(x.url); }).length;
     const answer = function () { s.end(JSON.stringify({ choices: [{ index: 0, message: { role: 'assistant', content: 'replyword' + n }, finish_reason: 'stop' }] })); };
@@ -318,6 +318,68 @@ test.run('with nothing picked and none answering, fill is refused provider-faile
   STAND.refuse = '';
   return (failed(r) && /401|authenticated/i.test(whyOf(r)) && names(await models()) === 'm-one,m-other') || false;
 }, test.limit.slow, { why: 'the providers are asked' });
+// THE KIND OF TASK (goal/G49.48, box v13, point 14: "A model keeps the kind of task its provider names for it, such as
+// text-to-image"; field task, "empty when it gives none, written by Ask").
+const IMG = { id: 'm-img', task: 'text-to-image' };
+test.run('a model keeps the task its provider names for it, empty when it names none', 0.2, async function () {
+  STAND.lists['/v1/models'] = ['m-one', IMG];
+  const said = await fill(N.p);
+  const m = await models();
+  return (said === '1+0-0' && !!m && !!m['m-img'] && !!m['m-one'] && m['m-img'].task === 'text-to-image' && m['m-one'].task === '') || false;
+}, test.limit.slow, { why: 'the provider is asked' });
+test.run('a model shown in a search carries task', 0.2, async function () {
+  const m = await models();
+  return (!!m && !!m['m-img'] && !!m['m-one'] && m['m-img'].found.task === 'text-to-image' && m['m-one'].found.task === '') || false;
+}, test.limit.quick);
+test.run('a task the provider names for a model already listed is written by the next Ask, the row kept', 0.2, async function () {
+  const was = await models();
+  STAND.lists['/v1/models'] = [{ id: 'm-one', task: 'text-generation' }, IMG];
+  const said = await fill(N.p);
+  const is = await models();
+  return (said === '0+0-0' && !!was && !!is && !!was['m-one'] && !!is['m-one'] && is['m-one'].id === was['m-one'].id && is['m-one'].task === 'text-generation') || false;
+}, test.limit.slow, { why: 'the provider is asked' });
+test.run('a task the provider names no more is emptied by the next Ask', 0.2, async function () {
+  STAND.lists['/v1/models'] = ['m-one', IMG];
+  await fill(N.p);
+  const m = await models();
+  return (!!m && !!m['m-one'] && m['m-one'].task === '' && !!m['m-img'] && m['m-img'].task === 'text-to-image') || false;
+}, test.limit.slow, { why: 'the provider is asked' });
+// AN OLD TABLE GETS THE COLUMN (box v13: "An agent table made before the task field gets the column added at start, with
+// nothing in it"). The scratch node's own agent.db is made old: the column dropped while the node is stopped.
+const dbFile = function (dir) {
+  for (const e of require('fs').readdirSync(dir, { withFileTypes: true })) {
+    const p = require('path').join(dir, e.name);
+    if (e.isDirectory()) { const f = dbFile(p); if (f) return f; } else if (e.name === 'agent.db') return p;
+  }
+  return '';
+};
+const columns = function (db) { return db.prepare('PRAGMA table_info("model")').all().map(function (c) { return c.name; }); };
+test.run('an agent table made before task gets the column at start, its rows kept with nothing in it', 0.2, async function () {
+  const was = await models();
+  if (!was || !was['m-img']) return false;
+  await N.node.stop();
+  const file = dbFile(require('path').join(N.node.run, 'spirit', 'state'));
+  if (!file) return false;
+  const { DatabaseSync } = require('node:sqlite');
+  let db = new DatabaseSync(file);
+  if (columns(db).indexOf('task') !== -1) db.exec('ALTER TABLE "model" DROP COLUMN task');
+  db.close();
+  await N.node.start();
+  await until(async function () { return ok(await agent('DEBUG', {})); }, 30000);
+  const is = await models();
+  db = new DatabaseSync(file, { readOnly: true });
+  const has = columns(db).indexOf('task') !== -1;
+  db.close();
+  return (has && !!is && !!is['m-img'] && is['m-img'].id === was['m-img'].id && is['m-img'].task === '') || false;
+}, test.limit.long, { why: 'the node is restarted' });
+test.run('the next Ask writes the task into it', 0.2, async function () {
+  const said = await fill(N.p);
+  const m = await models();
+  const has = !!m && !!m['m-img'] && m['m-img'].task === 'text-to-image';
+  STAND.lists['/v1/models'] = ['m-one'];
+  const back = await fill(N.p);
+  return (said === '0+0-0' && has && back === '0+1-0') || false;
+}, test.limit.slow, { why: 'the provider is asked' });
 test.run('a persona takes a model', 0.2, async function () {
   const m = await models();
   if (!m || !m['m-other']) return false;

@@ -112,12 +112,12 @@ test.run('a model with no pairing is got with an empty offerIcon', 0.2, async fu
   return got && got.offerIcon === '' ? true : false;
 }, test.limit.quick);
 // goal/G41.18, Andy: "only the ID and the fields shown in a table, that's all it needs".
-test.run('a search answers the id, the label and offerIcon, nothing else', 0.2, async function () {
+test.run('a search answers the id, the label, offerIcon and task, nothing else', 0.2, async function () {
   if (!X.t) return false;
   const r = await call(X.t.verb, { op: 'search', text: 'Qwen' });
   let found = null;
   try { found = Object.assign({ id: r.items[0].key }, JSON.parse(r.items[0].label)); } catch (e) { found = null; }
-  return found && found.id === X.added.id && JSON.stringify(Object.keys(found).sort()) === '["id","label","offerIcon"]' ? true : false;
+  return found && found.id === X.added.id && JSON.stringify(Object.keys(found).sort()) === '["id","label","offerIcon","task"]' ? true : false;
 }, test.limit.quick);
 test.run('each model row the server publishes carries offerIcon', 0.2, function () {
   if (!X.t) return false;
