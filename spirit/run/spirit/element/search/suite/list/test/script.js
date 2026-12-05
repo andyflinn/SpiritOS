@@ -124,7 +124,7 @@ test.run('tests of alpha and beta are set, each in its own suite and in one gene
   if (!GEN) return false;
   const out = [];
   for (const a of [{ script: A, suite: AS }, { script: A, suite: GEN }, { script: B, suite: BS }, { script: B, suite: GEN }]) {
-    out.push(await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, Object.assign({ test: 'a test of ' + a.script, verified: true, severity: 0.2 }, a))));
+    out.push(await call(N.base, 'spirit.app.testicle.testicle.result', Object.assign({ test: 'a test of ' + a.script, verified: true, severity: 0.2 }, a)));
   }
   planted = out.every(function (r) { return r.status === 200; });
   return planted || false;
@@ -224,7 +224,7 @@ test.run('a script with no suite row yet says no suite concerns it', 0.2, async 
 }, test.limit.slow, { why: 'it mounts a list and waits for its words' });
 test.run('a suite row written for the script shows by itself', 0.2, async function () {
   if (notMounted()) return false;
-  const r = await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: C, suite: CS, test: 'gamma runs', verified: true, severity: 0.2 }));
+  const r = await call(N.base, 'spirit.app.testicle.testicle.result', { script: C, suite: CS, test: 'gamma runs', verified: true, severity: 0.2 });
   if (r.status !== 200) return false;
   const ok = await until(function () { return view('zzGamma').then(function (v) { return keysOf(v).indexOf(C + '|' + CS) !== -1; }); }, 10000);
   return !!ok || false;
@@ -234,14 +234,14 @@ test.run('a suite row written for the script shows by itself', 0.2, async functi
 const statusIn = function (id, key) { return view(id).then(function (v) { const r = ((v && v.rows) || []).filter(function (x) { return x.key === key; })[0]; return r ? r.cells[2] : null; }); };
 test.run('a drawn row follows its suite row: when a success is reported for it, the row shows "green" by itself', 0.4, async function () {
   if (notMounted()) return false;
-  const r = await call(N.base, 'spirit.app.testicle.suite', Object.assign({ op: 'set' }, { script: C, suite: CS, success: true }));
+  const r = await call(N.base, 'spirit.app.testicle.suite.set', { script: C, suite: CS, success: true });
   if (r.status !== 200) return false;
   const ok = await until(function () { return statusIn('zzGamma', C + '|' + CS).then(function (t) { return t === 'green'; }); }, 10000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it reports a success and waits for the row' });
 test.run('when a failure is reported after that success, the same row shows "still red" by itself', 0.4, async function () {
   if (notMounted()) return false;
-  const r = await call(N.base, 'spirit.app.testicle.suite', Object.assign({ op: 'set' }, { script: C, suite: CS, success: false }));
+  const r = await call(N.base, 'spirit.app.testicle.suite.set', { script: C, suite: CS, success: false });
   if (r.status !== 200) return false;
   const ok = await until(function () { return statusIn('zzGamma', C + '|' + CS).then(function (t) { return t === 'still red'; }); }, 10000);
   const k = keysOf(await view('zzGamma')).filter(function (x) { return x === C + '|' + CS; });

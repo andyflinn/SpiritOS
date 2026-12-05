@@ -2,8 +2,9 @@
 
 testicle's engine (goal/G47.1, the server cycle; out of the server since goal/G49.36, box v11: "the engine work in that server, the
 queue, the runner and the database, moves out to engine/script.js"): it keeps the tables of testicle.db in sync with run:// by itself.
-It runs only inside testicle's server, so its test, `./script.js`, judges it through the verbs that server serves for it: script,
-suite and testicle, each op get, set or search, and run, busy and preferences. The tables' columns are goal/G45.1's box.
+It runs only inside testicle's server, so its test, `./script.js`, judges it through the verbs that server serves for it: one verb per action on its script,
+suite and testicle tables (goal/G49.50: script.get, script.set, suite.search, suite.set, testicle.search, testicle.result,
+testicle.rename, testicle.hold), and run, busy and preferences. The tables' columns are goal/G45.1's box.
 
 ## How its test judges: three fakes, no real runs (goal/G49.41)
 

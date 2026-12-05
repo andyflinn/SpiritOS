@@ -98,17 +98,18 @@ test.run('spirit.verb asked for the icons branch answers a list holding every ve
 // goal/G43.32, decided 9: a call that breaks it is refused by a run of the app, appServer.js in front of it, not by the node
 test.run('a call the icons api allows starts a run, and the job names a new pid each time', 0.2, async function () {
   if (!W.up) return false;
-  const r0 = await call(ID + '.' + W.v, { op: 'search', text: '' });
+  const r0 = await call(ID + '.icon.search', { text: '' });
   await sleep(300);
   const p1 = await lastRun();
-  const r1 = await call(ID + '.' + W.v, { op: 'search', text: '' });
+  const r1 = await call(ID + '.icon.search', { text: '' });
   await sleep(300);
   const p2 = await lastRun();
   return r0.status === 200 && r1.status === 200 && !!p1 && !!p2 && p1 !== p2 ? true : false;
 }, test.limit.slow, { why: 'it calls the node twice, waiting 300 ms each' });
 // One crooked call: its answer, and whether a run of the app was started for it.
 const crooked = async function (name, args) {
-  if (!W.up) return null;
+  // A verb the branch does not name yet would be refused whatever its arguments: nothing is judged until it is there.
+  if (!W.up || (!/zzNoSuchVerb$/.test(name) && (W.verbs || []).indexOf(name.slice(ID.length + 1)) === -1)) return null;
   const before = await lastRun();
   const r = await call(name, args);
   await sleep(400);
@@ -123,42 +124,42 @@ test.run('a verb the icons api does not name is refused', 0.2, async function ()
 }, test.limit.slow, { why: 'it calls the node and waits 400 ms for a run' });
 test.run('a verb the icons api does not name is refused by a run of the app, not by the node', 0.2, byRun, test.limit.quick);
 test.run('an argument the icons api does not name is refused', 0.2, async function () {
-  const c = await crooked(ID + '.' + W.v, { op: 'search', zzExtra: 1 });
+  const c = await crooked(ID + '.icon.search', { zzExtra: 1 });
   return !c ? false : c.refused || false;
 }, test.limit.quick);
 test.run('an argument the icons api does not name is refused by a run of the app, not by the node', 0.2, byRun, test.limit.quick);
 test.run('a glyph that is no text is refused', 0.2, async function () {
-  const c = await crooked(ID + '.' + W.v, { op: 'add', glyph: 5 });
+  const c = await crooked(ID + '.icon.add', { glyph: 5 });
   return !c ? false : c.refused || false;
 }, test.limit.quick);
 test.run('a glyph that is no text is refused by a run of the app, not by the node', 0.2, byRun, test.limit.quick);
 test.run('keywords that are no list are refused', 0.2, async function () {
-  const c = await crooked(ID + '.' + W.v, { op: 'add', glyph: 'x', keywords: '"not a list"' });
+  const c = await crooked(ID + '.icon.add', { glyph: 'x', keywords: '"not a list"' });
   return !c ? false : c.refused || false;
 }, test.limit.quick);
 test.run('keywords that are no list are refused by a run of the app, not by the node', 0.2, byRun, test.limit.quick);
-test.run('an op that is no id is refused', 0.2, async function () {
-  const c = await crooked(ID + '.' + W.v, { op: { nested: true } });
+test.run('an op, which icon.search takes no more, is refused', 0.2, async function () {
+  const c = await crooked(ID + '.icon.search', { op: { nested: true } });
   return !c ? false : c.refused || false;
 }, test.limit.quick);
-test.run('an op that is no id is refused by a run of the app, not by the node', 0.2, byRun, test.limit.quick);
+test.run('an op is refused by a run of the app, not by the node', 0.2, byRun, test.limit.quick);
 
 // "a page binds by" it: its verbs on a page are what spirit.requireScript('spirit/app/icons/script.js') answers (goal/G49.9)
-test.run('on a page, spirit.requireScript of its interface answers icon as a function', 0.2, async function () {
+test.run('on a page, spirit.requireScript of its interface answers icon.search as a function', 0.2, async function () {
   if (!W.up) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
   await until(function () { return W.chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
-  const bound = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'' + IFACE + '\'); }).then(function (api) { return typeof (api && api[' + JSON.stringify(W.v) + ']); }, function () { return false; })');
+  const bound = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'' + IFACE + '\'); }).then(function (api) { return typeof (api && api["icon.search"]); }, function () { return false; })');
   return bound === 'function' || false;
 }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
-test.run('on a page, that icon answers a search', 0.2, async function () {
+test.run('on a page, that icon.search answers a search', 0.2, async function () {
   if (!W.up) return false;
-  const answered = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'' + IFACE + '\'); }).then(function (api) { return api[' + JSON.stringify(W.v) + ']({ op: "search", text: "" }); }).then(function (b) { return JSON.stringify({ items: Array.isArray(b && b.items) }); }, function () { return false; })');
+  const answered = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'' + IFACE + '\'); }).then(function (api) { return api["icon.search"]({ text: "" }); }).then(function (b) { return JSON.stringify({ items: Array.isArray(b && b.items) }); }, function () { return false; })');
   return answered === '{"items":true}' || false;
 }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('an argument the icons api does not name is refused on the page too', 0.2, async function () {
   if (!W.up) return false;
-  const pageBad = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'' + IFACE + '\'); }).then(function (api) { if (typeof api[' + JSON.stringify(W.v) + '] !== "function") return "no verb"; return Promise.resolve(api[' + JSON.stringify(W.v) + ']({ op: "search", zzExtra: 1 })).then(function () { return false; }, function () { return "refused"; }); }, function () { return "no api"; })');
+  const pageBad = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'' + IFACE + '\'); }).then(function (api) { if (typeof api["icon.search"] !== "function") return "no verb"; return Promise.resolve(api["icon.search"]({ zzExtra: 1 })).then(function () { return false; }, function () { return "refused"; }); }, function () { return "no api"; })');
   return pageBad === 'refused' || false;
 }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 
@@ -166,6 +167,24 @@ test.run('an argument the icons api does not name is refused on the page too', 0
 // the new format as a cgi app, as pushOrigin did (G49.32)") ── Read from the run folder, so this suite judges the same wherever it
 // stands: test/api.js moves to test/script.js.
 const ICONS = path.join(RUN, 'spirit', 'app', 'icons');
+// ONE VERB PER ACTION (goal/G49.50, box v2, point 1; Andy: "ASSERT THAT THIS OP SHIT IS ILLEGAL. THEN WE GO ... FIX THEM ALL"):
+// each declared in the branch, its request and reply field by field in its own verb file; '?' marks the optional ones.
+const verbShape = function (verb, request, reply) {
+  let j = null; try { j = JSON.parse(fs.readFileSync(path.join(ICONS, verb + '.json'), 'utf8')); } catch (e) { return false; }
+  const said = function (o) { return Object.keys(o || {}).map(function (k) { return k + (typeof o[k] === 'string' && /\?$/.test(o[k]) ? '?' : ''); }).sort().join(' '); };
+  const named = (S.requireScript('spirit/app/icons/script.js').verbs || []).indexOf(verb) !== -1;
+  return named && said(j.request) === request.split(' ').filter(Boolean).sort().join(' ') && said(j.reply) === reply.split(' ').sort().join(' ');
+};
+test.run('the verb icon.search takes text? and answers items and more', 0.4, function () { return verbShape('icon.search', 'text?', 'items more'); }, test.limit.quick);
+test.run('the verb icon.get takes glyph and answers row?', 0.4, function () { return verbShape('icon.get', 'glyph', 'row?'); }, test.limit.quick);
+test.run('the verb icon.add takes glyph and keywords? and answers added, row and known?', 0.4, function () { return verbShape('icon.add', 'glyph keywords?', 'added row known?'); }, test.limit.quick);
+test.run('the verb icon.set takes glyph and keywords? and answers changed and row?', 0.4, function () { return verbShape('icon.set', 'glyph keywords?', 'changed row?'); }, test.limit.quick);
+test.run('the verb icon.delete takes glyph and answers deleted and glyph?', 0.4, function () { return verbShape('icon.delete', 'glyph', 'deleted glyph?'); }, test.limit.quick);
+test.run('the old verb icon is gone, from the branch and its verb file', 0.4, function () {
+  const verbs = S.requireScript('spirit/app/icons/script.js').verbs || [];
+  return verbs.indexOf('icon') === -1 && !fs.existsSync(path.join(ICONS, 'icon.json')) ? true : false;
+}, test.limit.quick);
+test.run('the icons op type is gone', 0.4, function () { return !fs.existsSync(path.join(ICONS, 'type', 'string', 'tableOp', 'script.js')); }, test.limit.quick);
 const at = function (rel) { try { return fs.statSync(path.join(ICONS, rel)).isFile(); } catch (e) { return false; } };
 // The box's moves, each from --> to.
 const MOVED = [

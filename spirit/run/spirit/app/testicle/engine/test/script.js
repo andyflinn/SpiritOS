@@ -3,7 +3,7 @@ const SPIRIT = require('../../../../script.js');
 
 // spirit/run/spirit/app/testicle/engine/test/script.js
 // The tests of spirit/app/testicle/engine/script.js, testicle's engine, and of no other module (spec: ./script.md), judged through
-// the verbs testicle's server serves for it (goal/G49.36: script, suite and testicle, each op get, set or search; run, busy and
+// the verbs testicle's server serves for it (goal/G49.50: one verb per action on its script, suite and testicle tables; run, busy and
 // preferences). What the server itself adds is ../../server/test/script.js's.
 //
 // FAKE INPUTS, NO REAL RUNS (goal/G49.41; Andy: "why the fuck can it not be done with 3 scripts?? a browser one a node one and
@@ -87,7 +87,7 @@ const GENERAL_FAKE = function (paths, kind) {
     "given.forEach(function (rel) { (C.tests || [{ title: " + JSON.stringify(kind + ' judges it') + ", outcome: 'green' }]).forEach(function (t) { const slow = (C.slowFor || {})[rel]; test.run(t.title, (C.severityFor || {})[rel] || t.severity || 0.5, body(slow ? { outcome: 'slow', ms: slow } : t), slow ? test.limit.slow : test.limit.quick, slow ? { script: rel, why: 'it waits on purpose' } : { script: rel }); }); });\n";
 };
 // The fake classifier (cw: "for each script it is handed: one check titled exactly it loads, so it can be classified, severity 0.8,
-// with the script as its script; before it passes, testicle's script verb, op set, with script, browserOnly and nodeOnly"): the
+// with the script as its script; before it passes, testicle's script.set, with script, browserOnly and nodeOnly"): the
 // browser one browser only, the node one node only, any other neither; one the control names unclassifyable fails.
 const CLASSIFIER_FAKE = function (paths) {
   return head(paths) +
@@ -98,7 +98,7 @@ const CLASSIFIER_FAKE = function (paths) {
     "  const f = await Promise.resolve(spirit.requireScript('spirit/app/testicle/script.js'));\n" +
     // requires: what a script's load pulled in, as the real classifier tells it (a list in JSON).
     "  const req = (C.requires || {})[rel];\n" +
-    "  await f.script(Object.assign({ op: 'set', script: rel }, classOf(rel), req ? { requires: JSON.stringify(req) } : {}));\n" +
+    "  await f['script.set'](Object.assign({ script: rel }, classOf(rel), req ? { requires: JSON.stringify(req) } : {}));\n" +
     "  return true;\n" +
     "}, test.limit.quick, { script: rel }); });\n";
 };
@@ -158,7 +158,9 @@ async function call(verb, args) {
     return { status: r.status, text: text, body: parsed(text) };
   } catch (e) { return { status: 0, text: '', body: null }; }
 }
-const table = function (verb, op, args) { return call('spirit.app.testicle.' + verb, Object.assign({ op: op }, args || {})); };
+const ask = function (verb, args) { return call('spirit.app.testicle.' + verb, args || {}); };
+// A refusal that judges something: the verb is there and refused what it was handed.
+const judged = function (r) { return r.status >= 400 && !/no-such-verb|no-interface|no verb/.test(String(r.text)); };
 const press = function (script, suite) { return call('spirit.app.testicle.run', { script: script, suite: suite }); };
 const items = function (r) { return ((r.body && r.body.items) || []).map(function (i) { return parsed(i.label) || {}; }); };
 async function boot() {
@@ -825,28 +827,28 @@ test.run('the marker taken away, the runners run over the whole tree again, and 
 }, test.limit.slow, { why: 'it waits for the runners to run again' });
 
 // ── THE SEARCH ANSWERS WHAT THE TABLE HOLDS (goal/G49.8, Andy's search reds) ──
-test.run('testicle search, result red, answers current reds only, the red set through the verb among them', 0.6, async function () {
+test.run('testicle.search, result red, answers current reds only, the red set through the verb among them', 0.6, async function () {
   if (!up()) return false;
-  await table('testicle', 'set', { script: NONE, suite: NONES, test: 'none is searched', verified: false, severity: 0.9 });
-  const rows = items(await table('testicle', 'search', { result: 'red', text: '' }));
+  await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is searched', verified: false, severity: 0.9 });
+  const rows = items(await ask('testicle.search', { result: 'red', text: '' }));
   return (rows.length > 0 && rows.every(function (r) { return !yes(r.verified) && r.current !== 0 && r.current !== false; }) &&
     rows.some(function (r) { return r.script === NONE && r.suite === NONES && r.test === 'none is searched'; })) || false;
 }, test.limit.quick);
-test.run('testicle search of one script and suite answers its rows', 0.6, async function () {
+test.run('testicle.search of one script and suite answers its rows', 0.6, async function () {
   if (!up()) return false;
-  const rows = items(await table('testicle', 'search', { script: ND, suite: NDS, text: '' }));
+  const rows = items(await ask('testicle.search', { script: ND, suite: NDS, text: '' }));
   return (rows.length > 0 && rows.every(function (r) { return r.script === ND && r.suite === NDS; }) && rows.some(function (r) { return r.test === 'node answers'; })) || false;
 }, test.limit.quick);
-test.run('script get answers the row; of a script that is not there, the error "no such file"', 0.6, async function () {
+test.run('script.get answers the row; of a script that is not there, the error "no such file"', 0.6, async function () {
   if (!up()) return false;
-  const a = await table('script', 'get', { script: ND });
-  const b = await table('script', 'get', { script: T + 'nothere/script.js' });
+  const a = await ask('script.get', { script: ND });
+  const b = await ask('script.get', { script: T + 'nothere/script.js' });
   return (a.status === 200 && !!a.body && (a.body.name === ND || a.body.script === ND || JSON.stringify(a.body).indexOf(ND) !== -1) && b.status >= 400 && /no such file|no-such-file/.test(b.text)) || false;
 }, test.limit.quick);
 test.run('a search with a result that is neither red nor green is refused', 0.4, async function () {
   if (!up()) return false;
-  const r = await table('testicle', 'search', { result: 'blue', text: '' });
-  return r.status >= 400 || false;
+  const r = await ask('testicle.search', { result: 'blue', text: '' });
+  return judged(r) || false;
 }, test.limit.quick);
 // EVERY VARIATION OF THE SEARCH, ALL ITS ROWS (Andy, to wsl: "You BETTER check that every variation of search returns ALL matching
 // records, or AT LEAST abucket full!! FOR ALL SEARCHES. - ALL RECORDS if they don't fill a bucket"): the rows that match, read from
@@ -861,7 +863,7 @@ test.run('every variation of the test search, by script, suite, result and words
   const t = tables();
   const key = function (r) { return r.script + '|' + r.suite + '|' + r.test; };
   for (const v of VARIATIONS) {
-    const r = await table('testicle', 'search', Object.assign({ text: '' }, v));
+    const r = await ask('testicle.search', Object.assign({ text: '' }, v));
     if (r.status !== 200 || !r.body || !Array.isArray(r.body.items)) return false;
     const narrowed = t.test.filter(function (x) { return yes(x.current) && (v.script === undefined || x.script === v.script) && (v.suite === undefined || x.suite === v.suite) && (v.result === undefined || (v.result === 'red' ? !yes(x.verified) : yes(x.verified))); });
     const words = String(v.text || '').toLowerCase().split(/\s+/).filter(Boolean);
@@ -879,17 +881,17 @@ test.run('every variation of the test search, by script, suite, result and words
 // verb testicle.suite.success {script, suite, success} ... the server sets that suite row from it at once (outcome, flag cleared),
 // no summing of test rows"; box v131: "a suite's result is NEVER assembled from testicle rows, anywhere: testicle.suite.success is
 // the only thing that writes a suite row's outcome") ──
-test.run('suite set with success false sets that suite row at once, red, its flag cleared; with success true, green', 0.6, async function () {
+test.run('suite.set with success false sets that suite row at once, red, its flag cleared; with success true, green', 0.6, async function () {
   if (!up()) return false;
-  const a = await table('suite', 'set', { script: NONE, suite: NONES, success: false });
+  const a = await ask('suite.set', { script: NONE, suite: NONES, success: false });
   const r1 = suiteRow(tables(), NONE, NONES);
-  const b = await table('suite', 'set', { script: NONE, suite: NONES, success: true });
+  const b = await ask('suite.set', { script: NONE, suite: NONES, success: true });
   const r2 = suiteRow(tables(), NONE, NONES);
   return (a.status === 200 && !!r1 && r1.outcome === 'red' && !yes(r1.test) && b.status === 200 && !!r2 && r2.outcome === 'green' && !yes(r2.test)) || false;
 }, test.limit.quick);
-test.run('a failing test row sent alone leaves the suite row as suite set left it: none stays green', 0.6, async function () {
+test.run('a failing test row sent alone leaves the suite row as suite.set left it: none stays green', 0.6, async function () {
   if (!up()) return false;
-  const r = await table('testicle', 'set', { script: NONE, suite: NONES, test: 'none fails alone', verified: false, severity: 0.2 });
+  const r = await ask('testicle.result', { script: NONE, suite: NONES, test: 'none fails alone', verified: false, severity: 0.2 });
   await sleep(500);
   const row = suiteRow(tables(), NONE, NONES);
   return (r.status === 200 && !!row && row.outcome === 'green') || false;
@@ -900,10 +902,10 @@ test.run('a failing test row sent alone leaves the suite row as suite set left i
 // day) ──
 test.run('a -browser result for the node-only fake is refused, and no row of it stands', 0.6, async function () {
   if (!up()) return false;
-  const r = await table('testicle', 'set', { script: ND, suite: GBR, test: 'node is no page', verified: false, severity: 0.8 });
+  const r = await ask('testicle.result', { script: ND, suite: GBR, test: 'node is no page', verified: false, severity: 0.8 });
   const t = tables();
   const srow = suiteRow(t, ND, GBR);
-  return (r.status >= 400 && !rowsOf(t, ND, GBR, 'node is no page').length && !(srow && !yes(srow.deleted))) || false;
+  return (judged(r) && !rowsOf(t, ND, GBR, 'node is no page').length && !(srow && !yes(srow.deleted))) || false;
 }, test.limit.quick);
 
 // ── testicle.title, ITS REFUSALS (goal/G47.4, the box: "the script, suite AND oldTitle arguments must match an existing row
@@ -914,12 +916,12 @@ test.run('a -browser result for the node-only fake is refused, and no row of it 
 test.run('a title change is refused: no row of it, the same title, not once a literal in its suite file, a suite with edits of its own', 0.6, async function () {
   if (!up()) return false;
   const code = function (r) { return String((r.body && r.body.code) || ''); };
-  const a = await table('testicle', 'set', { script: ND, suite: NDS, oldTitle: 'node never said this', title: 'node says it now' });
-  const b = await table('testicle', 'set', { script: ND, suite: NDS, oldTitle: 'node answers', title: 'node answers' });
+  const a = await ask('testicle.rename', { script: ND, suite: NDS, oldTitle: 'node never said this', title: 'node says it now' });
+  const b = await ask('testicle.rename', { script: ND, suite: NDS, oldTitle: 'node answers', title: 'node answers' });
   // "it leaves no process behind" has rows, testicle's own, and is written nowhere in the suite file. node answers is the
   // fake's default, written in its file, which the scratch tree never committed: the suite has edits of its own.
-  const c = await table('testicle', 'set', { script: ND, suite: NDS, oldTitle: LEFTOVER, title: 'node left nothing' });
-  const d = await table('testicle', 'set', { script: ND, suite: NDS, oldTitle: 'node answers', title: 'node answers renamed' });
+  const c = await ask('testicle.rename', { script: ND, suite: NDS, oldTitle: LEFTOVER, title: 'node left nothing' });
+  const d = await ask('testicle.rename', { script: ND, suite: NDS, oldTitle: 'node answers', title: 'node answers renamed' });
   const t = tables();
   return (code(a) === 'no-such-test' && code(b) === 'same-title' && code(c) === 'not-found-once' && code(d) === 'suite-has-edits' &&
     !rowsOf(t, ND, NDS, 'node left nothing').length && !rowsOf(t, ND, NDS, 'node answers renamed').length) || false;
@@ -928,7 +930,7 @@ test.run('a title change is refused: no row of it, the same title, not once a li
 // ── testicle.hold: a red held by the one fixing it (goal/G49.7, box v6; Andy: "green from me. verb approved. GO!") ──
 // The box: "script, suite or test missing: an error"; "no current red row for that key: an error"; "without holder, it asks";
 // "with holder, it holds; holder must be the asker's own ID, else an error"; "ownership expires after one hour".
-// A red of its own, set through the verb (testicle set, verified false), so the holds stand on no earlier check.
+// A red of its own, set through the verb (testicle.result, verified false), so the holds stand on no earlier check.
 const HOLD_RED = { script: NONE, suite: NONES, test: 'none is held' };
 const refusedByHold = function (r) { return r.status >= 400 && !(r.body && /no-such-verb|no-interface/.test(String(r.body.code || ''))) && !/no verb/.test(r.text); };
 const answers = function (r, v) { return r.body === v || (!!r.body && typeof r.body === 'object' && r.body.holder === v) || r.text === JSON.stringify(v); };
@@ -936,16 +938,16 @@ const heldRow = function () { let d = null; try { d = db(); return d.prepare('SE
 const HOLD = {};
 test.run('a hold without a test is refused; of a green test, refused', 0.4, async function () {
   if (!up()) return false;
-  await table('testicle', 'set', Object.assign({ verified: false, severity: 0.5 }, HOLD_RED));
-  await table('testicle', 'set', { script: NONE, suite: NONES, test: 'none is green', verified: true, severity: 0.5 });
-  const a = await table('testicle', 'set', { script: NONE, suite: NONES });
-  const b = await table('testicle', 'set', { script: NONE, suite: NONES, test: 'none is green' });
+  await ask('testicle.result', Object.assign({ verified: false, severity: 0.5 }, HOLD_RED));
+  await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is green', verified: true, severity: 0.5 });
+  const a = await ask('testicle.hold', { script: NONE, suite: NONES });
+  const b = await ask('testicle.hold', { script: NONE, suite: NONES, test: 'none is green' });
   return (refusedByHold(a) && refusedByHold(b)) || false;
 }, test.limit.quick);
 test.run('a red nobody holds, asked without holder, answers ""; a holder not the asker is refused', 0.6, async function () {
   if (!up()) return false;
-  const a = await table('testicle', 'set', HOLD_RED);
-  const b = await table('testicle', 'set', Object.assign({ holder: 'MCowBQYDK2VwAyEAnotTheAsker' }, HOLD_RED));
+  const a = await ask('testicle.hold', HOLD_RED);
+  const b = await ask('testicle.hold', Object.assign({ holder: 'MCowBQYDK2VwAyEAnotTheAsker' }, HOLD_RED));
   return (a.status === 200 && answers(a, '') && refusedByHold(b)) || false;
 }, test.limit.quick);
 test.run('the asker\'s own key holds it, with its time; holding again is refused; asking without holder releases it', 0.8, async function () {
@@ -954,22 +956,22 @@ test.run('the asker\'s own key holds it, with its time; holding again is refused
   HOLD.me = card.body && card.body.publicKey;
   if (!HOLD.me) return false;
   const before = Date.now();
-  const a = await table('testicle', 'set', Object.assign({ holder: HOLD.me }, HOLD_RED));
+  const a = await ask('testicle.hold', Object.assign({ holder: HOLD.me }, HOLD_RED));
   const held = heldRow();
-  const b = await table('testicle', 'set', Object.assign({ holder: HOLD.me }, HOLD_RED));
-  const c = await table('testicle', 'set', HOLD_RED);
+  const b = await ask('testicle.hold', Object.assign({ holder: HOLD.me }, HOLD_RED));
+  const c = await ask('testicle.hold', HOLD_RED);
   const freed = heldRow();
   return (a.status === 200 && answers(a, HOLD.me) && !!held && held.heldBy === HOLD.me && Number(held.heldSince) >= before - 1000 &&
     refusedByHold(b) && c.status === 200 && answers(c, '') && !!freed && !freed.heldBy) || false;
 }, test.limit.quick);
 test.run('a hold older than an hour has expired: holding it again succeeds', 0.6, async function () {
   if (!up() || !HOLD.me) return false;
-  if ((await table('testicle', 'set', Object.assign({ holder: HOLD.me }, HOLD_RED))).status !== 200) return false;
+  if ((await ask('testicle.hold', Object.assign({ holder: HOLD.me }, HOLD_RED))).status !== 200) return false;
   // The scratch node's own database, its hold made an hour and a minute old.
   const d = new DatabaseSync(DB, { timeout: 5000 });
   try { d.prepare('UPDATE testicle SET heldSince = ? WHERE current = 1 AND script = ? AND suite = ? AND test = ?').run(Date.now() - 61 * 60000, HOLD_RED.script, HOLD_RED.suite, HOLD_RED.test); } finally { d.close(); }
-  const r = await table('testicle', 'set', Object.assign({ holder: HOLD.me }, HOLD_RED));
-  await table('testicle', 'set', HOLD_RED);
+  const r = await ask('testicle.hold', Object.assign({ holder: HOLD.me }, HOLD_RED));
+  await ask('testicle.hold', HOLD_RED);
   return (r.status === 200 && answers(r, HOLD.me)) || false;
 }, test.limit.quick);
 
@@ -1019,7 +1021,7 @@ test.run('the node fake deleted: one second later its row is deleted, its suite 
 // deleted" holds for a late result too.
 test.run('a result reported for the removed node fake is refused "no such file", and its suite rows stay deleted', 0.6, async function () {
   if (!up()) return false;
-  const r = await table('testicle', 'set', { script: ND, suite: NDS, test: 'node answers late', verified: false, severity: 0.8 });
+  const r = await ask('testicle.result', { script: ND, suite: NDS, test: 'node answers late', verified: false, severity: 0.8 });
   await sleep(500);
   const t = tables();
   const rows = t.suite.filter(function (x) { return x.script === ND; });

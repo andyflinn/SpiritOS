@@ -162,10 +162,10 @@ test.run('spirit.branch names the permanent row, zzbig, beside icons', 0.2, func
 }, test.limit.quick);
 
 // The box, 9: "one run per app at a time: calls to the same one-shot app wait their turn". Six calls of its own verb at once.
-test.run('of six calls of icons\' icon { op: search } asked at once, each is answered', 0.2, async function () {
+test.run('of six calls of icons\' icon.search asked at once, each is answered', 0.2, async function () {
   if (noNode()) return false;
   const watch = H.watchRuns(W.s.root, 'icons', { base: W.base });
-  const many = await Promise.all([0, 1, 2, 3, 4, 5].map(function () { return post('spirit.app.icons.icon', { op: 'search', text: '' }); }));
+  const many = await Promise.all([0, 1, 2, 3, 4, 5].map(function () { return post('spirit.app.icons.icon.search', { text: '' }); }));
   await H.sleep(300);
   W.watched = await watch.stop();
   return many.every(function (r) { return !!r && r.status === 200; }) || false;
@@ -204,7 +204,7 @@ if (process.platform === 'linux') {
     const perm = runsOf(W.s.root, NAME).map(cmdOf).filter(Boolean);
     return (perm.length === 1 && /spirit[\\/]server[\\/]script\.js\s+--app\s/.test(perm[0]) && perm[0].indexOf(path.join('spirit', 'app', NAME, 'server', 'script.js')) > perm[0].indexOf('--app')) || false;
   }, test.limit.quick);
-  test.run('a call that breaks icons\'s api.js, with op 42 instead of an id, is refused 400', 0.2, async function () {
+  test.run('a call that breaks icons\'s verb file, with text 42 instead of words, is refused 400', 0.2, async function () {
     if (noNode()) return false;
     // A run started for the call is a pid of the icons job's that was not its pid before the call; its command line is
     // read while it runs.
@@ -221,7 +221,7 @@ if (process.platform === 'linux') {
         await H.sleep(5);
       }
     }());
-    const bad = await post('spirit.app.icons.icon', { op: 42 });
+    const bad = await post('spirit.app.icons.icon.search', { text: 42 });
     await H.sleep(300);
     looking = false;
     await sampler;

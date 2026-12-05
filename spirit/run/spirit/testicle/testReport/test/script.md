@@ -41,7 +41,7 @@ process, its exit code 1 when a test failed.
   at its limit fails, its title printed with ❌, the error printed nowhere; the tests after both still run. Both are
   reported at 0.7.
 - `test.after` runs once every test has run. The completion line counts every test; the exit code is 1 when one failed.
-- **The report**: each test to `testicle.testicle.set` of the node of its checkout (spirit.js reads the port from that
+- **The report**: each test to `testicle.testicle.result` of the node of its checkout (spirit.js reads the port from that
   checkout's `spirit/state/environment.json`), once, a send that fails tried again up to three times, a second apart, `{script, suite, test, verified, severity}`: the script tested and
   the suite scoped to run://, the title as the test, the result, the severity the test gives. A failure's words never go
   into the title.
@@ -59,7 +59,7 @@ process, its exit code 1 when a test failed.
 ## How it is tried
 
 A scratch run tree under the system's temporary folder holds a copy of `spirit/` and of `../script.js`, planted suites
-using it, and an `environment.json` naming a fake node this test stands up: it keeps every `testicle.testicle.set`; the
+using it, and an `environment.json` naming a fake node this test stands up: it keeps every `testicle.testicle.result`; the
 reporter reads testicle's interface from disc and asks the node for none (goal/G49.41, goal/G49.45). A second scratch tree has no `environment.json`. No live
 node is touched.
 

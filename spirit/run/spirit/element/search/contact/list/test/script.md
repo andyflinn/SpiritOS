@@ -35,7 +35,7 @@ the probabilitySearch's own data source (`options.search`), and what it asks a p
   its own; `opts.statuses` adds a mark column, last, and `mark(key, status)` gives that row its glyph, the first status the
   default; `opts.details: null` makes a pane's press pick instead of opening the row.
 - **Any ID table** (goal/G41.13, Andy, Q2): `opts.table` its verb's spirit path, `<branch>.<verb>` (goal/G49.45; was `loopback://api/<branch>/<verb>`), is searched through the spirit object
-  at that branch and verb, `{ op: 'search', text }` (or `{ text }` for a search verb); `opts.key` and `opts.label` name the
+  at that branch and verb, `{ text }` and no op (goal/G49.50); `opts.key` and `opts.label` name the
   fields a row's ID and label are in. A table's rows are plain rows of their label, kind `id`: no contact filters, one
   column, nothing to open. Naming the contacts' own table is naming none.
 - **It loads what it uses** (goal/G41.3): loading, it requires `spirit/element/search/contact/row/script.js` and `spirit/element/search/script.js`

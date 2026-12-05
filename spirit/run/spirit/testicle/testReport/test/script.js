@@ -158,12 +158,12 @@ function scratchTree(port) {
 
 // testicle's branch on the wire is its id, its folder's path in dots (goal/G49.19).
 const TESTICLE = 'spirit.app.testicle';
-// The fake node: its door, /spirit, keeping each spirit.app.testicle.testicle (op set). The reporter reads testicle's interface from
+// The fake node: its door, /spirit, keeping each spirit.app.testicle.testicle.result. The reporter reads testicle's interface from
 // its own disc and asks the node for none (goal/G49.41; the node's 'api' ask gone with goal/G49.45), so the fake answers none.
 function fakeNode() {
   const sets = [];
   const asked = [];
-  // goal/G47.1, box v129: testicle.suite (op set) {script, suite, success}, each kept, and every report in the order it came.
+  // goal/G47.1, box v129: testicle's suite.set {script, suite, success}, each kept, and every report in the order it came.
   const successes = [];
   const order = [];
   const server = http.createServer(function (req, res) {
@@ -175,12 +175,11 @@ function fakeNode() {
       asked.push(msg && msg.call);
       const send = function (status, obj) { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
       if (req.method !== 'POST' || req.url !== '/spirit' || !msg) return send(404, { ok: false, code: 'not-found' });
-      // THE MIGRATED VERBS (goal/G49.36, box v11: "testicle: search, and set for what set, title and hold set today"; "suite: search, and
-      // set for what success sets today"): a report is testicle with op set, a suite's success suite with op set.
-      const setOf = function (verb) { return msg.call === TESTICLE + '.' + verb && msg.args && msg.args.op === 'set'; };
-      const rec = function () { const a = Object.assign({}, msg.args); delete a.op; return a; };
-      if (setOf('testicle')) { const a = rec(); sets.push(a); order.push({ verb: 'set', args: a }); return send(200, { ok: true }); }
-      if (setOf('suite')) { const a = rec(); successes.push(a); order.push({ verb: 'success', args: a }); return send(200, { ok: true }); }
+      // ONE VERB PER ACTION (goal/G49.50, box v2): a report is testicle.result, a suite's success suite.set.
+      const setOf = function (verb) { return msg.call === TESTICLE + '.' + verb && !!msg.args; };
+      const rec = function () { return Object.assign({}, msg.args); };
+      if (setOf('testicle.result')) { const a = rec(); sets.push(a); order.push({ verb: 'set', args: a }); return send(200, { ok: true }); }
+      if (setOf('suite.set')) { const a = rec(); successes.push(a); order.push({ verb: 'success', args: a }); return send(200, { ok: true }); }
       return send(404, { ok: false, code: 'no-such-verb' });
     });
   });
@@ -327,7 +326,7 @@ test.run('the completion line counts every test, and the exit code says a test f
 }, test.limit.quick);
 
 // ── THE REPORT ──
-test.run('each test is reported to spirit.app.testicle.testicle (op set) of the node of its checkout, once', 0.2, function () {
+test.run('each test is reported to spirit.app.testicle.testicle.result of the node of its checkout, once', 0.2, function () {
   const titles = ['it passes', 'the spirit object stays global after a report', 'it fails with false', 'it throws', 'it rejects', 'it never answers', 'a security check', 'it passes after a hang'];
   const counts = titles.map(function (t) { return setOf(t).length; });
   return counts.every(function (n) { return n === 1; }) || false;
@@ -370,10 +369,10 @@ test.run('a general test reports the file it judges as its script', 0.4, functio
 }, test.limit.quick);
 
 // ── A SUITE'S SUCCESS (goal/G47.1, box v129: "the reporter reports a suite's success or failure for a script through the
-// new verb testicle.suite (op set) {script, suite, success}, a general test once per script, at the time it knows"; Andy:
+// new verb testicle.suite.set {script, suite, success}, a general test once per script, at the time it knows"; Andy:
 // "any suite, including general ones know at the TIME if it was a success") ──
 const successOf = function (suite) { return ((W.node && W.node.successes) || []).filter(function (x) { return x && x.suite === suite; }); };
-test.run('a suite reports its success or failure for its script once, through spirit.app.testicle.suite (op set)', 0.4, function () {
+test.run('a suite reports its success or failure for its script once, through spirit.app.testicle.suite.set', 0.4, function () {
   const got = successOf('probe/test/probe.js');
   return (got.length === 1 && got[0].script === 'probe/probe.js' && got[0].success === false) || false;
 }, test.limit.quick);

@@ -337,16 +337,16 @@ test.run('a table names its branch and verb, has no contact filters, nothing to 
   window.spirit.readyPromise = Promise.resolve({ agent: { job: function (b) { tableAsked.push(b); return Promise.resolve({ items: [{ key: 'row1', label: JSON.stringify({ id: 'KJ', title: 'Night job' }) }] }); } },
     spirit: { contact: { search: function (b) { tableAsked.push({ contact: b }); return Promise.resolve({ items: [] }); } } } });
   global.spirit = window.spirit;
-  L.create({ isConnected: true, addEventListener: function () {} }, { table: 'spirit.app.agent/job', key: 'id', label: 'title', face: 'dropdown' });
+  L.create({ isConnected: true, addEventListener: function () {} }, { table: 'spirit.app.agent.job', key: 'id', label: 'title', face: 'dropdown' });
   to = made.opts;
   return typeof to.search === 'function' && to.filters.length === 0 && to.details === undefined && to.columns.map(function (c) { return c.field; }).join(',') === 'label'
     ? true : false;
 }, test.limit.quick);
-test.run('a table of the agent tables\' norm is asked a search with the text trimmed, through the spirit object, at that branch and verb', 0.2, async function () {
+test.run('a table is asked its search with the trimmed text alone and no op, through the spirit object, at that branch and verb', 0.8, async function () {
   if (!to) return false;
   tg = await to.search({ text: ' night ' });
   trow = tg.body.items[0] ? JSON.parse(tg.body.items[0].label) : null;
-  return tableAsked[0] && tableAsked[0].op === 'search' && tableAsked[0].text === 'night' ? true : false;
+  return !!tableAsked[0] && !('op' in tableAsked[0]) && tableAsked[0].text === 'night';
 }, test.limit.quick);
 test.run('opts.key names the field a row\'s ID is in, opts.label the field its label is in', 0.2, function () {
   if (!tg) return false;

@@ -46,10 +46,10 @@ const GENERALS = ['general', 'node', 'browser'].map(function (k) { return T_SPIR
 const MICRO_GENERAL = "'use strict';\nconst S = require('../../../../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\n" +
   "const GIVEN = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; });\n" +
   "GIVEN.forEach(function (rel) { test.forScript(rel, function () { test.run('it holds', 0.2, function () { return true; }, test.limit.quick); }); });\n";
-// The fake classifier: each script handed classified neither browser nor node only, as the real one tells testicle (op set).
+// The fake classifier: each script handed classified neither browser nor node only, as the real one tells testicle (script.set).
 const FAKE_CLASSIFIER = "'use strict';\nconst S = require('../../../../../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\n" +
   "const GIVEN = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; });\n" +
-  "GIVEN.forEach(function (rel) { test.run('it loads, so it can be classified', 0.8, async function () { const f = await Promise.resolve(S.requireScript('spirit/app/testicle/script.js')); await f.script({ op: 'set', script: rel, browserOnly: false, nodeOnly: false }); return true; }, test.limit.quick, { script: rel }); });\n";
+  "GIVEN.forEach(function (rel) { test.run('it loads, so it can be classified', 0.8, async function () { const f = await Promise.resolve(S.requireScript('spirit/app/testicle/script.js')); await f['script.set']({ script: rel, browserOnly: false, nodeOnly: false }); return true; }, test.limit.quick, { script: rel }); });\n";
 // THE PLANTED FILES: one of each kind the filter must tell apart, under one folder of its own, found by its word "zzTesticle".
 // Production *.js shows; anything else never does: another type, a test in a test/ folder, a vendored library's script.
 const PLANT = {
@@ -427,7 +427,7 @@ test.run('it lists no other suite, and each suite only once', 0.2, function () {
 // shown.js was never changed: its rows exist only if the click's script.get made them. Asked by suite.search, which makes none.
 test.run('the click made the script\'s rows, so script.get ran for it', 0.2, async function () {
   if (!N || !N.up) return false;
-  const rowsMade = await call(N.base, 'spirit.app.testicle.suite', Object.assign({ op: 'search' }, { script: F1, text: '' }));
+  const rowsMade = await call(N.base, 'spirit.app.testicle.suite.search', { script: F1, text: '' });
   return (rowsMade.status === 200 && rowsMade.body && Array.isArray(rowsMade.body.items) && rowsMade.body.items.length === want1.length) || false;
 }, test.limit.quick);
 test.run('the suite search is spirit/element/search/suite/script.js, which the face loads', 0.2, function () {
@@ -584,9 +584,9 @@ const etaRows = function (all) { return (all || []).filter(function (e) { return
 let flipSet = null, kept = null;
 test.run('a test of eta.js is set passing, then failing, which is a flip', 0.2, async function () {
   if (!face()) return false;
-  const one = await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: F3, suite: etaOwn, test: ETA_TEST, verified: true, severity: 0.2 }));
+  const one = await call(N.base, 'spirit.app.testicle.testicle.result', { script: F3, suite: etaOwn, test: ETA_TEST, verified: true, severity: 0.2 });
   await sleep(20);
-  flipSet = await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: F3, suite: etaOwn, test: ETA_TEST, verified: false, severity: 0.2 }));
+  flipSet = await call(N.base, 'spirit.app.testicle.testicle.result', { script: F3, suite: etaOwn, test: ETA_TEST, verified: false, severity: 0.2 });
   return (one.status === 200 && flipSet.status === 200) || false;
 }, test.limit.quick);
 test.run('on a flip the replaced row reaches the page too, current false, beside the new current row', 0.2, async function () {
@@ -686,7 +686,7 @@ let iotaRows = [], iotaKey = '', searchBefore = 0;
 const searchRows = function () { return T('shown()').then(function (d) { return ((d && d.rows) || []).map(function (r) { return r.key; }); }); };
 test.run('iota.js\'s tab is opened and lists its suites', 0.2, async function () {
   if (!face()) return false;
-  const had = await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'search' }, { script: F5, text: '' }));
+  const had = await call(N.base, 'spirit.app.testicle.testicle.search', { script: F5, text: '' });
   // iota's own suite's tests alone: its classifier row (spirit/testicle/scriptClassify/script.js, classifyable) is there from the start
   // (goal/G47.1, box v94, 1).
   searchBefore = ((had.body && had.body.items) || []).filter(function (i) { return String(i.key).indexOf(F5 + '|' + iotaOwn + '|') === 0; }).length;

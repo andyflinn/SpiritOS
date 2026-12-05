@@ -9,7 +9,7 @@ The box (goal/G43.19, v16): *"the page asks icons through its api branch; only .
 - It loads through `spirit.requireScript` and mounts with `spirit.required.spirit.app.icons.icons.create(container)`.
 - Its add row: ➕, an icon to paste, then its keywords, comma separated, and Add. The list shows the set.
 - An Add with no icon says `paste an icon first` and writes nothing.
-- An Add writes the icon with its keywords, split at the commas, by asking `icons.icon` and nothing of the fs branch; the list shows it with no reload.
+- An Add writes the icon with its keywords, split at the commas, by asking `spirit.app.icons.icon.add` and nothing of the fs branch; the list shows it with no reload.
 - A duplicate opens the edit dialog of the icon there, its keywords in it, with Remove, and writes nothing.
 - **Over the app, as contact's detail** (Andy: *"the icon detail panel is supposed to open overtop of the icon app..... like contact detail etc."*): the dialog is a panel layer covering the whole face, the icon's glyph on it, the add row under it (judged by what is on top where the add row stands); its close brings the face back; a press on the icon's row opens it the same way.
 - An opened icon's keywords are written as they change.

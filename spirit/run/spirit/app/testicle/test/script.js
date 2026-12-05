@@ -25,11 +25,22 @@ const isPlain = function (v) { return v !== null && typeof v === 'object' && !Ar
 const W = { api: null, verbs: {}, names: [] };
 const passes = function (verb, args) { return !!W.verbs[verb] && spirit.checkArgs('testicle.' + verb, W.verbs[verb], args) === null; };
 const refusedAs = function (verb, args) { if (!W.verbs[verb]) return null; const r = spirit.checkArgs('testicle.' + verb, W.verbs[verb], args); return r ? r.code : ''; };
-const OP = 'spirit/type/string/testicleOp/script.js';
-const TABLES = ['script', 'suite', 'testicle'];
-const VERBS = TABLES.concat(['run', 'busy', 'preferences', 'subscribe', 'unsubscribe']);
-// The verbs that go, each folded into a table verb or, for red, into a search (box v11).
-const OLD = ['red', 'hold', 'script.get', 'script.classify', 'suite.search', 'suite.success', 'testicle.search', 'testicle.set', 'testicle.title'];
+// ONE VERB PER ACTION (goal/G49.50, box v2; Andy: "ASSERT THAT THIS OP SHIT IS ILLEGAL. THEN WE GO ... FIX THEM ALL"): the
+// verbs of the three tables, each its request field by field ('?' optional) and its reply.
+const SHAPES = {
+  'script.get': ['script', 'browserOnly changed deleted hash name nodeOnly reClassify'],
+  'script.set': ['script browserOnly? nodeOnly? requires?', 'browserOnly changed deleted hash name nodeOnly reClassify'],
+  'suite.search': ['script? text? result?', 'items more'],
+  'suite.set': ['script suite success reason? requires?', 'script success suite'],
+  'testicle.search': ['script? suite? test? result? text?', 'items more'],
+  'testicle.result': ['script suite test verified severity testHash?', null],
+  'testicle.rename': ['script suite oldTitle title', 'renamed'],
+  'testicle.hold': ['script suite test holder?', 'holder'],
+};
+const TABLE_VERBS = Object.keys(SHAPES);
+const VERBS = TABLE_VERBS.concat(['run', 'busy', 'preferences', 'subscribe', 'unsubscribe']);
+// The verbs that go: the three op verbs (goal/G49.50, point 3, with no alias) and what went before them (goal/G49.36).
+const OLD = ['script', 'suite', 'testicle', 'red', 'hold', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title'];
 const KEY = { script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js', test: 'a title' };
 
 // ITS FILE LISTS THE NAMES, THE LOADER PUTS THE TABLE FROM EACH <verb>.json IN THEIR PLACE (goal/G49.42, the one place): the names
@@ -63,56 +74,53 @@ test.run("every rule is one of spirit.js's standard rules or a type's path, a tr
   });
   return bad === 0 || false;
 }, test.limit.quick);
-test.run('script.js names exactly script, suite, testicle, run, busy, preferences, subscribe and unsubscribe', 0.2, function () {
+test.run('script.js names exactly the eight table verbs, run, busy, preferences, subscribe and unsubscribe', 0.2, function () {
   if (!W.api) return false;
   return W.names.slice().sort().join() === VERBS.slice().sort().join() || false;
 }, test.limit.quick);
-test.run('none of the old verbs is left: red, hold, script.get, script.classify, suite.search, suite.success, testicle.search, testicle.set, testicle.title', 0.2, function () {
+test.run('none of the old verbs is left: script, suite, testicle, red, hold, script.classify, suite.success, testicle.set, testicle.title', 0.2, function () {
   if (!W.api) return false;
   return OLD.every(function (v) { return !Object.prototype.hasOwnProperty.call(W.verbs, v); }) || false;
 }, test.limit.quick);
 
-// ── the three table verbs ──
-test.run('script, suite and testicle each take op, required, by testicleOp', 0.4, function () {
+// ── the table verbs ──
+const APP = path.join(RUN, 'spirit', 'app', 'testicle');
+const jsonOf = function (v) { try { return JSON.parse(fs.readFileSync(path.join(APP, v + '.json'), 'utf8')); } catch (e) { return null; } };
+const said = function (o) { return Object.keys(o || {}).map(function (k) { return k + (typeof o[k] === 'string' && /\?$/.test(o[k]) ? '?' : ''); }).sort().join(' '); };
+const declares = function (v) {
+  const j = jsonOf(v); const want = SHAPES[v];
+  if (!j || typeof j.description !== 'string' || said(j.request) !== want[0].split(' ').sort().join(' ')) return false;
+  return want[1] === null ? Object.keys(j.reply || {}).length > 0 : said(j.reply) === want[1].split(' ').sort().join(' ');
+};
+test.run('script.get.json declares script, answering the script row', 0.4, function () { return declares('script.get'); }, test.limit.quick);
+test.run('script.set.json declares script, browserOnly?, nodeOnly? and requires?, answering the script row', 0.4, function () { return declares('script.set'); }, test.limit.quick);
+test.run('suite.search.json declares script?, text? and result?, answering items and more', 0.4, function () { return declares('suite.search'); }, test.limit.quick);
+test.run('suite.set.json declares script, suite, success, reason? and requires?, answering script, suite and success', 0.4, function () { return declares('suite.set'); }, test.limit.quick);
+test.run('testicle.search.json declares script?, suite?, test?, result? and text?, answering items and more', 0.4, function () { return declares('testicle.search'); }, test.limit.quick);
+test.run('testicle.result.json declares script, suite, test, verified, severity and testHash?, and the test row it answers', 0.4, function () { return declares('testicle.result'); }, test.limit.quick);
+test.run('testicle.rename.json declares script, suite, oldTitle and title, answering renamed', 0.4, function () { return declares('testicle.rename'); }, test.limit.quick);
+test.run('testicle.hold.json declares script, suite, test and holder?, answering holder', 0.4, function () { return declares('testicle.hold'); }, test.limit.quick);
+// spirit.js's own check of what a caller hands in, by the loaded table.
+test.run('the script verbs take what classify and a reader hand them', 0.4, function () {
   if (!W.api) return false;
-  return TABLES.every(function (v) { return !!W.verbs[v] && W.verbs[v].op === OP && refusedAs(v, {}) === 'bad-request'; }) || false;
+  return passes('script.get', { script: KEY.script }) && passes('script.set', { script: KEY.script, browserOnly: false, nodeOnly: true }) && passes('script.set', { script: KEY.script }) ? true : false;
 }, test.limit.quick);
-test.run('script, suite and testicle each refuse op add and op delete: no caller adds or deletes a row', 0.4, function () {
+test.run('the suite verbs take a search and a success', 0.4, function () {
   if (!W.api) return false;
-  return TABLES.every(function (v) { return ['add', 'delete'].every(function (op) { const c = refusedAs(v, { op: op }); return c !== null && c !== ''; }); }) || false;
+  return passes('suite.search', { text: '' }) && passes('suite.set', { script: KEY.script, suite: KEY.suite, success: true }) ? true : false;
 }, test.limit.quick);
-test.run('script takes op get with a script', 0.4, function () {
+test.run('the testicle verbs take a search, a result, a title change and a hold', 0.4, function () {
   if (!W.api) return false;
-  return passes('script', { op: 'get', script: 'spirit/seal/script.js' }) || false;
+  return passes('testicle.search', { text: '' }) && passes('testicle.result', { script: KEY.script, suite: KEY.suite, test: KEY.test, verified: true, severity: 0.2, testHash: 'a1b2c3' }) &&
+    passes('testicle.rename', { script: KEY.script, suite: KEY.suite, oldTitle: 'a title', title: 'another title' }) &&
+    passes('testicle.hold', { script: KEY.script, suite: KEY.suite, test: KEY.test, holder: 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=' }) ? true : false;
 }, test.limit.quick);
-test.run('script takes op set with what classify sets today: script, browserOnly and nodeOnly', 0.4, function () {
+test.run('no table verb takes an op', 0.4, function () {
   if (!W.api) return false;
-  return passes('script', { op: 'set', script: 'spirit/seal/script.js', browserOnly: false, nodeOnly: true }) || false;
+  return TABLE_VERBS.every(function (v) { return refusedAs(v, { op: 'search' }) === 'no-such-argument' || refusedAs(v, { op: 'search' }) === 'bad-request'; }) &&
+    TABLE_VERBS.every(function (v) { const j = jsonOf(v); return !!j && !('op' in (j.request || {})); }) ? true : false;
 }, test.limit.quick);
-test.run('suite takes op search with its words', 0.4, function () {
-  if (!W.api) return false;
-  return passes('suite', { op: 'search', text: '' }) || false;
-}, test.limit.quick);
-test.run('suite takes op set with what success sets today: script, suite and success', 0.4, function () {
-  if (!W.api) return false;
-  return passes('suite', { op: 'set', script: KEY.script, suite: KEY.suite, success: true }) || false;
-}, test.limit.quick);
-test.run('testicle takes op search with its words', 0.4, function () {
-  if (!W.api) return false;
-  return passes('testicle', { op: 'search', text: '' }) || false;
-}, test.limit.quick);
-test.run('testicle takes op set with one test result: script, suite, test, verified, severity and testHash', 0.4, function () {
-  if (!W.api) return false;
-  return passes('testicle', { op: 'set', script: KEY.script, suite: KEY.suite, test: KEY.test, verified: true, severity: 0.2, testHash: 'a1b2c3' }) || false;
-}, test.limit.quick);
-test.run('testicle takes op set with a title change: script, suite, oldTitle and title', 0.4, function () {
-  if (!W.api) return false;
-  return passes('testicle', { op: 'set', script: KEY.script, suite: KEY.suite, oldTitle: 'a title', title: 'another title' }) || false;
-}, test.limit.quick);
-test.run('testicle takes op set with a hold: script, suite, test and holder', 0.4, function () {
-  if (!W.api) return false;
-  return passes('testicle', { op: 'set', script: KEY.script, suite: KEY.suite, test: KEY.test, holder: 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=' }) || false;
-}, test.limit.quick);
+test.run('the testicle op type is gone', 0.4, function () { return !fs.existsSync(path.join(RUN, 'spirit', 'type', 'string', 'testicleOp', 'script.js')); }, test.limit.quick);
 
 // ── the app's own verbs, as they were ──
 // goal/G47.1, the box: "busy": true if it is doing any work, false if it is idle. It takes nothing.
@@ -137,31 +145,24 @@ test.run('subscribe takes the branch, a non-empty id, and optional run and since
     && passes('unsubscribe', {}) && refusedAs('unsubscribe', { branch: 'testicle' }) === 'no-such-argument') || false;
 }, test.limit.quick);
 
-// ── one .json per verb beside script.js (box v11: "one .json per verb beside script.js") ──
-const APP = path.join(RUN, 'spirit', 'app', 'testicle');
-const jsonOf = function (v) { try { return JSON.parse(fs.readFileSync(path.join(APP, v + '.json'), 'utf8')); } catch (e) { return null; } };
-test.run('script.json, suite.json and testicle.json stand beside script.js, each describing its verb and taking op by testicleOp', 0.4, function () {
-  return TABLES.every(function (v) { const j = jsonOf(v); return !!j && typeof j.description === 'string' && !!j.request && j.request.op === OP; }) || false;
-}, test.limit.quick);
 test.run('run.json, busy.json, preferences.json, subscribe.json and unsubscribe.json stay', 0.4, function () {
   return ['run', 'busy', 'preferences', 'subscribe', 'unsubscribe'].every(function (v) { return !!jsonOf(v); }) || false;
 }, test.limit.quick);
-test.run('no .json of an old verb is left: red, hold, script.get, script.classify, suite.search, suite.success, testicle.search, testicle.set, testicle.title', 0.4, function () {
+test.run('no .json of an old verb is left: script, suite, testicle, red, hold, script.classify, suite.success, testicle.set, testicle.title', 0.4, function () {
   return OLD.every(function (v) { return !fs.existsSync(path.join(APP, v + '.json')); }) || false;
 }, test.limit.quick);
 
-// ── the callers move with the verbs (box v11: "the two programs that call testicle by its verbs, spirit/testicle/testReport
-// (results, suite success) and spirit/testicle/scriptClassify (classify), change in the same push as the verbs, so results keep
-// arriving") ── their code, comments left out, asks for none of the old verbs by name, and each sends op set to its table verb.
+// ── the callers move with the verbs (goal/G49.50, point 3: "every caller changes in the same push") ── their code, comments
+// left out: no op is sent, and each names the verbs it calls.
 const codeOf = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); } catch (e) { return null; } };
-const asksOld = function (c) { return OLD.some(function (v) { return c.indexOf("'" + v + "'") !== -1 || c.indexOf('"' + v + '"') !== -1; }); };
-test.run('spirit/testicle/testReport asks for none of the old verbs, and sends op set to testicle and to suite', 0.4, function () {
+const sendsOp = function (c) { return /\bop\s*:\s*['"]/.test(c); };
+test.run('spirit/testicle/testReport sends no op, and names testicle.result and suite.set', 0.4, function () {
   const c = codeOf('spirit/testicle/testReport/script.js');
-  return (c !== null && !asksOld(c) && /['"]testicle['"]/.test(c) && /['"]suite['"]/.test(c) && /\bop\s*:\s*['"]set['"]/.test(c)) || false;
+  return (c !== null && !sendsOp(c) && /testicle\.result\b/.test(c) && /suite\.set\b/.test(c)) || false;
 }, test.limit.quick);
-test.run('spirit/testicle/scriptClassify asks for none of the old verbs, and sends op set to script', 0.4, function () {
+test.run('spirit/testicle/scriptClassify sends no op, and names script.set', 0.4, function () {
   const c = codeOf('spirit/testicle/scriptClassify/script.js');
-  return (c !== null && !asksOld(c) && /['"]script['"]/.test(c) && /\bop\s*:\s*['"]set['"]/.test(c)) || false;
+  return (c !== null && !sendsOp(c) && /script\.set\b/.test(c)) || false;
 }, test.limit.quick);
 
 // ── TESTICLE IN THE NEW APP SHAPE (goal/G49.36, box v11: "the new app shape, as the migrated apps have it: manifest.json, script.js

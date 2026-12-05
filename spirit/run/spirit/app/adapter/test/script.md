@@ -31,7 +31,7 @@ Andy: *"there will simply be two kinds, permanent or one-shot processes."*, and 
 - The world: the process list finds the permanent server's script running, once, so it can judge a run.
 - Icons switched on and idle: nothing runs `icons.js`.
 - The node's branch list (`spirit.branch`, `{ branches }`, goal/G49.45) holds icons and the permanent row beside it, and starts no run of icons: the door lists from disc and asks no server.
-- The box, 9: six calls of icons' `icon { op: search }` asked at once are each answered; a run was seen; never two runs of its cgi script at once; none is left running.
+- The box, 9: six calls of icons' `icon.search` asked at once are each answered; a run was seen; never two runs of its cgi script at once; none is left running.
 
 ## The node runs no app code (goal/G43.32)
 
@@ -45,7 +45,7 @@ node starts every app server, one-shot and long-running alike, as appServer.js w
 - `appClient.js` loads no app's `api.js`, nor any other of an app's code (no `require` or `spirit.requireScript` of it).
 - A permanent app server runs as `spirit/server/app/script.js` with the app's script path after it (read from the process's
   command line, on Linux).
-- A call that breaks a one-shot app's `api.js` (`icons.icon {op: 42}`, `op` not an id) is refused 400, and by the app's
+- A call that breaks a one-shot app's `api.js` (`icons.icon.search {text: 42}`, `text` not words) is refused 400, and by the app's
   own run: a run of the app starts for it (the icons job names a pid it did not name before the call), and that run is
   `spirit/server/app/script.js` with the app's path. A node that refuses it itself, running the app's `api.js`, starts no run.
 

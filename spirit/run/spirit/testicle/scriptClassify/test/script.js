@@ -40,7 +40,7 @@ const HANDED = [NODE, PAGE, BROKEN];
 // testicle's branch on the wire is its id, its folder's path in dots (goal/G49.19).
 const TESTICLE = 'spirit.app.testicle';
 // The stand-in node: its door, /spirit, keeping each report, suite success and class it is
-// sent: the migrated verbs testicle, suite and script, each with op set (goal/G49.36, box v11), op kept apart from the row.
+// sent: testicle.result, suite.set and script.set (goal/G49.50, box v2).
 function standInNode() {
   const kept = { set: [], success: [], classify: [] };
   const server = http.createServer(function (req, res) {
@@ -52,13 +52,12 @@ function standInNode() {
       const send = function (status, obj) { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
       if (req.method !== 'POST' || req.url !== '/spirit' || !msg) return send(404, { ok: false, code: 'not-found' });
       const verb = String(msg.call || '').indexOf(TESTICLE + '.') === 0 ? String(msg.call).slice(TESTICLE.length + 1) : '';
-      const isSet = !!msg.args && msg.args.op === 'set';
-      const row = function () { const a = Object.assign({}, msg.args); delete a.op; return a; };
-      if (verb === 'testicle' && isSet) { kept.set.push(row()); return send(200, { ok: true }); }
-      if (verb === 'suite' && isSet) { kept.success.push(row()); return send(200, { ok: true }); }
-      // The script row as spirit/app/testicle/script.json describes its reply (goal/G49.42: the caller checks every reply by it,
+      const row = function () { return Object.assign({}, msg.args); };
+      if (verb === 'testicle.result') { kept.set.push(row()); return send(200, { ok: true }); }
+      if (verb === 'suite.set') { kept.success.push(row()); return send(200, { ok: true }); }
+      // The script row as spirit/app/testicle/script.set.json describes its reply (goal/G49.42: the caller checks every reply by it,
       // and since goal/G49.45 this stand-in hands no interface of its own, so the one on disc judges).
-      if (verb === 'script' && isSet) { const kind = row(); kept.classify.push(kind); return send(200, { name: kind.script, hash: 'zzhash', deleted: false, changed: 0, reClassify: false, browserOnly: kind.browserOnly === true, nodeOnly: kind.nodeOnly === true }); }
+      if (verb === 'script.set') { const kind = row(); kept.classify.push(kind); return send(200, { name: kind.script, hash: 'zzhash', deleted: false, changed: 0, reClassify: false, browserOnly: kind.browserOnly === true, nodeOnly: kind.nodeOnly === true }); }
       return send(404, { ok: false, code: 'no-such-verb' });
     });
   });

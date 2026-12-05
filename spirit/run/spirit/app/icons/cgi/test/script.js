@@ -156,11 +156,11 @@ test.run('the node\'s api list names the icons branch', 0.2, async function () {
   if (!W.ready) return false;
   return listed(await ask('spirit.branch', {})) || false;
 }, test.limit.quick);
-// Its one verb, icon, written out so that its check has a plain title.
-test.run('the icons branch names the verb icon', 0.2, async function () {
+// Its verbs, one per action (goal/G49.50), written out so that the check has a plain title.
+test.run('the node names the five icon verbs of the icons branch, and no verb icon', 0.2, async function () {
   if (!W.ready) return false;
   const verbs = await ask('spirit.verb', { branch: ID, which: '' });
-  return verbs.status === 200 && verbs.body && Array.isArray(verbs.body.verbs) && verbs.body.verbs.indexOf('icon') !== -1 || false;
+  return verbs.status === 200 && verbs.body && Array.isArray(verbs.body.verbs) && ['icon.search', 'icon.get', 'icon.add', 'icon.set', 'icon.delete'].every(function (v) { return verbs.body.verbs.indexOf(v) !== -1; }) && verbs.body.verbs.indexOf('icon') === -1 || false;
 }, test.limit.quick);
 test.run('once the list is answered, no icons.js runs', 0.2, async function () {
   if (!W.ready) return false;
@@ -232,7 +232,7 @@ test.run('after five Adds at once, all five are in the set, none lost to another
   const watching = watchRuns(W.node.root, 'icons', { base: W.node.base });
   // Five calls from the page at once, through spirit: Add itself is busy until its answer (goal/G47.1, Q20), so five presses
   // in a row would be one; the box's "calls" are what must wait their turn.
-  await W.chrome.evaluate('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/app/icons/script.js"); }).then(function (s) { ' + JSON.stringify(five) + '.forEach(function (x, i) { s.icon({ op: "add", glyph: x, keywords: JSON.stringify(["five" + i]) }); }); return true; })');
+  await W.chrome.evaluate('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/app/icons/script.js"); }).then(function (s) { ' + JSON.stringify(five) + '.forEach(function (x, i) { s["icon.add"]({ glyph: x, keywords: JSON.stringify(["five" + i]) }); }); return true; })');
   const allFive = await until(function () { const s = json(W.SET) || {}; return Promise.resolve(five.every(function (x) { return x in s; })); }, 12000);
   await sleep(1000);
   W.watched = await watching.stop();
@@ -266,7 +266,7 @@ test.run('Icons is switched off', 0.2, async function () {
   W.off = off.status === 200;
   return W.off || false;
 }, test.limit.quick);
-test.run('switched off, spirit.app.icons.icon answers app-not-served', 0.2, async function () {
+test.run('switched off, a verb of spirit.app.icons answers app-not-served', 0.2, async function () {
   if (!W.ready) return false;
   await sleep(1500);
   const asked = W.verbs.length ? await ask(ID + '.' + W.verbs[0], {}) : { text: '' };

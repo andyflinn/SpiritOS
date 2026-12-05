@@ -113,7 +113,7 @@ test.run('tests of alpha and beta are set, each in its own suite', 0.2, async fu
   if (!N || !N.up) return false;
   const out = [];
   for (const a of [{ script: A, suite: AS }, { script: B, suite: BS }]) {
-    out.push(await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, Object.assign({ test: 'a test of ' + a.script, verified: true, severity: 0.2 }, a))));
+    out.push(await call(N.base, 'spirit.app.testicle.testicle.result', Object.assign({ test: 'a test of ' + a.script, verified: true, severity: 0.2 }, a)));
   }
   planted = out.every(function (r) { return r.status === 200; });
   return planted || false;
@@ -189,7 +189,7 @@ test.run('destroy takes its root out of the container', 0.2, async function () {
 test.run('destroy lets its list go: a suite row written after draws nothing', 0.2, async function () {
   if (notMounted()) return false;
   const before = await c.evaluate('(function () { var r = window.zzBox; return r.innerHTML; }())');
-  const r = await call(N.base, 'spirit.app.testicle.testicle', Object.assign({ op: 'set' }, { script: A, suite: AS, test: 'alpha later', verified: false, severity: 0.2 }));
+  const r = await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: 'alpha later', verified: false, severity: 0.2 });
   if (r.status !== 200) return false;
   await sleep(1500);
   const after = await c.evaluate('(function () { var r = window.zzBox; return r.innerHTML; }())');
