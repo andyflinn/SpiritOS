@@ -511,3 +511,81 @@ test.run('picking a model saves the job, and nothing says Not saved', 0.2, async
   J.rj.destroy();
   return verdict;
 }, test.limit.quick);
+
+// ── a code field left is saved, and says so (goal/G49.48) ──
+// Andy: "in agent, those codeMirror items, they don't report \"saved\" and don't save when left....", and "flaky is it,
+// sometimes they save but i can't tell." A real node and a real page: the persona's and the job's editors as the app mounts
+// them, typed into with the keyboard and left for the label field. Nothing else of the row is changed.
+const B = { node: null, chrome: null, persona: '', job: '' };
+test.after(async function () {
+  try { if (B.chrome && B.chrome.kid) B.chrome.kid.kill(); } catch (e) { /* gone */ }
+  try { if (B.node) await B.node.release(); } catch (e) { /* gone */ }
+});
+async function nodeAsk(table, args) {
+  if (!B.node || !B.node.up) return null;
+  try {
+    const r = await fetch(B.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.agent.' + table, args: args }) });
+    return r.status === 200 ? await r.json() : null;
+  } catch (e) { return null; }
+}
+const inPage = function (expr) { return B.chrome && B.chrome.evaluate ? B.chrome.evaluate(expr) : Promise.resolve(undefined); };
+const saysIn = "((document.querySelector('#zzcode [id$=\"-note\"]') || {}).textContent || '')";
+// The table's editor for the row, mounted alone on the node's page, drawn with its code field.
+async function editorOf(table, id) {
+  await inPage("(function () { if (window.zzrow) window.zzrow.destroy(); var old = document.getElementById('zzcode'); if (old) old.remove();" +
+    " var d = document.createElement('div'); d.id = 'zzcode'; d.className = 'fill'; d.style.cssText = 'position:fixed;left:0;top:0;width:900px;height:700px;background:#fff;z-index:99999;display:flex;flex-direction:column'; document.body.appendChild(d);" +
+    " return spirit.readyPromise.then(function (s) { return s.requireScript('spirit/app/agent/element/table/" + table + "/row/script.js'); }).then(function (R) { window.zzrow = R.create(d, " + JSON.stringify(String(id)) + "); return true; }); }())");
+  return PAGE_LOAD.until(function () { return inPage("!!(document.querySelector('#zzcode .CodeMirror') || {}).CodeMirror"); }, 10000);
+}
+// Typed at the end of the code field as a keyboard types, then left: the focus goes to the label field.
+async function typeAndLeave(words) {
+  const there = await inPage("(function () { var c = (document.querySelector('#zzcode .CodeMirror') || {}).CodeMirror; if (!c) return false; c.focus(); c.setCursor(c.lineCount(), 0); return c.hasFocus(); }())");
+  if (!there) return false;
+  await B.chrome.send('Input.insertText', { text: words });
+  // A person pauses before they click away: the editor has taken the typing in.
+  await PAGE_LOAD.sleep(400);
+  if (!(await inPage("document.querySelector('#zzcode .CodeMirror').CodeMirror.getValue().indexOf(" + JSON.stringify(words) + ") !== -1"))) return false;
+  return inPage("(function () { var i = document.querySelector('#zzcode [id$=\"-label\"]'); if (!i) return false; i.focus(); return document.activeElement === i; }())");
+}
+const holds = function (table, field, id, words) {
+  return PAGE_LOAD.until(async function () { const r = await nodeAsk(table, { op: 'get', id: id }); return !!r && String(r[field] || '').indexOf(words) !== -1; }, 4000);
+};
+const saysSaved = function () { return PAGE_LOAD.until(async function () { return String(await inPage(saysIn)) === 'Saved.'; }, 4000); };
+
+test.run('a scratch node comes up with a persona and a job, and Chrome on its page', 0.2, async function () {
+  B.node = await PAGE_LOAD.scratchNode({ servers: ['spirit.app.agent'] });
+  if (!B.node || !B.node.up) return false;
+  const up = await PAGE_LOAD.until(async function () { return !!(await nodeAsk('DEBUG', {})); }, 15000);
+  const p = await nodeAsk('persona', { op: 'add', icon: '🧙', label: 'zzPersona', persona: 'first' });
+  const j = await nodeAsk('job', { op: 'add', icon: '🧰', label: 'zzJob', job: 'first' });
+  B.persona = (p && p.id) || '';
+  B.job = (j && j.id) || '';
+  B.chrome = await PAGE_LOAD.chromePage(PAGE_LOAD.findChrome());
+  if (!B.chrome || B.chrome.error) return false;
+  await B.chrome.send('Page.navigate', { url: B.node.base + '/' });
+  const page = await PAGE_LOAD.until(function () { return inPage('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  return (!!up && B.persona !== '' && B.job !== '' && !!page) || false;
+}, test.limit.slow, { why: 'a node and a browser are started' });
+// One field's three checks, each under its own title below.
+const LEFT = {};
+async function saved(table) {
+  if (!B[table] || !(await editorOf(table, B[table]))) return false;
+  LEFT[table] = !!(await typeAndLeave(' zzone'));
+  return (LEFT[table] && !!(await holds(table, table, B[table], 'zzone'))) || false;
+}
+async function said(table) { return (LEFT[table] && !!(await saysSaved())) || false; }
+// The editor is drawn again after a save: the field drawn then saves when left as the first did.
+async function savedAgain(table) {
+  if (!LEFT[table]) return false;
+  await PAGE_LOAD.sleep(500);
+  const again = !!(await typeAndLeave(' zztwo'));
+  return (again && !!(await holds(table, table, B[table], 'zztwo'))) || false;
+}
+const HELD = { why: 'it waits for the node to hold it' };
+const SAID = { why: 'it waits for the page to say it' };
+test.run('a persona\'s text typed and left is saved', 0.2, function () { return saved('persona'); }, test.limit.slow, HELD);
+test.run('a persona\'s text typed and left says Saved.', 0.2, function () { return said('persona'); }, test.limit.slow, SAID);
+test.run('a persona\'s text typed and left a second time is saved too', 0.2, function () { return savedAgain('persona'); }, test.limit.slow, HELD);
+test.run('a job\'s text typed and left is saved', 0.2, function () { return saved('job'); }, test.limit.slow, HELD);
+test.run('a job\'s text typed and left says Saved.', 0.2, function () { return said('job'); }, test.limit.slow, SAID);
+test.run('a job\'s text typed and left a second time is saved too', 0.2, function () { return savedAgain('job'); }, test.limit.slow, HELD);

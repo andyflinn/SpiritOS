@@ -82,3 +82,5 @@ the words that resolves to (goal/G49.48: the model's pairing).
 - An Add that makes a row before it is valid; an Add mode that saves on a change, loses what was typed, or has a Delete.
 - A pick refused for a field the user never touched.
 - An output field drawn as a picker or an input, or sent with a save.
+
+- **A code field left saves the row and says `Saved.`** (goal/G49.48; Andy: *"in agent, those codeMirror items, they don't report \"saved\" and don't save when left...."*), the persona's text and the job's alike, and again after the editor is drawn anew. Judged on a real node and a real page.
