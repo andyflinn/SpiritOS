@@ -15,6 +15,16 @@
 // BEFORE A LINE GOES, THE PROVIDER IS ASKED WHAT IT HAS LOADED (box v13, point 13): where its list says and the persona's
 // model is not loaded, the pane names the loaded one and holds the line; sent again, it goes. A list that does not say lets
 // the line go; one not in within a few seconds does too, and the pane says it could not check. THE
+// WHILE IT WAITS it names the model, counts the time waited and offers Stop (box v16, point 7): Stop ends the waiting, the
+// line is back in the input and a later answer to it is ignored.
+//
+// WHAT A SEND CARRIES IS CUT TO THE MODEL'S CONTEXT (box v16, point 15; Andy: "a listLimiter that holds the ankers of a
+// chat at high priority (persona-text, summaries), and chat lines themselves a low priority (like maybe 0.1, ...)", "with
+// every line added, all previous lines drop by 0.000001"): a probability bucket filled anew for each send, capped to the
+// context the provider names for the model, a quarter of it kept for the answer, counted in bytes at about 3 a token. The
+// persona and the line being sent always go; when they alone do not fit, the pane says so and sends nothing. Each line
+// with its answer is one piece, the newest at 0.1 and each older one a hair lower, so the oldest fall out first. The log
+// keeps showing every line. A size a model once showed is kept while the pane is open; none shown, nothing is cut. THE
 // CONVERSATION LIVES IN THE PANE ALONE (box: "NOT IN THIS ITEM: answers word by word; saved conversations").
 //
 // ITS TITLE IS THE AGENT PANES' OWN TITLE ROW (Andy, on G41.26: "the title row in the chat panel (center or workBench) must
@@ -33,6 +43,31 @@
   }
   var AGENT = asked('spirit/app/agent/script.js');
   var CHAT = asked('spirit/api/openaiChat/script.js');
+  var LIMITER = asked('spirit/listLimiter/script.js');
+  // About how many bytes of text make one token, a careful figure (box v16, point 15).
+  var BYTES_PER_TOKEN = 3;
+  var NEWEST = 0.1;
+  var STEP = 0.000001;
+  function bytesOf(value) { return new TextEncoder().encode(JSON.stringify(value)).length; }
+  // The messages of one send: the persona, what of the conversation fits, oldest first, and the line. size is the model's
+  // context in tokens, 0 when it is not known; refused when the persona and the line alone do not fit it.
+  function fitted(limiter, persona, talk, line, size) {
+    var head = persona ? [{ role: 'system', content: persona }] : [];
+    var tail = [{ role: 'user', content: line }];
+    if (!(size > 0)) return head.concat(talk, tail);
+    var room = Math.floor(size * 3 / 4) * BYTES_PER_TOKEN;
+    var anchors = head.concat(tail);
+    if (bytesOf(anchors) > room) throw new Error('the persona and this line alone do not fit the model\'s context of ' + size + ' tokens');
+    var bucket = limiter.createProbabilityBucket(room);
+    if (head.length) bucket.seatFor(1, { at: -1, messages: head });
+    bucket.seatFor(0.9, { at: Infinity, messages: tail });
+    var pieces = Math.floor(talk.length / 2);
+    for (var i = 0; i < pieces; i++) bucket.seatFor(Math.max(0, NEWEST - (pieces - 1 - i) * STEP), { at: i, messages: talk.slice(i * 2, i * 2 + 2) });
+    // The bucket answers best first; the conversation goes in the order it was said.
+    var kept = bucket.serialize().items.slice().sort(function (a, b) { return a.at - b.at; });
+    return kept.reduce(function (all, piece) { return all.concat(piece.messages); }, []);
+  }
+  function clock(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
@@ -64,9 +99,10 @@
       try { list = r && r.status >= 200 && r.status < 300 ? JSON.parse(r.body).data : null; } catch (e) { list = null; }
       if (!Array.isArray(list)) return { unchecked: true };
       var mine = list.filter(function (m) { return m && m.id === name; })[0];
-      if (!mine || mine.loaded !== false) return {};
+      var size = mine ? Number(mine.context_length || mine.max_context_length) || 0 : 0;
+      if (!mine || mine.loaded !== false) return { size: size };
       var held = list.filter(function (m) { return m && m.loaded === true; }).map(function (m) { return m.id; });
-      return { wait: held.length ? held.join(', ') + (held.length > 1 ? ' are' : ' is') + ' loaded' : 'nothing is loaded' };
+      return { size: size, wait: held.length ? held.join(', ') + (held.length > 1 ? ' are' : ' is') + ' loaded' : 'nothing is loaded' };
     });
   }
   // The provider's own words from a failed answer in the OpenAI shape, or its text as it stands, cut short.
@@ -153,28 +189,55 @@
     }
     // The model a held line waits to be sent again for.
     var switchTo = '';
+    // The context size each model last showed, in tokens.
+    var sizes = {};
+    // The wait now standing, so a pane closed ends its count.
+    var standing = null;
+    // Waiting for the answer: the model named, the time counting, and Stop. answer() is the call; what it resolves to, or a
+    // refusal marked stopped when Stop was pressed first.
+    function waitFor(words, answer) {
+      var box = note('');
+      var said = document.createElement('span');
+      var stop = document.createElement('button');
+      stop.type = 'button';
+      stop.textContent = 'Stop';
+      box.appendChild(said);
+      box.appendChild(document.createTextNode(' '));
+      box.appendChild(stop);
+      var began = Date.now();
+      function count() { said.textContent = words + ' ' + clock(Date.now() - began); }
+      count();
+      var ticking = setInterval(count, 1000);
+      function end() { clearInterval(ticking); standing = null; if (box.parentNode) box.parentNode.removeChild(box); }
+      standing = end;
+      var stopped = new Promise(function (resolve, reject) {
+        stop.addEventListener('click', function () { var e = new Error('stopped'); e.stopped = true; reject(e); });
+      });
+      return Promise.race([answer(), stopped]).then(function (r) { end(); return r; }, function (e) { end(); throw e; });
+    }
     function ask(text) {
       return AGENT.then(function (agent) {
         return rowOf(agent, 'persona', String(persona.id || ''), 'this persona is gone').then(function (p) {
           if (!p.model) throw new Error('this persona has no model: give it one in Personas');
           return rowOf(agent, 'model', p.model, 'this persona\'s model is gone from the model list').then(function (m) {
-            var messages = (p.persona ? [{ role: 'system', content: p.persona }] : []).concat(talk, [{ role: 'user', content: text }]);
-            return CHAT.then(function (chat) {
+            return Promise.all([CHAT, LIMITER]).then(function (parts) {
+              var chat = parts[0];
               var again = switchTo === m.id;
               switchTo = '';
               return (again ? Promise.resolve({}) : loadedFor(chat, m.offer, m.label)).then(function (found) {
+                if (found.size) sizes[m.id] = found.size;
                 if (found.wait) {
                   switchTo = m.id;
                   var held = new Error(m.label + ' is not loaded; ' + found.wait + '. Send again to switch.');
                   held.held = true;
                   throw held;
                 }
-                var wait = note((found.unchecked ? 'Could not check which model is loaded. ' : '') + 'Waiting for ' + m.label + '…');
-                return chat.complete({ offer: m.offer, body: { model: m.label, messages: messages } }).then(function (r) {
-                  if (wait.parentNode) wait.parentNode.removeChild(wait);
+                var messages = fitted(parts[1], p.persona, talk, text, sizes[m.id] || 0);
+                var words = (found.unchecked ? 'Could not check which model is loaded. ' : '') + 'Waiting for ' + m.label + '…';
+                return waitFor(words, function () { return chat.complete({ offer: m.offer, body: { model: m.label, messages: messages } }); }).then(function (r) {
                   return { words: wordsOf(r), finished: r.finished === true };
                 }, function (e) {
-                  if (wait.parentNode) wait.parentNode.removeChild(wait);
+                  if (e && e.stopped) throw e;
                   throw new Error(refusedWhy(e, m.label));
                 });
               });
@@ -206,6 +269,7 @@
         if (!line.value) line.value = text;
         // A held line never went: it stands in the input alone.
         if (e && e.held) { if (mine.parentNode) mine.parentNode.removeChild(mine); failure = note(e.message); return; }
+        if (e && e.stopped) { failure = note('Stopped.'); return; }
         failure = note('Not answered: ' + String((e && e.message) || e));
       });
     }
@@ -217,7 +281,7 @@
     });
     sendButton.addEventListener('click', function () { send(); });
     return {
-      destroy: function () { gone = true; if (root.parentNode) root.parentNode.removeChild(root); },
+      destroy: function () { gone = true; if (standing) standing(); if (root.parentNode) root.parentNode.removeChild(root); },
     };
   }
 
