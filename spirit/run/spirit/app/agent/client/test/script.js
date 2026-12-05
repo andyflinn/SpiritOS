@@ -3,7 +3,7 @@
 // spirit/run/spirit/app/agent/client/test/script.js
 // The tests of spirit/app/agent/client/script.js, and of no other module (spec: ./data.md). Its own test, owed since the rule "every
 // production script has its own test" (goal/G47.1, box v72).
-// What a client knows of the agent server's tables (goal/G41.28): job, model, persona and provider, each its own branch,
+// What a client knows of the agent server's tables (goal/G41.28): job, model and persona, each its own branch,
 // id -> the row, under the node that served it; the rows the server publishes merged in (goal/G41.16), and the reads the
 // tables' lists and editors ask. It runs as a page runs it: in a window of its own beside the real store, spirit.client
 // (spirit/client/script.js), which it writes into; the rows are handed in as the stream hands them, jobs of module spirit.app.agent.
@@ -25,7 +25,7 @@ const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 
 // The sender's public key, base64 with a + and a / in it, as a node's key is; and another node's.
 const HOME_KEY = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
-const TABLES = ['job', 'model', 'persona', 'provider'];
+const TABLES = ['job', 'model', 'persona'];
 
 const W = {};
 let n = 0;
@@ -53,7 +53,7 @@ test.run('loaded in a window beside the real data set, the agent branch\'s reads
   W.A = A && typeof A.row === 'function' ? A : null;
   return !!W.A || false;
 }, test.limit.quick);
-test.run('its tables are job, model, persona and provider', 0.2, function () {
+test.run('its tables are job, model and persona', 0.2, function () {
   if (!W.A) return false;
   return JSON.stringify(W.A.tables) === JSON.stringify(TABLES) || false;
 }, test.limit.quick);
@@ -61,17 +61,17 @@ test.run('its tables are job, model, persona and provider', 0.2, function () {
 // ── the translator: the rows the server publishes (goal/G41.16) ──
 test.run('a row published with its table is merged into its table\'s branch under the node that served it', 0.2, function () {
   if (!W.A) return false;
-  job({ agent: { table: 'provider', row: { id: 'P1', label: 'Unsloth', url: 'http://x' } } });
-  const r = at('provider', 'P1');
+  job({ agent: { table: 'persona', row: { id: 'P1', label: 'Unsloth', url: 'http://x' } } });
+  const r = at('persona', 'P1');
   return (!!r && r.label === 'Unsloth' && r.url === 'http://x') || false;
 }, test.limit.quick);
 test.run('a row published again is merged, not replaced, and keeps the fields it did not carry', 0.2, function () {
   if (!W.A) return false;
-  job({ agent: { table: 'provider', row: { id: 'P1', label: 'Unsloth Studio' } } });
-  const r = at('provider', 'P1');
+  job({ agent: { table: 'persona', row: { id: 'P1', label: 'Unsloth Studio' } } });
+  const r = at('persona', 'P1');
   return (!!r && r.label === 'Unsloth Studio' && r.url === 'http://x') || false;
 }, test.limit.quick);
-test.run('each of the four tables has its branch: a job, a model and a persona are kept the same way', 0.2, function () {
+test.run('each of the three tables has its branch: a job, a model and a persona are kept the same way', 0.2, function () {
   if (!W.A) return false;
   job({ agent: { table: 'job', row: { id: 'J1', label: 'nightly' } } });
   job({ agent: { table: 'model', row: { id: 'M1', label: 'qwen' } } });
@@ -112,12 +112,12 @@ test.run('the branch of a table the agent server does not have is the empty stri
 }, test.limit.quick);
 test.run('row, given a table and an id, answers the row', 0.2, function () {
   if (!W.A) return false;
-  const r = W.A.row('provider', 'P1');
+  const r = W.A.row('persona', 'P1');
   return (!!r && r.label === 'Unsloth Studio') || false;
 }, test.limit.quick);
 test.run('row answers null for a row not kept, for no id, and for a table it does not have', 0.2, function () {
   if (!W.A) return false;
-  return (W.A.row('provider', 'NOPE') === null && W.A.row('provider', '') === null && W.A.row('bundle', 'P1') === null) || false;
+  return (W.A.row('persona', 'NOPE') === null && W.A.row('persona', '') === null && W.A.row('bundle', 'P1') === null) || false;
 }, test.limit.quick);
 // Andy, goal/G43.32: "that's a decision: a BRANCHE's what is called \"watch\"", "the branch is already implied in it's containing object."
 test.run('each table is its own object with a watch, the branch implied by the object it is on', 0.2, function () {
@@ -141,19 +141,19 @@ test.run('a table\'s watch answers its release, and once released it is told not
   return W.heardAll.length === 1 || false;
 }, test.limit.quick);
 test.run('a table\'s watch with an id and a function is told the row each time that row is written, and undefined once it is gone', 0.2, function () {
-  if (!W.A || !W.A.provider) return false;
+  if (!W.A || !W.A.persona) return false;
   const heard = [];
-  W.releaseOne = W.A.provider.watch('P1', function (row) { heard.push(row === undefined ? 'gone' : row.label); });
+  W.releaseOne = W.A.persona.watch('P1', function (row) { heard.push(row === undefined ? 'gone' : row.label); });
   W.heardOne = heard;
-  job({ agent: { table: 'provider', row: { id: 'P2', label: 'another row' } } });
-  job({ agent: { table: 'provider', row: { id: 'P1', label: 'renamed' } } });
-  job({ agent: { table: 'provider', id: 'P1', removed: true } });
+  job({ agent: { table: 'persona', row: { id: 'P2', label: 'another row' } } });
+  job({ agent: { table: 'persona', row: { id: 'P1', label: 'renamed' } } });
+  job({ agent: { table: 'persona', id: 'P1', removed: true } });
   return JSON.stringify(heard) === JSON.stringify(['renamed', 'gone']) || false;
 }, test.limit.quick);
 test.run('a row\'s watch answers its release too', 0.2, function () {
   if (typeof W.releaseOne !== 'function') return false;
   W.releaseOne();
-  job({ agent: { table: 'provider', row: { id: 'P1', label: 'back' } } });
+  job({ agent: { table: 'persona', row: { id: 'P1', label: 'back' } } });
   return W.heardOne.length === 2 || false;
 }, test.limit.quick);
 test.run('a table\'s watch with no id and no function watches nothing and answers a release that throws nothing', 0.2, function () {

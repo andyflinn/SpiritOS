@@ -13,3 +13,13 @@ Andy: *"spirit/app/<name>/ folders are now ALMOST the same shape as spirit/jobs/
   - The agent's old api folder is gone, and no app keeps an `./api/` folder.
 - **3. One `<verb>.json` per verb.** Each of the four verbs has its `<verb>.json`, with a description, as `spirit/job/get.json` has.
 - **4. No file names the agent's old api folder.**
+
+## On the provider system (goal/G49.48)
+
+Judged on a scratch node with the agent on, against a stand-in provider.
+
+- The agent's verbs are `model`, `persona`, `job`, `subscribe`, `unsubscribe`; there is no `provider`.
+- `model {op: 'fill'}` asks every chat pairing for its models and answers `{added, removed}`, numbers. A model row keeps
+  `offer`, the pairing it came from, and is shown with `offerIcon`. A model no longer listed is removed; a provider that
+  lists none takes none away. A deleted pairing's models stay until the next fill.
+- A persona and a job take `model`; naming `provider` is refused.

@@ -39,8 +39,9 @@ test.run('the tracked files on disk are read', 0.2, function () {
 const top = path.join(RUN, 'spirit', 'app', 'agent', 'script.js');
 // The four tables' verbs, and the publisher's subscribe and unsubscribe (goal/G43.32; Andy: "for now, it needs to declare
 // them in api.js").
-const NOW = VERBS.concat(['subscribe', 'unsubscribe']);
-test.run('spirit/app/agent/script.js is there, in git, with provider, model, persona and job, subscribe and unsubscribe', 0.2, function () {
+// Without provider since goal/G49.48: agent's own provider table gave way to the provider system.
+const NOW = ['model', 'persona', 'job', 'subscribe', 'unsubscribe'];
+test.run('spirit/app/agent/script.js is there, in git, with model, persona and job, subscribe and unsubscribe', 0.2, function () {
   if (!X.tracked) return false;
   // Its verbs by name since goal/G49.42 (the one place: each verb's request and reply are in its <verb>.json, which the loader reads).
   try { delete require.cache[top]; const v = require(top).verbs; X.verbs = Array.isArray(v) ? v.slice() : []; } catch (e) { X.verbs = []; }
@@ -63,7 +64,6 @@ test.run('spirit/job/get.json is there to serve as the shape', 0.2, function () 
 // One check per verb, each its own plain title (goal/G45.6).
 function verbJson(v) { let d = null; try { d = JSON.parse(read('spirit/app/agent/' + v + '.json')); } catch (e) { d = null; } return d; }
 function describes(d) { return !!d && typeof d.description === 'string' && d.description.trim().length > 0; }
-test.run('provider.json describes the provider verb', 0.2, function () { return describes(verbJson('provider')) ? true : false; }, test.limit.quick);
 test.run('model.json describes the model verb', 0.2, function () { return describes(verbJson('model')) ? true : false; }, test.limit.quick);
 test.run('persona.json describes the persona verb', 0.2, function () { return describes(verbJson('persona')) ? true : false; }, test.limit.quick);
 test.run('job.json describes the job verb', 0.2, function () { return describes(verbJson('job')) ? true : false; }, test.limit.quick);
@@ -95,13 +95,10 @@ const MOVED = [
   ['table/job/server.js', 'job/script.js'], ['table/job/test/server.js', 'job/test/script.js'],
   ['table/model/server.js', 'model/script.js'], ['table/model/test/server.js', 'model/test/script.js'],
   ['table/persona/server.js', 'persona/script.js'], ['table/persona/test/server.js', 'persona/test/script.js'],
-  ['table/provider/server.js', 'provider/script.js'], ['table/provider/test/server.js', 'provider/test/script.js'],
-  ['provider/anthropic/anthropic.js', 'provider/anthropic/script.js'], ['provider/anthropic/test/anthropic.js', 'provider/anthropic/test/script.js'],
-  ['provider/openai/openai.js', 'provider/openai/script.js'], ['provider/openai/test/openai.js', 'provider/openai/test/script.js'],
   ['element/chatPane.js', 'element/chatPane/script.js'], ['element/test/chatPane.js', 'element/chatPane/test/script.js'],
   ['element/table/row.js', 'element/table/row/script.js'], ['element/table/test/row.js', 'element/table/row/test/script.js'],
   ['element/table/list.js', 'element/table/list/script.js'], ['element/table/test/list.js', 'element/table/list/test/script.js'],
-].concat(['job', 'model', 'persona', 'provider'].reduce(function (all, t) {
+].concat(['job', 'model', 'persona'].reduce(function (all, t) {
   return all.concat(['row', 'list'].reduce(function (two, e) {
     return two.concat([['element/table/' + t + '/' + e + '.js', 'element/table/' + t + '/' + e + '/script.js'],
       ['element/table/' + t + '/test/' + e + '.js', 'element/table/' + t + '/' + e + '/test/script.js']]);
@@ -134,9 +131,6 @@ test.run('spirit.isAppPath takes spirit/app/agent by its folders, with no agent.
 // separately???? from separate repos??"): the two only the agent uses, providerOp and secret, in its own type tree with their
 // tests, gone from spirit/type/, and nothing of the tree naming their old paths.
 const OWN_TYPES = ['providerOp', 'secret'];
-test.run('providerOp and secret stand at spirit/app/agent/type/string/<name>/script.js, each with its test', 0.2, function () {
-  return OWN_TYPES.every(function (t) { return there('type/string/' + t + '/script.js') && there('type/string/' + t + '/test/script.js'); }) || false;
-}, test.limit.quick);
 test.run('providerOp and secret are gone from spirit/type/string/', 0.2, function () {
   return OWN_TYPES.every(function (t) { return !fs.existsSync(path.join(RUN, 'spirit', 'type', 'string', t)); }) || false;
 }, test.limit.quick);
@@ -147,3 +141,129 @@ test.run('no tracked file names spirit/type/string/providerOp or spirit/type/str
   return (tracked.length > 0 && !tracked.filter(function (f) { return /\.(js|json|md)$/.test(f) && !SELF.test(f) && fs.existsSync(path.join(REPO, f)); })
     .some(function (f) { return old.test(fs.readFileSync(path.join(REPO, f), 'utf8')); })) || false;
 }, test.limit.slow, { why: 'it reads every tracked file of the run folder' });
+
+// ── THE AGENT ON THE PROVIDER SYSTEM (goal/G49.48, box v7, Andy's Go) ──
+// A scratch node with the agent switched on, and a stand-in provider of this test's own on this machine: the agent's verbs asked
+// at the node's door.
+const { scratchNode, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const N = { node: null, one: '', other: '', persona: '' };
+
+const STAND = { server: null, port: 0, asked: [], lists: { '/v1/models': ['m-one', 'm-two'], '/other/v1/models': ['m-other'] } };
+const parsedBody = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
+function standIn(q, s) {
+  let raw = '';
+  q.setEncoding('utf8');
+  q.on('data', function (d) { raw += d; });
+  q.on('end', function () {
+    const b = parsedBody(raw) || {};
+    STAND.asked.push({ url: q.url, body: b });
+    s.writeHead(200, { 'content-type': 'application/json' });
+    if (STAND.lists[q.url]) { s.end(JSON.stringify({ object: 'list', data: STAND.lists[q.url].map(function (id) { return { id: id }; }) })); return; }
+    const said = Array.isArray(b.messages) && b.messages.length ? String(b.messages[b.messages.length - 1].content) : '';
+    const n = STAND.asked.filter(function (x) { return /completions$/.test(x.url); }).length;
+    const answer = function () { s.end(JSON.stringify({ choices: [{ index: 0, message: { role: 'assistant', content: 'replyword' + n }, finish_reason: 'stop' }] })); };
+    if (said.indexOf('slowline') !== -1) setTimeout(answer, 2500); else answer();
+  });
+}
+
+test.after(async function () { try { if (STAND.server) STAND.server.close(); } catch (e) { /* gone */ } try { if (N.node) await N.node.release(); } catch (e) { /* gone */ } });
+async function call(name, args) {
+  if (!N.node || !N.node.up) return { status: 0, body: null };
+  try {
+    const r = await fetch(N.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) });
+    return { status: r.status, body: parsedBody(await r.text()) };
+  } catch (e) { return { status: 0, body: null }; }
+}
+const ok = function (r) { return r.status === 200 && !!r.body && r.body.ok !== false; };
+const idOf = function (r) { return ok(r) && typeof r.body.id === 'string' ? r.body.id : ''; };
+const agent = function (verb, args) { return call('spirit.app.agent.' + verb, args); };
+const refused = function (r) { return !!r.body && r.status >= 400 && r.status < 500; };
+// The model rows by their names, each read whole; null when the table was not answered.
+async function models() {
+  const r = await agent('model', { op: 'search', text: '' });
+  if (!ok(r) || !Array.isArray(r.body.items)) return null;
+  const out = {};
+  for (const i of r.body.items) { const g = await agent('model', { op: 'get', id: i.id }); if (ok(g)) out[g.body.label] = Object.assign({ found: i }, g.body); }
+  return out;
+}
+const names = function (m) { return m ? Object.keys(m).sort().join(',') : null; };
+async function fill() { const r = await agent('model', { op: 'fill' }); return ok(r) ? r.body.added + '+' + r.body.removed + '-' : ''; }
+
+test.run('a scratch node comes up with the agent on and two pairings of a stand-in provider', 0.2, async function () {
+  STAND.server = require('http').createServer(standIn);
+  await new Promise(function (r) { STAND.server.listen(0, '127.0.0.1', r); });
+  const at = 'http://127.0.0.1:' + STAND.server.address().port;
+  N.node = await scratchNode({ servers: ['spirit.app.agent'] });
+  if (!N.node || !N.node.up) return false;
+  const up = await until(async function () { return ok(await agent('DEBUG', {})); }, 30000);
+  const p = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'local', url: at + '/v1' }));
+  const q = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'other', url: at + '/other/v1' }));
+  N.one = idOf(await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: p, icon: '🅰', label: 'one', default: true }));
+  N.other = idOf(await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: q, icon: '🅱', label: 'two' }));
+  return (!!up && N.one !== '' && N.other !== '') || false;
+}, test.limit.slow, { why: 'a node and the agent server are started' });
+test.run('the agent answers no provider verb any more', 0.2, async function () {
+  const up = ok(await agent('DEBUG', {}));
+  return (up && refused(await agent('provider', { op: 'search', text: '' }))) || false;
+}, test.limit.quick);
+test.run('fill lists every chat pairing\'s models, and answers how many it added and removed', 0.2, async function () {
+  const said = await fill();
+  return (said === '3+0-' && names(await models()) === 'm-one,m-other,m-two') || false;
+}, test.limit.slow, { why: 'each provider is asked' });
+test.run('a model row keeps offer, the pairing it came from, and no providerId', 0.2, async function () {
+  const m = await models();
+  return (!!m && !!m['m-one'] && !!m['m-other'] && m['m-one'].offer === N.one && m['m-other'].offer === N.other && !('providerId' in m['m-one'])) || false;
+}, test.limit.quick);
+test.run('a model shown in a search carries offerIcon, its pairing\'s icon', 0.2, async function () {
+  const m = await models();
+  return (!!m && !!m['m-one'] && !!m['m-other'] && m['m-one'].found.offerIcon === '🅰' && m['m-other'].found.offerIcon === '🅱') || false;
+}, test.limit.quick);
+test.run('a second fill with the same lists adds and removes nothing', 0.2, async function () {
+  const was = await models();
+  const said = await fill();
+  const is = await models();
+  return (said === '0+0-' && !!was && !!is && !!was['m-one'] && !!is['m-one'] && was['m-one'].id === is['m-one'].id) || false;
+}, test.limit.slow, { why: 'each provider is asked' });
+test.run('a model a provider no longer lists is removed by fill', 0.2, async function () {
+  STAND.lists['/v1/models'] = ['m-one'];
+  const said = await fill();
+  return (said === '0+1-' && names(await models()) === 'm-one,m-other') || false;
+}, test.limit.slow, { why: 'each provider is asked' });
+// FILLED AS BEFORE (box point 2): a provider that answers with no model takes none away (goal/G41.18; Andy: "only if a provider
+// answers with a list of more than 0 models").
+test.run('a provider that lists no model keeps the models it had', 0.2, async function () {
+  STAND.lists['/v1/models'] = [];
+  const said = await fill();
+  STAND.lists['/v1/models'] = ['m-one'];
+  return (said === '0+0-' && names(await models()) === 'm-one,m-other') || false;
+}, test.limit.slow, { why: 'each provider is asked' });
+test.run('a persona takes a model', 0.2, async function () {
+  const m = await models();
+  if (!m || !m['m-other']) return false;
+  N.persona = idOf(await agent('persona', { op: 'add', icon: '🧙', label: 'zz', persona: 'zz', model: m['m-other'].id }));
+  const g = await agent('persona', { op: 'get', id: N.persona });
+  return (N.persona !== '' && ok(g) && g.body.model === m['m-other'].id) || false;
+}, test.limit.quick);
+test.run('a job takes a model', 0.2, async function () {
+  const m = await models();
+  if (!m || !m['m-one']) return false;
+  const id = idOf(await agent('job', { op: 'add', icon: '🧰', label: 'zz', job: 'zz', model: m['m-one'].id }));
+  const g = await agent('job', { op: 'get', id: id });
+  return (id !== '' && ok(g) && g.body.model === m['m-one'].id) || false;
+}, test.limit.quick);
+test.run('a persona naming a provider is refused', 0.2, async function () {
+  return (N.persona !== '' && refused(await agent('persona', { op: 'set', id: N.persona, provider: N.persona }))) || false;
+}, test.limit.quick);
+test.run('a job naming a provider is refused', 0.2, async function () {
+  const m = await models();
+  return (!!m && !!m['m-one'] && refused(await agent('job', { op: 'add', icon: '🧰', label: 'yy', provider: m['m-one'].id }))) || false;
+}, test.limit.quick);
+test.run('a deleted pairing leaves its model listed until the next fill', 0.2, async function () {
+  const d = await call('spirit.provider.offer.delete', { id: N.other });
+  const m = await models();
+  return (ok(d) && !!m && !!m['m-other']) || false;
+}, test.limit.quick);
+test.run('the next fill removes the models of a pairing that is gone', 0.2, async function () {
+  const said = await fill();
+  return (said === '0+1-' && names(await models()) === 'm-one') || false;
+}, test.limit.slow, { why: 'each provider is asked' });

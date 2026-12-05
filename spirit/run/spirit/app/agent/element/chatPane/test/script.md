@@ -41,3 +41,12 @@ in a centre of 500 by 400.
 - A log that leaves a gap or overlaps the title or the row, or does not scroll.
 - A one-line input; Enter that writes a newline; Shift+Enter held back.
 - A desk component used.
+
+## The chat works (goal/G49.48)
+
+Judged on a scratch node with the agent on, a stand-in provider and headless Chrome. This replaces *a send does nothing*.
+
+- A line sent with Enter goes to the pairing of the persona's model, with that model's name: the persona's text as system,
+  then the conversation so far and the line.
+- The pane shows the line and the answer; while it waits it names the model.
+- With the pairing deleted the line is refused, and the pane says why.
