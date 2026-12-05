@@ -54,6 +54,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     make('');
     return { value: function () { return held; }, show: function (v) { if (String(v || '') !== held) make(v); }, clear: function () { make(''); }, destroy: function () { if (picker) picker.destroy(); picker = null; } };
   }
+  // A REFUSAL IN THE NODE'S OWN REASON (goal/G49.47): the catalogue's words for bad-request, "text required", say nothing.
+  function reason(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && (e.message || e.refusal)) || 'not done'); }
   function mount(host, o) {
     var id = String(o.id || '');
     host.innerHTML = '<div data-offer="detail" class="fill" style="overflow:auto"></div>';
@@ -61,7 +63,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var S = ANSWER[BRANCH];
     var held = {};
     var inputs = {};
-    function why(e) { return (e && (e.message || e.refusal)) || 'not saved'; }
+    function why(e) { return reason(e); }
     function save(change) {
       said.textContent = '';
       return S.set(Object.assign({ id: id }, change)).then(read, function (e) { said.textContent = why(e); });

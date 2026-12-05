@@ -39,6 +39,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     make('');
     return { value: function () { return held; }, show: function (v) { if (String(v || '') !== held) make(v); }, clear: function () { make(''); }, destroy: function () { if (picker) picker.destroy(); picker = null; } };
   }
+  // A REFUSAL IN THE NODE'S OWN REASON (goal/G49.47): the catalogue's words for bad-request, "text required", say nothing.
+  function reason(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && (e.message || e.refusal)) || 'not done'); }
   function mount(host, o) {
     var provider = String(o.provider || '');
     host.innerHTML = '<div data-offers="list" class="fill" style="overflow:hidden"></div>';
@@ -75,7 +77,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     listBox.className = 'fill';
     listBox.style.overflow = 'hidden';
     box.appendChild(listBox);
-    function say(e) { said.textContent = e ? String(e.message || e.refusal || 'not done') : ''; }
+    function say(e) { said.textContent = e ? reason(e) : ''; }
 
     function add() {
       say(null);
