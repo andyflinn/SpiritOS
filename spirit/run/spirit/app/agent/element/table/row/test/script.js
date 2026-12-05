@@ -13,7 +13,6 @@
 const S = require('../../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
 // A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = S.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -217,28 +216,27 @@ test.run('the unconfigured row\'s destroy leaves the box empty', 0.2, function (
 }, test.limit.quick);
 
 // ── a row's editor: from the server's get, put where the stream writes it ──
-const FIELDS = [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'url', label: 'URL', kind: 'url' }, { field: 'apiKey', label: 'API key', kind: 'secret' },
-  { field: 'on', label: 'On', kind: 'bool' }, { field: 'tags', label: 'Tags', kind: 'list' }];
-const ROW = { id: 'KR', icon: '', label: 'Row one', url: 'https://one.example', apiKeySet: true, on: true, tags: ['a', 'b'] };
-const look = { icon: '🏢', name: 'Provider' };
+const FIELDS = [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'url', label: 'URL', kind: 'url' }, { field: 'on', label: 'On', kind: 'bool' }, { field: 'tags', label: 'Tags', kind: 'list' }];
+const ROW = { id: 'KR', icon: '', label: 'Row one', url: 'https://one.example', on: true, tags: ['a', 'b'] };
+const look = { icon: '🏢', name: 'Persona' };
 let ed = null;
 let r = null;
-test.run('with the row not in its branch, the editor asks provider for a get by its id', 0.2, async function () {
+test.run('with the row not in its branch, the editor asks persona for a get by its id', 0.2, async function () {
   if (!E.agentRow) return false;
   w.calls.length = 0;
   w.answer = function (table, a) { return a.op === 'get' ? Object.assign({}, ROW) : { id: 'KR' }; };
   ed = box('editor');
-  r = E.agentRow.create(ed, { table: 'provider', id: 'KR', added: true, look: look, fields: FIELDS });
+  r = E.agentRow.create(ed, { table: 'persona', id: 'KR', added: true, look: look, fields: FIELDS });
   await settle();
   return w.calls.length === 1 && JSON.stringify(w.calls[0].args) === JSON.stringify({ op: 'get', id: 'KR' }) ? true : false;
 }, test.limit.quick);
-test.run('the editor puts the answer at the provider row\'s path under the node\'s agent branch, where the stream writes it', 0.2, function () {
+test.run('the editor puts the answer at the persona row\'s path under the node\'s agent branch, where the stream writes it', 0.2, function () {
   if (!ed) return false;
-  return w.agentRows.row('provider', 'KR') && w.agentRows.row('provider', 'KR').label === 'Row one' ? true : false;
+  return w.agentRows.row('persona', 'KR') && w.agentRows.row('persona', 'KR').label === 'Row one' ? true : false;
 }, test.limit.quick);
 test.run('the editor\'s title row says Add while the row is new', 0.2, function () {
   if (!ed) return false;
-  return (/<b>Add<\/b>/).test(ed.innerHTML) && ed.innerHTML.indexOf('Provider') !== -1 ? true : false;
+  return (/<b>Add<\/b>/).test(ed.innerHTML) && ed.innerHTML.indexOf('Persona') !== -1 ? true : false;
 }, test.limit.quick);
 test.run('the icon is the editor\'s first field, before the ones the table names (Andy: "the detail panel\'s first input will be the icon")', 0.2, function () {
   if (!ed) return false;
@@ -249,10 +247,6 @@ test.run('each field shows the row: a line shows its value, a bool its tick, and
   if (!ed) return false;
   return the(ed, 'label').value === 'Row one' && the(ed, 'url').value === 'https://one.example' && the(ed, 'on').checked === true && the(ed, 'tags').value === 'a, b'
     ? true : false;
-}, test.limit.quick);
-test.run('a secret is an empty password box that says only whether it is set', 0.2, function () {
-  if (!ed) return false;
-  return (/type="password"/).test(the(ed, 'apiKey').tag) && the(ed, 'apiKey').value === '' && /set; type to replace/.test(the(ed, 'apiKey').tag) ? true : false;
 }, test.limit.quick);
 test.run('the icon chooser is the shell\'s icon selector, on the table\'s icon while the row has none', 0.2, function () {
   if (!ed) return false;
@@ -266,24 +260,24 @@ test.run('the icon selector, made with iconSelector.create in the icon field, st
 }, test.limit.quick);
 
 // ── the Add mode: "Add new <name>", and nothing made until every mandatory field is filled (goal/G41.21) ──
-// Andy: "with an "Add new <provider|persona|job>" button at the bottom. Only when all fields, including icon, are filled,
+// Andy: "with an "Add new <persona|job>" button at the bottom. Only when all fields, including icon, are filled,
 // will the "Add" button not respopnd with an error."; "# mandatory fields (server AND ui) - provider: icon, label,
 // valid URL". The table hands its editor its mandatory fields, as its server names them (o.required).
 const A = { ea: null, ra: null, addBtn: null };
-const addButtonOf = function (b) { return Object.keys(b.parts).filter(function (k) { return new RegExp('id="' + k + '"[^>]*>\\s*Add new Provider').test(b.innerHTML); }).map(function (k) { return b.parts[k]; })[0] || null; };
+const addButtonOf = function (b) { return Object.keys(b.parts).filter(function (k) { return new RegExp('id="' + k + '"[^>]*>\\s*Add new Persona').test(b.innerHTML); }).map(function (k) { return b.parts[k]; })[0] || null; };
 test.run('with no row, the editor asks no get', 0.2, async function () {
   if (!E.agentRow) return false;
   w.calls.length = 0;
   w.answer = function (table, a) { return a.op === 'add' ? { id: 'KADD' } : (a.op === 'get' ? { id: 'KADD', icon: '🏢', label: 'Fresh', url: 'https://fresh.example' } : { id: 'KADD' }); };
   A.ea = box('adding');
-  A.ra = E.agentRow.create(A.ea, { table: 'provider', id: '', added: true, look: look, required: ['icon', 'label', 'url'],
+  A.ra = E.agentRow.create(A.ea, { table: 'persona', id: '', added: true, look: look, required: ['icon', 'label', 'url'],
     fields: [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'url', label: 'URL', kind: 'url' }] });
   await settle(); await settle();
   return !w.calls.some(function (c) { return c.args && c.args.op === 'get'; }) ? true : false;
 }, test.limit.quick);
-test.run('the editor\'s bottom button says Add new Provider, and there is no Delete', 0.2, function () {
+test.run('the editor\'s bottom button says Add new Persona, and there is no Delete', 0.2, function () {
   if (!A.ea) return false;
-  const addBtnHtml = /<button[^>]*>\s*Add new Provider\s*<\/button>/.test(A.ea.innerHTML);
+  const addBtnHtml = /<button[^>]*>\s*Add new Persona\s*<\/button>/.test(A.ea.innerHTML);
   return addBtnHtml && !/>\s*Delete\s*</.test(A.ea.innerHTML) ? true : false;
 }, test.limit.quick);
 test.run('in Add mode a field changed saves nothing', 0.2, async function () {
@@ -300,18 +294,18 @@ test.run('pressed with the URL empty, Add makes nothing and says the URL is miss
   return !w.calls.some(function (c) { return c.args && c.args.op === 'add'; }) && /url/i.test(said) && /not added|missing|required/i.test(said)
     ? true : false;
 }, test.limit.quick);
-test.run('with every mandatory field filled, Add adds the whole row once, asking provider to add its icon, label and url', 0.2, async function () {
+test.run('with every mandatory field filled, Add adds the whole row once, asking persona to add its icon, label and url', 0.2, async function () {
   if (!A.ea) return false;
   the(A.ea, 'url').value = 'https://fresh.example';
   const addBtn2 = addButtonOf(A.ea) || A.addBtn;
   if (addBtn2) addBtn2.click(); await settle(); await settle();
   const adds = w.calls.filter(function (c) { return c.args && c.args.op === 'add'; });
-  return adds.length === 1 && adds[0].table === 'provider' && adds[0].args.icon === '🏢' && adds[0].args.label === 'Fresh' && adds[0].args.url === 'https://fresh.example'
+  return adds.length === 1 && adds[0].table === 'persona' && adds[0].args.icon === '🏢' && adds[0].args.label === 'Fresh' && adds[0].args.url === 'https://fresh.example'
     ? true : false;
 }, test.limit.quick);
 test.run('once added, the editor is the new row\'s, with the title Change', 0.2, function () {
   if (!A.ea) return false;
-  const verdict = /<b>Change<\/b>/.test(A.ea.innerHTML) && !/Add new Provider/.test(A.ea.innerHTML) ? true : false;
+  const verdict = /<b>Change<\/b>/.test(A.ea.innerHTML) && !/Add new Persona/.test(A.ea.innerHTML) ? true : false;
   A.ra.destroy();
   return verdict;
 }, test.limit.quick);
@@ -319,7 +313,7 @@ test.run('once added, the editor is the new row\'s, with the title Change', 0.2,
 // ── the editor follows its row in the store ──
 test.run('a row written to its path shows at once, with nothing listening by hand', 0.2, async function () {
   if (!ed) return false;
-  D.mergePath(rowPath('provider', 'KR'), { label: 'From the stream' });
+  D.mergePath(rowPath('persona', 'KR'), { label: 'From the stream' });
   await settle();
   return the(ed, 'label').value === 'From the stream' ? true : false;
 }, test.limit.quick);
@@ -333,44 +327,37 @@ test.run('the editor has no Save button', 0.2, function () {
   if (!ed) return false;
   return !the(ed, 'save') && !/>\s*Save\s*</.test(ed.innerHTML) ? true : false;
 }, test.limit.quick);
-test.run('changing the label saves the whole row at once, every field and its icon, with a secret only when one was typed', 0.2, async function () {
+test.run('changing the label saves the whole row at once, every field and its icon, and no field it does not show', 0.2, async function () {
   if (!ed) return false;
   w.calls.length = 0;
   the(ed, 'label').value = 'Typed';
   the(ed, 'label').fire('change'); await settle();
   const whole = sets()[0];
   // The whole row as the editor shows it: every field, the icon its chooser shows (the table's while the row has none:
-  // "all table rows will have an icon, by default the tables icon"); a secret only when typed, so an untyped key is kept.
-  return sets().length === 1 && whole.table === 'provider' && JSON.stringify(whole.args) === JSON.stringify({ op: 'set', id: 'KR', icon: '🏢', label: 'Typed', url: 'https://one.example', on: true, tags: JSON.stringify(['a', 'b']) })
+  // "all table rows will have an icon, by default the tables icon").
+  return sets().length === 1 && whole.table === 'persona' && JSON.stringify(whole.args) === JSON.stringify({ op: 'set', id: 'KR', icon: '🏢', label: 'Typed', url: 'https://one.example', on: true, tags: JSON.stringify(['a', 'b']) })
     ? true : false;
 }, test.limit.quick);
 test.run('the editor draws nothing it typed into the row: the row changes only by the server\'s stream', 0.2, function () {
   if (!ed) return false;
-  return w.agentRows.row('provider', 'KR').label === 'From the stream' ? true : false;
+  return w.agentRows.row('persona', 'KR').label === 'From the stream' ? true : false;
 }, test.limit.quick);
 test.run('a tick changed saves the whole row too, with the label as typed', 0.2, async function () {
   if (!ed) return false;
   // The server takes it and its stream says so, as rowTable publishes every row it changes.
-  D.mergePath(rowPath('provider', 'KR'), { label: 'Typed' }); await settle();
+  D.mergePath(rowPath('persona', 'KR'), { label: 'Typed' }); await settle();
   w.calls.length = 0;
   the(ed, 'on').checked = false;
   the(ed, 'on').fire('change'); await settle();
   return sets().length === 1 && sets()[0].args.on === false && sets()[0].args.label === 'Typed' ? true : false;
 }, test.limit.quick);
-test.run('a secret typed is saved with the row', 0.2, async function () {
-  if (!ed) return false;
-  w.calls.length = 0;
-  the(ed, 'apiKey').value = 'sk-new';
-  the(ed, 'apiKey').fire('change'); await settle();
-  return sets().length === 1 && sets()[0].args.apiKey === 'sk-new' ? true : false;
-}, test.limit.quick);
 test.run('a refused save says the server\'s reason', 0.2, async function () {
   if (!ed) return false;
   w.calls.length = 0;
-  w.answer = function () { return refused('provider: url must be a url'); };
+  w.answer = function () { return refused('persona: url must be a url'); };
   the(ed, 'url').value = 'not a url';
   the(ed, 'url').fire('change'); await settle();
-  const verdict = /Not saved: provider: url must be a url/.test(ed.innerHTML + ' ' + String((the(ed, 'note') || {}).textContent || ''))
+  const verdict = /Not saved: persona: url must be a url/.test(ed.innerHTML + ' ' + String((the(ed, 'note') || {}).textContent || ''))
     ? true : false;
   w.answer = function () { return { id: 'KR' }; };
   the(ed, 'url').value = 'https://one.example';
@@ -392,7 +379,7 @@ test.run('a first press of Delete deletes nothing: it arms', 0.2, async function
   the(ed, 'delete').click(); await settle();
   return !w.calls.some(function (c) { return c.args && c.args.op === 'delete'; }) ? true : false;
 }, test.limit.quick);
-test.run('the second press of Delete asks provider once to delete the row by its id', 0.2, async function () {
+test.run('the second press of Delete asks persona once to delete the row by its id', 0.2, async function () {
   if (!ed) return false;
   the(ed, 'delete').click(); await settle();
   const deletes = w.calls.filter(function (c) { return c.args && c.args.op === 'delete'; });
@@ -400,7 +387,7 @@ test.run('the second press of Delete asks provider once to delete the row by its
 }, test.limit.quick);
 test.run('once the row is deleted from its branch, the editor says Deleted.', 0.2, async function () {
   if (!ed) return false;
-  D.delPath(rowPath('provider', 'KR')); await settle();
+  D.delPath(rowPath('persona', 'KR')); await settle();
   return (/Deleted\./).test(ed.innerHTML) ? true : false;
 }, test.limit.quick);
 
@@ -410,19 +397,19 @@ test.run('once the row is deleted from its branch, the editor says Deleted.', 0.
 // for, to bring in the rest for detail panels etc...").
 let ed2 = null;
 let r2 = null;
-test.run('the editor asks provider for a get by its id, though the branch holds a row', 0.2, async function () {
+test.run('the editor asks persona for a get by its id, though the branch holds a row', 0.2, async function () {
   if (!E.agentRow) return false;
   w.calls.length = 0;
-  w.answer = function (table, a) { return a.op === 'get' ? { id: 'KS', icon: '🧪', label: 'Seated', url: 'https://whole.example', apiKeySet: false } : { id: 'KS' }; };
-  D.setPath(rowPath('provider', 'KS'), { id: 'KS', icon: '🧪', label: 'Seated' });
+  w.answer = function (table, a) { return a.op === 'get' ? { id: 'KS', icon: '🧪', label: 'Seated', url: 'https://whole.example' } : { id: 'KS' }; };
+  D.setPath(rowPath('persona', 'KS'), { id: 'KS', icon: '🧪', label: 'Seated' });
   ed2 = box('editor2');
-  r2 = E.agentRow.create(ed2, { table: 'provider', id: 'KS', added: false, look: look, fields: FIELDS });
+  r2 = E.agentRow.create(ed2, { table: 'persona', id: 'KS', added: false, look: look, fields: FIELDS });
   await settle();
   return w.calls.length === 1 && JSON.stringify(w.calls[0].args) === JSON.stringify({ op: 'get', id: 'KS' }) ? true : false;
 }, test.limit.quick);
 test.run('the whole row then goes where the stream writes it, with its fields shown', 0.2, function () {
   if (!ed2) return false;
-  return w.agentRows.row('provider', 'KS') && w.agentRows.row('provider', 'KS').url === 'https://whole.example' && the(ed2, 'url') && the(ed2, 'url').value === 'https://whole.example'
+  return w.agentRows.row('persona', 'KS') && w.agentRows.row('persona', 'KS').url === 'https://whole.example' && the(ed2, 'url') && the(ed2, 'url').value === 'https://whole.example'
     ? true : false;
 }, test.limit.quick);
 test.run('the editor says Change when opened from the list', 0.2, function () {
@@ -436,146 +423,38 @@ test.run('the icon chooser shows the row\'s own icon', 0.2, function () {
 test.run('once destroyed, the editor empties its box and hears its row no more', 0.2, async function () {
   if (!ed2) return false;
   r2.destroy();
-  D.mergePath(rowPath('provider', 'KS'), { label: 'After' }); await settle();
+  D.mergePath(rowPath('persona', 'KS'), { label: 'After' }); await settle();
   const verdict = ed2.innerHTML === '' ? true : false;
   if (r) r.destroy();
   return verdict;
 }, test.limit.quick);
 
-// ── a pick field narrowed to this row: of (goal/G41.21) ──
-// Box v17: "a dropdown search of the model table ... showing only the models whose provider is this provider", and
-// "The Model field is hidden while the model table holds no model of this provider". of names the picked table's field
-// that holds this row's id; the narrowing goes to the table's search (../rowTable.js).
-const NARROW = [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'model', label: 'Model', kind: 'pick', pick: 'model', of: 'providerId' }];
-const N = { LIST: null, scratchDb: null, sctx: null, PA: '', PB: '', MA: '', MB: '', withModels: null, withNone: null };
-const offered = function (s) {
-  if (!s || !N.LIST || typeof N.LIST.order !== 'function') return null;
-  // The search's data is a handle on the branch since goal/G49.34 (a path it could not watch): its rows, as the list reads them.
-  const rows = s.o.data ? (typeof s.o.data.rows === 'function' ? s.o.data.rows() || [] : D.rowsOf(s.o.data)) : (typeof s.o.rows === 'function' ? s.o.rows() || [] : []);
-  const entries = rows.map(function (r, i) { return { key: String(r.key), row: r, at: i }; });
-  return N.LIST.order(entries, { words: '', values: {}, filters: s.o.filters || [], columns: s.o.columns || [], matched: s.o.matched, score: s.o.score })
-    .map(function (e) { return e.key; }).sort();
-};
-// What a row shows in the dropdown: its columns' values (from, else field), as the list draws its cells.
-const cellsOf = function (s, key) { const r = w.agentRows.row('model', key) || {}; return (s.o.columns || []).map(function (c) { const v = r[c.from || c.field]; return v == null ? '' : String(v); }).join(' ').trim(); };
-const narrowed = async function (models) {
-  w.calls.length = 0;
-  const before = w.searches.length;
-  w.answer = function (table, a) {
-    if (a.op === 'get') return { id: N.PA, icon: '', label: 'Narrow' };
-    if (table === 'model' && a.op === 'search') return { items: models.map(function (k) { return { key: k, label: JSON.stringify({ id: k, label: k }) }; }), more: false };
-    return { id: N.PA };
-  };
-  const ed3 = box('narrow');
-  const r3 = E.agentRow.create(ed3, { table: 'provider', id: N.PA, added: false, look: look, fields: NARROW });
-  await settle(); await settle();
-  const s = w.searches.slice(before).filter(function (x) { return x.o && x.o.verb === 'model'; })[0] || null;
-  let args = null; try { args = s && typeof s.o.args === 'function' ? s.o.args('claude') : null; } catch (e) { args = null; }
-  const at = ed3.innerHTML.search(/for="[^"]*-model"/);
-  const lineStart = at === -1 ? -1 : ed3.innerHTML.lastIndexOf('<div', at);
-  const line = lineStart === -1 ? '' : ed3.innerHTML.slice(lineStart, at);
-  const shown = at !== -1 && !/\bhidden\b|display:\s*none/.test(line);
-  const out = { search: s, args: args, shown: shown, calls: w.calls.slice(), offered: offered(s), cells: s ? (offered(s) || []).map(function (k) { return cellsOf(s, k); }) : [] };
-  r3.destroy();
-  return out;
-};
-test.after(function () { if (N.scratchDb) fs.rmSync(N.scratchDb, { recursive: true, force: true }); });
-test.run('the real provider and model servers run on a scratch agent.db, with the model table\'s search seated in the page\'s branch', 0.2, function () {
-  if (!E.agentRow) return false;
-  // WHAT THE DROPDOWN SHOWS (Andy: "the model picker in provider details of course shows models at all, when it must show
-  // models from that provider"): the list is a view of its rows (its data branch, or rows()), filtered and ranked by the
-  // real list's own heart, probabilitySearch.order, the state it is made with.
-  N.LIST = (function () {
-    // goal/G43.32: a page's spirit; the list as the loader hands it back, the last run (goal/G49.23).
-    const win = { window: null, spirit: S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit({ element: {} }), console: console };
-    win.window = win;
-    vm.createContext(win);
-    return ['spirit/search/string/script.js', 'spirit/search/object/script.js', 'spirit/listLimiter/script.js', 'spirit/element/search/script.js'].map(function (rel) {
-      return PAGE_LOAD.runAsPage(path.join(RUN, rel), win);
-    }).pop();
-  }());
-  // The page holds two models in its branch, one of this provider's and one of another's.
-  // THE ROWS AS THE MODEL TABLE ITSELF ANSWERS THEM: the real provider and model servers (../provider/server.js,
-  // ../model/server.js) on a scratch agent.db, two providers with a model each, the model table's search seated in the
-  // page's branch as the list seats it (the store's seatRows).
-  const { DatabaseSync } = require('node:sqlite');
-  N.scratchDb = ownTemp('spirit-list');
-  // The servers check their arguments through the one spirit object's rules (spirit.checkArgs), as in the agent process.
-  global.window.spirit.checkArgs = require(path.join(RUN, 'spirit', 'script.js')).checkArgs;
-  N.sctx = { db: new DatabaseSync(path.join(N.scratchDb, 'agent.db')), dbFile: path.join(N.scratchDb, 'agent.db'), tables: {}, publish: function () {} };
-  // goal/G43.32: a server runs in node, where spirit is spirit.js itself and spirit.requireScript answers at once (decided 3);
-  // the page's stand-in is the global spirit only for the page's scripts.
-  const pageSpiritObj = global.spirit;
-  global.spirit = require(path.join(RUN, 'spirit', 'script.js'));
-  try {
-    N.sctx.tables.provider = S.requireScript('spirit/app/agent/provider/script.js').table(N.sctx);
-    N.sctx.tables.model = S.requireScript('spirit/app/agent/model/script.js').table(N.sctx);
-  } finally { global.spirit = pageSpiritObj; }
-  N.PA = N.sctx.tables.provider.verb.handler({ op: 'add', icon: '🏢', label: 'Mine', url: 'https://mine.example' }).id;
-  N.PB = N.sctx.tables.provider.verb.handler({ op: 'add', icon: '🏛', label: 'Theirs', url: 'https://theirs.example' }).id;
-  N.MA = N.sctx.tables.model.verb.handler({ op: 'add', label: 'claude-mine', providerId: N.PA }).id;
-  N.MB = N.sctx.tables.model.verb.handler({ op: 'add', label: 'claude-theirs', providerId: N.PB }).id;
-  D.seatRows(BRANCH('model'), N.sctx.tables.model.verb.handler({ op: 'search', text: '' }).items);
-  // Only what a search answers is in the branch, as when the model list was opened first: no row came whole on the stream.
-  return true;
-}, test.limit.quick);
-test.run('the Model dropdown searches the model table narrowed to this row, by its text and this row\'s id as providerId', 0.2, async function () {
-  if (!N.sctx) return false;
-  N.withModels = await narrowed([N.MA]);
-  return N.withModels.args && N.withModels.args.op === 'search' && N.withModels.args.text === 'claude' && N.withModels.args.providerId === N.PA ? true : false;
-}, test.limit.quick);
-test.run('with a model of this provider in the model table, the Model field is shown', 0.2, function () {
-  if (!N.withModels) return false;
-  return N.withModels.shown ? true : false;
-}, test.limit.quick);
-test.run('of the page\'s models, the dropdown offers this provider\'s alone, not another provider\'s', 0.2, function () {
-  if (!N.withModels) return false;
-  return JSON.stringify(N.withModels.offered) === JSON.stringify([N.MA]) ? true : false;
-}, test.limit.quick);
-// Andy: "the model picker for the provider table showed a bunch of EMPTY rows": a row is drawn by what its table's
-// search answers, the model's name.
-test.run('each row the dropdown offers shows the model, as the model table answers it', 0.2, function () {
-  if (!N.withModels) return false;
-  return N.withModels.cells.length > 0 && N.withModels.cells.every(function (c) { return (/claude-mine/).test(c); })
-    ? true : false;
-}, test.limit.quick);
-test.run('the editor asks the model table for this provider\'s models, narrowed the same way', 0.2, async function () {
-  if (!N.sctx) return false;
-  N.withNone = await narrowed([]);
-  return N.withNone.calls.some(function (c) { return c.table === 'model' && c.args && c.args.op === 'search' && c.args.providerId === N.PA; }) ? true : false;
-}, test.limit.quick);
-test.run('with no model of this provider, the Model field is hidden', 0.2, function () {
-  if (!N.withNone) return false;
-  return !N.withNone.shown ? true : false;
-}, test.limit.quick);
-
 // ── an output field shows, and is never picked or sent (goal/G41.21) ──
 // Andy: "In model, the fucking <provider> field is OUTPUT ONLY. I NEVER ordered a fucking picker for that.............".
-const O = { eo: null, ro: null, before: 0 };
-test.run('an output field shows the provider by its label', 0.2, async function () {
+// goal/G49.48: the model's pairing is such a field, shown in the words its shown(value) resolves to.
+const O = { eo: null, ro: null, before: 0, asked: [] };
+test.run('an output field with shown() shows the words it resolves to for the row\'s value', 0.2, async function () {
   if (!E.agentRow) return false;
-  D.setPath(rowPath('provider', 'KOUT'), { id: 'KOUT', icon: '🅰', label: 'Anthropic' });
   w.calls.length = 0;
-  w.answer = function (table, a) { return a.op === 'get' ? { id: 'KM', icon: '🧠', label: 'A model', providerId: 'KOUT' } : { id: 'KM' }; };
+  w.answer = function (table, a) { return a.op === 'get' ? { id: 'KM', icon: '🧠', label: 'A model', offer: 'KOUT' } : { id: 'KM' }; };
   O.before = w.searches.length;
   O.eo = box('output');
   O.ro = E.agentRow.create(O.eo, { table: 'model', id: 'KM', added: false, look: look,
-    fields: [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'providerId', label: 'Provider', kind: 'output', pick: 'provider' }] });
+    fields: [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'offer', label: 'Provider', kind: 'output', shown: function (v) { O.asked.push(v); return Promise.resolve('🅰 localchat'); } }] });
   await settle(); await settle();
-  const shownAll = O.eo.innerHTML + ' ' + Object.keys(O.eo.parts).map(function (k) { return String(O.eo.parts[k].textContent || '') + String(O.eo.parts[k].innerHTML || ''); }).join(' ');
-  return (/Anthropic/).test(shownAll) ? true : false;
+  const el = the(O.eo, 'offer');
+  return (O.asked[O.asked.length - 1] === 'KOUT' && !!el && el.textContent === '🅰 localchat') || false;
 }, test.limit.quick);
-test.run('the output field has no picker and no input for the provider', 0.2, function () {
+test.run('the output field has no picker and no input', 0.2, function () {
   if (!O.eo) return false;
-  return !w.searches.slice(O.before).some(function (s) { return s.o && s.o.verb === 'provider'; }) && !/<input[^>]*id="[^"]*-providerId"/.test(O.eo.innerHTML)
-    ? true : false;
+  return w.searches.length === O.before && !/<input[^>]*id="[^"]*-offer"/.test(O.eo.innerHTML) ? true : false;
 }, test.limit.quick);
 test.run('a save of the row never sends the output field', 0.2, async function () {
   if (!O.eo) return false;
   the(O.eo, 'label').value = 'Renamed';
   the(O.eo, 'label').fire('change'); await settle();
   const set = w.calls.filter(function (c) { return c.args && c.args.op === 'set'; })[0];
-  const verdict = set && set.args.label === 'Renamed' && !('providerId' in set.args) ? true : false;
+  const verdict = set && set.args.label === 'Renamed' && !('offer' in set.args) ? true : false;
   O.ro.destroy();
   return verdict;
 }, test.limit.quick);
@@ -583,11 +462,12 @@ test.run('a save of the row never sends the output field', 0.2, async function (
 // ── a pick on a real job row saves, whatever else is unpicked (goal/G41.21) ──
 // Andy: "when i pick a persona, provider, or a bundle, the UI responds to ALL three of those picker changes with exactly
 // these words: "Not saved: agent.job: provider must be a peer's public key".... WTF!", and "that message could not be more
-// stupid, when the user just selected a key by label for the respective table!!!!!". The agent server here is the real
-// job, persona and provider tables on the scratch agent.db: a job whose provider and persona are not picked yet.
-const J = { ej: null, rj: null, before: 0, PZ: '', JZ: '' };
+// stupid, when the user just selected a key by label for the respective table!!!!!". The server here is the real job,
+// persona and model tables on a scratch agent.db: a job whose persona and model are not picked yet.
+const J = { scratch: '', sctx: null, ej: null, rj: null, before: 0, PZ: '', JZ: '' };
+test.after(function () { if (J.scratch) fs.rmSync(J.scratch, { recursive: true, force: true }); });
 const viaTables = function (table, a) {
-  try { return N.sctx.tables[table].verb.handler(a); } catch (e) { return refused(String((e.extra && e.extra.why) || e.message)); }
+  try { return J.sctx.tables[table].verb.handler(a); } catch (e) { return refused(String((e.extra && e.extra.why) || e.message)); }
 };
 const saidNow = function () { return J.ej.innerHTML + ' ' + Object.keys(J.ej.parts).map(function (k) { return String(J.ej.parts[k].textContent || ''); }).join(' '); };
 const pickIn = function (table, key) {
@@ -597,15 +477,18 @@ const pickIn = function (table, key) {
   if (typeof s.o.pick === 'function') s.o.pick(s.row, key);
   return true;
 };
-test.run('picking a persona, with the provider not picked yet, saves the job with the persona picked, and nothing says Not saved', 0.2, async function () {
-  if (!N.sctx) return false;
-  // In node, as above.
-  const pageSpiritAgain = global.spirit;
+test.run('picking a persona, with the model not picked yet, saves the job with the persona picked, and nothing says Not saved', 0.2, async function () {
+  if (!E.agentRow) return false;
+  const { DatabaseSync } = require('node:sqlite');
+  J.scratch = ownTemp('spirit-list');
+  J.sctx = { db: new DatabaseSync(path.join(J.scratch, 'agent.db')), dbFile: path.join(J.scratch, 'agent.db'), tables: {}, publish: function () {} };
+  // A server runs in node, where spirit is spirit.js itself (goal/G43.32); the page's stand-in is the global spirit only
+  // for the page's scripts.
+  const pageSpiritObj = global.spirit;
   global.spirit = require(path.join(RUN, 'spirit', 'script.js'));
   try {
-    N.sctx.tables.persona = S.requireScript('spirit/app/agent/persona/script.js').table(N.sctx);
-    N.sctx.tables.job = S.requireScript('spirit/app/agent/job/script.js').table(N.sctx);
-  } finally { global.spirit = pageSpiritAgain; }
+    ['model', 'persona', 'job'].forEach(function (n) { J.sctx.tables[n] = S.requireScript('spirit/app/agent/' + n + '/script.js').table(J.sctx); });
+  } finally { global.spirit = pageSpiritObj; }
   J.PZ = viaTables('persona', { op: 'add', icon: '🎭', label: 'A reviewer', persona: 'You review.' }).id;
   J.JZ = viaTables('job', { op: 'add', icon: '📋', label: 'A job' }).id;
   w.calls.length = 0;
@@ -613,20 +496,18 @@ test.run('picking a persona, with the provider not picked yet, saves the job wit
   J.before = w.searches.length;
   J.ej = box('real-job');
   J.rj = E.agentRow.create(J.ej, { table: 'job', id: J.JZ, added: false, look: look, fields: [{ field: 'label', label: 'Label', kind: 'name' },
-    { field: 'provider', label: 'Provider', kind: 'pick', pick: 'provider' }, { field: 'persona', label: 'Persona', kind: 'pick', pick: 'persona' }] });
+    { field: 'persona', label: 'Persona', kind: 'pick', pick: 'persona' }, { field: 'model', label: 'Model', kind: 'pick', pick: 'model' }] });
   await settle(); await settle();
-  const personaPicked = pickIn('persona', J.PZ); await settle(); await settle();
-  const afterPersona = viaTables('job', { op: 'get', id: J.JZ });
-  return personaPicked && afterPersona.persona === J.PZ && !/Not saved/.test(saidNow())
-    ? true : false;
+  const picked = pickIn('persona', J.PZ); await settle(); await settle();
+  const after = viaTables('job', { op: 'get', id: J.JZ });
+  return picked && after.persona === J.PZ && !/Not saved/.test(saidNow()) ? true : false;
 }, test.limit.quick);
-test.run('picking a provider saves the job, and nothing says Not saved', 0.2, async function () {
+test.run('picking a model saves the job, and nothing says Not saved', 0.2, async function () {
   if (!J.ej) return false;
-  const PV = viaTables('provider', { op: 'add', icon: '🏢', label: 'A provider', url: 'https://picked.example' }).id;
-  const providerPicked = pickIn('provider', PV); await settle(); await settle();
-  const afterProvider = viaTables('job', { op: 'get', id: J.JZ });
-  const verdict = providerPicked && afterProvider.provider === PV && !/Not saved/.test(saidNow())
-    ? true : false;
+  const M = viaTables('model', { op: 'add', label: 'a-model' }).id;
+  const picked = pickIn('model', M); await settle(); await settle();
+  const after = viaTables('job', { op: 'get', id: J.JZ });
+  const verdict = picked && after.model === M && after.persona === J.PZ && !/Not saved/.test(saidNow()) ? true : false;
   J.rj.destroy();
   return verdict;
 }, test.limit.quick);
