@@ -49,10 +49,29 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
     });
   }
+  var OFFER = 'spirit/provider/offer/script.js';
+  // THE HIDDEN API FILTER (goal/G49.48, box v10; Andy: "a search/select for an api provider would have 2 filters (dropdowns)
+  // that could be hidden or not"): with ofApi, only the providers that serve that api, as the pairing rows of it name them,
+  // read from the node with each search.
+  function serving(ofApi) {
+    var ids = {};
+    return {
+      search: function (args) {
+        return Promise.all([searched(args), window.spirit.requireScript(OFFER).then(function (offer) { return offer.search({ text: '', api: ofApi }); })]).then(function (got) {
+          ids = {};
+          ((got[1] && got[1].items) || []).forEach(function (i) { try { ids[JSON.parse(i.label).provider] = true; } catch (e) { /* no row */ } });
+          got[0].body.items = got[0].body.items.filter(function (i) { return ids[String(i.key)]; });
+          return got[0];
+        });
+      },
+      filters: [{ name: 'api', when: function () { return false; }, test: function (r) { return r && ids[String(r.id || r.key)] ? 1 : 0; } }],
+    };
+  }
   // THE DROPDOWN: the same providers, picked, nothing edited.
   function drop(container, o) {
+    var mine = o.ofApi ? serving(String(o.ofApi)) : { search: searched, filters: [] };
     var list = ANSWER['spirit/element/search/script.js'].create(container, {
-      search: searched, data: ANSWER[BRANCH].client.handle('rows'), branch: BRANCH, verb: 'search',
+      search: mine.search, filters: mine.filters, data: ANSWER[BRANCH].client.handle('rows'), branch: BRANCH, verb: 'search',
       args: function (text) { return { text: text }; },
       face: 'dropdown', placeholder: o.placeholder || 'choose a provider…', all: o.all,
       columns: [{ field: 'icon', label: '' }, { field: 'label', label: 'Provider', sort: 'text' }],

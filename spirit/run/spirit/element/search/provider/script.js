@@ -5,6 +5,8 @@
 //
 //   create(container, options) -> root; root.destroy() lets its list go, and takes itself out of its container.
 //     options.face          'pane' is the providers' list with its Add form and details; the default is a dropdown
+//     options.ofApi         an api's folder, a filter its mounter sets and the user does not see: only the providers that
+//                           serve that api are offered
 //     options.open          in a pane, the mounter's panel stack's open, where a provider's detail opens; with none, the list's own
 //     options.placeholder, options.all   the dropdown's
 //     root.value            the picked provider's id, '' while none is; root.row the row; one bubbling change on a pick

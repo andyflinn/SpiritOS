@@ -60,13 +60,13 @@ function rowTable(db, def, publish) {
   const required = Array.isArray(def['required']) ? def['required'] : [];
   function missing(r) { return required.filter(function (f) { return r[f] === undefined || r[f] === null || String(r[f]).trim() === ''; }); }
   const t = '"' + name + '"';
+  function column(f) { return '"' + f + '" ' + sqlType(fields[f]) + ' NOT NULL DEFAULT ' + (sqlType(fields[f]) === 'INTEGER' ? '0' : "''"); }
   db.exec('CREATE TABLE IF NOT EXISTS ' + t + ' (id TEXT PRIMARY KEY, privateKey TEXT NOT NULL, sealPublicKey TEXT NOT NULL, ' +
-    'sealPrivateKey TEXT NOT NULL, ' + Object.keys(fields).map(function (f) {
-      return '"' + f + '" ' + sqlType(fields[f]) + ' NOT NULL DEFAULT ' + (sqlType(fields[f]) === 'INTEGER' ? '0' : "''");
-    }).join(', ') + ')');
-  // A TABLE MADE BEFORE ITS FIELDS CHANGED IS NOT MENDED: no column is added or dropped (Andy, goal/G47.1: "old files or
-  // tables should not be mended, THE SHOULD BE FUCKING KILLED AND ELIMINATED FOREVER!"). An old agent.db is deleted by
-  // hand, on his word, and made new.
+    'sealPrivateKey TEXT NOT NULL, ' + Object.keys(fields).map(column).join(', ') + ')');
+  // A MISSING COLUMN IS ADDED AT START, with nothing in it (Andy, goal/G47.4: "adding a fucking field is not mending"). No
+  // column is renamed or dropped (Andy, goal/G47.1: "old files or tables should not be mended").
+  const has = db.prepare('PRAGMA table_info(' + t + ')').all().map(function (c) { return c.name; });
+  Object.keys(fields).forEach(function (f) { if (has.indexOf(f) === -1) db.exec('ALTER TABLE ' + t + ' ADD COLUMN ' + column(f)); });
   const q = {
     get: db.prepare('SELECT * FROM ' + t + ' WHERE id = ?'),
     all: db.prepare('SELECT * FROM ' + t + ' ORDER BY label, id'),

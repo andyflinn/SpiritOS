@@ -92,6 +92,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     var editors = {};
     var picks = {};
     var icons = {};
+    // The picked rows already asked of their table, once each.
+    var pickAsked = {};
     var note = '';
     var added = o.added === true;
     // THE ADD MODE (Andy: "the detail panel has and \"Add\" mode, with an \"Add new <persona|job>\" button at the
@@ -197,6 +199,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
             if (gone) return;
             picks[f.field] = search(el, { table: f.pick }, {
               face: 'dropdown', placeholder: current || 'Pick a ' + f.pick, pick: function () { save(); },
+              // f.only(row): the rows this field offers, a filter the user does not see.
+              filters: f.only ? [{ name: f.field, when: function () { return false; }, test: function (r) { return r && f.only(r) ? 1 : 0; } }] : [],
             });
           });
         }

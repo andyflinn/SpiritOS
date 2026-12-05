@@ -34,7 +34,8 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 //       bool                            a checkbox
 //       list                            a list typed as words split by commas
 //       code                            a CodeMirror editor (spirit/element/codeMirror.js)
-//       pick                            a row of another table, from a dropdown search of it (pick: that table)
+//       pick                            a row of another table, from a dropdown search of it (pick: that table; only(row): the
+//                                       rows it offers)
 //       output                          shown, never sent: as it stands, or the words its shown(value) resolves to
 //
 // EVERY ELEMENT LISTENS BY ITSELF, THROUGH THE ONE FRAMEWORK (Andy, on G41.4: "make sure that all element LISTEN to what
@@ -187,7 +188,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     container.innerHTML = '<div class="fill" style="overflow:hidden">' + titleRow(look, [look.title || look.name || o.table]) +
       '<div class="agent-block">' + (o.add === false ? '' : '<button type="button" id="' + pre + 'add">Add a ' + esc(o.table) + '</button> ') +
       buttons.map(function (b, i) { return '<button type="button" id="' + pre + 'button' + i + '">' + esc(b.label) + '</button> '; }).join('') +
-      '<span id="' + pre + 'note" class="job-manifest-note"></span></div>' +
+      '<span id="' + pre + 'note"></span></div>' +
       '<div id="' + pre + 'list" class="fill" style="min-height:12em"></div></div>';
     buttons.forEach(function (b, i) {
       container.querySelector('#' + pre + 'button' + i).addEventListener('click', function () { if (typeof b.press === 'function') b.press(); });
@@ -215,8 +216,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     });
     return {
       refresh: function () { if (list) list.refresh(); },
-      // Words on the Add line's note, for a table's own button to say what it did.
-      say: function (text) { var n = container.querySelector('#' + pre + 'note'); if (n) n.textContent = String(text || ''); },
       destroy: function () { gone = true; if (list) list.destroy(); container.innerHTML = ''; },
     };
   }

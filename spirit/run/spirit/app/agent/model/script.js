@@ -11,17 +11,18 @@ require('../../../script.js');
 // pairing's icon, said by the server and kept nowhere (rule/19). The icons are read from the node before a get or a search
 // answers, so those two answer a promise.
 //
-// THE OP fill (box v7: "spirit.app.agent.model with op fill, no other argument, answers {added, removed}, each a number of
-// models"): every chat pairing is asked for its models, spirit.api.openaiChat.models. A model not yet there is added,
-// labelled with its name as the provider lists it; one no longer listed is removed; one still listed keeps its row. Only a
-// list of more than 0 models changes a pairing's rows (goal/G41.18: "only if a provider answers with a list of more than 0
-// models"). The models of a pairing that is gone are removed. A fill in which nothing was listed or removed and a pairing
-// failed is refused, saying why. Every change goes through the verb, so it is published.
+// THE OP fill (goal/G49.48, box v10; Andy: "a rowForm: ? [provider:dropdown] [ask]", "where the default for the dropdown may be
+// \"\" (all)"): fill {provider?} asks every chat pairing of the provider picked, or of all, for its models,
+// spirit.api.openaiChat.models, and answers {added, removed, failed}: two numbers of models, and a list of texts, one for each
+// that did not answer, saying why. A model not yet there is added, labelled with its name as the provider lists it; one no
+// longer listed is removed; one still listed keeps its row. Only a list of more than 0 models changes a pairing's rows
+// (goal/G41.18: "only if a provider answers with a list of more than 0 models"). Any fill also removes the models of pairings
+// that are gone. A fill in which none answered, or a provider picked that serves no chat api, is refused provider-failed,
+// saying why. Every change goes through the verb, so it is published.
 //
 // IT MUST ANSWER WHILE THE PAGE STILL WAITS (found live, goal/G49.48; Andy: "Not filled: the app server did not answer in
-// time"): the node gives a call into this server some seconds only, so the providers are asked at once, not one after
-// another, and one pairing's changes are written in one transaction, not a write to the disk for each row. A provider whose
-// list is not in within the fill's own wait counts as failed; the others' models are filled without it.
+// time"): the node gives a call into this server some seconds only, so a list not in within the fill's own wait is refused,
+// and the changes are written in one transaction, not a write to the disk for each row.
 const { rowTable } = spirit.requireScript('spirit/app/agent/row/script.js');
 
 const API = 'spirit/api/openaiChat';
@@ -40,7 +41,8 @@ function within(ms, answer) {
   const late = new Promise(function (done) { timer = setTimeout(function () { done({ status: 0, body: { error: 'the provider did not answer in time' } }); }, ms); });
   return Promise.race([answer, late]).finally(function () { clearTimeout(timer); });
 }
-// The model names of a provider's list in the OpenAI shape, or { why } when the answer holds none.
+// The models of a provider's list in the OpenAI shape, each its name and the task the provider names for it ('' when it names
+// none), or { why } when the answer holds no list.
 function namesIn(r) {
   if (r.status !== 200 || !r.body) return { why: whyOf(r) };
   if (!(r.body.status >= 200 && r.body.status < 300)) return { why: 'the provider answered ' + r.body.status };
@@ -48,7 +50,7 @@ function namesIn(r) {
   let list = null;
   try { list = JSON.parse(r.body.body).data; } catch (e) { return { why: 'the provider\'s answer is not JSON' }; }
   if (!Array.isArray(list)) return { why: 'the provider\'s answer has no model list' };
-  return { names: list.filter(function (m) { return m && m.id; }).map(function (m) { return String(m.id); }) };
+  return { models: list.filter(function (m) { return m && m.id; }).map(function (m) { return { name: String(m.id), task: typeof m.task === 'string' ? m.task.slice(0, 64) : '' }; }) };
 }
 
 // The capabilities, a list of strings in JSON (goal/G48.4, Q6, Andy: lists are "spirit.type.string.json").
@@ -64,14 +66,15 @@ function table(ctx) {
   const table = rowTable(ctx.db, {
     name: 'model',
     // A model name may pass a label's 64 bytes, so the label takes a description's 128.
-    fields: { label: 'spirit/type/string/description/script.js?', offer: 'key?', capabilities: 'spirit/type/string/json/script.js?' },
+    // task: the provider's word for what the model is for, such as text-to-image, written by a fill (goal/G49.48, box v13).
+    fields: { label: 'spirit/type/string/description/script.js?', offer: 'key?', capabilities: 'spirit/type/string/json/script.js?', task: 'text?' },
     check: function (a) {
       return a.capabilities !== undefined && !listOfWords(a.capabilities) ? 'capabilities is a list of words in JSON, such as ["text","tools"]' : '';
     },
     shows: function (row) { return { offerIcon: icons[row.offer] || '' }; },
     // Its list shows the pairing's icon and the label, the model name (../element/table/model/list/script.js), so a search
-    // answers those.
-    listed: ['offerIcon', 'label'],
+    // answers those, and the task, which a persona's model dropdown filters on.
+    listed: ['offerIcon', 'label', 'task'],
   }, ctx.publish);
   const handler = table.verb.handler;
 
@@ -84,6 +87,12 @@ function table(ctx) {
     return onNode(offerBranch(), function (offer) { return offer.get({ id: id }); }).then(function (r) {
       if (r.status === 200 && r.body && r.body.id) return r.body.api === API ? { there: true, icon: String(r.body.icon || '') } : { there: false };
       return r.body && r.body.code === 'no-such-offer' ? { there: false } : {};
+    });
+  }
+  // A provider's icon and label, as a failed fill names it.
+  function providerName(id) {
+    return onNode(spirit.requireScript('spirit/provider/script.js'), function (provider) { return provider.get({ id: id }); }).then(function (r) {
+      return r.status === 200 && r.body && r.body.label ? (r.body.icon ? r.body.icon + ' ' : '') + r.body.label : '';
     });
   }
   function readIcons() {
@@ -99,20 +108,23 @@ function table(ctx) {
   }
 
   // One pairing's list put in the table; answers how many rows it added and removed.
-  function update(offerId, names) {
-    const have = ctx.db.prepare('SELECT id, label FROM "model" WHERE offer = ?').all(offerId);
-    const listed = new Set(names);
+  function update(offerId, models) {
+    const have = ctx.db.prepare('SELECT id, label, task FROM "model" WHERE offer = ?').all(offerId);
+    const listed = new Map(models.map(function (m) { return [m.name, m.task]; }));
     const known = new Set();
     const counted = { added: 0, removed: 0 };
     have.forEach(function (r) {
       known.add(r.label);
-      if (listed.has(r.label)) return;
+      if (listed.has(r.label)) {
+        if (listed.get(r.label) !== r.task) handler({ op: 'set', id: r.id, task: listed.get(r.label) });
+        return;
+      }
       handler({ op: 'delete', id: r.id });
       counted.removed += 1;
     });
-    listed.forEach(function (name) {
+    listed.forEach(function (task, name) {
       if (known.has(name)) return;
-      handler({ op: 'add', offer: offerId, label: name });
+      handler({ op: 'add', offer: offerId, label: name, task: task });
       counted.added += 1;
     });
     return counted;
@@ -123,43 +135,47 @@ function table(ctx) {
     return rows.length;
   }
 
-  async function fill() {
-    const found = await onNode(offerBranch(), function (offer) { return offer.search({ text: '', api: API }); });
-    if (found.status !== 200 || !found.body || !Array.isArray(found.body.items)) throw refuse('provider-failed', 'the pairings could not be read: ' + whyOf(found));
-    const pairings = found.body.items.map(function (i) { return String(i.key); });
-    const counted = { added: 0, removed: 0 };
-    // A PAIRING THE MODELS NAME AND THE SEARCH LEFT OUT is asked for itself, since one answer holds only so many.
-    for (const id of offersHeld()) {
-      if (pairings.indexOf(id) !== -1) continue;
+  // The models of every pairing that is gone, removed; answers how many.
+  async function dropGone() {
+    let removed = 0;
+    await Promise.all(offersHeld().map(async function (id) {
       const p = await pairing(id);
-      if (p.there === true) pairings.push(id);
-      else if (p.there === false) counted.removed += atOnce(function () { return removeAll(id); });
-    }
-    const answers = await Promise.all(pairings.map(async function (id) {
-      const p = await pairing(id);
-      if (p.there === true) icons[id] = p.icon;
-      const list = onNode(spirit.requireScript('spirit/api/openaiChat/script.js'), function (chat) { return chat.models({ offer: id }); });
-      return { id: id, icon: p.icon, got: namesIn(await within(LIST_WAIT_MS, list)) };
+      if (p.there === false) removed += atOnce(function () { return removeAll(id); });
     }));
-    const failed = [];
-    let listed = 0;
+    return removed;
+  }
+
+  async function fill(providerId) {
+    const gone = await dropGone();
+    const ask = providerId ? { text: '', api: API, provider: providerId } : { text: '', api: API };
+    const found = await onNode(offerBranch(), function (offer) { return offer.search(ask); });
+    if (found.status !== 200 || !found.body || !Array.isArray(found.body.items)) throw refuse('provider-failed', 'the providers could not be read: ' + whyOf(found));
+    const offers = found.body.items.map(function (i) { return Object.assign({ id: String(i.key) }, JSON.parse(i.label)); });
+    if (!offers.length && providerId) throw refuse('provider-failed', 'that provider serves no chat api');
+    // ASKED AT ONCE.
+    const answers = await Promise.all(offers.map(async function (offer) {
+      icons[offer.id] = String(offer.icon || '');
+      const list = onNode(spirit.requireScript('spirit/api/openaiChat/script.js'), function (chat) { return chat.models({ offer: offer.id }); });
+      const got = namesIn(await within(LIST_WAIT_MS, list));
+      return { offer: offer, got: got, who: got.models ? '' : (await providerName(offer.provider)) || String(offer.label || '') };
+    }));
+    const done = { added: 0, removed: gone, failed: [] };
     answers.forEach(function (a) {
-      if (!a.got.names) { failed.push((a.icon ? a.icon + ' ' : '') + a.got.why); return; }
-      listed += 1;
-      if (!a.got.names.length) return;
-      const one = atOnce(function () { return update(a.id, a.got.names); });
-      counted.added += one.added;
-      counted.removed += one.removed;
+      if (!a.got.models) { done.failed.push(a.who + ': ' + a.got.why); return; }
+      if (!a.got.models.length) return;
+      const one = atOnce(function () { return update(a.offer.id, a.got.models); });
+      done.added += one.added;
+      done.removed += one.removed;
     });
-    if (failed.length && !listed && !counted.removed) throw refuse('provider-failed', failed.join('; '));
-    return counted;
+    if (offers.length && done.failed.length === offers.length) throw refuse('provider-failed', done.failed.join('; '));
+    return done;
   }
 
   table.verb.handler = function (a) {
     if (a.op === 'fill') {
-      const bad = spirit.checkArgs('model', { op: 'id' }, a);
+      const bad = spirit.checkArgs('model', { op: 'id', provider: 'key?' }, a);
       if (bad) throw refuse(bad.code === 'no-such-argument' ? 'no-such-argument' : 'bad-request', bad.message);
-      return fill();
+      return fill(a.provider || '');
     }
     if (a.op === 'get' || a.op === 'search') return readIcons().then(function () { return handler(a); });
     return handler(a);

@@ -12,6 +12,9 @@
 // {model: its label, messages: the persona's text as system, then the conversation}"). The persona and its model are read at
 // each send, so a model changed in its editor is the next line's. WHILE IT WAITS IT SAYS SO AND NAMES THE MODEL (box point 7);
 // the answer appears when it is complete. What is not answered is said with why under the line, and the line is back in the input. THE
+// BEFORE A LINE GOES, THE PROVIDER IS ASKED WHAT IT HAS LOADED (box v13, point 13): where its list says and the persona's
+// model is not loaded, the pane names the loaded one and holds the line; sent again, it goes. A list that does not say lets
+// the line go; one not in within a few seconds does too, and the pane says it could not check. THE
 // CONVERSATION LIVES IN THE PANE ALONE (box: "NOT IN THIS ITEM: answers word by word; saved conversations").
 //
 // ITS TITLE IS THE AGENT PANES' OWN TITLE ROW (Andy, on G41.26: "the title row in the chat panel (center or workBench) must
@@ -40,6 +43,24 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var code = e && e.body && e.body.code;
     if (code === 'no-such-offer' || code === 'api-inactive') return 'the pairing ' + model + ' came from is gone from Providers';
     return whyOf(e);
+  }
+  // The wait for a provider's model list before a line goes.
+  var CHECK_MS = 5000;
+  // What a provider's list says of a model: { wait: 'names loaded' } when it says the model is not loaded, {} when the line may
+  // go, { unchecked: true } when no list came in time.
+  function loadedFor(chat, offer, name) {
+    var timer = null;
+    var late = new Promise(function (done) { timer = setTimeout(function () { done(null); }, CHECK_MS); });
+    return Promise.race([chat.models({ offer: offer }).then(function (r) { return r; }, function () { return null; }), late]).then(function (r) {
+      clearTimeout(timer);
+      var list = null;
+      try { list = r && r.status >= 200 && r.status < 300 ? JSON.parse(r.body).data : null; } catch (e) { list = null; }
+      if (!Array.isArray(list)) return { unchecked: true };
+      var mine = list.filter(function (m) { return m && m.id === name; })[0];
+      if (!mine || mine.loaded !== false) return {};
+      var held = list.filter(function (m) { return m && m.loaded === true; }).map(function (m) { return m.id; });
+      return { wait: held.length ? held.join(', ') + (held.length > 1 ? ' are' : ' is') + ' loaded' : 'nothing is loaded' };
+    });
   }
   // The provider's own words from a failed answer in the OpenAI shape, or its text as it stands, cut short.
   function saidBy(text) {
@@ -109,6 +130,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       d.appendChild(words);
       log.appendChild(d);
       log.scrollTop = log.scrollHeight;
+      return d;
     }
     function note(text) {
       var d = document.createElement('div');
@@ -123,22 +145,34 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function rowOf(agent, table, id, gone) {
       return agent[table]({ op: 'get', id: id }).catch(function (e) { throw new Error(e && e.body && e.body.code === 'no-such-row' ? gone : whyOf(e)); });
     }
+    // The model a held line waits to be sent again for.
+    var switchTo = '';
     function ask(text) {
       return branch('spirit/app/agent/script.js').then(function (agent) {
         return rowOf(agent, 'persona', String(persona.id || ''), 'this persona is gone').then(function (p) {
           if (!p.model) throw new Error('this persona has no model: give it one in Personas');
           return rowOf(agent, 'model', p.model, 'this persona\'s model is gone from the model list').then(function (m) {
-            var wait = note('Waiting for ' + m.label + '…');
             var messages = (p.persona ? [{ role: 'system', content: p.persona }] : []).concat(talk, [{ role: 'user', content: text }]);
             return branch('spirit/api/openaiChat/script.js').then(function (chat) {
-              return chat.complete({ offer: m.offer, body: { model: m.label, messages: messages } });
-            }).then(function (r) {
-              if (wait.parentNode) wait.parentNode.removeChild(wait);
-              return { words: wordsOf(r), finished: r.finished === true };
-            }, function (e) {
-              if (wait.parentNode) wait.parentNode.removeChild(wait);
-              throw new Error(refusedWhy(e, m.label));
-            });
+              var again = switchTo === m.id;
+              switchTo = '';
+              return (again ? Promise.resolve({}) : loadedFor(chat, m.offer, m.label)).then(function (found) {
+                if (found.wait) {
+                  switchTo = m.id;
+                  var held = new Error(m.label + ' is not loaded; ' + found.wait + '. Send again to switch.');
+                  held.held = true;
+                  throw held;
+                }
+                var wait = note((found.unchecked ? 'Could not check which model is loaded. ' : '') + 'Waiting for ' + m.label + '…');
+                return chat.complete({ offer: m.offer, body: { model: m.label, messages: messages } }).then(function (r) {
+                  if (wait.parentNode) wait.parentNode.removeChild(wait);
+                  return { words: wordsOf(r), finished: r.finished === true };
+                }, function (e) {
+                  if (wait.parentNode) wait.parentNode.removeChild(wait);
+                  throw new Error(refusedWhy(e, m.label));
+                });
+              });
+            }, function (e) { throw new Error(whyOf(e)); });
           });
         });
       });
@@ -151,7 +185,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       waiting = true;
       sendButton.disabled = true;
       if (failure && failure.parentNode) failure.parentNode.removeChild(failure);
-      entry('You', text);
+      var mine = entry('You', text);
       line.value = '';
       function done() { waiting = false; sendButton.disabled = false; }
       ask(text).then(function (a) {
@@ -164,6 +198,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         if (gone) return;
         done();
         if (!line.value) line.value = text;
+        // A held line never went: it stands in the input alone.
+        if (e && e.held) { if (mine.parentNode) mine.parentNode.removeChild(mine); failure = note(e.message); return; }
         failure = note('Not answered: ' + String((e && e.message) || e));
       });
     }

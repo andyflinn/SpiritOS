@@ -22,7 +22,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   var FIELDS = [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'persona', label: 'Persona, given with every prompt', kind: 'code' },
     // Its model by a dropdown search of the model table, as the job's (goal/G49.48, box v7: "A persona is configured with a
     // model where it had a provider").
-    { field: 'model', label: 'Model', kind: 'pick', pick: 'model' }];
+    // A model the provider names a task for, such as text-to-image, is not offered to a persona (goal/G49.48, box v13); the
+    // dropdown filters what it is sent.
+    { field: 'model', label: 'Model', kind: 'pick', pick: 'model', only: function (r) { return !r.task; } }];
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = {
     create: function (container, id, added, detail) {
