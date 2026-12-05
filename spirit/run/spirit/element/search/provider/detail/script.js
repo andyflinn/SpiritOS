@@ -89,9 +89,15 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     ANSWER['spirit/element/fieldInput/script.js'].attach(field('url', 'Url', 40), 'spirit/type/string/URL/script.js');
     ANSWER['spirit/element/fieldInput/script.js'].attach(field('plugin', 'Plugin', 20), 'spirit/type/string/wordSelect/script.js');
     // THE KEY: only typed text is saved, so tabbing through never touches it; its removal is its own arming button.
+    // THE BROWSER NEITHER STORES NOR FILLS IT (goal/G49.49, box v13, point 14; Andy: "the browser should not be allowed to store
+    // our api keys"): no password field, which browsers fill whatever autocomplete says, and a filled field saved another
+    // provider's key here; a plain text field shown as dots by style.
     var key = document.createElement('input');
-    key.type = 'password';
+    key.type = 'text';
     key.autocomplete = 'off';
+    key.spellcheck = false;
+    key.style.setProperty('-webkit-text-security', 'disc');
+    key.setAttribute('data-secret', 'key');
     key.maxLength = 1024;
     key.size = 40;
     key.style.maxWidth = '100%';
