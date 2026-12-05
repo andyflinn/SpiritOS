@@ -8,11 +8,11 @@
 // What an error means, one place for the relay and the node: define, classify, classifyAnswer, byCode, all, UNKNOWN.
 // Judged in a child process of its own where it defines, so the node's catalogue in this process is not grown.
 
+// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
+const LOADER = require('../../script.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 // What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/error/script.js';
@@ -25,6 +25,11 @@ try { E = LOADER.requireScript(SUBJECT); } catch (e) { E = {}; }
 test.run('byCode answers the entry of a code it knows: peer-unreachable, 503, absent, the target\'s', 0.2, function () {
   const e = E.byCode('peer-unreachable');
   return (!!e && e.status === 503 && e.presence === false && e.fault === 'target' && e.texts.indexOf('peer not reachable') !== -1) || false;
+}, test.limit.quick);
+// goal/G49.49, box point 13: "New refusal code provider-busy."
+test.run('byCode knows provider-busy', 0.2, function () {
+  const e = E.byCode('provider-busy');
+  return (!!e && e.code === 'provider-busy') || false;
 }, test.limit.quick);
 test.run('byCode answers null for a code it does not know', 0.2, function () {
   return E.byCode('zz-no-such-code') === null || false;

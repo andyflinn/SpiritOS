@@ -82,6 +82,18 @@ test.run('removing the key takes two presses', 0.2, async function () {
   const gone = await soon(async function () { return (((await held(W.alpha)) || {}).secretsSet || ['x']).length === 0; });
   return (still === 'key' && !!gone) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
+// goal/G49.49, box point 13: "A provider row has refuseMultipleRequests, yes or no, no by default, a tick in its detail."
+const tick = function (n) { return page('(function () { var t = T.shown(' + JSON.stringify(n) + ', "input[type=checkbox]")[0]; return t ? t.checked : null; }())'); };
+const click = function (n) { return page('(function () { var t = T.shown(' + JSON.stringify(n) + ', "input[type=checkbox]")[0]; if (!t) return false; t.click(); return true; }())'); };
+const refuses = async function () { return ((await held(W.alpha)) || {}).refuseMultipleRequests; };
+test.run('it has a tick, off by default, that saves refuseMultipleRequests on and off', 0.2, async function () {
+  if ((await tick('a')) !== false || (await refuses()) !== false) return false;
+  await click('a');
+  const on = await soon(async function () { return (await refuses()) === true && (await tick('a')) === true; });
+  if (!on) return false;
+  await click('a');
+  return (!!(await soon(async function () { return (await refuses()) === false && (await tick('a')) === false; }))) || false;
+}, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('a delete the node refuses says why', 0.2, async function () {
   await arm('a', 'Delete');
   const said = await says('a', 'a pairing row names this provider');

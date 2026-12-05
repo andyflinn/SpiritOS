@@ -101,6 +101,10 @@ a store opened, a contact row written, closed, and the faceable column taken out
 - The column is there, 0 on the old row.
 - The old row is kept as it was.
 
+## The provider table's new column (goal/G49.49, box point 13)
+
+- A node.db whose provider table lacks `refuseMultipleRequests` gets it at start, 0 on the old row, the row kept.
+
 ## The member roll into the contact roll (goal/G49.43, box v14)
 
 Andy: *"a REALLY BIG ONE is this alignment of contact and member rolls, the relay.db right now holds 1 table, and i believe

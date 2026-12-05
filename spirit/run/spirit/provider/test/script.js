@@ -81,14 +81,21 @@ test.run('a row with no secret is taken, and its secretsSet names none', 0.2, as
 }, test.limit.quick);
 
 // ── WHAT add REQUIRES, AND WHAT NO CALLER WRITES ──
-['icon', 'label', 'url'].forEach(function (f) {
-  const title = { icon: 'add without an icon is refused', label: 'add without a label is refused', url: 'add without a url is refused' }[f];
-  test.run(title, 0.2, async function () {
-    const a = full({ label: 'missing' + f });
-    delete a[f];
-    return refused(await ask('add', a)) || false;
-  }, test.limit.quick);
-});
+test.run('add without an icon is refused', 0.2, async function () {
+  const a = full({ label: 'missingicon' });
+  delete a.icon;
+  return refused(await ask('add', a)) || false;
+}, test.limit.quick);
+test.run('add without a label is refused', 0.2, async function () {
+  const a = full({ label: 'missinglabel' });
+  delete a.label;
+  return refused(await ask('add', a)) || false;
+}, test.limit.quick);
+test.run('add without a url is refused', 0.2, async function () {
+  const a = full({ label: 'missingurl' });
+  delete a.url;
+  return refused(await ask('add', a)) || false;
+}, test.limit.quick);
 test.run('add naming unusable is refused: the node writes it', 0.2, async function () {
   return refused(await ask('add', full({ unusable: true }))) || false;
 }, test.limit.quick);
@@ -111,6 +118,31 @@ test.run('a set naming one secret keeps the others', 0.2, async function () {
   const r = await ask('set', { id: W.id, secrets: { other: SECOND } });
   const g = await row(W.id);
   return (ok(r) && !!g && namesOf(g.row.secretsSet) === 'key,other' && g.text.indexOf(SECOND) === -1 && g.text.indexOf(SECRET) === -1) || false;
+}, test.limit.quick);
+
+// ── refuseMultipleRequests (goal/G49.49, box point 13: "yes or no, no by default") ──
+const found = async function (id) { const s = await ask('search', { text: '' }); if (!ok(s)) return null; const hit = s.body.items.filter(function (i) { return i.key === id; })[0]; return hit ? parsed(hit.label) : null; };
+test.run('a row added without refuseMultipleRequests answers it no, in get and in search', 0.2, async function () {
+  const g = await row(W.id);
+  const s = await found(W.id);
+  return (!!g && g.row.refuseMultipleRequests === false && !!s && s.refuseMultipleRequests === false) || false;
+}, test.limit.quick);
+test.run('add takes refuseMultipleRequests yes, and get and search answer it', 0.2, async function () {
+  const r = await ask('add', full({ label: 'single', refuseMultipleRequests: true }));
+  if (!ok(r)) return false;
+  const g = await row(r.body.id);
+  const s = await found(r.body.id);
+  await ask('delete', { id: r.body.id });
+  return (!!g && g.row.refuseMultipleRequests === true && !!s && s.refuseMultipleRequests === true) || false;
+}, test.limit.quick);
+test.run('set changes refuseMultipleRequests both ways, and a set not naming it keeps it', 0.2, async function () {
+  if (!W.id) return false;
+  await ask('set', { id: W.id, refuseMultipleRequests: true });
+  await ask('set', { id: W.id, label: 'renamed again' });
+  const on = await row(W.id);
+  await ask('set', { id: W.id, refuseMultipleRequests: false });
+  const off = await row(W.id);
+  return (!!on && on.row.refuseMultipleRequests === true && !!off && off.row.refuseMultipleRequests === false) || false;
 }, test.limit.quick);
 
 // ── search ──

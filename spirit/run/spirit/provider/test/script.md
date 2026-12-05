@@ -15,6 +15,9 @@ scratch node at its one door. The names are the item's box's.
 - `delete {id}` answers `{id}`.
 - Rows and secrets are there after a restart.
 
+- `add` and `set` take `refuseMultipleRequests`, yes or no, no by default; `get` and `search` answer it; a `set` not
+  naming it keeps it (goal/G49.49, box point 13).
+
 ## What its test must try to break
 
 - A secret in any answer; a save that wipes a key it did not name; a caller writing what the node writes.

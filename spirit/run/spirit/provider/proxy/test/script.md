@@ -12,3 +12,10 @@
 ## What its test must try to break
 
 A key in a message; an answer not whole; a mark not cleared; a call with no pairing sent anywhere.
+
+## One request at a time (goal/G49.49, box point 13)
+
+- At a provider whose row has `refuseMultipleRequests`, while one request for work (any but a GET) is there, a second is
+  refused `provider-busy` and never sent, through any of its pairings; at a provider without it both land.
+- A model list passes meanwhile.
+- No queue: the refused one is not sent later; once the first has ended, or the provider dropped it, the next lands.

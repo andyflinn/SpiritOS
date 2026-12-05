@@ -561,6 +561,29 @@ test.run('the old row is kept as it was', 0.2, function () {
   return (!!row && row.keep === true) || false;
 }, test.limit.quick);
 
+// goal/G49.49, box point 13: "node.db's provider table gets the column at start, no row touched." The same old node.db, made here
+// for the provider table.
+test.run('an old node.db\'s provider table gets refuseMultipleRequests at start, no on the old row, the row kept', 0.2, function () {
+  let s = null; let raw = null;
+  try {
+    const at = ownTemp('oldprovider-');
+    fs.mkdirSync(path.join(at, 'spirit', 'state'), { recursive: true });
+    const file = path.join(at, 'spirit', 'state', 'node.db');
+    s = nodeStore.open(at);
+    s.providers.add({ id: 'OLDP', icon: 'a', label: 'oldp', url: 'http://127.0.0.1:1/v1', plugin: '', secrets: '{}', unusable: 0, refuseMultipleRequests: 0 });
+    s.close();
+    s = null;
+    raw = new DatabaseSync(file);
+    const has = function () { return raw.prepare('PRAGMA table_info(provider)').all().some(function (c) { return c.name === 'refuseMultipleRequests'; }); };
+    if (has()) raw.exec('ALTER TABLE provider DROP COLUMN refuseMultipleRequests');
+    raw.close();
+    raw = null;
+    s = nodeStore.open(at);
+    const r = s.providers.get('OLDP');
+    return (!!r && r.refuseMultipleRequests === 0 && r.label === 'oldp' && r.url === 'http://127.0.0.1:1/v1') || false;
+  } catch (e) { return false; } finally { try { if (raw) raw.close(); if (s) s.close(); } catch (e) { /* closed */ } }
+}, test.limit.quick);
+
 // ══ THE MEMBER ROLL INTO THE CONTACT ROLL (goal/G49.43, box v14, Andy's Go) ══
 // Andy: "a REALLY BIG ONE is this alignment of contact and member rolls, the relay.db right now holds 1 table, and i believe its
 // duties should be inside the contact table, where the "seen" name should be replaced by contact."; "i forgot about the invite

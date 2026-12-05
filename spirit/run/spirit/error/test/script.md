@@ -4,6 +4,7 @@ What an error means, one place for the relay and the node. Owed since the rule *
 test"* (goal/G47.1, the cycle "the top 10 reds of Andy's testicle", 10).
 
 - `byCode`: the entry of a known code (`peer-unreachable`: 503, absent, the target's), null for an unknown one.
+- `byCode` knows `provider-busy` (goal/G49.49, box point 13).
 - `all`: every entry, each its own id and code, none twice; a copy, so emptying it empties nothing.
 - `classify`: a known code taken as meant whatever the sentence; an unknown code falls through to the sentence; each
   marker (`busy`, `tooLittleTime`, `gaveUp`, `queueFull`, `stillOpen`) means its condition; an exact sentence, trimmed;
