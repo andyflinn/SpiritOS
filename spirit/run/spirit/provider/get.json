@@ -12,6 +12,7 @@
     "secretsSet": [
       "spirit/type/string/word/script.js"
     ],
-    "unusable": "spirit/type/boolean/script.js"
+    "unusable": "spirit/type/boolean/script.js",
+    "refuseMultipleRequests": "spirit/type/boolean/script.js"
   }
 }

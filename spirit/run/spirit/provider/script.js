@@ -6,7 +6,8 @@
 // handlers are ./server/script.js.
 //   search {text?}   the rows ranked by the words: { items, more }
 //   get {id}         one row, its secrets never in it: secretsSet names those that are set
-//   add {icon, label, url, plugin?, secrets?}   a new row: { id }
+//   add {icon, label, url, plugin?, secrets?, refuseMultipleRequests?}   a new row: { id }. With refuseMultipleRequests the proxy
+//                    refuses a request for work while another is at that provider (goal/G49.49, point 13)
 //   set {id, ...}    changes the fields it names; secrets changes only the names given: { id }
 //   delete {id}      refused while a pairing row names it: { id }
 // ITS CLIENT, REQUIRED HERE AND NOWHERE ELSE (goal/G47.1): whoever requires this branch has its rows with it.

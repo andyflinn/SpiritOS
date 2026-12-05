@@ -715,6 +715,8 @@ define('not-in-bundle', { status: 404, texts: ['the bundle does not hold that pa
 // a change that would leave an api's rows without a default.
 define('no-such-provider', { status: 404, texts: ['no such provider'] });
 define('no-such-offer', { status: 404, texts: ['no such pairing'] });
+// goal/G49.49, point 13: a provider that takes one request for work at a time, and is at one.
+define('provider-busy', { status: 409, texts: ['that provider is busy with another request'] });
 define('provider-in-use', { status: 409, texts: ['a pairing names that provider'] });
 define('default-needed', { status: 409, texts: ['that api keeps one default'] });
 // goal/G49.47: an api's call. No pairing behind it; the provider not reached; the proxy not running, or failing at the call.

@@ -110,6 +110,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     removeBox.style.flex = '0 0 auto';
     box.appendChild(removeBox);
     var remove = ANSWER['spirit/element/armingButton/script.js'].create(removeBox, { label: 'Remove key', run: function () { return save({ secrets: { key: '' } }); } });
+    // ONE REQUEST AT A TIME, A TICK (goal/G49.49, box v12, point 13), saved as it changes.
+    var one = document.createElement('input');
+    one.type = 'checkbox';
+    line(box, 'One request at a time', one);
+    one.addEventListener('change', function () { save({ refuseMultipleRequests: !!one.checked }); });
     var state = line(box, 'State', document.createElement('span'));
     var said = note(box);
     var pairingBox = document.createElement('div');
@@ -135,6 +140,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       var set = (r.secretsSet || []).indexOf('key') !== -1;
       key.placeholder = set ? 'set; type to replace' : 'not set';
       remove.disabled = !set;
+      one.checked = !!r.refuseMultipleRequests;
       state.textContent = r.unusable ? '⚠️ unusable: it last failed' : 'ok';
       if (typeof o.title === 'function') o.title({ icon: String(r.icon || ''), label: String(r.label || '') });
     }

@@ -140,11 +140,16 @@ function keyedTable(db, name, columns) {
   const get = db.prepare('SELECT * FROM ' + name + ' WHERE id = ?');
   const all = db.prepare('SELECT * FROM ' + name + ' ORDER BY label, id');
   const del = db.prepare('DELETE FROM ' + name + ' WHERE id = ?');
-  const put = db.prepare('INSERT INTO ' + name + ' (id, ' + columns.map(quoted).join(', ') + ') VALUES (?, ' + columns.map(function () { return '?'; }).join(', ') + ')');
+  // A column a new row does not name takes the table's default.
+  const put = function (row) {
+    const named = columns.filter(function (c) { return row[c] !== undefined; });
+    const st = db.prepare('INSERT INTO ' + name + ' (id, ' + named.map(quoted).join(', ') + ') VALUES (?, ' + named.map(function () { return '?'; }).join(', ') + ')');
+    st.run.apply(st, [row.id].concat(named.map(function (c) { return row[c]; })));
+  };
   return {
     get: function (id) { return get.get(String(id)) || null; },
     all: function () { return all.all(); },
-    add: function (row) { put.run.apply(put, [row.id].concat(columns.map(function (c) { return row[c]; }))); return get.get(row.id); },
+    add: function (row) { put(row); return get.get(row.id); },
     set: function (id, changes) {
       const named = columns.filter(function (c) { return changes[c] !== undefined; });
       if (named.length) { const st = db.prepare('UPDATE ' + name + ' SET ' + named.map(function (c) { return quoted(c) + ' = ?'; }).join(', ') + ' WHERE id = ?'); st.run.apply(st, named.map(function (c) { return changes[c]; }).concat([String(id)])); }
@@ -429,7 +434,8 @@ function open(rootDir, opts) {
       url        TEXT NOT NULL,
       plugin     TEXT NOT NULL DEFAULT '',
       secrets    TEXT NOT NULL DEFAULT '{}',
-      unusable   INTEGER NOT NULL DEFAULT 0
+      unusable   INTEGER NOT NULL DEFAULT 0,
+      refuseMultipleRequests INTEGER NOT NULL DEFAULT 0
     );
     CREATE TABLE IF NOT EXISTS offer (
       id         TEXT PRIMARY KEY,
@@ -444,6 +450,8 @@ function open(rootDir, opts) {
     CREATE INDEX IF NOT EXISTS offer_api ON offer (api);
     CREATE INDEX IF NOT EXISTS offer_provider ON offer (provider);
   `);
+  // A COLUMN THE TABLE LACKS IS ADDED (goal/G49.49, box v12, point 13; Andy, goal/G47.4: "adding a fucking field is not mending").
+  if (db.prepare('PRAGMA table_info(provider)').all().every(function (c) { return c.name !== 'refuseMultipleRequests'; })) db.exec('ALTER TABLE provider ADD COLUMN refuseMultipleRequests INTEGER NOT NULL DEFAULT 0');
 
   // ── THE INVITES, A TABLE OF THEIR OWN (goal/G49.43, the box's point 3; Andy: "invite should be the nodes as well") ──
   // An invite names no key yet, so it is no row of the roll: a live token, its label, when it expires (ms) and who asked for it,
@@ -1082,7 +1090,7 @@ function open(rootDir, opts) {
 
     // goal/G49.47's two tables, for spirit/provider/server/script.js alone. A row as it is stored, secrets and all: what may
     // leave is that file's to say.
-    providers: keyedTable(db, 'provider', ['icon', 'label', 'url', 'plugin', 'secrets', 'unusable']),
+    providers: keyedTable(db, 'provider', ['icon', 'label', 'url', 'plugin', 'secrets', 'unusable', 'refuseMultipleRequests']),
     offers: keyedTable(db, 'offer', ['api', 'provider', 'icon', 'label', 'default', 'settings']),
 
     // ── A RELAY'S MEMBERS: ROWS OF contact WITH THE MEMBER MARK (goal/G49.43, points 2 and 11) ──

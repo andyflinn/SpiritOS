@@ -6,7 +6,8 @@
     "label": "spirit/type/string/label/script.js?",
     "url": "spirit/type/string/URL/script.js?",
     "plugin": "spirit/type/string/wordSelect/script.js?",
-    "secrets": "spirit/type/object/payload/script.js?"
+    "secrets": "spirit/type/object/payload/script.js?",
+    "refuseMultipleRequests": "spirit/type/boolean/script.js?"
   },
   "reply": {
     "id": "spirit/type/string/IDNew/script.js"

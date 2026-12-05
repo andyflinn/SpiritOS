@@ -16,7 +16,9 @@
 // THE ANSWER IS ALWAYS STREAMED (point 20): {"status":N,"body":"<the provider's text, as it comes>","finished":F}, the
 // status opening it, whether it finished whole closing it.
 // NO COST (Andy: "throw out model and cost shit from the provider/api system"): what a provider counted stands in its own answer.
-// NO LIMITS AND NO FILTERS OF OURS (point 21).
+// NO LIMITS AND NO FILTERS OF OURS (point 21), BUT THE ONE A ROW ASKS FOR (goal/G49.49, box v12, point 13; Andy: "should it have a
+// 1-request-in-flight-only mark and call back with an error"): a provider with refuseMultipleRequests is refused a second
+// request for work, any but a GET, while one is at it. Nothing waits in a queue.
 // NO WAIT OF ITS OWN (goal/G49.48, box point 6: "The proxy waits as long as a provider takes to answer"): the call goes by
 // http/https.request, which sets no limit; node's fetch gave up after five minutes.
 //
@@ -55,6 +57,8 @@ function codeOf(api) {
 // The proxy over a run root; send(message) is its link to the node.
 function proxy(rootDir, send) {
   const store = function () { return nodeStore.open(rootDir); };
+  // The requests for work now at each provider.
+  const atWork = new Map();
   const memory = function () { send({ memory: process.memoryUsage().rss }); };
 
   // The pairing a call names, or its api's default: { offer } or { refused }.
@@ -85,6 +89,17 @@ function proxy(rootDir, send) {
     // THE API'S OWN CODE, HERE AND NOWHERE IN THE NODE (point 13), by the folder the pairing names.
     const code = codeOf(m.api);
     const ask = code.request(m.verb, m.args || {}, settings);
+    if (String(ask.method).toUpperCase() === 'GET') { await sent(m, offer, provider, secrets, ask); return; }
+    if (provider.refuseMultipleRequests && atWork.get(provider.id)) {
+      send({ id: m.id, refused: { code: 'provider-busy', why: String(provider.label) + ' takes one request at a time and is at one now' } });
+      return;
+    }
+    atWork.set(provider.id, (atWork.get(provider.id) || 0) + 1);
+    try { await sent(m, offer, provider, secrets, ask); } finally { atWork.set(provider.id, atWork.get(provider.id) - 1); }
+  }
+
+  // The request sent to its provider, and its answer streamed back.
+  async function sent(m, offer, provider, secrets, ask) {
     const headers = Object.assign({}, ask.headers);
     // A ROW WITH NO PLUGIN HOLDS ONE PLAIN KEY, sent the way the OpenAI shape takes it, or none.
     if (secrets.key) headers.authorization = 'Bearer ' + secrets.key;
