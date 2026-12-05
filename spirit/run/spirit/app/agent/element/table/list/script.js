@@ -30,14 +30,12 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 //     just made by Add; fields
 //     [{ field, label, kind }], the row's icon always the first before them (ICON_FIELD), kind one of
 //       icon                            a glyph from the shell's icon selector, the table's icon until one is chosen
-//       text, url, name, description   one line (name and description stop at their field rules' limits)
-//       secret                          a password box: what is typed replaces the secret, left empty it stays; the
-//                                       row says only whether it is set ("<field>Set"), the secret never reaches a page
+//       text, name, description        one line (name and description stop at their field rules' limits)
 //       bool                            a checkbox
 //       list                            a list typed as words split by commas
 //       code                            a CodeMirror editor (spirit/element/codeMirror.js)
 //       pick                            a row of another table, from a dropdown search of it (pick: that table)
-//       output                          a row of another table (pick: that table), shown by its icon and label, never sent
+//       output                          shown, never sent: as it stands, or the words its shown(value) resolves to
 //
 // EVERY ELEMENT LISTENS BY ITSELF, THROUGH THE ONE FRAMEWORK (Andy, on G41.4: "make sure that all element LISTEN to what
 // needs listening to, by themselves, automatically. This should also be a general implementation. if those table
@@ -135,16 +133,16 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   // EVERY LIST SHOWS A ROW BY ITS ICON AND ITS LABEL, AND NOTHING ELSE (Andy: "the list in the left side pane then will
   // only show: icon and label").
   var LIST_COLUMNS = [{ field: 'icon', label: '' }, { field: 'label', label: 'Label', sort: 'text' }];
-  // A TABLE LISTED BY OTHER FIELDS, in its list and in every pick of it alike: the model's "[icon] \"model-name\"", the
-  // provider's icon the server sends with the row (goal/G41.18), which is all its search answers.
-  var COLUMNS_OF = { model: [{ field: 'icon', from: 'providerIcon', label: '' }, { field: 'label', label: 'Model', sort: 'text' }] };
+  // A TABLE LISTED BY OTHER FIELDS, in its list and in every pick of it alike: the model's "[icon] \"model-name\"", its
+  // pairing's icon the server sends with the row (goal/G41.18, goal/G49.48), which is all its search answers.
+  var COLUMNS_OF = { model: [{ field: 'icon', from: 'offerIcon', label: '' }, { field: 'label', label: 'Model', sort: 'text' }] };
   function columnsOf(table) { return COLUMNS_OF[table] || LIST_COLUMNS; }
   //   A SEARCH OF A TABLE, a list or a picker: probabilitySearch over its branch, its first search sent as it is made
   //   ("the table-list in the left pane must be immediately shown when the table icon is selected"), each row drawn by
   //   its icon and its label, a picker's chosen row too ("pickers for all these tables, should display: [icon][label],
   //   exactly the same as the list").
   // A row's [icon][label] by the columns it is listed with (a column's from names the row's value: the model's
-  // providerIcon).
+  // offerIcon).
   function nameOf(r, columns) {
     if (!r) return '';
     var cols = columns;
@@ -172,7 +170,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   // goal/G41.21); o.add false: no Add at all (the model table's, whose rows come from the providers: Andy, on
   // G41.18, "get RID of [Add a Model] button in the left panes model mode. NOT required."). o.row(box, key, added, row): the editor of the row picked or added. o.buttons [{ label, press }]:
   // the table's own buttons on the Add line, Add kept; o.columns: what its list shows in place of icon and label (the
-  // model table's: its provider's icon with the model name, goal/G41.18).
+  // model table's: its pairing's icon with the model name, goal/G41.18).
   function createTable(container, options) {
     var o = options || {};
     // UNCONFIGURED, IT SAYS SO and throws nothing (goal/G41.19, box v23: "no throw even unconfigured").
@@ -189,7 +187,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     container.innerHTML = '<div class="fill" style="overflow:hidden">' + titleRow(look, [look.title || look.name || o.table]) +
       '<div class="agent-block">' + (o.add === false ? '' : '<button type="button" id="' + pre + 'add">Add a ' + esc(o.table) + '</button> ') +
       buttons.map(function (b, i) { return '<button type="button" id="' + pre + 'button' + i + '">' + esc(b.label) + '</button> '; }).join('') +
-      '<span id="' + pre + 'note"></span></div>' +
+      '<span id="' + pre + 'note" class="job-manifest-note"></span></div>' +
       '<div id="' + pre + 'list" class="fill" style="min-height:12em"></div></div>';
     buttons.forEach(function (b, i) {
       container.querySelector('#' + pre + 'button' + i).addEventListener('click', function () { if (typeof b.press === 'function') b.press(); });
@@ -217,6 +215,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     });
     return {
       refresh: function () { if (list) list.refresh(); },
+      // Words on the Add line's note, for a table's own button to say what it did.
+      say: function (text) { var n = container.querySelector('#' + pre + 'note'); if (n) n.textContent = String(text || ''); },
       destroy: function () { gone = true; if (list) list.destroy(); container.innerHTML = ''; },
     };
   }

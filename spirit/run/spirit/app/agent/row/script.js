@@ -2,7 +2,7 @@
 require('../../../script.js');
 
 // spirit/run/spirit/app/agent/row/script.js
-// ONE KEYED TABLE OF agent.db AND ITS ONE VERB (goal/G41.4), what the provider, model, persona and job tables share; each
+// ONE KEYED TABLE OF agent.db AND ITS ONE VERB (goal/G41.4), what the model, persona and job tables share; each
 // table's server.js names its own fields and nothing else. The contract and the test: ./test/rowTable.md and
 // ./test/rowTable.js.
 //
@@ -11,10 +11,9 @@ require('../../../script.js');
 // id is the public key of a whole identity, the one maker of it spirit/relayAuth/script.js generateIdentity, and its private
 // key, seal public key and seal private key sit on the row beside it.
 //
-// THE SECRETS NEVER LEAVE THE AGENT PROCESS (Andy: an API_KEY "will never reach the browser or any place outside of the
-// agent process except the model providers API"; "The private halves of that set stay in the agent process"): no
+// THE SECRETS NEVER LEAVE THE AGENT PROCESS (Andy: "The private halves of that set stay in the agent process"): no
 // answer and no row on the stream carries privateKey, sealPrivateKey or a field the table names secret. In place of a
-// secret field the row says whether it is set (apiKeySet).
+// secret field the row says whether it is set (<field>Set).
 //
 // THE VERB IS FLAT, AS EVERY BRANCH VERB IS (cw, named for the red): <table> {op, ...fields}
 //   add {fields}       a new row with its key set; answers { id }
@@ -84,7 +83,7 @@ function rowTable(db, def, publish) {
       out[k] = rule === 'bool' ? r[k] === 1 : rule === JSON_RULE ? parsed(r[k]) : r[k];
     });
     secret.forEach(function (k) { out[k + 'Set'] = !!r[k]; });
-    // What the table says with each row and keeps nowhere (the model's providerIcon, goal/G41.18).
+    // What the table says with each row and keeps nowhere (the model's offerIcon, goal/G41.18).
     if (def.shows) Object.assign(out, def.shows(out));
     return out;
   }
@@ -100,8 +99,7 @@ function rowTable(db, def, publish) {
     set: Object.assign({ op: 'id', id: 'key' }, fields),
     delete: { op: 'id', id: 'key' },
     get: { op: 'id', id: 'key' },
-    // A SEARCH NARROWED BY A FIELD (goal/G41.21; Andy, box v17: "showing only the models whose provider is this
-    // provider"): any of the table's own fields may be named, each optional, and only the rows holding that value answer.
+    // A SEARCH NARROWED BY A FIELD (goal/G41.21): any of the table's own fields may be named, each optional, and only the rows holding that value answer.
     search: Object.assign({ op: 'id', text: 'text?' }, Object.keys(fields).reduce(function (o, f) { o[f] = /\?$/.test(fields[f]) ? fields[f] : fields[f] + '?'; return o; }, {})),
   };
   function the(a) {
@@ -167,8 +165,8 @@ function rowTable(db, def, publish) {
         // A FOUND ROW CARRIES ITS ID AND WHAT ITS LIST SHOWS, NOTHING MORE (Andy, on G41.18: "only the ID and the fields
         // shown in a table, that's all it needs"): the keys and the rest stay for get, so one answer holds four times
         // the rows. It is ranked by all it shows, above.
-        // A narrowed search's rows carry the fields it was narrowed by too, so the page's cache knows whose they are (a
-        // provider's Model pick keeps only its own models, goal/G41.21).
+        // A narrowed search's rows carry the fields it was narrowed by too, so the page's cache knows whose they are
+        // (goal/G41.21).
         const slim = { id: row.id };
         listed.concat(narrow).forEach(function (k) { if (row[k] !== undefined) slim[k] = row[k]; });
         if (score > 0) bucket.seatFor(score * (1 - 1e-9) + 1e-9 / (1 + n), { key: row.id, label: JSON.stringify(slim) });
@@ -177,8 +175,7 @@ function rowTable(db, def, publish) {
       return { items: r.items, more: !!r.more };
     },
   };
-  // has(id): the row is there; label(id), icon(id): its label and its icon, '' when it is not (a model checks and shows
-  // its provider by them).
+  // has(id): the row is there; label(id), icon(id): its label and its icon, '' when it is not.
   return {
     verb: verb,
     required: required.slice(),

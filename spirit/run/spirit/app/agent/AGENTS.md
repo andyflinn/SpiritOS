@@ -1,6 +1,6 @@
 # agent: Agent, for agents
 
-The agent app: its tables of model providers, models, personas and jobs, kept by its server in agent.db, and the face that edits them.
+The agent app: its tables of models, personas and jobs, kept by its server in agent.db, the face that edits them, and a chat with a persona. Its providers are the node's, spirit.provider; it calls models through spirit.api.openaiChat.
 
 - Its id is spirit.app.agent, its folder spirit/app/agent.
 - It is a face, its tile in the shell; a server the node runs while the app is on.
@@ -8,7 +8,6 @@ The agent app: its tables of model providers, models, personas and jobs, kept by
 
 ## Its verbs
 
-- `provider`: The agent's provider table, one verb (goal/G41.4). Its file: `provider.json`.
 - `model`: The agent's model table, one verb (goal/G41.4). Its file: `model.json`.
 - `persona`: The agent's persona table, one verb (goal/G41.4). Its file: `persona.json`.
 - `job`: The agent's job table, one verb (goal/G41.4). Its file: `job.json`.

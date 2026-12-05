@@ -45,7 +45,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   // one: the table's name as a detail pane's title row says it ("[Table-Icon] \"Add | Change\" [Table-name]").
   var TABLES = [
     // Each table's element by its full path, written out (goal/G49.13; Andy: "YOU FUCKING FIX THE CALLERS AND REMOVE THE MOTHERFUCKING SHIM").
-    { name: 'provider', icon: '🏢', title: 'Model providers', one: 'Provider', load: function () { return spirit.requireScript('spirit/app/agent/element/table/provider/list/script.js'); } },
     { name: 'model', icon: '🧠', title: 'Models', one: 'Model', load: function () { return spirit.requireScript('spirit/app/agent/element/table/model/list/script.js'); } },
     { name: 'persona', icon: '🎭', title: 'Personas', one: 'Persona', load: function () { return spirit.requireScript('spirit/app/agent/element/table/persona/list/script.js'); } },
     { name: 'job', icon: '📋', title: 'Jobs', one: 'Job', load: function () { return spirit.requireScript('spirit/app/agent/element/table/job/list/script.js'); } },

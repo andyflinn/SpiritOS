@@ -2,22 +2,41 @@
 require('../../../script.js');
 
 // spirit/run/spirit/app/agent/model/script.js
-// THE MODEL TABLE (goal/G41.4): one model of one provider. Andy, box v22: "a model table, keyed by ID same as the
-// shadow-roll (with Label and Description, provider-key, and model-name and capabilities)". providerId is a provider
-// row's id, and a model naming a provider that is not there is refused; capabilities is a list in JSON, kept as it comes.
-// SINCE goal/G41.21 THE LABEL IS THE MODEL NAME (Andy: "i decided that model, does NOT need a name field, which i also
-// NEVER FUCKING ASKED FOR, and the label hold the model name as provided by the provider, and is output only in the
-// models UI."): no modelName column, and a model the provider lists is labelled with its name, never its display name.
-// No description since goal/G41.21 (Andy: "ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS.").
+// THE MODEL TABLE (goal/G41.4): one model of one pairing of the chat api. SINCE goal/G41.21 THE LABEL IS THE MODEL NAME (Andy:
+// "i decided that model, does NOT need a name field ... and the label hold the model name as provided by the provider, and is
+// output only in the models UI."). capabilities is a list in JSON, kept as it comes. No description since goal/G41.21.
 //
-// A MODEL IS SHOWN WITH ITS PROVIDER'S ICON (goal/G41.18; Andy, box v17: "the model will [icon] \"model-name\", where the
-// [icon] will be the provider-icon, associated with the provider-key on the model row"): every row shown carries
-// providerIcon, said by the server and kept nowhere, so the list draws only what the server sends (rule/19).
+// ITS PROVIDERS ARE THE NODE'S (goal/G49.48, box v7; Andy: "make agent use the providers from our new provider/api system"):
+// offer is the id of the pairing, spirit.provider.offer, the model came from, and every row shown carries offerIcon, that
+// pairing's icon, said by the server and kept nowhere (rule/19). The icons are read from the node before a get or a search
+// answers, so those two answer a promise.
 //
-// update(providerId, models): the provider table's ask (../provider/server.js) puts a provider's list here: a model not
-// yet there is added, labelled with its model name as the provider gives it; one no longer listed is removed; one still
-// listed keeps its row. Another provider's models are not touched. Every change goes through the verb, so it is published.
+// THE OP fill (box v7: "spirit.app.agent.model with op fill, no other argument, answers {added, removed}, each a number of
+// models"): every chat pairing is asked for its models, spirit.api.openaiChat.models. A model not yet there is added,
+// labelled with its name as the provider lists it; one no longer listed is removed; one still listed keeps its row. Only a
+// list of more than 0 models changes a pairing's rows (goal/G41.18: "only if a provider answers with a list of more than 0
+// models"). The models of a pairing that is gone are removed. A fill in which nothing was listed or removed and a pairing
+// failed is refused, saying why. Every change goes through the verb, so it is published.
 const { rowTable } = spirit.requireScript('spirit/app/agent/row/script.js');
+
+const API = 'spirit/api/openaiChat';
+
+function refuse(code, why) { const e = new Error(why); e.refusal = code; e.extra = { why: why }; return e; }
+// One call of a node's verb, {status, body}, status 0 when the node did not answer at all (spirit.callOutcome). Each branch by
+// its full path, written out (goal/G49.13).
+function onNode(branch, call) { return spirit.callOutcome(Promise.resolve(branch).then(function (b) { return call(b); })); }
+function offerBranch() { return spirit.requireScript('spirit/provider/offer/script.js'); }
+function whyOf(r) { const b = (r && r.body) || {}; return String((b.extra && b.extra.why) || b.error || (r && r.status ? 'refused with ' + r.status : 'the node did not answer')); }
+// The model names of a provider's list in the OpenAI shape, or { why } when the answer holds none.
+function namesIn(r) {
+  if (r.status !== 200 || !r.body) return { why: whyOf(r) };
+  if (!(r.body.status >= 200 && r.body.status < 300)) return { why: 'the provider answered ' + r.body.status };
+  if (r.body.finished !== true) return { why: 'the provider\'s answer was cut short' };
+  let list = null;
+  try { list = JSON.parse(r.body.body).data; } catch (e) { return { why: 'the provider\'s answer is not JSON' }; }
+  if (!Array.isArray(list)) return { why: 'the provider\'s answer has no model list' };
+  return { names: list.filter(function (m) { return m && m.id; }).map(function (m) { return String(m.id); }) };
+}
 
 // The capabilities, a list of strings in JSON (goal/G48.4, Q6, Andy: lists are "spirit.type.string.json").
 function listOfWords(json) {
@@ -27,34 +46,101 @@ function listOfWords(json) {
 }
 
 function table(ctx) {
+  // The pairings' icons as last read from the node.
+  const icons = {};
   const table = rowTable(ctx.db, {
     name: 'model',
-    fields: { providerId: 'key?', capabilities: 'spirit/type/string/json/script.js?' },
+    // A model name may pass a label's 64 bytes, so the label takes a description's 128.
+    fields: { label: 'spirit/type/string/description/script.js?', offer: 'key?', capabilities: 'spirit/type/string/json/script.js?' },
     check: function (a) {
-      if (a.providerId !== undefined && !ctx.tables.provider.has(a.providerId)) return 'no provider ' + a.providerId;
       return a.capabilities !== undefined && !listOfWords(a.capabilities) ? 'capabilities is a list of words in JSON, such as ["text","tools"]' : '';
     },
-    shows: function (row) { return { providerIcon: row.providerId ? ctx.tables.provider.icon(row.providerId) : '' }; },
-    // Its list shows the provider's icon and the label, the model name (../list/script.js), so a search answers those.
-    listed: ['providerIcon', 'label'],
+    shows: function (row) { return { offerIcon: icons[row.offer] || '' }; },
+    // Its list shows the pairing's icon and the label, the model name (../element/table/model/list/script.js), so a search
+    // answers those.
+    listed: ['offerIcon', 'label'],
   }, ctx.publish);
+  const handler = table.verb.handler;
 
-  table.update = function (providerId, models) {
-    const pid = String(providerId);
-    const have = ctx.db.prepare('SELECT id, label FROM "model" WHERE providerId = ?').all(pid);
-    const listed = {};
-    models.forEach(function (m) { listed[String(m.modelName)] = m; });
-    const known = {};
+  function offersHeld() {
+    return ctx.db.prepare('SELECT DISTINCT offer FROM "model" WHERE offer != \'\'').all().map(function (r) { return r.offer; });
+  }
+  // A pairing read from the node: { there: true, icon }, { there: false } when it is gone or no longer the chat api's, {} when
+  // the node did not say.
+  function pairing(id) {
+    return onNode(offerBranch(), function (offer) { return offer.get({ id: id }); }).then(function (r) {
+      if (r.status === 200 && r.body && r.body.id) return r.body.api === API ? { there: true, icon: String(r.body.icon || '') } : { there: false };
+      return r.body && r.body.code === 'no-such-offer' ? { there: false } : {};
+    });
+  }
+  function readIcons() {
+    return Promise.all(offersHeld().map(function (id) {
+      return pairing(id).then(function (p) { if (p.there === true) icons[id] = p.icon; else if (p.there === false) delete icons[id]; });
+    }));
+  }
+
+  // One pairing's list put in the table; answers how many rows it added and removed.
+  function update(offerId, names) {
+    const have = ctx.db.prepare('SELECT id, label FROM "model" WHERE offer = ?').all(offerId);
+    const listed = new Set(names);
+    const known = new Set();
+    const counted = { added: 0, removed: 0 };
     have.forEach(function (r) {
-      known[r.label] = true;
-      if (!listed[r.label]) table.verb.handler({ op: 'delete', id: r.id });
+      known.add(r.label);
+      if (listed.has(r.label)) return;
+      handler({ op: 'delete', id: r.id });
+      counted.removed += 1;
     });
-    models.forEach(function (m) {
-      const name = String(m.modelName);
-      if (known[name]) return;
-      known[name] = true;
-      table.verb.handler({ op: 'add', providerId: pid, label: name });
+    listed.forEach(function (name) {
+      if (known.has(name)) return;
+      handler({ op: 'add', offer: offerId, label: name });
+      counted.added += 1;
     });
+    return counted;
+  }
+  function removeAll(offerId) {
+    const rows = ctx.db.prepare('SELECT id FROM "model" WHERE offer = ?').all(offerId);
+    rows.forEach(function (r) { handler({ op: 'delete', id: r.id }); });
+    return rows.length;
+  }
+
+  async function fill() {
+    const found = await onNode(offerBranch(), function (offer) { return offer.search({ text: '', api: API }); });
+    if (found.status !== 200 || !found.body || !Array.isArray(found.body.items)) throw refuse('provider-failed', 'the pairings could not be read: ' + whyOf(found));
+    const pairings = found.body.items.map(function (i) { return String(i.key); });
+    const counted = { added: 0, removed: 0 };
+    // A PAIRING THE MODELS NAME AND THE SEARCH LEFT OUT is asked for itself, since one answer holds only so many.
+    for (const id of offersHeld()) {
+      if (pairings.indexOf(id) !== -1) continue;
+      const p = await pairing(id);
+      if (p.there === true) pairings.push(id);
+      else if (p.there === false) counted.removed += removeAll(id);
+    }
+    const failed = [];
+    let listed = 0;
+    for (const id of pairings) {
+      const p = await pairing(id);
+      if (p.there === true) icons[id] = p.icon;
+      const got = namesIn(await onNode(spirit.requireScript('spirit/api/openaiChat/script.js'), function (chat) { return chat.models({ offer: id }); }));
+      if (!got.names) { failed.push((p.icon ? p.icon + ' ' : '') + got.why); continue; }
+      listed += 1;
+      if (!got.names.length) continue;
+      const one = update(id, got.names);
+      counted.added += one.added;
+      counted.removed += one.removed;
+    }
+    if (failed.length && !listed && !counted.removed) throw refuse('provider-failed', failed.join('; '));
+    return counted;
+  }
+
+  table.verb.handler = function (a) {
+    if (a.op === 'fill') {
+      const bad = spirit.checkArgs('model', { op: 'id' }, a);
+      if (bad) throw refuse(bad.code === 'no-such-argument' ? 'no-such-argument' : 'bad-request', bad.message);
+      return fill();
+    }
+    if (a.op === 'get' || a.op === 'search') return readIcons().then(function () { return handler(a); });
+    return handler(a);
   };
   return table;
 }

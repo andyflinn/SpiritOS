@@ -6,7 +6,13 @@
 // The title is pinned to the top of the center pane.", "pinned to the bottom or that pane is a input block, which
 // contains, for now a chat input line, which sends when Enter is pressed, and adds \"\n\" when SHIFT.Enter is pressed, and
 // a send button on the right edge of that row.", "the space between the Title row and the Chat input row is filled by an
-// upward scrolling chat log.", and "how the chat will work, is oos for this item.": a send does nothing yet.
+// upward scrolling chat log."
+//
+// A SEND IS ANSWERED BY THE PERSONA'S MODEL (goal/G49.48, box v7: "A chat calls complete with offer, the model row's, and body
+// {model: its label, messages: the persona's text as system, then the conversation}"). The persona and its model are read at
+// each send, so a model changed in its editor is the next line's. WHILE IT WAITS IT SAYS SO AND NAMES THE MODEL (box point 7);
+// the answer appears when it is complete. What is not answered is said with why under the line, and the line is back in the input. THE
+// CONVERSATION LIVES IN THE PANE ALONE (box: "NOT IN THIS ITEM: answers word by word; saved conversations").
 //
 // ITS TITLE IS THE AGENT PANES' OWN TITLE ROW (Andy, on G41.26: "the title row in the chat panel (center or workBench) must
 // have the same font size as all other pane-titles in the agent UI"): agentDetail.titleRow, from the agent tables' element
@@ -15,8 +21,7 @@
 //   spirit.app.agent.element.chatPane.create(container, { persona }) -> { destroy() }   persona: the row picked, { id, label }
 // ITS OWN APP'S script.js AND client/script.js, LOADED AS IT RUNS (goal/G47.1, the box: an element under spirit/app/ "is red unless it
 // loaded its own app's api.js and data.js").
-if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});
-if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});
+if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/agent/script.js', 'spirit/api/openaiChat/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
@@ -26,6 +31,32 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     return a;
   }
   var made = 0;
+  function whyOf(e) {
+    var why = e && e.body && e.body.extra && e.body.extra.why;
+    return String(why || (e && e.message) || 'refused');
+  }
+  // Why a call to the chat api was refused; a pairing that is gone is said in plain words (box test step 5).
+  function refusedWhy(e, model) {
+    var code = e && e.body && e.body.code;
+    if (code === 'no-such-offer' || code === 'api-inactive') return 'the pairing ' + model + ' came from is gone from Providers';
+    return whyOf(e);
+  }
+  // The provider's own words from a failed answer in the OpenAI shape, or its text as it stands, cut short.
+  function saidBy(text) {
+    var body = null;
+    try { body = JSON.parse(text); } catch (e) { body = null; }
+    var said = body && body.error ? body.error.message || body.error : body && (body.detail || body.message);
+    return String(typeof said === 'string' ? said : text || '').slice(0, 300);
+  }
+  // The answer's words from what complete resolves to, {status, body, finished}; refused with why when there are none.
+  function wordsOf(r) {
+    if (!(r.status >= 200 && r.status < 300)) throw new Error('the provider answered ' + r.status + (saidBy(r.body) ? ': ' + saidBy(r.body) : ''));
+    var body = null;
+    try { body = JSON.parse(r.body); } catch (e) { throw new Error(r.finished ? 'the provider\'s answer is not JSON' : 'the answer was cut short'); }
+    var message = body && body.choices && body.choices[0] && body.choices[0].message;
+    if (!message || typeof message.content !== 'string') throw new Error('the provider\'s answer holds no words');
+    return message.content;
+  }
 
   function create(container, options) {
     var o = options || {};
@@ -52,6 +83,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     });
     var line = root.querySelector('#' + pre + 'line');
     var sendButton = root.querySelector('#' + pre + 'send');
+    var log = root.querySelector('#' + pre + 'log');
     // THE LINE STOPS AT ITS LIMIT (goal/G41.27: "any input field must be checked for size-limits"): fieldInput's line rule,
     // a chat line's, loaded here (rule/26).
     keepAnswer('spirit/element/fieldInput/script.js').then(function () {
@@ -61,8 +93,80 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/paragraph/script.js'); }
       if (!gone && F) F.attach(line, 'spirit/type/string/paragraph/script.js');
     }, function () { /* the line is unheld until it loads */ });
-    // WHAT A SEND DOES IS OUT OF SCOPE (Andy, box: "how the chat will work, is oos for this item."): nothing yet.
-    function send() {}
+    // The conversation as it goes to the model: each line answered, and its answer.
+    var talk = [];
+    var waiting = false;
+    // One entry of the log, who and what, as text alone; the log follows to its end.
+    function entry(who, text) {
+      var d = document.createElement('div');
+      d.className = 'agent-block';
+      var b = document.createElement('b');
+      b.textContent = who;
+      var words = document.createElement('div');
+      words.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere';
+      words.textContent = text;
+      d.appendChild(b);
+      d.appendChild(words);
+      log.appendChild(d);
+      log.scrollTop = log.scrollHeight;
+    }
+    function note(text) {
+      var d = document.createElement('div');
+      d.className = 'job-manifest-note';
+      d.textContent = text;
+      log.appendChild(d);
+      log.scrollTop = log.scrollHeight;
+      return d;
+    }
+    function branch(p) { return Promise.resolve(window.spirit.requireScript(p)); }
+    // One row of an agent table, refused with why in the words given.
+    function rowOf(agent, table, id, gone) {
+      return agent[table]({ op: 'get', id: id }).catch(function (e) { throw new Error(e && e.body && e.body.code === 'no-such-row' ? gone : whyOf(e)); });
+    }
+    function ask(text) {
+      return branch('spirit/app/agent/script.js').then(function (agent) {
+        return rowOf(agent, 'persona', String(persona.id || ''), 'this persona is gone').then(function (p) {
+          if (!p.model) throw new Error('this persona has no model: give it one in Personas');
+          return rowOf(agent, 'model', p.model, 'this persona\'s model is gone from the model list').then(function (m) {
+            var wait = note('Waiting for ' + m.label + '…');
+            var messages = (p.persona ? [{ role: 'system', content: p.persona }] : []).concat(talk, [{ role: 'user', content: text }]);
+            return branch('spirit/api/openaiChat/script.js').then(function (chat) {
+              return chat.complete({ offer: m.offer, body: { model: m.label, messages: messages } });
+            }).then(function (r) {
+              if (wait.parentNode) wait.parentNode.removeChild(wait);
+              return { words: wordsOf(r), finished: r.finished === true };
+            }, function (e) {
+              if (wait.parentNode) wait.parentNode.removeChild(wait);
+              throw new Error(refusedWhy(e, m.label));
+            });
+          });
+        });
+      });
+    }
+    // The note under the last line that was not answered, or cut short; gone at the next send.
+    var failure = null;
+    function send() {
+      var text = String(line.value || '');
+      if (waiting || !text.trim()) return;
+      waiting = true;
+      sendButton.disabled = true;
+      if (failure && failure.parentNode) failure.parentNode.removeChild(failure);
+      entry('You', text);
+      line.value = '';
+      function done() { waiting = false; sendButton.disabled = false; }
+      ask(text).then(function (a) {
+        if (gone) return;
+        done();
+        talk.push({ role: 'user', content: text }, { role: 'assistant', content: a.words });
+        entry(String(persona.label || 'Persona'), a.words);
+        if (!a.finished) failure = note('The answer was cut short.');
+      }, function (e) {
+        if (gone) return;
+        done();
+        if (!line.value) line.value = text;
+        failure = note('Not answered: ' + String((e && e.message) || e));
+      });
+    }
     // Enter is the send, its newline held back from the line; Shift+Enter is left to the line, which adds the newline.
     line.addEventListener('keydown', function (e) {
       if (!e || e.key !== 'Enter' || e.shiftKey) return;

@@ -6,13 +6,12 @@
 
 - i already know i need the following tables for a primitive version, 
 
-- a provider table. keyed by ID same as the shadow-roll (with Label and Description, URL, and API_KEY)
+- no provider table: the model providers are the node's, spirit.provider, called through spirit.api.openaiChat (goal/G49.48)
 - a persona table.  keyed by ID same as the shadow-roll  (with Label and Description, and a codeMirror-field for the persona-description i give it with every prompt)
 - a jobs table.  keyed by ID same as the shadow-roll (with Label and Description, boolean loop-flag (not for the model, for the agent-app), and a codeMirror-field for the job-description that may come with a prompt)
 - an auth table, stuctured exactly like the auth table in node, in fact: node's auth modules will have a file authTableInterface.js, (configured by dataBase.db file name and authTableName)
 
 table-specific code goes into the following folders
-- process/agent/table/provider/
 - process/agent/table/persona/
 - process/agent/table/job/
 - process/agent/table/grant/

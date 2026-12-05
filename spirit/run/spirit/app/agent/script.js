@@ -9,5 +9,5 @@
 // (spirit.js runs this file there, with no require of its own, and waits for what it asks) and in node.
 if (typeof require === 'function') require('../../script.js').requireScript('spirit/app/agent/client/script.js'); else window.spirit.requireScript('spirit/app/agent/client/script.js');
 module.exports = {
-  verbs: ['provider', 'model', 'persona', 'job', 'subscribe', 'unsubscribe'],
+  verbs: ['model', 'persona', 'job', 'subscribe', 'unsubscribe'],
 };

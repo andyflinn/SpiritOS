@@ -20,9 +20,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   // this element.
   keepAnswer('spirit/app/agent/script.js');
   var FIELDS = [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'loop', label: 'Loop (the agent app runs it again)', kind: 'bool' }, { field: 'job', label: 'Job, which may come with a prompt', kind: 'code' },
-    // The provider and the persona each by a pick field of its table; no bundle (goal/G49.39, box v12).
-    { field: 'provider', label: 'Provider', kind: 'pick', pick: 'provider' },
-    { field: 'persona', label: 'Persona', kind: 'pick', pick: 'persona' }];
+    // The persona and the model each by a pick field of its table (goal/G49.48); no bundle (goal/G49.39, box v12).
+    { field: 'persona', label: 'Persona', kind: 'pick', pick: 'persona' },
+    { field: 'model', label: 'Model', kind: 'pick', pick: 'model' }];
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = {
     create: function (container, id, added, detail) {

@@ -20,9 +20,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   // this element.
   keepAnswer('spirit/app/agent/script.js');
   var FIELDS = [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'persona', label: 'Persona, given with every prompt', kind: 'code' },
-    // goal/G41.26: its provider by the providerSelector:dropdown, as the job detail's (Andy, box: "it's detail provides the
-    // same provider-FUCKING-Selector in drop down mode, that the job detail panel provides for the agent.job.provider").
-    { field: 'provider', label: 'Provider', kind: 'pick', pick: 'provider' }];
+    // Its model by a dropdown search of the model table, as the job's (goal/G49.48, box v7: "A persona is configured with a
+    // model where it had a provider").
+    { field: 'model', label: 'Model', kind: 'pick', pick: 'model' }];
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = {
     create: function (container, id, added, detail) {

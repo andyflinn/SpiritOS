@@ -23,7 +23,14 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   // goal/G41.21: every field shown only. The label is the model name as the provider gives it (Andy: "the label hold the
   // model name as provided by the provider, and is output only in the models UI"); the capabilities ("model details,
   // capabilites, is output only").
-  var FIELDS = [{ field: 'label', label: 'Model', kind: 'output' }, { field: 'providerId', label: 'Provider', kind: 'output', pick: 'provider' }, { field: 'capabilities', label: 'Capabilities', kind: 'output' }];
+  keepAnswer('spirit/provider/offer/script.js');
+  // THE PAIRING A MODEL CAME FROM (goal/G49.48, box v7: "offer (the pairing it came from, in place of providerId)"), shown by
+  // the icon and label Providers shows it by; the node is asked, since the pairing is its row, not agent's.
+  function pairingName(id) {
+    return Promise.resolve(keepAnswer('spirit/provider/offer/script.js')).then(function (offer) { return offer.get({ id: id }); })
+      .then(function (r) { return (r.icon ? r.icon + ' ' : '') + r.label; }, function () { return 'gone from Providers'; });
+  }
+  var FIELDS = [{ field: 'label', label: 'Model', kind: 'output' }, { field: 'offer', label: 'Provider', kind: 'output', shown: pairingName }, { field: 'capabilities', label: 'Capabilities', kind: 'output' }];
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = {
     create: function (container, id, added, detail) {

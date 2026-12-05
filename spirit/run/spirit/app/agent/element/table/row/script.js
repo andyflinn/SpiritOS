@@ -45,7 +45,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   keepAnswer('spirit/element/fieldInput/script.js');
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13; Andy: "The UI elements need to know which spirit/type
   // their fields are and require that type"): the types fieldInput holds its fields to.
-  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/description/script.js'); window.spirit.requireScript('spirit/app/agent/type/string/secret/script.js'); }
+  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/description/script.js'); }
   var made = 0;
   function A() { return ANSWER['spirit/app/agent/element/table/list/script.js']; }
   function esc(s) { return A().esc(s); }
@@ -92,33 +92,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     var editors = {};
     var picks = {};
     var icons = {};
-    // A PICK NARROWED TO THIS ROW (goal/G41.21; f.of): how many rows of its table hold this row's id, asked once an
-    // editor opens; while none do, its line is hidden (Andy, box v17: "The Model field is hidden while the model table
-    // holds no model of this provider.").
-    var narrowCount = {};
-    var pickAsked = {};
-    // ITS ROWS ARE THIS ROW'S ONLY (Andy: "the model picker in provider details of course shows models at all, when it
-    // must show models from that provider"): a list that is a view of its table's whole branch draws every row the page
-    // holds, whatever its search asked. The shell keeps that branch (Andy: "the SHELL must do the caching automatically,
-    // using translators...."), so the pick stays its view and the list's own filter leaves out a row whose f.of is not
-    // this row's id; the filter has no buttons (when: never). A row a plain search seated carries no f.of (Andy, on
-    // G41.18: "only the ID and the fields shown in a table"), so what the narrowed ask answered counts as this row's too
-    // (narrowKeys). Its search asks the same narrowed.
-    var narrowKeys = {};
-    function narrowedTo(f) {
-      var mine = narrowKeys[f.field] = narrowKeys[f.field] || {};
-      return {
-        filters: [{ name: f.of, when: function () { return false; }, test: function (r) {
-          if (!r) return 0;
-          if (r[f.of] != null && r[f.of] !== '') return String(r[f.of]) === String(o.id) ? 1 : 0;
-          return mine[String(r.key || r.id)] ? 1 : 0;
-        } }],
-        args: function (text) { var a = { op: 'search', text: text }; a[f.of] = o.id; return a; },
-      };
-    }
     var note = '';
     var added = o.added === true;
-    // THE ADD MODE (Andy: "the detail panel has and \"Add\" mode, with an \"Add new <provider|persona|job>\" button at the
+    // THE ADD MODE (Andy: "the detail panel has and \"Add\" mode, with an \"Add new <persona|job>\" button at the
     // bottom. Only when all fields, including icon, are filled, will the \"Add\" button not respopnd with an error."): an
     // editor with no id. It asks no get, a field changed saves nothing, and its button adds the whole row once every one
     // of the table's mandatory fields (o['required'], as its server names them) is filled; from then on it is that row's.
@@ -132,14 +108,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     function cell(f, v) {
       var id = pre + f.field;
       if (f.kind === 'bool') return '<input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '>';
-      if (f.kind === 'secret') return '<input type="password" id="' + id + '" style="' + STRETCH + '" autocomplete="off" placeholder="' + (row[f.field + 'Set'] ? 'set; type to replace' : 'not set') + '">';
       if (f.kind === 'pick' || f.kind === 'icon') return '<div id="' + id + '"></div>';
       // AN OUTPUT FIELD IS SHOWN, NEVER PICKED OR SENT (Andy: "In model, the fucking <provider> field is OUTPUT ONLY. I NEVER
-      // ordered a fucking picker for that............."): the other table's row by its icon and label, as the branch holds it.
-      if (f.kind === 'output') {
-        var shown = f.pick && v ? AG().row(f.pick, v) : null;
-        return '<div id="' + id + '">' + esc(shown ? nameOf(Object.assign({ key: v }, shown), columnsOf(f.pick)) : (v || '')) + '</div>';
-      }
+      // ordered a fucking picker for that............."): as it stands, or in the words its shown(value) resolves to (below).
+      if (f.kind === 'output') return '<div id="' + id + '">' + esc(f.shown ? '' : Array.isArray(v) ? v.join(', ') : v || '') + '</div>';
       if (f.kind === 'list') v = Array.isArray(v) ? v.join(', ') : '';
       return '<input type="text" id="' + id + '" style="' + STRETCH + '" value="' + esc(v) + '">';
     }
@@ -164,23 +136,23 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       // ITS BOX KEEPS WHAT IT HOLDS INSIDE IT (goal/G47.1, -browser: the box declares overflow not visible): it scrolls when the pane is short.
       container.innerHTML = '<div class="fill" style="overflow:auto">' + head() +
         simple.map(function (f) {
-          var line = fieldLine('<label for="' + pre + f.field + '">' + esc(f.label) + '</label>', cell(f, row[f.field]));
-          return f.of && !(narrowCount[f.field] > 0) ? line.replace('<div ', '<div hidden ') : line;
+          return fieldLine('<label for="' + pre + f.field + '">' + esc(f.label) + '</label>', cell(f, row[f.field]));
         }).join('') +
         code.map(function (f) { return '<div class="agent-block">' + esc(f.label) + '</div><div class="text-view fill" id="' + pre + f.field + '"></div>'; }).join('') +
         '<div class="agent-block">' + (adding ? '<button type="button" id="' + pre + 'addnew">Add new ' + esc((o.look && o.look.name) || o.table) + '</button>'
           : '<button type="button" id="' + pre + 'delete">Delete</button>') + ' <span id="' + pre + 'note">' + esc(note) + '</span></div></div>';
       fields.forEach(function (f) {
         var el = input(f);
-        // Every other typed field, a URL, a secret, a list, is a line (a line's byte limit; goal/G47.1, -browser: every
+        if (f.kind === 'output' && f.shown && row[f.field]) {
+          Promise.resolve(f.shown(row[f.field])).then(function (text) { if (!gone && el.isConnected) el.textContent = String(text || ''); }, function () { /* left empty */ });
+        }
+        // Every other typed field, a list among them, is a line (a line's byte limit; goal/G47.1, -browser: every
         // input has a maxlength, and stops at it).
         var FI = ANSWER['spirit/element/fieldInput/script.js'];
         // Each field held to its type (goal/G48.4, box v22): a name a label, a description a description.
         if (f.kind === 'name' && FI) FI.attach(el, 'spirit/type/string/label/script.js');
         else if (f.kind === 'description' && FI) FI.attach(el, 'spirit/type/string/description/script.js');
-        // A secret by its password input, every other text field a label (goal/G48.4, Q22: "the agent row a label"; an api key
-        // is longer than a label, and is spirit.type.string.secret, Q4).
-        else if (FI && el && el.tagName === 'INPUT' && el.type === 'password') FI.attach(el, 'spirit/app/agent/type/string/secret/script.js');
+        // Every other text field a label (goal/G48.4, Q22: "the agent row a label").
         else if (FI && el && el.tagName === 'INPUT' && el.type === 'text') FI.attach(el, 'spirit/type/string/label/script.js');
         // A FIELD CHANGED SAVES THE ROW (Andy: "and why the fuck does a row not automatically save when i make a change to a
         // field?"; on Q2: "yes, send the whole row for update. it costs nothing, and we don't need more fucking verbs than
@@ -223,25 +195,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
           var current = other ? nameOf(Object.assign({ key: row[f.field] }, other), columnsOf(f.pick)) : '';
           needs(['spirit/element/search/script.js', 'spirit/element/icon/script.js']).then(function () {
             if (gone) return;
-            picks[f.field] = search(el, { table: f.pick }, Object.assign({
+            picks[f.field] = search(el, { table: f.pick }, {
               face: 'dropdown', placeholder: current || 'Pick a ' + f.pick, pick: function () { save(); },
-            }, f.of ? narrowedTo(f) : {}));
-          });
-          // Its table's rows of this row, counted once; a change of whether there are any draws the editor again.
-          if (f.of && narrowCount[f.field] === undefined) {
-            narrowCount[f.field] = 0;
-            var q = { op: 'search', text: '' };
-            q[f.of] = o.id;
-            call(f.pick, q).then(function (r) {
-              var n = r && Array.isArray(r.items) ? r.items.length : 0;
-              var mine = narrowKeys[f.field] = narrowKeys[f.field] || {};
-              (n ? r.items : []).forEach(function (it) { if (it && it.key != null) mine[String(it.key)] = true; });
-              if (!gone && picks[f.field] && typeof picks[f.field].redraw === 'function') picks[f.field].redraw();
-              if (gone || n === narrowCount[f.field]) return;
-              narrowCount[f.field] = n;
-              paint();
             });
-          }
+          });
         }
       });
       // DELETE ASKS ARE-YOU-SURE (Andy: "and why are the 'Delete' buttons in the detail panels not armingButtons?"): the
@@ -254,7 +211,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       });
     }
     // THE WHOLE ROW, as the verb takes it (Andy, Q2: "yes, send the whole row for update"): every field as the editor shows
-    // it, a pick not picked again as the row holds it; a secret only when typed, so an untyped key is kept.
+    // it, a pick not picked again as the row holds it.
     function changes() {
       var out = { op: 'set', id: o.id };
       fields.forEach(function (f) {
@@ -268,8 +225,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         else if (f.kind === 'list') v = JSON.stringify(String((el && el.value) || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean));
         else v = el ? String(el.value || '') : undefined;
         if (f.kind === 'output') return;
-        if (f.kind === 'secret' && !v) return;
-        if (f.kind === 'url' && !v) return;
         // A pick never picked holds no key, so it is not sent (Andy: "when i pick a persona, provider, or a
         // bundle, the UI responds to ALL three of those picker changes with exactly these words: \"Not saved: agent.job:
         // provider must be a peer's public key\"").

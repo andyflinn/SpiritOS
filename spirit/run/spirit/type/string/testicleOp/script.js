@@ -1,7 +1,7 @@
 'use strict';
 // spirit/run/spirit/type/string/testicleOp/script.js
 // THE TYPE spirit.type.string.testicleOp (goal/G49.36, box v11: "the op of the three tables by testicleOp, in spirit.type, taking get,
-// set and search: by precedent, as agent's providerOp is tableOp's words plus ask, a type with exactly the words its verbs take, named
+// set and search: by precedent, as agent's modelOp is tableOp's words plus fill, a type with exactly the words its verbs take, named
 // after what it serves" (Andy: "box it according to \"precedent\""); "the server writes the rows from the tree, so no caller adds or
 // deletes one"): an operation on one of testicle's three table verbs, script, suite and testicle, one of its OPTIONS. The same file on
 // the node and on a page: on the node it is this module, on a page it stands at spirit.type.string.testicleOp.

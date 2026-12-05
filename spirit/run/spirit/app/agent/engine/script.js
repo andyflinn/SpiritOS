@@ -25,9 +25,9 @@ const STATE = at !== -1 ? argv[at + 1] : '';
 if (!STATE) { console.error('agent: no --state; the node that starts a server names its state folder'); process.exit(2); }
 fs.mkdirSync(STATE, { recursive: true });
 
-// THE APP'S DATABASE, AND ITS DATA SET (goal/G41.4): the provider, model, persona and job tables, each with its own
-// folder, table/<name>/, whose server.js makes the table and serves its one verb. Built in this order, since a model
-// names its provider. NO GRANT TABLE (goal/G41.21, box v17: "agent.grant is removed altogether"; a job's grant is its
+// THE APP'S DATABASE, AND ITS DATA SET (goal/G41.4): the model, persona and job tables, each with its own folder,
+// ../<name>/, whose script.js makes the table and serves its one verb. NO PROVIDER TABLE: its providers are the node's
+// (goal/G49.48, box v7: "spirit.app.agent.provider goes"). NO GRANT TABLE (goal/G41.21, box v17: "agent.grant is removed altogether"; a job's grant is its
 // bundle). No table made before is mended or dropped (Andy, goal/G47.1: "old files or tables should not be mended, THE
 // SHOULD BE FUCKING KILLED AND ELIMINATED FOREVER!"); an old agent.db is deleted by hand, on his word.
 const DB_FILE = path.join(STATE, 'agent.db');
@@ -35,7 +35,6 @@ const db = new DatabaseSync(DB_FILE);
 // Each table's server by its full path, written out (goal/G49.13; Andy: "YOU FUCKING FIX THE CALLERS AND REMOVE THE MOTHERFUCKING SHIM").
 const tables = {};
 const ctx = { db: db, dbFile: DB_FILE, tables: tables, publish: function (x) { appServer.publish(x); } };
-tables.provider = spirit.requireScript('spirit/app/agent/provider/script.js').table(ctx);
 tables.model = spirit.requireScript('spirit/app/agent/model/script.js').table(ctx);
 tables.persona = spirit.requireScript('spirit/app/agent/persona/script.js').table(ctx);
 tables.job = spirit.requireScript('spirit/app/agent/job/script.js').table(ctx);
@@ -44,7 +43,7 @@ const verbs = {};
 Object.keys(tables).forEach(function (name) { verbs[name] = tables[name].verb; });
 
 appServer.serve(verbs, {
-  // provider-failed: a provider's ask that got no model list (goal/G41.18); its extra.why says what the provider did. A
+  // provider-failed: a fill that got no model list (goal/G41.18, goal/G49.48); its extra.why says what happened. A
   // code the server does not declare reaches the page as "the handler failed", the reason lost (found live).
   codes: { 'no-such-row': { status: 404, text: 'no such row' }, 'provider-failed': { status: 502, text: 'the provider gave no model list' } },
   // A PUBLISHER, ITS subscribe AND unsubscribe DECLARED IN ../script.js (goal/G43.32; Andy: "for now, it needs to declare them in

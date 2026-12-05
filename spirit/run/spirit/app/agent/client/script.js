@@ -7,7 +7,7 @@
 //
 // THE BRANCHES ARE THIS FILE'S, AND ONLY THIS FILE NAMES THEM: every reader (the agent tables' lists and editors) asks
 // spirit.app.agent.client (below), never a branch by name.
-//   job, model, persona, provider   id -> the row, one branch per table of the agent server
+//   job, model, persona   id -> the row, one branch per table of the agent server
 // The agent server publishes each row as it changes, its job's app { agent: { table, row } }, or { agent: { table, id,
 // removed } } for one gone (./table/rowTable.js), moved here from the four tables' row elements (goal/G41.16): the row is
 // merged into its table's branch, so the table's list and editors, views of that branch, follow it. Another table's
@@ -18,7 +18,7 @@
   // the loader places it, and filled with what the store made once it has come back.
   var OUT = out || {};
   if (!out && typeof module !== 'undefined' && module) module.exports = OUT;
-  var TABLES = ['job', 'model', 'persona', 'provider'];
+  var TABLES = ['job', 'model', 'persona'];
   var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;
   // ON A PAGE, THE DATA SET AS spirit.requireScript HANDS IT BACK (goal/G49.23; goal/G49.9: never read at its place): this file runs
   // again with it once it has loaded.
@@ -39,7 +39,7 @@
     //   branch(table)    a table's whole path, for a list that is a view of it (probabilitySearch's data) and for an
     //                    editor's row (branch + '/' + id); '' for a table the agent server has not
     //   row(table, id)   a row, or null
-    //   job, model, persona, provider   each table its own branch: watch(fn) fn(id, row) on every change of it,
+    //   job, model, persona   each table its own branch: watch(fn) fn(id, row) on every change of it,
     //                    watch(id, fn) fn(row) each time that row is written, undefined once it is gone; each answers its
     //                    release (an editor, a tab following its row). A branch's watch is watch, the branch implied by the
     //                    object it is on (Andy, goal/G43.32: "that's a decision: a BRANCHE's what is called \"watch\"",
