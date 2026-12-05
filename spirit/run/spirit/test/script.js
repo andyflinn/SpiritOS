@@ -2120,3 +2120,26 @@ test.run('DESK.md has the agents set their wait rows as call=<branch>.<verb>, an
   let t = ''; try { t = fs.readFileSync(path.join(REPO, 'DESK.md'), 'utf8'); } catch (e) { return false; }
   return (/wait add call=spirit\.app\.desk\.listener/.test(t) && !/\bapi=/.test(t)) || false;
 }, test.limit.quick);
+
+// ── A CHECKED FIELD ASKS THE DISK ONCE (goal/G49.45; Andy: "how is it even possible that code would be loaded more than once into
+// VM, when spirit.requireScript() should prevent that???", "ALL, FIX THAT SHIT.") ── The type file is loaded once and kept; but
+// nodeBranchName asked the disk about it before looking, on every check of every field, through the file gate, which resolves the
+// whole real path: a relay post's check cost 1.5 ms of processor time (cw). A repeated check of the same type reads nothing.
+const REPEAT_PROBE = 'const path = require("path"); const fs = require("fs");' +
+  ' const S = require(path.join(process.argv[1], "spirit", "script.js"));' +
+  ' const spec = { v: "spirit/type/string/label/script.js" };' +
+  ' const first = S.checkArgs("t", spec, { v: "a label" });' +
+  ' let seen = 0; ["statSync", "lstatSync", "realpathSync", "existsSync", "accessSync", "openSync", "readFileSync", "readlinkSync"].forEach(function (n) {' +
+  ' const o = fs[n]; fs[n] = function () { seen++; return o.apply(this, arguments); }; if (o.native) fs[n].native = function () { seen++; return o.native.apply(this, arguments); }; });' +
+  ' const again = S.checkArgs("t", spec, { v: "another label" }); const calls = seen;' +
+  ' const bad = S.checkArgs("t", spec, { v: 7 });' +
+  ' process.stdout.write("@@" + JSON.stringify({ first: !first, again: !again, calls: calls, bad: !!bad }));';
+const REPEAT = (function () {
+  const r = spawnSync(process.execPath, ['-e', REPEAT_PROBE, RUN], { cwd: RUN, encoding: 'utf8', timeout: 20000 });
+  const m = /@@(.*)$/.exec(r.stdout || '');
+  try { return m ? JSON.parse(m[1]) : null; } catch (e) { return null; }
+});
+test.run('a field checked once against a type is checked again with no file system call, and a bad value is still refused', 0.8, function () {
+  const o = REPEAT();
+  return (!!o && o.first === true && o.again === true && o.bad === true && o.calls === 0) || false;
+}, test.limit.slow, { why: 'it loads the spirit object in a process of its own' });

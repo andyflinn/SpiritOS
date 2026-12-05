@@ -371,3 +371,12 @@ refuses not-found.
   `andy/`, a root `(draft).md`, ANDYS_RULES_FOR_AGENTS.md (it quotes Andy), and `spirit/word/script.js`, whose word list
   keeps the word free (*"i want api unused and belonging to 3rd party providers"*). The scan is red when it finds under a
   hundred scripts.
+
+## A checked field asks the disk once (goal/G49.45)
+
+Andy: *"how is it even possible that code would be loaded more than once into VM, when spirit.requireScript() should
+prevent that???"*, *"ALL, FIX THAT SHIT."* The loader asked the disk about a type file before looking at what it had
+loaded, on every field check (the relay's post check cost 1.5 ms of processor time).
+
+- After a type has checked a field once, checking another value against it makes no file system call, and a value the
+  type refuses is still refused.
