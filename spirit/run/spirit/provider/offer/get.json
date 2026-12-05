@@ -10,8 +10,6 @@
     "icon": "spirit/type/string/glyph/script.js",
     "label": "spirit/type/string/label/script.js",
     "default": "spirit/type/boolean/script.js",
-    "settings": "spirit/type/object/payload/script.js",
-    "spent": "spirit/type/number/float/script.js",
-    "spentSince": "spirit/type/string/labelSelect/script.js"
+    "settings": "spirit/type/object/payload/script.js"
   }
 }

@@ -418,7 +418,7 @@ function open(rootDir, opts) {
   `);
 
   // ── THE PROVIDERS AND THEIR OFFERS (goal/G49.47, the box points 5 to 10) ──
-  // provider: an account with an outside service, its url, its secrets and what has been spent on it. offer: one pairing of an api
+  // provider: an account with an outside service, its url and its secrets. offer: one pairing of an api
   // (its spirit path) with a provider row, with the settings of that pairing; one row per api is its default, held by the index.
   // An id is a plain new ID, made at add. secrets and settings are json texts.
   db.exec(`
@@ -429,9 +429,7 @@ function open(rootDir, opts) {
       url        TEXT NOT NULL,
       plugin     TEXT NOT NULL DEFAULT '',
       secrets    TEXT NOT NULL DEFAULT '{}',
-      unusable   INTEGER NOT NULL DEFAULT 0,
-      spent      REAL NOT NULL DEFAULT 0,
-      spentSince TEXT NOT NULL
+      unusable   INTEGER NOT NULL DEFAULT 0
     );
     CREATE TABLE IF NOT EXISTS offer (
       id         TEXT PRIMARY KEY,
@@ -440,9 +438,7 @@ function open(rootDir, opts) {
       icon       TEXT NOT NULL,
       label      TEXT NOT NULL,
       "default"  INTEGER NOT NULL DEFAULT 0,
-      settings   TEXT NOT NULL DEFAULT '{}',
-      spent      REAL NOT NULL DEFAULT 0,
-      spentSince TEXT NOT NULL
+      settings   TEXT NOT NULL DEFAULT '{}'
     );
     CREATE UNIQUE INDEX IF NOT EXISTS offer_default ON offer (api) WHERE "default" = 1;
     CREATE INDEX IF NOT EXISTS offer_api ON offer (api);
@@ -1086,8 +1082,8 @@ function open(rootDir, opts) {
 
     // goal/G49.47's two tables, for spirit/provider/server/script.js alone. A row as it is stored, secrets and all: what may
     // leave is that file's to say.
-    providers: keyedTable(db, 'provider', ['icon', 'label', 'url', 'plugin', 'secrets', 'unusable', 'spent', 'spentSince']),
-    offers: keyedTable(db, 'offer', ['api', 'provider', 'icon', 'label', 'default', 'settings', 'spent', 'spentSince']),
+    providers: keyedTable(db, 'provider', ['icon', 'label', 'url', 'plugin', 'secrets', 'unusable']),
+    offers: keyedTable(db, 'offer', ['api', 'provider', 'icon', 'label', 'default', 'settings']),
 
     // ── A RELAY'S MEMBERS: ROWS OF contact WITH THE MEMBER MARK (goal/G49.43, points 2 and 11) ──
     // The calls the relay's code has always made of its roll. A member is never shed (point 10); put is the one way a row is

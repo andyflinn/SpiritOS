@@ -18,7 +18,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   var BRANCH = 'spirit/provider/offer/script.js';
   var API = 'spirit/api/openaiChat';
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13).
-  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/description/script.js'); window.spirit.requireScript('spirit/type/number/float/script.js'); }
+  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); }
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/provider/offer/row/script.js', 'spirit/element/search/provider/offer/detail/script.js',
     'spirit/element/panel/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', BRANCH]
     .map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
@@ -63,12 +63,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var icon = iconPick(form.span);
     var label = field('label', 14);
     ANSWER['spirit/element/fieldInput/script.js'].attach(label, 'spirit/type/string/label/script.js');
-    var model = field('model', 20);
-    ANSWER['spirit/element/fieldInput/script.js'].attach(model, 'spirit/type/string/description/script.js');
-    var priceIn = field('price in', 8);
-    ANSWER['spirit/element/fieldInput/script.js'].attach(priceIn, 'spirit/type/number/float/script.js');
-    var priceOut = field('price out', 8);
-    ANSWER['spirit/element/fieldInput/script.js'].attach(priceOut, 'spirit/type/number/float/script.js');
     var said = document.createElement('div');
     said.className = 'job-manifest-note';
     said.style.overflow = 'hidden';
@@ -81,10 +75,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 
     function add() {
       say(null);
-      return ANSWER[BRANCH].add({ api: API, provider: provider, icon: icon.value(), label: label.value,
-        settings: { model: model.value, priceIn: Number(priceIn.value || 0), priceOut: Number(priceOut.value || 0) } }).then(function () {
+      return ANSWER[BRANCH].add({ api: API, provider: provider, icon: icon.value(), label: label.value }).then(function () {
         icon.clear();
-        [label, model, priceIn, priceOut].forEach(function (i) { i.value = ''; });
+        label.value = '';
         list.refresh();
       }, say);
     }
@@ -115,11 +108,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         { field: 'icon', label: '' },
         { field: 'label', label: 'Pairing', sort: 'text' },
         { field: 'api', label: 'Api', sort: 'text' },
-        { field: 'model', label: 'Model' },
-        { field: 'priceIn', label: 'In' },
-        { field: 'priceOut', label: 'Out' },
         { field: 'default', label: 'Default' },
-        { field: 'spent', label: 'Spent', sort: 'number' },
         { field: 'delete', label: '' },
       ],
       // The view holds every pairing the page knows: this list shows its own provider's.

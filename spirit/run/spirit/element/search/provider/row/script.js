@@ -1,6 +1,6 @@
 'use strict';
 // spirit/run/spirit/element/search/provider/row/script.js
-// ONE PROVIDER, AS A ROW ELEMENT (goal/G49.47): icon, label, url, what was spent, and a mark while it is unusable. It repaints
+// ONE PROVIDER, AS A ROW ELEMENT (goal/G49.47): icon, label, url, and a mark while it is unusable. It repaints
 // from the branch's client as the node's stream changes the row.
 //
 //   create(row) -> a row of kind provider
@@ -20,7 +20,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   var ready = Promise.all([keepAnswer(BRANCH), Promise.resolve(window.spirit.readyPromise)]);
   function esc(s) { return window.spirit.escapeHtml(String(s == null ? '' : s)); }
   function view(v) {
-    return { id: String(v.id || ''), icon: String(v.icon || ''), label: String(v.label || ''), url: String(v.url || ''), spent: Number(v.spent) || 0, unusable: !!v.unusable };
+    return { id: String(v.id || ''), icon: String(v.icon || ''), label: String(v.label || ''), url: String(v.url || ''), unusable: !!v.unusable };
   }
   var kind = null;
   function dispatch(idx) {
@@ -44,7 +44,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         { name: 'icon', paint: function (v) { return esc(v.icon); } },
         { name: 'label', paint: function (v) { return esc(v.label); } },
         { name: 'url', paint: function (v) { return esc(v.url); } },
-        { name: 'spent', paint: function (v) { return esc(v.spent.toFixed(4)); } },
         { name: 'unusable', paint: function (v) { return v.unusable ? '⚠️ unusable' : ''; } },
       ],
     });

@@ -55,7 +55,7 @@ function shown(r) {
   return {
     id: r.id, icon: r.icon, label: r.label, url: r.url, plugin: r.plugin,
     secretsSet: Object.keys(parsed(r.secrets) || {}).sort(),
-    unusable: !!r.unusable, spent: Number(r.spent) || 0, spentSince: r.spentSince,
+    unusable: !!r.unusable,
   };
 }
 // The secrets after a change: only the names given change, an empty value takes its name away; null when a name is no word or a
@@ -161,7 +161,7 @@ function verbs(node) {
         if (secrets === null) return BAD_SECRETS;
         const made = rows().add({
           id: t.newId(), icon: a.icon, label: a.label, url: a.url, plugin: a.plugin || '', secrets: secrets,
-          unusable: 0, spent: 0, spentSince: new Date().toISOString(),
+          unusable: 0,
         });
         t.told(shown(made));
         return { id: made.id };

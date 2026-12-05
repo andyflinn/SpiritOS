@@ -12,8 +12,6 @@
     "secretsSet": [
       "spirit/type/string/word/script.js"
     ],
-    "unusable": "spirit/type/boolean/script.js",
-    "spent": "spirit/type/number/float/script.js",
-    "spentSince": "spirit/type/string/labelSelect/script.js"
+    "unusable": "spirit/type/boolean/script.js"
   }
 }

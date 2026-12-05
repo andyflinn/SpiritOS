@@ -1,7 +1,7 @@
 'use strict';
 // spirit/run/spirit/provider/script.js
 // THE spirit.provider BRANCH (goal/G49.47, box v18): the accounts with outside services, a table of node.db: url, secrets, plugin
-// and what has been spent. Which account serves an api, and with what settings, is the spirit.provider.offer branch's, in
+// whether it last failed. NO COST AND NO MODEL (Andy: "throw out model and cost shit from the provider/api system"). Which account serves an api, and with what settings, is the spirit.provider.offer branch's, in
 // ./offer/. Every argument and answer is checked by its <verb>.json beside this file. The node mounts it as spirit.provider; its
 // handlers are ./server/script.js.
 //   search {text?}   the rows ranked by the words: { items, more }

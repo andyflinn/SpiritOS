@@ -20,7 +20,6 @@ function parsed(text) { try { const v = JSON.parse(text); return v && typeof v =
 function shown(r) {
   return {
     id: r.id, api: r.api, provider: r.provider, icon: r.icon, label: r.label, default: !!r['default'], settings: parsed(r.settings) || {},
-    spent: Number(r.spent) || 0, spentSince: r.spentSince,
   };
 }
 const NEEDED = { refusal: 'default-needed', why: 'an api with rows keeps one default: mark another row first' };
@@ -71,7 +70,6 @@ function verbs(node) {
           if (mark) unmark(a.api, id);
           rows().add({
             id: id, api: a.api, provider: a.provider, icon: a.icon, label: a.label, default: mark ? 1 : 0, settings: JSON.stringify(a.settings || {}),
-            spent: 0, spentSince: new Date().toISOString(),
           });
         });
         t.told(shown(rows().get(id)));

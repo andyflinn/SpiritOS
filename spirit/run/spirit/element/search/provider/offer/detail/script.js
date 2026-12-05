@@ -1,7 +1,6 @@
 'use strict';
 // spirit/run/spirit/element/search/provider/offer/detail/script.js
-// ONE PAIRING, EDITED (goal/G49.47, box v19; Q3): icon, label, model and the two prices, each saved when it is left; the api,
-// what was spent and since when, shown only.
+// ONE PAIRING, EDITED (goal/G49.47): icon and label, each saved when it is left; the api shown only.
 //
 //   create(host, { id, title, close }) -> { destroy() }
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
@@ -17,7 +16,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   }
   var BRANCH = 'spirit/provider/offer/script.js';
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13).
-  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/description/script.js'); window.spirit.requireScript('spirit/type/number/float/script.js'); }
+  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); }
   var parts = Promise.all(['spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', BRANCH].map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
   function line(box, words, node) {
     var l = document.createElement('div');
@@ -77,39 +76,18 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       return input;
     }
     function own(input, name) { input.addEventListener('change', function () { var change = {}; change[name] = input.value; save(change); }); }
-    function setting(input, name, number) {
-      input.addEventListener('change', function () {
-        var s = Object.assign({}, held.settings);
-        s[name] = number ? Number(input.value || 0) : input.value;
-        save({ settings: s });
-      });
-    }
     var icon = iconPick(line(box, 'Icon', document.createElement('div')), function (v) { save({ icon: v }); });
     var labelIn = field('label', 'Label');
     ANSWER['spirit/element/fieldInput/script.js'].attach(labelIn, 'spirit/type/string/label/script.js');
     own(labelIn, 'label');
-    var modelIn = field('model', 'Model');
-    ANSWER['spirit/element/fieldInput/script.js'].attach(modelIn, 'spirit/type/string/description/script.js');
-    setting(modelIn, 'model', false);
-    var inIn = field('priceIn', 'Price in, per million');
-    ANSWER['spirit/element/fieldInput/script.js'].attach(inIn, 'spirit/type/number/float/script.js');
-    setting(inIn, 'priceIn', true);
-    var outIn = field('priceOut', 'Price out, per million');
-    ANSWER['spirit/element/fieldInput/script.js'].attach(outIn, 'spirit/type/number/float/script.js');
-    setting(outIn, 'priceOut', true);
     var api = line(box, 'Api', document.createElement('span'));
-    var spent = line(box, 'Spent', document.createElement('span'));
-    var since = line(box, 'Since', document.createElement('span'));
     var said = note(box);
     function show(r) {
       held = r;
       icon.show(r.icon);
-      var s = r.settings || {};
-      var v = { icon: r.icon, label: r.label, model: s.model, priceIn: s.priceIn, priceOut: s.priceOut };
+      var v = { label: r.label };
       Object.keys(inputs).forEach(function (k) { if (document.activeElement !== inputs[k]) inputs[k].value = v[k] == null ? '' : String(v[k]); });
       api.textContent = String(r.api || '');
-      spent.textContent = (Number(r.spent) || 0).toFixed(4);
-      since.textContent = String(r.spentSince || '');
       if (typeof o.title === 'function') o.title({ icon: String(r.icon || ''), label: String(r.label || '') });
     }
     function read() { return S.get({ id: id }).then(show, function (e) { said.textContent = why(e); }); }

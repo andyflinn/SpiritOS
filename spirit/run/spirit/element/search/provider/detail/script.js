@@ -1,8 +1,8 @@
 'use strict';
 // spirit/run/spirit/element/search/provider/detail/script.js
 // ONE PROVIDER, EDITED (goal/G49.47, box v19; the fields as proposed in its chat, Q3): icon, label, url and plugin, each saved
-// when it is left; the key, write only, saying set or not set, with its removal; what was spent, since when, and whether it is
-// unusable, shown only; below, its pairings (../offer/script.js); at the bottom its Delete.
+// when it is left; the key, write only, saying set or not set, with its removal; whether it is unusable,
+// shown only; below, its pairings (../offer/script.js); at the bottom its Delete.
 //
 //   create(host, { id, open, title, close }) -> { destroy() }
 //
@@ -110,8 +110,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     removeBox.style.flex = '0 0 auto';
     box.appendChild(removeBox);
     var remove = ANSWER['spirit/element/armingButton/script.js'].create(removeBox, { label: 'Remove key', run: function () { return save({ secrets: { key: '' } }); } });
-    var spent = line(box, 'Spent', document.createElement('span'));
-    var since = line(box, 'Since', document.createElement('span'));
     var state = line(box, 'State', document.createElement('span'));
     var said = note(box);
     var pairingBox = document.createElement('div');
@@ -137,8 +135,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       var set = (r.secretsSet || []).indexOf('key') !== -1;
       key.placeholder = set ? 'set; type to replace' : 'not set';
       remove.disabled = !set;
-      spent.textContent = (Number(r.spent) || 0).toFixed(4);
-      since.textContent = String(r.spentSince || '');
       state.textContent = r.unusable ? '⚠️ unusable: it last failed' : 'ok';
       if (typeof o.title === 'function') o.title({ icon: String(r.icon || ''), label: String(r.label || '') });
     }

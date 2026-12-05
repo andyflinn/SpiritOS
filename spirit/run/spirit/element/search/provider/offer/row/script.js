@@ -1,6 +1,6 @@
 'use strict';
 // spirit/run/spirit/element/search/provider/offer/row/script.js
-// ONE PAIRING, AS A ROW ELEMENT (goal/G49.47): icon, label, api, model, prices, the default button, what was spent, and its
+// ONE PAIRING, AS A ROW ELEMENT (goal/G49.47): icon, label, api, the default button, and its
 // Delete, which arms. It repaints from the branch's client as the node's stream changes the row.
 //
 //   create(row, { say }) -> a row of kind offer; say(error) shows a refusal, in the mounter's note
@@ -20,9 +20,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   var ready = Promise.all([keepAnswer(BRANCH), Promise.resolve(window.spirit.readyPromise)]);
   function esc(s) { return window.spirit.escapeHtml(String(s == null ? '' : s)); }
   function view(v) {
-    var s = v.settings || {};
-    return { id: String(v.id || ''), icon: String(v.icon || ''), label: String(v.label || ''), api: String(v.api || ''), model: String(s.model || ''),
-      priceIn: Number(s.priceIn) || 0, priceOut: Number(s.priceOut) || 0, default: !!v['default'], spent: Number(v.spent) || 0 };
+    return { id: String(v.id || ''), icon: String(v.icon || ''), label: String(v.label || ''), api: String(v.api || ''), default: !!v['default'] };
   }
   var kind = null;
   function dispatch(idx) {
@@ -48,11 +46,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         { name: 'icon', paint: function (v) { return esc(v.icon); } },
         { name: 'label', paint: function (v) { return esc(v.label); } },
         { name: 'api', paint: function (v) { return esc(v.api); } },
-        { name: 'model', paint: function (v) { return esc(v.model); } },
-        { name: 'priceIn', paint: function (v) { return esc(v.priceIn); } },
-        { name: 'priceOut', paint: function (v) { return esc(v.priceOut); } },
         { name: 'default', paint: function (v) { return v['default'] ? '✅ default' : '<button type="button" data-action="default">Make default</button>'; } },
-        { name: 'spent', paint: function (v) { return esc(v.spent.toFixed(4)); } },
         { name: 'delete', paint: function () { return '<button type="button" class="cancel-btn" data-action="delete">Delete</button>'; } },
       ],
       actions: [

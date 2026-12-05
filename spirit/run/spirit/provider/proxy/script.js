@@ -4,7 +4,7 @@
 // not live in the node..."). The node forks it (spirit/provider/server/script.js), keeps it running as long as it lives and starts
 // it again if it dies. IT KNOWS NO API: it takes a call that carries no secret, finds the pairing row and its provider in node.db,
 // loads the api's own code, spirit/api/<name>/proxy/script.js, sends what that code builds to the url on the provider row, and
-// streams the answer back, entering the cost on the pairing and the provider.
+// streams the answer back.
 //
 //   from the node   { id, api, args: { offer?, body } }
 //   to the node     { id, refused: { code, why } }          nothing was answered
@@ -13,8 +13,10 @@
 //                   { rows: [offerId, providerId] }         rows changed with no answer
 //                   { memory: bytes }                       what this process holds (the box, point 22)
 //
-// THE ANSWER IS ALWAYS STREAMED (point 20): {"status":N,"body":"<the provider's text, as it comes>","cost":C,"finished":F}, the
-// status opening it, the cost and whether it finished whole closing it. NO LIMITS AND NO FILTERS OF OURS (point 21).
+// THE ANSWER IS ALWAYS STREAMED (point 20): {"status":N,"body":"<the provider's text, as it comes>","finished":F}, the
+// status opening it, whether it finished whole closing it.
+// NO COST (Andy: "throw out model and cost shit from the provider/api system"): what a provider counted stands in its own answer.
+// NO LIMITS AND NO FILTERS OF OURS (point 21).
 //
 // A SECRET GOES ONLY TO THE URL ON ITS ROW (point 10): the api's code names a path under it, never a host, and no secret goes into
 // a message to the node.
@@ -43,14 +45,10 @@ function proxy(rootDir, send) {
     const held = store().offers.all().filter(function (r) { return r.api === api && r['default']; })[0];
     return held ? { offer: held } : { refused: { code: 'api-inactive', why: api + ' has no pairing' } };
   }
-  // The cost entered on the pairing and its provider, and whether the provider last failed.
-  function entered(offerId, providerId, cost, failed) {
-    store().transaction(function () {
-      const o = store().offers.get(offerId);
-      if (o && cost) store().offers.set(offerId, { spent: (Number(o.spent) || 0) + cost });
-      const p = store().providers.get(providerId);
-      if (p) store().providers.set(providerId, { spent: (Number(p.spent) || 0) + cost, unusable: failed ? 1 : 0 });
-    });
+  // Whether the provider last failed, on its row.
+  function marked(providerId, failed) {
+    const p = store().providers.get(providerId);
+    if (p) store().providers.set(providerId, { unusable: failed ? 1 : 0 });
   }
 
   async function call(m) {
@@ -71,24 +69,22 @@ function proxy(rootDir, send) {
     try {
       answer = await fetch(String(provider.url).replace(/\/+$/, '') + ask.path, { method: ask.method, headers: headers, body: ask.body, redirect: 'manual' });
     } catch (e) {
-      entered(offer.id, provider.id, 0, true);
+      marked(provider.id, true);
       send({ id: m.id, refused: { code: 'provider-unreachable', why: String((e && e.cause && e.cause.code) || 'the provider could not be reached') }, offer: offer.id, provider: provider.id });
       return;
     }
     send({ id: m.id, piece: '{"status":' + answer.status + ',"body":"' });
-    // The pieces on as they come, each as it stands inside a json string; the text kept for the api's code to read its cost.
-    let whole = '';
+    // The pieces on as they come, each as it stands inside a json string.
     let finished = true;
     const decoder = new TextDecoder();
-    const on = function (text) { if (!text) return; whole += text; send({ id: m.id, piece: JSON.stringify(text).slice(1, -1) }); };
+    const on = function (text) { if (!text) return; send({ id: m.id, piece: JSON.stringify(text).slice(1, -1) }); };
     try {
       if (answer.body) for await (const part of answer.body) on(decoder.decode(part, { stream: true }));
       on(decoder.decode());
     } catch (e) { finished = false; }
     const good = answer.status >= 200 && answer.status < 300;
-    const cost = good ? code.cost(whole, settings) : 0;
-    entered(offer.id, provider.id, cost, !good);
-    send({ id: m.id, piece: '","cost":' + cost + ',"finished":' + finished + '}' });
+    marked(provider.id, !good);
+    send({ id: m.id, piece: '","finished":' + finished + '}' });
     send({ id: m.id, done: true, offer: offer.id, provider: provider.id });
   }
 

@@ -105,7 +105,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         { field: 'icon', label: '' },
         { field: 'label', label: 'Provider', sort: 'text' },
         { field: 'url', label: 'Url', sort: 'text' },
-        { field: 'spent', label: 'Spent', sort: 'number' },
         { field: 'unusable', label: '' },
       ],
       element: function (row) { return ANSWER['spirit/element/search/provider/row/script.js'].create(row); },
