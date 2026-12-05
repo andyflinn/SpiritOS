@@ -69,8 +69,8 @@ test.run('a label left with another text is saved', 0.2, async function () {
 // goal/G49.49, box point 14: "The browser must not store or fill our API keys (Andy). A provider detail's Key field is no password
 // field: a plain text field shown as dots by style, with autocomplete off. It starts empty".
 test.run('the key field is no password field: plain text shown as dots, autocomplete off, empty', 0.2, async function () {
-  const k = await soon(function () { return page('(function () { var all = T.shown("a", "input"); var i = all.filter(function (x) { return x.getAttribute("data-secret") === "key"; })[0]; return i ? { type: i.type, dots: getComputedStyle(i).webkitTextSecurity, fill: i.getAttribute("autocomplete"), value: i.value, passwords: all.filter(function (x) { return x.type === "password"; }).length } : null; }())'); });
-  return (!!k && k.type === 'text' && k.dots === 'disc' && k.fill === 'off' && k.value === '' && k.passwords === 0) || false;
+  const plain = 'var all = T.shown("a", "input"); var i = all.filter(function (x) { return x.getAttribute("data-secret") === "key"; })[0]; return !!i && i.type === "text" && getComputedStyle(i).webkitTextSecurity === "disc" && i.getAttribute("autocomplete") === "off" && i.value === "" && !all.some(function (x) { return x.type === "password"; });';
+  return (!!(await soon(function () { return page('(function () { ' + plain + ' }())'); }))) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('the key says not set, and a key typed is saved, the field emptied and saying set', 0.2, async function () {
   const before = ((await inputs('a')) || []).filter(function (x) { return x[3] === 'key'; })[0];
