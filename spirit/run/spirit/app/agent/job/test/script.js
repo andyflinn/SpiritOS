@@ -366,7 +366,7 @@ const found = async function (name) {
 };
 const newItem = async function () { const r = await door('spirit.app.desk.item.add', { goal: N.goal, title: 'a spare item' }); return r.body.id || ''; };
 const newJob = async function (label, header, model) { const r = await door('spirit.app.agent.job', { op: 'add', icon: '📋', label: label, job: header, model: model }); return r.body.id || ''; };
-const runInto = function (job, item, values) { return door('spirit.app.agent.job', { op: 'run', id: job, values: values || {}, callback: { call: 'spirit.app.desk.chat.add', args: { id: item }, into: 'text', most: 2048 } }); };
+const runInto = function (job, item, values) { return door('spirit.app.agent.job', { op: 'run', id: job, values: values || {}, callback: { call: 'spirit.app.desk.chat.add', args: { id: item }, into: 'text' } }); };
 const lines = async function (item) { const r = await door('spirit.app.desk.item.chat', { id: item }); return (r.body.chat || []).map(function (l) { return String(l.text); }); };
 const jobLine = async function (item, ms) {
   let got = '';

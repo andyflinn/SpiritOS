@@ -60,7 +60,7 @@ Andy: *"ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS
 ## A run (goal/G49.49, box v7)
 
 Andy: *"i prefer the PUT-approach, it then must configure the return-call as well...."*. The verb is `spirit.app.agent.job`,
-op `run`: `{id, values, callback: {call, args, into, most}}`, `values` and `callback` objects. Asked of a scratch node with
+op `run`: `{id, values, callback: {call, args, into}}`, `values` and `callback` objects. Asked of a scratch node with
 the agent and the desk on and a stand-in provider; the callback is `spirit.app.desk.chat.add`, the item's id in `args`,
 the text into `text`.
 
