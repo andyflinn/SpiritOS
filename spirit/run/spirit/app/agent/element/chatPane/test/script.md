@@ -53,3 +53,16 @@ Judged on a scratch node with the agent on, a stand-in provider and headless Chr
   model is not loaded, the pane names the loaded one and the line goes only when sent again. Where it does not answer
   within a few seconds the line goes, and the pane says it could not check.
 - With the pairing deleted the line is refused, and the pane says why.
+- While it waits it counts the time waited and offers a Stop button (box point 7). Stop puts the line back in the input;
+  the chat takes the next line; the stopped line's late answer is neither shown nor sent on.
+
+## The context manager (goal/G49.48, box point 15)
+
+Judged on a second pane, by what the stand-in provider is asked; it names a loaded model's context as Unsloth does.
+
+- With no size ever shown for the model, nothing is cut.
+- With a size, the persona's text goes first and the line being sent last; between them the newest lines, each with its
+  answer, in chat order, and the oldest are left out: content bytes within the context less a quarter, at 3 a token.
+- The chat still shows every line, and every send fills anew.
+- A list that names no size for the model leaves the size it last showed.
+- When the persona and the line alone do not fit, nothing is sent and the chat says so.

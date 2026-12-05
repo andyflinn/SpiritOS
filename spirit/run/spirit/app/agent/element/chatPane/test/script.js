@@ -165,6 +165,7 @@ function standIn(q, s) {
     const said = Array.isArray(b.messages) && b.messages.length ? String(b.messages[b.messages.length - 1].content) : '';
     const n = STAND.asked.filter(function (x) { return /completions$/.test(x.url); }).length;
     const answer = function () { s.end(JSON.stringify({ choices: [{ index: 0, message: { role: 'assistant', content: 'replyword' + n }, finish_reason: 'stop' }] })); };
+    if (said.indexOf('stopline') !== -1) { setTimeout(answer, 7000).unref(); return; }
     if (said.indexOf('slowline') !== -1) setTimeout(answer, 2500); else answer();
   });
 }
@@ -300,4 +301,138 @@ test.run('with the pairing deleted, a line sent is refused and the pane says why
   const said = await until(async function () { return /pairing|offer/i.test((await text()).split('lastline')[1] || ''); }, 8000);
   return (!!d && n > 0 && !!said && chats().length === n) || false;
 }, test.limit.slow, { why: 'the node answers the refusal' });
+
+// ── WHILE IT WAITS: THE TIME COUNTED, AND STOP (goal/G49.48, box point 7: "While it waits, the chat says so, names the model,
+// counts the time waited and offers a Stop button. Stop ends the waiting: the line is back in the input and a later answer to it
+// is ignored.") ── AND THE CONTEXT MANAGER (point 15). Both on a pane of their own, with a pairing, a model and a persona anew,
+// since the pairing above is gone. The stand-in names a loaded model's context as Unsloth does.
+const C = { offer: '', persona: '', cut: false };
+const MODELS = '/other/v1/models';
+const loadedAt = function (size) { return [{ id: 'm-other', loaded: true, status: 'loaded', context_length: size, max_context_length: size, native_context_length: size }, { id: 'm-busy', loaded: false }]; };
+const SIZELESS = [{ id: 'm-other' }];
+const elsewhere = function (size) { return [{ id: 'm-other', loaded: false }, { id: 'm-busy', loaded: true, status: 'loaded', context_length: size, max_context_length: size, native_context_length: size }]; };
+// A line of some 190 bytes and some 70 characters, so bytes and characters are told apart.
+const longLine = function (tag) { return tag + ' ' + '€'.repeat(60); };
+const inputNow = function () { return page("(function () { var i = document.querySelector('#chat textarea'); return i ? i.value : null; })()"); };
+const stopButton = function (press) {
+  return page("(function () { var b = Array.prototype.filter.call(document.querySelectorAll('#chat button'), function (x) { return /\\bstop\\b/i.test(x.textContent) && !x.disabled && x.getClientRects().length > 0 && getComputedStyle(x).visibility !== 'hidden'; })[0]; if (!b) return false; if (" + (press ? 'true' : 'false') + ") b.click(); return true; })()");
+};
+// The line sent, and its answer awaited in the pane; answers what the provider was asked to complete.
+async function exchanged(line) {
+  const n = chats().length;
+  await send(line);
+  await until(function () { return Promise.resolve(chats().length === n + 1); }, 8000);
+  await until(async function () { return (await text()).indexOf('replyword' + (n + 1)) !== -1; }, 8000);
+  await sleep(300);
+  return chats().length === n + 1 ? chats()[n] : null;
+}
+const messagesOf = function (a) { return (a && a.body.messages) || []; };
+const bytesOf = function (m) { return m.reduce(function (n, x) { return n + Buffer.byteLength(String(x.content)); }, 0); };
+const holds = function (m, line) { return m.some(function (x) { return x.content === line; }); };
+// The persona first, the line being sent last, between them whole pieces: a line with its answer.
+const inPieces = function (m) { return m.length >= 2 && m.length % 2 === 0 && m[0].content === SYSTEM && m.map(function (x) { return x.role; }).join(',') === 'system,' + 'user,assistant,'.repeat((m.length - 2) / 2) + 'user'; };
+// Of a context of 400 tokens a quarter is kept for the answer: some 900 bytes go, at 3 a token.
+const cutTo400 = function (m, line) {
+  return inPieces(m) && m[m.length - 1].content === line && bytesOf(m) <= 920 && m.length >= 6 && holds(m, longLine('kept5')) && holds(m, longLine('kept4')) && !holds(m, longLine('kept1'));
+};
+
+test.run('a second pane, with a persona of a model anew, is drawn for the waiting and the context', 0.2, async function () {
+  STAND.slow = '';
+  STAND.lists[MODELS] = SIZELESS.map(function (x) { return x.id; });
+  const rows = await call('spirit.provider.search', { text: 'other' });
+  const q = rows && rows.items && rows.items[0];
+  const made = await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: q && (q.key || q.id), icon: '🅲', label: 'three' });
+  C.offer = (made || {}).id || '';
+  await call('spirit.app.agent.model', { op: 'fill' });
+  const found = await call('spirit.app.agent.model', { op: 'search', text: 'm-other' });
+  const model = found && found.items && found.items.map(shownRow).filter(function (i) { return i.label === 'm-other'; })[0];
+  const p = await call('spirit.app.agent.persona', { op: 'add', icon: '🧙', label: 'second persona', persona: SYSTEM, model: (model || {}).id });
+  C.persona = (p || {}).id || '';
+  const drawn = await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/app/agent/element/chatPane/script.js'); }).then(function (P) { var old = document.getElementById('chat'); if (old) old.remove(); var d = document.createElement('div'); d.id = 'chat'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;display:flex;flex-direction:column'; document.body.appendChild(d); P.create(d, { persona: { id: '" + C.persona + "', label: 'second persona' } }); return true; }, function () { return false; })");
+  await sleep(1500);
+  return (C.offer !== '' && C.persona !== '' && drawn === true) || false;
+}, test.limit.slow, { why: 'the node is asked and the pane drawn' });
+test.run('with no size ever shown for the model, nothing is cut', 0.2, async function () {
+  let a = null;
+  for (const tag of ['kept1', 'kept2', 'kept3', 'kept4', 'kept5', 'kept6']) a = await exchanged(longLine(tag));
+  const m = messagesOf(a);
+  return (inPieces(m) && m.length === 12 && holds(m, longLine('kept1'))) || false;
+}, test.limit.long, { why: 'six lines go out and back' });
+test.run('with a context of 400 tokens, the persona and the line go, the newest lines with their answers, in chat order, some 900 bytes at most, and the oldest are left out', 0.2, async function () {
+  const before = [];
+  STAND.lists[MODELS] = loadedAt(100000);
+  await exchanged('short');
+  STAND.lists[MODELS] = loadedAt(400);
+  before.push(longLine('now1'));
+  const a = await exchanged(before[0]);
+  const m = messagesOf(a);
+  C.cut = m.length > 0 && !holds(m, longLine('kept1'));
+  return (inPieces(m) && m[m.length - 1].content === before[0] && bytesOf(m) <= 920 && m.length >= 6 && holds(m, 'short') && holds(m, longLine('kept6')) && !holds(m, longLine('kept1'))
+    && m.findIndex(function (x) { return x.content === longLine('kept6'); }) < m.findIndex(function (x) { return x.content === 'short'; })) || false;
+}, test.limit.long, { why: 'lines go out and back' });
+test.run('the chat still shows the lines it left out', 0.2, async function () {
+  const t = await text();
+  return (C.cut && t.indexOf(longLine('kept1')) !== -1 && t.indexOf(longLine('now1')) !== -1) || false;
+}, test.limit.quick);
+test.run('every send fills anew: with a large context again, the lines left out before go again', 0.2, async function () {
+  STAND.lists[MODELS] = loadedAt(100000);
+  const m = messagesOf(await exchanged('again'));
+  return (C.cut && inPieces(m) && holds(m, longLine('kept1')) && holds(m, longLine('now1'))) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('a list that names no size for the model leaves the size it last showed: the line that switches is cut to it', 0.2, async function () {
+  STAND.lists[MODELS] = loadedAt(400);
+  for (const tag of ['kept1', 'kept2', 'kept3', 'kept4', 'kept5']) await exchanged(longLine(tag));
+  STAND.lists[MODELS] = elsewhere(100000);
+  const n = chats().length;
+  await send(longLine('switch'));
+  await until(async function () { return (await text()).indexOf('m-busy') !== -1; }, 8000);
+  await sleep(500);
+  const held = chats().length === n;
+  const m = messagesOf(await exchanged(longLine('switch')));
+  return (held && cutTo400(m, longLine('switch'))) || false;
+}, test.limit.long, { why: 'lines go out and back' });
+test.run('when the persona and the line alone do not fit, nothing is sent and the chat says so', 0.2, async function () {
+  STAND.lists[MODELS] = loadedAt(20);
+  const says = function (t) { return (t.match(/\bfit|context|too (long|big|large)/gi) || []).length; };
+  const was = says(await text());
+  const n = chats().length;
+  await send(longLine('nofit'));
+  const said = await until(async function () { return says(await text()) > was; }, 8000);
+  await sleep(700);
+  return (!!said && n > 0 && chats().length === n) || false;
+}, test.limit.slow, { why: 'the provider is asked' });
+const WAIT = { first: '', second: '', n: 0 };
+test.run('while it waits, the pane counts the time waited', 0.2, async function () {
+  STAND.lists[MODELS] = loadedAt(100000);
+  await sleep(500);
+  WAIT.n = chats().length;
+  await send('stopline');
+  await until(function () { return Promise.resolve(chats().length === WAIT.n + 1); }, 8000);
+  await sleep(700);
+  WAIT.first = await text();
+  await sleep(2200);
+  WAIT.second = await text();
+  const old = WAIT.first.split('\n');
+  const changed = function (from, not) { return from.split('\n').filter(function (l) { return not.indexOf(l) === -1; }).join(' '); };
+  const seconds = function (s) { const m = /(\d+):(\d\d)/.exec(s); if (m) return Number(m[1]) * 60 + Number(m[2]); const d = /(\d+(\.\d+)?)\s*s/.exec(s); return d ? Number(d[1]) : NaN; };
+  const later = changed(WAIT.second, old);
+  const earlier = changed(WAIT.first, WAIT.second.split('\n'));
+  return (chats().length === WAIT.n + 1 && seconds(later) > seconds(earlier) && WAIT.second.indexOf('m-other') !== -1) || false;
+}, test.limit.long, { why: 'the stand-in answers late' });
+test.run('while it waits, the pane offers a Stop button, and Stop gives the line back in the input', 0.2, async function () {
+  const pressed = await stopButton(true);
+  await sleep(400);
+  return (chats().length === WAIT.n + 1 && pressed === true && (await inputNow()) === 'stopline') || false;
+}, test.limit.quick);
+test.run('after Stop the chat takes the next line, which does not carry the stopped one', 0.2, async function () {
+  const m = messagesOf(await exchanged('afterstop'));
+  return (m.length > 0 && m[m.length - 1].content === 'afterstop' && !holds(m, 'stopline')) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('the late answer to the stopped line is ignored: not shown, and not sent with the next line', 0.2, async function () {
+  const late = 'replyword' + (WAIT.n + 1);
+  await sleep(6000); // the stopped line's answer comes
+  const t = await text();
+  const m = messagesOf(await exchanged('afterlate'));
+  return (WAIT.n > 0 && chats().length === WAIT.n + 3 && !new RegExp(late + '(?!\\d)').test(t) && !holds(m, late) && !holds(m, 'stopline')) || false;
+}, test.limit.long, { why: 'the stand-in answers late' });
 }
