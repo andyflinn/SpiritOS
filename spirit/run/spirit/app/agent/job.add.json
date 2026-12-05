@@ -1,0 +1,13 @@
+{
+  "description": "Adds a row to the agent's job table, with its own key set: a job carries its text, a model and maxTokens, the most tokens its model may answer with, 0 for no limit. Answers {id}.",
+  "request": {
+    "icon": "spirit/type/string/glyph/script.js",
+    "label": "spirit/type/string/label/script.js",
+    "job": "spirit/type/string/fileContent/script.js?",
+    "model": "spirit/type/string/IDNew/script.js?",
+    "maxTokens": "spirit/type/number/integer/script.js?"
+  },
+  "reply": {
+    "id": "spirit/type/string/IDNew/script.js"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Removes an icon. {deleted, glyph}; deleted false and no glyph when the set does not hold it. A change is published to every open page.",
+  "request": {
+    "glyph": "spirit/type/string/glyph/script.js"
+  },
+  "reply": {
+    "deleted": "spirit/type/boolean/script.js",
+    "glyph": "spirit/type/string/glyph/script.js?"
+  }
+}

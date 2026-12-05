@@ -17,7 +17,7 @@
 //                                              limit, it fails as a hang at 0.7. A limit past quick needs opts.why,
 //                                              its reason (test.run(..., test.limit.slow, { why: '...' })), or it fails.
 //   test.after(fn)                            run once every test has run, whatever they did.
-// The tests run one at a time in the order given. Each is reported by itself to testicle's testicle verb, op set, of the node of the
+// The tests run one at a time in the order given. Each is reported by itself to testicle's testicle.result of the node of the
 // checkout it runs in (spirit.js reads that node's port from the checkout's spirit/state/environment.json; goal/G47.1:
 // "a checkout with no node running reports nowhere and still prints its lines"): {script, suite, test, verified,
 // severity}, the script the test tests and the suite scoped to run://, the title the key. `--test <title>` runs the
@@ -180,13 +180,13 @@ function reportToTesticle(rec, verb, after) {
     reportsOut += 1;
     // TRIED AGAIN, UP TO THREE TIMES, A SECOND APART (goal/G47.1, wsl's verify: "the FIRST report of a suite process is
     // sometimes lost; every later one lands": the first goes out while spirit.js and the testicle branch still load). The
-    // same result sent twice moves no flip (the testicle verb, op set), so a try that landed after all does no harm.
+    // same result sent twice moves no flip (testicle.result), so a try that landed after all does no harm.
     // A branch that failed to load is asked for again on the next try.
     const once = function () {
       if (nowhere) return Promise.resolve();
       testicle = testicle || real.requireScript('spirit/app/testicle/script.js');
       if (testicle && typeof testicle.then === 'function') testicle.then(null, function () { /* handled below */ });
-      return Promise.resolve(testicle).then(function (f) { return f[verb || 'testicle'](Object.assign({ op: 'set' }, rec)); }, function (e) { testicle = null; throw e; });
+      return Promise.resolve(testicle).then(function (f) { return f[verb || 'testicle.result'](Object.assign({}, rec)); }, function (e) { testicle = null; throw e; });
     };
     const wait = function () { return new Promise(function (r) { ownTimeout(r, 1000); }); };
     const sent = Promise.resolve(after).then(function () {
@@ -398,7 +398,7 @@ async function runAll() {
   // The last test to run: the queue's end, or the one asked by title; while the run is held, the queue as it grows.
   const lastOf = function () { return ONLY === null ? queue.length - 1 : queue.map(function (t) { return t.title; }).indexOf(ONLY); };
   // THE SUITE'S SUCCESS FOR EACH SCRIPT (goal/G47.1, box v129-131: "the reporter reports a suite's success or failure for a
-  // script through testicle's suite verb, op set {script, suite, success}, a general test once per script, at the time
+  // script through testicle's suite.set {script, suite, success}, a general test once per script, at the time
   // it knows"; "a suite's result is NEVER assembled from testicle rows"): success when every test it ran for that script held.
   let doing = null;
   const held = Object.create(null);
@@ -423,7 +423,7 @@ async function runAll() {
     else if (!rec.success && reasonOf[script]) rec.reason = reasonOf[script];
     if (SUITE_FILE === ownSuiteOf(script)) rec.requires = JSON.stringify(requiresOfSuite(script));
     // After every report of its tests has landed (above).
-    reportChain = reportToTesticle(rec, 'suite', Promise.all(pendingOf[script] || [])) || reportChain;
+    reportChain = reportToTesticle(rec, 'suite.set', Promise.all(pendingOf[script] || [])) || reportChain;
   };
   for (let i = 0; ; i++) {
     while (i > lastOf() && holds > 0) await new Promise(function (r) { woken = r; });

@@ -35,11 +35,11 @@
 //
 // THE CONFIGURABLE ID TABLE (goal/G41.13, Andy, Q2: "the loopback-api-location of the ID table, which must be formed like the
 // shadow roll : key:ID (ID-field-rules, label (label-field rules)", "table:\"loopback://api/contact/search\"", and "if
-// neccessary: key field name ... label field name"): opts.table names any ID table of the shadow roll's shape by its verb's spirit
-// path, as a call names it, spirit.app.agent.job (goal/G49.45; Andy: "WHY ARE YOU NOT USING THE spirit-PATH???? I JUST FUCKING DON't
-// GET THIS TRANSLATION SHIT", "i'd expect a verb call to look like this: path - args...."), its branch the path up to its last dot
-// and its verb the last word; searched through the spirit object at that branch and verb with the words typed: a search
-// verb takes { text }, a table's one verb (the agent tables') { op: 'search', text }. opts.key and opts.label
+// neccessary: key field name ... label field name"): opts.table names any ID table of the shadow roll's shape by its search
+// verb's spirit path, as a call names it, spirit.app.agent.job.search (goal/G49.45; Andy: "WHY ARE YOU NOT USING THE
+// spirit-PATH????", "i'd expect a verb call to look like this: path - args...."): an app's branch the first three words of the
+// path and its verb the rest (a table's search is its own verb, goal/G49.50), any other path split at its last dot; searched
+// through the spirit object at that branch and verb with the words typed, { text }. opts.key and opts.label
 // name the fields of a row's label json its ID and its label are in; without them the item's key is the ID and the row's
 // label (or name) its label. opts.data the branch its caller keeps them in. No table, or the contacts' own, is the contacts.
 // A table's rows are no contacts: each is a plain row of its label, with no contact filters and nothing to open.
@@ -108,12 +108,13 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     return window.spirit.peerPost(String(key), app, body, { answer: true });
   }
 
-  // The ID table opts.table names, { branch, verb }, or null for the contacts (none named, or the contacts' own).
+  // The ID table opts.table names, { name, verb }, or null for the contacts (none named, or the contacts' own).
   function tableOf(o) {
     var t = String(o.table || '');
-    var at = t.lastIndexOf('.');
+    var words = t.split('.');
+    var at = words[1] === 'app' && words.length > 3 ? 3 : words.length - 1;
     if (at < 1 || t === 'spirit.contact.search') return null;
-    return { name: t.slice(0, at), verb: t.slice(at + 1) };
+    return { name: words.slice(0, at).join('.'), verb: words.slice(at).join('.') };
   }
   function parseRow(item) {
     var key = String((item && item.key) || '');
@@ -161,8 +162,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       var q = String((args && (args.q != null ? args.q : args.text)) || '').trim();
       // Through the spirit object (goal/G32.2): the reply's body.
       if (table) {
-        var asked = table.verb === 'search' ? { text: q } : { op: 'search', text: q };
-        return spirit.readyPromise.then(function () { return tableApi(table); }).then(function (s) { return s[table.verb](asked); }).then(function (got) {
+        return spirit.readyPromise.then(function () { return tableApi(table); }).then(function (s) { return s[table.verb]({ text: q }); }).then(function (got) {
           var items = ((got && got.items) || []).filter(function (i) { return i && i.key; }).map(function (i) { var r = idRow(i, o); return { key: String(r.key), label: JSON.stringify(r) }; });
           return { status: 200, body: { ok: true, items: items, more: !!(got && got.more) } };
         });

@@ -1,0 +1,12 @@
+{
+  "description": "Adds an icon, a glyph and its keywords, a list in json such as [\"sun\",\"sky\"], put first. {added, row}, not added when the glyph is there already, known naming it. A change is published to every open page.",
+  "request": {
+    "glyph": "spirit/type/string/glyph/script.js",
+    "keywords": "spirit/type/string/json/script.js?"
+  },
+  "reply": {
+    "added": "spirit/type/boolean/script.js",
+    "row": "spirit/type/object/iconRow/script.js",
+    "known": "spirit/type/string/glyph/script.js?"
+  }
+}

@@ -49,7 +49,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   var made = 0;
   function A() { return ANSWER['spirit/app/agent/element/table/list/script.js']; }
   function esc(s) { return A().esc(s); }
-  function call(table, args) { return A().call(table, args); }
+  function call(table, action, args) { return A().call(table, action, args); }
   function needs(paths) { return A().needs(paths); }
   function branchOf(table) { return A().branchOf(table); }
   function titleRow(look, words) { return A().titleRow(look, words); }
@@ -233,7 +233,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       if (row[f.field] && !other && !pickAsked[f.field + '|' + row[f.field]]) {
         pickAsked[f.field + '|' + row[f.field]] = true;
         (function (table, key) {
-          call(table, { op: 'get', id: key }).then(function (r) {
+          call(table, 'get', { id: key }).then(function (r) {
             if (gone || !r || r.refused || !r.id) return;
             AG().merge(table, key, r);
             if (row && el.isConnected && String(row[f.field] || '') === String(key)) drawPick(f, el);
@@ -337,7 +337,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     // THE WHOLE ROW, as the verb takes it (Andy, Q2: "yes, send the whole row for update"): every field as the editor shows
     // it, a pick not picked again as the row holds it.
     function changes() {
-      var out = { op: 'set', id: o.id };
+      var out = { id: o.id };
       fields.forEach(function (f) {
         var el = input(f);
         var v;
@@ -363,7 +363,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     // a refusal in its note.
     function save() {
       if (adding) return;
-      call(o.table, changes()).then(function (r) {
+      call(o.table, 'set', changes()).then(function (r) {
         if (gone) return;
         if (!r.refused) added = false;
         note = r.refused ? 'Not saved: ' + r.refused : 'Saved.';
@@ -371,7 +371,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       });
     }
     function remove() {
-      call(o.table, { op: 'delete', id: o.id }).then(function (r) {
+      call(o.table, 'delete', { id: o.id }).then(function (r) {
         if (gone || !r.refused) return;
         note = 'Not deleted: ' + r.refused;
         paint();
@@ -382,11 +382,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     function addNew() {
       var a = changes();
       delete a.id;
-      a.op = 'add';
-      Object.keys(a).forEach(function (k) { if (k !== 'op') row[k] = a[k]; });
+      Object.keys(a).forEach(function (k) { row[k] = a[k]; });
       var lacks = required.filter(function (k) { return a[k] == null || String(a[k]).trim() === ''; });
       if (lacks.length) { note = 'Not added: ' + lacks.join(', ') + (lacks.length > 1 ? ' are' : ' is') + ' required'; paint(); return; }
-      call(o.table, a).then(function (r) {
+      call(o.table, 'add', a).then(function (r) {
         if (gone) return;
         if (r.refused || !r.id) { note = 'Not added: ' + (r.refused || 'no row'); paint(); return; }
         o.id = r.id;
@@ -416,7 +415,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     var had = row;
     row = null;
     if (!had) paint();
-    call(o.table, { op: 'get', id: o.id }).then(function (r) {
+    call(o.table, 'get', { id: o.id }).then(function (r) {
       if (gone) return;
       if (r.refused) { note = 'Not found: ' + r.refused; paint(); return; }
       AG().set(o.table, o.id, r);
@@ -428,7 +427,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     // Closed with a code field changed and not yet left, it is saved as it goes.
     function lastSave() {
       if (adding || !row || !fields.some(function (f) { return f.kind === 'code' && changed(f); })) return;
-      call(o.table, changes());
+      call(o.table, 'set', changes());
     }
     return { destroy: function () { lastSave(); gone = true; unwatch(); dropIcons(); Object.keys(picks).forEach(function (k) { picks[k].destroy(); }); container.innerHTML = ''; } };
   }

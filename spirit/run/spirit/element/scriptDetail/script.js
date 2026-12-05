@@ -70,7 +70,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
         release = keptRows('spirit/fs/script.js').watch(function (p) { if (!p || p === own) drawOwn(); });
       }, function () {});
       parts.then(function () {
-        return Promise.resolve(ANSWER['spirit/app/testicle/script.js'].script({ op: 'get', script: file }));
+        return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['script.get']({ script: file }));
       }).then(function () {
         if (gone) return;
         made = ANSWER['spirit/element/search/suite/script.js'].create(below, { script: file });

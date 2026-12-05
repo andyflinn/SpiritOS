@@ -1,0 +1,12 @@
+{
+  "description": "Adds a row to the agent's persona table, with its own key set: a persona carries its text and a model. Answers {id}.",
+  "request": {
+    "icon": "spirit/type/string/glyph/script.js",
+    "label": "spirit/type/string/label/script.js",
+    "persona": "spirit/type/string/fileContent/script.js?",
+    "model": "spirit/type/string/IDNew/script.js?"
+  },
+  "reply": {
+    "id": "spirit/type/string/IDNew/script.js"
+  }
+}

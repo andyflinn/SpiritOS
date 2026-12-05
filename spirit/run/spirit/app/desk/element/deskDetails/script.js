@@ -97,7 +97,7 @@ function ddWrite(verb, args) {
     return false;
   });
 }
-function ddPress(what) { return ddWrite('press', { id: ddId, what: what }); }
+function ddPress(what) { return ddWrite('press.' + what, { id: ddId }); }
 
 // THE ARE-YOU-SURE IS THE SHELL'S (goal/G41.9; Andy, Q1: "absolutely"): every two-press button here is an armingButton
 // (spirit/element/armingButton/script.js), which the dialog loads itself. A button drawn with data-arming="<what it says armed>" is
@@ -254,7 +254,7 @@ function ddReview() {
   if (!job) { ddReviewSay('Pick a job first.'); return Promise.resolve(false); }
   if (!ddBoxLoaded) { ddReviewSay('The box has not been read yet.'); return Promise.resolve(false); }
   ddReviewSay('');
-  return Promise.resolve(ddApi.verb('spirit/app/agent/script.js', 'job', { op: 'run', id: job,
+  return Promise.resolve(ddApi.verb('spirit/app/agent/script.js', 'job.run', { id: job,
     values: { title: String((ddFacts && ddFacts.title) || ''), box: ddBoxText() },
     callback: { call: 'spirit.app.desk.chat.add', args: { id: id }, into: 'text' } })).then(function (r) {
     var body = (r && r.body) || {};

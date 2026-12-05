@@ -1475,7 +1475,7 @@ function setPreferences(a) {
   }
   return Object.assign({}, prefs);
 }
-// a production script's class and what it requires (script, op set).
+// a production script's class and what it requires (script.set).
 function classify(a) {
   const name = posix(String(a.script || '')).replace(/^\.?\//, '');
   // Any script with a row of its own, a tool of the test system in a test folder among them (testReport.js and
@@ -1497,7 +1497,7 @@ function classify(a) {
 }
 // whether testicle is doing any work (busy).
 function busy() { return busyNow(); }
-// a production script's row, made with its suite rows when it has none (script, op get).
+// a production script's row, made with its suite rows when it has none (script.get).
 function scriptGet(a) {
   const name = posix(String(a.name || '')).replace(/^\.?\//, '');
   if (!/\.js$/.test(name) || isSuite(name) || name.indexOf('..') !== -1 || ignored(path.join(RUN, name))) throw refused('not-a-production-script');
@@ -1518,7 +1518,7 @@ function scriptGet(a) {
   return pairs().then(function (P) { apply([name], P); return served(Q.script.get(name)); })
     .finally(function () { getting -= 1; told(); });
 }
-// the suite rows, of one script or all, the words narrowing them (suite, op search).
+// the suite rows, of one script or all, the words narrowing them (suite.search).
 function suiteSearch(a) {
   const words = String(a.text || '').trim();
   const bucket = createProbabilityBucket(Infinity);
@@ -1537,7 +1537,7 @@ function suiteSearch(a) {
   const out = bucket.serialize(null, SEARCH_ROOM);
   return { items: out.items, more: !!out.more };
 }
-// one suite's success or failure for one script (suite, op set).
+// one suite's success or failure for one script (suite.set).
 function suiteSuccess(a) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
   const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
@@ -1549,7 +1549,7 @@ function suiteSuccess(a) {
   const ran = job && job.batch && job.suite === suite && job.hashes && job.hashes[script] !== undefined ? job.hashes[script]
     : job && job.script === script && job.suite === suite ? job.scriptHash : null;
   const sr = Q.script.get(script);
-  if (ran && sr && sr.hash !== ran) return {};
+  if (ran && sr && sr.hash !== ran) return { script: script, suite: suite, success: a.success };
   if (suite === CLASSIFY) classifierRow(script, job && job.classify ? job.suiteHash : hashOf(suite));
   else if (there(suite) && !Q.suiteRow.get(script, suite)) Q.putSuite.run(script, suite, hashOf(suite), Date.now());
   if (!Q.suiteRow.get(script, suite)) throw refused('no-such-file');
@@ -1586,9 +1586,9 @@ function suiteSuccess(a) {
   // "must count only for a script's own suite"): added to its rows; a general test's are never counted.
   if (suite === ownTestOf(script)) requiresOf(script, a.requires).forEach(function (r) { D.add.run(script, r); });
   tell('suite', suiteServed(Q.suiteRow.get(script, suite)), 'updated');
-  return {};
+  return { script: script, suite: suite, success: a.success };
 }
-// one test's title changed in its suite file and its rows (testicle, op set with oldTitle).
+// one test's title changed in its suite file and its rows (testicle.rename).
 function testTitle(a) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
   const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
@@ -1603,7 +1603,7 @@ function testTitle(a) {
   if (!there(suite)) throw refused('no-such-file');
   return renameTitle(script, suite, old, title);
 }
-// one test's result (testicle, op set with verified).
+// one test's result (testicle.result).
 function testSet(a) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
   const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
@@ -1661,7 +1661,7 @@ function testSet(a) {
     return out;
   }).finally(function () { getting -= 1; told(); });
 }
-// the current test rows, or one test's history (testicle, op search).
+// the current test rows, or one test's history (testicle.search).
 function testSearch(a) {
   const words = String(a.text || '').trim();
   const kept = function (row) {
@@ -1679,9 +1679,9 @@ function testSearch(a) {
   }
   return mostSevereFirst(rows);
 }
-// every failed current test, most severe first (testicle, op search with result red).
+// every failed current test, most severe first (testicle.search with result red).
 function reds() { return mostSevereFirst(T.reds.all().map(testServed)); }
-// a red held by the one fixing it (testicle, op set with neither verified nor oldTitle).
+// a red held by the one fixing it (testicle.hold).
 function hold(a, caller) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
   const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');

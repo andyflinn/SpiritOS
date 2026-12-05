@@ -39,7 +39,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         var provider = pick && pick.value ? String(pick.value) : '';
         say(provider ? 'Asking the provider…' : 'Asking all providers…');
         var T = ANSWER['spirit/app/agent/element/table/list/script.js'];
-        return T.call('model', provider ? { op: 'fill', provider: provider } : { op: 'fill' }).then(function (r) {
+        return T.call('model', 'fill', provider ? { provider: provider } : {}).then(function (r) {
           if (r.refused) { say('Not answered: ' + r.refused); return; }
           say('Added ' + counted(r.added) + ', removed ' + r.removed + '.' + (r.failed && r.failed.length ? ' Not answered: ' + r.failed.join('; ') : ''));
         });

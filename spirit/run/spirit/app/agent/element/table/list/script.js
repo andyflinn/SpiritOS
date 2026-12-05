@@ -68,14 +68,14 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   var made = 0;
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function agent() { return Promise.resolve(spirit.requireScript(AGENT)); }
-  // One call of a table's verb; a refusal comes back as { refused: why }, the server's own reason when it gave one (its
+  // One call of a table's verb, <table>.<action> (goal/G49.50); a refusal comes back as { refused: why }, the server's own reason when it gave one (its
   // answer's extra.why: which argument, which row), else the refusal's words.
   function whyOf(e) {
     var why = e && e.body && e.body.extra && e.body.extra.why;
     return String(why || (e && e.message) || 'refused');
   }
-  function call(table, args) {
-    return agent().then(function (a) { return a[table](args); }).then(function (body) { return body || {}; }, function (e) { return { refused: whyOf(e) }; });
+  function call(table, action, args) {
+    return agent().then(function (a) { return a[table + '.' + action](args || {}); }).then(function (body) { return body || {}; }, function (e) { return { refused: whyOf(e) }; });
   }
   function needs(paths) { return Promise.all(paths.map(function (p) { return spirit.requireScript(p); })); }
   // A TABLE'S BRANCH IS THE agent BRANCH'S CACHE (goal/G41.28): its whole path in the spirit object, as the branch's own
@@ -154,8 +154,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     var columns = o.columns || columnsOf(o.table);
     var s = ANSWER['spirit/element/search/script.js'].create(host, Object.assign({
       // WHAT IT NEEDS, THE SEARCH REQUIRES ITSELF (goal/G43.24): it asks agent.<table> through the spirit object; no api.
-      branch: 'spirit/app/agent/script.js', verb: o.table, data: handleOf(o.table),
-      args: function (text) { return { op: 'search', text: text }; },
+      branch: 'spirit/app/agent/script.js', verb: o.table + '.search', data: handleOf(o.table),
+      args: function (text) { return { text: text }; },
       columns: columns,
       name: function (r) { return nameOf(r, columns); },
     }, more));

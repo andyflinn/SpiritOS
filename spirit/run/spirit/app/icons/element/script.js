@@ -55,8 +55,8 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 
   function esc(s) { return S.escapeHtml ? S.escapeHtml(s) : String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function words(text) { return String(text || '').split(',').map(function (w) { return w.trim(); }).filter(Boolean); }
-  // THE ONE VERB (../script.js): the icons branch, required by its script.js path.
-  function icon(args) { return Promise.resolve(S.readyPromise).then(function () { return S.requireScript('spirit/app/icons/script.js'); }).then(function (s) { return s.icon(args); }); }
+  // THE ICON VERBS (../script.js, one per action): the icons branch, required by its script.js path.
+  function icon(action, args) { return Promise.resolve(S.readyPromise).then(function () { return S.requireScript('spirit/app/icons/script.js'); }).then(function (s) { return s['icon.' + action](args); }); }
 
   function create(container, options) {
     var gone = false;
@@ -97,13 +97,13 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
           if (document.activeElement !== field) field.value = (v.keywords || []).join(', ');
         });
         field.addEventListener('change', function () {
-          icon({ op: 'set', glyph: glyph, keywords: JSON.stringify(words(field.value)) }).then(function (r) { said.textContent = r && r.changed ? 'saved' : 'not saved'; },
+          icon('set', { glyph: glyph, keywords: JSON.stringify(words(field.value)) }).then(function (r) { said.textContent = r && r.changed ? 'saved' : 'not saved'; },
             function (e) { said.textContent = 'not saved: ' + ((e && e.message) || e); });
         });
         // REMOVE ARMS FIRST (Andy: "icon detail, delete should be an armingButton."): the first press arms it and writes
         // nothing, the second removes the icon, a click elsewhere disarms it (spirit/element/armingButton/script.js).
         ANSWER['spirit/element/armingButton/script.js'].attach(host.querySelector('[data-icons="remove"]'), { label: 'Remove this icon', run: function () {
-          icon({ op: 'delete', glyph: glyph }).then(function (r) { if (r && r.deleted) close(); else said.textContent = 'not removed'; },
+          icon('delete', { glyph: glyph }).then(function (r) { if (r && r.deleted) close(); else said.textContent = 'not removed'; },
             function (e) { said.textContent = 'not removed: ' + ((e && e.message) || e); });
         } });
         return { destroy: function () { if (typeof off === 'function') off(); off = null; } };
@@ -129,13 +129,13 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       list = ANSWER['spirit/element/search/script.js'].create(part('pane'), {
         // Its own data source: icon.search on its branch, the rows seated into the icons branch's cache it is a view of.
         search: function (args) {
-          return icon({ op: 'search', text: String((args && args.text) || '') }).then(function (b) {
+          return icon('search', { text: String((args && args.text) || '') }).then(function (b) {
             return { status: 200, body: { ok: true, items: (b && b.items) || [], more: !!(b && b.more) } };
           }, function (e) { return { status: (e && e.status) || 500, body: { ok: false, error: String((e && e.message) || e) } }; });
         },
         data: keptRows('spirit/app/icons/script.js').handle('icons'),
         branch: 'spirit/app/icons/script.js',
-        verb: 'icon',
+        verb: 'icon.search',
         face: 'pane',
         placeholder: 'choose an icon…',
         args: function (text) { return { text: text }; },
@@ -154,7 +154,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       if (!glyph) { say('paste an icon first'); return; }
       if (!ANSWER['spirit/element/fieldInput/script.js'].fits(kw.join(', '), 'spirit/type/string/description/script.js')) { say('too many keywords'); return; }
       // Its answer is rowForm's to wait for (the button busy until then).
-      return icon({ op: 'add', glyph: glyph, keywords: JSON.stringify(kw) }).then(function (r) {
+      return icon('add', { glyph: glyph, keywords: JSON.stringify(kw) }).then(function (r) {
         if (gone) return;
         // A DUPLICATE IS REFUSED (Andy: "the icon app allowed me to add a duplicate icon.... that shouldn't work"), AND IT OPENS
         // THAT ICON (goal/G40.5; Andy: "if add icon cannot add because the icon already exists, the open the edit dialog for

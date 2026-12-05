@@ -1,0 +1,15 @@
+{
+  "description": "Sends a job to its model: values, name to text, are put in for the &variables of its text, and that is the one message. Answers {run} at once; when the model is done the callback is made: call, a verb by its whole name, with args, into naming the argument that takes \"from: job/model/provider\", a blank line and the answer or why. A variable given no value refuses the run, naming it. A callback refused is followed once by one saying it was not delivered.",
+  "request": {
+    "id": "spirit/type/string/IDNew/script.js",
+    "values": "spirit/type/object/payload/script.js",
+    "callback": {
+      "call": "spirit/type/string/path/script.js",
+      "args": "spirit/type/object/payload/script.js",
+      "into": "spirit/type/string/word/script.js"
+    }
+  },
+  "reply": {
+    "run": "spirit/type/string/fileContent/script.js"
+  }
+}

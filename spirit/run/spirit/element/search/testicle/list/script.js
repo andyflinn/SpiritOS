@@ -28,7 +28,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // A VIEW OF testicle's TEST ROWS IN the spirit object (goal/G41.28): the probability search over the testicle branch testicle's
 // cache manager keeps (spirit.app.testicle.client, spirit/app/testicle/client/script.js), its current rows only, by a filter not
 // drawn: the branch keeps a flipped test's replaced row beside its current one. The server publishes every row it writes,
-// so a test set anywhere shows by itself. What the branch does not hold yet is asked of testicle's testicle verb, op search, the reds
+// so a test set anywhere shows by itself. What the branch does not hold yet is asked of testicle.search, the reds
 // first, and kept there; words, a filter or a selector ask it again, sent with what is chosen, so the server narrows before
 // it cuts; answer after answer while it says more, up to 100 tests. The page narrows the branch by the same choices.
 (function () {
@@ -110,7 +110,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       };
       // One ask, one answer (Andy: no paging): what fits, more saying the search can be narrowed.
       var ask = function (args) {
-        return Promise.resolve(ANSWER['spirit/app/testicle/script.js'].testicle(Object.assign({ op: 'search' }, args))).then(function (b) {
+        return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['testicle.search'](Object.assign({}, args))).then(function (b) {
           data.keep('testicle', rowsOf(b));
           return { items: (b && b.items) || [], more: !!(b && b.more) };
         });
@@ -123,12 +123,12 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       list = ANSWER['spirit/element/search/script.js'].create(container.firstElementChild, {
         data: data.handle('testicle'),
         face: o.face === 'dropdown' ? 'dropdown' : 'pane',
-        // ITS OWN DATA SOURCE (goal/G43.24: the search is handed no api): testicle's testicle verb, op search, every script.
+        // ITS OWN DATA SOURCE (goal/G43.24: the search is handed no api): testicle.search, every script.
         search: function (args) {
           return ask(args || { text: '' }).then(function (b) { return { status: 200, body: { items: b.items, more: b.more } }; });
         },
         branch: 'spirit/app/testicle/script.js',
-        verb: 'testicle',
+        verb: 'testicle.search',
         args: argsOf,
         columns: [
           { field: 'verified', label: 'Result', sort: 'number' },

@@ -8,5 +8,5 @@
 // (spirit.js runs this file there, with no require of its own, and waits for what it asks) and in node.
 if (typeof require === 'function') require('../../script.js').requireScript('spirit/app/icons/client/script.js'); else window.spirit.requireScript('spirit/app/icons/client/script.js');
 module.exports = {
-  verbs: ['icon'],
+  verbs: ['icon.search', 'icon.get', 'icon.add', 'icon.set', 'icon.delete'],
 };

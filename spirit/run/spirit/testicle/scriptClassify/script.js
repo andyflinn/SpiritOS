@@ -13,7 +13,7 @@
 // tests run, in its own scratch node (booted once per run)", "its severity is 0.8".
 //
 // Each script given (none given: every product script of the tree) is one test, "classifyable", reported for that script
-// (testReport's opts.script). Classified, it tells the node's testicle by its script verb, op set {script, browserOnly,
+// (testReport's opts.script). Classified, it tells the node's testicle by its script.set {script, browserOnly,
 // nodeOnly} and passes; not classifyable, it fails, saying both loads' answers. testicle's server runs it by itself.
 const SPIRIT = require('../../script.js');
 const fs = require('fs');
@@ -248,7 +248,7 @@ function classOf(node, page) {
 let testicle = null;
 function tell(row) {
   testicle = testicle || spirit.requireScript('spirit/app/testicle/script.js');
-  return Promise.resolve(testicle).then(function (f) { return f['script'](Object.assign({ op: 'set' }, row)); });
+  return Promise.resolve(testicle).then(function (f) { return f['script.set'](Object.assign({}, row)); });
 }
 
 // COMPILED FIRST, BEFORE ANY SCRATCH NODE (goal/G47.6, box point 3: "The classifier compiles a changed script first, before it

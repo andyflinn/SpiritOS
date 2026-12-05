@@ -421,7 +421,7 @@ function deskGoalOf(row) { return row.goal === '' ? String(row.id) : String(row.
 function deskPress(id, what) {
   // No by (apiAuth/G1.13): the press is the owner's because it comes
   // through the owner's door, and desk reads that from the caller.
-  return deskAsk('press', { id: id, what: what }).then(function () { /* the server publishes, and nudges */ },
+  return deskAsk('press.' + what, { id: id }).then(function () { /* the server publishes, and nudges */ },
     function (e) { deskError = 'Not pressed: ' + ((e && e.message) || e); deskDraw(); });
 }
 

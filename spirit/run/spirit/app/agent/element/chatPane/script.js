@@ -164,7 +164,7 @@
     }
     // One row of an agent table, refused with why in the words given.
     function rowOf(agent, table, id, gone) {
-      return agent[table]({ op: 'get', id: id }).catch(function (e) { throw new Error(e && e.body && e.body.code === 'no-such-row' ? gone : whyOf(e)); });
+      return agent[table + '.get']({ id: id }).catch(function (e) { throw new Error(e && e.body && e.body.code === 'no-such-row' ? gone : whyOf(e)); });
     }
     // The model a held line waits to be sent again for.
     var switchTo = '';

@@ -40,7 +40,8 @@ tables.persona = spirit.requireScript('spirit/app/agent/persona/script.js').tabl
 tables.job = spirit.requireScript('spirit/app/agent/job/script.js').table(ctx);
 
 const verbs = {};
-Object.keys(tables).forEach(function (name) { verbs[name] = tables[name].verb; });
+// One verb per action (goal/G49.50), <table>.<action>.
+Object.keys(tables).forEach(function (name) { Object.keys(tables[name].verbs).forEach(function (action) { verbs[name + '.' + action] = tables[name].verbs[action]; }); });
 
 appServer.serve(verbs, {
   // provider-failed: a fill that got no model list (goal/G41.18, goal/G49.48); its extra.why says what happened. A

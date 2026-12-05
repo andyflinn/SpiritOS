@@ -95,11 +95,13 @@
     return { probabilityStringObjectMatch: o.probabilityStringObjectMatch, measureObject: o.measureObject, createProbabilityBucket: (ANSWER['spirit/listLimiter/script.js'] || {}).createProbabilityBucket };
   }
   // A VERB OF A BRANCH, REQUIRED BY ITS script.js PATH (goal/G43.24; goal/G49.6: never by a name): verb called on the branch
-  // spirit.requireScript answers for that path, once the page is ready; a dotted verb is a path into it (a.b is f.a.b);
+  // spirit.requireScript answers for that path, once the page is ready; a verb named with dots is the branch's own by that whole
+  // name, as a branch binds it (model.search, goal/G49.50), and else a path into it (a.b is f.a.b);
   // answered { status, body } by spirit.callOutcome, as the list reads it.
   function viaSpirit(branch, verb, args) {
     var S = window.spirit;
     return S.callOutcome(Promise.resolve(S.readyPromise).then(function () { return S.requireScript(String(branch)); }).then(function (f) {
+      if (f && typeof f[verb] === 'function') return f[verb](args || {});
       var at = String(verb || '').split('.');
       var owner = f;
       for (var i = 0; i < at.length - 1; i++) owner = owner ? owner[at[i]] : null;

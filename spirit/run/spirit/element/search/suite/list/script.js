@@ -28,7 +28,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // A VIEW OF testicle's SUITE ROWS IN the spirit object (goal/G41.28): the probability search over the suite branch testicle's
 // cache manager keeps (spirit.app.testicle.client, spirit/app/testicle/client/script.js), only the given file's rows, by a filter
 // not drawn. The server publishes every row it writes, so a suite written for the file shows by itself. What the branch
-// does not hold yet is asked once, of testicle's suite verb, op search, with no words, and kept there; words ask it again.
+// does not hold yet is asked once, of testicle's suite.search, with no words, and kept there; words ask it again.
 (function () {
   // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
@@ -62,20 +62,20 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       if (gone) return;
       var data = keptRows('spirit/app/testicle/script.js');
       var ask = function (text) {
-        return Promise.resolve(ANSWER['spirit/app/testicle/script.js'].suite({ op: 'search', script: script, text: String(text || '') })).then(function (b) {
+        return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['suite.search']({ script: script, text: String(text || '') })).then(function (b) {
           data.keep('suite', rowsOf(b));
           return b;
         });
       };
       list = ANSWER['spirit/element/search/script.js'].create(container.firstElementChild, {
         data: data.handle('suite'),
-        // ITS OWN DATA SOURCE (goal/G43.24: the search is handed no api): testicle's suite verb, op search, for this file.
+        // ITS OWN DATA SOURCE (goal/G43.24: the search is handed no api): testicle's suite.search, for this file.
         search: function (args) {
           return ask((args && args.text) || '').then(function (b) { return { status: 200, body: { items: (b && b.items) || [], more: !!(b && b.more) } }; });
         },
         branch: 'spirit/app/testicle/script.js',
-        verb: 'suite',
-        args: function (text) { return { op: 'search', script: script, text: text }; },
+        verb: 'suite.search',
+        args: function (text) { return { script: script, text: text }; },
         columns: [
           // goal/G47.1, the run cycle: the 🏃‍♂️ column first, no sort.
           { field: 'run', icon: '🏃‍♂️' },

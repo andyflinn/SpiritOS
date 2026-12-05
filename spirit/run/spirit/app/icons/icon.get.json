@@ -1,0 +1,9 @@
+{
+  "description": "One icon by its glyph: {row}, row left out when the set does not hold it.",
+  "request": {
+    "glyph": "spirit/type/string/glyph/script.js"
+  },
+  "reply": {
+    "row": "spirit/type/object/iconRow/script.js?"
+  }
+}

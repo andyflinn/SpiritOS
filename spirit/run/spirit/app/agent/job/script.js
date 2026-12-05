@@ -8,8 +8,8 @@ require('../../../script.js');
 // model may answer with, 0 for no limit (box v10, point 11). No bundle (goal/G49.39, box v12), no
 // description (goal/G41.21). The old table is not mended: it is deleted by hand, on his word.
 //
-// THE OP run (goal/G49.49): run {id, values, callback}, a job sent to its model, the answer going to the callback
-// (../run/script.js, which checks the arguments).
+// THE VERB job.run (goal/G49.49; its own verb since goal/G49.50): run {id, values, callback}, a job sent to its model, the
+// answer going to the callback (../run/script.js, which checks them).
 const { rowTable } = spirit.requireScript('spirit/app/agent/row/script.js');
 const { runs } = spirit.requireScript('spirit/app/agent/run/script.js');
 
@@ -21,13 +21,10 @@ function table(ctx) {
     // goal/G41.21: "# mandatory fields (server AND ui)"; "job: icon, label".
     required: ['icon', 'label'],
   }, ctx.publish);
-  const handler = table.verb.handler;
   const running = runs(ctx);
-  table.verb.handler = function (a) {
-    if (a.op !== 'run') return handler(a);
-    const extra = Object.keys(a).filter(function (k) { return ['op', 'id', 'values', 'callback'].indexOf(k) === -1; });
-    if (extra.length || !a.id) { const e = new Error('job: run takes id, values and callback'); e.refusal = 'bad-request'; e.extra = { why: e.message }; throw e; }
-    return running.run(a, handler({ op: 'get', id: a.id }));
+  table.verbs.run = {
+    accepts: table.verbs.get.accepts,
+    handler: function (a) { return running.run(a, table.verbs.get.handler({ id: a.id })); },
   };
   return table;
 }

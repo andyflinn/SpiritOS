@@ -1,0 +1,9 @@
+{
+  "description": "Andy reopens a closed goal or item: his alone. Refused not-offered when the item does not offer it now. Answers {change}.",
+  "request": {
+    "id": "spirit/app/desk/type/string/deskIdSelect/script.js"
+  },
+  "reply": {
+    "change": "spirit/type/number/integer/script.js"
+  }
+}

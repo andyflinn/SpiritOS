@@ -74,22 +74,22 @@ function matchesText(glyph, keywords, text) {
   return bare(glyph) === bare(text) || keywords.some(function (w) { return String(w).toLowerCase().indexOf(t) !== -1; });
 }
 
-const OPS = ['search', 'get', 'add', 'set', 'delete'];
+// ONE VERB PER ACTION (goal/G49.50), each its arguments in its own icon.<action>.json: a glyph for all but search, never blank,
+// keywords a list in json.
 function bad(why) { const e = new Error('bad-request'); e.refusal = 'bad-request'; e.extra = { why: why }; return e; }
-function accepts(a) {
-  if (!a || typeof a !== 'object' || Array.isArray(a) || OPS.indexOf(a.op) === -1) return false;
-  const allowed = ['op', 'glyph', 'keywords', 'text'];
-  if (Object.keys(a).some(function (k) { return allowed.indexOf(k) === -1; })) return false;
+const TAKES = { search: ['text'], get: ['glyph'], add: ['glyph', 'keywords'], set: ['glyph', 'keywords'], delete: ['glyph'] };
+function accepts(action, a) {
+  if (!a || typeof a !== 'object' || Array.isArray(a)) return false;
+  if (Object.keys(a).some(function (k) { return TAKES[action].indexOf(k) === -1; })) return false;
   if ('glyph' in a && typeof a.glyph !== 'string') return false;
   if ('text' in a && typeof a.text !== 'string') return false;
   if ('keywords' in a && !(typeof a.keywords === 'string' && listOf(a.keywords))) return false;
-  if ((a.op === 'get' || a.op === 'delete' || a.op === 'add' || a.op === 'set') && !String(a.glyph || '').trim()) return false;
-  return true;
+  return action === 'search' || !!String(a.glyph || '').trim();
 }
 
-function handle(a) {
+function handle(action, a) {
   const set = readSet();
-  if (a.op === 'search') {
+  if (action === 'search') {
     // NO LIST, A SEARCH (Andy's rule): every icon that matches, cut to one answer, with more past it.
     const text = String(a.text || '').trim();
     const items = [];
@@ -110,8 +110,9 @@ function handle(a) {
   }
   const glyph = String(a.glyph).trim();
   const have = known(set, glyph);
-  if (a.op === 'get') return Promise.resolve(have ? { row: rowOf(have, set[have]) } : { row: null });
-  if (a.op === 'add') {
+  // ROW IS LEFT OUT WHERE THE SET HOLDS NO SUCH ICON (goal/G49.50, box: a reply declared in a verb file cannot be null).
+  if (action === 'get') return Promise.resolve(have ? { row: rowOf(have, set[have]) } : {});
+  if (action === 'add') {
     // A DUPLICATE IS NOT ADDED (Andy: "that shouldn't work"), and the set is not written: the answer names the icon there.
     if (have) return Promise.resolve({ added: false, known: have, row: rowOf(have, set[have]) });
     // A NEW ICON GOES ON TOP, where the add row is: a search with no words answers the set from its first icon, cut to one
@@ -122,7 +123,7 @@ function handle(a) {
     writeSet(next);
     return publish({ icons: { row: rowOf(glyph, next[glyph]) } }).then(function () { return { added: true, row: rowOf(glyph, next[glyph]) }; });
   }
-  if (a.op === 'set') {
+  if (action === 'set') {
     if (!have) return Promise.resolve({ changed: false });
     set[have] = words(a.keywords);
     writeSet(set);
@@ -140,12 +141,14 @@ function handle(a) {
 // the file is written, the next search reads it.
 function publish(row) { return Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').report({ app: row })).then(function () {}, function () {}); }
 
-appServer.serve({
-  icon: {
-    accepts: accepts,
+const verbs = {};
+Object.keys(TAKES).forEach(function (action) {
+  verbs['icon.' + action] = {
+    accepts: function (a) { return accepts(action, a); },
     handler: function (a) {
-      if (!accepts(a)) throw bad('op one of ' + OPS.join(', ') + '; a glyph for get, add, set and delete');
-      return handle(a);
+      if (!accepts(action, a)) throw bad('icon.' + action + ' takes ' + TAKES[action].join(' and ') + (action === 'search' ? '' : ', a glyph not blank, keywords a list in json'));
+      return handle(action, a);
     },
-  },
-}, {});
+  };
+});
+appServer.serve(verbs, {});

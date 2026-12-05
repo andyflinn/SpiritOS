@@ -8,7 +8,7 @@ The icon set, one table of glyphs, and the face that edits it.
 
 ## Its verbs
 
-- `icon`: The icon set, one table. Its file: `icon.json`.
+- `icon.search`, `icon.get`, `icon.add`, `icon.set`, `icon.delete`: the icon set, one verb per action (goal/G49.50). Each verb's file is `<verb>.json`.
 
 Its interface, script.js, declares each verb's arguments; each <verb>.json describes it and lists them the same.
 

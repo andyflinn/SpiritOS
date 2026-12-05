@@ -3,7 +3,7 @@ require('../../../script.js');
 
 // spirit/run/spirit/app/agent/run/script.js
 // ONE RUN OF A JOB (goal/G49.49, box v7; Andy: "PUT with callback-PUT", "the use of a cognitive engine without the engine
-// knowing anything about it's client"). The job table's op run (../job/script.js):
+// knowing anything about it's client"). The verb job.run (../job/script.js; its own verb since goal/G49.50):
 //   run {id, values, callback}   values: the &variables of the job's text, name to text; callback: {call, args, into},
 //                                the verb to call, its arguments and the argument that takes the answer. Answers {run}
 //                                at once.

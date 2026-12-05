@@ -10,9 +10,10 @@ The test app: it keeps the product tree's tests run and their results, in testic
 
 - `busy`: Whether testicle's server is doing any work. Its file: `busy.json`.
 - `preferences`: testicle's preferences, got and set by one verb, multiplexed. Its file: `preferences.json`.
-- `script`: testicle's script table, op get (a production script's row) or set (the classifier's flags and what the script requires). Its file: `script.json`.
-- `suite`: testicle's suite table, op search (the suite rows, result red for the red ones) or set (a suite's success or failure for one script). Its file: `suite.json`.
-- `testicle`: testicle's table of tests, op search (the current rows, result red for every failed test, most severe first; a test's history) or set (one test's result, a title change, or a hold). Its file: `testicle.json`.
+- `script.get`, `script.set`: testicle's script table: a production script's row; the classifier's flags and what the script requires.
+- `suite.search`, `suite.set`: testicle's suite table: the suite rows, result red for the red ones; a suite's success or failure for one script.
+- `testicle.search`: testicle's table of tests: the current rows, result red for every failed test, most severe first; a test's history.
+- `testicle.result`, `testicle.rename`, `testicle.hold`: one test's result; a title change; a red held by the one fixing it.
 - `run`: Put one suite for one production script, both scoped to run://, at the head of testicle's queue, and stop the run going unless it is that one (its results untouched, its rows left flagged, the next run assembled fresh, as a top-10 fix does). Its file: `run.json`.
 - `subscribe`: The caller's key subscribes to testicle's rows, the script and suite rows its server writes, sent to its branch of that name (its listener) from its position. Its file: `subscribe.json`.
 - `unsubscribe`: The caller's key stops being sent testicle's rows. Its file: `unsubscribe.json`.

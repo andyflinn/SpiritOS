@@ -193,7 +193,7 @@
   function typeRule(raw) {
     if (typeRules[raw]) return typeRules[raw];
     // OR IN AN APP'S OWN TYPE TREE (goal/G49.30; Andy: "the new rules implicitly widen where types may (must) live"): a
-    // non-intrinsic app keeps its own types in <app>/type/, spirit/app/agent/type/string/modelOp/script.js.
+    // non-intrinsic app keeps its own types in <app>/type/, spirit/app/desk/type/string/deskId/script.js.
     if (!/^spirit\/(?:[A-Za-z0-9]+\/)*type\/[A-Za-z0-9\/]+\/script\.js$/.test(raw)) return null;
     var T = null;
     if (isNode()) {

@@ -1,0 +1,19 @@
+{
+  "description": "The rows of the agent's persona table ranked by the words (text, '' for all) over each row as get serves it; a field named narrows to the rows holding it. {items, more}, each item keyed by the row's id, its label the row's listed fields as json.",
+  "request": {
+    "text": "spirit/type/string/descriptionSelect/script.js?",
+    "icon": "spirit/type/string/glyph/script.js?",
+    "label": "spirit/type/string/label/script.js?",
+    "persona": "spirit/type/string/fileContent/script.js?",
+    "model": "spirit/type/string/IDNew/script.js?"
+  },
+  "reply": {
+    "items": [
+      {
+        "key": "spirit/type/string/IDNew/script.js",
+        "label": "spirit/type/string/json/script.js"
+      }
+    ],
+    "more": "spirit/type/boolean/script.js"
+  }
+}

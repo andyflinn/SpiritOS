@@ -11,8 +11,8 @@ require('../../../script.js');
 // pairing's icon, said by the server and kept nowhere (rule/19). The icons are read from the node before a get or a search
 // answers, so those two answer a promise.
 //
-// THE OP fill (goal/G49.48, box v10; Andy: "a rowForm: ? [provider:dropdown] [ask]", "where the default for the dropdown may be
-// \"\" (all)"): fill {provider?} asks every chat pairing of the provider picked, or of all, for its models,
+// THE VERB model.fill (goal/G49.48, box v10, its own verb since goal/G49.50; Andy: "a rowForm: ? [provider:dropdown] [ask]", "where the default for the dropdown may be
+// \"\" (all)"): model.fill {provider?} asks every chat pairing of the provider picked, or of all, for its models,
 // spirit.api.openaiChat.models, and answers {added, removed, failed}: two numbers of models, and a list of texts, one for each
 // that did not answer, saying why. A model not yet there is added, labelled with its name as the provider lists it; one no
 // longer listed is removed; one still listed keeps its row. Only a list of more than 0 models changes a pairing's rows
@@ -70,7 +70,7 @@ function table(ctx) {
     // answers those, and the task, which a persona's model dropdown filters on.
     listed: ['offerIcon', 'label', 'task'],
   }, ctx.publish);
-  const handler = table.verb.handler;
+  const own = { add: table.verbs.add.handler, set: table.verbs.set.handler, delete: table.verbs.delete.handler };
 
   function offersHeld() {
     return ctx.db.prepare('SELECT DISTINCT offer FROM "model" WHERE offer != \'\'').all().map(function (r) { return r.offer; });
@@ -110,22 +110,22 @@ function table(ctx) {
     have.forEach(function (r) {
       known.add(r.label);
       if (listed.has(r.label)) {
-        if (listed.get(r.label) !== r.task) handler({ op: 'set', id: r.id, task: listed.get(r.label) });
+        if (listed.get(r.label) !== r.task) own.set({ id: r.id, task: listed.get(r.label) });
         return;
       }
-      handler({ op: 'delete', id: r.id });
+      own.delete({ id: r.id });
       counted.removed += 1;
     });
     listed.forEach(function (task, name) {
       if (known.has(name)) return;
-      handler({ op: 'add', offer: offerId, label: name, task: task });
+      own.add({ offer: offerId, label: name, task: task });
       counted.added += 1;
     });
     return counted;
   }
   function removeAll(offerId) {
     const rows = ctx.db.prepare('SELECT id FROM "model" WHERE offer = ?').all(offerId);
-    rows.forEach(function (r) { handler({ op: 'delete', id: r.id }); });
+    rows.forEach(function (r) { own.delete({ id: r.id }); });
     return rows.length;
   }
 
@@ -165,14 +165,18 @@ function table(ctx) {
     return done;
   }
 
-  table.verb.handler = function (a) {
-    if (a.op === 'fill') {
-      const bad = spirit.checkArgs('model', { op: 'id', provider: 'key?' }, a);
+  // get and search read the pairings' icons from the node before they answer.
+  ['get', 'search'].forEach(function (action) {
+    const act = table.verbs[action].handler;
+    table.verbs[action].handler = function (a) { return readIcons().then(function () { return act(a); }); };
+  });
+  table.verbs.fill = {
+    accepts: table.verbs.get.accepts,
+    handler: function (a) {
+      const bad = spirit.checkArgs('model.fill', { provider: 'key?' }, a);
       if (bad) throw refuse(bad.code === 'no-such-argument' ? 'no-such-argument' : 'bad-request', bad.message);
       return fill(a.provider || '');
-    }
-    if (a.op === 'get' || a.op === 'search') return readIcons().then(function () { return handler(a); });
-    return handler(a);
+    },
   };
   return table;
 }

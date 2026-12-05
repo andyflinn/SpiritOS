@@ -1,0 +1,11 @@
+{
+  "description": "Changes an icon's keywords. {changed, row}; changed false and no row when the set does not hold it. A change is published to every open page.",
+  "request": {
+    "glyph": "spirit/type/string/glyph/script.js",
+    "keywords": "spirit/type/string/json/script.js?"
+  },
+  "reply": {
+    "changed": "spirit/type/boolean/script.js",
+    "row": "spirit/type/object/iconRow/script.js?"
+  }
+}

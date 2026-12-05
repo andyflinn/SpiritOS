@@ -117,7 +117,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
         .sort(function (a, c) { return Number(c.id) - Number(a.id); });
     }
     function ask() {
-      return Promise.resolve(ANSWER['spirit/app/testicle/script.js'].testicle({ op: 'search', script: script, suite: suite, test: test, text: '' }))
+      return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['testicle.search']({ script: script, suite: suite, test: test, text: '' }))
         .then(function (b) { keptRows('spirit/app/testicle/script.js').keep('testicle', rowsOf(b)); draw(fromBranch()); }, function (e) { if (!gone) body.innerHTML = '<tr><td colspan="3">' + esc((e && e.message) || e) + '</td></tr>'; });
     }
 
@@ -141,7 +141,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       function rename() {
         var to = input.value;
         said('');
-        return Promise.resolve(ANSWER['spirit/app/testicle/script.js'].testicle({ op: 'set', script: script, suite: suite, oldTitle: test, title: to })).then(function () {
+        return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['testicle.rename']({ script: script, suite: suite, oldTitle: test, title: to })).then(function () {
           if (gone) return;
           test = window.spirit.normalizeString(String(to));
           prefix = script + '|' + suite + '|' + test + '|';

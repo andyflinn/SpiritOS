@@ -1197,6 +1197,26 @@ function writerOf(caller) {
 startState();
 shed();
 
+// A press of one button, as its verb press.<what> makes it; the record kept is a press, naming what, as ever.
+function pressVerb(what) {
+  return {
+    handler: function (given, caller) {
+      const a = Object.assign({}, given, { what: what });
+      if (OWNER_PRESSES.indexOf(what) !== -1) ownerOnly(caller);
+      const w = writerOf(caller);
+      // START DESIGN WITH NOTHING OPEN STARTS A NEW GOAL (desk/G3.1). Andy: "start design mode should start a new
+      // project if nothing is in the list". It arrives in design mode; he names it.
+      if (what === 'start-design' && a.id === '') return { change: newGoal(w).change };
+      const body = Object.assign({}, a, { by: w.by, key: w.key });
+      const landed = write('press', body, pressCheck(a));
+      // THE PRESS THAT EMPTIES THE GOAL WRITES IT (goal/G8.12), once, right after it has landed. His Done posts no line
+      // under the item (goal/G33.11).
+      emptiedByPress(a);
+      return { change: landed.change };
+    },
+  };
+}
+
 appServer.serve({
   // NO log.add, log.search, pending.get OR changes (goal/G33.4; Andy: "log.add, log.search and pending.get: delete
   // them.", and of changes: "isn't that what this item does? implement the push/broadcast concept?"): the desk streams
@@ -1486,22 +1506,19 @@ appServer.serve({
   // is not textual information"). Go!, Close and Reopen only when offered;
   // done also by Andy alone ("completions ... can be forced by the user"),
   // marked alone.
-  'press': {
-    handler: function (a, caller) {
-      if (PRESSES.indexOf(a.what) === -1) throw refusedWhy('bad-request', 'no press is called ' + JSON.stringify(String(a.what)));
-      if (OWNER_PRESSES.indexOf(a.what) !== -1) ownerOnly(caller);
-      const w = writerOf(caller);
-      // START DESIGN WITH NOTHING OPEN STARTS A NEW GOAL (desk/G3.1). Andy: "start design mode should start a new
-      // project if nothing is in the list". It arrives in design mode; he names it.
-      if (a.what === 'start-design' && a.id === '') return { change: newGoal(w).change };
-      const body = Object.assign({}, a, { by: w.by, key: w.key });
-      const landed = write('press', body, pressCheck(a));
-      // THE PRESS THAT EMPTIES THE GOAL WRITES IT (goal/G8.12), once, right after it has landed. His Done posts no line
-      // under the item (goal/G33.11).
-      emptiedByPress(a);
-      return { change: landed.change };
-    },
-  },
+  // ONE VERB PER BUTTON (goal/G49.50; Andy: "ASSERT THAT THIS OP SHIT IS ILLEGAL"), press.<button> {id}, each in its own
+  // press.<button>.json.
+  'press.go': pressVerb('go'),
+  'press.go-all': pressVerb('go-all'),
+  'press.done': pressVerb('done'),
+  'press.reopen': pressVerb('reopen'),
+  'press.close': pressVerb('close'),
+  'press.bring-back': pressVerb('bring-back'),
+  'press.abandon': pressVerb('abandon'),
+  'press.start-design': pressVerb('start-design'),
+  'press.end-design': pressVerb('end-design'),
+  'press.design-complete': pressVerb('design-complete'),
+  'press.make-current': pressVerb('make-current'),
 },
 
 // ── THE DESK'S OWN REFUSALS (goal/G16.11) ───────────────────────────
