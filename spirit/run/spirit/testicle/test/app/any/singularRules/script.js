@@ -81,8 +81,9 @@ function rule0() {
   test.run('spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged', 0.4, function () {
     return verbsOf('spirit/job/script.js', ['search', 'get', 'create', 'cancel', 'delete']);
   }, test.limit.quick);
-  test.run('spirit/script.js holds the verbs subscribe and publish, their words unchanged, beside the node branch\'s card, debug, setName, setDescription and rotateCipher', 0.4, function () {
-    return verbsOf('spirit/script.js', ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe']);
+  // And the spirit branch's own two on its tree, branch and verb (goal/G49.27).
+  test.run('spirit/script.js holds the verbs subscribe and publish, their words unchanged, beside card, debug, setName, setDescription, rotateCipher, branch and verb', 0.4, function () {
+    return verbsOf('spirit/script.js', ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe', 'branch', 'verb']);
   }, test.limit.quick);
   // A call by its old name: 'jobs.<verb>' or 'events.<verb>' in a string, or spirit.jobs / spirit.events, in any product file.
   // (A constant: its quote characters inside a test's body would be read as strings by the title rule's parser.)
