@@ -8,7 +8,8 @@ require('../../../script.js');
 //                                the verb to call, its arguments and the argument that takes the answer. Answers {run}
 //                                at once.
 // The job's text is its whole instruction: the values go into it, once, and that is sent as the one message to the job's
-// model, with no history. When the model is done, or cannot be asked, the callback is made, its into argument
+// model, with no history, under the job's token limit where it has one; an answer stopped there says so (box v10, point 11).
+// When the model is done, or cannot be asked, the callback is made, its into argument
 // "from: job/model/provider", a blank line and the answer or why. NOTHING HERE KNOWS WHO ASKED OR WHAT THE CALLBACK IS.
 //
 // NOTHING SPECIAL ABOUT WHO MAY CALL run (Andy, in the item's chat, over box v7's point 5: "why don't you JUST USE THE
@@ -17,7 +18,8 @@ require('../../../script.js');
 // NOTHING FITS THE ANSWER TO THE CALLBACK (Andy, over point 7's cut: "to-big-an answer, don't worry about that either, it's
 // not part of the fundamentals"): one the callback refuses is given up.
 // A VARIABLE GIVEN NO VALUE REFUSES THE RUN (point 4). A CALLBACK THAT SURELY DID NOT ARRIVE, nothing answering at all, is
-// tried again for a minute; one refused, or not answered in time and so perhaps landed, is not repeated; one given up is
+// tried again for a minute; one refused, or not answered in time and so perhaps landed, is not repeated, a refused one
+// followed once by a callback saying so (point 12); one given up is
 // published as news of this server's job and kept nowhere else (point 3). A run is not kept across a restart.
 const answers = spirit.requireScript('spirit/app/agent/answer/script.js');
 const OFFER = spirit.requireScript('spirit/provider/offer/script.js');
@@ -74,6 +76,13 @@ async function verbNamed(name) {
   }
   return null;
 }
+// Refused, so surely not landed: an answer with a status, or the call's own check before it left. Not one that was not
+// answered in time.
+function refused(e) {
+  if (!e) return false;
+  if (e.status) return !(e.body && (e.body.code === 'app-did-not-answer' || e.body.code === 'app-answer-too-large'));
+  return ['bad-request', 'no-such-argument', 'no-such-verb'].indexOf(e.code) !== -1;
+}
 // Nothing answered at all: no node, a connection refused, or no app behind the node.
 function surelyNotArrived(e) {
   if (!e) return false;
@@ -85,17 +94,24 @@ function runs(ctx) {
   let made = 0;
   // The given-up callback, as news of this server's job.
   function gaveUp(callback, why) { ctx.publish({ agentGaveUp: { call: callback.call, why: why } }); }
-  function callBack(callback, text) {
-    const args = Object.assign({}, callback.args);
-    args[callback.into] = text;
-    const until = Date.now() + RETRY_FOR_MS;
-    function once() {
+  // The callback made with the text; one refused is followed, once, by the head and why (box v11, point 12; Andy: "can a
+  // failure please post the failure in the chat?").
+  function callBack(callback, head, text) {
+    function made(words) {
+      const args = Object.assign({}, callback.args);
+      args[callback.into] = visible(head + NEWLINE + NEWLINE + words);
       return verbNamed(callback.call).then(function (found) {
         if (!found) throw new Error('there is no verb ' + callback.call);
         return found.branch[found.verb](args);
-      }).then(function () {}, function (e) {
+      });
+    }
+    function whyOf(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && e.message) || e); }
+    const until = Date.now() + RETRY_FOR_MS;
+    function once() {
+      return made(text).then(function () {}, function (e) {
         if (surelyNotArrived(e) && Date.now() < until) return new Promise(function (r) { setTimeout(r, RETRY_MS); }).then(once);
-        gaveUp(callback, String((e && e.body && e.body.extra && e.body.extra.why) || (e && e.message) || e));
+        gaveUp(callback, whyOf(e));
+        if (refused(e) && !surelyNotArrived(e)) return made('Not delivered: ' + whyOf(e)).then(function () {}, function (again) { gaveUp(callback, whyOf(again)); });
       });
     }
     return once();
@@ -116,9 +132,12 @@ function runs(ctx) {
       const list = await answers.within(LIST_WAIT_MS, answers.onNode(CHAT, function (chat) { return chat.models({ offer: model.offer }); }));
       const found = list.status === 200 ? answers.loadedIn(list.body, model.label) : null;
       if (found && found.wait) throw new Error(model.label + ' is not loaded; ' + found.wait);
-      const done = await answers.onNode(CHAT, function (chat) { return chat.complete({ offer: model.offer, body: { model: model.label, messages: [{ role: 'user', content: prompt }] } }); });
+      const body = { model: model.label, messages: [{ role: 'user', content: prompt }] };
+      if (job.maxTokens > 0) body.max_tokens = job.maxTokens;
+      const done = await answers.onNode(CHAT, function (chat) { return chat.complete({ offer: model.offer, body: body }); });
       if (done.status !== 200) throw new Error(answers.whyOf(done));
       out.text = answers.wordsOf(done.body);
+      if (answers.atTokenLimit(done.body)) out.text += '\n(cut short: the model stopped at its token limit)';
       if (done.body.finished !== true) out.text += '\n(the answer was cut short)';
     } catch (e) {
       out.text = 'Not answered: ' + String((e && e.message) || e);
@@ -135,7 +154,7 @@ function runs(ctx) {
     const id = String(made);
     asked(job, prompt).then(function (got) {
       const head = 'from: ' + [job.label, got.model || '?', got.provider || '?'].join('/').replace(/\s+/g, ' ');
-      return callBack(a.callback, visible(head + NEWLINE + NEWLINE + got.text));
+      return callBack(a.callback, head, got.text);
     }).catch(function (e) { gaveUp(a.callback, String((e && e.message) || e)); });
     return { run: id };
   }

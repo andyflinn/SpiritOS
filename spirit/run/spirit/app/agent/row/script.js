@@ -44,7 +44,7 @@ function refuse(code, why) { const e = new Error(why); e.refusal = code; e.extra
 // Q6, Andy: lists are "spirit.type.string.json").
 const JSON_RULE = 'spirit/type/string/json/script.js';
 function parsed(text) { try { return JSON.parse(text || '[]'); } catch (e) { return []; } }
-function sqlType(rule) { return String(rule).replace(/\?$/, '') === 'bool' ? 'INTEGER' : 'TEXT'; }
+function sqlType(rule) { const r = String(rule).replace(/\?$/, ''); return r === 'bool' || r === 'spirit/type/number/integer/script.js' ? 'INTEGER' : 'TEXT'; }
 
 // def: { name, fields: { field: rule }, secret: [field], check(fields, db) -> why or '', shows(row) -> fields shown too,
 //   listed: [field] the fields its list shows, which alone a search answers beside the id (icon and label by default),

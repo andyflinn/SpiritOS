@@ -117,6 +117,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       // AN OUTPUT FIELD IS SHOWN, NEVER PICKED OR SENT (Andy: "In model, the fucking <provider> field is OUTPUT ONLY. I NEVER
       // ordered a fucking picker for that............."): as it stands, or in the words its shown(value) resolves to (below).
       if (f.kind === 'output') return '<div id="' + id + '">' + esc(f.shown ? '' : Array.isArray(v) ? v.join(', ') : v || '') + '</div>';
+      // A WHOLE NUMBER, EMPTY FOR NONE, kept as 0 (goal/G49.49, box v10).
+      if (f.kind === 'number') return '<input type="text" inputmode="numeric" maxlength="7" id="' + id + '" style="' + STRETCH + '" value="' + esc(v || '') + '">';
       if (f.kind === 'list') v = Array.isArray(v) ? v.join(', ') : '';
       return '<input type="text" id="' + id + '" style="' + STRETCH + '" value="' + esc(v) + '">';
     }
@@ -133,6 +135,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     var shown = {};
     function textOf(f, v) {
       if (f.kind === 'list') return Array.isArray(v) ? v.join(', ') : '';
+      if (f.kind === 'number') return v ? String(v) : '';
       return String(v == null ? '' : v);
     }
     function sayLine() {
@@ -279,7 +282,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       if (f.kind === 'name' && FI) FI.attach(el, 'spirit/type/string/label/script.js');
       else if (f.kind === 'description' && FI) FI.attach(el, 'spirit/type/string/description/script.js');
       // Every other text field a label (goal/G48.4, Q22: "the agent row a label").
-      else if (FI && el.tagName === 'INPUT' && el.type === 'text') FI.attach(el, 'spirit/type/string/label/script.js');
+      else if (f.kind !== 'number' && FI && el.tagName === 'INPUT' && el.type === 'text') FI.attach(el, 'spirit/type/string/label/script.js');
       shown[f.field] = f.kind === 'bool' ? String(!!el.checked) : el.value;
       // A FIELD CHANGED SAVES THE ROW (Andy: "and why the fuck does a row not automatically save when i make a change to a
       // field?"; on Q2: "yes, send the whole row for update. it costs nothing, and we don't need more fucking verbs than
@@ -344,6 +347,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         else if (f.kind === 'icon') v = icons[f.field] && icons[f.field].value ? String(icons[f.field].value) : row[f.field];
         // A list goes as JSON, one string (goal/G48.4, Q6, Andy: lists are "spirit.type.string.json").
         else if (f.kind === 'list') v = JSON.stringify(String((el && el.value) || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean));
+        // Digits go as the number, nothing as 0; anything else goes as typed, and the server's refusal says why.
+        else if (f.kind === 'number') { var typed = el ? String(el.value || '').trim() : ''; v = !typed ? 0 : /^[0-9]+$/.test(typed) ? Number(typed) : typed; }
         else v = el ? String(el.value || '') : undefined;
         if (f.kind === 'output') return;
         // A pick never picked holds no key, so it is not sent (Andy: "when i pick a persona, provider, or a

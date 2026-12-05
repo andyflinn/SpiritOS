@@ -45,6 +45,11 @@
     return message.content;
   }
 
+  // Whether the model stopped its answer at a limit of tokens, finish_reason length in the OpenAI shape.
+  function atTokenLimit(r) {
+    try { return JSON.parse(r.body).choices[0].finish_reason === 'length'; } catch (e) { return false; }
+  }
+
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
-  module.exports = { onNode: onNode, whyOf: whyOf, within: within, loadedIn: loadedIn, saidBy: saidBy, wordsOf: wordsOf };
+  module.exports = { onNode: onNode, whyOf: whyOf, within: within, loadedIn: loadedIn, saidBy: saidBy, wordsOf: wordsOf, atTokenLimit: atTokenLimit };
 }());

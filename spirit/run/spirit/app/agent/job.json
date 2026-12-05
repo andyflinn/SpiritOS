@@ -1,5 +1,5 @@
 {
-  "description": "The agent's job table, one verb (goal/G41.4): op add, set, delete, get or search; a job carries its text and a model. op run {id, values, callback} sends a job to its model, the values put in for the &variables of its text, and answers {run} at once; when the model is done the callback {call, args, into} is made, into holding \"from: job/model/provider\", a blank line and the answer or why.",
+  "description": "The agent's job table, one verb (goal/G41.4): op add, set, delete, get or search; a job carries its text, a model and maxTokens, the most tokens its model may answer with, 0 for no limit. op run {id, values, callback} sends a job to its model, the values put in for the &variables of its text, and answers {run} at once; when the model is done the callback {call, args, into} is made, into holding \"from: job/model/provider\", a blank line and the answer or why.",
   "request": {
     "op": "spirit/app/agent/type/string/jobOp/script.js",
     "id": "spirit/type/string/IDNew/script.js?",
@@ -7,6 +7,7 @@
     "label": "spirit/type/string/label/script.js?",
     "job": "spirit/type/string/fileContent/script.js?",
     "model": "spirit/type/string/IDNew/script.js?",
+    "maxTokens": "spirit/type/number/integer/script.js?",
     "values": "spirit/type/object/payload/script.js?",
     "callback": "spirit/type/object/payload/script.js?",
     "text": "spirit/type/string/descriptionSelect/script.js?"
