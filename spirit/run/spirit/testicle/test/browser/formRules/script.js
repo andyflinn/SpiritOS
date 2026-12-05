@@ -89,14 +89,15 @@ async function walk(page, opts) {
   // A field as a form drawn anew would show it again: its words and kind, and which of those alike it is.
   const sig = function (f) { return f.words + '|' + f.input + '|' + f.code + '|' + f.nth; };
   const counted = function (all) { const n = {}; all.forEach(function (f) { const k = f.words + '|' + f.input + '|' + f.code; f.nth = n[k] = (n[k] || 0) + 1; }); return all; };
-  // Every field on screen not yet worked on, one after the other.
+  // Every field on screen not yet worked on, one after the other. A form drawn once keeps its fields when Add makes its row, so
+  // what was filled to add is worked on again where the row is then opened: done is kept for each panel.
   async function panel(where) {
     for (let turn = 0; turn < PER_PANEL; turn++) {
       const all = counted((await Z('fields')) || []);
-      const f = all.filter(function (x) { return !x.search && !done.has(where + sig(x)) && !done.has(x.id); })[0];
+      const f = all.filter(function (x) { return !x.search && !done.has(where + sig(x)) && !done.has(where + '#' + x.id); })[0];
       if (!f) return;
       done.add(where + sig(f));
-      done.add(f.id);
+      done.add(where + '#' + f.id);
       const label = where + ' ' + f.words;
       found.judged.push(label);
       const mark = await Z('mark');
@@ -142,7 +143,7 @@ async function walk(page, opts) {
         if (g.id === f.id || !((ahead && g.id === ahead.id) || (await Z('value', g.id)) === '')) continue;
         const twin = counted((await Z('fields')) || []).filter(function (x) { return x.id === g.id; })[0];
         if (twin) done.add(where + sig(twin));
-        done.add(g.id);
+        done.add(where + '#' + g.id);
         const w = await type(g, true);
         if (w) { found.fields += 1; given.push([g, w]); }
       }
