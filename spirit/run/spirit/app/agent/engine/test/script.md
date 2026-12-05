@@ -1,7 +1,7 @@
 # spirit/app/agent/engine/script.js
 
 The agent server (goal/G41.1): the server process behind the agent face app. It keeps all of the app's state, in
-`agent.db`, an SQLite database, and streams that state to its clients: the rows of its four tables.
+`agent.db`, an SQLite database, and streams that state to its clients: the rows of its three tables.
 
 No agents talk to each other through it: each agent sees itself as the only agent and user of the node (goal/G3.1,
 2026-10-02, and G41.1's Q1).
@@ -10,7 +10,7 @@ No agents talk to each other through it: each agent sees itself as the only agen
 
 - `spirit/app/agent/engine/script.js`, the server. The node starts `agent.js` (`./agent.md`), which loads it.
 - `spirit/app/agent/manifest.json`, its manifest, in the new shape: `node.mount` true, no `kind`, no `operated`.
-- `spirit/app/agent/script.js`, its interface, and one `<verb>.json` per verb beside it: one verb per table, provider, model, persona and job, and the publisher's subscribe and unsubscribe; no `debug`
+- `spirit/app/agent/script.js`, its interface, and one `<verb>.json` per verb beside it: one verb per table, model, persona and job, and the publisher's subscribe and unsubscribe; no `debug`
   (goal/G43.15, below).
 
 ## Its state
@@ -28,11 +28,12 @@ No agents talk to each other through it: each agent sees itself as the only agen
   publishes a row as it changes, `{ agent: { table, row } }` or `{ agent: { table, id, removed } }`. There is no read
   verb: the page reads the rows from the stream.
 
-## Requirements (goal/G41.21, box v17)
+## Requirements (goal/G41.21, goal/G49.48)
 
-- **agent.grant is removed altogether**: agent.db holds four tables, provider, model, persona and job. The interface declares four
-  verbs, no grant, and the old grant table folder is gone.
-- The provider table has `model`; the job table `bundle`, `provider` and `persona`.
+- **agent.db holds three tables, model, persona and job**: agent.grant is gone (goal/G41.21), and so is the agent's own
+  provider table (goal/G49.48, box v7). The interface declares those three verbs, and no old table folder is left.
+- A model keeps `offer` and `capabilities`; a persona `persona` and `model`; a job `loop`, `job`, `persona` and `model`.
+  A persona's model is declared as the job's is.
 
 ### No description, no model name (goal/G41.21)
 
@@ -44,26 +45,16 @@ Andy: *"ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS
 
 ## goal/G41.4 (box v22): the data set of agent.db
 
-The grant table, the description column and the model name are gone since goal/G41.21 (above); what follows says the
-tables as they are now.
-
-- **Four tables in agent.db**, camelCase as the shadow-roll is (cw): every table has `id` (an ed25519 public key, as the
-  shadow-roll keys a row), `privateKey`, `sealPublicKey`, `sealPrivateKey`, `icon`, `label`, keyed by `id` alone;
-  provider adds `url`, `apiKey`, `unusable`, `model`; model `providerId`, `capabilities`; persona `persona`, `bundle`, `provider`;
-  job `loop`, `job`, `bundle`, `provider`, `persona`.
-- **One verb per table** (provider, model, persona, job), flat as every branch verb is (cw): `{op, ...fields}`,
-  op one of add (answers the new id), set, delete, get (the row without its secrets, `apiKeySet` in place of the key)
+- Every table has `id` (an ed25519 public key, as the shadow-roll keys a row), `privateKey`, `sealPublicKey`,
+  `sealPrivateKey`, `icon`, `label`, keyed by `id` alone, camelCase as the shadow-roll is (cw).
+- **One verb per table**, flat as every branch verb is (cw): `{op, ...fields}`, add answers the new id, set, delete, get
   and search (items and more); any other op refused.
-- **The key set at add-row** (Andy: "including the rest of the key-set stored on that table row"), the shadow-roll's
-  kind (spirit/relayAuth/script.js generateIdentity).
-- **No secret leaves the process** (Andy: API_KEY "will never reach the browser or any place outside of the agent
-  process except the model providers API"; "The private halves of that set stay in the agent process"): no answer of
-  add, set, get or search carries the API key or a private key.
-- **The folders**: spirit/app/agent/table/<name>/ with server.js, list.js and row.js, for provider,
-  model, persona and job; no grant folder (goal/G41.21). The table servers publish their rows.
-- Not asserted yet: the stream's rows carry no secret (a test server's stream reaches no node); the workBench icons.
-- A grant table or verb left.
-- A description column left on an agent table; a model name column.
+- **The key set at add-row** (Andy: *"including the rest of the key-set stored on that table row"*).
+- **No private key leaves the process** (Andy: *"The private halves of that set stay in the agent process"*): no answer
+  of add, set, get or search carries one.
+- The table servers publish their rows.
+- Not asserted yet: the stream's rows carry no private key (a test server's stream reaches no node).
+- A grant or provider table or verb left; a description or model name column.
 
 ## No debug of its own (goal/G43.15)
 

@@ -122,7 +122,8 @@ test.run('no config.json is written in the agent\'s state folder', 0.2, async fu
 // job-ID, structured exactly like the auth table in node"; each "keyed by ID same as the shadow-roll".
 // goal/G41.21 (box v17): "agent.grant is removed altogether"; the provider gains model, the job bundle, provider and
 // persona.
-// ── goal/G41.4, G41.21: agent.db holds the four tables, each with its fields, and no grant table ──
+// goal/G49.48, box v7: agent's own provider table goes; model keeps offer; persona and job take model.
+// ── goal/G41.4, G49.48: agent.db holds the three tables, each with its fields, and no grant table ──
 const { DatabaseSync } = require('node:sqlite');
 const T = { look: null, tables: [] };
 const tableOf = function (name) { return T.tables.filter(function (t) { return new RegExp('^' + name + 's?$', 'i').test(t); })[0] || ''; };
@@ -132,11 +133,9 @@ const colsOf = function (t) { return t ? T.look.prepare('PRAGMA table_info(' + J
 // goal/G41.21, Andy: "ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS.", "ALL, from all agent-tables I mean...".
 const KEYSET = [/^id$/, /^privateKey$/, /^sealPublicKey$/, /^sealPrivateKey$/, /^label$/];
 const WANT = {
-  provider: KEYSET.concat([/^url$/, /^apiKey$/, /^model$/]),
-  model: KEYSET.concat([/^providerId$/, /^capabilities$/]),
-  // goal/G41.26, Andy, box: "agent.persona gains a provider field".
-  persona: KEYSET.concat([/^persona$/, /^provider$/]),
-  job: KEYSET.concat([/^loop$/, /^job$/, /^provider$/, /^persona$/]),
+  model: KEYSET.concat([/^offer$/, /^capabilities$/]),
+  persona: KEYSET.concat([/^persona$/, /^model$/]),
+  job: KEYSET.concat([/^loop$/, /^job$/, /^persona$/, /^model$/]),
 };
 // One table at a time, each check its own plain title (goal/G45.6: a title has no value built into it).
 function tableSays(name) {
@@ -155,29 +154,28 @@ test.run('no agent table has a description column', 0.2, function () {
   return Object.keys(WANT).every(function (name) { return colsOf(tableOf(name)).every(function (c) { return c.name !== 'description'; }); })
     ? true : false;
 }, test.limit.quick);
-test.run('there is a provider table, with its keys, label, url, apiKey and model', 0.2, function () { return hasTable('provider'); }, test.limit.quick);
-test.run('the provider table is keyed by its id alone', 0.2, function () { return keyedTable('provider'); }, test.limit.quick);
-test.run('there is a model table, with its keys, label, providerId and capabilities', 0.2, function () { return hasTable('model'); }, test.limit.quick);
+test.run('there is no provider table', 0.2, function () { return !!T.look && T.tables.length > 0 && !tableOf('provider') || false; }, test.limit.quick);
+test.run('there is a model table, with its keys, label, offer and capabilities', 0.2, function () { return hasTable('model'); }, test.limit.quick);
 test.run('the model table is keyed by its id alone', 0.2, function () { return keyedTable('model'); }, test.limit.quick);
-test.run('there is a persona table, with its keys, label, persona and provider', 0.2, function () { return hasTable('persona'); }, test.limit.quick);
+test.run('there is a persona table, with its keys, label, persona and model', 0.2, function () { return hasTable('persona'); }, test.limit.quick);
 test.run('the persona table is keyed by its id alone', 0.2, function () { return keyedTable('persona'); }, test.limit.quick);
-test.run('there is a job table, with its keys, label, loop, job, provider and persona', 0.2, function () { return hasTable('job'); }, test.limit.quick);
+test.run('there is a job table, with its keys, label, loop, job, persona and model', 0.2, function () { return hasTable('job'); }, test.limit.quick);
 test.run('the job table is keyed by its id alone', 0.2, function () { return keyedTable('job'); }, test.limit.quick);
 test.after(function () { try { if (T.look) T.look.close(); } catch (e) { /* closed */ } });
 
-// ── goal/G41.4, G41.21: one verb per table, in its branch interface, each in its own folder; grant gone ──
-const TABLES = ['provider', 'model', 'persona', 'job'];
+// ── goal/G41.4, G49.48: one verb per table, in its branch interface, each in its own folder; grant gone ──
+const TABLES = ['model', 'persona', 'job'];
 const V = { verbs: {} };
-test.run('the agent\'s interface declares the four verbs, provider, model, persona and job, and no grant', 0.2, function () {
+test.run('the agent\'s interface declares the three table verbs, model, persona and job, and no provider and no grant', 0.2, function () {
   const fam = X.branch;
   const verbs = V.verbs = (fam && fam.verbs) || {};
-  return TABLES.every(function (t) { return verbs[t] && typeof verbs[t] === 'object'; }) && !('grant' in verbs) ? true : false;
+  return TABLES.every(function (t) { return verbs[t] && typeof verbs[t] === 'object'; }) && !('grant' in verbs) && !('provider' in verbs) ? true : false;
 }, test.limit.quick);
-// goal/G41.26: the persona's provider is declared as the job's is, a key the call may leave out; a key is
+// goal/G49.48: a persona's model is declared as the job's is, a key the call may leave out; a key is
 // spirit.type.string.IDNew (goal/G48.4, Q13, Andy: "for now, use IDNew.js for them.").
-test.run('the persona verb takes a provider, declared as the job\'s', 0.2, function () {
+test.run('the persona verb takes a model, declared as the job\'s, and no provider', 0.2, function () {
   const verbs = V.verbs;
-  return verbs.persona && verbs.job && verbs.persona.provider === verbs.job.provider && /^spirit\/type\/string\/IDNew\/script\.js\??$/.test(String(verbs.persona.provider || '')) ? true : false;
+  return verbs.persona && verbs.job && verbs.persona.model === verbs.job.model && /^spirit\/type\/string\/IDNew\/script\.js\??$/.test(String(verbs.persona.model || '')) && !('provider' in verbs.persona) && !('provider' in verbs.job) ? true : false;
 }, test.limit.quick);
 // goal/G49.30, box v19: "<app>/table/job/server.js --> <app>/job/script.js" and the elements by the standard rule.
 test.run('each table has a folder of its own name under spirit/app/agent with its script.js, and its list and row each a folder with its script.js', 0.2, function () {
@@ -191,7 +189,7 @@ test.run('each table has a folder of its own name under spirit/app/agent with it
 test.run('the grant table\'s folder spirit/app/agent/table/grant is gone', 0.2, function () {
   return !fs.existsSync(path.join(RUN, 'spirit', 'app', 'agent', 'table', 'grant')) ? true : false;
 }, test.limit.quick);
-test.run('the server serves each of the four verbs', 0.2, async function () {
+test.run('the server serves each of the three table verbs', 0.2, async function () {
   if (!X.up) return false;
   const served = (await ask('DEBUG', {})).status === 200;
   const answers = {};
@@ -200,91 +198,79 @@ test.run('the server serves each of the four verbs', 0.2, async function () {
 }, test.limit.quick);
 
 // The verb's shape, as cw named it for the build: flat, as every branch verb is, <table> {op, ...fields}, op one of
-// add (answers the new id), set, delete, get (the row without its secrets, apiKeySet in place of the key) and search.
+// add (answers the new id), set, delete, get (the row without the private halves of its keys) and search.
 // ── goal/G41.4: add makes a row with its key set; set changes it; delete removes it ──
-const API_KEY = 'sk-test-' + 'a'.repeat(24);
 // The shadow-roll's kind of ID: an ed25519 public key, SPKI DER in base64 (spirit/relayAuth/script.js generateIdentity).
 const isKey = function (k) { return typeof k === 'string' && /^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$/.test(k); };
-const R = { added: null, pid: '', look2: null, pT: '', secrets: [API_KEY], jid: '', personaId: '' };
-const leaks = function (r) { const t = JSON.stringify(r || {}); return R.secrets.filter(function (x) { return x && t.indexOf(x) !== -1; }).length; };
-test.run('adding a provider answers the new row\'s id, an ed25519 public key as the shadow-roll keys a row', 0.2, async function () {
+const R = { added: null, pid: '', look2: null, secrets: [], jid: '', mid: '' };
+const leaks = function (r) { const s = JSON.stringify(r || {}); return R.secrets.filter(function (x) { return x && s.indexOf(x) !== -1; }).length; };
+const rowOf = function (t, id) { return t && isKey(id) ? R.look2.prepare('SELECT * FROM ' + JSON.stringify(t) + ' WHERE id = ?').get(id) : null; };
+test.run('adding a persona answers the new row\'s id, an ed25519 public key as the shadow-roll keys a row', 0.2, async function () {
   if (!X.up) return false;
-  const added = R.added = await ask('provider', { op: 'add', icon: '🏢', label: 'A provider', url: 'https://api.example.test/v1', apiKey: API_KEY });
+  const added = R.added = await ask('persona', { op: 'add', icon: '🎭', label: 'A reviewer', persona: 'You review code.' });
   R.pid = added.body && added.body.id;
   R.look2 = new DatabaseSync(X.db, { readOnly: true });
   T.tables = R.look2.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(function (r) { return r.name; });
-  R.pT = tableOf('provider');
   return added.status === 200 && isKey(R.pid) ? true : false;
 }, test.limit.quick);
-const rowOf = function (t, id) { return t && isKey(id) ? R.look2.prepare('SELECT * FROM ' + JSON.stringify(t) + ' WHERE id = ?').get(id) : null; };
-test.run('the provider\'s row holds its fields, its API key, and the private halves of its key set', 0.2, function () {
+test.run('the persona\'s row holds its fields and the private halves of its key set', 0.2, function () {
   if (!R.look2) return false;
-  const row = rowOf(R.pT, R.pid);
-  const privates = row ? ['privateKey', 'sealPrivateKey'].filter(function (k) { return row[k]; }) : [];
-  // Andy: API_KEY "will never reach the browser or any place outside of the agent process"; "The private halves of that
-  // set stay in the agent process".
-  R.secrets = [API_KEY].concat(privates.map(function (k) { return String(row[k]); }));
-  return !!row && row.label === 'A provider' && row.url === 'https://api.example.test/v1' && row.apiKey === API_KEY && !!row.privateKey && !!row.sealPrivateKey && !!row.sealPublicKey
-    ? true : false;
+  const row = rowOf(tableOf('persona'), R.pid);
+  // Andy: "The private halves of that set stay in the agent process".
+  R.secrets = row ? [row.privateKey, row.sealPrivateKey].filter(Boolean).map(String) : [];
+  return !!row && row.label === 'A reviewer' && row.persona === 'You review code.' && R.secrets.length === 2 && !!row.sealPublicKey ? true : false;
 }, test.limit.quick);
 // A secret in an answer leaves the agent process.
-test.run('the add\'s answer carries no API key and no private key', 0.8, function () {
+test.run('the add\'s answer carries no private key', 0.8, function () {
   if (!R.added) return false;
-  return isKey(R.pid) && leaks(R.added) === 0 ? true : false;
+  return isKey(R.pid) && R.secrets.length === 2 && leaks(R.added) === 0 ? true : false;
 }, test.limit.quick);
-test.run('setting a provider changes the field it names, keeps the rest, and answers no secret', 0.8, async function () {
+test.run('setting a persona changes the field it names, keeps the rest, and answers no private key', 0.8, async function () {
   if (!isKey(R.pid)) return false;
-  const changed = await ask('provider', { op: 'set', id: R.pid, label: 'A provider, renamed' });
-  const row2 = rowOf(R.pT, R.pid);
-  return changed.status === 200 && !!row2 && row2.label === 'A provider, renamed' && row2.apiKey === API_KEY && leaks(changed) === 0 ? true : false;
+  const changed = await ask('persona', { op: 'set', id: R.pid, label: 'A reviewer, renamed' });
+  const row2 = rowOf(tableOf('persona'), R.pid);
+  return changed.status === 200 && !!row2 && row2.label === 'A reviewer, renamed' && row2.persona === 'You review code.' && leaks(changed) === 0 ? true : false;
 }, test.limit.quick);
-test.run('adding a model keys its own row, naming its provider by the provider\'s id', 0.2, async function () {
+test.run('adding a model keys its own row', 0.2, async function () {
   if (!isKey(R.pid)) return false;
-  const modelAdd = await ask('model', { op: 'add', label: 'test-model-1', providerId: R.pid, capabilities: JSON.stringify(['text']) });
-  const mid = modelAdd.body && modelAdd.body.id;
-  const mrow = rowOf(tableOf('model'), mid);
-  return isKey(mid) && mid !== R.pid && !!mrow && mrow.providerId === R.pid && mrow.label === 'test-model-1' ? true : false;
+  const modelAdd = await ask('model', { op: 'add', label: 'test-model-1', capabilities: JSON.stringify(['text']) });
+  R.mid = modelAdd.body && modelAdd.body.id;
+  const mrow = rowOf(tableOf('model'), R.mid);
+  return isKey(R.mid) && R.mid !== R.pid && !!mrow && mrow.label === 'test-model-1' ? true : false;
 }, test.limit.quick);
-test.run('adding a job and adding a persona each answer a key of their own', 0.2, async function () {
-  if (!X.up) return false;
+// goal/G49.48: a job names its persona and its model; no bundle since goal/G49.39 (box v12).
+test.run('setting a job\'s persona and model keeps them, and the job holds no bundle', 0.2, async function () {
+  if (!isKey(R.mid)) return false;
   const jobAdd = await ask('job', { op: 'add', icon: '📋', label: 'Code review', loop: true, job: 'Review the diff.' });
   R.jid = jobAdd.body && jobAdd.body.id;
-  const personaAdd = await ask('persona', { op: 'add', icon: '🎭', label: 'A reviewer', persona: 'You review code.' });
-  R.personaId = personaAdd.body && personaAdd.body.id;
-  return isKey(R.jid) && isKey(R.personaId) ? true : false;
-}, test.limit.quick);
-// goal/G41.21: a job names its provider and its persona; no bundle since goal/G49.39 (box v12).
-test.run('setting a job\'s provider and persona keeps them, and the job holds no bundle', 0.2, async function () {
   if (!isKey(R.jid)) return false;
-  const jSet = await ask('job', { op: 'set', id: R.jid, provider: R.pid, persona: R.personaId });
+  const jSet = await ask('job', { op: 'set', id: R.jid, persona: R.pid, model: R.mid });
   const jrow = rowOf(tableOf('job'), R.jid);
-  return jSet.status === 200 && jrow && !('bundle' in jrow) && jrow.provider === R.pid && jrow.persona === R.personaId ? true : false;
+  return jSet.status === 200 && jrow && !('bundle' in jrow) && jrow.persona === R.pid && jrow.model === R.mid ? true : false;
 }, test.limit.quick);
-test.run('getting a provider answers the row without its secrets, with apiKeySet true in place of the key', 0.8, async function () {
+test.run('getting a persona answers the row without the private halves of its keys', 0.8, async function () {
   if (!isKey(R.pid)) return false;
-  const got = await ask('provider', { op: 'get', id: R.pid });
-  return got.status === 200 && got.body && got.body.label === 'A provider, renamed' && got.body.apiKeySet === true && leaks(got) === 0 && !('apiKey' in got.body) && !('privateKey' in got.body) && !('sealPrivateKey' in got.body)
+  const got = await ask('persona', { op: 'get', id: R.pid });
+  return got.status === 200 && got.body && got.body.label === 'A reviewer, renamed' && R.secrets.length === 2 && leaks(got) === 0 && !('privateKey' in got.body) && !('sealPrivateKey' in got.body) ? true : false;
+}, test.limit.quick);
+test.run('searching personas answers items and more, as every search does, with the row among them and no private key', 0.8, async function () {
+  if (!isKey(R.pid)) return false;
+  const found = await ask('persona', { op: 'search', text: 'renamed' });
+  return found.status === 200 && found.body && Array.isArray(found.body.items) && typeof found.body.more === 'boolean' && found.body.items.some(function (i) { return i && i.key === R.pid; }) && R.secrets.length === 2 && leaks(found) === 0
     ? true : false;
 }, test.limit.quick);
-test.run('searching providers answers items and more, as every search does, with the row among them and no secret', 0.8, async function () {
+test.run('deleting a persona removes its row', 0.2, async function () {
   if (!isKey(R.pid)) return false;
-  const found = await ask('provider', { op: 'search', text: 'renamed' });
-  return found.status === 200 && found.body && Array.isArray(found.body.items) && typeof found.body.more === 'boolean' && found.body.items.some(function (i) { return i && i.key === R.pid; }) && leaks(found) === 0
-    ? true : false;
-}, test.limit.quick);
-test.run('deleting a provider removes its row', 0.2, async function () {
-  if (!isKey(R.pid)) return false;
-  const gone = await ask('provider', { op: 'delete', id: R.pid });
-  const row3 = rowOf(R.pT, R.pid);
-  return gone.status === 200 && isKey(R.pid) && !row3 ? true : false;
+  const gone = await ask('persona', { op: 'delete', id: R.pid });
+  return gone.status === 200 && !rowOf(tableOf('persona'), R.pid) ? true : false;
 }, test.limit.quick);
 test.run('any other action of the verb is refused', 0.2, async function () {
   if (!X.up) return false;
-  const junk = await ask('provider', { op: 'fly' });
+  const junk = await ask('persona', { op: 'fly' });
   if (R.look2) R.look2.close();
-  return V.verbs.provider && !(junk.body && junk.body.code === 'no-such-verb') && !(junk.status === 200 && junk.body && junk.body.ok !== false) ? true : false;
+  return V.verbs.persona && !(junk.body && junk.body.code === 'no-such-verb') && !(junk.status === 200 && junk.body && junk.body.ok !== false) ? true : false;
 }, test.limit.quick);
-// What the server publishes carries no secret: read in its code, since a test server's stream reaches no node.
+// What the server publishes: read in its code, since a test server's stream reaches no node.
 test.run('the table servers publish their rows to the stream', 0.2, async function () {
   const srvCode = TABLES.map(function (t) { try { return fs.readFileSync(path.join(RUN, 'spirit', 'app', 'agent', t, 'script.js'), 'utf8'); } catch (e) { return ''; } }).filter(Boolean).join('\n');
   await stop();
