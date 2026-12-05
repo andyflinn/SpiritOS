@@ -102,9 +102,15 @@ test.run('the title row\'s look is the detail pane\'s look of the job table', 0.
   return (looks.indexOf('job') !== -1 && !!E.m.o.look && E.m.o.look.name === 'the job look') || false;
 }, test.limit.quick);
 // NO BUNDLE (goal/G49.39, box v12: "the agent's persona and job bundle field is dropped").
-test.run('its fields are the job table\'s: label, job, model, and nothing else', 0.2, function () {
+test.run('its fields beside maxTokens are the job table\'s: label, job, model, and nothing else', 0.2, function () {
   if (!E.m) return false;
-  return JSON.stringify(plain(E.m.o.fields)) === JSON.stringify([{'field':'label','kind':'name'},{'field':'job','kind':'code'},{'field':'model','kind':'pick','pick':'model'}]) || false;
+  return JSON.stringify(plain(E.m.o.fields).filter(function (f) { return f.field !== 'maxTokens'; })) === JSON.stringify([{'field':'label','kind':'name'},{'field':'job','kind':'code'},{'field':'model','kind':'pick','pick':'model'}]) || false;
+}, test.limit.quick);
+// goal/G49.49, box v10, point 11: "The job's editor has a field \"Max tokens\", empty for none."
+test.run('it has a field Max tokens, for maxTokens', 0.2, function () {
+  if (!E.m) return false;
+  const f = fieldOf('maxTokens');
+  return (!!f && /max tokens/i.test(String(f.label || (E.m.o.fields.filter(function (x) { return x.field === 'maxTokens'; })[0] || {}).label))) || false;
 }, test.limit.quick);
 // goal/G49.48, box v7: "a job is configured with a model where it had a provider."
 test.run('its model is a pick field of the model table', 0.2, function () {

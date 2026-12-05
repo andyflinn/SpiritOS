@@ -10,7 +10,7 @@ for the model, for the agent-app), and a codeMirror-field for the job-descriptio
 
 - It has `server.js`, `list.js` and `row.js`.
 - `server.js(ctx)` makes the `job` table on `ctx.db` with the shared rowTable. Its columns are the key set, the icon and
-  label, then `job` and `model`, and nothing else (goal/G49.49: *"it loses loop and persona (Andy)"*).
+  label, then `job`, `model` and `maxTokens`, and nothing else (goal/G49.49: *"it loses loop and persona (Andy)"*).
 - `job` is its text, the prompt header, kept as typed. An add naming `loop` or `persona` is refused.
 - No grant table: deleting a job asks nothing of any other table (goal/G41.21, below).
 - **A search answers the id, the icon and the label of a row, nothing else** (goal/G41.18; Andy: *"only the ID and
@@ -83,3 +83,12 @@ Not covered: that a refused or timed-out callback is not repeated, and that a ca
 
 A run that waits for its model; a variable left unfilled or filled twice; a history or tools sent; a failure that leaves
 no line; a switch of the loaded model; a line a chat refuses; a lost callback.
+
+## A token limit (goal/G49.49, box v10, point 11)
+
+Andy: *"box it. try it."*. A job added with no limit answers `maxTokens` 0; a limit is kept and a set of 0 takes it away;
+below 0 or no whole number is refused. A run sends it to the model as `max_tokens` and sends none when there is none; an
+answer the model stopped at it (`finish_reason` `length`) ends saying "token limit", one that ended by itself does not.
+The editor has a field "Max tokens".
+
+Not asked of it: that the field shows empty for 0, judged by eye on the editor.

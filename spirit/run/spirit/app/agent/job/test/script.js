@@ -88,9 +88,11 @@ test.run('the job table has a job column', 0.2, function () { return has('job');
 test.run('the job table has no bundle column', 0.2, function () { return !has('bundle'); }, test.limit.quick);
 test.run('the job table has no persona column', 0.2, function () { return X.cols.length > 0 && !has('persona'); }, test.limit.quick);
 // goal/G49.48, box v7: "a job is configured with a model where it had a provider."
+// goal/G49.49, box v10, point 11: "A job's token limit, max tokens, is a whole number, none by default."
+test.run('the job table has a maxTokens column', 0.2, function () { return has('maxTokens'); }, test.limit.quick);
 test.run('the job table has a model column', 0.2, function () { return has('model'); }, test.limit.quick);
 test.run('the job table has no provider column', 0.2, function () { return !has('provider'); }, test.limit.quick);
-test.run('the job table has no other column', 0.2, function () { return X.cols.length === 8 ? true : false; }, test.limit.quick);
+test.run('the job table has no other column', 0.2, function () { return X.cols.length === 9 ? true : false; }, test.limit.quick);
 
 // ── server.js: a job and its text ──
 const TEXT = 'Read the news.\nSay what changed.';
@@ -109,6 +111,26 @@ test.run('an add naming a persona is refused', 0.2, function () {
   if (!X.t) return false;
   const r = call(X.t.verb, { op: 'add', icon: '📋', label: 'Persona-ed', persona: require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64') });
   return (!!r.refusal && !r.id) || false;
+}, test.limit.quick);
+
+// ── server.js: a job's token limit (goal/G49.49, point 11; the verb "takes and answers maxTokens, a whole number, 0 for none,
+// less than 0 refused") ──
+const jobRow = function (extra) { const r = call(X.t.verb, Object.assign({ op: 'add', icon: '📋', label: 'Limited' }, extra)); return { added: r, row: r.id ? call(X.t.verb, { op: 'get', id: r.id }) : null }; };
+test.run('a job added with no token limit answers maxTokens 0', 0.2, function () {
+  if (!X.t) return false;
+  const r = jobRow({});
+  return (!!r.row && r.row.maxTokens === 0) || false;
+}, test.limit.quick);
+test.run('a job keeps its token limit, and a set of 0 takes it away', 0.2, function () {
+  if (!X.t) return false;
+  const r = jobRow({ maxTokens: 450 });
+  if (!r.row || r.row.maxTokens !== 450) return false;
+  call(X.t.verb, { op: 'set', id: r.added.id, maxTokens: 0 });
+  return call(X.t.verb, { op: 'get', id: r.added.id }).maxTokens === 0 || false;
+}, test.limit.quick);
+test.run('a token limit below 0, or no whole number, is refused, and makes no row', 0.2, function () {
+  if (!X.t || !jobRow({ maxTokens: 1 }).added.id) return false;
+  return [-1, 2.5, 'many'].every(function (n) { const r = jobRow({ maxTokens: n }).added; return !!r.refusal && !r.id; }) || false;
 }, test.limit.quick);
 
 // ── server.js: a job's model (goal/G49.48) ──
@@ -259,9 +281,13 @@ test.run('its title row has the job table\'s look', 0.2, function () {
 }, test.limit.quick);
 // goal/G41.21, goal/G49.48: the persona and the model each by a pick field of their table; the order of the box, the code
 // field drawn last by the shared element whatever its place.
-test.run("the job editor's fields in order: label, job code and model picked, and nothing else", 0.2, function () {
+test.run("the job editor's fields beside Max tokens: label, job code and model picked, and nothing else", 0.2, function () {
   const r = X.r;
-  return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'name', ''], ['job', 'code', ''], ['model', 'pick', 'model']]) ? true : false;
+  return r && JSON.stringify(r.fields.filter(function (f) { return f.field !== 'maxTokens'; }).map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'name', ''], ['job', 'code', ''], ['model', 'pick', 'model']]) ? true : false;
+}, test.limit.quick);
+test.run('the job editor has a field Max tokens, for maxTokens', 0.2, function () {
+  const f = X.r && X.r.fields.filter(function (x) { return x.field === 'maxTokens'; })[0];
+  return (!!f && /max tokens/i.test(String(f.label))) || false;
 }, test.limit.quick);
 
 // ── row.js requires the agent branch's api.js, whose data.js takes the job table's rows from the stream (goal/G41.16, G41.28) ──
@@ -341,6 +367,7 @@ function standIn(q, s) {
     const send = function (status, o) { s.writeHead(status, { 'content-type': 'application/json' }); s.end(JSON.stringify(o)); };
     if (STAND.lists[q.url]) return send(200, { object: 'list', data: STAND.lists[q.url] });
     const said = Array.isArray(b.messages) && b.messages.length ? String(b.messages[b.messages.length - 1].content) : '';
+    if (said.indexOf('chopjob') !== -1) return send(200, { choices: [{ index: 0, message: { role: 'assistant', content: 'chopped wor' }, finish_reason: 'length' }] });
     if (said.indexOf('failjob') !== -1) return send(500, { error: { message: 'boomword broke' } });
     let words = 'answerword';
     if (said.indexOf('dirtyjob') !== -1) words = 'a​b\u0007c\nd\te';
@@ -365,7 +392,7 @@ const found = async function (name) {
   return row ? row.id : '';
 };
 const newItem = async function () { const r = await door('spirit.app.desk.item.add', { goal: N.goal, title: 'a spare item' }); return r.body.id || ''; };
-const newJob = async function (label, header, model) { const r = await door('spirit.app.agent.job', { op: 'add', icon: '📋', label: label, job: header, model: model }); return r.body.id || ''; };
+const newJob = async function (label, header, model, more) { const r = await door('spirit.app.agent.job', Object.assign({ op: 'add', icon: '📋', label: label, job: header, model: model }, more || {})); return r.body.id || ''; };
 const runInto = function (job, item, values) { return door('spirit.app.agent.job', { op: 'run', id: job, values: values || {}, callback: { call: 'spirit.app.desk.chat.add', args: { id: item }, into: 'text' } }); };
 const lines = async function (item) { const r = await door('spirit.app.desk.item.chat', { id: item }); return (r.body.chat || []).map(function (l) { return String(l.text); }); };
 const jobLine = async function (item, ms) {
@@ -374,9 +401,9 @@ const jobLine = async function (item, ms) {
   return got;
 };
 // One run of a job with that header on a fresh item: { ran, line, item }.
-const oneRun = async function (label, header, model) {
+const oneRun = async function (label, header, model, more) {
   const item = await newItem();
-  const job = await newJob(label, header, model);
+  const job = await newJob(label, header, model, more);
   if (!item || !job) return { ran: null, line: '', item: item };
   const ran = await runInto(job, item, {});
   return { ran: ran, line: ran.ok ? await jobLine(item) : '', item: item };
@@ -436,6 +463,27 @@ test.run('a variable of the header that gets no value refuses the run, naming it
   await sleep(2000);
   return (!ran.ok && JSON.stringify(ran.body).indexOf('missingword') !== -1 && completions('lackjob').length === 0) || false;
 }, test.limit.slow, { why: 'a call that must not go out is waited for' });
+// goal/G49.49, point 11: "A run sends it to the model as max_tokens, and sends nothing when there is none. An answer the model
+// stopped at that limit (finish_reason length) says so at its end".
+test.run('a job with a token limit sends it to the model as max_tokens', 0.2, async function () {
+  const r = await oneRun('Limit job', 'limitjob', N.models['m-run'], { maxTokens: 50 });
+  const asked = completions('limitjob');
+  return (r.line !== '' && asked.length === 1 && asked[0].body.max_tokens === 50) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('a job with none sends no max_tokens', 0.2, async function () {
+  const r = await oneRun('Free job', 'freejob', N.models['m-run'], { maxTokens: 0 });
+  const asked = completions('freejob');
+  return (r.line !== '' && asked.length === 1 && !('max_tokens' in asked[0].body)) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('an answer the model stopped at the limit says so at its end', 0.2, async function () {
+  const r = await oneRun('Chop job', 'chopjob', N.models['m-run'], { maxTokens: 50 });
+  const head = 'from: Chop job/m-run/local-run\n\nchopped wor';
+  return (r.line.indexOf(head) === 0 && /token limit/i.test(r.line.slice(head.length))) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('an answer that ended by itself says nothing of a limit', 0.2, async function () {
+  const r = await oneRun('Whole job', 'wholejob', N.models['m-run'], { maxTokens: 50 });
+  return (r.line === 'from: Whole job/m-run/local-run\n\nanswerword') || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
 test.run('a model call that fails makes the callback too, saying why', 0.2, async function () {
   const r = await oneRun('Fail job', 'failjob', N.models['m-run']);
   return (r.line.indexOf('from: Fail job/m-run/local-run\n\n') === 0 && /boomword|500/.test(r.line)) || false;
