@@ -80,6 +80,7 @@ function threw(dir, t) {
   else if (dir === 'spirit/testicle/test/any/noFuckingGarbage') t.run('its garbage rules make their tests without throwing', 0.2, fail, t.limit.quick);
   else if (dir === 'spirit/testicle/test/any/searchRules') t.run('its search rules make their tests without throwing', 0.2, fail, t.limit.quick);
   else if (dir === 'spirit/testicle/test/any/testReachRules') t.run('its test reach rules make their tests without throwing', 0.2, fail, t.limit.quick);
+  else if (dir === 'spirit/testicle/test/any/verbOpRules') t.run('its verb op rules make their tests without throwing', 0.2, fail, t.limit.quick);
   else if (dir === 'spirit/testicle/test/any/typeRules') t.run('its type rules make their tests without throwing', 0.2, fail, t.limit.quick);
   else if (dir === 'spirit/testicle/test/app/any/folderRules') t.run('its app folder rules make their tests without throwing', 0.2, fail, t.limit.quick);
   else if (dir === 'spirit/testicle/test/app/any/singularRules') t.run('its job and event singular rules make their tests without throwing', 0.2, fail, t.limit.quick);
