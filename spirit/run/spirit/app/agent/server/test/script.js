@@ -27,7 +27,7 @@ function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } ca
 
 // The app is known by its id, its folder's path in dots (goal/G49.19): its job's module, its key, its calls and its data branch.
 const MODULE = 'spirit.app.agent';
-const ROWS = { provider: 'zzProvider', model: 'zzModel', persona: 'zzPersona', job: 'zzJob' };
+const ROWS = { model: 'zzModel', persona: 'zzPersona', job: 'zzJob' };
 
 function scratch() {
   const root = LABH.scratchTree().root;
@@ -66,7 +66,7 @@ function filesUnder(dir) {
 // ── THE Agent PART ────────────────────────────────────────
 {
   let STOP = false;
-  let s, live, c, N, where, open, selector, shown, shows, press, pressInstaller, tool, pressed, db, P, M, Pe, J, openTile, PROVIDER_ROW, MODEL_ROW, PERSONA_ROW, JOB_ROW, added, liveId, onPage, serverIcon, debugRow, panelRows, kept, page, closed, deact, sidecars, code, old, thrown;
+  let s, live, c, N, where, open, selector, shown, shows, press, pressInstaller, tool, pressed, db, M, Pe, J, openTile, MODEL_ROW, PERSONA_ROW, JOB_ROW, added, liveId, onPage, serverIcon, debugRow, panelRows, kept, page, closed, deact, sidecars, code, old, thrown;
   test.after(async function () {
     (live || []).forEach(function (x) { try { x.kill(); } catch (e) { /* gone */ } });
     if (c && c.kid) { try { c.kid.kill(); } catch (e) { /* gone */ } }
@@ -155,15 +155,15 @@ function filesUnder(dir) {
     db = path.join(s.run, 'spirit', 'state', 'app', 'agent', 'data', 'agent.db');
     return (fs.existsSync(db)) ? true : false;
   }, test.limit.quick);
-  test.run('the server takes a provider, a model, a persona and a job', 0.2, async function () {
+  test.run('the server takes a model, a persona and a job', 0.2, async function () {
     if (STOP) return false;
 
-    // Rows for the tables to show, made by the server's verbs as they ever were.
-    P = await call(N.base, MODULE + '.provider', { op: 'add', icon: '🧪', label: ROWS.provider, url: 'http://192.0.2.1:9/' });
-    M = await call(N.base, MODULE + '.model', { op: 'add', icon: '🧬', label: ROWS.model, providerId: P.body && P.body.id });
-    Pe = await call(N.base, MODULE + '.persona', { op: 'add', icon: '🧙', label: ROWS.persona, persona: 'zz', provider: P.body && P.body.id });
-    J = await call(N.base, MODULE + '.job', { op: 'add', icon: '🧰', label: ROWS.job, job: 'zz', provider: P.body && P.body.id, persona: Pe.body && Pe.body.id });
-    return ([P, M, Pe, J].every(function (r) { return r.status === 200 && r.body && r.body.id; })) ? true : false;
+    // Rows for the tables to show, made by the server's verbs as they ever were; a persona and a job name their model
+    // (goal/G49.48).
+    M = await call(N.base, MODULE + '.model', { op: 'add', icon: '🧬', label: ROWS.model });
+    Pe = await call(N.base, MODULE + '.persona', { op: 'add', icon: '🧙', label: ROWS.persona, persona: 'zz', model: M.body && M.body.id });
+    J = await call(N.base, MODULE + '.job', { op: 'add', icon: '🧰', label: ROWS.job, job: 'zz', model: M.body && M.body.id, persona: Pe.body && Pe.body.id });
+    return ([M, Pe, J].every(function (r) { return r.status === 200 && r.body && r.body.id; })) ? true : false;
   }, test.limit.quick);
   // ── the box: "The Agent's tile opens, its tables work, and its rows are there" ──
   test.run('its tile opens the app', 0.2, async function () {
@@ -173,17 +173,12 @@ function filesUnder(dir) {
       await selector('tiles');
       await shows('Agent');
       await press('Agent');
-      return until(function () { return c.evaluate('!!document.querySelector("#zzBox [data-tool=provider]")'); }, 15000);
+      return until(function () { return c.evaluate('!!document.querySelector("#zzBox [data-tool=persona]")'); }, 15000);
     };
     return (await openTile()) ? true : false;
   }, test.limit.quick);
 async function rowShows(name) { const hit = await tool(name); return !!(hit && await shows(ROWS[name])); }
-  test.run('the provider table shows the provider row the test planted', 0.2, async function () {
-    if (STOP) return false;
-    // One table at a time, each check its own plain title (goal/G45.6: a title has no value built into it).
-    PROVIDER_ROW = await rowShows('provider');
-    return (PROVIDER_ROW) ? true : false;
-  }, test.limit.quick);
+  // One table at a time, each check its own plain title (goal/G45.6: a title has no value built into it).
   test.run('the model table shows the model row the test planted', 0.2, async function () {
     if (STOP) return false;
     MODEL_ROW = await rowShows('model');
@@ -200,18 +195,18 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
     return (JOB_ROW) ? true : false;
   }, test.limit.quick);
   // ── the box: "data.js takes the id spirit.app.agent, not process/js/agent." ──
-  test.run('the server adds one more provider', 0.2, async function () {
+  test.run('the server adds one more persona', 0.2, async function () {
     if (STOP) return false;
 
     // The server publishes a row on its job, under its module id; the branch's client/script.js on the page takes it into the store, read at spirit.app.agent.client (goal/G49.23).
-    added = await call(N.base, MODULE + '.provider', { op: 'add', icon: '🧪', label: 'zzLive', url: 'http://192.0.2.2:9/' });
+    added = await call(N.base, MODULE + '.persona', { op: 'add', icon: '🧪', label: 'zzLive', persona: 'zz' });
     liveId = added.body && added.body.id;
     return (!!liveId) ? true : false;
   }, test.limit.quick);
   test.run('it reaches the page\'s agent branch, its reads at spirit.app.agent.client, with no reload', 0.2, async function () {
     if (STOP) return false;
     // The branch's reads at its data.js's path (goal/G49.23: the store hands out no branch by name).
-    onPage = function () { return c.evaluate('(function () { var r = spirit.app && spirit.app.agent && spirit.app.agent.client && typeof spirit.app.agent.client.row === \"function\" && spirit.app.agent.client.row("provider", ' + JSON.stringify(String(liveId)) + '); return r ? r.label : ""; }())'); };
+    onPage = function () { return c.evaluate('(function () { var r = spirit.app && spirit.app.agent && spirit.app.agent.client && typeof spirit.app.agent.client.row === \"function\" && spirit.app.agent.client.row("persona", ' + JSON.stringify(String(liveId)) + '); return r ? r.label : ""; }())'); };
     return (!!liveId && await until(function () { return onPage().then(function (l) { return l === 'zzLive'; }); }, 8000)) ? true : false;
   }, test.limit.quick);
   // ── goal/G43.15, the box: "On the agent's right icon strip, the server's tool takes ⚙ instead of 🐞, and its panel shows serverDEBUG" ──
@@ -266,7 +261,7 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
     if (STOP) return false;
 
     closed = await c.evaluate('(function () { var b = document.querySelector("#zzBox .app-container-close"); if (!b) return false; b.click(); return true; }())');
-    return (closed && await until(function () { return c.evaluate('Array.prototype.every.call(document.querySelectorAll("#zzBox [data-tool=provider]"), function (e) { return !e.getClientRects().length; })'); }, 8000)) ? true : false;
+    return (closed && await until(function () { return c.evaluate('Array.prototype.every.call(document.querySelectorAll("#zzBox [data-tool=persona]"), function (e) { return !e.getClientRects().length; })'); }, 8000)) ? true : false;
   }, test.limit.long, { why: 'it presses close and waits for the app to hide' });
   test.run('the closed app opens again from its tile', 0.2, async function () {
     if (STOP) return false;
@@ -314,10 +309,10 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
     await open();
     return (await openTile()) ? true : false;
   }, test.limit.slow, { why: 'it reloads the page and opens the tile' });
-  test.run('the provider row made before the restart is there', 0.2, async function () {
+  test.run('the persona row made before the restart is there', 0.2, async function () {
     if (STOP) return false;
-    await tool('provider');
-    return (await shows(ROWS.provider)) ? true : false;
+    await tool('persona');
+    return (await shows(ROWS.persona)) ? true : false;
   }, test.limit.quick);
   // ── the box: "The agent has no sidecar. Nothing in this item reads, writes or tests one" ──
   test.run('after all that, no sidecar of the agent stands anywhere', 0.2, async function () {
