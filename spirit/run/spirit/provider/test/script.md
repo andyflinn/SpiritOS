@@ -1,0 +1,19 @@
+# spirit/provider — its tests
+
+The provider table branch, `spirit.provider` (goal/G49.47): outside services are reached through providers. Judged on a
+scratch node at its one door. The names are the item's box's.
+
+## Requirements
+
+- `add {icon, label, url, plugin?, secrets?}` answers `{id}`; icon, label and url are required. The row stands in node.db,
+  in a table named `provider`. Two rows may have the same url.
+- `unusable`, `spent` and `spentSince` are the node's: an `add` or `set` naming one is refused. A new row has spent 0.
+- Secrets go in as names and values and never come out of `get` or `search`; `get` answers the names set, `secretsSet`.
+- `set {id, ...}` answers `{id}` and changes what it names; secrets not named are kept.
+- `search {text}` answers `{items, more}`.
+- `delete {id}` answers `{id}`.
+- Rows and secrets are there after a restart.
+
+## What its test must try to break
+
+- A secret in any answer; a save that wipes a key it did not name; a caller writing what the node writes.
