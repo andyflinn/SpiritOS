@@ -80,8 +80,9 @@ test.run('the model table has an icon column', 0.2, function () { return has('ic
 test.run('the model table has a label column', 0.2, function () { return has('label'); }, test.limit.quick);
 test.run('the model table has an offer column, the pairing it came from', 0.2, function () { return has('offer'); }, test.limit.quick);
 test.run('the model table has a capabilities column', 0.2, function () { return has('capabilities'); }, test.limit.quick);
+test.run('the model table has a task column, the provider\'s word for the model\'s task', 0.2, function () { return has('task'); }, test.limit.quick);
 test.run('the model table has no other column: no providerId, no model name, and no offerIcon, which is shown, not kept', 0.2, function () {
-  return X.cols.length === 8 ? true : false;
+  return X.cols.length === 9 ? true : false;
 }, test.limit.quick);
 
 // Rows with no pairing: reading one asks the node for nothing. A model with a pairing, and its offerIcon, are judged on a
@@ -137,7 +138,9 @@ test.run('list.js and row.js place the agent app\'s model list and model row ele
   };
   global.window = { spirit: { element: {}, app: { agent: { element: { table: { list: STAND.agentTable, row: STAND.agentRow } } } } } };
   global.spirit = global.window.spirit;
-  const ANSWERS = { 'spirit/app/agent/element/table/list/script.js': STAND.agentTable, 'spirit/app/agent/element/table/row/script.js': STAND.agentRow };
+  // The list draws its Ask row on the page it runs on (goal/G49.48, box point 11): its own test judges that row.
+  global.document = { createElement: function () { return { style: {} }; } };
+  const ANSWERS = { 'spirit/element/rowForm/script.js': { create: function () { return { span: {} }; } }, 'spirit/element/search/provider/script.js': { create: function () { return { value: '', destroy: function () {} }; } }, 'spirit/app/agent/element/table/list/script.js': STAND.agentTable, 'spirit/app/agent/element/table/row/script.js': STAND.agentRow };
   const ran = {};
   global.window.spirit.requireScript = function (p) {
     made.required.push(String(p));
@@ -159,7 +162,7 @@ test.run('list.js and row.js place the agent app\'s model list and model row ele
 }, test.limit.quick);
 test.run('list.js requires the shared element and its own row element', 0.2, async function () {
   if (!X.E.modelTable || !X.E.modelRow) return false;
-  X.list = X.E.modelTable.create({ innerHTML: '' }, detail);
+  X.list = X.E.modelTable.create({ innerHTML: '', querySelector: function () { return null; } }, detail);
   await settle();
   const made = X.made;
   return made.required.indexOf('spirit/app/agent/element/table/list/script.js') !== -1 && made.required.indexOf('spirit/app/agent/element/table/model/row/script.js') !== -1 ? true : false;

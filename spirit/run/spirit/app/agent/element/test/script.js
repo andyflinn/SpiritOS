@@ -909,6 +909,9 @@ async function tabOpens(kind, row) {
         // The recorder: the box each list is made in, and whether it is a dropdown.
         'search': { create: function (host, o) { panes.push({ host: host, o: o || {} }); return { refresh: function () {}, redraw: function () {}, destroy: function () {}, value: '' }; } },
         'search.contact': selector, 'search.bundle': selector, 'search.api': selector,
+        // The model list's Ask row (goal/G49.48, box point 11): the provider dropdown, and the row form drawing its button.
+        'search.provider': { create: function (c) { const s = document.createElement('span'); c.appendChild(s); s.value = ''; s.destroy = function () {}; return s; } },
+        'rowForm': { create: function (c, o) { const root = document.createElement('div'); const span = document.createElement('span'); const button = document.createElement('button'); button.textContent = o.button; root.appendChild(span); root.appendChild(button); c.appendChild(root); return { root: root, span: span, button: button }; } },
         // The server tool's three (goal/G43.15): the app's icon and label and its DEBUG switch, each a rowForm on the page.
         // A stand-in that draws a span and answers destroy, as the server panel asks of them.
         'search.app.changeAppIcon': { create: function (c) { c.appendChild(document.createElement('span')); return { destroy: function () {} }; } },
@@ -981,7 +984,7 @@ async function paneFills(t) {
   if (!made.length) return { ok: false };
   const g = gaps(made[made.length - 1].host, app);
   if (t[0] === 'model') {
-    const button = app.querySelectorAll('button').filter(function (b) { return b.textContent.trim() === 'Fill from Providers'; })[0];
+    const button = app.querySelectorAll('button').filter(function (b) { return b.textContent.trim() === 'Ask'; })[0];
     modelOrder = order(app, made[made.length - 1].host, button || null);
   }
   return { ok: !g.length };
@@ -1005,7 +1008,7 @@ async function paneFills(t) {
       w.app.create(app);
       await settle();
       modelOrder = null;
-      // Where, in the app's order of elements, the Models title rows, the Fill from Providers button and the model list stand.
+      // Where, in the app's order of elements, the Models title rows, the Ask button and the model list stand.
       order = function (root, host, fillButton) {
         const seq = [];
         (function walk(n) { n.children.forEach(function (c) { seq.push(c); walk(c); }); }(root));
@@ -1043,15 +1046,15 @@ async function paneFills(t) {
     if (STOP) return false;
 
     // Andy, on G41.26: "i the left side models panel: the title row \"🧠Models\" must come before the \"from [🛖 Unsloth
-    // Studio ▾] [Ask] row." Since goal/G49.48 one button, Fill from Providers, stands where that row did.
+    // Studio ▾] [Ask] row." Since goal/G49.48 the row is ? [provider dropdown] [Ask] (box point 11).
     mo = modelOrder || {};
     return (mo.titles === 1) ? true : false;
   }, test.limit.quick);
-  test.run('the title row comes before the Fill from Providers button', 0.2, async function () {
+  test.run('the title row comes before the Ask button', 0.2, async function () {
     if (STOP) return false;
     return (mo.title !== -1 && mo.from !== -1 && mo.title < mo.from) ? true : false;
   }, test.limit.quick);
-  test.run('the model list comes after the button', 0.2, async function () {
+  test.run('the model list comes after the Ask button', 0.2, async function () {
     if (STOP) return false;
     return (mo.from !== -1 && mo.list !== -1 && mo.from < mo.list) ? true : false;
   }, test.limit.quick);

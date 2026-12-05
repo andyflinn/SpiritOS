@@ -117,8 +117,8 @@ asks that of the app as a whole, the way Desk's does (`spirit/app/desk/element/d
 Andy: *"i the left side models panel: the title row \"🧠Models\" must come before the \"from [🛖 Unsloth Studio ▾]
 [Ask] row."*
 
-- The 🧠 Models pane draws one title row saying Models, then the `Fill from Providers` button (goal/G49.48, box v7: one
-  button on the model list fills it, where the Ask row stood), then the model list.
+- The 🧠 Models pane draws one title row saying Models, then the row `? [provider dropdown] [Ask]` (goal/G49.48, box
+  point 11), then the model list.
 
 ### Requirements (goal/G41.28)
 

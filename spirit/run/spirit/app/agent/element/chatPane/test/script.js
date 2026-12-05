@@ -285,7 +285,7 @@ test.run('a provider that does not answer which is loaded gets the line within a
   await sleep(500);
   STAND.slow = OTHER;
   const n = chats().length;
-  await send('blindline');
+  await send('blindslowline');
   const went = await until(function () { return Promise.resolve(chats().length === n + 1); }, 12000);
   const said = await until(async function () { return /(could not|couldn't) check/i.test(await text()); }, 8000);
   STAND.slow = '';
@@ -293,7 +293,7 @@ test.run('a provider that does not answer which is loaded gets the line within a
   return (!!went && !!said) || false;
 }, test.limit.long, { why: 'it waits out a provider that does not answer' });
 test.run('with the pairing deleted, a line sent is refused and the pane says why', 0.2, async function () {
-  await sleep(1000);
+  await sleep(3500); // the line before is answered late, and a send while waiting is not taken
   const d = await call('spirit.provider.offer.delete', { id: N.other });
   const n = chats().length;
   await send('lastline');

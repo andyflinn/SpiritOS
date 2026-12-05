@@ -4,8 +4,8 @@
 // The tests of spirit/app/agent/element/table/model/list/script.js, and of no other module (spec: ../list/script.md). Its
 // own test, owed since the rule "every production script has its own test" (goal/G47.1, box v72).
 // The model table in the page (goal/G41.4): its rows in the tables' shared element (../list/script.js, tested in its own
-// folder), a row picked opening in its editor (../row/script.js), and one button that fills it from the providers
-// (goal/G49.48, box v7). The browser file runs in node on a window of its own; the shared element and the row editor are
+// folder), a row picked opening in its editor (../row/script.js), and the row ? [provider dropdown] [Ask] that fills it
+// from the providers (goal/G49.48, box point 11). The browser file runs in node on a window of its own; the shared element and the row editor are
 // stand-ins that keep what they were handed, placed as their own files place them.
 // One test.run per test (goal/G47.2).
 
@@ -23,6 +23,8 @@ const FILE = path.join(__dirname, '..', 'script.js');
 const SHARED = 'spirit/app/agent/element/table/list/script.js';
 const ROW = 'spirit/app/agent/element/table/model/row/script.js';
 const AGENT = 'spirit/app/agent/script.js';
+const ROWFORM = 'spirit/element/rowForm/script.js';
+const PROVIDER = 'spirit/element/search/provider/script.js';
 function load(file) { PAGE_LOAD.runAsPage(file); }
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 const settle = async function () { for (let i = 0; i < 10; i++) await tick(); };
@@ -32,10 +34,11 @@ const at = function (place) { return String(place).split('.').slice(1).reduce(fu
 // ── the world ──
 // W.tables: each shared table made { container, o, said, refreshed, destroyed }; W.rows: each row editor made; W.asks: each
 // call of a table verb; W.answer: what it answers (a promise or a value).
-const W = { required: [], tables: [], rows: [], asks: [], answer: null, held: null };
+const W = { required: [], tables: [], rows: [], asks: [], answer: null, held: null, forms: [], picks: [], notes: [] };
 function world() {
   global.window = { spirit: { elements: {}, get element() { return this.elements; }, set element(v) { this.elements = v; }, isBrowser: function () { return false; } } };
   global.spirit = global.window.spirit;
+  global.document = { createElement: function () { const n = { style: {}, textContent: '', className: '' }; W.notes.push(n); return n; } };
   // ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5): each part for its path, any other {}.
   const STANDS = {};
   STANDS[SHARED] = {
@@ -47,6 +50,8 @@ function world() {
     call: function (table, args) { W.asks.push([table, args]); return Promise.resolve(W.answer); },
   };
   STANDS[ROW] = { create: function (box, id, added, detail) { const r = { box: box, id: id, added: added, detail: detail }; W.rows.push(r); return r; } };
+  STANDS[ROWFORM] = { create: function (host, o) { const f = { host: host, o: o, span: {} }; W.forms.push(f); return f; } };
+  STANDS[PROVIDER] = { create: function (host, o) { const p = { host: host, o: o || {}, value: '', destroyed: false, destroy: function () { p.destroyed = true; } }; W.picks.push(p); return p; } };
   global.window.spirit.requireScript = function (p) {
     W.required.push(String(p));
     const answer = Object.prototype.hasOwnProperty.call(STANDS, p) ? STANDS[p] : {};
@@ -55,11 +60,14 @@ function world() {
   };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
 }
-const box = function () { return { innerHTML: '' }; };
+// A container whose title row the shared table drew; what is put after it is kept.
+const box = function () { const put = []; return { innerHTML: '', put: put, querySelector: function (s) { return s === '.agent-title' ? { nextSibling: null, parentNode: { insertBefore: function (n) { put.push(n); } } } : null; } }; };
 const detail = { look: function (t) { return { icon: '🧠', name: t }; } };
 const E = {};
-const button = function () { return E.t && E.t.o.buttons && E.t.o.buttons[0]; };
-const said = function () { return E.t ? E.t.said[E.t.said.length - 1] : undefined; };
+const form = function () { return E.form; };
+const press = function () { return E.form.o.press(); };
+// What stands under the row: the words of the note the list made.
+const said = function () { return E.note ? E.note.textContent : undefined; };
 
 test.run('the file runs on a window of its own, with stand-ins for its parts placed as the page places them', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
@@ -83,15 +91,19 @@ test.run('it places spirit.app.agent.element.table.model.list, with create', 0.2
 test.run('create, handed a container and the detail pane, makes the tables\' shared element in it', 0.2, async function () {
   if (!E.table) return false;
   E.box = box();
+  const had = W.notes.length;
   E.made = E.table.create(E.box, detail);
   await settle();
   E.t = W.tables[W.tables.length - 1];
+  E.form = W.forms[W.forms.length - 1];
+  E.pick = W.picks[W.picks.length - 1];
+  E.note = W.notes[had];
   return (!!E.t && E.t.container === E.box) || false;
 }, test.limit.quick);
 // "WHAT IT USES, IT LOADS ITSELF (rule/26)".
-test.run('it loads what it uses itself: the shared element and its row editor', 0.2, function () {
+test.run('it loads what it uses itself: the shared element, its row editor, the row form and the provider search', 0.2, function () {
   if (!W.up) return false;
-  return (W.required.indexOf(SHARED) !== -1 && W.required.indexOf(ROW) !== -1) || false;
+  return [SHARED, ROW, ROWFORM, PROVIDER].every(function (p) { return W.required.indexOf(p) !== -1; }) || false;
 }, test.limit.quick);
 test.run('the shared element is told its table, model, and the page\'s detail pane', 0.2, function () {
   if (!E.t) return false;
@@ -115,34 +127,57 @@ test.run('picking a row opens the model row editor in the detail pane, made for 
   return (!!r && got === r && r.box === b && r.id === 'M7' && r.added === false && r.detail === detail) || false;
 }, test.limit.quick);
 
-// ── filling (goal/G49.48, box v7: "One button on the model list fills it") ──
-test.run('the shared table is given one button, Fill from Providers', 0.2, function () {
-  const b = E.t && E.t.o.buttons;
-  return (Array.isArray(b) && b.length === 1 && b[0].label === 'Fill from Providers' && typeof b[0].press === 'function') || false;
+// ── filling (goal/G49.48, box point 11; Andy: "a rowForm: ? [provider:dropdown] [ask]") ──
+test.run('under its title stands a row form with a question mark and an Ask button', 0.2, function () {
+  const f = form();
+  return (!!f && /[?❓]/.test(String(f.o.icon)) && f.o.button === 'Ask' && typeof f.o.press === 'function' && E.box.put.indexOf(f.host) !== -1) || false;
+}, test.limit.quick);
+test.run('in the row is the provider dropdown, its chat api filter set by this screen', 0.2, function () {
+  return (!!E.pick && !!form() && E.pick.host === form().span && E.pick.o.ofApi === 'spirit/api/openaiChat' && E.pick.o.face !== 'pane') || false;
+}, test.limit.quick);
+test.run('the shared table is given no button of its own', 0.2, function () {
+  return (!!E.t && !(E.t.o.buttons && E.t.o.buttons.length)) || false;
 }, test.limit.quick);
 test.run('making the list asks nothing', 0.2, function () {
   return (!!E.t && W.asks.length === 0) || false;
 }, test.limit.quick);
-test.run('pressing it asks the model verb\'s fill, once however often pressed while it waits', 0.2, async function () {
-  if (!button()) return false;
-  let open = null;
+test.run('Ask with nothing picked asks the model verb\'s fill with no provider, and is held until the answer comes', 0.2, async function () {
+  if (!form()) return false;
+  let open = null, done = false;
   W.answer = new Promise(function (r) { open = r; });
-  button().press(); button().press();
+  const held = press();
+  Promise.resolve(held).then(function () { done = true; });
   await settle();
   E.waiting = said();
-  open({ added: 3, removed: 1 });
+  const early = done;
+  open({ added: 3, removed: 1, failed: [] });
   await settle();
-  return (W.asks.length === 1 && JSON.stringify(W.asks[0]) === JSON.stringify(['model', { op: 'fill' }])) || false;
+  return (!!held && typeof held.then === 'function' && early === false && done === true && JSON.stringify(W.asks) === JSON.stringify([['model', { op: 'fill' }]])) || false;
 }, test.limit.quick);
 test.run('while it waits it says it is asking, and after it how many were added and removed', 0.2, function () {
   return (!!E.waiting && /asking/i.test(E.waiting) && /\b3\b/.test(said()) && /\b1\b/.test(said())) || false;
 }, test.limit.quick);
-test.run('a refusal is said with its reason, and the button works again', 0.2, async function () {
-  if (!button()) return false;
-  W.answer = { refused: 'the provider is down' };
-  button().press();
+test.run('Ask with a provider picked asks the fill for that provider', 0.2, async function () {
+  if (!form() || !E.pick) return false;
+  E.pick.value = 'P1';
+  W.answer = { added: 0, removed: 0, failed: [] };
+  await press();
   await settle();
-  return (W.asks.length === 2 && /the provider is down/.test(said())) || false;
+  return JSON.stringify(W.asks[W.asks.length - 1]) === JSON.stringify(['model', { op: 'fill', provider: 'P1' }]) || false;
+}, test.limit.quick);
+test.run('a provider that did not answer is named under the row, beside what was added', 0.2, async function () {
+  if (!form()) return false;
+  W.answer = { added: 2, removed: 0, failed: ['zalpha: it is down'] };
+  await press();
+  await settle();
+  return (/\b2\b/.test(said()) && said().indexOf('zalpha: it is down') !== -1) || false;
+}, test.limit.quick);
+test.run('a refusal is said with its reason', 0.2, async function () {
+  if (!form()) return false;
+  W.answer = { refused: 'the provider is down' };
+  await press();
+  await settle();
+  return /the provider is down/.test(said()) || false;
 }, test.limit.quick);
 
 // ── refresh and destroy ──
@@ -151,18 +186,18 @@ test.run('its refresh refreshes the shared table', 0.2, function () {
   E.made.refresh();
   return E.t.refreshed === 1 || false;
 }, test.limit.quick);
-test.run('its destroy destroys the shared table and empties its container, and a fill answered late says nothing', 0.2, async function () {
-  if (!E.made || !button()) return false;
+test.run('its destroy destroys the shared table and the dropdown and empties its container, and an ask answered late says nothing', 0.2, async function () {
+  if (!E.made || !form()) return false;
   let open = null;
   W.answer = new Promise(function (r) { open = r; });
-  button().press();
+  press();
   await settle();
   E.box.innerHTML = 'drawn';
   E.made.destroy();
-  const n = E.t.said.length;
-  open({ added: 1, removed: 0 });
+  const was = said();
+  open({ added: 1, removed: 0, failed: [] });
   await settle();
-  return (E.t.destroyed === true && E.box.innerHTML === '' && E.t.said.length === n) || false;
+  return (E.t.destroyed === true && E.pick.destroyed === true && E.box.innerHTML === '' && said() === was) || false;
 }, test.limit.quick);
 test.run('before its parts have loaded, refresh throws nothing; destroyed then, it makes no table', 0.2, async function () {
   if (!E.table) return false;

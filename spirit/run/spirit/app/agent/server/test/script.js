@@ -89,8 +89,10 @@ function filesUnder(dir) {
     c = await chromePage(where);
     if (c.error) { STOP = true; return false; }
     open = async function () {
+      // The page before it is marked, so what is waited for is the new one: the address may be the same.
+      await c.evaluate('window.__gone = true');
       await c.send('Page.navigate', { url: N.base + '/' });
-      return until(function () { return c.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+      return until(function () { return c.evaluate('!window.__gone && !!(window.spirit && window.spirit.readyPromise)'); }, 20000);
     };
     return (await open()) ? true : false;
   }, test.limit.slow, { why: 'it opens a page in Chrome and waits for spirit' });
