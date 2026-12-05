@@ -370,6 +370,7 @@ function standIn(q, s) {
     if (said.indexOf('chopjob') !== -1) return send(200, { choices: [{ index: 0, message: { role: 'assistant', content: 'chopped wor' }, finish_reason: 'length' }] });
     if (said.indexOf('failjob') !== -1) return send(500, { error: { message: 'boomword broke' } });
     let words = 'answerword';
+    if (said.indexOf('longjob') !== -1) words = 'longword '.repeat(400);
     if (said.indexOf('dirtyjob') !== -1) words = 'a​b\u0007c\nd\te';
     const answer = function () { send(200, { choices: [{ index: 0, message: { role: 'assistant', content: words }, finish_reason: 'stop' }] }); };
     if (said.indexOf('slowjob') !== -1) { setTimeout(answer, 14000).unref(); return; }
@@ -505,6 +506,16 @@ test.run('characters a chat line refuses are taken out of the answer, line break
   const r = await oneRun('Dirty job', 'dirtyjob', N.models['m-run']);
   return (r.line === 'from: Dirty job/m-run/local-run\n\nabc\nd\te') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
+// goal/G49.49, point 12; Andy: "can a failure please post the failure in the chat?" The box: "A refused callback, such as an
+// answer too long for a chat line, is followed by one more: the same \"from:\" opening, a blank line, and \"Not delivered:\"
+// with why. It is made once."
+test.run('an answer too long for a chat line is followed by one line saying it was not delivered, and why', 0.2, async function () {
+  const r = await oneRun('Long job', 'longjob', N.models['m-run']);
+  await sleep(4000);
+  const all = (await lines(r.item)).filter(function (t) { return t.indexOf('from:') === 0; });
+  const head = 'from: Long job/m-run/local-run\n\nNot delivered:';
+  return (all.length === 1 && all[0].indexOf(head) === 0 && all[0].slice(head.length).trim().length > 0 && all[0].indexOf('longword') === -1 && completions('longjob').length === 1) || false;
+}, test.limit.slow, { why: 'the call goes out and back, and a second line is waited for' });
 // "A callback that surely did not arrive, nothing answering at all, is tried again for a minute": the desk is off as the model
 // answers, and on again some seconds later.
 test.run('a callback that nothing answers is tried again, and lands when the app is back, the model asked once', 0.2, async function () {

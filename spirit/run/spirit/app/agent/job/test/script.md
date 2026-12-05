@@ -77,7 +77,10 @@ the text into `text`.
 
 Not asked of it (Andy): an owner check on a run (*"OWNER CHECK, THAT JUST PLAIN STUPID, YOU'RE KILLING ANY CHANCE THAT THIS CAN WORK VIA REMOTE"*), nor the cut of a too-long answer (*"don't worry about that either, it's not part of the fundamentals"*).
 
-Not covered: that a refused or timed-out callback is not repeated, and that a callback given up on is published as news.
+A refused callback, here an answer too long for a chat line, is followed by one `from:` line saying "Not delivered:" and
+why (point 12).
+
+Not covered: that a timed-out callback is neither repeated nor followed.
 
 ### What its test must try to break
 
