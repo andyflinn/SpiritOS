@@ -23,7 +23,8 @@ const FILE = path.join(DIR, 'element', 'script.js');
 const AGENT_BRANCH = 'spirit/app/agent/script.js';
 // The tables of agent.db, in the order of their left tools (goal/G41.4, box v22).
 // goal/G41.21 (box v17): "agent.grant is removed altogether: its table, its server, and the Grants tool in the left strip".
-const TABLES = ['provider', 'model', 'persona', 'job'];
+// goal/G49.48, box v7: agent's own provider table and its screen go.
+const TABLES = ['model', 'persona', 'job'];
 
 function readJson(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } }
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
@@ -108,9 +109,7 @@ function world() {
   // never by writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a
   // function... or fail/throw"): by path, what the app's requires answer; anything else answers an object.
   w.stands = { 'spirit/element/workBench/script.js': w.workBench, 'spirit/element/tabContainer/script.js': w.tabContainer };
-  w.provider = [];
-  w.branch = { debug: function (args) { w.calls.push(args); return Promise.resolve({ debug: !!(args && args.on) }); },
-    provider: function (args) { w.provider.push(args); return Promise.resolve({ ok: true, items: [{ key: 'KP', label: '{}' }], more: false }); } };
+  w.branch = { debug: function (args) { w.calls.push(args); return Promise.resolve({ debug: !!(args && args.on) }); } };
   // ITS ROWS ON THE BRANCH, AS THE LOADER HANDS AN OLD-SHAPE BRANCH BACK (goal/G49.23, box v22 Part 1: an api.js answer carries
   // what its data.js put out, as data, not enumerable): the real data.js's, once the stand-in below has run it.
   w.rows = {};
@@ -250,13 +249,6 @@ async function mountTable(name) {
   };
 }
 const MT = {};
-test.run('the provider tool requires its own list.js into a fill box', 0.2, async function () {
-  if (X.R.length !== 2) return false;
-  MT.provider = await mountTable('provider');
-  return MT.provider.required ? true : false;
-}, test.limit.quick);
-test.run('the provider tool creates the provider table once in its fill box, with its detail pane and no api', 0.2, function () { if (!MT.provider) return false; return MT.provider.created ? true : false; }, test.limit.quick);
-test.run('the detail pane\'s look of a provider is its tool\'s icon and title, and its one name', 0.2, function () { if (!MT.provider) return false; return MT.provider.looks ? true : false; }, test.limit.quick);
 test.run('the model tool requires its own list.js into a fill box', 0.2, async function () {
   if (X.R.length !== 2) return false;
   MT.model = await mountTable('model');
@@ -483,21 +475,21 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
   const { scratchNode, chromePage, findChrome, sleep, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
   function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
-  const ICON = { provider: '🧪', model: '🧬', persona: '🧙', job: '🧰' };
+  const ICON = { model: '🧬', persona: '🧙', job: '🧰' };
   const CHAT = '💬';
 
   // ── centreTabs: the agent app's centre is closable tabs (goal/G41.31) ──
 
   // True once an earlier test of this part failed: nothing after it is judged.
   let STOP = false;
-  let N, c, home, P, M, Pe, J, B, where, LEAF, press, appOpen, CENTRE, tabs, tabOf, tool, pressRow, waitTab, PROVIDER_TAB, MODEL_TAB, PERSONA_TAB, JOB_TAB, again, stacked, before, chatWords, chat, styleOf, closed, hadPersona, opened, afterClose, hadJob, hadBundle, fresh, filled, saved, onlyOne, threw;
+  let N, c, home, M, Pe, J, B, where, LEAF, press, appOpen, CENTRE, tabs, tabOf, tool, pressRow, waitTab, MODEL_TAB, PERSONA_TAB, JOB_TAB, again, stacked, before, chatWords, chat, styleOf, closed, hadPersona, opened, afterClose, hadJob, hadBundle, fresh, filled, saved, onlyOne, threw;
   test.after(async function () {
     try { if (c && c.sock) c.sock.close(); if (c && c.kid) c.kid.kill(); } catch (e) { /* gone */ }
     try { if (c && c.profile) fs.rmSync(c.profile, { recursive: true, force: true }); } catch (e) { /* scratch */ }
     try { if (N && N.child) N.child.kill(); } catch (e) { /* gone */ }
     try { if (N && N.root) LABH.freeTree(N); } catch (e) { /* scratch */ }
   });
-  test.run('the agent server answers, and a provider stands', 0.2, async function () {
+  test.run('the agent server answers, and a model stands', 0.2, async function () {
     if (STOP) return false;
       N = await scratchNode();
       c = null;
@@ -509,17 +501,16 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
     };
     // active is its one switch (goal/G43.13); the app is known and called by its id, spirit.app.agent (goal/G49.19).
     await home('spirit.app.active', { key: 'spirit.app.agent', active: true });
-    P = null;
-    await until(function () { return home('spirit.app.agent.provider', { op: 'add', icon: ICON.provider, label: 'zzProvider', url: 'http://192.0.2.1:9/' }).then(function (a) { P = a; return a.status === 200 && !!(a.body && a.body.id); }); }, 20000);
-    return (!!(P && P.body && P.body.id)) ? true : false;
-  }, test.limit.slow, { why: 'it starts a scratch node and sets a provider' });
-  test.run('a model, a persona and a job are added', 0.2, async function () {
+    M = null;
+    await until(function () { return home('spirit.app.agent.model', { op: 'add', icon: ICON.model, label: 'zzModel' }).then(function (a) { M = a; return a.status === 200 && !!(a.body && a.body.id); }); }, 20000);
+    return (!!(M && M.body && M.body.id)) ? true : false;
+  }, test.limit.slow, { why: 'it starts a scratch node and sets a model' });
+  test.run('a persona and a job are added', 0.2, async function () {
     if (STOP) return false;
-    if (!(P && P.body && P.body.id)) { STOP = true; return false; }
-    M = await home('spirit.app.agent.model', { op: 'add', icon: ICON.model, label: 'zzModel', providerId: P.body.id });
-    Pe = await home('spirit.app.agent.persona', { op: 'add', icon: ICON.persona, label: 'zzPersona', persona: 'zz', provider: P.body.id });
-    J = await home('spirit.app.agent.job', { op: 'add', icon: ICON.job, label: 'zzJob', job: 'zz', provider: P.body.id, persona: Pe.body && Pe.body.id });
-    return (M.status === 200 && Pe.status === 200 && J.status === 200) ? true : false;
+    if (!(M && M.body && M.body.id)) { STOP = true; return false; }
+    Pe = await home('spirit.app.agent.persona', { op: 'add', icon: ICON.persona, label: 'zzPersona', persona: 'zz', model: M.body.id });
+    J = await home('spirit.app.agent.job', { op: 'add', icon: ICON.job, label: 'zzJob', job: 'zz', model: M.body.id, persona: Pe.body && Pe.body.id });
+    return (Pe.status === 200 && J.status === 200) ? true : false;
   }, test.limit.quick);
   test.run('a bundle of the node\'s is added', 0.2, async function () {
     if (STOP) return false;
@@ -540,8 +531,8 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
     // The Agent opens from the appSelector's tiles, as the shell app makes them (goal/G43.13).
     await c.evaluate('(function () { var b = document.createElement("div"); b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999"; document.body.appendChild(b); return spirit.requireScript("spirit/element/script.js").then(function (E) { E.create(b, { face: "tiles" }); return 1; }); }())');
     await until(function () { return press('Agent'); }, 20000);
-    await until(function () { return c.evaluate('!!document.querySelector("[data-tool=provider]")'); }, 10000);
-    appOpen = await c.evaluate('!!document.querySelector("[data-tool=provider]")');
+    await until(function () { return c.evaluate('!!document.querySelector("[data-tool=model]")'); }, 10000);
+    appOpen = await c.evaluate('!!document.querySelector("[data-tool=model]")');
     return (appOpen) ? true : false;
   }, test.limit.slow, { why: 'it opens the Agent app in Chrome' });
   // ── a tabContainer stands in the centre, from the start ──
@@ -572,19 +563,9 @@ async function tabOpens(kind, row) {
   const t = await tabOf(words);
   return { opens: !!(shown && t.length === 1 && t[0].on), closable: !!(t.length === 1 && t[0].close) };
 }
-  test.run('a provider row opens a tab named by its icon and label, and it is active', 0.2, async function () {
-    if (STOP) return false;
-
-    // One kind of row at a time, each check its own plain title (goal/G45.6): its tab reads its table's icon and the row's label.
-    PROVIDER_TAB = await tabOpens('provider', 'zzProvider');
-    return (PROVIDER_TAB.opens) ? true : false;
-  }, test.limit.quick);
-  test.run('the provider row\'s tab has a close button', 0.2, async function () {
-    if (STOP) return false;
-    return (PROVIDER_TAB.closable) ? true : false;
-  }, test.limit.quick);
   test.run('a model row opens a tab named by its icon and label, and it is active', 0.2, async function () {
     if (STOP) return false;
+    // One kind of row at a time, each check its own plain title (goal/G45.6): its tab reads its table's icon and the row's label.
     MODEL_TAB = await tabOpens('model', 'zzModel');
     return (MODEL_TAB.opens) ? true : false;
   }, test.limit.quick);
@@ -611,13 +592,13 @@ async function tabOpens(kind, row) {
     return (JOB_TAB.closable) ? true : false;
   }, test.limit.quick);
   // ── a row already open: its tab is made active, no second one ──
-  test.run('the provider\'s tab is active again, and alone', 0.2, async function () {
+  test.run('the model\'s tab is active again, and alone', 0.2, async function () {
     if (STOP) return false;
 
-    await tool('provider');
-    await until(function () { return pressRow('zzProvider'); }, 6000);
+    await tool('model');
+    await until(function () { return pressRow('zzModel'); }, 6000);
     await sleep(500);
-    again = await tabOf(ICON.provider + ' zzProvider');
+    again = await tabOf(ICON.model + ' zzModel');
     return (again.length === 1 && again[0].on) ? true : false;
   }, test.limit.quick);
   // ── a tab has one listener on its row, and lets go of it when it closes ──
@@ -627,8 +608,8 @@ async function tabOpens(kind, row) {
     // Who listens, listens once: a press on a row that has its tab adds no second listener, and closing a tab lets go of its own.
     // A row's listeners are counted where the tab and its editor ask for them: the agent branch's cache, its table's watch(id, fn) (goal/G43.32:
     // a reader asks its branch's cache, which alone names its addresses), its reads at spirit.app.agent.client (goal/G49.23).
-    await c.evaluate('(function () { var A = window.spirit.app.agent.client; window.__live = 0; window.__rowPath = ' + JSON.stringify('/' + P.body.id) + '; A.tables.forEach(function (t) { var B = A[t]; var made = B.watch; B.watch = function (id, fn) { var mine = typeof id === "string" && "/" + id === window.__rowPath; var off = made.call(B, id, fn); if (!mine) return off; window.__live++; var done = false; return function () { if (!done) { done = true; window.__live--; } return off(); }; }; }); return true; }())');
-    for (let i = 0; i < 3; i++) { await pressRow('zzProvider'); await sleep(250); }
+    await c.evaluate('(function () { var A = window.spirit.app.agent.client; window.__live = 0; window.__rowPath = ' + JSON.stringify('/' + M.body.id) + '; A.tables.forEach(function (t) { var B = A[t]; var made = B.watch; B.watch = function (id, fn) { var mine = typeof id === "string" && "/" + id === window.__rowPath; var off = made.call(B, id, fn); if (!mine) return off; window.__live++; var done = false; return function () { if (!done) { done = true; window.__live--; } return off(); }; }; }); return true; }())');
+    for (let i = 0; i < 3; i++) { await pressRow('zzModel'); await sleep(250); }
     stacked = await c.evaluate('window.__live');
     return (stacked === 0) ? true : false;
   }, test.limit.slow, { why: 'it presses a row three times, 250 ms apart' });
@@ -639,7 +620,7 @@ async function tabOpens(kind, row) {
     before = (await tabs()).length;
     await tool('job');
     await sleep(500);
-    return (before >= 4 && (await tabs()).length === before) ? true : false;
+    return (before >= 3 && (await tabs()).length === before) ? true : false;
   }, test.limit.quick);
   // ── a chat is a tab of its own beside its persona's ──
   test.run('a persona picked opens its chat as a tab named by the chat icon and the persona, and it is active', 0.2, async function () {
@@ -730,30 +711,30 @@ async function tabOpens(kind, row) {
     return (hadBundle && (await tabOf('zzNodeBundle')).length === 0) ? true : false;
   }, test.limit.quick);
   // ── Add: "new <row-type>*", until it is saved; then it is that row's tab ──
-  test.run('a tab reading "new provider*" opens, and is active', 0.2, async function () {
+  test.run('a tab reading "new persona*" opens, and is active', 0.2, async function () {
     if (STOP) return false;
 
-    await tool('provider');
-    await until(function () { return press('Add a provider'); }, 6000);
-    await waitTab('new provider*');
-    fresh = await tabOf('new provider*');
+    await tool('persona');
+    await until(function () { return press('Add a persona'); }, 6000);
+    await waitTab('new persona*');
+    fresh = await tabOf('new persona*');
     return (fresh.length === 1 && fresh[0].on) ? true : false;
   }, test.limit.quick);
-  test.run('its fields are filled', 0.2, async function () {
+  test.run('its label is filled', 0.2, async function () {
     if (STOP) return false;
-    filled = await c.evaluate('(function () { var box = Array.prototype.slice.call(document.querySelectorAll(' + JSON.stringify(CENTRE + ' .tab-content > *') + ')).filter(function (x) { return !x.hidden; })[0]; if (!box) return false; var inputs = Array.prototype.slice.call(box.querySelectorAll("input")); var set = function (word, v) { var i = inputs.filter(function (x) { return x.id.slice(-word.length - 1) === "-" + word.toLowerCase(); })[0]; if (!i) return false; i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); return true; }; return set("Label", "zzSaved") && set("URL", "http://192.0.2.2:9/") ? "ok" : false; }())');
+    filled = await c.evaluate('(function () { var box = Array.prototype.slice.call(document.querySelectorAll(' + JSON.stringify(CENTRE + ' .tab-content > *') + ')).filter(function (x) { return !x.hidden; })[0]; if (!box) return false; var i = Array.prototype.slice.call(box.querySelectorAll("input")).filter(function (x) { return x.id.slice(-6) === "-label"; })[0]; if (!i) return false; i.value = "zzSaved"; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); return "ok"; }())');
     return (filled === 'ok') ? true : false;
   }, test.limit.quick);
   test.run('once saved, the new tab\'s header is the row\'s', 0.2, async function () {
     if (STOP) return false;
-    await press('Add new Provider');
+    await press('Add new Persona');
     await until(function () { return tabs().then(function (ts) { return ts.some(function (t) { return t.text.indexOf('zzSaved') !== -1; }); }); }, 6000);
     saved = (await tabs()).filter(function (t) { return t.text.indexOf('zzSaved') !== -1; });
     return (saved.length === 1 && saved[0].on) ? true : false;
   }, test.limit.quick);
-  test.run('the "new provider*" tab is gone', 0.2, async function () {
+  test.run('the "new persona*" tab is gone', 0.2, async function () {
     if (STOP) return false;
-    return ((await tabOf('new provider*')).length === 0) ? true : false;
+    return ((await tabOf('new persona*')).length === 0) ? true : false;
   }, test.limit.quick);
   test.run('pressing that row in the list activates it: no second tab', 0.2, async function () {
     if (STOP) return false;
@@ -902,10 +883,8 @@ async function tabOpens(kind, row) {
   // not run.
   const REAL = [
     'spirit/client/script.js', 'spirit/element/workBench/script.js', 'spirit/element/tabContainer/script.js', 'spirit/app/agent/element/table/list/script.js', 'spirit/app/agent/element/table/row/script.js',
-    'spirit/app/agent/element/table/provider/list/script.js', 'spirit/app/agent/element/table/provider/row/script.js',
     'spirit/app/agent/element/table/model/list/script.js', 'spirit/app/agent/element/table/model/row/script.js', 'spirit/element/busyButton/script.js',
-    // The one-row form and the icon it draws with (goal/G41.27): the model table's Ask form is one.
-    'spirit/element/rowForm/script.js', 'spirit/element/icon/script.js',
+    'spirit/element/icon/script.js',
     'spirit/app/agent/element/table/persona/list/script.js', 'spirit/app/agent/element/table/persona/row/script.js',
     'spirit/app/agent/element/table/job/list/script.js', 'spirit/app/agent/element/table/job/row/script.js',
   ];
@@ -991,7 +970,7 @@ async function tabOpens(kind, row) {
   function nestSearch(o) { Object.keys(o).forEach(function (k) { if (k !== 'search' && k.indexOf('search.') !== 0) return; var v = o[k]; delete o[k]; var ks = k.split('.'); var at = o; ks.slice(0, -1).forEach(function (p) { at = at[p] = at[p] || {}; }); var last = ks[ks.length - 1]; at[last] = Object.assign(at[last] || {}, v); }); return o; }
   // True once an earlier test of this part failed: nothing after it is judged.
   let STOP = false;
-  let w, app, modelOrder, order, strip, want, PROVIDER_PANE, MODEL_PANE, PERSONA_PANE, JOB_PANE, mo, all, bad, AD, off;
+  let w, app, modelOrder, order, strip, want, MODEL_PANE, PERSONA_PANE, JOB_PANE, mo, all, bad, AD, off;
   // ── each tool's list pane ──
 async function paneFills(t) {
   const b = strip(t[0]);
@@ -1002,8 +981,8 @@ async function paneFills(t) {
   if (!made.length) return { ok: false };
   const g = gaps(made[made.length - 1].host, app);
   if (t[0] === 'model') {
-    const drop = w.panes.filter(function (p) { return p.o.face === 'dropdown' && p.o.verb === 'provider' && under(p.host, app); }).pop();
-    modelOrder = order(app, made[made.length - 1].host, drop ? drop.host : null);
+    const button = app.querySelectorAll('button').filter(function (b) { return b.textContent.trim() === 'Fill from Providers'; })[0];
+    modelOrder = order(app, made[made.length - 1].host, button || null);
   }
   return { ok: !g.length };
 }
@@ -1026,43 +1005,37 @@ async function paneFills(t) {
       w.app.create(app);
       await settle();
       modelOrder = null;
-      // Where, in the app's order of elements, the Models title rows, the Ask row (its providerSelector:dropdown, since
-      // goal/G41.27 drops the word from), and the model list stand.
-      order = function (root, host, askRow) {
+      // Where, in the app's order of elements, the Models title rows, the Fill from Providers button and the model list stand.
+      order = function (root, host, fillButton) {
         const seq = [];
         (function walk(n) { n.children.forEach(function (c) { seq.push(c); walk(c); }); }(root));
         const titles = seq.filter(function (n) { return n.classList && n.classList.contains('agent-title') && /Models/.test(n.textContent); });
-        return { titles: titles.length, title: titles.length ? seq.indexOf(titles[0]) : -1, from: askRow ? seq.indexOf(askRow) : -1, list: seq.indexOf(host) };
+        return { titles: titles.length, title: titles.length ? seq.indexOf(titles[0]) : -1, from: fillButton ? seq.indexOf(fillButton) : -1, list: seq.indexOf(host) };
       };
       strip = function (name) { return w.document.querySelectorAll('[data-tool]').filter(function (b) { return b.getAttribute('data-tool') === name; })[0]; };
 
       // goal/G41.21: the grant tool went with agent.grant.
-      want = [['provider', 'provider'], ['model', 'model'], ['persona', 'persona'], ['job', 'job']];
+      want = [['model', 'model'], ['persona', 'persona'], ['job', 'job']];
       // One tool at a time, each check its own plain title (goal/G45.6: a title has no value built into it).
 
     }());
     return READY.then(function () { return true; });
   }, test.limit.quick);
-  test.run('the provider tool\'s list stands in a fill box, and every box up to the app is fill too', 0.2, async function () {
+  test.run('the model tool\'s list stands in a fill box, and every box up to the app is fill too', 0.2, async function () {
     if (STOP) return false;
     if (!READY) return false;
     await READY;
-    PROVIDER_PANE = await paneFills(want[0]);
-    return (PROVIDER_PANE.ok) ? true : false;
-  }, test.limit.quick);
-  test.run('the model tool\'s list stands in a fill box, and every box up to the app is fill too', 0.2, async function () {
-    if (STOP) return false;
-    MODEL_PANE = await paneFills(want[1]);
+    MODEL_PANE = await paneFills(want[0]);
     return (MODEL_PANE.ok) ? true : false;
   }, test.limit.quick);
   test.run('the persona tool\'s list stands in a fill box, and every box up to the app is fill too', 0.2, async function () {
     if (STOP) return false;
-    PERSONA_PANE = await paneFills(want[2]);
+    PERSONA_PANE = await paneFills(want[1]);
     return (PERSONA_PANE.ok) ? true : false;
   }, test.limit.quick);
   test.run('the job tool\'s list stands in a fill box, and every box up to the app is fill too', 0.2, async function () {
     if (STOP) return false;
-    JOB_PANE = await paneFills(want[3]);
+    JOB_PANE = await paneFills(want[2]);
     return (JOB_PANE.ok) ? true : false;
   }, test.limit.quick);
   // ── the 🧠 Models pane: its title row first (goal/G41.26) ──
@@ -1070,15 +1043,15 @@ async function paneFills(t) {
     if (STOP) return false;
 
     // Andy, on G41.26: "i the left side models panel: the title row \"🧠Models\" must come before the \"from [🛖 Unsloth
-    // Studio ▾] [Ask] row."
+    // Studio ▾] [Ask] row." Since goal/G49.48 one button, Fill from Providers, stands where that row did.
     mo = modelOrder || {};
     return (mo.titles === 1) ? true : false;
   }, test.limit.quick);
-  test.run('the title row comes before the Ask row, its providerSelector:dropdown', 0.2, async function () {
+  test.run('the title row comes before the Fill from Providers button', 0.2, async function () {
     if (STOP) return false;
     return (mo.title !== -1 && mo.from !== -1 && mo.title < mo.from) ? true : false;
   }, test.limit.quick);
-  test.run('the model list comes after the Ask row', 0.2, async function () {
+  test.run('the model list comes after the button', 0.2, async function () {
     if (STOP) return false;
     return (mo.from !== -1 && mo.list !== -1 && mo.from < mo.list) ? true : false;
   }, test.limit.quick);
@@ -1088,7 +1061,7 @@ async function paneFills(t) {
 
     all = w.panes.filter(function (p) { return p.o.face !== 'dropdown' && under(p.host, app); });
     bad = all.filter(function (p) { return gaps(p.host, app).length; });
-    return (all.length >= 4 && !bad.length) ? true : false;
+    return (all.length >= 3 && !bad.length) ? true : false;
   }, test.limit.quick);
   // ── each list pane is a view of its table in the agent branch's cache (goal/G41.28) ──
   test.run('every list pane is handed a handle on its table\'s branch of the agent branch\'s cache', 0.2, async function () {
@@ -1098,7 +1071,7 @@ async function paneFills(t) {
     // search watches, at the table's branch (goal/G49.34: a path it cannot watch, and a saved row never reached the list).
     AD = (((w.win.spirit || {}).app || {}).agent || {}).client;
     off = all.filter(function (p) { return !AD || !p.o.data || typeof p.o.data.watch !== 'function' || p.o.data.path !== AD.branch(p.o.verb); });
-    return (!!AD && all.length >= 4 && !off.length) ? true : false;
+    return (!!AD && all.length >= 3 && !off.length) ? true : false;
   }, test.limit.quick);
 }
 }

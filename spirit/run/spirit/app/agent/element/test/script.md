@@ -20,7 +20,7 @@ No agents talk to each other through it: each agent sees itself as the only agen
 - It bootstraps its own components (Andy: "the shell should not know that. every app needs to bootstrap its own
   components."): with no workBench on the page, it loads `spirit/element/workBench/script.js` through `spirit.requireScript`, then builds.
 - The workBench has two tools on its right strip (the server's and the bundle editor, below), and on its left one per table of `agent.db`,
-  in the order provider, model, persona, job, each with an icon of its own (goal/G41.4, box v22: "every one of
+  in the order model, persona, job (goal/G49.48 took the provider one), each with an icon of its own (goal/G41.4, box v22: "every one of
   these tables will come with a left-edge icon that puts up a panel in the left-side tool-display of the workBench UI
   used in this app").
 - A table's tool mounts that table's own element: it requires `spirit/app/agent/table/<name>/list.js` into a
@@ -35,7 +35,7 @@ No agents talk to each other through it: each agent sees itself as the only agen
 - **The right strip gets its first real tool: the bundle editor.** Two right tools: the agent server's DEBUG box
   (`server`) and the bundle editor, whose mount requires `spirit/element/bundleEditor/script.js` and makes it in the box it is
   handed.
-- **The Grants tool goes**: the left strip holds one tool per table, provider, model, persona and job; the
+- **The Grants tool goes**: the left strip holds one tool per table, model, persona and job; the
   app names no grants panel and no grant table.
 
 ### 💬 Select Persona, and the chat it opens (goal/G41.26)
@@ -67,7 +67,7 @@ goal/G41.31. The agent app's centre is a tabContainer, judged by real clicks in 
 ### Requirements
 
 - **A tabContainer stands in the centre**, from the start, with no tabs.
-- **Each panel is a closable tab, activated if it exists, created if not.** Headers: provider, model, persona and job `<icon> <label>`; chat `<chat-icon> <persona-label>`, a tab of its own beside its persona's; a node's bundle `<bundle-name>`; a bundle not node-owned `(<bundle-name>)` in italic print.
+- **Each panel is a closable tab, activated if it exists, created if not.** Headers: model, persona and job `<icon> <label>`; chat `<chat-icon> <persona-label>`, a tab of its own beside its persona's; a node's bundle `<bundle-name>`; a bundle not node-owned `(<bundle-name>)` in italic print.
 - **The tabs stay when the left tool changes** (Q1).
 - **A label changed anywhere: its header follows.** A tab closes when it hears its row deleted. Its close button takes it away, and the row stays.
 - **A tab has one listener on its row**: a press on a row that has its tab adds none, and closing the tab lets go of it. Not in Andy's words: found at verify, a listener stacked per press; a fault of the build, not a new requirement.
@@ -104,22 +104,21 @@ asks that of the app as a whole, the way Desk's does (`spirit/app/desk/element/d
 - The app mounts into a `fill` box of the whole app area.
 - Shown by its strip button, the list pane of each tool stands in a `fill` box, and so does every box from it up to the
   app:
-  - provider, model, persona and job: the table's list (`spirit/app/agent/element/table/list/script.js`).
-- Every list pane the app drew, four at least, meets the same rule. A list drawn as a dropdown stands inline, as every
+  - model, persona and job: the table's list (`spirit/app/agent/element/table/list/script.js`).
+- Every list pane the app drew, three at least, meets the same rule. A list drawn as a dropdown stands inline, as every
   picker in the tree does, and is not asked.
 
 ### Requirements (goal/G41.21, box v17)
 
-- The grant tool went with agent.grant: the list panes judged are the four tables', provider, model, persona and job.
+- The grant tool went with agent.grant: the list panes judged are the tables', now model, persona and job (goal/G49.48).
 
 ### Requirements (goal/G41.26)
 
 Andy: *"i the left side models panel: the title row \"🧠Models\" must come before the \"from [🛖 Unsloth Studio ▾]
 [Ask] row."*
 
-- The 🧠 Models pane draws one title row saying Models, then the Ask row, then the model list. The Ask row is found by
-  its providerSelector:dropdown, since goal/G41.27 makes it a rowForm, `[❓] [Pick a provider ▾] [Ask]`, with no word
-  from; the app runs the real rowForm and icon element for it.
+- The 🧠 Models pane draws one title row saying Models, then the `Fill from Providers` button (goal/G49.48, box v7: one
+  button on the model list fills it, where the Ask row stood), then the model list.
 
 ### Requirements (goal/G41.28)
 
@@ -135,5 +134,5 @@ item. no exceptions."*
 - Any box between a list and the app that is only as tall as its content. Mutated:
   - the workBench's side pane without `fill`;
   - the table list's own box without `fill`.
-- A Models pane whose Ask row stands above its title row, or that draws its title twice.
+- A Models pane whose button stands above its title row, or that draws its title twice.
 - A list pane handed no branch, or another table's.
