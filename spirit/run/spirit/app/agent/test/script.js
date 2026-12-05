@@ -148,7 +148,7 @@ test.run('no tracked file names spirit/type/string/providerOp or spirit/type/str
 // A scratch node with the agent switched on, and a stand-in provider of this test's own on this machine: the agent's verbs asked
 // at the node's door.
 const { scratchNode, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
-const N = { node: null, one: '', other: '', persona: '' };
+const N = { node: null, one: '', other: '', p: '', q: '', persona: '' };
 
 const STAND = { server: null, port: 0, asked: [], refuse: '', slow: '', lists: { '/v1/models': ['m-one', 'm-two'], '/other/v1/models': ['m-other'] } };
 const parsedBody = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
@@ -159,7 +159,7 @@ function standIn(q, s) {
   q.on('end', function () {
     const b = parsedBody(raw) || {};
     STAND.asked.push({ url: q.url, body: b });
-    if (STAND.refuse === q.url) { s.writeHead(401, { 'content-type': 'application/json' }); s.end(JSON.stringify({ detail: 'Not authenticated' })); return; }
+    if (STAND.refuse === q.url || (STAND.refuse === '*' && /models$/.test(q.url))) { s.writeHead(401, { 'content-type': 'application/json' }); s.end(JSON.stringify({ detail: 'Not authenticated' })); return; }
     if (STAND.slow === q.url) { const late = setTimeout(function () { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ object: 'list', data: [{ id: 'm-late' }] })); }, 15000); late.unref(); return; }
     s.writeHead(200, { 'content-type': 'application/json' });
     if (STAND.lists[q.url]) { s.end(JSON.stringify({ object: 'list', data: STAND.lists[q.url].map(function (id) { return { id: id }; }) })); return; }
@@ -193,7 +193,12 @@ async function models() {
   return out;
 }
 const names = function (m) { return m ? Object.keys(m).sort().join(',') : null; };
-async function fill(offer) { const r = await agent('model', { op: 'fill', offer: offer }); return ok(r) ? r.body.added + '+' + r.body.removed + '-' : ''; }
+const askFill = function (provider) { return agent('model', provider === undefined ? { op: 'fill' } : { op: 'fill', provider: provider }); };
+// What a fill answered, as added+removed-failed; empty when refused or not so shaped.
+const counts = function (r) { return ok(r) && Array.isArray(r.body.failed) ? r.body.added + '+' + r.body.removed + '-' + r.body.failed.length : ''; };
+async function fill(provider) { return counts(await askFill(provider)); }
+// The one text in failed names the provider by its label and says why.
+const names1 = function (r, label, why) { const f = ok(r) && r.body.failed; return Array.isArray(f) && f.length === 1 && String(f[0]).indexOf(label) !== -1 && why.test(String(f[0])); };
 const failed = function (r) { return !!r.body && r.body.code === 'provider-failed'; };
 const whyOf = function (r) { const b = r.body || {}; return String((b.extra && b.extra.why) || b.error || ''); };
 
@@ -204,8 +209,9 @@ test.run('a scratch node comes up with the agent on and two pairings of a stand-
   N.node = await scratchNode({ servers: ['spirit.app.agent'] });
   if (!N.node || !N.node.up) return false;
   const up = await until(async function () { return ok(await agent('DEBUG', {})); }, 30000);
-  const p = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'local', url: at + '/v1' }));
-  const q = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'other', url: at + '/other/v1' }));
+  const p = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'zalpha', url: at + '/v1' }));
+  const q = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'zbeta', url: at + '/other/v1' }));
+  N.p = p; N.q = q;
   N.one = idOf(await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: p, icon: '🅰', label: 'one', default: true }));
   N.other = idOf(await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: q, icon: '🅱', label: 'two' }));
   return (!!up && N.one !== '' && N.other !== '') || false;
@@ -214,15 +220,15 @@ test.run('the agent answers no provider verb any more', 0.2, async function () {
   const up = ok(await agent('DEBUG', {}));
   return (up && refused(await agent('provider', { op: 'search', text: '' }))) || false;
 }, test.limit.quick);
-// THE PICKED PAIRING (goal/G49.48, box v9, point 11: "Fill asks the picked one for its models"; "spirit.app.agent.model with
-// op fill takes offer, the picked pairing, and answers {added, removed}").
-test.run('fill of a picked pairing adds that pairing\'s models alone, and answers how many it added and removed', 0.2, async function () {
-  const said = await fill(N.one);
-  return (said === '2+0-' && names(await models()) === 'm-one,m-two') || false;
+// THE PROVIDER PICKED, OR ALL (goal/G49.48, box v10, point 11: "? [provider dropdown] [Ask]"; "spirit.app.agent.model with op
+// fill takes provider, a provider row's id, or nothing for all, and answers {added, removed, failed}").
+test.run('fill of a picked provider adds its models alone, and answers added, removed and no failure', 0.2, async function () {
+  const said = await fill(N.p);
+  return (said === '2+0-0' && names(await models()) === 'm-one,m-two') || false;
 }, test.limit.slow, { why: 'the provider is asked' });
-test.run('fill of the other pairing adds its models and leaves the first\'s', 0.2, async function () {
-  const said = await fill(N.other);
-  return (said === '1+0-' && names(await models()) === 'm-one,m-other,m-two') || false;
+test.run('fill of the other provider adds its models and leaves the first\'s', 0.2, async function () {
+  const said = await fill(N.q);
+  return (said === '1+0-0' && names(await models()) === 'm-one,m-other,m-two') || false;
 }, test.limit.slow, { why: 'the provider is asked' });
 test.run('a model row keeps offer, the pairing it came from, and no providerId', 0.2, async function () {
   const m = await models();
@@ -234,50 +240,84 @@ test.run('a model shown in a search carries offerIcon, its pairing\'s icon', 0.2
 }, test.limit.quick);
 test.run('a second fill with the same list adds and removes nothing', 0.2, async function () {
   const was = await models();
-  const said = await fill(N.one);
+  const said = await fill(N.p);
   const is = await models();
-  return (said === '0+0-' && !!was && !!is && !!was['m-one'] && !!is['m-one'] && was['m-one'].id === is['m-one'].id) || false;
+  return (said === '0+0-0' && !!was && !!is && !!was['m-one'] && !!is['m-one'] && was['m-one'].id === is['m-one'].id) || false;
 }, test.limit.slow, { why: 'the provider is asked' });
 test.run('a model the picked provider no longer lists is removed by fill', 0.2, async function () {
   STAND.lists['/v1/models'] = ['m-one'];
-  const said = await fill(N.one);
-  return (said === '0+1-' && names(await models()) === 'm-one,m-other') || false;
+  const said = await fill(N.p);
+  return (said === '0+1-0' && names(await models()) === 'm-one,m-other') || false;
 }, test.limit.slow, { why: 'the provider is asked' });
-test.run('fill asks no other pairing than the picked one', 0.2, async function () {
+test.run('fill asks no other provider than the picked one', 0.2, async function () {
   const from = STAND.asked.length;
-  const said = await fill(N.one);
+  const said = await fill(N.p);
   const asked = STAND.asked.slice(from).map(function (x) { return x.url; });
-  return (said === '0+0-' && asked.join(',') === '/v1/models') || false;
+  return (said === '0+0-0' && asked.join(',') === '/v1/models') || false;
 }, test.limit.slow, { why: 'the provider is asked' });
 // FILLED AS BEFORE (box point 2): a provider that answers with no model takes none away (goal/G41.18; Andy: "only if a provider
 // answers with a list of more than 0 models").
 test.run('a provider that lists no model keeps the models it had', 0.2, async function () {
   STAND.lists['/v1/models'] = [];
-  const said = await fill(N.one);
+  const said = await fill(N.p);
   STAND.lists['/v1/models'] = ['m-one'];
-  return (said === '0+0-' && names(await models()) === 'm-one,m-other') || false;
+  return (said === '0+0-0' && names(await models()) === 'm-one,m-other') || false;
 }, test.limit.slow, { why: 'the provider is asked' });
-test.run('a fill with no pairing picked is refused', 0.2, async function () {
-  const up = ok(await agent('DEBUG', {}));
-  const r = await agent('model', { op: 'fill' });
-  return (up && refused(r) || up && failed(r)) || false;
-}, test.limit.quick);
-test.run('a fill naming no pairing of the chat api is refused, provider-failed', 0.2, async function () {
+test.run('fill with nothing picked asks every chat provider, and adds what each lists', 0.2, async function () {
+  STAND.lists['/v1/models'] = ['m-one', 'm-more'];
+  STAND.lists['/other/v1/models'] = ['m-other', 'm-extra'];
+  const from = STAND.asked.length;
+  const said = await fill();
+  const asked = STAND.asked.slice(from).map(function (x) { return x.url; }).sort();
+  const have = names(await models());
+  STAND.lists['/v1/models'] = ['m-one'];
+  STAND.lists['/other/v1/models'] = ['m-other'];
+  const back = await fill();
+  return (said === '2+0-0' && asked.join(',') === '/other/v1/models,/v1/models' && have === 'm-extra,m-more,m-one,m-other' && back === '0+2-0') || false;
+}, test.limit.slow, { why: 'the providers are asked' });
+test.run('a fill naming no provider of the chat api is refused, provider-failed', 0.2, async function () {
   const stray = S.requireScript('spirit/relayAuth/script.js').generateIdentity('').publicKey;
-  return failed(await agent('model', { op: 'fill', offer: stray })) || false;
+  return failed(await askFill(stray)) || false;
 }, test.limit.quick);
-test.run('a picked pairing whose provider refuses is refused provider-failed, saying why, its models kept', 0.2, async function () {
+test.run('a picked provider that refuses is refused provider-failed, saying why, its models kept', 0.2, async function () {
   STAND.refuse = '/v1/models';
-  const r = await agent('model', { op: 'fill', offer: N.one });
+  const r = await askFill(N.p);
   STAND.refuse = '';
   return (failed(r) && /401|authenticated/i.test(whyOf(r)) && names(await models()) === 'm-one,m-other') || false;
 }, test.limit.slow, { why: 'the provider is asked' });
-test.run('a picked pairing whose list is not in within a few seconds is refused provider-failed, saying why, its models kept', 0.2, async function () {
+test.run('a picked provider whose list is not in within a few seconds is refused provider-failed, saying why, its models kept', 0.2, async function () {
   STAND.slow = '/v1/models';
-  const r = await agent('model', { op: 'fill', offer: N.one });
+  const r = await askFill(N.p);
   STAND.slow = '';
   return (failed(r) && whyOf(r).length > 0 && names(await models()) === 'm-one,m-other') || false;
 }, test.limit.long, { why: 'it waits out a provider that does not answer in time' });
+// ONE THAT FAILS IS NAMED, THE OTHERS' MODELS ARRIVE (box v10, test 1).
+test.run('with nothing picked, a provider that refuses is named in failed with why, its models kept, and the others\' arrive', 0.2, async function () {
+  STAND.refuse = '/v1/models';
+  STAND.lists['/other/v1/models'] = ['m-other', 'm-extra'];
+  const r = await askFill();
+  STAND.refuse = '';
+  const have = names(await models());
+  STAND.lists['/other/v1/models'] = ['m-other'];
+  const back = await fill();
+  return (names1(r, 'zalpha', /401|authenticated/i) && r.body.added === 1 && r.body.removed === 0 && have === 'm-extra,m-one,m-other' && back === '0+1-0') || false;
+}, test.limit.slow, { why: 'the providers are asked' });
+test.run('with nothing picked, a provider too slow is named in failed, its models kept, and the others\' arrive', 0.2, async function () {
+  STAND.slow = '/v1/models';
+  STAND.lists['/other/v1/models'] = ['m-other', 'm-extra'];
+  const r = await askFill();
+  STAND.slow = '';
+  const have = names(await models());
+  STAND.lists['/other/v1/models'] = ['m-other'];
+  const back = await fill();
+  return (names1(r, 'zalpha', /./) && r.body.added === 1 && have === 'm-extra,m-one,m-other' && back === '0+1-0') || false;
+}, test.limit.long, { why: 'it waits out a provider that does not answer in time' });
+test.run('with nothing picked and none answering, fill is refused provider-failed, saying why, the models kept', 0.2, async function () {
+  STAND.refuse = '*';
+  const r = await askFill();
+  STAND.refuse = '';
+  return (failed(r) && /401|authenticated/i.test(whyOf(r)) && names(await models()) === 'm-one,m-other') || false;
+}, test.limit.slow, { why: 'the providers are asked' });
 test.run('a persona takes a model', 0.2, async function () {
   const m = await models();
   if (!m || !m['m-other']) return false;
@@ -304,7 +344,12 @@ test.run('a deleted pairing leaves its model listed until the next fill', 0.2, a
   const m = await models();
   return (ok(d) && !!m && !!m['m-other']) || false;
 }, test.limit.quick);
-test.run('the next fill, of another pairing, removes the models of a pairing that is gone', 0.2, async function () {
-  const said = await fill(N.one);
-  return (said === '0+1-' && names(await models()) === 'm-one') || false;
+test.run('the next fill, of another provider, removes the models of what is gone', 0.2, async function () {
+  const said = await fill(N.p);
+  return (said === '0+1-0' && names(await models()) === 'm-one') || false;
 }, test.limit.slow, { why: 'the provider is asked' });
+test.run('with no chat provider left, fill with nothing picked removes the gone models', 0.2, async function () {
+  const d = await call('spirit.provider.offer.delete', { id: N.one });
+  const said = await fill();
+  return (ok(d) && said === '0+1-0' && names(await models()) === '') || false;
+}, test.limit.quick);

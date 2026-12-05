@@ -101,10 +101,10 @@ test.run('a model naming a providerId is refused', 0.2, function () {
   const gone = SPIRIT.requireScript('spirit/relayAuth/script.js').generateIdentity('').publicKey;
   return !!call(X.t.verb, { op: 'add', label: 'Old', providerId: gone }).refusal || false;
 }, test.limit.quick);
-// goal/G49.48, box v9: "op fill takes offer, the picked pairing", and nothing besides.
+// goal/G49.48, box v10: "fill takes provider or nothing", and nothing besides.
 test.run('fill with any other argument is refused', 0.2, function () {
   if (!X.added || !X.added.id) return false;
-  return !!call(X.t.verb, { op: 'fill', offer: X.added.id, id: X.added.id }).refusal || false;
+  return !!call(X.t.verb, { op: 'fill', provider: X.added.id, id: X.added.id }).refusal || false;
 }, test.limit.quick);
 test.run('a model with no pairing is got with an empty offerIcon', 0.2, async function () {
   if (!X.added || !X.added.id) return false;

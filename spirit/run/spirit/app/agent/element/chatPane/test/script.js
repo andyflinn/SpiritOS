@@ -203,7 +203,7 @@ test.run('a scratch node with the agent, a persona with a model, and the chat pa
   await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (p || {}).id, icon: '🅰', label: 'one', default: true });
   const two = await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (q || {}).id, icon: '🅱', label: 'two' });
   N.other = (two || {}).id || '';
-  await call('spirit.app.agent.model', { op: 'fill', offer: N.other });
+  await call('spirit.app.agent.model', { op: 'fill' });
   const found = await call('spirit.app.agent.model', { op: 'search', text: 'm-other' });
   const model = found && found.items && found.items.map(shownRow).filter(function (i) { return i.label === 'm-other'; })[0];
   const made = await call('spirit.app.agent.persona', { op: 'add', icon: '🧙', label: 'red persona', persona: SYSTEM, model: (model || {}).id });

@@ -19,10 +19,10 @@ Andy: *"spirit/app/<name>/ folders are now ALMOST the same shape as spirit/jobs/
 Judged on a scratch node with the agent on, against a stand-in provider.
 
 - The agent's verbs are `model`, `persona`, `job`, `subscribe`, `unsubscribe`; there is no `provider`.
-- `model {op: 'fill', offer}` asks the picked pairing, and no other, for its models and answers `{added, removed}`,
-  numbers (box point 11). A model row keeps `offer`, the pairing it came from, and is shown with `offerIcon`. A model no
-  longer listed is removed; a provider that lists none takes none away. A deleted pairing's models stay until the next
-  fill, of any pairing.
-- A fill with no pairing picked is refused; one naming no pairing of the chat api, one whose provider refuses and one
-  whose list is not in within a few seconds are refused `provider-failed`, saying why, the models kept.
+- `model {op: 'fill', provider}` asks that provider, and no other, for its models; with no `provider` every provider of
+  the chat api is asked. It answers `{added, removed, failed}` (box point 11). A model row keeps `offer`, the pairing it
+  came from, and is shown with `offerIcon`. A model no longer listed is removed; a provider that lists none takes none
+  away. A deleted pairing's models stay until the next fill, also one that finds no chat provider left.
+- A provider that refuses, or whose list is not in within a few seconds, is named in `failed` with why, its models kept.
+  A fill in which none answered, or one naming no provider of the chat api, is refused `provider-failed`.
 - A persona and a job take `model`; naming `provider` is refused.
