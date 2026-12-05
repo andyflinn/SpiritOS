@@ -85,8 +85,10 @@ test.run('the job table has a job column', 0.2, function () { return has('job');
 // THE BUNDLE FIELD GOES (goal/G49.39, box v12: "the agent's persona and job bundle field is dropped"; it stored a bundle's
 // number and was never enforced).
 test.run('the job table has no bundle column', 0.2, function () { return !has('bundle'); }, test.limit.quick);
-test.run('the job table has a provider column', 0.2, function () { return has('provider'); }, test.limit.quick);
 test.run('the job table has a persona column', 0.2, function () { return has('persona'); }, test.limit.quick);
+// goal/G49.48, box v7: "a job is configured with a model where it had a provider."
+test.run('the job table has a model column', 0.2, function () { return has('model'); }, test.limit.quick);
+test.run('the job table has no provider column', 0.2, function () { return !has('provider'); }, test.limit.quick);
 test.run('the job table has no other column', 0.2, function () { return X.cols.length === 10 ? true : false; }, test.limit.quick);
 
 // ── server.js: a job, its loop flag and its text ──
@@ -109,17 +111,17 @@ test.run('a set of the flag keeps the text', 0.2, function () {
   return call(t.verb, { op: 'get', id: added.id }).loop === false && call(t.verb, { op: 'get', id: added.id }).job === TEXT ? true : false;
 }, test.limit.quick);
 
-// ── server.js: a job's bundle, provider and persona (goal/G41.21) ──
-// A provider's and a persona's id are public keys, as every row's is.
+// ── server.js: a job's persona and model (goal/G41.21, goal/G49.48) ──
+// A model's and a persona's id are public keys, as every row's is.
 const keyOf = function () { return require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64'); };
-test.run('a job keeps its provider and its persona, its text as it was, and no bundle', 0.2, function () {
+test.run('a job keeps its model and its persona, its text as it was, and no bundle', 0.2, function () {
   if (!X.added || !X.added.id) return false;
   const P = keyOf();
   const Q = keyOf();
-  call(X.t.verb, { op: 'set', id: X.added.id, provider: P, persona: Q });
+  call(X.t.verb, { op: 'set', id: X.added.id, model: P, persona: Q });
   try { call(X.t.verb, { op: 'set', id: X.added.id, bundle: '7' }); } catch (e) { /* refused is right too */ }
   const two = call(X.t.verb, { op: 'get', id: X.added.id });
-  return two && !('bundle' in two) && two.provider === P && two.persona === Q && two.job === TEXT ? true : false;
+  return two && !('bundle' in two) && two.model === P && two.persona === Q && two.job === TEXT ? true : false;
 }, test.limit.quick);
 
 // ── server.js: a job deleted asks no grant table (goal/G41.21) ──
@@ -256,12 +258,12 @@ test.run('its title row has the job table\'s look', 0.2, function () {
   const r = X.r;
   return r && r.look && r.look.icon === '📋' && r.look.table === 'job' ? true : false;
 }, test.limit.quick);
-// goal/G41.21: the bundle set "with a bundleSelector in dropdown mode" (kind bundle), the provider and the persona by a
-// pick field of their table; the order of the box, the code field drawn last by the shared element whatever its place.
-test.run("the job editor's fields in order: label, loop flag, job code, provider and persona picked, and no bundle", 0.2, function () {
+// goal/G41.21, goal/G49.48: the persona and the model each by a pick field of their table; the order of the box, the code
+// field drawn last by the shared element whatever its place.
+test.run("the job editor's fields in order: label, loop flag, job code, persona and model picked, and no bundle", 0.2, function () {
   const r = X.r;
   return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'name', ''], ['loop', 'bool', ''], ['job', 'code', ''],
-    ['provider', 'pick', 'provider'], ['persona', 'pick', 'persona']]) ? true : false;
+    ['persona', 'pick', 'persona'], ['model', 'pick', 'model']]) ? true : false;
 }, test.limit.quick);
 
 // ── row.js requires the agent branch's api.js, whose data.js takes the job table's rows from the stream (goal/G41.16, G41.28) ──

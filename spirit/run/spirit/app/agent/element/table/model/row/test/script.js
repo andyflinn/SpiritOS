@@ -36,6 +36,8 @@ function world() {
   // function... or fail/throw"): the tables' row element for its path, the agent branch's interface an empty object.
   W.row = { create: function (container, o) { const m = { container: container, o: o, destroyed: false, destroy: function () { m.destroyed = true; } }; W.made.push(m); return m; } };
   const STANDS = {}; STANDS[ROW] = W.row; STANDS['spirit/app/agent/script.js'] = {};
+  // The pairing table's branch (spirit/provider/offer/script.js): one pairing, P1, and no other.
+  STANDS['spirit/provider/offer/script.js'] = { get: function (a) { return a.id === 'P1' ? Promise.resolve({ id: 'P1', icon: '🅰', label: 'localchat' }) : Promise.reject(new Error('no such row')); } };
   global.window.spirit.requireScript = function (p) {
     W.required.push(String(p));
     if (p === ROW && W.held) return W.held.promise;
@@ -101,9 +103,9 @@ test.run('the title row\'s look is the detail pane\'s look of the model table', 
   if (!E.m) return false;
   return (looks.indexOf('model') !== -1 && !!E.m.o.look && E.m.o.look.name === 'the model look') || false;
 }, test.limit.quick);
-test.run('its fields are the model table\'s: label, providerId, capabilities', 0.2, function () {
+test.run('its fields are the model table\'s: label, offer, capabilities', 0.2, function () {
   if (!E.m) return false;
-  return JSON.stringify(plain(E.m.o.fields)) === JSON.stringify([{'field': 'label', 'kind': 'output'}, {'field': 'providerId', 'kind': 'output', 'pick': 'provider'}, {'field': 'capabilities', 'kind': 'output'}]) || false;
+  return JSON.stringify((E.m.o.fields || []).map(function (f) { return f.field; })) === JSON.stringify(['label', 'offer', 'capabilities']) || false;
 }, test.limit.quick);
 // goal/G41.21: every field shown only; capabilities: "model details, capabilites, is output only".
 test.run('every field is output only, since a model is shown and never edited', 0.2, function () {
@@ -117,10 +119,16 @@ test.run('its label is the model\'s name as the provider gives it, shown as Mode
   const f = fieldOf('label');
   return (!!f && f.kind === 'output' && f.label === 'Model') || false;
 }, test.limit.quick);
-test.run('its provider is shown by the provider table\'s row, from providerId', 0.2, function () {
-  if (!E.m) return false;
-  const f = fieldOf('providerId');
-  return (!!f && f.kind === 'output' && f.pick === 'provider') || false;
+// goal/G49.48, box v7: a model row keeps offer, the pairing it came from, in place of providerId.
+test.run('its offer is shown as the pairing\'s icon and label, as Providers has them', 0.2, async function () {
+  const f = fieldOf('offer');
+  if (!f || typeof f.shown !== 'function') return false;
+  return (await f.shown('P1')) === '🅰 localchat' || false;
+}, test.limit.quick);
+test.run('a model whose pairing was deleted says it is gone from Providers', 0.2, async function () {
+  const f = fieldOf('offer');
+  if (!f || typeof f.shown !== 'function') return false;
+  return /gone/.test(await f.shown('P9')) || false;
 }, test.limit.quick);
 test.run('its destroy destroys the row element it made', 0.2, function () {
   if (!E.made || !E.m) return false;

@@ -12,9 +12,8 @@ was handed. The same world as the other tables' `row` tests.
 - `create(container, id, added, detail)` loads `../row.js` itself (rule/26) and makes the row element in that
   container, told its table, `job`, the id, `added` true only when it is `true`, and the title row's look,
   `detail.look('job')` (null with no detail pane).
-- Its fields are `label` (name), `loop` (bool), `job` (code), `bundle` (bundle), `provider` (pick of provider), `persona` (pick of persona).
-- The bundle, the job's grant, is chosen by the bundle selector (goal/G41.21, box v17: *"with a bundleSelector in dropdown mode"*, *"That bundle is the job's grant"*).
-- The provider and the persona are each a pick field of their own table (goal/G41.21, box v17).
+- Its fields are `label` (name), `loop` (bool), `job` (code), `persona` (pick of persona), `model` (pick of model).
+- The persona and the model are each a pick field of their own table (goal/G49.48, box v7).
 - Its mandatory fields are `icon`, `label`, as its server names them (goal/G41.21: *"# mandatory fields (server AND ui)"*).
 - Its `destroy` destroys the row element it made; destroyed before the row element has loaded, it makes none.
 

@@ -71,8 +71,7 @@ test.run('server.js, given its context, answers the table with its verb and its 
 // Andy, box v22: "with Label and Description, and a codeMirror-field for the persona-description i give it with every prompt".
 // goal/G41.21, Andy: "and where the fuck is my bundle field in persona-table and the fucking picker for a bundle with the
 // persona?"
-// goal/G41.26, Andy, box: "agent.persona gains a provider field, it's detail provides the same provider-FUCKING-Selector
-// in drop down mode, that the job detail panel provides for the agent.job.provider".
+// goal/G49.48, box v7: "A persona is configured with a model where it had a provider."
 // One check per column, each its own plain title (goal/G45.6: a title names no value built into it).
 const has = function (c) { return X.cols.indexOf(c) !== -1 ? true : false; };
 test.run('the persona table has an id column', 0.2, function () { return has('id'); }, test.limit.quick);
@@ -85,7 +84,8 @@ test.run('the persona table has a persona column', 0.2, function () { return has
 // THE BUNDLE FIELD GOES (goal/G49.39, box v12: "the agent's persona and job bundle field is dropped"; it stored a bundle's
 // number and was never enforced).
 test.run('the persona table has no bundle column', 0.2, function () { return !has('bundle'); }, test.limit.quick);
-test.run('the persona table has a provider column', 0.2, function () { return has('provider'); }, test.limit.quick);
+test.run('the persona table has a model column', 0.2, function () { return has('model'); }, test.limit.quick);
+test.run('the persona table has no provider column', 0.2, function () { return !has('provider'); }, test.limit.quick);
 test.run('the persona table has no other column', 0.2, function () { return X.cols.length === 8 ? true : false; }, test.limit.quick);
 const B = { pid: '' };
 test.run('a persona keeps no bundle: a set naming one leaves no bundle on it', 0.2, function () {
@@ -95,14 +95,14 @@ test.run('a persona keeps no bundle: a set naming one leaves no bundle on it', 0
   const got = call(X.t.verb, { op: 'get', id: B.pid });
   return got && !('bundle' in got) && got.persona === 'p' ? true : false;
 }, test.limit.quick);
-test.run('a persona keeps its provider, with its text as it was', 0.2, function () {
+test.run('a persona keeps its model, with its text as it was', 0.2, function () {
   if (!B.pid) return false;
-  // A provider's id is a public key, as every row's is; the persona keeps it as the job keeps its own.
-  const P = require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
-  call(X.t.verb, { op: 'set', id: B.pid, provider: P });
-  const withP = call(X.t.verb, { op: 'get', id: B.pid });
+  // A model's id is a public key, as every row's is.
+  const M = require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
+  call(X.t.verb, { op: 'set', id: B.pid, model: M });
+  const withM = call(X.t.verb, { op: 'get', id: B.pid });
   call(X.t.verb, { op: 'delete', id: B.pid });
-  return withP && withP.provider === P && withP.persona === 'p' ? true : false;
+  return withM && withM.model === M && withM.persona === 'p' ? true : false;
 }, test.limit.quick);
 
 // ── server.js: a persona is its text ──
@@ -243,14 +243,13 @@ test.run('its title row has the persona table\'s look', 0.2, function () {
   const r = X.r;
   return r && r.look && r.look.icon === '🎭' && r.look.table === 'persona' ? true : false;
 }, test.limit.quick);
-// goal/G41.26: the provider by the providerSelector in dropdown mode, the same field the job's detail has
-// (../../job/row.js: { field: 'provider', kind: 'pick', pick: 'provider' }).
-test.run("the persona editor's fields in order: label, the persona as code, the provider picked, and no bundle", 0.2, function () {
+// goal/G49.48: the model by a dropdown search of the model table, the same field the job's detail has.
+test.run("the persona editor's fields in order: label, the persona as code, the model picked, and no bundle", 0.2, function () {
   const r = X.r;
-  return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'name', ''], ['persona', 'code', ''], ['provider', 'pick', 'provider']])
+  return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'name', ''], ['persona', 'code', ''], ['model', 'pick', 'model']])
     ? true : false;
 }, test.limit.quick);
-test.run('the provider is not mandatory, as the job\'s is not', 0.2, function () {
+test.run('the model is not mandatory, as the job\'s is not', 0.2, function () {
   const r = X.r;
   return r && JSON.stringify(r.required) === JSON.stringify(['icon', 'label']) ? true : false;
 }, test.limit.quick);

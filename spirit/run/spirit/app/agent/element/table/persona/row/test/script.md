@@ -12,9 +12,9 @@ was handed. The same world as the other tables' `row` tests.
 - `create(container, id, added, detail)` loads `../row.js` itself (rule/26) and makes the row element in that
   container, told its table, `persona`, the id, `added` true only when it is `true`, and the title row's look,
   `detail.look('persona')` (null with no detail pane).
-- Its fields are `label` (name), `persona` (code), `bundle` (bundle), `provider` (pick of provider).
-- The bundle is chosen by the bundle selector, as the job's (goal/G41.21, box v19; Andy: *"and where the fuck is my bundle field in persona-table and the fucking picker for a bundle with the persona?"*).
-- The provider is the same provider pick the job's detail has (goal/G41.26; Andy: *"it's detail provides the same provider-FUCKING-Selector in drop down mode, that the job detail panel provides for the agent.job.provider"*).
+- Its fields are `label` (name), `persona` (code), `model` (pick of model).
+- Its model is the same model pick the job's detail has (goal/G49.48, box v7: a persona is configured with a model where
+  it had a provider).
 - Its mandatory fields are `icon`, `label` (goal/G41.21).
 - Its `destroy` destroys the row element it made; destroyed before the row element has loaded, it makes none.
 

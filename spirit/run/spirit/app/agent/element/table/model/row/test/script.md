@@ -13,10 +13,11 @@ was handed. The same world as the other tables' `row` tests.
 - `create(container, id, added, detail)` loads `../row.js` itself (rule/26) and makes the row element in that
   container, told its table, `model`, the id, `added` true only when it is `true`, and the title row's look,
   `detail.look('model')` (null with no detail pane).
-- Its fields are `label`, `providerId` (shown by the provider table's row), `capabilities`, every one output only.
+- Its fields are `label`, `offer`, `capabilities` (goal/G49.48, box v7), every one output only.
 - Every field is output only (goal/G41.21: *"model details, capabilites, is output only"*).
 - Its label is the model's name as the provider gives it, shown as Model (Andy: *"the label hold the model name as provided by the provider, and is output only in the models UI"*).
-- Its provider is shown from `providerId`, by the provider table's row.
+- Its `offer`, the pairing it came from, is shown as that pairing's icon and label, asked of `spirit/provider/offer`; a
+  pairing no longer there is said to be gone.
 - Its `destroy` destroys the row element it made; destroyed before the row element has loaded, it makes none.
 
 ## What its test must try to break

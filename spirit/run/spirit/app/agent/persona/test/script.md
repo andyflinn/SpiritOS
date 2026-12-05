@@ -10,7 +10,7 @@ codeMirror-field for the persona-description i give it with every prompt)"*.
 
 - It has `server.js`, `list.js` and `row.js`.
 - `server.js(ctx)` makes the `persona` table on `ctx.db` with the shared rowTable. Its columns are the key set, the
-  icon and label, then `persona`, `bundle` and `provider` (below), and nothing else.
+  icon and label, then `persona` and `model` (below), and nothing else.
 - `persona` is its text, kept as typed, lines and all. A set of another field keeps it.
 - A persona deleted takes no grants: grants are a job's.
 - **A search answers the id, the icon and the label of a row, nothing else** (goal/G41.18; Andy: *"only the ID and
@@ -21,7 +21,7 @@ codeMirror-field for the persona-description i give it with every prompt)"*.
   - A row it opens is a `personaRow`.
 - `row.js` registers `spirit.required.spirit.app.agent.element.table.persona.row.create(container, id, added, detail)`, handed no api:
   - It builds on `agentRow` with the persona table's look.
-  - Its fields are the label, the persona in a CodeMirror editor, then the bundle and the provider (below).
+  - Its fields are the label, the persona in a CodeMirror editor, then the model (below).
 
 - **row.js requires the agent branch's interface, whose data.js takes the persona table's rows from the stream** (goal/G41.16;
   Andy: *"get rid of thos FUCKING data.js scripts"*; goal/G41.28): its page files require no data script; the row element
@@ -30,13 +30,9 @@ codeMirror-field for the persona-description i give it with every prompt)"*.
   read through `spirit.required.spirit.data.agent.data.row`, and the branch's watcher hears it; a changed row is merged; one
   removed, by its id, is gone; another table's rows, another module's, and a row with no id write nothing.
 
-## Requirements (goal/G41.21, box v19)
+## Requirements (goal/G41.21)
 
-- **The persona table gains a field, bundle**: the key of one of the node's bundles (Andy: *"and where the fuck is my
-  bundle field in persona-table and the fucking picker for a bundle with the persona?"*). A persona keeps it, its text
-  as it was; nine columns with the provider, nothing else.
-- **Its detail panel sets it with the bundle selector in dropdown mode** (kind `bundle`), after the persona's text, as
-  the job's does.
+- No bundle (goal/G49.39, box v12): no column, and a set naming one leaves none on the persona.
 
 ### No invalid persona row (goal/G41.21, box v23)
 
@@ -48,21 +44,18 @@ editor the same fields (`required`), so the UI checks them too.
 
 Andy: *"ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS."*, *"ALL, from all agent-tables I mean..."*. The persona table has no description column, and its detail no Description field.
 
-### Its provider (goal/G41.26)
+### Its model (goal/G49.48, box v7)
 
-Andy, box: *"agent.persona gains a provider field, it's detail provides the same provider-FUCKING-Selector in drop down
-mode, that the job detail panel provides for the agent.job.provider"*.
-
-- The persona table gains a column, `provider`, the key of a provider row; a persona keeps it, its bundle and text as
-  they were. The agent branch declares the persona's `provider` as it declares the job's.
-- Its detail sets it with the providerSelector in dropdown mode, the job's own field (`{ field: 'provider', kind:
-  'pick', pick: 'provider' }`), after the bundle. It is not mandatory, as the job's is not.
+- *"A persona is configured with a model where it had a provider."* The table has a column `model`, the key of a model
+  row, and no `provider`; a persona keeps it, its text as it was.
+- Its detail sets it with a dropdown search of the model table (`{ field: 'model', kind: 'pick', pick: 'model' }`), the
+  job's own field. It is not mandatory, as the job's is not.
 
 ## What its test must try to break
 
 - A persona text that loses its lines, or is emptied by a set of its label.
 - The persona edited in a one-line field.
-- A persona without its bundle column, or a detail with no bundle selector.
+- A bundle column or field back on the persona.
 - A persona row added without its icon and label.
 - A description column or field on the persona.
-- A persona without its provider column, or a detail whose provider field is not the job's providerSelector:dropdown.
+- A provider column back, or a persona without its model.

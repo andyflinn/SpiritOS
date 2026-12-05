@@ -102,15 +102,15 @@ test.run('the title row\'s look is the detail pane\'s look of the persona table'
   return (looks.indexOf('persona') !== -1 && !!E.m.o.look && E.m.o.look.name === 'the persona look') || false;
 }, test.limit.quick);
 // NO BUNDLE (goal/G49.39, box v12: "the agent's persona and job bundle field is dropped").
-test.run('its fields are the persona table\'s label, persona and provider, and no bundle', 0.2, function () {
+test.run('its fields are the persona table\'s label, persona and model, and no bundle', 0.2, function () {
   if (!E.m) return false;
-  return JSON.stringify(plain(E.m.o.fields)) === JSON.stringify([{'field': 'label', 'kind': 'name'}, {'field': 'persona', 'kind': 'code'}, {'field': 'provider', 'kind': 'pick', 'pick': 'provider'}]) || false;
+  return JSON.stringify(plain(E.m.o.fields)) === JSON.stringify([{'field':'label','kind':'name'},{'field':'persona','kind':'code'},{'field':'model','kind':'pick','pick':'model'}]) || false;
 }, test.limit.quick);
-// goal/G41.26, Andy, box: "it's detail provides the same provider-FUCKING-Selector in drop down mode, that the job detail panel provides for the agent.job.provider".
-test.run('its provider is chosen by the same provider pick the job\'s detail has', 0.2, function () {
+// goal/G49.48, box v7: "A persona is configured with a model where it had a provider."
+test.run('its model is chosen by the same model pick the job\'s detail has', 0.2, function () {
   if (!E.m) return false;
-  const f = fieldOf('provider');
-  return (!!f && f.kind === 'pick' && f.pick === 'provider') || false;
+  const m = fieldOf('model');
+  return (!!m && m.kind === 'pick' && m.pick === 'model' && !fieldOf('provider')) || false;
 }, test.limit.quick);
 test.run('its mandatory fields are icon and label, as its server names them', 0.2, function () {
   if (!E.m) return false;
