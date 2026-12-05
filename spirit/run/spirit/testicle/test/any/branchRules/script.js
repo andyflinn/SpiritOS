@@ -175,7 +175,7 @@ if (withScript.length) {
   test.run('its script.js lists its verbs by name alone: a verb\'s request and reply are described in its <verb>.json', 0.6, function () {
     return overAll(withScript, function (b) {
       const v = b.snames;
-      return Array.isArray(v) && v.length > 0 && v.every(function (n) { return typeof n === 'string' && /^[A-Za-z][A-Za-z0-9.]*$/.test(n); });
+      return Array.isArray(v) && v.length > 0 && v.every(function (n) { return typeof n === 'string' && /^[A-Za-z][A-Za-z0-9.-]*$/.test(n); });
     });
   }, test.limit.quick);
   test.run('its server code hands no request or reply beside a handler: a verb\'s <verb>.json is the one place', 0.6, function () {
@@ -253,6 +253,26 @@ function goodFor(T) {
   if (d !== undefined && takes(T, d)) return d;
   return TRIES.find(function (v) { return takes(T, v); });
 }
+// A FIELD HOLDING FIELDS IS A TYPE OF ITS OWN HERE (goal/G49.50: job.run's callback): its good value the required fields' good
+// ones, any value that is no such object its wrong one. Null where a field in it cannot be judged.
+function typeFor(rule) {
+  if (typeof rule === 'string') return typeOf(rule);
+  if (!rule || typeof rule !== 'object' || Array.isArray(rule)) return null;
+  const keys = Object.keys(rule);
+  const T = {};
+  keys.forEach(function (k) { T[k] = typeFor(rule[k]); });
+  if (keys.some(function (k) { return !T[k] || goodFor(T[k]) === undefined; })) return null;
+  const optional = function (k) { return /\?$/.test(String(rule[k])); };
+  return {
+    isValid: function (v) {
+      const fits = !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).every(function (k) { return !!T[k]; }) &&
+        keys.every(function (k) { return v[k] === undefined ? optional(k) : takes(T[k], v[k]); });
+      if (!fits) throw new Error('not that object');
+      return true;
+    },
+    defaultValue: function () { const o = {}; keys.forEach(function (k) { if (!optional(k)) o[k] = goodFor(T[k]); }); return o; },
+  };
+}
 function asksFor(fam, verb, decl) {
   const out = [];
   if (!decl || typeof decl !== 'object' || Array.isArray(decl)) return out;
@@ -260,7 +280,7 @@ function asksFor(fam, verb, decl) {
   // An argument with no type file, or with no good or wrong value from it, cannot be judged: the verb is red, never a
   // vacuous green (a call refused for that argument would pass for one refused for the argument under test).
   const T = {};
-  keys.forEach(function (k) { T[k] = typeOf(decl[k]); });
+  keys.forEach(function (k) { T[k] = typeFor(decl[k]); });
   if (keys.some(function (k) { return !T[k] || goodFor(T[k]) === undefined || wrongFor(T[k]) === undefined; })) return [{ fam: fam, verb: verb, unjudged: true }];
   const base = {};
   keys.forEach(function (k) { if (!/\?$/.test(String(decl[k]))) base[k] = goodFor(T[k]); });
@@ -436,7 +456,7 @@ if (onNode.length || relayHere.length) {
         // the three tries, and those counted wrong though its door refused each one rightly): the branch is waited for until it
         // answers one of the calls, any answer, up to a minute; only then are the calls judged.
         const first = asks.filter(function (x) { return !x.unjudged; })[0];
-        if (first) await H.until(function () { return raw(first.fam + '.' + first.verb, first.args).then(function (r) { return r.status !== 0; }); }, 60000);
+        if (first) await H.until(function () { return raw(first.fam + '.' + first.verb, first.args).then(function (r) { return r.status !== 0 && !(r.body && r.body.code === 'app-not-running'); }); }, 60000);
         let wrong = 0;
         let seen = 0;
         for (let i = 0; i < asks.length; i += BATCH) {
@@ -482,6 +502,7 @@ ${typeOf.toString()}
 ${takes.toString()}
 ${wrongFor.toString()}
 ${goodFor.toString()}
+${typeFor.toString()}
 ${asksFor.toString()}
 const out = [];
 const said = function (call, decl, args) { const r = SPIRIT.checkArgs(call, decl, args); out.push({ call: call, args: args, refused: !!r, code: r ? r.code : null, words: r ? r.message : null }); return !!r; };
@@ -492,7 +513,7 @@ for (const b of JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8')))
     asksFor(b.branch, v, decl).forEach(function (a) { if (a.unjudged) out.push({ call: call, unjudged: true }); else said(call, decl, a.args); });
     const keys = decl && typeof decl === 'object' && !Array.isArray(decl) ? Object.keys(decl) : [];
     const base = {};
-    keys.forEach(function (k) { const T = typeOf(decl[k]); if (T && !/\\?$/.test(String(decl[k]))) base[k] = goodFor(T); });
+    keys.forEach(function (k) { const T = typeFor(decl[k]); if (T && !/\\?$/.test(String(decl[k]))) base[k] = goodFor(T); });
     keys.forEach(function (k) {
       GARBAGE_KINDS.forEach(function (g) {
         const args = Object.assign({}, base); args[k] = g;

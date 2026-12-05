@@ -25,7 +25,7 @@ The box: *"icons runs once per call, a cgi-style app since G43.19: it moves into
 - each of the box's moves done, nothing left at its old place: `icons.json` to `manifest.json`, `server/server.js` to
   `engine/script.js`, `icons.js` to `cgi/script.js`, `data.js` to `client/script.js`, `api.js` to `script.js`, `element.js` to
   `element/script.js`, and each test with its script;
-- `icon.json` and `AGENTS.md` stay; its `manifest.json` is icon 😄, label Icons, intrinsic false, and nothing else;
+- its five verb files and `AGENTS.md` stand at its top; its `manifest.json` is icon 😄, label Icons, intrinsic false, and nothing else;
 - it is a cgi app with a face and no server folder, `spirit.isAppPath` taking it and `spirit.isBranchPath` taking it for a branch;
 - the icon selector stays at `spirit/element/search/icon/`, with its list and its row;
 - the shared format is the new type `spirit/type/object/iconRow/script.js`, with its test, named by icons' engine and by the

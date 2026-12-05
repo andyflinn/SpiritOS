@@ -92,15 +92,17 @@ function world() {
     // ITS ROWS ON THE BRANCH, AT ITS CLIENT (goal/G49.38: no old-shape branch is left, so no .data; goal/G49.39: a branch's rows live at
     // spirit.<branch path>.client): the real client/script.js's, once it has run.
     if (table === 'client') return w.agentRows;
-    // A table's actions, each a verb of its own (goal/G49.50): agent.<table>.<action>(args).
-    return new Proxy({}, { get: function (t, verb) {
-      if (verb === 'then') return undefined;
-      return function (args) {
-        w.calls.push({ table: table, verb: verb, args: args });
-        const a = w.answer ? w.answer(table, args, verb) : { id: 'KNEW' };
-        return a instanceof Error ? Promise.reject(a) : Promise.resolve(a);
-      };
-    } });
+    // A table's actions, each a verb of its own (goal/G49.50), bound on the branch by its whole name, as a branch binds a
+    // dotted verb: agent['<table>.<action>'](args).
+    const dot = String(table).indexOf('.');
+    if (dot < 0) return undefined;
+    const name = String(table).slice(0, dot);
+    const verb = String(table).slice(dot + 1);
+    return function (args) {
+      w.calls.push({ table: name, verb: verb, args: args });
+      const a = w.answer ? w.answer(name, args, verb) : { id: 'KNEW' };
+      return a instanceof Error ? Promise.reject(a) : Promise.resolve(a);
+    };
   } });
   return w;
 }

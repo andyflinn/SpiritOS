@@ -39,6 +39,9 @@ const HANDED = [NODE, PAGE, BROKEN];
 
 // testicle's branch on the wire is its id, its folder's path in dots (goal/G49.19).
 const TESTICLE = 'spirit.app.testicle';
+// Each report answered as its verb file describes the reply (goal/G49.42: the caller checks every reply by it).
+const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'zzhash', severity: a.severity }; };
+const successOf = function (a) { return { script: a.script, suite: a.suite, success: a.success === true }; };
 // The stand-in node: its door, /spirit, keeping each report, suite success and class it is
 // sent: testicle.result, suite.set and script.set (goal/G49.50, box v2).
 function standInNode() {
@@ -53,8 +56,8 @@ function standInNode() {
       if (req.method !== 'POST' || req.url !== '/spirit' || !msg) return send(404, { ok: false, code: 'not-found' });
       const verb = String(msg.call || '').indexOf(TESTICLE + '.') === 0 ? String(msg.call).slice(TESTICLE.length + 1) : '';
       const row = function () { return Object.assign({}, msg.args); };
-      if (verb === 'testicle.result') { kept.set.push(row()); return send(200, { ok: true }); }
-      if (verb === 'suite.set') { kept.success.push(row()); return send(200, { ok: true }); }
+      if (verb === 'testicle.result') { kept.set.push(row()); return send(200, rowOf(msg.args)); }
+      if (verb === 'suite.set') { kept.success.push(row()); return send(200, successOf(msg.args)); }
       // The script row as spirit/app/testicle/script.set.json describes its reply (goal/G49.42: the caller checks every reply by it,
       // and since goal/G49.45 this stand-in hands no interface of its own, so the one on disc judges).
       if (verb === 'script.set') { const kind = row(); kept.classify.push(kind); return send(200, { name: kind.script, hash: 'zzhash', deleted: false, changed: 0, reClassify: false, browserOnly: kind.browserOnly === true, nodeOnly: kind.nodeOnly === true }); }

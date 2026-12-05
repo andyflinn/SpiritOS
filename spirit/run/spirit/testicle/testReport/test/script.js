@@ -160,6 +160,9 @@ function scratchTree(port) {
 const TESTICLE = 'spirit.app.testicle';
 // The fake node: its door, /spirit, keeping each spirit.app.testicle.testicle.result. The reporter reads testicle's interface from
 // its own disc and asks the node for none (goal/G49.41; the node's 'api' ask gone with goal/G49.45), so the fake answers none.
+// Each report answered as its verb file describes the reply (goal/G49.42: the caller checks every reply by it).
+const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'zzhash', severity: a.severity }; };
+const successReply = function (a) { return { script: a.script, suite: a.suite, success: a.success === true }; };
 function fakeNode() {
   const sets = [];
   const asked = [];
@@ -178,8 +181,8 @@ function fakeNode() {
       // ONE VERB PER ACTION (goal/G49.50, box v2): a report is testicle.result, a suite's success suite.set.
       const setOf = function (verb) { return msg.call === TESTICLE + '.' + verb && !!msg.args; };
       const rec = function () { return Object.assign({}, msg.args); };
-      if (setOf('testicle.result')) { const a = rec(); sets.push(a); order.push({ verb: 'set', args: a }); return send(200, { ok: true }); }
-      if (setOf('suite.set')) { const a = rec(); successes.push(a); order.push({ verb: 'success', args: a }); return send(200, { ok: true }); }
+      if (setOf('testicle.result')) { const a = rec(); sets.push(a); order.push({ verb: 'set', args: a }); return send(200, rowOf(a)); }
+      if (setOf('suite.set')) { const a = rec(); successes.push(a); order.push({ verb: 'success', args: a }); return send(200, successReply(a)); }
       return send(404, { ok: false, code: 'no-such-verb' });
     });
   });
@@ -501,12 +504,12 @@ function slowNode(ms) {
       const send = function (status, obj) { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
       if (!msg) return send(404, { ok: false });
       // When the suite's success came (goal/G49.8, below): after every report of its tests, or before some.
-      if (msg.call === TESTICLE + '.suite' && msg.args && msg.args.op === 'set' && landed.success === undefined) landed.success = Date.now();
-      if (msg.call === TESTICLE + '.testicle' && msg.args && msg.args.op === 'set' && /^flood \d+$/.test(String(msg.args.test))) {
+      if (msg.call === TESTICLE + '.suite.set' && msg.args && landed.success === undefined) landed.success = Date.now();
+      if (msg.call === TESTICLE + '.testicle.result' && msg.args && /^flood \d+$/.test(String(msg.args.test))) {
         if (landed[msg.args.test] === undefined) landed[msg.args.test] = Date.now();
-        return setTimeout(function () { send(200, { ok: true }); }, ms);
+        return setTimeout(function () { send(200, rowOf(msg.args)); }, ms);
       }
-      return setTimeout(function () { send(200, { ok: true }); }, ms);
+      return setTimeout(function () { send(200, msg.call === TESTICLE + '.suite.set' ? successReply(msg.args || {}) : { ok: true }); }, ms);
     });
   });
   return new Promise(function (resolve) {

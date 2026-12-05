@@ -54,15 +54,12 @@ test.run('the icons interface names its verbs', 0.2, async function () {
   W.v = W.verbs[0];
   return W.verbs.length >= 1 || false;
 }, test.limit.quick);
-// Its one verb, icon, written out so that its check has a plain title.
 // A rule may also name a type by its path (goal/G48.4, the box: "a type identifier is ALWAYS spirit.type.*"), or one of the app's own
 // types at spirit/app/icons/type/, never another app's (goal/G49.39: a type only non-intrinsic apps use stands in the app that uses it).
-test.run('each argument of the icon verb carries a rule', 0.2, function () {
-  if (!W.verbs || !W.verbs.length) return false;
-  if (!W.api || !W.api.verbs || !W.api.verbs.icon) return false;
-  const rules = W.api.verbs.icon;
-  const bad = Object.keys(rules).filter(function (a) { return typeof rules[a] !== 'string' || !(/^[a-z]+\??$/i.test(rules[a]) || /^spirit(\/app\/icons)?\/type(\/[A-Za-z]+)+\/script\.js\??$/.test(rules[a])); });
-  return !bad.length || false;
+test.run('each argument of each icon verb carries a rule', 0.2, function () {
+  if (!W.verbs || !W.verbs.length || !W.api || !W.api.verbs) return false;
+  const good = function (r) { return typeof r === 'string' && (/^[a-z]+\??$/i.test(r) || /^spirit(\/app\/icons)?\/type(\/[A-Za-z]+)+\/script\.js\??$/.test(r)); };
+  return W.verbs.every(function (v) { const rules = W.api.verbs[v]; return !!rules && Object.keys(rules).every(function (k) { return good(rules[k]); }); });
 }, test.limit.quick);
 // goal/G47.1, Andy: "every api.js requires it's companion data.js, and is the only script to require that data.js": the one
 // path it asks for, in node and on a page, is spirit/app/icons/client/script.js (spirit.js itself, its door in node, aside).
@@ -169,10 +166,12 @@ test.run('an argument the icons api does not name is refused on the page too', 0
 const ICONS = path.join(RUN, 'spirit', 'app', 'icons');
 // ONE VERB PER ACTION (goal/G49.50, box v2, point 1; Andy: "ASSERT THAT THIS OP SHIT IS ILLEGAL. THEN WE GO ... FIX THEM ALL"):
 // each declared in the branch, its request and reply field by field in its own verb file; '?' marks the optional ones.
+// Its names as the file lists them, copied by the first test.
+const hasVerb = function (verb) { return (W.verbs || []).indexOf(verb) !== -1; };
 const verbShape = function (verb, request, reply) {
   let j = null; try { j = JSON.parse(fs.readFileSync(path.join(ICONS, verb + '.json'), 'utf8')); } catch (e) { return false; }
   const said = function (o) { return Object.keys(o || {}).map(function (k) { return k + (typeof o[k] === 'string' && /\?$/.test(o[k]) ? '?' : ''); }).sort().join(' '); };
-  const named = (S.requireScript('spirit/app/icons/script.js').verbs || []).indexOf(verb) !== -1;
+  const named = hasVerb(verb);
   return named && said(j.request) === request.split(' ').filter(Boolean).sort().join(' ') && said(j.reply) === reply.split(' ').sort().join(' ');
 };
 test.run('the verb icon.search takes text? and answers items and more', 0.4, function () { return verbShape('icon.search', 'text?', 'items more'); }, test.limit.quick);
@@ -181,8 +180,7 @@ test.run('the verb icon.add takes glyph and keywords? and answers added, row and
 test.run('the verb icon.set takes glyph and keywords? and answers changed and row?', 0.4, function () { return verbShape('icon.set', 'glyph keywords?', 'changed row?'); }, test.limit.quick);
 test.run('the verb icon.delete takes glyph and answers deleted and glyph?', 0.4, function () { return verbShape('icon.delete', 'glyph', 'deleted glyph?'); }, test.limit.quick);
 test.run('the old verb icon is gone, from the branch and its verb file', 0.4, function () {
-  const verbs = S.requireScript('spirit/app/icons/script.js').verbs || [];
-  return verbs.indexOf('icon') === -1 && !fs.existsSync(path.join(ICONS, 'icon.json')) ? true : false;
+  return !!(W.verbs || []).length && !hasVerb('icon') && !fs.existsSync(path.join(ICONS, 'icon.json')) ? true : false;
 }, test.limit.quick);
 test.run('the icons op type is gone', 0.4, function () { return !fs.existsSync(path.join(ICONS, 'type', 'string', 'tableOp', 'script.js')); }, test.limit.quick);
 const at = function (rel) { try { return fs.statSync(path.join(ICONS, rel)).isFile(); } catch (e) { return false; } };
@@ -200,15 +198,15 @@ const MOVED = [
   ['test/api.js', 'test/script.js'], ['test/api.md', 'test/script.md'],
   ['test/element.js', 'element/test/script.js'], ['test/element.md', 'element/test/script.md'],
 ];
-// "the verb file icon.json and AGENTS.md stay where they are"
-const STAY = ['icon.json', 'AGENTS.md'];
+// Its verb files and AGENTS.md stand at its top; icon.json went with goal/G49.50.
+const STAY = ['icon.search.json', 'icon.get.json', 'icon.add.json', 'icon.set.json', 'icon.delete.json', 'AGENTS.md'];
 test.run('none of icons\' old files is left where it stood', 0.4, function () {
   return MOVED.every(function (m) { return !at(m[0]); }) || false;
 }, test.limit.quick);
 test.run('each of icons\' files stands where the box moves it', 0.4, function () {
   return MOVED.every(function (m) { return at(m[1]); }) || false;
 }, test.limit.quick);
-test.run('icons\' verb file icon.json and its AGENTS.md stay where they are', 0.4, function () {
+test.run('icons\' verb files and its AGENTS.md stand at its top', 0.4, function () {
   return STAY.every(at) || false;
 }, test.limit.quick);
 test.run('icons\' manifest.json is the box\'s: icon, label and intrinsic false, and nothing else', 0.4, function () {

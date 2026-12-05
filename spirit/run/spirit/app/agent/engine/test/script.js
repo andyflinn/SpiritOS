@@ -135,7 +135,7 @@ const KEYSET = [/^id$/, /^privateKey$/, /^sealPublicKey$/, /^sealPrivateKey$/, /
 const WANT = {
   model: KEYSET.concat([/^offer$/, /^capabilities$/]),
   persona: KEYSET.concat([/^persona$/, /^model$/]),
-  job: KEYSET.concat([/^loop$/, /^job$/, /^persona$/, /^model$/]),
+  job: KEYSET.concat([/^job$/, /^model$/, /^maxTokens$/]),
 };
 // One table at a time, each check its own plain title (goal/G45.6: a title has no value built into it).
 function tableSays(name) {
@@ -159,7 +159,7 @@ test.run('there is a model table, with its keys, label, offer and capabilities',
 test.run('the model table is keyed by its id alone', 0.2, function () { return keyedTable('model'); }, test.limit.quick);
 test.run('there is a persona table, with its keys, label, persona and model', 0.2, function () { return hasTable('persona'); }, test.limit.quick);
 test.run('the persona table is keyed by its id alone', 0.2, function () { return keyedTable('persona'); }, test.limit.quick);
-test.run('there is a job table, with its keys, label, loop, job, persona and model', 0.2, function () { return hasTable('job'); }, test.limit.quick);
+test.run('there is a job table, with its keys, label, job, model and maxTokens', 0.2, function () { return hasTable('job'); }, test.limit.quick);
 test.run('the job table is keyed by its id alone', 0.2, function () { return keyedTable('job'); }, test.limit.quick);
 test.after(function () { try { if (T.look) T.look.close(); } catch (e) { /* closed */ } });
 
@@ -240,15 +240,15 @@ test.run('adding a model keys its own row', 0.2, async function () {
   const mrow = rowOf(tableOf('model'), R.mid);
   return isKey(R.mid) && R.mid !== R.pid && !!mrow && mrow.label === 'test-model-1' ? true : false;
 }, test.limit.quick);
-// goal/G49.48: a job names its persona and its model; no bundle since goal/G49.39 (box v12).
-test.run('setting a job\'s persona and model keeps them, and the job holds no bundle', 0.2, async function () {
+// A job names its model; its loop and persona went with goal/G49.49, its bundle with goal/G49.39 (box v12).
+test.run('setting a job\'s model keeps it, and the job holds no bundle, loop or persona', 0.2, async function () {
   if (!isKey(R.mid)) return false;
-  const jobAdd = await ask('job.add', { icon: '📋', label: 'Code review', loop: true, job: 'Review the diff.' });
+  const jobAdd = await ask('job.add', { icon: '📋', label: 'Code review', job: 'Review the diff.' });
   R.jid = jobAdd.body && jobAdd.body.id;
   if (!isKey(R.jid)) return false;
-  const jSet = await ask('job.set', { id: R.jid, persona: R.pid, model: R.mid });
+  const jSet = await ask('job.set', { id: R.jid, model: R.mid });
   const jrow = rowOf(tableOf('job'), R.jid);
-  return jSet.status === 200 && jrow && !('bundle' in jrow) && jrow.persona === R.pid && jrow.model === R.mid ? true : false;
+  return jSet.status === 200 && !!jrow && !('bundle' in jrow) && !('loop' in jrow) && !('persona' in jrow) && jrow.model === R.mid;
 }, test.limit.quick);
 test.run('getting a persona answers the row without the private halves of its keys', 0.8, async function () {
   if (!isKey(R.pid)) return false;

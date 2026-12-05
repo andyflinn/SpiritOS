@@ -32,7 +32,7 @@ No agents talk to each other through it: each agent sees itself as the only agen
 
 - **agent.db holds three tables, model, persona and job**: agent.grant is gone (goal/G41.21), and so is the agent's own
   provider table (goal/G49.48, box v7). The interface declares a verb for each action of each (goal/G49.50), and no old table folder is left.
-- A model keeps `offer` and `capabilities`; a persona `persona` and `model`; a job `loop`, `job`, `persona` and `model`.
+- A model keeps `offer` and `capabilities`; a persona `persona` and `model`; a job `job`, `model` and `maxTokens`.
   `persona.add`'s model is declared as `job.add`'s is.
 
 ### No description, no model name (goal/G41.21)

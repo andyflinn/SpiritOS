@@ -51,7 +51,7 @@ they bind all the same.
 
 ## Claims and buttons
 
-- Design: `press {id, what: design-complete}` once the item's design is
+- Design: `press.design-complete {id}` once the item's design is
   complete, after reading the code it points at, not its comments. Go is
   offered only after he ends design mode, and only on an item nothing blocks.
 - Done: `press {id, what: claim-done}` with the full harness green. One

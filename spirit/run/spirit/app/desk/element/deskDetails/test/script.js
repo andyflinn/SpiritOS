@@ -299,7 +299,7 @@ async function twoPressArmed(g, find, want) {
   return { good: good };
 }
 // goal/G41.11: any write of the dialog's, its red Q's clear (chat.add "Q1: clear") among them.
-const anyWrite = function (g) { return g.asked.filter(function (a) { return a.branch === DESK_API && /^(press|item\.delete|check\.set|chat\.add|item\.rename)$/.test(a.name); }); };
+const anyWrite = function (g) { return g.asked.filter(function (a) { return a.branch === DESK_API && /^(press\.[a-z-]+|item\.delete|check\.set|chat\.add|item\.rename)$/.test(a.name); }); };
 async function twoPressAny(g, find, want) {
   const before = anyWrite(g).length;
   const b = find();
