@@ -161,10 +161,21 @@ Andy: *"Next we kill rules from desk. nobody observes them"*, *"are we ready to 
 
 ## The plunger (goal/G49)
 
-Andy: *"put the plunger back with one rowForm: ➕ \"Add blocking item\" [title-input] [Add-button], which will add an item
+Andy: *"put the plunger back with one rowForm: ➕ "Add blocking item" [title-input] [Add-button], which will add an item
 with <Title> blocking the goal/item it was created from."*, *"Go!"*. On the page opened on goal/G9.1:
 
 - the detail holds one rowForm with ➕, the words "Add blocking item", a title input and a button saying Add;
 - its Add, with a title typed, sends `desk.item.add {goal: goal/G9, title, blocks: goal/G9.1}`.
 
 A goal's Close counts its open items from the rows the page holds (goal/G48.8); the case hands it one open and one done.
+
+## The job row: [job] [Review] (goal/G49.49)
+
+The box: *"Desk's item detail has a row [job] [Review]; the item's box goes to the job; the answer lands in the item's
+chat."* Asked of a real browser on a scratch node with the agent and desk on and a stand-in provider: the detail shows a
+`Review` button beside a job dropdown; with the job picked and Review pressed the header gets the item's title and box;
+the line `from: job/model/provider` lands in that item's chat; with the page closed right after the press it still lands.
+
+### What its test must try to break
+
+No Review button; a box or title not handed over; the line in another item; a run that dies with its page.

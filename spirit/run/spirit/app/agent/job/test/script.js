@@ -80,48 +80,47 @@ test.run('the job table has a sealPublicKey column', 0.2, function () { return h
 test.run('the job table has a sealPrivateKey column', 0.2, function () { return has('sealPrivateKey'); }, test.limit.quick);
 test.run('the job table has an icon column', 0.2, function () { return has('icon'); }, test.limit.quick);
 test.run('the job table has a label column', 0.2, function () { return has('label'); }, test.limit.quick);
-test.run('the job table has a loop column', 0.2, function () { return has('loop'); }, test.limit.quick);
+// goal/G49.49: "A job is icon, label, prompt header and model, nothing else: it loses loop and persona (Andy)."
+test.run('the job table has no loop column', 0.2, function () { return X.cols.length > 0 && !has('loop'); }, test.limit.quick);
 test.run('the job table has a job column', 0.2, function () { return has('job'); }, test.limit.quick);
 // THE BUNDLE FIELD GOES (goal/G49.39, box v12: "the agent's persona and job bundle field is dropped"; it stored a bundle's
 // number and was never enforced).
 test.run('the job table has no bundle column', 0.2, function () { return !has('bundle'); }, test.limit.quick);
-test.run('the job table has a persona column', 0.2, function () { return has('persona'); }, test.limit.quick);
+test.run('the job table has no persona column', 0.2, function () { return X.cols.length > 0 && !has('persona'); }, test.limit.quick);
 // goal/G49.48, box v7: "a job is configured with a model where it had a provider."
 test.run('the job table has a model column', 0.2, function () { return has('model'); }, test.limit.quick);
 test.run('the job table has no provider column', 0.2, function () { return !has('provider'); }, test.limit.quick);
-test.run('the job table has no other column', 0.2, function () { return X.cols.length === 10 ? true : false; }, test.limit.quick);
+test.run('the job table has no other column', 0.2, function () { return X.cols.length === 8 ? true : false; }, test.limit.quick);
 
-// ── server.js: a job, its loop flag and its text ──
+// ── server.js: a job and its text ──
 const TEXT = 'Read the news.\nSay what changed.';
-test.run('a job is added with its loop flag, a bool, and its text, kept as typed', 0.2, function () {
+test.run('a job is added with its text, kept as typed', 0.2, function () {
   if (!X.t) return false;
-  X.added = call(X.t.verb, { op: 'add', icon: '📋', label: 'News', loop: true, job: TEXT });
+  X.added = call(X.t.verb, { op: 'add', icon: '📋', label: 'News', job: TEXT });
   const got = X.added.id ? call(X.t.verb, { op: 'get', id: X.added.id }) : null;
-  return got && got.loop === true && got.job === TEXT ? true : false;
+  return got && got.job === TEXT ? true : false;
 }, test.limit.quick);
-test.run('the loop flag is kept as an INTEGER', 0.2, function () {
+test.run('an add naming loop is refused', 0.2, function () {
   if (!X.t) return false;
-  const loop = X.db.prepare('PRAGMA table_info("job")').all().filter(function (c) { return c.name === 'loop'; })[0];
-  return loop && loop.type === 'INTEGER' ? true : false;
+  const r = call(X.t.verb, { op: 'add', icon: '📋', label: 'Looped', loop: true });
+  return (!!r.refusal && !r.id) || false;
 }, test.limit.quick);
-test.run('a set of the flag keeps the text', 0.2, function () {
-  if (!X.added || !X.added.id) return false;
-  const t = X.t, added = X.added;
-  call(t.verb, { op: 'set', id: added.id, loop: false });
-  return call(t.verb, { op: 'get', id: added.id }).loop === false && call(t.verb, { op: 'get', id: added.id }).job === TEXT ? true : false;
+test.run('an add naming a persona is refused', 0.2, function () {
+  if (!X.t) return false;
+  const r = call(X.t.verb, { op: 'add', icon: '📋', label: 'Persona-ed', persona: require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64') });
+  return (!!r.refusal && !r.id) || false;
 }, test.limit.quick);
 
-// ── server.js: a job's persona and model (goal/G41.21, goal/G49.48) ──
-// A model's and a persona's id are public keys, as every row's is.
+// ── server.js: a job's model (goal/G49.48) ──
+// A model's id is a public key, as every row's is.
 const keyOf = function () { return require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64'); };
-test.run('a job keeps its model and its persona, its text as it was, and no bundle', 0.2, function () {
+test.run('a job keeps its model, its text as it was, and no loop, persona or bundle', 0.2, function () {
   if (!X.added || !X.added.id) return false;
   const P = keyOf();
-  const Q = keyOf();
-  call(X.t.verb, { op: 'set', id: X.added.id, model: P, persona: Q });
+  call(X.t.verb, { op: 'set', id: X.added.id, model: P });
   try { call(X.t.verb, { op: 'set', id: X.added.id, bundle: '7' }); } catch (e) { /* refused is right too */ }
   const two = call(X.t.verb, { op: 'get', id: X.added.id });
-  return two && !('bundle' in two) && two.model === P && two.persona === Q && two.job === TEXT ? true : false;
+  return two && !('bundle' in two) && !('loop' in two) && !('persona' in two) && two.model === P && two.job === TEXT ? true : false;
 }, test.limit.quick);
 
 // ── server.js: a job deleted asks no grant table (goal/G41.21) ──
@@ -260,10 +259,9 @@ test.run('its title row has the job table\'s look', 0.2, function () {
 }, test.limit.quick);
 // goal/G41.21, goal/G49.48: the persona and the model each by a pick field of their table; the order of the box, the code
 // field drawn last by the shared element whatever its place.
-test.run("the job editor's fields in order: label, loop flag, job code, persona and model picked, and no bundle", 0.2, function () {
+test.run("the job editor's fields in order: label, job code and model picked, and nothing else", 0.2, function () {
   const r = X.r;
-  return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'name', ''], ['loop', 'bool', ''], ['job', 'code', ''],
-    ['persona', 'pick', 'persona'], ['model', 'pick', 'model']]) ? true : false;
+  return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'name', ''], ['job', 'code', ''], ['model', 'pick', 'model']]) ? true : false;
 }, test.limit.quick);
 
 // ── row.js requires the agent branch's api.js, whose data.js takes the job table's rows from the stream (goal/G41.16, G41.28) ──
@@ -320,3 +318,206 @@ test.after(function () {
   try { if (X.db) X.db.close(); } catch (e) { /* closed */ }
   try { require('fs').rmSync(tempFolder.path('spirit/app/agent/table/job/test/server'), { recursive: true, force: true }); } catch (e) { /* a door still closing */ }
 });
+
+// ── A RUN: A PUT WITH A CALLBACK-PUT (goal/G49.49; Andy: "i prefer the PUT-approach, it then must configure the return-call as
+// well....") ──
+// A scratch node with the agent and the desk on, a stand-in provider on this machine: judged by what the provider is asked and
+// by the line the callback leaves in an item's chat, the first user's callback (spirit.app.desk.chat.add, the text into 'text').
+{
+const NODE = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, until, sleep } = NODE;
+const N = { node: null, goal: '', models: {}, quick: null };
+// The model of a job whose header holds slowjob takes longer than the 12 seconds the node gives an app.
+const STAND = { server: null, asked: [], lists: {
+  '/v1/models': [{ id: 'm-run' }], '/gone/v1/models': [{ id: 'm-gone' }],
+  '/busy/v1/models': [{ id: 'm-idle', loaded: false }, { id: 'm-busy', loaded: true, status: 'loaded' }] } };
+function standIn(q, s) {
+  let raw = '';
+  q.setEncoding('utf8');
+  q.on('data', function (d) { raw += d; });
+  q.on('end', function () {
+    let b = {}; try { b = JSON.parse(raw) || {}; } catch (e) { b = {}; }
+    STAND.asked.push({ url: q.url, body: b });
+    const send = function (status, o) { s.writeHead(status, { 'content-type': 'application/json' }); s.end(JSON.stringify(o)); };
+    if (STAND.lists[q.url]) return send(200, { object: 'list', data: STAND.lists[q.url] });
+    const said = Array.isArray(b.messages) && b.messages.length ? String(b.messages[b.messages.length - 1].content) : '';
+    if (said.indexOf('failjob') !== -1) return send(500, { error: { message: 'boomword broke' } });
+    let words = 'answerword';
+    if (said.indexOf('longjob') !== -1) words = 'é'.repeat(1000);
+    if (said.indexOf('dirtyjob') !== -1) words = 'a​b\u0007c\nd\te';
+    const answer = function () { send(200, { choices: [{ index: 0, message: { role: 'assistant', content: words }, finish_reason: 'stop' }] }); };
+    if (said.indexOf('slowjob') !== -1) { setTimeout(answer, 14000).unref(); return; }
+    answer();
+  });
+}
+const completions = function (mark) { return STAND.asked.filter(function (x) { return /completions$/.test(x.url) && JSON.stringify(x.body).indexOf(mark) !== -1; }); };
+async function door(name, args) {
+  if (!N.node || !N.node.up) return { ok: false, body: {} };
+  try {
+    const r = await fetch(N.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) });
+    const body = await r.json().catch(function () { return {}; });
+    return { ok: r.status === 200, body: body || {} };
+  } catch (e) { return { ok: false, body: {} }; }
+}
+const found = async function (name) {
+  const r = await door('spirit.app.agent.model', { op: 'search', text: name });
+  const rows = (r.body.items || []).map(function (i) { return Object.assign({ id: i.key }, JSON.parse(i.label)); });
+  const row = rows.filter(function (x) { return x.label === name; })[0];
+  return row ? row.id : '';
+};
+const newItem = async function () { const r = await door('spirit.app.desk.item.add', { goal: N.goal, title: 'a spare item' }); return r.body.id || ''; };
+const newJob = async function (label, header, model) { const r = await door('spirit.app.agent.job', { op: 'add', icon: '📋', label: label, job: header, model: model }); return r.body.id || ''; };
+const runInto = function (job, item, values, most) { return door('spirit.app.agent.job', { op: 'run', id: job, values: values || {}, callback: { call: 'spirit.app.desk.chat.add', args: { id: item }, into: 'text', most: most || 2048 } }); };
+const lines = async function (item) { const r = await door('spirit.app.desk.item.chat', { id: item }); return (r.body.chat || []).map(function (l) { return String(l.text); }); };
+const jobLine = async function (item, ms) {
+  let got = '';
+  await until(async function () { got = (await lines(item)).filter(function (t) { return t.indexOf('from:') === 0; })[0] || ''; return got !== ''; }, ms || 20000);
+  return got;
+};
+// One run of a job with that header on a fresh item: { ran, line, item }.
+const oneRun = async function (label, header, model, most) {
+  const item = await newItem();
+  const job = await newJob(label, header, model);
+  if (!item || !job) return { ran: null, line: '', item: item };
+  const ran = await runInto(job, item, {}, most);
+  return { ran: ran, line: ran.ok ? await jobLine(item) : '', item: item };
+};
+test.after(async function () {
+  try { if (STAND.server) STAND.server.close(); } catch (e) { /* gone */ }
+  try { if (N.node) await N.node.release(); } catch (e) { /* gone */ }
+});
+
+test.run('a scratch node with the agent and the desk on, and a model of each of three stand-in pairings', 0.2, async function () {
+  STAND.server = require('http').createServer(standIn);
+  await new Promise(function (r) { STAND.server.listen(0, '127.0.0.1', r); });
+  const at = 'http://127.0.0.1:' + STAND.server.address().port;
+  N.node = await scratchNode({ servers: ['spirit.app.agent', 'spirit.app.desk'] });
+  if (!N.node || !N.node.up) return false;
+  await until(async function () { return (await door('spirit.app.agent.job', { op: 'search' })).ok && (await door('spirit.app.desk.item.get', { id: 'goal/G0' })).body.code !== 'app-not-running'; }, 30000);
+  const pairings = [['local-run', '/v1'], ['gone-run', '/gone/v1'], ['busy-run', '/busy/v1']];
+  for (let i = 0; i < pairings.length; i++) {
+    const p = await door('spirit.provider.add', { icon: '🦙', label: pairings[i][0], url: at + pairings[i][1] });
+    await door('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: p.body.id, icon: '🅰', label: pairings[i][0], default: i === 0 });
+  }
+  await door('spirit.app.agent.model', { op: 'fill' });
+  const names = ['m-run', 'm-gone', 'm-idle'];
+  for (let i = 0; i < names.length; i++) N.models[names[i]] = await found(names[i]);
+  const g = await door('spirit.app.desk.goal.add', { title: 'runs' });
+  N.goal = g.body.id || '';
+  return (names.every(function (n) { return !!N.models[n]; }) && N.goal !== '') || false;
+}, test.limit.long, { why: 'a node and two app servers are started and three lists filled' });
+
+test.run('a run answers {run} at once, while its model still works', 0.2, async function () {
+  const item = await newItem();
+  const job = await newJob('Box review', 'HEAD slowjob\nTitle: &title\nDescription:\n&box', N.models['m-run']);
+  if (!item || !job) return false;
+  const began = Date.now();
+  const ran = await runInto(job, item, { title: 'the title', box: 'box with &title and &nothing' });
+  N.quick = { item: item, ran: ran };
+  const quick = Date.now() - began < 5000;
+  return (quick && ran.ok && !!ran.body.run && (await lines(item)).every(function (t) { return t.indexOf('from:') !== 0; })) || false;
+}, test.limit.long, { why: 'a run that wrongly waits is waited for' });
+test.run('the model is asked one message, the header with its variables filled, a value as it is; no history, no tools', 0.2, async function () {
+  if (!N.quick || !N.quick.ran.ok) return false;
+  await until(function () { return Promise.resolve(completions('slowjob').length > 0); }, 10000);
+  const asked = completions('slowjob');
+  const b = (asked[0] && asked[0].body) || {};
+  const m = b.messages || [];
+  return (asked.length === 1 && b.model === 'm-run' && m.length === 1 && m[0].role === 'user' && m[0].content === 'HEAD slowjob\nTitle: the title\nDescription:\nbox with &title and &nothing' && !b.tools) || false;
+}, test.limit.slow, { why: 'the call goes out' });
+test.run('when the model is done, longer than the node gives an app, the callback lands the line: from: job/model/provider, a blank line, the answer', 0.2, async function () {
+  if (!N.quick || !N.quick.ran.ok) return false;
+  return ((await jobLine(N.quick.item, 40000)) === 'from: Box review/m-run/local-run\n\nanswerword') || false;
+}, test.limit.long, { why: 'the stand-in takes 14 seconds' });
+test.run('a variable of the header that gets no value refuses the run, naming it, and the model is not asked', 0.2, async function () {
+  const item = await newItem();
+  const job = await newJob('Lacking', 'HEAD lackjob &title and &missingword', N.models['m-run']);
+  if (!item || !job) return false;
+  const ran = await runInto(job, item, { title: 'the title' });
+  await sleep(2000);
+  return (!ran.ok && JSON.stringify(ran.body).indexOf('missingword') !== -1 && completions('lackjob').length === 0) || false;
+}, test.limit.slow, { why: 'a call that must not go out is waited for' });
+test.run('a model call that fails makes the callback too, saying why', 0.2, async function () {
+  const r = await oneRun('Fail job', 'failjob', N.models['m-run']);
+  return (r.line.indexOf('from: Fail job/m-run/local-run\n\n') === 0 && /boomword|500/.test(r.line)) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('a job whose model is gone: the line says so', 0.2, async function () {
+  const item = await newItem();
+  const job = await newJob('Gone job', 'gonejob', N.models['m-gone']);
+  if (!item || !job) return false;
+  await door('spirit.app.agent.model', { op: 'delete', id: N.models['m-gone'] });
+  const ran = await runInto(job, item, {});
+  const line = ran.ok ? await jobLine(item) : '';
+  return (line.indexOf('from: Gone job') === 0 && /model/i.test(line.slice('from: Gone job'.length)) && completions('gonejob').length === 0) || false;
+}, test.limit.slow, { why: 'the callback is waited for' });
+test.run('a model the provider says is not loaded is not switched to: the line names the loaded one', 0.2, async function () {
+  const r = await oneRun('Idle job', 'idlejob', N.models['m-idle']);
+  return (r.line.indexOf('from: Idle job') === 0 && r.line.indexOf('m-busy') !== -1 && completions('idlejob').length === 0) || false;
+}, test.limit.slow, { why: 'the provider is asked' });
+test.run('an answer longer than the callback holds is cut to its most bytes and marked as cut', 0.2, async function () {
+  const r = await oneRun('Long job', 'longjob', N.models['m-run'], 600);
+  return (r.line.indexOf('from: Long job/m-run/local-run\n\néé') === 0 && Buffer.byteLength(r.line) <= 600 && /cut/i.test(r.line) && r.line.indexOf('�') === -1) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('characters a chat line refuses are taken out of the answer, line breaks and tabs kept', 0.2, async function () {
+  const r = await oneRun('Dirty job', 'dirtyjob', N.models['m-run']);
+  return (r.line === 'from: Dirty job/m-run/local-run\n\nabc\nd\te') || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+// "A callback that surely did not arrive, nothing answering at all, is tried again for a minute": the desk is off as the model
+// answers, and on again some seconds later.
+test.run('a callback that nothing answers is tried again, and lands when the app is back, the model asked once', 0.2, async function () {
+  const item = await newItem();
+  const job = await newJob('Late job', 'latejob', N.models['m-run']);
+  if (!item || !job) return false;
+  await door('spirit.app.active', { key: 'spirit.app.desk', active: false });
+  const ran = await runInto(job, item, {});
+  await sleep(8000);
+  await door('spirit.app.active', { key: 'spirit.app.desk', active: true });
+  const line = ran.ok ? await jobLine(item, 45000) : '';
+  return (line === 'from: Late job/m-run/local-run\n\nanswerword' && completions('latejob').length === 1) || false;
+}, test.limit.long, { why: 'the desk is switched off and on' });
+}
+
+// "A callback is accepted from the owner only, over loopback, never from a peer": an agent server of the tree on a scratch
+// state folder, asked through its own pipe as the node would for each caller.
+{
+const appClient = S.requireScript('spirit/app/adapter/script.js');
+const ID = 'spirit.app.agent';
+const O = { kid: null, ask: null, job: '' };
+const PEER = { key: 'MCowBQYDK2VwAyEAred/peer/key/for/the/run/test000000000=', label: 'peer' };
+const run = function (caller) { return O.ask({ job: { op: 'run', id: O.job, values: {}, callback: { call: 'spirit.app.desk.chat.add', args: { id: 'goal/G1' }, into: 'text', most: 2048 } } }, caller); };
+const added = function (r) { return !!(r.body && r.body.run); };
+const refusedAsCaller = function (r) { return !!r.status && !added(r) && /owner|peer|loopback|not-yours|only you/i.test(JSON.stringify(r.body || {})); };
+test.after(function () { try { if (O.kid) O.kid.kill(); } catch (e) { /* gone */ } });
+test.run('a scratch agent server takes a job and its model', 0.2, async function () {
+  const scratch = ownTemp('run');
+  const state = path.join(scratch, 'state');
+  fs.mkdirSync(state, { recursive: true });
+  const pipe = appClient.pipePathFor(scratch, 'spirit/app/agent', process.platform);
+  if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
+  O.kid = require('child_process').spawn(process.execPath, [path.join(RUN, 'spirit', 'app', 'agent', 'server', 'script.js'), '{}', '--pipe', pipe, '--state', state], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+  const client = appClient.createAppClient({ rootDir: scratch });
+  if (typeof client.register === 'function') client.register(ID, pipe);
+  O.ask = function (one, caller) { const o = {}; o[ID] = one; return client.ask(o, caller).then(function (r) { return r || {}; }, function () { return {}; }); };
+  const owner = { owner: true, loopback: true };
+  const until = Date.now() + 15000;
+  while (Date.now() < until) { const r = await O.ask({ job: { op: 'search' } }, owner); if (r.status === 200) break; await new Promise(function (d) { setTimeout(d, 200); }); }
+  const offer = require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
+  const m = await O.ask({ model: { op: 'add', label: 'm-x', offer: offer } }, owner);
+  const j = await O.ask({ job: { op: 'add', icon: '📋', label: 'Owner job', job: 'plain', model: (m.body && m.body.id) || offer } }, owner);
+  O.job = (j.body && j.body.id) || '';
+  return O.job !== '' || false;
+}, test.limit.slow, { why: 'it starts an agent server as a process' });
+test.run('a run naming a callback is accepted from the owner over loopback', 0.2, async function () {
+  if (!O.job) return false;
+  const r = await run({ owner: true, loopback: true });
+  return (r.status === 200 && added(r)) || false;
+}, test.limit.slow, { why: 'the server is asked' });
+test.run('a run naming a callback is refused from a peer', 0.2, async function () {
+  if (!O.job || !added(await run({ owner: true, loopback: true }))) return false;
+  return refusedAsCaller(await run(PEER)) || false;
+}, test.limit.slow, { why: 'the server is asked' });
+test.run('a run naming a callback is refused from the owner when not over loopback', 0.2, async function () {
+  if (!O.job || !added(await run({ owner: true, loopback: true }))) return false;
+  return refusedAsCaller(await run({ owner: true })) || false;
+}, test.limit.slow, { why: 'the server is asked' });
+}

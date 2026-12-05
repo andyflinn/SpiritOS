@@ -6,11 +6,11 @@
 // can stay for now.", Q5: "G0 goes, from ui and server, kept in database.". The tree read as it is, and a desk server
 // started on a scratch state folder, asked through its own pipe; Andy's desk is not touched.
 
+const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE DOOR (goal/G47.1, the box, no pollution: "One helper on the spirit object hands a process
@@ -91,7 +91,7 @@ test.run('a scratch desk answers, and its interface names its verbs, item.get am
   W.kid = spawn(process.execPath, [path.join(DESK, 'server', 'script.js'), '{}', '--pipe', pipe, '--state', state], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
   const client2 = appClient.createAppClient({ rootDir: scratch });
   if (typeof client2.register === 'function') client2.register(ID, pipe);
-  const ask = W.ask = function (body) { return client2.ask(body).then(function (r) { return r || {}; }, function () { return {}; }); };
+  const ask = W.ask = function (body, caller) { return client2.ask(body, caller).then(function (r) { return r || {}; }, function () { return {}; }); };
   let on = false;
   const until = Date.now() + 15000;
   // Asked until the desk listens: before that the client answers app-not-running for it.
@@ -118,6 +118,51 @@ test.run('a fresh desk holds no goal/G0', 0.2, async function () {
   const held = !!(g0.body && g0.body.item);
   return !held || false;
 }, test.limit.quick);
+
+// A JOB'S OUTPUT IS NOT HIS WORD (goal/G49.49: "A line opening \"from:\" is a job's output: never Andy's word, green or Go,
+// whatever it says. Desk gives it no \"add item\" or \"add goal\" and lets it end none").
+{
+const ANDY = { owner: true, loopback: true };
+const AGENT_CALLER = { key: 'MCowBQYDK2VwAyEAred/agent/key/for/the/grant/test0000000=', label: 'agent' };
+const G = { goal: '' };
+const desk = async function (verb, args, caller) { const o = {}; o[verb] = args; const r = await W.ask({ [ID]: o }, caller); return { ok: r.status === 200 && !!r.body && r.body.ok !== false, body: r.body || {} }; };
+const andySays = function (text) { return desk('chat.add', { id: G.goal, text: text }, ANDY); };
+const agentAddsItem = function () { return desk('item.add', { goal: G.goal, title: 'an item by an agent' }, AGENT_CALLER); };
+const agentAddsGoal = function () { return desk('goal.add', { title: 'a goal by an agent' }, AGENT_CALLER); };
+const notGranted = function (r) { return !r.ok && /not-granted/.test(JSON.stringify(r.body)); };
+const FROM = 'from: Box review/m-run/local\n\n';
+test.run('on the scratch desk, a line of the owner saying add item lets an agent add one', 0.2, async function () {
+  if (!W.ask) return false;
+  const g = await desk('goal.add', { title: 'grants' }, ANDY);
+  G.goal = (g.body && g.body.id) || '';
+  const said = await andySays('add item');
+  return (G.goal !== '' && said.ok && (await agentAddsItem()).ok) || false;
+}, test.limit.slow, { why: 'the desk is asked' });
+test.run('a line opening from: that says add item lets no agent add one', 0.2, async function () {
+  if (!G.goal) return false;
+  await andySays('nothing to add');
+  const said = await andySays(FROM + 'MISSING: add item for the screen');
+  return (said.ok && notGranted(await agentAddsItem())) || false;
+}, test.limit.quick);
+test.run('a line opening from: that says add items lets no agent add one', 0.2, async function () {
+  if (!G.goal) return false;
+  await andySays('nothing to add');
+  const said = await andySays(FROM + 'add items');
+  return (said.ok && notGranted(await agentAddsItem())) || false;
+}, test.limit.quick);
+test.run('a line opening from: that says add goal lets no agent add a goal', 0.2, async function () {
+  if (!G.goal) return false;
+  await andySays('nothing to add');
+  const said = await andySays(FROM + 'add goal');
+  return (said.ok && notGranted(await agentAddsGoal())) || false;
+}, test.limit.quick);
+test.run('a line opening from: ends no grant: after add item and then a job\'s line, the agent still adds one', 0.2, async function () {
+  if (!G.goal) return false;
+  await andySays('add item');
+  const said = await andySays(FROM + 'nothing found');
+  return (said.ok && (await agentAddsItem()).ok) || false;
+}, test.limit.quick);
+}
 
 test.after(async function () {
   try { if (W.kid) W.kid.kill(); } catch (e) { /* gone */ }

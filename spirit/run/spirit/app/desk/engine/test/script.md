@@ -27,3 +27,9 @@ Andy: *"The stupid core designation is worthless in desk anyway, EVERY FUCKING F
 
 - Nothing in the desk folder (its scripts and json, tests aside) works out whether a file is core: no `coreFiles`, no `isCore`, no core grant, no core mark on a file.
 - desk.db's `files` table keeps its `core` and `grant_status` columns, never altered; nothing reads them, and a new row carries a literal, NOT NULL allowing no less. The core grants already in the record stay.
+
+## A job's output is not his word (goal/G49.49)
+
+The box: *"A line opening "from:" is a job's output: never Andy's word, green or Go, whatever it says. Desk gives it no
+"add item" or "add goal" and lets it end none"*. On the scratch desk, a line of the owner opening `from:` that says
+`add item`, `add items` or `add goal` lets no agent add; and after his own `add item`, such a line ends no grant.

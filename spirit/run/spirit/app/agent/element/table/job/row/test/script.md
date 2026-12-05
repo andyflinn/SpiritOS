@@ -12,8 +12,8 @@ was handed. The same world as the other tables' `row` tests.
 - `create(container, id, added, detail)` loads `../row.js` itself (rule/26) and makes the row element in that
   container, told its table, `job`, the id, `added` true only when it is `true`, and the title row's look,
   `detail.look('job')` (null with no detail pane).
-- Its fields are `label` (name), `loop` (bool), `job` (code), `persona` (pick of persona), `model` (pick of model).
-- The persona and the model are each a pick field of their own table (goal/G49.48, box v7).
+- Its fields are `label` (name), `job` (code), `model` (pick of model): no loop and no persona (goal/G49.49).
+- The model is a pick field of the model table (goal/G49.48, box v7).
 - Its mandatory fields are `icon`, `label`, as its server names them (goal/G41.21: *"# mandatory fields (server AND ui)"*).
 - Its `destroy` destroys the row element it made; destroyed before the row element has loaded, it makes none.
 

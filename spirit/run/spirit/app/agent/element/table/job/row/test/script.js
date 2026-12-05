@@ -102,15 +102,15 @@ test.run('the title row\'s look is the detail pane\'s look of the job table', 0.
   return (looks.indexOf('job') !== -1 && !!E.m.o.look && E.m.o.look.name === 'the job look') || false;
 }, test.limit.quick);
 // NO BUNDLE (goal/G49.39, box v12: "the agent's persona and job bundle field is dropped").
-test.run('its fields are the job table\'s: label, loop, job, persona, model, and no bundle', 0.2, function () {
+test.run('its fields are the job table\'s: label, job, model, and nothing else', 0.2, function () {
   if (!E.m) return false;
-  return JSON.stringify(plain(E.m.o.fields)) === JSON.stringify([{'field':'label','kind':'name'},{'field':'loop','kind':'bool'},{'field':'job','kind':'code'},{'field':'persona','kind':'pick','pick':'persona'},{'field':'model','kind':'pick','pick':'model'}]) || false;
+  return JSON.stringify(plain(E.m.o.fields)) === JSON.stringify([{'field':'label','kind':'name'},{'field':'job','kind':'code'},{'field':'model','kind':'pick','pick':'model'}]) || false;
 }, test.limit.quick);
 // goal/G49.48, box v7: "a job is configured with a model where it had a provider."
-test.run('its persona and its model are each a pick field of its own table', 0.2, function () {
+test.run('its model is a pick field of the model table', 0.2, function () {
   if (!E.m) return false;
-  const p = fieldOf('persona'); const m = fieldOf('model');
-  return (!!p && p.kind === 'pick' && p.pick === 'persona' && !!m && m.kind === 'pick' && m.pick === 'model' && !fieldOf('provider')) || false;
+  const m = fieldOf('model');
+  return (!!m && m.kind === 'pick' && m.pick === 'model' && !fieldOf('persona') && !fieldOf('provider')) || false;
 }, test.limit.quick);
 test.run('its mandatory fields are icon and label, as its server names them', 0.2, function () {
   if (!E.m) return false;

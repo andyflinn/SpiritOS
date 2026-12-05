@@ -11,10 +11,10 @@
 // Every test is one test.run (goal/G47.2), run in the order written, each after the one before it: what a test makes for
 // the tests after it (a page of its own, a scratch node, a Chrome page) it keeps in S.
 
+const SPIRIT = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const KEY = /^[A-Z_]+$/;
@@ -816,3 +816,113 @@ test.run('the item detail has no chat search', 0.2, function () {
 
 // The plugin leftovers once in shell/shared (goal/G43.23, item 10): shell/ is gone, and a require of a file that is not there
 // is the rule modules', so their checks are dropped (goal/G47.1).
+
+// ── goal/G49.49: THE FIRST USER OF AGENT'S RUN IS THE ITEM DETAIL'S [job] [Review] ───────────────────────────────
+// The box: "Desk's item detail has a row [job] [Review]; the item's box goes to the job; the answer lands in the item's
+// chat." and its test step 3, "Close the page right after pressing: the line still lands." A scratch node with the agent and
+// desk on, a stand-in provider, a job whose header takes &title and &box, an item with a box, its detail opened from the
+// List in a real browser.
+{
+const NODE = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const W = { node: null, chrome: null, server: null, asked: [], wait: 0, item: '', second: '' };
+const HEADER = 'revjob\nTitle: &title\nDescription:\n&box';
+const completions = function () { return W.asked.filter(function (x) { return /completions$/.test(x.url); }); };
+const stop = async function () {
+  try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) { /* gone */ }
+  try { if (W.server) W.server.close(); } catch (e) { /* gone */ }
+  try { if (W.node) await W.node.release(); } catch (e) { /* gone */ }
+  W.chrome = W.server = W.node = null;
+};
+test.after(stop);
+const door = async function (name, args) {
+  if (!W.node || !W.node.up) return {};
+  try { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return (await r.json()) || {}; } catch (e) { return {}; }
+};
+const page = function (x) { return W.chrome && W.chrome.evaluate ? W.chrome.evaluate(x) : Promise.resolve(undefined); };
+// In the item detail: the visible buttons.
+const SHOWN = "Array.prototype.filter.call(document.querySelectorAll('#zzDesk .app-container button'), function (b) { return b.getClientRects().length; })";
+const reviewButton = SHOWN + ".filter(function (b) { return b.textContent.trim() === 'Review'; })[0]";
+const jobFace = SHOWN + ".filter(function (b) { return /job|Box review/i.test(b.textContent) && b.textContent.trim() !== 'Review'; })[0]";
+const jobLines = async function (id) { const r = await door('spirit.app.desk.item.chat', { id: id }); return (r.chat || []).map(function (l) { return String(l.text); }).filter(function (t) { return t.indexOf('from:') === 0; }); };
+const mountDesk = "(function () { var d = document.createElement('div'); d.id = 'zzDesk'; d.style.cssText = 'position:fixed;top:0;left:0;width:1200px;height:800px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); return Promise.resolve(window.spirit.requireScript('spirit/app/desk/element/script.js')).then(function (E) { E.create(d, {}); return true; }); })()";
+async function openItem(title) {
+  await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
+  await NODE.until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await page('window.spirit.readyPromise.then(function () { return ' + mountDesk + '; })');
+  return !!(await NODE.until(function () { return page("(function () { var all = Array.prototype.slice.call(document.querySelectorAll('#zzDesk *')).filter(function (x) { return x.tagName === 'TD' && x.textContent.indexOf(" + JSON.stringify(title) + ") !== -1 && !x.closest('.app-container'); }); if (!all.length) return false; all[all.length - 1].click(); return true; })()"); }, 15000));
+}
+// The job picked in the row's dropdown: its face pressed, then the offered row naming it.
+async function pickJob() {
+  if (!(await NODE.until(function () { return page('(function () { var b = ' + jobFace + '; if (!b) return false; b.click(); return true; })()'); }, 10000))) return false;
+  await NODE.sleep(1500);
+  const picked = await page("(function () { var face = " + jobFace + "; var all = Array.prototype.filter.call(document.querySelectorAll('body *'), function (x) { return x.getClientRects().length && x.textContent.indexOf('Box review') !== -1 && !Array.prototype.some.call(x.children, function (c) { return c.textContent.indexOf('Box review') !== -1; }); }); var row = all.filter(function (x) { return x !== face && !(face && face.contains(x)); }).pop() || all.pop(); if (!row) return false; row.click(); return true; })()");
+  await NODE.sleep(800);
+  return picked === true;
+}
+const press = function () { return page('(function () { var b = ' + reviewButton + '; if (!b) return false; b.click(); return true; })()'); };
+
+test.run('a node with agent and desk, a Box review job, and an item with a box, its detail open in a real browser', 0.2, async function () {
+  W.server = require('http').createServer(function (q, s) {
+    let raw = ''; q.setEncoding('utf8'); q.on('data', function (d) { raw += d; });
+    q.on('end', function () {
+      let b = {}; try { b = JSON.parse(raw) || {}; } catch (e) { b = {}; }
+      W.asked.push({ url: q.url, body: b });
+      s.writeHead(200, { 'content-type': 'application/json' });
+      if (/models$/.test(q.url)) { s.end(JSON.stringify({ object: 'list', data: [{ id: 'm-rev' }] })); return; }
+      setTimeout(function () { s.end(JSON.stringify({ choices: [{ index: 0, message: { role: 'assistant', content: 'finding' + completions().length }, finish_reason: 'stop' }] })); }, W.wait).unref();
+    });
+  });
+  await new Promise(function (r) { W.server.listen(0, '127.0.0.1', r); });
+  W.node = await NODE.scratchNode({ servers: ['spirit.app.agent', 'spirit.app.desk'] });
+  if (!W.node || !W.node.up) return false;
+  await NODE.until(async function () { return !!(await door('spirit.app.agent.job', { op: 'search' })).items && !!(await door('spirit.app.desk.items.search', { text: '' })).items; }, 40000);
+  const p = await door('spirit.provider.add', { icon: '🦙', label: 'local-rev', url: 'http://127.0.0.1:' + W.server.address().port + '/v1' });
+  await door('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: p.id, icon: '🅰', label: 'one', default: true });
+  await door('spirit.app.agent.model', { op: 'fill' });
+  const found = await door('spirit.app.agent.model', { op: 'search', text: 'm-rev' });
+  const model = ((found.items || [])[0] || {}).key;
+  const job = await door('spirit.app.agent.job', { op: 'add', icon: '🔦', label: 'Box review', job: HEADER, model: model });
+  const g = await door('spirit.app.desk.goal.add', { title: 'Reviewing goal' });
+  await door('spirit.app.desk.press', { id: g.id, what: 'make-current' });
+  const item = await door('spirit.app.desk.item.add', { goal: g.id, title: 'Review me' });
+  W.item = item.id || '';
+  await door('spirit.app.desk.box.write', { id: W.item, text: 'the box words' });
+  const other = await door('spirit.app.desk.item.add', { goal: g.id, title: 'Close on me' });
+  W.second = other.id || '';
+  await door('spirit.app.desk.box.write', { id: W.second, text: 'other words' });
+  W.chrome = await NODE.chromePage(NODE.findChrome());
+  if (!job.id || !W.item || !W.chrome || W.chrome.error) return false;
+  return (await openItem('Review me')) || false;
+}, test.limit.long, { why: 'a node, two app servers and a browser are started' });
+test.run('the item detail shows a Review button', 0.2, async function () {
+  if (!W.chrome) return false;
+  return !!(await NODE.until(function () { return page('!!' + reviewButton); }, 10000)) || false;
+}, test.limit.slow, { why: 'the page draws the detail' });
+test.run('with the job picked and Review pressed, the job gets the item\'s title and box in its header', 0.2, async function () {
+  if (!W.chrome || !(await page('!!' + reviewButton))) return false;
+  if (!(await pickJob()) || !(await press())) return false;
+  await NODE.until(function () { return Promise.resolve(completions().length > 0); }, 15000);
+  const m = (completions()[0] && completions()[0].body.messages) || [];
+  return (m.length === 1 && m[0].content === 'revjob\nTitle: Review me\nDescription:\nthe box words') || false;
+}, test.limit.slow, { why: 'the call goes out' });
+test.run('the answer lands as a line in that item\'s chat, opening from: job/model/provider', 0.2, async function () {
+  if (!completions().length) return false;
+  let got = [];
+  await NODE.until(async function () { got = await jobLines(W.item); return got.length > 0; }, 15000);
+  return (got.length === 1 && got[0] === 'from: Box review/m-rev/local-rev\n\nfinding1') || false;
+}, test.limit.slow, { why: 'the callback is waited for' });
+test.run('with the page closed right after Review is pressed, the line still lands', 0.2, async function () {
+  if (!W.chrome || !completions().length) return false;
+  W.wait = 5000;
+  if (!(await openItem('Close on me'))) return false;
+  if (!(await NODE.until(function () { return page('!!' + reviewButton); }, 10000))) return false;
+  const n = completions().length;
+  if (!(await pickJob()) || !(await press())) return false;
+  await NODE.until(function () { return Promise.resolve(completions().length > n); }, 10000);
+  await W.chrome.send('Page.navigate', { url: 'about:blank' });
+  let got = [];
+  await NODE.until(async function () { got = await jobLines(W.second); return got.length > 0; }, 25000);
+  await stop();
+  return (completions().length === n + 1 && got.length === 1 && got[0].indexOf('from: Box review/m-rev/local-rev\n\n') === 0) || false;
+}, test.limit.long, { why: 'the stand-in answers after the page is gone' });
+}

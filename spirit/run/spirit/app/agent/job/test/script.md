@@ -10,8 +10,8 @@ for the model, for the agent-app), and a codeMirror-field for the job-descriptio
 
 - It has `server.js`, `list.js` and `row.js`.
 - `server.js(ctx)` makes the `job` table on `ctx.db` with the shared rowTable. Its columns are the key set, the icon and
-  label, then `loop`, `job`, `persona` and `model` (below), and nothing else.
-- `loop` is a bool, kept as an INTEGER. `job` is its text, kept as typed. A set of one keeps the other.
+  label, then `job` and `model`, and nothing else (goal/G49.49: *"it loses loop and persona (Andy)"*).
+- `job` is its text, the prompt header, kept as typed. An add naming `loop` or `persona` is refused.
 - No grant table: deleting a job asks nothing of any other table (goal/G41.21, below).
 - **A search answers the id, the icon and the label of a row, nothing else** (goal/G41.18; Andy: *"only the ID and
   the fields shown in a table, that's all it needs."*): what its list shows. The editor reads the rest by get.
@@ -21,8 +21,7 @@ for the model, for the agent-app), and a codeMirror-field for the job-descriptio
   - A row it opens is a `jobRow`.
 - `row.js` registers `spirit.required.spirit.app.agent.element.table.job.row.create(container, id, added, detail)`, handed no api:
   - It builds on `agentRow` with the job table's look.
-  - Its fields are the label, the loop flag as a checkbox, the job in a CodeMirror editor, then the persona and the
-    model (below).
+  - Its fields are the label, the job in a CodeMirror editor, then the model (below).
 
 - **row.js requires the agent branch's api.js, whose data.js takes the job table's rows from the stream** (goal/G41.16;
   Andy: *"get rid of thos FUCKING data.js scripts"*; goal/G41.28): its page files require no data script; they require
@@ -34,13 +33,12 @@ for the model, for the agent-app), and a codeMirror-field for the job-descriptio
 
 ## Requirements (goal/G41.21, box v17)
 
-- **A job has a persona and a model** (goal/G41.21; goal/G49.48, box v7: *"a job is configured with a model where it had
-  a provider"*), each the id of a row of its table; a job keeps them, its text as it was. No bundle (goal/G49.39, box
-  v12).
+- **A job has a model** (goal/G49.48, box v7: *"a job is configured with a model where it had a provider"*), the id of a
+  row of its table; a job keeps it, its text as it was. No bundle (goal/G49.39, box v12), no persona and no loop
+  (goal/G49.49).
 - **A job deleted asks no grant table**: the delete hook that dropped a job's grants goes with agent.grant (*"With it go
   ... the job's delete hook"*).
-- **Its detail panel**: after the label, the loop flag and the job, the persona and the model each by a pick field of
-  its table.
+- **Its detail panel**: after the label and the job, the model by a pick field of its table.
 
 ### No invalid job row (goal/G41.21, box v23)
 
@@ -54,7 +52,35 @@ Andy: *"ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS
 
 ## What its test must try to break
 
-- A loop flag that comes back as a number.
-- A job without its persona or model, or a provider or bundle back on it; a delete that still asks a grant table.
+- A loop flag or a persona back on a job.
+- A job without its model, or a provider or bundle back on it; a delete that still asks a grant table.
 - A job row added without its icon and label.
 - A description column or field on the job.
+
+## A run (goal/G49.49, box v7)
+
+Andy: *"i prefer the PUT-approach, it then must configure the return-call as well...."*. The verb is `spirit.app.agent.job`,
+op `run`: `{id, values, callback: {call, args, into, most}}`, `values` and `callback` objects. Asked of a scratch node with
+the agent and the desk on and a stand-in provider; the callback is `spirit.app.desk.chat.add`, the item's id in `args`,
+the text into `text`.
+
+- A run answers `{run}` at once, while its model takes longer than the 12 seconds the node gives an app.
+- The model is asked one message: the header with its `&variables` filled, a value as it is, not searched again; no
+  history, no tools.
+- When the model is done the callback is made: `from: job/model/provider` (the job's label, the model's, the provider
+  row's), a blank line, the answer.
+- A variable of the header with no value refuses the run, naming it; the model is not asked.
+- A failed model call, a model gone, and a model the provider says is not loaded each make the callback, saying why;
+  the last names the loaded model, and no completion is asked.
+- An answer longer than `most` bytes is cut to it and marked as cut; characters a chat line refuses are taken out, line
+  breaks and tabs kept.
+- A callback nothing answers is tried again and lands when the app is back, the model asked once.
+- A run naming a callback is accepted from the owner over loopback, and refused from a peer and from the owner when not
+  over loopback (asked of an agent server on a scratch state folder, through its pipe).
+
+Not covered: that a refused or timed-out callback is not repeated, and that a callback given up on is published as news.
+
+### What its test must try to break
+
+A run that waits for its model; a variable left unfilled or filled twice; a history or tools sent; a failure that leaves
+no line; a switch of the loaded model; a line a chat refuses; a lost callback; a callback accepted from a peer.
