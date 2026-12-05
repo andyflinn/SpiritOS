@@ -7,6 +7,10 @@
 // ITS FILTERS ARE THE MOUNTER'S AND UNSEEN (goal/G49.48; Andy: "where a hidden api-filter can be set"): with ofApi or provider
 // given, the node is asked for those alone, and of the pairings the page holds only those are offered.
 //
+// THE TWO FILTERS A MOUNTER DOES NOT SET ARE THE USER'S (goal/G49.48, box v13 point 12; Andy: "a search/select for an api
+// provider would have 2 filters (dropdowns) that could be hidden or not - api-path - provider"): without ofApi a dropdown of
+// the api paths, without provider a dropdown of the providers, each in the search's selector row, nothing picked being all.
+//
 //   create(host, { ofApi, provider, face, open, placeholder, all, pick }) -> { refresh(), destroy() }
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
@@ -24,7 +28,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13).
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); }
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/provider/offer/row/script.js', 'spirit/element/search/provider/offer/detail/script.js',
-    'spirit/element/panel/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', BRANCH]
+    'spirit/element/panel/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', 'spirit/element/search/provider/script.js', BRANCH]
     .map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
 
   // THE ICON IS CHOSEN WITH THE ICON PICKER, spirit/element/search/icon/script.js (goal/G49.47; Andy: "you give me an icon
@@ -61,11 +65,46 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       filters: api || provider ? [{ name: 'mounter', when: function () { return false; }, test: function (r) { return r && (!api || r.api === api) && (!provider || r.provider === provider) ? 1 : 0; } }] : [],
     };
   }
+  // THE USER'S FILTERS, one for each the mounter did not set: { selectors, destroy() }, as the shared search takes them.
+  function usersFilters(o) {
+    var selectors = [];
+    var made = [];
+    if (!o.ofApi) {
+      var holder = document.createElement('span');
+      holder.value = '';
+      var handle = ANSWER[BRANCH].client.handle('rows');
+      // One row for each api path: the first pairing, by its id, that names it.
+      function firstOfItsApi(r) {
+        var mine = String(r.id || r.key);
+        return handle.rows().every(function (x) { return x.api !== r.api || String(x.id || x.key) >= mine; }) ? 1 : 0;
+      }
+      var apis = ANSWER['spirit/element/search/script.js'].create(holder, {
+        // The api paths the pairing rows name, each once: a view of the pairings, one of each api shown.
+        search: narrowed({}).search, data: handle, branch: BRANCH, verb: 'search', args: function (text) { return { text: text }; },
+        filters: [{ name: 'once', when: function () { return false; }, test: function (r) { return r && r.api ? firstOfItsApi(r) : 0; } }],
+        face: 'dropdown', placeholder: 'all apis', all: 'all apis',
+        columns: [{ field: 'api', label: 'Api', sort: 'text' }],
+        name: function (row) { return row ? String(row.api || '') : ''; },
+        pick: function (row) { holder.value = row ? String(row.api || '') : ''; holder.dispatchEvent(new Event('change', { bubbles: false })); },
+        empty: '(no apis)',
+      });
+      apis.refresh();
+      made.push(apis);
+      selectors.push({ name: 'api', element: holder, test: function (r) { return r && (!holder.value || r.api === holder.value) ? 1 : 0; } });
+    }
+    if (!o.provider) {
+      var root = ANSWER['spirit/element/search/provider/script.js'].create(document.createElement('span'), { placeholder: 'all providers', all: 'all providers', ofApi: o.ofApi });
+      made.push(root);
+      selectors.push({ name: 'provider', element: root, test: function (r) { return r && (!root.value || r.provider === root.value) ? 1 : 0; } });
+    }
+    return { selectors: selectors, destroy: function () { made.forEach(function (m) { m.destroy(); }); } };
+  }
   // THE DROPDOWN: the same pairings, picked, nothing edited.
   function drop(host, o) {
     var mine = narrowed(o);
+    var theirs = usersFilters(o);
     var list = ANSWER['spirit/element/search/script.js'].create(host, {
-      search: mine.search, filters: mine.filters, data: ANSWER[BRANCH].client.handle('rows'), branch: BRANCH, verb: 'search',
+      search: mine.search, filters: mine.filters, selectors: theirs.selectors, data: ANSWER[BRANCH].client.handle('rows'), branch: BRANCH, verb: 'search',
       args: function (text) { return { text: text }; },
       face: 'dropdown', placeholder: o.placeholder || 'choose a pairing…', all: o.all,
       columns: [{ field: 'icon', label: '' }, { field: 'label', label: 'Pairing', sort: 'text' }],
@@ -74,13 +113,14 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       empty: '(no pairings)',
     });
     list.refresh();
-    return { refresh: function () { list.refresh(); }, destroy: function () { list.destroy(); host.innerHTML = ''; } };
+    return { refresh: function () { list.refresh(); }, destroy: function () { list.destroy(); theirs.destroy(); host.innerHTML = ''; } };
   }
   function mount(host, o) {
     if (o.face === 'dropdown') return drop(host, o);
     var provider = String(o.provider || '');
     var api = String(o.ofApi || API);
     var mine = narrowed(o);
+    var theirs = usersFilters(o);
     host.innerHTML = '<div data-offers="list" class="fill" style="overflow:hidden"></div>';
     var box = host.firstElementChild;
     var stack = typeof o.open === 'function' ? null : ANSWER['spirit/element/panel/script.js'].create(host, box);
@@ -148,12 +188,13 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       ],
       // The view holds every pairing the page knows: this list shows the mounter's.
       filters: mine.filters,
+      selectors: theirs.selectors,
       element: function (row) { return ANSWER['spirit/element/search/provider/offer/row/script.js'].create(row, { say: say }); },
       details: openOne,
       empty: '(no pairings)',
     });
     list.refresh();
-    return { refresh: function () { list.refresh(); }, destroy: function () { icon.destroy(); list.destroy(); if (stack) stack.destroy(); host.innerHTML = ''; } };
+    return { refresh: function () { list.refresh(); }, destroy: function () { icon.destroy(); list.destroy(); theirs.destroy(); if (stack) stack.destroy(); host.innerHTML = ''; } };
   }
 
   function create(host, options) {

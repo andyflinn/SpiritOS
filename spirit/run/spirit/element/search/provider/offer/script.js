@@ -1,7 +1,8 @@
 'use strict';
 // spirit/run/spirit/element/search/provider/offer/script.js
 // THE PAIRING SEARCH (goal/G49.47), over its list, ./list/script.js, in both faces, with filters its mounter sets and the user
-// does not see (goal/G49.48; Andy: "gimme a fucking pairing:dropdown that where a hidden api-filter can be set...").
+// does not see (goal/G49.48; Andy: "gimme a fucking pairing:dropdown that where a hidden api-filter can be set..."); one the
+// mounter does not set, api path or provider, is the user's, a dropdown in its selector row.
 //
 //   create(container, options) -> root; root.destroy() lets its list go, and takes itself out of its container.
 //     options.ofApi         an api's folder, such as spirit/api/openaiChat: only its pairings are listed
