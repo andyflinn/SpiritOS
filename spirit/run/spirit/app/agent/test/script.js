@@ -178,12 +178,14 @@ const ok = function (r) { return r.status === 200 && !!r.body && r.body.ok !== f
 const idOf = function (r) { return ok(r) && typeof r.body.id === 'string' ? r.body.id : ''; };
 const agent = function (verb, args) { return call('spirit.app.agent.' + verb, args); };
 const refused = function (r) { return !!r.body && r.status >= 400 && r.status < 500; };
+// A search answers each row as {key, label}, the label the shown fields in JSON text, as the agent's tables always have.
+const shownRow = function (i) { let o = {}; try { o = JSON.parse(i.label); } catch (e) { o = {}; } return Object.assign({ id: i.key }, o); };
 // The model rows by their names, each read whole; null when the table was not answered.
 async function models() {
   const r = await agent('model', { op: 'search', text: '' });
   if (!ok(r) || !Array.isArray(r.body.items)) return null;
   const out = {};
-  for (const i of r.body.items) { const g = await agent('model', { op: 'get', id: i.id }); if (ok(g)) out[g.body.label] = Object.assign({ found: i }, g.body); }
+  for (const i of r.body.items.map(shownRow)) { const g = await agent('model', { op: 'get', id: i.id }); if (ok(g)) out[g.body.label] = Object.assign({ found: i }, g.body); }
   return out;
 }
 const names = function (m) { return m ? Object.keys(m).sort().join(',') : null; };

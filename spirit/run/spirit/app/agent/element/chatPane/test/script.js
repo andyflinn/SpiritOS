@@ -167,6 +167,8 @@ function standIn(q, s) {
 }
 
 const SYSTEM = 'you are the persona of the red';
+// A search answers each row as {key, label}, the label the shown fields in JSON text, as the agent's tables always have.
+const shownRow = function (i) { let o = {}; try { o = JSON.parse(i.label); } catch (e) { o = {}; } return Object.assign({ id: i.key }, o); };
 test.after(async function () {
   try { if (N.chrome && N.chrome.kid) N.chrome.kid.kill(); } catch (e) { /* gone */ }
   try { if (STAND.server) STAND.server.close(); } catch (e) { /* gone */ }
@@ -201,7 +203,7 @@ test.run('a scratch node with the agent, a persona with a model, and the chat pa
   N.other = (two || {}).id || '';
   await call('spirit.app.agent.model', { op: 'fill' });
   const found = await call('spirit.app.agent.model', { op: 'search', text: 'm-other' });
-  const model = found && found.items && found.items.filter(function (i) { return i.label === 'm-other'; })[0];
+  const model = found && found.items && found.items.map(shownRow).filter(function (i) { return i.label === 'm-other'; })[0];
   const made = await call('spirit.app.agent.persona', { op: 'add', icon: '🧙', label: 'red persona', persona: SYSTEM, model: (model || {}).id });
   N.persona = (made || {}).id || '';
   N.chrome = await chromePage(findChrome());
