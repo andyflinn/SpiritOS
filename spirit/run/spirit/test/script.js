@@ -2304,3 +2304,29 @@ test.run('no other script of the tree requires inside a function', 0.8, function
   return files.length > 0 && againUnder(files).length === 0;
 }, test.limit.quick);
 if (process.env.SPIRIT_SHOW_REQUIRES) console.log(againUnder(productScripts('spirit')).join('\n'));
+
+// ── A TYPE'S RULE WORKED OUT ONCE (goal/G49.46, point 3: "A type's rule is worked out once, the first time its path is met, and
+// kept; no later field of that type goes back to the loader.") ── Every field of every verb passes the type's rule; today each one
+// sends its type's path through the loader again. Seen from outside by the loader's own two readings of a path it is asked, the
+// slash strip and the branch's name, counted on the type's path while a second check runs.
+const RULE_PROBE = 'const path = require("path");' +
+  ' const S = require(path.join(process.argv[1], "spirit", "script.js"));' +
+  ' const TYPE = "spirit/type/string/label/script.js";' +
+  ' const first = S.checkArgs("t", { v: TYPE }, { v: "a label" });' +
+  ' let asked = 0; const rep = String.prototype.replace; const exe = RegExp.prototype.exec;' +
+  ' String.prototype.replace = function (a) { if (String(this) === TYPE && a && a.source === "^\\\\/+") asked++; return rep.apply(this, arguments); };' +
+  ' RegExp.prototype.exec = function (s) { if (s === TYPE && this.source.indexOf("(spirit") === 1) asked++; return exe.apply(this, arguments); };' +
+  ' S.requireScript(TYPE); const seen = asked; asked = 0;' +
+  ' const again = S.checkArgs("u", { w: TYPE, x: TYPE + "?" }, { w: "another label", x: "a third" }); const calls = asked;' +
+  ' const bad = S.checkArgs("t", { v: TYPE }, { v: 7 });' +
+  ' String.prototype.replace = rep; RegExp.prototype.exec = exe;' +
+  ' process.stdout.write("@@" + JSON.stringify({ first: !first, seen: seen, again: !again, calls: calls, bad: !!bad }));';
+const RULE_KEPT = (function () {
+  const r = spawnSync(process.execPath, ['-e', RULE_PROBE, RUN], { cwd: RUN, encoding: 'utf8', timeout: 20000 });
+  const m = /@@(.*)$/.exec(r.stdout || '');
+  try { return m ? JSON.parse(m[1]) : null; } catch (e) { return null; }
+});
+test.run("a type's rule is kept: a later field of that type does not go back to the loader, and a bad value is still refused", 0.8, function () {
+  const o = RULE_KEPT();
+  return (!!o && o.seen > 0 && o.first === true && o.again === true && o.bad === true && o.calls === 0) || false;
+}, test.limit.slow, { why: 'it loads the spirit object in a process of its own' });

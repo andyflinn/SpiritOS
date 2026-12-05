@@ -389,3 +389,10 @@ Andy: "wsl, re-requiring is STRICTLY forbidden. make sure of it."
 - Allowed: the file's top, the module's own wrapper called on the spot, and a function handed straight to that call (a factory).
 - Judged: a call naming its file by a quoted string or a constant in capitals. A call whose file is only a variable is a loader and is not judged.
 - Read from the code, comments and strings blanked. `SPIRIT_SHOW_REQUIRES=1` prints each place found as file:line.
+
+## A type's rule is worked out once (goal/G49.46)
+
+The box: "A type's rule is worked out once, the first time its path is met, and kept; no later field of that type goes back to the loader."
+
+- In a process of its own, a value is checked against the label type once. A second check of three more fields of that type hands its path to the loader not at all: neither the loader's slash strip nor its branch-name reading runs on it.
+- A value the type refuses is still refused.
