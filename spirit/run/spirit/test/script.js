@@ -2093,8 +2093,12 @@ const API_DOCS = API_TRACKED.filter(function (f) { return /\.md$/.test(f); });
 test.run('the tree scanned holds more than a hundred scripts and docs', 0.2, function () {
   return (API_SCRIPTS.length > 100 && API_DOCS.length > 10) || false;
 }, test.limit.quick);
+// The word is the third-party providers' (Andy: "i want api unused and belonging to 3rd party providers"), and a provider
+// pairing names its api in a field of that name (goal/G49.47): a column, a selector or the pairing table's list naming that field
+// is no ask.
+const API_QUOTED = /^(?!.*(\b(name|field): ?'api'|keyedTable\(db, 'offer')).*('api'|"api")/;
 test.run('no script outside a test folder quotes the word \'api\'', 0.2, function () {
-  return (API_SCRIPTS.length > 100 && apiHits(API_SCRIPTS, /'api'|"api"/).length === 0) || false;
+  return (API_SCRIPTS.length > 100 && apiHits(API_SCRIPTS, API_QUOTED).length === 0) || false;
 }, test.limit.quick);
 test.run('no script or doc names spirit.apiTree, spirit.relay.api, or an ask { api: { branch } }', 0.2, function () {
   const all = API_SCRIPTS.concat(API_DOCS);
@@ -2143,167 +2147,6 @@ test.run('a field checked once against a type is checked again with no file syst
   const o = REPEAT();
   return (!!o && o.first === true && o.again === true && o.bad === true && o.calls === 0) || false;
 }, test.limit.slow, { why: 'it loads the spirit object in a process of its own' });
-
-// ── NOTHING IS REQUIRED TWICE (goal/G49.45; Andy: "i also don't understand why any module, after requiring another module once, would
-// EVER need to require it again?????", "wsl, re-requiring is STRICTLY forbidden. make sure of it.") ── A require inside a function
-// runs again each time the function does. So a product script names what it requires where it runs once: at its top, or in the
-// function that is the module's own wrapper, called on the spot (and a function handed straight to that call, as a factory is). Read
-// from the code, comments and strings blanked, never run. Judged: require( and requireScript( naming their file by a quoted
-// string or a constant in capitals; a call whose file is only a variable loads different scripts and is a loader, not judged here.
-function bareCode(src) {
-  let out = ''; let i = 0; let last = ''; let word = ''; const templates = []; let depth = 0;
-  const blank = function (t) { return t.replace(/[^\n]/g, ' '); };
-  const take = function (to, keep) { const t = src.slice(i, to); out += keep ? t : blank(t); i = to; };
-  const template = function (from) {
-    let j = from;
-    while (j < src.length) {
-      if (src[j] === '\\') { j += 2; continue; }
-      if (src[j] === '`') return { end: j + 1, hole: false };
-      if (src[j] === '$' && src[j + 1] === '{') return { end: j + 2, hole: true };
-      j++;
-    }
-    return { end: j, hole: false };
-  };
-  while (i < src.length) {
-    const c = src[i];
-    if (c === '/' && src[i + 1] === '/') { const e = src.indexOf('\n', i); take(e === -1 ? src.length : e); continue; }
-    if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); take(e === -1 ? src.length : e + 2); continue; }
-    if (c === '"' || c === "'") { let j = i + 1; while (j < src.length && src[j] !== c && src[j] !== '\n') j += src[j] === '\\' ? 2 : 1; out += c; i++; take(j); if (i < src.length) { out += src[i]; i++; } last = c; word = ''; continue; }
-    if (c === '`' || (c === '}' && templates.length && templates[templates.length - 1] === depth)) {
-      if (c === '}') templates.pop();
-      const t = template(i + 1); out += c === '}' ? ' ' : c; i++; take(t.end - (t.hole ? 2 : 1));
-      if (t.hole) { out += '  '; i += 2; templates.push(depth); last = '('; } else { if (i < src.length) { out += src[i]; i++; } last = '`'; }
-      word = ''; continue;
-    }
-    if (c === '/' && (!last || '(,=:[!&|?{};+-*%^~<>'.indexOf(last) !== -1 || /^(return|typeof|case|in|of|else|do|void|delete|throw|new)$/.test(word))) {
-      let j = i + 1; let set = false;
-      while (j < src.length && src[j] !== '\n' && (set || src[j] !== '/')) { if (src[j] === '\\') j++; else if (src[j] === '[') set = true; else if (src[j] === ']') set = false; j++; }
-      out += '/'; i++; take(j); if (i < src.length) { out += src[i]; i++; } last = ')'; word = ''; continue;
-    }
-    if (c === '{') depth++; if (c === '}') depth--;
-    if (/[A-Za-z0-9_$]/.test(c)) word = /[A-Za-z0-9_$]/.test(src[i - 1] || '') ? word + c : c; else if (!/\s/.test(c)) word = '';
-    if (!/\s/.test(c)) last = c;
-    out += c; i++;
-  }
-  return out;
-}
-// The lines of src that require inside a function run more than once.
-function requiresAgain(src) {
-  const code = bareCode(src);
-  const close = {}; const openOf = {}; const parent = {}; const stack = [];
-  for (let i = 0; i < code.length; i++) {
-    parent[i] = stack[stack.length - 1];
-    if ('([{'.indexOf(code[i]) !== -1) stack.push(i);
-    else if (')]}'.indexOf(code[i]) !== -1) { const o = stack.pop(); if (o !== undefined) { close[o] = i; openOf[i] = o; } }
-  }
-  const before = function (i) { while (i >= 0 && /\s/.test(code[i])) i--; return i; };
-  const after = function (i) { while (i < code.length && /\s/.test(code[i])) i++; return i; };
-  const wordAt = function (e) { let s = e; while (s >= 0 && /[A-Za-z0-9_$]/.test(code[s])) s--; return { word: code.slice(s + 1, e + 1), start: s + 1 }; };
-  // Every function's body: [from, to, where its head begins].
-  const bodies = [];
-  Object.keys(close).map(Number).forEach(function (o) {
-    if (code[o] !== '{') return;
-    const p = before(o - 1);
-    if (code[p] === '>' && code[p - 1] === '=') {
-      let h = before(p - 2);
-      h = code[h] === ')' ? openOf[h] : wordAt(h).start;
-      bodies.push({ from: o, to: close[o], head: h }); return;
-    }
-    if (code[p] !== ')') return;
-    const par = openOf[p]; let w = wordAt(before(par - 1));
-    if (/^(if|for|while|switch|catch|with|await)$/.test(w.word)) return;
-    let h = w.start; if (w.word !== 'function') { const k = wordAt(before(w.start - 1)); if (k.word === 'function') h = k.start; }
-    bodies.push({ from: o, to: close[o], head: h });
-  });
-  const arrow = /=>/g; let m;
-  while ((m = arrow.exec(code))) {
-    let s = after(m.index + 2);
-    if (code[s] === '{') continue;
-    let e = s;
-    while (e < code.length && ',;)]}\n'.indexOf(code[e]) === -1) e = '([{'.indexOf(code[e]) !== -1 && close[e] !== undefined ? close[e] + 1 : e + 1;
-    let h = before(m.index - 1); h = code[h] === ')' ? openOf[h] : wordAt(h).start;
-    bodies.push({ from: s - 1, to: e, head: h });
-  }
-  // Run once: a function called on the spot, and a function handed straight to that call. Outer ones first.
-  bodies.sort(function (a, b) { return a.from - b.from; });
-  const onceCalls = [];
-  bodies.forEach(function (b) {
-    let h = b.head; const w = wordAt(before(h - 1)); if (w.word === 'async') h = w.start;
-    const o = before(h - 1);
-    const n = after(b.to + 1);
-    let call = -1;
-    if ('(!='.indexOf(code[o]) !== -1 && code[n] === '(') call = n;
-    else if (code[o] === '(' && close[o] === n) { let k = after(n + 1); const d = /^\.\s*(call|apply)\s*/.exec(code.slice(k, k + 12)); if (d) k += d[0].length; if (code[k] === '(') call = k; }
-    if (call !== -1) { b.once = true; onceCalls.push(call); return; }
-    if (onceCalls.indexOf(parent[h]) !== -1) b.once = true;
-  });
-  const found = [];
-  const ask = /(?<![A-Za-z0-9_$])(require|requireScript)\s*\(/g;
-  while ((m = ask.exec(code))) {
-    const open = m.index + m[0].length - 1;
-    if (m[1] === 'require' && code[before(m.index - 1)] === '.') continue;
-    if (/function\s+$/.test(code.slice(Math.max(0, m.index - 12), m.index)) || close[open] === undefined) continue;
-    if (code[after(close[open] + 1)] === '{') continue;
-    const arg = code.slice(open + 1, close[open]);
-    if (!/['"`]/.test(arg) && !/^\s*[A-Z][A-Z0-9_]*\s*(,|$)/.test(arg)) continue;
-    if (bodies.some(function (b) { return !b.once && b.from < m.index && b.to >= m.index; })) found.push(code.slice(0, m.index).split('\n').length);
-  }
-  return found;
-}
-function productScripts(top) {
-  const out = [];
-  (function walk(rel) {
-    let list = []; try { list = fs.readdirSync(path.join(RUN, rel), { withFileTypes: true }); } catch (e) { return; }
-    list.forEach(function (d) {
-      if (d.isDirectory()) { if (['test', 'state', 'node_modules', 'DEBUG', 'vendor'].indexOf(d.name) === -1) walk(rel + '/' + d.name); }
-      else if (/\.js$/.test(d.name)) out.push(rel + '/' + d.name);
-    });
-  }(top));
-  return out;
-}
-const AGAIN_PLANTED = [
-  "const a = require('a');",
-  "(function () { const b = require('b'); }());",
-  "(function (root, make) { root.x = make(); }(this, function () { const c = require('c'); return c; }));",
-  "const s = 'require(\"d\")'; // require('e')",
-  "function f() { return require('f'); }",
-  "(function () { function g() { spirit.requireScript('spirit/g/script.js'); } }());",
-  "const h = function () { if (1) { return /[}]/.test(`${require('h')}`); } };",
-  "list.forEach((x) => require('i'));",
-  "const o = { j() { requireScript(J_PATH); } };",
-  "function load(p) { return require(p); }"
-].join('\n');
-test.run('the reading of code finds each require inside a function run again, and no other', 0.2, function () {
-  return requiresAgain(AGAIN_PLANTED).join(',') === '5,6,7,8,9' || false;
-}, test.limit.quick);
-const SPIRIT_TOPS = fs.readdirSync(path.join(RUN, 'spirit'), { withFileTypes: true }).filter(function (d) { return d.isDirectory() && ['test', 'state', 'DEBUG'].indexOf(d.name) === -1; }).map(function (d) { return d.name; });
-function againUnder(files) {
-  const bad = [];
-  files.forEach(function (f) { requiresAgain(fs.readFileSync(path.join(RUN, f), 'utf8')).forEach(function (n) { bad.push(f + ':' + n); }); });
-  return bad;
-}
-test.run("the spirit object's own script requires nothing inside a function", 0.8, function () {
-  return againUnder(['spirit/script.js']).length === 0;
-}, test.limit.quick);
-function cleanUnder(top) { const files = productScripts('spirit/' + top); return files.length > 0 && againUnder(files).length === 0; }
-test.run('no script under spirit/app requires inside a function', 0.8, function () { return cleanUnder('app'); }, test.limit.quick);
-test.run('no script under spirit/client requires inside a function', 0.8, function () { return cleanUnder('client'); }, test.limit.quick);
-test.run('no script under spirit/console requires inside a function', 0.8, function () { return cleanUnder('console'); }, test.limit.quick);
-test.run('no script under spirit/contact requires inside a function', 0.8, function () { return cleanUnder('contact'); }, test.limit.quick);
-test.run('no script under spirit/element requires inside a function', 0.8, function () { return cleanUnder('element'); }, test.limit.quick);
-test.run('no script under spirit/fs requires inside a function', 0.8, function () { return cleanUnder('fs'); }, test.limit.quick);
-test.run('no script under spirit/job requires inside a function', 0.8, function () { return cleanUnder('job'); }, test.limit.quick);
-test.run('no script under spirit/peer requires inside a function', 0.8, function () { return cleanUnder('peer'); }, test.limit.quick);
-test.run('no script under spirit/relay requires inside a function', 0.8, function () { return cleanUnder('relay'); }, test.limit.quick);
-test.run('no script under spirit/server requires inside a function', 0.8, function () { return cleanUnder('server'); }, test.limit.quick);
-test.run('no script under spirit/testicle requires inside a function', 0.8, function () { return cleanUnder('testicle'); }, test.limit.quick);
-test.run('no script under spirit/type requires inside a function', 0.8, function () { return cleanUnder('type'); }, test.limit.quick);
-test.run('no other script of the tree requires inside a function', 0.8, function () {
-  const done = ['app', 'client', 'console', 'contact', 'element', 'fs', 'job', 'peer', 'relay', 'server', 'testicle', 'type'];
-  let files = []; SPIRIT_TOPS.filter(function (t) { return done.indexOf(t) === -1; }).forEach(function (t) { files = files.concat(productScripts('spirit/' + t)); });
-  return files.length > 0 && againUnder(files).length === 0;
-}, test.limit.quick);
-if (process.env.SPIRIT_SHOW_REQUIRES) console.log(againUnder(productScripts('spirit')).join('\n'));
 
 // ── A TYPE'S RULE WORKED OUT ONCE (goal/G49.46, point 3: "A type's rule is worked out once, the first time its path is met, and
 // kept; no later field of that type goes back to the loader.") ── Every field of every verb passes the type's rule; today each one

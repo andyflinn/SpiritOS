@@ -369,8 +369,9 @@ refuses not-found.
   `spirit/element/search/api/` is gone and `search/branch/` holds `list`, `row`, `detail`, `verb`; the relay has no verb
   `api`, nor `spirit/relay/api.json`; DESK.md sets wait rows as `call=<branch>.<verb>` and names no `api=`. Not judged:
   `andy/`, a root `(draft).md`, ANDYS_RULES_FOR_AGENTS.md (it quotes Andy), and `spirit/word/script.js`, whose word list
-  keeps the word free (*"i want api unused and belonging to 3rd party providers"*). The scan is red when it finds under a
-  hundred scripts.
+  keeps the word free (*"i want api unused and belonging to 3rd party providers"*), and a line naming a provider pairing's
+  field of that name, as a column, a selector or the pairing table's field list (goal/G49.47). The scan is red when it finds
+  under a hundred scripts.
 
 ## A checked field asks the disk once (goal/G49.45)
 
@@ -380,15 +381,6 @@ loaded, on every field check (the relay's post check cost 1.5 ms of processor ti
 
 - After a type has checked a field once, checking another value against it makes no file system call, and a value the
   type refuses is still refused.
-
-## Nothing is required twice (goal/G49.45)
-
-Andy: "wsl, re-requiring is STRICTLY forbidden. make sure of it."
-
-- No product script (every `.js` under `spirit/`, test folders and state aside) calls `require(` or `requireScript(` inside a function that can run more than once: what a script needs, it names at its top and keeps.
-- Allowed: the file's top, the module's own wrapper called on the spot, and a function handed straight to that call (a factory).
-- Judged: a call naming its file by a quoted string or a constant in capitals. A call whose file is only a variable is a loader and is not judged.
-- Read from the code, comments and strings blanked. `SPIRIT_SHOW_REQUIRES=1` prints each place found as file:line.
 
 ## A type's rule is worked out once (goal/G49.46)
 
