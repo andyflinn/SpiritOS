@@ -846,10 +846,15 @@
     return m ? dottedPath(m[1]) : '';
   }
   function isInterface(v) { return !!v && typeof v === 'object' && !!v.verbs && typeof v.verbs === 'object'; }
+  // MEMORY BEFORE THE DISC (goal/G49.45; Andy: "how is it even possible that code would be loaded more than once into VM, when
+  // spirit.requireScript() should prevent that???", "ALL, FIX THAT SHIT."): a script this process holds is answered from nodeOnce,
+  // the disc not asked; the file gate's statFile (it follows links, goal/G49.42) is asked only for one not yet loaded. Every type
+  // rule of every field passes here, so a stat for each cost a relay 1.5 ms of processor time to check one post.
   function nodeBranchName(p) {
     var name = branchNameOf(p);
-    if (!name || !isNode() || !nodeFiles().statFile(p)) return '';
+    if (!name || !isNode()) return '';
     if (!Object.prototype.hasOwnProperty.call(nodeOnce, p)) {
+      if (!nodeFiles().statFile(p)) return '';
       var mod = nodeLoad(p);
       if (!placeable(mod)) return '';
       nodeOnce[p] = markPath(mod, p);
