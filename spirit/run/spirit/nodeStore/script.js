@@ -133,6 +133,27 @@ const WAL_BYTES = 1024 * 1024;
 // The backlog a page is handed when it opens: the untaken packets of the last day (Andy: "one day.").
 const BACKLOG_MS = 24 * 60 * 60 * 1000;
 
+// One table keyed by id (goal/G49.47): get(id), all(), add(row), set(id, changes), del(id). The column names are this file's own,
+// never a caller's.
+function keyedTable(db, name, columns) {
+  const quoted = function (c) { return '"' + c + '"'; };
+  const get = db.prepare('SELECT * FROM ' + name + ' WHERE id = ?');
+  const all = db.prepare('SELECT * FROM ' + name + ' ORDER BY label, id');
+  const del = db.prepare('DELETE FROM ' + name + ' WHERE id = ?');
+  const put = db.prepare('INSERT INTO ' + name + ' (id, ' + columns.map(quoted).join(', ') + ') VALUES (?, ' + columns.map(function () { return '?'; }).join(', ') + ')');
+  return {
+    get: function (id) { return get.get(String(id)) || null; },
+    all: function () { return all.all(); },
+    add: function (row) { put.run.apply(put, [row.id].concat(columns.map(function (c) { return row[c]; }))); return get.get(row.id); },
+    set: function (id, changes) {
+      const named = columns.filter(function (c) { return changes[c] !== undefined; });
+      if (named.length) { const st = db.prepare('UPDATE ' + name + ' SET ' + named.map(function (c) { return quoted(c) + ' = ?'; }).join(', ') + ' WHERE id = ?'); st.run.apply(st, named.map(function (c) { return changes[c]; }).concat([String(id)])); }
+      return get.get(String(id));
+    },
+    del: function (id) { return del.run(String(id)).changes > 0; },
+  };
+}
+
 function open(rootDir, opts) {
   const key = path.resolve(rootDir);
   if (open_.has(key)) return open_.get(key);
@@ -394,6 +415,38 @@ function open(rootDir, opts) {
       path  TEXT NOT NULL,
       PRIMARY KEY (owner, label, path)
     );
+  `);
+
+  // ── THE PROVIDERS AND THEIR OFFERS (goal/G49.47, the box points 5 to 10) ──
+  // provider: an account with an outside service, its url, its secrets and what has been spent on it. offer: one pairing of an api
+  // (its spirit path) with a provider row, with the settings of that pairing; one row per api is its default, held by the index.
+  // An id is a plain new ID, made at add. secrets and settings are json texts.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS provider (
+      id         TEXT PRIMARY KEY,
+      icon       TEXT NOT NULL,
+      label      TEXT NOT NULL,
+      url        TEXT NOT NULL,
+      plugin     TEXT NOT NULL DEFAULT '',
+      secrets    TEXT NOT NULL DEFAULT '{}',
+      unusable   INTEGER NOT NULL DEFAULT 0,
+      spent      REAL NOT NULL DEFAULT 0,
+      spentSince TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS offer (
+      id         TEXT PRIMARY KEY,
+      api        TEXT NOT NULL,
+      provider   TEXT NOT NULL,
+      icon       TEXT NOT NULL,
+      label      TEXT NOT NULL,
+      "default"  INTEGER NOT NULL DEFAULT 0,
+      settings   TEXT NOT NULL DEFAULT '{}',
+      spent      REAL NOT NULL DEFAULT 0,
+      spentSince TEXT NOT NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS offer_default ON offer (api) WHERE "default" = 1;
+    CREATE INDEX IF NOT EXISTS offer_api ON offer (api);
+    CREATE INDEX IF NOT EXISTS offer_provider ON offer (provider);
   `);
 
   // ── THE INVITES, A TABLE OF THEIR OWN (goal/G49.43, the box's point 3; Andy: "invite should be the nodes as well") ──
@@ -1030,6 +1083,11 @@ function open(rootDir, opts) {
       add: function (owner, label, p) { q.entryPut.run(String(owner), String(label), String(p)); return { owner: String(owner), label: String(label), path: String(p) }; },
       del: function (owner, label, p) { return q.entryDel.run(String(owner), String(label), String(p)).changes > 0; },
     },
+
+    // goal/G49.47's two tables, for spirit/provider/server/script.js alone. A row as it is stored, secrets and all: what may
+    // leave is that file's to say.
+    providers: keyedTable(db, 'provider', ['icon', 'label', 'url', 'plugin', 'secrets', 'unusable', 'spent', 'spentSince']),
+    offers: keyedTable(db, 'offer', ['api', 'provider', 'icon', 'label', 'default', 'settings', 'spent', 'spentSince']),
 
     // ── A RELAY'S MEMBERS: ROWS OF contact WITH THE MEMBER MARK (goal/G49.43, points 2 and 11) ──
     // The calls the relay's code has always made of its roll. A member is never shed (point 10); put is the one way a row is

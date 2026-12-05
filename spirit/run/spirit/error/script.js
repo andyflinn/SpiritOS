@@ -711,6 +711,12 @@ define('no-such-bundle', { status: 404, texts: ['no such bundle'] });
 define('no-such-branch', { status: 404, texts: ['no branch of this node serves that path'] });
 define('already-in-bundle', { status: 409, texts: ['the bundle holds that path already'] });
 define('not-in-bundle', { status: 404, texts: ['the bundle does not hold that path'] });
+// goal/G49.47: spirit.provider's and spirit.provider.offer's. A row its table does not hold; a provider a pairing row still names;
+// a change that would leave an api's rows without a default.
+define('no-such-provider', { status: 404, texts: ['no such provider'] });
+define('no-such-offer', { status: 404, texts: ['no such pairing'] });
+define('provider-in-use', { status: 409, texts: ['a pairing names that provider'] });
+define('default-needed', { status: 409, texts: ['that api keeps one default'] });
 define('store-unavailable', { status: 503, texts: ['the grants cannot be read'], fault: 'node' });
 define('no-governor', { status: 404, texts: ['no Governor'] });
 define('no-such-request', { status: 404, texts: ['no such request'] });

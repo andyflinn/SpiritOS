@@ -1,0 +1,13 @@
+{
+  "description": "A new provider: {icon, label, url, plugin?, secrets?}, secrets an object of names and values, a plain key under key. Answers {id}.",
+  "request": {
+    "icon": "spirit/type/string/glyph/script.js",
+    "label": "spirit/type/string/label/script.js",
+    "url": "spirit/type/string/URL/script.js",
+    "plugin": "spirit/type/string/wordSelect/script.js?",
+    "secrets": "spirit/type/object/payload/script.js?"
+  },
+  "reply": {
+    "id": "spirit/type/string/IDNew/script.js"
+  }
+}

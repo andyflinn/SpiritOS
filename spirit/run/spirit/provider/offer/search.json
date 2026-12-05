@@ -1,0 +1,17 @@
+{
+  "description": "The pairings ranked by the words (text), narrowed by an api and a provider: {items, more}.",
+  "request": {
+    "text": "spirit/type/string/descriptionSelect/script.js?",
+    "api": "spirit/type/string/fileSelect/script.js?",
+    "provider": "spirit/type/string/IDNew/script.js?"
+  },
+  "reply": {
+    "items": [
+      {
+        "key": "spirit/type/string/IDNew/script.js",
+        "label": "spirit/type/string/json/script.js"
+      }
+    ],
+    "more": "spirit/type/boolean/script.js"
+  }
+}

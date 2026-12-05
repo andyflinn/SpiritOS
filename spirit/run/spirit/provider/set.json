@@ -1,0 +1,14 @@
+{
+  "description": "Changes the fields it names. secrets changes only the names given, an empty value taking its name away; a changed url without secrets clears them. Answers {id}.",
+  "request": {
+    "id": "spirit/type/string/IDNew/script.js",
+    "icon": "spirit/type/string/glyph/script.js?",
+    "label": "spirit/type/string/label/script.js?",
+    "url": "spirit/type/string/URL/script.js?",
+    "plugin": "spirit/type/string/wordSelect/script.js?",
+    "secrets": "spirit/type/object/payload/script.js?"
+  },
+  "reply": {
+    "id": "spirit/type/string/IDNew/script.js"
+  }
+}

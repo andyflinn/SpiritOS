@@ -1,0 +1,17 @@
+{
+  "description": "One pairing by its id; no-such-offer when the table does not hold it.",
+  "request": {
+    "id": "spirit/type/string/IDNew/script.js"
+  },
+  "reply": {
+    "id": "spirit/type/string/IDNew/script.js",
+    "api": "spirit/type/string/fileSelect/script.js",
+    "provider": "spirit/type/string/IDNew/script.js",
+    "icon": "spirit/type/string/glyph/script.js",
+    "label": "spirit/type/string/label/script.js",
+    "default": "spirit/type/boolean/script.js",
+    "settings": "spirit/type/object/payload/script.js",
+    "spent": "spirit/type/number/float/script.js",
+    "spentSince": "spirit/type/string/labelSelect/script.js"
+  }
+}

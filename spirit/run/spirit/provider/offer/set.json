@@ -1,0 +1,15 @@
+{
+  "description": "Changes the fields it names; default true moves the default here. default-needed where an api with other rows would be left without one. Answers {id}.",
+  "request": {
+    "id": "spirit/type/string/IDNew/script.js",
+    "api": "spirit/type/string/fileSelect/script.js?",
+    "provider": "spirit/type/string/IDNew/script.js?",
+    "icon": "spirit/type/string/glyph/script.js?",
+    "label": "spirit/type/string/label/script.js?",
+    "default": "spirit/type/boolean/script.js?",
+    "settings": "spirit/type/object/payload/script.js?"
+  },
+  "reply": {
+    "id": "spirit/type/string/IDNew/script.js"
+  }
+}

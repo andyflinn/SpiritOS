@@ -1,0 +1,15 @@
+{
+  "description": "The providers ranked by the words (text) over each row as get serves it: {items, more}.",
+  "request": {
+    "text": "spirit/type/string/descriptionSelect/script.js?"
+  },
+  "reply": {
+    "items": [
+      {
+        "key": "spirit/type/string/IDNew/script.js",
+        "label": "spirit/type/string/json/script.js"
+      }
+    ],
+    "more": "spirit/type/boolean/script.js"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "description": "A new pairing: {api, provider, icon, label, default?, settings?}, api the folder of an api under spirit/api/, settings an object checked by the types that folder's settings.json declares. An api's first row is its default. Answers {id}.",
+  "request": {
+    "api": "spirit/type/string/fileSelect/script.js",
+    "provider": "spirit/type/string/IDNew/script.js",
+    "icon": "spirit/type/string/glyph/script.js",
+    "label": "spirit/type/string/label/script.js",
+    "default": "spirit/type/boolean/script.js?",
+    "settings": "spirit/type/object/payload/script.js?"
+  },
+  "reply": {
+    "id": "spirit/type/string/IDNew/script.js"
+  }
+}

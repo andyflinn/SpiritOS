@@ -1,0 +1,5 @@
+{
+  "model": "spirit/type/string/label/script.js",
+  "priceIn": "spirit/type/number/float/script.js",
+  "priceOut": "spirit/type/number/float/script.js"
+}
