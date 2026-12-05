@@ -1,0 +1,54 @@
+'use strict';
+
+// spirit/run/spirit/app/agent/run/test/script.js
+// The tests of spirit/app/agent/run/script.js, and of no other module (spec: ./script.md; goal/G49.49): one run of a job,
+// asked on its own with no node: what it refuses before it answers, and what it publishes when a callback is given up. A run
+// with a model, a provider and a callback that lands is asked of a scratch node, in ../../job/test/.
+
+const S = require('../../../../script.js');
+const test = S.requireScript('spirit/testicle/testReport/script.js');
+let R = null;
+const published = [];
+// A job with no model: its run reaches the callback without asking anything of a node.
+const JOB = { label: 'Bare', job: 'say &word', model: '' };
+const callback = function () { return { call: 'spirit.zzNoBranch.nothing', args: {}, into: 'text' }; };
+const refusal = function (a, job) { try { R.run(a, job || JOB); return ''; } catch (e) { return e.refusal === 'bad-request' ? String(e.message) : ''; } };
+
+test.run('it hands out runs, whose answer runs a job', 0.2, function () {
+  const M = S.requireScript('spirit/app/agent/run/script.js');
+  if (!M || typeof M.runs !== 'function') return false;
+  R = M.runs({ db: null, publish: function (x) { published.push(x); } });
+  return (!!R && typeof R.run === 'function') || false;
+}, test.limit.quick);
+test.run('values that are no names with their texts are refused', 0.4, function () {
+  if (!R) return false;
+  return [undefined, [], 'x', { word: 5 }].every(function (v) { return refusal({ values: v, callback: callback() }) !== ''; }) || false;
+}, test.limit.quick);
+test.run('a callback that is not {call, args, into}, a verb by its whole name, is refused', 0.4, function () {
+  if (!R) return false;
+  const bad = [undefined, {}, { call: 'chat.add', args: {}, into: 'text' }, { call: 'spirit.a.b', args: [], into: 'text' }, { call: 'spirit.a.b', args: {}, into: '' }];
+  return bad.every(function (c) { return refusal({ values: { word: 'w' }, callback: c }) !== ''; }) || false;
+}, test.limit.quick);
+test.run('a variable given no value is refused, naming it', 0.4, function () {
+  if (!R) return false;
+  return refusal({ values: {}, callback: callback() }).indexOf('&word') !== -1 || false;
+}, test.limit.quick);
+test.run('a job with no text is refused', 0.4, function () {
+  if (!R) return false;
+  return /no text/.test(refusal({ values: {}, callback: callback() }, { label: 'Empty', job: '  ', model: '' })) || false;
+}, test.limit.quick);
+test.run('a run answers {run} at once, a new one each time', 0.4, function () {
+  if (!R) return false;
+  const one = R.run({ values: { word: 'w' }, callback: callback() }, JOB);
+  const two = R.run({ values: { word: 'w' }, callback: callback() }, JOB);
+  return (!!one.run && !!two.run && one.run !== two.run) || false;
+}, test.limit.quick);
+// "A callback given up on is published as news of agent's server job" (box v7, point 3).
+test.run('a callback that names no verb is given up, and published as news naming it', 0.4, async function () {
+  if (!R) return false;
+  const until = Date.now() + 5000;
+  while (published.length < 2 && Date.now() < until) await new Promise(function (r) { setTimeout(r, 50); });
+  await new Promise(function (r) { setTimeout(r, 200); });
+  const n = published.filter(function (x) { return x.agentGaveUp && x.agentGaveUp.call === 'spirit.zzNoBranch.nothing' && /no verb/.test(x.agentGaveUp.why); });
+  return (published.length === 2 && n.length === 2) || false;
+}, test.limit.slow, { why: 'the given-up callbacks are waited for' });

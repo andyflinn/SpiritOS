@@ -886,10 +886,10 @@ test.run('a node with agent and desk, a Box review job, and an item with a box, 
   await door('spirit.app.desk.press', { id: g.id, what: 'make-current' });
   const item = await door('spirit.app.desk.item.add', { goal: g.id, title: 'Review me' });
   W.item = item.id || '';
-  await door('spirit.app.desk.box.write', { id: W.item, text: 'the box words' });
+  await door('spirit.app.desk.box.write', { id: W.item, version: 0, text: 'the box words' });
   const other = await door('spirit.app.desk.item.add', { goal: g.id, title: 'Close on me' });
   W.second = other.id || '';
-  await door('spirit.app.desk.box.write', { id: W.second, text: 'other words' });
+  await door('spirit.app.desk.box.write', { id: W.second, version: 0, text: 'other words' });
   W.chrome = await NODE.chromePage(NODE.findChrome());
   if (!job.id || !W.item || !W.chrome || W.chrome.error) return false;
   return (await openItem('Review me')) || false;
