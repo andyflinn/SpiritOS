@@ -23,6 +23,7 @@
 // The spirit object first, as the global spirit (goal/G40.1).
 require('../script.js');
 const limits = spirit.requireScript('spirit/limits/script.js');
+const fileSystem = spirit.requireScript('spirit/fs/fileSystem/script.js');
 
 // o: { jobs, relayEvents, arrivals, renames, readJsonBody, bodyRefused, pageStreams, pageConnected? }
 //   pageConnected()   called at each page's connect (goal/G47.5, part 2), after it is subscribed
@@ -75,7 +76,7 @@ function createEvents(o) {
     // and a reader that is no process of a node (no X-Spirit-Reader: server) is handed no spirit.fs command of a path the serve
     // rule refuses. A process of the node gets every one.
     const asServer = req.headers['x-spirit-reader'] === 'server';
-    const fileServable = spirit.requireScript('spirit/fs/fileSystem/script.js').fileServable;
+    const fileServable = fileSystem.fileServable;
     const hidden = function (kind, data) {
       const c = kind === 'job-updated' && data && data.id === 'spirit.fs' && data.data ? data.data.command : null;
       return !asServer && !!c && !!c.path && !fileServable(String(c.path));

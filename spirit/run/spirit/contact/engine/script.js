@@ -27,8 +27,9 @@ require('../../script.js');
 const nodeCard = spirit.requireScript('spirit/nodeCard/script.js');
 const auth = spirit.requireScript('spirit/relayAuth/script.js');
 const ownerBadge = spirit.requireScript('spirit/contact/ownerBadge/script.js');
+const nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
 
-function contactTable(rootDir) { return spirit.requireScript('spirit/nodeStore/script.js').open(rootDir).contact; }
+function contactTable(rootDir) { return nodeStore.open(rootDir).contact; }
 
 // A table row as a contact row; null for no row.
 function shaped(r) {

@@ -34,6 +34,11 @@ const auth = spirit.requireScript('spirit/relayAuth/script.js');
 // Every upload goes out through the one outbound door (goal/G30.10): relayRequest.relayUpload, streamed.
 const relayUpload = spirit.requireScript('spirit/relayRequest/script.js').relayUpload;
 const seal = spirit.requireScript('spirit/seal/script.js');
+const nodeFs = require('fs');
+const nodePath = require('path');
+const limits = spirit.requireScript('spirit/limits/script.js');
+const tempFolder = spirit.requireScript('spirit/tempFolder/script.js');
+const fileSystem = spirit.requireScript('spirit/fs/fileSystem/script.js');
 
 const FACE_PRIORITY = { fs: 2, presence: 3, app: 4, stats: 5 };
 const FACE_PIECE = 64 * 1024;
@@ -171,7 +176,7 @@ function createFaceHome(opts) {
   const pieces = new Map();
   const PIECES_MAX = 64;
   const PIECE_WAIT_MS = 60000;
-  const PIECES_BYTES_MAX = PIECES_MAX * spirit.requireScript('spirit/limits/script.js').BODY_MAX;
+  const PIECES_BYTES_MAX = PIECES_MAX * limits.BODY_MAX;
   function piece(p, res) {
     const now = Date.now();
     pieces.forEach(function (v, k) { if (now - v.at > PIECE_WAIT_MS) pieces.delete(k); });
@@ -211,7 +216,7 @@ function createFaceHome(opts) {
   function dropUpload(id) {
     const u = uploads.get(id);
     uploads.delete(id);
-    if (u) { try { require('fs').rmSync(u.dir || u.file, { recursive: true, force: true }); } catch (e) { /* the temp folder keeps it */ } }
+    if (u) { try { nodeFs.rmSync(u.dir || u.file, { recursive: true, force: true }); } catch (e) { /* the temp folder keeps it */ } }
   }
   // A transfer with no new part for an hour is dropped, its work file deleted.
   function sweepUploads() {
@@ -230,14 +235,13 @@ function createFaceHome(opts) {
     const fine = UPLOAD_ID.test(id) && Number.isInteger(of) && of > 0 && Number.isInteger(n) && n >= 0 && n < of &&
       Number.isInteger(size) && size >= 0 && rel !== '' && typeof p.bytes === 'string';
     if (!fine) { dropUpload(id); json(res, 400, { ok: false, code: 'bad-part', error: 'a part is {id, n, of, size, path, bytes}: n below of, size the whole file\'s bytes, bytes base64' }); return; }
-    const fsm = require('fs');
     if (n === 0) {
       dropUpload(id);
       // ITS WORK FILE FROM THE ONE TEMP HELPER (goal/G47.1, the box: "nothing else builds a temp path"): a folder of its own
       // per transfer, spirit/upload/<id> under the node's own temp folder (the node's job is spirit), removed with the transfer.
-      const dir = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit/upload/' + id);
-      const file = require('path').join(dir, 'part');
-      try { fsm.writeFileSync(file, ''); } catch (e) { json(res, 500, { ok: false, code: 'not-saved', error: 'the work file could not be made: ' + e.message }); return; }
+      const dir = tempFolder.tempFolder('spirit/upload/' + id);
+      const file = nodePath.join(dir, 'part');
+      try { nodeFs.writeFileSync(file, ''); } catch (e) { json(res, 500, { ok: false, code: 'not-saved', error: 'the work file could not be made: ' + e.message }); return; }
       uploads.set(id, { file: file, dir: dir, path: rel, size: size, of: of, next: 0, written: 0, at: nowMs() });
     }
     const u = uploads.get(id);
@@ -248,16 +252,16 @@ function createFaceHome(opts) {
     }
     const bytes = Buffer.from(p.bytes, 'base64');
     if (u.written + bytes.length > u.size) { dropUpload(id); json(res, 413, { ok: false, code: 'too-big', error: 'the parts of ' + id + ' are more than the ' + u.size + ' bytes named' }); return; }
-    try { fsm.appendFileSync(u.file, bytes); } catch (e) { dropUpload(id); json(res, 500, { ok: false, code: 'not-saved', error: 'the work file could not be written: ' + e.message }); return; }
+    try { nodeFs.appendFileSync(u.file, bytes); } catch (e) { dropUpload(id); json(res, 500, { ok: false, code: 'not-saved', error: 'the work file could not be written: ' + e.message }); return; }
     u.written += bytes.length;
     u.next += 1;
     u.at = nowMs();
     if (u.next < u.of) { json(res, 202, { ok: true, more: true, part: n }); return; }
     uploads.delete(id);
-    if (u.written !== u.size) { try { fsm.rmSync(u.dir, { recursive: true, force: true }); } catch (e) { /* the temp folder keeps it */ } json(res, 400, { ok: false, code: 'bad-part', error: u.written + ' bytes came, ' + u.size + ' were named' }); return; }
+    if (u.written !== u.size) { try { nodeFs.rmSync(u.dir, { recursive: true, force: true }); } catch (e) { /* the temp folder keeps it */ } json(res, 400, { ok: false, code: 'bad-part', error: u.written + ' bytes came, ' + u.size + ' were named' }); return; }
     let out = null;
     try { out = typeof o.saveFrom === 'function' ? o.saveFrom(u.file, u.path) : { ok: false, reason: 'error' }; } catch (e) { out = { ok: false, reason: 'error' }; }
-    try { fsm.rmSync(u.dir, { recursive: true, force: true }); } catch (e) { /* the temp folder keeps it */ }
+    try { nodeFs.rmSync(u.dir, { recursive: true, force: true }); } catch (e) { /* the temp folder keeps it */ }
     if (out && out.ok) json(res, 200, { ok: true });
     else json(res, out && out.reason === 'forbidden' ? 403 : 500, { ok: false, code: (out && out.reason) || 'error', reason: (out && out.reason) || 'error', error: 'not saved: ' + ((out && out.reason) || 'error') });
   }
@@ -366,7 +370,7 @@ function createFaceHome(opts) {
     // the app servers' priority.
     // A tree change of a path no page may see is not sent (goal/G49.2).
     const c = job && job.id === 'spirit.fs' && job.data ? job.data.command : null;
-    if (c && c.path && !spirit.requireScript('spirit/fs/fileSystem/script.js').fileServable(String(c.path))) return;
+    if (c && c.path && !fileSystem.fileServable(String(c.path))) return;
     toFaces(priorityOf(job) || FACE_PRIORITY.app, { event: 'job-updated', data: job });
   }
   // ONE SUBSCRIBER OF THE NODE'S EVENTS (goal/G40.6): the face's home side hears the events branch, as the loopback
@@ -414,7 +418,7 @@ function createFaceHome(opts) {
     if (fsJob) {
       // A face is a page: the servable tree only (goal/G49.2; Andy: "it is at publish-to-clients time that !fileServable be the
       // filter").
-      const servable = spirit.requireScript('spirit/fs/fileSystem/script.js').fileServable;
+      const servable = fileSystem.fileServable;
       spirit.requireScript('spirit/fs/dataset/script.js').commands().forEach(function (command) {
         if (!servable(String(command.path))) return;
         face.queue.push(FACE_PRIORITY.fs, { event: 'job-updated', data: Object.assign({}, fsJob, { data: { command: command } }) });

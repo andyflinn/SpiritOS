@@ -23,6 +23,7 @@ require('../../script.js');
 
 const fs = require('fs');
 const path = require('path');
+const sqlite = require('node:sqlite');
 const nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
 const auth = spirit.requireScript('spirit/relayAuth/script.js');
 
@@ -46,7 +47,7 @@ function run(rootDir, args, out) {
     out('no node.db under ' + path.join(rootDir, 'spirit', 'state'));
     return 1;
   }
-  const db = new (require('node:sqlite').DatabaseSync)(file);
+  const db = new sqlite.DatabaseSync(file);
   try {
     db.exec('PRAGMA busy_timeout = 100');
     const verb = args[0];

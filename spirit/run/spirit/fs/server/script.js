@@ -29,6 +29,9 @@ require('../../script.js');
 const fs = require('fs');
 const path = require('path');
 const fileSystem = spirit.requireScript('spirit/fs/fileSystem/script.js');
+const coreFiles = spirit.requireScript('spirit/fs/coreFiles/script.js');
+const store = spirit.requireScript('spirit/client/script.js');
+const chokidar = spirit.requireScript('spirit/fs/chokidar/index.js');
 // A branch's and an app's mark are the spirit object's two functions (goal/G49.27; Andy: "all exeptions are kept to one sincle script").
 const FLAG_BRANCH = spirit.isBranchPath;
 const FLAG_APP = spirit.isAppPath;
@@ -43,7 +46,7 @@ const RUN_ROOT = path.join(__dirname, '..', '..', '..');
 let fsWatching = null;
 function fsDataset() { return spirit.requireScript('spirit/fs/dataset/script.js'); }
 function fsWrite(command) {
-  spirit.requireScript('spirit/client/script.js').takeJob({ id: 'spirit.fs', data: { command: command } });
+  store.takeJob({ id: 'spirit.fs', data: { command: command } });
 }
 // A FOLDER'S FLAGS, EACH ITS FILTER'S ANSWER (goal/G49.15). has(path): the tree holds that path; read(path): that file's
 // text from disc, or null (live reads an app's node.json).
@@ -114,7 +117,7 @@ function statOf(full, kind) {
 // manifest.json changes, never as the list is sent.
 function heldOf(p, full, kind) {
   const held = statOf(full, kind);
-  if (kind === 'file' && spirit.requireScript('spirit/fs/coreFiles/script.js').isCore('spirit/run/' + p, path.resolve(RUN_ROOT, '..', '..'))) held.core = true;
+  if (kind === 'file' && coreFiles.isCore('spirit/run/' + p, path.resolve(RUN_ROOT, '..', '..'))) held.core = true;
   return held;
 }
 // A file row as a tree command: spirit/fs/dataset/script.js's, where a connect's whole tree is read too (goal/G49.2).
@@ -147,7 +150,7 @@ function start(rootDir, jobs) {
     if (spirit.IS_RELAY && held.kind === 'folder' && FLAG_APP(p, seedHas, read) && appServer(p, read)) servers.add(p);
     if (kept(p, held, function (d) { return homes.has(d); }, function (d) { return servers.has(d); })) fsWrite(commandOf(held.kind === 'folder' ? 'createDirectory' : 'createFile', p, seedAt, held));
   });
-  spirit.requireScript('spirit/client/script.js').takeJob({ id: 'spirit.fs', data: { treeComplete: true } });
+  store.takeJob({ id: 'spirit.fs', data: { treeComplete: true } });
   // Whether the tree holds a path: the kept rows on a node, the disc on a relay, which keeps only some.
   const has = spirit.IS_RELAY ? function (q) { return fs.existsSync(path.join(rootDir, q)); } : function (q) { return !!tree.file(q); };
   const homeAt = function (d) { return isHome(d, tree.file(d)); };
@@ -181,7 +184,7 @@ function start(rootDir, jobs) {
   // ON A RELAY NO STARTUP REPORT (goal/G49.25): chokidar reports every path it finds as it starts, which a node answers with nothing,
   // each already held; a relay holds no row for most of them under spirit/, and would work every one out again from the disc, in
   // the moments its first requests come. The seed has them already.
-  const watcher = spirit.requireScript('spirit/fs/chokidar/index.js').watch(rootDir, { ignored: ignored, ignoreInitial: spirit.IS_RELAY, persistent: true });
+  const watcher = chokidar.watch(rootDir, { ignored: ignored, ignoreInitial: spirit.IS_RELAY, persistent: true });
   // Each command goes into spirit.fs first, then up the stream, so what a page is handed is what the node holds.
   const send = function (command) { fsWrite(command); if (jobs) jobs.updateJob(job.id, { data: { command: command } }); };
   // A folder whose flags turned is sent again as a createDirectory with its new row. On a relay a folder that gained a mark
@@ -264,7 +267,7 @@ function start(rootDir, jobs) {
       Object.keys(files).forEach(function (p) {
         const h = files[p];
         if (h.kind !== 'file' || p.indexOf(under) !== 0 || p === rel) return;
-        const core = spirit.requireScript('spirit/fs/coreFiles/script.js').isCore('spirit/run/' + p, path.resolve(RUN_ROOT, '..', '..'));
+        const core = coreFiles.isCore('spirit/run/' + p, path.resolve(RUN_ROOT, '..', '..'));
         if (core === (h.core === true)) return;
         send(commandOf('changeFile', p, new Date().toISOString(), Object.assign({}, h, { core: core })));
       });

@@ -73,10 +73,13 @@ require('../script.js');
 const fs = require('fs');
 const path = require('path');
 
+// Asked once as this file runs (goal/G49.46); a Node without it is refused where the store is asked for, in its own words.
 let sqlite = null;
+let noSqlite = null;
+try { sqlite = require('node:sqlite'); } catch (e) { noSqlite = e; }
 
 function driver() {
-  if (!sqlite) sqlite = require('node:sqlite');
+  if (!sqlite) throw noSqlite;
   return sqlite;
 }
 

@@ -338,16 +338,15 @@ function boundedGet(answer, maxBytes) {
 var SEAT_STREAMS = 3;
 // THE PLATFORM THIS RUNS ON (moved here from publishData's cgi, goal/G49.40): windows on Windows; wsl on a Linux whose kernel
 // says Microsoft (WSL); ubuntu on any other Linux; else node's own name for it; '' on a page.
+var nodeFs = null;
+var nodeOs = null;
 function platformName() {
   if (typeof process === 'undefined' || !process.versions || !process.versions.node) return '';
   if (process.platform === 'win32') return 'windows';
   if (process.platform === 'linux') {
-    // SPIRIT FIRST, THEN NODE'S OWN MODULES (spirit/testicle/test/any/moduleRules: "the first takes spirit.js; any other names one of
-    // node's own modules"): asked here, in node, when spirit has long been loaded, so the one this file is loaded by is handed back.
-    require('../script.js');
     var v = '';
-    try { v = require('fs').readFileSync('/proc/version', 'utf8'); } catch (e) { v = ''; }
-    return /microsoft/i.test(v + ' ' + require('os').release()) ? 'wsl' : 'ubuntu';
+    try { v = nodeFs.readFileSync('/proc/version', 'utf8'); } catch (e) { v = ''; }
+    return /microsoft/i.test(v + ' ' + nodeOs.release()) ? 'wsl' : 'ubuntu';
   }
   return process.platform;
 }
@@ -411,6 +410,12 @@ var limitsApi = {
 // pre-check is a lie.
 if (typeof process !== 'undefined' && process.versions && process.versions.node) {
   module.exports = limitsApi;
+  // SPIRIT FIRST, THEN NODE'S OWN MODULES (spirit/testicle/test/any/moduleRules: "the first takes spirit.js; any other names one of
+  // node's own modules"), held for platformName (goal/G49.46). After the exports are set: spirit.js loads this file as it runs,
+  // so a process that asked this file first hands spirit.js the whole of it, never a half-built one.
+  require('../script.js');
+  nodeFs = require('fs');
+  nodeOs = require('os');
 } else if (typeof window !== 'undefined') {
   // WHAT IT HANDS OUT GOES THROUGH THE LOADER (goal/G49.23, box v9: "spirit.requireScript() places it's return objects"; goal/G49.9:
   // a script reaches another only through what spirit.requireScript hands back): on a page as in node, the module box the loader

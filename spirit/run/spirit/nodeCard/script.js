@@ -49,6 +49,7 @@ require('../script.js');
 // always had. Adding a second question here is a decision about what a
 // node is, and deserves the argument this one got.
 
+const crypto = require('crypto');
 const auth = spirit.requireScript('spirit/relayAuth/script.js');
 // The label's and the description's types, by their full paths (goal/G49.13: the old rules file goes).
 const LABEL = spirit.requireScript('spirit/type/string/label/script.js');
@@ -369,7 +370,7 @@ function setDescription(rootDir, text) {
 // a restart, so a failed save refuses before anything is published.
 function rotate(rootDir) {
   const id = auth.loadIdentity(rootDir);
-  const pair = require('crypto').generateKeyPairSync('x25519');
+  const pair = crypto.generateKeyPairSync('x25519');
   id.sealPublicKey = pair.publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
   id.sealPrivateKey = pair.privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64');
   // STRICTLY NEWER THAN ANYTHING ALREADY HANDED OUT. A node that never wrote

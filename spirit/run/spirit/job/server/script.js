@@ -12,6 +12,7 @@
 // tracking appServer processes and other local (transient) processes, it is NOT meant to be some kind of api-hub." LOCAL: a job is
 // this machine's, whether or not anything is reachable.
 require('../../script.js');
+const spiritErrors = spirit.requireScript('spirit/error/script.js');
 
 function verbs(node) {
   const jobs = node.jobs;
@@ -44,7 +45,7 @@ function verbs(node) {
         catch (e) {
           // A process this node does not include is refused by name (slim/G1.3).
           if (e && (e.refusal === 'process-not-included' || e.refusal === 'not-a-process' || e.refusal === 'already-running')) {
-            const known = spirit.requireScript('spirit/error/script.js').byCode(e.refusal);
+            const known = spiritErrors.byCode(e.refusal);
             json(res, known.status, { ok: false, code: e.refusal, error: known.text, process: e.process });
             return;
           }

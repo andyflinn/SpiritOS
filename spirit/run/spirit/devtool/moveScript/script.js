@@ -27,6 +27,12 @@ require('../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+// TESTICLE'S TABLE IS READ WITH node:sqlite, where this node has it; the app branch asked once, a refusal (no node) handed to
+// whoever uses the name.
+let sqlite = null;
+try { sqlite = require('node:sqlite'); } catch (e) { sqlite = null; }
+const appAsked = spirit.requireScript('spirit/app/script.js');
+appAsked.then(null, function () { /* said where it is used */ });
 
 // The run root is the folder it is run in (spirit/run of a checkout, or a scratch root its test plants).
 const RUN = process.cwd();
@@ -60,8 +66,7 @@ function readDependencies() {
   const rows = [];
   if (!fs.existsSync(file)) return rows;
   try {
-    const { DatabaseSync } = require('node:sqlite');
-    const db = new DatabaseSync(file, { readOnly: true });
+    const db = new sqlite.DatabaseSync(file, { readOnly: true });
     db.prepare('SELECT script, requires FROM dependency').all().forEach(function (r) { rows.push({ script: r.script, requires: r.requires }); });
     db.close();
   } catch (e) { /* no table yet: the text search alone */ }
@@ -71,7 +76,7 @@ function readDependencies() {
 // TESTICLE OFF AND ON, by the node's own verb, as its owner turns an app off and on. No node: nothing to turn.
 async function testicleActive(on) {
   try {
-    const app = await spirit.requireScript('spirit/app/script.js');
+    const app = await appAsked;
     // The branch's own name for the verb active (its script's functions: activeApp); a bound branch keys no call by its wire name.
     await spirit.callOutcome(app.activeApp({ key: 'spirit.app.testicle', active: on }));
     return true;

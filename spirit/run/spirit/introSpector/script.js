@@ -26,6 +26,7 @@ const fileSystem = spirit.requireScript('spirit/fs/fileSystem/script.js');
 // The probability modules (goal/G29.19): FS.search ranks with them.
 const createProbabilityBucket = spirit.requireScript('spirit/listLimiter/script.js').createProbabilityBucket;
 const probabilityStringObjectMatch = spirit.requireScript('spirit/search/object/script.js').probabilityStringObjectMatch;
+const limits = spirit.requireScript('spirit/limits/script.js');
 
 const AGENTS_FILE = 'AGENTS.md';
 // A verb name as the server takes it, without the branch's own uppercase.
@@ -41,7 +42,7 @@ function refusal(code, extra) {
 }
 
 // The room one answer has.
-function room() { return spirit.requireScript('spirit/limits/script.js').ANSWER_MAX; }
+function room() { return limits.ANSWER_MAX; }
 
 // The verb files of a folder: {stem: fileName}, and the files that name no
 // declared verb. `declared` is the list of verb names the module answers,

@@ -20,6 +20,7 @@ require('../../script.js');
 const auth = spirit.requireScript('spirit/relayAuth/script.js');
 const relayKeys = spirit.requireScript('spirit/peer/relay/key/script.js');
 const contactBook = spirit.requireScript('spirit/contact/engine/script.js');
+const ownerBadge = spirit.requireScript('spirit/contact/ownerBadge/script.js');
 
 function facts(rootDir) {
   const out = { seated: false, relayUrl: '', contact: false, face: '', faceUrl: '' };
@@ -27,7 +28,7 @@ function facts(rootDir) {
   try { seated = relayKeys.seatedUrls(rootDir); } catch (e) { seated = []; }
   out.seated = seated.length > 0;
   let listed = [];
-  try { listed = spirit.requireScript('spirit/contact/ownerBadge/script.js').loadRelays(rootDir).map(function (r) { return r.url; }); } catch (e) { listed = []; }
+  try { listed = ownerBadge.loadRelays(rootDir).map(function (r) { return r.url; }); } catch (e) { listed = []; }
   out.relayUrl = String(seated[0] || listed[0] || '');
   // THE FACE NAME on that relay, the node's own fact on its row (goal/G40.11).
   if (out.seated) {

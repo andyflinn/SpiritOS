@@ -17,6 +17,10 @@ require('../../script.js');
 
 const PAYLOAD_MAX = spirit.requireScript('spirit/limits/script.js').PAYLOAD_MAX;
 const JOB = String(process.env.SPIRIT_JOB_ID || '');
+// THE SPIRIT BRANCH, ASKED ONCE AS THIS FILE RUNS, BY A JOB ALONE (goal/G49.46): a process with no job publishes nothing, so it
+// asks for no branch; a refusal is handed to the report that uses it.
+const spiritAsked = JOB ? spirit.requireScript('spirit/script.js') : null;
+if (spiritAsked) spiritAsked.then(null, function () { /* said by the report */ });
 let openJob = null;
 
 function refusal(code, why) { const e = new Error(why); e.code = code; return e; }
@@ -24,7 +28,7 @@ function bytesOf(o) { try { return Buffer.byteLength(JSON.stringify(o), 'utf8');
 
 function report(patch) {
   if (!JOB) return Promise.reject(refusal('no-job', 'this process was not started by a node as a job (SPIRIT_JOB_ID is unset)'));
-  return Promise.resolve(spirit.requireScript('spirit/script.js')).then(function (event) { return event.publish(Object.assign({ id: JOB }, patch)); });
+  return Promise.resolve(spiritAsked).then(function (event) { return event.publish(Object.assign({ id: JOB }, patch)); });
 }
 function log(message) { return report({ logMessage: message }); }
 function complete(data) { return report({ status: 'completed', data: data }); }

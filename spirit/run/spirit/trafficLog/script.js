@@ -61,6 +61,7 @@ require('../script.js');
 // and the only thing between the two is the gate in note() below.
 
 const fs = require('fs');
+const nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
 
 // NO AGE LIMIT, AND A SIZE CAP (goal/G30.19).
 //
@@ -98,7 +99,6 @@ const fs = require('fs');
 function table(rootDir, create) {
   if (!rootDir) return null;
   try {
-    var nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
     if (!nodeStore.available()) return null;
     if (!create && !fs.existsSync(nodeStore.dbPath(rootDir))) return null;
     return nodeStore.open(rootDir).traffic;

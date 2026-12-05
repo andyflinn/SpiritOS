@@ -3,6 +3,7 @@ require('../../script.js');
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const auth = spirit.requireScript('spirit/relayAuth/script.js');
 const invites = spirit.requireScript('spirit/relay/invites/script.js');
 // One place decides how big a thing may be, and the browser reads the
@@ -29,6 +30,8 @@ const nodeCard = spirit.requireScript('spirit/nodeCard/script.js');
 // The ceilings the owner's read reports — what this box could give — from
 // the same module the installer and first start use.
 const relayLimits = spirit.requireScript('spirit/relay/limits/script.js');
+// The relay branch's own server file, for the member bundle it names.
+const RELAY_BRANCH = spirit.requireScript('spirit/relay/server/script.js');
 // THE BUILD STAMP STOOD HERE: the product reads no git and no stamp file of its tree (goal/G49.13; Andy: "THAT KIND OF SHIT IS NOT PART OF THE PRODUCT!!!").
 
 // NO STORE-AND-FORWARD (decision 0006). Andy: "the ring was a lie all
@@ -2522,7 +2525,6 @@ function createRelay(rootDir, deps) {
   // The relay branch's folder spirit/relay/, above this file (AGENTS.md and one description file per verb) is read through introSpector's FS
   // verbs (goal/G30.4: the AGENTS verbs are gone). FS is an owner verb like the others below; members get nothing of
   // it (Andy, 2026-10-20: "don't build shit nobody asked for.").
-  var RELAY_BRANCH = spirit.requireScript('spirit/relay/server/script.js');
   function granted(who, verb) {
     if (isOwner(who)) return true;
     if (!who || who.stranger) return false;
@@ -2532,7 +2534,7 @@ function createRelay(rootDir, deps) {
   // refuse"). Off, a member asking an owner verb gets the plain refusal a verb nobody declared gets; on, the owner
   // diagnosing his relay sees the reason. The verbs themselves are public (the repository), so this hides nothing.
   function notGranted() {
-    return require('../../script.js').debugLog()
+    return spirit.debugLog()
       ? { ok: false, status: 403, code: 'not-granted', error: 'that verb is not open to you on this relay' }
       : { ok: false, status: 404, error: 'no such peer' };
   }
@@ -2778,9 +2780,9 @@ function createRelay(rootDir, deps) {
       // signed by the owner over bytes that bind sender, recipient and this
       // text — so a captured `on` cannot be replayed as an `off`.
       if (Object.prototype.hasOwnProperty.call(body.debug, 'on')) {
-        require('../../script.js').debugLog(!!body.debug.on);
+        spirit.debugLog(!!body.debug.on);
       }
-      out = { ok: true, debug: require('../../script.js').debugLog() };
+      out = { ok: true, debug: spirit.debugLog() };
     }
 
     // FORGETTING SOMEBODY, by key — and the one verb that is BOTH kinds.
@@ -3624,7 +3626,7 @@ function createRelay(rootDir, deps) {
     //
     // Found by wsl-claude, whose relayCannotRead.js caught it as its CONTROL
     // rather than as an assertion — C3, "DEBUG off means no payload".
-    row.held = require('../../script.js').debugLog() && extra && typeof extra.held === 'string' ? extra.held : '';
+    row.held = spirit.debugLog() && extra && typeof extra.held === 'string' ? extra.held : '';
     // THE FULL REPORT, EVERY TIME SOMETHING HAPPENS (cycle 8). Andy: the
     // owner "receives also the full stat package whenever events occur" —
     // and no coalescing: "if the relay can handle 500 near-simultaneous
@@ -3695,7 +3697,7 @@ function createRelay(rootDir, deps) {
         invites.sweepExpired(rootDir);
         return invites.load(rootDir);
       }()),
-      version: require('../../script.js').VERSION,
+      version: spirit.VERSION,
       proc: {
         rss: mem.rss,
         heapUsed: mem.heapUsed,
@@ -3866,7 +3868,7 @@ function createRelay(rootDir, deps) {
   var pendingJoins = new Map();      // publicKey -> { email, url, hash, until, card }
   var joinAsks = new Map();          // 'key:<k>' or 'mail:<address>' -> [times]
   var sendMail = typeof deps.sendMail === 'function' ? deps.sendMail : null;
-  function joinHash(code) { return require('crypto').createHash('sha256').update(String(code)).digest('hex'); }
+  function joinHash(code) { return crypto.createHash('sha256').update(String(code)).digest('hex'); }
   function joinCapped(what) {
     var t = clock();
     var times = (joinAsks.get(what) || []).filter(function (x) { return t - x < 60 * 60 * 1000; });
@@ -3917,7 +3919,7 @@ function createRelay(rootDir, deps) {
     if (!findByKey(key) && seats.fullForMembers()) return seatsFull();
     if (!sendMail) return { ok: false, status: 503, error: 'this relay sends no mail, so it takes no join' };
     if (joinCapped('key:' + key) || joinCapped('mail:' + mail)) return { ok: false, status: 429, error: 'a join was asked a moment ago; wait a minute' };
-    var code = require('crypto').randomBytes(24).toString('base64url');
+    var code = crypto.randomBytes(24).toString('base64url');
     pendingJoins.set(key, { email: mail, url: link, hash: joinHash(code), until: clock() + JOIN_MS, card: typeof card === 'string' ? card : '' });
     Promise.resolve(sendMail({
       to: mail,
@@ -4002,7 +4004,7 @@ function createRelay(rootDir, deps) {
     var tok = faceTokens.get(n);
     if (tok && t && joinHash(t) === tok.hash) {
       faceTokens.delete(n);
-      var sid = require('crypto').randomBytes(24).toString('base64url');
+      var sid = crypto.randomBytes(24).toString('base64url');
       var fresh = { name: n, until: clock() + FACE_IDLE_MS, written: 0 };
       faceSessions.set(sid, fresh);
       keepLogin(sid, fresh);
@@ -4014,7 +4016,7 @@ function createRelay(rootDir, deps) {
     // written out, "since most mail programs turn an address into a link by themselves". So a real login-email never
     // holds a link.
     if (sendMail && t.toLowerCase() === String(m.email).toLowerCase() && !joinCapped('face:' + n)) {
-      var code = require('crypto').randomBytes(24).toString('base64url');
+      var code = crypto.randomBytes(24).toString('base64url');
       faceTokens.set(n, { hash: joinHash(code), until: clock() + FACE_TOKEN_MS });
       Promise.resolve(sendMail({
         to: m.email,
@@ -4107,7 +4109,7 @@ function createRelay(rootDir, deps) {
     var m = faceOwner(sid);
     if (!m) return { ok: false, status: 401, error: 'not logged in' };
     if (!activeRows[m.publicKey]) return { ok: false, status: 503, error: 'this face\'s node is not present' };
-    var id = require('crypto').randomBytes(12).toString('base64url');
+    var id = crypto.randomBytes(12).toString('base64url');
     var timer = setTimeout(function () {
       var c = faceCalls.get(id);
       if (!c) return;

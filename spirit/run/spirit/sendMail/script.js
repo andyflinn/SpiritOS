@@ -14,6 +14,7 @@ require('../script.js');
 
 const fs = require('fs');
 const path = require('path');
+const mailgun = spirit.requireScript('spirit/sendMail/mailgun/script.js');
 
 
 // { driver, send } for the relay's mail.json, or null when it sends no mail (no file, no driver, an unknown driver,
@@ -26,7 +27,7 @@ function createSender(rootDir, options) {
   // Each driver by its literal path (goal/G49.13; Andy: "generally a server script knows it's path and the literal string of the modules it requires"): mailgun's, the one there is.
   if (name !== 'mailgun') return null;
   let made = null;
-  try { made = spirit.requireScript('spirit/sendMail/mailgun/script.js').create(v, options && options.fetch); } catch (e) { made = null; }
+  try { made = mailgun.create(v, options && options.fetch); } catch (e) { made = null; }
   return made && typeof made.send === 'function' ? { driver: name, send: made.send } : null;
 }
 

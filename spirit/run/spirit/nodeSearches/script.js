@@ -39,6 +39,7 @@ var limits = spirit.requireScript('spirit/limits/script.js');
 var probabilityStringObjectMatch = spirit.requireScript('spirit/search/object/script.js').probabilityStringObjectMatch;
 var probabilityStringMatch = spirit.requireScript('spirit/search/string/script.js').probabilityStringMatch;
 var createProbabilityBucket = spirit.requireScript('spirit/listLimiter/script.js').createProbabilityBucket;
+var fileSystem = spirit.requireScript('spirit/fs/fileSystem/script.js');
 // THE CONTENTS SEARCH'S BOUND (goal/G29.11, the box: "the node also reads text files up to 1 MB (larger ones are found by
 // name only)"): a file bigger than this is never read.
 var CONTENTS_MAX_BYTES = 1024 * 1024;
@@ -136,7 +137,7 @@ function createNodeSearches(opts) {
     var files = spirit.requireScript('spirit/fs/dataset/script.js').entries();
     var bucket = createProbabilityBucket(Infinity);
     // The tree is whole (goal/G49.2); fs.search answers what may be served, as it always has.
-    var servable = spirit.requireScript('spirit/fs/fileSystem/script.js').fileServable;
+    var servable = fileSystem.fileServable;
     for (var i = 0; i < files.length; i += 1) {
       var f = files[i];
       if (!servable(f.relativePath)) continue;

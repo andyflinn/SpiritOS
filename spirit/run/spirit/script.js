@@ -186,7 +186,12 @@
   // A TYPE IS NAMED BY ITS FILE'S FULL PATH, spirit/type/string/label/script.js (goal/G49.13; Andy: "FIX THE FUCKING
   // DYNAMICALLY CREATED spirit/type/* SHIT!!!!!!!!!!!!!"): the rule is that path, handed to the loader as it is, never made from a
   // dotted name. On the node it is required; on a page it is what the loader placed for that path, if it has loaded.
+  // A TYPE'S RULE IS WORKED OUT ONCE AND KEPT (goal/G49.46, point 3; Andy: "re-requiring is STRICTLY forbidden."): every field of
+  // every verb passes here, so the first time a type's path is met its rule is made and held by that path; no later field goes back
+  // to the loader. A type not there, or not yet loaded on a page, is kept nothing for, so it is asked again.
+  var typeRules = Object.create(null);
   function typeRule(raw) {
+    if (typeRules[raw]) return typeRules[raw];
     // OR IN AN APP'S OWN TYPE TREE (goal/G49.30; Andy: "the new rules implicitly widen where types may (must) live"): a
     // non-intrinsic app keeps its own types in <app>/type/, spirit/app/agent/type/string/providerOp/script.js.
     if (!/^spirit\/(?:[A-Za-z0-9]+\/)*type\/[A-Za-z0-9\/]+\/script\.js$/.test(raw)) return null;
@@ -201,7 +206,8 @@
       if (!T || typeof T.isValid !== 'function') return function () { return ''; };
     }
     if (!T) return null;
-    return function (v) { try { return T.isValid(v) === true ? '' : 'a valid ' + raw; } catch (e) { return (e && e.message) || ('a valid ' + raw); } };
+    typeRules[raw] = function (v) { try { return T.isValid(v) === true ? '' : 'a valid ' + raw; } catch (e) { return (e && e.message) || ('a valid ' + raw); } };
+    return typeRules[raw];
   }
   // Every argument checked against the verb's declaration; the first fault refuses the whole call.
   function check(name, spec, args) {
@@ -280,16 +286,21 @@
   // On a page the page's own origin, or the
   // face's link to its home node when one is set; in node 127.0.0.1 and the PORT read below as this file is required.
   // No port, no node: never a default.
+  var PROCESS_JOB = null;
   // THE RUN ROOT, the folder every run path starts at: one up from this file, since it moved into spirit/ (goal/G43.18; Andy:
   // "we need to move run://spirit.js to run://spirit/script.js"). In node only.
-  var RUN_ROOT = isNode() ? require('path').join(__dirname, '..') : '';
+  // NOTHING IS REQUIRED TWICE (goal/G49.46; Andy: "re-requiring is STRICTLY forbidden."): node's own fs and path, held once here, as
+  // everything this file needs is held where the wrapper runs once.
+  var NODE_FS = isNode() ? require('fs') : null;
+  var NODE_PATH = isNode() ? require('path') : null;
+  var RUN_ROOT = isNode() ? NODE_PATH.join(__dirname, '..') : '';
   // THE PORT, READ WHEN IT IS NEEDED (goal/G49.19; Andy: "anytime a node.js process requires(spirit) spirit itself fetches the
   // port from environment.json", and "agreed to the spirit object reading spirit/state/environment.json"): read from the
   // file at each use, never once at load. The node itself loads this file a moment before it writes that file, so a port
   // read at load was none on a fresh tree, and a stale one where an earlier run had left the file. 0 when there is none.
   function port() {
     if (!isNode()) return 0;
-    try { return Number(JSON.parse(require('fs').readFileSync(require('path').join(RUN_ROOT, 'spirit', 'state', 'environment.json'), 'utf8')).PORT) || 0; } catch (e) { return 0; }
+    try { return Number(JSON.parse(NODE_FS.readFileSync(NODE_PATH.join(RUN_ROOT, 'spirit', 'state', 'environment.json'), 'utf8')).PORT) || 0; } catch (e) { return 0; }
   }
   function parse(text) { try { return JSON.parse(text); } catch (e) { return null; } }
   function noNode() { return refusal('no-node', 'this VM has no node: spirit/state/environment.json names no port'); }
@@ -688,7 +699,7 @@
   // The fs branch's node processor, the one place in node that reads the disc for spirit.fs (goal/G49.2).
   // NODE'S OWN require, IN ONE PLACE (goal/G49.27; Andy: "all exeptions are kept to one sincle script"): the spirit object loads a
   // file of the tree in node by its run path here and nowhere else; spirit.requireScript is the way for everybody else.
-  function nodeLoad(p) { return withVerbFiles(require(require('path').join(RUN_ROOT, p)), p); }
+  function nodeLoad(p) { return withVerbFiles(require(NODE_PATH.join(RUN_ROOT, p)), p); }
   // THE VERB FILE IS THE ONE PLACE OF A VERB'S REQUEST AND REPLY (goal/G49.42; Andy: "ONE SINGLE PLACE FOR EVERY BRANCH VERBS
   // REQUEST AND REPLY VALIDATION. ASSERTED. NOW!", and of the <verb>.json, "the json format for both sides of verbs"): a branch's
   // script.js lists its verbs' names, and the loader reads <its folder>/<verb>.json for each, so every caller, node, relay, app
@@ -714,8 +725,7 @@
   // still written with its table (a test's planted one) keeps it, and gets the replies its verb files describe.
   function withVerbFiles(mod, p) {
     if (!mod || !mod.verbs || typeof mod.verbs !== 'object' || mod.replies) return mod;
-    var fs = require('fs');
-    var read = function (at) { try { return fs.readFileSync(require('path').join(RUN_ROOT, at), 'utf8'); } catch (e) { return null; } };
+    var read = function (at) { try { return NODE_FS.readFileSync(NODE_PATH.join(RUN_ROOT, at), 'utf8'); } catch (e) { return null; } };
     if (Array.isArray(mod.verbs)) {
       var t = verbTable(mod.verbs, verbDir(p), read);
       mod.verbs = t.verbs;
@@ -972,9 +982,9 @@
     }
     if (isNode()) {
       if (Object.prototype.hasOwnProperty.call(nodeOnce, p)) return nodeOnce[p];
-      var file = require('path').join(RUN_ROOT, p);
+      var file = NODE_PATH.join(RUN_ROOT, p);
       // A script that is not there refuses not-found, as it always has (spirit.js's own test); one that is answers at once.
-      if (!require('fs').existsSync(file)) return Promise.reject(refusal('not-found', p + ' is not there'));
+      if (!NODE_FS.existsSync(file)) return Promise.reject(refusal('not-found', p + ' is not there'));
       var mod = nodeLoad(p);
       // A SCRIPT ANSWERS AN OBJECT OR A FUNCTION, OR FAILS (goal/G49.9; Andy: "of course spirit.requireScript must allways
       // return either an object or a function... or fail/throw."), so its folder's other scripts can stand under it.
@@ -1062,8 +1072,7 @@
   function runPathOf(p) {
     var s = String(p == null ? '' : p);
     if (isNode()) {
-      var nodePath = require('path');
-      if (nodePath.isAbsolute(s)) s = nodePath.relative(RUN_ROOT, s);
+      if (NODE_PATH.isAbsolute(s)) s = NODE_PATH.relative(RUN_ROOT, s);
     }
     return s.split('\\').join('/').replace(/^\/+/, '');
   }
@@ -1372,7 +1381,7 @@
     // THIS PROCESS'S JOB IS spirit/job/processJob/script.js (goal/G49.19; Andy: "anything that can move out of spirit/script.js
     // should move out. so put processJob into spirit/job/processJob/script.js"): its callers require it by its path. The
     // spirit object keeps no copy; its eventStream.publish, a process's one way to publish, asks that script.
-    self.eventStream.publish = function (obj) { return self.requireScript('spirit/job/processJob/script.js').publish(obj); };
+    self.eventStream.publish = function (obj) { return PROCESS_JOB.publish(obj); };
 
     // ASK A PEER AND AWAIT THE ANSWER (fileTransfer goal/G1.3), as it has always worked (Andy: "peer post will work the way
     // they ALWAY WORKED"), moved here from the old kernel unchanged in what it does: the node's events subscribed as a server
@@ -1484,6 +1493,8 @@
     // keeps the store for itself; an element reads a branch's rows from the branch spirit.requireScript hands back.
     STORE = requireOne('spirit/client/script.js');
     LIMITS = requireOne('spirit/limits/script.js');
+    // This process's one way to publish (above), loaded once here, after module.exports is this object, which it requires.
+    PROCESS_JOB = requireOne('spirit/job/processJob/script.js');
     return;
   }
 

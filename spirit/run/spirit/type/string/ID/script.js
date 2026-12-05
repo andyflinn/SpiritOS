@@ -10,6 +10,12 @@ if (typeof module === 'object' && module && module.exports && typeof require ===
 (function (root) {
   var KEY = /^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$/;
   function no(why) { throw new Error(why); }
+  // NODE'S OWN MODULES, ON THE NODE ALONE, HELD AS THIS FILE RUNS (goal/G49.46); a page has none.
+  var onNode = typeof module === 'object' && !!module && typeof require === 'function' && typeof __dirname === 'string';
+  var fs = onNode ? require('fs') : null;
+  var path = onNode ? require('path') : null;
+  var sqlite = null;
+  try { sqlite = onNode ? require('node:sqlite') : null; } catch (e) { sqlite = null; }
   // A KEY THIS NODE KNOWS, READ FROM DISC ON THE NODE SIDE (goal/G48.4; Andy: "the validity check for an ID must either check
   // in the browser data, or node side the shadow roll and the own ID", Q14: "Why can't the ID type not just get it from disc
   // itself?", and Q12: a new key is IDNew's): in a process of a tree that holds a node, its own key (spirit.nodeFacts.key, or
@@ -20,31 +26,28 @@ if (typeof module === 'object' && module && module.exports && typeof require ===
   var knows;
   var ownOnDisc = '';
   // ON A PAGE, THE CONTACT BRANCH AS spirit.requireScript HANDS IT BACK (goal/G49.23, box v22 Part 1: a branch's rows are its client's,
-  // on the branch the require hands back; goal/G49.9: never read at its place): asked for at the first check, kept once it
-  // has come; until then the form decides, as before.
+  // on the branch the require hands back; goal/G49.9: never read at its place): asked once as this file runs (goal/G49.46),
+  // kept once it has come; until then the form decides, as before.
   var pageContacts = null;
-  var askedContacts = false;
+  if (typeof require !== 'function' && root && root.spirit && typeof root.spirit.requireScript === 'function') {
+    try { Promise.resolve(root.spirit.requireScript('spirit/contact/script.js')).then(function (b) { pageContacts = b || null; }, function () { /* not there: the form decides */ }); } catch (e) { /* the form decides */ }
+  }
   function onPage() {
-    if (!askedContacts && typeof require !== 'function' && root && root.spirit && typeof root.spirit.requireScript === 'function') {
-      askedContacts = true;
-      try { Promise.resolve(root.spirit.requireScript('spirit/contact/script.js')).then(function (b) { pageContacts = b || null; }, function () { /* not there: the form decides */ }); } catch (e) { /* the form decides */ }
-    }
     var C = pageContacts && pageContacts.client;
     if (!C || typeof C.contact !== 'function') return null;
     return function (k) { var N = root.spirit.nodeFacts; return (N && N.key === k) || !!C.contact(k); };
   }
   function nodeKnows() {
     if (knows !== undefined) return knows;
-    if (typeof module !== 'object' || !module || typeof require !== 'function' || typeof __dirname !== 'string') return onPage();
+    if (!onNode) return onPage();
     knows = null;
     try {
-      var fs = require('fs'), path = require('path');
       var state = path.join(__dirname, '..', '..', '..', 'state');
       var dbFile = path.join(state, 'node.db');
       if (!fs.existsSync(dbFile)) return knows;
       var own = ownOnDisc = '';
       try { own = ownOnDisc = String(JSON.parse(fs.readFileSync(path.join(state, 'identity.json'), 'utf8')).publicKey || ''); } catch (e) { own = ownOnDisc = ''; }
-      var db = new (require('node:sqlite').DatabaseSync)(dbFile, { readOnly: true });
+      var db = new sqlite.DatabaseSync(dbFile, { readOnly: true });
       var q = db.prepare('SELECT 1 AS k FROM contact WHERE publicKey = ?');
       // A key holding a grant is one the node knows too, its row in the shadow roll or not (a grant with no label writes none).
       var g = db.prepare('SELECT 1 AS k FROM grants WHERE peer_id = ? LIMIT 1');

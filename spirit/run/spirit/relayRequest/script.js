@@ -37,6 +37,7 @@ require('../script.js');
 
 const http = require('http');
 const https = require('https');
+const { PassThrough } = require('stream');
 // The one body reader (goal/G16.6), serveCommon's (goal/G40.6).
 const readBody = spirit.requireScript('spirit/server/script.js').readBody;
 const limits = spirit.requireScript('spirit/limits/script.js');
@@ -222,7 +223,7 @@ function relayUpload(relayUrl, pathname, extraHeaders) {
   var target;
   try { target = assertRelayUrl(relayUrl + pathname); }
   catch (e) {
-    var refused = new (require('stream').PassThrough)();
+    var refused = new PassThrough();
     process.nextTick(function () { refused.destroy(e); });
     return refused;
   }

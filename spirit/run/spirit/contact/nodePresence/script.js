@@ -20,6 +20,8 @@ const path = require('path');
 const auth = spirit.requireScript('spirit/relayAuth/script.js');
 const ownerBadge = spirit.requireScript('spirit/contact/ownerBadge/script.js');
 const sseClient = spirit.requireScript('spirit/sseClient/script.js');
+const nodeCard = spirit.requireScript('spirit/nodeCard/script.js');
+const contactBook = spirit.requireScript('spirit/contact/engine/script.js');
 // Which key a relay answers to, pinned when this node took its seat.
 const relayKeys = spirit.requireScript('spirit/peer/relay/key/script.js');
 
@@ -296,7 +298,7 @@ function createPresence(opts) {
     const relayKey = relayKeys.pinned(rootDir, url);
     if (!relayKey) return;
     let card = '';
-    try { card = spirit.requireScript('spirit/nodeCard/script.js').describe(rootDir); }
+    try { card = nodeCard.describe(rootDir); }
     catch (e) { card = ''; }
     if (!card) return;
     try {
@@ -541,7 +543,7 @@ function createPresence(opts) {
         reconcile(url);
         // THE OWNER'S OWN NAMES, SENT AGAIN AT EACH CONNECT (goal/G49.43, point 14): a relay this node owns hears every name of its
         // owner's once more as the stream opens; nothing is kept of the pushes before. A relay it does not own is sent nothing.
-        try { const owned = relayKeys.byUrl(rootDir, url); if (owned && owned.key) spirit.requireScript('spirit/contact/engine/script.js').pushOwnNames(rootDir, '', owned.key); } catch (e) { /* the next connect sends them */ }
+        try { const owned = relayKeys.byUrl(rootDir, url); if (owned && owned.key) contactBook.pushOwnNames(rootDir, '', owned.key); } catch (e) { /* the next connect sends them */ }
         if (onEdge) { try { onEdge(url, 'open', ''); } catch (e) { /* the stream goes on */ } }
         publish('connected to ' + url);
       },

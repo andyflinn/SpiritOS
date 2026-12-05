@@ -13,13 +13,14 @@
 // verb reads or writes the one table on this machine; contact.search's network tier (goal/G30.19) is the one part that asks the
 // relays. "all verbs do the ... same shit they did before" (goal/G49.22, box v16).
 require('../../script.js');
+const contactHub = spirit.requireScript('spirit/contact/hub/script.js');
 
 function verbs(node) {
   const hub = node.hub;
   const readJsonBody = node.readJsonBody;
   const router = node.router;
   const port = function () { return Number(node.port) || spirit.DEFAULT_SPIRIT_PORT; };
-  const probe = function () { return spirit.requireScript('spirit/contact/hub/script.js').relayKeyAsk(router()); };
+  const probe = function () { return contactHub.relayKeyAsk(router()); };
   const peer = function (what, extra) { return function (rq, rs) { hub.handlePeer(rq, rs, readJsonBody, what, extra && extra()); }; };
   return {
     // The one table, searched (goal/G40.11): people and relays, with a yes-filter per flag. peer.list is gone (puppets/G2); the

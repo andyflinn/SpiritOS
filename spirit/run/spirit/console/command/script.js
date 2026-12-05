@@ -25,6 +25,17 @@
 require('../../script.js');
 const fs = require('fs');
 const path = require('path');
+// WHAT IT LOADS, HELD HERE (goal/G49.46; Andy: "re-requiring is STRICTLY forbidden."): the two branches asked once as this
+// file runs; a refusal (no node) is handed to whoever uses the name.
+const fsAsked = spirit.requireScript('spirit/fs/script.js');
+fsAsked.then(null, function () { /* said where it is used */ });
+const appAsked = spirit.requireScript('spirit/app/script.js');
+appAsked.then(null, function () { /* said where it is used */ });
+const arrivals = spirit.requireScript('spirit/peer/arrivals/script.js');
+const streamBundle = spirit.requireScript('spirit/streamBundle/script.js');
+const trafficLog = spirit.requireScript('spirit/trafficLog/script.js');
+// A branch's script.js, whose path differs from call to call: kept by it once it has come.
+const loaded = Object.create(null);
 
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const STATE = path.join(RUN, 'spirit', 'state', 'console', 'node.json');
@@ -54,7 +65,7 @@ function shown(p) { return p ? 'spirit.' + p : 'spirit'; }
 
 // Whether spirit/<the path's folders> is there, as the node's fs stat answers.
 function there(p) {
-  return spirit.requireScript('spirit/fs/script.js').then(function (f) { return f.stat({ path: spirit.slashedPath('spirit.' + p) }); })
+  return fsAsked.then(function (f) { return f.stat({ path: spirit.slashedPath('spirit.' + p) }); })
     .then(function (b) { return !(b && b.ok === false); }, function () { return false; });
 }
 
@@ -103,6 +114,10 @@ function dirOf(p) { return p ? spirit.slashedPath('spirit.' + p) : 'spirit'; }
 // At the root the spirit branch, spirit/script.js, which spirit.requireScript hands back bound with its seven verbs.
 // Its interface as the spirit object names a folder's parts (spirit.appParts), never '/script.js' glued on (fullPathRules).
 function apiFiles(p) { return [spirit.appParts(dirOf(p)).script]; }
+function branchAt(file) {
+  if (loaded[file]) return Promise.resolve(loaded[file]);
+  return Promise.resolve(spirit.requireScript(file)).then(function (b) { if (b) loaded[file] = b; return b; });
+}
 // THE BRANCH'S INTERFACE AT A PATH, or null: its verbs, and the functions it may name for them (spirit.js, def.functions).
 function apiAt(p) {
   const files = apiFiles(p);
@@ -110,10 +125,10 @@ function apiAt(p) {
   const one = function (i) {
     if (i >= files.length) return Promise.resolve(null);
     const file = files[i];
-    return spirit.requireScript('spirit/fs/script.js').then(function (f) { return f.stat({ path: file }); }).then(function (b) {
+    return fsAsked.then(function (f) { return f.stat({ path: file }); }).then(function (b) {
       // Not there is the stat's own no (goal/G49.25, Q18).
       if (b && b.ok === false) return null;
-      return spirit.requireScript(file);
+      return branchAt(file);
     }).then(function (at) {
       // The interface as spirit.requireScript hands it back (goal/G49.23), never read at its place.
       return at && at.verbs && typeof at.verbs === 'object' ? at : null;
@@ -139,14 +154,14 @@ function served(p) {
   // with a server was offered no remote and no DEBUG): its server/script.js there, as the app manager's appFacts reads it.
   const onDisc = function () {
     try {
-      const run = require('path').resolve(__dirname, '..', '..', '..');
-      return require('fs').existsSync(require('path').join(run, ...spirit.appParts(dir).server.split('/')));
+      const run = path.resolve(__dirname, '..', '..', '..');
+      return fs.existsSync(path.join(run, ...spirit.appParts(dir).server.split('/')));
     } catch (e) { return null; }
   };
   const fresh = function () {
     if (typeof spirit.isNode === 'function' && spirit.isNode()) { const yes = onDisc(); if (yes !== null) return Promise.resolve(yes); }
     const key = 'spirit.' + p;
-    return Promise.resolve(spirit.requireScript('spirit/app/script.js')).then(function () {
+    return Promise.resolve(appAsked).then(function () {
       return spirit.app.searchApp({ q: m[1] });
     }).then(function (r) {
       const row = ((r && r.items) || []).filter(function (it) { return it && it.key === key; })[0];
@@ -176,7 +191,7 @@ function verbCommandOf(s, verb, line) {
     if (!verb) { logged(s, line); return { ok: true, out: JSON.stringify(Object.keys(verbs).sort(), null, 2), path: s.path }; }
     if (!Object.prototype.hasOwnProperty.call(verbs, verb)) return refused(s, 'no-such-verb', 'no such verb at ' + shown(s.path) + ': ' + verb);
     const file = dirOf(s.path) + '/' + verb + '.json';
-    return spirit.requireScript('spirit/fs/script.js').then(function (f) { return f.load({ path: file }); }).then(function (r) {
+    return fsAsked.then(function (f) { return f.load({ path: file }); }).then(function (r) {
       const j = JSON.parse(String((r && r.text) || ''));
       const out = Object.assign({}, j, { usage: usageOf(verb, verbs[verb]) });
       logged(s, line);
@@ -251,7 +266,7 @@ function verbCommand(s, verbs, words, line) {
     const named = at && at.functions && typeof at.functions[verb] === 'string' ? at.functions[verb] : verb;
     // The interface apiAt found, by the path the loader marked it with (goal/G49.20: _spiritPath).
     const file = (at && at._spiritPath) || apiFiles(s.path)[apiFiles(s.path).length - 1];
-    return Promise.resolve(spirit.requireScript(file)).then(function (branch) { return branch[named](args); });
+    return branchAt(file).then(function (branch) { return branch[named](args); });
   }).then(function (answer) {
     logged(s, line);
     return { ok: true, out: JSON.stringify(answer === undefined ? null : answer, null, 2), path: s.path };
@@ -308,7 +323,7 @@ function matches(o, filters) {
 }
 // What of one log row a wait-row matches: the call's arguments, or for a listener's bundle each entry's row.
 function matchesOf(row, rows) {
-  const env = spirit.requireScript('spirit/peer/arrivals/script.js').envelopeOf(String(row.payload || ''));
+  const env = arrivals.envelopeOf(String(row.payload || ''));
   if (!env || !env.body || typeof env.body !== 'object') return [];
   const out = [];
   rows.forEach(function (text) {
@@ -317,7 +332,7 @@ function matchesOf(row, rows) {
     if (!args) return;
     const base = { wait: text, at: row.at, peer: row.peer || '', app: env.app, call: w.name };
     if (/\.listener$/.test(w.name) && typeof args.json === 'string') {
-      (spirit.requireScript('spirit/streamBundle/script.js').unpack(args.json) || []).forEach(function (e) {
+      (streamBundle.unpack(args.json) || []).forEach(function (e) {
         if (matches(e.row || {}, w.filters)) out.push(Object.assign({ entry: e }, base));
       });
     } else if (matches(args, w.filters)) out.push(Object.assign({ args: args }, base));
@@ -360,7 +375,7 @@ function waitCommand(s, words, line) {
   fs.writeFileSync(WAIT_LOCK, String(process.pid));
   const unlock = function () { try { if (Number(fs.readFileSync(WAIT_LOCK, 'utf8')) === process.pid) fs.unlinkSync(WAIT_LOCK); } catch (e) { /* gone */ } };
   process.once('exit', unlock);
-  const log = spirit.requireScript('spirit/trafficLog/script.js').createTrafficLog({ rootDir: RUN });
+  const log = trafficLog.createTrafficLog({ rootDir: RUN });
   // THE FIRST WAIT STARTS AT THE NEWEST ROW (the box): with no pointer, now.
   if (!s.since) { s.since = new Date().toISOString(); save(s); }
   const deadline = Date.now() + s.timeout * 1000;

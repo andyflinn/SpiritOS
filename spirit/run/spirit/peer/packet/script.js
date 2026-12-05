@@ -46,6 +46,8 @@ var limits = (typeof process !== 'undefined' && process.versions && process.vers
 // in a page loaded alone): in a page with no limits yet, this file asks for spirit/limits/script.js and defines itself once it is
 // in. A spirit.requireScript made while this file runs is one its own require waits for (spirit.js, requireOne's collecting), so
 // whoever required packet.js finds it defined. On the node, and in a page that has the limits, it is defined at once.
+// Node's own crypto, held once on the node (goal/G49.46); a page has none and asks webcrypto.
+var nodeCrypto = (typeof process !== 'undefined' && process.versions && process.versions.node) ? require('crypto') : null;
 function definePacket() {
 // SAY WHICH SCRIPT IS MISSING, rather than dying on `undefined.PAYLOAD_MAX`.
 //
@@ -132,12 +134,10 @@ function byteLength(s) {
 var PACKET_ID_BYTES = 16;
 
 // Isomorphic, the way ownerBadge.js is: the rule is shared, the source of
-// randomness is not. Required lazily because this file is also loaded by
-// a <script> tag, where a top-level require would be a syntax error at
-// the wrong moment.
+// randomness is not: node's crypto is held above, on the node alone.
 function packetSecureHex(bytes) {
   if (typeof process !== 'undefined' && process.versions && process.versions.node) {
-    try { return require('crypto').randomBytes(bytes).toString('hex'); }
+    try { return nodeCrypto.randomBytes(bytes).toString('hex'); }
     catch (e) { return ''; }
   }
   var webcrypto = (typeof globalThis !== 'undefined' && globalThis.crypto) || null;

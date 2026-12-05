@@ -6,6 +6,10 @@ const path = require('path');
 const child_process = require('child_process');
 const { EventEmitter } = require('events');
 const { monitorEventLoopDelay } = require('perf_hooks');
+const limits = spirit.requireScript('spirit/limits/script.js');
+const coreFiles = spirit.requireScript('spirit/fs/coreFiles/script.js');
+const appAdapter = spirit.requireScript('spirit/app/adapter/script.js');
+const auth = spirit.requireScript('spirit/relayAuth/script.js');
 
 const MAX_LOG_ENTRIES = 200;
 const DEFAULT_STATS_INTERVAL_MS = 2000;
@@ -110,7 +114,7 @@ function installJobs(port) {
     // NOTHING OVERSIZED ENTERS A PAGE'S STREAM (Andy: "the shared layer MUST instantly reject a payload, when the
     // json exceeds the maximum size"). A server's published object over PAYLOAD_MAX is refused whole: the job keeps
     // what it had, and no job-updated is emitted.
-    if (patch.app && typeof patch.app === 'object' && Buffer.byteLength(JSON.stringify(patch.app), 'utf8') > spirit.requireScript('spirit/limits/script.js').PAYLOAD_MAX) return null;
+    if (patch.app && typeof patch.app === 'object' && Buffer.byteLength(JSON.stringify(patch.app), 'utf8') > limits.PAYLOAD_MAX) return null;
 
     if (patch.status) {
       job.status = patch.status;
@@ -203,7 +207,7 @@ function installJobs(port) {
       // ITS CONSOLE GOES TO NULL AT THE SOURCE (goal/G41.33, the box: "Console output goes to null by default, at the source,
       // for every process, except node and relay. Only DEBUG turns it on. A crash is no exception"). Read as it starts, so a
       // process started with DEBUG off stays silent until it is started again. Its published lines and exit code stay.
-      stdio: require('../../script.js').debugLog() ? ['ignore', 'pipe', 'pipe', 'ipc'] : ['ignore', 'ignore', 'ignore', 'ipc'],
+      stdio: spirit.debugLog() ? ['ignore', 'pipe', 'pipe', 'ipc'] : ['ignore', 'ignore', 'ignore', 'ipc'],
     });
     [child.stdout, child.stderr].forEach(function (stream) {
       if (!stream) return;
@@ -319,7 +323,7 @@ function installJobs(port) {
   function idOf(dir) { return spirit.dottedPath(dir); }
   // AN APP'S FACTS (goal/G49.29, box v15), from the one reader, coreFiles' appFacts; root is the run root. The old format is read no
   // more (goal/G49.38).
-  function factsOf(root, dir) { return spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(root, '..', '..'), dir); }
+  function factsOf(root, dir) { return coreFiles.appFacts(path.resolve(root, '..', '..'), dir); }
   // AN APP'S SCRIPT A PROCESS STARTS: its server <dir>/server/script.js and its cgi script <dir>/cgi/script.js (goal/G49.31, box v9:
   // "we abandon the one-shot app type. it becomes a normal cgi type app"), the script a start names (appOf).
   function serverScriptOf(root, dir) { return dir + '/server/script.js'; }
@@ -401,7 +405,7 @@ function installJobs(port) {
     const script = serverScriptOf(rootDir, dir);
     if (!inTree(script)) return null;
     const values = {};
-    const pipe = spirit.requireScript('spirit/app/adapter/script.js').pipePathFor(rootDir, dir, process.platform);
+    const pipe = appAdapter.pipePathFor(rootDir, dir, process.platform);
     // ITS STATE IS THE NODE'S TO NAME (desk/G1 D5): spirit/state/app/<name>/data/ (goal/G43.10), handed over as --state, so a
     // process never works out its own folder. Its folder, spirit/state/app/<name>/, holds node.json, cache/, data/ and on Linux
     // door.sock (goal/G43.20).
@@ -438,8 +442,8 @@ function installJobs(port) {
   // Read as a server starts: a server learns a changed owner when the node
   // starts it again.
   function nodeArgOf(rootDir) {
-    const me = spirit.requireScript('spirit/relayAuth/script.js').loadIdentity(rootDir);
-    const owner = spirit.requireScript('spirit/relayAuth/script.js').loadOwner(rootDir, function () {});
+    const me = auth.loadIdentity(rootDir);
+    const owner = auth.loadOwner(rootDir, function () {});
     return ['--node', JSON.stringify({
       name: String(me.name || ''), publicKey: String(me.publicKey),
       ownerKey: owner && owner !== String(me.publicKey) ? owner : '',
@@ -472,7 +476,7 @@ function installJobs(port) {
     updateJob(job.id, { status: 'running' });
     const state = path.join(appState(rootDir, dir), 'data');
     try { fs.mkdirSync(state, { recursive: true }); } catch (e) { /* the run says why */ }
-    const pipe = spirit.requireScript('spirit/app/adapter/script.js').pipePathFor(rootDir, dir, process.platform);
+    const pipe = appAdapter.pipePathFor(rootDir, dir, process.platform);
     // One run of the script, handed what a permanent server is handed: its pipe, its state folder, the node's facts and its
     // DEBUG; launch() gives it its job's id. A socket left by the run before is cleared first (off Windows a pipe is a file).
     const start = function () {
@@ -502,7 +506,7 @@ function installJobs(port) {
   // An app found off at boot: remembered, its row marked not served, no job.
   function rememberOneShot(rootDir, client, dir) {
     if (!client || typeof client.registerOneShot !== 'function') return;
-    const pipe = spirit.requireScript('spirit/app/adapter/script.js').pipePathFor(rootDir, dir, process.platform);
+    const pipe = appAdapter.pipePathFor(rootDir, dir, process.platform);
     if (client.registerOneShot(idOf(dir), pipe, function () { return null; })) client.serve(idOf(dir), false);
   }
 
@@ -597,7 +601,7 @@ function installJobs(port) {
           } else {
             filesystem.files++;
             const ext = path.extname(entry.name).toLowerCase();
-            const mimeType = require('../../script.js').MIME_TYPES[ext] || 'application/octet-stream';
+            const mimeType = spirit.MIME_TYPES[ext] || 'application/octet-stream';
             filesystem.byMimeType[mimeType] = (filesystem.byMimeType[mimeType] || 0) + 1;
           }
         });

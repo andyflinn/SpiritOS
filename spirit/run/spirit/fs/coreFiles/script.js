@@ -18,6 +18,7 @@ require('../../script.js');
 // (the clone the commit is made in), by default the checkout holding this file.
 
 const path = require('path');
+const fsys = require('fs');
 
 const DEFAULT_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
 // THE CODED INTRINSIC LIST IS GONE (goal/G43.30): it named shell/ app folders, and shell/ is gone (Andy: "can we delete
@@ -36,7 +37,6 @@ function appIntrinsic(root, dir) {
 // NO MORE (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support").
 // root is the repository's root, dir the app's folder by its run path.
 function appFacts(root, dir) {
-  const fsys = require('fs');
   const d = String(dir || '');
   const at = path.join(root, 'spirit', 'run', ...d.split('/'));
   let m = null;

@@ -13,6 +13,11 @@ const auth = require('../../script.js').requireScript('spirit/relayAuth/script.j
 const ownerBadge = require('../../script.js').requireScript('spirit/contact/ownerBadge/script.js');
 const contactBook = require('../../script.js').requireScript('spirit/contact/engine/script.js');
 const relayKeys = require('../../script.js').requireScript('spirit/peer/relay/key/script.js');
+const seenPeers = require('../../script.js').requireScript('spirit/seenPeers/script.js');
+const nodeSettings = require('../../script.js').requireScript('spirit/nodeSettings/script.js');
+const spiritErrors = require('../../script.js').requireScript('spirit/error/script.js');
+const arrivals = require('../../script.js').requireScript('spirit/peer/arrivals/script.js');
+const nodeStore = require('../../script.js').requireScript('spirit/nodeStore/script.js');
 // WHAT A SEARCH LEARNED, kept until it becomes useful. A search answer
 // says where each person lives, and that was thrown away — see
 // seenPeers.js. A row of the one table, never kept: a search result is
@@ -31,15 +36,15 @@ const relayKeys = require('../../script.js').requireScript('spirit/peer/relay/ke
 // hold two homes at once without them bleeding into each other.
 const shadows = new Map();
 function shadow(rootDir) {
-  const key = require('path').resolve(rootDir);
+  const key = path.resolve(rootDir);
   if (!shadows.has(key)) {
     // THE OWNER'S CAP, read once (R31). spirit/state/node.json when the
     // owner has written one, the 20 MB default when not — and never
     // written by this code, because an owner's bound is obeyed rather
     // than moved (0015).
-    shadows.set(key, require('../../script.js').requireScript('spirit/seenPeers/script.js').createSeenPeers({
+    shadows.set(key, seenPeers.createSeenPeers({
       rootDir: rootDir,
-      maxBytes: require('../../script.js').requireScript('spirit/nodeSettings/script.js').cacheMaxBytes(rootDir),
+      maxBytes: nodeSettings.cacheMaxBytes(rootDir),
     }));
   }
   return shadows.get(key);
@@ -71,7 +76,7 @@ function learnPresence(rootDir, toKey, answer) {
   if (answer && answer.ok) {
     present = true;
   } else {
-    var meant = require('../../script.js').requireScript('spirit/error/script.js').classifyAnswer(answer);
+    var meant = spiritErrors.classifyAnswer(answer);
     present = meant ? meant.presence : null;
   }
   if (present !== true && present !== false) return;
@@ -552,11 +557,11 @@ function createHub(rootDir) {
   // A kept rename of a contact, on its way to every open page (the events
   // branch's stream carries it as contact.rename). The same seam shape as
   // arrivals: the hub notes, the stream fans out, neither knows the other.
-  var contactRenames = require('../../script.js').requireScript('spirit/peer/arrivals/script.js').createFanOut();
+  var contactRenames = arrivals.createFanOut();
   // A grant revoked because its contact was forgotten (goal/G47.4, Q3; Andy: "When you forget a contact, should the node
   // revoke all of its grants at once?" "yes. it should."), { key, path }, on its way to the auth tables' job as a revoked
   // grant (server.js), so every open grants list lets it go.
-  var grantsRevoked = require('../../script.js').requireScript('spirit/peer/arrivals/script.js').createFanOut();
+  var grantsRevoked = arrivals.createFanOut();
   // A refusal reads as every refusal does, ok false beside its words (goal/G49.43: a relay's full answer is read by its ok).
   function fail(res, status, msg) {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -1158,7 +1163,7 @@ function createHub(rootDir) {
     networkOut = true;
     // A HIT IS NEWS OF spirit.contact (goal/G43.20, Q1: "peer search should generate contact events"): { q, item }.
     if (!networkJob) networkJob = d.jobs.ownJob('spirit.contact');
-    var ranks = require('../../script.js').requireScript('spirit/seenPeers/script.js');
+    var ranks = seenPeers;
     var onRow = function (row) {
       shadow(rootDir).note(row.publicKey, {
         at: row.atKey, url: row.relay, label: row.publicLabel,
@@ -1185,7 +1190,7 @@ function createHub(rootDir) {
     var person = buildPeople(rootDir).filter(function (p) { return p.publicKey === key; })[0];
     if (!person) return { ok: false, status: 404, error: 'not in the book' };
     var out = { ok: true, status: 200, key: key, person: person };
-    var bounded = function (o) { return require('../../script.js').requireScript('spirit/limits/script.js').boundedGet(o); };
+    var bounded = function (o) { return limits.boundedGet(o); };
     // A RELAY ROW, WHAT relay.get ANSWERED BESIDE IT (goal/G49.11, box v9: relay.get "will merge with contact.get"): the
     // relay's row as the node holds it (its connection, owned, claimed, services, owner label, face), relay, and that
     // relay's last stream report, held in the node's memory, report; null where there is none.
@@ -1257,7 +1262,7 @@ function createHub(rootDir) {
   // off. Somebody blocked while still waiting goes back to waiting, not
   // into the address book — undoing a no is not the same as saying yes.
   // A FULL MEMORY'S WORDS ARE THE STORE'S (goal/G49.43, point 11): on a relay its seats, "this relay is full".
-  function fullWords(root) { try { return require('../../script.js').requireScript('spirit/nodeStore/script.js').open(root).neverShedFullWords(); } catch (e) { return 'memory is full of the people you added'; } }
+  function fullWords(root) { try { return nodeStore.open(root).neverShedFullWords(); } catch (e) { return 'memory is full of the people you added'; } }
   function handlePeer(req, res, readJsonBody, action, deps) {
     readJsonBody(req).then(function (body) {
       var publicKey = String((body && body.publicKey) || '').trim();
@@ -1334,7 +1339,7 @@ function createHub(rootDir) {
         if (!gone) { fail(res, 404, 'no row for that key'); return; }
         // EVERY GRANT OF THE KEY GOES WITH IT (goal/G47.4, Q3: "yes. it should."), one exact grant row at a time, each told.
         try {
-          var grantTable = require('../../script.js').requireScript('spirit/nodeStore/script.js').open(rootDir).auth;
+          var grantTable = nodeStore.open(rootDir).auth;
           grantTable.paths(publicKey).forEach(function (p) { if (grantTable.revoke(publicKey, p)) grantsRevoked.note({ key: publicKey, path: p }); });
         } catch (e) { /* the contact is forgotten; a grant left is the grants list's to revoke */ }
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -1942,7 +1947,7 @@ function createHub(rootDir) {
     if (!row) return Promise.resolve({ ok: false, status: 404, error: 'that relay is not on this node\'s list' });
     // ONE FACE NAME PER RELAY, NEVER THE SAME ON TWO (goal/G49.43, point 13): a name this node holds on another relay is refused
     // here, before it is sent.
-    var holder = require('../../script.js').requireScript('spirit/nodeStore/script.js').open(rootDir).contact.byFace(name.toLowerCase());
+    var holder = nodeStore.open(rootDir).contact.byFace(name.toLowerCase());
     if (holder && holder.publicKey !== row.key) return Promise.resolve({ ok: false, status: 409, error: 'this node holds that face name on another relay' });
     // The relay's own verb by its name (goal/G49.25): spirit.relay.face.
     var made = systemCall('face', { name: name });
@@ -1950,7 +1955,7 @@ function createHub(rootDir) {
       if (!answer || !answer.ok) return { ok: false, status: (answer && answer.status) || 502, error: (answer && answer.error) || 'the relay did not answer' };
       var said = null;
       // The one decoder opens the relay's answer (arrivals.js envelopeOf; G16.5, goal/G43.23 item 8).
-      try { var env = require('../../script.js').requireScript('spirit/peer/arrivals/script.js').envelopeOf(answer.text); said = env ? env.body : null; } catch (e) { said = null; }
+      try { var env = arrivals.envelopeOf(answer.text); said = env ? env.body : null; } catch (e) { said = null; }
       if (!said || typeof said !== 'object') return { ok: false, status: 502, error: 'the relay answered something this node cannot read' };
       if (said.ok !== true) return { ok: false, status: said.status || 400, error: said.error || 'the relay refused' };
       return { ok: true, status: 200, url: row.url, name: said.name, email: said.email };
@@ -1982,7 +1987,7 @@ function createHub(rootDir) {
       if (!answer || !answer.ok) return { ok: false, status: (answer && answer.status) || 502, error: (answer && answer.error) || 'the relay did not answer' };
       var said = null;
       // The one decoder opens the relay's answer (arrivals.js envelopeOf; G16.5, goal/G43.23 item 8).
-      try { var env = require('../../script.js').requireScript('spirit/peer/arrivals/script.js').envelopeOf(answer.text); said = env ? env.body : null; } catch (e) { said = null; }
+      try { var env = arrivals.envelopeOf(answer.text); said = env ? env.body : null; } catch (e) { said = null; }
       if (!said || typeof said !== 'object') return { ok: false, status: 502, error: 'the relay answered something this node cannot read' };
       if (said.ok !== true) return { ok: false, status: said.status || 400, error: said.error || 'the relay refused' };
       relayKeys.unseat(rootDir, row.url);

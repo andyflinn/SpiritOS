@@ -51,6 +51,9 @@ const presenceNode = spirit.requireScript('spirit/contact/nodePresence/script.js
 const spiritErrors = spirit.requireScript('spirit/error/script.js');
 // The node layer's one reading of what arrived (N1, goal/G16.5).
 const arrivals = spirit.requireScript('spirit/peer/arrivals/script.js');
+const relayKeys = spirit.requireScript('spirit/peer/relay/key/script.js');
+const sseClient = spirit.requireScript('spirit/sseClient/script.js');
+const serverScript = spirit.requireScript('spirit/server/script.js');
 
 // A UX number, not a protocol constant tuned against another machine's
 // tick. It only decides how long a caller stares at a spinner.
@@ -486,8 +489,8 @@ function createPeerPost(opts) {
   function seatedBy(slot, answer) {
     if (!presence || !answer || !answer.ok || !slot.relayUrl) return;
     try {
-      var relay = relayTable().byUrl(rootDir, plainUrl(slot.relayUrl));
-      if (relay && relay.key !== slot.toKey && !relay.seated) relayTable().setSeated(rootDir, relay.key, true);
+      var relay = relayKeys.byUrl(rootDir, plainUrl(slot.relayUrl));
+      if (relay && relay.key !== slot.toKey && !relay.seated) relayKeys.setSeated(rootDir, relay.key, true);
     } catch (e) { /* the post was answered; the next one writes the seat */ }
   }
 
@@ -502,7 +505,7 @@ function createPeerPost(opts) {
     var said = info && info.body;
     if (!said || said.ok !== true || !said.name) return;
     try {
-      relayTable().keepFace(rootDir, slot.relayUrl, String(said.name));
+      relayKeys.keepFace(rootDir, slot.relayUrl, String(said.name));
     } catch (e) { /* the relay confirmed; the row catches up when the pair is asked again */ }
   }
 
@@ -560,16 +563,15 @@ function createPeerPost(opts) {
   // The one place it is recognised, for a post's answer and a reply's alike.
   // Only where holdStreams was called: the table and the streams exist there.
   // The relay table is relayKeys.js's, keyed by relay key; a url is handed
-  // in for lookup. Required lazily, here.
-  function relayTable() { return spirit.requireScript('spirit/peer/relay/key/script.js'); }
-  function plainUrl(url) { return relayTable().normalizeUrl(url); }
+  // in for lookup.
+  function plainUrl(url) { return relayKeys.normalizeUrl(url); }
   // THE REFUSAL STANDS WHILE THE SEAT IS GONE (goal/G40.11: the refusal is not stored, seated is). What this process
   // heard refused, on a relay this node is not seated on; a claim or a join seats it again, and the refusal is over.
   function refusalOf(relayUrl) {
     if (!presence) return null;
     var u = plainUrl(relayUrl);
     if (!refusedShown[u]) return null;
-    try { var relay = relayTable().byUrl(rootDir, u); return relay && relay.seated ? null : refusedShown[u]; }
+    try { var relay = relayKeys.byUrl(rootDir, u); return relay && relay.seated ? null : refusedShown[u]; }
     catch (e) { return null; }
   }
   function refusedAnswer(refusal, hash) {
@@ -588,8 +590,8 @@ function createPeerPost(opts) {
     var refusal = { code: meant.code, why: String((said && said.error) || ''), at: new Date().toISOString() };
     // A refusal as no member clears seated on that relay's row (box v24).
     try {
-      var row = relayTable().byUrl(rootDir, u);
-      if (row && row.seated) relayTable().unseat(rootDir, u);
+      var row = relayKeys.byUrl(rootDir, u);
+      if (row && row.seated) relayKeys.unseat(rootDir, u);
     } catch (e) { /* still closed and refused below */ }
     var kept = refusedShown[u] || refusal;
     var handle = streamHandles[u];
@@ -1916,7 +1918,7 @@ function createPeerPost(opts) {
     var id = auth.nameIdentity(rootDir, name);
     // server.js fills the description on every boot; this stays for one
     // emptied by hand. A caption must never be the reason a claim fails.
-    try { spirit.requireScript('spirit/server/script.js').ensureFirstRun(rootDir, { kind: 'node' }); } catch (e) { /* the claim still goes */ }
+    try { serverScript.ensureFirstRun(rootDir, { kind: 'node' }); } catch (e) { /* the claim still goes */ }
     var body = {
       name: name,
       publicKey: id.publicKey,
@@ -2004,7 +2006,7 @@ function createPeerPost(opts) {
     }
     return keyed.then(function (key) {
       var mine = me();
-      try { spirit.requireScript('spirit/server/script.js').ensureFirstRun(rootDir, { kind: 'node' }); } catch (e) { /* the join still goes */ }
+      try { serverScript.ensureFirstRun(rootDir, { kind: 'node' }); } catch (e) { /* the join still goes */ }
       var card = nodeCard.describe(rootDir);
       var call = code
         ? { call: 'spirit.relay.joinConfirm', args: { code: String(code), card: card } }
@@ -2135,7 +2137,7 @@ function createPeerPost(opts) {
       if (presence) throw new Error('holdStreams: this door already holds its streams');
       var given = presenceOpts || {};
       heldJobs = given.jobs || null;
-      var open = given.connectImpl || spirit.requireScript('spirit/sseClient/script.js').connect;
+      var open = given.connectImpl || sseClient.connect;
       presence = presenceNode.createPresence(Object.assign({ rootDir: rootDir }, given, {
         router: self,
         connectImpl: function (o) {

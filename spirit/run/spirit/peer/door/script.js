@@ -47,17 +47,23 @@ function refusal(code, error) {
 const path = require('path');
 const fs = require('fs');
 const RUN_ROOT = path.join(__dirname, '..', '..', '..');
+const S = require('../../script.js');
+const limits = S.requireScript('spirit/limits/script.js');
+const listLimiter = S.requireScript('spirit/listLimiter/script.js');
+const appServer = S.requireScript('spirit/server/app/script.js');
+// Each branch's script.js, whose path differs from branch to branch: kept by it once required.
+const required = Object.create(null);
 const SKIP = ['node_modules', 'test', 'state', '.git'];
 let nodeBranches = null;
 function verbNamesAt(scriptPath) {
   try {
-    const v = require(path.join(RUN_ROOT, scriptPath)).verbs;
+    if (!required[scriptPath]) required[scriptPath] = require(path.join(RUN_ROOT, scriptPath));
+    const v = required[scriptPath].verbs;
     return Array.isArray(v) ? v.slice() : Object.keys(v || {});
   } catch (e) { return []; }
 }
 function treeBranches() {
   if (nodeBranches) return nodeBranches;
-  const S = require('../../script.js');
   const has = function (q) { return fs.existsSync(path.join(RUN_ROOT, q)); };
   const found = [];
   (function walk(dir) {
@@ -82,7 +88,6 @@ function treeBranches() {
 // servers.handles(call), where the node gives it: whether a node branch's verb has its node work mounted; a verb its script.js names
 // that nothing answers is reached by no call, so no list names it (a branch with no node work is listed with none, and so not at all).
 function branchTable(servers) {
-  const S = require('../../script.js');
   const tree = treeBranches();
   const handles = servers && typeof servers.handles === 'function' ? servers.handles : null;
   const out = {};
@@ -91,7 +96,7 @@ function branchTable(servers) {
   });
   const apps = servers && typeof servers.apps === 'function' ? (servers.apps() || []) : [];
   // An app's verbs are its script.js's and the auto-verbs its appServer gives every server (spirit/server/app/script.js AUTO_VERBS).
-  const auto = apps.length ? S.requireScript('spirit/server/app/script.js').AUTO_VERBS : [];
+  const auto = apps.length ? appServer.AUTO_VERBS : [];
   apps.forEach(function (id) {
     const own = verbNamesAt(S.appParts(S.slashedPath(String(id))).script);
     out[String(id)] = own.concat(auto.filter(function (v) { return own.indexOf(v) === -1; }));
@@ -110,9 +115,8 @@ function splitCall(call, table) {
 // A list as a reply may carry it: sorted, bounded by the listLimiter to PLAINTEXT_MAX (goal/G49.41, Q9; Andy: "bounded by listLimiter,
 // of course").
 function bounded(names) {
-  const S = require('../../script.js');
-  const cap = S.requireScript('spirit/limits/script.js').PLAINTEXT_MAX;
-  const bucket = S.requireScript('spirit/listLimiter/script.js').createProbabilityBucket(cap);
+  const cap = limits.PLAINTEXT_MAX;
+  const bucket = listLimiter.createProbabilityBucket(cap);
   names.slice().sort().forEach(function (n) { bucket.seatFor(1, n); });
   return bucket.serialize(null, cap).items;
 }
