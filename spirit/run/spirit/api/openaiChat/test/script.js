@@ -42,9 +42,9 @@ test.run('with a default pairing, the api is in the branch list, and without one
   const after = await listed();
   return (W.offer !== '' && W.before === false && after === true) || false;
 }, test.limit.quick);
-test.run('the branch holds the verb complete', 0.2, async function () {
+test.run('the branch holds the verbs complete and models', 0.2, async function () {
   const r = await call('spirit.verb', { branch: BRANCH, which: '' });
-  return (ok(r) && Array.isArray(r.body.verbs) && r.body.verbs.join(',') === 'complete') || false;
+  return (ok(r) && Array.isArray(r.body.verbs) && r.body.verbs.slice().sort().join(',') === 'complete,models') || false;
 }, test.limit.quick);
 test.run('once its last pairing is deleted, the api leaves the branch list', 0.2, async function () {
   const d = await call('spirit.provider.offer.delete', { id: W.offer });
@@ -65,6 +65,8 @@ const USAGE = { prompt_tokens: 1000, completion_tokens: 500, total_tokens: 1500 
 const X = { server: null, port: 0, asked: [], local: '', paid: '', one: '', two: '', first: null };
 test.after(function () { try { if (X.server) X.server.close(); } catch (e) { /* gone */ } });
 
+const LOCALLIST = JSON.stringify({ object: 'list', data: [{ id: 'listed-one' }, { id: 'listed-two' }] });
+const PAIDLIST = JSON.stringify({ object: 'list', data: [{ id: 'listed-paid' }] });
 function standIn(q, s) {
   let raw = '';
   q.setEncoding('utf8');
@@ -73,6 +75,7 @@ function standIn(q, s) {
     const b = parsed(raw) || {};
     X.asked.push({ method: q.method, url: q.url, auth: q.headers.authorization || '', body: b, size: raw.length });
     if (q.headers.authorization !== 'Bearer ' + KEY) { s.writeHead(401, { 'content-type': 'application/json' }); s.end('{"error":{"message":"bad key"}}'); return; }
+    if (/\/models$/.test(q.url)) { s.writeHead(200, { 'content-type': 'application/json' }); s.end(q.url.indexOf('/paid/') === 0 ? PAIDLIST : LOCALLIST); return; }
     const word = q.url.indexOf('/paid/') === 0 ? 'paidword' : 'localword';
     if (b.stream !== true) {
       s.writeHead(200, { 'content-type': 'application/json' });
@@ -84,10 +87,10 @@ function standIn(q, s) {
     s.end('data: [DONE]\n\n');
   });
 }
-// complete(args) from a process of the scratch tree: {status, body} as callOutcome reads it, and the text printed.
-function complete(args) {
+// ask(args, verb), complete when none is named, from a process of the scratch tree: {status, body} as callOutcome reads it, and the text printed.
+function complete(args, verb) {
   const code = "const a = JSON.parse(require('fs').readFileSync(0, 'utf8')); require('./spirit/script.js');" +
-    "Promise.resolve(spirit.requireScript('spirit/api/openaiChat/script.js')).then(function (f) { return spirit.callOutcome(f.complete(a)); })" +
+    "Promise.resolve(spirit.requireScript('spirit/api/openaiChat/script.js')).then(function (f) { return spirit.callOutcome(f['" + (verb || 'complete') + "'](a)); })" +
     ".then(function (o) { process.stdout.write(JSON.stringify(o), function () { process.exit(0); }); }, function () { process.exit(1); });";
   return new Promise(function (done) {
     if (!W.node || !W.node.up) { done({ out: null, text: '' }); return; }
@@ -165,6 +168,28 @@ test.run('a streamed answer is collected whole, and nothing is added to the requ
   const a = X.asked[0];
   return (!!a && !('stream_options' in a.body) && !!b && b.status === 200 && b.body.indexOf('localword') !== -1 && b.finished === true) || false;
 }, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+// ── models (goal/G49.48; Andy: "the openaiChat DOES need a verb to fetch model lists"; the box: models {offer?} "answers like
+// complete, {status, body, finished}: body is the provider's list as it sends it") ──
+test.run('models naming no row asks the default row\'s url for its model list, with its key', 0.2, async function () {
+  X.asked = [];
+  X.listed = await complete({}, 'models');
+  const a = X.asked[0];
+  return (X.asked.length === 1 && !!a && a.method === 'GET' && a.url === '/v1/models' && a.auth === 'Bearer ' + KEY) || false;
+}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+test.run('models answers the provider\'s status and its list as it sends it, finished', 0.2, function () {
+  const b = X.listed && answerOf(X.listed);
+  return (!!b && b.status === 200 && b.body === LOCALLIST && b.finished === true) || false;
+}, test.limit.quick);
+test.run('the key is nowhere in what models answers', 0.2, function () {
+  return (!!X.listed && !!answerOf(X.listed) && X.listed.text.indexOf(KEY) === -1) || false;
+}, test.limit.quick);
+test.run('models naming a row asks that row\'s url', 0.2, async function () {
+  X.asked = [];
+  const r = await complete({ offer: X.two }, 'models');
+  const b = answerOf(r);
+  return (!!X.asked[0] && X.asked[0].url === '/paid/v1/models' && !!b && b.body === PAIDLIST) || false;
+}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+
 test.run('moving the default sends the same call to the other row', 0.2, async function () {
   await call('spirit.provider.offer.set', { id: X.two, default: true });
   X.asked = [];
