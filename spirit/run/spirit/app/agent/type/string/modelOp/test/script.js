@@ -6,6 +6,8 @@
 // goal/G49.48, box v7: the model verb gets a new op, fill. What every type file keeps (defaultValue, null and undefined
 // refused) ../../test/boolean-sibling-general.js judges; here, its choices.
 
+// spirit.js first (goal/G47.1 box v73).
+require('../../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');

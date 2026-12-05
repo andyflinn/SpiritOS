@@ -7,6 +7,8 @@
 // sits in a folder ./api.js", "i think the shape needs alignment.". The tree read as it is, comments stripped.
 // One test.run per test (goal/G47.2).
 
+// spirit.js first (goal/G47.1 box v73).
+require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');

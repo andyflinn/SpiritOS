@@ -8,6 +8,8 @@
 // stand-in handed as spirit.requireScript's answer, keeping what it was handed. The same world
 // as the other tables' row tests. One test.run per test (goal/G47.2).
 
+// spirit.js first (goal/G47.1 box v73).
+require('../../../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');

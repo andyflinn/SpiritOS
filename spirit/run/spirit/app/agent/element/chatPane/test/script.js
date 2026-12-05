@@ -6,6 +6,8 @@
 // ./chatPane-laid.html, on a scratch node with its DEBUG on, puts the chat pane in a centre of a stated size.
 // One test.run per test (goal/G47.2).
 
+// spirit.js first (goal/G47.1 box v73).
+require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');

@@ -9,6 +9,8 @@
 // stand-ins that keep what they were handed, placed as their own files place them.
 // One test.run per test (goal/G47.2).
 
+// spirit.js first (goal/G47.1 box v73).
+require('../../../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
