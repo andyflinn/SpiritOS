@@ -206,7 +206,7 @@ function ddWorld(facts, checks, o) {
   const api = { escapeHtml: function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
     setScreenTitle: function (t) { titles.push(String(t)); }, closeDialog: function (x) { closed.push(x); }, onPublished: function () {}, armUntilElsewhere: function () {},
     // The page's way to the node takes the branch by its api.js path, then the verb (goal/G49.6, fe45aea52: no branch by its
-    // name): via.verb('spirit/app/desk/script.js', 'press', args). Each call is recorded with its branch.
+    // name): via.verb('spirit/app/desk/script.js', 'press.done', args). Each call is recorded with its branch.
     verb: function (branch, name, args) {
       asked.push({ branch: branch, name: name, args: args });
       if (branch !== DESK_API) return Promise.resolve({ status: 200, body: { ok: false, code: 'no-such-branch' } });
@@ -257,7 +257,7 @@ function ddWorld(facts, checks, o) {
     dialog.create(document.body.appendChild(document.createElement('div')), { id: facts.id, via: api });
     await settle();
   };
-  w.writes = function () { return asked.filter(function (a) { return a.branch === DESK_API && /^(press|item\.delete|check\.set)$/.test(a.name); }); };
+  w.writes = function () { return asked.filter(function (a) { return a.branch === DESK_API && /^(press(\.[a-z-]+)?|item\.delete|check\.set)$/.test(a.name); }); };
   return w;
 }
 async function settle() { for (let i = 0; i < 30; i++) await new Promise(function (r) { setImmediate(r); }); }
@@ -317,7 +317,8 @@ async function twoPressAny(g, find, want) {
 
 const GOAL = { id: 'goal/G9', title: 'A goal', goal: '', status: 'open', buttons: ['done', 'go-all', 'delete', 'close'] };
 const ITEM = { id: 'goal/G9.1', title: 'An item', goal: 'goal/G9', status: 'open', buttons: ['close'] };
-const press = function (what) { return { branch: DESK_API, name: 'press', args: { id: 'goal/G9', what: what } }; };
+// ONE VERB PER PRESS (goal/G49.50, box v2): a press is the verb press.<name>, asked with the id alone.
+const press = function (what) { return { branch: DESK_API, name: 'press.' + what, args: { id: 'goal/G9' } }; };
 // A dialog opened on a subject; a press of a button in it.
 async function opened(subject, checks, o) { const g = ddWorld(subject, checks || [], o); await g.open(); return g; }
 async function goalPress(id, armedSays, want) { const w = await opened(GOAL); return pressed(await twoPress(w, byId(w, id), armedSays, want)); }
@@ -357,7 +358,7 @@ test.run('nothing hand-rolled is left: no data-armed, no armUntilElsewhere, no a
 
 // The box: "agents still claim done, only the user gets to actually press done. No verifier involvement with desk
 // anywhere.": Done is a plain press, no mark, no arming; no Verify, no run, no suites.
-test.run('Done is a plain press, with no warning mark and no arming, that sends desk.press done on the first press', 0.2, async function () {
+test.run('Done is a plain press, with no warning mark and no arming, that sends desk.press.done on the first press', 0.2, async function () {
   const w = await opened(GOAL);
   const b = w.document.getElementById('dd-done');
   if (!b) return false;
@@ -379,13 +380,13 @@ test.run('it asks for no suites', 0.2, async function () {
   return (!asked.length && !panelIcon(w, 'suites')) || false;
 }, test.limit.quick);
 // goal/G41.9: each are-you-sure of a goal, pressed twice.
-test.run('Go all is an arming button that says "Go all: sure?" on the first press and sends desk.press go-all on the second', 0.2, function () {
+test.run('Go all is an arming button that says "Go all: sure?" on the first press and sends desk.press.go-all on the second', 0.2, function () {
   return goalPress('dd-go-all', 'Go all: sure?', press('go-all'));
 }, test.limit.quick);
 test.run('Delete is an arming button that says "Delete: sure?" on the first press and sends desk.item.delete on the second', 0.2, function () {
   return goalPress('dd-delete', 'Delete: sure?', { name: 'item.delete', args: { id: 'goal/G9' } });
 }, test.limit.quick);
-test.run('Abandon is an arming button that says "Sure? Abandon the goal" on the first press and sends desk.press abandon on the second', 0.2, function () {
+test.run('Abandon is an arming button that says "Sure? Abandon the goal" on the first press and sends desk.press.abandon on the second', 0.2, function () {
   return goalPress('dd-abandon', 'Sure? Abandon the goal', press('abandon'));
 }, test.limit.quick);
 test.run('Close on a goal with an item open asks "are you sure? 1 open" on the first press and closes on the second', 0.2, async function () {
@@ -395,19 +396,19 @@ test.run('Close on a goal with an item open asks "are you sure? 1 open" on the f
 }, test.limit.quick);
 
 // goal/G41.9: an item's early Close.
-test.run('Close on an open item is an arming button that says "Close: sure?" on the first press and sends desk.press close on the second', 0.2, async function () {
+test.run('Close on an open item is an arming button that says "Close: sure?" on the first press and sends desk.press.close on the second', 0.2, async function () {
   const w = await opened(ITEM);
-  return pressed(await twoPress(w, byId(w, 'dd-close'), 'Close: sure?', { name: 'press', args: { id: 'goal/G9.1', what: 'close' } }));
+  return pressed(await twoPress(w, byId(w, 'dd-close'), 'Close: sure?', { name: 'press.close', args: { id: 'goal/G9.1' } }));
 }, test.limit.quick);
 // goal/G43.30, the box: "every Delete and every Close press in Desk (its rows, the item detail, the rule dialog) is an
 // armingButton". It ends the one press of a done item's Close (desk/G3.8) and of a goal's with nothing open (goal/G6.6).
-test.run('Close on a done item is an arming button, armed on the first press with nothing sent, that sends desk.press close on the second', 0.2, async function () {
+test.run('Close on a done item is an arming button, armed on the first press with nothing sent, that sends desk.press.close on the second', 0.2, async function () {
   const w = await opened(Object.assign({}, ITEM, { status: 'done' }));
-  return pressed(await twoPressArmed(w, byId(w, 'dd-close'), { name: 'press', args: { id: 'goal/G9.1', what: 'close' } }));
+  return pressed(await twoPressArmed(w, byId(w, 'dd-close'), { name: 'press.close', args: { id: 'goal/G9.1' } }));
 }, test.limit.quick);
 test.run('Close on a goal with nothing open only arms on the first press, and closes on the second', 0.2, async function () {
   const w = await opened({ id: 'goal/G8', title: 'A goal', goal: '', status: 'open', buttons: ['close'] });
-  return pressed(await twoPressArmed(w, byId(w, 'dd-close'), { name: 'press', args: { id: 'goal/G8', what: 'close' } }));
+  return pressed(await twoPressArmed(w, byId(w, 'dd-close'), { name: 'press.close', args: { id: 'goal/G8' } }));
 }, test.limit.quick);
 
 // ── goal/G41.11: THE LAST ONE-PRESS BUTTONS, AND THE RENAME ───────────────────────────────────────────────────────────
@@ -420,13 +421,13 @@ test.run('a red Q\'s remove is an arming button, armed on the first press, that 
   return pressed(await twoPressAny(w, function () { return w.document.querySelector('[data-qclear="Q1"]'); }, { name: 'chat.add', args: { id: 'goal/G9.1', text: 'Q1: clear' } }));
 }, test.limit.quick);
 // goal/G41.11: the details panel's Start and End design ask are-you-sure.
-test.run('End design is an arming button, armed on the first press, that sends desk.press on the second', 0.2, async function () {
+test.run('End design is an arming button, armed on the first press, that sends desk.press.end-design on the second', 0.2, async function () {
   const w = await opened({ id: 'goal/G9.2', title: 'In design', goal: 'goal/G9', status: 'open', buttons: ['end-design'] });
-  return pressed(await twoPressAny(w, byId(w, 'dd-end-design'), { name: 'press', args: { id: 'goal/G9.2', what: 'end-design' } }));
+  return pressed(await twoPressAny(w, byId(w, 'dd-end-design'), { name: 'press.end-design', args: { id: 'goal/G9.2' } }));
 }, test.limit.quick);
-test.run('Start design is an arming button, armed on the first press, that sends desk.press on the second', 0.2, async function () {
+test.run('Start design is an arming button, armed on the first press, that sends desk.press.start-design on the second', 0.2, async function () {
   const w = await opened({ id: 'goal/G9.3', title: 'Out of design', goal: 'goal/G9', status: 'open', buttons: ['start-design'] });
-  return pressed(await twoPressAny(w, byId(w, 'dd-start-design'), { name: 'press', args: { id: 'goal/G9.3', what: 'start-design' } }));
+  return pressed(await twoPressAny(w, byId(w, 'dd-start-design'), { name: 'press.start-design', args: { id: 'goal/G9.3' } }));
 }, test.limit.quick);
 
 // goal/G41.11: the rename field opens holding the current title. What it holds is what he edits: Save sends the title as
@@ -755,11 +756,11 @@ test.run('there is an item done, and an item in design mode offering Delete', 0.
   await call('spirit.app.active', { key: DESK_ID, active: true });
   await H.until(function () { return call(DESK_ID + '.items.search', { text: '' }).then(function (r) { return r.ok !== false; }); }, 40000);
   const g = await call(DESK_ID + '.goal.add', { title: 'Pressing goal' });
-  await call(DESK_ID + '.press', { id: g.id, what: 'make-current' });
+  await call(DESK_ID + '.press.make-current', { id: g.id });
   const done = S.done = await call(DESK_ID + '.item.add', { goal: g.id, title: 'A done item to close' });
-  await call(DESK_ID + '.press', { id: done.id, what: 'done' });
+  await call(DESK_ID + '.press.done', { id: done.id });
   const design = S.design = await call(DESK_ID + '.item.add', { goal: g.id, title: 'A design item to delete' });
-  await call(DESK_ID + '.press', { id: design.id, what: 'start-design' });
+  await call(DESK_ID + '.press.start-design', { id: design.id });
   const before = S.beforePress = { done: await state(done.id), design: await state(design.id) };
   await page.evaluate("(function () { var d = document.createElement('div'); d.id = 'zzDesk'; d.style.height = '800px'; document.body.appendChild(d); return Promise.resolve(window.spirit.requireScript('spirit/app/desk/element/script.js')).then(function (E) { E.create(d, {}); return true; }); })()");
   S.readyPromise = true;
@@ -875,15 +876,15 @@ test.run('a node with agent and desk, a Box review job, and an item with a box, 
   await new Promise(function (r) { W.server.listen(0, '127.0.0.1', r); });
   W.node = await NODE.scratchNode({ servers: ['spirit.app.agent', 'spirit.app.desk'] });
   if (!W.node || !W.node.up) return false;
-  await NODE.until(async function () { return !!(await door('spirit.app.agent.job', { op: 'search' })).items && !!(await door('spirit.app.desk.items.search', { text: '' })).items; }, 40000);
+  await NODE.until(async function () { return !!(await door('spirit.app.agent.job.search', {})).items && !!(await door('spirit.app.desk.items.search', { text: '' })).items; }, 40000);
   const p = await door('spirit.provider.add', { icon: '🦙', label: 'local-rev', url: 'http://127.0.0.1:' + W.server.address().port + '/v1' });
   await door('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: p.id, icon: '🅰', label: 'one', default: true });
-  await door('spirit.app.agent.model', { op: 'fill' });
-  const found = await door('spirit.app.agent.model', { op: 'search', text: 'm-rev' });
+  await door('spirit.app.agent.model.fill', {});
+  const found = await door('spirit.app.agent.model.search', { text: 'm-rev' });
   const model = ((found.items || [])[0] || {}).key;
-  const job = await door('spirit.app.agent.job', { op: 'add', icon: '🔦', label: 'Box review', job: HEADER, model: model });
+  const job = await door('spirit.app.agent.job.add', { icon: '🔦', label: 'Box review', job: HEADER, model: model });
   const g = await door('spirit.app.desk.goal.add', { title: 'Reviewing goal' });
-  await door('spirit.app.desk.press', { id: g.id, what: 'make-current' });
+  await door('spirit.app.desk.press.make-current', { id: g.id });
   const item = await door('spirit.app.desk.item.add', { goal: g.id, title: 'Review me' });
   W.item = item.id || '';
   await door('spirit.app.desk.box.write', { id: W.item, version: 0, text: 'the box words' });

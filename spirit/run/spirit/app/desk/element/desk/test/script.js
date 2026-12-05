@@ -1,4 +1,5 @@
 'use strict';
+require('../../../../../script.js');
 
 // spirit/run/spirit/app/desk/element/desk/test/script.js
 // One file for every test of its script (Andy: "there is ONE FUCKING test file in the test folder per script file, and every fucking
@@ -297,10 +298,13 @@ function deskWorld(goal, items) {
     }
     await settle();
   };
-  w.presses = function () { return asked.filter(function (a) { return a.name === ID + '.press'; }); };
+  w.presses = function () { return asked.filter(function (a) { return a.name.indexOf(ID + '.press.') === 0; }); };
   return w;
 }
 async function settle() { for (let i = 0; i < 30; i++) await new Promise(function (r) { setImmediate(r); }); }
+
+// ONE VERB PER PRESS (goal/G49.50, box v2): a press is the verb press.<name>, asked with the row's id alone.
+const isPress = function (a, what, id) { return a.name === ID + '.press.' + what && JSON.stringify(a.args) === JSON.stringify({ id: id }); };
 
 // One two-press button, clicked twice: made by armingButton (handed no api: it hears a click elsewhere itself, goal/G43.24),
 // saying today's armed wording, asking nothing on the first press and the press on the second.
@@ -315,7 +319,7 @@ async function twoPress(w, find, armedSays, wantPress) {
   const firstAsked = w.presses().length - before;
   w.document.click(b1 || b); await settle();
   const sent = w.presses().slice(before);
-  const good = byElement && armedSays(armedText) && firstAsked === 0 && sent.length === 1 && sent[0].args.id === wantPress.id && sent[0].args.what === wantPress.what;
+  const good = byElement && armedSays(armedText) && firstAsked === 0 && sent.length === 1 && isPress(sent[0], wantPress.what, wantPress.id);
   return { good: good };
 }
 
@@ -356,7 +360,7 @@ test.run('Done, in an item\'s row, is a plain press: no warning mark, no arming,
   const armed = b.hasAttribute('data-arming');
   w.document.click(b); await settle();
   const sent = w.presses().slice(before);
-  return (plain && !armed && sent.length === 1 && sent[0].args.id === 'goal/G9.1' && sent[0].args.what === 'done') || false;
+  return (plain && !armed && sent.length === 1 && isPress(sent[0], 'done', 'goal/G9.1')) || false;
 }, test.limit.quick);
 test.run('the page draws no Verifier tab and loads nothing of a verifier', 0.2, function () {
   const w = W.w;
@@ -501,7 +505,7 @@ test.run('a goal and two items are put on the scratch desk', 0.2, async function
   await call('spirit.app.active', { key: ID, active: true });
   await H.until(function () { return call(ID + '.items.search', { text: '' }).then(function (r) { return r.ok !== false; }); }, 40000);
   const g = await call(ID + '.goal.add', { title: 'Opening goal' });
-  await call(ID + '.press', { id: g.id, what: 'make-current' });
+  await call(ID + '.press.make-current', { id: g.id });
   F2.one = await call(ID + '.item.add', { goal: g.id, title: 'First opened item' });
   F2.two = await call(ID + '.item.add', { goal: g.id, title: 'Second opened item' });
   F2.ready = !!g.id && !!F2.one.id && !!F2.two.id;
@@ -573,9 +577,9 @@ test.run('a goal and its item, pressed done, are put on the scratch desk', 0.2, 
   await call('spirit.app.active', { key: ID, active: true });
   await H.until(function () { return call(ID + '.items.search', { text: '' }).then(function (r) { return r.ok !== false; }); }, 40000);
   const g = await call(ID + '.goal.add', { title: 'Closing goal' });
-  await call(ID + '.press', { id: g.id, what: 'make-current' });
+  await call(ID + '.press.make-current', { id: g.id });
   const it = F3.it = await call(ID + '.item.add', { goal: g.id, title: 'An item to close' });
-  await call(ID + '.press', { id: it.id, what: 'done' });
+  await call(ID + '.press.done', { id: it.id });
   const before = await state3();
   F3.ready = !!g.id && !!it.id && before.status === 'done';
   return F3.ready || false;

@@ -340,7 +340,7 @@ test.run('a goal pushed whole sends its seven rows several to a post, not one po
   if (!W.up) return false;
   const node = W.node;
   const before = node.posts.length;
-  await call('press', { id: OTHER.id, what: 'make-current' }, ANDY);
+  await call('press.make-current', { id: OTHER.id }, ANDY);
   const wholeRows = function (p) {
     const rows = entriesOf(p.got).map(function (e) { return e && e.row ? e.row : e; });
     return rows.filter(function (r) { return r && r.verb === 'goal.whole' && r.item && String(r.item.id).indexOf(OTHER.id) === 0; }).length;
@@ -368,8 +368,8 @@ test.run('a goal made current is published as one current row naming it, to his 
 }, test.limit.quick);
 test.run('the goal leaves design mode', 0.2, async function () {
   if (!W.up) return false;
-  await call('press', { id: GOAL.id, what: 'make-current' }, ANDY);
-  const ended = await call('press', { id: GOAL.id, what: 'end-design' }, ANDY);
+  await call('press.make-current', { id: GOAL.id }, ANDY);
+  const ended = await call('press.end-design', { id: GOAL.id }, ANDY);
   return !!ended.change || false;
 }, test.limit.quick);
 
@@ -377,7 +377,7 @@ test.run('the goal leaves design mode', 0.2, async function () {
 // can end design", "\"code\" and all its logic goes"): an item with no file listed is his to Go, and there is no code press.
 test.run('his Go on an item with no file listed is taken', 0.2, async function () {
   if (!W.up) return false;
-  const go = await call('press', { id: 'goal/G100.2', what: 'go' }, ANDY);
+  const go = await call('press.go', { id: 'goal/G100.2' }, ANDY);
   return (!!go.change && go.ok !== false) || false;
 }, test.limit.quick);
 
@@ -491,7 +491,7 @@ test.run('the first search holds the current goal and all its 25 open items', 0.
 }, test.limit.quick);
 test.run('the goal\'s row carries the design state, as item.get says it', 0.2, async function () {
   if (!W.askS) return false;
-  await W.askS('press', { id: LIST_GOAL.id, what: 'start-design' }, ANDY);
+  await W.askS('press.start-design', { id: LIST_GOAL.id }, ANDY);
   const goalRow = (await search(W.askS)).rows.filter(function (r) { return r.id === LIST_GOAL.id; })[0] || {};
   const whole = JSON.parse((await W.askS('item.get', { id: LIST_GOAL.id }, ANDY)).item || '{}');
   return ('design' in goalRow && goalRow.design === whole.design) || false;
@@ -517,8 +517,8 @@ test.run('a desk of its own starts for the include closed filter', 0.2, async fu
 }, test.limit.slow, { why: 'it starts a desk server' });
 test.run('with the 40 oldest items closed, a search without the filter shows only the 5 open ones', 0.2, async function () {
   if (!W.askM) return false;
-  await W.askM('press', { id: MIX_GOAL.id, what: 'end-design' }, ANDY);
-  for (const id of CLOSED) await W.askM('press', { id: id, what: 'close' }, ANDY);
+  await W.askM('press.end-design', { id: MIX_GOAL.id }, ANDY);
+  for (const id of CLOSED) await W.askM('press.close', { id: id }, ANDY);
   const without = await searchM({ includeClosed: false });
   return (without.filter(function (k) { return CLOSED.indexOf(k) !== -1; }).length === 0 && OPEN.every(function (k) { return without.indexOf(k) !== -1; })) || false;
 }, test.limit.slow, { why: 'it presses close on 40 items, one by one' });
@@ -534,6 +534,116 @@ test.run('with the include closed filter the open items come before the closed o
   const firstClosed = withC.findIndex(function (k) { return CLOSED.indexOf(k) !== -1; });
   return (firstClosed !== -1 && OPEN.every(function (k) { const at = withC.indexOf(k); return at !== -1 && at < firstClosed; })) || false;
 }, test.limit.quick);
+
+
+// ── ONE VERB PER PRESS (goal/G49.50, box v2: "No verb switches on an argument"; "spirit.app.desk, each {id} -> {change},
+// refused as today"; "What each action does is unchanged: its fields, which are required, answers, refusals and published
+// rows.") ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+const PG = { id: 'goal/G600', title: 'Presses' };
+const PI = ['goal/G600.1', 'goal/G600.2', 'goal/G600.3', 'goal/G600.4', 'goal/G600.5'];
+const PO = { id: 'goal/G700', title: 'Current at start' };
+const OWNERS = ['go', 'go-all', 'done', 'reopen', 'close', 'abandon', 'start-design', 'end-design', 'make-current'];
+const pressed = function (what, id, caller) { return W.askP('press.' + what, { id: id }, caller || ANDY); };
+const factsP = async function (id) { const r = await W.askP('item.get', { id: id }, ANDY); try { return JSON.parse(r.item); } catch (e) { return {}; } };
+const took = function (r) { return !!r && typeof r.change === 'number' && r.ok !== false; };
+const refusedWith = function (r, code) { return !!r && !r.change && String(r.code || '').indexOf(code) !== -1; };
+test.run('a desk of its own starts for the press verbs', 0.2, async function () {
+  W.askP = await startDesk('dp', {}, [{ goal: PG, items: PI.map(function (id) { return { id: id, title: 'Item ' + id }; }) }, { goal: PO, items: [] }]);
+  return !!W.askP || false;
+}, test.limit.slow, { why: 'it starts a desk server' });
+test.run('the desk serves no verb press that switches on what', 0.8, async function () {
+  if (!W.askP) return false;
+  const r = await W.askP('press', { id: PI[0], what: 'start-design' }, ANDY);
+  return (!r.change && r.code === 'no-such-verb') || false;
+}, test.limit.quick);
+test.run('press.go on an item of a goal in design is refused not-offered', 0.4, async function () {
+  if (!W.askP) return false;
+  return refusedWith(await pressed('go', PI[0]), 'not-offered') || false;
+}, test.limit.quick);
+test.run('each of Andy\'s nine press verbs is refused a member as not-owner', 0.8, async function () {
+  if (!W.askP) return false;
+  const answers = [];
+  for (const what of OWNERS) answers.push(await pressed(what, PI[0], CW));
+  return answers.every(function (r) { return refusedWith(r, 'not-owner'); }) || false;
+}, test.limit.quick);
+test.run('press.end-design on a goal ends its design', 0.4, async function () {
+  if (!W.askP) return false;
+  const r = await pressed('end-design', PG.id);
+  return (took(r) && (await factsP(PG.id)).design === false) || false;
+}, test.limit.quick);
+test.run('press.go sets the item running', 0.4, async function () {
+  if (!W.askP) return false;
+  W.goFrom = W.node.pages.length;
+  const r = await pressed('go', PI[0]);
+  return (took(r) && (await factsP(PI[0])).status === 'running') || false;
+}, test.limit.quick);
+test.run('what press.go publishes says verb press and what go, as before', 0.8, async function () {
+  if (!W.askP || W.goFrom === undefined) return false;
+  const said = function () { return W.node.pages.slice(W.goFrom).some(function (r) { return r && r.verb === 'press' && r.what === 'go' && r.item && r.item.id === PI[0]; }); };
+  for (let i = 0; i < 40 && !said(); i++) await sleep(50);
+  return said() || false;
+}, test.limit.quick);
+test.run('press.done marks the item done', 0.4, async function () {
+  if (!W.askP) return false;
+  const r = await pressed('done', PI[0]);
+  return (took(r) && (await factsP(PI[0])).status === 'done') || false;
+}, test.limit.quick);
+test.run('press.reopen puts a done item back in design', 0.4, async function () {
+  if (!W.askP) return false;
+  const r = await pressed('reopen', PI[0]);
+  const f = await factsP(PI[0]);
+  return (took(r) && f.design === true && f.status !== 'done') || false;
+}, test.limit.quick);
+test.run('press.close closes an item', 0.4, async function () {
+  if (!W.askP) return false;
+  const r = await pressed('close', PI[1]);
+  return (took(r) && (await factsP(PI[1])).status === 'closed') || false;
+}, test.limit.quick);
+test.run('press.bring-back by a member brings a closed item back with its alert', 0.4, async function () {
+  if (!W.askP) return false;
+  const r = await pressed('bring-back', PI[1], CW);
+  const f = await factsP(PI[1]);
+  return (took(r) && f.status !== 'closed' && f.alert === true) || false;
+}, test.limit.quick);
+test.run('press.design-complete by a member makes the item ready', 0.4, async function () {
+  if (!W.askP) return false;
+  const r = await pressed('design-complete', PI[2], CW);
+  return (took(r) && (await factsP(PI[2])).status === 'ready') || false;
+}, test.limit.quick);
+test.run('press.start-design puts an item in design', 0.4, async function () {
+  if (!W.askP) return false;
+  const r = await pressed('start-design', PI[3]);
+  return (took(r) && (await factsP(PI[3])).design === true) || false;
+}, test.limit.quick);
+test.run('press.go-all on a goal sets its waiting items running', 0.4, async function () {
+  if (!W.askP) return false;
+  const r = await pressed('go-all', PG.id);
+  return (took(r) && (await factsP(PI[4])).status === 'running') || false;
+}, test.limit.quick);
+test.run('press.make-current makes the goal current, published as the one current row', 0.4, async function () {
+  if (!W.askP) return false;
+  const from = W.node.pages.length;
+  const r = await pressed('make-current', PG.id);
+  const said = function () { return W.node.pages.slice(from).some(function (x) { return x && x.current === PG.id && !x.verb && !x.table; }); };
+  for (let i = 0; i < 40 && !said(); i++) await sleep(50);
+  return (took(r) && said()) || false;
+}, test.limit.quick);
+test.run('press.abandon takes the goal off the search, closed ones included', 0.4, async function () {
+  if (!W.askP) return false;
+  const r = await pressed('abandon', PG.id);
+  const found = await W.askP('items.search', { text: '', currentGoalOnly: false, goalsOnly: false, includeClosed: true }, ANDY);
+  return (took(r) && Array.isArray(found.items) && !found.items.some(function (x) { return x.key === PG.id; })) || false;
+}, test.limit.quick);
+test.run('press.start-design with an empty id, on a desk with nothing open, starts a new goal in design', 0.4, async function () {
+  const ask = await startDesk('dn', {}, []);
+  if (!ask) return false;
+  const r = await ask('press.start-design', { id: '' }, ANDY);
+  if (!took(r)) return false;
+  const found = await ask('items.search', { text: '', currentGoalOnly: false, goalsOnly: true, includeClosed: false }, ANDY);
+  if (!found.items || found.items.length !== 1) return false;
+  const made = await ask('item.get', { id: found.items[0].key }, ANDY);
+  return JSON.parse(made.item || '{}').design === true || false;
+}, test.limit.slow, { why: 'it starts a desk server' });
 
 
 test.after(async function () {

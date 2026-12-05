@@ -23,9 +23,9 @@ the arming desk.js hand-rolled.
   `deskArmOrFire`, `deskDisarm`); armingButton arms, says so, and hands the shell its disarm.
 - **Each two-press button is an armingButton handed the app's api**, saying today's armed wording; its first press
   asks nothing, its second presses as before:
-  - End design mode → `End design mode: sure?`, then `press end-design` on the goal;
-  - Start design mode → `Start design mode: sure?`, then `press start-design`;
-  - Go all → `Go all: sure?`, then `press go-all` on the goal.
+  - End design mode → `End design mode: sure?`, then `press.end-design` on the goal;
+  - Start design mode → `Start design mode: sure?`, then `press.start-design`;
+  - Go all → `Go all: sure?`, then `press.go-all` on the goal. Since goal/G49.50 each press is its own verb, asked with the row's id alone.
 - A goal's Close in the List pressing at once (goal/G41.9) is ended by goal/G43.30, below.
 
 ## What its test must try to break (goal/G41.9)
@@ -39,7 +39,7 @@ The box: *"Delete ..., and get rid of ... junk in desk"*, *"desk's face loses th
 ... element and the List column it fills), and the verifier parts of deskDetails"*, *"agents still claim done, only the
 user gets to actually press done. No verifier involvement with desk anywhere."*
 
-- **Done in a row is a plain press**: no warning mark, no arming; one press sends `press done` on that row.
+- **Done in a row is a plain press**: no warning mark, no arming; one press sends `press.done` on that row.
 - **No Verifier tab**: the page draws no Verifier tab or pane, and loads nothing of a verifier (no data.js of
   one, no run status).
 

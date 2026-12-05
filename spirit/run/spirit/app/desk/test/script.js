@@ -124,9 +124,37 @@ test.run('check.add takes empty words and an empty test', 0.2, function () {
   if (!W.api) return false;
   return (passes('check.add', { id: 'goal/G1.1', kind: 'C', words: '', test: '' })) ? true : false;
 }, test.limit.quick);
-test.run('press takes an empty id, as start-design with nothing open does, but never an empty what', 0.2, function () {
+// ONE VERB PER PRESS (goal/G49.50, box v2: "No verb switches on an argument. Each action is its own verb, its request and
+// reply declared field by field in its own verb file"; "The old verbs go, with no alias"; "spirit.app.desk, each {id} ->
+// {change}").
+const PRESSES = ['press.go', 'press.go-all', 'press.done', 'press.reopen', 'press.close', 'press.bring-back', 'press.abandon',
+  'press.start-design', 'press.end-design', 'press.design-complete', 'press.make-current'];
+const verbFile = function (v) { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', v + '.json'), 'utf8')); } catch (e) { return null; } };
+test.run('the eleven press verbs are listed, each a verb of its own', 0.8, function () {
   if (!W.api) return false;
-  return (passes('press', { id: '', what: 'start-design' }) && refusedAs('press', { id: 'goal/G1', what: '' }) === 'bad-request') ? true : false;
+  return PRESSES.every(function (v) { return W.names.indexOf(v) !== -1; }) || false;
+}, test.limit.quick);
+test.run('each press verb\'s file declares a request of id alone, described', 0.8, function () {
+  return PRESSES.every(function (v) {
+    const j = verbFile(v);
+    return !!j && typeof j.description === 'string' && j.description.length > 0 && Object.keys(j.request || {}).join() === 'id';
+  }) || false;
+}, test.limit.quick);
+test.run('each press verb\'s file declares a reply of change alone', 0.4, function () {
+  return PRESSES.every(function (v) { return Object.keys((verbFile(v) || {}).reply || {}).join() === 'change'; }) || false;
+}, test.limit.quick);
+test.run('a goal\'s id passes every press verb, and what is no argument of one', 0.4, function () {
+  if (!W.api) return false;
+  return PRESSES.every(function (v) { return v in W.verbs && passes(v, { id: 'goal/G1' }) && refusedAs(v, { id: 'goal/G1', what: 'go' }) === 'no-such-argument'; }) || false;
+}, test.limit.quick);
+test.run('press.start-design takes an empty id, as a start with nothing open sends', 0.4, function () {
+  if (!W.api) return false;
+  return ('press.start-design' in W.verbs && passes('press.start-design', { id: '' })) || false;
+}, test.limit.quick);
+test.run('the verb press, its file press.json and the type deskPress are gone', 0.8, function () {
+  if (!W.api) return false;
+  return (W.names.indexOf('press') === -1 && !fs.existsSync(path.join(__dirname, '..', 'press.json')) &&
+    !fs.existsSync(path.join(__dirname, '..', 'type', 'string', 'deskPress', 'script.js'))) || false;
 }, test.limit.quick);
 
 // THE PLUNGER (goal/G49; Andy: "put the plunger back with one rowForm: ➕ \"Add blocking item\" [title-input]
@@ -214,10 +242,10 @@ const MOVED = [
 const GONE = ['element/desk/desk.json', 'element/deskDetails/deskDetails.json'];
 // "the verb files and AGENTS.md stay where they are"; "DATA_STRUCTURES.md staying beside it"
 const STAY = ['box.write.json', 'chat.add.json', 'chat.search.json', 'check.add.json', 'check.set.json', 'goal.add.json', 'item.add.json', 'item.box.json',
-  'item.chat.json', 'item.checks.json', 'item.delete.json', 'item.get.json', 'item.rename.json', 'item.status.json', 'items.search.json', 'press.json',
+  'item.chat.json', 'item.checks.json', 'item.delete.json', 'item.get.json', 'item.rename.json', 'item.status.json', 'items.search.json',
   'subscribe.json', 'unsubscribe.json', 'AGENTS.md', 'element/desk/DATA_STRUCTURES.md'];
 // "only desk names them, so they move to <app>/type/string/<name>/, each with its test"
-const OWN_TYPES = ['box', 'chatScope', 'checkKind', 'checkState', 'deskId', 'deskIdSelect', 'deskPress', 'paragraphSelect', 'statusTone'];
+const OWN_TYPES = ['box', 'chatScope', 'checkKind', 'checkState', 'deskId', 'deskIdSelect', 'paragraphSelect', 'statusTone'];
 test.run('none of desk\'s old files is left where it stood', 0.4, function () {
   return MOVED.every(function (m) { return !at(m[0]); }) || false;
 }, test.limit.quick);
@@ -248,7 +276,7 @@ test.run('desk\'s elements desk and deskDetails are no apps: spirit.isAppPath ta
 test.run('the app header, desk\'s alone, stands in desk\'s element folder with its test, and not in spirit/element/', 0.4, function () {
   return (at('element/appHeader/script.js') && at('element/appHeader/test/script.js') && !fs.existsSync(path.join(RUN, 'spirit', 'element', 'appHeader'))) || false;
 }, test.limit.quick);
-test.run('desk\'s nine own types stand in its type tree, each with its test, and not in spirit/type/', 0.4, function () {
+test.run('desk\'s eight own types stand in its type tree, each with its test, and not in spirit/type/', 0.4, function () {
   return OWN_TYPES.every(function (t) {
     return at('type/string/' + t + '/script.js') && at('type/string/' + t + '/test/script.js') && !fs.existsSync(path.join(RUN, 'spirit', 'type', 'string', t));
   }) || false;

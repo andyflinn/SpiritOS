@@ -15,6 +15,12 @@ nick and ALL, the auto-cap and the box hold, the phase wake, the agent bubbles a
 and the desk-owner mark went with them, and the seeded items carry no blocks.
 
 - His Go on an item with no file listed is taken; there is no code press.
+- **One verb per press** (goal/G49.50, box v2: *"each {id} -> {change}, refused as today"*; *"What each action does is
+  unchanged ... refusals and published rows"*), on a desk of its own: no verb `press` is served; `press.go` where it is
+  not offered is refused not-offered; each of Andy's nine (go, go-all, done, reopen, close, abandon, start-design,
+  end-design, make-current) is refused a member as not-owner; bring-back and design-complete are a member's too; each of
+  the eleven does what its press did; what `press.go` publishes still says verb `press`, what `go`; and
+  `press.start-design` with an empty id, on a desk with nothing open, starts a new goal in design.
 - **The plunger** (goal/G49; Andy: *"put the plunger back ... which will add an item with <Title> blocking the
   goal/item it was created from."*): `item.add` with `blocks` makes an item of that title whose facts name the item it
   blocks.

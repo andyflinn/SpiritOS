@@ -26,9 +26,9 @@ the arming deskDetails.js hand-rolled.
   `ddDisarm`, `armedClose`, `armedAll`).
 - **Each two-press button is an armingButton handed the app's api**, saying today's armed wording; its first press
   writes nothing, its second writes as before:
-  - Go all → `Go all: sure?`, then `press go-all`;
-  - Delete → `Delete: sure?`, then `item.delete`; Abandon → `Sure? Abandon the goal`, then `press abandon`;
-  - an early Close → `are you sure? N open` on a goal with N items open, `Close: sure?` on an open item, then `press close`;
+  - Go all → `Go all: sure?`, then `press.go-all`;
+  - Delete → `Delete: sure?`, then `item.delete`; Abandon → `Sure? Abandon the goal`, then `press.abandon`;
+  - an early Close → `are you sure? N open` on a goal with N items open, `Close: sure?` on an open item, then `press.close`;
 
 ## What its test must try to break (goal/G41.9)
 
@@ -41,7 +41,7 @@ The box: *"Delete ..., and get rid of ... junk in desk"*, *"desk's face loses th
 ... element and the List column it fills), and the verifier parts of deskDetails"*, *"agents still claim done, only the
 user gets to actually press done. No verifier involvement with desk anywhere."*
 
-- **Done is a plain press**: no warning mark, no arming; its first press sends `press done`, labelled `Done` (no claim count since goal/G48.8).
+- **Done is a plain press**: no warning mark, no arming; its first press sends `press.done`, labelled `Done` (no claim count since goal/G48.8).
 - **No Verify button and no run**: no `dd-verify`, even where the facts' buttons offer `verify`; no `dd-run`; nothing of
   a verifier loaded (no cache manager of one, no run status).
 - **No suites panel**: no suites icon on the strip, and the dialog asks for no suites.
@@ -59,7 +59,8 @@ first displayed."
 - **A red Q's remove** (the red Qs panel, `data-qclear`) is an armingButton: the first press arms it and sends nothing,
   the second sends his clear (`chat.add` with `<Q>: clear`).
 - **Start design and End design** in the details panel (`dd-start-design`, `dd-end-design`) are armingButtons: the
-  first press arms, the second presses `start-design` / `end-design`.
+  first press arms, the second sends `press.start-design` / `press.end-design`, each with the id alone (goal/G49.50: one
+  verb per press).
 - **Rename** opens its field (`dd-name`) holding the current title of the goal or item; Save sends the title as edited.
 - **The chat keeps what it shows** (Andy: "in ALL the chats, new lines are no added, THE WHOLE FUCKING THING IS
   REDRAWN, killing my attempted copies"): every line already shown stays the same element, through a new line and
@@ -131,7 +132,7 @@ an item with 200 chat lines and a long box. The desk is a stand-in that answers 
 
 Andy: *"while your mucking with desk, can you make sure that all delete and close buttons are armingButton's? box."* The box: every Delete and every Close press in Desk (its rows, the item detail, the rule dialog) is an armingButton, and *"A test presses each one once on the real page and finds that nothing happened."*
 
-- **Every Close is an armingButton**: a done item's (desk/G3.8 pressed it at once) and a goal's with nothing open (goal/G6.6 pressed it at once), as the early Close and a goal's with items open already were. The first press arms it and writes nothing, the second presses `close`.
+- **Every Close is an armingButton**: a done item's (desk/G3.8 pressed it at once) and a goal's with nothing open (goal/G6.6 pressed it at once), as the early Close and a goal's with items open already were. The first press arms it and writes nothing, the second sends `press.close`.
 - **On the real page**: a scratch node with desk on, a goal, an item pressed done and an item in design mode; each detail opened from Desk's List. The done item's Close pressed once leaves it done and stands armed; the design item's Delete pressed once leaves it there, its status as before and still offering Delete, and stands armed.
 
 ## What its test must try to break (goal/G43.30)

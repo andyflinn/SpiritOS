@@ -15,12 +15,23 @@ the handlers (Andy, 2026-10-22: "request validation worth a damn?").
 - An argument is required wherever the handler needs it, optional only where the handler lets it be left out; the rule
   is the tightest every value the handler takes still passes:
   - `''` is a real value for `box.write` text, `chat.search`'s filters (all sent), `check.add` words and test,
-    `press` id (start-design with nothing open).
+    `press.start-design` id (a start with nothing open).
   - Optional: `item.status` tone. `unsubscribe` takes nothing and refuses anything given.
   - `box.write` version is a number; `items.search`'s three flags are booleans.
   - `item.add` takes a goal and a title, its title passing the label rule, and `blocks`, the goal or item the new one
     blocks, left out or given (goal/G49, the plunger).
 - An argument a verb does not take is refused (no-such-argument).
+
+## One verb per press (goal/G49.50, box v2)
+
+*"No verb switches on an argument. Each action is its own verb, its request and reply declared field by field in its own
+verb file"*; *"The old verbs go, with no alias"*.
+
+- `press.go`, `press.go-all`, `press.done`, `press.reopen`, `press.close`, `press.bring-back`, `press.abandon`,
+  `press.start-design`, `press.end-design`, `press.design-complete` and `press.make-current` are each listed, each with
+  its file, described, its request `id` alone and its reply `change` alone; `what` is no argument of any.
+- `press.start-design` takes an empty id.
+- The verb `press`, `press.json` and the type `deskPress` are gone.
 
 ## What its test must try to break
 
@@ -69,7 +80,7 @@ the run folder, so this suite says the same wherever it stands:
 - its `manifest.json` is icon 🧵, label Desk, intrinsic false, and nothing else; `spirit.isAppPath` takes it for a new-format
   app, `spirit.isBranchPath` for a branch;
 - the app header, desk's alone, stands in `element/appHeader/` with its test, and no longer in `spirit/element/`;
-- its nine own types, box, chatScope, checkKind, checkState, deskId, deskIdSelect, deskPress, paragraphSelect and statusTone,
+- its eight own types, box, chatScope, checkKind, checkState, deskId, deskIdSelect, paragraphSelect and statusTone,
   stand in `type/string/<name>/`, each with its test, and no longer in `spirit/type/`;
 - no production file names its old paths.
 
