@@ -94,8 +94,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     var icons = {};
     // The picked rows already asked of their table, once each.
     var pickAsked = {};
-    // True while the editor is drawn anew: an editor taken from the page then loses focus, which is not the user leaving it.
-    var painting = false;
     // A CODE FIELD SAVES WHEN IT IS LEFT, AS EVERY FIELD DOES (goal/G49.48; Andy: "those codeMirror items, they don't report
     // \"saved\" and don't save when left"): left with its text changed, the row is saved.
     function changed(f) { var cm = editors[f.field]; return !!cm && !!row && cm.value() !== String(row[f.field] || ''); }
@@ -126,50 +124,45 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       Object.keys(icons).forEach(function (k) { if (icons[k] && typeof icons[k].destroy === 'function') icons[k].destroy(); });
       icons = {};
     }
-    // WHERE THE USER IS, KEPT THROUGH A REDRAW (goal/G49.48; wsl, of leaving a code field into another: "the save redraws the
-    // editor and your cursor is gone there"): the focused input, its caret and what is typed in it and not yet saved, or the
-    // focused code field and its caret.
-    function placeHeld() {
-      var at = typeof document === 'object' && document ? document.activeElement : null;
-      if (!at) return null;
-      var f = fields.filter(function (k) { var el = input(k); return !!el && (el === at || (typeof el.contains === 'function' && el.contains(at))); })[0];
-      if (!f) return null;
-      var cm = f.kind === 'code' && editors[f.field] && editors[f.field].cm;
-      if (cm) return { field: f.field, cursor: cm.getCursor() };
-      if (input(f) !== at || at.type !== 'text') return null;
-      return { field: f.field, typed: at.value !== at.defaultValue ? at.value : null, from: at.selectionStart, to: at.selectionEnd };
+    // THE FORM IS DRAWN ONCE (goal/G49.48; Andy: "The cursor is lost because agent's editor rebuilds its whole form after every
+    // save ???", "i want utmost discipline in our code."): from then on a change of the row sets only the field that differs, in
+    // place. The field the user is in, and one holding typing not yet saved, are left as they are; saving writes the title and
+    // the note line alone. Only a row gone, or not yet there, draws the box anew.
+    var drawn = false;
+    // What each field was last set to, so typing not yet saved is told from the row's own text.
+    var shown = {};
+    function textOf(f, v) {
+      if (f.kind === 'list') return Array.isArray(v) ? v.join(', ') : '';
+      return String(v == null ? '' : v);
     }
-    function putBack(held) {
-      var f = fields.filter(function (k) { return k.field === held.field; })[0];
-      var el = f && input(f);
-      if (!el || held.cursor) return;
-      if (held.typed !== null) el.value = held.typed;
-      el.focus();
-      if (typeof el.setSelectionRange === 'function') el.setSelectionRange(held.from, held.to);
+    function sayLine() {
+      var n = container.querySelector('#' + pre + 'note');
+      if (n) n.textContent = note;
     }
-    // The code field the user was in, until its new editor is made.
-    var codeHeld = null;
-    // Code typed and not yet saved, kept through a redraw: each field's text until its new editor holds it again.
-    var typedCode = {};
-    function holdTyped() {
-      Object.keys(editors).forEach(function (k) { var cm = editors[k]; if (cm.value() !== cm.shown) typedCode[k] = cm.value(); else delete typedCode[k]; });
-    }
-    function paint() {
-      if (gone) return;
-      var held = placeHeld();
-      holdTyped();
-      codeHeld = held && held.cursor ? held : codeHeld;
-      painting = true;
-      try { draw(); } finally { painting = false; }
-      if (held) putBack(held);
-    }
-    function draw() {
+    function clearBox() {
       Object.keys(picks).forEach(function (k) { picks[k].destroy(); });
       picks = {};
       editors = {};
       // Each icon picker lets its watches go too (goal/G47.1, -browser: "destroyed, it lets every subscription it made go").
       dropIcons();
-      if (!row) { container.innerHTML = '<div class="fill" style="overflow:auto">' + head() + '<div class="agent-block">' + esc(note || 'Loading…') + '</div></div>'; return; }
+      drawn = false;
+      shown = {};
+    }
+    function paint() {
+      if (gone) return;
+      if (!row) {
+        // A row not yet read leaves a drawn form standing; a row gone is said in its place.
+        if (drawn && note !== 'Deleted.') { sayLine(); return; }
+        clearBox();
+        container.innerHTML = '<div class="fill" style="overflow:auto">' + head() + '<div class="agent-block">' + esc(note || 'Loading…') + '</div></div>';
+        return;
+      }
+      if (!drawn) { draw(); return; }
+      update();
+    }
+    function draw() {
+      clearBox();
+      drawn = true;
       var simple = fields.filter(function (f) { return f.kind !== 'code'; });
       var code = fields.filter(function (f) { return f.kind === 'code'; });
       // THE CODE FIELD TAKES THE FREE HEIGHT (Andy: "the codeMirror pane in details must not be allowed to move the
@@ -177,89 +170,166 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       // free vertical space"): a fill box whose CodeMirror takes the height left and scrolls inside it (shell.css
       // .text-view.fill). Its width is the centre's, which the workBench holds (spirit/element/workBench/script.js).
       // ITS BOX KEEPS WHAT IT HOLDS INSIDE IT (goal/G47.1, -browser: the box declares overflow not visible): it scrolls when the pane is short.
-      container.innerHTML = '<div class="fill" style="overflow:auto">' + head() +
+      container.innerHTML = '<div class="fill" style="overflow:auto"><div id="' + pre + 'head">' + head() + '</div>' +
         simple.map(function (f) {
           return fieldLine('<label for="' + pre + f.field + '">' + esc(f.label) + '</label>', cell(f, row[f.field]));
         }).join('') +
         code.map(function (f) { return '<div class="agent-block">' + esc(f.label) + '</div><div class="text-view fill" id="' + pre + f.field + '"></div>'; }).join('') +
-        '<div class="agent-block">' + (adding ? '<button type="button" id="' + pre + 'addnew">Add new ' + esc((o.look && o.look.name) || o.table) + '</button>'
-          : '<button type="button" id="' + pre + 'delete">Delete</button>') + ' <span id="' + pre + 'note">' + esc(note) + '</span></div></div>';
-      fields.forEach(function (f) {
-        var el = input(f);
-        if (f.kind === 'output' && f.shown && row[f.field]) {
-          Promise.resolve(f.shown(row[f.field])).then(function (text) { if (!gone && el.isConnected) el.textContent = String(text || ''); }, function () { /* left empty */ });
-        }
-        // Every other typed field, a list among them, is a line (a line's byte limit; goal/G47.1, -browser: every
-        // input has a maxlength, and stops at it).
-        var FI = ANSWER['spirit/element/fieldInput/script.js'];
-        // Each field held to its type (goal/G48.4, box v22): a name a label, a description a description.
-        if (f.kind === 'name' && FI) FI.attach(el, 'spirit/type/string/label/script.js');
-        else if (f.kind === 'description' && FI) FI.attach(el, 'spirit/type/string/description/script.js');
-        // Every other text field a label (goal/G48.4, Q22: "the agent row a label").
-        else if (FI && el && el.tagName === 'INPUT' && el.type === 'text') FI.attach(el, 'spirit/type/string/label/script.js');
-        // A FIELD CHANGED SAVES THE ROW (Andy: "and why the fuck does a row not automatically save when i make a change to a
-        // field?"; on Q2: "yes, send the whole row for update. it costs nothing, and we don't need more fucking verbs than
-        // necessary."): an input's change, a pick; there is no Save.
-        if (el && f.kind !== 'pick' && f.kind !== 'icon' && f.kind !== 'code') el.addEventListener('change', save);
-        // The row's icon, or its table's while it has none.
-        if (f.kind === 'icon') {
-          needs(['spirit/element/search/icon/script.js']).then(function () {
-            if (gone || !el.isConnected) return;
-            icons[f.field] = ANSWER['spirit/element/search/icon/script.js'].create(el, { value: row[f.field] || (o.look && o.look.icon) || '' });
-            if (icons[f.field] && typeof icons[f.field].addEventListener === 'function') icons[f.field].addEventListener('change', save);
-          });
-        }
-        if (f.kind === 'code') {
-          needs(['spirit/element/codeMirror.js']).then(function () {
-            return ANSWER['spirit/element/codeMirror.js'].create(el, { mode: 'edit', text: String(row[f.field] || ''), path: f.field + '.md' });
-          }).then(function (cm) {
-            editors[f.field] = cm;
-            cm.shown = cm.value();
-            if (typedCode[f.field] !== undefined && cm.cm) { cm.cm.setValue(typedCode[f.field]); delete typedCode[f.field]; }
-            if (codeHeld && codeHeld.field === f.field && cm.cm) { cm.cm.focus(); cm.cm.setCursor(codeHeld.cursor); codeHeld = null; }
-            if (cm.cm && typeof cm.cm.on === 'function') cm.cm.on('blur', function () { if (!gone && !painting && editors[f.field] === cm && el.isConnected && changed(f)) save(); });
-          }, function () {
-            // A PAGE WITHOUT THE LIBRARY (goal/G49.41; the browser general test: "nothing it runs throws"): codeMirror.js refuses
-            // when the page holds no CodeMirror (face.html loads it, box v16); the field's text is shown as it stands, and said.
-            if (gone || !el.isConnected) return;
-            el.innerHTML = '<pre style="white-space:pre-wrap">' + esc(String(row[f.field] || '')) + '</pre><div class="job-manifest-note">the editor is not on this page</div>';
-          });
-        }
-        // The field shows the row picked now, by its label from the other table's branch, until another is picked; only a
-        // new pick is saved.
-        if (f.kind === 'pick') {
-          var other = row[f.field] ? AG().row(f.pick, row[f.field]) : null;
-          // THE PICK NAMES ITS ROW AS THE PANEL OPENS (Andy: "provider details: when the panel opens, pickers must reflect
-          // the value or the row field (model)"): a row the page does not hold yet is asked of its table once (get).
-          if (row[f.field] && !other && !pickAsked[f.field + '|' + row[f.field]]) {
-            pickAsked[f.field + '|' + row[f.field]] = true;
-            (function (table, key) {
-              call(table, { op: 'get', id: key }).then(function (r) {
-                if (gone || !r || r.refused || !r.id) return;
-                AG().merge(table, key, r);
-                paint();
-              });
-            }(f.pick, row[f.field]));
-          }
-          var current = other ? nameOf(Object.assign({ key: row[f.field] }, other), columnsOf(f.pick)) : '';
-          needs(['spirit/element/search/script.js', 'spirit/element/icon/script.js']).then(function () {
-            if (gone) return;
-            picks[f.field] = search(el, { table: f.pick }, {
-              face: 'dropdown', placeholder: current || 'Pick a ' + f.pick, pick: function () { save(); },
-              // f.only(row): the rows this field offers, a filter the user does not see.
-              filters: f.only ? [{ name: f.field, when: function () { return false; }, test: function (r) { return r && f.only(r) ? 1 : 0; } }] : [],
-            });
-          });
-        }
-      });
+        '<div class="agent-block"><span id="' + pre + 'buttons">' + buttonHtml() + '</span> <span id="' + pre + 'note">' + esc(note) + '</span></div></div>';
+      fields.forEach(drawField);
+      wireButton();
+    }
+    // The button under the fields: Add new while the row is not made, Delete once it is.
+    var buttonsFor = null;
+    function buttonHtml() {
+      return adding ? '<button type="button" id="' + pre + 'addnew">Add new ' + esc((o.look && o.look.name) || o.table) + '</button>'
+        : '<button type="button" id="' + pre + 'delete">Delete</button>';
+    }
+    function drawButton() {
+      var host = container.querySelector('#' + pre + 'buttons');
+      if (!host) return;
+      host.innerHTML = buttonHtml();
+      wireButton();
+    }
+    function wireButton() {
+      buttonsFor = adding;
+      if (adding) { container.querySelector('#' + pre + 'addnew').addEventListener('click', addNew); return; }
       // DELETE ASKS ARE-YOU-SURE (Andy: "and why are the 'Delete' buttons in the detail panels not armingButtons?"): the
       // shell's arming button, loaded here (rule/26); the first press arms, the second deletes.
-      if (adding) { container.querySelector('#' + pre + 'addnew').addEventListener('click', addNew); return; }
       var del = container.querySelector('#' + pre + 'delete');
       needs(['spirit/element/armingButton/script.js']).then(function () {
-        if (gone || !del.isConnected || !ANSWER['spirit/element/armingButton/script.js']) return;
+        if (gone || !del || !del.isConnected || !ANSWER['spirit/element/armingButton/script.js']) return;
         ANSWER['spirit/element/armingButton/script.js'].attach(del, { label: 'Delete', run: remove });
       });
+    }
+    function drawOutput(f, el) {
+      var v = row[f.field];
+      shown[f.field] = String(v == null ? '' : v);
+      if (!f.shown) { el.textContent = Array.isArray(v) ? v.join(', ') : String(v || ''); return; }
+      if (!v) { el.textContent = ''; return; }
+      Promise.resolve(f.shown(v)).then(function (text) { if (!gone && el.isConnected) el.textContent = String(text || ''); }, function () { /* left empty */ });
+    }
+    // The row's icon, or its table's while it has none.
+    function drawIcon(f, el) {
+      shown[f.field] = String(row[f.field] || '');
+      needs(['spirit/element/search/icon/script.js']).then(function () {
+        if (gone || !el.isConnected) return;
+        if (icons[f.field] && typeof icons[f.field].destroy === 'function') icons[f.field].destroy();
+        el.innerHTML = '';
+        icons[f.field] = ANSWER['spirit/element/search/icon/script.js'].create(el, { value: row[f.field] || (o.look && o.look.icon) || '' });
+        if (icons[f.field] && typeof icons[f.field].addEventListener === 'function') icons[f.field].addEventListener('change', save);
+      });
+    }
+    // The field shows the row picked now, by its label from the other table's branch, until another is picked; only a
+    // new pick is saved.
+    function drawPick(f, el) {
+      shown[f.field] = String(row[f.field] || '');
+      var other = row[f.field] ? AG().row(f.pick, row[f.field]) : null;
+      // THE PICK NAMES ITS ROW AS THE PANEL OPENS (Andy: "provider details: when the panel opens, pickers must reflect
+      // the value or the row field (model)"): a row the page does not hold yet is asked of its table once (get).
+      if (row[f.field] && !other && !pickAsked[f.field + '|' + row[f.field]]) {
+        pickAsked[f.field + '|' + row[f.field]] = true;
+        (function (table, key) {
+          call(table, { op: 'get', id: key }).then(function (r) {
+            if (gone || !r || r.refused || !r.id) return;
+            AG().merge(table, key, r);
+            if (row && el.isConnected && String(row[f.field] || '') === String(key)) drawPick(f, el);
+          });
+        }(f.pick, row[f.field]));
+      }
+      var current = other ? nameOf(Object.assign({ key: row[f.field] }, other), columnsOf(f.pick)) : '';
+      needs(['spirit/element/search/script.js', 'spirit/element/icon/script.js']).then(function () {
+        if (gone || !el.isConnected) return;
+        if (picks[f.field]) picks[f.field].destroy();
+        el.innerHTML = '';
+        picks[f.field] = search(el, { table: f.pick }, {
+          face: 'dropdown', placeholder: current || 'Pick a ' + f.pick, pick: function () { save(); },
+          // f.only(row): the rows this field offers, a filter the user does not see.
+          filters: f.only ? [{ name: f.field, when: function () { return false; }, test: function (r) { return r && f.only(r) ? 1 : 0; } }] : [],
+        });
+      });
+    }
+    function drawCode(f, el) {
+      needs(['spirit/element/codeMirror.js']).then(function () {
+        if (gone || !el.isConnected) return null;
+        return ANSWER['spirit/element/codeMirror.js'].create(el, { mode: 'edit', text: String(row[f.field] || ''), path: f.field + '.md' });
+      }).then(function (cm) {
+        if (!cm) return;
+        editors[f.field] = cm;
+        shown[f.field] = cm.value();
+        if (cm.cm && typeof cm.cm.on === 'function') cm.cm.on('blur', function () { if (!gone && editors[f.field] === cm && el.isConnected && changed(f)) save(); });
+      }, function () {
+        // A PAGE WITHOUT THE LIBRARY (goal/G49.41; the browser general test: "nothing it runs throws"): codeMirror.js refuses
+        // when the page holds no CodeMirror (face.html loads it, box v16); the field's text is shown as it stands, and said.
+        if (gone || !el.isConnected) return;
+        el.innerHTML = '<pre style="white-space:pre-wrap">' + esc(String(row[f.field] || '')) + '</pre><div class="job-manifest-note">the editor is not on this page</div>';
+      });
+    }
+    function drawField(f) {
+      var el = input(f);
+      if (!el) return;
+      if (f.kind === 'output') { drawOutput(f, el); return; }
+      if (f.kind === 'icon') { drawIcon(f, el); return; }
+      if (f.kind === 'pick') { drawPick(f, el); return; }
+      if (f.kind === 'code') { drawCode(f, el); return; }
+      // Every other typed field, a list among them, is a line (a line's byte limit; goal/G47.1, -browser: every
+      // input has a maxlength, and stops at it).
+      var FI = ANSWER['spirit/element/fieldInput/script.js'];
+      // Each field held to its type (goal/G48.4, box v22): a name a label, a description a description.
+      if (f.kind === 'name' && FI) FI.attach(el, 'spirit/type/string/label/script.js');
+      else if (f.kind === 'description' && FI) FI.attach(el, 'spirit/type/string/description/script.js');
+      // Every other text field a label (goal/G48.4, Q22: "the agent row a label").
+      else if (FI && el.tagName === 'INPUT' && el.type === 'text') FI.attach(el, 'spirit/type/string/label/script.js');
+      shown[f.field] = f.kind === 'bool' ? String(!!el.checked) : el.value;
+      // A FIELD CHANGED SAVES THE ROW (Andy: "and why the fuck does a row not automatically save when i make a change to a
+      // field?"; on Q2: "yes, send the whole row for update. it costs nothing, and we don't need more fucking verbs than
+      // necessary."): an input's change, a pick; there is no Save.
+      el.addEventListener('change', save);
+    }
+    function userIn(el) { return typeof document === 'object' && !!document && document.activeElement === el; }
+    // One field set to what the row holds now, only when that differs from what it shows.
+    function updateField(f) {
+      var el = input(f);
+      if (!el) return;
+      var v = row[f.field];
+      if (f.kind === 'output') { if (String(v == null ? '' : v) !== shown[f.field]) drawOutput(f, el); return; }
+      if (f.kind === 'icon' || f.kind === 'pick') {
+        var is = String(v || '');
+        if (is === shown[f.field]) return;
+        var held = f.kind === 'icon' ? icons[f.field] : picks[f.field];
+        // The user's own choice come back: the picker already shows it.
+        if (held && String(held.value || '') === is) { shown[f.field] = is; return; }
+        if (f.kind === 'icon') drawIcon(f, el); else drawPick(f, el);
+        return;
+      }
+      if (f.kind === 'code') {
+        var cm = editors[f.field];
+        if (!cm || !cm.cm) return;
+        var text = String(v || '');
+        if (cm.value() === text) { shown[f.field] = text; return; }
+        if (text === shown[f.field] || cm.value() !== shown[f.field] || cm.cm.hasFocus()) return;
+        cm.cm.setValue(text);
+        shown[f.field] = cm.value();
+        return;
+      }
+      if (f.kind === 'bool') {
+        if (String(!!v) !== shown[f.field] && !userIn(el)) el.checked = !!v;
+        shown[f.field] = String(!!v);
+        return;
+      }
+      var now = textOf(f, v);
+      if (el.value === now) { shown[f.field] = now; return; }
+      if (now === shown[f.field] || el.value !== shown[f.field] || userIn(el)) return;
+      el.value = now;
+      shown[f.field] = now;
+    }
+    function update() {
+      var top = container.querySelector('#' + pre + 'head');
+      var title = head();
+      if (top && top.innerHTML !== title) top.innerHTML = title;
+      if (buttonsFor !== adding) drawButton();
+      fields.forEach(updateField);
+      sayLine();
     }
     // THE WHOLE ROW, as the verb takes it (Andy, Q2: "yes, send the whole row for update"): every field as the editor shows
     // it, a pick not picked again as the row holds it.
