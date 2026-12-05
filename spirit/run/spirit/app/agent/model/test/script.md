@@ -11,7 +11,7 @@
   the provider, and is output only in the models UI."*). No description.
 - `capabilities` is a list of words; anything else is refused.
 - A model naming a `providerId` is refused.
-- `op: 'fill'` takes no other argument.
+- `op: 'fill'` takes `offer` and no argument besides.
 - Every row shown, by get or the stream, carries `offerIcon`, its pairing's icon, empty for a model with no pairing; it is
   shown, not kept. A search answers the id, the label and `offerIcon`, nothing else (goal/G41.18).
 - Its list element builds on the shared table for `model`, with the detail pane and no Add (Andy, on G41.18: *"get RID of
