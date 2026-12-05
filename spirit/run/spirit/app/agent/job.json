@@ -1,14 +1,14 @@
 {
-  "description": "The agent's job table, one verb (goal/G41.4): op add, set, delete, get or search; a job carries its text, loop, a persona and a model.",
+  "description": "The agent's job table, one verb (goal/G41.4): op add, set, delete, get or search; a job carries its text and a model. op run {id, values, callback} sends a job to its model, the values put in for the &variables of its text, and answers {run} at once; when the model is done the callback {call, args, into} is made, into holding \"from: job/model/provider\", a blank line and the answer or why.",
   "request": {
-    "op": "spirit/app/agent/type/string/tableOp/script.js",
+    "op": "spirit/app/agent/type/string/jobOp/script.js",
     "id": "spirit/type/string/IDNew/script.js?",
     "icon": "spirit/type/string/glyph/script.js?",
     "label": "spirit/type/string/label/script.js?",
-    "loop": "spirit/type/boolean/script.js?",
     "job": "spirit/type/string/fileContent/script.js?",
-    "persona": "spirit/type/string/IDNew/script.js?",
     "model": "spirit/type/string/IDNew/script.js?",
+    "values": "spirit/type/object/payload/script.js?",
+    "callback": "spirit/type/object/payload/script.js?",
     "text": "spirit/type/string/descriptionSelect/script.js?"
   }
 }

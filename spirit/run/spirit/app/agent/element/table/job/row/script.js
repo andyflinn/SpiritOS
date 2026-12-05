@@ -19,9 +19,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   // (spirit/app/agent/client/script.js) translates them into the table's branch; it is loaded here, with
   // this element.
   keepAnswer('spirit/app/agent/script.js');
-  var FIELDS = [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'loop', label: 'Loop (the agent app runs it again)', kind: 'bool' }, { field: 'job', label: 'Job, which may come with a prompt', kind: 'code' },
-    // The persona and the model each by a pick field of its table (goal/G49.48); no bundle (goal/G49.39, box v12).
-    { field: 'persona', label: 'Persona', kind: 'pick', pick: 'persona' },
+  // A job is its label, its text and its model, picked of the model table (goal/G49.49, box v7: "a job is icon, label, prompt
+  // header and model, nothing else").
+  var FIELDS = [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'job', label: 'Job, which may come with a prompt', kind: 'code' },
     { field: 'model', label: 'Model', kind: 'pick', pick: 'model' }];
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = {

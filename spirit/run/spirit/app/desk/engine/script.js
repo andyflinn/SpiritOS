@@ -515,6 +515,10 @@ function goalGrantOf(text) { return /\badd\s+goal\b/i.test(String(text)) ? 1 : 0
 function newItemsOf(s, sess) {
   return (Array.isArray(sess.items) ? sess.items : []).filter(function (x) { const id = String((x && x.id) || ''); return id && !s.items[id]; }).length;
 }
+// A LINE OPENING "from:" IS A JOB'S OUTPUT (goal/G49.49, box v7, point 8): posted as Andy, since the job runs as the owner,
+// and never his word whatever it says. His newest line that is his own keeps granting; this one grants nothing and ends
+// nothing.
+function jobOutput(text) { return String(text).indexOf('from:') === 0; }
 // WHOM A LINE IS FOR, BY ITS FIRST WORD (goal/G48.8; Andy: "all desk needs to do is scan for a line starting with a \"word\"
 // ... and throw it into a \"to\" field, that your wait can check", "desk doesn't need to know", "agreed, no punctuation."):
 // the line's first word, lowercased, whatever follows it, checked against nothing; '' for a line with no word first. Each
@@ -619,7 +623,7 @@ function apply(s, r, b, item, goalOf) {
       it.chat.push(line);
       // HIS NEWEST LINE GRANTS ITEM ADDS, OR ENDS THE GRANT (goal/G29.21).
       // The item grant holds only for the goal his line is in: under the goal itself or one of its items.
-      if (r.by === 'andy') { s.addGrant = addGrantOf(b.text); s.addGrantGoal = it.goal ? it.id : it.goalId; s.goalGrant = goalGrantOf(b.text); }
+      if (r.by === 'andy' && !jobOutput(b.text)) { s.addGrant = addGrantOf(b.text); s.addGrantGoal = it.goal ? it.id : it.goalId; s.goalGrant = goalGrantOf(b.text); }
       return;
     }
     case 'item.rename': it.title = String(b.title); return;

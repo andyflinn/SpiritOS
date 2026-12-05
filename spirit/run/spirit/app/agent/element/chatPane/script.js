@@ -44,6 +44,7 @@
   var AGENT = asked('spirit/app/agent/script.js');
   var CHAT = asked('spirit/api/openaiChat/script.js');
   var LIMITER = asked('spirit/listLimiter/script.js');
+  var ANSWERS = asked('spirit/app/agent/answer/script.js');
   // About how many bytes of text make one token, a careful figure (box v16, point 15).
   var BYTES_PER_TOKEN = 3;
   var NEWEST = 0.1;
@@ -88,38 +89,15 @@
   }
   // The wait for a provider's model list before a line goes.
   var CHECK_MS = 5000;
-  // What a provider's list says of a model: { wait: 'names loaded' } when it says the model is not loaded, {} when the line may
-  // go, { unchecked: true } when no list came in time.
-  function loadedFor(chat, offer, name) {
+  // What a provider's list says of a model: { wait: 'names loaded' } when it says the model is not loaded, { size } when the
+  // line may go, { unchecked: true } when no list came in time (../../answer/script.js reads the list).
+  function loadedFor(chat, answers, offer, name) {
     var timer = null;
     var late = new Promise(function (done) { timer = setTimeout(function () { done(null); }, CHECK_MS); });
     return Promise.race([chat.models({ offer: offer }).then(function (r) { return r; }, function () { return null; }), late]).then(function (r) {
       clearTimeout(timer);
-      var list = null;
-      try { list = r && r.status >= 200 && r.status < 300 ? JSON.parse(r.body).data : null; } catch (e) { list = null; }
-      if (!Array.isArray(list)) return { unchecked: true };
-      var mine = list.filter(function (m) { return m && m.id === name; })[0];
-      var size = mine ? Number(mine.context_length || mine.max_context_length) || 0 : 0;
-      if (!mine || mine.loaded !== false) return { size: size };
-      var held = list.filter(function (m) { return m && m.loaded === true; }).map(function (m) { return m.id; });
-      return { size: size, wait: held.length ? held.join(', ') + (held.length > 1 ? ' are' : ' is') + ' loaded' : 'nothing is loaded' };
+      return answers.loadedIn(r, name) || { unchecked: true };
     });
-  }
-  // The provider's own words from a failed answer in the OpenAI shape, or its text as it stands, cut short.
-  function saidBy(text) {
-    var body = null;
-    try { body = JSON.parse(text); } catch (e) { body = null; }
-    var said = body && body.error ? body.error.message || body.error : body && (body.detail || body.message);
-    return String(typeof said === 'string' ? said : text || '').slice(0, 300);
-  }
-  // The answer's words from what complete resolves to, {status, body, finished}; refused with why when there are none.
-  function wordsOf(r) {
-    if (!(r.status >= 200 && r.status < 300)) throw new Error('the provider answered ' + r.status + (saidBy(r.body) ? ': ' + saidBy(r.body) : ''));
-    var body = null;
-    try { body = JSON.parse(r.body); } catch (e) { throw new Error(r.finished ? 'the provider\'s answer is not JSON' : 'the answer was cut short'); }
-    var message = body && body.choices && body.choices[0] && body.choices[0].message;
-    if (!message || typeof message.content !== 'string') throw new Error('the provider\'s answer holds no words');
-    return message.content;
   }
 
   function create(container, options) {
@@ -220,11 +198,11 @@
         return rowOf(agent, 'persona', String(persona.id || ''), 'this persona is gone').then(function (p) {
           if (!p.model) throw new Error('this persona has no model: give it one in Personas');
           return rowOf(agent, 'model', p.model, 'this persona\'s model is gone from the model list').then(function (m) {
-            return Promise.all([CHAT, LIMITER]).then(function (parts) {
+            return Promise.all([CHAT, LIMITER, ANSWERS]).then(function (parts) {
               var chat = parts[0];
               var again = switchTo === m.id;
               switchTo = '';
-              return (again ? Promise.resolve({}) : loadedFor(chat, m.offer, m.label)).then(function (found) {
+              return (again ? Promise.resolve({}) : loadedFor(chat, parts[2], m.offer, m.label)).then(function (found) {
                 if (found.size) sizes[m.id] = found.size;
                 if (found.wait) {
                   switchTo = m.id;
@@ -235,7 +213,7 @@
                 var messages = fitted(parts[1], p.persona, talk, text, sizes[m.id] || 0);
                 var words = (found.unchecked ? 'Could not check which model is loaded. ' : '') + 'Waiting for ' + m.label + '…';
                 return waitFor(words, function () { return chat.complete({ offer: m.offer, body: { model: m.label, messages: messages } }); }).then(function (r) {
-                  return { words: wordsOf(r), finished: r.finished === true };
+                  return { words: parts[2].wordsOf(r), finished: r.finished === true };
                 }, function (e) {
                   if (e && e.stopped) throw e;
                   throw new Error(refusedWhy(e, m.label));

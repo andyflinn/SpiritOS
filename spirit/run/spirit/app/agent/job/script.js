@@ -2,21 +2,32 @@
 require('../../../script.js');
 
 // spirit/run/spirit/app/agent/job/script.js
-// THE JOB TABLE (goal/G41.4). Andy, box v22: "a job table. keyed by ID same as the shadow-roll (with Label and
-// Description, boolean loop-flag (not for the model, for the agent-app), and a codeMirror-field for the job-description
-// that may come with a prompt)": loop and job. SINCE goal/G41.21 (box v17) a job names its persona, and since goal/G49.48 a
-// model where it named a provider (box v7: "job: id, icon, label, loop, job, persona, model"); the
-// grant table, and the delete hook that dropped a job's grants, are gone. NO BUNDLE (goal/G49.39, box v12: "the agent's persona and job bundle field is dropped"; it was stored and never used).
-// No description since goal/G41.21 (Andy: "ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS.").
+// THE JOB TABLE (goal/G41.4). Andy, box v22: "a job table. keyed by ID same as the shadow-roll", with a codeMirror field for
+// the job, that may come with a prompt. SINCE goal/G49.49 (box v7; Andy: "the job row should lose \"loop\" and persona") A JOB
+// IS ITS ICON, LABEL, TEXT AND MODEL: the text is the whole instruction a run sends. No bundle (goal/G49.39, box v12), no
+// description (goal/G41.21). The old table is not mended: it is deleted by hand, on his word.
+//
+// THE OP run (goal/G49.49): run {id, values, callback}, a job sent to its model, the answer going to the callback
+// (../run/script.js, which checks the arguments).
 const { rowTable } = spirit.requireScript('spirit/app/agent/row/script.js');
+const { runs } = spirit.requireScript('spirit/app/agent/run/script.js');
 
 function table(ctx) {
-  return rowTable(ctx.db, {
+  const table = rowTable(ctx.db, {
     name: 'job',
-    fields: { loop: 'bool?', job: 'text?', persona: 'key?', model: 'key?' },
+    fields: { job: 'text?', model: 'key?' },
     // goal/G41.21: "# mandatory fields (server AND ui)"; "job: icon, label".
     required: ['icon', 'label'],
   }, ctx.publish);
+  const handler = table.verb.handler;
+  const running = runs(ctx);
+  table.verb.handler = function (a) {
+    if (a.op !== 'run') return handler(a);
+    const extra = Object.keys(a).filter(function (k) { return ['op', 'id', 'values', 'callback'].indexOf(k) === -1; });
+    if (extra.length || !a.id) { const e = new Error('job: run takes id, values and callback'); e.refusal = 'bad-request'; e.extra = { why: e.message }; throw e; }
+    return running.run(a, handler({ op: 'get', id: a.id }));
+  };
+  return table;
 }
 // What it hands out: an object holding its function (goal/G49.16; Andy: "A FUNCTION MUST ALWAYS BE INSTALLED INSIDE A CONTAINING OBJECT. PERIOD!").
 module.exports = { table: table };

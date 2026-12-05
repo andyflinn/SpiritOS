@@ -193,6 +193,9 @@ function ddFrame() {
         // THE PLUNGER'S ROWFORM (goal/G49) stands in the frame, so a title being typed survives every repaint; it shows with
         // the plunger's panel only (ddPaint).
         '<div id="dd-add-row" style="flex:none;display:none"></div>' +
+        // THE REVIEW'S ROWFORM (goal/G49.49) stands in the frame too, so a job picked survives every repaint; it shows with
+        // the box's panel only (ddPaint).
+        '<div id="dd-review-row" style="flex:none;display:none"></div>' +
         '<div id="dd-panel" class="fill" style="min-height:0"></div>' +
       '</div>' +
       // THE CENTRE IS THE CHAT (goal/G41.22; Andy: "newest lines at the bottom, pinned to the bottom, and older lines above"),
@@ -209,6 +212,59 @@ function ddFrame() {
     '</div>';
   ddBenchParts.then(function () { ddMakeBench(n); }, function () { /* no workBench: the holder shows it all, as written */ });
   ddAddParts.then(function () { ddMakeAdd(n); }, function () { /* no rowForm: no add */ });
+  ddReviewParts.then(function (parts) { if (parts) ddMakeReview(n); }, function () { /* no agent app here: no review */ });
+}
+// THE REVIEW (goal/G49.49, box v7, points 6, 7 and 9; Andy: "picture a button in desk item detail, that sends the box to an
+// agent-job"): a rowForm above the box, a job of the agent app and Review. The box as it stands on screen goes to the job
+// as &box, the title as &title; the agent app answers at once and posts what its model said into this item's chat itself,
+// by the callback named here, so the page may close. It never writes the box. On a node where the agent app does not run
+// the row says so.
+var ddReviewParts = typeof spirit !== 'undefined' && spirit.requireScript
+  ? Promise.all([keepAnswer('spirit/element/rowForm/script.js'), keepAnswer('spirit/app/agent/element/table/list/script.js')])
+  : Promise.resolve(null);
+var ddReviewJobs = null;
+function ddDropReview() {
+  if (ddReviewJobs) ddReviewJobs.destroy();
+  ddReviewJobs = null;
+}
+function ddReviewSay(text) { var said = ddEl('dd-review-said'); if (said) said.textContent = text; }
+function ddMakeReview(n) {
+  var R = ANSWER['spirit/element/rowForm/script.js'];
+  var T = ANSWER['spirit/app/agent/element/table/list/script.js'];
+  var row = ddEl('dd-review-row');
+  if (n !== ddFrameN || !R || typeof R.create !== 'function' || !T || typeof T.whenBranch !== 'function' || !row || row.firstChild) return;
+  var form = R.create(row, { icon: '🔦', button: 'Review', press: function () { return ddReview(); } });
+  var host = document.createElement('div');
+  form.span.appendChild(host);
+  var said = document.createElement('div');
+  said.id = 'dd-review-said';
+  said.className = 'job-manifest-note';
+  said.style.overflow = 'hidden';
+  row.appendChild(said);
+  Promise.resolve(T.whenBranch()).then(function (here) {
+    if (n !== ddFrameN) return;
+    if (!here) { ddReviewSay('the agent app does not run on this node'); return; }
+    ddDropReview();
+    ddReviewJobs = T.search(host, { table: 'job' }, { face: 'dropdown', placeholder: 'Pick a job' });
+  });
+}
+function ddReview() {
+  var id = ddId;
+  var job = String((ddReviewJobs && ddReviewJobs.value) || '');
+  if (!job) { ddReviewSay('Pick a job first.'); return Promise.resolve(false); }
+  if (!ddBoxLoaded) { ddReviewSay('The box has not been read yet.'); return Promise.resolve(false); }
+  ddReviewSay('');
+  return Promise.resolve(ddApi.verb('spirit/app/agent/script.js', 'job', { op: 'run', id: job,
+    values: { title: String((ddFacts && ddFacts.title) || ''), box: ddBoxText() },
+    callback: { call: 'spirit.app.desk.chat.add', args: { id: id }, into: 'text' } })).then(function (r) {
+    var body = (r && r.body) || {};
+    if (body.ok === false) throw new Error(ddRefusalText(body));
+    if (ddId === id) ddReviewSay('Sent. The answer comes to this chat.');
+    return true;
+  }).catch(function (e) {
+    if (ddId === id) ddReviewSay('Not sent: ' + e.message);
+    return false;
+  });
 }
 // THE PLUNGER (goal/G49; Andy: "put the plunger back with one rowForm: ➕ \"Add blocking item\" [title-input] [Add-button],
 // which will add an item with <Title> blocking the goal/item it was created from."): the shell's rowForm, its span holding
@@ -604,6 +660,8 @@ function ddPaint() {
   // The plunger's rowForm stands in the frame; it shows with its panel only.
   var addRow = ddEl('dd-add-row');
   if (addRow && addRow.style) addRow.style.display = ddPanelSel === 'blocks' ? '' : 'none';
+  var reviewRow = ddEl('dd-review-row');
+  if (reviewRow && reviewRow.style) reviewRow.style.display = ddPanelSel === 'box' ? '' : 'none';
   ddChatSync();
   var err = ddEl('dd-error');
   if (err) err.textContent = ddNote;
@@ -924,6 +982,7 @@ var ddApp = {
   destroy: function () {
     if (typeof ddRelease === 'function') ddRelease();
     ddRelease = null;
+    ddDropReview();
     if (ddRoot) ddRoot.innerHTML = '';
     ddRoot = null;
   },

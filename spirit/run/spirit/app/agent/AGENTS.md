@@ -10,7 +10,7 @@ The agent app: its tables of models, personas and jobs, kept by its server in ag
 
 - `model`: The agent's model table, one verb (goal/G41.4). Its file: `model.json`.
 - `persona`: The agent's persona table, one verb (goal/G41.4). Its file: `persona.json`.
-- `job`: The agent's job table, one verb (goal/G41.4). Its file: `job.json`.
+- `job`: The agent's job table, one verb (goal/G41.4), and its op `run`: a job sent to its model, the answer going to a callback (goal/G49.49). Its file: `job.json`.
 - `subscribe`: The caller's key subscribes to the agent's rows, sent to its branch of that name (its listener) from its position. Its file: `subscribe.json`.
 - `unsubscribe`: The caller's key stops being sent the agent's rows. Its file: `unsubscribe.json`.
 

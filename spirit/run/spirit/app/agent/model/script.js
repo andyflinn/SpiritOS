@@ -34,15 +34,7 @@ const CHAT = spirit.requireScript('spirit/api/openaiChat/script.js');
 const LIST_WAIT_MS = 8000;
 
 function refuse(code, why) { const e = new Error(why); e.refusal = code; e.extra = { why: why }; return e; }
-// One call of a node's verb, {status, body}, status 0 when the node did not answer at all (spirit.callOutcome).
-function onNode(branch, call) { return spirit.callOutcome(Promise.resolve(branch).then(function (b) { return call(b); })); }
-function whyOf(r) { const b = (r && r.body) || {}; return String((b.extra && b.extra.why) || b.error || (r && r.status ? 'refused with ' + r.status : 'the node did not answer')); }
-// A call's answer, or {status: 0} saying so once the wait is over.
-function within(ms, answer) {
-  let timer = null;
-  const late = new Promise(function (done) { timer = setTimeout(function () { done({ status: 0, body: { error: 'the provider did not answer in time' } }); }, ms); });
-  return Promise.race([answer, late]).finally(function () { clearTimeout(timer); });
-}
+const { onNode, whyOf, within } = spirit.requireScript('spirit/app/agent/answer/script.js');
 // The models of a provider's list in the OpenAI shape, each its name and the task the provider names for it ('' when it names
 // none), or { why } when the answer holds no list.
 function namesIn(r) {
