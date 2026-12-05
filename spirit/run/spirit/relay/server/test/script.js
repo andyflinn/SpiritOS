@@ -746,8 +746,10 @@ async function answered(headers) {
     q.on('error', function () { resolve(0); });
     q.end(b);
   });
-  await sleep(200);
-  const line = R.lines.slice(from).filter(function (l) { return /^event: face\n/.test(l.line); })[0];
+  // THE FACE EVENT IS WAITED FOR, never given a fixed moment: a busy machine had it later than 200 ms, and the viewer's
+  // check then flapped.
+  let line = null;
+  for (let i = 0; i < 100 && !line; i++) { await sleep(20); line = R.lines.slice(from).filter(function (l) { return /^event: face\n/.test(l.line); })[0]; }
   const id = line ? (/"id":"([^"]+)"/.exec(line.line) || [])[1] : '';
   if (!id) return { viewer: 0, noCall: true };
   const sig = R.auth.sign(m.privateKey, R.auth.faceMessage(m.publicKey, R.relayKey, id));
