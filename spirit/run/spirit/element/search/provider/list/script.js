@@ -1,9 +1,10 @@
 'use strict';
 // spirit/run/spirit/element/search/provider/list/script.js
-// THE PROVIDER LIST (goal/G49.47, box v19; the fields as proposed in its chat, Q3): a one-row form that adds a provider, and the
-// providers below, each a row (../row/script.js) whose press opens its detail (../detail/script.js) over the list.
+// THE PROVIDER LIST (goal/G49.47, box v19; the fields as proposed in its chat, Q3): in a pane, a one-row form that adds a
+// provider, and the providers below, each a row (../row/script.js) whose press opens its detail (../detail/script.js) over the
+// list; as a dropdown, the providers by icon and label, one to pick (goal/G49.48).
 //
-//   create(container, { open }) -> { destroy() }
+//   create(container, { face, open, placeholder, all, pick }) -> { refresh(), destroy() }
 //
 // A VIEW OF THE NODE'S PROVIDERS: spirit.provider.search seats its rows, and the node's stream keeps them current through the
 // branch's client.
@@ -43,7 +44,27 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   }
   // A REFUSAL IN THE NODE'S OWN REASON (goal/G49.47): the catalogue's words for bad-request, "text required", say nothing.
   function reason(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && (e.message || e.refusal)) || 'not done'); }
+  function searched(args) {
+    return ANSWER[BRANCH].search({ text: String((args && args.text) || '').trim() }).then(function (got) {
+      return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
+    });
+  }
+  // THE DROPDOWN: the same providers, picked, nothing edited.
+  function drop(container, o) {
+    var list = ANSWER['spirit/element/search/script.js'].create(container, {
+      search: searched, data: ANSWER[BRANCH].client.handle('rows'), branch: BRANCH, verb: 'search',
+      args: function (text) { return { text: text }; },
+      face: 'dropdown', placeholder: o.placeholder || 'choose a provider…', all: o.all,
+      columns: [{ field: 'icon', label: '' }, { field: 'label', label: 'Provider', sort: 'text' }],
+      name: function (row) { return row ? (row.icon ? row.icon + ' ' : '') + String(row.label || '') : ''; },
+      pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row, key); },
+      empty: '(no providers)',
+    });
+    list.refresh();
+    return { refresh: function () { list.refresh(); }, destroy: function () { list.destroy(); container.innerHTML = ''; } };
+  }
   function mount(container, o) {
+    if (o.face === 'dropdown') return drop(container, o);
     container.innerHTML = '<div data-providers="list" class="fill" style="overflow:hidden"></div>';
     var box = container.firstElementChild;
     var stack = typeof o.open === 'function' ? null : ANSWER['spirit/element/panel/script.js'].create(container, box);
@@ -78,11 +99,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         list.refresh();
       }, function (e) { said.textContent = reason(e); });
     }
-    function search(args) {
-      return ANSWER[BRANCH].search({ text: String((args && args.text) || '').trim() }).then(function (got) {
-        return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
-      });
-    }
     function openOne(row) {
       var id = String((row && row.id) || '');
       if (!id) return;
@@ -96,7 +112,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       } })).then(function (l) { layer = l; });
     }
     var list = ANSWER['spirit/element/search/script.js'].create(listBox, {
-      search: search,
+      search: searched,
       data: ANSWER[BRANCH].client.handle('rows'),
       branch: BRANCH,
       verb: 'search',
@@ -112,14 +128,14 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       empty: '(no providers)',
     });
     list.refresh();
-    return { destroy: function () { icon.destroy(); list.destroy(); if (stack) stack.destroy(); container.innerHTML = ''; } };
+    return { refresh: function () { list.refresh(); }, destroy: function () { icon.destroy(); list.destroy(); if (stack) stack.destroy(); container.innerHTML = ''; } };
   }
 
   function create(container, options) {
     var gone = false;
     var made = null;
     parts.then(function () { if (!gone) made = mount(container, options || {}); }, function () { container.textContent = 'Providers could not be loaded.'; });
-    return { destroy: function () { gone = true; if (made) made.destroy(); made = null; container.innerHTML = ''; } };
+    return { refresh: function () { if (made) made.refresh(); }, destroy: function () { gone = true; if (made) made.destroy(); made = null; container.innerHTML = ''; } };
   }
   module.exports = { create: create };
 }());

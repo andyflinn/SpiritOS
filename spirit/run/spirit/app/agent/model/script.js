@@ -20,10 +20,13 @@ require('../../../script.js');
 //
 // IT MUST ANSWER WHILE THE PAGE STILL WAITS (found live, goal/G49.48; Andy: "Not filled: the app server did not answer in
 // time"): the node gives a call into this server some seconds only, so the providers are asked at once, not one after
-// another, and one pairing's changes are written in one transaction, not a write to the disk for each row.
+// another, and one pairing's changes are written in one transaction, not a write to the disk for each row. A provider whose
+// list is not in within the fill's own wait counts as failed; the others' models are filled without it.
 const { rowTable } = spirit.requireScript('spirit/app/agent/row/script.js');
 
 const API = 'spirit/api/openaiChat';
+// A model list's wait inside one fill, under the node's wait for a call into this server.
+const LIST_WAIT_MS = 8000;
 
 function refuse(code, why) { const e = new Error(why); e.refusal = code; e.extra = { why: why }; return e; }
 // One call of a node's verb, {status, body}, status 0 when the node did not answer at all (spirit.callOutcome). Each branch by
@@ -31,6 +34,12 @@ function refuse(code, why) { const e = new Error(why); e.refusal = code; e.extra
 function onNode(branch, call) { return spirit.callOutcome(Promise.resolve(branch).then(function (b) { return call(b); })); }
 function offerBranch() { return spirit.requireScript('spirit/provider/offer/script.js'); }
 function whyOf(r) { const b = (r && r.body) || {}; return String((b.extra && b.extra.why) || b.error || (r && r.status ? 'refused with ' + r.status : 'the node did not answer')); }
+// A call's answer, or {status: 0} saying so once the wait is over.
+function within(ms, answer) {
+  let timer = null;
+  const late = new Promise(function (done) { timer = setTimeout(function () { done({ status: 0, body: { error: 'the provider did not answer in time' } }); }, ms); });
+  return Promise.race([answer, late]).finally(function () { clearTimeout(timer); });
+}
 // The model names of a provider's list in the OpenAI shape, or { why } when the answer holds none.
 function namesIn(r) {
   if (r.status !== 200 || !r.body) return { why: whyOf(r) };
@@ -129,7 +138,8 @@ function table(ctx) {
     const answers = await Promise.all(pairings.map(async function (id) {
       const p = await pairing(id);
       if (p.there === true) icons[id] = p.icon;
-      return { id: id, icon: p.icon, got: namesIn(await onNode(spirit.requireScript('spirit/api/openaiChat/script.js'), function (chat) { return chat.models({ offer: id }); })) };
+      const list = onNode(spirit.requireScript('spirit/api/openaiChat/script.js'), function (chat) { return chat.models({ offer: id }); });
+      return { id: id, icon: p.icon, got: namesIn(await within(LIST_WAIT_MS, list)) };
     }));
     const failed = [];
     let listed = 0;

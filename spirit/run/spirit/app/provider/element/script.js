@@ -17,7 +17,7 @@
     create: function (container, options) {
       var made = null;
       var gone = false;
-      Promise.resolve(face).then(function () { if (!gone) made = ANSWER['spirit/element/search/provider/script.js'].create(container, { open: (options || {}).open }); });
+      Promise.resolve(face).then(function () { if (!gone) made = ANSWER['spirit/element/search/provider/script.js'].create(container, { face: 'pane', open: (options || {}).open }); });
       return { destroy: function () { gone = true; if (made) made.destroy(); made = null; } };
     },
   };

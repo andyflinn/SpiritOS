@@ -1,9 +1,13 @@
 'use strict';
 // spirit/run/spirit/element/search/provider/offer/list/script.js
-// A PROVIDER'S PAIRINGS (goal/G49.47, box v19; the fields as proposed in its chat, Q3): a one-row form that adds one, for the one
-// api of this item, and the pairings below, each a row (../row/script.js) whose press opens its detail (../detail/script.js).
+// THE PAIRING LIST (goal/G49.47, box v19; the fields as proposed in its chat, Q3): in a pane, the pairings, each a row
+// (../row/script.js) whose press opens its detail (../detail/script.js), and, for one provider's, a one-row form that adds one;
+// as a dropdown, the pairings by icon and label, one to pick (goal/G49.48).
 //
-//   create(host, { provider, open }) -> { destroy() }
+// ITS FILTERS ARE THE MOUNTER'S AND UNSEEN (goal/G49.48; Andy: "where a hidden api-filter can be set"): with ofApi or provider
+// given, the node is asked for those alone, and of the pairings the page holds only those are offered.
+//
+//   create(host, { ofApi, provider, face, open, placeholder, all, pick }) -> { refresh(), destroy() }
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/provider/offer/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
@@ -41,15 +45,49 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   }
   // A REFUSAL IN THE NODE'S OWN REASON (goal/G49.47): the catalogue's words for bad-request, "text required", say nothing.
   function reason(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && (e.message || e.refusal)) || 'not done'); }
-  function mount(host, o) {
+  // The mounter's filters, as the list's source, its view's filter and no button (when: never).
+  function narrowed(o) {
+    var api = String(o.ofApi || '');
     var provider = String(o.provider || '');
+    return {
+      search: function (args) {
+        var ask = { text: String((args && args.text) || '').trim() };
+        if (api) ask.api = api;
+        if (provider) ask.provider = provider;
+        return ANSWER[BRANCH].search(ask).then(function (got) {
+          return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
+        });
+      },
+      filters: api || provider ? [{ name: 'mounter', when: function () { return false; }, test: function (r) { return r && (!api || r.api === api) && (!provider || r.provider === provider) ? 1 : 0; } }] : [],
+    };
+  }
+  // THE DROPDOWN: the same pairings, picked, nothing edited.
+  function drop(host, o) {
+    var mine = narrowed(o);
+    var list = ANSWER['spirit/element/search/script.js'].create(host, {
+      search: mine.search, filters: mine.filters, data: ANSWER[BRANCH].client.handle('rows'), branch: BRANCH, verb: 'search',
+      args: function (text) { return { text: text }; },
+      face: 'dropdown', placeholder: o.placeholder || 'choose a pairing…', all: o.all,
+      columns: [{ field: 'icon', label: '' }, { field: 'label', label: 'Pairing', sort: 'text' }],
+      name: function (row) { return row ? (row.icon ? row.icon + ' ' : '') + String(row.label || '') : ''; },
+      pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row, key); },
+      empty: '(no pairings)',
+    });
+    list.refresh();
+    return { refresh: function () { list.refresh(); }, destroy: function () { list.destroy(); host.innerHTML = ''; } };
+  }
+  function mount(host, o) {
+    if (o.face === 'dropdown') return drop(host, o);
+    var provider = String(o.provider || '');
+    var api = String(o.ofApi || API);
+    var mine = narrowed(o);
     host.innerHTML = '<div data-offers="list" class="fill" style="overflow:hidden"></div>';
     var box = host.firstElementChild;
     var stack = typeof o.open === 'function' ? null : ANSWER['spirit/element/panel/script.js'].create(host, box);
     var openOver = typeof o.open === 'function' ? o.open : function (k, spec) { return stack.open(k, spec); };
     var form = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: '➕', button: 'Add', press: function () { return add(); } });
     var named = document.createElement('span');
-    named.textContent = API;
+    named.textContent = api;
     form.span.appendChild(named);
     function field(placeholder, size) {
       var input = document.createElement('input');
@@ -72,19 +110,16 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     listBox.style.overflow = 'hidden';
     box.appendChild(listBox);
     function say(e) { said.textContent = e ? reason(e) : ''; }
+    // A PAIRING IS ADDED FOR A PROVIDER: a pane of no one provider has no form.
+    if (!provider) form.root.style.display = 'none';
 
     function add() {
       say(null);
-      return ANSWER[BRANCH].add({ api: API, provider: provider, icon: icon.value(), label: label.value }).then(function () {
+      return ANSWER[BRANCH].add({ api: api, provider: provider, icon: icon.value(), label: label.value }).then(function () {
         icon.clear();
         label.value = '';
         list.refresh();
       }, say);
-    }
-    function search(args) {
-      return ANSWER[BRANCH].search({ text: String((args && args.text) || '').trim(), provider: provider }).then(function (got) {
-        return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
-      });
     }
     function openOne(row) {
       var id = String((row && row.id) || '');
@@ -99,7 +134,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       } })).then(function (l) { layer = l; });
     }
     var list = ANSWER['spirit/element/search/script.js'].create(listBox, {
-      search: search,
+      search: mine.search,
       data: ANSWER[BRANCH].client.handle('rows'),
       branch: BRANCH,
       verb: 'search',
@@ -111,21 +146,21 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         { field: 'default', label: 'Default' },
         { field: 'delete', label: '' },
       ],
-      // The view holds every pairing the page knows: this list shows its own provider's.
-      filters: [{ name: 'provider', when: function () { return false; }, test: function (r) { return r && r.provider === provider ? 1 : 0; } }],
+      // The view holds every pairing the page knows: this list shows the mounter's.
+      filters: mine.filters,
       element: function (row) { return ANSWER['spirit/element/search/provider/offer/row/script.js'].create(row, { say: say }); },
       details: openOne,
       empty: '(no pairings)',
     });
     list.refresh();
-    return { destroy: function () { icon.destroy(); list.destroy(); if (stack) stack.destroy(); host.innerHTML = ''; } };
+    return { refresh: function () { list.refresh(); }, destroy: function () { icon.destroy(); list.destroy(); if (stack) stack.destroy(); host.innerHTML = ''; } };
   }
 
   function create(host, options) {
     var gone = false;
     var made = null;
     parts.then(function () { if (!gone) made = mount(host, options || {}); }, function () { host.textContent = 'Pairings could not be loaded.'; });
-    return { destroy: function () { gone = true; if (made) made.destroy(); made = null; host.innerHTML = ''; } };
+    return { refresh: function () { if (made) made.refresh(); }, destroy: function () { gone = true; if (made) made.destroy(); made = null; host.innerHTML = ''; } };
   }
   module.exports = { create: create };
 }());

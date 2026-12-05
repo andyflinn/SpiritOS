@@ -119,7 +119,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     pairingBox.style.display = 'flex';
     pairingBox.style.flexDirection = 'column';
     box.appendChild(pairingBox);
-    var pairings = ANSWER['spirit/element/search/provider/offer/script.js'].create(pairingBox, { provider: id, open: o.open });
+    var pairings = ANSWER['spirit/element/search/provider/offer/script.js'].create(pairingBox, { face: 'pane', provider: id, open: o.open });
     var del = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: '❌', button: 'Delete' });
     del.span.textContent = 'Delete this provider';
     var delSaid = note(box);
