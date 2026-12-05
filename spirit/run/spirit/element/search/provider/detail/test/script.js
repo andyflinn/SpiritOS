@@ -4,8 +4,8 @@
 // The tests of spirit/element/search/provider/detail/script.js, and of no other module (spec: ./script.md). Its own test, owed since goal/G49.47.
 // ONE PROVIDER, EDITED (goal/G49.47; the box, point 12: a secret is never shown).
 const mountOne = function (n, id) { return page('(function () { var d = document.createElement("div"); d.id = ' + JSON.stringify(n) + '; d.setAttribute("data-t", ""); Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (x) { x.style.display = "none"; }); d.style.cssText = "position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto"; document.body.appendChild(d); var m = T.mounts[' + JSON.stringify(n) + '] = { box: d, titles: [], closed: 0 }; return spirit.requireScript(' + JSON.stringify(MODULE) + ').then(function (M) { m.made = M.create(d, { id: ' + JSON.stringify(id) + ', title: function (t) { m.titles.push(t); }, close: function () { m.closed += 1; } }); return true; }); }())'); };
-const inputs = function (n) { return page('T.shown(' + JSON.stringify(n) + ', "input").map(function (i) { return [i.type, i.value, i.placeholder]; })'); };
-const type = function (n, was, now) { return page('(function () { var i = T.shown(' + JSON.stringify(n) + ', "input").filter(function (x) { return ' + (was === null ? 'x.type === "password"' : 'x.value === ' + JSON.stringify(was)) + '; })[0]; if (!i) return false; i.focus(); i.value = ' + JSON.stringify(now) + '; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); i.blur(); return true; }())'); };
+const inputs = function (n) { return page('T.shown(' + JSON.stringify(n) + ', "input").map(function (i) { return [i.type, i.value, i.placeholder, i.getAttribute("data-secret")]; })'); };
+const type = function (n, was, now) { return page('(function () { var i = T.shown(' + JSON.stringify(n) + ', "input").filter(function (x) { return ' + (was === null ? 'x.getAttribute("data-secret") === "key"' : 'x.value === ' + JSON.stringify(was)) + '; })[0]; if (!i) return false; i.focus(); i.value = ' + JSON.stringify(now) + '; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); i.blur(); return true; }())'); };
 const arm = async function (n, words) { const first = await press(n, words); await sleep(300); await page('(function () { var b = T.shown(' + JSON.stringify(n) + ', "button[data-armed]")[0]; if (b) b.click(); })()'); return first; };
 const held = function (id) { return call('spirit.provider.get', { id: id }); };
 // A scratch node holding two providers, zalpha serving the chat api with one pairing and zbeta serving none, and one
@@ -66,11 +66,17 @@ test.run('a label left with another text is saved', 0.2, async function () {
   await type('a', 'zalpha', 'zalpha2');
   return (!!(await soon(async function () { return ((await held(W.alpha)) || {}).label === 'zalpha2'; }))) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
+// goal/G49.49, box point 14: "The browser must not store or fill our API keys (Andy). A provider detail's Key field is no password
+// field: a plain text field shown as dots by style, with autocomplete off. It starts empty".
+test.run('the key field is no password field: plain text shown as dots, autocomplete off, empty', 0.2, async function () {
+  const k = await soon(function () { return page('(function () { var all = T.shown("a", "input"); var i = all.filter(function (x) { return x.getAttribute("data-secret") === "key"; })[0]; return i ? { type: i.type, dots: getComputedStyle(i).webkitTextSecurity, fill: i.getAttribute("autocomplete"), value: i.value, passwords: all.filter(function (x) { return x.type === "password"; }).length } : null; }())'); });
+  return (!!k && k.type === 'text' && k.dots === 'disc' && k.fill === 'off' && k.value === '' && k.passwords === 0) || false;
+}, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('the key says not set, and a key typed is saved, the field emptied and saying set', 0.2, async function () {
-  const before = ((await inputs('a')) || []).filter(function (x) { return x[0] === 'password'; })[0];
+  const before = ((await inputs('a')) || []).filter(function (x) { return x[3] === 'key'; })[0];
   await type('a', null, 'zsecretkey123');
   const saved = await soon(async function () { return (((await held(W.alpha)) || {}).secretsSet || []).join() === 'key'; });
-  const after = await soon(async function () { const k = ((await inputs('a')) || []).filter(function (x) { return x[0] === 'password'; })[0]; return !!k && k[1] === '' && /^set/.test(k[2]); });
+  const after = await soon(async function () { const k = ((await inputs('a')) || []).filter(function (x) { return x[3] === 'key'; })[0]; return !!k && k[1] === '' && /^set/.test(k[2]); });
   const html = await page('T.mounts.a.box.innerHTML');
   return (!!before && before[2] === 'not set' && !!saved && !!after && String(html).indexOf('zsecretkey123') === -1) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });

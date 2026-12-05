@@ -7,6 +7,8 @@ One provider, edited.
 - The key is write only: it says set or not set, a key typed is saved and the field emptied, and its removal takes two
   presses.
 - A tick, off by default, saves `refuseMultipleRequests` on and off (goal/G49.49, box point 13).
+- The key field is no password field: plain text shown as dots by style, autocomplete off, empty, so the browser
+  neither stores nor fills it (goal/G49.49, box point 14).
 - A delete the node refuses says why; a provider deleted calls `close`.
 - `destroy` empties its host.
 

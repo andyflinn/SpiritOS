@@ -132,12 +132,12 @@ test.run('the detail picks the icon with the icon picker', 0.2, async function (
 }, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('the detail shows that the key is set, and never the key', 0.2, async function () {
   return (await soon(async function () {
-    const p = await page("(function () { var k = T.shown('input[type=password]')[0]; return k ? [k.value, k.placeholder, T.root().innerHTML.indexOf('" + KEY + "')] : null; })()");
+    const p = await page("(function () { var k = T.shown('input[data-secret=key]')[0]; return k ? [k.value, k.placeholder, T.root().innerHTML.indexOf('" + KEY + "')] : null; })()");
     return !!p && p[0] === '' && /^set/.test(p[1]) && p[2] === -1;
   })) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('going through the key field without typing keeps the key', 0.2, async function () {
-  const there = await page("(function () { var k = T.shown('input[type=password]')[0]; if (!k) return false; k.focus(); k.dispatchEvent(new Event('change', { bubbles: true })); k.blur(); return true; })()");
+  const there = await page("(function () { var k = T.shown('input[data-secret=key]')[0]; if (!k) return false; k.focus(); k.dispatchEvent(new Event('change', { bubbles: true })); k.blur(); return true; })()");
   await sleep(500);
   return (there === true && (await secrets()) === 'key') || false;
 }, test.limit.quick);
@@ -150,9 +150,9 @@ test.run('removing the key takes two presses', 0.2, async function () {
   return (first === true && after === 'key' && gone) || false;
 }, test.limit.slow, { why: 'it waits for the node to hold it' });
 test.run('a key typed is saved, and the field is emptied', 0.2, async function () {
-  const typed = await page("(function () { var k = T.shown('input[type=password]')[0]; if (!k) return false; T.type(k, '" + NEW_KEY + "'); return true; })()");
+  const typed = await page("(function () { var k = T.shown('input[data-secret=key]')[0]; if (!k) return false; T.type(k, '" + NEW_KEY + "'); return true; })()");
   const saved = await soon(async function () { return (await secrets()) === 'key'; });
-  const left = await page("(T.shown('input[type=password]')[0] || {}).value");
+  const left = await page("(T.shown('input[data-secret=key]')[0] || {}).value");
   return (typed === true && saved && left === '') || false;
 }, test.limit.slow, { why: 'it waits for the node to hold it' });
 test.run('a label changed and left is saved', 0.2, async function () {
