@@ -30,3 +30,5 @@ server and the writing down work.)
 ## A stream names the branches it wants (goal/G49.52)
 
 Andy: *"an element ... only requires bundle branch, why would it not only subscribe to what it requires"*, *"a job-ID is its spirit-path and NOTHING ELSE"*. A stream whose request lists branches hears only the job events (job-updated, job-deleted) whose job id is a spirit path under one of them (a whole path: spirit.app.agent is not spirit.app.agentic), and every other kind. A stream naming none hears all, as before. The arguments come through the readJsonBody the engine is given.
+
+- subscribe.add adds a branch to the stream of the caller that asks (one stream per caller key, told by the callerOf the engine is handed), answers {branches}, the list now held, and the stream then hears that branch and not what came before; adding a held branch answers the same list; a caller with no stream is refused and changes no one's; a caller holding a stream is refused a second, and may open one again once it is closed. Its handler is handleSubscribeAdd(req, res).
