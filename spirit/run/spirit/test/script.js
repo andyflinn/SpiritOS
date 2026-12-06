@@ -2234,7 +2234,7 @@ const OPEN_TYPE = 'spirit/type/object/payload/script.js';
 function verbFilesOf(dir, out) {
   fs.readdirSync(dir, { withFileTypes: true }).forEach(function (e) {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) { if (['test', 'node_modules', 'state', 'testicle'].indexOf(e.name) === -1) verbFilesOf(p, out); return; }
+    if (e.isDirectory()) { if (['test', 'state', 'testicle'].indexOf(e.name) === -1 && !spirit.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS.holds(p)) verbFilesOf(p, out); return; }
     if (!/\.json$/.test(e.name)) return;
     let j = null;
     try { j = JSON.parse(fs.readFileSync(p, 'utf8')); } catch (err) { return; }

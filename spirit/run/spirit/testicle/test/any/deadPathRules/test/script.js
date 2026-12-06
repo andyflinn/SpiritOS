@@ -31,7 +31,7 @@ const DOCS = {
   'QUOTED.md': 'Andy: *"spirit/gone/script.js moves to spirit/here/script.js"*.\n> spirit/alsoGone/script.js was the old place.\n',
   'SHAPES.md': 'Each branch has spirit/<name>/script.js; a test is spirit/*/test/script.js; the root is $RUN/spirit/x.js.\n',
   'PLANTED.md': 'Its test plants spirit/zzGarbage/has.js in a scratch tree.\n',
-  'RUNTIME.md': 'The key is spirit/state/identity.json; a lab tree is lab/node/personal1/spirit/run; npm fills spirit/run/node_modules.\n',
+  'RUNTIME.md': 'The key is spirit/state/identity.json; a lab tree is lab/node/personal1/spirit/run; npm fills spirit/fs/chokidar/node_modules.\n',
   'GONE.md': 'The old file spirit/gone/script.js said so.\n',
   'GONEHOST.md': 'Run bash/goneTool first.\n',
   'GONEFOLDER.md': 'Helpers sat in spirit/goneFolder/.\n',
