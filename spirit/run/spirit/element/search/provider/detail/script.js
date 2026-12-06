@@ -23,7 +23,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13).
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/URL/script.js'); window.spirit.requireScript('spirit/type/string/wordSelect/script.js'); window.spirit.requireScript('spirit/type/string/fileContent/script.js'); }
   var parts = Promise.all(['spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js',
-    'spirit/element/search/provider/offer/script.js', BRANCH]
+    'spirit/element/search/provider/offer/script.js', 'spirit/fs/script.js', BRANCH]
     .map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
   function line(box, words, node) {
     var l = document.createElement('div');
@@ -68,6 +68,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var box = host.firstElementChild;
     var S = ANSWER[BRANCH];
     var inputs = {};
+    // What the node last said of the row, for the fields that are picked.
+    var held = { plugin: '' };
     function why(e) { return reason(e); }
     function save(change) {
       said.textContent = '';
@@ -87,7 +89,19 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var icon = iconPick(line(box, 'Icon', document.createElement('div')), function (v) { save({ icon: v }); });
     ANSWER['spirit/element/fieldInput/script.js'].attach(field('label', 'Label', 30), 'spirit/type/string/label/script.js');
     ANSWER['spirit/element/fieldInput/script.js'].attach(field('url', 'Url', 40), 'spirit/type/string/URL/script.js');
-    ANSWER['spirit/element/fieldInput/script.js'].attach(field('plugin', 'Plugin', 20), 'spirit/type/string/wordSelect/script.js');
+    // THE PLUGIN IS PICKED FROM A DROPDOWN (goal/G49.54; Andy: "kind of shabby that i don't get a plugin:dropdown"): none, and each folder of
+    // spirit/provider/plugin/ that holds an effort.json, found by the files the node serves; saved when another is picked.
+    var plugin = document.createElement('select');
+    plugin.appendChild(new Option('none', ''));
+    inputs.plugin = line(box, 'Plugin', plugin);
+    plugin.addEventListener('change', function () { save({ plugin: plugin.value }); });
+    Promise.resolve(ANSWER['spirit/fs/script.js'].search({ q: 'provider/plugin effort.json' })).then(function (r) {
+      ((r && r.items) || []).forEach(function (it) {
+        var m = /^spirit\/provider\/plugin\/([A-Za-z0-9._-]+)\/effort\.json$/.exec(String(it.key || ''));
+        if (m && !Array.prototype.some.call(plugin.options, function (op) { return op.value === m[1]; })) plugin.appendChild(new Option(m[1], m[1]));
+      });
+      plugin.value = held.plugin;
+    }, function () { /* no list: only none, and the row's own */ });
     // THE KEY: only typed text is saved, so tabbing through never touches it; its removal is its own arming button.
     // THE BROWSER NEITHER STORES NOR FILLS IT (goal/G49.49, box v13, point 14; Andy: "the browser should not be allowed to store
     // our api keys"): no password field, which browsers fill whatever autocomplete says, and a filled field saved another
@@ -142,6 +156,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     // What the node holds, into the page; a field being typed in is left alone.
     function show(r) {
       icon.show(r.icon);
+      held.plugin = String(r.plugin || '');
+      // A plugin the row holds that the list does not name is still its choice.
+      if (held.plugin && !Array.prototype.some.call(plugin.options, function (op) { return op.value === held.plugin; })) plugin.appendChild(new Option(held.plugin, held.plugin));
       Object.keys(inputs).forEach(function (k) { if (document.activeElement !== inputs[k]) inputs[k].value = String(r[k] || ''); });
       var set = (r.secretsSet || []).indexOf('key') !== -1;
       key.placeholder = set ? 'set; type to replace' : 'not set';
