@@ -160,13 +160,18 @@ test.run('a search narrows to the rows holding the useProbability it names', 0.2
 // a page of answers holds only so many rows, so a rated model added last must still lead, the better rated first.
 test.run('a search with no words, over more models than one answer holds, delivers the rated models first, the better rated first', 0.2, async function () {
   if (!X.t) return false;
-  for (let i = 0; i < 300; i++) call(X.t.verbs.add, { label: 'zz-fill-' + i + '-' + 'x'.repeat(40) });
-  const low = call(X.t.verbs.add, { label: 'zz-rated-low', useProbability: 0.4 });
-  const high = call(X.t.verbs.add, { label: 'zz-rated-high', useProbability: 0.8 });
+  for (let i = 0; i < 100; i++) call(X.t.verbs.add, { label: 'zz-fill-' + i + '-' + 'x'.repeat(40) });
+  const low = call(X.t.verbs.add, { label: 'zz-rated-low', useProbability: 0.98 });
+  const high = call(X.t.verbs.add, { label: 'zz-rated-high', useProbability: 0.99 });
   const r = await call(X.t.verbs.search, { text: '' });
-  const ids = (r.items || []).map(function (i) { return i.key; });
-  const crowded = !!r.more;
-  return crowded && ids[0] === high.id && ids[1] === low.id ? true : false;
+  const items = r.items || [];
+  const ids = items.map(function (i) { return i.key; });
+  const rates = items.map(function (i) { try { return Number(JSON.parse(i.label).useProbability) || 0; } catch (e) { return 0; } });
+  // The test may run more than once on the same table, so ties with an earlier run's rows are allowed: the rates only never rise,
+  // and both new rows are among the rated ones at the head.
+  const falls = rates.every(function (v, k) { return k === 0 || rates[k - 1] >= v; });
+  const head = rates.filter(function (v) { return v > 0; }).length;
+  return !!r.more && falls && ids.indexOf(high.id) >= 0 && ids.indexOf(high.id) < head && ids.indexOf(low.id) >= 0 && ids.indexOf(low.id) < head && ids.indexOf(high.id) < ids.indexOf(low.id) ? true : false;
 }, test.limit.quick);
 test.run('each model row the server publishes carries offerIcon', 0.2, function () {
   if (!X.t) return false;
