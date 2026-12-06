@@ -53,7 +53,8 @@ const listLimiter = S.requireScript('spirit/listLimiter/script.js');
 const appServer = S.requireScript('spirit/server/app/script.js');
 // Each branch's script.js, whose path differs from branch to branch: kept by it once required.
 const required = Object.create(null);
-const SKIP = ['node_modules', 'test', 'state', '.git'];
+const SKIP = ['test', 'state', '.git'];
+const VENDORED = S.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
 let nodeBranches = null;
 function verbNamesAt(scriptPath) {
   try {
@@ -72,6 +73,7 @@ function treeBranches() {
     entries.forEach(function (e) {
       if (!e.isDirectory() || SKIP.indexOf(e.name) !== -1) return;
       const q = dir + '/' + e.name;
+      if (VENDORED.holds(q)) return;
       if (q === 'spirit/relay' && !S.IS_RELAY) return;
       // spirit/app is a node branch itself (search, active, label, icon); what lies under it are the apps, listed as served, never here.
       if (q === 'spirit/app') { if (S.isBranchPath(q, has)) found.push(q); return; }
