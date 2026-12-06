@@ -64,7 +64,9 @@ async function verbNamed(name) {
   for (let k = parts.length - 1; k > 1; k -= 1) {
     const verb = parts.slice(k).join('.');
     let branch = null;
-    try { branch = await spirit.requireScript(parts.slice(0, k).join('/') + '/script.js'); } catch (e) { branch = null; }
+    // The branch's own script, as the spirit object names it (appParts of its slashed name), never a path joined here.
+    const file = spirit.appParts(spirit.slashedPath(parts.slice(0, k).join('.'))).script;
+    try { branch = await spirit.requireScript(file); } catch (e) { branch = null; }
     if (branch && branch.verbs && Object.prototype.hasOwnProperty.call(branch.verbs, verb) && typeof branch[verb] === 'function') return { branch: branch, verb: verb };
   }
   return null;

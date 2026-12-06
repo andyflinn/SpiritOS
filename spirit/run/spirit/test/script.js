@@ -2315,9 +2315,9 @@ test.run('relay faceCall\'s request is the string type sealed, the sealed bytes 
   const r = fieldOf('relay/faceCall.json', 'request', 'request');
   return r === 'spirit/type/string/sealed/script.js' || false;
 }, test.limit.quick);
-test.run('openaiChat complete\'s body says the OpenAI chat request: model, messages (a list of role and content) and the optional max_tokens and temperature', 0.2, function () {
+test.run('openaiChat complete\'s body says the OpenAI chat request: the optional model, messages (a list of role and content), and the optional max_tokens, temperature, stream and thinking (goal/G49.54)', 0.2, function () {
   const b = fieldOf('api/openaiChat/complete.json', 'request', 'body');
-  return (!!b && typeof b === 'object' && !Array.isArray(b) && JSON.stringify(Object.keys(b).sort()) === '["max_tokens","messages","model","temperature"]' && Array.isArray(b.messages) && b.messages.length === 1 && typeof b.messages[0] === 'object' && JSON.stringify(Object.keys(b.messages[0]).sort()) === '["content","role"]' && /\?$/.test(String(b.max_tokens)) && /\?$/.test(String(b.temperature)) && !/\?$/.test(String(b.model))) || false;
+  return (!!b && typeof b === 'object' && !Array.isArray(b) && JSON.stringify(Object.keys(b).sort()) === '["max_tokens","messages","model","stream","temperature","thinking"]' && Array.isArray(b.messages) && b.messages.length === 1 && typeof b.messages[0] === 'object' && JSON.stringify(Object.keys(b.messages[0]).sort()) === '["content","role"]' && /\?$/.test(String(b.max_tokens)) && /\?$/.test(String(b.temperature)) && /\?$/.test(String(b.model)) && /\?$/.test(String(b.thinking))) || false;
 }, test.limit.quick);
 // goal/G49.52, cw and wsl, ruled by Andy ("only publish and subscribe stay unchecked"): a job's app is the last object its process
 // published, whatever shape that process gave it, so job create, get and cancel stop handing it back, and its data with it; whoever

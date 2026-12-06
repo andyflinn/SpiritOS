@@ -80,10 +80,15 @@ if (!String(ARGS[0] || '')) {
     return verbs.length >= 20 ? verbs : null;
   }, function (f) {
     const request = requestOf(f);
-    return Object.keys(request).every(function (a) {
-      const rule = String(request[a]).replace(/\?$/, '');
+    // A FIELD MAY BE AN OBJECT OR A LIST OF ONE DESCRIPTION, as the one argument check reads them (goal/G49.42, G49.52: fields inline, the
+    // fields of an object each judged the same): every leaf of it is a type path whose file is there.
+    const leafOk = function (d) {
+      if (Array.isArray(d)) return d.length === 1 && leafOk(d[0]);
+      if (d !== null && typeof d === 'object') return Object.keys(d).every(function (k) { return leafOk(d[k]); });
+      const rule = String(d).replace(/\?$/, '');
       return /^spirit\/([A-Za-z][A-Za-z0-9]*\/)*type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(rule) && shFs.existsSync(shPath.join(SH.run, rule));
-    });
+    };
+    return Object.keys(request).every(function (a) { return leafOk(request[a]); });
   }, test.limit.quick);
   // EVERY ARGUMENT OF A BRANCH IS A TYPE (goal/G49.21, box v25; Andy: "as always, and a permanent rule: a branche's script.js
   // file must use spirit.type.* for ALL argument validation"): each verb of every new-shape branch's script.js (a folder holding
