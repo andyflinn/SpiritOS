@@ -65,6 +65,10 @@ window.laid = function () {
     out.inputTag = input ? input.tagName : '';
     out.input = rect(input);
     out.send = rect(send);
+    // goal/G49.54 (Andy: "the agent-chat input, please 6em high, and all the controls and buttons on a row below it"): the input's own
+    // font size, and each button of the pane, as it stands.
+    out.inputFont = input ? parseFloat(getComputedStyle(input).fontSize) : 0;
+    out.buttons = all.filter(function (el) { return el.tagName === 'BUTTON' && el.getClientRects().length > 0; }).map(rect);
     // The input row: the nearest box holding both the input and Send.
     var row = input && send ? input.parentElement : null;
     while (row && !row.contains(send)) row = row.parentElement;

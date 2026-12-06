@@ -104,10 +104,21 @@ test.run('the input row is at the bottom of the centre', 0.2, function () {
   if (!m || !m.made) return false;
   return !!m.row && near(m.row.bottom, m.centre.bottom) ? true : false;
 }, test.limit.quick);
-test.run('the Send button is at the row\'s right edge, with the input line left of it', 0.2, function () {
+// goal/G49.54, Andy: "the agent-chat input, please 6em high, and all the controls and buttons on a row below it".
+test.run('the input line is 6em high, as its own font draws an em', 0.2, function () {
   const m = X.m;
-  if (!m || !m.made) return false;
-  return !!m.send && !!m.row && near(m.send.right, m.row.right) && !!m.input && m.input.right <= m.send.left + 1 ? true : false;
+  if (!m || !m.made || !m.input || !(m.inputFont > 0)) return false;
+  return m.input.h >= 6 * m.inputFont - 2 && m.input.h <= 6 * m.inputFont + 24 ? true : false;
+}, test.limit.quick);
+test.run('every button of the pane, Send among them, stands on a row below the input line', 0.2, function () {
+  const m = X.m;
+  if (!m || !m.made || !m.send || !m.input || !Array.isArray(m.buttons) || !m.buttons.length) return false;
+  return m.buttons.every(function (b) { return b.top >= m.input.bottom - 1; }) && m.send.top >= m.input.bottom - 1 ? true : false;
+}, test.limit.quick);
+test.run('the row of controls is inside the input block, at the bottom of the centre', 0.2, function () {
+  const m = X.m;
+  if (!m || !m.made || !m.send || !m.row) return false;
+  return near(m.send.bottom, m.row.bottom) || m.send.bottom <= m.row.bottom + 1 ? near(m.row.bottom, m.centre.bottom) : false;
 }, test.limit.quick);
 
 // ── the log fills the space between, and scrolls ──
@@ -544,7 +555,7 @@ const rangeOf = function (id) { return "document.querySelector('#" + id + " inpu
 // The slider of a pane as a person sees it: its steps, whether it is on show, whether it stands in the input row.
 const sliderOf = async function (id) {
   const s = await page("(function () { var r = " + rangeOf(id) + "; var l = document.querySelector('#" + id + " textarea'); var row = l && r ? l.parentElement : null; while (row && !row.contains(r)) row = row.parentElement; " +
-    "return JSON.stringify(r ? { min: Number(r.min), max: Number(r.max), step: Number(r.step), shown: !r.closest('[hidden]'), inRow: !!row && row.contains(l) } : null); })()");
+    "return JSON.stringify(r ? { min: Number(r.min), max: Number(r.max), step: Number(r.step), shown: !r.closest('[hidden]'), inRow: !!row && row.contains(l), below: !!l && r.getBoundingClientRect().top >= l.getBoundingClientRect().bottom - 1 } : null); })()");
   return parsedBody(String(s));
 };
 // Moves a pane's slider to a step as a person lets go of it; what is written beside it then.
@@ -566,9 +577,9 @@ const asking = async function (id, line) {
   return all.length > before ? all[all.length - 1] : null;
 };
 
-test.run('the pane of a persona on a row of no plugin has one slider in its input row, on show, with two steps', 0.2, async function () {
+test.run('the pane of a persona on a row of no plugin has one slider in the row of controls below the input, on show, with two steps', 0.2, async function () {
   const s = await sliderOf('chat');
-  return (!!s && s.shown === true && s.inRow === true && s.min === 0 && s.max === 1 && s.step === 1) || false;
+  return (!!s && s.shown === true && s.inRow === true && s.below === true && s.min === 0 && s.max === 1 && s.step === 1) || false;
 }, test.limit.slow, { why: 'a page is read' });
 test.run('at its first step it is written off, and a send then asks no thinking and no reasoning_effort', 0.2, async function () {
   const written = await moveTo('chat', 0);
