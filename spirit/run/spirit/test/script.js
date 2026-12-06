@@ -1290,20 +1290,15 @@ test.run('a scratch node comes up with a headless page on it', 0.2, async functi
 // THE SPIRIT BRANCH, PART 2 (goal/G49.23, box v22 Part 2; Andy: "GO ON PART TWO"): "the node and event branches verbs move into
 // the spirit branch"; "on the wire they are spirit.card, spirit.debug, spirit.setName, spirit.setDescription, spirit.rotateCipher,
 // spirit.publish, spirit.subscribe; node.* and event.* are gone".
-const SPIRIT_VERBS = {
-  card: {},
-  debug: { debug: 'spirit/type/object/payload/script.js' },
-  setName: { name: 'spirit/type/string/label/script.js' },
-  setDescription: { description: 'spirit/type/string/description/script.js' },
-  rotateCipher: {},
-  publish: { id: 'spirit/type/string/path/script.js', status: 'spirit/type/string/word/script.js?', data: 'spirit/type/object/payload/script.js?', logMessage: 'spirit/type/string/paragraph/script.js?', app: 'spirit/type/object/payload/script.js?' },
-  subscribe: {},
-};
-test.run('spirit/script.js puts out the spirit branch\'s seven verbs, card, debug, setName, setDescription, rotateCipher, publish and subscribe, each argument a type script by its path', 0.2, function () {
+// goal/G49.52: the table is what the verb files say, not a copy of them kept here: debug, publish and subscribe say their arguments by
+// types now (the open payload is publish's and subscribe's alone), and subscribe.add is the eighth verb.
+const SPIRIT_VERB_NAMES = ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe', 'subscribe.add'];
+const requestFile = function (name) { try { return JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', name + '.json'), 'utf8')).request; } catch (e) { return undefined; } };
+test.run('spirit/script.js puts out the spirit branch\'s eight verbs, card, debug, setName, setDescription, rotateCipher, publish, subscribe and subscribe.add, each argument said as its verb file says it', 0.2, function () {
   const v = s.verbs;
   if (!v || typeof v !== 'object') return false;
-  return JSON.stringify(Object.keys(v).filter(function (k) { return k !== 'branch' && k !== 'verb'; }).sort()) === JSON.stringify(Object.keys(SPIRIT_VERBS).sort()) &&
-    Object.keys(SPIRIT_VERBS).every(function (k) { return JSON.stringify(v[k] || null) === JSON.stringify(SPIRIT_VERBS[k]); }) || false;
+  return JSON.stringify(Object.keys(v).filter(function (k) { return k !== 'branch' && k !== 'verb'; }).sort()) === JSON.stringify(SPIRIT_VERB_NAMES.slice().sort()) &&
+    SPIRIT_VERB_NAMES.every(function (k) { const f = requestFile(k); return f !== undefined && JSON.stringify(v[k] || null) === JSON.stringify(f); }) || false;
 }, test.limit.quick);
 // THE ASKS THAT SAY WHAT A CALLER MAY REACH (goal/G49.45, box v11, point 2b): "Both are the spirit branch's verbs, spirit.branch
 // and spirit.verb, with spirit/branch.json and spirit/verb.json holding request and reply." The shapes agreed in the box's
@@ -1344,10 +1339,10 @@ test.run('on the node, spirit.subscribe opens the stream, and event.subscribe is
   const no = await door('event.subscribe', {});
   return (!!yes && yes.status === 200 && yes.stream === true && !!no && no.status !== 200 && !no.stream) || false;
 }, test.limit.slow, { why: 'it opens the node stream over HTTP twice' });
-test.run('spirit/node/ and spirit/event/ are gone, and each of the seven verbs has its spirit/<verb>.json', 0.2, function () {
+test.run('spirit/node/ and spirit/event/ are gone, and each of the eight verbs has its spirit/<verb>.json (goal/G49.52: subscribe.add the eighth)', 0.2, function () {
   const RUNP = path.resolve(__dirname, '..', '..');
   const gone = !fs.existsSync(path.join(RUNP, 'spirit', 'node')) && !fs.existsSync(path.join(RUNP, 'spirit', 'event'));
-  return (gone && Object.keys(SPIRIT_VERBS).every(function (k) { return fs.existsSync(path.join(RUNP, 'spirit', k + '.json')); })) || false;
+  return (gone && SPIRIT_VERB_NAMES.every(function (k) { return fs.existsSync(path.join(RUNP, 'spirit', k + '.json')); })) || false;
 }, test.limit.quick);
 // "spirit/event/event.js, the stream's engine on the node, becomes spirit/eventEngine/script.js"
 test.run('spirit/eventEngine/script.js is the stream\'s engine: it puts out createEvents', 0.2, async function () {
@@ -2185,7 +2180,7 @@ const NEST_PATH = function (n) { return 'spirit/type/object/zzNest' + n + '/scri
 const NEST_WORD = 'spirit/type/string/word/script.js';
 const NEST_PROBE = 'const path = require("path");' +
   ' const S = require(path.join(process.argv[1], "spirit", "script.js"));' +
-  ' const T = (p, v) => S.checkArgs("t", { v: p }, { v: v });' +
+  ' const T = (p, v) => { const f = S.checkArgs("t", { v: p }, { v: v }); return f ? { code: f.code, message: String(f.message), argument: f.argument } : null; };' +
   ' const chain = (n, leaf) => { let v = leaf; for (let i = n; i >= 1; i--) v = { next: v }; return v; };' +
   ' const top = "spirit/type/object/zzNest1/script.js";' +
   ' const mixed = "spirit/type/object/zzMixA/script.js";' +
@@ -2310,11 +2305,13 @@ test.run('job.run\'s values are a textMap and its callback.call a verbName, in t
   const rq = (sweepFile('app/agent/job.run.json') || { j: {} }).j.request || {};
   return (rq.values === TEXTMAP && !!rq.callback && rq.callback.call === 'spirit/type/string/verbName/script.js') || false;
 }, test.limit.quick);
-test.run('chat line.receive\'s and line.write\'s re say {writer, seq}, optional, and no open type', 0.2, function () {
+test.run('chat line.receive\'s and line.write\'s re are a type, optional, whose members are writer and seq', 0.2, function () {
   return ['app/chat/line.receive.json', 'app/chat/line.write.json'].every(function (f) {
     const re = fieldOf(f, 'request', 're');
-    const m = re && typeof re === 'object' ? re : null;
-    return !!m && JSON.stringify(Object.keys(m).sort()) === '["seq","writer"]';
+    if (typeof re !== 'string' || !/^spirit\/(?:[A-Za-z0-9]+\/)*type\/object\/[A-Za-z0-9]+\/script\.js\?$/.test(re)) return false;
+    let T = null;
+    try { T = s.requireScript(re.slice(0, -1)); } catch (e) { return false; }
+    return !!T && !!T.members && JSON.stringify(Object.keys(T.members).sort()) === '["seq","writer"]';
   }) || false;
 }, test.limit.quick);
 test.run('debug\'s request says its switch: debug is {on}, with no open type', 0.2, function () {
