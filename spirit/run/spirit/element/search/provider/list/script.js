@@ -135,13 +135,15 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       branch: BRANCH,
       verb: 'search',
       args: function (text) { return { text: text }; },
-      columns: [
+      // A MARK ITS MOUNTER GIVES (goal/G49.54; Andy: "the search.provider:pane should also show the mark"): mark(row) is the words of a column of its own,
+      // first in the row, and a pane given none has no such column.
+      columns: (typeof o.mark === 'function' ? [{ field: 'mark', label: '', show: o.mark }] : []).concat([
         { field: 'icon', label: '' },
         { field: 'label', label: 'Provider', sort: 'text' },
         { field: 'url', label: 'Url', sort: 'text' },
         { field: 'unusable', label: '' },
-      ],
-      element: function (row) { return ANSWER['spirit/element/search/provider/row/script.js'].create(row); },
+      ]),
+      element: function (row) { return ANSWER['spirit/element/search/provider/row/script.js'].create(row, typeof o.mark === 'function' ? o.mark : undefined); },
       details: openOne,
       empty: '(no providers)',
     });

@@ -3,7 +3,7 @@
 // ONE PROVIDER, AS A ROW ELEMENT (goal/G49.47): icon, label, url, and a mark while it is unusable. It repaints
 // from the branch's client as the node's stream changes the row.
 //
-//   create(row) -> a row of kind provider
+//   create(row, mark) -> a row of kind provider; mark(row), optional, the words of a column of its own, first in the row (goal/G49.54)
 // THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
 // INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/provider/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
@@ -32,7 +32,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     });
     return function () { gone = true; if (off) off(); off = null; };
   }
-  function create(row) {
+  function create(row, mark) {
     var r = view(row || {});
     kind = kind || ANSWER['spirit/element/row/script.js'].index(dispatch);
     return ANSWER['spirit/element/row/script.js'].create({
@@ -40,12 +40,12 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       key: r.id,
       index: kind,
       row: r,
-      fields: [
+      fields: (typeof mark === 'function' ? [{ name: 'mark', paint: function (v) { return esc(mark(v)); } }] : []).concat([
         { name: 'icon', paint: function (v) { return esc(v.icon); } },
         { name: 'label', paint: function (v) { return esc(v.label); } },
         { name: 'url', paint: function (v) { return esc(v.url); } },
         { name: 'unusable', paint: function (v) { return v.unusable ? '⚠️ unusable' : ''; } },
-      ],
+      ]),
     });
   }
   module.exports = { create: create };
