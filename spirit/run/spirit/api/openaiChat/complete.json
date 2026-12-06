@@ -1,5 +1,5 @@
 {
-  "description": "One chat completion in the OpenAI shape: {offer?, body}. offer names a pairing of this api, none is the default; body is the OpenAI request, its model in it, sent as given. Answered {status, body, finished}: the provider's status, its whole answer as text, whether it finished whole. Streamed: the status opens it. api-inactive when the api has no pairing.",
+  "description": "One chat completion in the OpenAI shape: {offer?, body}. offer names a pairing of this api, none is the default; body is the OpenAI request, its model in it, sent as given. body's thinking? {effort?, budget?} asks how much to think (goal/G49.54): effort a name of the provider's list, off or on by default, budget a ceiling in tokens; a provider that takes neither is sent neither. Answered {status, body, finished, thinking}: the provider's status, its whole answer as text, whether it finished whole, and the thinking text, empty where the provider hides it. Streamed: the status opens it. api-inactive when the api has no pairing.",
   "request": {
     "offer": "spirit/type/string/IDNewSelect/script.js?",
     "body": {
@@ -11,12 +11,14 @@
         }
       ],
       "max_tokens": "spirit/type/number/integer/script.js?",
-      "temperature": "spirit/type/number/float/script.js?"
+      "temperature": "spirit/type/number/float/script.js?",
+      "thinking": "spirit/type/object/thinking/script.js?"
     }
   },
   "reply": {
     "status": "spirit/type/number/integer/script.js",
     "body": "spirit/type/string/fileContent/script.js",
-    "finished": "spirit/type/boolean/script.js"
+    "finished": "spirit/type/boolean/script.js",
+    "thinking": "spirit/type/string/fileContent/script.js"
   }
 }

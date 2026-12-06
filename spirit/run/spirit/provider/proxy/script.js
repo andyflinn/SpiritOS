@@ -54,6 +54,16 @@ function codeOf(api) {
   return CODE.get(api);
 }
 
+// A provider row's plugin, its code required once (goal/G49.54, box v9): a plugin of spirit/provider/plugin/<name>/script.js
+// builds the call as its provider takes it and reads the answer back into the OpenAI shape, its thinking beside it.
+const PLUGINS = new Map();
+function pluginOf(name) {
+  if (!name) return null;
+  if (!/^[A-Za-z0-9._-]+$/.test(String(name))) return null;
+  if (!PLUGINS.has(name)) PLUGINS.set(name, spirit.requireScript('spirit/provider/plugin/' + name + '/script.js'));
+  return PLUGINS.get(name);
+}
+
 // The proxy over a run root; send(message) is its link to the node.
 function proxy(rootDir, send) {
   const store = function () { return nodeStore.open(rootDir); };
@@ -88,7 +98,12 @@ function proxy(rootDir, send) {
     const secrets = parsed(provider.secrets) || {};
     // THE API'S OWN CODE, HERE AND NOWHERE IN THE NODE (point 13), by the folder the pairing names.
     const code = codeOf(m.api);
-    const ask = code.request(m.verb, m.args || {}, settings);
+    // A ROW WITH A PLUGIN IS ASKED BY ITS PLUGIN (box v9, point 6), the others by the api's own code.
+    const plugin = pluginOf(provider.plugin);
+    const ask = plugin ? plugin.request(m.verb, m.args || {}, secrets) : code.request(m.verb, m.args || {}, settings);
+    // A call the code refuses before it is sent: nothing goes to the provider.
+    if (ask.refused) { send({ id: m.id, refused: ask.refused }); return; }
+    ask.plugin = plugin;
     if (String(ask.method).toUpperCase() === 'GET') { await sent(m, offer, provider, secrets, ask); return; }
     if (provider.refuseMultipleRequests && atWork.get(provider.id)) {
       send({ id: m.id, refused: { code: 'provider-busy', why: String(provider.label) + ' takes one request at a time and is at one now' } });
@@ -101,8 +116,8 @@ function proxy(rootDir, send) {
   // The request sent to its provider, and its answer streamed back.
   async function sent(m, offer, provider, secrets, ask) {
     const headers = Object.assign({}, ask.headers);
-    // A ROW WITH NO PLUGIN HOLDS ONE PLAIN KEY, sent the way the OpenAI shape takes it, or none.
-    if (secrets.key) headers.authorization = 'Bearer ' + secrets.key;
+    // A ROW WITH NO PLUGIN HOLDS ONE PLAIN KEY, sent the way the OpenAI shape takes it, or none; a plugin sends its own.
+    if (secrets.key && !ask.plugin) headers.authorization = 'Bearer ' + secrets.key;
     let answer = null;
     try {
       answer = await asked(String(provider.url).replace(/\/+$/, '') + ask.path, ask, headers);
@@ -111,6 +126,7 @@ function proxy(rootDir, send) {
       send({ id: m.id, refused: { code: 'provider-unreachable', why: String((e && e.code) || 'the provider could not be reached') }, offer: offer.id, provider: provider.id });
       return;
     }
+    if (ask.plugin) { await pluginAnswered(m, offer, provider, ask, answer); return; }
     send({ id: m.id, piece: '{"status":' + answer.statusCode + ',"body":"' });
     // The pieces on as they come, each as it stands inside a json string.
     let finished = true;
@@ -123,7 +139,25 @@ function proxy(rootDir, send) {
     } catch (e) { finished = false; }
     const good = answer.statusCode >= 200 && answer.statusCode < 300;
     marked(provider.id, !good);
-    send({ id: m.id, piece: '","finished":' + finished + '}' });
+    // complete's reply holds the thinking text beside the answer: a row with no plugin hides it, empty.
+    send({ id: m.id, piece: '","finished":' + finished + (ask.thinking ? ',"thinking":""' : '') + '}' });
+    send({ id: m.id, done: true, offer: offer.id, provider: provider.id });
+  }
+
+  // A PLUGIN'S ANSWER (box v9, points 6 and 7): read whole, then given back as the plugin says it, its thinking text beside it.
+  async function pluginAnswered(m, offer, provider, ask, answer) {
+    let text = '';
+    let finished = true;
+    const decoder = new TextDecoder();
+    try {
+      for await (const part of answer) text += decoder.decode(part, { stream: true });
+      text += decoder.decode();
+      if (!answer.complete) finished = false;
+    } catch (e) { finished = false; }
+    const read = ask.plugin.answer(m.verb, answer.statusCode, text);
+    marked(provider.id, !(read.status >= 200 && read.status < 300));
+    const shown = JSON.stringify(read.body).slice(1, -1);
+    send({ id: m.id, piece: '{"status":' + read.status + ',"body":"' + shown + '","finished":' + finished + (ask.thinking ? ',"thinking":' + JSON.stringify(read.thinking || '') : '') + '}' });
     send({ id: m.id, done: true, offer: offer.id, provider: provider.id });
   }
 
