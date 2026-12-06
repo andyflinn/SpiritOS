@@ -165,8 +165,9 @@ if (WHOLE || MODULE) {
 // product scripts"). Red on purpose, over the whole tree, until the last ./<name>.js has become ./<name>/script.js: no name
 // is left out, api.js and data.js included. Handed one script, that one; handed a file in a test folder, not made.
 // CODEMIRROR IS EXEMPT (goal/G49.41; Andy: "can you exempt spirit/element/codeMirror.js and it's folder from" this check): its folder is
-// vendored already (spirit/fs/fileSystem's VENDORED_FOLDERS); its loader beside it, spirit/element/codeMirror.js, is not judged here either.
-const NAME_EXEMPT = ['spirit/element/codeMirror.js'];
+// vendored already (spirit/fs/fileSystem's VENDORED_FOLDERS); its loader beside it is not judged here either, the one list of them
+// being fileSystem's VENDORED_LOADERS (goal/G49.55).
+const NAME_EXEMPT = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_LOADERS;
 const namesJudged = function () { const s = scriptsJudged(); if (!s) return null; const kept = s.filter(function (rel) { return NAME_EXEMPT.indexOf(rel) === -1; }); return kept.length ? kept : null; };
 // Handed an exempt script alone, there is nothing to judge, and the check is not made (as for a file in a test folder).
 if ((WHOLE || MODULE) && NAME_EXEMPT.indexOf(handed) === -1) {

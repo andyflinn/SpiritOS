@@ -27,8 +27,11 @@ let test = null;
 // Every path handed: one that is no file, or no page script, is red in its checks ('the file it was handed is there'). Given
 // none, the tree's page rules judge (../placeRules/script.js, which runs each page script through this module alone), as
 // the old -browser runner sent a run with no file there (goal/G49.27, step 3: the runner asks appliesTo, nothing else).
+
+// CODEMIRROR IS EXEMPT (goal/G49.55; Andy: "codeMirror is loaded by the html page.... and is exempt from rules"): the html page loads it, so no page rule judges it.
+const EXEMPT = ['spirit/element/codeMirror.js'];
 function appliesTo(scriptPath) {
-  return !!scriptPath;
+  return !!scriptPath && !String(scriptPath).split('\\').join('/').endsWith(EXEMPT[0]);
 }
 // The file judged now, its path and its page's address: set by useScript for each script handed (checks, below).
 let full = '';
@@ -51,7 +54,7 @@ function pageScript(file) {
   const f = String(file || '');
   // A script the node never serves to a page (spirit/DEBUG/, spirit/server/, an app's server/) is no page script (goal/G49.23:
   // the system's own rule, fileServable, is asked; its pages were judged red on a 404).
-  return /^spirit\/.+\.js$/.test(f) && !/(^|\/)test\//.test(f) && SERVABLE.fileServable(f);
+  return EXEMPT.indexOf(f) === -1 && /^spirit\/.+\.js$/.test(f) && !/(^|\/)test\//.test(f) && SERVABLE.fileServable(f);
 }
 const SERVABLE = SPIRIT.requireScript('spirit/fs/fileSystem/script.js');
 const WAIT = 20000;
@@ -1032,6 +1035,10 @@ function pageAfter(P) {
 function handedMissing() { test.run('the file it was handed is there', 0.2, function () { return false; }, test.limit.quick); }
 function handedNoPage() { test.run('the file it was handed is a page script of the tree', 0.2, function () { return false; }, test.limit.quick); }
 
+// CODEMIRROR IS EXEMPT (goal/G49.55; Andy: "codeMirror is loaded by the html page.... and is exempt from rules"): face.html's own
+// tags load the library it draws with, so on a bare page that loads spirit.js and this file alone it cannot mount; handed it, no
+// check of this module is made (as noFuckingGarbage does for the same file, goal/G49.41).
+const EXEMPT = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_LOADERS;
 // checks(scriptPath, tools): tools { test, run, spirit, batch }. Alone (tools.batch false), as the file it came from judged its
 // one argument: its page drawn, then its rules said. In a batch (tools.batch true, the runner's node and Chrome named in
 // SPIRIT_MOUNT_BASE and SPIRIT_CHROME_PORT), each script's page drawn and closed at once, then its checks said for it
@@ -1041,6 +1048,7 @@ function checks(scriptPath, tools) {
   const one = String(scriptPath || '');
   if (!tools.batch) {
     useScript(one);
+    if (EXEMPT.indexOf(rel) !== -1) return Promise.resolve();
     if (!full) { handedMissing(); return Promise.resolve(); }
     if (!pageScript(rel)) { handedNoPage(); return Promise.resolve(); }
     return bounded(session()).then(oneFile);
@@ -1048,6 +1056,7 @@ function checks(scriptPath, tools) {
   return (async function () {
     useScript(one);
     const d = { rel: rel, full: full };
+    if (EXEMPT.indexOf(rel) !== -1) { test.forScript(rel, function () { /* exempt: nothing is judged */ }); return; }
     d.P = d.full && pageScript(d.rel) ? await bounded(session()) : null;
     // Its page closed at once: its checks read only what the drawing kept, and twenty pages left open slowed the later ones
     // past their mount (seen: three never mounted, two read as hung).

@@ -346,6 +346,11 @@ function isVendored(p) {
 }
 VENDORED_FOLDERS.holds = isVendored;
 Object.freeze(VENDORED_FOLDERS);
+// THE LOADERS BESIDE VENDORED FOLDERS (goal/G49.55; Andy: "codeMirror is loaded by the html page.... and is exempt from rules", "please
+// fucking clean up vendored script exemptions"): our own script that loads a vendored library, so it stands beside its folder and is
+// not inside it. The one list the rule modules read to leave it out; a file of it is still ours to write, so no writer asks it.
+const VENDORED_LOADERS = ['spirit/element/codeMirror.js'];
+Object.freeze(VENDORED_LOADERS);
 
 // all: every entry but .git, with no serve rule and no vendored skip (goal/G49.2; Andy: "the shared dataset needs to be
 // complete, period"), for the node's whole tree; without it, what may be served, as before.
@@ -406,6 +411,7 @@ function scanFolder(dirPath, result = [], all = false) {
 module.exports = {
   ROOT_DIR: ROOT_DIR,
   VENDORED_FOLDERS: VENDORED_FOLDERS,
+  VENDORED_LOADERS: VENDORED_LOADERS,
   fsPath: fsPath,
   fileWritable: fileWritable,
   fileServable: fileServable,

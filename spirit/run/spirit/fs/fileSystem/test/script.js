@@ -276,3 +276,11 @@ test.run('loadFile reads nothing of a second name of a file in spirit/state/', 0
 test.run('statFile tells nothing of a second name of a file in spirit/state/', 0.8, function () {
   return (!!LINKED.r && LINKED.hardMade === true && LINKED.r.hardStat === null) || false;
 }, test.limit.quick);
+
+// THE LOADERS BESIDE VENDORED FOLDERS (goal/G49.55; Andy: "please fucking clean up vendored script exemptions"): the one list of our own
+// scripts that load a vendored library and stand beside its folder, which the rule modules leave out; they are not vendored, so
+// they stay ours to write.
+test.run('VENDORED_LOADERS lists spirit/element/codeMirror.js, which is not inside a vendored folder and is writable', 0.4, function () {
+  const L = FS.VENDORED_LOADERS;
+  return (Array.isArray(L) && L.indexOf('spirit/element/codeMirror.js') !== -1 && !FS.VENDORED_FOLDERS.holds('spirit/element/codeMirror.js') && FS.VENDORED_FOLDERS.holds('spirit/element/codeMirror/lib/codemirror.js') && Object.isFrozen(L)) || false;
+}, test.limit.quick);

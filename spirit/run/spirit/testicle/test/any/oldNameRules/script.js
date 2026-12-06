@@ -109,7 +109,8 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
     // Not the shadow roll's table address, loopback://api/<branch>/<verb> (goal/G41.13, Andy, Q2: "table:\"loopback://api/contact/search\""):
     // that is no route of a door; a route's /api/ follows a quote, a host or a space, never // or a colon (goal/G49.41).
     apiHits = grepped(['-I', '-E', '(^|[^:/])' + old.replace(/\//g, '\\/') + '(spirit|relay/)']);
-    return repoFiles().map(asRun).filter(function (f) { return !/codeMirror\/|chokidar\/|readdirp\//.test(f); });
+    const vendoredFolders = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+    return repoFiles().map(asRun).filter(function (f) { return !vendoredFolders.holds(f); });
   }, function (f) { return !apiHits.has(f); }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
   const word = ['desk', 'Verify'].join('');
   let verifierHits = new Set();
