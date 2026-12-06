@@ -83,7 +83,7 @@ function factsOf(n) {
   // interface, client/script.js its client.
   return {
     n: n, dir: dir, m: m, j: j, id: j,
-    files: TREE.filter(function (f) { return f.indexOf(dir + '/') === 0 && f.indexOf(dir + '/test/') !== 0; }),
+    files: TREE.filter(function (f) { return f.indexOf(dir + '/') === 0 && f.indexOf(dir + '/test/') !== 0 && f.split('/').indexOf('test') === -1; }),
     face: isFile(dir + '/element/script.js'),
     server: isFile(dir + '/server/script.js'),
     run: isFile(dir + '/cgi/script.js'),
