@@ -30,6 +30,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       var table = null;
       var gone = false;
       var pick = null;
+      // THE LIST NARROWED BY A PROVIDER (goal/G49.54; Andy: "model-search needs a provider:dropdown filter so can easily find gemma from google,
+      // openrouter, unsloth etc"): a provider dropdown in the search's own 🪣 row, and the models whose pairing is of the provider picked; the
+      // client's own filter, as the node serves no list of it. byOffer: each pairing's provider, read once from the pairings.
+      var narrow = null;
+      var byOffer = {};
       var said = document.createElement('div');
       said.className = 'job-manifest-note';
       said.style.overflow = 'hidden';
@@ -47,11 +52,20 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       Promise.all([keepAnswer('spirit/app/agent/element/table/list/script.js'), keepAnswer('spirit/app/agent/element/table/model/row/script.js'),
         keepAnswer('spirit/element/rowForm/script.js'), keepAnswer('spirit/element/search/provider/script.js')]).then(function () {
         if (gone) return;
+        var hold = document.createElement('span');
+        narrow = ANSWER['spirit/element/search/provider/script.js'].create(hold, { ofApi: 'spirit/api/openaiChat', placeholder: 'all providers', all: 'all providers' });
         table = ANSWER['spirit/app/agent/element/table/list/script.js'].create(container, {
           table: 'model', detail: detail,
+          selectors: [{ name: 'provider', element: narrow, test: function (row) { return !narrow.value || (row && byOffer[String(row.offer || '')] === narrow.value) ? 1 : 0; } }],
           row: function (box, id, added) { return ANSWER['spirit/app/agent/element/table/model/row/script.js'].create(box, id, added, detail); },
           add: false,
         });
+        Promise.resolve(window.spirit.requireScript('spirit/provider/offer/script.js')).then(function (offers) {
+          return offers.search({});
+        }).then(function (r) {
+          ((r && r.items) || []).forEach(function (it) { try { byOffer[String(it.key)] = String(JSON.parse(it.label).provider || ''); } catch (e) { /* a row with no provider */ } });
+          if (table) table.refresh();
+        }, function () { /* no pairings read: the dropdown narrows nothing */ });
         var host = document.createElement('div');
         var form = ANSWER['spirit/element/rowForm/script.js'].create(host, { icon: '❓', button: 'Ask', press: ask });
         pick = ANSWER['spirit/element/search/provider/script.js'].create(form.span, { ofApi: 'spirit/api/openaiChat', placeholder: 'all providers', all: 'all providers' });
@@ -61,7 +75,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       });
       return {
         refresh: function () { if (table) table.refresh(); },
-        destroy: function () { gone = true; if (pick) pick.destroy(); if (table) table.destroy(); container.innerHTML = ''; },
+        destroy: function () { gone = true; if (narrow) narrow.destroy(); if (pick) pick.destroy(); if (table) table.destroy(); container.innerHTML = ''; },
       };
     },
   };

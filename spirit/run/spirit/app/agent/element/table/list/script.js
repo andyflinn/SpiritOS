@@ -212,6 +212,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       list = search(container.querySelector('#' + pre + 'list'), o, {
         pick: function (row, key) { open(key, false, row); },
         empty: 'No ' + o.table + ' yet.',
+        // The selectors the table's own list hands (the model list's provider dropdown), mounted in the search's 🪣 row.
+        selectors: o.selectors,
       });
     });
     return {
