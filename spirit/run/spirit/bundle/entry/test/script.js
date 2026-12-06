@@ -32,6 +32,8 @@ async function ask(base, call, args) {
 const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
 
 let iface = null;
+// ITS VERBS ARE NAMES, each request in its <verb>.json (goal/G49.42): the requests as the files say them.
+const filed = function () { const out = {}; ['add', 'delete', 'get', 'search'].forEach(function (v) { const d = readJson(path.join(FOLDER, v + '.json')); if (d) out[v] = d.request; }); return out; };
 test.run('spirit/bundle/entry/script.js is there and loads', 0.2, function () {
   if (!fs.existsSync(SUBJECT)) return false;
   try { iface = require(SUBJECT); } catch (e) { iface = null; }
@@ -39,26 +41,25 @@ test.run('spirit/bundle/entry/script.js is there and loads', 0.2, function () {
 }, test.limit.quick);
 test.run('its verbs are exactly add, delete, get and search', 0.2, function () {
   const verbs = iface && iface.verbs;
-  return (!!verbs && Object.keys(verbs).sort().join() === 'add,delete,get,search') || false;
+  return (Array.isArray(verbs) && verbs.slice().sort().join() === 'add,delete,get,search') || false;
 }, test.limit.quick);
 test.run('add, get and delete each take owner, label and path, all three required, owner and path words, label a label', 0.2, function () {
-  const verbs = (iface && iface.verbs) || {};
+  const verbs = filed();
   const want = { owner: WORD, label: LABEL, path: WORD };
   return ['add', 'get', 'delete'].every(function (v) { return same(verbs[v], want); }) || false;
 }, test.limit.quick);
 test.run('search takes text, owner, label and path, each optional', 0.2, function () {
-  const s = (iface && iface.verbs && iface.verbs.search) || {};
+  const s = filed().search || {};
   return (same(Object.keys(s).sort(), ['label', 'owner', 'path', 'text']) && Object.keys(s).every(function (k) { return /\?$/.test(String(s[k])); })) || false;
 }, test.limit.quick);
 test.run('no verb takes a number, nor an argument named id', 0.2, function () {
-  const verbs = (iface && iface.verbs) || {};
+  const verbs = filed();
   const all = Object.keys(verbs).map(function (v) { return verbs[v] || {}; });
   return (all.length === 4 && all.every(function (req) { return !('id' in req) && Object.keys(req).every(function (k) { return String(req[k]).indexOf('/number/') === -1; }); })) || false;
 }, test.limit.quick);
-test.run('each verb has its document beside the script, its request the one the script declares', 0.2, function () {
-  const verbs = (iface && iface.verbs) || {};
-  const names = Object.keys(verbs);
-  return (names.length === 4 && names.every(function (v) { const d = readJson(path.join(FOLDER, v + '.json')); return !!d && typeof d.description === 'string' && d.description !== '' && same(d.request, verbs[v]); })) || false;
+test.run('each verb the script names has its document beside it, with a description and a request', 0.2, function () {
+  const names = (iface && Array.isArray(iface.verbs)) ? iface.verbs : [];
+  return (names.length === 4 && names.every(function (v) { const d = readJson(path.join(FOLDER, v + '.json')); return !!d && typeof d.description === 'string' && d.description !== '' && !!d.request && typeof d.request === 'object'; })) || false;
 }, test.limit.quick);
 test.run('the branch holds its AGENTS.md and its client, client/script.js', 0.2, function () {
   return (fs.existsSync(path.join(FOLDER, 'AGENTS.md')) && fs.existsSync(path.join(FOLDER, 'client', 'script.js'))) || false;
