@@ -1035,7 +1035,7 @@ function handedNoPage() { test.run('the file it was handed is a page script of t
 // CODEMIRROR IS EXEMPT (goal/G49.55; Andy: "codeMirror is loaded by the html page.... and is exempt from rules"): face.html's own
 // tags load the library it draws with, so on a bare page that loads spirit.js and this file alone it cannot mount; handed it, no
 // check of this module is made (as noFuckingGarbage does for the same file, goal/G49.41).
-const EXEMPT = ['spirit/element/codeMirror.js'];
+const EXEMPT = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_LOADERS;
 // checks(scriptPath, tools): tools { test, run, spirit, batch }. Alone (tools.batch false), as the file it came from judged its
 // one argument: its page drawn, then its rules said. In a batch (tools.batch true, the runner's node and Chrome named in
 // SPIRIT_MOUNT_BASE and SPIRIT_CHROME_PORT), each script's page drawn and closed at once, then its checks said for it
