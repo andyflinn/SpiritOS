@@ -279,3 +279,17 @@ test.run('with none picked again the list shows every model', 0.2, async functio
   await rNone();
   return (await rShown() === 'gemma-a,gemma-b,other-a') || false;
 }, test.limit.slow, { why: 'a page is driven' });
+// The default order (goal/G49.54; Andy: "it be super-usefull if the default sort order for models would be my rating, which would pin them to the top"):
+// the higher use probability first while no words are typed and no column is sorted; unrated ones after the rated, in the order they came.
+const rOrder = async function () { return String(await rPage("(document.getElementById('ml').innerText.match(/gemma-[ab]|other-a/g) || []).join(',')")); };
+test.run('with ratings set, the list with no words and no sorted column puts the higher rating first and the unrated last', 0.2, async function () {
+  await rNone();
+  const found = await rCall('spirit.app.agent.model.search', { text: '' });
+  const idOf = function (name) { const it = ((found || {}).items || []).filter(function (i) { try { return JSON.parse(i.label).label === name; } catch (e) { return false; } })[0]; return it ? it.key : ''; };
+  const b = idOf('gemma-b'), o = idOf('other-a');
+  if (!b || !o) return false;
+  await rCall('spirit.app.agent.model.set', { id: o, useProbability: 0.5 });
+  await rCall('spirit.app.agent.model.set', { id: b, useProbability: 0.9 });
+  await PAGE_LOAD.sleep(2500);
+  return (await rOrder() === 'gemma-b,other-a,gemma-a') || false;
+}, test.limit.slow, { why: 'a page is driven' });
