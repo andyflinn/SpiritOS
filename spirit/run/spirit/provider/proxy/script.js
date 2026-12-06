@@ -31,6 +31,7 @@ const https = require('https');
 const nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
 
 const MEMORY_EVERY_MS = 30000;
+const CONNECT_EACH_MS = 5000;
 const RUN_ROOT = path.resolve(__dirname, '..', '..', '..');
 
 function parsed(text) { try { const v = JSON.parse(text); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch (e) { return null; } }
@@ -41,7 +42,8 @@ function asked(url, ask, headers) {
   return new Promise(function (done, failed) {
     const target = new URL(url);
     const lib = target.protocol === 'https:' ? https : http;
-    const out = lib.request(target, { method: ask.method, headers: headers, agent: false }, done);
+    // EACH ADDRESS OF A HOST IS GIVEN SECONDS TO CONNECT, NOT NODE'S 250 MS (goal/G49.54): on a slow link a provider with several addresses failed at once.
+    const out = lib.request(target, { method: ask.method, headers: headers, agent: false, autoSelectFamilyAttemptTimeout: CONNECT_EACH_MS }, done);
     out.on('error', failed);
     out.end(ask.body);
   });
