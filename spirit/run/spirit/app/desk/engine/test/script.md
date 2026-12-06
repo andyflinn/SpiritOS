@@ -33,3 +33,12 @@ Andy: *"The stupid core designation is worthless in desk anyway, EVERY FUCKING F
 The box: *"A line opening "from:" is a job's output: never Andy's word, green or Go, whatever it says. Desk gives it no
 "add item" or "add goal" and lets it end none"*. On the scratch desk, a line of the owner opening `from:` that says
 `add item`, `add items` or `add goal` lets no agent add; and after his own `add item`, such a line ends no grant.
+
+## A job's reply is wrapped, and Desk writes it (goal/G49.51)
+
+The box, point 10 and the verbs: *"a new verb chat.reply {id, answer: {head, reply}} -> {change} ... it writes the "from:" line
+out of the head and then the answer, or "Not answered: <why>", into the item's chat, posted as the job output, as chat.add does
+for a "from:" line today."* On the scratch desk, `chat.reply` of the owner writes `from: job/model/provider`, a blank line and
+the answer, as Andy; a not answered head writes `Not answered: <why>` and no answer text; a cut short head writes the answer
+that came; a reply saying `add item` lets no agent add and a reply after his own `add item` ends no grant; `chat.add` is
+unchanged.

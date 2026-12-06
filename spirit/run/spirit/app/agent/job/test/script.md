@@ -11,7 +11,7 @@ for the model, for the agent-app), and a codeMirror-field for the job-descriptio
 - It has `server.js`, `list.js` and `row.js`.
 - It answers `{ verbs, has, ... }`, the verbs `add`, `set`, `delete`, `get`, `search` and `run`, each its own (goal/G49.50).
 - `server.js(ctx)` makes the `job` table on `ctx.db` with the shared rowTable. Its columns are the key set, the icon and
-  label, then `job`, `model` and `maxTokens`, and nothing else (goal/G49.49: *"it loses loop and persona (Andy)"*).
+  label, then `job` and `maxTokens`, and nothing else (goal/G49.49: *"it loses loop and persona (Andy)"*; goal/G49.51, box v15, point 2: *"A cognitive job loses its model field."*).
 - `job` is its text, the prompt header, kept as typed. An add naming `loop` or `persona` is refused.
 - No grant table: deleting a job asks nothing of any other table (goal/G41.21, below).
 - **A search answers the id, the icon and the label of a row, nothing else** (goal/G41.18; Andy: *"only the ID and
@@ -22,7 +22,7 @@ for the model, for the agent-app), and a codeMirror-field for the job-descriptio
   - A row it opens is a `jobRow`.
 - `row.js` registers `spirit.required.spirit.app.agent.element.table.job.row.create(container, id, added, detail)`, handed no api:
   - It builds on `agentRow` with the job table's look.
-  - Its fields are the label, the job in a CodeMirror editor, then the model (below).
+  - Its fields are the label, the job in a CodeMirror editor, then Max tokens (below), and no model.
 
 - **row.js requires the agent branch's api.js, whose data.js takes the job table's rows from the stream** (goal/G41.16;
   Andy: *"get rid of thos FUCKING data.js scripts"*; goal/G41.28): its page files require no data script; they require
@@ -34,12 +34,12 @@ for the model, for the agent-app), and a codeMirror-field for the job-descriptio
 
 ## Requirements (goal/G41.21, box v17)
 
-- **A job has a model** (goal/G49.48, box v7: *"a job is configured with a model where it had a provider"*), the id of a
-  row of its table; a job keeps it, its text as it was. No bundle (goal/G49.39, box v12), no persona and no loop
-  (goal/G49.49).
+- **A job has no model** (goal/G49.51, box v15, point 2): an add or a set naming one is refused, and `get` and `search` never answer
+  one. A job row an older agent made may still hold a model value in its table: it is never read, and nothing is migrated. No bundle
+  (goal/G49.39, box v12), no persona and no loop (goal/G49.49).
 - **A job deleted asks no grant table**: the delete hook that dropped a job's grants goes with agent.grant (*"With it go
   ... the job's delete hook"*).
-- **Its detail panel**: after the label and the job, the model by a pick field of its table.
+- **Its detail panel**: after the label and the job, Max tokens.
 
 ### No invalid job row (goal/G41.21, box v23)
 
@@ -54,45 +54,59 @@ Andy: *"ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS
 ## What its test must try to break
 
 - A loop flag or a persona back on a job.
-- A job without its model, or a provider or bundle back on it; a delete that still asks a grant table.
+- A model, a provider or a bundle back on a job; a delete that still asks a grant table; an old row's model value answered.
 - A job row added without its icon and label.
 - A description column or field on the job.
 
-## A run (goal/G49.49, box v7)
+## A run (goal/G49.49, box v7; goal/G49.51, box v15)
 
 Andy: *"i prefer the PUT-approach, it then must configure the return-call as well...."*. The verb is `spirit.app.agent.job.run`
 (goal/G49.50): `{id, values, callback: {call, args, into}}`, `values` and `callback` objects. Asked of a scratch node with
-the agent and the desk on and a stand-in provider; the callback is `spirit.app.desk.chat.add`, the item's id in `args`,
-the text into `text`.
+the agent and the desk on, five stand-in pairings (one refusing a second request at once, one dead) and a callback of this
+test's own, `spirit.sink.keep`, planted in the lab tree to keep what it is handed. The desk's callback is
+`spirit.app.desk.chat.reply`, the item's id in `args`, the wrapped reply into `answer`.
 
+- **Which model** (points 3 to 7 of box v15): a job names none; agent picks by `useProbability`, the highest above 0 first, the
+  lower label first among equals. A model Fill adds starts at 0. A model at 0 is never asked; with every model at 0 the line says
+  "Not answered: no model is rated above 0". A model that cannot answer (unreachable, not loaded) is followed by the next one; when
+  every rated model failed the line says "Not answered: no rated model answered", then each one's why (the loaded model named). A
+  busy model ends the run with "Not answered: busy", at once, and no other model is asked.
+- **The wrapped reply** (point 10): the callback's `into` argument takes `{head, reply}`. The head holds `job`, `model` and
+  `provider`; `mode`, one of "answered", "cut short" (a finish reason of length) and "not answered"; `why` only when not answered;
+  `startTime`, ISO 8601; `executionTime`, whole milliseconds; `tokensIn` and `tokensOut`, integers the provider reported, left out
+  together when it reported none. `reply` is the answer text, what came when it was cut short.
 - A run answers `{run}` at once, while its model takes longer than the 12 seconds the node gives an app.
 - The model is asked one message: the header with its `&variables` filled, a value as it is, not searched again; no
   history, no tools.
-- When the model is done the callback is made: `from: job/model/provider` (the job's label, the model's, the provider
-  row's), a blank line, the answer.
+- When the model is done the callback is made, and the desk writes `from: job/model/provider` (the job's label, the model's, the
+  provider row's), a blank line, the answer.
 - A variable of the header with no value refuses the run, naming it; the model is not asked.
-- A failed model call, a model gone, and a model the provider says is not loaded each make the callback, saying why;
-  the last names the loaded model, and no completion is asked.
+- A failed model call makes the callback too, saying why; a model the provider says is not loaded is not switched to and no
+  completion is asked.
+- A job row an older agent made, holding a model value, still runs, by the rated model and not the one it names.
 - Characters a chat line refuses are taken out of the answer, line breaks and tabs kept.
 - A callback nothing answers is tried again and lands when the app is back, the model asked once.
 
+Not in it (box v15): a time limit on a slow or silent model, a queue, context sizes, a model picked by hand.
+
 Not asked of it (Andy): an owner check on a run (*"OWNER CHECK, THAT JUST PLAIN STUPID, YOU'RE KILLING ANY CHANCE THAT THIS CAN WORK VIA REMOTE"*), nor the cut of a too-long answer (*"don't worry about that either, it's not part of the fundamentals"*).
 
-A refused callback, here an answer too long for a chat line, is followed by one `from:` line saying "Not delivered:" and
-why (point 12).
+A refused callback, here an answer too long for a chat line, is followed by one `from:` line saying "Not delivered" and
+why (point 12; box v15, point 10: *"\"Not delivered\" is the same"*, a not-answered reply).
 
 Not covered: that a timed-out callback is neither repeated nor followed.
 
 ### What its test must try to break
 
 A run that waits for its model; a variable left unfilled or filled twice; a history or tools sent; a failure that leaves
-no line; a switch of the loaded model; a line a chat refuses; a lost callback.
+no line; a switch of the loaded model; a line a chat refuses; a lost callback; a model at 0 asked; the lower rated one asked
+first; a busy model skipped for another; a head with a field missing or of another type; a text where the wrapper goes.
 
 ## A token limit (goal/G49.49, box v10, point 11)
 
 Andy: *"box it. try it."*. A job added with no limit answers `maxTokens` 0; a limit is kept and a set of 0 takes it away;
 below 0 or no whole number is refused. A run sends it to the model as `max_tokens` and sends none when there is none; an
-answer the model stopped at it (`finish_reason` `length`) ends saying "token limit", one that ended by itself does not.
+answer the model stopped at it (`finish_reason` `length`) has the head's `mode` "cut short" and its reply is what came (box v15, test 7b).
 The editor has a field "Max tokens".
 
 Not asked of it: that the field shows empty for 0, judged by eye on the editor.

@@ -106,13 +106,13 @@ test.run('the verb persona.get declares in its own file its request, field by fi
 test.run('the verb persona.search declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('persona.search', { text: MAY, icon: MAY, label: MAY, persona: MAY, model: MAY }, ['items', 'more'], true);
 }, test.limit.quick);
-// model.add {icon?, label?, offer?, capabilities?, task?} -> {id}
+// model.add {icon?, label?, offer?, capabilities?, task?, useProbability?} -> {id} (goal/G49.51, box v15: "model.add, model.set, model.get and model.search take and answer useProbability")
 test.run('the verb model.add declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('model.add', { icon: MAY, label: MAY, offer: MAY, capabilities: MAY, task: MAY }, ['id'], true);
+  return declares('model.add', { icon: MAY, label: MAY, offer: MAY, capabilities: MAY, task: MAY, useProbability: MAY }, ['id'], true);
 }, test.limit.quick);
 // model.set {id, icon?, label?, offer?, capabilities?, task?} -> {id}
 test.run('the verb model.set declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('model.set', { id: NEED, icon: MAY, label: MAY, offer: MAY, capabilities: MAY, task: MAY }, ['id'], true);
+  return declares('model.set', { id: NEED, icon: MAY, label: MAY, offer: MAY, capabilities: MAY, task: MAY, useProbability: MAY }, ['id'], true);
 }, test.limit.quick);
 // model.delete {id} -> {id}
 test.run('the verb model.delete declares in its own file its request, field by field, and its reply', 0.2, function () {
@@ -120,23 +120,23 @@ test.run('the verb model.delete declares in its own file its request, field by f
 }, test.limit.quick);
 // model.get {id} -> the row
 test.run('the verb model.get declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('model.get', { id: NEED }, ['id', 'icon', 'label', 'offer', 'capabilities', 'task'], false);
+  return declares('model.get', { id: NEED }, ['id', 'icon', 'label', 'offer', 'capabilities', 'task', 'useProbability'], false);
 }, test.limit.quick);
 // model.search {text?, icon?, label?, offer?, capabilities?, task?} -> {items, more}
 test.run('the verb model.search declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('model.search', { text: MAY, icon: MAY, label: MAY, offer: MAY, capabilities: MAY, task: MAY }, ['items', 'more'], true);
+  return declares('model.search', { text: MAY, icon: MAY, label: MAY, offer: MAY, capabilities: MAY, task: MAY, useProbability: MAY }, ['items', 'more'], true);
 }, test.limit.quick);
 // model.fill {provider?} -> {added, removed, failed}
 test.run('the verb model.fill declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('model.fill', { provider: MAY }, ['added', 'removed', 'failed'], true);
 }, test.limit.quick);
-// job.add {icon, label, job?, model?, maxTokens?} -> {id}
+// job.add {icon, label, job?, maxTokens?} -> {id} (goal/G49.51, box v15, point 2: "A cognitive job loses its model field")
 test.run('the verb job.add declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('job.add', { icon: NEED, label: NEED, job: MAY, model: MAY, maxTokens: MAY }, ['id'], true);
+  return declares('job.add', { icon: NEED, label: NEED, job: MAY, maxTokens: MAY }, ['id'], true);
 }, test.limit.quick);
-// job.set {id, icon?, label?, job?, model?, maxTokens?} -> {id}
+// job.set {id, icon?, label?, job?, maxTokens?} -> {id}
 test.run('the verb job.set declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('job.set', { id: NEED, icon: MAY, label: MAY, job: MAY, model: MAY, maxTokens: MAY }, ['id'], true);
+  return declares('job.set', { id: NEED, icon: MAY, label: MAY, job: MAY, maxTokens: MAY }, ['id'], true);
 }, test.limit.quick);
 // job.delete {id} -> {id}
 test.run('the verb job.delete declares in its own file its request, field by field, and its reply', 0.2, function () {
@@ -144,15 +144,37 @@ test.run('the verb job.delete declares in its own file its request, field by fie
 }, test.limit.quick);
 // job.get {id} -> the row
 test.run('the verb job.get declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('job.get', { id: NEED }, ['id', 'icon', 'label', 'job', 'model', 'maxTokens'], false);
+  return declares('job.get', { id: NEED }, ['id', 'icon', 'label', 'job', 'maxTokens'], false);
 }, test.limit.quick);
-// job.search {text?, icon?, label?, job?, model?, maxTokens?} -> {items, more}
+// job.search {text?, icon?, label?, job?, maxTokens?} -> {items, more}
 test.run('the verb job.search declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('job.search', { text: MAY, icon: MAY, label: MAY, job: MAY, model: MAY, maxTokens: MAY }, ['items', 'more'], true);
+  return declares('job.search', { text: MAY, icon: MAY, label: MAY, job: MAY, maxTokens: MAY }, ['items', 'more'], true);
 }, test.limit.quick);
 // job.run {id, values, callback} -> {run}
 test.run('the verb job.run declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('job.run', { id: NEED, values: NEED, callback: { call: NEED, args: NEED, into: NEED } }, ['run'], true);
+}, test.limit.quick);
+// goal/G49.51, box v15, point 6 and the verbs: useProbability is of the type spirit.type.number.probability, "a number from 0 to 1,
+// default 0", in the request of the verbs that take it and in the reply of the ones that answer it.
+const PROB = 'spirit/type/number/probability/script.js';
+test.run('model.add, model.set and model.search declare useProbability as the type spirit.type.number.probability, a key the call may leave out', 0.2, function () {
+  return ['model.add', 'model.set', 'model.search'].every(function (v) { const d = verbJson(v); return !!d && !!d.request && d.request.useProbability === PROB + '?'; }) ? true : false;
+}, test.limit.quick);
+test.run('model.get declares useProbability, the type spirit.type.number.probability, in its reply', 0.2, function () {
+  const d = verbJson('model.get');
+  return !!d && !!d.reply && d.reply.useProbability === PROB ? true : false;
+}, test.limit.quick);
+test.run('no job verb names a model in its request or its reply', 0.2, function () {
+  return ['job.add', 'job.set', 'job.get', 'job.search'].every(function (v) { const d = verbJson(v); return !!d && !('model' in (d.request || {})) && !('model' in (d.reply || {})); }) ? true : false;
+}, test.limit.quick);
+test.run('persona.add and persona.set still declare a model', 0.2, function () {
+  return ['persona.add', 'persona.set'].every(function (v) { const d = verbJson(v); return !!d && !!d.request && /^spirit\/type\/string\/IDNew\/script\.js\??$/.test(String(d.request.model || '')); }) ? true : false;
+}, test.limit.quick);
+// "job.run takes what it takes today; its description says that agent picks the model and that the callback's into argument
+// takes the wrapped reply."
+test.run('job.run takes what it takes today, and its description says agent picks the model and into takes the wrapped reply', 0.2, function () {
+  const d = verbJson('job.run');
+  return describes(d) && /picks the model/i.test(d.description) && /wrapped reply/i.test(d.description) && !/to its model/i.test(d.description) ? true : false;
 }, test.limit.quick);
 // Point 3: "The old verbs go, with no alias; ... the op type files go."
 test.run('the old verbs persona, model and job are gone, their verb files with them', 0.2, function () {
@@ -479,13 +501,53 @@ test.run('a persona takes a model', 0.2, async function () {
   const g = await agent('persona.get', { id: N.persona });
   return (N.persona !== '' && ok(g) && g.body.model === m['m-other'].id) || false;
 }, test.limit.quick);
-test.run('a job takes a model', 0.2, async function () {
+// goal/G49.51, box v15, point 2: "A cognitive job loses its model field. A persona keeps its model." A job's add or set naming
+// a model is refused as one naming a loop or a persona was (goal/G49.49).
+test.run('a job takes no model: an add or a set naming one is refused, and no row is made by the add', 0.2, async function () {
   const m = await models();
   if (!m || !m['m-one']) return false;
-  const id = idOf(await agent('job.add', { icon: '🧰', label: 'zz', job: 'zz', model: m['m-one'].id }));
-  const g = await agent('job.get', { id: id });
-  return (id !== '' && ok(g) && g.body.model === m['m-one'].id) || false;
+  const before = await agent('job.search', { text: 'zzmodeljob' });
+  const added = await agent('job.add', { icon: '🧰', label: 'zzmodeljob', job: 'zz', model: m['m-one'].id });
+  const plain = idOf(await agent('job.add', { icon: '🧰', label: 'zzplainjob', job: 'zz' }));
+  const set = plain ? await agent('job.set', { id: plain, model: m['m-one'].id }) : null;
+  const after = await agent('job.search', { text: 'zzmodeljob' });
+  const got = plain ? await agent('job.get', { id: plain }) : null;
+  return (ok(before) && refused(added) && idOf(added) === '' && !!set && refused(set) && ok(after) && after.body.items.length === before.body.items.length && !!got && ok(got) && !('model' in got.body)) || false;
 }, test.limit.quick);
+// THE USE PROBABILITY (goal/G49.51, box v15, points 1, 4 and 6: "A model row gets a new column, useProbability, that Andy fills
+// out for each model"; "A model that Fill adds starts at useProbability 0"; "of the type spirit.type.number.probability, a number
+// from 0 to 1, default 0").
+test.run('every model a fill added has useProbability 0', 0.2, async function () {
+  const m = await models();
+  return (!!m && Object.keys(m).length > 0 && Object.keys(m).every(function (k) { return m[k].useProbability === 0; })) || false;
+}, test.limit.quick);
+test.run('a model keeps the useProbability it is set, and get and search both answer it', 0.2, async function () {
+  const m = await models();
+  if (!m || !m['m-one']) return false;
+  const set = await agent('model.set', { id: m['m-one'].id, useProbability: 0.75 });
+  const got = await agent('model.get', { id: m['m-one'].id });
+  const found = await agent('model.search', { text: 'm-one' });
+  const row = ok(found) ? found.body.items.map(shownRow).filter(function (r) { return r.id === m['m-one'].id; })[0] : null;
+  return (ok(set) && ok(got) && got.body.useProbability === 0.75 && !!row && row.useProbability === 0.75) || false;
+}, test.limit.quick);
+test.run('a useProbability below 0, above 1 or no number is refused, and the model keeps the one it had', 0.2, async function () {
+  const m = await models();
+  if (!m || !m['m-one']) return false;
+  const bad = [];
+  for (const v of [-0.1, 1.5, 'high']) bad.push(await agent('model.set', { id: m['m-one'].id, useProbability: v }));
+  const got = await agent('model.get', { id: m['m-one'].id });
+  return (bad.every(refused) && ok(got) && got.body.useProbability === 0.75) || false;
+}, test.limit.quick);
+test.run('a model added with no useProbability starts at 0, and keeps the one it is added with', 0.2, async function () {
+  const plain = idOf(await agent('model.add', { label: 'zz-prob-plain' }));
+  const rated = idOf(await agent('model.add', { label: 'zz-prob-rated', useProbability: 1 }));
+  const a = plain ? await agent('model.get', { id: plain }) : null;
+  const b = rated ? await agent('model.get', { id: rated }) : null;
+  if (plain) await agent('model.delete', { id: plain });
+  if (rated) await agent('model.delete', { id: rated });
+  return (!!a && !!b && a.body.useProbability === 0 && b.body.useProbability === 1) || false;
+}, test.limit.quick);
+
 test.run('a persona naming a provider is refused', 0.2, async function () {
   return (N.persona !== '' && refused(await agent('persona.set', { id: N.persona, provider: N.persona }))) || false;
 }, test.limit.quick);
@@ -507,3 +569,40 @@ test.run('with no chat provider left, fill with nothing picked removes the gone 
   const said = await fill();
   return (ok(d) && said === '0+1-0' && names(await models()) === '') || false;
 }, test.limit.quick);
+
+// AN OLD TABLE GETS THE COLUMN, AND A JOB ROW OF AN OLDER AGENT KEEPS ITS OLD ONE UNREAD (goal/G49.51, box v15: "A job row an older agent
+// made may still hold a model value: job.get, job.search and job.run never read it. Nothing is migrated."; the field adds itself at
+// start, as task did). The scratch node's own agent.db is made old while the node is stopped.
+const asOld = async function (change) {
+  await N.node.stop();
+  const file = dbFile(require('path').join(N.node.run, 'spirit', 'state'));
+  if (!file) return false;
+  const { DatabaseSync } = require('node:sqlite');
+  const db = new DatabaseSync(file);
+  try { change(db); } finally { db.close(); }
+  await N.node.start();
+  return until(async function () { return ok(await agent('DEBUG', {})); }, 30000);
+};
+test.run('an agent model table made before useProbability gets the column at start, its rows kept, at 0', 0.2, async function () {
+  const id = idOf(await agent('model.add', { label: 'zz-old-model', useProbability: 0.5 }));
+  if (!id) return false;
+  const came = await asOld(function (db) { if (columns(db).indexOf('useProbability') !== -1) db.exec('ALTER TABLE "model" DROP COLUMN useProbability'); });
+  const got = came ? await agent('model.get', { id: id }) : null;
+  const { DatabaseSync } = require('node:sqlite');
+  const look = new DatabaseSync(dbFile(require('path').join(N.node.run, 'spirit', 'state')), { readOnly: true });
+  const has = columns(look).indexOf('useProbability') !== -1;
+  look.close();
+  return (has && !!got && ok(got) && got.body.label === 'zz-old-model' && got.body.useProbability === 0) || false;
+}, test.limit.long, { why: 'the node is restarted' });
+test.run('a job row an older agent made, holding a model value, is got and searched without it', 0.2, async function () {
+  const id = idOf(await agent('job.add', { icon: '🧰', label: 'zz-old-job', job: 'zz' }));
+  if (!id) return false;
+  const came = await asOld(function (db) {
+    if (db.prepare('PRAGMA table_info("job")').all().every(function (c) { return c.name !== 'model'; })) db.exec('ALTER TABLE "job" ADD COLUMN model TEXT');
+    db.prepare('UPDATE "job" SET model = ? WHERE id = ?').run('an-old-model-value', id);
+  });
+  const got = came ? await agent('job.get', { id: id }) : null;
+  const found = came ? await agent('job.search', { text: 'zz-old-job' }) : null;
+  const row = found && ok(found) ? found.body.items.filter(function (i) { return i.key === id; })[0] : null;
+  return (!!got && ok(got) && got.body.label === 'zz-old-job' && !('model' in got.body) && !!row && JSON.stringify(row).indexOf('an-old-model-value') === -1 && JSON.stringify(got.body).indexOf('an-old-model-value') === -1) || false;
+}, test.limit.long, { why: 'the node is restarted' });

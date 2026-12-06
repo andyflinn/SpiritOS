@@ -513,13 +513,23 @@ test.run('picking a persona, with the model not picked yet, saves the job with t
   const after = viaTables('job.get', { id: J.JZ });
   return picked && after.persona === J.PZ && !/Not saved/.test(saidNow()) ? true : false;
 }, test.limit.quick);
-test.run('picking a model saves the job, and nothing says Not saved', 0.2, async function () {
+// A JOB HAS NO MODEL NOW (goal/G49.51, box v15, point 2: "A cognitive job loses its model field. A persona keeps its model."): the
+// model is picked in a persona's row, the real persona table on the same scratch agent.db.
+test.run('picking a model saves the persona, and nothing says Not saved', 0.2, async function () {
   if (!J.ej) return false;
-  const M = viaTables('model.add', { label: 'a-model' }).id;
-  const picked = pickIn('model', M); await settle(); await settle();
-  const after = viaTables('job.get', { id: J.JZ });
-  const verdict = picked && after.model === M && after.persona === J.PZ && !/Not saved/.test(saidNow()) ? true : false;
   J.rj.destroy();
+  const M = viaTables('model.add', { label: 'a-model' }).id;
+  const PE = viaTables('persona.add', { icon: '🎭', label: 'Another reviewer', persona: 'You also review.' }).id;
+  J.before = w.searches.length;
+  J.ep = box('real-persona');
+  J.rp = E.agentRow.create(J.ep, { table: 'persona', id: PE, added: false, look: look, fields: [{ field: 'label', label: 'Label', kind: 'name' },
+    { field: 'model', label: 'Model', kind: 'pick', pick: 'model' }] });
+  await settle(); await settle();
+  const picked = pickIn('model', M); await settle(); await settle();
+  const after = viaTables('persona.get', { id: PE });
+  const said = J.ep.innerHTML + ' ' + Object.keys(J.ep.parts).map(function (k) { return String(J.ep.parts[k].textContent || ''); }).join(' ');
+  const verdict = picked && after.model === M && !/Not saved/.test(said) ? true : false;
+  J.rp.destroy();
   return verdict;
 }, test.limit.quick);
 

@@ -86,3 +86,13 @@ the run folder, so this suite says the same wherever it stands:
 
 The interface judged is `script.js` once it is there, `api.js` before; the server read for its handlers is `engine/script.js`
 once it is there, `server/server.js` before.
+
+## A job's reply is wrapped, and Desk writes it (goal/G49.51)
+
+The box, point 10 and the verbs: *"spirit.app.desk: a new verb chat.reply {id, answer: {head, reply}} -> {change}, its fields
+declared in its verb file"*, *"chat.add itself is unchanged"*. The interface lists `chat.reply` with its own `chat.reply.json`
+declaring `id` and `answer` holding a `head` (`job`, `model`, `provider`, `mode`, `why`, `startTime`, `executionTime`,
+`tokensIn`, `tokensOut`) and a `reply`, and answering `{change}`; `why` and the two token counts are optional, for they are
+left out when there is none. An answered, a not answered and a cut short reply pass; a mode of any other word, a `startTime`
+that is no ISO 8601 time, an `executionTime` or token count that is no whole number of at least 0, and a call with no
+`answer`, no `head` or no `reply` are refused. `chat.add`'s request stays `id` and `text`.

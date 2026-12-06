@@ -28,7 +28,7 @@ Judged on a scratch node with the agent on, against a stand-in provider.
   A fill in which none answered, or one naming no provider of the chat api, is refused `provider-failed`.
 - A model keeps `task`, the provider's word for its task, empty when it names none, written by Ask, and shown with a
   searched row. An agent table made before `task` gets the column at start, its rows kept.
-- A persona and a job take `model`; naming `provider` is refused.
+- A persona takes `model`; a job takes none (goal/G49.51, box v15, point 2): a job's add or set naming a model is refused. Naming `provider` is refused for both.
 
 ## One verb per action (goal/G49.50, box v2)
 
@@ -39,7 +39,20 @@ Andy: *"ASSERT THAT THIS OP SHIT IS ILLEGAL. THEN WE GO ... FIX THEM ALL"*.
   - `add {icon, label, fields?} -> {id}`; `model.add` requires neither icon nor label.
   - `set {id, icon?, label?, fields?} -> {id}`; `delete {id} -> {id}`; `get {id}` answers the row.
   - `search {text?, fields? to narrow} -> {items, more}`.
-  - Fields: persona: `persona`, `model`. model: `offer`, `capabilities`, `task`. job: `job`, `model`, `maxTokens`.
+  - Fields: persona: `persona`, `model`. model: `offer`, `capabilities`, `task`, `useProbability`. job: `job`, `maxTokens`.
   - `model.fill {provider?} -> {added, removed, failed}`.
-  - `job.run {id, values, callback: {call, args, into}} -> {run}`; `values` and `callback.args` are open maps.
+  - `job.run {id, values, callback: {call, args, into}} -> {run}`; `values` and `callback.args` are open maps. Its description says that agent picks the model and that `into` takes the wrapped reply (goal/G49.51, box v15).
 - The old verbs `persona`, `model`, `job` and the op types `tableOp`, `modelOp`, `jobOp` are gone.
+
+## A model's use probability (goal/G49.51, box v15)
+
+Andy, G49.51: *"model rows get a new column for (useProbability) that i fill out for models."*; *"cognitive jobs lose the model field."*
+
+- `useProbability` is a model's, of the type `spirit.type.number.probability`: a number from 0 to 1, 0 by default. `model.add`,
+  `model.set` and `model.search` declare it as a key the call may leave out; `model.get` answers it, and a search shows it.
+- A model a fill adds has 0; one added without it has 0; a number below 0, above 1 or none is refused, the row keeping its own.
+- An agent model table made before the column gets it at start, its rows kept at 0 (as `task` did).
+- No job verb names a model. A job row an older agent made may hold a model value in its table: `job.get` and `job.search` never answer
+  it, and nothing is migrated.
+
+Not covered here: which model a run asks, the wrapped reply and the slider, in `../job/test/`, `../element/` and `../../../element/probability/`.

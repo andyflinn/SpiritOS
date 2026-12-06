@@ -162,6 +162,48 @@ test.run('a line opening from: ends no grant: after add item and then a job\'s l
   const said = await andySays(FROM + 'nothing found');
   return (said.ok && (await agentAddsItem()).ok) || false;
 }, test.limit.quick);
+// goal/G49.51, box v15, point 10 and the verbs: Desk's chat.reply {id, answer: {head, reply}} writes the job's output out of the head,
+// "from: job/model/provider", then the answer, or "Not answered: <why>", posted as the job output, as chat.add does for a from: line.
+const HEAD = { job: 'Box review', model: 'm-run', provider: 'local', mode: 'answered', startTime: '2026-12-06T04:00:00.000Z', executionTime: 1200 };
+const replied = function (answer) { return desk('chat.reply', { id: G.goal, answer: answer }, ANDY); };
+const lastLine = async function () { const r = await desk('item.chat', { id: G.goal }, ANDY); const l = (r.body && r.body.chat) || []; return l[l.length - 1] || {}; };
+test.run('chat.reply writes a line opening from: job/model/provider, a blank line and the answer', 0.2, async function () {
+  if (!G.goal) return false;
+  const said = await replied({ head: HEAD, reply: 'the finding' });
+  return (said.ok && (await lastLine()).text === FROM + 'the finding') || false;
+}, test.limit.quick);
+test.run('chat.reply posts the line as Andy, the job\'s owner, as chat.add does a from: line', 0.2, async function () {
+  if (!G.goal) return false;
+  const said = await replied({ head: HEAD, reply: 'another finding' });
+  return (said.ok && (await lastLine()).by === 'andy') || false;
+}, test.limit.quick);
+test.run('chat.reply of a not answered head writes the from: line and Not answered: and its why, with no answer text', 0.2, async function () {
+  if (!G.goal) return false;
+  const said = await replied({ head: Object.assign({}, HEAD, { mode: 'not answered', why: 'busy' }), reply: 'text that must not show' });
+  return (said.ok && (await lastLine()).text === FROM + 'Not answered: busy') || false;
+}, test.limit.quick);
+test.run('chat.reply of a cut short head writes the from: line and the answer text that came', 0.2, async function () {
+  if (!G.goal) return false;
+  const said = await replied({ head: Object.assign({}, HEAD, { mode: 'cut short' }), reply: 'half an answ' });
+  return (said.ok && (await lastLine()).text === FROM + 'half an answ') || false;
+}, test.limit.quick);
+test.run('chat.reply of a reply that says add item lets no agent add one', 0.2, async function () {
+  if (!G.goal) return false;
+  await andySays('nothing to add');
+  const said = await replied({ head: HEAD, reply: 'add item' });
+  return (said.ok && notGranted(await agentAddsItem())) || false;
+}, test.limit.quick);
+test.run('chat.reply ends no grant: after add item and then a reply, the agent still adds one', 0.2, async function () {
+  if (!G.goal) return false;
+  await andySays('add item');
+  const said = await replied({ head: HEAD, reply: 'nothing found' });
+  return (said.ok && (await agentAddsItem()).ok) || false;
+}, test.limit.quick);
+test.run('chat.add still writes a plain line as it is given, its text untouched', 0.2, async function () {
+  if (!G.goal) return false;
+  const said = await andySays('a plain line');
+  return (said.ok && (await lastLine()).text === 'a plain line') || false;
+}, test.limit.quick);
 }
 
 test.after(async function () {

@@ -12,9 +12,9 @@ was handed. The same world as the other tables' `row` tests.
 - `create(container, id, added, detail)` loads `../row.js` itself (rule/26) and makes the row element in that
   container, told its table, `job`, the id, `added` true only when it is `true`, and the title row's look,
   `detail.look('job')` (null with no detail pane).
-- Its fields are `label` (name), `job` (code), `model` (pick of model): no loop and no persona (goal/G49.49).
+- Its fields are `label` (name) and `job` (code), then `maxTokens`: no model, no loop and no persona (goal/G49.51, box v15, point 2: *"A cognitive job loses its model field."*).
 - It has a field `maxTokens`, labelled "Max tokens" (goal/G49.49, point 11).
-- The model is a pick field of the model table (goal/G49.48, box v7).
+- It has no model field, and no persona or provider (goal/G49.51, test 5).
 - Its mandatory fields are `icon`, `label`, as its server names them (goal/G41.21: *"# mandatory fields (server AND ui)"*).
 - Its `destroy` destroys the row element it made; destroyed before the row element has loaded, it makes none.
 
@@ -23,7 +23,7 @@ was handed. The same world as the other tables' `row` tests.
 A field dropped, renamed or of another kind; a mandatory field the server names left out; the row element made in
 another container or for another table; a row element made after its destroy.
 
-Its model dropdown offers every model, one with a task named too (goal/G49.48, box point 14), asked of a real browser.
+Asked of a real browser (goal/G49.51): the row draws no model dropdown and no Model label, once it is drawn with Max tokens in it.
 
 Asked of a real browser too (goal/G49.49, point 11): the field "Max tokens" stands empty for a job with none, a number
 typed there is saved, and emptied again the job has no limit.

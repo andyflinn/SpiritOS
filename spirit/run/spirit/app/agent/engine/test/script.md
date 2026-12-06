@@ -32,8 +32,8 @@ No agents talk to each other through it: each agent sees itself as the only agen
 
 - **agent.db holds three tables, model, persona and job**: agent.grant is gone (goal/G41.21), and so is the agent's own
   provider table (goal/G49.48, box v7). The interface declares a verb for each action of each (goal/G49.50), and no old table folder is left.
-- A model keeps `offer` and `capabilities`; a persona `persona` and `model`; a job `job`, `model` and `maxTokens`.
-  `persona.add`'s model is declared as `job.add`'s is.
+- A model keeps `offer`, `capabilities` and `useProbability` (a number from 0 to 1, 0 when none is given; goal/G49.51, box v15); a persona `persona` and `model`; a job `job` and `maxTokens`, and no model (box v15, point 2: *"A cognitive job loses its model field. A persona keeps its model."*).
+  `persona.add` takes a model, `job.add` none; setting a model on a job is refused.
 
 ### No description, no model name (goal/G41.21)
 

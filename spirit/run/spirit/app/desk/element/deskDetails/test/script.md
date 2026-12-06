@@ -180,3 +180,11 @@ the line `from: job/model/provider` lands in that item's chat; with the page clo
 ### What its test must try to break
 
 No Review button; a box or title not handed over; the line in another item; a run that dies with its page.
+
+### The reply is wrapped (goal/G49.51)
+
+The box, point 10: *"Desk's Review names chat.reply instead of chat.add"*, the callback's `into` argument taking the wrapped
+reply, `answer`. The code of Review names the callback `spirit.app.desk.chat.reply`, into `answer`, and no longer `chat.add`.
+The scratch node rates its one model 1, for a job names no model and a model that Fill adds is at 0; with that model rated 0
+and Review pressed, the line says `Not answered: no model is rated above 0` and the stand-in provider is asked for nothing.
+

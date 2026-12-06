@@ -1,7 +1,7 @@
 # spirit/app/agent/run/script.js — its own test
 
-One run of a job (goal/G49.49, box v7). Its test: `./script.js`, asked on its own with no node. A run with a model, a
-provider and a callback that lands is asked of a scratch node, in `../../job/test/`.
+One run of a job (goal/G49.49, box v7). Its test: `./script.js`, asked on its own with no node. A run that picks a model by its use probability, and the reply it wraps for its callback (goal/G49.51), are asked of a
+scratch node, in `../../job/test/`. The jobs here hold no model (box v15, point 2).
 
 ## What its test judges
 

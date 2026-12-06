@@ -13,8 +13,8 @@ was handed. The same world as the other tables' `row` tests.
 - `create(container, id, added, detail)` loads `../row.js` itself (rule/26) and makes the row element in that
   container, told its table, `model`, the id, `added` true only when it is `true`, and the title row's look,
   `detail.look('model')` (null with no detail pane).
-- Its fields are `label`, `offer`, `capabilities` (goal/G49.48, box v7), every one output only.
-- Every field is output only (goal/G41.21: *"model details, capabilites, is output only"*).
+- Its fields are `label`, `offer`, `capabilities` (goal/G49.48, box v7) and `useProbability` (goal/G49.51, box v15, points 1 and 9).
+- Every field but `useProbability` is output only (goal/G41.21: *"model details, capabilites, is output only"*); `useProbability` is the one to edit, and it gives the slider "never" for 0 and "always" for 1.
 - Its label is the model's name as the provider gives it, shown as Model (Andy: *"the label hold the model name as provided by the provider, and is output only in the models UI"*).
 - Its `offer`, the pairing it came from, is shown as that pairing's icon and label, asked of `spirit/provider/offer`; a
   pairing no longer there is said to be gone.
@@ -24,3 +24,8 @@ was handed. The same world as the other tables' `row` tests.
 
 A field dropped, renamed or of another kind; a mandatory field the server names left out; the row element made in
 another container or for another table; a row element made after its destroy.
+
+Asked of a real browser (goal/G49.51, test 9): on a node whose Fill added a model, the row's slider (a range input) stands
+at 0 and says never; moved and left at 0.5 it saves 0.5; at the right end it saves exactly 1 and says always; at the left end
+it saves exactly 0 and says never; after a reload the slider shows what was saved. Not judged here: how a slider is dragged
+by a hand (the slider's own test, `spirit/element/probability/slider`, drives its range input).

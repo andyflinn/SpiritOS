@@ -81,8 +81,10 @@ test.run('the model table has a label column', 0.2, function () { return has('la
 test.run('the model table has an offer column, the pairing it came from', 0.2, function () { return has('offer'); }, test.limit.quick);
 test.run('the model table has a capabilities column', 0.2, function () { return has('capabilities'); }, test.limit.quick);
 test.run('the model table has a task column, the provider\'s word for the model\'s task', 0.2, function () { return has('task'); }, test.limit.quick);
+// goal/G49.51, box v15, point 1: "A model row gets a new column, useProbability, that Andy fills out for each model."
+test.run('the model table has a useProbability column', 0.2, function () { return has('useProbability'); }, test.limit.quick);
 test.run('the model table has no other column: no providerId, no model name, and no offerIcon, which is shown, not kept', 0.2, function () {
-  return X.cols.length === 9 ? true : false;
+  return X.cols.length === 10 ? true : false;
 }, test.limit.quick);
 
 // Rows with no pairing: reading one asks the node for nothing. A model with a pairing, and its offerIcon, are judged on a
@@ -113,12 +115,46 @@ test.run('a model with no pairing is got with an empty offerIcon', 0.2, async fu
   return got && got.offerIcon === '' ? true : false;
 }, test.limit.quick);
 // goal/G41.18, Andy: "only the ID and the fields shown in a table, that's all it needs".
-test.run('a search answers the id, the label, offerIcon and task, nothing else', 0.2, async function () {
+test.run('a search answers the id, the label, offerIcon, task and useProbability, nothing else', 0.2, async function () {
   if (!X.t) return false;
   const r = await call(X.t.verbs.search, { text: 'Qwen' });
   let found = null;
   try { found = Object.assign({ id: r.items[0].key }, JSON.parse(r.items[0].label)); } catch (e) { found = null; }
-  return found && found.id === X.added.id && JSON.stringify(Object.keys(found).sort()) === '["id","label","offerIcon","task"]' ? true : false;
+  return found && found.id === X.added.id && JSON.stringify(Object.keys(found).sort()) === '["id","label","offerIcon","task","useProbability"]' ? true : false;
+}, test.limit.quick);
+// goal/G49.51, box v15, points 4 and 6: useProbability is of the type spirit.type.number.probability, "a number from 0 to 1, default 0".
+test.run('a model added with no useProbability is got with 0', 0.2, async function () {
+  if (!X.added || !X.added.id) return false;
+  const got = await call(X.t.verbs.get, { id: X.added.id });
+  return got && got.useProbability === 0 ? true : false;
+}, test.limit.quick);
+test.run('a model keeps the useProbability it is set, 0 and 1 included', 0.2, async function () {
+  if (!X.added || !X.added.id) return false;
+  const seen = [];
+  for (const v of [0.25, 1, 0]) { call(X.t.verbs.set, { id: X.added.id, useProbability: v }); seen.push((await call(X.t.verbs.get, { id: X.added.id })).useProbability); }
+  return JSON.stringify(seen) === '[0.25,1,0]' ? true : false;
+}, test.limit.quick);
+test.run('a useProbability below 0, above 1 or no number is refused, by add and by set, and the row keeps its own', 0.2, async function () {
+  if (!X.added || !X.added.id) return false;
+  call(X.t.verbs.set, { id: X.added.id, useProbability: 0.5 });
+  const refusals = [-0.5, 1.5, 'high'].map(function (v) { return call(X.t.verbs.set, { id: X.added.id, useProbability: v }).refusal; });
+  const added = [-0.5, 1.5, 'high'].map(function (v) { return call(X.t.verbs.add, { label: 'zz-bad-prob', useProbability: v }); });
+  const got = await call(X.t.verbs.get, { id: X.added.id });
+  return refusals.every(function (r) { return !!r; }) && added.every(function (r) { return !!r.refusal && !r.id; }) && got.useProbability === 0.5 ? true : false;
+}, test.limit.quick);
+test.run('a model added with a useProbability keeps it', 0.2, async function () {
+  if (!X.t) return false;
+  const r = call(X.t.verbs.add, { label: 'zz-rated', useProbability: 0.9 });
+  const got = r.id ? await call(X.t.verbs.get, { id: r.id }) : null;
+  return got && got.useProbability === 0.9 ? true : false;
+}, test.limit.quick);
+test.run('a search narrows to the rows holding the useProbability it names', 0.2, async function () {
+  if (!X.t) return false;
+  call(X.t.verbs.add, { label: 'zz-narrow-a', useProbability: 0.3 });
+  call(X.t.verbs.add, { label: 'zz-narrow-b', useProbability: 0.6 });
+  const r = await call(X.t.verbs.search, { text: 'zz-narrow', useProbability: 0.6 });
+  const labels = (r.items || []).map(function (i) { try { return JSON.parse(i.label).label; } catch (e) { return ''; } });
+  return labels.length === 1 && labels[0] === 'zz-narrow-b' ? true : false;
 }, test.limit.quick);
 test.run('each model row the server publishes carries offerIcon', 0.2, function () {
   if (!X.t) return false;

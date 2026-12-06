@@ -102,9 +102,10 @@ test.run('the title row\'s look is the detail pane\'s look of the job table', 0.
   return (looks.indexOf('job') !== -1 && !!E.m.o.look && E.m.o.look.name === 'the job look') || false;
 }, test.limit.quick);
 // NO BUNDLE (goal/G49.39, box v12: "the agent's persona and job bundle field is dropped").
-test.run('its fields beside maxTokens are the job table\'s: label, job, model, and nothing else', 0.2, function () {
+// NO MODEL (goal/G49.51, box v15, point 2: "A cognitive job loses its model field. A persona keeps its model.").
+test.run('its fields beside maxTokens are the job table\'s: label, job, and nothing else', 0.2, function () {
   if (!E.m) return false;
-  return JSON.stringify(plain(E.m.o.fields).filter(function (f) { return f.field !== 'maxTokens'; })) === JSON.stringify([{'field':'label','kind':'name'},{'field':'job','kind':'code'},{'field':'model','kind':'pick','pick':'model'}]) || false;
+  return JSON.stringify(plain(E.m.o.fields).filter(function (f) { return f.field !== 'maxTokens'; })) === JSON.stringify([{'field':'label','kind':'name'},{'field':'job','kind':'code'}]) || false;
 }, test.limit.quick);
 // goal/G49.49, box v10, point 11: "The job's editor has a field \"Max tokens\", empty for none."
 test.run('it has a field Max tokens, for maxTokens', 0.2, function () {
@@ -112,11 +113,10 @@ test.run('it has a field Max tokens, for maxTokens', 0.2, function () {
   const f = fieldOf('maxTokens');
   return (!!f && /max tokens/i.test(String(f.label || (E.m.o.fields.filter(function (x) { return x.field === 'maxTokens'; })[0] || {}).label))) || false;
 }, test.limit.quick);
-// goal/G49.48, box v7: "a job is configured with a model where it had a provider."
-test.run('its model is a pick field of the model table', 0.2, function () {
+// goal/G49.51, box v15, point 2 and test 5: "A job row has no model field".
+test.run('it has no model field, and no persona or provider either', 0.2, function () {
   if (!E.m) return false;
-  const m = fieldOf('model');
-  return (!!m && m.kind === 'pick' && m.pick === 'model' && !fieldOf('persona') && !fieldOf('provider')) || false;
+  return (E.m.o.fields.length > 0 && !fieldOf('model') && !fieldOf('persona') && !fieldOf('provider')) || false;
 }, test.limit.quick);
 test.run('its mandatory fields are icon and label, as its server names them', 0.2, function () {
   if (!E.m) return false;
@@ -146,8 +146,8 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
   return W.made.length === n || false;
 }, test.limit.quick);
 
-// ITS MODEL DROPDOWN, ASKED OF A REAL BROWSER (goal/G49.48, box v13, point 14: "A persona's model dropdown leaves out every
-// model with any task named; a job's offers all"). A scratch node with the agent on, models asked from a stand-in provider.
+// THE ROW HAS NO MODEL DROPDOWN, ASKED OF A REAL BROWSER (goal/G49.51, box v15, point 2: "A cognitive job loses its model field.";
+// before it, goal/G49.48's: "a job's offers all"). A scratch node with the agent on, models asked from a stand-in provider.
 (function () {
   const { scratchNode, chromePage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
   const B = { node: null, chrome: null, server: null };
@@ -160,7 +160,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     try { const r = await fetch(B.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
   };
   const page = function (x) { return B.chrome && B.chrome.evaluate ? B.chrome.evaluate(x) : Promise.resolve(undefined); };
-  test.run('in a real browser, a job row is drawn on a node holding a model with a task and one without', 0.2, async function () {
+  test.run('in a real browser, a job row is drawn on a node holding models', 0.2, async function () {
     B.server = require('http').createServer(function (q, s) { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ object: 'list', data: [{ id: 'm-plain' }, { id: 'm-painter', task: 'text-to-image' }] })); });
     await new Promise(function (r) { B.server.listen(0, '127.0.0.1', r); });
     B.node = await scratchNode({ servers: ['spirit.app.agent'] });
@@ -176,8 +176,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     await B.chrome.send('Page.navigate', { url: B.node.base + '/' });
     await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
     const drawn = await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/app/agent/element/table/job/row/script.js'); }).then(function (R) { var d = document.createElement('div'); d.id = 'row'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); R.create(d, '" + made.id + "', false, { look: function (t) { return { icon: '•', name: t }; } }); return true; }, function () { return false; })");
-    const opened = await until(function () { return page("(function () { var b = Array.prototype.filter.call(document.querySelectorAll('#row button'), function (x) { return /Pick a model/.test(x.textContent); })[0]; if (!b) return false; b.click(); return true; })()"); }, 8000);
-    return (drawn === true && !!opened) || false;
+    return (drawn === true) || false;
   }, test.limit.long, { why: 'a node, the agent server and a browser are started' });
   // goal/G49.49, point 11, asked at the surface: "The job's editor has a field \"Max tokens\", empty for none."
   const NUMBER = "document.querySelector('#row input[inputmode=numeric]')";
@@ -195,10 +194,14 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     if (!B.job || !(await kept(450))) return false;
     return ((await typed('')) === true && !!(await kept(0))) || false;
   }, test.limit.slow, { why: 'the page saves the row' });
-  test.run('its model dropdown offers a model with a task named too', 0.2, async function () {
+  test.run('its row draws no model dropdown and no Model label', 0.2, async function () {
+    if (!B.job) return false;
     const t = function () { return page("(document.getElementById('row') || {}).innerText || ''"); };
-    const shown = await until(async function () { return String(await t()).indexOf('m-plain') !== -1; }, 8000);
+    // The row is drawn, Max tokens standing in it; only then is the lack of a model a finding.
+    const shown = await until(async function () { return String(await t()).indexOf('Max tokens') !== -1; }, 8000);
     await new Promise(function (r) { setTimeout(r, 500); });
-    return (!!shown && String(await t()).indexOf('m-painter') !== -1) || false;
-  }, test.limit.slow, { why: 'the page draws the dropdown' });
+    const text = String(await t());
+    const picker = await page("Array.prototype.filter.call(document.querySelectorAll('#row button'), function (x) { return /Pick a model/.test(x.textContent); }).length");
+    return (!!shown && picker === 0 && !/Model/.test(text)) || false;
+  }, test.limit.slow, { why: 'the page draws the row' });
 }());

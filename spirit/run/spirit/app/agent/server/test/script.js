@@ -160,11 +160,10 @@ function filesUnder(dir) {
   test.run('the server takes a model, a persona and a job', 0.2, async function () {
     if (STOP) return false;
 
-    // Rows for the tables to show, made by the server's verbs; a persona and a job name their model
-    // (goal/G49.48).
+    // Rows for the tables to show, made by the server's verbs; a persona names its model (goal/G49.48), a job none (goal/G49.51).
     M = await call(N.base, MODULE + '.model.add', { icon: '🧬', label: ROWS.model });
     Pe = await call(N.base, MODULE + '.persona.add', { icon: '🧙', label: ROWS.persona, persona: 'zz', model: M.body && M.body.id });
-    J = await call(N.base, MODULE + '.job.add', { icon: '🧰', label: ROWS.job, job: 'zz', model: M.body && M.body.id });
+    J = await call(N.base, MODULE + '.job.add', { icon: '🧰', label: ROWS.job, job: 'zz' });
     return ([M, Pe, J].every(function (r) { return r.status === 200 && r.body && r.body.id; })) ? true : false;
   }, test.limit.quick);
   // ── the box: "The Agent's tile opens, its tables work, and its rows are there" ──

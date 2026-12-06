@@ -105,15 +105,28 @@ test.run('the title row\'s look is the detail pane\'s look of the model table', 
   if (!E.m) return false;
   return (looks.indexOf('model') !== -1 && !!E.m.o.look && E.m.o.look.name === 'the model look') || false;
 }, test.limit.quick);
-test.run('its fields are the model table\'s: label, offer, capabilities', 0.2, function () {
+// goal/G49.51, box v15, point 1 and 9: "A model row gets a new column, useProbability", "useProbability is edited in the model row's editor".
+test.run('its fields are the model table\'s: label, offer, capabilities and useProbability', 0.2, function () {
   if (!E.m) return false;
-  return JSON.stringify((E.m.o.fields || []).map(function (f) { return f.field; })) === JSON.stringify(['label', 'offer', 'capabilities']) || false;
+  return JSON.stringify((E.m.o.fields || []).map(function (f) { return f.field; }).sort()) === JSON.stringify(['capabilities', 'label', 'offer', 'useProbability']) || false;
 }, test.limit.quick);
-// goal/G41.21: every field shown only; capabilities: "model details, capabilites, is output only".
-test.run('every field is output only, since a model is shown and never edited', 0.2, function () {
+// goal/G41.21: every field shown only, but the one Andy fills out (goal/G49.51: "a new column, useProbability, that Andy fills out for each model").
+test.run('every field but useProbability is output only, since a model is shown and its rating is the one thing edited', 0.2, function () {
   if (!E.m) return false;
-  const edit = (E.m.o.fields || []).filter(function (f) { return f.kind !== 'output'; });
-  return ((E.m.o.fields || []).length > 0 && edit.length === 0) || false;
+  const edit = (E.m.o.fields || []).filter(function (f) { return f.field !== 'useProbability' && f.kind !== 'output'; });
+  return ((E.m.o.fields || []).length > 1 && edit.length === 0) || false;
+}, test.limit.quick);
+test.run('its useProbability is a field to edit, not output only', 0.2, function () {
+  if (!E.m) return false;
+  const f = fieldOf('useProbability');
+  return (!!f && f.kind !== 'output') || false;
+}, test.limit.quick);
+// Point 9: "the model row gives \"never\" and \"always\"" for 0 and 1 to the slider.
+test.run('its useProbability field gives the slider never for 0 and always for 1', 0.2, function () {
+  if (!E.m) return false;
+  const f = fieldOf('useProbability');
+  const text = f ? JSON.stringify(f) : '';
+  return (!!f && /"never"/.test(text) && /"always"/.test(text)) || false;
 }, test.limit.quick);
 // Andy: "the label hold the model name as provided by the provider, and is output only in the models UI".
 test.run('its label is the model\'s name as the provider gives it, shown as Model', 0.2, function () {
@@ -155,3 +168,73 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
   await settle();
   return W.made.length === n || false;
 }, test.limit.quick);
+
+// THE MODEL ROW'S SLIDER, ASKED OF A REAL BROWSER (goal/G49.51, box v15, test 9: "Open a model row in agent: its useProbability
+// shows on the slider, \"never\" at 0 and \"always\" at 1, the number between; drag it to the left end: it is exactly 0; leave the
+// field: it saves, and shows the same after a reload."). A scratch node with the agent on, a model of a stand-in provider put in by
+// Fill (which adds it at 0, point 4). A slider is a range input of the page, the one word for it the box has.
+(function () {
+  const { scratchNode, chromePage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+  const B = { node: null, chrome: null, server: null, model: '' };
+  test.after(async function () {
+    try { if (B.chrome && B.chrome.kid) B.chrome.kid.kill(); } catch (e) { /* gone */ }
+    try { if (B.server) B.server.close(); } catch (e) { /* gone */ }
+    try { if (B.node) await B.node.release(); } catch (e) { /* gone */ }
+  });
+  const call = async function (name, args) {
+    try { const r = await fetch(B.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
+  };
+  const page = function (x) { return B.chrome && B.chrome.evaluate ? B.chrome.evaluate(x) : Promise.resolve(undefined); };
+  const SLIDER = "document.querySelector('#row input[type=range]')";
+  const text = function () { return page("(document.getElementById('row') || {}).innerText || ''"); };
+  // The row drawn on a fresh page of the node (a reload is this again).
+  const draw = async function () {
+    await B.chrome.send('Page.navigate', { url: B.node.base + '/' });
+    await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+    return page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/app/agent/element/table/model/row/script.js'); }).then(function (R) { var d = document.createElement('div'); d.id = 'row'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); R.create(d, '" + B.model + "', false, { look: function (t) { return { icon: '•', name: t }; } }); return true; }, function () { return false; })");
+  };
+  // The slider moved and left, as a hand does: its value set, then input, change and blur.
+  const moved = function (v) { return page('(function () { var i = ' + SLIDER + '; if (!i) return false; i.focus(); i.value = ' + JSON.stringify(String(v)) + "; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); i.blur(); return true; })()"); };
+  const rated = function (n) { return until(async function () { const r = await call('spirit.app.agent.model.get', { id: B.model }); return !!r && r.useProbability === n; }, 8000); };
+  test.run('in a real browser, a model row is drawn on a node whose Fill added a model', 0.2, async function () {
+    B.server = require('http').createServer(function (q, s) { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ object: 'list', data: [{ id: 'm-rated' }] })); });
+    await new Promise(function (r) { B.server.listen(0, '127.0.0.1', r); });
+    B.node = await scratchNode({ servers: ['spirit.app.agent'] });
+    if (!B.node || !B.node.up) return false;
+    await until(async function () { return !!(await call('spirit.app.agent.DEBUG', {})); }, 30000);
+    const p = await call('spirit.provider.add', { icon: '🦙', label: 'local', url: 'http://127.0.0.1:' + B.server.address().port + '/v1' });
+    await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (p || {}).id, icon: '🅰', label: 'one', default: true });
+    await call('spirit.app.agent.model.fill', {});
+    const found = await call('spirit.app.agent.model.search', { text: 'm-rated' });
+    B.model = ((((found || {}).items || [])[0]) || {}).key || '';
+    B.chrome = await chromePage(findChrome());
+    if (!B.model || !B.chrome || B.chrome.error) return false;
+    return (await draw()) === true || false;
+  }, test.limit.long, { why: 'a node, the agent server and a browser are started' });
+  test.run('its useProbability shows on a slider, and says never at 0 for a model Fill added', 0.2, async function () {
+    if (!B.model) return false;
+    const there = await until(function () { return page('!!' + SLIDER); }, 8000);
+    const at = await page('(function () { var i = ' + SLIDER + '; return i ? { min: i.min, max: i.max, v: Number(i.value) } : null; })()');
+    return (!!there && !!at && Number(at.min) === 0 && Number(at.max) === 1 && at.v === 0 && /never/.test(String(await text()))) || false;
+  }, test.limit.slow, { why: 'the page draws the row' });
+  test.run('moved to the middle and left, it saves that number, and the row shows the number', 0.2, async function () {
+    if (!B.model) return false;
+    return ((await moved(0.5)) === true && !!(await rated(0.5)) && /0\.5/.test(String(await text()))) || false;
+  }, test.limit.slow, { why: 'the page saves the row' });
+  test.run('moved to the right end, it saves exactly 1 and says always', 0.2, async function () {
+    if (!B.model || !(await rated(0.5))) return false;
+    return ((await moved(1)) === true && !!(await rated(1)) && /always/.test(String(await text()))) || false;
+  }, test.limit.slow, { why: 'the page saves the row' });
+  test.run('dragged to the left end, it is exactly 0, saves 0 and says never', 0.2, async function () {
+    if (!B.model || !(await rated(1))) return false;
+    return ((await moved(0)) === true && !!(await rated(0)) && /never/.test(String(await text()))) || false;
+  }, test.limit.slow, { why: 'the page saves the row' });
+  test.run('after a reload the slider shows the number the row saved', 0.2, async function () {
+    if (!B.model || !(await rated(0))) return false;
+    await moved(0.5);
+    if (!(await rated(0.5))) return false;
+    if ((await draw()) !== true) return false;
+    const same = await until(function () { return page('(function () { var i = ' + SLIDER + '; return !!i && Number(i.value) === 0.5; })()'); }, 8000);
+    return !!same || false;
+  }, test.limit.slow, { why: 'the page is reloaded' });
+}());

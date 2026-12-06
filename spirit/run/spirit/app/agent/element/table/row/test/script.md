@@ -49,8 +49,9 @@ Andy, box v22: *"row.js (a panel element, to maintain and edit one row of the ta
 Andy: *"when i pick a persona, provider, or a bundle, the UI responds to ALL three of those picker changes with exactly
 these words: "Not saved: agent.job: provider must be a peer's public key".... WTF!"*, *"that message could not be more
 stupid, when the user just selected a key by label for the respective table!!!!!"*. Against the real job, persona and
-model tables on a scratch agent.db, a job with no persona and no model yet: picking its persona saves it, then its
-model, each taken by the job table, and the editor never says Not saved. A field not picked and empty is no value to
+model tables on a scratch agent.db, a job with no persona yet: picking its persona saves it, taken by the job table, and
+the editor never says Not saved; and (goal/G49.51: a job has no model) picking a model in a persona's row saves the persona
+the same way. A field not picked and empty is no value to
 send.
 
 ### Add mode (goal/G41.21, box v23)

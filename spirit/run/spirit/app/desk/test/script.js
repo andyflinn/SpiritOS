@@ -196,6 +196,67 @@ test.run('chat.add takes a pasted block: two lines, a runner emoji with its join
   return (passes('chat.add', { id: 'goal/G1.1', text: block }) && passes('chat.add', { id: 'goal/G1.1', text: 'a'.repeat(2048) })) || false;
 }, test.limit.quick);
 
+// A JOB'S REPLY IS WRAPPED, AND DESK WRITES IT (goal/G49.51, box v15, point 10 and the verbs: "spirit.app.desk: a new verb
+// chat.reply {id, answer: {head, reply}} -> {change}, its fields declared in its verb file"; "chat.add itself is unchanged").
+const DESK_OF_FILE = path.dirname(FILE);
+const jsonOf = function (name) { try { return JSON.parse(fs.readFileSync(path.join(DESK_OF_FILE, name), 'utf8')); } catch (e) { return null; } };
+const HEAD = { job: 'Box review', model: 'm-rev', provider: 'local-rev', mode: 'answered', startTime: '2026-12-06T04:00:00.000Z', executionTime: 1200, tokensIn: 40, tokensOut: 7 };
+const replyWith = function (over, drop) {
+  const head = Object.assign({}, HEAD, over || {});
+  (drop || []).forEach(function (k) { delete head[k]; });
+  return { id: 'goal/G1.1', answer: { head: head, reply: 'the finding' } };
+};
+test.run('chat.reply is a verb of the desk, with its own verb file', 0.4, function () {
+  if (!W.api) return false;
+  return (W.names.indexOf('chat.reply') !== -1 && 'chat.reply' in W.verbs && !!jsonOf('chat.reply.json')) || false;
+}, test.limit.quick);
+test.run('chat.reply declares id, and answer holding a head of job, model, provider, mode, why, startTime, executionTime, tokensIn and tokensOut and a reply', 0.4, function () {
+  const f = jsonOf('chat.reply.json');
+  const a = f && f.request && f.request.answer;
+  const h = a && a.head;
+  return (!!f && !!f.request.id && !!a && !!h && typeof a.reply === 'string' &&
+    ['job', 'model', 'provider', 'mode', 'why', 'startTime', 'executionTime', 'tokensIn', 'tokensOut'].every(function (k) { return typeof h[k] === 'string'; })) || false;
+}, test.limit.quick);
+test.run('chat.reply answers {change}', 0.4, function () {
+  const f = jsonOf('chat.reply.json');
+  return (!!f && !!f.reply && JSON.stringify(Object.keys(f.reply)) === '["change"]') || false;
+}, test.limit.quick);
+test.run('chat.reply leaves out why, tokensIn and tokensOut when there are none: each is optional, the rest are not', 0.4, function () {
+  const h = (jsonOf('chat.reply.json') || { request: { answer: {} } }).request.answer.head || {};
+  const opt = function (k) { return typeof h[k] === 'string' && h[k].charAt(h[k].length - 1) === '?'; };
+  return (opt('why') && opt('tokensIn') && opt('tokensOut') && ['job', 'model', 'provider', 'mode', 'startTime', 'executionTime'].every(function (k) { return typeof h[k] === 'string' && !opt(k); })) || false;
+}, test.limit.quick);
+test.run('chat.reply passes an answered reply with tokens, and one with no why and no tokens', 0.4, function () {
+  if (!W.api) return false;
+  return (passes('chat.reply', replyWith()) && passes('chat.reply', replyWith({}, ['tokensIn', 'tokensOut']))) || false;
+}, test.limit.quick);
+test.run('chat.reply passes a not answered reply with its why, and a cut short one', 0.4, function () {
+  if (!W.api) return false;
+  return (passes('chat.reply', replyWith({ mode: 'not answered', why: 'busy' })) && passes('chat.reply', replyWith({ mode: 'cut short' }))) || false;
+}, test.limit.quick);
+test.run('chat.reply refuses a mode that is none of answered, cut short and not answered', 0.4, function () {
+  if (!W.api || !('chat.reply' in W.verbs)) return false;
+  return (!passes('chat.reply', replyWith({ mode: 'finished' })) && !passes('chat.reply', replyWith({ mode: '' }))) || false;
+}, test.limit.quick);
+test.run('chat.reply refuses a startTime that is no ISO 8601 time, and an executionTime that is no whole number of at least 0', 0.4, function () {
+  if (!W.api || !('chat.reply' in W.verbs)) return false;
+  return (!passes('chat.reply', replyWith({ startTime: 'yesterday' })) && !passes('chat.reply', replyWith({ executionTime: 1.5 })) &&
+    !passes('chat.reply', replyWith({ executionTime: -1 })) && !passes('chat.reply', replyWith({ executionTime: '1200' }))) || false;
+}, test.limit.quick);
+test.run('chat.reply refuses tokens that are no whole number of at least 0', 0.4, function () {
+  if (!W.api || !('chat.reply' in W.verbs)) return false;
+  return (!passes('chat.reply', replyWith({ tokensIn: -1 })) && !passes('chat.reply', replyWith({ tokensOut: 2.5 })) && !passes('chat.reply', replyWith({ tokensIn: '40' }))) || false;
+}, test.limit.quick);
+test.run('chat.reply refuses a call with no answer, one with no head, and one with no reply', 0.4, function () {
+  if (!W.api || !('chat.reply' in W.verbs)) return false;
+  return (!passes('chat.reply', { id: 'goal/G1.1' }) && !passes('chat.reply', { id: 'goal/G1.1', answer: { reply: 'x' } }) &&
+    !passes('chat.reply', { id: 'goal/G1.1', answer: { head: HEAD } })) || false;
+}, test.limit.quick);
+test.run('chat.add is unchanged: its request is id and text, its reply change', 0.4, function () {
+  const f = jsonOf('chat.add.json');
+  return (!!f && JSON.stringify(Object.keys(f.request)) === '["id","text"]' && JSON.stringify(Object.keys(f.reply)) === '["change"]') || false;
+}, test.limit.quick);
+
 // THE DESK CUT (goal/G48.8; Andy: "get rid of the fucking bubbles", "all signoff logic goes", the profiles: "no, they go",
 // "get rid of all item.files logic", "get rid of all item.checks verbs and their logic", "get rid of \"seen\" verbs",
 // "get rid of all phase logic", "get rid of block unblock", "get rid of claim", and of the gates, "get rid of all the fake

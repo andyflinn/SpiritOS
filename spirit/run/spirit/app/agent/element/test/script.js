@@ -509,7 +509,8 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
     if (STOP) return false;
     if (!(M && M.body && M.body.id)) { STOP = true; return false; }
     Pe = await home('spirit.app.agent.persona.add', { icon: ICON.persona, label: 'zzPersona', persona: 'zz', model: M.body.id });
-    J = await home('spirit.app.agent.job.add', { icon: ICON.job, label: 'zzJob', job: 'zz', model: M.body.id });
+    // A job has no model (goal/G49.51, box v15, point 2).
+    J = await home('spirit.app.agent.job.add', { icon: ICON.job, label: 'zzJob', job: 'zz' });
     return (Pe.status === 200 && J.status === 200) ? true : false;
   }, test.limit.quick);
   test.run('a bundle of the node\'s is added', 0.2, async function () {

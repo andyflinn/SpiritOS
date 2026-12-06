@@ -9,8 +9,9 @@ const S = require('../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 let R = null;
 const published = [];
-// A job with no model: its run reaches the callback without asking anything of a node.
-const JOB = { label: 'Bare', job: 'say &word', model: '' };
+// A job holds no model (goal/G49.51, box v15, point 2); with no database to read a rated model from, its run reaches the callback
+// without asking anything of a node.
+const JOB = { label: 'Bare', job: 'say &word' };
 const callback = function () { return { call: 'spirit.zzNoBranch.nothing', args: {}, into: 'text' }; };
 const refusal = function (a, job) { try { R.run(a, job || JOB); return ''; } catch (e) { return e.refusal === 'bad-request' ? String(e.message) : ''; } };
 
@@ -35,7 +36,7 @@ test.run('a variable given no value is refused, naming it', 0.4, function () {
 }, test.limit.quick);
 test.run('a job with no text is refused', 0.4, function () {
   if (!R) return false;
-  return /no text/.test(refusal({ values: {}, callback: callback() }, { label: 'Empty', job: '  ', model: '' })) || false;
+  return /no text/.test(refusal({ values: {}, callback: callback() }, { label: 'Empty', job: '  ' })) || false;
 }, test.limit.quick);
 test.run('a run answers {run} at once, a new one each time', 0.4, function () {
   if (!R) return false;

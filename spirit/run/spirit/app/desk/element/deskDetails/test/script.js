@@ -299,7 +299,7 @@ async function twoPressArmed(g, find, want) {
   return { good: good };
 }
 // goal/G41.11: any write of the dialog's, its red Q's clear (chat.add "Q1: clear") among them.
-const anyWrite = function (g) { return g.asked.filter(function (a) { return a.branch === DESK_API && /^(press\.[a-z-]+|item\.delete|check\.set|chat\.add|item\.rename)$/.test(a.name); }); };
+const anyWrite = function (g) { return g.asked.filter(function (a) { return a.branch === DESK_API && /^(press\.[a-z-]+|item\.delete|check\.set|chat\.add|chat\.reply|item\.rename)$/.test(a.name); }); };
 async function twoPressAny(g, find, want) {
   const before = anyWrite(g).length;
   const b = find();
@@ -825,7 +825,7 @@ test.run('the item detail has no chat search', 0.2, function () {
 // List in a real browser.
 {
 const NODE = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-const W = { node: null, chrome: null, server: null, asked: [], wait: 0, item: '', second: '' };
+const W = { node: null, chrome: null, server: null, asked: [], wait: 0, item: '', second: '', third: '', model: '' };
 const HEADER = 'revjob\nTitle: &title\nDescription:\n&box';
 const completions = function () { return W.asked.filter(function (x) { return /completions$/.test(x.url); }); };
 const stop = async function () {
@@ -882,7 +882,10 @@ test.run('a node with agent and desk, a Box review job, and an item with a box, 
   await door('spirit.app.agent.model.fill', {});
   const found = await door('spirit.app.agent.model.search', { text: 'm-rev' });
   const model = ((found.items || [])[0] || {}).key;
-  const job = await door('spirit.app.agent.job.add', { icon: '🔦', label: 'Box review', job: HEADER, model: model });
+  // goal/G49.51: a job names no model, agent picks one rated above 0, and a model Fill adds is at 0: the stand-in's is rated 1 here.
+  W.model = model || '';
+  await door('spirit.app.agent.model.set', { id: model, useProbability: 1 });
+  const job = await door('spirit.app.agent.job.add', { icon: '🔦', label: 'Box review', job: HEADER });
   const g = await door('spirit.app.desk.goal.add', { title: 'Reviewing goal' });
   await door('spirit.app.desk.press.make-current', { id: g.id });
   const item = await door('spirit.app.desk.item.add', { goal: g.id, title: 'Review me' });
@@ -891,6 +894,9 @@ test.run('a node with agent and desk, a Box review job, and an item with a box, 
   const other = await door('spirit.app.desk.item.add', { goal: g.id, title: 'Close on me' });
   W.second = other.id || '';
   await door('spirit.app.desk.box.write', { id: W.second, version: 0, text: 'other words' });
+  const unrated = await door('spirit.app.desk.item.add', { goal: g.id, title: 'Unrated me' });
+  W.third = unrated.id || '';
+  await door('spirit.app.desk.box.write', { id: W.third, version: 0, text: 'third words' });
   W.chrome = await NODE.chromePage(NODE.findChrome());
   if (!job.id || !W.item || !W.chrome || W.chrome.error) return false;
   return (await openItem('Review me')) || false;
@@ -899,6 +905,12 @@ test.run('the item detail shows a Review button', 0.2, async function () {
   if (!W.chrome) return false;
   return !!(await NODE.until(function () { return page('!!' + reviewButton); }, 10000)) || false;
 }, test.limit.slow, { why: 'the page draws the detail' });
+// goal/G49.51, box v15, point 10: "Desk's Review names chat.reply instead of chat.add", the callback's into argument taking the wrapped reply.
+test.run('Review sends its job with the callback spirit.app.desk.chat.reply, into answer, and no longer chat.add', 0.2, function () {
+  const at = /function ddReview\(\)[\s\S]*?\n\}\n/.exec(S.code || '');
+  const body = at ? at[0] : '';
+  return (!!body && /call:\s*'spirit\.app\.desk\.chat\.reply'/.test(body) && /into:\s*'answer'/.test(body) && !/chat\.add/.test(body)) || false;
+}, test.limit.quick);
 test.run('with the job picked and Review pressed, the job gets the item\'s title and box in its header', 0.2, async function () {
   if (!W.chrome || !(await page('!!' + reviewButton))) return false;
   if (!(await pickJob()) || !(await press())) return false;
@@ -912,6 +924,19 @@ test.run('the answer lands as a line in that item\'s chat, opening from: job/mod
   await NODE.until(async function () { got = await jobLines(W.item); return got.length > 0; }, 15000);
   return (got.length === 1 && got[0] === 'from: Box review/m-rev/local-rev\n\nfinding1') || false;
 }, test.limit.slow, { why: 'the callback is waited for' });
+// goal/G49.51, box v15, point 5a and test 2: with every model at 0 the line says "Not answered: no model is rated above 0".
+test.run('with the only model rated 0 and Review pressed, the line says Not answered: no model is rated above 0', 0.2, async function () {
+  if (!W.chrome || !completions().length || !W.model || !W.third) return false;
+  await door('spirit.app.agent.model.set', { id: W.model, useProbability: 0 });
+  const n = completions().length;
+  if (!(await openItem('Unrated me'))) return false;
+  if (!(await NODE.until(function () { return page('!!' + reviewButton); }, 10000))) return false;
+  if (!(await pickJob()) || !(await press())) return false;
+  let got = [];
+  await NODE.until(async function () { got = await jobLines(W.third); return got.length > 0; }, 15000);
+  await door('spirit.app.agent.model.set', { id: W.model, useProbability: 1 });
+  return (completions().length === n && got.length === 1 && got[0].indexOf('from: Box review') === 0 && got[0].indexOf('Not answered: no model is rated above 0') !== -1) || false;
+}, test.limit.long, { why: 'the stand-in is asked for nothing, the callback is waited for' });
 test.run('with the page closed right after Review is pressed, the line still lands', 0.2, async function () {
   if (!W.chrome || !completions().length) return false;
   W.wait = 5000;
