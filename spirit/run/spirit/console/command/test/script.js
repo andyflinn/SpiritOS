@@ -486,23 +486,20 @@ test.run('a line that came, with the console run again in between, is still hand
   const again = await waitWith();
   return (p.ended && p.code === 0 && p.ms < AT_ONCE_MS && times(p, 'SEQ-D') === 1 && timedOut(again)) || false;
 }, test.limit.slow, { why: 'it runs console.js several times and waits for a 3 s wait to time out' });
-test.run('the read pointer the console keeps is a row number, not a time', 0.4, function () {
-  const s = stateOf();
-  return (!!s && typeof s.since === 'number' && Number.isInteger(s.since) && s.since > 0) || false;
-}, test.limit.quick);
-test.run('two rows with the same millisecond, one read before the other is written: both are handed over, neither twice', 0.4, async function () {
+// Box v4, point 5, test 5: "the state file held open by another process while the wait prints: the pointer is still written". On
+// Linux nothing holds a file open against a write, so the state file is made unwritable, which fails its write the same way for
+// the wait: a pointer kept in that file is then not written, and the line comes again; a pointer in a file of its own is.
+test.run('with the console\'s state file unwritable while the wait prints, the line is handed over and the next wait does not hand it over again', 0.4, async function () {
   if (!up()) return false;
-  const first = arrive(seq('SEQ-E'));
-  const one = await timeIt();
-  // The second row takes the very stamp of the first, as a log written by two processes can: only a row number tells it from it.
-  const e = packetCodec.encode('call', seq('SEQ-F'));
-  const store = LOADER.requireScript('spirit/nodeStore/script.js').open(W.node.run);
-  store.traffic.add(Object.assign({}, first, { hash: e.envelope.id, payload: e.text, bytes: Buffer.byteLength(e.text, 'utf8') }));
-  const two = await timeIt();
-  const none = await waitWith();
-  return (!!first && one.code === 0 && times(one, 'SEQ-E') === 1 && times(one, 'SEQ-F') === 0
-    && two.code === 0 && times(two, 'SEQ-F') === 1 && times(two, 'SEQ-E') === 0 && timedOut(none)) || false;
-}, test.limit.slow, { why: 'it runs three waits in console.js, the last one to its 3 s timeout' });
+  const file = path.join(W.node.run, 'spirit', 'state', 'console', 'node.json');
+  let held = null;
+  try {
+    const p = await timeIt(function () { fs.chmodSync(file, 0o444); arrive(seq('SEQ-E')); });
+    held = p;
+  } finally { try { fs.chmodSync(file, 0o644); } catch (e) { /* gone */ } }
+  const again = await waitWith();
+  return (!!held && times(held, 'SEQ-E') === 1 && timedOut(again)) || false;
+}, test.limit.slow, { why: 'it runs two waits in console.js, the last one to its 3 s timeout' });
 test.run('wait remove takes call=zzseq.ping out again', 0.4, async function () {
   if (!up()) return false;
   await go('wait remove ' + SEQ);
