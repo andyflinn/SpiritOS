@@ -131,6 +131,8 @@ function runs(ctx) {
       if (found && found.wait) throw new Error(model.label + ' is not loaded; ' + found.wait);
       const body = { model: model.label, messages: [{ role: 'user', content: prompt }] };
       if (job.maxTokens > 0) body.max_tokens = job.maxTokens;
+      // goal/G49.51, point 11: a temperature set is sent, -1 (none) is left out and the model's own holds.
+      if (job.temperature >= 0) body.temperature = job.temperature;
       const done = await answers.onNode(CHAT, function (chat) { return chat.complete({ offer: model.offer, body: body }); });
       if (done.status === 409 && done.body && done.body.code === 'provider-busy') return { busy: out };
       if (done.status !== 200) throw new Error(answers.whyOf(done));
@@ -149,10 +151,11 @@ function runs(ctx) {
   async function asked(job, prompt) {
     const start = Date.now();
     const head = { job: job.label, model: '', provider: '', mode: 'not answered', startTime: new Date(start).toISOString(), executionTime: 0 };
-    const rated = ctx.db.prepare('SELECT id, label, offer FROM "model" WHERE useProbability > 0 ORDER BY useProbability DESC, label ASC, id ASC').all();
+    let rated = [];
+    try { rated = ctx.db.prepare('SELECT id, label, offer FROM "model" WHERE useProbability > 0 ORDER BY useProbability DESC, label ASC, id ASC').all(); } catch (e) { head.why = 'the models could not be read: ' + String((e && e.message) || e); }
     const tried = [];
     let reply = '';
-    if (!rated.length) head.why = 'no model is rated above 0';
+    if (!rated.length && head.why === undefined) head.why = 'no model is rated above 0';
     for (let k = 0; k < rated.length; k += 1) {
       const got = await askedOf(rated[k], job, prompt);
       if (got.answered) {

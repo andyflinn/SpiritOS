@@ -22,6 +22,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   // A job is its label, its text and its token limit (a model is not its own, goal/G49.51: the run picks it), empty for none (goal/G49.49, box
   // v10: "icon, label, prompt header, model and a token limit, nothing else").
   var FIELDS = [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'job', label: 'Job, which may come with a prompt', kind: 'code' },
+    { field: 'temperature', label: 'Temperature', kind: 'slider', min: 0, max: 2, step: 0.05, none: -1, noneText: 'model default', colors: ['#3b82f6', '#ef4444'] },
     { field: 'maxTokens', label: 'Max tokens', kind: 'number' }];
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = {

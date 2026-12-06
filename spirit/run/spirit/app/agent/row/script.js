@@ -45,9 +45,16 @@ function refuse(code, why) { const e = new Error(why); e.refusal = code; e.extra
 // Q6, Andy: lists are "spirit.type.string.json").
 const JSON_RULE = 'spirit/type/string/json/script.js';
 function parsed(text) { try { return JSON.parse(text || '[]'); } catch (e) { return []; } }
+// What a number column holds when a row gives none: its type's own default (a temperature's is -1, none), else 0.
+function numberDefault(rule) {
+  const r = String(rule).replace(/\?$/, '');
+  if (!/^spirit\/type\/number\/[A-Za-z]+\/script\.js$/.test(r)) return 0;
+  const v = spirit.requireScript(r).defaultValue();
+  return typeof v === 'number' ? v : 0;
+}
 function sqlType(rule) {
   const r = String(rule).replace(/\?$/, '');
-  if (r === 'spirit/type/number/probability/script.js') return 'REAL';
+  if (r === 'spirit/type/number/probability/script.js' || r === 'spirit/type/number/temperature/script.js') return 'REAL';
   return r === 'bool' || r === 'spirit/type/number/integer/script.js' ? 'INTEGER' : 'TEXT';
 }
 
@@ -65,7 +72,7 @@ function rowTable(db, def, publish) {
   const required = Array.isArray(def['required']) ? def['required'] : [];
   function missing(r) { return required.filter(function (f) { return r[f] === undefined || r[f] === null || String(r[f]).trim() === ''; }); }
   const t = '"' + name + '"';
-  function column(f) { return '"' + f + '" ' + sqlType(fields[f]) + ' NOT NULL DEFAULT ' + (sqlType(fields[f]) === 'TEXT' ? "''" : '0'); }
+  function column(f) { return '"' + f + '" ' + sqlType(fields[f]) + ' NOT NULL DEFAULT ' + (sqlType(fields[f]) === 'TEXT' ? "''" : String(numberDefault(fields[f]))); }
   db.exec('CREATE TABLE IF NOT EXISTS ' + t + ' (id TEXT PRIMARY KEY, privateKey TEXT NOT NULL, sealPublicKey TEXT NOT NULL, ' +
     'sealPrivateKey TEXT NOT NULL, ' + Object.keys(fields).map(column).join(', ') + ')');
   // A MISSING COLUMN IS ADDED AT START, with nothing in it (Andy, goal/G47.4: "adding a fucking field is not mending"). No

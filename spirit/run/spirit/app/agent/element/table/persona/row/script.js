@@ -24,7 +24,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     // model where it had a provider").
     // A model the provider names a task for, such as text-to-image, is not offered to a persona (goal/G49.48, box v13); the
     // dropdown filters what it is sent.
-    { field: 'model', label: 'Model', kind: 'pick', pick: 'model', only: function (r) { return !r.task; } }];
+    { field: 'model', label: 'Model', kind: 'pick', pick: 'model', only: function (r) { return !r.task; } },
+    // goal/G49.51 (box v18, points 11 and 12): the chat's temperature, -1 for the model's own.
+    { field: 'temperature', label: 'Temperature', kind: 'slider', min: 0, max: 2, step: 0.05, none: -1, noneText: 'model default', colors: ['#3b82f6', '#ef4444'] }];
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = {
     create: function (container, id, added, detail) {

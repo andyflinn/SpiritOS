@@ -1488,7 +1488,11 @@ appServer.serve({
       if ((h.tokensIn === undefined) !== (h.tokensOut === undefined)) throw refusedWhy('bad-request', 'chat.reply: tokensIn and tokensOut are both given or both left out');
       const words = h.mode === 'not answered' ? 'Not answered: ' + String(h.why || '') : String(a.answer.reply);
       const from = 'from: ' + [h.job, h.model || '?', h.provider || '?'].join('/').replace(/\s+/g, ' ');
-      return chatAdd({ id: a.id, text: from + '\n\n' + words }, caller);
+      // THE LINE IS HELD TO WHAT chat.add HOLDS ITS TEXT TO (a paragraph): one too long is refused, and the sender says so in a line of its own.
+      const text = from + '\n\n' + words;
+      const bad = spirit.checkArgs('chat.reply', { text: 'spirit/type/string/paragraph/script.js' }, { text: text });
+      if (bad) throw refusedWhy('bad-request', 'chat.reply: the line ' + String(bad.message).replace(/^chat\.reply: /, ''));
+      return chatAdd({ id: a.id, text: text }, caller);
     },
   },
   // "rename (you)": Andy's alone.

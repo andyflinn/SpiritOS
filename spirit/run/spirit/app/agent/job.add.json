@@ -4,7 +4,8 @@
     "icon": "spirit/type/string/glyph/script.js",
     "label": "spirit/type/string/label/script.js",
     "job": "spirit/type/string/fileContent/script.js?",
-    "maxTokens": "spirit/type/number/integer/script.js?"
+    "maxTokens": "spirit/type/number/integer/script.js?",
+    "temperature": "spirit/type/number/temperature/script.js?"
   },
   "reply": {
     "id": "spirit/type/string/IDNew/script.js"

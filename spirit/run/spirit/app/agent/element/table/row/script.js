@@ -92,6 +92,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     var editors = {};
     var picks = {};
     var sliders = {};
+    var ranges = {};
     var icons = {};
     // The picked rows already asked of their table, once each.
     var pickAsked = {};
@@ -114,7 +115,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     function cell(f, v) {
       var id = pre + f.field;
       if (f.kind === 'bool') return '<input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '>';
-      if (f.kind === 'pick' || f.kind === 'icon' || f.kind === 'probability') return '<div id="' + id + '"></div>';
+      if (f.kind === 'pick' || f.kind === 'icon' || f.kind === 'probability' || f.kind === 'slider') return '<div id="' + id + '"></div>';
       // AN OUTPUT FIELD IS SHOWN, NEVER PICKED OR SENT (Andy: "In model, the fucking <provider> field is OUTPUT ONLY. I NEVER
       // ordered a fucking picker for that............."): as it stands, or in the words its shown(value) resolves to (below).
       if (f.kind === 'output') return '<div id="' + id + '">' + esc(f.shown ? '' : Array.isArray(v) ? v.join(', ') : v || '') + '</div>';
@@ -148,6 +149,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       picks = {};
       Object.keys(sliders).forEach(function (k) { sliders[k].destroy(); });
       sliders = {};
+      Object.keys(ranges).forEach(function (k) { ranges[k].destroy(); });
+      ranges = {};
       editors = {};
       // Each icon picker lets its watches go too (goal/G47.1, -browser: "destroyed, it lets every subscription it made go").
       dropIcons();
@@ -264,6 +267,16 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         sliders[f.field] = m[0].create(el, { value: row[f.field], never: f.never, always: f.always, change: function () { save(); } });
       });
     }
+    // A NUMBER OVER A RANGE IS THE GENERIC SLIDER (goal/G49.51, box v18, point 12): spirit/element/slider, with the field's lowest and highest,
+    // colours and the text its none (the stored number f.none) is shown as; a let-go of it, or its reset, saves the row.
+    function drawRange(f, el) {
+      needs(['spirit/element/slider/script.js']).then(function (m) {
+        if (gone || !el.isConnected) return;
+        if (ranges[f.field]) ranges[f.field].destroy();
+        ranges[f.field] = m[0].create(el, { lowest: f.min, highest: f.max, step: f.step, gradient: f.colors, 'default': null, noneText: f.noneText,
+          value: row[f.field] === f.none ? undefined : row[f.field], change: function () { save(); } });
+      });
+    }
     function drawCode(f, el) {
       needs(['spirit/element/codeMirror.js']).then(function () {
         if (gone || !el.isConnected) return null;
@@ -288,6 +301,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       if (f.kind === 'pick') { drawPick(f, el); return; }
       if (f.kind === 'code') { drawCode(f, el); return; }
       if (f.kind === 'probability') { drawProbability(f, el); return; }
+      if (f.kind === 'slider') { drawRange(f, el); return; }
       // Every other typed field, a list among them, is a line (a line's byte limit; goal/G47.1, -browser: every
       // input has a maxlength, and stops at it).
       var FI = ANSWER['spirit/element/fieldInput/script.js'];
@@ -316,6 +330,12 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         // The user's own choice come back: the picker already shows it.
         if (held && String(held.value || '') === is) { shown[f.field] = is; return; }
         if (f.kind === 'icon') drawIcon(f, el); else drawPick(f, el);
+        return;
+      }
+      if (f.kind === 'slider') {
+        var range = ranges[f.field];
+        var now2 = row[f.field] === f.none || row[f.field] == null ? null : row[f.field];
+        if (range && !range.dragging() && range.value() !== now2) range.set(now2);
         return;
       }
       if (f.kind === 'probability') {
@@ -361,6 +381,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         var v;
         if (f.kind === 'bool') v = !!(el && el.checked);
         else if (f.kind === 'code') v = editors[f.field] ? editors[f.field].value() : row[f.field];
+        else if (f.kind === 'slider') v = ranges[f.field] ? (ranges[f.field].value() === null ? f.none : ranges[f.field].value()) : row[f.field];
         else if (f.kind === 'probability') v = sliders[f.field] ? sliders[f.field].value() : row[f.field];
         else if (f.kind === 'pick') v = picks[f.field] && picks[f.field].value ? picks[f.field].value : row[f.field];
         else if (f.kind === 'icon') v = icons[f.field] && icons[f.field].value ? String(icons[f.field].value) : row[f.field];
@@ -448,7 +469,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       if (adding || !row || !fields.some(function (f) { return f.kind === 'code' && changed(f); })) return;
       call(o.table, 'set', changes());
     }
-    return { destroy: function () { lastSave(); gone = true; unwatch(); dropIcons(); Object.keys(picks).forEach(function (k) { picks[k].destroy(); }); Object.keys(sliders).forEach(function (k) { sliders[k].destroy(); }); container.innerHTML = ''; } };
+    return { destroy: function () { lastSave(); gone = true; unwatch(); dropIcons(); Object.keys(picks).forEach(function (k) { picks[k].destroy(); }); Object.keys(sliders).forEach(function (k) { sliders[k].destroy(); }); Object.keys(ranges).forEach(function (k) { ranges[k].destroy(); }); container.innerHTML = ''; } };
   }
 
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).

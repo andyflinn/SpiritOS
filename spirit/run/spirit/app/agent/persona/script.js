@@ -11,9 +11,11 @@ const { rowTable } = spirit.requireScript('spirit/app/agent/row/script.js');
 
 function table(ctx) {
   return rowTable(ctx.db, {
-    name: 'persona', fields: { persona: 'text?', model: 'key?' },
+    name: 'persona', fields: { persona: 'text?', model: 'key?', temperature: 'spirit/type/number/temperature/script.js?' },
     // goal/G41.21: "# mandatory fields (server AND ui)"; "persona: icon, label".
     required: ['icon', 'label'],
+    // Its list shows the temperature too (goal/G49.51), which a search answers.
+    listed: ['icon', 'label', 'temperature'],
   }, ctx.publish);
 }
 // What it hands out: an object holding its function (goal/G49.16; Andy: "A FUNCTION MUST ALWAYS BE INSTALLED INSIDE A CONTAINING OBJECT. PERIOD!").

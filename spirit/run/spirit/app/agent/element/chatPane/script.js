@@ -220,7 +220,9 @@
                 }
                 var messages = fitted(parts[1], p.persona, talk, text, sizes[m.id] || 0);
                 var words = (found.unchecked ? 'Could not check which model is loaded. ' : '') + 'Waiting for ' + m.label + '…';
-                return waitFor(words, function () { return chat.complete({ offer: m.offer, body: { model: m.label, messages: messages } }); }).then(function (r) {
+                var sent = { model: m.label, messages: messages };
+                if (p.temperature >= 0) sent.temperature = p.temperature;
+                return waitFor(words, function () { return chat.complete({ offer: m.offer, body: sent }); }).then(function (r) {
                   var words = parts[2].wordsOf(r);
                   if (!found.unchecked) checked = m.id;
                   return { words: words, finished: r.finished === true };

@@ -16,10 +16,12 @@ const { runs } = spirit.requireScript('spirit/app/agent/run/script.js');
 function table(ctx) {
   const table = rowTable(ctx.db, {
     name: 'job',
-    fields: { job: 'text?', maxTokens: 'spirit/type/number/integer/script.js?' },
+    fields: { job: 'text?', temperature: 'spirit/type/number/temperature/script.js?', maxTokens: 'spirit/type/number/integer/script.js?' },
     check: function (a) { return a.maxTokens !== undefined && !(a.maxTokens >= 0) ? 'maxTokens is a whole number of tokens, 0 for no limit' : ''; },
     // goal/G41.21: "# mandatory fields (server AND ui)"; "job: icon, label".
     required: ['icon', 'label'],
+    // Its list shows the temperature too (goal/G49.51), which a search answers.
+    listed: ['icon', 'label', 'temperature'],
   }, ctx.publish);
   const running = runs(ctx);
   table.verbs.run = {
