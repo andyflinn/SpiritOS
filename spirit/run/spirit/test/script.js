@@ -2173,3 +2173,108 @@ test.run("a type's rule is kept: a later field of that type does not go back to 
   const o = RULE_KEPT();
   return (!!o && o.seen > 0 && o.first === true && o.again === true && o.bad === true && o.calls === 0) || false;
 }, test.limit.slow, { why: 'it loads the spirit object in a process of its own' });
+
+// ── AN OBJECT TYPE'S MEMBERS, CHECKED BY RECURSION (goal/G49.52, box v16, decided 1 to 3; Andy: "an object has members, and members
+// have a type which can be another object", "depth limit 4, for now, try and place that value in one place only") ── A type script
+// under spirit/type/object/ holds its members under the one name `members`, written as a verb file writes a request; a member naming
+// another object type by its path is read through that type's own members, and spirit.checkArgs follows them down to
+// spirit.checkArgs.MAX_DEPTH. The types are planted in a scratch copy of the run root (nothing is written into the checkout) and the
+// checks run in a process of it.
+const NEST_TYPES = 6;
+const NEST_PATH = function (n) { return 'spirit/type/object/zzNest' + n + '/script.js'; };
+const NEST_WORD = 'spirit/type/string/word/script.js';
+const NEST_PROBE = 'const path = require("path");' +
+  ' const S = require(path.join(process.argv[1], "spirit", "script.js"));' +
+  ' const T = (p, v) => S.checkArgs("t", { v: p }, { v: v });' +
+  ' const chain = (n, leaf) => { let v = leaf; for (let i = n; i >= 1; i--) v = { next: v }; return v; };' +
+  ' const top = "spirit/type/object/zzNest1/script.js";' +
+  ' const mixed = "spirit/type/object/zzMixA/script.js";' +
+  ' const out = { max: S.checkArgs.MAX_DEPTH };' +
+  ' out.fourOk = T(top, { next: { next: { next: { word: "x" } } } });' +
+  ' out.fiveBad = T(top, { next: { next: { next: { next: { word: "x" } } } } });' +
+  ' out.badLeaf = T(top, { next: { next: { word: 7 } } });' +
+  ' out.mixedOk = T(mixed, { rows: [{ inner: { word: "ok" } }, { inner: { word: "fine" } }] });' +
+  ' out.mixedBad = T(mixed, { rows: [{ inner: { word: "ok" } }, { inner: { word: 7 } }] });' +
+  ' out.extra = T(mixed, { rows: [], more: 1 });' +
+  ' out.missing = T(mixed, { rows: [{ inner: {} }] });' +
+  ' process.stdout.write("@@" + JSON.stringify(out));';
+const NEST_RUN = (function () {
+  const root = scratchRoot(0);
+  const put = function (name, members) {
+    const dir = path.join(root, 'spirit', 'type', 'object', name);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { members: " + JSON.stringify(members) + ", defaultValue: function () { return {}; }, ruleDescription: function () { return 'a nest'; } };\n");
+  };
+  for (let n = 1; n <= NEST_TYPES; n++) put('zzNest' + n, n < NEST_TYPES ? { next: NEST_PATH(n + 1) + '?', word: NEST_WORD + '?' } : { word: NEST_WORD + '?' });
+  put('zzMixLeaf', { word: NEST_WORD });
+  put('zzMixMid', { inner: 'spirit/type/object/zzMixLeaf/script.js' });
+  put('zzMixA', { rows: ['spirit/type/object/zzMixMid/script.js'] });
+  const r = spawnSync(process.execPath, ['-e', NEST_PROBE, root], { cwd: root, encoding: 'utf8', timeout: 30000 });
+  const m = /@@(.*)$/.exec(r.stdout || '');
+  try { return m ? JSON.parse(m[1]) : null; } catch (e) { return null; }
+}());
+test.run('spirit.checkArgs.MAX_DEPTH is 4, the one place the limit stands', 0.2, function () { return (!!NEST_RUN && NEST_RUN.max === 4) || false; }, test.limit.slow, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
+test.run('an object type with an object member inside an object member inside a list takes a right value and refuses a wrong one at the bottom, naming its place whole', 0.2, function () {
+  const o = NEST_RUN;
+  return (!!o && o.mixedOk === null && !!o.mixedBad && o.mixedBad.code === 'bad-request' && o.mixedBad.argument === 'v.rows[1].inner.word') || false;
+}, test.limit.slow, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
+test.run('a value of an object type with a member it does not hold is refused no-such-argument, naming it; a member it needs and lacks is refused', 0.2, function () {
+  const o = NEST_RUN;
+  return (!!o && !!o.extra && o.extra.code === 'no-such-argument' && o.extra.argument === 'v.more' && !!o.missing && o.missing.code === 'bad-request' && o.missing.argument === 'v.rows[0].inner.word') || false;
+}, test.limit.slow, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
+test.run('four objects nested are taken', 0.2, function () { return (!!NEST_RUN && NEST_RUN.fourOk === null) || false; }, test.limit.slow, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
+test.run('a value one level past the limit is refused, saying it is too deep and naming its place', 0.2, function () {
+  const o = NEST_RUN;
+  return (!!o && !!o.fiveBad && o.fiveBad.code === 'bad-request' && /too deep/.test(String(o.fiveBad.message)) && /v\.next\.next\.next\.next/.test(String(o.fiveBad.message))) || false;
+}, test.limit.slow, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
+test.run('a wrong value at the bottom of three nested objects is refused by the bottom member, naming its place whole', 0.2, function () {
+  const o = NEST_RUN;
+  return (!!o && !!o.badLeaf && o.badLeaf.code === 'bad-request' && o.badLeaf.argument === 'v.next.next.word') || false;
+}, test.limit.slow, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
+
+// ── THE SWEEP (goal/G49.52, box v16, decided 4; Andy: "NO FUCKING GAPS", "only spirit.publish and spirit.subscribe may carry an
+// undefined shape") ── Every verb file of the tree says its request and its reply by types alone: no field of the open payload type
+// outside publish and subscribe, and the verbs that stream or answer something do not say an empty reply.
+const OPEN_TYPE = 'spirit/type/object/payload/script.js';
+function verbFilesOf(dir, out) {
+  fs.readdirSync(dir, { withFileTypes: true }).forEach(function (e) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { if (['test', 'node_modules', 'state', 'testicle'].indexOf(e.name) === -1) verbFilesOf(p, out); return; }
+    if (!/\.json$/.test(e.name)) return;
+    let j = null;
+    try { j = JSON.parse(fs.readFileSync(p, 'utf8')); } catch (err) { return; }
+    if (j && typeof j === 'object' && typeof j.description === 'string' && ('request' in j || 'reply' in j)) out.push({ file: path.relative(path.join(RUN, 'spirit'), p).split(path.sep).join('/'), j: j });
+  });
+  return out;
+}
+const VERB_FILES = verbFilesOf(path.join(RUN, 'spirit'), []);
+const holdsOpen = function (d) { return d === OPEN_TYPE || d === OPEN_TYPE + '?' || (Array.isArray(d) ? d.some(holdsOpen) : (d && typeof d === 'object' ? Object.keys(d).some(function (k) { return holdsOpen(d[k]); }) : false)); };
+test.run('the sweep finds the tree\'s verb files, over a hundred', 0.2, function () { return VERB_FILES.length > 100 || false; }, test.limit.quick);
+test.run('every verb file says both its request and its reply, none left unsaid (contact get, net fetch and relay faceCall say no reply today)', 0.2, function () {
+  const unsaid = VERB_FILES.filter(function (v) { return !('request' in v.j) || !('reply' in v.j); }).map(function (v) { return v.file; });
+  return !unsaid.length || false;
+}, test.limit.quick);
+test.run('no verb file outside publish and subscribe says a field of the open payload type', 0.2, function () {
+  const open = VERB_FILES.filter(function (v) { return v.file !== 'publish.json' && v.file !== 'subscribe.json' && (holdsOpen(v.j.request) || holdsOpen(v.j.reply)); }).map(function (v) { return v.file; });
+  return !open.length || false;
+}, test.limit.quick);
+test.run('publish says its envelope: id, status, data, logMessage and app, only its data open', 0.2, function () {
+  const p = VERB_FILES.filter(function (v) { return v.file === 'publish.json'; })[0];
+  if (!p) return false;
+  const rq = p.j.request;
+  return (JSON.stringify(Object.keys(rq).sort()) === JSON.stringify(['app', 'data', 'id', 'logMessage', 'status']) && holdsOpen(rq.data) && !holdsOpen(rq.app) && !holdsOpen(rq.id)) || false;
+}, test.limit.quick);
+const STREAMS = ['subscribe.json', 'relay/stream.json', 'relay/faceEvents.json', 'relay/faceFeed.json', 'relay/faceAnswer.json'];
+test.run('the verbs that stream or answer something say a reply that is not empty: subscribe, relay stream, faceEvents, faceFeed and faceAnswer', 0.2, function () {
+  const empty = STREAMS.filter(function (f) { const v = VERB_FILES.filter(function (x) { return x.file === f; })[0]; return !v || !v.j.reply || Object.keys(v.j.reply).length === 0; });
+  return !empty.length || false;
+}, test.limit.quick);
+test.run('fs delete, fs save and job delete say they answer nothing, an empty reply', 0.2, function () {
+  const nothing = ['fs/delete.json', 'fs/save.json', 'job/delete.json'].filter(function (f) { const v = VERB_FILES.filter(function (x) { return x.file === f; })[0]; return v && v.j.reply && Object.keys(v.j.reply).length === 0; });
+  return nothing.length === 3 || false;
+}, test.limit.quick);
+test.run('the open fields found today are shaped: no verb file says the payload type, so none but publish and subscribe holds it', 0.2, function () {
+  const names = ['api/openaiChat/complete.json', 'app/agent/job.run.json', 'app/chat/line.receive.json', 'app/chat/line.write.json', 'debug.json', 'job/cancel.json', 'job/create.json', 'job/get.json', 'net/fetch.json', 'provider/add.json', 'provider/offer/add.json', 'provider/offer/get.json', 'provider/offer/set.json', 'provider/set.json', 'relay/faceCall.json'];
+  const still = names.filter(function (f) { const v = VERB_FILES.filter(function (x) { return x.file === f; })[0]; return !v || holdsOpen(v.j.request) || holdsOpen(v.j.reply); });
+  return !still.length || false;
+}, test.limit.quick);

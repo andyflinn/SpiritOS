@@ -388,3 +388,22 @@ The box: "A type's rule is worked out once, the first time its path is met, and 
 
 - In a process of its own, a value is checked against the label type once. A second check of three more fields of that type hands its path to the loader not at all: neither the loader's slash strip nor its branch-name reading runs on it.
 - A value the type refuses is still refused.
+
+## An object type's members, checked by recursion (goal/G49.52)
+
+Andy: *"an object has members, and members have a type which can be another object"*, *"depth limit 4, for now, try and place that value in one place only"*. A type script under spirit/type/object/ holds its members under the one name `members`, written as a verb file writes a request; a member that names another object type by its path is read through that type's own members. The types are planted in a scratch copy of the run root.
+
+- spirit.checkArgs.MAX_DEPTH is 4, the one place the limit stands.
+- An object type with an object member inside an object member inside a list takes a right value and refuses a wrong one at the bottom, naming its place whole (v.rows[1].inner.word).
+- A member the type does not hold is refused no-such-argument, naming it; one it needs and lacks is refused.
+- Four objects nested are taken; a fifth is refused, saying it is too deep and naming its place.
+
+## The sweep (goal/G49.52)
+
+Andy: *"NO FUCKING GAPS"*, *"only spirit.publish and spirit.subscribe may carry an undefined shape"*. Every verb file of the tree, read from the disc:
+
+- says both its request and its reply (contact get, net fetch and relay faceCall say no reply today);
+- holds no field of the open payload type (spirit/type/object/payload) unless it is publish or subscribe;
+- publish says id, status, data, logMessage and app, only its data open;
+- subscribe, relay stream, faceEvents, faceFeed and faceAnswer say a reply that is not empty; fs delete, fs save and job delete say an empty one, as they answer nothing;
+- none of the fifteen files found open today holds the open type any more.
