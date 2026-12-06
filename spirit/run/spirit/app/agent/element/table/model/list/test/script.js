@@ -293,3 +293,11 @@ test.run('with ratings set, the list with no words and no sorted column puts the
   await PAGE_LOAD.sleep(2500);
   return (await rOrder() === 'gemma-b,other-a,gemma-a') || false;
 }, test.limit.slow, { why: 'a page is driven' });
+// The mark (goal/G49.54; Andy: "this mark: 🟢"): a model with a rating above 0 shows 🟢 in its row, an unrated one none.
+const rMarked = async function (name) { return rPage("(function () { var e = Array.from(document.querySelectorAll('#ml *')).filter(function (x) { return String(x.textContent).trim() === " + JSON.stringify(name) + " && !Array.from(x.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(name) + "; }); })[0]; var row = e ? (e.closest('tr') || e.parentElement) : null; return row ? row.innerText.indexOf('🟢') !== -1 : null; }())"); };
+test.run('a model with a rating shows 🟢 in its row', 0.2, async function () {
+  return (await rMarked('gemma-b') === true && await rMarked('other-a') === true) || false;
+}, test.limit.slow, { why: 'a page is read' });
+test.run('a model with no rating shows no 🟢 in its row', 0.2, async function () {
+  return (await rMarked('gemma-a') === false) || false;
+}, test.limit.slow, { why: 'a page is read' });
