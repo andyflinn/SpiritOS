@@ -333,7 +333,38 @@ const cgiApp = function (name, top) {
   fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');", top,
     "spirit.requireScript('spirit/server/app/script.js').serve({ run: { request: {}, reply: { started: true }, handler: function () { return { started: true }; } } }, {});", ''].join('\n'));
 };
-const jobOf = async function (id) { const a = await door('spirit.job.get', { key: id }); return (a.body && (a.body.job || a.body)) || null; };
+// THE JOBS AS THE STREAM CARRIES THEM, data and app included (goal/G49.52: job get no longer gives them, only publish and subscribe carry what a
+// process puts out): the snapshot a stream opens with, and the events that follow it for a moment, merged by job id.
+const streamedJobs = async function (base) {
+  const ctl = new AbortController();
+  const jobs = new Map();
+  let text = '';
+  try {
+    const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json', 'x-spirit-reader': 'server' }, body: JSON.stringify({ call: 'spirit.subscribe', args: {} }), signal: ctl.signal });
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    const until = Date.now() + 1500;
+    let snapshotAt = 0;
+    while (Date.now() < until) {
+      const got = await Promise.race([reader.read(), new Promise(function (res) { setTimeout(function () { res(null); }, 400); })]);
+      if (got === null) { if (snapshotAt) break; continue; }
+      if (got.done) break;
+      text += dec.decode(got.value, { stream: true });
+      if (!snapshotAt && text.indexOf('event: snapshot') !== -1 && text.indexOf('\n\n', text.indexOf('event: snapshot')) !== -1) snapshotAt = Date.now();
+    }
+  } catch (e) { /* aborted or ended: what came is judged */ }
+  ctl.abort();
+  text.split('\n\n').forEach(function (block) {
+    const kind = (/^event: (.+)$/m.exec(block) || [])[1];
+    const data = (/^data: (.+)$/m.exec(block) || [])[1];
+    if (!data) return;
+    let d = null; try { d = JSON.parse(data); } catch (e) { return; }
+    if (kind === 'snapshot' && d && Array.isArray(d.jobs)) d.jobs.forEach(function (j) { if (j && j.id) jobs.set(j.id, Object.assign({}, jobs.get(j.id) || {}, j)); });
+    if (kind === 'job-updated' && d && d.id) jobs.set(d.id, Object.assign({}, jobs.get(d.id) || {}, d));
+  });
+  return Array.from(jobs.values());
+};
+const jobOf = async function (id) { const all = await streamedJobs(J.node.base); const one = all.filter(function (j) { return j.id === id; })[0]; if (one) return one; const a = await door('spirit.job.get', { key: id }); return (a.body && (a.body.job || a.body)) || null; };
 const logText = function (job) { return JSON.stringify((job && job.log) || []); };
 // Switched on, its run called: what its job's log then says, once the line it published is there (or 15 s have passed).
 const runOf = async function (name, waitFor) {
@@ -519,7 +550,8 @@ const ROUTE = /^spirit(\.[A-Za-z][A-Za-z0-9]*)*$/;
 // news on spirit.grant, spirit.bundle and its entries' own branch; spirit.auth is gone).
 // spirit.branch went and spirit.bundle.entry came with goal/G49.39 (Andy: "wsl wins, and it is equivalent to what exists without the
 // fucking numbers"): a bundle's entries are a branch of its own under spirit.bundle.
-const OWN = ['spirit', 'spirit.app', 'spirit.bundle', 'spirit.bundle.entry', 'spirit.contact', 'spirit.fs', 'spirit.grant'];
+// And since goal/G49.47 the provider system's: spirit.provider, spirit.provider.offer and the process that calls the providers, spirit.provider.proxy.
+const OWN = ['spirit', 'spirit.app', 'spirit.bundle', 'spirit.bundle.entry', 'spirit.contact', 'spirit.fs', 'spirit.grant', 'spirit.provider', 'spirit.provider.offer', 'spirit.provider.proxy'];
 // A throwaway app of spirit/app/<name>/ in the one format left (goal/G49.38): manifest.json, script.js, client/script.js, and its own
 // script, which waits ms and ends: cgi/script.js for a cgi app (the run kind's heir, goal/G49.32), element/script.js for a face app.
 // Its own script's path is handed back.
@@ -576,7 +608,7 @@ test.run('the planted app server\'s job id is its route, spirit.app.zzserve', 0.
 }, test.limit.quick);
 
 // one job per branch (Q1, Q2): the node's own jobs, OWN above
-test.run("the node's own jobs are exactly spirit, spirit.app, spirit.bundle, spirit.bundle.entry, spirit.contact, spirit.fs and spirit.grant", 0.2, async function () {
+test.run("the node's own jobs are exactly spirit, spirit.app, spirit.bundle, spirit.bundle.entry, spirit.contact, spirit.fs, spirit.grant, spirit.provider, spirit.provider.offer and spirit.provider.proxy", 0.2, async function () {
   RT.own = [];
   for (const id of RT.ids || []) {
     const g = await rask('spirit.job.get', { key: id });
@@ -590,9 +622,9 @@ test.run("the node's own jobs are exactly spirit, spirit.app, spirit.bundle, spi
 // A BRANCH IS NAMED BY ITS SPIRIT PATH (Andy: "ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely and profoundly
 // IDIOTIC"): each of the node's own job ids is the path of a branch of the tree, spirit.bundle.entry as much as spirit.fs; two
 // parts at most no longer holds since a branch may stand under another (goal/G49.39).
-test.run("each of the node's own job ids is the spirit path of a branch of the tree", 0.2, function () {
+test.run("each of the node's own job ids is the spirit path of a script of the tree, a branch's with its client", 0.2, function () {
   const own = RT.own || [];
-  return own.length > 0 && own.every(function (o) { const at = path.join(RUN, ...o.id.split('.')); return fs.existsSync(path.join(at, 'script.js')) && fs.existsSync(path.join(at, 'client', 'script.js')); }) ? true : false;
+  return own.length > 0 && own.every(function (o) { const at = path.join(RUN, ...o.id.split('.')); return fs.existsSync(path.join(at, 'script.js')) && (o.id === 'spirit.provider.proxy' || fs.existsSync(path.join(at, 'client', 'script.js'))); }) ? true : false;
 }, test.limit.quick);
 test.run('a job has no type field any more: the id says what it is', 0.2, function () {
   const own = RT.own || [];
@@ -781,8 +813,7 @@ async function handedStates() {
   const handed = [];
   const list = await sask('spirit.job.search', { q: '' });
   for (const it of ((list.body && list.body.items) || [])) {
-    const g = await sask('spirit.job.get', { key: it.key });
-    const job = (g.body && g.body.job) || {};
+    const job = (await streamedJobs(SL.base)).filter(function (j) { return j.id === it.key; })[0] || {};
     const args = (job.data && job.data.args) || job.args || [];
     const i = args.indexOf('--state');
     if (i !== -1) handed.push(path.relative(SL.run, String(args[i + 1])).split(path.sep).join('/'));
@@ -1025,8 +1056,8 @@ function mountPart() {
   async function jobsOf(base) {
     const found = await call(base, 'spirit.job.search', { q: '' });
     const items = (found.body && found.body.items) || [];
-    const rows = await Promise.all(items.map(function (i) { return call(base, 'spirit.job.get', { key: i.key }); }));
-    return rows.map(function (r) { return r.body && r.body.job; }).filter(Boolean);
+    const keys = items.map(function (i) { return i.key; });
+    return (await streamedJobs(base)).filter(function (j) { return keys.indexOf(j.id) !== -1; });
   }
   async function liveJob(base, module) {
     return (await jobsOf(base)).filter(function (j) { return j.kind === 'server' && j.module === module && (j.status === 'running' || j.status === 'pending'); })[0] || null;
@@ -1479,7 +1510,7 @@ function mountPart() {
     if (!fakeJob) return false;
     const bare = await call(N.base, 'spirit.job.get', { key: 'zzFake' });
     return (!(await liveJob(N.base, 'spirit.app.zzFake')) && !(bare.body && bare.body.job)) || false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: "it reads the node's jobs from its stream" });
   test.run('its switch is kept at spirit/state/zzElsewhere/zzFake/node.json', 0.2, function () {
     if (!s) return false;
     return (readJson(path.join(s.run, 'spirit', 'state', 'zzElsewhere', 'zzFake', 'node.json')) || {}).active === true || false;
