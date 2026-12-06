@@ -98,6 +98,9 @@ if (!String(ARGS[0] || '')) {
     try { m = require(shPath.join(SH.run, f)); } catch (e) { return false; }
     const verbs = m && m.verbs;
     if (!verbs || typeof verbs !== 'object') return false;
+    // A BRANCH THAT NAMES ITS VERBS ONLY (goal/G49.42: the verb's request and reply are in its own <verb>.json, the one place) has no argument here to
+    // judge: the check of each verb file above does, by its type path.
+    if (Array.isArray(verbs)) return true;
     return Object.keys(verbs).every(function (v) {
       return Object.keys(verbs[v] || {}).every(function (a) { return /^spirit\/(.+\/)?type\/.+\/script\.js\??$/.test(String(verbs[v][a])); });
     });
