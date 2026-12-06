@@ -2253,11 +2253,11 @@ test.run('no verb file outside publish and subscribe says a field of the open pa
   const open = VERB_FILES.filter(function (v) { return v.file !== 'publish.json' && v.file !== 'subscribe.json' && (holdsOpen(v.j.request) || holdsOpen(v.j.reply)); }).map(function (v) { return v.file; });
   return !open.length || false;
 }, test.limit.quick);
-test.run('publish says its envelope: id, status, data, logMessage and app, only its data open', 0.2, function () {
+test.run('publish says its envelope: id, status, data, logMessage and app, its data and its app the open ones (Andy: only publish and subscribe stay open)', 0.2, function () {
   const p = VERB_FILES.filter(function (v) { return v.file === 'publish.json'; })[0];
   if (!p) return false;
   const rq = p.j.request;
-  return (JSON.stringify(Object.keys(rq).sort()) === JSON.stringify(['app', 'data', 'id', 'logMessage', 'status']) && holdsOpen(rq.data) && !holdsOpen(rq.app) && !holdsOpen(rq.id)) || false;
+  return (JSON.stringify(Object.keys(rq).sort()) === JSON.stringify(['app', 'data', 'id', 'logMessage', 'status']) && holdsOpen(rq.data) && holdsOpen(rq.app) && !holdsOpen(rq.id)) || false;
 }, test.limit.quick);
 const STREAMS = ['subscribe.json', 'relay/stream.json', 'relay/faceEvents.json', 'relay/faceFeed.json', 'relay/faceAnswer.json'];
 test.run('the verbs that stream or answer something say a reply that is not empty: subscribe, relay stream, faceEvents, faceFeed and faceAnswer', 0.2, function () {
@@ -2319,7 +2319,15 @@ test.run('openaiChat complete\'s body says the OpenAI chat request: model, messa
   const b = fieldOf('api/openaiChat/complete.json', 'request', 'body');
   return (!!b && typeof b === 'object' && !Array.isArray(b) && JSON.stringify(Object.keys(b).sort()) === '["max_tokens","messages","model","temperature"]' && Array.isArray(b.messages) && b.messages.length === 1 && typeof b.messages[0] === 'object' && JSON.stringify(Object.keys(b.messages[0]).sort()) === '["content","role"]' && /\?$/.test(String(b.max_tokens)) && /\?$/.test(String(b.temperature)) && !/\?$/.test(String(b.model))) || false;
 }, test.limit.quick);
-test.run('job create, get and cancel say their reply\'s app by the manifest type, publish its app too', 0.2, function () {
-  const MAN = /^spirit\/type\/object\/manifest\/script\.js\??$/;
-  return (['job/create.json', 'job/get.json', 'job/cancel.json'].every(function (f) { return MAN.test(String(fieldOf(f, 'reply', 'app'))); }) && MAN.test(String(fieldOf('publish.json', 'request', 'app'))) && MAN.test(String(fieldOf('publish.json', 'reply', 'app')))) || false;
+// goal/G49.52, cw and wsl, ruled by Andy ("only publish and subscribe stay unchecked"): a job's app is the last object its process
+// published, whatever shape that process gave it, so job create, get and cancel stop handing it back, and its data with it; whoever
+// wants them hears them on the stream, where publish carries them.
+const keysDeep = function (v, out) { out = out || []; if (Array.isArray(v)) v.forEach(function (x) { keysDeep(x, out); }); else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { out.push(k); keysDeep(v[k], out); }); return out; };
+test.run('job create, get and cancel give no app and no data back in their reply, so no open field is left in them', 0.2, function () {
+  return ['job/create.json', 'job/get.json', 'job/cancel.json'].every(function (f) {
+    const v = VERB_FILES.filter(function (x) { return x.file === f; })[0];
+    if (!v) return false;
+    const ks = keysDeep(v.j.reply);
+    return ks.indexOf('app') === -1 && ks.indexOf('data') === -1 && !holdsOpen(v.j.reply);
+  }) || false;
 }, test.limit.quick);
