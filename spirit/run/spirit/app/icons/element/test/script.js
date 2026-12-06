@@ -84,7 +84,7 @@ test.run('the icons element loads through requireScript and mounts with spirit.a
   const made = await mount(W.chrome);
   W.mounted = made === 'made';
   return W.mounted || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it navigates a page to its node and mounts the element' });
 
 // Andy (G41.27): "[➕] [an icon:paste] [keywords, comma separated][Add]"
 test.run('the add row has an icon to paste, its keywords, comma separated, and Add', 0.2, async function () {
