@@ -170,11 +170,16 @@ test.run('a streamed answer is collected whole, and nothing is added to the requ
 }, test.limit.slow, { why: 'a process is started and the call goes out and back' });
 // ── thinking (goal/G49.54, box v9, points 2, 3, 5 to 7): effort and budget in the body, the thinking text in the reply, and a
 // provider that takes no such field never sent one ──
-test.run('complete.json says the body\'s thinking, its effort and its budget, and the reply\'s thinking', 0.2, function () {
+test.run('complete.json says the body\'s thinking as the type thinking, left out or given, whose members are effort and budget, and the reply\'s thinking', 0.2, function () {
   const v = parsed(require('fs').readFileSync(require('path').join(__dirname, '..', 'complete.json'), 'utf8'));
   const t = v && v.request && v.request.body && v.request.body.thinking;
-  const members = t && typeof t === 'object' ? (t.members || t) : null;
-  return (!!members && typeof members.effort === 'string' && typeof members.budget === 'string' && !!v.reply && typeof v.reply.thinking === 'string') || false;
+  const T = typeof t === 'string' && t === 'spirit/type/object/thinking/script.js?' ? LOADER.requireScript('spirit/type/object/thinking/script.js') : null;
+  return (!!T && !!T.members && 'effort' in T.members && 'budget' in T.members && !!v.reply && typeof v.reply.thinking === 'string') || false;
+}, test.limit.quick);
+test.run('effort.json in the api\'s proxy folder lists the default names, off and on', 0.2, function () {
+  const file = require('path').join(__dirname, '..', 'proxy', 'effort.json');
+  const names = require('fs').existsSync(file) ? parsed(require('fs').readFileSync(file, 'utf8')) : null;
+  return (Array.isArray(names) && names.join(',') === 'off,on') || false;
 }, test.limit.quick);
 test.run('a row of no plugin is sent no thinking field and no budget, effort on as reasoning_effort medium, and the reply\'s thinking is empty', 0.2, async function () {
   X.asked = [];

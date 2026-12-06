@@ -106,6 +106,13 @@ test.run('a scratch node comes up, and a stand-in Anthropic with a row of plugin
   return (!!W.node && W.node.up === true && W.provider !== '' && W.offer !== '') || false;
 }, test.limit.slow, { why: 'a node is started' });
 
+// ── the list of effort names the chat pane's slider is made of: a data file the page loads by path (box v9, point 3) ──
+test.run('effort.json beside the plugin lists the names off, low, medium, high, extraHigh and max, in that order', 0.2, function () {
+  const file = require('path').join(__dirname, '..', 'effort.json');
+  const names = require('fs').existsSync(file) ? parsed(require('fs').readFileSync(file, 'utf8')) : null;
+  return (Array.isArray(names) && names.join(',') === 'off,low,medium,high,extraHigh,max') || false;
+}, test.limit.quick);
+
 // ── models: the list agent's Fill reads ──
 test.run('models asks the provider\'s model list with the key in x-api-key and an anthropic-version, and no Bearer', 0.2, async function () {
   W.asked = [];

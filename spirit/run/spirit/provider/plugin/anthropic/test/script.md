@@ -13,6 +13,7 @@ the test's own on this machine, which refuses what Anthropic refuses.
   effort, never a budget; an older one gets enabled thinking with the budget, and a max_tokens above it. The temperature is never
   sent changed while thinking is on, and the caller is never refused for it. The thinking text comes back in the reply's
   `thinking`, empty when there is none; it is not in the answer's text.
+- `effort.json` beside the plugin lists the names its effort slider is made of, in order (box v9, point 3).
 - A refusal says its reason (point 9): a wrong key or none names the key, an unreachable provider, an answer with nothing in it,
   an effort name its list does not hold. No key is ever in what a caller gets.
 
