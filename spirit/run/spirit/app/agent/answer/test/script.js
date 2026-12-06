@@ -11,9 +11,9 @@ const said = function (fn) { try { fn(); return ''; } catch (e) { return String(
 const list = function (data) { return { status: 200, body: JSON.stringify({ data: data }) }; };
 const chat = function (content) { return { status: 200, body: JSON.stringify({ choices: [{ message: { content: content } }] }), finished: true }; };
 
-test.run('it hands out onNode, whyOf, within, loadedIn, saidBy, wordsOf and atTokenLimit', 0.2, function () {
+test.run('it hands out onNode, whyOf, within, loadedIn, saidBy, wordsOf, atTokenLimit and usageOf', 0.2, function () {
   A = S.requireScript('spirit/app/agent/answer/script.js');
-  return (!!A && Object.keys(A).sort().join(',') === 'atTokenLimit,loadedIn,onNode,saidBy,whyOf,within,wordsOf' && Object.keys(A).every(function (k) { return typeof A[k] === 'function'; })) || false;
+  return (!!A && Object.keys(A).sort().join(',') === 'atTokenLimit,loadedIn,onNode,saidBy,usageOf,whyOf,within,wordsOf' && Object.keys(A).every(function (k) { return typeof A[k] === 'function'; })) || false;
 }, test.limit.quick);
 test.run('onNode answers status 200 with what the call answered, and the status a refused call came with', 0.4, async function () {
   if (!A) return false;
@@ -54,4 +54,11 @@ test.run('atTokenLimit says whether the model stopped its answer at a limit of t
   if (!A) return false;
   const at = function (reason) { return { status: 200, body: JSON.stringify({ choices: [{ finish_reason: reason }] }) }; };
   return (A.atTokenLimit(at('length')) === true && A.atTokenLimit(at('stop')) === false && A.atTokenLimit({ status: 200, body: 'no json' }) === false) || false;
+}, test.limit.quick);
+test.run('usageOf answers the tokens a provider counted, both whole numbers, and none when it counted none or counted oddly', 0.4, function () {
+  if (!A) return false;
+  const body = function (u) { return { status: 200, body: JSON.stringify({ usage: u }), finished: true }; };
+  const two = A.usageOf(body({ prompt_tokens: 7, completion_tokens: 3 }));
+  const none = [A.usageOf(body(undefined)), A.usageOf(body({ prompt_tokens: 7 })), A.usageOf(body({ prompt_tokens: -1, completion_tokens: 3 })), A.usageOf(body({ prompt_tokens: 1.5, completion_tokens: 3 })), A.usageOf({ status: 200, body: 'not json', finished: true })];
+  return (two.tokensIn === 7 && two.tokensOut === 3 && none.every(function (n) { return Object.keys(n).length === 0; })) || false;
 }, test.limit.quick);
