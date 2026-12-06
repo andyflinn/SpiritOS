@@ -2238,6 +2238,7 @@ catch (e) {
   // Since goal/G49.23 (box v22 Part 2) these two are the spirit branch's, mounted with the node's verbs below.
   const SPIRIT_STREAM_VERBS = {
     'subscribe': { handler: events.handleSubscribe },
+    'subscribe.add': { handler: events.handleSubscribeAdd },
     'publish': { handler: events.handlePublish },
   };
 

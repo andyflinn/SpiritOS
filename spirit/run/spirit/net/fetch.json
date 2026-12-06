@@ -3,7 +3,7 @@
   "request": {
     "url": "spirit/type/string/URL/script.js",
     "method": "spirit/type/string/httpMethod/script.js?",
-    "headers": "spirit/type/object/payload/script.js?",
+    "headers": "spirit/type/object/textMap/script.js?",
     "body": "spirit/type/string/fileContent/script.js?",
     "timeoutMs": "spirit/type/number/integer/script.js?"
   }

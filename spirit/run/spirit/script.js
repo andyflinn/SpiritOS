@@ -190,6 +190,27 @@
   // every verb passes here, so the first time a type's path is met its rule is made and held by that path; no later field goes back
   // to the loader. A type not there, or not yet loaded on a page, is kept nothing for, so it is asked again.
   var typeRules = Object.create(null);
+  // THE TYPE SCRIPT ITSELF (goal/G49.52): what typeRule judges by, and what holds the members of an object type.
+  var typeMods = Object.create(null);
+  function typeModule(raw) {
+    if (typeMods[raw]) return typeMods[raw];
+    var found = typeModuleFresh(raw);
+    if (found) typeMods[raw] = found;
+    return found;
+  }
+  function typeModuleFresh(raw) {
+    if (!/^spirit\/(?:[A-Za-z0-9]+\/)*type\/[A-Za-z0-9\/]+\/script\.js$/.test(raw)) return null;
+    var T = null;
+    if (isNode()) {
+      try { T = requireOne(raw); } catch (e) { return null; }
+      if (T && typeof T.then === 'function') return null;
+      return T || null;
+    }
+    var keys = placeKeys(raw);
+    T = required;
+    for (var i = 0; i < keys.length && T; i += 1) T = own(T, keys[i]);
+    return T || null;
+  }
   function typeRule(raw) {
     if (typeRules[raw]) return typeRules[raw];
     // OR IN AN APP'S OWN TYPE TREE (goal/G49.30; Andy: "the new rules implicitly widen where types may (must) live"): a
@@ -206,6 +227,8 @@
       if (!T || typeof T.isValid !== 'function') return function () { return ''; };
     }
     if (!T) return null;
+    // An object type that holds its members and no isValid is judged by its members alone (goal/G49.52).
+    if (isPlain(T.members) && typeof T.isValid !== 'function') { typeRules[raw] = function () { return ''; }; return typeRules[raw]; }
     typeRules[raw] = function (v) { try { return T.isValid(v) === true ? '' : 'a valid ' + raw; } catch (e) { return (e && e.message) || ('a valid ' + raw); } };
     return typeRules[raw];
   }
@@ -213,14 +236,17 @@
   function check(name, spec, args) {
     var a = args === undefined ? {} : args;
     if (!isPlain(a)) return refusal('bad-request', name + ': its arguments are an object');
-    return fieldsFault(name, spec, a, '');
+    return fieldsFault(name, spec, a, '', 0);
   }
+  // THE DEPTH OF OBJECT TYPES inside one another, one number in one place (goal/G49.52; Andy: "depth limit 4, for now, try and place
+  // that value in one place only"): the first object type of a value is level 1.
+  check.MAX_DEPTH = 4;
   // ROWS AND FIELDS INLINE, CHECKED BY THIS SAME FUNCTION (goal/G49.42; Andy: "i need asserted type checking for everything that goes on
   // the wire. always."): a field described by a type path is judged by its type ('?' after it: it may be left out); one described by an
   // object holds fields of its own, judged the same way, no field more or less; one described by a list of one description is a list
   // whose every row is so described. at: the field's place above this object ('' at the top), so a refusal names the field whole,
   // items[2].key.
-  function fieldsFault(name, spec, a, at) {
+  function fieldsFault(name, spec, a, at, depth) {
     var keys = Object.keys(a);
     for (var i = 0; i < keys.length; i++) {
       if (!Object.prototype.hasOwnProperty.call(spec, keys[i])) return refusal('no-such-argument', name + ' takes no argument ' + at + keys[i], { argument: at + keys[i] });
@@ -229,13 +255,14 @@
     for (var j = 0; j < names.length; j++) {
       var arg = names[j];
       var d = spec[arg];
-      var optional = typeof d === 'string' && d.charAt(d.length - 1) === '?';
+      // A LIST IS OPTIONAL BY THE QUESTION MARK ON ITS ONE DESCRIPTION (goal/G49.52): ['spirit/type/string/path/script.js?'] may be left out.
+      var optional = (typeof d === 'string' && d.charAt(d.length - 1) === '?') || (Array.isArray(d) && d.length === 1 && typeof d[0] === 'string' && d[0].charAt(d[0].length - 1) === '?');
       if (typeof d === 'string' && !ruleOf(d)) return refusal('bad-request', name + ': no rule ' + d + ' for ' + at + arg);
       if (a[arg] === undefined) {
         if (optional) continue;
         return refusal('bad-request', name + ' needs ' + at + arg, { argument: at + arg });
       }
-      var bad = valueFault(name, d, a[arg], at + arg);
+      var bad = valueFault(name, d, a[arg], at + arg, depth);
       if (bad) return bad;
     }
     return null;
@@ -245,8 +272,18 @@
     var bare = raw.charAt(raw.length - 1) === '?' ? raw.slice(0, -1) : raw;
     return typeRule(bare) || RULES[bare] || null;
   }
-  function valueFault(name, d, v, place) {
+  function valueFault(name, d, v, place, depth) {
     if (typeof d === 'string') {
+      // AN OBJECT TYPE HAS MEMBERS, each a name and a type path, which may name another object type (goal/G49.52; Andy: "object has
+      // fucking members, and members have a fucking type which can be another object"): its value is judged by them, down to MAX_DEPTH.
+      var bare = d.charAt(d.length - 1) === '?' ? d.slice(0, -1) : d;
+      var mod = typeModule(bare);
+      if (mod && isPlain(mod.members)) {
+        var level = (depth || 0) + 1;
+        if (level > check.MAX_DEPTH) return refusal('bad-request', name + ': ' + place + ' is too deep, object types nest at most ' + check.MAX_DEPTH + ' levels', { argument: place });
+        if (!isPlain(v)) return refusal('bad-request', name + ': ' + place + ' must be an object', { argument: place });
+        return fieldsFault(name, mod.members, v, place + '.', level);
+      }
       var rule = ruleOf(d);
       if (!rule) return refusal('bad-request', name + ': no rule ' + d + ' for ' + place);
       var why = rule(v);
@@ -256,14 +293,14 @@
       if (d.length !== 1) return refusal('bad-request', name + ': no rule for ' + place);
       if (!Array.isArray(v)) return refusal('bad-request', name + ': ' + place + ' must be a list', { argument: place });
       for (var k = 0; k < v.length; k++) {
-        var row = valueFault(name, d[0], v[k], place + '[' + k + ']');
+        var row = valueFault(name, d[0], v[k], place + '[' + k + ']', depth);
         if (row) return row;
       }
       return null;
     }
     if (isPlain(d)) {
       if (!isPlain(v)) return refusal('bad-request', name + ': ' + place + ' must be an object', { argument: place });
-      return fieldsFault(name, d, v, place + '.');
+      return fieldsFault(name, d, v, place + '.', depth);
     }
     return refusal('bad-request', name + ': no rule for ' + place);
   }
@@ -501,7 +538,7 @@
   // ITS REQUESTS ARE IN ITS VERB FILES, spirit/<verb>.json (goal/G49.42, the one place; verbTable): in node read as this file loads,
   // on a page once the branch is first bound. spirit.verbs is the one table; on a page it is filled in place.
   // branch and verb since goal/G49.45 (box v11, point 2b): the asks that say what a caller may reach.
-  var SPIRIT_VERB_NAMES = ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe', 'branch', 'verb'];
+  var SPIRIT_VERB_NAMES = ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe', 'subscribe.add', 'branch', 'verb'];
   var SPIRIT_VERBS = {};
   self.verbs = SPIRIT_VERBS;
   // Its replies beside them, spirit.verbReplies, filled in place the same way (goal/G49.42): the node checks what its spirit verbs send by them.
@@ -1670,8 +1707,8 @@
   // A REQUEST TOO LARGE FOR ONE TRIP GOES IN PIECES (goal/G33.1): the relay takes one request up to BODY_MAX; a larger one
   // goes as { piece: { id, n, of, text } }, text a run of base64 of its bytes, each piece its own call; the home node
   // (faceHome.js) answers 202 to each but the last, whose answer is this call's. The relay reads none of them.
-  // THE RELAY'S ONE DOOR (goal/G49.25): the request, a JSON text, is the argument request of the call spirit.relay.faceCall.
-  function faceCall(x) { return fetch('/spirit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: '{"call":"spirit.relay.faceCall","args":{"request":' + x + '}}' }); }
+  // THE RELAY'S ONE DOOR (goal/G49.25): the request, a JSON text, is the argument request of the call spirit.relay.faceCall, as the text it is (goal/G49.52: the sealed type, a string the relay does not read).
+  function faceCall(x) { return fetch('/spirit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: '{"call":"spirit.relay.faceCall","args":{"request":' + JSON.stringify(x) + '}}' }); }
   function postCall(t) {
     var once = faceCall;
     var BODY_MAX = (LIMITS && LIMITS.BODY_MAX) || 23552;

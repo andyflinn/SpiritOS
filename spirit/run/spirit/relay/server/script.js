@@ -178,7 +178,7 @@ function verbs(node) {
     'faceAnswer': { handler: upload(true) },
     'faceFeed': { handler: upload(false) },
     // The face's request, whole, as it came: sealed, a { get } for a file, or a piece of a large one (goal/G33.1); the relay reads none.
-    'faceCall': { handler: function (req, res) { faceAsk(req, res, function (a) { return a.request && typeof a.request === 'object' ? a.request : {}; }); } },
+    'faceCall': { handler: function (req, res) { faceAsk(req, res, function (a) { return typeof a.request === 'string' ? a.request : ''; }); } },
     // The face's own stream of live updates. here is the face's Connect here press (goal/G30.12): it moves the stream from another
     // device; key is the face's sealing key (goal/G30.11), handed to the home node in face-open.
     'faceEvents': { handler: function (req, res) {

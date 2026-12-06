@@ -224,7 +224,7 @@ function facePost(verb, o) {
     const headers = { Host: H.host, Cookie: 'spirit_face=' + (o.sid || H.sid) };
     if (o.origin) headers.Origin = o.origin;
     if (o.type) headers['Content-Type'] = o.type;
-    const args = o.args || { request: { call: 'spirit.job.create', args: { command: 'sh', args: ['-c', 'id'] } } };
+    const args = o.args || { request: JSON.stringify({ call: 'spirit.job.create', args: { command: 'sh', args: ['-c', 'id'] } }) };
     const body = JSON.stringify({ call: 'spirit.relay.' + verb, args: args });
     headers['Content-Length'] = Buffer.byteLength(body);
     const q = http.request({ host: '127.0.0.1', port: R.port, path: '/spirit', method: 'POST', headers: headers }, function (r) { r.resume(); clearTimeout(t); resolve({ status: r.statusCode }); });
@@ -264,7 +264,7 @@ test.run('the face\'s own page, its Origin and json, still reaches its node', 0.
   if (!FP.R || !FP.R.up) return false;
   const from = FP.R.lines.length;
   // spirit.card, node.card before goal/G49.23 (box v22 Part 2).
-  await facePost('faceCall', { origin: own(), type: JSONT, args: { request: { call: 'spirit.card', args: {} } } });
+  await facePost('faceCall', { origin: own(), type: JSONT, args: { request: JSON.stringify({ call: 'spirit.card', args: {} }) } });
   const ev = faceEvents(from);
   return (ev.length === 1 && ev[0].stream === 'harbour') || false;
 }, test.limit.slow, { why: 'it posts a face call through the relay to its node' });
@@ -740,7 +740,7 @@ async function answered(headers) {
   const from = R.lines.length;
   const viewer = new Promise(function (resolve) {
     // The face's call at the relay's one door (goal/G49.25): spirit.relay.faceCall, the request to the home node its argument.
-    const b = JSON.stringify({ call: 'spirit.relay.faceCall', args: { request: { call: 'spirit.card', args: {} } } });
+    const b = JSON.stringify({ call: 'spirit.relay.faceCall', args: { request: JSON.stringify({ call: 'spirit.card', args: {} }) } });
     const q = http.request({ host: '127.0.0.1', port: R.port, path: '/spirit', method: 'POST', headers: { Host: m.host, Origin: 'https://' + m.host, Cookie: 'spirit_face=' + m.sid, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(b) } }, function (r) { r.resume(); resolve(r.statusCode); });
     q.setTimeout(3000, function () { resolve(0); q.destroy(); });
     q.on('error', function () { resolve(0); });

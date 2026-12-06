@@ -24,10 +24,14 @@
 require('../script.js');
 const limits = spirit.requireScript('spirit/limits/script.js');
 const fileSystem = spirit.requireScript('spirit/fs/fileSystem/script.js');
+const crypto = require('crypto');
 
 // o: { jobs, relayEvents, arrivals, renames, readJsonBody, bodyRefused, pageStreams, pageConnected? }
 //   pageConnected()   called at each page's connect (goal/G47.5, part 2), after it is subscribed
 function createEvents(o) {
+  // THE OPEN STREAMS BY THEIR ID (goal/G49.52, box v18): each stream's snapshot carries its id, an unguessable random text, new for each
+  // stream; subscribe.add {stream, branch} adds a branch to that stream. No caller key: two pages of one owner each hold their own.
+  const streams = new Map();
   // ONE SUBSCRIPTION, IN THE NODE: fn(kind, data) for every event from every source. packets: 'take' (a page: the
   // backlog handed, each marked taken), 'witness' (a process: each new one seen, none taken) or 'none' (the face's
   // home side, which carries no packets).
@@ -62,8 +66,26 @@ function createEvents(o) {
     };
   }
 
-  // spirit.subscribe, the stream (was server.js handleSseConnection).
+  // A STREAM NAMES THE BRANCHES IT WANTS (goal/G49.52, box v17, SUBSCRIBE; Andy: "a job-ID is its spirit-path and NOTHING ELSE"): a
+  // job-updated or job-deleted belongs to the branch its job id names, a whole path (spirit.app.agent hears spirit.app.agent and
+  // spirit.app.agent.job, not spirit.app.agentic). Every other kind names no branch and every stream hears it, as the opening snapshot;
+  // a stream that names none hears all.
+  function heardBy(branches, kind, data) {
+    if (!branches.size || (kind !== 'job-updated' && kind !== 'job-deleted')) return true;
+    const id = data && typeof data.id === 'string' ? data.id : '';
+    let heard = false;
+    branches.forEach(function (b) { if (id === b || id.indexOf(b + '.') === 0) heard = true; });
+    return heard;
+  }
+
+  // spirit.subscribe, the stream (was server.js handleSseConnection). Its request names the branches wanted, a list, or none.
   function handleSubscribe(req, res) {
+    Promise.resolve().then(function () { return o.readJsonBody(req); }).catch(function () { return {}; }).then(function (args) {
+      const wanted = args && Array.isArray(args.branches) ? args.branches.filter(function (b) { return typeof b === 'string' && b; }) : [];
+      openStream(req, res, new Set(wanted));
+    });
+  }
+  function openStream(req, res, branches) {
     res.writeHead(200, {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
@@ -87,13 +109,15 @@ function createEvents(o) {
       return c && c.path && !fileServable(String(c.path)) ? Object.assign({}, j, { data: {} }) : j;
     };
     const write = function (kind, data) {
-      if (hidden(kind, data)) return;
+      if (hidden(kind, data) || !heardBy(branches, kind, data)) return;
       if (kind === 'snapshot' && data && Array.isArray(data.jobs)) data = Object.assign({}, data, { jobs: data.jobs.map(pageJob) });
       wroteAt = Date.now();
       res.write('event: ' + kind + '\ndata: ' + JSON.stringify(data) + '\n\n');
     };
 
-    write('snapshot', { jobs: o.jobs.listJobs() });
+    const streamId = crypto.randomBytes(16).toString('hex');
+    streams.set(streamId, branches);
+    write('snapshot', { jobs: o.jobs.listJobs(), stream: streamId });
     // THE NODE'S OWN JOBS, EACH KIND OF NEWS ONCE (goal/G43.20): a job of one branch carries one kind of news per event, so
     // right after the snapshot the newest news of every kind comes as its own job-updated, as a page that was there heard it.
     o.jobs.listJobs().filter(function (j) { return j.kind === 'permanent' && j.id !== 'spirit.fs'; }).forEach(function (j) {
@@ -137,6 +161,7 @@ function createEvents(o) {
       if (torndown) return;
       torndown = true;
       o.pageStreams.delete(res);
+      streams.delete(streamId);
       clearInterval(heartbeat);
       off();
     }
@@ -170,7 +195,23 @@ function createEvents(o) {
     }).catch(function (e) { o.bodyRefused(req, res, e); });
   }
 
-  return { subscribe: subscribe, handleSubscribe: handleSubscribe, handlePublish: handlePublish };
+  // spirit.subscribe.add {stream, branch}: the branch is added to the stream that id names, and answered {branches}, the list now held.
+  function handleSubscribeAdd(req, res) {
+    o.readJsonBody(req).then(function (a) {
+      const held = streams.get(String((a && a.stream) || ''));
+      const branch = String((a && a.branch) || '');
+      if (!held) {
+        res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, code: 'not-found', error: 'no open stream has that id' }));
+        return;
+      }
+      if (branch) held.add(branch);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ branches: Array.from(held) }));
+    }).catch(function (e) { o.bodyRefused(req, res, e); });
+  }
+
+  return { subscribe: subscribe, handleSubscribe: handleSubscribe, handleSubscribeAdd: handleSubscribeAdd, handlePublish: handlePublish };
 }
 
 module.exports = { createEvents: createEvents };

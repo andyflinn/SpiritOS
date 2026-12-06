@@ -2,7 +2,17 @@
   "description": "One chat completion in the OpenAI shape: {offer?, body}. offer names a pairing of this api, none is the default; body is the OpenAI request, its model in it, sent as given. Answered {status, body, finished}: the provider's status, its whole answer as text, whether it finished whole. Streamed: the status opens it. api-inactive when the api has no pairing.",
   "request": {
     "offer": "spirit/type/string/IDNewSelect/script.js?",
-    "body": "spirit/type/object/payload/script.js"
+    "body": {
+      "model": "spirit/type/string/description/script.js",
+      "messages": [
+        {
+          "role": "spirit/type/string/word/script.js",
+          "content": "spirit/type/string/fileContent/script.js"
+        }
+      ],
+      "max_tokens": "spirit/type/number/integer/script.js?",
+      "temperature": "spirit/type/number/float/script.js?"
+    }
   },
   "reply": {
     "status": "spirit/type/number/integer/script.js",

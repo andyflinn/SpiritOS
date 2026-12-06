@@ -9,25 +9,24 @@
 // (goal/G48.4): defaultValue() passes its own check, isValid(v) answers true or throws. The same file on the node and on a page.
 // Its test: ./test/script.js.
 (function (root) {
-  var FIELDS = {
+  // ITS MEMBERS (goal/G49.52; Andy: "an object has members, and members have a type which can be another object"): each a name and a
+  // type path, judged by the one argument check, the keywords a list of one description.
+  var MEMBERS = {
     glyph: 'spirit/type/string/glyph/script.js',
+    keywords: ['spirit/type/string/label/script.js'],
   };
   function no(why) { throw new Error(why); }
   function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }
   var T = {
-    FIELDS: FIELDS,
+    members: MEMBERS,
     defaultValue: function () { return { glyph: '?', keywords: [] }; },
     ruleDescription: function () { return 'an icon row: glyph a glyph, keywords a list of words, and nothing else'; },
     isValid: function (v) {
       if (v === null || typeof v !== 'object' || Array.isArray(v)) no('an icon row is an object');
       var sp = spiritOf();
       if (!sp || typeof sp.checkArgs !== 'function') no('an icon row is checked by the spirit object, which is not loaded');
-      var rest = {};
-      Object.keys(v).forEach(function (k) { if (k !== 'keywords') rest[k] = v[k]; });
-      var fault = sp.checkArgs('iconRow', FIELDS, rest);
+      var fault = sp.checkArgs('iconRow', MEMBERS, v);
       if (fault) no(fault.message);
-      if (!Array.isArray(v.keywords)) no('an icon row\'s keywords are a list');
-      v.keywords.forEach(function (w) { if (typeof w !== 'string' || !w.trim()) no('each keyword is a word'); });
       return true;
     },
   };

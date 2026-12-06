@@ -568,7 +568,7 @@ function plantCgi(run, name, work) {
     ''].join('\n'));
 }
 const SAVE = { call: 'spirit.fs.save', args: { path: SAVED, content: 'from the face' } };
-const face = function (req) { return page(S.R, 'harbour', 'spirit.relay.faceCall', { request: req }, S.L.sid); };
+const face = function (req) { return page(S.R, 'harbour', 'spirit.relay.faceCall', { request: JSON.stringify(req) }, S.L.sid); };
 // 😏 as the row says it (goal/G47.4, box v33: "😏 is the row field faceable").
 const starOf = async function (key) { const a = await home(S.N.base, 'spirit.contact.get', { key: key }); return !!(a.body && a.body.person && a.body.person.faceable === true); };
 // The relay's row by its key, spirit.contact.get (goal/G49.22): its relay part beside the person.
@@ -723,7 +723,7 @@ const runOne = async function () {
 };
 // A bundle added by the bundle branch's own verb (goal/G49.21, box v24: the bundle table "a new branch").
 const bundle = function (label) { return home(S.N.base, 'spirit.bundle.add', { label: label }); };
-const sface = function (req) { return page(S.S, 'stream', 'spirit.relay.faceCall', { request: req }, S.LS.sid); };
+const sface = function (req) { return page(S.S, 'stream', 'spirit.relay.faceCall', { request: JSON.stringify(req) }, S.LS.sid); };
 
 test.run('a relay for the stream is joined and a face is set on it', 0.2, async function () {
   if (!S.me || !S.joinS) return false;
@@ -859,7 +859,7 @@ test.run('the face logs in there', 0.2, async function () {
 }, test.limit.quick);
 test.run('owner.command from that face is refused, because the relay\'s word opens nothing', 0.8, async function () {
   if (!S.L2 || !S.L2.sid) return false;
-  const a = await page(S.O, 'mine', 'spirit.relay.faceCall', { request: OWNER }, S.L2.sid);
+  const a = await page(S.O, 'mine', 'spirit.relay.faceCall', { request: JSON.stringify(OWNER) }, S.L2.sid);
   return starRefused(a) || false;
 }, test.limit.quick);
 
@@ -881,7 +881,7 @@ test.run('the relay has made a face this node never asked for, and logged in to 
 function forgedRefused(q) {
   return async function () {
     if (!S.L3 || !S.L3.sid) return false;
-    const a = await page(S.D, 'forged', 'spirit.relay.faceCall', { request: q }, S.L3.sid);
+    const a = await page(S.D, 'forged', 'spirit.relay.faceCall', { request: JSON.stringify(q) }, S.L3.sid);
     return (a.status === 403 && !!a.body && a.body.code === 'no-face-here') || false;
   };
 }
@@ -889,7 +889,7 @@ test.run('spirit.card through it is refused with no-face-here', 0.8, forgedRefus
 test.run('a star does not open it, because with no face of mine nothing opens', 0.8, async function () {
   if (!S.L3 || !S.L3.sid) return false;
   const on3 = await home(S.N.base, 'spirit.contact.faceable', { key: S.D.relayKey, faceable: true });
-  const a3 = await page(S.D, 'forged', 'spirit.relay.faceCall', { request: JOB }, S.L3.sid);
+  const a3 = await page(S.D, 'forged', 'spirit.relay.faceCall', { request: JSON.stringify(JOB) }, S.L3.sid);
   return (on3.status === 200 && a3.status === 403 && !!a3.body && a3.body.code === 'no-face-here') || false;
 }, test.limit.quick);
 test.run('no job ran through any of this', 0.8, async function () {

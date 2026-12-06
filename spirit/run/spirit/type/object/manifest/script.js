@@ -12,7 +12,8 @@
 // live once, in their types. A type script.js is an object of static functions (goal/G48.4): defaultValue() passes its own check,
 // isValid(v) answers true or throws. The same file on the node and on a page. Its test: ./test/script.js.
 (function (root) {
-  var FIELDS = {
+  // ITS MEMBERS (goal/G49.52): each a name and a type path, judged by the one argument check.
+  var MEMBERS = {
     icon: 'spirit/type/string/glyph/script.js',
     label: 'spirit/type/string/label/script.js',
     intrinsic: 'spirit/type/boolean/script.js',
@@ -21,14 +22,14 @@
   function no(why) { throw new Error(why); }
   function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }
   var T = {
-    FIELDS: FIELDS,
+    members: MEMBERS,
     defaultValue: function () { return { icon: '?', label: 'app', intrinsic: false }; },
     ruleDescription: function () { return 'an app\'s manifest: icon a glyph, label a label, intrinsic a boolean, remote an optional boolean, and nothing else'; },
     isValid: function (v) {
       if (v === null || typeof v !== 'object' || Array.isArray(v)) no('a manifest is an object');
       var sp = spiritOf();
       if (!sp || typeof sp.checkArgs !== 'function') no('a manifest is checked by the spirit object, which is not loaded');
-      var fault = sp.checkArgs('manifest', FIELDS, v);
+      var fault = sp.checkArgs('manifest', MEMBERS, v);
       if (fault) no(fault.message);
       return true;
     },

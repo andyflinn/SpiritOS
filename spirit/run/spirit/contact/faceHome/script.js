@@ -273,7 +273,10 @@ function createFaceHome(opts) {
     const d = data || {};
     const id = String(d.id || '');
     if (!id) return;
-    let r = d.request || {};
+    // THE REQUEST COMES AS ITS TEXT (goal/G49.52, the type sealed): the relay passed it on unread; it is read here.
+    let r = {};
+    try { r = typeof d.request === 'string' ? JSON.parse(d.request) : (d.request || {}); } catch (e) { r = {}; }
+    if (!r || typeof r !== 'object' || Array.isArray(r)) r = {};
     let res = answerInto(url, id);
     // A RELAY WHERE THIS NODE SET NO FACE GETS NOTHING (goal/G41.30, the review's RC1: "accept face* events only from a
     // relay where this node set a face"): any relay this node is connected to can send a face event. Refused before a
