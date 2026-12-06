@@ -235,3 +235,69 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     return (!!back && !!s && /model default/.test(s.text)) || false;
   }, test.limit.slow, { why: 'the page saves the row' });
 }());
+
+// ── the provider filter in the persona's Model picker, in a real page (goal/G49.54; Andy: "I'm still missing a provider filter in the model
+// search everywhere, i have 3 different providers offering gemma-4-26B-A4B-it"): two providers with models, a persona, the editor in Chrome ──
+(function () {
+  const R = { node: null, chrome: null, server: null, persona: '' };
+  test.after(async function () {
+    try { if (R.chrome && R.chrome.kid) R.chrome.kid.kill(); } catch (e) { /* gone */ }
+    try { if (R.server) R.server.close(); } catch (e) { /* gone */ }
+    try { if (R.node) await R.node.release(); } catch (e) { /* gone */ }
+  });
+  const rCall = async function (name, args) {
+    try { const r = await fetch(R.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
+  };
+  const rPage = function (code) { return R.chrome.evaluate(code); };
+  const sleep = function (ms) { return PAGE_LOAD.sleep(ms); };
+  // The model names the open Model picker lists: what is seen of the page between its heading and the end.
+  const offered = async function () { return String(await rPage("(function () { var t = document.getElementById('pr').innerText; return (t.match(/gemma-[ab]|other-a/g) || []).sort().join(','); }())")); };
+  // The picker's own field is the one saying Pick a model; every other dropdown field of the picker is a provider filter.
+  const open = function () { return rPage("(function () { var b = Array.from(document.querySelectorAll('#pr button')).filter(function (x) { return /Pick a model|gemma|other-a/.test(x.innerText) && /field$/.test(x.id); })[0]; if (b) b.click(); return !!b; }())"); };
+  const providerFields = function () { return rPage("Array.from(document.querySelectorAll('#pr button')).filter(function (b) { return /field$/.test(b.id) && /all providers/.test(b.innerText); }).length"); };
+  const pressWords = function (words) { return rPage("(function () { var all = Array.from(document.querySelectorAll('*')).filter(function (e) { return e.getClientRects().length > 0 && String(e.textContent).trim() === " + JSON.stringify(words) + " && !Array.from(e.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(words) + "; }); }); if (all.length) all[all.length - 1].click(); return all.length; }())"); };
+  const openFilter = function () { return rPage("(function () { var b = Array.from(document.querySelectorAll('#pr button')).filter(function (x) { return /field$/.test(x.id) && /all providers/.test(x.innerText); })[0]; if (b) b.click(); return !!b; }())"); };
+
+  test.run('a scratch node holds two providers with models and a persona, and its editor is mounted in Chrome', 0.2, async function () {
+    const lists = { '/a/v1/models': ['gemma-a', 'other-a'], '/b/v1/models': ['gemma-b'] };
+    R.server = require('http').createServer(function (q, s) { q.resume(); q.on('end', function () { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ data: (lists[q.url] || []).map(function (id) { return { id: id }; }) })); }); });
+    await new Promise(function (r) { R.server.listen(0, '127.0.0.1', r); });
+    const at = 'http://127.0.0.1:' + R.server.address().port;
+    R.node = await PAGE_LOAD.scratchNode({ servers: ['spirit.app.agent'] });
+    if (!R.node || !R.node.up) return false;
+    await PAGE_LOAD.until(async function () { return !!(await rCall('spirit.app.agent.DEBUG', {})); }, 30000);
+    const a = await rCall('spirit.provider.add', { icon: '🅰', label: 'Aprov', url: at + '/a/v1' });
+    const b = await rCall('spirit.provider.add', { icon: '🅱', label: 'Bprov', url: at + '/b/v1' });
+    await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (a || {}).id, icon: '💬', label: 'a', default: true });
+    await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (b || {}).id, icon: '💬', label: 'b' });
+    const filled = await rCall('spirit.app.agent.model.fill', {});
+    const made = await rCall('spirit.app.agent.persona.add', { icon: '🧙', label: 'Ada', persona: 'x' });
+    R.persona = (made || {}).id || '';
+    R.chrome = await PAGE_LOAD.chromePage(PAGE_LOAD.findChrome());
+    if (!filled || filled.added !== 3 || !R.persona || !R.chrome || R.chrome.error) return false;
+    await R.chrome.send('Page.navigate', { url: R.node.base + '/' });
+    await PAGE_LOAD.until(function () { return rPage('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+    const mounted = await rPage("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/app/agent/element/table/persona/row/script.js'); }).then(function (M) { var d = document.createElement('div'); d.id = 'pr'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); M.create(d, " + JSON.stringify(R.persona) + ", false, { look: function (t) { return { icon: '🧠', name: t }; } }); return true; }, function () { return false; })");
+    await sleep(2500);
+    return (mounted === true) || false;
+  }, test.limit.long, { why: 'a node, the agent server and a browser are started' });
+  test.run('the opened Model picker has a provider dropdown, and lists every model', 0.2, async function () {
+    await open();
+    await sleep(900);
+    return (await providerFields() === 1 && await offered() === 'gemma-a,gemma-b,other-a') || false;
+  }, test.limit.slow, { why: 'a page is driven' });
+  test.run('with Bprov picked in it the picker lists only gemma-b', 0.2, async function () {
+    await openFilter();
+    await sleep(600);
+    await pressWords('Bprov');
+    await sleep(1200);
+    return (await offered() === 'gemma-b') || false;
+  }, test.limit.slow, { why: 'a page is driven' });
+  test.run('with Aprov picked in it the picker lists gemma-a and other-a', 0.2, async function () {
+    await openFilter();
+    await sleep(600);
+    await pressWords('Aprov');
+    await sleep(1200);
+    return (await offered() === 'gemma-a,other-a') || false;
+  }, test.limit.slow, { why: 'a page is driven' });
+}());
