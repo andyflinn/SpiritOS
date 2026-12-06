@@ -212,3 +212,70 @@ test.run('before its parts have loaded, refresh throws nothing; destroyed then, 
   await settle();
   return W.tables.length === n || false;
 }, test.limit.quick);
+
+// ── the provider filter in a real page (goal/G49.54; Andy: "model-search needs a provider:dropdown filter so can easily find gemma from
+// google, openrouter, unsloth etc"): a scratch node with the agent and two providers, each with models, and the list mounted in Chrome ──
+const R = { node: null, chrome: null, server: null };
+test.after(async function () {
+  try { if (R.chrome && R.chrome.kid) R.chrome.kid.kill(); } catch (e) { /* gone */ }
+  try { if (R.server) R.server.close(); } catch (e) { /* gone */ }
+  try { if (R.node) await R.node.release(); } catch (e) { /* gone */ }
+});
+const rCall = async function (name, args) {
+  try { const r = await fetch(R.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
+};
+const rPage = function (code) { return R.chrome.evaluate(code); };
+// The models the list shows, in the words of its rows.
+const rShown = async function () { return String(await rPage("(document.getElementById('ml').innerText.match(/gemma-[ab]|other-a/g) || []).sort().join(',')")); };
+// A provider picked in the dropdown of the search's 🪣 row: it is the second dropdown of the page, the first being Ask's.
+const rPick = async function (words) {
+  const H = PAGE_LOAD;
+  await rPage("(function () { var f = Array.from(document.querySelectorAll('#ml button')).filter(function (b) { return /^probsearch-\\d+-field$/.test(b.id); }); (f[1] || {click: function () {}}).click(); })()");
+  await H.sleep(700);
+  await rPage("(function () { var all = Array.from(document.querySelectorAll('*')).filter(function (e) { return e.getClientRects().length > 0 && String(e.textContent).trim() === " + JSON.stringify(words) + " && !Array.from(e.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(words) + "; }); }); if (all.length) all[all.length - 1].click(); })()");
+  await H.sleep(1200);
+};
+const rNone = async function () {
+  await rPage("(function () { var f = Array.from(document.querySelectorAll('#ml button')).filter(function (b) { return /^probsearch-\\d+-field$/.test(b.id); }); (f[1] || {click: function () {}}).click(); })()");
+  await PAGE_LOAD.sleep(500);
+  await rPage("(function () { var n = Array.from(document.querySelectorAll('#ml button')).filter(function (b) { return /^probsearch-\\d+-none$/.test(b.id); })[0]; if (n) n.click(); })()");
+  await PAGE_LOAD.sleep(1200);
+};
+
+test.run('a scratch node with the agent holds two providers with models, and the model list is mounted in Chrome', 0.2, async function () {
+  const lists = { '/a/v1/models': ['gemma-a', 'other-a'], '/b/v1/models': ['gemma-b'] };
+  R.server = require('http').createServer(function (q, s) { q.resume(); q.on('end', function () { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ data: (lists[q.url] || []).map(function (id) { return { id: id }; }) })); }); });
+  await new Promise(function (r) { R.server.listen(0, '127.0.0.1', r); });
+  const at = 'http://127.0.0.1:' + R.server.address().port;
+  R.node = await PAGE_LOAD.scratchNode({ servers: ['spirit.app.agent'] });
+  if (!R.node || !R.node.up) return false;
+  await PAGE_LOAD.until(async function () { return !!(await rCall('spirit.app.agent.DEBUG', {})); }, 30000);
+  const a = await rCall('spirit.provider.add', { icon: '🅰', label: 'Aprov', url: at + '/a/v1' });
+  const b = await rCall('spirit.provider.add', { icon: '🅱', label: 'Bprov', url: at + '/b/v1' });
+  await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (a || {}).id, icon: '💬', label: 'a', default: true });
+  await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (b || {}).id, icon: '💬', label: 'b' });
+  const filled = await rCall('spirit.app.agent.model.fill', {});
+  R.chrome = await PAGE_LOAD.chromePage(PAGE_LOAD.findChrome());
+  if (!filled || filled.added !== 3 || !R.chrome || R.chrome.error) return false;
+  await R.chrome.send('Page.navigate', { url: R.node.base + '/' });
+  await PAGE_LOAD.until(function () { return rPage('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  const mounted = await rPage("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/app/agent/element/table/model/list/script.js'); }).then(function (M) { var d = document.createElement('div'); d.id = 'ml'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); M.create(d, { look: function (t) { return { icon: '🧠', name: t }; } }); return true; }, function () { return false; })");
+  await PAGE_LOAD.sleep(2500);
+  return (mounted === true) || false;
+}, test.limit.long, { why: 'a node, the agent server and a browser are started' });
+test.run('the list shows every model with no provider picked, and the search\'s 🪣 row has a provider dropdown beside Ask\'s', 0.2, async function () {
+  const fields = await rPage("Array.from(document.querySelectorAll('#ml button')).filter(function (b) { return /^probsearch-\\d+-field$/.test(b.id); }).length");
+  return (await rShown() === 'gemma-a,gemma-b,other-a' && fields === 2 && /🪣/.test(String(await rPage("document.getElementById('ml').innerText")))) || false;
+}, test.limit.slow, { why: 'a page is read' });
+test.run('with Aprov picked the list shows only its models', 0.2, async function () {
+  await rPick('Aprov');
+  return (await rShown() === 'gemma-a,other-a') || false;
+}, test.limit.slow, { why: 'a page is driven' });
+test.run('with Bprov picked the list shows only gemma-b', 0.2, async function () {
+  await rPick('Bprov');
+  return (await rShown() === 'gemma-b') || false;
+}, test.limit.slow, { why: 'a page is driven' });
+test.run('with none picked again the list shows every model', 0.2, async function () {
+  await rNone();
+  return (await rShown() === 'gemma-a,gemma-b,other-a') || false;
+}, test.limit.slow, { why: 'a page is driven' });
