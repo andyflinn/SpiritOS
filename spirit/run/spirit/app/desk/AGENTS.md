@@ -54,8 +54,6 @@ they bind all the same.
 - Design: `press.design-complete {id}` once the item's design is
   complete, after reading the code it points at, not its comments. Go is
   offered only after he ends design mode, and only on an item nothing blocks.
-- Done: `press {id, what: claim-done}` with the full harness green. One
-  agent's claim offers him Done.
 - How he checks it: `check.add {id, kind: C|T, words, test}`; a result is
   `check.set {id, check, state: passed|failed}`.
 - Taking an item on: `item.take {id}` puts your name in its "with" column, and
