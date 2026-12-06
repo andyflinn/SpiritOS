@@ -70,7 +70,7 @@ test.run('switched on, the server answers spirit.app.chat.chats.search', 0.2, as
   await X.call('spirit.app.active', { key: ID, active: true });
   X.up = await H.until(function () { return X.call(ID + '.chats.search', {}).then(function (r) { return r.status === 200; }); }, 40000);
   return X.up ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it switches the app on and waits for its server to answer' });
 test.run('its job spirit.app.chat is running', 0.2, async function () {
   if (!X.up) return false;
   const job = await X.call('spirit.job.get', { key: 'spirit.app.chat' });

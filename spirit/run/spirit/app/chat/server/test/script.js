@@ -81,7 +81,37 @@ test.run('its server answers spirit.app.chat.chats.search', 0.2, async function 
   const up = await H.until(function () { return X.call('spirit.app.chat.chats.search', {}).then(function (r) { return r.status === 200; }); }, 40000);
   return up ? true : false;
 }, test.limit.slow, { why: 'it starts a scratch node and asks its chat server' });
-const jobOf = async function () { return ((await X.call('spirit.job.get', { key: 'spirit.app.chat' })).body || {}).job || {}; };
+// THE JOB AS THE STREAM CARRIES IT, data included (goal/G49.52: job get no longer gives a job's data, only publish and subscribe carry what a process
+// puts out): the snapshot the node's stream opens with, and the events that follow it for a moment, merged for the job asked.
+const jobOf = async function () {
+  const ctl = new AbortController();
+  let job = null;
+  let text = '';
+  try {
+    const r = await fetch(X.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json', 'x-spirit-reader': 'server' }, body: JSON.stringify({ call: 'spirit.subscribe', args: {} }), signal: ctl.signal });
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    const until = Date.now() + 1500;
+    let seen = false;
+    while (Date.now() < until) {
+      const got = await Promise.race([reader.read(), new Promise(function (res) { setTimeout(function () { res(null); }, 400); })]);
+      if (got === null) { if (seen) break; continue; }
+      if (got.done) break;
+      text += dec.decode(got.value, { stream: true });
+      if (!seen && text.indexOf('event: snapshot') !== -1 && text.indexOf('\n\n', text.indexOf('event: snapshot')) !== -1) seen = true;
+    }
+  } catch (e) { /* aborted or ended: what came is judged */ }
+  ctl.abort();
+  text.split('\n\n').forEach(function (block) {
+    const kind = (/^event: (.+)$/m.exec(block) || [])[1];
+    const data = (/^data: (.+)$/m.exec(block) || [])[1];
+    if (!data) return;
+    let d = null; try { d = JSON.parse(data); } catch (e) { return; }
+    if (kind === 'snapshot' && d && Array.isArray(d.jobs)) d.jobs.forEach(function (j) { if (j && j.id === 'spirit.app.chat') job = Object.assign({}, job || {}, j); });
+    if (kind === 'job-updated' && d && d.id === 'spirit.app.chat') job = Object.assign({}, job || {}, d);
+  });
+  return job || {};
+};
 if (process.platform === 'linux') {
   test.run('the process the node runs for it is spirit/app/chat/server/script.js', 0.2, async function () {
     if (!X.call) return false;
