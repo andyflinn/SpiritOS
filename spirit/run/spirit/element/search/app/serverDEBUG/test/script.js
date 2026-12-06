@@ -57,10 +57,11 @@ async function boot(run) {
 }
 function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 function alive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return false; } }
+// The job's data is on the node's stream since goal/G49.52, not on job.get (spirit/testicle/jobStream, goal/G49.55).
+const JOBSTREAM = LOADER.requireScript('spirit/testicle/jobStream/script.js');
 async function jobOf(base, module) {
-  const found = await call(base, 'spirit.job.search', { q: '' });
-  const rows = await Promise.all(((found.body && found.body.items) || []).map(function (i) { return call(base, 'spirit.job.get', { key: i.key }); }));
-  return rows.map(function (r) { return r.body && r.body.job; }).filter(function (j) { return !!j && j.kind === 'server' && j.module === module && (j.status === 'running' || j.status === 'pending'); })[0] || null;
+  const jobs = await JOBSTREAM.jobsOf(base);
+  return jobs.filter(function (j) { return !!j && j.kind === 'server' && j.module === module && (j.status === 'running' || j.status === 'pending'); })[0] || null;
 }
 
 // A NEW APP SERVER (goal/G49.29, box v15: "if there is an <appFolder>/server/script.js, then there also must be an
