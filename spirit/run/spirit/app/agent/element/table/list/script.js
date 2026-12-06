@@ -196,6 +196,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       args: function (text) { return { text: text }; },
       columns: columns,
       name: function (r) { return nameOf(r, columns); },
+      // THE MODELS BY THEIR RATING (goal/G49.54; Andy: "it be super-usefull if the default sort order for models would be my rating, which would pin them
+      // to the top of a list by default"): the higher useProbability first, while no words are typed and no column is sorted; the rows that came in
+      // an equal rating keep the order they came.
+      order: o.table === 'model' ? function (a, b) { return Number((b && b.useProbability) || 0) - Number((a && a.useProbability) || 0); } : undefined,
     }, more, narrowing ? { selectors: [narrowing.selector].concat((more && more.selectors) || []) } : {}));
     if (narrowing) {
       narrowing.attach(s);
