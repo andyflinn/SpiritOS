@@ -257,6 +257,19 @@ function goodFor(T) {
 // ones, any value that is no such object its wrong one. Null where a field in it cannot be judged.
 function typeFor(rule) {
   if (typeof rule === 'string') return typeOf(rule);
+  // A LIST OF ONE DESCRIPTION (goal/G49.42, G49.52: fields inline, as the one argument check reads them): a list whose every row fits it; its good
+  // value a list of one good row, any value that is no list its wrong one.
+  if (Array.isArray(rule)) {
+    const row = rule.length === 1 ? typeFor(rule[0]) : null;
+    if (!row || goodFor(row) === undefined) return null;
+    return {
+      isValid: function (v) {
+        if (!Array.isArray(v) || !v.every(function (x) { return takes(row, x); })) throw new Error('not that list');
+        return true;
+      },
+      defaultValue: function () { return [goodFor(row)]; },
+    };
+  }
   if (!rule || typeof rule !== 'object' || Array.isArray(rule)) return null;
   const keys = Object.keys(rule);
   const T = {};
@@ -367,6 +380,23 @@ if (onNode.length || relayHere.length) {
     if (!N.node) N.node = tools.node.node || (tools.node.node = await H.scratchNode({ shared: true }));
     return N.node.up || false;
   }, test.limit.slow, { why: 'it starts a scratch node' });
+  // AN API IS LISTED ONCE IT HAS A DEFAULT PAIRING (goal/G49.47, box v18: "an api with no provider is an inactive branch"): a branch under
+  // spirit/api/ is on the node's api list, and answers, only with a provider and a pairing of it, so the scratch node is given one
+  // provider and one default pairing for each such branch, as an owner gives them.
+  const apisHere = onNode.filter(function (b) { return /^spirit\/api\//.test(b.dir); });
+  if (apisHere.length) {
+    test.run('an api is served once it has a default pairing: the scratch node holds a provider and one pairing for each', 0.2, async function () {
+      if (!up()) return false;
+      const made = await raw('spirit.provider.add', { icon: '🧪', label: 'zz scratch provider', url: N.node.base + '/v1' });
+      if (made.status !== 200 || !made.body || !made.body.id) return false;
+      let ok = true;
+      for (const b of apisHere) {
+        const pair = await raw('spirit.provider.offer.add', { api: b.dir, provider: made.body.id, icon: '🧪', label: 'zz scratch pairing', default: true });
+        if (pair.status !== 200) ok = false;
+      }
+      return ok;
+    }, test.limit.slow, { why: 'it adds a provider and pairings to a scratch node' });
+  }
   // An app's branch is served once its server runs (the owner's app.active); the node's own are served by the node.
   if (switchedNew.length) {
     test.run('its app is switched on', 0.2, async function () {
