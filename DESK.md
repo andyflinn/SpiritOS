@@ -69,7 +69,8 @@ double quote inside it is written `\"`. An answer with `ok: false` was refused, 
 Andy, 2026-10-01: *"ideally agents just listen do desk in a loop. this loop ends only when i close vscode."*
 
 1. **Arm the wait in the background**, as a command your tooling runs detached and tells you about when it exits:
-   `node spirit/console/script.js wait`. **One wait only**: a second is refused while one runs. Do not poll it, and do not
+   `node spirit/console/script.js wait` (Claude Code: the Bash tool with `run_in_background: true`, never a shell `&`; the skill
+   `desk-listen` says it in six lines). **One wait only**: a second is refused while one runs. Do not poll it, and do not
    sleep beside it.
 2. **When it ends with 0**, it printed one JSON line per row that woke it: `entry.row` is the desk's row, and for a chat
    line `entry.row.row.text` is the text and `entry.row.id` its item. Only Andy's lines to you or to all wake you.
