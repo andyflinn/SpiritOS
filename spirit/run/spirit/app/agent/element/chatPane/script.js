@@ -113,11 +113,13 @@
     root.innerHTML =
       '<div id="' + pre + 'title" style="flex:none"></div>' +
       '<div id="' + pre + 'log" style="flex:1 1 0;min-height:0;overflow-y:auto"></div>' +
-      // Its line and Send 1em apart by shell.css's .agent-chat-row, no spacing in a style attribute (goal/G47.1, -browser).
+      // Its line, 6em high (Andy, goal/G49.54), and below it a row of its controls, the effort slider and Send, 1em apart by shell.css's .agent-chat-row and .agent-chat-controls, no spacing in a style attribute (goal/G47.1, -browser).
       '<div id="' + pre + 'row" class="agent-chat-row">' +
-        '<textarea id="' + pre + 'line" rows="1" style="flex:1 1 0;min-width:0;resize:none"></textarea>' +
-        '<span id="' + pre + 'think" hidden></span>' +
-        '<button type="button" id="' + pre + 'send">Send</button>' +
+        '<textarea id="' + pre + 'line" style="height:6em;min-width:0;resize:none"></textarea>' +
+        '<div class="agent-chat-controls">' +
+          '<span id="' + pre + 'think" hidden></span>' +
+          '<button type="button" id="' + pre + 'send">Send</button>' +
+        '</div>' +
       '</div>';
     container.appendChild(root);
     var gone = false;

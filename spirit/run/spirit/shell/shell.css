@@ -1186,7 +1186,8 @@ details.stat-tile > summary {
 /* spirit/element/search/branch/selector/script.js: the server and verb selectors side by side (goal/G47.1, box v109). */
 .branch-selector { gap: 1em; }
 /* The agent chat's line and its Send, side by side (spirit/app/agent/element/chatPane.js, goal/G47.1). */
-.agent-chat-row { flex: none; display: flex; align-items: flex-end; gap: 1em; }
+.agent-chat-row { flex: none; display: flex; flex-direction: column; gap: 1em; }
+.agent-chat-controls { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 1em; }
 /* introSpector's line, the party and the api path side by side (spirit/element/introSpector/script.js, goal/G47.1, box v109). */
 .introspector-line { display: flex; flex-wrap: wrap; align-items: center; gap: 1em; }
 /* A TAB CONTAINER'S CONTENT (spirit/element/tabContainer/script.js; goal/G41.13, Andy: "our standard 0.5em padding", "it must occupy
