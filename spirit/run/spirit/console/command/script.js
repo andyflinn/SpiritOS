@@ -197,7 +197,7 @@ function verbsAt(p) {
 }
 function usageOf(verb, request) {
   return [verb].concat(Object.keys(request || {}).map(function (k) {
-    const rule = String(request[k]);
+    const rule = typeof request[k] === 'string' ? request[k] : JSON.stringify(request[k]);
     const one = k + '=<' + rule.replace(/\?$/, '') + '>';
     return /\?$/.test(rule) ? '[' + one + ']' : one;
   })).join(' ');
@@ -256,6 +256,9 @@ const ESC_SLASH = '\u0000s';
 // app's own spirit/app/<name>/type/.
 const TYPE_KIND = /(^|\/)type\/(number|boolean|object)(\/|$)/;
 function valueOf(rule, text) {
+  // AN ARGUMENT SAID BY MEMBERS OR BY A LIST (goal/G49.52): a rule that is an object of members or a list of one description is
+  // typed as JSON, as an object type is.
+  if (rule !== null && typeof rule === 'object') { try { return JSON.parse(text); } catch (e) { return text; } }
   const r = String(rule || '').replace(/\?$/, '');
   const kind = (TYPE_KIND.exec(r) || [])[2] || '';
   if (kind === 'number') return text.trim() === '' ? text : Number(text);
