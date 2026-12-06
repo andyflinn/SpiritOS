@@ -4,8 +4,8 @@
 // spirit/<branch>/server/script.js, handing its verbs' answers to the scan"): the answer the node server held until this item,
 // moved whole. serveCommon's scan mounts it under net, the branch's own word.
 //
-//   verbs(node) -> { fetch: { handler } }; node is what the node server hands every branch (spirit/server/node/
-//                  script.js, branchNode): here its body reader and its refusals. A relay fetches nothing for a page: none there.
+//   verbs(node) -> { fetch: { handler } }; node is what the node server hands every branch (the node server's branchNode,
+//                  spirit/server/script.js): here its body reader and its refusals. A relay fetches nothing for a page: none there.
 //                  Its request is in fetch.json beside spirit/net/script.js (goal/G49.42); it has no reply there, since the
 //                  outside answer crosses as it comes, whatever its type.
 //

@@ -129,7 +129,7 @@ function make(o) {
     // its tree still calls its one group relay; a node's server is named by its module's last part, as before.
     const groups = tree && typeof tree === 'object' ? Object.keys(tree) : [];
     // An app is in the tree by its id, its folder in dots, spirit.app.testicle (goal/G49.19): the longest of the module's
-    // folders the tree names (its module spirit/app/testicle/testicle is no id itself; wsl's find); a trunk branch of the old
+    // folders the tree names (its module, the testicle app's own folder, is no id itself; wsl's find); a trunk branch of the old
     // shape by its last word, until its own turn.
     // The module's whole path in dots once, then each of its leading names (fullPathRules: dottedPath is handed one path held whole).
     const dotted = spirit.dottedPath(String(o.module)).split('.');

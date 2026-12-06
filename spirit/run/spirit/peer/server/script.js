@@ -4,8 +4,8 @@
 // spirit/<branch>/server/script.js, handing its verbs' answers to the scan"): the answers the node server held until this item,
 // moved whole. serveCommon's scan mounts them under peer, the branch's own word.
 //
-//   verbs(node) -> { <verb>: { handler } }; node is what the node server hands every branch (spirit/server/node/
-//                  script.js, branchNode): here the hub and the router, built once the node is up and so asked for at each call.
+//   verbs(node) -> { <verb>: { handler } }; node is what the node server hands every branch (the node server's branchNode, in
+//                  spirit/server/script.js): here the hub and the router, built once the node is up and so asked for at each call.
 //                  A relay posts its own way: none there.
 //                  Each verb's request and reply are in its <verb>.json beside spirit/peer/script.js (goal/G49.42).
 //
