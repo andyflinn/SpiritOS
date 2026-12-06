@@ -2321,13 +2321,13 @@ test.run('debug\'s request says its switch: debug is {on}, with no open type', 0
   const d = fieldOf('debug.json', 'request', 'debug');
   return (!!d && typeof d === 'object' && JSON.stringify(Object.keys(d)) === '["on"]') || false;
 }, test.limit.quick);
-test.run('relay faceCall\'s request is a string, the sealed bytes, of a type of its own and not an object', 0.2, function () {
+test.run('relay faceCall\'s request is the string type sealed, the sealed bytes the relay does not read', 0.2, function () {
   const r = fieldOf('relay/faceCall.json', 'request', 'request');
-  return (typeof r === 'string' && /^spirit\/type\/string\//.test(r)) || false;
+  return r === 'spirit/type/string/sealed/script.js' || false;
 }, test.limit.quick);
-test.run('openaiChat complete\'s body says the OpenAI chat request: model and messages, not an open object', 0.2, function () {
+test.run('openaiChat complete\'s body says the OpenAI chat request: model, messages (a list of role and content) and the optional max_tokens and temperature', 0.2, function () {
   const b = fieldOf('api/openaiChat/complete.json', 'request', 'body');
-  return (!!b && typeof b === 'object' && !Array.isArray(b) && 'model' in b && 'messages' in b) || false;
+  return (!!b && typeof b === 'object' && !Array.isArray(b) && JSON.stringify(Object.keys(b).sort()) === '["max_tokens","messages","model","temperature"]' && Array.isArray(b.messages) && b.messages.length === 1 && typeof b.messages[0] === 'object' && JSON.stringify(Object.keys(b.messages[0]).sort()) === '["content","role"]' && /\?$/.test(String(b.max_tokens)) && /\?$/.test(String(b.temperature)) && !/\?$/.test(String(b.model))) || false;
 }, test.limit.quick);
 test.run('job create, get and cancel say their reply\'s app by the manifest type, publish its app too', 0.2, function () {
   const MAN = /^spirit\/type\/object\/manifest\/script\.js\??$/;
