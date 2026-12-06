@@ -300,4 +300,13 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     await sleep(1200);
     return (await offered() === 'gemma-a,other-a') || false;
   }, test.limit.slow, { why: 'a page is driven' });
+  test.run('in the opened Model picker a rated model carries 🟢 and an unrated one none (the two of Aprov are listed, gemma-a rated)', 0.2, async function () {
+    const found = await rCall('spirit.app.agent.model.search', { text: '' });
+    const it = ((found || {}).items || []).filter(function (i) { try { return JSON.parse(i.label).label === 'gemma-a'; } catch (e) { return false; } })[0];
+    if (!it) return false;
+    await rCall('spirit.app.agent.model.set', { id: it.key, useProbability: 0.9 });
+    await sleep(1500);
+    const marked = function (name) { return rPage("(function () { var e = Array.from(document.querySelectorAll('#pr *')).filter(function (x) { return String(x.textContent).trim() === " + JSON.stringify(name) + " && !Array.from(x.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(name) + "; }); })[0]; var row = e ? (e.closest('tr') || e.parentElement) : null; return row ? row.innerText.indexOf('🟢') !== -1 : null; }())"); };
+    return (await marked('gemma-a') === true && await marked('other-a') === false) || false;
+  }, test.limit.slow, { why: 'a page is read' });
 }());
