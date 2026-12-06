@@ -208,7 +208,7 @@ test.run('a search answers the id, the icon and the label of a row, nothing else
   let listedRow = null;
   try { listedRow = (call(t.verbs.search, { text: 'Listed one' }).items || []).map(function (i) { return JSON.parse(i.label); }).filter(function (r) { return r.id === listedId; })[0]; } catch (e) { listedRow = null; }
   call(t.verbs.delete, { id: listedId });
-  return listedRow && listedRow.icon === '🧪' && listedRow.label === 'Listed one' && JSON.stringify(Object.keys(listedRow).sort()) === '["icon","id","label"]' ? true : false;
+  return listedRow && listedRow.icon === '🧪' && listedRow.label === 'Listed one' && JSON.stringify(Object.keys(listedRow).sort()) === '["icon","id","label","temperature"]' ? true : false;
 }, test.limit.quick);
 
 // ── the page: list.js and row.js ──

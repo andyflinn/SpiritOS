@@ -517,20 +517,20 @@ test.run('the late answer to the stopped line is ignored: not shown, and not sen
 // and by a persona's chat, and left out of the request when not set"; "the same for a persona's chat"): a send asks the model with the
 // persona's temperature, none in the request when it is -1; 0 is a value.
 test.run('a persona with temperature 0.4, a line sent, asks its model with temperature 0.4', 0.2, async function () {
-  await call('spirit.app.agent.persona.set', { id: N.persona, temperature: 0.4 });
+  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: 0.4 }); await sleep(1500); // the page's row of the persona follows the stream
   const a = await exchanged('warmpersonaline');
   return (!!a && a.body.temperature === 0.4) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 test.run('a persona with temperature 0, a line sent, asks its model with temperature 0, a value', 0.2, async function () {
-  await call('spirit.app.agent.persona.set', { id: N.persona, temperature: 0 });
+  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: 0 }); await sleep(1500); // the page's row of the persona follows the stream
   const a = await exchanged('coldpersonaline');
   return (!!a && a.body.temperature === 0) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 test.run('a persona with temperature -1, a line sent, asks its model with no temperature in the request', 0.2, async function () {
-  await call('spirit.app.agent.persona.set', { id: N.persona, temperature: 0.9 });
+  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: 0.9 }); await sleep(1500); // the page's row of the persona follows the stream
   const warm = await exchanged('warmerpersonaline');
-  await call('spirit.app.agent.persona.set', { id: N.persona, temperature: -1 });
-  const held = await call('spirit.app.agent.persona.get', { id: N.persona });
+  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: -1 }); await sleep(1500); // the page's row of the persona follows the stream
+  const held = await call('spirit.app.agent.persona.get', { id: C.persona });
   const a = await exchanged('plainpersonaline');
   return (!!warm && warm.body.temperature === 0.9 && !!held && held.temperature === -1 && !!a && !('temperature' in a.body)) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });

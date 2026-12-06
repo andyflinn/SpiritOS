@@ -164,7 +164,7 @@ test.run('a search answers the id, the icon and the label of a row, nothing else
   let listedRow = null;
   try { listedRow = (call(t.verbs.search, { text: 'Listed one' }).items || []).map(function (i) { return JSON.parse(i.label); }).filter(function (r) { return r.id === listedId; })[0]; } catch (e) { listedRow = null; }
   call(t.verbs.delete, { id: listedId });
-  return listedRow && listedRow.icon === '🧪' && listedRow.label === 'Listed one' && JSON.stringify(Object.keys(listedRow).sort()) === '["icon","id","label"]' ? true : false;
+  return listedRow && listedRow.icon === '🧪' && listedRow.label === 'Listed one' && JSON.stringify(Object.keys(listedRow).sort()) === '["icon","id","label","temperature"]' ? true : false;
 }, test.limit.quick);
 
 // ── the page: list.js and row.js ──
@@ -245,9 +245,9 @@ test.run('its title row has the persona table\'s look', 0.2, function () {
   return r && r.look && r.look.icon === '🎭' && r.look.table === 'persona' ? true : false;
 }, test.limit.quick);
 // goal/G49.48: the model by a dropdown search of the model table, the same field the job's detail has.
-test.run("the persona editor's fields in order: label, the persona as code, the model picked, and no bundle", 0.2, function () {
+test.run("the persona editor's fields in order: label, the persona as code, the model picked, the temperature, and no bundle", 0.2, function () {
   const r = X.r;
-  return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'name', ''], ['persona', 'code', ''], ['model', 'pick', 'model']])
+  return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'name', ''], ['persona', 'code', ''], ['model', 'pick', 'model'], ['temperature', 'slider', '']])
     ? true : false;
 }, test.limit.quick);
 test.run('the model is not mandatory, as the job\'s is not', 0.2, function () {

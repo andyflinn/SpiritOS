@@ -517,11 +517,11 @@ test.run('a job takes no model: an add or a set naming one is refused, and no ro
   if (!m || !m['m-one']) return false;
   const before = await agent('job.search', { text: 'zzmodeljob' });
   const added = await agent('job.add', { icon: '🧰', label: 'zzmodeljob', job: 'zz', model: m['m-one'].id });
-  const plain = idOf(await agent('job.add', { icon: '🧰', label: 'qqplainjob', job: 'qq' }));
+  const plain = idOf(await agent('job.add', { icon: '🧰', label: 'qqplain', job: 'qq' }));
   const set = plain ? await agent('job.set', { id: plain, model: m['m-one'].id }) : null;
   const after = await agent('job.search', { text: 'zzmodeljob' });
   const got = plain ? await agent('job.get', { id: plain }) : null;
-  return (ok(before) && refused(added) && idOf(added) === '' && !!set && refused(set) && ok(after) && after.body.items.length === before.body.items.length && !!got && ok(got) && !('model' in got.body)) || false;
+  return (ok(before) && refused(added) && idOf(added) === '' && !!set && refused(set) && ok(after) && !after.body.items.some(function (i) { return JSON.stringify(i).indexOf('zzmodeljob') !== -1; }) && !!got && ok(got) && !('model' in got.body)) || false;
 }, test.limit.quick);
 // THE USE PROBABILITY (goal/G49.51, box v15, points 1, 4 and 6: "A model row gets a new column, useProbability, that Andy fills
 // out for each model"; "A model that Fill adds starts at useProbability 0"; "of the type spirit.type.number.probability, a number
@@ -647,16 +647,16 @@ test.run('a job and a persona keep the temperature they are added with and set t
 test.run('a temperature of 3 or below 0 other than -1, or no number, is refused naming the field, by add and by set, and the row keeps its own', 0.2, async function () {
   const out = [];
   for (const kind of ['job', 'persona']) {
-    const id = idOf(await agent(kind + '.add', Object.assign({ label: 'zz-temp-refuse-' + kind, temperature: 0.7 }, TEMP_OF[kind])));
+    const id = idOf(await agent(kind + '.add', Object.assign({ label: 'kk9keep-' + kind, temperature: 0.7 }, TEMP_OF[kind])));
     if (!id) { out.push(false); continue; }
     const bad = [];
     for (const v of [3, 2.1, -0.5, -2, 'hot']) {
       bad.push(await agent(kind + '.set', { id: id, temperature: v }));
-      bad.push(await agent(kind + '.add', Object.assign({ label: 'zz-temp-refused-' + kind, temperature: v }, TEMP_OF[kind])));
+      bad.push(await agent(kind + '.add', Object.assign({ label: 'rr9bad-' + kind, temperature: v }, TEMP_OF[kind])));
     }
     const got = await agent(kind + '.get', { id: id });
-    const none = await agent(kind + '.search', { text: 'zz-temp-refused-' + kind });
-    out.push(bad.every(function (r) { return refused(r) && JSON.stringify(r.body).indexOf('temperature') !== -1; }) && ok(got) && got.body.temperature === 0.7 && ok(none) && none.body.items.length === 0);
+    const none = await agent(kind + '.search', { text: 'rr9bad-' + kind });
+    out.push(bad.every(function (r) { return refused(r) && JSON.stringify(r.body).indexOf('temperature') !== -1; }) && ok(got) && got.body.temperature === 0.7 && ok(none) && !none.body.items.some(function (i) { return JSON.stringify(i).indexOf('rr9bad-' + kind) !== -1; }));
   }
   return out.every(Boolean) || false;
 }, test.limit.quick);
