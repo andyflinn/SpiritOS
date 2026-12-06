@@ -17,6 +17,7 @@ const FACE_SCRIPTS = (function () {
   return m ? (m[1].match(/'[^']+'/g) || []).map(function (q) { return q.slice(1, -1); }) : [];
 }());
 const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+const VENDORED_LOADERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_LOADERS;
 
 // The tree's rules: judged given no file, never for one file handed (the page rules judge that one, ../pageRules/script.js).
 function appliesTo(scriptPath) {
@@ -44,7 +45,7 @@ const { until, findChrome, scratchNode, chromePage } = SPIRIT.requireScript('spi
 // Every product script of the run judged (tools.run, the tree; a test hands a planted one), vendored code left out.
 function productScripts(run) {
   return require('child_process').execFileSync('git', ['ls-files'], { cwd: run, encoding: 'utf8' }).split('\n')
-    .filter(function (f) { return f !== 'spirit/element/codeMirror.js' && /^spirit\/.+\.js$/.test(f) && !/(^|\/)test\//.test(f) && !VENDORED_FOLDERS.holds(f) && fs.existsSync(path.join(run, f)); });
+    .filter(function (f) { return VENDORED_LOADERS.indexOf(f) === -1 && /^spirit\/.+\.js$/.test(f) && !/(^|\/)test\//.test(f) && !VENDORED_FOLDERS.holds(f) && fs.existsSync(path.join(run, f)); });
 }
 // EVERY PRODUCT SCRIPT, PLACED WHERE IT IS REQUIRED (goal/G43.32, the box, testing point 3; Andy: "a general test for
 // any scriptFile.js is to spirit.requireScript() it.", Q5: "doesn't spirit.requireScript() only load a script, store it at

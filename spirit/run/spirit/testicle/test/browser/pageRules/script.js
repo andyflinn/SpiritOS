@@ -27,11 +27,8 @@ let test = null;
 // Every path handed: one that is no file, or no page script, is red in its checks ('the file it was handed is there'). Given
 // none, the tree's page rules judge (../placeRules/script.js, which runs each page script through this module alone), as
 // the old -browser runner sent a run with no file there (goal/G49.27, step 3: the runner asks appliesTo, nothing else).
-
-// CODEMIRROR IS EXEMPT (goal/G49.55; Andy: "codeMirror is loaded by the html page.... and is exempt from rules"): the html page loads it, so no page rule judges it.
-const EXEMPT = ['spirit/element/codeMirror.js'];
 function appliesTo(scriptPath) {
-  return !!scriptPath && !String(scriptPath).split('\\').join('/').endsWith(EXEMPT[0]);
+  return !!scriptPath;
 }
 // The file judged now, its path and its page's address: set by useScript for each script handed (checks, below).
 let full = '';
