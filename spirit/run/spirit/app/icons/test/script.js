@@ -41,37 +41,8 @@ const call = async function (name, args) {
   const t = await r.text(); let b = null; try { b = JSON.parse(t); } catch (e) { b = null; }
   return { status: r.status, body: b, text: t };
 };
-// THE PID OF THE LAST RUN, AS THE STREAM CARRIES IT (goal/G49.52: job get no longer gives a job's data, only publish and subscribe carry what a process
-// puts out): the snapshot the node's stream opens with, read for the job spirit.app.icons, then the events that follow it for a moment.
-const lastRun = async function () {
-  const ctl = new AbortController();
-  let job = null;
-  let text = '';
-  try {
-    const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json', 'x-spirit-reader': 'server' }, body: JSON.stringify({ call: 'spirit.subscribe', args: {} }), signal: ctl.signal });
-    const reader = r.body.getReader();
-    const dec = new TextDecoder();
-    const until = Date.now() + 1500;
-    let seen = false;
-    while (Date.now() < until) {
-      const got = await Promise.race([reader.read(), new Promise(function (res) { setTimeout(function () { res(null); }, 400); })]);
-      if (got === null) { if (seen) break; continue; }
-      if (got.done) break;
-      text += dec.decode(got.value, { stream: true });
-      if (!seen && text.indexOf('event: snapshot') !== -1 && text.indexOf('\n\n', text.indexOf('event: snapshot')) !== -1) seen = true;
-    }
-  } catch (e) { /* aborted or ended: what came is judged */ }
-  ctl.abort();
-  text.split('\n\n').forEach(function (block) {
-    const kind = (/^event: (.+)$/m.exec(block) || [])[1];
-    const data = (/^data: (.+)$/m.exec(block) || [])[1];
-    if (!data) return;
-    let d = null; try { d = JSON.parse(data); } catch (e) { return; }
-    if (kind === 'snapshot' && d && Array.isArray(d.jobs)) d.jobs.forEach(function (j) { if (j && j.id === 'spirit.app.icons') job = Object.assign({}, job || {}, j); });
-    if (kind === 'job-updated' && d && d.id === 'spirit.app.icons') job = Object.assign({}, job || {}, d);
-  });
-  return job && job.data ? String(job.data.pid || '') : '';
-};
+// THE PID OF THE LAST RUN, AS THE STREAM CARRIES IT (goal/G49.52: job get no longer gives a job's data; goal/G49.55: spirit/testicle/jobStream).
+const lastRun = async function () { const job = await S.requireScript('spirit/testicle/jobStream/script.js').jobOf(W.node.base, 'spirit.app.icons', { ms: 800 }); return job && job.data ? String(job.data.pid || '') : ''; };
 
 // ITS VERBS BY NAME, THEIR RULES FROM THE VERB FILES (goal/G49.42, the one place): the names copied as the file says them, the
 // table as every caller gets it, spirit.requireScript (the loader puts it on this same export, so the names are copied first).

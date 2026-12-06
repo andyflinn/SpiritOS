@@ -54,7 +54,8 @@ function post(call, args) {
     .then(function (r) { return r.text().then(function (t) { let b = null; try { b = JSON.parse(t); } catch (e) { b = null; } return { status: r.status, body: b }; }); },
       function () { return { status: 0, body: null }; });
 }
-function theJob() { return post('spirit.job.get', { key: APP }).then(function (r) { return (r.body && r.body.job) || null; }); }
+// THE JOB AS THE NODE'S STREAM CARRIES IT, data and app included (goal/G49.52: job get no longer gives them; goal/G49.55: spirit/testicle/jobStream).
+function theJob() { return SPIRIT.requireScript('spirit/testicle/jobStream/script.js').jobOf(W.node.base, APP, { ms: 800 }); }
 
 test.run('a scratch node with pullOrigin on, its folder in the tree a clone of its own with a bare origin in the temp folder', 0.2, async function () {
   fs.mkdirSync(W.tmp, { recursive: true });

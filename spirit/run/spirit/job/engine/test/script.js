@@ -335,35 +335,7 @@ const cgiApp = function (name, top) {
 };
 // THE JOBS AS THE STREAM CARRIES THEM, data and app included (goal/G49.52: job get no longer gives them, only publish and subscribe carry what a
 // process puts out): the snapshot a stream opens with, and the events that follow it for a moment, merged by job id.
-const streamedJobs = async function (base) {
-  const ctl = new AbortController();
-  const jobs = new Map();
-  let text = '';
-  try {
-    const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json', 'x-spirit-reader': 'server' }, body: JSON.stringify({ call: 'spirit.subscribe', args: {} }), signal: ctl.signal });
-    const reader = r.body.getReader();
-    const dec = new TextDecoder();
-    const until = Date.now() + 1500;
-    let snapshotAt = 0;
-    while (Date.now() < until) {
-      const got = await Promise.race([reader.read(), new Promise(function (res) { setTimeout(function () { res(null); }, 400); })]);
-      if (got === null) { if (snapshotAt) break; continue; }
-      if (got.done) break;
-      text += dec.decode(got.value, { stream: true });
-      if (!snapshotAt && text.indexOf('event: snapshot') !== -1 && text.indexOf('\n\n', text.indexOf('event: snapshot')) !== -1) snapshotAt = Date.now();
-    }
-  } catch (e) { /* aborted or ended: what came is judged */ }
-  ctl.abort();
-  text.split('\n\n').forEach(function (block) {
-    const kind = (/^event: (.+)$/m.exec(block) || [])[1];
-    const data = (/^data: (.+)$/m.exec(block) || [])[1];
-    if (!data) return;
-    let d = null; try { d = JSON.parse(data); } catch (e) { return; }
-    if (kind === 'snapshot' && d && Array.isArray(d.jobs)) d.jobs.forEach(function (j) { if (j && j.id) jobs.set(j.id, Object.assign({}, jobs.get(j.id) || {}, j)); });
-    if (kind === 'job-updated' && d && d.id) jobs.set(d.id, Object.assign({}, jobs.get(d.id) || {}, d));
-  });
-  return Array.from(jobs.values());
-};
+const streamedJobs = function (base) { return SPIRIT.requireScript('spirit/testicle/jobStream/script.js').jobsOf(base); };
 const jobOf = async function (id) { const all = await streamedJobs(J.node.base); const one = all.filter(function (j) { return j.id === id; })[0]; if (one) return one; const a = await door('spirit.job.get', { key: id }); return (a.body && (a.body.job || a.body)) || null; };
 const logText = function (job) { return JSON.stringify((job && job.log) || []); };
 // Switched on, its run called: what its job's log then says, once the line it published is there (or 15 s have passed).

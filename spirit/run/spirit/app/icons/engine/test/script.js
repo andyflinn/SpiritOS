@@ -196,37 +196,8 @@ test.run('the rest of the set stands, and the file is whole JSON', 0.2, function
   return !!s8 && Object.keys(W.system).filter(function (g) { return g !== W.sys; }).every(function (g) { return g in s8; }) ? true : false;
 }, test.limit.quick);
 
-// THE JOB AS THE STREAM CARRIES IT, data and app included (goal/G49.52: job get no longer gives them, only publish and subscribe carry what a process
-// puts out): the snapshot the node's stream opens with, and the events that follow it for a moment, merged for the job asked.
-const streamedJob = async function (id) {
-  const ctl = new AbortController();
-  let job = null;
-  let text = '';
-  try {
-    const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json', 'x-spirit-reader': 'server' }, body: JSON.stringify({ call: 'spirit.subscribe', args: {} }), signal: ctl.signal });
-    const reader = r.body.getReader();
-    const dec = new TextDecoder();
-    const until = Date.now() + 1500;
-    let seen = false;
-    while (Date.now() < until) {
-      const got = await Promise.race([reader.read(), new Promise(function (res) { setTimeout(function () { res(null); }, 400); })]);
-      if (got === null) { if (seen) break; continue; }
-      if (got.done) break;
-      text += dec.decode(got.value, { stream: true });
-      if (!seen && text.indexOf('event: snapshot') !== -1 && text.indexOf('\n\n', text.indexOf('event: snapshot')) !== -1) seen = true;
-    }
-  } catch (e) { /* aborted or ended: what came is judged */ }
-  ctl.abort();
-  text.split('\n\n').forEach(function (block) {
-    const kind = (/^event: (.+)$/m.exec(block) || [])[1];
-    const data = (/^data: (.+)$/m.exec(block) || [])[1];
-    if (!data) return;
-    let d = null; try { d = JSON.parse(data); } catch (e) { return; }
-    if (kind === 'snapshot' && d && Array.isArray(d.jobs)) d.jobs.forEach(function (j) { if (j && j.id === id) job = Object.assign({}, job || {}, j); });
-    if (kind === 'job-updated' && d && d.id === id) job = Object.assign({}, job || {}, d);
-  });
-  return job;
-};
+// THE JOB AS THE STREAM CARRIES IT, data and app included (goal/G49.52: job get no longer gives them; goal/G49.55: spirit/testicle/jobStream).
+const streamedJob = function (id) { return S.requireScript('spirit/testicle/jobStream/script.js').jobOf(W.node.base, id); };
 // the box, 10: the change is published on the job spirit.app.icons before the answer
 test.run('the job spirit.app.icons is there', 0.2, async function () {
   if (!W.ready) return false;
