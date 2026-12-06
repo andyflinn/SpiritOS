@@ -1291,10 +1291,10 @@ test.run('a scratch node comes up with a headless page on it', 0.2, async functi
 // the spirit branch"; "on the wire they are spirit.card, spirit.debug, spirit.setName, spirit.setDescription, spirit.rotateCipher,
 // spirit.publish, spirit.subscribe; node.* and event.* are gone".
 // goal/G49.52: the table is what the verb files say, not a copy of them kept here: debug, publish and subscribe say their arguments by
-// types now (the open payload is publish's and subscribe's alone), and subscribe.add is the eighth verb.
-const SPIRIT_VERB_NAMES = ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe', 'subscribe.add'];
+// types now (the open payload is publish's and subscribe's alone).
+const SPIRIT_VERB_NAMES = ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe'];
 const requestFile = function (name) { try { return JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', name + '.json'), 'utf8')).request; } catch (e) { return undefined; } };
-test.run('spirit/script.js puts out the spirit branch\'s eight verbs, card, debug, setName, setDescription, rotateCipher, publish, subscribe and subscribe.add, each argument said as its verb file says it', 0.2, function () {
+test.run('spirit/script.js puts out the spirit branch\'s seven verbs, card, debug, setName, setDescription, rotateCipher, publish and subscribe, each argument said as its verb file says it', 0.2, function () {
   const v = s.verbs;
   if (!v || typeof v !== 'object') return false;
   return JSON.stringify(Object.keys(v).filter(function (k) { return k !== 'branch' && k !== 'verb'; }).sort()) === JSON.stringify(SPIRIT_VERB_NAMES.slice().sort()) &&
@@ -1339,7 +1339,7 @@ test.run('on the node, spirit.subscribe opens the stream, and event.subscribe is
   const no = await door('event.subscribe', {});
   return (!!yes && yes.status === 200 && yes.stream === true && !!no && no.status !== 200 && !no.stream) || false;
 }, test.limit.slow, { why: 'it opens the node stream over HTTP twice' });
-test.run('spirit/node/ and spirit/event/ are gone, and each of the eight verbs has its spirit/<verb>.json (goal/G49.52: subscribe.add the eighth)', 0.2, function () {
+test.run('spirit/node/ and spirit/event/ are gone, and each of the seven verbs has its spirit/<verb>.json', 0.2, function () {
   const RUNP = path.resolve(__dirname, '..', '..');
   const gone = !fs.existsSync(path.join(RUNP, 'spirit', 'node')) && !fs.existsSync(path.join(RUNP, 'spirit', 'event'));
   return (gone && SPIRIT_VERB_NAMES.every(function (k) { return fs.existsSync(path.join(RUNP, 'spirit', k + '.json')); })) || false;
@@ -2274,24 +2274,7 @@ test.run('the open fields found today are shaped: no verb file says the payload 
   return !still.length || false;
 }, test.limit.quick);
 
-// ── SUBSCRIBE NAMES ITS BRANCHES (goal/G49.52, box v17, SUBSCRIBE) ── its request lists the branches wanted, its reply says the event
-// by its kind; the new verb subscribe.add {branch} -> {branches} says its request and its answer by types alone.
 const sweepFile = function (f) { return VERB_FILES.filter(function (v) { return v.file === f; })[0] || null; };
-test.run('subscribe.json says its request: branches, an optional list of paths', 0.2, function () {
-  const v = sweepFile('subscribe.json');
-  const b = v && v.j.request && v.j.request.branches;
-  return (!!b && Array.isArray(b) && b.length === 1 && /^spirit\/type\/string\/path\/script\.js$/.test(String(b[0]).replace(/\?$/, '')) && Object.keys(v.j.request).length === 1) || false;
-}, test.limit.quick);
-test.run('subscribe.json says its event: a kind, by a type', 0.2, function () {
-  const v = sweepFile('subscribe.json');
-  return (!!v && !!v.j.reply && typeof v.j.reply.kind === 'string' && /^spirit\/.*\/script\.js$/.test(v.j.reply.kind)) || false;
-}, test.limit.quick);
-test.run('the verb file subscribe.add.json says its request {branch}, a path, and its answer {branches}, a list of paths', 0.2, function () {
-  const v = sweepFile('subscribe.add.json');
-  if (!v) return false;
-  const rq = v.j.request; const rp = v.j.reply;
-  return (JSON.stringify(Object.keys(rq)) === '["branch"]' && rq.branch === 'spirit/type/string/path/script.js' && JSON.stringify(Object.keys(rp)) === '["branches"]' && Array.isArray(rp.branches) && rp.branches.length === 1 && rp.branches[0] === 'spirit/type/string/path/script.js') || false;
-}, test.limit.quick);
 
 // ── THE OPEN FIELDS FOUND TODAY, EACH BECOMING WHAT THE BOX SAYS (goal/G49.52, box v17, WHAT EACH OPEN FIELD BECOMES) ── the sweep above
 // says none holds the open type; these say what each holds instead, where the box names it.

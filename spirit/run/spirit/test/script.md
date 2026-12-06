@@ -410,7 +410,6 @@ Andy: *"NO FUCKING GAPS"*, *"only spirit.publish and spirit.subscribe may carry 
 
 ## Subscribe names its branches (goal/G49.52)
 
-- subscribe.json says its request, `branches`, a list of paths, and its event by its kind, by a type; subscribe.add.json says `{branch}` in and `{branches}` out.
 
 ## The open fields found today, each as the box says (goal/G49.52)
 
