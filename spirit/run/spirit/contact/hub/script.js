@@ -1189,6 +1189,8 @@ function createHub(rootDir) {
     if (!key) return { ok: false, status: 400, error: 'key required' };
     var person = buildPeople(rootDir).filter(function (p) { return p.publicKey === key; })[0];
     if (!person) return { ok: false, status: 404, error: 'not in the book' };
+    // A person whose presence is not known has no present (goal/G49.52: null is no value of a yes-or-no).
+    if (person.present === null || person.present === undefined) { person = Object.assign({}, person); delete person.present; }
     var out = { ok: true, status: 200, key: key, person: person };
     var bounded = function (o) { return limits.boundedGet(o); };
     // A RELAY ROW, WHAT relay.get ANSWERED BESIDE IT (goal/G49.11, box v9: relay.get "will merge with contact.get"): the
@@ -1198,9 +1200,9 @@ function createHub(rootDir) {
     if (!row) return bounded(out);
     var router = deps && deps.router;
     return relaySummary(router).then(function (summary) {
-      var reports = router && typeof router.relayStatus === 'function' ? (router.relayStatus() || {}) : {};
-      out.relay = (summary.rows || []).filter(function (r) { return r.url === row.url; })[0] || null;
-      out.report = reports[row.url] || null;
+      var mine = (summary.rows || []).filter(function (r) { return r.url === row.url; })[0];
+      if (mine) out.relay = mine;
+      // The relay's stream report is not handed back here (goal/G49.52): its owner hears it on the stream.
       return bounded(out);
     });
   }

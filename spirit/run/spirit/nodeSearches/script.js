@@ -68,6 +68,8 @@ function createNodeSearches(opts) {
       // THE JOB AS IT IS SERVED (goal/G41.28; Andy, box v15: "search the whole bloody ROW, as it is served"): the whole job,
       // as the job list serves it, not its type, status and kind alone.
       var p = q ? probabilityStringObjectMatch(q, j) : 0;
+      // THE JOB WHOSE ID IS THE WORD COMES FIRST (a job's id is its spirit path): another job's row that holds the same words ranks beneath it.
+      if (q && j.id === q) p = 1; else p = p * (1 - 1e-6);
       bucket.seatFor(p, { key: j.id, label: jobLabel(j) });
     }
     var r = bucket.serialize(null, FS_SEARCH_ROOM);
@@ -83,9 +85,9 @@ function createNodeSearches(opts) {
     // file list since goal/G4.25 (fs.search serves the tree); its count is
     // added, so the job still says how much it is watching.
     var out = {};
-    Object.keys(job).forEach(function (k) { if (k.charAt(0) !== '_') out[k] = job[k]; });
-    // Its count only, never its last command, which may name a path no page may see (goal/G49.2).
-    if (out.id === 'spirit.fs') out.data = { fileCount: spirit.requireScript('spirit/fs/dataset/script.js').entries().length };
+    // NO data AND NO app (goal/G49.52; Andy: only publish and subscribe carry what a process puts out, unchecked): what a process published
+    // is heard on the stream, and no other verb hands it back.
+    Object.keys(job).forEach(function (k) { if (k.charAt(0) !== '_' && k !== 'data' && k !== 'app') out[k] = job[k]; });
     return limits.boundedGet({ ok: true, status: 200, key: key, job: out });
   }
 

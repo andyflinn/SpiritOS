@@ -5,7 +5,7 @@
     "values": "spirit/type/object/textMap/script.js",
     "callback": {
       "call": "spirit/type/string/verbName/script.js",
-      "args": "spirit/type/object/payload/script.js",
+      "args": "spirit/type/object/textMap/script.js",
       "into": "spirit/type/string/word/script.js"
     }
   },

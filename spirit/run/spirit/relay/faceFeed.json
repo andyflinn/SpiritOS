@@ -1,5 +1,7 @@
 {
   "description": "The home node's upload of its stream events for its face: named in a header, the raw upload is the body; the relay hands them to the face's live stream.",
   "request": {},
-  "reply": {}
+  "reply": {
+    "ok": "spirit/type/boolean/script.js"
+  }
 }

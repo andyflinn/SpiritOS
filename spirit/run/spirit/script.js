@@ -309,6 +309,9 @@
   // request is; what it refuses is refused bad-reply, in the check's own words, by the server before it sends and by the caller as it
   // arrives. null when it fits.
   function checkReply(name, spec, value) {
+    // A REPLY SAID BY A TYPE PATH IS A RAW BODY, passed through as it came (goal/G49.52: net.fetch's outside text, faceCall's home answer): it
+    // is no object to hold members, so nothing is judged here.
+    if (typeof spec === 'string') return null;
     var bad = check(name + ' reply', spec, value);
     if (!bad) return null;
     return refusal('bad-reply', bad.message, bad.argument !== undefined ? { argument: bad.argument } : null);

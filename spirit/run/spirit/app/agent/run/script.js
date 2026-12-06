@@ -33,7 +33,6 @@ const RETRY_FOR_MS = 60000;
 const NEWLINE = String.fromCharCode(10);
 
 function refuse(code, why) { const e = new Error(why); e.refusal = code; e.extra = { why: why }; return e; }
-function isPlain(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
 
 // The text with its values in. They are searched for in the text alone; a value goes in as it is.
 function filled(text, values) {
@@ -57,13 +56,7 @@ function visible(text) {
   }).join('');
 }
 
-function checked(a) {
-  if (!isPlain(a.values) || !Object.keys(a.values).every(function (k) { return typeof a.values[k] === 'string'; })) throw refuse('bad-request', 'job: run: values is names, each with its text');
-  const c = a.callback;
-  if (!isPlain(c) || typeof c.call !== 'string' || !/^spirit(\.[A-Za-z0-9_-]+){2,}$/.test(c.call) || !isPlain(c.args) || typeof c.into !== 'string' || !c.into) {
-    throw refuse('bad-request', 'job: run: callback is {call, args, into}: a verb by its whole name, its arguments and the argument that takes the answer');
-  }
-}
+// WHAT run TAKES IS SAID BY job.run.json AND ITS TYPES ALONE (goal/G49.52: values a textMap, callback.call a verbName, callback.args a textMap); no check of it is made here.
 
 // The branch and verb a whole name means: the longest leading part that is a branch holding the rest as a verb.
 async function verbNamed(name) {
@@ -176,7 +169,6 @@ function runs(ctx) {
 
   // The op run on a job's row.
   function run(a, job) {
-    checked(a);
     const prompt = filled(job.job, a.values);
     if (!prompt.trim()) throw refuse('bad-request', 'job: run: this job has no text');
     made += 1;

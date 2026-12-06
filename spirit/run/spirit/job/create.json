@@ -17,8 +17,6 @@
         "message": "spirit/type/string/fileContent/script.js"
       }
     ],
-    "data": "spirit/type/object/payload/script.js",
-    "module": "spirit/type/string/path/script.js?",
-    "app": "spirit/type/object/payload/script.js?"
+    "module": "spirit/type/string/path/script.js?"
   }
 }

@@ -22,6 +22,13 @@ function verbs(node) {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify(body));
   }
+  // A JOB WITHOUT WHAT ITS PROCESS PUT OUT (goal/G49.52): no data and no app, which only publish and subscribe carry.
+  function jobPlain(job) {
+    const out = Object.assign({}, job);
+    delete out.data;
+    delete out.app;
+    return out;
+  }
   function notFound(res, text) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end(text);
@@ -51,7 +58,7 @@ function verbs(node) {
           }
           throw e;
         }
-        json(res, 201, job);
+        json(res, 201, jobPlain(job));
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
     // The id is a field, beside the verb.
@@ -59,7 +66,7 @@ function verbs(node) {
       return readJsonBody(req).then(function (body) {
         const job = jobs.cancelJob(String((body && body.id) || ''));
         if (!job) { notFound(res, 'Not found'); return; }
-        json(res, 200, job);
+        json(res, 200, jobPlain(job));
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
     // 204, no body.

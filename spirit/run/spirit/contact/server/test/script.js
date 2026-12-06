@@ -114,13 +114,13 @@ test.run('block of this node\'s own key is refused 400', 0.8, async function () 
 test.run('get answers a row by its key, {ok, key, person}, the person with every field its description names', 0.2, async function () {
   const r = await ask(NAME + '.get', { key: PERSON });
   return (r.status === 200 && r.body.ok === true && r.body.key === PERSON &&
-    has(r.body.person, ['publicKey', 'publicLabel', 'caption', 'myLabel', 'keep', 'mine', 'relay', 'blocked', 'seated', 'present', 'url', 'bytesHeld'])) || false;
+    has(r.body.person, ['publicKey', 'publicLabel', 'caption', 'myLabel', 'keep', 'mine', 'relay', 'blocked', 'seated', 'faceable', 'url', 'bytesHeld'])) || false;
 }, test.limit.quick);
-test.run('get of a relay\'s row also answers the relay\'s row and its report', 0.2, async function () {
+test.run('get of a relay\'s row also answers the relay\'s row, and no report (its owner hears that on the stream)', 0.2, async function () {
   if (!W.relayKey) return false;
   const r = await ask(NAME + '.get', { key: W.relayKey });
   return (r.status === 200 && !!r.body.person && r.body.person.relay === true && !!r.body.relay && typeof r.body.relay === 'object' &&
-    Object.prototype.hasOwnProperty.call(r.body, 'report')) || false;
+    !Object.prototype.hasOwnProperty.call(r.body, 'report')) || false;
 }, test.limit.quick);
 test.run('get of a key with no row is refused 404', 0.2, async function () {
   return ((await ask(NAME + '.get', { key: auth.generateIdentity('zzNobody').publicKey })).status === 404) || false;

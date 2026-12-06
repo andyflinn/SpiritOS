@@ -93,19 +93,19 @@ test.run('spirit.job.search is cut by bytes, never by rows: what does not fit sa
 // ── spirit.job.get ──
 test.run('spirit.job.get answers one job, without its internals whose names start with an underscore', 0.2, function () {
   const r = N.jobsGet({ key: 'natter.relay' }), fsJob = N.jobsGet({ key: 'spirit.fs' });
-  return (r.ok && r.key === 'natter.relay' && r.job.data.note === 'zanzibar' && fsJob.ok && !('_timer' in fsJob.job)) || false;
+  return (r.ok && r.key === 'natter.relay' && !('data' in r.job) && !('app' in r.job) && fsJob.ok && !('_timer' in fsJob.job)) || false;
 }, test.limit.quick);
-test.run('the file watcher carries no file list, but says how many entries it watches', 0.2, function () {
+test.run('the file watcher hands on nothing of what it published: no data, so no file list and no last command', 0.2, function () {
   const j = N.jobsGet({ key: 'spirit.fs' }).job || {};
-  // Its count only (goal/G49.2: "its count only, never its last command"): nothing else of the job's data is handed on.
-  return (j.data && j.data.fileCount === TREE.length && !('files' in j.data)) || false;
+  // goal/G49.52 (Andy: only publish and subscribe carry what a process puts out): job.get has no data and no app.
+  return (!('data' in j) && !('app' in j)) || false;
 }, test.limit.quick);
 test.run('spirit.job.get with no key answers 400 key required, and with an unknown key 404 job not found', 0.2, function () {
   const a = N.jobsGet({}), b = N.jobsGet({ key: 'no.such' });
   return (a.status === 400 && a.error === 'key required' && b.status === 404 && b.error === 'job not found') || false;
 }, test.limit.quick);
 test.run('spirit.job.get of a job too big for a packet is refused, never cut', 0.2, function () {
-  const r = searches([{ id: 'huge', status: 'idle', data: { blob: 'x'.repeat(limits.PLAINTEXT_MAX + 10) } }], []).jobsGet({ key: 'huge' });
+  const r = searches([{ id: 'huge', status: 'idle', log: [{ timestamp: 1, message: 'x'.repeat(limits.PLAINTEXT_MAX + 10) }] }], []).jobsGet({ key: 'huge' });
   return (r.ok === false && r.status === 413) || false;
 }, test.limit.quick);
 

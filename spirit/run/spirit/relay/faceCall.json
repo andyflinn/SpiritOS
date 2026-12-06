@@ -1,6 +1,7 @@
 {
-  "description": "A face's request to its home node, whole and sealed (a call, a { get } for a file, or a piece of a large one): request. The relay reads none of it and hands it on.",
+  "description": "A face's request to its home node, whole and sealed (a call, a { get } for a file, or a piece of a large one): request. The relay reads none of it and hands it on. Its reply is the body as it came, a text, its status and content type in the response head.",
   "request": {
     "request": "spirit/type/string/sealed/script.js"
-  }
+  },
+  "reply": "spirit/type/string/fileContent/script.js"
 }
