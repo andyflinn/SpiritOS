@@ -217,7 +217,7 @@ test.run('a wrong key is a refusal that names the key, not an empty answer, and 
   return (c.count === 1 && !!c.sent && /\/messages$/.test(c.sent.url) && c.sent.headers['x-api-key'] === WRONG && refused(c) && said.indexOf('key') !== -1 && c.r.text.indexOf(WRONG) === -1 && c.r.text.indexOf(KEY) === -1) || false;
 }, test.limit.slow, { why: 'a process is started and the call goes out and back' });
 test.run('a row with no key is a refusal that names the key, and nothing goes to Anthropic', 0.2, async function () {
-  await call('spirit.provider.set', { id: W.provider, secrets: {} });
+  await call('spirit.provider.set', { id: W.provider, secrets: { key: '' } });
   const c = await chat(NEWER, null);
   const said = JSON.stringify(c.r.out || '').toLowerCase();
   return (c.count === 0 && refused(c) && said.indexOf('key') !== -1) || false;
