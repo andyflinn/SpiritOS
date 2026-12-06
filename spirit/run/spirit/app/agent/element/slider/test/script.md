@@ -1,4 +1,4 @@
-# spirit/element/slider/script.js — its own test
+# spirit/app/agent/element/slider/script.js — its own test
 
 The generic slider (goal/G49.51, box v18, point 12): *"a new generic element, spirit/element/slider: a horizontal slider taking a
 lowest and a highest value, a step, a default, and an optional gradient of two colours along its range, the number shown beside it,

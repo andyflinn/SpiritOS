@@ -1,7 +1,7 @@
 'use strict';
 
-// spirit/run/spirit/element/probability/slider/test/script.js
-// The tests of spirit/element/probability/slider/script.js, and of no other module (spec: ./script.md; goal/G49.51, box v15, point
+// spirit/run/spirit/app/agent/element/probabilitySlider/test/script.js
+// The tests of spirit/app/agent/element/probabilitySlider/script.js, and of no other module (spec: ./script.md; goal/G49.51, box v15, point
 // 9 and test 8). Asked of a real browser, since a slider's direction, its ends and the number beside it are what the page makes of a
 // range input: a scratch node with the agent's page up (any page of the node would do) and a Chrome on it; the slider is made in a
 // box of the page and read there.
@@ -11,13 +11,13 @@
 //   spirit.element.probability.slider.create(container, { value, never, always })
 //     value: the probability shown; never / always: the optional strings for 0 and for 1 (point 9: "an optional string for 0 and one
 //     for 1, shown in place of the number at that end"). The slider is the one range input of its container.
-const ASSUMED = { requires: 'spirit/element/probability/slider/script.js', make: function (value, ends) {
+const ASSUMED = { requires: 'spirit/app/agent/element/probabilitySlider/script.js', make: function (value, ends) {
   const o = { value: value }; if (ends) { o.never = ends[0]; o.always = ends[1]; } return JSON.stringify(o);
 } };
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
@@ -43,7 +43,7 @@ const moved = function (n, v) {
 };
 const WORDS = ['never', 'always'];
 
-test.run('spirit/element/probability/slider/script.js exists', 0.2, function () {
+test.run('spirit/app/agent/element/probabilitySlider/script.js exists', 0.2, function () {
   return fs.existsSync(FILE) || false;
 }, test.limit.quick);
 test.run('Chrome is on this machine', 0.2, function () {

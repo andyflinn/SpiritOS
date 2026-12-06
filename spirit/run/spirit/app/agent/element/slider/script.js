@@ -1,5 +1,5 @@
 'use strict';
-// spirit/run/spirit/element/slider/script.js
+// spirit/run/spirit/app/agent/element/slider/script.js
 // THE SLIDER (goal/G49.51, box v17, point 12; Andy: "a generic slider input that configures min and max and shows the
 // corresponding numeric value, with optional color gradient along the range", "min, max AND default"): a horizontal slider over a
 // range of numbers, the number beside it. The probability slider (../probability/slider) is a separate element and is not this one.
@@ -31,6 +31,11 @@
       '<span id="' + pre + 'words" style="min-width:6em"></span>' +
       '<button type="button" id="' + pre + 'reset">Reset</button></span>';
     var range = container.querySelector('#' + pre + 'range');
+    // ITS FIELD'S TYPE, REQUIRED HERE BY ITS FULL PATH (goal/G49.13): the range is a number, handed to fieldInput with its type's file.
+    if (window.spirit && typeof window.spirit.requireScript === 'function') {
+      window.spirit.requireScript('spirit/type/number/float/script.js');
+      Promise.resolve(window.spirit.requireScript('spirit/element/fieldInput/script.js')).then(function (F) { if (F && typeof F.attach === 'function') F.attach(range, 'spirit/type/number/float/script.js'); }, function () { /* the range stands unheld */ });
+    }
     var words = container.querySelector('#' + pre + 'words');
     var reset = container.querySelector('#' + pre + 'reset');
     function shown(v) { return Array.isArray(o.names) && o.names[v] !== undefined ? String(o.names[v]) : String(v); }

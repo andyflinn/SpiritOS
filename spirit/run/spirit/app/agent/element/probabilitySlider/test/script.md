@@ -1,4 +1,4 @@
-# spirit/element/probability/slider/script.js — its own test
+# spirit/app/agent/element/probabilitySlider/script.js — its own test
 
 The probability slider (goal/G49.51, box v15, point 9): *"useProbability is edited in the model row's editor with a new element,
 spirit/element/probability/slider: a horizontal slider that reaches exactly 0 and 1 and shows its number beside it. It can be

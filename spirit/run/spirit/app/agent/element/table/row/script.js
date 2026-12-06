@@ -261,7 +261,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     // A PROBABILITY IS A SLIDER (goal/G49.51, box v15, point 9): spirit/element/probability/slider, "never" at 0 and "always" at 1
     // where the field names them; a let-go of it saves the row.
     function drawProbability(f, el) {
-      needs(['spirit/element/probability/slider/script.js']).then(function (m) {
+      needs(['spirit/app/agent/element/probabilitySlider/script.js']).then(function (m) {
         if (gone || !el.isConnected) return;
         if (sliders[f.field]) sliders[f.field].destroy();
         sliders[f.field] = m[0].create(el, { value: row[f.field], never: f.never, always: f.always, change: function () { save(); } });
@@ -270,7 +270,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     // A NUMBER OVER A RANGE IS THE GENERIC SLIDER (goal/G49.51, box v18, point 12): spirit/element/slider, with the field's lowest and highest,
     // colours and the text its none (the stored number f.none) is shown as; a let-go of it, or its reset, saves the row.
     function drawRange(f, el) {
-      needs(['spirit/element/slider/script.js']).then(function (m) {
+      needs(['spirit/app/agent/element/slider/script.js']).then(function (m) {
         if (gone || !el.isConnected) return;
         if (ranges[f.field]) ranges[f.field].destroy();
         ranges[f.field] = m[0].create(el, { lowest: f.min, highest: f.max, step: f.step, gradient: f.colors, 'default': null, noneText: f.noneText,

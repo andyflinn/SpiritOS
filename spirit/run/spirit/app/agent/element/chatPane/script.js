@@ -151,7 +151,7 @@
       if (!m || !m.offer || m.offer === listedFor) return Promise.resolve();
       listedFor = m.offer;
       var holder = root.querySelector('#' + pre + 'think');
-      return Promise.all([asked('spirit/element/slider/script.js'), asked('spirit/fs/script.js'), asked('spirit/provider/offer/script.js'), asked('spirit/provider/script.js')]).then(function (p) {
+      return Promise.all([asked('spirit/app/agent/element/slider/script.js'), asked('spirit/fs/script.js'), asked('spirit/provider/offer/script.js'), asked('spirit/provider/script.js')]).then(function (p) {
         return p[2]['get']({ id: m.offer }).then(function (offer) {
           return p[3]['get']({ id: offer.provider });
         }).then(function (provider) {

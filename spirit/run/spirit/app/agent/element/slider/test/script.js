@@ -1,7 +1,7 @@
 'use strict';
 
-// spirit/run/spirit/element/slider/test/script.js
-// The tests of spirit/element/slider/script.js, and of no other module (spec: ./script.md; goal/G49.51, box v18, point 12 and test
+// spirit/run/spirit/app/agent/element/slider/test/script.js
+// The tests of spirit/app/agent/element/slider/script.js, and of no other module (spec: ./script.md; goal/G49.51, box v18, point 12 and test
 // 13). Asked of a real browser, since a slider's ends, its gradient and the number beside it are what the page makes of a range
 // input: a scratch node with a page and a Chrome on it; the slider is made in a box of the page and read there.
 //
@@ -15,11 +15,11 @@
 //     shown in place of the number). value: where it opens, when it is not on its default. gradient: [firstColour, secondColour].
 //     The slider is the one range input of its container; its reset is a button of the container whose text, title or aria-label
 //     says "reset".
-const ASSUMED = { requires: 'spirit/element/slider/script.js' };
+const ASSUMED = { requires: 'spirit/app/agent/element/slider/script.js' };
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 // spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
@@ -51,7 +51,7 @@ const reset = function (n) {
 const colours = function (g) { return (String(g).match(/rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/g) || []).map(function (c) { return c.match(/\d+/g).map(Number); }); };
 const NONE = 'model default';
 
-test.run('spirit/element/slider/script.js exists', 0.2, function () {
+test.run('spirit/app/agent/element/slider/script.js exists', 0.2, function () {
   return fs.existsSync(FILE) || false;
 }, test.limit.quick);
 test.run('Chrome is on this machine', 0.2, function () {
