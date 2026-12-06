@@ -2281,18 +2281,18 @@ test.run('the open fields found today are shaped: no verb file says the payload 
 
 // ── SUBSCRIBE NAMES ITS BRANCHES (goal/G49.52, box v17, SUBSCRIBE) ── its request lists the branches wanted, its reply says the event
 // by its kind; the new verb subscribe.add {branch} -> {branches} says its request and its answer by types alone.
-const verbFile = function (f) { return VERB_FILES.filter(function (v) { return v.file === f; })[0] || null; };
+const sweepFile = function (f) { return VERB_FILES.filter(function (v) { return v.file === f; })[0] || null; };
 test.run('subscribe.json says its request: branches, an optional list of paths', 0.2, function () {
-  const v = verbFile('subscribe.json');
+  const v = sweepFile('subscribe.json');
   const b = v && v.j.request && v.j.request.branches;
   return (!!b && Array.isArray(b) && b.length === 1 && /^spirit\/type\/string\/path\/script\.js$/.test(String(b[0]).replace(/\?$/, '')) && Object.keys(v.j.request).length === 1) || false;
 }, test.limit.quick);
 test.run('subscribe.json says its event: a kind, by a type', 0.2, function () {
-  const v = verbFile('subscribe.json');
+  const v = sweepFile('subscribe.json');
   return (!!v && !!v.j.reply && typeof v.j.reply.kind === 'string' && /^spirit\/.*\/script\.js$/.test(v.j.reply.kind)) || false;
 }, test.limit.quick);
 test.run('the verb file subscribe.add.json says its request {branch}, a path, and its answer {branches}, a list of paths', 0.2, function () {
-  const v = verbFile('subscribe.add.json');
+  const v = sweepFile('subscribe.add.json');
   if (!v) return false;
   const rq = v.j.request; const rp = v.j.reply;
   return (JSON.stringify(Object.keys(rq)) === '["branch"]' && rq.branch === 'spirit/type/string/path/script.js' && JSON.stringify(Object.keys(rp)) === '["branches"]' && Array.isArray(rp.branches) && rp.branches.length === 1 && rp.branches[0] === 'spirit/type/string/path/script.js') || false;
