@@ -127,7 +127,7 @@ function filesUnder(dir) {
     if (STOP) return false;
     await selector('pane');
     return (await shows('Agent')) ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it draws the appSelector in Chrome and waits for the row' });
   test.run('the agent has no tile yet', 0.2, async function () {
     if (STOP) return false;
     await selector('tiles');
@@ -314,7 +314,7 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
     if (STOP) return false;
     await tool('persona');
     return (await shows(ROWS.persona)) ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it opens the persona tool in Chrome and waits for the row' });
   // ── the box: "The agent has no sidecar. Nothing in this item reads, writes or tests one" ──
   test.run('after all that, no sidecar of the agent stands anywhere', 0.2, async function () {
     if (STOP) return false;
