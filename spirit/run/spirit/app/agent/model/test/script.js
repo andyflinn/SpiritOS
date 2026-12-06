@@ -156,6 +156,18 @@ test.run('a search narrows to the rows holding the useProbability it names', 0.2
   const labels = (r.items || []).map(function (i) { try { return JSON.parse(i.label).label; } catch (e) { return ''; } });
   return labels.length === 1 && labels[0] === 'zz-narrow-b' ? true : false;
 }, test.limit.quick);
+// goal/G49.54, Andy: "the mark needs to be indexed, so the server side can deliver them first in a search (and the default search)":
+// a page of answers holds only so many rows, so a rated model added last must still lead, the better rated first.
+test.run('a search with no words, over more models than one answer holds, delivers the rated models first, the better rated first', 0.2, async function () {
+  if (!X.t) return false;
+  for (let i = 0; i < 300; i++) call(X.t.verbs.add, { label: 'zz-fill-' + i + '-' + 'x'.repeat(40) });
+  const low = call(X.t.verbs.add, { label: 'zz-rated-low', useProbability: 0.4 });
+  const high = call(X.t.verbs.add, { label: 'zz-rated-high', useProbability: 0.8 });
+  const r = await call(X.t.verbs.search, { text: '' });
+  const ids = (r.items || []).map(function (i) { return i.key; });
+  const crowded = !!r.more;
+  return crowded && ids[0] === high.id && ids[1] === low.id ? true : false;
+}, test.limit.quick);
 test.run('each model row the server publishes carries offerIcon', 0.2, function () {
   if (!X.t) return false;
   X.published.length = 0;
