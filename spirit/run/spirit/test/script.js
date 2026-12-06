@@ -2297,3 +2297,39 @@ test.run('the verb file subscribe.add.json says its request {branch}, a path, an
   const rq = v.j.request; const rp = v.j.reply;
   return (JSON.stringify(Object.keys(rq)) === '["branch"]' && rq.branch === 'spirit/type/string/path/script.js' && JSON.stringify(Object.keys(rp)) === '["branches"]' && Array.isArray(rp.branches) && rp.branches.length === 1 && rp.branches[0] === 'spirit/type/string/path/script.js') || false;
 }, test.limit.quick);
+
+// ── THE OPEN FIELDS FOUND TODAY, EACH BECOMING WHAT THE BOX SAYS (goal/G49.52, box v17, WHAT EACH OPEN FIELD BECOMES) ── the sweep above
+// says none holds the open type; these say what each holds instead, where the box names it.
+const fieldOf = function (f, side, name) { const v = sweepFile(f); return v && v.j[side] ? v.j[side][name] : undefined; };
+const TEXTMAP = 'spirit/type/object/textMap/script.js';
+test.run('net fetch\'s headers are a textMap, optional', 0.2, function () { return /^spirit\/type\/object\/textMap\/script\.js\??$/.test(String(fieldOf('net/fetch.json', 'request', 'headers'))) || false; }, test.limit.quick);
+test.run('provider add\'s and set\'s secrets are a textMap, optional', 0.2, function () {
+  return ['provider/add.json', 'provider/set.json'].every(function (f) { return /^spirit\/type\/object\/textMap\/script\.js\??$/.test(String(fieldOf(f, 'request', 'secrets'))); }) || false;
+}, test.limit.quick);
+test.run('job.run\'s values are a textMap and its callback.call a verbName, in the verb file', 0.2, function () {
+  const rq = (sweepFile('app/agent/job.run.json') || { j: {} }).j.request || {};
+  return (rq.values === TEXTMAP && !!rq.callback && rq.callback.call === 'spirit/type/string/verbName/script.js') || false;
+}, test.limit.quick);
+test.run('chat line.receive\'s and line.write\'s re say {writer, seq}, optional, and no open type', 0.2, function () {
+  return ['app/chat/line.receive.json', 'app/chat/line.write.json'].every(function (f) {
+    const re = fieldOf(f, 'request', 're');
+    const m = re && typeof re === 'object' ? re : null;
+    return !!m && JSON.stringify(Object.keys(m).sort()) === '["seq","writer"]';
+  }) || false;
+}, test.limit.quick);
+test.run('debug\'s request says its switch: debug is {on}, with no open type', 0.2, function () {
+  const d = fieldOf('debug.json', 'request', 'debug');
+  return (!!d && typeof d === 'object' && JSON.stringify(Object.keys(d)) === '["on"]') || false;
+}, test.limit.quick);
+test.run('relay faceCall\'s request is a string, the sealed bytes, of a type of its own and not an object', 0.2, function () {
+  const r = fieldOf('relay/faceCall.json', 'request', 'request');
+  return (typeof r === 'string' && /^spirit\/type\/string\//.test(r)) || false;
+}, test.limit.quick);
+test.run('openaiChat complete\'s body says the OpenAI chat request: model and messages, not an open object', 0.2, function () {
+  const b = fieldOf('api/openaiChat/complete.json', 'request', 'body');
+  return (!!b && typeof b === 'object' && !Array.isArray(b) && 'model' in b && 'messages' in b) || false;
+}, test.limit.quick);
+test.run('job create, get and cancel say their reply\'s app by the manifest type, publish its app too', 0.2, function () {
+  const MAN = /^spirit\/type\/object\/manifest\/script\.js\??$/;
+  return (['job/create.json', 'job/get.json', 'job/cancel.json'].every(function (f) { return MAN.test(String(fieldOf(f, 'reply', 'app'))); }) && MAN.test(String(fieldOf('publish.json', 'request', 'app'))) && MAN.test(String(fieldOf('publish.json', 'reply', 'app')))) || false;
+}, test.limit.quick);

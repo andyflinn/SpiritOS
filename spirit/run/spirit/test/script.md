@@ -411,3 +411,9 @@ Andy: *"NO FUCKING GAPS"*, *"only spirit.publish and spirit.subscribe may carry 
 ## Subscribe names its branches (goal/G49.52)
 
 - subscribe.json says its request, `branches`, a list of paths, and its event by its kind, by a type; subscribe.add.json says `{branch}` in and `{branches}` out.
+
+## The open fields found today, each as the box says (goal/G49.52)
+
+- net fetch's headers and provider add's and set's secrets are a textMap; job.run's values a textMap and its callback.call a verbName.
+- chat line.receive's and line.write's re say {writer, seq}; debug says its switch {on}; relay faceCall's request is a string type of its own (sealed bytes); openaiChat complete's body says the OpenAI request (model, messages).
+- The app of job create, get and cancel replies, and of publish's request and reply, is the manifest type.
