@@ -14,6 +14,10 @@ door.
 - It asks the named row's url, or the default row's, for a chat completion with that row's key, on this machine too. The
   body goes as the caller gave it, the model among it; none is put in and nothing is added. No total is kept. A request of
   200 KB goes whole.
+- Thinking (goal/G49.54, box v9): `complete.json` says the body's `thinking {effort?, budget?}` and the reply's `thinking`. A row of
+  no plugin is never sent a thinking field or a budget: effort on goes as reasoning_effort medium, off sends nothing, a name the
+  default list (off, on) does not hold is refused naming the effort; the reply's thinking is empty, and a chat with no thinking is
+  sent exactly as before.
 - A provider's refusal comes back as it is, the provider flagged unusable; no key is ever in an answer.
 
 ## What its test must try to break

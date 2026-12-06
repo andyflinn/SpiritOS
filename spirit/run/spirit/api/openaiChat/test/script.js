@@ -168,6 +168,42 @@ test.run('a streamed answer is collected whole, and nothing is added to the requ
   const a = X.asked[0];
   return (!!a && !('stream_options' in a.body) && !!b && b.status === 200 && b.body.indexOf('localword') !== -1 && b.finished === true) || false;
 }, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+// ── thinking (goal/G49.54, box v9, points 2, 3, 5 to 7): effort and budget in the body, the thinking text in the reply, and a
+// provider that takes no such field never sent one ──
+test.run('complete.json says the body\'s thinking, its effort and its budget, and the reply\'s thinking', 0.2, function () {
+  const v = parsed(require('fs').readFileSync(require('path').join(__dirname, '..', 'complete.json'), 'utf8'));
+  const t = v && v.request && v.request.body && v.request.body.thinking;
+  const members = t && typeof t === 'object' ? (t.members || t) : null;
+  return (!!members && typeof members.effort === 'string' && typeof members.budget === 'string' && !!v.reply && typeof v.reply.thinking === 'string') || false;
+}, test.limit.quick);
+test.run('a row of no plugin is sent no thinking field and no budget, effort on as reasoning_effort medium, and the reply\'s thinking is empty', 0.2, async function () {
+  X.asked = [];
+  const r = await complete(hello({ thinking: { effort: 'on', budget: 5000 } }));
+  const a = X.asked[0];
+  const b = answerOf(r);
+  return (X.asked.length === 1 && !!a && a.url === '/v1/chat/completions' && !('thinking' in a.body) && !('budget' in a.body) && !('budget_tokens' in a.body) &&
+    a.body.reasoning_effort === 'medium' && !!b && b.status === 200 && b.thinking === '') || false;
+}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+test.run('effort off sends a row of no plugin nothing of thinking, and the chat works', 0.2, async function () {
+  X.asked = [];
+  const r = await complete(hello({ thinking: { effort: 'off' } }));
+  const a = X.asked[0];
+  const b = answerOf(r);
+  return (X.asked.length === 1 && !!a && !('thinking' in a.body) && !('reasoning_effort' in a.body) && !!b && b.status === 200 && b.body.indexOf('localword') !== -1 && b.thinking === '') || false;
+}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+test.run('a chat with no thinking is sent exactly as before, and its reply\'s thinking is empty', 0.2, async function () {
+  X.asked = [];
+  const r = await complete(hello());
+  const a = X.asked[0];
+  const b = answerOf(r);
+  return (!!a && !('thinking' in a.body) && !('reasoning_effort' in a.body) && !!b && b.thinking === '') || false;
+}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+test.run('an effort name the default list, off and on, does not hold is refused naming the effort, and nothing goes to the provider', 0.2, async function () {
+  X.asked = [];
+  const r = await complete(hello({ thinking: { effort: 'high' } }));
+  return (X.asked.length === 0 && !answerOf(r) && JSON.stringify(r.out || '').toLowerCase().indexOf('effort') !== -1) || false;
+}, test.limit.slow, { why: 'a process is started and the call is refused' });
+
 // ── models (goal/G49.48; Andy: "the openaiChat DOES need a verb to fetch model lists"; the box: models {offer?} "answers like
 // complete, {status, body, finished}: body is the provider's list as it sends it") ──
 test.run('models naming no row asks the default row\'s url for its model list, with its key', 0.2, async function () {
