@@ -5,7 +5,7 @@ scratch node, in `../../job/test/`. The jobs here hold no model (box v15, point 
 
 ## What its test judges
 
-It hands out `runs`; values and a callback of another shape are refused; a variable given no value is refused, naming it;
+It hands out `runs`; job.run.json declares values by the textMap type and callback.call by the verbName type (goal/G49.52), the verb file's argument check refuses values and a callback of another shape, and the run holds no hand check of either; a variable given no value is refused, naming it;
 a job with no text is refused; a run answers `{run}` at once, a new one each time; a callback that names no verb is given
 up and published as news of the server's job, naming it.
 

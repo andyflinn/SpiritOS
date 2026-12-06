@@ -21,14 +21,27 @@ test.run('it hands out runs, whose answer runs a job', 0.2, function () {
   R = M.runs({ db: null, publish: function (x) { published.push(x); } });
   return (!!R && typeof R.run === 'function') || false;
 }, test.limit.quick);
-test.run('values that are no names with their texts are refused', 0.4, function () {
-  if (!R) return false;
-  return [undefined, [], 'x', { word: 5 }].every(function (v) { return refusal({ values: v, callback: callback() }) !== ''; }) || false;
+// goal/G49.52 (box v17, the verbs that change: job.run): values is declared by the textMap type and callback.call by the verbName
+// type in job.run.json, the argument check of the verb's file judges them, and the run holds no hand check of either.
+const fs = require('fs');
+const FILEJ = require('path').join(__dirname, '..', '..', 'job.run.json');
+const SOURCE = fs.readFileSync(require('path').join(__dirname, '..', 'script.js'), 'utf8');
+const REQUEST = JSON.parse(fs.readFileSync(FILEJ, 'utf8')).request;
+const ID = 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';
+const judged = function (a) { return S.checkArgs('job.run', REQUEST, Object.assign({ id: ID, values: { word: 'w' }, callback: callback() }, a)); };
+test.run('job.run.json declares values by the textMap type and callback.call by the verbName type', 0.2, function () {
+  return (REQUEST.values === 'spirit/type/object/textMap/script.js' && !!REQUEST.callback && REQUEST.callback.call === 'spirit/type/string/verbName/script.js') || false;
 }, test.limit.quick);
-test.run('a callback that is not {call, args, into}, a verb by its whole name, is refused', 0.4, function () {
-  if (!R) return false;
-  const bad = [undefined, {}, { call: 'chat.add', args: {}, into: 'text' }, { call: 'spirit.a.b', args: [], into: 'text' }, { call: 'spirit.a.b', args: {}, into: '' }];
-  return bad.every(function (c) { return refusal({ values: { word: 'w' }, callback: c }) !== ''; }) || false;
+test.run('values that are no names with their texts are refused by the verb file\'s check', 0.4, function () {
+  return [undefined, [], 'x', { word: 5 }].every(function (v) { const c = judged({ values: v }); return !!c && c.code === 'bad-request'; }) || false;
+}, test.limit.quick);
+test.run('a callback that is not {call, args, into}, a verb by its whole name, is refused by the verb file\'s check', 0.4, function () {
+  const bad = [undefined, {}, { call: 'chat.add', args: {}, into: 'text' }, { call: 'spirit.a', args: {}, into: 'text' }, { call: 'spirit.a.b', args: [], into: 'text' }, { call: 'spirit.a.b', args: {}, into: '' }];
+  return bad.every(function (c) { const r = judged({ callback: c }); return !!r && (r.code === 'bad-request' || r.code === 'no-such-argument'); }) || false;
+}, test.limit.quick);
+test.run('a right values and a right callback pass the verb file\'s check', 0.4, function () { return judged({}) === null || false; }, test.limit.quick);
+test.run('the run holds no hand check of values or of the callback\'s name: they were the file\'s to say', 0.2, function () {
+  return (!/typeof a\.values\[k\]/.test(SOURCE) && !/\{2,\}\)\$\/\.test\(c\.call\)/.test(SOURCE) && !/function checked\(/.test(SOURCE)) || false;
 }, test.limit.quick);
 test.run('a variable given no value is refused, naming it', 0.4, function () {
   if (!R) return false;
