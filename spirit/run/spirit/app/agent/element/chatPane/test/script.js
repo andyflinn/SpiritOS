@@ -534,4 +534,78 @@ test.run('a persona with temperature -1, a line sent, asks its model with no tem
   const a = await exchanged('plainpersonaline');
   return (!!warm && warm.body.temperature === 0.9 && !!held && held.temperature === -1 && !!a && !('temperature' in a.body)) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
+
+// ── the effort slider (goal/G49.54, box v9, point 3 and test 6): one step to each name of the persona's provider's list, in the
+// input row, its name written beside it; moving it changes what the next send asks, as thinking.effort of the verb, which the provider's row then takes as it does ──
+// The pane of N.persona is on a row of no plugin (steps off and on); a second pane is on a row whose plugin is anthropic (steps
+// off, low, medium, high, extraHigh, max). The stand-in records what each is asked.
+const TH = { ant: '' };
+const rangeOf = function (id) { return "document.querySelector('#" + id + " input[type=range]')"; };
+// The slider of a pane as a person sees it: its steps, whether it is on show, whether it stands in the input row.
+const sliderOf = async function (id) {
+  const s = await page("(function () { var r = " + rangeOf(id) + "; var l = document.querySelector('#" + id + " textarea'); var row = l && r ? l.parentElement : null; while (row && !row.contains(r)) row = row.parentElement; " +
+    "return JSON.stringify(r ? { min: Number(r.min), max: Number(r.max), step: Number(r.step), shown: !r.closest('[hidden]'), inRow: !!row && row.contains(l) } : null); })()");
+  return parsedBody(String(s));
+};
+// Moves a pane's slider to a step as a person lets go of it; what is written beside it then.
+const moveTo = async function (id, n) {
+  const s = await page("(function () { var r = " + rangeOf(id) + "; if (!r) return ''; r.value = '" + n + "'; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); " +
+    "return (r.parentElement.textContent || '').replace(/Reset/, '').replace(/\\s+/g, ' ').trim(); })()");
+  return String(s || '');
+};
+const sendIn = function (id, line) {
+  return page("(function () { var i = document.querySelector('#" + id + " textarea'); if (!i) return false; i.focus(); i.value = '" + line + "'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true })); return true; })()");
+};
+// What the next send asks: the last request for work the stand-in was given after the line.
+const asks = function () { return STAND.asked.filter(function (x) { return /(completions|messages)$/.test(x.url); }); };
+const asking = async function (id, line) {
+  const before = asks().length;
+  await sendIn(id, line);
+  await until(function () { return Promise.resolve(asks().length > before); }, 8000);
+  const all = asks();
+  return all.length > before ? all[all.length - 1] : null;
+};
+
+test.run('the pane of a persona on a row of no plugin has one slider in its input row, on show, with two steps', 0.2, async function () {
+  const s = await sliderOf('chat');
+  return (!!s && s.shown === true && s.inRow === true && s.min === 0 && s.max === 1 && s.step === 1) || false;
+}, test.limit.slow, { why: 'a page is read' });
+test.run('at its first step it is written off, and a send then asks no thinking and no reasoning_effort', 0.2, async function () {
+  const written = await moveTo('chat', 0);
+  const a = await asking('chat', 'effortoffline');
+  return (/off/.test(written) && !!a && !('thinking' in a.body) && !('reasoning_effort' in a.body)) || false;
+}, test.limit.slow, { why: 'a line is sent from a page' });
+test.run('moved to its second step it is written on, and the next send asks effort on of that row, which that row takes as reasoning_effort medium', 0.2, async function () {
+  await sleep(300);
+  const written = await moveTo('chat', 1);
+  const a = await asking('chat', 'effortonline');
+  return (/on/.test(written) && !/off/.test(written) && !!a && a.body.reasoning_effort === 'medium' && !('thinking' in a.body)) || false;
+}, test.limit.slow, { why: 'a line is sent from a page' });
+test.run('a persona on a row whose plugin is anthropic is drawn, with a model of that row', 0.2, async function () {
+  STAND.lists['/ant/v1/models'] = ['claude-opus-5-5'];
+  const p = await call('spirit.provider.add', { icon: '🅰', label: 'anthropic', url: 'http://127.0.0.1:' + STAND.server.address().port + '/ant/v1', plugin: 'anthropic', secrets: { key: 'sk-think-red-0123456789' } });
+  const o = await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (p || {}).id, icon: '💬', label: 'ant chat' });
+  await call('spirit.app.agent.model.fill', {});
+  const found = await call('spirit.app.agent.model.search', { text: 'claude-opus-5-5' });
+  const model = found && found.items && found.items.map(shownRow).filter(function (i) { return i.label === 'claude-opus-5-5'; })[0];
+  const made = model ? await call('spirit.app.agent.persona.add', { icon: '🅰', label: 'ant persona', persona: SYSTEM, model: model.id }) : null;
+  TH.ant = (made || {}).id || '';
+  const drawn = await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/app/agent/element/chatPane/script.js'); }).then(function (C) { var d = document.createElement('div'); d.id = 'chat2'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;display:flex;flex-direction:column'; document.body.appendChild(d); C.create(d, { persona: { id: '" + TH.ant + "', label: 'ant persona' } }); return true; }, function () { return false; })");
+  await sleep(1500);
+  return ((o || {}).id !== undefined && TH.ant !== '' && drawn === true) || false;
+}, test.limit.slow, { why: 'rows are made on the node and a pane is drawn in the browser' });
+test.run('its pane has one slider in its input row, with six steps', 0.2, async function () {
+  const s = await sliderOf('chat2');
+  return (!!s && s.shown === true && s.inRow === true && s.min === 0 && s.max === 5 && s.step === 1) || false;
+}, test.limit.slow, { why: 'a page is read' });
+test.run('its fourth step is written high, and the next send asks Anthropic effort high, as it takes it for a newer model', 0.2, async function () {
+  const written = await moveTo('chat2', 3);
+  const a = await asking('chat2', 'efforthighline');
+  return (/high/.test(written) && !/extraHigh/i.test(written) && !!a && !!a.body.output_config && a.body.output_config.effort === 'high') || false;
+}, test.limit.slow, { why: 'a line is sent from a page' });
+test.run('its fifth step is written extraHigh and its last step max', 0.2, async function () {
+  const five = await moveTo('chat2', 4);
+  const six = await moveTo('chat2', 5);
+  return (/extraHigh/.test(five) && /max/.test(six)) || false;
+}, test.limit.quick);
 }

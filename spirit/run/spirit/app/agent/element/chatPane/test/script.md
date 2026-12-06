@@ -71,3 +71,8 @@ Judged on a second pane, by what the stand-in provider is asked; it names a load
 ## The persona's temperature (goal/G49.51, box v18, point 11 and test 10)
 
 A line sent asks the persona's model with the persona's `temperature` when it is set, 0 included; a persona at -1 asks with no temperature in the request.
+
+- The effort slider (goal/G49.54, box v9, point 3): the pane of a persona on a row of no plugin has one slider in its input row with
+  two steps, off and on; on a row whose plugin is anthropic, six, off to max, extraHigh among them. The step's name is written
+  beside it, a send at off asks no thinking, and a later step is what that provider is then asked (reasoning_effort medium of a
+  plain row, effort high of Anthropic's newer model).
