@@ -2276,6 +2276,16 @@ test.run('the open fields found today are shaped: no verb file says the payload 
 
 const sweepFile = function (f) { return VERB_FILES.filter(function (v) { return v.file === f; })[0] || null; };
 
+// ── SUBSCRIBE SAYS ITS EVENT BY A KIND (goal/G49.52, box v19, SUBSCRIBE): no branches argument, no stream id, no subscribe.add.
+test.run('subscribe.json says its event: a kind, by a type', 0.2, function () {
+  const v = sweepFile('subscribe.json');
+  return (!!v && !!v.j.reply && typeof v.j.reply.kind === 'string' && /^spirit\/.*\/script\.js$/.test(v.j.reply.kind)) || false;
+}, test.limit.quick);
+test.run('subscribe.json has no branches argument, and there is no subscribe.add.json', 0.2, function () {
+  const v = sweepFile('subscribe.json');
+  return (!!v && !(v.j.request && 'branches' in v.j.request) && !sweepFile('subscribe.add.json')) || false;
+}, test.limit.quick);
+
 // ── THE OPEN FIELDS FOUND TODAY, EACH BECOMING WHAT THE BOX SAYS (goal/G49.52, box v17, WHAT EACH OPEN FIELD BECOMES) ── the sweep above
 // says none holds the open type; these say what each holds instead, where the box names it.
 const fieldOf = function (f, side, name) { const v = sweepFile(f); return v && v.j[side] ? v.j[side][name] : undefined; };
