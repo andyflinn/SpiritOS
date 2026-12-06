@@ -439,6 +439,77 @@ test.run('wait remove takes the stored string out of wait list', 0.4, async func
   return (p.ended && p.out.indexOf(PING) === -1 && p.out.indexOf(LISTEN) !== -1) || false;
 }, test.limit.slow, { why: 'it runs console.js twice' });
 
+// EVERY LINE SINCE THE LAST WAKE, ONCE (goal/G49.53, box v3; Andy: "any wake must return ALL events since the last wake; an agent
+// should not have the option to not read all events since the last wake; a listen must immediately return events that have arrived
+// since the last wake"). One wait-row of its own, call=zzseq.ping, and each call tells itself apart by its tag.
+const SEQ = 'call=zzseq.ping';
+const seq = function (tag) { return { call: 'zzseq.ping', args: { tag: tag } }; };
+// How often a tag is in what a wait printed: handed over once is 1, never handed over is 0.
+const times = function (p, tag) { return String(p.out).split(tag).length - 1; };
+// A wait timed, so "at once" is a number: a wait that found nothing takes the whole of its 3 s.
+const timeIt = async function (whileWaiting) { const t0 = Date.now(); const p = await waitWith(whileWaiting); p.ms = Date.now() - t0; return p; };
+const AT_ONCE_MS = 2500;
+test.run('a wait-row call=zzseq.ping is added, and a wait that reads what came before it times out, so the next starts clean', 0.4, async function () {
+  if (!up()) return false;
+  await go('wait add ' + SEQ);
+  return timedOut(await waitWith()) || false;
+}, test.limit.slow, { why: 'it waits for a 3 s wait to time out' });
+test.run('two lines that came while no wait ran are both handed over at once on arming, oldest first', 0.4, async function () {
+  if (!up()) return false;
+  arrive(seq('SEQ-A'));
+  arrive(seq('SEQ-B'));
+  const p = await timeIt();
+  W.seqAB = p;
+  const o = String(p.out);
+  return (p.ended && p.code === 0 && p.ms < AT_ONCE_MS && times(p, 'SEQ-A') === 1 && times(p, 'SEQ-B') === 1 && o.indexOf('SEQ-A') < o.indexOf('SEQ-B')) || false;
+}, test.limit.slow, { why: 'it runs a wait in console.js' });
+test.run('a second arming after that waits for a new line: the two handed over are not handed over again', 0.4, async function () {
+  if (!up()) return false;
+  return timedOut(await waitWith()) || false;
+}, test.limit.slow, { why: 'it waits for a 3 s wait to time out' });
+test.run('a line that comes while the wait is armed is handed over at once, and only that line', 0.4, async function () {
+  if (!up()) return false;
+  const p = await timeIt(function () { arrive(seq('SEQ-C')); });
+  return (p.ended && p.code === 0 && p.ms < AT_ONCE_MS && times(p, 'SEQ-C') === 1 && times(p, 'SEQ-A') === 0 && times(p, 'SEQ-B') === 0) || false;
+}, test.limit.slow, { why: 'it runs a wait in console.js, woken a second in' });
+test.run('the next arming does not repeat the line that came while the wait was armed', 0.4, async function () {
+  if (!up()) return false;
+  return timedOut(await waitWith()) || false;
+}, test.limit.slow, { why: 'it waits for a 3 s wait to time out' });
+test.run('a line that came, with the console run again in between, is still handed over by the next arming, once', 0.4, async function () {
+  if (!up()) return false;
+  arrive(seq('SEQ-D'));
+  // The console is a process of its own each time: these are restarts between the line and the arming.
+  await go('wait list');
+  await go('path <<');
+  const p = await timeIt();
+  const again = await waitWith();
+  return (p.ended && p.code === 0 && p.ms < AT_ONCE_MS && times(p, 'SEQ-D') === 1 && timedOut(again)) || false;
+}, test.limit.slow, { why: 'it runs console.js several times and waits for a 3 s wait to time out' });
+test.run('the read pointer the console keeps is a row number, not a time', 0.4, function () {
+  const s = stateOf();
+  return (!!s && typeof s.since === 'number' && Number.isInteger(s.since) && s.since > 0) || false;
+}, test.limit.quick);
+test.run('two rows with the same millisecond, one read before the other is written: both are handed over, neither twice', 0.4, async function () {
+  if (!up()) return false;
+  const first = arrive(seq('SEQ-E'));
+  const one = await timeIt();
+  // The second row takes the very stamp of the first, as a log written by two processes can: only a row number tells it from it.
+  const e = packetCodec.encode('call', seq('SEQ-F'));
+  const store = LOADER.requireScript('spirit/nodeStore/script.js').open(W.node.run);
+  store.traffic.add(Object.assign({}, first, { hash: e.envelope.id, payload: e.text, bytes: Buffer.byteLength(e.text, 'utf8') }));
+  const two = await timeIt();
+  const none = await waitWith();
+  return (!!first && one.code === 0 && times(one, 'SEQ-E') === 1 && times(one, 'SEQ-F') === 0
+    && two.code === 0 && times(two, 'SEQ-F') === 1 && times(two, 'SEQ-E') === 0 && timedOut(none)) || false;
+}, test.limit.slow, { why: 'it runs three waits in console.js, the last one to its 3 s timeout' });
+test.run('wait remove takes call=zzseq.ping out again', 0.4, async function () {
+  if (!up()) return false;
+  await go('wait remove ' + SEQ);
+  const p = await go('wait list');
+  return (p.ended && p.out.indexOf(SEQ) === -1) || false;
+}, test.limit.slow, { why: 'it runs console.js twice' });
+
 // THE VERB'S FUNCTION (goal/G48.8, wsl: "at spirit.app, active key=desk active=true is refused, branch[verb] is not a
 // function"; Andy: "cw, fix the console. push it"): a branch whose api.js names a function for a verb (spirit.app: active is
 // activeApp) answers it from the console. The key is the app's id, spirit.app.icons (goal/G49.19).
