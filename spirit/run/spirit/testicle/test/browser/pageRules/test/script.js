@@ -77,7 +77,7 @@ async function scratch() {
     req.on('data', function (d) { body += d; });
     req.on('end', function () {
       let j = null; try { j = JSON.parse(body); } catch (e) { j = null; }
-      if (j && /\.testicle$|\.suite$/.test(String(j.call || '')) && j.args && j.args.op === 'set') SCR.sets.push({ at: Date.now(), args: j.args });
+      if (j && /\.testicle\.result$/.test(String(j.call || '')) && j.args && j.args.script) SCR.sets.push({ at: Date.now(), args: j.args });
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ ok: true }));
     });
