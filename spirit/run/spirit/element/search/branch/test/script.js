@@ -122,11 +122,13 @@ test.run('picking a branch, the branch picker never asks the node for its whole 
   if (!verbs) return false;
   return treeAsked === 0 || false;
 }, test.limit.quick);
-// Andy: "what are you loading???? <branch>/script.js ?????? and there's no verbs there? are you kidding me??": a loaded branch script
-// hands its verbs out.
-test.run("picking a branch, the branch picker loads that branch's own script.js for its verbs", 0.2, function () {
-  if (!required || !verbs) return false;
-  return required.indexOf('spirit/app/desk/script.js') !== -1 || false;
+// Andy: "what are you loading???? <branch>/script.js ?????? and there's no verbs there? are you kidding me??": a branch's verbs are what
+// its own script.js hands out. That load is the verb half's (../verb/test/script.js), since goal/G49.45; the picker hands that half the
+// branch picked and loads nothing itself.
+test.run("picking a branch, the branch picker hands the verb half that branch to show its verbs, and loads no script.js of the branch itself", 0.2, function () {
+  if (!required || !verbs || !verbHalves.length) return false;
+  const shown = verbHalves[0].shown || [];
+  return shown.length > 0 && shown[shown.length - 1].branch === 'spirit.app.desk' && required.indexOf('spirit/app/desk/script.js') === -1 ? true : false;
 }, test.limit.quick);
 test.run('a verb chosen limits the value to the branch, a dot and the verb, with one change of its own', 0.2, function () {
   if (!verbs) return false;
