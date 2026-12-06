@@ -10,6 +10,7 @@
 //   value          the number it opens on, when it is not on its default
 //   default        the value it opens on and a reset returns to: a number, or null for none
 //   noneText       the words shown in place of the number while the value is none
+//   names          optional list of words, one for each whole value from 0: the words shown in place of the number (goal/G49.54: an effort's names)
 //   gradient       optional [from, to], two CSS colours the track runs between
 //   change         called with the value once the user lets go of the slider or presses reset; the slider changes nothing else by itself
 (function () {
@@ -32,12 +33,13 @@
     var range = container.querySelector('#' + pre + 'range');
     var words = container.querySelector('#' + pre + 'words');
     var reset = container.querySelector('#' + pre + 'reset');
+    function shown(v) { return Array.isArray(o.names) && o.names[v] !== undefined ? String(o.names[v]) : String(v); }
     function paint() {
       range.value = String(value === null ? (fallback === null ? min : fallback) : value);
-      words.textContent = value === null ? String(o.noneText || '') : String(value);
+      words.textContent = value === null ? String(o.noneText || '') : shown(value);
     }
     range.addEventListener('pointerdown', function () { down = true; });
-    range.addEventListener('input', function () { value = Number(range.value); words.textContent = String(value); });
+    range.addEventListener('input', function () { value = Number(range.value); words.textContent = shown(value); });
     range.addEventListener('change', function () {
       down = false;
       value = Number(range.value);

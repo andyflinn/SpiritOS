@@ -116,6 +116,7 @@
       // Its line and Send 1em apart by shell.css's .agent-chat-row, no spacing in a style attribute (goal/G47.1, -browser).
       '<div id="' + pre + 'row" class="agent-chat-row">' +
         '<textarea id="' + pre + 'line" rows="1" style="flex:1 1 0;min-width:0;resize:none"></textarea>' +
+        '<span id="' + pre + 'think" hidden></span>' +
         '<button type="button" id="' + pre + 'send">Send</button>' +
       '</div>';
     container.appendChild(root);
@@ -136,6 +137,32 @@
       if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/paragraph/script.js'); }
       if (!gone && F) F.attach(line, 'spirit/type/string/paragraph/script.js');
     }, function () { /* the line is unheld until it loads */ });
+    // HOW MUCH THE MODEL THINKS (goal/G49.54, box v9, point 3; Andy: "effort: a quantized slider"): one step to each name of the list
+    // of the persona's provider, off first, a data file beside its plugin, or the default one's (off, on); the next send's body
+    // carries the name as thinking.effort. A provider with no list to choose from shows no slider.
+    var effort = '';
+    function thinkingSlider() {
+      var holder = root.querySelector('#' + pre + 'think');
+      Promise.all([AGENT, asked('spirit/element/slider/script.js'), asked('spirit/fs/script.js'), asked('spirit/provider/offer/script.js'), asked('spirit/provider/script.js')]).then(function (p) {
+        var agent = p[0];
+        return agent['persona.get']({ id: String(persona.id || '') }).then(function (row) {
+          return agent['model.get']({ id: row.model });
+        }).then(function (m) {
+          return p[3]['get']({ id: m.offer });
+        }).then(function (offer) {
+          return p[4]['get']({ id: offer.provider });
+        }).then(function (provider) {
+          var file = provider.plugin ? 'spirit/provider/plugin/' + provider.plugin + '/effort.json' : 'spirit/api/openaiChat/proxy/effort.json';
+          return Promise.resolve(p[2].loadFile(file)).then(function (text) {
+            var names = JSON.parse(String(text));
+            if (gone || !Array.isArray(names) || names.length < 2) return;
+            holder.hidden = false;
+            p[1].create(holder, { lowest: 0, highest: names.length - 1, step: 1, value: 0, default: 0, names: names, change: function (v) { effort = names[v] || ''; } });
+          });
+        });
+      }).catch(function () { /* no slider: the provider's list could not be read, and the chat goes as before */ });
+    }
+    thinkingSlider();
     // The conversation as it goes to the model: each line answered, and its answer.
     var talk = [];
     var waiting = false;
@@ -222,6 +249,7 @@
                 var words = (found.unchecked ? 'Could not check which model is loaded. ' : '') + 'Waiting for ' + m.label + '…';
                 var sent = { model: m.label, messages: messages };
                 if (p.temperature >= 0) sent.temperature = p.temperature;
+                if (effort && effort !== 'off') sent.thinking = { effort: effort };
                 return waitFor(words, function () { return chat.complete({ offer: m.offer, body: sent }); }).then(function (r) {
                   var words = parts[2].wordsOf(r);
                   if (!found.unchecked) checked = m.id;
