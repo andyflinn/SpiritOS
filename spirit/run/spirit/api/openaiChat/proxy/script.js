@@ -10,8 +10,11 @@
 // THINKING (goal/G49.54, box v9, point 6): a row with no plugin takes the default list, effort.json beside this file (off, on). Off
 // sends nothing of it; on sends the OpenAI shape's reasoning_effort at its middle, medium; a name the list does not hold is refused,
 // naming it, and nothing goes out. The budget is dropped: this shape has none. The thinking field is never sent on as it is.
+require('../../../script.js');
+const fs = require('fs');
+const path = require('path');
 (function () {
-  const EFFORTS = require('./effort.json');
+  const EFFORTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'effort.json'), 'utf8'));
   function request(verb, args) {
     if (verb === 'models') return { path: '/models', method: 'GET', headers: {} };
     const body = Object.assign({}, args.body);
@@ -22,5 +25,5 @@
     if (effort === 'on') body.reasoning_effort = 'medium';
     return { path: '/chat/completions', method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), thinking: true };
   }
-  module.exports = { request: request };
+  module.exports = { api: 'spirit/api/openaiChat', request: request };
 }());

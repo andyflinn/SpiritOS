@@ -31,7 +31,6 @@ const https = require('https');
 const nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
 
 const MEMORY_EVERY_MS = 30000;
-const CONNECT_EACH_MS = 5000;
 const RUN_ROOT = path.resolve(__dirname, '..', '..', '..');
 
 function parsed(text) { try { const v = JSON.parse(text); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch (e) { return null; } }
@@ -42,29 +41,21 @@ function asked(url, ask, headers) {
   return new Promise(function (done, failed) {
     const target = new URL(url);
     const lib = target.protocol === 'https:' ? https : http;
-    // EACH ADDRESS OF A HOST IS GIVEN SECONDS TO CONNECT, NOT NODE'S 250 MS (goal/G49.54): on a slow link a provider with several addresses failed at once.
-    const out = lib.request(target, { method: ask.method, headers: headers, agent: false, autoSelectFamilyAttemptTimeout: CONNECT_EACH_MS }, done);
+    const out = lib.request(target, { method: ask.method, headers: headers, agent: false }, done);
     out.on('error', failed);
     out.end(ask.body);
   });
 }
 
-// Each api's own code, required once, at its first call.
-const CODE = new Map();
-function codeOf(api) {
-  if (!CODE.has(api)) CODE.set(api, spirit.requireScript(api + '/proxy/script.js'));
-  return CODE.get(api);
-}
+// EACH API'S OWN CODE, each written out whole (the general rule: no path is joined from pieces; a new api is one line here), required once and
+// found by the api it says it is (its api: 'spirit/api/<name>').
+const CODES = ['spirit/api/openaiChat/proxy/script.js'].map(function (p) { return spirit.requireScript(p); });
+function codeOf(api) { return CODES.filter(function (c) { return c.api === api; })[0]; }
 
-// A provider row's plugin, its code required once (goal/G49.54, box v9): a plugin of spirit/provider/plugin/<name>/script.js
-// builds the call as its provider takes it and reads the answer back into the OpenAI shape, its thinking beside it.
-const PLUGINS = new Map();
-function pluginOf(name) {
-  if (!name) return null;
-  if (!/^[A-Za-z0-9._-]+$/.test(String(name))) return null;
-  if (!PLUGINS.has(name)) PLUGINS.set(name, spirit.requireScript('spirit/provider/plugin/' + name + '/script.js'));
-  return PLUGINS.get(name);
-}
+// A PROVIDER ROW'S PLUGIN (goal/G49.54, box v9), each written out whole, a new plugin one line here: it builds the call as its provider takes
+// it and reads the answer back into the OpenAI shape, its thinking beside it. Found by the name it says it has, the row's plugin.
+const PLUGINS = ['spirit/provider/plugin/anthropic/script.js'].map(function (p) { return spirit.requireScript(p); });
+function pluginOf(name) { return name ? PLUGINS.filter(function (p) { return p.name === String(name); })[0] || null : null; }
 
 // The proxy over a run root; send(message) is its link to the node.
 function proxy(rootDir, send) {

@@ -12,8 +12,11 @@
 // goes in x-api-key and never into an answer. Effort wins and the budget is only a ceiling on it (point 5); budget with effort off is
 // off. With thinking on Anthropic refuses a changed temperature, so none is sent, and it wants max_tokens above the budget, so it is
 // raised past it (point 8). A failure is a refusal with its reason, never an empty text (point 9).
+require('../../../script.js');
+const fs = require('fs');
+const path = require('path');
 (function () {
-  const EFFORTS = require('./effort.json');
+  const EFFORTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'effort.json'), 'utf8'));
   // The name Anthropic knows each of ours by: extraHigh is its xhigh.
   const THEIRS = { low: 'low', medium: 'medium', high: 'high', extraHigh: 'xhigh', max: 'max' };
   // What an older model is given as its budget when only an effort was named, per name.
@@ -105,5 +108,5 @@
     return { status: 200, body: JSON.stringify(reply), thinking: thought };
   }
 
-  module.exports = { request: request, answer: answer, efforts: EFFORTS, takesBudget: takesBudget };
+  module.exports = { name: 'anthropic', request: request, answer: answer, efforts: EFFORTS, takesBudget: takesBudget };
 }());
