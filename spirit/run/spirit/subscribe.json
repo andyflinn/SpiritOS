@@ -1,10 +1,6 @@
 {
   "description": "A stream of what happens on this node. It opens with a snapshot of every job, the newest news of each of the node's own jobs, and the file tree as one command per entry ending in treeComplete, then sends every event as it happens, each with its kind: job-updated, job-deleted, relay-event, packet and contact.rename. In a quiet second it sends a beat. A page is handed the packets waiting and marks them taken; a process that says it is one only sees each new packet and takes none. Owner only.",
-  "request": {
-    "branches": [
-      "spirit/type/string/path/script.js?"
-    ]
-  },
+  "request": {},
   "reply": {
     "kind": "spirit/type/string/word/script.js"
   }

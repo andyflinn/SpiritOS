@@ -538,7 +538,7 @@
   // ITS REQUESTS ARE IN ITS VERB FILES, spirit/<verb>.json (goal/G49.42, the one place; verbTable): in node read as this file loads,
   // on a page once the branch is first bound. spirit.verbs is the one table; on a page it is filled in place.
   // branch and verb since goal/G49.45 (box v11, point 2b): the asks that say what a caller may reach.
-  var SPIRIT_VERB_NAMES = ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe', 'subscribe.add', 'branch', 'verb'];
+  var SPIRIT_VERB_NAMES = ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe', 'branch', 'verb'];
   var SPIRIT_VERBS = {};
   self.verbs = SPIRIT_VERBS;
   // Its replies beside them, spirit.verbReplies, filled in place the same way (goal/G49.42): the node checks what its spirit verbs send by them.
