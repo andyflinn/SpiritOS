@@ -247,7 +247,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         }(f.pick, row[f.field]));
       }
       var current = other ? nameOf(Object.assign({ key: row[f.field] }, other), columnsOf(f.pick)) : '';
-      needs(['spirit/element/search/script.js', 'spirit/element/icon/script.js']).then(function () {
+      needs(['spirit/element/search/script.js', 'spirit/element/search/provider/script.js', 'spirit/element/icon/script.js']).then(function () {
         if (gone || !el.isConnected) return;
         if (picks[f.field]) picks[f.field].destroy();
         el.innerHTML = '';

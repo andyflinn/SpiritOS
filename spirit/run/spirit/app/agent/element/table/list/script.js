@@ -64,6 +64,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   // What it reads, it asks for itself, as it runs (goal/G49.9; rule/26).
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/provider/script.js');
   var AGENT = 'spirit/app/agent/script.js';
   var made = 0;
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -150,15 +151,57 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     var valueOf = function (field) { var c = cols.filter(function (k) { return k.field === field; })[0]; return r[(c && c.from) || field]; };
     return (valueOf('icon') ? valueOf('icon') + ' ' : '') + String(valueOf('label') || r.key || '');
   }
+  // THE MODEL SEARCH'S PROVIDER FILTER, EVERYWHERE IT IS DRAWN (goal/G49.54; Andy: "I'm still missing a provider filter in the model search
+  // everywhere, i have 3 different providers offering gemma-4-26B-A4B-it"): a provider dropdown in the search's own 🪣 row, and the models
+  // whose pairing is of the provider picked. The client's own filter: a row the search answers holds no offer, so each pairing of the
+  // provider is asked of the model search, which takes an offer, and the ids that come back are kept. byOffer: each pairing's provider.
+  function providerNarrowing() {
+    var P = ANSWER['spirit/element/search/provider/script.js'];
+    if (!P || typeof P.create !== 'function') return null;
+    var element = P.create(document.createElement('span'), { ofApi: 'spirit/api/openaiChat', placeholder: 'all providers', all: 'all providers' });
+    var byOffer = {};
+    var ofProvider = null;
+    var searched = null;
+    function redraw() { if (searched && typeof searched.redraw === 'function') searched.redraw(); }
+    function picked() {
+      var id = String(element.value || '');
+      if (!id) { ofProvider = null; redraw(); return; }
+      ofProvider = {};
+      Promise.all(Object.keys(byOffer).filter(function (k) { return byOffer[k] === id; }).map(function (k) {
+        return call('model', 'search', { offer: k }).then(function (r) { return (r && r.items) || []; });
+      })).then(function (lists) {
+        if (String(element.value || '') !== id) return;
+        var ids = {};
+        lists.forEach(function (l) { l.forEach(function (it) { ids[String(it.key)] = true; }); });
+        ofProvider = ids;
+        redraw();
+      });
+    }
+    if (typeof element.addEventListener === 'function') element.addEventListener('change', picked);
+    Promise.resolve(spirit.requireScript('spirit/provider/offer/script.js')).then(function (offers) { return offers.search({}); }).then(function (r) {
+      ((r && r.items) || []).forEach(function (it) { try { byOffer[String(it.key)] = String(JSON.parse(it.label).provider || ''); } catch (e) { /* a row with no provider */ } });
+    }, function () { /* no pairings read: the dropdown narrows nothing */ });
+    return {
+      selector: { name: 'provider', element: element, test: function (row) { return !ofProvider || (row && ofProvider[String(row.id || row.key || '')]) ? 1 : 0; } },
+      attach: function (s) { searched = s; },
+      destroy: function () { if (typeof element.destroy === 'function') element.destroy(); },
+    };
+  }
   function search(host, o, more) {
     var columns = o.columns || columnsOf(o.table);
+    var narrowing = o.table === 'model' ? providerNarrowing() : null;
     var s = ANSWER['spirit/element/search/script.js'].create(host, Object.assign({
       // WHAT IT NEEDS, THE SEARCH REQUIRES ITSELF (goal/G43.24): it asks agent.<table> through the spirit object; no api.
       branch: 'spirit/app/agent/script.js', verb: o.table + '.search', data: handleOf(o.table),
       args: function (text) { return { text: text }; },
       columns: columns,
       name: function (r) { return nameOf(r, columns); },
-    }, more));
+    }, more, narrowing ? { selectors: [narrowing.selector].concat((more && more.selectors) || []) } : {}));
+    if (narrowing) {
+      narrowing.attach(s);
+      var ended = s.destroy;
+      s.destroy = function () { narrowing.destroy(); if (typeof ended === 'function') return ended.apply(s, arguments); };
+    }
     s.refresh();
     return s;
   }
@@ -203,7 +246,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       // it opens the detail in Add mode, an editor with no row of its own; the row is made there, whole.
       open('', true);
     });
-    needs(['spirit/element/search/script.js', 'spirit/element/icon/script.js']).then(whenBranch).then(function (here) {
+    needs(['spirit/element/search/script.js', 'spirit/element/search/provider/script.js', 'spirit/element/icon/script.js']).then(whenBranch).then(function (here) {
       if (gone) return;
       if (!here) { var box = container.querySelector('#' + pre + 'list'); if (box) box.innerHTML = '<div class="job-manifest-note" style="overflow:hidden">the agent server does not run on this node</div>'; return; }
       // The title's icon, drawn before icon.js was there, through the icon element now (goal/G41.23).
@@ -212,8 +255,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       list = search(container.querySelector('#' + pre + 'list'), o, {
         pick: function (row, key) { open(key, false, row); },
         empty: 'No ' + o.table + ' yet.',
-        // The selectors the table's own list hands (the model list's provider dropdown), mounted in the search's 🪣 row.
-        selectors: o.selectors,
       });
     });
     return {
