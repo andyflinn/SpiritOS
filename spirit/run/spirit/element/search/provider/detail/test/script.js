@@ -66,6 +66,22 @@ test.run('a label left with another text is saved', 0.2, async function () {
   await type('a', 'zalpha', 'zalpha2');
   return (!!(await soon(async function () { return ((await held(W.alpha)) || {}).label === 'zalpha2'; }))) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
+// goal/G49.54 (Andy: "kind of shabby that i don't get a plugin:dropdown (plugin picker)"): the plugin is picked from a dropdown, none first,
+// then each folder of spirit/provider/plugin by name, and picking saves the row's plugin.
+const picker = "var s = T.shown('a', 'select').filter(function (x) { return Array.prototype.some.call(x.options, function (o) { return o.value === 'anthropic'; }); })[0];";
+test.run('the plugin is a dropdown, none first and then anthropic, and no text line stands for it', 0.2, async function () {
+  const ok = await soon(function () { return page('(function () { ' + picker + ' var plain = T.shown("a", "input").some(function (i) { return i.getAttribute("data-secret") !== "key" && i.type === "text" && /plugin/i.test((i.parentElement || {}).innerText || ""); }); return !!s && s.options.length === 2 && s.options[0].value === "" && s.options[1].value === "anthropic" && s.value === "" && !plain; }())'); });
+  return !!ok || false;
+}, test.limit.slow, { why: 'it waits for the page to draw' });
+test.run('picking anthropic saves the row\'s plugin, and picking none takes it away', 0.2, async function () {
+  const pick = function (v) { return page('(function () { ' + picker + ' if (!s) return false; s.value = ' + JSON.stringify(v) + '; s.dispatchEvent(new Event("input", { bubbles: true })); s.dispatchEvent(new Event("change", { bubbles: true })); return true; }())'); };
+  await pick('anthropic');
+  const set = await soon(async function () { return ((await held(W.alpha)) || {}).plugin === 'anthropic'; });
+  const shown = await page('(function () { ' + picker + ' return !!s && s.value === "anthropic"; }())');
+  await pick('');
+  const gone = await soon(async function () { return ((await held(W.alpha)) || {}).plugin === ''; });
+  return (!!set && shown === true && !!gone) || false;
+}, test.limit.slow, { why: 'it waits for the page to draw' });
 // goal/G49.49, box point 14: "The browser must not store or fill our API keys (Andy). A provider detail's Key field is no password
 // field: a plain text field shown as dots by style, with autocomplete off. It starts empty".
 test.run('the key field is no password field: plain text shown as dots, autocomplete off, empty', 0.2, async function () {

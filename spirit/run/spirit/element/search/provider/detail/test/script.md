@@ -17,3 +17,5 @@ One provider, edited.
 A key shown; a change not saved; a refusal swallowed; a deleted row left open.
 
 Asked of a scratch node and headless Chrome: two providers, one of them serving the chat api with one pairing.
+
+- The plugin is a dropdown (goal/G49.54): none first, then each folder of spirit/provider/plugin by name; picking one saves the row's plugin, none takes it away.
