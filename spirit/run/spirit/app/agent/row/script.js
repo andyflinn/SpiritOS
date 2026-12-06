@@ -48,13 +48,13 @@ function parsed(text) { try { return JSON.parse(text || '[]'); } catch (e) { ret
 // What a number column holds when a row gives none: its type's own default (a temperature's is -1, none), else 0.
 function numberDefault(rule) {
   const r = String(rule).replace(/\?$/, '');
-  if (!/^spirit\/type\/number\/[A-Za-z]+\/script\.js$/.test(r)) return 0;
+  if (!/^spirit\/(app\/agent\/)?type\/number\/[A-Za-z]+\/script\.js$/.test(r)) return 0;
   const v = spirit.requireScript(r).defaultValue();
   return typeof v === 'number' ? v : 0;
 }
 function sqlType(rule) {
   const r = String(rule).replace(/\?$/, '');
-  if (r === 'spirit/type/number/probability/script.js' || r === 'spirit/type/number/temperature/script.js') return 'REAL';
+  if (r === 'spirit/type/number/probability/script.js' || r === 'spirit/app/agent/type/number/temperature/script.js') return 'REAL';
   return r === 'bool' || r === 'spirit/type/number/integer/script.js' ? 'INTEGER' : 'TEXT';
 }
 

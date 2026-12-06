@@ -30,7 +30,7 @@ const REQUEST = JSON.parse(fs.readFileSync(FILEJ, 'utf8')).request;
 const ID = 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';
 const judged = function (a) { return S.checkArgs('job.run', REQUEST, Object.assign({ id: ID, values: { word: 'w' }, callback: callback() }, a)); };
 test.run('job.run.json declares values by the textMap type and callback.call by the verbName type', 0.2, function () {
-  return (REQUEST.values === 'spirit/type/object/textMap/script.js' && !!REQUEST.callback && REQUEST.callback.call === 'spirit/type/string/verbName/script.js') || false;
+  return (REQUEST.values === 'spirit/type/object/textMap/script.js' && !!REQUEST.callback && REQUEST.callback.call === 'spirit/app/agent/type/string/verbName/script.js') || false;
 }, test.limit.quick);
 test.run('values that are no names with their texts are refused by the verb file\'s check', 0.4, function () {
   return [undefined, [], 'x', { word: 5 }].every(function (v) { const c = judged({ values: v }); return !!c && c.code === 'bad-request'; }) || false;

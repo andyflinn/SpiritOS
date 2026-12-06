@@ -1,4 +1,4 @@
-# spirit/type/number/count/script.js
+# spirit/app/desk/type/number/count/script.js
 
 The type spirit.type.number.count: a count: a whole number of at least 0, such as milliseconds or tokens. (goal/G49.51). Its test: `./script.js`.
 

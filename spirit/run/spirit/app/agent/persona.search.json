@@ -6,7 +6,7 @@
     "label": "spirit/type/string/label/script.js?",
     "persona": "spirit/type/string/fileContent/script.js?",
     "model": "spirit/type/string/IDNew/script.js?",
-    "temperature": "spirit/type/number/temperature/script.js?"
+    "temperature": "spirit/app/agent/type/number/temperature/script.js?"
   },
   "reply": {
     "items": [

@@ -169,7 +169,7 @@ test.run('no job verb names a model in its request or its reply', 0.2, function 
 }, test.limit.quick);
 // TEMPERATURE (goal/G49.51, box v18, point 11: "A job and a persona each get an optional field, temperature ... of the type
 // spirit.type.number.temperature, a number from 0 to 2, or -1 for none"): in the request of the verbs that take it, in the reply of the ones that answer it.
-const TEMP = 'spirit/type/number/temperature/script.js';
+const TEMP = 'spirit/app/agent/type/number/temperature/script.js';
 test.run('job.add, job.set, job.search, persona.add, persona.set and persona.search declare temperature as the type spirit.type.number.temperature, a key the call may leave out', 0.2, function () {
   return ['job.add', 'job.set', 'job.search', 'persona.add', 'persona.set', 'persona.search'].every(function (v) { const d = verbJson(v); return !!d && !!d.request && d.request.temperature === TEMP + '?'; }) ? true : false;
 }, test.limit.quick);

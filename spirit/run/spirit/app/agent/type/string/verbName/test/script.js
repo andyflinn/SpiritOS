@@ -1,23 +1,23 @@
 'use strict';
 
-// spirit/run/spirit/type/string/verbName/test/script.js
-// The tests of spirit/type/string/verbName/script.js, and of no other module (spec: ./script.md). goal/G49.52, box v17, new types:
+// spirit/run/spirit/app/agent/type/string/verbName/test/script.js
+// The tests of spirit/app/agent/type/string/verbName/script.js, and of no other module (spec: ./script.md). goal/G49.52, box v17, new types:
 // "spirit.type.string.verbName (a whole verb name, at least two folders after spirit)": job.run's callback.call, a verb said by its whole
 // name, which the path type does not say (it takes spirit alone). A type script.js is an object of static functions (goal/G48.4):
 // defaultValue() passes its own check, isValid(v) answers true or throws.
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const SUBJECT = 'spirit/type/string/verbName/script.js';
+const SUBJECT = 'spirit/app/agent/type/string/verbName/script.js';
 const FILE = path.join(RUN, SUBJECT);
 
 let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };
 
-test.run('spirit/type/string/verbName/script.js exists and loads, with defaultValue, isValid and ruleDescription', 0.2, function () {
+test.run('spirit/app/agent/type/string/verbName/script.js exists and loads, with defaultValue, isValid and ruleDescription', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T.defaultValue === 'function' && typeof T.isValid === 'function' && typeof T.ruleDescription === 'function') || false;

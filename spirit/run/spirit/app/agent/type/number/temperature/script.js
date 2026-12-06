@@ -1,5 +1,5 @@
 'use strict';
-// spirit/run/spirit/type/number/temperature/script.js
+// spirit/run/spirit/app/agent/type/number/temperature/script.js
 // THE TYPE spirit.type.number.temperature (goal/G49.51): a sampling temperature: a number from 0 to 2, or -1 for none, the model own default.
 // The same file on the node and on a page: on the node it is this module, on a page it stands at spirit.type.number.temperature.
 // Its test: ./test/script.js.

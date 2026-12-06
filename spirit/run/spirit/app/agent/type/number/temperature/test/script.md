@@ -1,4 +1,4 @@
-# spirit/type/number/temperature/script.js
+# spirit/app/agent/type/number/temperature/script.js
 
 The type spirit.type.number.temperature: a number from 0 to 2, or -1 for none, the temperature a job or a persona asks of its model (goal/G49.51, box v18, point 11). Its test: `./script.js`.
 

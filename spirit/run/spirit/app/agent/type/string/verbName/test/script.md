@@ -1,4 +1,4 @@
-# spirit/type/string/verbName/script.js, what its test asserts (goal/G49.52)
+# spirit/app/agent/type/string/verbName/script.js, what its test asserts (goal/G49.52)
 
 The type spirit.type.string.verbName: a verb said by its whole name, as job.run's callback.call does, at least two folders after spirit (the path type takes spirit alone).
 

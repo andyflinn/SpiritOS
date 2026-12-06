@@ -1,4 +1,4 @@
-# spirit/type/string/isoTime/script.js
+# spirit/app/desk/type/string/isoTime/script.js
 
 The type spirit.type.string.isoTime: a time as ISO 8601 text, with its zone, such as 2026-12-06T04:00:00.000Z. (goal/G49.51). Its test: `./script.js`.
 

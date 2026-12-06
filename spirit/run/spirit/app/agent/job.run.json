@@ -4,7 +4,7 @@
     "id": "spirit/type/string/IDNew/script.js",
     "values": "spirit/type/object/textMap/script.js",
     "callback": {
-      "call": "spirit/type/string/verbName/script.js",
+      "call": "spirit/app/agent/type/string/verbName/script.js",
       "args": "spirit/type/object/textMap/script.js",
       "into": "spirit/type/string/word/script.js"
     }

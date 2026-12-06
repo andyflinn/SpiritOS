@@ -6,9 +6,9 @@
 // The same file on the node and on a page.
 (function (root) {
   var T = {
-    members: {"effort": "spirit/type/string/word/script.js?", "budget": "spirit/type/number/count/script.js?"},
+    members: {"effort": "spirit/type/string/word/script.js?", "budget": "spirit/type/number/integer/script.js?"},
     defaultValue: function () { return {}; },
-    ruleDescription: function () { return 'a thinking: an effort, a name of the provider\'s list, and a budget, a count of tokens; each may be left out'; },
+    ruleDescription: function () { return 'a thinking: an effort, a name of the provider\'s list, and a budget, a whole number of tokens; each may be left out'; },
     // WHAT IT HOLDS IS JUDGED BY THE ONE ARGUMENT CHECK, spirit.checkArgs, member by member; this says an object of its members' names, nothing more.
     isValid: function (v) {
       if (v === null || typeof v !== 'object' || Array.isArray(v)) throw new Error('an object of the members named in this type');

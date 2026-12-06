@@ -1,5 +1,5 @@
 'use strict';
-// spirit/run/spirit/type/string/isoTime/script.js
+// spirit/run/spirit/app/desk/type/string/isoTime/script.js
 // THE TYPE spirit.type.string.isoTime (goal/G49.51): a time as ISO 8601 text, with its zone, such as 2026-12-06T04:00:00.000Z.
 // The same file on the node and on a page: on the node it is this module, on a page it stands at spirit.type.string.isoTime.
 // Its test: ./test/script.js.
