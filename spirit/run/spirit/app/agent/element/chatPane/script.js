@@ -141,28 +141,35 @@
     // of the persona's provider, off first, a data file beside its plugin, or the default one's (off, on); the next send's body
     // carries the name as thinking.effort. A provider with no list to choose from shows no slider.
     var effort = '';
-    function thinkingSlider() {
+    // The pairing the slider's list was read for, so a persona moved to a model of another provider reads its list again.
+    var listedFor = null;
+    var slider = null;
+    // The slider for a model row: its pairing's provider's list, drawn anew when the pairing is not the one it was drawn for.
+    function thinkingFor(m) {
+      if (!m || !m.offer || m.offer === listedFor) return Promise.resolve();
+      listedFor = m.offer;
       var holder = root.querySelector('#' + pre + 'think');
-      Promise.all([AGENT, asked('spirit/element/slider/script.js'), asked('spirit/fs/script.js'), asked('spirit/provider/offer/script.js'), asked('spirit/provider/script.js')]).then(function (p) {
-        var agent = p[0];
-        return agent['persona.get']({ id: String(persona.id || '') }).then(function (row) {
-          return agent['model.get']({ id: row.model });
-        }).then(function (m) {
-          return p[3]['get']({ id: m.offer });
-        }).then(function (offer) {
-          return p[4]['get']({ id: offer.provider });
+      return Promise.all([asked('spirit/element/slider/script.js'), asked('spirit/fs/script.js'), asked('spirit/provider/offer/script.js'), asked('spirit/provider/script.js')]).then(function (p) {
+        return p[2]['get']({ id: m.offer }).then(function (offer) {
+          return p[3]['get']({ id: offer.provider });
         }).then(function (provider) {
           var file = provider.plugin ? 'spirit/provider/plugin/' + provider.plugin + '/effort.json' : 'spirit/api/openaiChat/proxy/effort.json';
-          return Promise.resolve(p[2].loadFile(file)).then(function (text) {
+          return Promise.resolve(p[1].loadFile(file)).then(function (text) {
             var names = JSON.parse(String(text));
+            effort = '';
+            if (slider) { slider.destroy(); slider = null; }
+            holder.hidden = true;
             if (gone || !Array.isArray(names) || names.length < 2) return;
             holder.hidden = false;
-            p[1].create(holder, { lowest: 0, highest: names.length - 1, step: 1, value: 0, default: 0, names: names, change: function (v) { effort = names[v] || ''; } });
+            slider = p[0].create(holder, { lowest: 0, highest: names.length - 1, step: 1, value: 0, default: 0, names: names, change: function (v) { effort = names[v] || ''; } });
           });
         });
-      }).catch(function () { /* no slider: the provider's list could not be read, and the chat goes as before */ });
+      }).catch(function () { listedFor = null; /* no slider: the provider's list could not be read, and the chat goes as before */ });
     }
-    thinkingSlider();
+    // At its drawing the persona's model is read, and at each send again.
+    AGENT.then(function (agent) {
+      return agent['persona.get']({ id: String(persona.id || '') }).then(function (row) { return agent['model.get']({ id: row.model }); }).then(thinkingFor);
+    }).catch(function () { /* no model yet: the slider waits for the first send */ });
     // The conversation as it goes to the model: each line answered, and its answer.
     var talk = [];
     var waiting = false;
@@ -237,7 +244,7 @@
               var known = checked === m.id;
               switchTo = '';
               checked = '';
-              return (again || known ? Promise.resolve({}) : loadedFor(chat, parts[2], m.offer, m.label)).then(function (found) {
+              return thinkingFor(m).then(function () { return again || known ? {} : loadedFor(chat, parts[2], m.offer, m.label); }).then(function (found) {
                 if (found.size) sizes[m.id] = found.size;
                 if (found.wait) {
                   switchTo = m.id;
