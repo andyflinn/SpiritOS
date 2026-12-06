@@ -1,16 +1,16 @@
 {
   "platform": "wsl",
-  "commit": "7c2a2b5f0",
-  "measuredAt": "2026-12-04T15:05:56.704Z",
+  "commit": "ae53e15fb",
+  "measuredAt": "2026-12-06T22:06:51.811Z",
   "asks": 20,
-  "posts": 0,
+  "posts": 1,
   "waitMs": {
-    "median": 0,
-    "max": 0
+    "median": 14,
+    "max": 14
   },
   "flight": {
-    "median": 0,
-    "max": 0
+    "median": 1104,
+    "max": 1104
   },
   "retried": 0,
   "refusals": {}
