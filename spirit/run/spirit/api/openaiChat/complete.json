@@ -3,7 +3,8 @@
   "request": {
     "offer": "spirit/type/string/IDNewSelect/script.js?",
     "body": {
-      "model": "spirit/type/string/description/script.js",
+      "model": "spirit/type/string/description/script.js?",
+      "stream": "spirit/type/boolean/script.js?",
       "messages": [
         {
           "role": "spirit/type/string/word/script.js",
