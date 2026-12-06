@@ -22,6 +22,7 @@
     'app', 
     'chat',
     'client',
+    'cognitive',
     'console',
     'contact',
     'data',
