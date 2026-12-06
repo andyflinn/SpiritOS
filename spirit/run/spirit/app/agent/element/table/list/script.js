@@ -137,7 +137,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   var LIST_COLUMNS = [{ field: 'icon', label: '' }, { field: 'label', label: 'Label', sort: 'text' }];
   // A TABLE LISTED BY OTHER FIELDS, in its list and in every pick of it alike: the model's "[icon] \"model-name\"", its
   // pairing's icon the server sends with the row (goal/G41.18, goal/G49.48), which is all its search answers.
-  var COLUMNS_OF = { model: [{ field: 'icon', from: 'offerIcon', label: '' }, { field: 'label', label: 'Model', sort: 'text' }] };
+  // A MODEL THAT IS RATED CARRIES A MARK (goal/G49.54; Andy: "all 🟢", of the mark for a model with his rating): a green circle in a column of its own,
+  // for a model whose useProbability is above 0, the models the opaque job calls try, best rated first.
+  var RATED_MARK = '🟢';
+  var COLUMNS_OF = { model: [{ field: 'rated', label: '', show: function (row) { return row && Number(row.useProbability) > 0 ? RATED_MARK : ''; } }, { field: 'icon', from: 'offerIcon', label: '' }, { field: 'label', label: 'Model', sort: 'text' }] };
   function columnsOf(table) { return COLUMNS_OF[table] || LIST_COLUMNS; }
   //   A SEARCH OF A TABLE, a list or a picker: probabilitySearch over its branch, its first search sent as it is made
   //   ("the table-list in the left pane must be immediately shown when the table icon is selected"), each row drawn by

@@ -26,7 +26,7 @@
 //   published(fn)              optional: fn told when what the list shows changed elsewhere, so it asks again; answers its
 //                              release
 //   args(text, values)         the verb's arguments from the words and the filters' values
-//   columns                    [{ field, from, label, width, align, sort }]: sort is how the field compares, 'text', 'path',
+//   columns                    [{ field, from, show, label, width, align, sort }]: show(row), optional, the words of the cell in place of the row's value (goal/G49.54: a rated model's mark); sort is how the field compares, 'text', 'path',
 //                              'number' or 'date'; without it the column is not a sort trigger. from names the row's value
 //                              when it is not the field's own name (a contact's label column shows its name)
 //   data                       optional: a handle on one branch, as a branch's client hands it out (<client>.handle(branch),
@@ -546,7 +546,7 @@
       var was = entry.painted;
       if (was && was.row === rowNow && was.words === typed) return;
       var tds = n.querySelectorAll('td[data-field]');
-      columns.forEach(function (c, i) { if (tds[i]) tds[i].innerHTML = mark(valueOf(entry, c.from || c.field)); });
+      columns.forEach(function (c, i) { if (tds[i]) tds[i].innerHTML = mark(typeof c.show === 'function' ? c.show(rowNow) : valueOf(entry, c.from || c.field)); });
       entry.painted = { row: rowNow, words: typed };
     }
     // Hidden by the attribute and by its own style: a tile's class (.app-icon) sets display, which beats [hidden]. Shown
