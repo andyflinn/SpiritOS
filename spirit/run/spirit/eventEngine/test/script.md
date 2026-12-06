@@ -26,3 +26,7 @@ with the local node's ID"*, *"47.5 WILL NOT HAVE ANY APP-SPECIFIC SHIT IN IT."* 
 server whose bootstrap writes down every subscriber that is its own node: a page opens the node's event stream, and that
 subscriber is written down. (With the subscribe made by hand under the node's key instead, the check passes: the node, the
 server and the writing down work.)
+
+## A stream names the branches it wants (goal/G49.52)
+
+Andy: *"an element ... only requires bundle branch, why would it not only subscribe to what it requires"*, *"a job-ID is its spirit-path and NOTHING ELSE"*. A stream whose request lists branches hears only the job events (job-updated, job-deleted) whose job id is a spirit path under one of them (a whole path: spirit.app.agent is not spirit.app.agentic), and every other kind. A stream naming none hears all, as before. The arguments come through the readJsonBody the engine is given.

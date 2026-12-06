@@ -237,3 +237,84 @@ test.run('a page\'s connect to the node\'s event stream reaches each app server 
   page.destroy();
   return reached || false;
 }, test.limit.slow, { why: 'it starts a node and waits for its subscribe' });
+
+// ── A STREAM NAMES THE BRANCHES IT WANTS (goal/G49.52, box v17, SUBSCRIBE; Andy: "an element ... only requires bundle branch, why
+// would it not only subscribe to what it requires"; "a job-ID is its spirit-path and NOTHING ELSE") ── subscribe's request lists the
+// branches wanted, and the stream delivers only their job events: a job-updated or job-deleted belongs to the branch its job id, a
+// spirit path, names. The kinds that name no branch (relay-event, packet, contact.rename, the beat, the opening snapshot) every stream
+// hears. A stream that names none hears all, as it does today. The call's arguments come to the engine as the node's door reads them,
+// through the readJsonBody it is given: this world's reads the body its stream was opened with.
+function branchWorld() {
+  const jobs = { events: new EventEmitter(), listJobs: function () { return []; }, fsTreeCommands: function () { return []; } };
+  const relayEvents = source(); const renames = source(); const taken = source(); const witnessed = source();
+  const events = createEvents({ jobs: jobs, relayEvents: relayEvents, arrivals: { subscribe: taken.subscribe, witness: witnessed.subscribe }, renames: renames,
+    pageStreams: new Set(), readJsonBody: function (req) { return Promise.resolve(req.zzArgs || {}); }, bodyRefused: function () {} });
+  const server = http.createServer(function (req, res) {
+    let body = '';
+    req.on('data', function (c) { body += c; });
+    req.on('end', function () { try { req.zzArgs = JSON.parse(body).args; } catch (e) { req.zzArgs = {}; } events.handleSubscribe(req, res); });
+  });
+  return { jobs: jobs, relayEvents: relayEvents, server: server };
+}
+function openWith(port, args) {
+  return new Promise(function (resolve, reject) {
+    const heard = [];
+    const req = http.request({ port: port, host: '127.0.0.1', method: 'POST', path: '/' }, function (res) {
+      res.on('data', function (c) { heard.push(String(c)); });
+      res.on('error', function () { /* the close */ });
+      resolve({ heard: heard, req: req, res: res });
+    });
+    req.on('error', reject);
+    req.end(JSON.stringify({ call: 'spirit.subscribe', args: args }));
+  }).then(function (s) { s.req.on('error', function () {}); return s; });
+}
+const B = {};
+test.after(function () { if (B.w) { B.w.server.closeAllConnections(); B.w.server.close(); } });
+const heardOf = function (s, id) { return s.heard.join('').indexOf('"id":"' + id + '"') !== -1; };
+test.run('a stream naming the branch spirit.app.agent hears the jobs under that path and not the jobs of another branch', 0.2, async function () {
+  const w = branchWorld();
+  await new Promise(function (r) { w.server.listen(0, '127.0.0.1', r); });
+  B.w = w;
+  B.port = w.server.address().port;
+  B.agent = await openWith(B.port, { branches: ['spirit.app.agent'] });
+  await sleep(150);
+  w.jobs.events.emit('job-updated', { id: 'spirit.app.agent' });
+  w.jobs.events.emit('job-updated', { id: 'spirit.app.agent.job' });
+  w.jobs.events.emit('job-updated', { id: 'spirit.app.desk' });
+  w.jobs.events.emit('job-deleted', { id: 'spirit.app.desk.zz' });
+  await until(function () { return heardOf(B.agent, 'spirit.app.agent.job'); }, 2000);
+  await sleep(200);
+  return (heardOf(B.agent, 'spirit.app.agent') && heardOf(B.agent, 'spirit.app.agent.job') && !heardOf(B.agent, 'spirit.app.desk') && !heardOf(B.agent, 'spirit.app.desk.zz')) || false;
+}, test.limit.quick);
+test.run('a branch is a whole path: spirit.app.agent does not hear spirit.app.agentic', 0.2, async function () {
+  if (!B.agent) return false;
+  B.w.jobs.events.emit('job-updated', { id: 'spirit.app.agentic' });
+  await sleep(300);
+  return !heardOf(B.agent, 'spirit.app.agentic') || false;
+}, test.limit.quick);
+test.run('the kinds that name no branch, a relay event, are heard by a stream that named a branch', 0.2, async function () {
+  if (!B.agent) return false;
+  B.w.relayEvents.subs.forEach(function (fn) { fn({ id: 'zzrelay' }); });
+  const heard = await until(function () { return heardOf(B.agent, 'zzrelay'); }, 2000);
+  return heard || false;
+}, test.limit.quick);
+test.run('a stream that names no branch hears every job as before', 0.2, async function () {
+  if (!B.port) return false;
+  B.all = await openWith(B.port, {});
+  await sleep(150);
+  B.w.jobs.events.emit('job-updated', { id: 'spirit.app.desk' });
+  const heard = await until(function () { return heardOf(B.all, 'spirit.app.desk'); }, 2000);
+  return heard || false;
+}, test.limit.quick);
+test.run('a stream naming two branches hears the jobs of both', 0.2, async function () {
+  if (!B.port) return false;
+  const two = await openWith(B.port, { branches: ['spirit.app.agent', 'spirit.app.desk'] });
+  await sleep(150);
+  B.w.jobs.events.emit('job-updated', { id: 'spirit.app.agent.one' });
+  B.w.jobs.events.emit('job-updated', { id: 'spirit.app.desk.two' });
+  B.w.jobs.events.emit('job-updated', { id: 'spirit.app.chat.three' });
+  await until(function () { return heardOf(two, 'spirit.app.desk.two'); }, 2000);
+  await sleep(200);
+  two.req.destroy();
+  return (heardOf(two, 'spirit.app.agent.one') && heardOf(two, 'spirit.app.desk.two') && !heardOf(two, 'spirit.app.chat.three')) || false;
+}, test.limit.quick);

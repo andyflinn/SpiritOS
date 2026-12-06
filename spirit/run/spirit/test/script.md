@@ -407,3 +407,7 @@ Andy: *"NO FUCKING GAPS"*, *"only spirit.publish and spirit.subscribe may carry 
 - publish says id, status, data, logMessage and app, only its data open;
 - subscribe, relay stream, faceEvents, faceFeed and faceAnswer say a reply that is not empty; fs delete, fs save and job delete say an empty one, as they answer nothing;
 - none of the fifteen files found open today holds the open type any more.
+
+## Subscribe names its branches (goal/G49.52)
+
+- subscribe.json says its request, `branches`, a list of paths, and its event by its kind, by a type; subscribe.add.json says `{branch}` in and `{branches}` out.
