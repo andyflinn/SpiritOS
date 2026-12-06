@@ -12,7 +12,7 @@ The agent app: its tables of models, personas and jobs, kept by its server in ag
 - `model.add`, `model.set`, `model.delete`, `model.get`, `model.search`: the model table.
 - `model.fill`: fills the model list from the providers.
 - `job.add`, `job.set`, `job.delete`, `job.get`, `job.search`: the job table.
-- `job.run`: a job sent to its model, the answer going to a callback (goal/G49.49).
+- `job.run`: a job sent to a model the run picks by useProbability, the wrapped reply {head, reply} going to a callback (goal/G49.49, G49.51).
 
 Each verb's file is `<verb>.json`.
 - `subscribe`: The caller's key subscribes to the agent's rows, sent to its branch of that name (its listener) from its position. Its file: `subscribe.json`.

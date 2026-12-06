@@ -38,6 +38,7 @@ they bind all the same.
 - A claim, a design-complete, a box write, a check, a check result are
   writes through `deskAgentEar.js <port> <verb> <json>`, never text lines. Chat stays chat
   (`chat.add`). An answer with `ok: false` was refused, and nothing changed.
+- `chat.reply {id, answer: {head, reply}}` posts a job's wrapped reply, as agent's `job.run` hands it to its callback, as a "from:" line and the answer (goal/G49.51); Review names it.
 
 ## The one box
 

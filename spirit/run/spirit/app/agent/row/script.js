@@ -41,11 +41,15 @@ const SEARCH_ROOM = limits.ANSWER_MAX - Buffer.byteLength(JSON.stringify({ items
 
 function refuse(code, why) { const e = new Error(why); e.refusal = code; e.extra = { why: why }; return e; }
 
-// The table's SQL type of a field from its rule: a bool is 0 or 1, a list is kept as the JSON text it comes as (goal/G48.4,
+// The table's SQL type of a field from its rule: a bool is 0 or 1, a probability is a REAL, a list is kept as the JSON text it comes as (goal/G48.4,
 // Q6, Andy: lists are "spirit.type.string.json").
 const JSON_RULE = 'spirit/type/string/json/script.js';
 function parsed(text) { try { return JSON.parse(text || '[]'); } catch (e) { return []; } }
-function sqlType(rule) { const r = String(rule).replace(/\?$/, ''); return r === 'bool' || r === 'spirit/type/number/integer/script.js' ? 'INTEGER' : 'TEXT'; }
+function sqlType(rule) {
+  const r = String(rule).replace(/\?$/, '');
+  if (r === 'spirit/type/number/probability/script.js') return 'REAL';
+  return r === 'bool' || r === 'spirit/type/number/integer/script.js' ? 'INTEGER' : 'TEXT';
+}
 
 // def: { name, fields: { field: rule }, secret: [field], check(fields, db) -> why or '', shows(row) -> fields shown too,
 //   listed: [field] the fields its list shows, which alone a search answers beside the id (icon and label by default),
@@ -61,7 +65,7 @@ function rowTable(db, def, publish) {
   const required = Array.isArray(def['required']) ? def['required'] : [];
   function missing(r) { return required.filter(function (f) { return r[f] === undefined || r[f] === null || String(r[f]).trim() === ''; }); }
   const t = '"' + name + '"';
-  function column(f) { return '"' + f + '" ' + sqlType(fields[f]) + ' NOT NULL DEFAULT ' + (sqlType(fields[f]) === 'INTEGER' ? '0' : "''"); }
+  function column(f) { return '"' + f + '" ' + sqlType(fields[f]) + ' NOT NULL DEFAULT ' + (sqlType(fields[f]) === 'TEXT' ? "''" : '0'); }
   db.exec('CREATE TABLE IF NOT EXISTS ' + t + ' (id TEXT PRIMARY KEY, privateKey TEXT NOT NULL, sealPublicKey TEXT NOT NULL, ' +
     'sealPrivateKey TEXT NOT NULL, ' + Object.keys(fields).map(column).join(', ') + ')');
   // A MISSING COLUMN IS ADDED AT START, with nothing in it (Andy, goal/G47.4: "adding a fucking field is not mending"). No

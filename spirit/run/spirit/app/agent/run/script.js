@@ -8,9 +8,9 @@ require('../../../script.js');
 //                                the verb to call, its arguments and the argument that takes the answer. Answers {run}
 //                                at once.
 // The job's text is its whole instruction: the values go into it, once, and that is sent as the one message to the job's
-// model, with no history, under the job's token limit where it has one; an answer stopped there says so (box v10, point 11).
-// When the model is done, or cannot be asked, the callback is made, its into argument
-// "from: job/model/provider", a blank line and the answer or why. NOTHING HERE KNOWS WHO ASKED OR WHAT THE CALLBACK IS.
+// model the run picks (goal/G49.51: the models rated above 0, the highest first), with no history, under the job's token limit where it has one; an answer stopped there says so (box v10, point 11).
+// When the model is done, or cannot be asked, the callback is made, its into argument the wrapped reply {head, reply}: the head holds the job, model and
+// provider, the mode, why when not answered, the start and the time it took, and the tokens counted; reply is the answer. NOTHING HERE KNOWS WHO ASKED OR WHAT THE CALLBACK IS.
 //
 // NOTHING SPECIAL ABOUT WHO MAY CALL run (Andy, in the item's chat, over box v7's point 5: "why don't you JUST USE THE
 // STANDARD CALL/GRANT RULES", "OWNER CHECK, THAT JUST PLAIN STUPID, YOU'RE KILLING ANY CHANCE THAT THIS CAN WORK VIA
@@ -97,9 +97,9 @@ function runs(ctx) {
   // The callback made with the text; one refused is followed, once, by the head and why (box v11, point 12; Andy: "can a
   // failure please post the failure in the chat?").
   function callBack(callback, head, text) {
-    function made(words) {
+    function made(sent) {
       const args = Object.assign({}, callback.args);
-      args[callback.into] = visible(head + NEWLINE + NEWLINE + words);
+      args[callback.into] = { head: sent.head, reply: visible(sent.reply) };
       return verbNamed(callback.call).then(function (found) {
         if (!found) throw new Error('there is no verb ' + callback.call);
         return found.branch[found.verb](args);
@@ -108,23 +108,20 @@ function runs(ctx) {
     function whyOf(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && e.message) || e); }
     const until = Date.now() + RETRY_FOR_MS;
     function once() {
-      return made(text).then(function () {}, function (e) {
+      return made({ head: head, reply: text }).then(function () {}, function (e) {
         if (surelyNotArrived(e) && Date.now() < until) return new Promise(function (r) { setTimeout(r, RETRY_MS); }).then(once);
         gaveUp(callback, whyOf(e));
-        if (refused(e) && !surelyNotArrived(e)) return made('Not delivered: ' + whyOf(e)).then(function () {}, function (again) { gaveUp(callback, whyOf(again)); });
+        if (refused(e) && !surelyNotArrived(e)) return made({ head: Object.assign({}, head, { mode: 'not answered', why: 'Not delivered: ' + whyOf(e) }), reply: '' }).then(function () {}, function (again) { gaveUp(callback, whyOf(again)); });
       });
     }
     return once();
   }
 
-  // The model asked, and what came of it: {model, provider, text}, text the answer or why there is none.
-  async function asked(job, prompt) {
-    const out = { model: '', provider: '', text: '' };
+  // ONE MODEL ASKED (goal/G49.51): { answered: {model, provider, text, mode, tokensIn?, tokensOut?} } when it answered,
+  // { busy: {model, provider} } when its provider takes one request at a time and is at one, else { failed: {model, provider, why} }.
+  async function askedOf(model, job, prompt) {
+    const out = { model: model.label, provider: '' };
     try {
-      if (!job.model) throw new Error('this job has no model');
-      const model = ctx.db.prepare('SELECT label, offer FROM "model" WHERE id = ?').get(job.model);
-      if (!model) throw new Error('this job\'s model is gone from the model list');
-      out.model = model.label;
       const pairing = await answers.onNode(OFFER, function (offer) { return offer.get({ id: model.offer }); });
       if (pairing.status !== 200) throw new Error(pairing.body && pairing.body.code === 'no-such-offer' ? 'the pairing ' + model.label + ' came from is gone from Providers' : answers.whyOf(pairing));
       const provider = await answers.onNode(PROVIDER, function (p) { return p.get({ id: pairing.body.provider }); });
@@ -135,14 +132,43 @@ function runs(ctx) {
       const body = { model: model.label, messages: [{ role: 'user', content: prompt }] };
       if (job.maxTokens > 0) body.max_tokens = job.maxTokens;
       const done = await answers.onNode(CHAT, function (chat) { return chat.complete({ offer: model.offer, body: body }); });
+      if (done.status === 409 && done.body && done.body.code === 'provider-busy') return { busy: out };
       if (done.status !== 200) throw new Error(answers.whyOf(done));
-      out.text = answers.wordsOf(done.body);
-      if (answers.atTokenLimit(done.body)) out.text += '\n(cut short: the model stopped at its token limit)';
-      if (done.body.finished !== true) out.text += '\n(the answer was cut short)';
+      const text = answers.wordsOf(done.body);
+      const cut = answers.atTokenLimit(done.body) || done.body.finished !== true;
+      return { answered: Object.assign(out, answers.usageOf(done.body), { text: text, mode: cut ? 'cut short' : 'answered' }) };
     } catch (e) {
-      out.text = 'Not answered: ' + String((e && e.message) || e);
+      return { failed: Object.assign(out, { why: String((e && e.message) || e) }) };
     }
-    return out;
+  }
+
+  // THE MODEL IS THE RUN'S TO PICK (goal/G49.51, box v15, points 3 to 7): the models rated above 0, the highest first, those
+  // of one number by label; the first to answer is the one. A busy one ends the run, "busy". The reply: { head, reply }, the head
+  // the job, the model and its provider, the mode, why when it was not answered, when the run began and how long it took, and the tokens
+  // where the provider counted them (point 10).
+  async function asked(job, prompt) {
+    const start = Date.now();
+    const head = { job: job.label, model: '', provider: '', mode: 'not answered', startTime: new Date(start).toISOString(), executionTime: 0 };
+    const rated = ctx.db.prepare('SELECT id, label, offer FROM "model" WHERE useProbability > 0 ORDER BY useProbability DESC, label ASC, id ASC').all();
+    const tried = [];
+    let reply = '';
+    if (!rated.length) head.why = 'no model is rated above 0';
+    for (let k = 0; k < rated.length; k += 1) {
+      const got = await askedOf(rated[k], job, prompt);
+      if (got.answered) {
+        head.model = got.answered.model;
+        head.provider = got.answered.provider;
+        head.mode = got.answered.mode;
+        if (got.answered.tokensIn !== undefined) { head.tokensIn = got.answered.tokensIn; head.tokensOut = got.answered.tokensOut; }
+        reply = got.answered.text;
+        break;
+      }
+      if (got.busy) { head.model = got.busy.model; head.provider = got.busy.provider; head.why = 'busy'; break; }
+      tried.push(got.failed.model + ': ' + got.failed.why);
+    }
+    if (head.mode === 'not answered' && head.why === undefined) head.why = 'no rated model answered; ' + tried.join('; ');
+    head.executionTime = Date.now() - start;
+    return { head: head, reply: reply };
   }
 
   // The op run on a job's row.
@@ -153,8 +179,7 @@ function runs(ctx) {
     made += 1;
     const id = String(made);
     asked(job, prompt).then(function (got) {
-      const head = 'from: ' + [job.label, got.model || '?', got.provider || '?'].join('/').replace(/\s+/g, ' ');
-      return callBack(a.callback, head, got.text);
+      return callBack(a.callback, got.head, got.reply);
     }).catch(function (e) { gaveUp(a.callback, String((e && e.message) || e)); });
     return { run: id };
   }

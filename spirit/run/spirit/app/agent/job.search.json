@@ -5,7 +5,6 @@
     "icon": "spirit/type/string/glyph/script.js?",
     "label": "spirit/type/string/label/script.js?",
     "job": "spirit/type/string/fileContent/script.js?",
-    "model": "spirit/type/string/IDNew/script.js?",
     "maxTokens": "spirit/type/number/integer/script.js?"
   },
   "reply": {

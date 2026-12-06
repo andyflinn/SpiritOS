@@ -50,6 +50,15 @@
     try { return JSON.parse(r.body).choices[0].finish_reason === 'length'; } catch (e) { return false; }
   }
 
+  // The tokens a provider counted for an answer, { tokensIn, tokensOut } both whole numbers, or {} when it counted none.
+  function usageOf(r) {
+    try {
+      var u = JSON.parse(r.body).usage;
+      var inn = u && u.prompt_tokens, out = u && u.completion_tokens;
+      return Number.isInteger(inn) && Number.isInteger(out) && inn >= 0 && out >= 0 ? { tokensIn: inn, tokensOut: out } : {};
+    } catch (e) { return {}; }
+  }
+
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
-  module.exports = { onNode: onNode, whyOf: whyOf, within: within, loadedIn: loadedIn, saidBy: saidBy, wordsOf: wordsOf, atTokenLimit: atTokenLimit };
+  module.exports = { onNode: onNode, whyOf: whyOf, within: within, loadedIn: loadedIn, saidBy: saidBy, wordsOf: wordsOf, atTokenLimit: atTokenLimit, usageOf: usageOf };
 }());

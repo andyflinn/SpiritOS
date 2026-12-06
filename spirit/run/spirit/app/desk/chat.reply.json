@@ -1,0 +1,23 @@
+{
+  "description": "Post a job's reply under an item by id, as yourself: the \"from:\" line written out of the head, a blank line, then the answer, or \"Not answered: \" and why. answer is the reply as agent's job.run hands it to its callback: head {job, model, provider (texts); mode, one of \"answered\", \"cut short\" and \"not answered\"; why, the text saying why it was not answered; startTime, an ISO 8601 time; executionTime, whole milliseconds; tokensIn and tokensOut, whole numbers of at least 0, both given or both left out} and reply, the answer text. Posted as chat.add posts a line, so the same limits and the same \"from:\" rules apply. Answers {change}.",
+  "request": {
+    "id": "spirit/app/desk/type/string/deskId/script.js",
+    "answer": {
+      "head": {
+        "job": "spirit/type/string/fileContent/script.js",
+        "model": "spirit/type/string/fileContent/script.js",
+        "provider": "spirit/type/string/fileContent/script.js",
+        "mode": "spirit/app/desk/type/string/replyMode/script.js",
+        "why": "spirit/type/string/fileContent/script.js?",
+        "startTime": "spirit/type/string/isoTime/script.js",
+        "executionTime": "spirit/type/number/count/script.js",
+        "tokensIn": "spirit/type/number/count/script.js?",
+        "tokensOut": "spirit/type/number/count/script.js?"
+      },
+      "reply": "spirit/type/string/fileContent/script.js"
+    }
+  },
+  "reply": {
+    "change": "spirit/type/number/integer/script.js"
+  }
+}

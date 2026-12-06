@@ -6,7 +6,8 @@
     "label": "spirit/type/string/description/script.js?",
     "offer": "spirit/type/string/IDNew/script.js?",
     "capabilities": "spirit/type/string/json/script.js?",
-    "task": "spirit/type/string/descriptionSelect/script.js?"
+    "task": "spirit/type/string/descriptionSelect/script.js?",
+    "useProbability": "spirit/type/number/probability/script.js?"
   },
   "reply": {
     "id": "spirit/type/string/IDNew/script.js"

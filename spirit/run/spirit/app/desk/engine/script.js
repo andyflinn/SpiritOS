@@ -1197,6 +1197,33 @@ function writerOf(caller) {
 startState();
 shed();
 
+// chat.add's handler, which chat.reply uses too.
+function chatAdd(a, caller) {
+  const w = writerOf(caller);
+  // MAX_PAYLOAD AT THE DOOR (desk/G3.3). Andy: "in the db yes, but in the sent messages ther MUST be a MAX_PAYLOAD".
+  // A line that could not come back whole in one answer is refused here; the sender slices it.
+  const st0 = walkState();
+  const it0 = st0.items[String(a.id)];
+  // Measured as it is stored and answered, with the key it is answered with (goal/G21.1), else the largest line
+  // that passes here would not come back whole (oversize.js caught the ten bytes).
+  const bytes = chatLineBytes(it0 ? it0.chat.length : 0, { by: w.by, at: new Date().toISOString(), text: String(a.text), key: w.key, to: toOf(a.text) });
+  if (bytes > CHAT_ROOM) throw tooLarge(bytes, CHAT_ROOM);
+  // HIS CLEAR OF RED QS (goal/G21.2, clearOf): which open Qs it names, refused with a why when it names none.
+  const clear = caller.owner === true && it0 ? clearOf(a.text) : null;
+  const cleared = clear ? it0.checks.filter(function (c) { return c.kind === 'Q' && c.state === 'open' && (!clear.number || c.number === clear.number); }) : [];
+  if (clear && !cleared.length) throw refusedWhy('bad-request', clear.number ? clear.number + ' is not an open red Q on ' + a.id : 'there is no open red Q on ' + a.id + ' to clear');
+  const after = write('chat.add', Object.assign({}, a, { by: w.by, key: w.key }));
+  // Andy, in the item's box: "Andy clears them himself", and "When Andy clears a Q, the agent that placed it is
+  // notified; a clear is a form of reply, so the agent updates its position on that question." So each Q goes to
+  // cleared (it holds nothing any more and leaves the panel) by a record of his. Decided by Andy, not by this file:
+  // an agent's own "Q:clear" clears nothing.
+  cleared.forEach(function (c) { write('check.set', { id: a.id, check: c.number, state: 'cleared', by: w.by, key: w.key }); });
+  // A QUESTION MARK IN CHAT RAISES NOTHING (goal/G21.2), ending goal/G2.21's conversion of an agent's line that
+  // ended in one. Andy, in the item's box: "A question mark in a chat line never makes a red Q; only a deliberate Q
+  // check does." Decided by Andy: do not bring the conversion back. Open checks it raised before stay as they are.
+  return { change: after.change };
+}
+
 // A press of one button, as its verb press.<what> makes it; the record kept is a press, naming what, as ever.
 function pressVerb(what) {
   return {
@@ -1451,31 +1478,17 @@ appServer.serve({
       }).change };
     },
   },
-  'chat.add': {
+  'chat.add': { handler: chatAdd },
+  // A JOB'S REPLY AS A LINE (goal/G49.51, box v15, point 10; Andy: "should a job not generically wrap every reply along these lines
+  // { head:{mode,startTime,executionTime etc}, reply:defined by job}"): chat.reply {id, answer: {head, reply}} writes the "from:"
+  // line out of the head, then the answer, or "Not answered: <why>", and posts it as chat.add posts a line.
+  'chat.reply': {
     handler: function (a, caller) {
-      const w = writerOf(caller);
-      // MAX_PAYLOAD AT THE DOOR (desk/G3.3). Andy: "in the db yes, but in the sent messages ther MUST be a MAX_PAYLOAD".
-      // A line that could not come back whole in one answer is refused here; the sender slices it.
-      const st0 = walkState();
-      const it0 = st0.items[String(a.id)];
-      // Measured as it is stored and answered, with the key it is answered with (goal/G21.1), else the largest line
-      // that passes here would not come back whole (oversize.js caught the ten bytes).
-      const bytes = chatLineBytes(it0 ? it0.chat.length : 0, { by: w.by, at: new Date().toISOString(), text: String(a.text), key: w.key, to: toOf(a.text) });
-      if (bytes > CHAT_ROOM) throw tooLarge(bytes, CHAT_ROOM);
-      // HIS CLEAR OF RED QS (goal/G21.2, clearOf): which open Qs it names, refused with a why when it names none.
-      const clear = caller.owner === true && it0 ? clearOf(a.text) : null;
-      const cleared = clear ? it0.checks.filter(function (c) { return c.kind === 'Q' && c.state === 'open' && (!clear.number || c.number === clear.number); }) : [];
-      if (clear && !cleared.length) throw refusedWhy('bad-request', clear.number ? clear.number + ' is not an open red Q on ' + a.id : 'there is no open red Q on ' + a.id + ' to clear');
-      const after = write('chat.add', Object.assign({}, a, { by: w.by, key: w.key }));
-      // Andy, in the item's box: "Andy clears them himself", and "When Andy clears a Q, the agent that placed it is
-      // notified; a clear is a form of reply, so the agent updates its position on that question." So each Q goes to
-      // cleared (it holds nothing any more and leaves the panel) by a record of his. Decided by Andy, not by this file:
-      // an agent's own "Q:clear" clears nothing.
-      cleared.forEach(function (c) { write('check.set', { id: a.id, check: c.number, state: 'cleared', by: w.by, key: w.key }); });
-      // A QUESTION MARK IN CHAT RAISES NOTHING (goal/G21.2), ending goal/G2.21's conversion of an agent's line that
-      // ended in one. Andy, in the item's box: "A question mark in a chat line never makes a red Q; only a deliberate Q
-      // check does." Decided by Andy: do not bring the conversion back. Open checks it raised before stay as they are.
-      return { change: after.change };
+      const h = a.answer.head;
+      if ((h.tokensIn === undefined) !== (h.tokensOut === undefined)) throw refusedWhy('bad-request', 'chat.reply: tokensIn and tokensOut are both given or both left out');
+      const words = h.mode === 'not answered' ? 'Not answered: ' + String(h.why || '') : String(a.answer.reply);
+      const from = 'from: ' + [h.job, h.model || '?', h.provider || '?'].join('/').replace(/\s+/g, ' ');
+      return chatAdd({ id: a.id, text: from + '\n\n' + words }, caller);
     },
   },
   // "rename (you)": Andy's alone.

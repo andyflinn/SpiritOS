@@ -61,14 +61,16 @@ function table(ctx) {
     name: 'model',
     // A model name may pass a label's 64 bytes, so the label takes a description's 128.
     // task: the provider's word for what the model is for, such as text-to-image, written by a fill (goal/G49.48, box v13).
-    fields: { label: 'spirit/type/string/description/script.js?', offer: 'key?', capabilities: 'spirit/type/string/json/script.js?', task: 'text?' },
+    fields: { label: 'spirit/type/string/description/script.js?', offer: 'key?', capabilities: 'spirit/type/string/json/script.js?', task: 'text?',
+      // goal/G49.51 (box v15, points 1, 4 and 6): how likely a job's run is to use this model, set by Andy; 0 for a model nobody rated.
+      useProbability: 'spirit/type/number/probability/script.js?' },
     check: function (a) {
       return a.capabilities !== undefined && !listOfWords(a.capabilities) ? 'capabilities is a list of words in JSON, such as ["text","tools"]' : '';
     },
     shows: function (row) { return { offerIcon: icons[row.offer] || '' }; },
     // Its list shows the pairing's icon and the label, the model name (../element/table/model/list/script.js), so a search
     // answers those, and the task, which a persona's model dropdown filters on.
-    listed: ['offerIcon', 'label', 'task'],
+    listed: ['offerIcon', 'label', 'task', 'useProbability'],
   }, ctx.publish);
   const own = { add: table.verbs.add.handler, set: table.verbs.set.handler, delete: table.verbs.delete.handler };
 

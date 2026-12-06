@@ -256,7 +256,7 @@ function ddReview() {
   ddReviewSay('');
   return Promise.resolve(ddApi.verb('spirit/app/agent/script.js', 'job.run', { id: job,
     values: { title: String((ddFacts && ddFacts.title) || ''), box: ddBoxText() },
-    callback: { call: 'spirit.app.desk.chat.add', args: { id: id }, into: 'text' } })).then(function (r) {
+    callback: { call: 'spirit.app.desk.chat.reply', args: { id: id }, into: 'answer' } })).then(function (r) {
     var body = (r && r.body) || {};
     if (body.ok === false) throw new Error(ddRefusalText(body));
     if (ddId === id) ddReviewSay('Sent. The answer comes to this chat.');

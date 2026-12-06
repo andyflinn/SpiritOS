@@ -13,6 +13,7 @@
       "spirit/type/string/fileContent/script.js"
     ],
     "task": "spirit/type/string/fileContent/script.js",
-    "offerIcon": "spirit/type/string/glyphSelect/script.js"
+    "offerIcon": "spirit/type/string/glyphSelect/script.js",
+    "useProbability": "spirit/type/number/probability/script.js"
   }
 }

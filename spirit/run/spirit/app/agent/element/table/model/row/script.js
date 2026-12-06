@@ -30,7 +30,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     return Promise.resolve(OFFER).then(function (offer) { return offer.get({ id: id }); })
       .then(function (r) { return (r.icon ? r.icon + ' ' : '') + r.label; }, function () { return 'gone from Providers'; });
   }
-  var FIELDS = [{ field: 'label', label: 'Model', kind: 'output' }, { field: 'offer', label: 'Provider', kind: 'output', shown: pairingName }, { field: 'capabilities', label: 'Capabilities', kind: 'output' }];
+  var FIELDS = [{ field: 'label', label: 'Model', kind: 'output' }, { field: 'offer', label: 'Provider', kind: 'output', shown: pairingName }, { field: 'capabilities', label: 'Capabilities', kind: 'output' },
+    // goal/G49.51 (box v15, point 9): how likely a job's run is to use the model; "never" at 0, "always" at 1.
+    { field: 'useProbability', label: 'Use probability', kind: 'probability', never: 'never', always: 'always' }];
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = {
     create: function (container, id, added, detail) {
