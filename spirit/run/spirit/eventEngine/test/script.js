@@ -319,16 +319,15 @@ test.run('a stream naming two branches hears the jobs of both', 0.2, async funct
   return (heardOf(two, 'spirit.app.agent.one') && heardOf(two, 'spirit.app.desk.two') && !heardOf(two, 'spirit.app.chat.three')) || false;
 }, test.limit.quick);
 
-// ── subscribe.add ADDS A BRANCH TO THE CALLER'S OWN STREAM (goal/G49.52, box v17, SUBSCRIBE; cw's rule: "subscribe.add adds to the stream of
-// the caller that asks, one stream per caller key, nothing handed back, so a caller holding two streams is not allowed") ── The engine is
-// handed what says who a request's caller is, callerOf(req), as it is handed readJsonBody; here a header of the test's own. Its handler is
+// ── subscribe.add ADDS A BRANCH TO A STREAM BY ITS ID (goal/G49.52, box v18, SUBSCRIBE; cw: "the snapshot carries the stream id,
+// subscribe.add {stream, branch} -> {branches}, an id no open stream holds is refused not found and changes nothing ... no caller key,
+// two pages of one owner each hold their own stream") ── The id is in the stream's first event, the snapshot, as "stream". Its handler is
 // handleSubscribeAdd(req, res), as handleSubscribe and handlePublish are; it answers {branches}, the list the stream now holds.
 function addWorld() {
   const jobs = { events: new EventEmitter(), listJobs: function () { return []; }, fsTreeCommands: function () { return []; } };
   const relayEvents = source(); const renames = source(); const taken = source(); const witnessed = source();
   const events = createEvents({ jobs: jobs, relayEvents: relayEvents, arrivals: { subscribe: taken.subscribe, witness: witnessed.subscribe }, renames: renames,
-    pageStreams: new Set(), readJsonBody: function (req) { return Promise.resolve(req.zzArgs || {}); }, bodyRefused: function () {},
-    callerOf: function (req) { return String(req.headers['x-test-caller'] || ''); } });
+    pageStreams: new Set(), readJsonBody: function (req) { return Promise.resolve(req.zzArgs || {}); }, bodyRefused: function () {} });
   const server = http.createServer(function (req, res) {
     let body = '';
     req.on('data', function (c) { body += c; });
@@ -364,43 +363,56 @@ function openAs(port, caller, args) {
   }).then(function (s) { s.req.on('error', function () {}); return s; });
 }
 const A = {};
+// The stream id a stream's snapshot carries: "stream" in the first event's data.
+const streamOf = function (s) { const m = /"stream"\s*:\s*"([^"]+)"/.exec(s.heard.join('')); return m ? m[1] : ''; };
 test.after(function () { if (A.w) { A.w.server.closeAllConnections(); A.w.server.close(); } });
-test.run('subscribe.add adds the branch to the caller\'s stream, answers {branches}, and the stream then hears that branch', 0.2, async function () {
+test.run('a stream\'s snapshot carries a stream id', 0.2, async function () {
   const w = addWorld();
   await new Promise(function (r) { w.server.listen(0, '127.0.0.1', r); });
   A.w = w; A.port = w.server.address().port;
   A.k = await openAs(A.port, 'keyK', { branches: ['spirit.app.agent'] });
-  await sleep(150);
-  w.jobs.events.emit('job-updated', { id: 'spirit.app.desk.before' });
   await sleep(250);
-  const added = await callAs(A.port, 'keyK', 'spirit.subscribe.add', { branch: 'spirit.app.desk' });
-  w.jobs.events.emit('job-updated', { id: 'spirit.app.desk.after' });
+  A.id = streamOf(A.k);
+  return A.id !== '' || false;
+}, test.limit.quick);
+test.run('subscribe.add {stream, branch} adds the branch, answers {branches}, and that stream then hears it', 0.2, async function () {
+  if (!A.id) return false;
+  A.w.jobs.events.emit('job-updated', { id: 'spirit.app.desk.before' });
+  await sleep(250);
+  const added = await callAs(A.port, 'keyK', 'spirit.subscribe.add', { stream: A.id, branch: 'spirit.app.desk' });
+  A.w.jobs.events.emit('job-updated', { id: 'spirit.app.desk.after' });
   const heard = await until(function () { return heardOf(A.k, 'spirit.app.desk.after'); }, 2000);
   return (added.status === 200 && !!added.body && JSON.stringify(added.body.branches) === JSON.stringify(['spirit.app.agent', 'spirit.app.desk']) && heard && !heardOf(A.k, 'spirit.app.desk.before')) || false;
 }, test.limit.quick);
 test.run('subscribe.add of a branch the stream holds already answers the same list, once', 0.2, async function () {
-  if (!A.port) return false;
-  const again = await callAs(A.port, 'keyK', 'spirit.subscribe.add', { branch: 'spirit.app.desk' });
+  if (!A.id) return false;
+  const again = await callAs(A.port, 'keyK', 'spirit.subscribe.add', { stream: A.id, branch: 'spirit.app.desk' });
   return (again.status === 200 && !!again.body && JSON.stringify(again.body.branches) === JSON.stringify(['spirit.app.agent', 'spirit.app.desk'])) || false;
 }, test.limit.quick);
-test.run('subscribe.add by a caller that holds no stream is refused, and changes no one else\'s stream', 0.2, async function () {
-  if (!A.port) return false;
-  const stray = await callAs(A.port, 'keyL', 'spirit.subscribe.add', { branch: 'spirit.app.chat' });
+test.run('subscribe.add of a stream id no open stream holds is refused not found, and changes no stream', 0.2, async function () {
+  if (!A.id) return false;
+  const stray = await callAs(A.port, 'keyK', 'spirit.subscribe.add', { stream: 'no-such-stream', branch: 'spirit.app.chat' });
   A.w.jobs.events.emit('job-updated', { id: 'spirit.app.chat.x' });
   await sleep(300);
-  return (stray.status >= 400 && stray.status < 500 && !heardOf(A.k, 'spirit.app.chat.x')) || false;
+  return (stray.status === 404 && !heardOf(A.k, 'spirit.app.chat.x')) || false;
 }, test.limit.quick);
-test.run('a caller that holds a stream is refused a second one', 0.2, async function () {
-  if (!A.port) return false;
-  const second = await callAs(A.port, 'keyK', 'spirit.subscribe', { branches: ['spirit.app.chat'] });
-  return (second.status >= 400 && second.status < 500) || false;
+test.run('one caller may hold two streams: each has its own id, and adding to one leaves the other as it was', 0.2, async function () {
+  if (!A.id) return false;
+  const second = await openAs(A.port, 'keyK', { branches: ['spirit.app.agent'] });
+  await sleep(250);
+  const id2 = streamOf(second);
+  const added = await callAs(A.port, 'keyK', 'spirit.subscribe.add', { stream: id2, branch: 'spirit.app.chat' });
+  A.w.jobs.events.emit('job-updated', { id: 'spirit.app.chat.y' });
+  const heard = await until(function () { return heardOf(second, 'spirit.app.chat.y'); }, 2000);
+  await sleep(200);
+  const other = heardOf(A.k, 'spirit.app.chat.y');
+  second.req.destroy();
+  return (second.status === 200 && id2 !== '' && id2 !== A.id && added.status === 200 && heard && !other) || false;
 }, test.limit.quick);
-test.run('once its stream is closed, a caller may open one again', 0.2, async function () {
-  if (!A.port) return false;
+test.run('once a stream is closed, its id is refused not found', 0.2, async function () {
+  if (!A.id) return false;
   A.k.req.destroy();
   await sleep(300);
-  const again = await openAs(A.port, 'keyK', { branches: ['spirit.app.chat'] });
-  const ok = again.status === 200;
-  again.req.destroy();
-  return ok || false;
+  const late = await callAs(A.port, 'keyK', 'spirit.subscribe.add', { stream: A.id, branch: 'spirit.app.chat' });
+  return late.status === 404 || false;
 }, test.limit.quick);
