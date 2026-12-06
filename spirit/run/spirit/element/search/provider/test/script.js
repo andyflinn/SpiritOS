@@ -78,6 +78,21 @@ test.run('the pane face is the providers\u2019 list with its Add form', 0.2, asy
   const ok = await soon(function () { return page("/face-pane/.test(T.mounts.c.made.className) && T.shown('c', 'button').some(function (b) { return b.textContent.trim() === 'Add'; })"); });
   return (!!ok && !!(await says('c', 'zbeta'))) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
+// THE MARK (goal/G49.54; Andy: "the search.provider:pane should also show the mark"): the element depends on nothing of agent, so its mounter hands it
+// one function, mark(row), the words of a mark for a provider row, shown in a column of its own; with none given it shows no mark.
+const mountMarked = function (n, o, source) { return page('T.mount(' + JSON.stringify(n) + ', Object.assign(' + JSON.stringify(o || {}) + ', { mark: ' + source + ' }))'); };
+const rowHas = function (n, name, words) { return page("(function () { var e = Array.from(T.mounts." + n + ".box.querySelectorAll('*')).filter(function (x) { return String(x.textContent).trim() === " + JSON.stringify(name) + " && !Array.from(x.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(name) + "; }); })[0]; var row = e ? (e.closest('tr') || e.parentElement) : null; return row ? row.innerText.indexOf(" + JSON.stringify(words) + ") !== -1 : null; }())"); };
+test.run('the pane, given a mark function, shows its words in the row of the provider it names and in no other', 0.2, async function () {
+  await mountMarked('m', { face: 'pane' }, "function (row) { return row && row.label === 'zalpha' ? '🟢' : ''; }");
+  await says('m', 'zbeta');
+  return (await rHasSoon('m', 'zalpha', '🟢') === true && await rowHas('m', 'zbeta', '🟢') === false) || false;
+}, test.limit.slow, { why: 'it waits for the page to draw' });
+const rHasSoon = async function (n, name, words) { await soon(async function () { return (await rowHas(n, name, words)) === true; }); return rowHas(n, name, words); };
+test.run('the pane, given no mark function, shows no mark in any row', 0.2, async function () {
+  await mount('n', { face: 'pane' });
+  await says('n', 'zbeta');
+  return (await rowHas('n', 'zalpha', '🟢') === false && await rowHas('n', 'zbeta', '🟢') === false) || false;
+}, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('destroy takes it out of its container', 0.2, async function () {
   return (await page('(function () { var m = T.mounts.a; if (!m || !m.made) return false; m.made.destroy(); return m.box.children.length === 0; }())')) === true;
 }, test.limit.slow, { why: 'it waits for the page to draw' });

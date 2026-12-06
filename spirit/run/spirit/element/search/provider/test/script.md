@@ -14,3 +14,5 @@ The provider search, over its list.
 A provider that does not serve the api offered; a pick that hands no id; two changes for one pick; a root left behind.
 
 Asked of a scratch node and headless Chrome: two providers, one of them serving the chat api with one pairing.
+
+- The mark (goal/G49.54): the element depends on nothing of agent; a mounter may hand it one function, mark(row), the words of a mark for a provider row, shown in a column of its own in the pane; with none given the pane shows no mark.
