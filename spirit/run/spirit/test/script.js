@@ -2065,7 +2065,7 @@ test.run('in node, spirit.requireScript of a folder that is no branch refuses no
 // ── THE WORD 'api' GOES (goal/G49.45, box v11, point 4; Andy: "i want api unused and belonging to 3rd party providers") ──
 // "The word 'api' goes everywhere: the ask, the 'api' post, spirit.relay.api, spirit.apiTree, every reader and every doc." Where it
 // named a branch it is 'branch' (the lists' option), where it named a verb's path 'call' (the console's wait rows); a relay answers
-// branch and verb in place of spirit.relay.api; spirit/element/search/api/ folds into spirit/element/search/branch/.
+// branch and verb in place of spirit.relay.api; the old search api folder folds into spirit/element/search/branch/.
 // Judged: every tracked script outside a test folder (each test is its own suite's), and every tracked doc. Not judged: andy/,
 // a root (draft).md, ANDYS_RULES_FOR_AGENTS.md (it quotes Andy), and spirit/word/script.js, whose word list keeps the word free.
 const API_TRACKED = (function () {

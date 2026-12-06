@@ -2,7 +2,7 @@
 // product (spirit/, minus spirit/test/) that needs nothing but Node.js
 // to run — spirit/run needs no npm install: its one third-party package,
 // chokidar (jobs.js), with its one dependency readdirp, is tracked under
-// spirit/run/spirit/jobs/chokidar/ and spirit/jobs/readdirp/ (goal/G43.25) and ships in the zip, so a zip + Node really is a complete install path, with
+// the chokidar and readdirp folders (goal/G43.25) and ships in the zip, so a zip + Node really is a complete install path, with
 // git only needed for developing, not running.
 //
 // File list comes from `git ls-files`, not a raw directory walk — that
@@ -10,7 +10,7 @@
 // state, aiStatus.json, logs...) excluded for free, with no
 // duplicated exclusion list to maintain. As a side effect the zip ends
 // up containing exactly what a fresh `git clone` would give you, plus
-// one install-specific file (README.txt) injected from this same
+// one install-specific file (its README) injected from this same
 // install/microscopic/ folder rather than tracked inside spirit/ itself
 // — a README describing an already-installed, standalone product would
 // be lying about its surroundings if it lived in the source tree.
@@ -65,8 +65,8 @@ function toDosDateTime(date) {
 // wrapping run/ — exactly what server.js's verifyStartupCwd() requires
 // (cwd's parent must be literally named "spirit"). fullPath is where
 // this build actually reads the bytes from, which isn't always the
-// same place — e.g. install/microscopic/README.txt is injected at
-// spirit/README.txt, since a README describing an already-installed,
+// same place — e.g. its README is injected at
+// the zip's README, since a README describing an already-installed,
 // standalone product would be inaccurate sitting inside the source
 // tree itself (it's only true once it's the top level of an unzipped
 // copy).

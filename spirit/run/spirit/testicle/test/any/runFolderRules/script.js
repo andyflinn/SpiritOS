@@ -56,7 +56,7 @@ for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)]) 
 const rel = full ? path.relative(RUN, full).split(path.sep).join('/') : arg;
 // RUN://PROCESS IS NAMED NOWHERE (goal/G43.20, goal/G43.30). Andy, G43.20: "that whole run://process folder NEEDS killing
 // with ALL references to it in code, test and documentation."; G43.30: "WSL, your tests make sure that none of the affected
-// modules even mention "spirit/run/process/"". Even mention: the module's whole text is read, its comments too.
+// modules even mention the old process folder". Even mention: the module's whole text is read, its comments too.
 const PROCESS_NAMED = /spirit\/run\/process\b|run:\/\/?process\b/;
 function namesProcess(f) { try { return PROCESS_NAMED.test(unforbidden(f, fs.readFileSync(path.join(RUN, f), 'utf8'))); } catch (e) { return false; } }
 // The tracked files the process rule reads: code, tests and vendored code left out.
@@ -80,7 +80,7 @@ function ignoredByGit(rel) {
   catch (e) { return false; }
 }
 function every() {
-  // no module of spirit/run/ mentions spirit/run/process/
+  // no module of spirit/run/ mentions the old process folder
   const E = {};
   test.run('the modules are read', 0.2, function () {
     E.tracked = require('child_process').execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(function (f) { return /\.(js|html|json)$/.test(f) && !/(^|\/)test\//.test(f); });
@@ -145,8 +145,8 @@ function every() {
 }
 
 function oneFile() {
-  // goal/G43.30: every file judged here, app, element or neither, mentions no spirit/run/process (noProcessAnywhere).
-  // <address>: it mentions no spirit/run/process
+  // goal/G43.30: every file judged here, app, element or neither, mentions the old process folder nowhere (noProcessAnywhere).
+  // <address>: it mentions the old process folder nowhere
   test.run('it names neither spirit/run/process nor run://process, in code or comment', 0.4, function () {
     return !namesProcess(rel) || false;
   }, test.limit.quick);

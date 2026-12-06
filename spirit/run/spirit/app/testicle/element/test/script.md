@@ -15,7 +15,7 @@ existing file list with a filter for production *.js files: no new list."*
 ## Requirements
 
 **A face, and a server beside it** (goal/G47.1, the server cycle; the server's own checks are `../../test/testicle.md`).
-- `spirit/app/testicle/testicle.json` is there and is JSON: an icon and a label; intrinsic (the goal box: *"an intrinsic
+- the testicle app's manifest is there and is JSON: an icon and a label; intrinsic (the goal box: *"an intrinsic
   app with a server and a face"*); a face, `shell.mount` true; a server, `node.mount` true.
 - Its `mount` names `element.js`. What its folder and its `element/` folder hold is not listed here by hand: the app rules
   (`spirit/testicle/test/app/any/folderRules/script.js`) judge every app's folder alike (goal/G47.1, Andy: *"CLEAN THAT SHIT UP"*).

@@ -3,7 +3,7 @@
 // lab/tools/inspect.js
 // ASK THE TREE A QUESTION, WITH A COMMAND THAT NEVER CHANGES.
 //
-// NAMED inspect AND NOT ask: spirit/run/shell/shared/ask.js is the app's
+// NAMED inspect AND NOT ask: the shell's old shared ask file is the app's
 // door, ask(verb, args), which is G3's "ask has one home", and THAT ONE
 // OWNS THE WORD. `ask` is the product's verb, in the dictionary and
 // in the requirement; this is a dev tool that reads files. A collision in

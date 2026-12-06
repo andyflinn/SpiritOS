@@ -85,7 +85,7 @@ test.run('the icons interface names its verbs', 0.2, async function () {
   return W.verbs.length >= 1 || false;
 }, test.limit.quick);
 // A rule may also name a type by its path (goal/G48.4, the box: "a type identifier is ALWAYS spirit.type.*"), or one of the app's own
-// types at spirit/app/icons/type/, never another app's (goal/G49.39: a type only non-intrinsic apps use stands in the app that uses it).
+// types in its own type folder, never another app's (goal/G49.39: a type only non-intrinsic apps use stands in the app that uses it).
 test.run('each argument of each icon verb carries a rule', 0.2, function () {
   if (!W.verbs || !W.verbs.length || !W.api || !W.api.verbs) return false;
   const good = function (r) { return typeof r === 'string' && (/^[a-z]+\??$/i.test(r) || /^spirit(\/app\/icons)?\/type(\/[A-Za-z]+)+\/script\.js\??$/.test(r)); };

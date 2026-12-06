@@ -1485,7 +1485,7 @@ test.run('spirit/relayLimits/script.js moved to spirit/relay/limits/script.js, a
   return (fs.existsSync(path.join(RUN, 'spirit/relay/limits/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/relayLimits/script.js')) && productHits(['-F', "'spirit/relayLimits/script.js'"]).length === 0) || false;
 }, test.limit.slow, { why: 'it runs git grep over the product scripts' });
 // THE RELAY'S STORE GOES (goal/G49.43, box point 4: "no relay keeps a store of its own"): the members and invites are node.db's
-// (nodeStore); was: spirit/relayStore moved to spirit/relay/store. Neither path stands, and no product script requires either.
+// (nodeStore); the relay's store was once two other places. Neither stands, and no product script requires either.
 test.run('spirit/relay/store/script.js is gone, as spirit/relayStore/script.js before it, and no product script requires either', 0.4, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit/relay/store/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/relayStore/script.js')) && productHits(['-F', "'spirit/relay/store/script.js'"]).length === 0 && productHits(['-F', "'spirit/relayStore/script.js'"]).length === 0) || false;
 }, test.limit.slow, { why: 'it runs git grep over the product scripts' });

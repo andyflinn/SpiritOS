@@ -78,7 +78,7 @@ if (require.main === module) {
     process.exit(2);
   }
   // The spirit object of Andy's checkout: its asks go to his node.
-  // The spirit object is spirit/script.js since goal/G49.12's flag day, spirit/spirit.js before it: whichever the checkout holds.
+  // The spirit object is spirit/script.js since goal/G49.12's flag day, an older name before it: whichever the checkout holds.
   const run = path.join(repo, 'spirit', 'run');
   const fs = require('fs');
   require(fs.existsSync(path.join(run, 'spirit', 'script.js')) ? path.join(run, 'spirit', 'script.js') : path.join(run, 'spirit', 'spirit.js'));

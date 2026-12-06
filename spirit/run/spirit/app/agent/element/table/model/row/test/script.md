@@ -28,4 +28,4 @@ another container or for another table; a row element made after its destroy.
 Asked of a real browser (goal/G49.51, test 9): on a node whose Fill added a model, the row's slider (a range input) stands
 at 0 and says never; moved and left at 0.5 it saves 0.5; at the right end it saves exactly 1 and says always; at the left end
 it saves exactly 0 and says never; after a reload the slider shows what was saved. Not judged here: how a slider is dragged
-by a hand (the slider's own test, `spirit/element/probability/slider`, drives its range input).
+by a hand (the slider's own test, `spirit/app/agent/element/probabilitySlider/script.js`, drives its range input).

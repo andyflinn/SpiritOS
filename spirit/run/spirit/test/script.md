@@ -366,8 +366,8 @@ refuses not-found.
 - Point 4: in the tracked tree no script outside a test folder quotes the word api as a string; no script or doc names
   the old tree reader, the relay's api verb or the nested list ask; no doc quotes the word as a string; no element list
   takes the option api with a script path;
-  `spirit/element/search/api/` is gone and `search/branch/` holds `list`, `row`, `detail`, `verb`; the relay has no verb
-  `api`, nor `spirit/relay/api.json`; DESK.md sets wait rows as `call=<branch>.<verb>` and names no `api=`. Not judged:
+  the old search api folder is gone and `search/branch/` holds `list`, `row`, `detail`, `verb`; the relay has no verb
+  `api`, nor the relay's old api file; DESK.md sets wait rows as `call=<branch>.<verb>` and names no `api=`. Not judged:
   `andy/`, a root `(draft).md`, ANDYS_RULES_FOR_AGENTS.md (it quotes Andy), and `spirit/word/script.js`, whose word list
   keeps the word free (*"i want api unused and belonging to 3rd party providers"*), and a line naming a provider pairing's
   field of that name, as a column, a selector or the pairing table's field list (goal/G49.47). The scan is red when it finds
