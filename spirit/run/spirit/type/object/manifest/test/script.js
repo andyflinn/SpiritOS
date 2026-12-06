@@ -65,3 +65,11 @@ test.run('what is no object is refused: null, a list, a string, a number', 0.4, 
   if (!T) return false;
   return [null, [], 'manifest', 5].every(throws) || false;
 }, test.limit.quick);
+
+// ── ITS MEMBERS (goal/G49.52, box v17, decided 1) ── The shape it hands the argument check is its members, under that one name.
+test.run('it holds its members under the one name members: icon, label, intrinsic and the optional remote', 0.2, function () {
+  if (!T) return false;
+  const m = T.members;
+  return (!!m && m.icon === 'spirit/type/string/glyph/script.js' && m.label === 'spirit/type/string/label/script.js' && m.intrinsic === 'spirit/type/boolean/script.js' && m.remote === 'spirit/type/boolean/script.js?' && Object.keys(m).length === 4) || false;
+}, test.limit.quick);
+test.run('it holds no FIELDS, the shape being its members', 0.2, function () { return (!!T && !('FIELDS' in T)) || false; }, test.limit.quick);

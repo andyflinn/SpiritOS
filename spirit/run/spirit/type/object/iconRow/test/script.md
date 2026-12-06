@@ -22,3 +22,8 @@ run folder.
 
 - A glyph the glyph type refuses, or none; keywords that are no list, or missing; a keyword empty, blank or not a string.
 - A field it does not name; a value that is no object.
+
+## Its members, judged by the one argument check (goal/G49.52)
+
+- It holds its members under the one name `members`: glyph by the glyph type, keywords a list of one description; no FIELDS.
+- Its keywords are not checked by hand any more, and a keyword that is a number, empty or blank is still refused.

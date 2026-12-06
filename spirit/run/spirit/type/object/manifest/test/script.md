@@ -25,3 +25,7 @@ isValid(v) answers true or throws. Each field's good and bad values are its own 
 - a manifest with a node member is refused
 - a manifest with any sub-object is refused: it is flat
 - what is no object is refused: null, a list, a string, a number
+
+## Its members (goal/G49.52)
+
+- It holds its members under the one name `members`: icon, label, intrinsic and the optional remote; no FIELDS.

@@ -79,3 +79,22 @@ test.run('every row of the system set, spirit/iconSet.json, is an icon row', 0.2
   const glyphs = Object.keys(set || {});
   return (glyphs.length > 0 && glyphs.every(function (g) { return valid({ glyph: g, keywords: set[g] }); })) || false;
 }, test.limit.quick);
+
+// ── ITS MEMBERS, JUDGED BY THE ONE ARGUMENT CHECK (goal/G49.52, box v17, decided 1 and the cleanup; Andy: "an object has members, and
+// members have a type which can be another object") ── The type holds its members under the one name `members`, written as a verb
+// file writes a request, and no check of its own is left for a member: the keywords are a list of one description there, and their
+// hand check is deleted.
+const SOURCE = fs.readFileSync(FILE, 'utf8');
+test.run('it holds its members under the one name members: glyph by the glyph type, keywords a list of one description', 0.2, function () {
+  if (!T) return false;
+  const m = T.members;
+  return (!!m && typeof m === 'object' && m.glyph === 'spirit/type/string/glyph/script.js' && Array.isArray(m.keywords) && m.keywords.length === 1 && typeof m.keywords[0] === 'string' && Object.keys(m).length === 2) || false;
+}, test.limit.quick);
+test.run('it holds no FIELDS, the shape being its members', 0.2, function () { return (!!T && !('FIELDS' in T)) || false; }, test.limit.quick);
+test.run('its keywords are not checked by hand any more: the list and each word are judged by its members', 0.2, function () {
+  return (!/isArray\(v\.keywords\)/.test(SOURCE) && !/keywords\.forEach/.test(SOURCE)) || false;
+}, test.limit.quick);
+test.run('a keyword that is a number, empty or blank is still refused, as before', 0.2, function () {
+  if (!T) return false;
+  return [with_('keywords', [7]), with_('keywords', ['']), with_('keywords', ['  ']), with_('keywords', 'sun')].every(throws) || false;
+}, test.limit.quick);
