@@ -68,6 +68,8 @@ function table(ctx) {
       return a.capabilities !== undefined && !listOfWords(a.capabilities) ? 'capabilities is a list of words in JSON, such as ["text","tools"]' : '';
     },
     shows: function (row) { return { offerIcon: icons[row.offer] || '' }; },
+    // A RATED MODEL IS DELIVERED FIRST (goal/G49.54): its rating is its worth, the same one the lists mark with the green circle.
+    boost: function (row) { return Number(row.useProbability) || 0; },
     // Its list shows the pairing's icon and the label, the model name (../element/table/model/list/script.js), so a search
     // answers those, and the task, which a persona's model dropdown filters on.
     listed: ['offerIcon', 'label', 'task', 'useProbability'],

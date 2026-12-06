@@ -59,6 +59,8 @@ function sqlType(rule) {
 }
 
 // def: { name, fields: { field: rule }, secret: [field], check(fields, db) -> why or '', shows(row) -> fields shown too,
+//   boost(row) -> 0 to 1, optional: how far a row is delivered first by its own worth, as a model's rating (goal/G49.54); a search ranks the words' match
+//   by it, up to a tenth of the match, so with no words the best-boosted come first and with words the match still rules
 //   listed: [field] the fields its list shows, which alone a search answers beside the id (icon and label by default),
 //   required: [field] its mandatory fields }
 function rowTable(db, def, publish) {
@@ -167,7 +169,10 @@ function rowTable(db, def, publish) {
       q.all.all().forEach(function (r) {
         if (narrow.some(function (f) { return String(r[f] == null ? '' : r[f]) !== String(stored(f, a[f])); })) return;
         const row = shown(r);
-        const score = words ? Number(probabilityStringObjectMatch(words, row)) || 0 : 1;
+        // THE ROW'S OWN WORTH DELIVERS IT FIRST (goal/G49.54; Andy: "the mark needs to be indexed, so the server side can deliver them first in a search (and the default search)"):
+        // up to a tenth off a row of no worth, so the words' match still rules and a rated row leads where the match is equal.
+        const worth = typeof def.boost === 'function' ? Math.min(1, Math.max(0, Number(def.boost(row)) || 0)) : 1;
+        const score = (words ? Number(probabilityStringObjectMatch(words, row)) || 0 : 1) * (typeof def.boost === 'function' ? 0.9 + 0.1 * worth : 1);
         n += 1;
         // A FOUND ROW CARRIES ITS ID AND WHAT ITS LIST SHOWS, NOTHING MORE (Andy, on G41.18: "only the ID and the fields
         // shown in a table, that's all it needs"): the keys and the rest stay for get, so one answer holds four times
