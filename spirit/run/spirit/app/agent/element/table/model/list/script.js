@@ -35,6 +35,24 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       // client's own filter, as the node serves no list of it. byOffer: each pairing's provider, read once from the pairings.
       var narrow = null;
       var byOffer = {};
+      // The ids of the models of the provider picked, asked of the model search by each of its pairings (a row the search answers holds no
+      // offer): null while none is picked.
+      var ofProvider = null;
+      function picked() {
+        var id = narrow ? String(narrow.value || '') : '';
+        if (!id) { ofProvider = null; if (table) table.refresh(); return; }
+        ofProvider = {};
+        var T = ANSWER['spirit/app/agent/element/table/list/script.js'];
+        Promise.all(Object.keys(byOffer).filter(function (o) { return byOffer[o] === id; }).map(function (o) {
+          return T.call('model', 'search', { offer: o }).then(function (r) { return (r && r.items) || []; }, function () { return []; });
+        })).then(function (lists) {
+          if (String(narrow.value || '') !== id) return;
+          var ids = {};
+          lists.forEach(function (l) { l.forEach(function (it) { ids[String(it.key)] = true; }); });
+          ofProvider = ids;
+          if (table) table.refresh();
+        });
+      }
       var said = document.createElement('div');
       said.className = 'job-manifest-note';
       said.style.overflow = 'hidden';
@@ -56,10 +74,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         narrow = ANSWER['spirit/element/search/provider/script.js'].create(hold, { ofApi: 'spirit/api/openaiChat', placeholder: 'all providers', all: 'all providers' });
         table = ANSWER['spirit/app/agent/element/table/list/script.js'].create(container, {
           table: 'model', detail: detail,
-          selectors: [{ name: 'provider', element: narrow, test: function (row) { return !narrow.value || (row && byOffer[String(row.offer || '')] === narrow.value) ? 1 : 0; } }],
+          selectors: [{ name: 'provider', element: narrow, test: function (row) { return !ofProvider || (row && ofProvider[String(row.id || row.key || '')]) ? 1 : 0; } }],
           row: function (box, id, added) { return ANSWER['spirit/app/agent/element/table/model/row/script.js'].create(box, id, added, detail); },
           add: false,
         });
+        if (typeof narrow.addEventListener === 'function') narrow.addEventListener('change', picked);
         Promise.resolve(window.spirit.requireScript('spirit/provider/offer/script.js')).then(function (offers) {
           return offers.search({});
         }).then(function (r) {
