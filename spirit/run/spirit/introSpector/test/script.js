@@ -57,7 +57,7 @@ test.run('no branch the node lists holds a file system verb', 0.2, async functio
     if (!verbs || verbs.some(function (v) { return /^FS\./.test(v); })) withFs.push(b);
   }
   return withFs.length === 0 || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it asks every branch the node lists for its verbs, one call each' });
 
 // The box of goal/G43.23: "a branch's FS.saveFile / deleteFile ... can overwrite any api.js or app code".
 function before(c) { const disk = path.join(W.run, c.run); return fs.existsSync(disk) ? fs.readFileSync(disk, 'utf8') : null; }
