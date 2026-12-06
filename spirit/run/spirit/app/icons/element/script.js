@@ -50,7 +50,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26).
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/icon/row/script.js', 'spirit/element/rowForm/script.js',
     // Its own cache manager by its own path, beside it: asked by name, a page whose app list has not yet reached icons (or
-    // holds it switched off) looks for spirit/icons/client/script.js, which is no file (wsl's verify, the general rules' page).
+    // holds it switched off) looks for an icons/client file under spirit/ itself, which is no file (wsl's verify, the general rules' page).
     'spirit/element/fieldInput/script.js', 'spirit/element/icon/script.js', 'spirit/element/panel/script.js', 'spirit/element/armingButton/script.js', 'spirit/app/icons/client/script.js'].map(function (p) { return S.requireScript(p); }));
 
   function esc(s) { return S.escapeHtml ? S.escapeHtml(s) : String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }

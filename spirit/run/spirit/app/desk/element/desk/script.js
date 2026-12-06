@@ -23,7 +23,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // id (goal/G<n> or goal/G<n>.<m>) and opens the item's dialog (spirit/app/desk/element/deskDetails).
 
 // WHAT IT NEEDS, IT GETS ITSELF (goal/G43.24, requirement 9; goal/G43.27, requirement 23): the page is an element of the new
-// shell, spirit.app.desk.element.desk.desk, mounted by the Desk app (spirit/app/desk/deskBrowser.js). It is handed no api: deskVia is
+// shell, spirit.app.desk.element.desk.desk, mounted by the Desk app (its old deskBrowser file). It is handed no api: deskVia is
 // built here from the one spirit object, a branch's verb asked through it, its escape, the desk server's publishes heard on
 // the stream through the data set's translator (the desk branch's cache manager keeps them first), and a dialog opened as a
 // layer over the page through panel.js (the mounter's open, or the page's own stack).

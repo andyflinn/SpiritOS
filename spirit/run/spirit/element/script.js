@@ -1,7 +1,7 @@
 'use strict';
 // spirit/run/spirit/element/script.js
 // THE ONE SHELL OF SpiritOS (goal/G49.4; Andy: "spirit/element/script.js becomes the hard-coded only shell there is in SpiritOS"):
-// moved here from spirit/app/app/element.js, the app app gone with every shell choice.
+// moved here from the app app's element file, the app app gone with every shell choice.
 // THE APP SELECTOR (goal/G43.2; Andy, box: "the face part of this api will be an probabilitySearch derivative"), following
 // spirit/element/search/bundle/script.js.
 //

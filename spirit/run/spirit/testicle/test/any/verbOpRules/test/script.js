@@ -43,9 +43,6 @@ async function verdict(scriptPath, title) {
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
-test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
-  return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
 test.run('the planted run is a git tree', 0.2, function () {
   return GIT.made || false;
 }, test.limit.quick);

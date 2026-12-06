@@ -10,7 +10,7 @@
 //
 // WHAT ONE MOVE COVERS (the box): the file itself, its own test (test/<name>.js to ./test/<new name>.js), its .md, and the page
 // fixtures of its test named after it (test/<name>-<what>.html), each to its new place; the moved file's own relative
-// requires; every reference to it, as a run path ('spirit/element/x.js', with or without a leading slash), as a path
+// requires; every reference to it, as a run path ('spirit/element/<name>.js', with or without a leading slash), as a path
 // relative to the file naming it ('./x.js', '../x.js'), as path.join pieces, in its regex-escaped form. Its dotted name is
 // never touched: a folder's script.js stands at the folder's name, so a move changes no dotted name (goal/G49.9; G49.5,
 // tried: rewriting it left 56 of 78 moved elements' tests redder). Left alone: quoted words, generated reports, history, the vendored

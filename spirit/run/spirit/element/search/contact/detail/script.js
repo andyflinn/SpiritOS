@@ -395,7 +395,7 @@ return cdPage;
 // ── A RELAY'S DETAILS ─────────────────────────────────────────────────────────────────────────────────────────────────────
 // ONE DETAIL FOR EVERY KIND OF CONTACT (goal/G43.32; Andy: "the contact list already knows the difference between contact types. so
 // should the detail panel.", "wsl, can you generalize the concept: if a detail panel is used for a list it should reside in that
-// lists search-system"): what spirit/element/search/contact/relayPanel.js drew (goal/G41.32; Andy: "natterDetails will become an
+// lists search-system"): what the old relayPanel element drew (goal/G41.32; Andy: "natterDetails will become an
 // shell element: relayPanel.js, it is configured with it's own contact row, and follows only that."), drawn here for a relay.
 //
 // WHO PAINTS, LISTENS (Andy: "every row's data, wherever it's visible OR invisible must update instantly, and when visible,

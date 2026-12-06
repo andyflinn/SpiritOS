@@ -1,6 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/app/publishData/cgi/script.js (it was spirit/app/deskClient/publishData.js until goal/G43.21)
+// spirit/run/spirit/app/publishData/cgi/script.js (it was the deskClient app's publishData file until goal/G43.21)
 // ONE MEASUREMENT RUN PER PLATFORM, ITS DATA IN platform/<platform>/ (windows, wsl or ubuntu) — goal/G4.33, goal/G47.1.
 //
 //   Andy, 2026-10-04: "so one single script for all of you puts the data into the repo"; to N: "that's a fine number"

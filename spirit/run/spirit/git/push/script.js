@@ -2,7 +2,7 @@
 require('../../script.js');
 
 // spirit/run/spirit/git/push/script.js (goal/G49.32, box v7: "the push itself, pushOrigin's git work with its retries, moves out of both
-// apps into a trunk module", so no app requires another; it was spirit/app/pushOrigin/pushOrigin.js, an app since goal/G43.21)
+// apps into a trunk module", so no app requires another; it was the pushOrigin app's own file, an app since goal/G43.21)
 // goal/G5.1: ONE PLACE THAT SENDS COMMITS ALREADY MADE TO GITHUB, EVEN WHEN THE CLONE IS BEHIND ORIGIN.
 //
 //   Andy, 2026-10-05, under goal/G5.1: "I run into the problem that you ran into while pushing measurements. happens

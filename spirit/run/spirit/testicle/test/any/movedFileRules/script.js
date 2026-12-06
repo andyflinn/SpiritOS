@@ -120,14 +120,15 @@ if (!String(ARGS[0] || '')) {
   }, test.limit.quick);
   test.run('spirit/app/script.js is the interface: it names the verbs search, active, label and icon, and holds no createApp', 0.2, function () {
     const c = codeText('spirit/app/script.js');
-    return (['search', 'active', 'label', 'icon'].every(function (v) { return new RegExp('\\b' + v + '\\s*:\\s*\\{').test(c); }) && !/createApp/.test(c)) || false;
+    // A BRANCH NAMES ITS VERBS in the list its script.js hands out (goal/G49.42), or as keys of an object.
+    return (['search', 'active', 'label', 'icon'].every(function (v) { return new RegExp('\\b' + v + '\\s*:\\s*\\{|[\'"]' + v + '[\'"]').test(c); }) && !/createApp/.test(c)) || false;
   }, test.limit.quick);
   test.run('spirit/job/engine/script.js is the engine: it holds installJobs', 0.2, function () {
     return /\bfunction installJobs\s*\(/.test(codeText('spirit/job/engine/script.js')) || false;
   }, test.limit.quick);
   test.run('spirit/job/script.js is the interface: it names the verbs search, get, create, cancel and delete, and holds no installJobs', 0.2, function () {
     const c = codeText('spirit/job/script.js');
-    return (['search', 'get', 'create', 'cancel', 'delete'].every(function (v) { return new RegExp('\\b' + v + '\\s*:\\s*\\{').test(c); }) && !/installJobs/.test(c)) || false;
+    return (['search', 'get', 'create', 'cancel', 'delete'].every(function (v) { return new RegExp('\\b' + v + '\\s*:\\s*\\{|[\'"]' + v + '[\'"]').test(c); }) && !/installJobs/.test(c)) || false;
   }, test.limit.quick);
   // processJob "is required by its path, spirit/job/processJob/script.js, by every caller (testicle, icons, publishData, the
   // app server) ... The spirit object keeps no copy and no member of it"; "after the move the spirit object's publish requires

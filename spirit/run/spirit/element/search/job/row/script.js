@@ -1,7 +1,7 @@
 'use strict';
 // spirit/run/spirit/element/search/job/row/script.js
 // ONE JOB, AS A ROW ELEMENT (goal/G43.32; Andy: "uniformity, in the search elements and their folders, contain list, row an
-// detail elements."): the row the job list drew itself before (spirit/element/job.js, goal/G43.29), its cells drawn from
+// detail elements."): the row the job list drew itself before (the old job element, goal/G43.29), its cells drawn from
 // the job as kept. row.js does the shared work; this file says what a job is. Its contract and its test:
 // ./test/script.md and ./test/row.js.
 //

@@ -3,7 +3,7 @@
 // ONE JOB OF THE JOB MONITOR, AN ELEMENT (goal/G43.29; Andy: "a wrapper for separate spirit/element/ files"), moved here
 // from shell/jobsDetails/jobsDetails.js and working as it did, now a panel over Jobs (Q1: "a job row opens detail panel
 // overtop of jobs."). The job search's detail since goal/G43.32 (Andy: "uniformity, in the search elements and their
-// folders, contain list, row an detail elements."), spirit/element/jobDetail.js before. Its contract and its test:
+// folders, contain list, row an detail elements."), the old jobDetail element before. Its contract and its test:
 // ./test/script.md and ./test/detail.js.
 //
 //   spirit.element.search.job.detail.create(host, { id, title, close }) -> { destroy() }

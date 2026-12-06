@@ -1,7 +1,7 @@
 'use strict';
-// spirit/run/spirit/element/monitor/job/script.js (it was spirit/element/monitor/spirit.js)
+// spirit/run/spirit/element/monitor/job/script.js (it was the monitor's old spirit element)
 // THE SPIRIT JOB'S MONITOR, ITS SIX TILES LAID OUT (goal/G47.1, the box, the monitor tiles: "spirit/element/monitor/job/script.js
-// replaces spirit/element/monitor/spirit.js: it lays out the six job tiles. The monitor app's wrapper mounts it, and the old
+// replaces the monitor's old spirit element: it lays out the six job tiles. The monitor app's wrapper mounts it, and the old
 // file goes."). Its contract and its test: ./test/script.md and ./test/job.js.
 //
 //   spirit.element.monitor.job.create(container) -> { destroy() }
