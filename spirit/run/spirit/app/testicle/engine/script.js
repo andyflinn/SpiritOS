@@ -1707,6 +1707,8 @@ function hold(a, caller) {
 // The refusals the server declares, each its status and words.
 const CODES = {
   'not-a-production-script': { status: 400, text: 'not a production script' },
+  // run's refusal of a suite that is none (goal/G49.52: it was raised and not declared, so a handler failed answered it, a 5xx).
+  'not-a-suite': { status: 400, text: 'not a suite' },
   'no-such-file': { status: 404, text: 'no such file' },
   // A -browser suite's result for a node-only script, a -node suite's for a browser-only one (testicle.set, above).
   'not-applicable': { status: 409, text: 'this suite does not apply to this script' },
