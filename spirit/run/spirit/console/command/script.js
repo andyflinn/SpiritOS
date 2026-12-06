@@ -39,6 +39,24 @@ const loaded = Object.create(null);
 
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const STATE = path.join(RUN, 'spirit', 'state', 'console', 'node.json');
+// THE POINTER HAS A FILE OF ITS OWN (goal/G49.53, box v4, point 5): on Windows the state file may be held open by another process
+// (the node's watcher), and a write to it then fails EBUSY or EPERM; the pointer, kept there, was skipped, and the line already
+// printed came again at the next wait while a newer one waited. This file no one else opens, and its write is retried until it is down.
+const POINTER = path.join(RUN, 'spirit', 'state', 'console', 'since.json');
+const POINTER_TRIES = 100;
+const POINTER_WAIT_MS = 50;
+function pointer() {
+  try { const v = JSON.parse(fs.readFileSync(POINTER, 'utf8')); return v && typeof v.since === 'string' ? v.since : ''; } catch (e) { return ''; }
+}
+function pointerWritten(since) {
+  fs.mkdirSync(path.dirname(POINTER), { recursive: true });
+  for (let n = 1; ; n += 1) {
+    try { fs.writeFileSync(POINTER, JSON.stringify({ since: since })); return; } catch (e) {
+      if ((e.code !== 'EBUSY' && e.code !== 'EPERM') || n >= POINTER_TRIES) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, POINTER_WAIT_MS);
+    }
+  }
+}
 const HISTORY_MAX = 256;
 const NAME = /^[A-Za-z0-9_-]+$/;
 
@@ -53,13 +71,12 @@ function state() {
   const h = s && Array.isArray(s.history) ? s.history.filter(function (l) { return typeof l === 'string'; }) : [];
   const w = s && Array.isArray(s.waits) ? s.waits.filter(function (l) { return typeof l === 'string' && l; }) : [];
   const t = s && Number.isInteger(s.timeout) && s.timeout > 0 ? s.timeout : WAIT_TIMEOUT_DEFAULT;
-  const since = s && typeof s.since === 'string' ? s.since : '';
-  return { path: p, history: h.slice(-HISTORY_MAX), waits: w, timeout: t, since: since };
+  return { path: p, history: h.slice(-HISTORY_MAX), waits: w, timeout: t, since: pointer() };
 }
 function save(s) {
   fs.mkdirSync(path.dirname(STATE), { recursive: true });
   fs.writeFileSync(STATE, JSON.stringify({ path: s.path, history: s.history.slice(-HISTORY_MAX), waits: s.waits || [],
-    timeout: s.timeout || WAIT_TIMEOUT_DEFAULT, since: s.since || '' }, null, 2));
+    timeout: s.timeout || WAIT_TIMEOUT_DEFAULT }, null, 2));
 }
 function shown(p) { return p ? 'spirit.' + p : 'spirit'; }
 
@@ -377,7 +394,7 @@ function waitCommand(s, words, line) {
   process.once('exit', unlock);
   const log = trafficLog.createTrafficLog({ rootDir: RUN });
   // THE FIRST WAIT STARTS AT THE NEWEST ROW (the box): with no pointer, now.
-  if (!s.since) { s.since = new Date().toISOString(); save(s); }
+  if (!s.since) { s.since = new Date().toISOString(); pointerWritten(s.since); }
   const deadline = Date.now() + s.timeout * 1000;
   const notes = [];
   // Rows shed under the pointer (the box: "when the pointer is older than the oldest row left, the wait says rows were shed").
@@ -389,9 +406,9 @@ function waitCommand(s, words, line) {
   // watcher among them, has the file open): that one write is skipped. Between matches the pointer lives on in s.since and is written
   // at the next look; after a match the line comes again at the next wait, never lost.
   const movePointer = function (since, withLine) {
-    const now = state();
-    now.since = since;
-    try { if (withLine) logged(now, line); else save(now); } catch (e) { if (!e || (e.code !== 'EBUSY' && e.code !== 'EPERM')) throw e; }
+    pointerWritten(since);
+    // The history line is the state file's, which may be held open: that one write is skipped, the pointer is already down.
+    try { if (withLine) logged(state(), line); } catch (e) { if (!e || (e.code !== 'EBUSY' && e.code !== 'EPERM')) throw e; }
   };
   return new Promise(function (resolve) {
     function look() {
