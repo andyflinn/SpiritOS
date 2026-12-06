@@ -256,7 +256,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
   const open = function () { return rPage("(function () { var b = Array.from(document.querySelectorAll('#pr button')).filter(function (x) { return /Pick a model|gemma|other-a/.test(x.innerText) && /field$/.test(x.id); })[0]; if (b) b.click(); return !!b; }())"); };
   const providerFields = function () { return rPage("Array.from(document.querySelectorAll('#pr button')).filter(function (b) { return /field$/.test(b.id) && /all providers/.test(b.innerText); }).length"); };
   const pressWords = function (words) { return rPage("(function () { var all = Array.from(document.querySelectorAll('*')).filter(function (e) { return e.getClientRects().length > 0 && String(e.textContent).trim() === " + JSON.stringify(words) + " && !Array.from(e.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(words) + "; }); }); if (all.length) all[all.length - 1].click(); return all.length; }())"); };
-  const openFilter = function () { return rPage("(function () { var b = Array.from(document.querySelectorAll('#pr button')).filter(function (x) { return /field$/.test(x.id) && /all providers/.test(x.innerText); })[0]; if (b) b.click(); return !!b; }())"); };
+  const openFilter = function () { return rPage("(function () { var b = Array.from(document.querySelectorAll('#pr button')).filter(function (x) { return /field$/.test(x.id) && /all providers|Aprov|Bprov/.test(x.innerText); })[0]; if (b) b.click(); return !!b; }())"); };
 
   test.run('a scratch node holds two providers with models and a persona, and its editor is mounted in Chrome', 0.2, async function () {
     const lists = { '/a/v1/models': ['gemma-a', 'other-a'], '/b/v1/models': ['gemma-b'] };
