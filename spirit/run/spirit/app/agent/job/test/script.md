@@ -11,7 +11,7 @@ for the model, for the agent-app), and a codeMirror-field for the job-descriptio
 - It has `server.js`, `list.js` and `row.js`.
 - It answers `{ verbs, has, ... }`, the verbs `add`, `set`, `delete`, `get`, `search` and `run`, each its own (goal/G49.50).
 - `server.js(ctx)` makes the `job` table on `ctx.db` with the shared rowTable. Its columns are the key set, the icon and
-  label, then `job` and `maxTokens`, and nothing else (goal/G49.49: *"it loses loop and persona (Andy)"*; goal/G49.51, box v15, point 2: *"A cognitive job loses its model field."*).
+  label, then `job`, `maxTokens` and `temperature`, and nothing else (goal/G49.49: *"it loses loop and persona (Andy)"*; goal/G49.51, box v15, point 2: *"A cognitive job loses its model field."*).
 - `job` is its text, the prompt header, kept as typed. An add naming `loop` or `persona` is refused.
 - No grant table: deleting a job asks nothing of any other table (goal/G41.21, below).
 - **A search answers the id, the icon and the label of a row, nothing else** (goal/G41.18; Andy: *"only the ID and
@@ -110,3 +110,7 @@ answer the model stopped at it (`finish_reason` `length`) has the head's `mode` 
 The editor has a field "Max tokens".
 
 Not asked of it: that the field shows empty for 0, judged by eye on the editor.
+
+## The temperature of a job (goal/G49.51, box v18, point 11 and test 10)
+
+A job with temperature 0.3, run, asks the model with `temperature` 0.3; one with 0 asks with 0, a value; a job with none, or -1, asks with no temperature in the request, so the model's own default holds.

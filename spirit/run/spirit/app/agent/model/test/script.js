@@ -229,9 +229,11 @@ test.run('its title row has the model table\'s look', 0.2, function () {
 }, test.limit.quick);
 // goal/G41.21, Andy: "In model, the fucking <provider> field is OUTPUT ONLY. I NEVER ordered a fucking picker for
 // that.............": the pairing it came from is shown, never picked.
-test.run('the model editor\'s fields are all shown, never picked: its label, its offer and its capabilities', 0.2, function () {
+test.run('the model editor\'s fields beside useProbability are all shown, never picked: its label, its offer and its capabilities; useProbability is edited, not shown', 0.2, function () {
   const r = X.r;
-  return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'output', ''], ['offer', 'output', ''], ['capabilities', 'output', '']])
+  const rest = r ? r.fields.filter(function (f) { return f.field !== 'useProbability'; }) : [];
+  const rate = r ? r.fields.filter(function (f) { return f.field === 'useProbability'; })[0] : null;
+  return !!r && !!rate && rate.kind !== 'output' && JSON.stringify(rest.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'output', ''], ['offer', 'output', ''], ['capabilities', 'output', '']])
     ? true : false;
 }, test.limit.quick);
 

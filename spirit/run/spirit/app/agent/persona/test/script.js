@@ -86,7 +86,8 @@ test.run('the persona table has a persona column', 0.2, function () { return has
 test.run('the persona table has no bundle column', 0.2, function () { return !has('bundle'); }, test.limit.quick);
 test.run('the persona table has a model column', 0.2, function () { return has('model'); }, test.limit.quick);
 test.run('the persona table has no provider column', 0.2, function () { return !has('provider'); }, test.limit.quick);
-test.run('the persona table has no other column', 0.2, function () { return X.cols.length === 8 ? true : false; }, test.limit.quick);
+test.run('the persona table has a temperature column (box v18, point 11)', 0.2, function () { return has('temperature'); }, test.limit.quick);
+test.run('the persona table has no other column', 0.2, function () { return X.cols.length === 9 ? true : false; }, test.limit.quick);
 const B = { pid: '' };
 test.run('a persona keeps no bundle: a set naming one leaves no bundle on it', 0.2, function () {
   if (!X.t) return false;

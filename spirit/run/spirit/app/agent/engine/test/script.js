@@ -134,8 +134,8 @@ const colsOf = function (t) { return t ? T.look.prepare('PRAGMA table_info(' + J
 const KEYSET = [/^id$/, /^privateKey$/, /^sealPublicKey$/, /^sealPrivateKey$/, /^label$/];
 const WANT = {
   model: KEYSET.concat([/^offer$/, /^capabilities$/, /^useProbability$/]),
-  persona: KEYSET.concat([/^persona$/, /^model$/]),
-  job: KEYSET.concat([/^job$/, /^maxTokens$/]),
+  persona: KEYSET.concat([/^persona$/, /^model$/, /^temperature$/]),
+  job: KEYSET.concat([/^job$/, /^maxTokens$/, /^temperature$/]),
 };
 // One table at a time, each check its own plain title (goal/G45.6: a title has no value built into it).
 function tableSays(name) {
@@ -157,9 +157,9 @@ test.run('no agent table has a description column', 0.2, function () {
 test.run('there is no provider table', 0.2, function () { return !!T.look && T.tables.length > 0 && !tableOf('provider') || false; }, test.limit.quick);
 test.run('there is a model table, with its keys, label, offer, capabilities and useProbability', 0.2, function () { return hasTable('model'); }, test.limit.quick);
 test.run('the model table is keyed by its id alone', 0.2, function () { return keyedTable('model'); }, test.limit.quick);
-test.run('there is a persona table, with its keys, label, persona and model', 0.2, function () { return hasTable('persona'); }, test.limit.quick);
+test.run('there is a persona table, with its keys, label, persona, model and temperature', 0.2, function () { return hasTable('persona'); }, test.limit.quick);
 test.run('the persona table is keyed by its id alone', 0.2, function () { return keyedTable('persona'); }, test.limit.quick);
-test.run('there is a job table, with its keys, label, job and maxTokens', 0.2, function () { return hasTable('job'); }, test.limit.quick);
+test.run('there is a job table, with its keys, label, job, maxTokens and temperature', 0.2, function () { return hasTable('job'); }, test.limit.quick);
 // goal/G49.51, box v15, point 2: "A cognitive job loses its model field. A persona keeps its model."
 test.run('the job table has no model column', 0.2, function () { return !!T.look && colsOf(tableOf('job')).length > 0 && colsOf(tableOf('job')).every(function (c) { return c.name !== 'model'; }) ? true : false; }, test.limit.quick);
 test.run('the job table is keyed by its id alone', 0.2, function () { return keyedTable('job'); }, test.limit.quick);
@@ -257,6 +257,12 @@ test.run('a model row holds useProbability, 0 when none was given', 0.2, functio
   if (!isKey(R.mid) || !R.look2) return false;
   const mrow = rowOf(tableOf('model'), R.mid);
   return !!mrow && mrow.useProbability === 0 ? true : false;
+}, test.limit.quick);
+// A job's and a persona's temperature is a column, a number from 0 to 2 or -1 for none, -1 when none is given (box v18, point 11).
+test.run('a persona row and a job row hold temperature, -1 when none was given', 0.2, function () {
+  if (!isKey(R.pid) || !isKey(R.jid) || !R.look2) return false;
+  const p = rowOf(tableOf('persona'), R.pid), j = rowOf(tableOf('job'), R.jid);
+  return !!p && !!j && p.temperature === -1 && j.temperature === -1 ? true : false;
 }, test.limit.quick);
 test.run('getting a persona answers the row without the private halves of its keys', 0.8, async function () {
   if (!isKey(R.pid)) return false;

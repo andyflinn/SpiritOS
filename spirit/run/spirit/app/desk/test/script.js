@@ -56,14 +56,17 @@ test.run('every verb\'s arguments are a plain object', 0.2, function () {
 test.run('every rule is one of spirit.js\'s standard rules, a trailing question mark making it optional', 0.2, function () {
   if (!W.api) return false;
   let badRule = 0;
+  // A field holding fields (chat.reply's answer, goal/G49.51) is a plain object of rules: each of those is judged, as one of the standard rules.
+  const judge = function (raw) {
+    if (isPlain(raw)) { Object.keys(raw).forEach(function (k) { judge(raw[k]); }); return; }
+    raw = String(raw);
+    const rule = raw.charAt(raw.length - 1) === '?' ? raw.slice(0, -1) : raw;
+    // A rule may also name a type by its path (goal/G48.4, the box: "a type identifier is ALWAYS spirit.type.*"), in spirit/type/ or
+    // in an app's own type tree (goal/G49.30, spirit.js's typeRule; Andy: "the new rules implicitly widen where types may (must) live").
+    if ((spirit.ruleNames.indexOf(rule) === -1 && !/^spirit\/(?:[A-Za-z0-9]+\/)*type\/[A-Za-z0-9\/]+\/script\.js$/.test(rule))) badRule++;
+  };
   W.names.forEach(function (v) {
-    Object.keys(W.verbs[v] || {}).forEach(function (arg) {
-      const raw = String(W.verbs[v][arg]);
-      const rule = raw.charAt(raw.length - 1) === '?' ? raw.slice(0, -1) : raw;
-      // A rule may also name a type by its path (goal/G48.4, the box: "a type identifier is ALWAYS spirit.type.*"), in spirit/type/ or
-      // in an app's own type tree (goal/G49.30, spirit.js's typeRule; Andy: "the new rules implicitly widen where types may (must) live").
-      if ((spirit.ruleNames.indexOf(rule) === -1 && !/^spirit\/(?:[A-Za-z0-9]+\/)*type\/[A-Za-z0-9\/]+\/script\.js$/.test(rule))) badRule++;
-    });
+    Object.keys(W.verbs[v] || {}).forEach(function (arg) { judge(W.verbs[v][arg]); });
   });
   return badRule === 0 || false;
 }, test.limit.quick);

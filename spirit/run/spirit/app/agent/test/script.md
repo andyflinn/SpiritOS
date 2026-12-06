@@ -39,7 +39,7 @@ Andy: *"ASSERT THAT THIS OP SHIT IS ILLEGAL. THEN WE GO ... FIX THEM ALL"*.
   - `add {icon, label, fields?} -> {id}`; `model.add` requires neither icon nor label.
   - `set {id, icon?, label?, fields?} -> {id}`; `delete {id} -> {id}`; `get {id}` answers the row.
   - `search {text?, fields? to narrow} -> {items, more}`.
-  - Fields: persona: `persona`, `model`. model: `offer`, `capabilities`, `task`, `useProbability`. job: `job`, `maxTokens`.
+  - Fields: persona: `persona`, `model`, `temperature`. model: `offer`, `capabilities`, `task`, `useProbability`. job: `job`, `maxTokens`, `temperature`.
   - `model.fill {provider?} -> {added, removed, failed}`.
   - `job.run {id, values, callback: {call, args, into}} -> {run}`; `values` and `callback.args` are open maps. Its description says that agent picks the model and that `into` takes the wrapped reply (goal/G49.51, box v15).
 - The old verbs `persona`, `model`, `job` and the op types `tableOp`, `modelOp`, `jobOp` are gone.
@@ -56,3 +56,13 @@ Andy, G49.51: *"model rows get a new column for (useProbability) that i fill out
   it, and nothing is migrated.
 
 Not covered here: which model a run asks, the wrapped reply and the slider, in `../job/test/`, `../element/` and `../../../element/probability/`.
+
+## The temperature of a job and of a persona (goal/G49.51, box v18)
+
+Andy, G49.51: *"temperature should be a job property AND a persona property."*
+
+- `temperature` is a job's and a persona's, of the type `spirit.type.number.temperature`: a number from 0 to 2, or -1 for none, -1 for a new row.
+  `job.add`, `job.set`, `job.search`, `persona.add`, `persona.set` and `persona.search` declare it as a key the call may leave out; `job.get` and
+  `persona.get` answer it, and a search shows it.
+- A temperature of 3, below 0 other than -1, or no number is refused naming the field, by add and by set, the row keeping its own; 0 and -1 are kept.
+- A job table and a persona table made before the column get it at start, their rows kept at -1.

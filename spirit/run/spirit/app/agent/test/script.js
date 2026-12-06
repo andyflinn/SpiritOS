@@ -88,11 +88,11 @@ function declares(v, request, reply, exact) {
 }
 // persona.add {icon, label, persona?, model?} -> {id}
 test.run('the verb persona.add declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('persona.add', { icon: NEED, label: NEED, persona: MAY, model: MAY }, ['id'], true);
+  return declares('persona.add', { icon: NEED, label: NEED, persona: MAY, model: MAY, temperature: MAY }, ['id'], true);
 }, test.limit.quick);
 // persona.set {id, icon?, label?, persona?, model?} -> {id}
 test.run('the verb persona.set declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('persona.set', { id: NEED, icon: MAY, label: MAY, persona: MAY, model: MAY }, ['id'], true);
+  return declares('persona.set', { id: NEED, icon: MAY, label: MAY, persona: MAY, model: MAY, temperature: MAY }, ['id'], true);
 }, test.limit.quick);
 // persona.delete {id} -> {id}
 test.run('the verb persona.delete declares in its own file its request, field by field, and its reply', 0.2, function () {
@@ -100,11 +100,11 @@ test.run('the verb persona.delete declares in its own file its request, field by
 }, test.limit.quick);
 // persona.get {id} -> the row
 test.run('the verb persona.get declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('persona.get', { id: NEED }, ['id', 'icon', 'label', 'persona', 'model'], false);
+  return declares('persona.get', { id: NEED }, ['id', 'icon', 'label', 'persona', 'model', 'temperature'], false);
 }, test.limit.quick);
 // persona.search {text?, icon?, label?, persona?, model?} -> {items, more}
 test.run('the verb persona.search declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('persona.search', { text: MAY, icon: MAY, label: MAY, persona: MAY, model: MAY }, ['items', 'more'], true);
+  return declares('persona.search', { text: MAY, icon: MAY, label: MAY, persona: MAY, model: MAY, temperature: MAY }, ['items', 'more'], true);
 }, test.limit.quick);
 // model.add {icon?, label?, offer?, capabilities?, task?, useProbability?} -> {id} (goal/G49.51, box v15: "model.add, model.set, model.get and model.search take and answer useProbability")
 test.run('the verb model.add declares in its own file its request, field by field, and its reply', 0.2, function () {
@@ -132,11 +132,11 @@ test.run('the verb model.fill declares in its own file its request, field by fie
 }, test.limit.quick);
 // job.add {icon, label, job?, maxTokens?} -> {id} (goal/G49.51, box v15, point 2: "A cognitive job loses its model field")
 test.run('the verb job.add declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('job.add', { icon: NEED, label: NEED, job: MAY, maxTokens: MAY }, ['id'], true);
+  return declares('job.add', { icon: NEED, label: NEED, job: MAY, maxTokens: MAY, temperature: MAY }, ['id'], true);
 }, test.limit.quick);
 // job.set {id, icon?, label?, job?, maxTokens?} -> {id}
 test.run('the verb job.set declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('job.set', { id: NEED, icon: MAY, label: MAY, job: MAY, maxTokens: MAY }, ['id'], true);
+  return declares('job.set', { id: NEED, icon: MAY, label: MAY, job: MAY, maxTokens: MAY, temperature: MAY }, ['id'], true);
 }, test.limit.quick);
 // job.delete {id} -> {id}
 test.run('the verb job.delete declares in its own file its request, field by field, and its reply', 0.2, function () {
@@ -144,11 +144,11 @@ test.run('the verb job.delete declares in its own file its request, field by fie
 }, test.limit.quick);
 // job.get {id} -> the row
 test.run('the verb job.get declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('job.get', { id: NEED }, ['id', 'icon', 'label', 'job', 'maxTokens'], false);
+  return declares('job.get', { id: NEED }, ['id', 'icon', 'label', 'job', 'maxTokens', 'temperature'], false);
 }, test.limit.quick);
 // job.search {text?, icon?, label?, job?, maxTokens?} -> {items, more}
 test.run('the verb job.search declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('job.search', { text: MAY, icon: MAY, label: MAY, job: MAY, maxTokens: MAY }, ['items', 'more'], true);
+  return declares('job.search', { text: MAY, icon: MAY, label: MAY, job: MAY, maxTokens: MAY, temperature: MAY }, ['items', 'more'], true);
 }, test.limit.quick);
 // job.run {id, values, callback} -> {run}
 test.run('the verb job.run declares in its own file its request, field by field, and its reply', 0.2, function () {
@@ -166,6 +166,15 @@ test.run('model.get declares useProbability, the type spirit.type.number.probabi
 }, test.limit.quick);
 test.run('no job verb names a model in its request or its reply', 0.2, function () {
   return ['job.add', 'job.set', 'job.get', 'job.search'].every(function (v) { const d = verbJson(v); return !!d && !('model' in (d.request || {})) && !('model' in (d.reply || {})); }) ? true : false;
+}, test.limit.quick);
+// TEMPERATURE (goal/G49.51, box v18, point 11: "A job and a persona each get an optional field, temperature ... of the type
+// spirit.type.number.temperature, a number from 0 to 2, or -1 for none"): in the request of the verbs that take it, in the reply of the ones that answer it.
+const TEMP = 'spirit/type/number/temperature/script.js';
+test.run('job.add, job.set, job.search, persona.add, persona.set and persona.search declare temperature as the type spirit.type.number.temperature, a key the call may leave out', 0.2, function () {
+  return ['job.add', 'job.set', 'job.search', 'persona.add', 'persona.set', 'persona.search'].every(function (v) { const d = verbJson(v); return !!d && !!d.request && d.request.temperature === TEMP + '?'; }) ? true : false;
+}, test.limit.quick);
+test.run('job.get and persona.get declare temperature, the type spirit.type.number.temperature, in their reply', 0.2, function () {
+  return ['job.get', 'persona.get'].every(function (v) { const d = verbJson(v); return !!d && !!d.reply && d.reply.temperature === TEMP; }) ? true : false;
 }, test.limit.quick);
 test.run('persona.add and persona.set still declare a model', 0.2, function () {
   return ['persona.add', 'persona.set'].every(function (v) { const d = verbJson(v); return !!d && !!d.request && /^spirit\/type\/string\/IDNew\/script\.js\??$/.test(String(d.request.model || '')); }) ? true : false;
@@ -508,7 +517,7 @@ test.run('a job takes no model: an add or a set naming one is refused, and no ro
   if (!m || !m['m-one']) return false;
   const before = await agent('job.search', { text: 'zzmodeljob' });
   const added = await agent('job.add', { icon: '🧰', label: 'zzmodeljob', job: 'zz', model: m['m-one'].id });
-  const plain = idOf(await agent('job.add', { icon: '🧰', label: 'zzplainjob', job: 'zz' }));
+  const plain = idOf(await agent('job.add', { icon: '🧰', label: 'qqplainjob', job: 'qq' }));
   const set = plain ? await agent('job.set', { id: plain, model: m['m-one'].id }) : null;
   const after = await agent('job.search', { text: 'zzmodeljob' });
   const got = plain ? await agent('job.get', { id: plain }) : null;
@@ -605,4 +614,66 @@ test.run('a job row an older agent made, holding a model value, is got and searc
   const found = came ? await agent('job.search', { text: 'zz-old-job' }) : null;
   const row = found && ok(found) ? found.body.items.filter(function (i) { return i.key === id; })[0] : null;
   return (!!got && ok(got) && got.body.label === 'zz-old-job' && !('model' in got.body) && !!row && JSON.stringify(row).indexOf('an-old-model-value') === -1 && JSON.stringify(got.body).indexOf('an-old-model-value') === -1) || false;
+}, test.limit.long, { why: 'the node is restarted' });
+
+// THE TEMPERATURE OF A JOB AND OF A PERSONA (goal/G49.51, box v18, point 11: "A job and a persona each get an optional field, temperature
+// ... of the type spirit.type.number.temperature, a number from 0 to 2, or -1 for none ... Unset is -1, what a new row holds; 0 is a
+// value.", and test 11: "A temperature of 3, or below 0 [but -1], is refused on job.add and persona.add, naming the field").
+const TEMP_OF = { job: { icon: '🧰', job: 'zz' }, persona: { icon: '🧙', persona: 'zz' } };
+test.run('a job and a persona added with no temperature hold -1, and get answers it', 0.2, async function () {
+  const j = idOf(await agent('job.add', { icon: '🧰', label: 'zz-temp-plain-job', job: 'zz' }));
+  const p = idOf(await agent('persona.add', { icon: '🧙', label: 'zz-temp-plain-persona', persona: 'zz' }));
+  const a = j ? await agent('job.get', { id: j }) : null;
+  const b = p ? await agent('persona.get', { id: p }) : null;
+  return (!!a && !!b && ok(a) && ok(b) && a.body.temperature === -1 && b.body.temperature === -1) || false;
+}, test.limit.quick);
+test.run('a job and a persona keep the temperature they are added with and set to, 0 and -1 included, and get and search answer it', 0.2, async function () {
+  const out = [];
+  for (const kind of ['job', 'persona']) {
+    const id = idOf(await agent(kind + '.add', Object.assign({ label: 'zz-temp-' + kind, temperature: 0.3 }, TEMP_OF[kind])));
+    const first = id ? await agent(kind + '.get', { id: id }) : null;
+    const seen = [];
+    for (const t of [0, 2, -1, 1.5]) {
+      const set = id ? await agent(kind + '.set', { id: id, temperature: t }) : null;
+      const got = set && ok(set) ? await agent(kind + '.get', { id: id }) : null;
+      seen.push(!!got && ok(got) && got.body.temperature === t);
+    }
+    const found = id ? await agent(kind + '.search', { text: 'zz-temp-' + kind }) : null;
+    const row = found && ok(found) ? found.body.items.map(shownRow).filter(function (r) { return r.id === id; })[0] : null;
+    out.push(!!first && ok(first) && first.body.temperature === 0.3 && seen.every(Boolean) && !!row && row.temperature === 1.5);
+  }
+  return out.every(Boolean) || false;
+}, test.limit.quick);
+test.run('a temperature of 3 or below 0 other than -1, or no number, is refused naming the field, by add and by set, and the row keeps its own', 0.2, async function () {
+  const out = [];
+  for (const kind of ['job', 'persona']) {
+    const id = idOf(await agent(kind + '.add', Object.assign({ label: 'zz-temp-refuse-' + kind, temperature: 0.7 }, TEMP_OF[kind])));
+    if (!id) { out.push(false); continue; }
+    const bad = [];
+    for (const v of [3, 2.1, -0.5, -2, 'hot']) {
+      bad.push(await agent(kind + '.set', { id: id, temperature: v }));
+      bad.push(await agent(kind + '.add', Object.assign({ label: 'zz-temp-refused-' + kind, temperature: v }, TEMP_OF[kind])));
+    }
+    const got = await agent(kind + '.get', { id: id });
+    const none = await agent(kind + '.search', { text: 'zz-temp-refused-' + kind });
+    out.push(bad.every(function (r) { return refused(r) && JSON.stringify(r.body).indexOf('temperature') !== -1; }) && ok(got) && got.body.temperature === 0.7 && ok(none) && none.body.items.length === 0);
+  }
+  return out.every(Boolean) || false;
+}, test.limit.quick);
+test.run('a job table and a persona table made before temperature get the column at start, their rows kept, at -1', 0.2, async function () {
+  const j = idOf(await agent('job.add', { icon: '🧰', label: 'zz-old-temp-job', job: 'zz', temperature: 1 }));
+  const p = idOf(await agent('persona.add', { icon: '🧙', label: 'zz-old-temp-persona', persona: 'zz', temperature: 1 }));
+  if (!j || !p) return false;
+  const came = await asOld(function (db) {
+    for (const t of ['job', 'persona']) {
+      if (db.prepare('PRAGMA table_info("' + t + '")').all().some(function (c) { return c.name === 'temperature'; })) db.exec('ALTER TABLE "' + t + '" DROP COLUMN temperature');
+    }
+  });
+  const a = came ? await agent('job.get', { id: j }) : null;
+  const b = came ? await agent('persona.get', { id: p }) : null;
+  const { DatabaseSync } = require('node:sqlite');
+  const look = new DatabaseSync(dbFile(require('path').join(N.node.run, 'spirit', 'state')), { readOnly: true });
+  const has = ['job', 'persona'].every(function (t) { return look.prepare('PRAGMA table_info("' + t + '")').all().some(function (c) { return c.name === 'temperature'; }); });
+  look.close();
+  return (has && !!a && !!b && ok(a) && ok(b) && a.body.label === 'zz-old-temp-job' && b.body.label === 'zz-old-temp-persona' && a.body.temperature === -1 && b.body.temperature === -1) || false;
 }, test.limit.long, { why: 'the node is restarted' });

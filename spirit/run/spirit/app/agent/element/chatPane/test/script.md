@@ -67,3 +67,7 @@ Judged on a second pane, by what the stand-in provider is asked; it names a load
 - The chat still shows every line, and every send fills anew.
 - A list that names no size for the model leaves the size it last showed.
 - When the persona and the line alone do not fit, nothing is sent and the chat says so.
+
+## The persona's temperature (goal/G49.51, box v18, point 11 and test 10)
+
+A line sent asks the persona's model with the persona's `temperature` when it is set, 0 included; a persona at -1 asks with no temperature in the request.

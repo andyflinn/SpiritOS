@@ -92,7 +92,8 @@ test.run('the job table has a maxTokens column', 0.2, function () { return has('
 // goal/G49.51, box v15, point 2: "A cognitive job loses its model field. A persona keeps its model."
 test.run('the job table has no model column', 0.2, function () { return X.cols.length > 0 && !has('model'); }, test.limit.quick);
 test.run('the job table has no provider column', 0.2, function () { return !has('provider'); }, test.limit.quick);
-test.run('the job table has no other column', 0.2, function () { return X.cols.length === 8 ? true : false; }, test.limit.quick);
+test.run('the job table has a temperature column (box v18, point 11)', 0.2, function () { return has('temperature'); }, test.limit.quick);
+test.run('the job table has no other column', 0.2, function () { return X.cols.length === 9 ? true : false; }, test.limit.quick);
 
 // ── server.js: a job and its text ──
 const TEXT = 'Read the news.\nSay what changed.';
@@ -294,9 +295,9 @@ test.run('its title row has the job table\'s look', 0.2, function () {
 }, test.limit.quick);
 // goal/G41.21, goal/G49.48: the persona and the model each by a pick field of their table; the order of the box, the code
 // field drawn last by the shared element whatever its place.
-test.run("the job editor's fields beside Max tokens: label, job code and model picked, and nothing else", 0.2, function () {
+test.run("the job editor's fields beside Max tokens and temperature: label and job code, and nothing else (a job holds no model, goal/G49.51 point 2)", 0.2, function () {
   const r = X.r;
-  return r && JSON.stringify(r.fields.filter(function (f) { return f.field !== 'maxTokens'; }).map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'name', ''], ['job', 'code', ''], ['model', 'pick', 'model']]) ? true : false;
+  return r && JSON.stringify(r.fields.filter(function (f) { return f.field !== 'maxTokens' && f.field !== 'temperature'; }).map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'name', ''], ['job', 'code', '']]) ? true : false;
 }, test.limit.quick);
 test.run('the job editor has a field Max tokens, for maxTokens', 0.2, function () {
   const f = X.r && X.r.fields.filter(function (x) { return x.field === 'maxTokens'; })[0];
@@ -698,6 +699,27 @@ test.run('a job row an older agent made, holding a model value, still runs, by t
   const got = await door('spirit.app.agent.job.get', { id: job });
   return (line === 'from: Older job/m-run/local-run\n\nanswerword' && wentTo('olderjob').join(',') === '' && got.ok && !('model' in got.body)) || false;
 }, test.limit.long, { why: 'the node is restarted' });
+// THE TEMPERATURE OF A JOB (goal/G49.51, box v18, point 11 and test 10: "sent to the model as temperature only when set, by a job's run ...
+// and left out of the request when not set, so the model's own default holds. Unset is -1, what a new row holds; 0 is a value."; "A job
+// with temperature 0.3, run: the model is asked with temperature 0.3; a job with none: the request holds no temperature").
+test.run('a job with temperature 0.3, run, asks the model with temperature 0.3', 0.2, async function () {
+  const r = await keptRun('Warm job', 'warmjob', { temperature: 0.3 });
+  const asked = completions('warmjob');
+  return (r !== null && asked.length === 1 && asked[0].body.temperature === 0.3) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('a job with temperature 0 asks with temperature 0, a value', 0.2, async function () {
+  const r = await keptRun('Cold job', 'coldjob', { temperature: 0 });
+  const asked = completions('coldjob');
+  return (r !== null && asked.length === 1 && asked[0].body.temperature === 0) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('a job with no temperature, or -1, asks the model with no temperature in the request', 0.2, async function () {
+  const a = await keptRun('Plain temp job', 'plaintempjob', {});
+  const b = await keptRun('Unset temp job', 'unsettempjob', { temperature: -1 });
+  const x = completions('plaintempjob'), y = completions('unsettempjob');
+  const warm = await keptRun('Warmer temp job', 'warmertempjob', { temperature: 0.8 });
+  const w = completions('warmertempjob');
+  return (a !== null && b !== null && warm !== null && x.length === 1 && y.length === 1 && w.length === 1 && w[0].body.temperature === 0.8 && !('temperature' in x[0].body) && !('temperature' in y[0].body)) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
 // The wrapper's reply to a callback refused: nothing here.
 // oneRunStarted: a run begun and not waited for, { item }.
 async function oneRunStarted(label, header) {

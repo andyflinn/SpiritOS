@@ -105,7 +105,7 @@ test.run('the title row\'s look is the detail pane\'s look of the job table', 0.
 // NO MODEL (goal/G49.51, box v15, point 2: "A cognitive job loses its model field. A persona keeps its model.").
 test.run('its fields beside maxTokens are the job table\'s: label, job, and nothing else', 0.2, function () {
   if (!E.m) return false;
-  return JSON.stringify(plain(E.m.o.fields).filter(function (f) { return f.field !== 'maxTokens'; })) === JSON.stringify([{'field':'label','kind':'name'},{'field':'job','kind':'code'}]) || false;
+  return JSON.stringify(plain(E.m.o.fields).filter(function (f) { return f.field !== 'maxTokens' && f.field !== 'temperature'; })) === JSON.stringify([{'field':'label','kind':'name'},{'field':'job','kind':'code'}]) || false;
 }, test.limit.quick);
 // goal/G49.49, box v10, point 11: "The job's editor has a field \"Max tokens\", empty for none."
 test.run('it has a field Max tokens, for maxTokens', 0.2, function () {
@@ -117,6 +117,12 @@ test.run('it has a field Max tokens, for maxTokens', 0.2, function () {
 test.run('it has no model field, and no persona or provider either', 0.2, function () {
   if (!E.m) return false;
   return (E.m.o.fields.length > 0 && !fieldOf('model') && !fieldOf('persona') && !fieldOf('provider')) || false;
+}, test.limit.quick);
+// goal/G49.51, box v18, point 12: "It is edited in the job row's and the persona row's editor" (temperature, the optional field of point 11).
+test.run('it has a field Temperature, for temperature', 0.2, function () {
+  if (!E.m) return false;
+  const f = fieldOf('temperature');
+  return (!!f && /temperature/i.test(String(f.label || ''))) || false;
 }, test.limit.quick);
 test.run('its mandatory fields are icon and label, as its server names them', 0.2, function () {
   if (!E.m) return false;
@@ -204,4 +210,53 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     const picker = await page("Array.prototype.filter.call(document.querySelectorAll('#row button'), function (x) { return /Pick a model/.test(x.textContent); }).length");
     return (!!shown && picker === 0 && !/Model/.test(text)) || false;
   }, test.limit.slow, { why: 'the page draws the row' });
+
+  // TEMPERATURE, ASKED OF A REAL BROWSER (goal/G49.51, box v18, points 11 and 12 and test 12: "The job row's and the persona row's
+  // editors show temperature on the slider, \"model default\" while unset; set it, leave the field: it saves, and shows the same
+  // after a reload; reset: it is unset again."). THE BOX NAMES NO CONTROL FOR THE RESET: assumed here, in this one place, to be a
+  // button of the row whose text, title or aria-label says "reset" (point 12: "a reset to the default"). Unset is -1 (point 11).
+  const SLIDER = "document.querySelector('#row input[type=range]')";
+  const draw = function () {
+    return page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/app/agent/element/table/job/row/script.js'); }).then(function (R) { var o = document.getElementById('row'); if (o) o.remove(); var d = document.createElement('div'); d.id = 'row'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); R.create(d, '" + B.job + "', false, { look: function (t) { return { icon: '•', name: t }; } }); return true; }, function () { return false; })");
+  };
+  const slider = function () {
+    return page("(function () { var i = " + SLIDER + "; if (!i) return null; return JSON.stringify({ min: Number(i.min), max: Number(i.max), value: Number(i.value), text: (document.getElementById('row').innerText || '').replace(/\\s+/g, ' ') }); })()").then(function (s) { try { return JSON.parse(s); } catch (e) { return null; } });
+  };
+  const slid = function (v) {
+    return page('(function () { var i = ' + SLIDER + '; if (!i) return false; i.focus(); i.value = ' + JSON.stringify(String(v)) + "; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); i.blur(); return true; })()");
+  };
+  const reset = function () {
+    return page("(function () { var b = Array.prototype.filter.call(document.querySelectorAll('#row button'), function (x) { return /reset/i.test((x.textContent || '') + ' ' + (x.title || '') + ' ' + (x.getAttribute('aria-label') || '')); })[0]; if (!b) return false; b.click(); return true; })()");
+  };
+  const held = function (n) { return until(async function () { const r = await call('spirit.app.agent.job.get', { id: B.job }); return !!r && r.temperature === n; }, 8000); };
+  test.run('in the editor, Temperature stands on one slider from 0 to 2, saying "model default" while unset, and a new job holds -1', 0.2, async function () {
+    if (!B.job || (await draw()) !== true) return false;
+    const shown = await until(async function () { const s = await slider(); return !!s && /Temperature/.test(s.text); }, 8000);
+    const s = await slider();
+    const r = await call('spirit.app.agent.job.get', { id: B.job });
+    return (!!shown && !!s && s.min === 0 && s.max === 2 && /model default/.test(s.text) && !!r && r.temperature === -1) || false;
+  }, test.limit.slow, { why: 'the page draws the row' });
+  // Point 12: "a blue to red gradient".
+  test.run('the slider\'s track runs from blue to red', 0.2, async function () {
+    if (!B.job) return false;
+    const ok = await page("(function () { var all = document.querySelectorAll('#row, #row *'); for (var k = 0; k < all.length; k++) { var g = getComputedStyle(all[k]).backgroundImage || ''; if (g.indexOf('gradient') === -1) continue; var c = g.match(/rgba?\\(\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*\\d+/g) || []; if (c.length < 2) continue; var n = function (t) { return t.match(/\\d+/g).map(Number); }; var a = n(c[0]), z = n(c[c.length - 1]); if (a[2] > a[0] && z[0] > z[2]) return true; } return false; })()");
+    return ok === true || false;
+  }, test.limit.slow, { why: 'the page draws the row' });
+  test.run('moved to 1.2 and left, it shows 1.2 in place of "model default", and the job holds 1.2', 0.2, async function () {
+    if (!B.job || (await slid(1.2)) !== true) return false;
+    const s = await slider();
+    return (!!s && s.value === 1.2 && /1\.2/.test(s.text) && s.text.indexOf('model default') === -1 && !!(await held(1.2))) || false;
+  }, test.limit.slow, { why: 'the page saves the row' });
+  test.run('drawn again, the slider stands on 1.2 and does not say "model default"', 0.2, async function () {
+    if (!B.job || !(await held(1.2)) || (await draw()) !== true) return false;
+    const shown = await until(async function () { const s = await slider(); return !!s && /Temperature/.test(s.text); }, 8000);
+    const s = await slider();
+    return (!!shown && !!s && s.value === 1.2 && /1\.2/.test(s.text) && s.text.indexOf('model default') === -1) || false;
+  }, test.limit.slow, { why: 'the page draws the row' });
+  test.run('reset makes it unset again: the slider says "model default" and the job holds -1', 0.2, async function () {
+    if (!B.job || !(await held(1.2)) || (await reset()) !== true) return false;
+    const back = await held(-1);
+    const s = await slider();
+    return (!!back && !!s && /model default/.test(s.text)) || false;
+  }, test.limit.slow, { why: 'the page saves the row' });
 }());

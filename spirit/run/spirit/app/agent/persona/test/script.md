@@ -60,3 +60,7 @@ Andy: *"ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS
 - A persona row added without its icon and label.
 - A description column or field on the persona.
 - A provider column back, or a persona without its model.
+
+## Its temperature (goal/G49.51, box v18, point 11)
+
+The persona table has a `temperature` column, and the columns are nine: the key set, icon, label, `persona`, `model` and `temperature`.

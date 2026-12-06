@@ -18,7 +18,7 @@
   shown, not kept. A search answers the id, the label, `offerIcon`, `task` and `useProbability`, nothing else (goal/G41.18).
 - Its list element builds on the shared table for `model`, with the detail pane and no Add (Andy, on G41.18: *"get RID of
   [Add a Model] button"*); its refresh and destroy are the shared element's. A row it opens is the model row, its fields
-  `label`, `offer`, `capabilities`, all shown, never picked (goal/G41.21).
+  `label`, `offer`, `capabilities`, all shown, never picked (goal/G41.21), and `useProbability`, edited, not shown (goal/G49.51).
 - Its page files require no data script; they require `spirit/app/agent/script.js`; a row of the agent stream lands at
   `spirit.app.agent/model/<id>`, a changed row is merged, one removed is gone, and another table's rows, another
   module's, and a row with no id write nothing.

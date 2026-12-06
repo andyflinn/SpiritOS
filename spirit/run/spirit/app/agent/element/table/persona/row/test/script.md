@@ -24,3 +24,8 @@ A field dropped, renamed or of another kind; a mandatory field the server names 
 another container or for another table; a row element made after its destroy.
 
 Its model dropdown leaves out every model with any task named (goal/G49.48, box point 14), asked of a real browser.
+
+Temperature (goal/G49.51, box v18, points 11 and 12, test 12): the row has a field Temperature, and, asked of a real browser, the editor
+shows it on one slider from 0 to 2 with a blue to red track, saying "model default" while unset (a new persona holds -1); moved to 1.2 and
+left, it shows 1.2 and the persona holds 1.2; drawn again it stands on 1.2; reset makes it unset again, "model default" and -1. The box
+names no control for the reset: assumed to be a button of the row whose text, title or aria-label says "reset" (one place in the test).

@@ -28,3 +28,8 @@ Asked of a real browser (goal/G49.51): the row draws no model dropdown and no Mo
 Asked of a real browser too (goal/G49.49, point 11): the field "Max tokens" stands empty for a job with none, a number
 typed there is saved, and emptied again the job has no limit.
 
+
+Temperature (goal/G49.51, box v18, points 11 and 12, test 12): the row has a field Temperature, and, asked of a real browser, the editor
+shows it on one slider from 0 to 2 with a blue to red track, saying "model default" while unset (a new job holds -1); moved to 1.2 and
+left, it shows 1.2 and the job holds 1.2; drawn again it stands on 1.2; reset makes it unset again, "model default" and -1. The box
+names no control for the reset: assumed to be a button of the row whose text, title or aria-label says "reset" (one place in the test).

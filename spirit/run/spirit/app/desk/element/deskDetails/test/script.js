@@ -907,7 +907,7 @@ test.run('the item detail shows a Review button', 0.2, async function () {
 }, test.limit.slow, { why: 'the page draws the detail' });
 // goal/G49.51, box v15, point 10: "Desk's Review names chat.reply instead of chat.add", the callback's into argument taking the wrapped reply.
 test.run('Review sends its job with the callback spirit.app.desk.chat.reply, into answer, and no longer chat.add', 0.2, function () {
-  const at = /function ddReview\(\)[\s\S]*?\n\}\n/.exec(S.code || '');
+  const at = /function ddReview\(\)[\s\S]*?\r?\n\}\r?\n/.exec(S.code || '');
   const body = at ? at[0] : '';
   return (!!body && /call:\s*'spirit\.app\.desk\.chat\.reply'/.test(body) && /into:\s*'answer'/.test(body) && !/chat\.add/.test(body)) || false;
 }, test.limit.quick);
