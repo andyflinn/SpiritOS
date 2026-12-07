@@ -1,0 +1,9 @@
+{
+  "description": "Sets the whole run's limit in ms (goal/G49.55, box v10, point 9): {runLimit}, a count, 0 for none; a value that is no count is refused by its type. The node's owner's alone, as every verb is until granted. Kept in spirit/state/testicle/data/runLimit.json; a set is streamed, {testicle: {runLimit}}. Answers the limit.",
+  "request": {
+    "runLimit": "spirit/type/number/count/script.js"
+  },
+  "reply": {
+    "runLimit": "spirit/type/number/count/script.js"
+  }
+}

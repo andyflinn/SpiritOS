@@ -96,6 +96,8 @@
         // What runs, as JSON (goal/G47.4, the box, ### status bar): {suite, scripts, started, tested, script} or, while the
         // classifier runs, {classifier, total, classified, script}; '' when no run is active.
         if (typeof a.running === 'string') mon.running = a.running;
+        // The alarm on the whole run (goal/G49.55, point 9), '' when none.
+        if (typeof a.alarm === 'string') mon.alarm = a.alarm;
         // What is owed, a message of its own sent when a number moves: { owed: { suites, classifications } }.
         if (isOwed(a.owed)) mon.owed = { suites: a.owed.suites, classifications: a.owed.classifications };
         if (typeof a.reds === 'number') mon.reds = a.reds;

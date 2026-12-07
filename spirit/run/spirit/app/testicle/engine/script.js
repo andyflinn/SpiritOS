@@ -140,6 +140,12 @@ db.exec('CREATE INDEX IF NOT EXISTS testicle_current ON testicle (verified, seve
 // read the whole table, 37 ms of this one thread for every report that lands on a table of 30,000 rows, and the analyze tool's
 // reading held the writes 2.3 s; with it 0.1 ms. Made once as the server starts, nothing old changed.
 db.exec('CREATE INDEX IF NOT EXISTS testicle_key ON testicle (script, suite, test, id)');
+// A ROW WITH A RERUN PENDING IS NOT RED (goal/G49.55, box v10, point 10; Andy: "the red verb itself may have to somehow bypass those reds that
+// have a pending re-evaluation"): a test row whose suite row for its script is flagged to run again, since less than PENDING_MS ago, is
+// pending, never red: the run limit of point 9 when one is set, else ten minutes. Past it the row counts as red again ("no rerun finished").
+const PENDING_DEFAULT_MS = 10 * 60000;
+function pendingCut() { return Date.now() - (runLimit > 0 ? runLimit : PENDING_DEFAULT_MS); }
+const NOT_PENDING = ' AND NOT EXISTS (SELECT 1 FROM suite s WHERE s.script = testicle.script AND s.suite = testicle.suite AND s.test = 1 AND s.deleted = 0 AND s.changed > ?)';
 const T = {
   current: db.prepare('SELECT * FROM testicle WHERE script = ? AND suite = ? AND test = ? AND current = 1'),
   add: db.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms, limitMs) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)'),
@@ -151,7 +157,7 @@ const T = {
   // The current rows in the index's order: the failed first, then most severe first, the newest report first among equals
   // (goal/G47.1, the box: "Every test search answers its failed tests first, then by severity").
   currents: db.prepare('SELECT * FROM testicle WHERE current = 1 ORDER BY verified, severity DESC, tested DESC'),
-  reds: db.prepare('SELECT * FROM testicle WHERE current = 1 AND verified = 0 ORDER BY severity DESC, tested DESC'),
+  reds: db.prepare('SELECT * FROM testicle WHERE current = 1 AND verified = 0' + NOT_PENDING + ' ORDER BY severity DESC, tested DESC'),
   row: db.prepare('SELECT * FROM testicle WHERE id = ?'),
   // A red's hold (goal/G49.7): its holder and since when, cleared as '' and 0.
   hold: db.prepare('UPDATE testicle SET heldBy = ?, heldSince = ? WHERE id = ?'),
@@ -291,6 +297,44 @@ function readPrefs() {
   } catch (e) { return Object.assign({}, PREFS_DEFAULT); }
 }
 let prefs = readPrefs();
+// THE WHOLE RUN'S LIMIT, AND ITS ALARM (goal/G49.55, box v10, point 9; Andy: "I'd rather see an alarm limit alerting the user that
+// running-everything exceeds a fixed time limit"): runLimit, in ms, 0 for none, set by runLimit.set and kept in a file of its own; a
+// whole run is from the first job after idle to idle again. Past the limit while it runs, and once it ends past it, testicle says
+// "running everything took X, past its limit Y" on its face and in its stream ({testicle: {alarm}}), cleared when the next run
+// starts. An alarm, not a red test.
+const RUNLIMIT_FILE = path.join(STATE, 'runLimit.json');
+function readRunLimit() {
+  try { const n = Number(JSON.parse(fs.readFileSync(RUNLIMIT_FILE, 'utf8')).runLimit); return Number.isInteger(n) && n >= 0 ? n : 0; } catch (e) { return 0; }
+}
+let runLimit = readRunLimit();
+// A row's pending ends by the clock with no event to tell it: the numbers are told again each minute, as a row goes back to red.
+setInterval(function () { try { toldOwed(); } catch (e) { /* the next one */ } }, 60000).unref();
+let runStarted = 0;
+let runAlarm = '';
+let runAlarmTimer = null;
+function alarmSay(text) {
+  if (text === runAlarm) return;
+  runAlarm = text;
+  appServer.publish({ testicle: { alarm: runAlarm } });
+}
+function wholeRunStarts() {
+  runStarted = Date.now();
+  clearTimeout(runAlarmTimer);
+  alarmSay('');
+  if (runLimit > 0) runAlarmTimer = setTimeout(function () { alarmSay('running everything took ' + (Date.now() - runStarted) + ' ms and runs on, past its limit ' + runLimit); }, runLimit);
+}
+function wholeRunEnds() {
+  clearTimeout(runAlarmTimer);
+  const took = Date.now() - runStarted;
+  alarmSay(runLimit > 0 && took > runLimit ? 'running everything took ' + took + ' ms, past its limit ' + runLimit : '');
+}
+function runLimitGet() { return { runLimit: runLimit }; }
+function runLimitSet(a) {
+  runLimit = Math.floor(Number(a.runLimit)) || 0;
+  fs.writeFileSync(RUNLIMIT_FILE, JSON.stringify({ runLimit: runLimit }) + '\n');
+  appServer.publish({ testicle: { runLimit: runLimit } });
+  return { runLimit: runLimit };
+}
 // DEBUG MODE (goal/G47.1, box v143: "testicle has a debug mode, set only by ./test/testicle.js (a preference it writes on its
 // scratch node, no verb): in it testicle operates as if run://spirit/app/testicle/ were ALL the testables of the whole node";
 // Andy: "the testicle tests set the testicle server to \"debug\""): debug true in preferences.json, read once at start, never
@@ -540,7 +584,8 @@ function nextJob() {
   // run. The write's end calls for the quiet second again (apply), and the job starts after it.
   if (working || timer || pending.size) { waits(working ? 'a write runs' : timer ? 'a write is due' : pending.size + ' changes pending'); return; }
   const n = chooseJob();
-  if (!n) { waits('nothing chosen'); dropWorld(); if (!idle) { idle = true; sweep('after the run'); } told(); return; }
+  if (!n) { waits('nothing chosen'); dropWorld(); if (!idle) { idle = true; wholeRunEnds(); sweep('after the run'); } told(); return; }
+  if (idle) wholeRunStarts();
   idle = false;
   sweep('before the run');
   if (n.classify) logError('runner: classifying ' + n.scripts.length + ' scripts (' + (prefs.interactive ? 'interactive' : 'auto') + ')', null);
@@ -1332,16 +1377,17 @@ const owedClassifications = db.prepare('SELECT COUNT(*) AS n FROM script WHERE r
 // THE NUMBER OF REDS (goal/G48.4, Andy: "what's the cost of streaming the number of reds, and displaying it in a large, RED box
 // at the right windows edge of the status bar????", then "NOW! including test."): the current test rows that failed, counted
 // by the reds index, sent beside owed, the same way: when it moved, and kept in the job's data for a page that connects.
-const redCount = db.prepare('SELECT COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0');
+const redCount = db.prepare('SELECT COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0' + NOT_PENDING);
 // THE TWO LEADERS OF THE REDS (goal/G48.4, Andy: "would knowledge of the largest contributors to the reds help in prioritizing
 // a fixing strategy?", "when idle, the status bar could show the most relevant information regarding these priorities", then
 // "agreed on the how of streaming the info... then go!"): the test, a title in its suite, red for the most scripts, and the
 // script with the most reds, each with its count; counted from the current reds when their number moves, sent beside it.
-const topTest = db.prepare('SELECT suite, test, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 GROUP BY suite, test ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
-const topScript = db.prepare('SELECT script, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 GROUP BY script ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
+const topTest = db.prepare('SELECT suite, test, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0' + NOT_PENDING + ' GROUP BY suite, test ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
+const topScript = db.prepare('SELECT script, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0' + NOT_PENDING + ' GROUP BY script ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
 function leadersNow() {
-  const t = topTest.get();
-  const s = topScript.get();
+  const cut = pendingCut();
+  const t = topTest.get(cut);
+  const s = topScript.get(cut);
   return { test: t ? { suite: t.suite, test: t.test, n: Number(t.n) } : null, script: s ? { script: s.script, n: Number(s.n) } : null };
 }
 let owedTold = '';
@@ -1353,7 +1399,7 @@ function toldOwed() {
   let reds = 0;
   try {
     o = owedNow();
-    reds = Number(redCount.get().n) || 0;
+    reds = Number(redCount.get(pendingCut()).n) || 0;
     if (reds !== leadersAt) { leaders = leadersNow(); leadersAt = reds; }
   } catch (e) { return; }
   const top = leaders;
@@ -1726,12 +1772,23 @@ function testSet(a) {
 // the current test rows, or one test's history (testicle.search).
 function testSearch(a) {
   const words = String(a.text || '').trim();
-  const kept = function (row) {
-    return (a.result === undefined || row.verified === (a.result === 'green')) && (!words || (Number(probabilityStringObjectMatch(words, row)) || 0) > 0);
+  // PENDING (box v10, point 10): a failed row whose suite is flagged to run again is pending, asked for as result pending and never
+  // among the red; the rows left out of a red list for it are counted in pending.
+  const cut = pendingCut();
+  const waits = function (row) {
+    if (row.verified || !row.current) return false;
+    const sr = Q.suiteRow.get(row.script, row.suite);
+    return !!sr && !!sr.test && !sr.deleted && Number(sr.changed) > cut;
   };
-  if (a.test !== undefined) return mostSevereFirst(T.history.all(a.script, a.suite, a.test).map(testServed).filter(kept));
-  const rows = T.currents.all().filter(function (r) { return (a.script === undefined || r.script === a.script) && (a.suite === undefined || r.suite === a.suite); })
-    .map(testServed).filter(kept);
+  const kept = function (row) {
+    const result = a.result === undefined ? true : a.result === 'green' ? row.verified : a.result === 'pending' ? waits(row) : !row.verified && !waits(row);
+    return result && (!words || (Number(probabilityStringObjectMatch(words, row)) || 0) > 0);
+  };
+  const pendingOf = function (rows) { return a.result === 'red' ? rows.filter(function (r) { return waits(r) && (!words || (Number(probabilityStringObjectMatch(words, r)) || 0) > 0); }).length : 0; };
+  if (a.test !== undefined) { const all = T.history.all(a.script, a.suite, a.test).map(testServed); return Object.assign(mostSevereFirst(all.filter(kept)), { pending: pendingOf(all) }); }
+  const base = T.currents.all().filter(function (r) { return (a.script === undefined || r.script === a.script) && (a.suite === undefined || r.suite === a.suite); })
+    .map(testServed);
+  const rows = base.filter(kept);
   // WITH WORDS, THE BEST MATCH FIRST (goal/G47.1; testicle.js: "cut and full: of the rows that match, as many as the answer
   // holds are in it"): an answer cut by its room held the most severe of the rows the words touched at all, so a test
   // matching every word fell below ones matching one. The match orders them, the most severe first among equals.
@@ -1739,10 +1796,13 @@ function testSearch(a) {
     const score = new Map(rows.map(function (r) { return [r, Number(probabilityStringObjectMatch(words, r)) || 0]; }));
     rows.sort(function (x, y) { return score.get(y) - score.get(x); });
   }
-  return mostSevereFirst(rows);
+  return Object.assign(mostSevereFirst(rows), { pending: pendingOf(base) });
 }
-// every failed current test, most severe first (testicle.search with result red).
-function reds() { return mostSevereFirst(T.reds.all().map(testServed)); }
+// every failed current test not pending, most severe first (testicle.search with result red), and how many are pending.
+function reds() {
+  const cut = pendingCut();
+  return Object.assign(mostSevereFirst(T.reds.all(cut).map(testServed)), { pending: Number(db.prepare('SELECT COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0').get().n) - Number(redCount.get(cut).n) });
+}
 // a red held by the one fixing it (testicle.hold).
 function hold(a, caller) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
@@ -1789,5 +1849,5 @@ const CODES = {
   'held': { status: 409, text: 'the red is held, and the hold has not expired' },
 };
 
-module.exports = { run: run, timeLimit: timeLimit, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
+module.exports = { pendingCut: pendingCut, run: run, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
   suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, testSearch: testSearch, reds: reds, hold: hold, refused: refused, CODES: CODES };

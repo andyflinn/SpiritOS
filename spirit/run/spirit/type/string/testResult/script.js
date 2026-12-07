@@ -5,7 +5,7 @@
 // a test's result, one of its OPTIONS (testicle's testicle verb, op search: "result, red or green"). The same file on the node and on a page: on the node it is this module,
 // on a page it stands at spirit.type.string.testResult. Its test: ./test/testResult.js.
 (function (root) {
-  var OPTIONS = ['red', 'green'];
+  var OPTIONS = ['red', 'green', 'pending'];
   function no(why) { throw new Error(why); }
   var T = {
     OPTIONS: OPTIONS,

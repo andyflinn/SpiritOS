@@ -114,6 +114,8 @@
         redBox.style.visibility = reds ? '' : 'hidden';
       }
       var words = rowsOf(m || {});
+      // THE ALARM ON THE WHOLE RUN (goal/G49.55, point 9): its words stand in the bar's second row while it holds.
+      if (m && typeof m.alarm === 'string' && m.alarm) words[1] = ['', m.alarm];
       [0, 1].forEach(function (i) {
         var num = rows[i].querySelector('.testicle-num'), say = rows[i].querySelector('.testicle-words'), w = words[i];
         if (num.textContent !== w[0]) num.textContent = w[0];

@@ -1,0 +1,7 @@
+{
+  "description": "The whole run's limit in ms (goal/G49.55, box v10, point 9): a count, 0 for none. When running everything takes longer, testicle tells its user, on its face and in its stream, \"running everything took X, past its limit Y\"; an alarm, not a red test.",
+  "request": {},
+  "reply": {
+    "runLimit": "spirit/type/number/count/script.js"
+  }
+}
