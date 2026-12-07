@@ -61,7 +61,8 @@ async function boot(run) {
   const port = await freePort();
   const child = LABH.startNodeOn(run, port);
   const base = 'http://127.0.0.1:' + port;
-  const up = await until(function () { return call(base, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
+  // THE NODE UP AND TESTICLE'S SERVER ANSWERING (a call before it is refused app-not-running): its busy verb, which takes nothing, answers.
+  const up = await until(function () { return call(base, 'spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200; }); }, 60000);
   return { child: child, base: base, up: !!up };
 }
 function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
