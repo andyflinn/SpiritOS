@@ -1138,6 +1138,34 @@ test.run('a search for green leaves a failed row out, and a red answer of a suit
   return (green.status === 200 && !items(green).some(function (r) { return r.test === 'none is red and then flagged'; }) && other.status === 200 && (parsed(other.text) || {}).pending === undefined) || false;
 }, test.limit.quick);
 
+// ── THE RED VERB (goal/G49.55, box v15, points 8 and 10; Andy, 09:01: "the red verb will be modified to give you the first few errors to
+// fix that are DEFINITELY red, and don't have a motherfucking change not judged yet") ──
+// red {} answers items: the first 10 failed current rows, most severe first, each as testicle.search gives a row, a row of a suite flagged to
+// run again left out.
+test.run('red answers at most 10 failed rows, the most severe first, and leaves out the two least severe of twelve planted', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { interactive: true });
+  for (let i = 0; i < 12; i++) await ask('testicle.result', { script: ND, suite: NDS, test: 'node is red for the verb ' + i, verified: false, severity: 0.95 + i * 0.004 });
+  const r = await ask('red', {});
+  const got = items(r);
+  const names = got.map(function (x) { return x.test; });
+  const sev = got.map(function (x) { return Number(x.severity); });
+  const ordered = sev.every(function (v, i) { return i === 0 || sev[i - 1] >= v; });
+  return (r.status === 200 && got.length === 10 && ordered && names[0] === 'node is red for the verb 11' && names.indexOf('node is red for the verb 0') === -1 && names.indexOf('node is red for the verb 1') === -1) || false;
+}, test.limit.slow, { why: 'it plants twelve rows through the node' });
+test.run('red leaves out a failed row whose suite is flagged to run again, though testicle.search still answers it', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { interactive: true });
+  const title = 'none is red and flagged for the verb';
+  await ask('testicle.result', { script: NONE, suite: NONES, test: title, verified: false, severity: 0.999 });
+  const before = items(await ask('red', {})).some(function (x) { return x.test === title; });
+  touch(NONE);
+  await sleep(1200);
+  const after = items(await ask('red', {})).some(function (x) { return x.test === title; });
+  const searched = items(await ask('testicle.search', { result: 'red', script: NONE, suite: NONES, text: '' })).some(function (x) { return x.test === title; });
+  return (before && !after && searched) || false;
+}, test.limit.slow, { why: 'it waits the second a change takes to flag its suites' });
+
 // ── THE WHOLE RUN'S LIMIT (point 9; runLimit.get and runLimit.set, two verbs of their own) ──
 test.run('runLimit.get answers the limit of the whole run in ms as runLimit, 0 for none, and runLimit.set sets it and answers it, 0 taking it off', 0.6, async function () {
   if (!up()) return false;
