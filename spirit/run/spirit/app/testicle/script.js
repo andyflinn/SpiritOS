@@ -22,5 +22,5 @@
 // THE TABLE OF THE TESTS KEEPS ITS NAME (Andy: "the table name will remain \"testicle\" to avoid name collisions").
 if (typeof require === 'function') require('../../script.js').requireScript('spirit/app/testicle/client/script.js'); else window.spirit.requireScript('spirit/app/testicle/client/script.js');
 module.exports = {
-  verbs: ['script.get', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'testicle.timeLimit', 'runLimit.get', 'runLimit.set', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe'],
+  verbs: ['script.get', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'testicle.timeLimit', 'runLimit.get', 'runLimit.set', 'red', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe'],
 };

@@ -1,0 +1,13 @@
+{
+  "description": "The failures to fix first, the red verb (goal/G49.55, box v14; Andy, 09:01: \"the first few errors to fix that are DEFINITELY red, and don't have a change not judged yet\"). It takes nothing. Answers {items, more} as testicle.search answers its rows: the first 10 failed current tests, most severe first, leaving out any test whose suite is flagged to run again for its script, since a change not yet judged stands behind it. testicle.search is unchanged: it answers every failed row, flagged or not, and so does the error count.",
+  "request": {},
+  "reply": {
+    "items": [
+      {
+        "key": "spirit/type/string/fileContent/script.js",
+        "label": "spirit/type/string/json/script.js"
+      }
+    ],
+    "more": "spirit/type/boolean/script.js"
+  }
+}

@@ -42,6 +42,8 @@ appServer.serve({
   'testicle.timeLimit': verb(function (a) { return engine.timeLimit(a); }),
   'runLimit.get': verb(function () { return engine.runLimitGet(); }),
   'runLimit.set': verb(function (a) { return engine.runLimitSet(a); }),
+  // THE RED VERB (goal/G49.55, box v15; Andy, 09:01): the first failures to fix that are definitely red.
+  red: verb(function () { return engine.redVerb(); }),
   'testicle.hold': { accepts: anObject, handler: function (a, caller) { return engine.hold(a, caller); } },
   run: {
     accepts: anObject,

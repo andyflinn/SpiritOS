@@ -1785,6 +1785,13 @@ function testSearch(a) {
 }
 // every failed current test, most severe first (testicle.search with result red).
 function reds() { return mostSevereFirst(T.reds.all().map(testServed)); }
+// THE RED VERB (goal/G49.55, box v15; Andy, 09:01: "the first few errors to fix that are DEFINITELY red, and don't have a change not judged yet"): the first
+// RED_FIRST failed current rows, most severe first, left out when their suite row for the script is flagged to run again.
+const RED_FIRST = 10;
+function redVerb() {
+  const sure = T.reds.all().filter(function (r) { const sr = Q.suiteRow.get(r.script, r.suite); return !(sr && sr.test && !sr.deleted); });
+  return mostSevereFirst(sure.slice(0, RED_FIRST).map(testServed));
+}
 // a red held by the one fixing it (testicle.hold).
 function hold(a, caller) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
@@ -1831,5 +1838,5 @@ const CODES = {
   'held': { status: 409, text: 'the red is held, and the hold has not expired' },
 };
 
-module.exports = { run: run, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
+module.exports = { redVerb: redVerb, run: run, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
   suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, testSearch: testSearch, reds: reds, hold: hold, refused: refused, CODES: CODES };
