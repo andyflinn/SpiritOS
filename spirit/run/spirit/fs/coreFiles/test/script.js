@@ -176,7 +176,7 @@ test.run('it asks more than fifty files loaded by core files', 0.2, function () 
   return asked > 50 ? true : false;
 }, test.limit.quick);
 // Each file that is not core, yet loaded by core files, is named in this test's detail.
-test.run('every file a core file loads is core', 0.8, function () {
+test.run('every file a core file names in a require is core', 0.8, function () {
   if (!D.loose) return false;
   return !D.loose.length ? true : false;
 }, test.limit.quick);
