@@ -6,6 +6,8 @@
 (function (root) {
   function no(why) { throw new Error(why); }
   var T = {
+    // THE INPUT'S LENGTH (the browser rules: every input holds a maxlength): a count is typed as digits, fifteen of them at most.
+    MAX_BYTES: 15,
     defaultValue: function () { return 0; },
     ruleDescription: function () { return 'a count: a whole number of at least 0'; },
     isValid: function (v) {
