@@ -1173,6 +1173,34 @@ test.run('red leaves out a failed row whose suite is flagged to run again, thoug
   return (before && !after && searched) || false;
 }, test.limit.slow, { why: 'it waits the second a change takes to flag its suites' });
 
+// ── A SEARCH ROW CARRIES ITS KEY AND WHAT ITS LIST DRAWS, NOTHING MORE (goal/G49.55; Andy, 10:41: "ALL UI SEARCHES ONLY GET THE INFO (keys) TO LOAD
+// DETAILS AND THE FUCKING FIELDS IT DRAWS"; a row of 763 bytes held two hashes and its key twice, so an answer of 8 KB showed 9 rows of 145) ──
+// The fields are the ones the list elements read: spirit/element/search/testicle/list (verified, severity, test, script, suite, and current for its
+// filter) and spirit/element/search/suite/list (suite, status, and script and deleted for its filter), each with the row's key.
+const drawnOnly = function (r, allowed) {
+  const rows = items(r);
+  return r.status === 200 && rows.length > 0 && rows.every(function (row) { return Object.keys(row).every(function (k) { return allowed.indexOf(k) !== -1; }); });
+};
+const TESTICLE_DRAWN = ['key', 'script', 'suite', 'test', 'verified', 'severity', 'current'];
+test.run('a row of testicle.search holds its key and the fields the testicle list draws, no hashes, no ids', 0.8, async function () {
+  if (!up()) return false;
+  await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is drawn lean', verified: false, severity: 0.4 });
+  return drawnOnly(await ask('testicle.search', { result: 'red', script: NONE, suite: NONES, text: 'drawn lean' }), TESTICLE_DRAWN) || false;
+}, test.limit.slow, { why: 'it plants a row and asks for it' });
+test.run('a row of the red verb holds its key and the fields the testicle list draws, no hashes, no ids', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { interactive: true });
+  await idle(30000);
+  await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is drawn lean for red', verified: false, severity: 0.9995 });
+  await ask('suite.set', { script: NONE, suite: NONES, success: false });
+  return drawnOnly(await ask('red', {}), TESTICLE_DRAWN) || false;
+}, test.limit.slow, { why: 'it waits for idle, plants a row and asks for it' });
+const SUITE_DRAWN = ['key', 'script', 'suite', 'status', 'deleted', 'test'];
+test.run('a row of suite.search holds its key and the fields the suite list draws, no hashes', 0.8, async function () {
+  if (!up()) return false;
+  return drawnOnly(await ask('suite.search', { script: NONE, text: '' }), SUITE_DRAWN) || false;
+}, test.limit.quick);
+
 // ── THE WHOLE RUN'S LIMIT (point 9; runLimit.get and runLimit.set, two verbs of their own) ──
 test.run('runLimit.get answers the limit of the whole run in ms as runLimit, 0 for none, and runLimit.set sets it and answers it, 0 taking it off', 0.6, async function () {
   if (!up()) return false;
