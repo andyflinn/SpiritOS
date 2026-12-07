@@ -847,9 +847,10 @@ test.run('a relay whose owner mark is this node\'s key is joined and a face is s
 }, test.limit.long, { why: 'it starts a relay, joins it and sets a face' });
 test.run('the relay has sent this node its owner\'s report', 0.2, async function () {
   if (!S.O || S.ok2 !== true) return false;
-  let report = null;
-  await until(function () { return home(S.N.base, 'spirit.contact.get', { key: S.O.relayKey }).then(function (a) { report = a.body && a.body.report; return !!(report && Object.keys(report).length); }); }, 20000);
-  S.report = !!(report && Object.keys(report).length);
+  // The report itself is no longer in contact.get (goal/G49.52: its owner hears it on the stream); that the relay sent it is its row's owned.
+  let owned = false;
+  await until(function () { return home(S.N.base, 'spirit.contact.get', { key: S.O.relayKey }).then(function (a) { owned = !!(a.body && a.body.relay && a.body.relay.owned === true); return owned; }); }, 20000);
+  S.report = owned;
   return S.report || false;
 }, test.limit.slow, { why: 'it waits for the relay to send its report' });
 test.run('the face logs in there', 0.2, async function () {
