@@ -42,7 +42,10 @@ const BRANCH = 'lab/snapshot';
 // "two relays and three "personal" nodes"
 // Then six (goal/G47.1, Q6: "Shall lab hold 6 personal nodes", Andy: "Q6: clear"): a classifier holding two of three
 // starved every test that needed one.
-const POOLS = { node: ['personal1', 'personal2', 'personal3', 'personal4', 'personal5', 'personal6'], relay: ['relay1', 'relay2'] };
+// Then seven (goal/G49.55): testicle's shared world, the node it hands every run, holds one for as long as it stands, so publishData's
+// measurement, which seats six lab nodes on one relay, never started: it waited for a sixth that never came, and its 19 tests stood red. A pool size is
+// an internal limit (Andy: internal limits are the builder's to pick and own).
+const POOLS = { node: ['personal1', 'personal2', 'personal3', 'personal4', 'personal5', 'personal6', 'personal7'], relay: ['relay1', 'relay2'] };
 
 const sleepSync = function (ms) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); };
 const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
