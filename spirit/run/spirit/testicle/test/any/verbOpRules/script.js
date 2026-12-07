@@ -27,6 +27,24 @@ function checks(scriptPath, tools) {
     return r && typeof r === 'object' && !Array.isArray(r) ? r : null;
   }
   const takesOp = function (rel) { const r = requestOf(rel); return !!r && Object.prototype.hasOwnProperty.call(r, 'op'); };
+  // GET AND SET IN ONE VERB (Andy, 2026-12-07: "do the tests identify those remaining cases? if no, fix the test"): a request
+  // that is wholly optional, every field of it a type ending in ?, an object of such fields counting as one, whose reply holds
+  // a field the request names, reads when none is given and sets when one is, so it is a multiplexer as an op is, without the
+  // name. preferences and debug are such; each is red under its branch's script until taken apart into a verb to read and one
+  // to set.
+  function optional(v) {
+    if (typeof v === 'string') return /\?$/.test(v);
+    return !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).every(function (k) { return optional(v[k]); });
+  }
+  const getsAndSets = function (rel) {
+    const q = requestOf(rel);
+    let held = null;
+    try { held = JSON.parse(fs.readFileSync(path.join(RUN, rel), 'utf8')); } catch (e) { return false; }
+    const r = held && held.reply;
+    if (!q || !r || typeof r !== 'object' || Array.isArray(r)) return false;
+    const names = Object.keys(q);
+    return names.length > 0 && names.every(function (k) { return optional(q[k]); }) && names.some(function (k) { return Object.prototype.hasOwnProperty.call(r, k); });
+  };
   // The verb files of the tree, by the script of the branch each stands beside: what git tracks under spirit/, tests and
   // vendored code left out.
   function branches() {
@@ -49,6 +67,9 @@ function checks(scriptPath, tools) {
     test.over('no verb takes an op: each action is a verb of its own, with its own verb file', 0.4, function () {
       return all().size ? Array.from(all().keys()) : null;
     }, function (script) { return !all().get(script).some(takesOp); }, test.limit.quick);
+    test.over('no verb gets and sets in one: a whole-optional request its reply echoes is a read verb and a set verb', 0.4, function () {
+      return all().size ? Array.from(all().keys()) : null;
+    }, function (script) { return !all().get(script).some(getsAndSets); }, test.limit.quick);
     return;
   }
   // One file: a branch's script, judged by its verb files, or a verb file itself.
@@ -56,6 +77,7 @@ function checks(scriptPath, tools) {
   if (/\.json$/.test(rel)) { if (requestOf(rel)) mine = [rel]; }
   else if (/(^|\/)script\.js$/.test(rel) && !/(^|\/)test\//.test(rel)) mine = branches().get(rel) || [];
   if (mine.length) test.run('none of its verbs takes an op: each action is a verb of its own', 0.4, function () { return !mine.some(takesOp); }, test.limit.quick);
+  if (mine.length) test.run('none of its verbs gets and sets in one: a read verb and a set verb are two', 0.4, function () { return !mine.some(getsAndSets); }, test.limit.quick);
 }
 
 // The names its checks look for (goal/G49.27, Andy: "All, cw's way"): none that a name rule would find.
