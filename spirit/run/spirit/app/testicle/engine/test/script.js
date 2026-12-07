@@ -162,7 +162,17 @@ const ask = function (verb, args) { return call('spirit.app.testicle.' + verb, a
 // A refusal that judges something: the verb is there and refused what it was handed.
 const judged = function (r) { return r.status >= 400 && !/no-such-verb|no-interface|no verb/.test(String(r.text)); };
 const press = function (script, suite) { return call('spirit.app.testicle.run', { script: script, suite: suite }); };
-const items = function (r) { return ((r.body && r.body.items) || []).map(function (i) { return parsed(i.label) || {}; }); };
+// A list row is its key, script|suite|test|id, plus current, verified, tested and severity (goal/G49.55, Andy 10:41): the script, suite and
+// test a test reads from a row come from its key, the way the list element reads them.
+const rawItems = function (r) { return ((r.body && r.body.items) || []).map(function (i) { return parsed(i.label) || {}; }); };
+const items = function (r) {
+  return ((r.body && r.body.items) || []).map(function (i) {
+    const row = parsed(i.label) || {};
+    const parts = String(i.key || '').split('|');
+    if (parts.length >= 4 && row.script === undefined) { row.script = parts[0]; row.suite = parts[1]; row.id = parts[parts.length - 1]; row.test = parts.slice(2, -1).join('|'); }
+    return row;
+  });
+};
 async function boot() {
   const port = await freePort();
   const err = fs.openSync(path.join(s.root, 'node.err'), 'a');
@@ -1175,13 +1185,12 @@ test.run('red leaves out a failed row whose suite is flagged to run again, thoug
 
 // ── A SEARCH ROW CARRIES ITS KEY AND WHAT ITS LIST DRAWS, NOTHING MORE (goal/G49.55; Andy, 10:41: "ALL UI SEARCHES ONLY GET THE INFO (keys) TO LOAD
 // DETAILS AND THE FUCKING FIELDS IT DRAWS"; a row of 763 bytes held two hashes and its key twice, so an answer of 8 KB showed 9 rows of 145) ──
-// The fields are the ones the list elements read: spirit/element/search/testicle/list (verified, severity, test, script, suite, and current for its
-// filter) and spirit/element/search/suite/list (suite, status, and script and deleted for its filter), each with the row's key.
+// The fields are the ones the list elements read: spirit/element/search/testicle/list (verified, severity and current from the row; script, suite and test from its key) and spirit/element/search/suite/list (suite, status, and script and deleted for its filter), each with the row's key.
 const drawnOnly = function (r, allowed) {
-  const rows = items(r);
+  const rows = rawItems(r);
   return r.status === 200 && rows.length > 0 && rows.every(function (row) { return Object.keys(row).every(function (k) { return allowed.indexOf(k) !== -1; }); });
 };
-const TESTICLE_DRAWN = ['key', 'script', 'suite', 'test', 'verified', 'severity', 'current'];
+const TESTICLE_DRAWN = ['key', 'current', 'verified', 'tested', 'severity'];
 test.run('a row of testicle.search holds its key and the fields the testicle list draws, no hashes, no ids', 0.8, async function () {
   if (!up()) return false;
   await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is drawn lean', verified: false, severity: 0.4 });
