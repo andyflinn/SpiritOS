@@ -234,8 +234,8 @@ test.run('spirit/app/testicle/element/script.js is there', 0.2, function () {
 test.run('it draws with the workBench element, spirit/element/workBench/script.js', 0.2, function () {
   return (/['"]spirit\/element\/workBench\/script\.js['"]/).test(src) || false;
 }, test.limit.quick);
-test.run('its file viewer is the existing file list, spirit/element/search/file/script.js', 0.2, function () {
-  return (/['"]spirit\/element\/search\/file\/script\.js['"]/).test(src) || false;
+test.run('its file viewer is the script search, spirit/element/search/script/script.js, itself the file list with its production filter', 0.2, function () {
+  return (/['"]spirit\/element\/search\/script\/script\.js['"]/).test(src) || false;
 }, test.limit.quick);
 test.run('it makes no list of its own', 0.2, function () {
   return (src !== '' && !/\.element\.search\.create\(|createElement\(['"](tr|li|table)['"]\)/.test(src)) || false;
@@ -245,8 +245,9 @@ test.run('it asks the node only through spirit: no peerPost, no fetch', 0.2, fun
   return (src !== '' && !/\.peerPost\(|\bfetch\(|XMLHttpRequest/.test(src)) || false;
 }, test.limit.quick);
 // goal/G47.1, the box: "testicle turns flat on."
-test.run('it draws the file list with flat on', 0.2, function () {
-  return (/\bflat\s*:\s*true\b/).test(src) || false;
+// Flat is the script list's own (spirit/element/search/script/list/script.js, its test), so the face draws the script search and no more.
+test.run('it draws the script search in its left pane, by create', 0.2, function () {
+  return (/ANSWER\['spirit\/element\/search\/script\/script\.js'\]\.create\(/).test(src) || false;
 }, test.limit.quick);
 
 test.run('a scratch node comes up for this suite', 0.2, async function () {
