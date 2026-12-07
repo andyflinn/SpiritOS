@@ -105,7 +105,7 @@ test.run('word.js runs from a scratch copy of the run tree with word.json files 
   plant('contact', ['sibling']);
   W.got = asks(W.run, cases.map(function (c) { return [c[1], c[2]]; }));
   return Array.isArray(W.got.answers) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it copies the whole run tree into a scratch folder' });
 
 // check: case-insensitive, up its own path and over the hard-coded words, the lower-case word or null
 // Each case written out, so that each check has a plain title of its own.
