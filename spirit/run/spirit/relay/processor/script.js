@@ -148,6 +148,9 @@ function allowanceFor(ramLimitMB, atRestMB) {
 // or expired slot, or refused busy when there is none; an address already in
 // the table is held to its ban. The per-address claim limit is gone.
 var STRANGER_BAN_START_MS = 1000;
+// THE BAN HAS A CEILING (goal/G49.55; wsl-claude's find, 2026-12-07): it doubled on every request that came too early, with none, so a node that kept
+// retrying reached Infinity and was banned for good, and noderoutes refused two of our nodes for it. An hour is the longest a ban stands.
+var STRANGER_BAN_MAX_MS = 3600000;
 
 // ── NO LIMIT ON HOW MANY POSTS A MEMBER SENDS (goal/G49.40) ─────────
 //
@@ -287,7 +290,7 @@ function createRelay(rootDir, deps) {
       var e = strangers[at];
       if (now < e.last + e.ban) {
         // TOO EARLY: the ban doubles, counted from this request.
-        e.ban *= 2;
+        e.ban = Math.min(e.ban * 2, STRANGER_BAN_MAX_MS);
         e.last = now;
         e.count += 1;
         return {
