@@ -9,12 +9,12 @@ var KEPT_BRANCHES = {};
 if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/testicle/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () { /* not there: no rows */ }); });
 // A new-shape branch carries its rows as client, an old-shape one as data.
 function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
-// spirit/run/spirit/element/settingsPanel/script.js
+// spirit/run/spirit/element/testicleSetting/script.js
 // THE ⚙ SETTINGS PANEL, AN ELEMENT OF ITS OWN (goal/G47.1, box v134-135: "every part of testicle's face is an element of its
 // own, just spirit/app/testicle/element/<element-name>.js", "element/settingsPanel.js (the ⚙ settings panel)"). It was
-// configPanel in ../element.js. Its test: ./test/settingsPanel.js.
+// configPanel in ../element.js. Its test: ./test/script.js.
 //
-//   spirit.element.settingsPanel.create(container) -> { destroy() }
+//   spirit.element.testicleSetting.create(container) -> { destroy() }
 //
 // THE CONFIGURATION PANEL (goal/G47.1, box v79, 2): "this icon will open a panel in the left workbech pane, titled: \"⚙
 // Configuration\"", "the one switch it maintains in a rowForm is: interactive | auto where the default will be

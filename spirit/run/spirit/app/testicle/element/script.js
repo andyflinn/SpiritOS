@@ -51,7 +51,7 @@
     'spirit/app/testicle/script.js',
     // ITS OWN PARTS, EACH AN ELEMENT (goal/G47.1, box v134-135: "element.js keeps only the face: it mounts those elements and the
     // searches, nothing drawn of its own").
-    'spirit/element/scriptDetail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/settingsPanel/script.js'].map(function (p) { return keepAnswer(p); }));
+    'spirit/element/scriptDetail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js'].map(function (p) { return keepAnswer(p); }));
   // A NODE WITH NO TESTICLE refuses its interface: create says testicle could not be loaded; the refusal is never left
   // unhandled.
   parts.catch(function () {});
@@ -85,7 +85,7 @@
           box.className = 'fill';
           // goal/G47.1, the box: "testicle turns flat on.": the scripts, by path, no folders.
           list = ANSWER['spirit/element/search/file/script.js'].create(box, { face: 'pane', accept: production, flat: true, pick: function (row, key) { if (key) open(String(key)); } });
-        } }, { name: 'configuration', icon: '⚙', title: '⚙ Configuration', mount: function (box) { config = ANSWER['spirit/element/settingsPanel/script.js'].create(box); } }],
+        } }, { name: 'configuration', icon: '⚙', title: '⚙ Configuration', mount: function (box) { config = ANSWER['spirit/element/testicleSetting/script.js'].create(box); } }],
         right: [],
       });
       // The centre: the testicle search first, never closed; then the file details and the test details, one tab each.
