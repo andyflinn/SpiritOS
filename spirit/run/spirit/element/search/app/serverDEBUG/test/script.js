@@ -122,7 +122,7 @@ test.run('once its app is activated, the server answers', 0.2, async function ()
   await call(N.base, 'spirit.app.active', { key: ID, active: true });
   const up = await until(function () { return call(N.base, ID + '.pid').then(function (r) { return r.status === 200 && r.body && r.body.pid > 0; }); }, 30000);
   return up ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it switches the app on and waits for its server to answer' });
 
 // the box: "DEBUG puts its state on the server's own job, in the job's data, at start and on every change"
 test.run('with DEBUG switched on, the server\'s job data says debug true', 0.2, async function () {
@@ -130,20 +130,20 @@ test.run('with DEBUG switched on, the server\'s job data says debug true', 0.2, 
   await call(N.base, ID + '.DEBUG', { on: true });
   const j1 = await jobOf(N.base, ID);
   return !!j1 && j1.data && j1.data.debug === true ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it reads the job stream of the node' });
 test.run('with DEBUG switched off, the server\'s job data says debug false', 0.2, async function () {
   if (!nodeUp()) return false;
   await call(N.base, ID + '.DEBUG', { on: false });
   const j2 = await jobOf(N.base, ID);
   return !!j2 && j2.data && j2.data.debug === false ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it reads the job stream of the node' });
 test.run('the job\'s data keeps debug false past the server\'s next call', 0.2, async function () {
   if (!nodeUp()) return false;
   await call(N.base, ID + '.pid', {});
   await sleep(500);
   const j3 = await jobOf(N.base, ID);
   return !!j3 && j3.data && j3.data.debug === false ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it reads the job stream of the node' });
 
 // Q2: "i think we should persist it, always": the node keeps it in spirit/state/<name>/node.json and hands it over at start
 test.run('with DEBUG switched on, node.json says debug true', 0.2, async function () {
