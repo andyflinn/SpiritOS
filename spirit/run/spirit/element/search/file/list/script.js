@@ -136,7 +136,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         tiles[p] = { node: n, row: row };
         return n;
       },
-      element: function (row, key) { var el = ANSWER['spirit/element/search/file/row/script.js'].create(Object.assign({ path: key }, row, { open: !!opened[key] })); made[key] = el; return el; },
+      // A caller's own row maker (opts.makeRow: the script list's row, which is this file row), else the file row.
+      element: function (row, key) { var make = typeof o.makeRow === 'function' ? o.makeRow : ANSWER['spirit/element/search/file/row/script.js'].create; var el = make(Object.assign({ path: key }, row, { open: !!opened[key] })); made[key] = el; return el; },
       // A file deleted on disc is held back from every draw: its row took itself out (../row/script.js, leave).
       visible: function (row) { var el = row ? made[row.key || row.path] : null; return !(el && el.row && el.row.gone); },
       score: function (row, values) { return values.in === 'contents' ? (scores[row.key || row.path] || 0) : null; },

@@ -9,13 +9,13 @@ var KEPT_BRANCHES = {};
 if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () { /* not there: no rows */ }); });
 // A new-shape branch carries its rows as client, an old-shape one as data.
 function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
-// spirit/run/spirit/element/scriptDetail/script.js
+// spirit/run/spirit/element/search/script/detail/script.js
 // THE SCRIPT DETAIL, AN ELEMENT OF ITS OWN (goal/G47.1, box v134-135: "every part of testicle's face is an element of its own,
 // just spirit/app/testicle/element/<element-name>.js", "element/scriptDetail.js (the script tab's file detail)"; Andy: "what
 // you're doing with this monolith style of coding, your avoiding precise quality control"). It was fileDetail in
-// ../element.js. Its test: ./test/scriptDetail.js.
+// ../element.js. Its test: ./test/script.js.
 //
-//   spirit.element.scriptDetail.create(container, { script }) -> { destroy() }
+//   spirit.element.search.script.detail.create(container, { script }) -> { destroy() }
 //
 // THE FILE DETAIL (goal/G47.1, the UI cycle). The box: "The detail shows as title row the full file name, and below it a
 // standard testicle.suite.search", "The tab opens first, with its title line; then file.get runs, and below the title line it
