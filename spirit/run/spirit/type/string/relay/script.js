@@ -8,7 +8,8 @@
 if (typeof module === 'object' && module && module.exports && typeof require === 'function') require('../../../script.js');
 (function (root) {
   // IDNew and URL, through spirit.requireScript: on the node their modules at once, on a page what the spirit object holds.
-  var S0 = root && root.spirit;
+  // A test on the node may stand a bare window with no spirit on it: the spirit object is then globalThis's (goal/G49.55: such a test's reports failed 'not loaded yet' and were lost, a week of stale reds).
+  var S0 = (root && root.spirit) || (typeof globalThis !== 'undefined' ? globalThis.spirit : undefined);
   // Kept from what spirit.requireScript hands back (goal/G49.9): on the node its module at once, on a page once it is loaded.
   var loaded = { IDNew: null, URL: null };
   function keep(name, asked) {
