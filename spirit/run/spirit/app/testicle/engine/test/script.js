@@ -1115,6 +1115,50 @@ test.run('testicle.timeLimit has the suite run again for that script', 0.6, asyn
   return !!(await until(function () { const row = suiteRow(tables(), NONE, NONES); return Promise.resolve(starts() > before || (!!row && yes(row.test))); }, 8000));
 }, test.limit.slow, { why: 'it waits for a run to start after the press' });
 
+// ── A ROW WITH A RERUN PENDING IS NOT RED (goal/G49.55, box v10, point 10; Andy: "the red verb itself may have to somehow bypass those
+// reds that have a pending re-evaluation, so that this excuse falls away: can't work on anything until testicle is done") ──
+// A red row whose suite is flagged to run again is pending: out of the red list, in its own, counted in the red answer's pending.
+test.run('a red row whose suite is flagged to run again is no longer in the red list, is asked for as pending, and the red answer counts it', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { interactive: true });
+  const title = 'none is red and then pending';
+  await ask('testicle.result', { script: NONE, suite: NONES, test: title, verified: false, severity: 0.5 });
+  const redBefore = items(await ask('testicle.search', { result: 'red', script: NONE, suite: NONES, text: '' })).some(function (r) { return r.test === title; });
+  touch(NONE);
+  await sleep(1200);
+  const red = await ask('testicle.search', { result: 'red', script: NONE, suite: NONES, text: '' });
+  const pend = await ask('testicle.search', { result: 'pending', script: NONE, suite: NONES, text: '' });
+  const inRed = items(red).some(function (r) { return r.test === title; });
+  const inPending = items(pend).some(function (r) { return r.test === title; });
+  const count = (parsed(red.text) || {}).pending;
+  return (redBefore && !inRed && inPending && Number.isInteger(count) && count >= 1) || false;
+}, test.limit.slow, { why: 'it waits the second a change takes to flag its suites' });
+test.run('a search for green leaves a pending row out too, and a row not flagged is never counted pending', 0.6, async function () {
+  if (!up()) return false;
+  const green = await ask('testicle.search', { result: 'green', script: NONE, suite: NONES, text: '' });
+  const other = await ask('testicle.search', { result: 'red', script: ND, suite: NDS, text: '' });
+  return (green.status === 200 && !items(green).some(function (r) { return r.test === 'none is red and then pending'; }) && other.status === 200 && (parsed(other.text) || {}).pending === 0) || false;
+}, test.limit.quick);
+
+// ── THE WHOLE RUN'S LIMIT (point 9; runLimit.get and runLimit.set, two verbs of their own) ──
+test.run('runLimit.get answers the limit of the whole run in ms, 0 for none, and runLimit.set sets it and answers it, 0 taking it off', 0.6, async function () {
+  if (!up()) return false;
+  const a = parsed((await ask('runLimit.get', {})).text);
+  const set = await ask('runLimit.set', { ms: 600000 });
+  const b = parsed(set.text);
+  const c = parsed((await ask('runLimit.get', {})).text);
+  const off = parsed((await ask('runLimit.set', { ms: 0 })).text);
+  return (!!a && Number.isInteger(a.ms) && set.status === 200 && !!b && b.ms === 600000 && !!c && c.ms === 600000 && !!off && off.ms === 0) || false;
+}, test.limit.quick);
+test.run('runLimit.set with an ms that is no count is refused', 0.4, async function () {
+  if (!up()) return false;
+  const good = await ask('runLimit.set', { ms: 5000 });
+  if (good.status !== 200) return false;
+  for (const ms of [-1, 1.5, 'x']) { if (!((await ask('runLimit.set', { ms: ms })).status >= 400)) return false; }
+  await ask('runLimit.set', { ms: 0 });
+  return true;
+}, test.limit.quick);
+
 // ── THE DATABASE (goal/G49.6, box v15: "index: yes"; box v18: "i opt for the new testHash field") ──
 test.run('testicle.db holds an index of the testicle table on script, suite, test and id, in that order, and a testHash column', 0.4, function () {
   if (!up()) return false;
