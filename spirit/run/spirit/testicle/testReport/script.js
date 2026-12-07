@@ -365,7 +365,23 @@ function bestTimes() {
   } catch (e) { timesHeld = {}; }
   return timesHeld;
 }
+// THE LIMIT BY HAND (box v10, point 8): SPIRIT_TEST_LIMITS names a file { title: ms } of the limits the node's owner set; one of them stands
+// before the derived limit and before the fixed number, whatever either says.
+let limitsHeld = null;
+function handLimits() {
+  if (limitsHeld) return limitsHeld;
+  limitsHeld = {};
+  const file = process.env.SPIRIT_TEST_LIMITS;
+  if (!file) return limitsHeld;
+  try {
+    const v = JSON.parse(require('fs').readFileSync(file, 'utf8'));
+    if (v && typeof v === 'object' && !Array.isArray(v)) limitsHeld = v;
+  } catch (e) { limitsHeld = {}; }
+  return limitsHeld;
+}
 function limitOf(t) {
+  const byHand = Number(handLimits()[t.title]);
+  if (byHand > 0) return byHand;
   const fixed = Number(t.limit) > 0 ? Number(t.limit) : test.limit.quick;
   const best = Number(bestTimes()[t.title]);
   if (!(best > 0)) return fixed;

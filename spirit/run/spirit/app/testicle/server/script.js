@@ -39,6 +39,7 @@ appServer.serve({
   }),
   'testicle.result': verb(function (a) { return engine.testSet(a); }),
   'testicle.rename': verb(function (a) { return engine.testTitle(a); }),
+  'testicle.timeLimit': verb(function (a) { return engine.timeLimit(a); }),
   'testicle.hold': { accepts: anObject, handler: function (a, caller) { return engine.hold(a, caller); } },
   run: {
     accepts: anObject,

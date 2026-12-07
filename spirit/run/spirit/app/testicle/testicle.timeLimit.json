@@ -1,0 +1,24 @@
+{
+  "description": "One test's limit by hand, in milliseconds (goal/G49.55, box v10, point 8; Andy: \"let me modify the time-limit by hand in the testicle detail tab\"): {script, suite, test, ms}. The node's owner sets it, an agent on its own node, Andy on his; every verb of the app is the owner's alone until it is granted. Set, it stands before any limit derived from the test's best time and before its fixed number, and the suite is run again for that script so the test takes it. ms 0 takes it off. Answers the test's current row as testicle.result answers it, now holding limitMs. Refused: \"no row of that script, suite and title\" for a test with no current row; an ms that is no count is refused by its type.",
+  "request": {
+    "script": "spirit/type/string/fileSelect/script.js",
+    "suite": "spirit/type/string/fileSelect/script.js",
+    "test": "spirit/type/string/description/script.js",
+    "ms": "spirit/app/desk/type/number/count/script.js"
+  },
+  "reply": {
+    "key": "spirit/type/string/fileContent/script.js",
+    "id": "spirit/type/number/integer/script.js",
+    "script": "spirit/type/string/fileContent/script.js",
+    "suite": "spirit/type/string/fileContent/script.js",
+    "test": "spirit/type/string/fileContent/script.js",
+    "current": "spirit/type/boolean/script.js",
+    "verified": "spirit/type/boolean/script.js",
+    "tested": "spirit/type/number/integer/script.js",
+    "judged": "spirit/type/string/fileContent/script.js",
+    "suiteHash": "spirit/type/string/fileContent/script.js",
+    "severity": "spirit/type/number/probability/script.js",
+    "ms": "spirit/app/desk/type/number/count/script.js",
+    "limitMs": "spirit/app/desk/type/number/count/script.js"
+  }
+}

@@ -17,9 +17,10 @@
 //   testicle.result  one test's result
 //   testicle.rename  one test's title changed
 //   testicle.hold    a red held by the one fixing it
+//   testicle.timeLimit  one test's limit by hand, in ms (goal/G49.55)
 // RED IS NO VERB (box v11: "red is no verb: it is a search for red rows, most severe first, on whichever table is asked").
 // THE TABLE OF THE TESTS KEEPS ITS NAME (Andy: "the table name will remain \"testicle\" to avoid name collisions").
 if (typeof require === 'function') require('../../script.js').requireScript('spirit/app/testicle/client/script.js'); else window.spirit.requireScript('spirit/app/testicle/client/script.js');
 module.exports = {
-  verbs: ['script.get', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe'],
+  verbs: ['script.get', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'testicle.timeLimit', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe'],
 };

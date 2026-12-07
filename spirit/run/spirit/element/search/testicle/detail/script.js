@@ -37,7 +37,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/fieldInput/script.js');
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13; Andy: "The UI elements need to know which spirit/type
   // their fields are and require that type"): the types fieldInput holds its fields to.
-  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/description/script.js'); }
+  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/description/script.js'); window.spirit.requireScript('spirit/app/desk/type/number/count/script.js'); }
   var S = window.spirit = window.spirit || {};
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): its row, testicle's interface and its cache manager.
   var parts = Promise.all(['spirit/element/search/testicle/row/script.js', 'spirit/app/testicle/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js']
@@ -75,7 +75,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
     // EACH HEADING ALIGNED AS ITS CELLS (goal/G47.4, Andy: "Column headings should always have the same horizontal alignment
     // as their column content"): the cells are left, as text is; a table heading the browser would centre is set left too.
     container.innerHTML = '<div class="testicle-history fill" style="overflow:auto"><div data-history="runForm"></div>' +
-      '<div data-history="titleForm"></div><div class="testicle-path shell-bubble" data-history="script"></div>' +
+      '<div data-history="titleForm"></div><div data-history="limitForm"></div><div class="testicle-path shell-bubble" data-history="script"></div>' +
       '<div class="testicle-path shell-bubble" data-history="suite"></div><div class="testicle-said" data-history="said"></div>' +
       '<table class="testicle-flips" data-history="rows"><thead><tr><th style="text-align:left">Last run</th><th style="text-align:left">Result</th><th style="text-align:left">Severity</th></tr></thead><tbody></tbody></table></div>';
     container.querySelector('[data-history="script"]').textContent = script;
@@ -138,6 +138,23 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       named.span.appendChild(document.createTextNode('Title '));
       named.span.appendChild(input);
       ANSWER['spirit/element/fieldInput/script.js'].attach(input, 'spirit/type/string/description/script.js');
+      // ITS LIMIT BY HAND (goal/G49.55, box v10, point 8; Andy: "let me modify the time-limit by hand in the testicle detail tab"): a row form
+      // of the same kind, the limit in ms the node's owner sets (0 takes it off), its press asking testicle.timeLimit; the test is run
+      // again with it. The row shows the least time of a green run (ms) beside it, so what is set has its figures.
+      var limited = RF.create(container.querySelector('[data-history="limitForm"]'), { icon: '⏱️', button: 'Set', press: limit });
+      var limitInput = document.createElement('input');
+      limitInput.type = 'text';
+      limitInput.setAttribute('data-history', 'newLimit');
+      var current = fromBranch().filter(function (r) { return r.current; })[0] || {};
+      limitInput.value = String(Number(current.limitMs) || 0);
+      limited.span.appendChild(document.createTextNode('Limit ms (best ' + (Number(current.ms) || 0) + ') '));
+      limited.span.appendChild(limitInput);
+      ANSWER['spirit/element/fieldInput/script.js'].attach(limitInput, 'spirit/app/desk/type/number/count/script.js');
+      function limit() {
+        said('');
+        return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['testicle.timeLimit']({ script: script, suite: suite, test: test, ms: Number(limitInput.value) }))
+          .then(function () { if (!gone) ask(); }, function (e) { if (!gone) said((e && e.message) || String(e)); });
+      }
       function rename() {
         var to = input.value;
         said('');

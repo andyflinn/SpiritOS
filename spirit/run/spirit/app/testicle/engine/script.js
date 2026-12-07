@@ -146,7 +146,7 @@ const T = {
   tested: db.prepare('UPDATE testicle SET tested = ?, judged = ?, severity = ?, suiteHash = ?, testHash = ?, ms = ? WHERE id = ?'),
   limitSet: db.prepare('UPDATE testicle SET limitMs = ? WHERE id = ?'),
   // The timed tests of one suite's current rows, for the file of times a run is handed.
-  timed: db.prepare('SELECT script, test, ms FROM testicle WHERE suite = ? AND current = 1 AND ms > 0'),
+  timed: db.prepare('SELECT script, test, ms, limitMs FROM testicle WHERE suite = ? AND current = 1 AND (ms > 0 OR limitMs > 0)'),
   retire: db.prepare('UPDATE testicle SET current = 0 WHERE id = ?'),
   // The current rows in the index's order: the failed first, then most severe first, the newest report first among equals
   // (goal/G47.1, the box: "Every test search answers its failed tests first, then by severity").
@@ -947,16 +947,20 @@ function timesEnv(j) {
   if (j.classify || j.whole) return {};
   const scripts = j.batch ? j.scripts : [j.script];
   const times = Object.create(null);
+  const limits = Object.create(null);
   T.timed.all(j.suite).forEach(function (r) {
     if (scripts.indexOf(r.script) === -1) return;
-    times[r.test] = Math.max(Number(times[r.test]) || 0, Number(r.ms));
+    if (Number(r.ms) > 0) times[r.test] = Math.max(Number(times[r.test]) || 0, Number(r.ms));
+    if (Number(r.limitMs) > 0) limits[r.test] = Math.max(Number(limits[r.test]) || 0, Number(r.limitMs));
   });
-  if (!Object.keys(times).length) return {};
+  if (!Object.keys(times).length && !Object.keys(limits).length) return {};
   try {
     j.timesDir = spirit.requireScript('spirit/tempFolder/script.js')('spirit/app/testicle/times/run' + (++timesRuns));
-    const file = path.join(j.timesDir, 'times.json');
-    fs.writeFileSync(file, JSON.stringify(times));
-    return { SPIRIT_TEST_TIMES: file };
+    const env = {};
+    // The limits by hand (point 8) in a file of their own, SPIRIT_TEST_LIMITS: they stand before the derived ones.
+    if (Object.keys(times).length) { env.SPIRIT_TEST_TIMES = path.join(j.timesDir, 'times.json'); fs.writeFileSync(env.SPIRIT_TEST_TIMES, JSON.stringify(times)); }
+    if (Object.keys(limits).length) { env.SPIRIT_TEST_LIMITS = path.join(j.timesDir, 'limits.json'); fs.writeFileSync(env.SPIRIT_TEST_LIMITS, JSON.stringify(limits)); }
+    return env;
   } catch (e) { logError('timesEnv ' + j.script + ' ' + j.suite, e); dropTimes(j); return {}; }
 }
 function dropTimes(j) {
@@ -1508,6 +1512,19 @@ function run(a) {
   press(script, suite, String(a.testicle || ''));
   return { started: true };
 }
+// ONE TEST'S LIMIT BY HAND (testicle.timeLimit; goal/G49.55, box v10, point 8): kept on its current row as limitMs, 0 for none, and the
+// suite run again for that script so the test takes it. The caller is the owner of the node: every verb is, until granted.
+function timeLimit(a) {
+  const script = posix(String(a.script || '')).replace(/^\.?\//, '');
+  const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
+  const row = T.current.get(script, suite, String(a.test || ''));
+  if (!row) throw refused('no-such-test');
+  T.limitSet.run(Math.floor(Number(a.ms)) || 0, Number(row.id));
+  const out = testServed(T.row.get(Number(row.id)));
+  tell('testicle', out, 'updated');
+  if (there(script) && there(suite) && isSuite(suite) && suite !== CLASSIFY) press(script, suite, '');
+  return out;
+}
 // the preferences, got and set (preferences).
 function setPreferences(a) {
   if (typeof a.interactive === 'boolean' && a.interactive !== prefs.interactive) {
@@ -1772,5 +1789,5 @@ const CODES = {
   'held': { status: 409, text: 'the red is held, and the hold has not expired' },
 };
 
-module.exports = { run: run, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
+module.exports = { run: run, timeLimit: timeLimit, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
   suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, testSearch: testSearch, reds: reds, hold: hold, refused: refused, CODES: CODES };
