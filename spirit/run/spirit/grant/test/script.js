@@ -35,7 +35,7 @@ test.run('spirit/grant/client/script.js is there', 0.2, function () {
 // "verbs: search, get, add, delete": exactly these, the same four on every table.
 test.run('its verbs are exactly add, delete, get and search', 0.2, function () {
   const verbs = iface && iface.verbs;
-  return (!!verbs && Object.keys(verbs).sort().join() === 'add,delete,get,search') || false;
+  return (!!verbs && (Array.isArray(verbs) ? verbs.slice() : Object.keys(verbs)).sort().join() === 'add,delete,get,search') || false;
 }, test.limit.quick);
 
 const W = { node: null, tree: null };

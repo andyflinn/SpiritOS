@@ -51,18 +51,10 @@ const S = require('../../script.js');
 const limits = S.requireScript('spirit/limits/script.js');
 const listLimiter = S.requireScript('spirit/listLimiter/script.js');
 const appServer = S.requireScript('spirit/server/app/script.js');
-// Each branch's script.js, whose path differs from branch to branch: kept by it once required.
-const required = Object.create(null);
 const SKIP = ['test', 'state', '.git'];
 const VENDORED = S.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
 let nodeBranches = null;
-function verbNamesAt(scriptPath) {
-  try {
-    if (!required[scriptPath]) required[scriptPath] = require(path.join(RUN_ROOT, scriptPath));
-    const v = required[scriptPath].verbs;
-    return Array.isArray(v) ? v.slice() : Object.keys(v || {});
-  } catch (e) { return []; }
-}
+function verbNamesAt(scriptPath) { return S.verbNamesOf(scriptPath); }
 function treeBranches() {
   if (nodeBranches) return nodeBranches;
   const has = function (q) { return fs.existsSync(path.join(RUN_ROOT, q)); };

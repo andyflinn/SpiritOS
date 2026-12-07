@@ -1194,6 +1194,14 @@
   self.isBranchPath = isBranchPath;
   self.isAppPath = isAppPath;
   self.appParts = appParts;
+  // A BRANCH'S VERB NAMES, AT ONCE, IN NODE (goal/G49.55, the peer door): its script.js's verbs, read through the one loader of the tree's
+  // files in node (nodeLoad), so no other script requires one; [] where the file is not there or names none. A page has no such read.
+  self.verbNamesOf = function (scriptPath) {
+    try {
+      var v = nodeLoad(String(scriptPath)).verbs;
+      return Array.isArray(v) ? v.slice() : Object.keys(v || {});
+    } catch (e) { return []; }
+  };
   self.checkArgs = check;
   // THE ONE ANSWER TO A REFUSED CALL (goal/G49.42; Andy: "it is supposed to be the same CODE!!!!!", "assert the equal response to
   // garbage/invalid verb arguments on both sides of the wire"): what checkArgs refused, as every receiving side answers it, the node's

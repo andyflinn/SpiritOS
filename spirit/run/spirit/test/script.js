@@ -406,7 +406,7 @@ test.run('nothing in spirit.js but isNode() and isBrowser() asks where it runs',
 // checkRefusal: goal/G49.42, the one answer to a refused call, used by every receiving side (Andy: "ONE PLACE FOR VALIDATION").
 // checkReply: goal/G49.42, a verb's reply checked by the same function on both sides of the wire (Andy: "write the red to assert
 // that reply types are checked by the same scheme and code, on both sides of the wire"). spirit.replies is a table, as spirit.verbs.
-const MEMBERS = ['DEFAULT_SPIRIT_PORT', 'IS_RELAY', 'MIME_TYPES', 'VERSION', 'appParts', 'appPath', 'branch', 'callOutcome', 'checkArgs', 'checkRefusal', 'checkReply', 'debugLog', 'dottedPath', 'escapeHtml', 'eventStream', 'formatBytes', 'isAppPath', 'isBranchPath', 'isBrowser', 'isLoopback', 'isNode', 'logError', 'nodeFacts', 'normalizeParagraph', 'normalizeString', 'peerPost', 'readStream', 'requireScript', 'ruleNames', 'slashedPath', 'statePath'];
+const MEMBERS = ['DEFAULT_SPIRIT_PORT', 'IS_RELAY', 'MIME_TYPES', 'VERSION', 'appParts', 'appPath', 'branch', 'callOutcome', 'checkArgs', 'checkRefusal', 'checkReply', 'debugLog', 'dottedPath', 'escapeHtml', 'eventStream', 'formatBytes', 'isAppPath', 'isBranchPath', 'isBrowser', 'isLoopback', 'isNode', 'logError', 'nodeFacts', 'normalizeParagraph', 'normalizeString', 'peerPost', 'readStream', 'requireScript', 'ruleNames', 'slashedPath', 'statePath', 'verbNamesOf'];
 test.run('in node the instance holds exactly its members, and the branches it binds', 0.2, function () {
   return JSON.stringify(Object.keys(s).filter(function (k) { return typeof s[k] !== 'object' || ['MIME_TYPES', 'eventStream', 'nodeFacts'].indexOf(k) !== -1 || Array.isArray(s[k]); }).sort()) === JSON.stringify(MEMBERS) || false;
 }, test.limit.quick);
