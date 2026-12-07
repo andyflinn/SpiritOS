@@ -1,11 +1,11 @@
 'use strict';
-// spirit/run/spirit/app/agent/element/providerMark/script.js
+// spirit/run/spirit/element/providerMark/script.js
 // THE MARK OF A PROVIDER THE AGENT RATES (goal/G49.54; Andy: "the search.provider:pane should also show the mark"): a provider carries the
 // mark when one of its models has a rating above 0, so the providers the opaque job calls will try are seen at a glance. The Providers
 // app (spirit/app/provider/element) hands it to the provider search as its mark(row) when the agent is on the page, and mounts the pane
 // with none when it is not: the shared tree depends on nothing of agent. The same mark as the model list's.
 //
-//   spirit.app.agent.element.providerMark.load() -> Promise of mark(row), the mark's words for a provider row, '' for none
+//   spirit.element.providerMark.load() -> Promise of mark(row), the mark's words for a provider row, '' for none
 //
 // It reads, once, each pairing of the chat api and its models by the model search's own offer argument (a row the model search
 // answers holds no offer); what is rated later shows when the pane is drawn again.

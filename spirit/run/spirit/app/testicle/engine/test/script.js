@@ -251,6 +251,7 @@ test.run('a change shows one second later: the script row has the new bytes, its
 
 // ── AUTO: EVERY OWED SUITE RUNS, IN ORDER ──
 // The browser fake's own test red from its first run; none's slow, so it is timed slow.
+const W2 = {};
 let autoFrom = 0, rested = false;
 test.run('set to auto, preferences answers interactive false, and every owed fake runs until testicle rests', 0.8, async function () {
   if (!classified) return false;
@@ -1158,6 +1159,70 @@ test.run('runLimit.set with a runLimit that is no count is refused', 0.4, async 
   await ask('runLimit.set', { runLimit: 0 });
   return true;
 }, test.limit.quick);
+
+// A row stays pending no longer than the whole run's limit (box v10, point 10): past it, with no rerun finished, it is red again.
+// A changed script that holds a red is run again at once, so the row is pending while that run goes; its run here takes eight
+// seconds, the whole run's limit is three.
+test.run('a red row pending for longer than the whole run\'s limit, its rerun not finished, is in the red list again and no longer counted pending', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { interactive: true });
+  await idle(30000);
+  const title = 'none is red and pending too long';
+  await ask('testicle.result', { script: NONE, suite: NONES, test: title, verified: false, severity: 0.5 });
+  say(NONES, { tests: [{ title: 'none takes eight seconds', outcome: 'slow', ms: 8000 }] });
+  await ask('runLimit.set', { runLimit: 3000 });
+  const inRed = async function () { return items(await ask('testicle.search', { result: 'red', script: NONE, suite: NONES, text: '' })).some(function (r) { return r.test === title; }); };
+  const inPending = async function () { return items(await ask('testicle.search', { result: 'pending', script: NONE, suite: NONES, text: '' })).some(function (r) { return r.test === title; }); };
+  touch(NONE);
+  const pendingFirst = await until(inPending, 6000);
+  const redAgain = await until(inRed, 8000);
+  const pendNow = await inPending();
+  await ask('runLimit.set', { runLimit: 0 });
+  await idle(60000);
+  say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 400 }] });
+  return (!!pendingFirst && !!redAgain && !pendNow) || false;
+}, test.limit.slow, { why: 'it waits out a run limit of three seconds while a rerun of eight goes on' });
+
+// ── THE ALARM, TOLD BY THE ENGINE (goal/G49.55, box v10, point 9; cw: "use spirit.subscribe from the test, ... the alarm is a message,
+// so the test must be subscribed before the run starts") ──
+// The node's stream, read as a client reads it: spirit.subscribe, a POST whose answer stays open; what arrives is kept as text.
+function listen() {
+  const ctl = new AbortController();
+  const got = { text: '', stop: function () { try { ctl.abort(); } catch (e) { /* closed */ } } };
+  fetch(N.base + '/spirit', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-spirit-reader': 'server' }, body: JSON.stringify({ call: 'spirit.subscribe', args: {} }) })
+    .then(async function (r) { const rd = r.body.getReader(); const dec = new TextDecoder(); for (;;) { const c = await rd.read(); if (c.done) return; got.text += dec.decode(c.value, { stream: true }); } })
+    .catch(function () { /* ended */ });
+  return got;
+}
+const alarmsIn = function (text) { const out = []; const re = /"alarm":"((?:[^"\\]|\\.)*)"/g; let m; while ((m = re.exec(text))) out.push(m[1]); return out; };
+test.run('a run that ends past the whole run\'s limit has the engine tell "running everything took X ms, past its limit Y" in the stream', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { interactive: true });
+  await idle(30000);
+  say(NONES, { tests: [{ title: 'none is slow for the alarm', outcome: 'slow', ms: 700 }] });
+  const heard = listen();
+  await sleep(500);
+  await ask('runLimit.set', { runLimit: 300 });
+  await press(NONE, NONES);
+  const told = await until(function () { return Promise.resolve(alarmsIn(heard.text).some(function (a) { return /^running everything took \d+ ms, past its limit 300$/.test(a); })); }, 30000);
+  await idle(30000);
+  W2.heard = heard.text;
+  heard.stop();
+  return !!told;
+}, test.limit.slow, { why: 'it runs a fake that takes longer than the limit and waits for its end' });
+test.run('while a run goes on past the limit the stream says "and runs on", and the next run starts with the alarm told empty', 0.8, async function () {
+  if (!up()) return false;
+  const heard = listen();
+  await sleep(500);
+  await press(NONE, NONES);
+  await idle(30000);
+  await sleep(500);
+  const a = alarmsIn(heard.text);
+  const first = a.indexOf('');
+  await ask('runLimit.set', { runLimit: 0 });
+  heard.stop();
+  return (a.length > 0 && first === 0 && alarmsIn(W2.heard || '').some(function (x) { return /^running everything took \d+ ms and runs on, past its limit 300$/.test(x); })) || false;
+}, test.limit.slow, { why: 'it runs a fake twice and waits for each end' });
 
 // ── THE DATABASE (goal/G49.6, box v15: "index: yes"; box v18: "i opt for the new testHash field") ──
 test.run('testicle.db holds an index of the testicle table on script, suite, test and id, in that order, and a testHash column', 0.4, function () {

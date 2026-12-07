@@ -40,7 +40,7 @@ const HANDED = [NODE, PAGE, BROKEN];
 // testicle's branch on the wire is its id, its folder's path in dots (goal/G49.19).
 const TESTICLE = 'spirit.app.testicle';
 // Each report answered as its verb file describes the reply (goal/G49.42: the caller checks every reply by it).
-const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'zzhash', severity: a.severity }; };
+const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'zzhash', severity: a.severity, ms: 0, limitMs: 0 }; };
 const successOf = function (a) { return { script: a.script, suite: a.suite, success: a.success === true }; };
 // The stand-in node: its door, /spirit, keeping each report, suite success and class it is
 // sent: testicle.result, suite.set and script.set (goal/G49.50, box v2).

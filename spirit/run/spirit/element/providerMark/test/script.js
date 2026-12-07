@@ -1,11 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/app/agent/element/providerMark/test/script.js
+// spirit/run/spirit/element/providerMark/test/script.js
 // The tests of the provider mark (spec: ./script.md; goal/G49.54): the page script run in node on a window of its own, the
 // offers and the agent's model search stood in for.
 
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const file = path.join(__dirname, '..', 'script.js');
