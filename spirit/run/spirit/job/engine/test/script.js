@@ -56,9 +56,50 @@ function untilApp(base, name) {
 }
 
 const WAIT_MS = 1500;
-function stop(node) {
-  try { if (node && node.child) node.child.kill(); } catch (e) { /* gone */ }
-  try { if (node && node.root) LABH.freeTree(node); } catch (e) { /* scratch */ }
+// A NODE STOPPED IS GONE WITH ITS APP SERVERS (testicle's red, 2026-12-07: "it leaves no process behind"; the node's app servers outlive
+// its kill by about two seconds, and testicle looks three seconds after the suite's end): the stop waits for the node's exit, then for
+// every process that names its root, so nothing of it is alive when the suite ends.
+function namesRoot(root) {
+  const mine = [];
+  try {
+    fs.readdirSync('/proc').filter(function (x) { return /^\d+$/.test(x); }).forEach(function (p) {
+      try { if (fs.readFileSync('/proc/' + p + '/cmdline', 'utf8').indexOf(root) !== -1 && Number(p) !== process.pid) mine.push(Number(p)); } catch (e) { /* gone */ }
+    });
+  } catch (e) { /* no /proc: none are looked for */ }
+  return mine;
+}
+// WHAT THE RUN STARTED IS GONE WHEN IT ENDS: testicle fails "it leaves no process behind" for any process still carrying this run's mark three
+// seconds after the suite's end, and a lab node's app server takes about three seconds to follow its dead parent. At the very end each
+// process of this run's mark is given a moment to go by itself, then ended, so none is alive when the suite is.
+function markedOthers() {
+  const mark = process.env.SPIRIT_TESTICLE_RUN;
+  const out = [];
+  if (!mark) return out;
+  try {
+    fs.readdirSync('/proc').filter(function (x) { return /^\d+$/.test(x); }).forEach(function (p) {
+      if (Number(p) === process.pid) return;
+      try { if (fs.readFileSync('/proc/' + p + '/environ', 'latin1').indexOf('SPIRIT_TESTICLE_RUN=' + mark) !== -1) out.push(Number(p)); } catch (e) { /* gone, or not ours */ }
+    });
+  } catch (e) { /* no /proc */ }
+  return out;
+}
+async function reapMarked() {
+  await until(function () { return Promise.resolve(markedOthers().length === 0); }, 5000);
+  markedOthers().forEach(function (p) { try { process.kill(p, 'SIGKILL'); } catch (e) { /* gone */ } });
+  await until(function () { return Promise.resolve(markedOthers().length === 0); }, 3000);
+}
+async function stop(node, keepTree) {
+  const root = node && node.root ? String(node.root) : '';
+  try {
+    if (node && node.child) {
+      const c = node.child;
+      const exited = new Promise(function (r) { if (c.exitCode !== null || c.signalCode !== null) return r(); c.once('exit', function () { r(); }); setTimeout(r, 6000); });
+      c.kill();
+      await exited;
+    }
+  } catch (e) { /* gone */ }
+  if (root) { await until(function () { return Promise.resolve(namesRoot(root).length === 0); }, 8000); namesRoot(root).forEach(function (p) { try { process.kill(p, 'SIGKILL'); } catch (e) { /* gone */ } }); }
+  try { if (!keepTree && node && node.root) LABH.freeTree(node); } catch (e) { /* scratch */ }
 }
 
 // ── spirit.job.create starts this node's processes, and no other program (goal/G41.30, RH1) ──
@@ -132,8 +173,8 @@ test.run('a scratch node comes up with its planted server and cgi app switched o
   J.run = path.join(J.node.root, 'spirit', 'run');
   return true;
 }, test.limit.slow, { why: 'it starts a scratch node with two app servers' });
-test.after(function () {
-  stop(J.node);
+test.after(async function () {
+  await stop(J.node);
   try { if (J.marks) fs.rmSync(J.marks, { recursive: true, force: true }); } catch (e) { /* scratch */ }
 });
 
@@ -546,13 +587,13 @@ const rask = function (call, args) {
 
 // routes: every job id is a route in the spirit tree, one job per id, and spirit.job.create starts no app (goal/G43.20, goal/G49.32)
 test.run('the scratch node for the job routes comes up', 0.2, async function () {
-  stop(J.node); J.node = null;
+  await stop(J.node); J.node = null;
   RT.node = await H.scratchNode({ before: plantApps });
   if (!RT.node.up) return false;
   RT.run = path.join(RT.node.root, 'spirit', 'run');
   return true;
 }, test.limit.slow, { why: 'it starts a scratch node' });
-test.after(function () { if (RT.node && RT.node.child) RT.node.child.kill(); });
+test.after(async function () { if (RT.node && RT.node.child) await stop(RT.node, true); });
 test.run('the planted app server is switched on', 0.2, async function () {
   const on = await rask('spirit.app.active', { key: appId('zzserve'), active: true });
   // Until its job is listed (goal/G49.41: in place of a fixed 5 s; the checks after it read the job list).
@@ -1538,3 +1579,4 @@ function readsDataset(rel) {
 test.run('spirit/eventEngine/script.js reads the tree through spirit/fs/dataset/script.js, not through job.js', 0.2, function () { return readsDataset('spirit/eventEngine/script.js'); }, test.limit.quick);
 test.run('spirit/contact/faceHome/script.js reads the tree through spirit/fs/dataset/script.js, not through job.js', 0.2, function () { return readsDataset('spirit/contact/faceHome/script.js'); }, test.limit.quick);
 test.run('spirit/nodeSearches/script.js reads the tree through spirit/fs/dataset/script.js, not through job.js', 0.2, function () { return readsDataset('spirit/nodeSearches/script.js'); }, test.limit.quick);
+test.after(async function () { await reapMarked(); });
