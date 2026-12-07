@@ -33,22 +33,26 @@ const SHAPES = {
   'suite.search': ['script? text? result?', 'items more'],
   'suite.set': ['script suite success reason? requires?', 'script success suite'],
   'testicle.search': ['script? suite? test? result? text?', 'items more'],
-  'testicle.result': ['script suite test verified severity testHash?', null],
+  'testicle.result': ['script suite test verified severity testHash? ms?', null],
   'testicle.rename': ['script suite oldTitle title', 'renamed'],
   'testicle.hold': ['script suite test holder?', 'holder'],
 };
 const TABLE_VERBS = Object.keys(SHAPES);
-const VERBS = TABLE_VERBS.concat(['run', 'busy', 'preferences', 'subscribe', 'unsubscribe']);
+// The verbs the box adds beside them (goal/G49.55: testicle.timeLimit, runLimit.get and runLimit.set the whole run's limit, red the
+// first failures to fix, box v14 and v15, greens of Andy, cw and wsl); the app's own after them.
+const VERBS = TABLE_VERBS.concat(['testicle.timeLimit', 'runLimit.get', 'runLimit.set', 'red', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe']);
 // The verbs that go: the three op verbs (goal/G49.50, point 3, with no alias) and what went before them (goal/G49.36).
-const OLD = ['script', 'suite', 'testicle', 'red', 'hold', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title'];
+const OLD = ['script', 'suite', 'testicle', 'hold', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title'];
 const KEY = { script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js', test: 'a title' };
 
 // ITS FILE LISTS THE NAMES, THE LOADER PUTS THE TABLE FROM EACH <verb>.json IN THEIR PLACE (goal/G49.42, the one place): the names
 // and the file's keys copied as read (the loader puts its table and replies on this same export), the table as every caller gets it.
 test.run("testicle's interface script.js loads", 0.2, async function () {
   try { W.api = require(FILE); } catch (e) { return false; }
-  W.keys = Object.keys(W.api).filter(function (k) { return k !== 'client'; }).join();
-  W.listed = Array.isArray(W.api.verbs) ? W.api.verbs.slice() : null;
+  W.keys = Object.keys(W.api).filter(function (k) { return k !== 'client' && k !== 'replies'; }).join();
+  // THE LOADER MAY HAVE PUT THE TABLE ON THE EXPORT ALREADY (testReport loads the testicle branch before a test runs): then verbs is the
+  // table, keyed by verb name, and the names are its keys.
+  W.listed = Array.isArray(W.api.verbs) ? W.api.verbs.slice() : (isPlain(W.api.verbs) ? Object.keys(W.api.verbs) : null);
   W.names = W.listed || [];
   let b = null; try { b = await spirit.requireScript('spirit/app/testicle/script.js'); } catch (e) { b = null; }
   W.verbs = (b && b.verbs) || {};
@@ -97,7 +101,7 @@ test.run('script.set.json declares script, browserOnly?, nodeOnly? and requires?
 test.run('suite.search.json declares script?, text? and result?, answering items and more', 0.4, function () { return declares('suite.search'); }, test.limit.quick);
 test.run('suite.set.json declares script, suite, success, reason? and requires?, answering script, suite and success', 0.4, function () { return declares('suite.set'); }, test.limit.quick);
 test.run('testicle.search.json declares script?, suite?, test?, result? and text?, answering items and more', 0.4, function () { return declares('testicle.search'); }, test.limit.quick);
-test.run('testicle.result.json declares script, suite, test, verified, severity and testHash?, and the test row it answers', 0.4, function () { return declares('testicle.result'); }, test.limit.quick);
+test.run('testicle.result.json declares script, suite, test, verified, severity, testHash? and ms?, and the test row it answers', 0.4, function () { return declares('testicle.result'); }, test.limit.quick);
 test.run('testicle.rename.json declares script, suite, oldTitle and title, answering renamed', 0.4, function () { return declares('testicle.rename'); }, test.limit.quick);
 test.run('testicle.hold.json declares script, suite, test and holder?, answering holder', 0.4, function () { return declares('testicle.hold'); }, test.limit.quick);
 // spirit.js's own check of what a caller hands in, by the loaded table.
