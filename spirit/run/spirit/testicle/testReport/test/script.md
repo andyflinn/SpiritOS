@@ -77,3 +77,12 @@ node is touched.
 
 - A suite that judges nothing is red (Andy's rule: nothing to judge is a red; goal/G49.37): a planted suite that asks for no test,
   and one whose checks are lost to a throw it catches itself, each ends with "nothing was judged" and an exit that is not 0.
+
+## The timed limit (goal/G49.55)
+
+Andy: *"the system needs to keep track of single-test-performance, and once a successTime is logged, a limit should be derived from that."* The shape is cw's: the engine writes `{title: ms}` of a suite's tests that have a best time into a json file named in `SPIRIT_TEST_TIMES`.
+
+- A test with a best time gets 1.5 times it as its limit, never below 100 ms, and never more than the fixed number it was written with.
+- A test with no best time keeps its fixed number.
+- A run past the limit is red, as a hang.
+- Reds today: four times the best time, and 250 ms past a tiny best time's floor. The rest guard what must stay.

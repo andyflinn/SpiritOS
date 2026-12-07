@@ -90,6 +90,24 @@ const STOPPED = [
   "test.run('it waits to be stopped', 0.2, function () { fs.writeFileSync(path.join(__dirname, 'stopped-started.txt'), 'started'); return new Promise(function () {}); }, 60000, { why: 'it waits until it is stopped' });",
   "test.after(function () { fs.writeFileSync(path.join(__dirname, 'stopped-after.txt'), 'after ran'); });",
 ].join('\n');
+// THE TIMED LIMIT (goal/G49.55; Andy: "the system needs to keep track of single-test-performance, and once a successTime is logged, a limit
+// should be derived from that. I'm not going to fucking compromise in a way that reduces the strictness of QA"; the shape, cw's: the
+// engine writes {title: ms} of the suite's tests that have a best time into a json file and names it in SPIRIT_TEST_TIMES; a test with a
+// time gets 1.5 times it, never below 100 ms, and never more than the fixed number it was written with; one with no time keeps its
+// fixed number). Every test below waits as it says and carries the same fixed number, 5000 ms, with its why.
+const TIMED = [
+  "'use strict';",
+  "const test = " + REPORTER_FROM(2) + ";",
+  "const wait = function (ms) { return new Promise(function (r) { setTimeout(function () { r(true); }, ms); }); };",
+  "test.run('timed, as long as its best time', 0.2, function () { return wait(100); }, 5000, { why: 'it waits as long as its best time' });",
+  "test.run('timed, well past its best time', 0.2, function () { return wait(400); }, 5000, { why: 'it waits four times its best time' });",
+  "test.run('timed, with no time yet', 0.2, function () { return wait(400); }, 5000, { why: 'it has no best time and keeps its fixed number' });",
+  "test.run('timed, past the floor of a tiny best time', 0.2, function () { return wait(250); }, 5000, { why: 'its best time is 5 ms, whose limit is never below 100 ms' });",
+  "test.run('timed, inside the floor of a tiny best time', 0.2, function () { return wait(40); }, 5000, { why: 'its best time is 5 ms, whose limit is never below 100 ms' });",
+  "test.run('timed, a best time above its fixed number', 0.2, function () { return wait(1500); }, 1000);",
+].join('\n');
+const TIMES = { 'timed, as long as its best time': 100, 'timed, well past its best time': 100, 'timed, past the floor of a tiny best time': 5,
+  'timed, inside the floor of a tiny best time': 5, 'timed, a best time above its fixed number': 4000 };
 const GENERAL = [
   "'use strict';",
   "const test = " + REPORTER_FROM(2) + ";",
@@ -150,6 +168,8 @@ function scratchTree(port) {
   put('probe/notes.md', '# notes\n');
   put('probe/third.js', "'use strict';\n");
   put('probe/test/over.js', OVER);
+  put('probe/test/timed.js', TIMED);
+  put('probe/times.json', JSON.stringify(TIMES));
   // A general test is named <name>-sibling-<what>.js beside ./<name>.js: spirit/script.js is in the copy.
   put('spirit/test/script-sibling-zzProbeRules.js', GENERAL);
   put('spirit/test/script-sibling-zzProbeTwo.js', GENERAL_TWO);
@@ -191,10 +211,11 @@ function fakeNode() {
   });
 }
 
-function runSuite(run, rel, args) {
+function runSuite(run, rel, args, extraEnv) {
   return new Promise(function (resolve) {
     const env = Object.assign({}, process.env);
     Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
+    Object.assign(env, extraEnv || {});
     const file = path.join(run, rel);
     const kid = spawn(process.execPath, [file].concat(args || []), { cwd: run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';
@@ -206,7 +227,7 @@ function runSuite(run, rel, args) {
 }
 
 // What the scratch tree and its runs hold, shared by the tests below; each test reads it, the first ones make it.
-const W = { node: null, tree: null, probe: null, alone: null, twice: null, general: null, two: null, quiet: null, quietTree: null };
+const W = { timed: null, node: null, tree: null, probe: null, alone: null, twice: null, general: null, two: null, quiet: null, quietTree: null };
 const setOf = function (title) { return ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'probe/test/probe.js' && s.test === title; }); };
 // A TEST'S LINE IS ITS TITLE AND ITS MARK (goal/G47.1, Andy: "A TEST ANSWERS SUCCESS OR FAILURE WITH IT's FUCKING TITLE
 // STRING, THE FUCKING FAILURE STRING GETS DELETED FROM EVERY FUCKING TEST"): the mark a run printed after a title, '' when none.
@@ -548,6 +569,31 @@ test.run('the suite\'s success reaches the node only after every report of its t
   const reports = Object.keys(F.ended).map(function (t) { return F.node.landed[t]; });
   return (reports.every(function (x) { return x !== undefined; }) && F.node.landed.success >= Math.max.apply(null, reports)) || false;
 }, test.limit.quick);
+
+// ── THE TIMED LIMIT ──
+test.run('a suite given its tests best times runs to its end', 0.4, async function () {
+  W.timed = await runSuite(W.tree.run, 'probe/test/timed.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'probe', 'times.json') });
+  return /Test completed\./.test(W.timed.out) || false;
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
+test.run('a test that takes as long as its best time passes', 0.4, function () {
+  return !!W.timed && markIn(W.timed.out, 'timed, as long as its best time') === '✅';
+}, test.limit.quick);
+test.run('a test that takes four times its best time is red, as a hang, its limit being 1.5 times the best', 0.4, function () {
+  return !!W.timed && markIn(W.timed.out, 'timed, well past its best time') === '❌';
+}, test.limit.quick);
+test.run('a test with no best time keeps its fixed number and passes', 0.4, function () {
+  return !!W.timed && markIn(W.timed.out, 'timed, with no time yet') === '✅';
+}, test.limit.quick);
+test.run('a tiny best time never gives a limit below 100 ms: 250 ms is red', 0.4, function () {
+  return !!W.timed && markIn(W.timed.out, 'timed, past the floor of a tiny best time') === '❌';
+}, test.limit.quick);
+test.run('a tiny best time never gives a limit below 100 ms: 40 ms passes', 0.4, function () {
+  return !!W.timed && markIn(W.timed.out, 'timed, inside the floor of a tiny best time') === '✅';
+}, test.limit.quick);
+test.run('a best time above the fixed number never loosens it: 1500 ms past a 1000 ms fixed limit is red', 0.4, function () {
+  return !!W.timed && markIn(W.timed.out, 'timed, a best time above its fixed number') === '❌';
+}, test.limit.quick);
+
 test.after(function () {
   try { if (F.node) F.node.close(); } catch (e) { /* closed */ }
   try { if (F.tree) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree({ root: F.tree.root }); } catch (e) { /* temp */ }
