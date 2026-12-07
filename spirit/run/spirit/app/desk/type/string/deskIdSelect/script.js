@@ -9,8 +9,7 @@ if (typeof module === 'object' && module && module.exports && typeof require ===
 (function (root) {
   // spirit.app.desk.type.string.deskId, through spirit.requireScript: on the node its module at once, on a page what the spirit object
   // holds.
-  // A test on the node may stand a bare window with no spirit on it: the spirit object is then globalThis's (goal/G49.55: such a test's reports failed 'not loaded yet' and were lost, a week of stale reds).
-  var S0 = (root && root.spirit) || (typeof globalThis !== 'undefined' ? globalThis.spirit : undefined);
+  var S0 = root && root.spirit;
   // Kept from what spirit.requireScript hands back (goal/G49.9): on the node its module at once, on a page once it is loaded.
   var DESC = null;
   var asked = S0 && typeof S0.requireScript === 'function' ? S0.requireScript('spirit/app/desk/type/string/deskId/script.js') : null;
