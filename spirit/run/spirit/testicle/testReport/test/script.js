@@ -60,9 +60,9 @@ const PROBE = [
   // goal/G49.27, Q5 (Andy: "good idea!"): every check a second or less; one that needs more says why, or it is red.
   "test.run('a longer limit with no why', 0.2, function () { return true; }, 5000);",
   "test.run('a longer limit that says why', 0.2, function () { return true; }, 5000, { why: 'it waits on a planted node' });",
-  "test.run('no limit given and past a second', 0.2, async function () { await new Promise(function (r) { setTimeout(r, 1500); }); return true; }, undefined, { why: 'only its time decides it' });",
+  "test.run('no limit given and past a second', 0.2, async function () { await new Promise(function (r) { setTimeout(r, 2600); }); return true; }, undefined, { why: 'only its time decides it' });",
   // A body that never yields cannot be stopped by a timer, so its time is judged when it answers (goal/G49.27, the file runner).
-  "test.run('a body that never yields and runs past its limit', 0.2, function () { const end = Date.now() + 1500; while (Date.now() < end) { /* busy */ } return true; }, 1000);",
+  "test.run('a body that never yields and runs past its limit', 0.2, function () { const end = Date.now() + 2600; while (Date.now() < end) { /* busy */ } return true; }, 1000);",
   "test.after(function () { fs.writeFileSync(require('path').join(__dirname, 'after.txt'), 'after ran'); });",
 ].join('\n');
 const TWICE = [
@@ -152,7 +152,7 @@ const OVER = [
   "test.over('over, a longer limit that says why', 0.4, ['probe/probe.js'], function () { return true; }, test.limit.slow, { why: 'it walks a planted list' });",
   "test.over('over, a list that is no list', 0.4, function () { return null; }, function () { return true; }, test.limit.quick);",
   "test.over('over, a file testicle refuses fails', 0.4, ['probe/notes.md', 'probe/test/probe.js', 'probe/probe.js'], function (f) { return false; }, test.limit.quick);",
-  "test.over('over, a walk past its limit', 0.4, ['probe/probe.js', 'probe/twice.js'], function () { const end = Date.now() + 700; while (Date.now() < end) { /* busy */ } return true; }, test.limit.quick);",
+  "test.over('over, a walk past its limit', 0.4, ['probe/probe.js', 'probe/twice.js'], function () { const end = Date.now() + 1300; while (Date.now() < end) { /* busy */ } return true; }, test.limit.quick);",
 ].join('\n');
 
 function scratchTree(port) {
