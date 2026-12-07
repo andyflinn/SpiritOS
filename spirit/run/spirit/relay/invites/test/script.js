@@ -35,8 +35,9 @@ test.after(function () { const top = tempFolder.path('spirit/test/invites'); clo
 const I = S.requireScript('spirit/relay/invites/script.js');
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
-const FUTURE = '2099-01-01T00:00:00.000Z';
-const PAST = '2001-01-01T00:00:00.000Z';
+// An invite's expiry is in ms in the store (goal/G49.43).
+const FUTURE = Date.parse('2099-01-01T00:00:00.000Z');
+const PAST = Date.parse('2001-01-01T00:00:00.000Z');
 let ROOT = null;
 
 test.run('an invite added on a scratch relay root is listed', 0.2, function () {
@@ -138,7 +139,7 @@ test.run('sweepExpired removes the expired and keeps the live', 0.2, function ()
 }, test.limit.quick);
 test.run('sweepExpired takes the time it is given', 0.2, function () {
   if (!ROOT) return false;
-  I.add(ROOT, { label: 'soon', token: 'sweep-soon', expiresAt: '2050-01-01T00:00:00.000Z' });
+  I.add(ROOT, { label: 'soon', token: 'sweep-soon', expiresAt: Date.parse('2050-01-01T00:00:00.000Z') });
   I.sweepExpired(ROOT, Date.parse('2060-01-01T00:00:00.000Z'));
   const tokens = I.load(ROOT).map(function (r) { return r.token; });
   return (tokens.indexOf('sweep-soon') === -1 && tokens.indexOf('sweep-new') !== -1) || false;

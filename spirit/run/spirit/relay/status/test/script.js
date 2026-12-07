@@ -15,11 +15,12 @@ const S = SPIRIT.requireScript('spirit/relay/status/script.js');
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
 const NOW = Date.parse('2026-11-13T09:00:00.000Z');
+// The store holds an invite's expiry in ms since goal/G49.43.
 const INVITES = [
-  { token: 'tok-live', label: 'ann', expiresAt: '2026-11-20T00:00:00.000Z', invitedBy: 'owner' },
-  { token: 'tok-used', label: 'bob', expiresAt: '2026-11-20T00:00:00.000Z', invitedBy: 'owner', consumedAt: '2026-11-12T00:00:00.000Z' },
-  { token: 'tok-gone', label: 'cid', expiresAt: '2026-11-01T00:00:00.000Z', invitedBy: 'owner' },
-  { token: 'tok-nolabel', label: '', expiresAt: '2026-11-20T00:00:00.000Z' },
+  { token: 'tok-live', label: 'ann', expiresAt: Date.parse('2026-11-20T00:00:00.000Z'), invitedBy: 'owner' },
+  { token: 'tok-used', label: 'bob', expiresAt: Date.parse('2026-11-20T00:00:00.000Z'), invitedBy: 'owner', consumedAt: '2026-11-12T00:00:00.000Z' },
+  { token: 'tok-gone', label: 'cid', expiresAt: Date.parse('2026-11-01T00:00:00.000Z'), invitedBy: 'owner' },
+  { token: 'tok-nolabel', label: '', expiresAt: Date.parse('2026-11-20T00:00:00.000Z') },
   null,
 ];
 const R = S.report({
