@@ -154,6 +154,8 @@ let testicle = null;
 (function warm() {
   try {
     spiritObject(true, function (real) {
+      // The types take the spirit object from the global as they load: it is the real one while they do (spiritObject puts the test's back).
+      globalThis.spirit = real;
       real.requireScript('spirit/app/testicle/script.js');
       ['testicle.result', 'suite.set'].forEach(function (verb) {
         let held = null;
