@@ -1145,7 +1145,12 @@ test.run('a search for green leaves a failed row out, and a red answer of a suit
 test.run('red answers at most 10 failed rows, the most severe first, and leaves out the two least severe of twelve planted', 0.8, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { interactive: true });
-  for (let i = 0; i < 12; i++) await ask('testicle.result', { script: ND, suite: NDS, test: 'node is red for the verb ' + i, verified: false, severity: 0.95 + i * 0.004 });
+  await idle(30000);
+  for (let i = 0; i < 12; i++) await ask('testicle.result', { script: NONE, suite: NONES, test: 'node is red for the verb ' + i, verified: false, severity: 0.95 + i * 0.004 });
+  // A real run ends its suite with suite.set, which clears the flag; planted rows of a flagged suite are left out of red, so this one ends it too.
+  await ask('suite.set', { script: NONE, suite: NONES, success: false });
+  // the node writes rows on a timer: all twelve are in the table before red is asked
+  await until(function () { return ask('testicle.search', { result: 'red', script: NONE, suite: NONES, text: 'node is red for the verb 0' }).then(function (x) { return items(x).some(function (y) { return y.test === 'node is red for the verb 0'; }); }); }, 8000);
   const r = await ask('red', {});
   const got = items(r);
   const names = got.map(function (x) { return x.test; });
@@ -1156,8 +1161,10 @@ test.run('red answers at most 10 failed rows, the most severe first, and leaves 
 test.run('red leaves out a failed row whose suite is flagged to run again, though testicle.search still answers it', 0.8, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { interactive: true });
+  await idle(30000);
   const title = 'none is red and flagged for the verb';
   await ask('testicle.result', { script: NONE, suite: NONES, test: title, verified: false, severity: 0.999 });
+  await ask('suite.set', { script: NONE, suite: NONES, success: false });
   const before = items(await ask('red', {})).some(function (x) { return x.test === title; });
   touch(NONE);
   await sleep(1200);
