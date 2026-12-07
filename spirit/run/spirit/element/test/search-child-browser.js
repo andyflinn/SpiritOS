@@ -96,6 +96,20 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
   var S = window.spirit;
   var R = { name: name };
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // WAITED FOR WHAT IT DRAWS, NOT FOR A FIXED TIME (goal/G49.55, Andy: the browser rule red on one node and green on another, a
+  // different check each run: a list of 60 rows had not finished drawing when 1500 ms were up): the probe is read every 100 ms
+  // and the wait ends when its answer has stood still for 500 ms, or at the cap.
+  function settle(probe, cap) {
+    return new Promise(function (res) {
+      var t0 = Date.now(), last = probe(), since = Date.now();
+      (function tick() {
+        var v = probe();
+        if (v !== last) { last = v; since = Date.now(); }
+        if (Date.now() - since >= 500 || Date.now() - t0 >= cap) return res();
+        setTimeout(tick, 100);
+      }());
+    });
+  }
   // What is seen of an element: its rect cut by every box above it, up to stop, that clips (overflow other than visible).
   function seen(el, stop) {
     var r = el.getBoundingClientRect(); var v = { top: r.top, left: r.left, bottom: r.bottom, right: r.right };
@@ -172,7 +186,7 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
     // branch names (goal/G49.41, Q9: "the ask when empty should only return branches with permitted verbs").
     if (name === 'api') OPTIONS.api = { party: 'zzparty', tree: function () { var t = []; for (var j = 0; j < ROWS; j++) t.push('zz-plant-' + j); return Promise.resolve(t); } };
     try { window.zzMade = maker.create(under, Object.assign({ face: 'pane', open: stack.open }, OPTIONS[name] || {})); } catch (e) { R.fail = true; return R; }
-    return wait(1500).then(function () {
+    return settle(function () { return under.getElementsByTagName('*').length + '|' + R.made.length; }, 10000).then(function () {
       var mine = R.made.filter(function (x) { return x.host && under.contains(x.host); });
       // The search's own, not a filter's search in its selector row (made first by some lists).
       var outer = function (x) { return !(x.host && x.host.closest && x.host.closest('[id$="-selectors"]')); };
@@ -200,7 +214,7 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
       R.template = !!template;
       R.planted = [];
       for (var i = 0; i < ROWS; i++) { var k = 'zz-plant-' + i; R.planted.push(k); try { S.client.setPath(R.data + '/' + k, plant(template, i)); } catch (e) { R.plantError = true; } }
-      return wait(1500).then(function () {
+      return settle(function () { return L.querySelectorAll('[data-key]').length + '|' + L.scrollHeight; }, 15000).then(function () {
         var after = L.getBoundingClientRect();
         var p = pane.getBoundingClientRect();
         R.listAfter = { h: after.height, w: after.width, bottom: after.bottom, right: after.right };
@@ -240,7 +254,7 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
     var optsOf = function (row) { var o = Object.assign({}, OPTIONS[name] || {}, row); try { if (typeof row.label === 'string' && /^\s*\{/.test(row.label)) Object.assign(o, JSON.parse(row.label)); } catch (e) { /* kept */ } o.row = row; o.panel = true; return o; };
     var open = function (k) { return Promise.resolve(window.zzStack.open(k, { label: LONG, fill: function (p) { return D.create(p, optsOf(rowOf(k))); } })); };
     return open('zz-plant-1').then(function (a) {
-      return wait(1500).then(function () {
+      return settle(function () { return a.box.getElementsByTagName('*').length; }, 10000).then(function () {
         var pane = a.box.querySelector('.app-container-pane') || a.box.lastElementChild;
         R.detailDrew = !!pane && pane.childElementCount > 0;
         if (!R.detailDrew) return R;
@@ -268,7 +282,7 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
           var aHtml = pane.innerHTML;
           a.hide();
           return open('zz-plant-2').then(function (b) {
-            return wait(1500).then(function () {
+            return settle(function () { return b.box.getElementsByTagName('*').length; }, 10000).then(function () {
               var bp = b.box.querySelector('.app-container-pane') || b.box.lastElementChild;
               R.secondDrew = !!bp && bp.childElementCount > 0 && Array.prototype.some.call(bp.querySelectorAll('*'), function (el) { return el.getClientRects().length > 0; });
               R.firstTouched = pane.innerHTML !== aHtml;
