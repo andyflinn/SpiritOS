@@ -310,6 +310,19 @@ test.run('with no reds in the stream the red box is not seen', 0.4, async functi
   if (!W.ok) return false;
   return (await W.pub.play([{ app: { testicle: { reds: 0 } }, landed: function () { return redBox().then(function (x) { return !!x && x.none === true; }); } }]))[0] || false;
 }, test.limit.slow, { why: 'it publishes the reds and waits for the box' });
+// THE ALARM ON THE WHOLE RUN (goal/G49.55, box v10, point 9; Andy, 04:46: it shows in the stream and "puts a red border around the
+// 'run' status icon"): the stream's {testicle: {alarm}} is told in the bar's second row while it stands, the run icon with a red
+// outline; an empty alarm takes both away.
+const ALARM = 'running everything took 2500 ms, past its limit 1000';
+const alarmNow = function () { return ev('(function () { var i = document.querySelector("#zzA .testicle-busy"), r = document.querySelectorAll("#zzA .testicle-rows > .testicle-row"); return JSON.stringify({ outline: i ? getComputedStyle(i).outlineStyle + " " + getComputedStyle(i).outlineColor : "", row2: r[1] ? String(r[1].textContent || "").trim() : "" }); }())').then(function (t) { return t ? JSON.parse(t) : null; }); };
+test.run('an alarm in the stream is told in the second row, and the run icon takes a red outline', 0.4, async function () {
+  if (!W.ok) return false;
+  return (await W.pub.play([{ app: { testicle: { alarm: ALARM } }, landed: function () { return alarmNow().then(function (a) { return !!a && a.row2 === ALARM && /solid/.test(a.outline) && /rgb\(2\d\d, 0, 0\)|rgb\(208, 0, 0\)/.test(a.outline); }); } }]))[0] || false;
+}, test.limit.slow, { why: 'it publishes the alarm and waits for the box' });
+test.run('an empty alarm in the stream takes the words and the outline away', 0.4, async function () {
+  if (!W.ok) return false;
+  return (await W.pub.play([{ app: { testicle: { alarm: '' } }, landed: function () { return alarmNow().then(function (a) { return !!a && a.row2 !== ALARM && !/solid/.test(a.outline); }); } }]))[0] || false;
+}, test.limit.slow, { why: 'it publishes the empty alarm and waits for the box' });
 test.run('once the box is destroyed, its container is empty', 0.2, async function () {
   if (!W.ok) return false;
   const r = await ev('(function () { window.m_zzA.destroy(); return document.getElementById("zzA").innerHTML; }())');
