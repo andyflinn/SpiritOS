@@ -52,8 +52,21 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
   // A NODE WITH NO TESTICLE refuses its interface: create says the tests could not be loaded; the refusal is never left unhandled.
   parts.catch(function () {});
 
+  // A LIST ROW'S KEY SAYS WHAT ITS LABEL DOES NOT (goal/G49.55; Andy: "the info (keys) to load details and the fields it draws"): the key is script|suite|test|id, the
+  // script and the suite paths holding no bar, the title anything, so the title is what lies between the second bar and the last; the label has the rest.
+  function rowOfItem(i) {
+    var r = JSON.parse(i.label);
+    if (!r || typeof r !== 'object') return null;
+    var k = String(i.key == null ? '' : i.key);
+    if (r.key === undefined) r.key = k;
+    var a = k.indexOf('|'), b = a < 0 ? -1 : k.indexOf('|', a + 1), z = k.lastIndexOf('|');
+    if (r.script === undefined && a > 0 && b > a && z > b) {
+      r.script = k.slice(0, a); r.suite = k.slice(a + 1, b); r.test = k.slice(b + 1, z); r.id = Number(k.slice(z + 1));
+    }
+    return r;
+  }
   function rowsOf(body) {
-    return ((body && body.items) || []).map(function (i) { try { var r = JSON.parse(i.label); if (r && r.key === undefined) r.key = i.key; return r; } catch (e) { return null; } }).filter(Boolean);
+    return ((body && body.items) || []).map(function (i) { try { return rowOfItem(i); } catch (e) { return null; } }).filter(Boolean);
   }
   // A PRODUCTION SCRIPT: a .js outside any test/ folder, as testicle's left pane lists them (spirit/app/testicle/element/script.js).
   function production(row) {

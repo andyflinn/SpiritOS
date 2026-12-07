@@ -1526,7 +1526,8 @@ function suiteServed(r) { return { key: r.script + '|' + r.suite, script: r.scri
 // A LIST'S ROW IS WHAT THE TABLE DRAWS AND THE KEY (goal/G49.55; Andy, 10:41: "ALL UI SEARCHES ONLY GET the info (keys) to load details AND THE FUCKING FIELDS IT DRAWS"):
 // a test's row in a list answer carries its key outside, and in its label the fields the table draws and the ones that tell it apart (id, current, tested), not its
 // hashes, its times nor its key again; a test's own history (asked with its test) is whole, since the analyze tool reads its hashes. The key is the item's, never repeated.
-function leanRow(row) { return { id: row.id, script: row.script, suite: row.suite, test: row.test, current: row.current, verified: row.verified, tested: row.tested, severity: row.severity }; }
+// What the key already says (script|suite|test|id) is not said again: the reader takes script, suite, test and id from it.
+function leanRow(row) { return { current: row.current, verified: row.verified, tested: row.tested, severity: row.severity }; }
 function mostSevereFirst(rows, lean) {
   const bucket = createProbabilityBucket(Infinity);
   rows.forEach(function (row, i) { bucket.seatFor(1 - i / (rows.length + 1), { key: row.key, label: JSON.stringify(lean ? leanRow(row) : row) }); });
