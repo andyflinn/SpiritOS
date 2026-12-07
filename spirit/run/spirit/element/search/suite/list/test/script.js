@@ -54,18 +54,25 @@ function scratch() {
   return { root: root, run: run, gen: gen };
 }
 // A verb is called by the app's id (goal/G49.19): spirit.app.testicle.<verb>, never testicle.<verb>.
+// A CALL TO AN APP JUST SWITCHED ON is refused app-not-running until its server stands, though the node answers: asked again for a few seconds.
 async function call(base, verb, args) {
-  try {
-    const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-    const text = await r.text();
-    return { status: r.status, text: text, body: parsed(text) };
-  } catch (e) { return { status: 0, text: '', body: null }; }
+  for (let left = 25; ; left -= 1) {
+    let out = null;
+    try {
+      const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
+      const text = await r.text();
+      out = { status: r.status, text: text, body: parsed(text) };
+    } catch (e) { out = { status: 0, text: '', body: null }; }
+    if (!(out.status === 503 && out.body && out.body.code === 'app-not-running') || left <= 0) return out;
+    await new Promise(function (res) { setTimeout(res, 400); });
+  }
 }
 async function boot(run) {
   const port = await freePort();
   const child = LABH.startNodeOn(run, port);
   const base = 'http://127.0.0.1:' + port;
-  const up = await until(function () { return call(base, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
+  // THE NODE UP AND TESTICLE'S SERVER ANSWERING (a call before it is refused app-not-running): its busy verb, which takes nothing, answers.
+  const up = await until(function () { return call(base, 'spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200; }); }, 60000);
   return { child: child, base: base, up: !!up };
 }
 function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
