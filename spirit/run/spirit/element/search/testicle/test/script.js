@@ -192,10 +192,14 @@ test.run('tests of the planted scripts are set on the node', 0.2, async function
   out.push(first);
   for (const a of sets.slice(1)) { out.push(await call(N.base, 'spirit.app.testicle.testicle.result', a)); await sleep(20); }
   out.push(await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: GEN, test: FLIPS, verified: false, severity: 0 }));
+  out.push(await settle(A, AS, true), await settle(B, BS, false), await settle(A, GEN, false));
   planted = out.every(function (r) { return r.status === 200; });
   out.forEach(function (r, i) { const b = r.body || {}; if (r.status === 200 && b.key) current[i === 3 ? FLIPS : i === 0 ? LONG : i === 1 ? FAILS : 'replaced'] = b; });
   return planted || false;
 }, test.limit.slow, { why: 'it waits for testicle, then sets four rows' });
+// A real run ends each suite with suite.set, which clears the suite row's 'needs running' flag; a failed row of a flagged suite
+// is pending, not red (goal/G49.55), so a planting test ends its suites the same way.
+const settle = async function (script, suite, success) { return call(N.base, 'spirit.app.testicle.suite.set', { script: script, suite: suite, success: success }); };
 let gammaPlanted = false;
 test.run('gamma\'s 2 failed tests are set on the node before the page opens', 0.2, async function () {
   if (!N || !N.up) return false;
@@ -204,6 +208,7 @@ test.run('gamma\'s 2 failed tests are set on the node before the page opens', 0.
     const r = await call(N.base, 'spirit.app.testicle.testicle.result', { script: G, suite: GS, test: 'gamma fails its question ' + i, verified: false, severity: 0.5 });
     if (r.status !== 200) bad += 1;
   }
+  if ((await settle(G, GS, false)).status !== 200) bad += 1;
   gammaPlanted = !bad;
   return gammaPlanted || false;
 }, test.limit.slow, { why: 'it sets gamma rows on the node' });
@@ -590,6 +595,7 @@ test.run('the node holds 110 passing tests of beta at severity 1, 25 failing tes
   for (let i = 0; i < 110; i++) out.push(await call(N.base, 'spirit.app.testicle.testicle.result', { script: B, suite: BS, test: LOUDB(i), verified: true, severity: 1 }));
   for (let i = 0; i < 25; i++) out.push(await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: REDA(i), verified: false, severity: 0.3 }));
   out.push(await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: QUOKKA, verified: true, severity: 0 }));
+  out.push(await settle(B, BS, true), await settle(A, AS, false));
   many = out.every(function (r) { return r.status === 200; });
   return many || false;
 }, test.limit.long, { why: 'it sets 136 rows on the node one by one' });

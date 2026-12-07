@@ -137,6 +137,9 @@ test.run('a scratch node comes up for this suite with testicle on', 0.2, async f
   N.up = !!(await until(function () { return call(N.base, 'spirit.app.testicle.busy').then(function (r) { return r.status === 200; }); }, 30000));
   return N.up || false;
 }, test.limit.long, { why: 'it starts a scratch node and waits for testicle' });
+// A real run ends each suite with suite.set, which clears the suite row's 'needs running' flag; a failed row of a flagged suite
+// is pending, not red (goal/G49.55), so a planting test ends its suites the same way.
+const settle = async function (script, suite, success) { return call(N.base, 'spirit.app.testicle.suite.set', { script: script, suite: suite, success: success }); };
 test.run('tests of the planted scripts are set on the node, alpha\'s flipping test set twice', 0.2, async function () {
   if (!N || !N.up) return false;
   GEN = s.gen;
@@ -149,6 +152,7 @@ test.run('tests of the planted scripts are set on the node, alpha\'s flipping te
   ];
   const out = [];
   for (const a of sets) { out.push(await call(N.base, 'spirit.app.testicle.testicle.result', a)); await sleep(20); }
+  out.push(await settle(A, AS, true), await settle(B, BS, false), await settle(A, GEN, false));
   planted = out.every(function (r) { return r.status === 200; });
   [PASSES, FAILS, 'replaced', FLIPS].forEach(function (t, i) { if (out[i].body && out[i].body.key) current[t] = out[i].body; });
   return planted || false;

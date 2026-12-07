@@ -102,11 +102,15 @@ test.run('a scratch node comes up with testicle on', 0.2, async function () {
   N.up = !!(await until(function () { return call(N.base, 'spirit.app.testicle.busy').then(function (r) { return r.status === 200; }); }, 30000));
   return N.up || false;
 }, test.limit.long, { why: 'it starts a scratch node and waits for testicle' });
+// A real run ends each suite with suite.set, which clears the suite row's 'needs running' flag; a failed row of a flagged suite
+// is pending, not red (goal/G49.55), so a planting test ends its suites the same way.
+const settle = async function (script, suite, success) { return call(N.base, 'spirit.app.testicle.suite.set', { script: script, suite: suite, success: success }); };
 test.run('the test flips three times, passing, failing and passing, and another test of its suite is set', 0.2, async function () {
   if (!N || !N.up) return false;
   const out = [];
   for (const v of [true, false, true]) { out.push(await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: FLIPS, verified: v, severity: 0.3 })); await sleep(1100); }
   out.push(await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: OTHER, verified: false, severity: 0.5 }));
+  out.push(await settle(A, AS, false));
   planted = out.every(function (r) { return r.status === 200; });
   out.slice(0, 3).forEach(function (r) { if (r.body && r.body.key) keys.push(r.body.key); });
   return (planted && keys.length === 3 && new Set(keys).size === 3) || false;
@@ -223,9 +227,9 @@ test.run('the detail shows its full script path and its full suite path', 0.4, a
 }, test.limit.quick);
 // goal/G47.4, Andy: "give a row on top to the full script filename", "give a row on top to the full suite filename", then
 // "row 3: script file name - fow 4: suite file name then the list".
-test.run('rows 3 and 4, under the rename form, are the full script path and then the full suite path', 0.4, async function () {
+test.run('the full script path and then the full suite path come under the limit form that follows the rename form', 0.4, async function () {
   if (mounted()) return false;
-  const v = await c.evaluate('(function () { var b = document.getElementById("zzBox"); var f = b.querySelector("[data-history=titleForm]"); var s = f && f.nextElementSibling; var u = s && s.nextElementSibling; return JSON.stringify([s ? s.getAttribute("data-history") + "=" + s.textContent : "", u ? u.getAttribute("data-history") + "=" + u.textContent : ""]); }())');
+  const v = await c.evaluate('(function () { var b = document.getElementById("zzBox"); var f = b.querySelector("[data-history=limitForm]"); var s = f && f.nextElementSibling; var u = s && s.nextElementSibling; return JSON.stringify([s ? s.getAttribute("data-history") + "=" + s.textContent : "", u ? u.getAttribute("data-history") + "=" + u.textContent : ""]); }())');
   return v === JSON.stringify(['script=' + A, 'suite=' + AS]) || false;
 }, test.limit.quick);
 // goal/G47.4: the 🏃 is the run form's icon (a pictograph only in the icon element, the general rules), its button 'run'.
@@ -256,7 +260,7 @@ test.run('row 2, right under the title\'s run form, is the row form holding the 
   const f = await c.evaluate('(function () { var b = document.getElementById("zzBox"); var r = b.querySelector("[data-history=runForm]"); var fs = b.querySelectorAll(".shell-row-form"); return JSON.stringify({ next: !!(r && r.nextElementSibling && r.nextElementSibling.querySelector("input[data-history=newTitle]")), forms: Array.prototype.map.call(fs, function (x) { return { run: /🏃/.test(x.textContent || "") && Array.prototype.some.call(x.querySelectorAll("button"), function (b) { return b.textContent === "run"; }), input: !!x.querySelector("input[data-history=newTitle]") }; }) }); }())');
   let o = null; try { o = JSON.parse(f); } catch (e) { o = null; }
   const forms = (o && o.forms) || [];
-  return (!!o && o.next && forms.length === 2 && forms[0].run && !forms[0].input && forms[1].input && !forms[1].run) || false;
+  return (!!o && o.next && forms.length === 3 && forms[0].run && !forms[0].input && forms[1].input && !forms[1].run && !forms[2].run && !forms[2].input) || false;
 }, test.limit.quick);
 // Andy: "a row form for a field change should have: ✏️ (pinned to left edge) "text" [INPUT] [change button]".
 test.run('row 2 reads ✏️, the word Title, the input, then its Change button', 0.4, async function () {
