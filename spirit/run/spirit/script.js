@@ -1196,6 +1196,9 @@
   self.appParts = appParts;
   // A BRANCH'S VERB NAMES, AT ONCE, IN NODE (goal/G49.55, the peer door): its script.js's verbs, read through the one loader of the tree's
   // files in node (nodeLoad), so no other script requires one; [] where the file is not there or names none. A page has no such read.
+  // A CHILD'S WHOLE PATH (goal/G49.55, the console's navigation): the dotted path of a branch and one name below it, written here and
+  // nowhere else, so a caller passes a whole path on and joins none.
+  self.childPath = function (dotted, name) { return String(dotted == null ? '' : dotted) + '.' + String(name == null ? '' : name); };
   self.verbNamesOf = function (scriptPath) {
     try {
       var v = nodeLoad(String(scriptPath)).verbs;

@@ -19,8 +19,9 @@ const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const W = {};
 const stateOf = function () { try { return JSON.parse(fs.readFileSync(path.join(W.node.run, 'spirit', 'state', 'console', 'node.json'), 'utf8')); } catch (e) { return null; } };
-// The stored path: '' at the root, where the box's prompt is only "spirit: ".
-const at = function () { const s = stateOf(); return s ? String(s.path || '') : null; };
+// The stored path is a whole name, 'spirit' at the root and 'spirit.app.agent' below it (goal/G49.55); at() reads it as the lines and the
+// box write it, from the root: '' and 'app.agent'; a stored path of another form reads as NOT-WHOLE and matches nothing.
+const at = function () { const s = stateOf(); if (!s) return null; const p = String(s.path || ''); return p === 'spirit' ? '' : p.indexOf('spirit.') === 0 ? p.slice(7) : 'NOT-WHOLE:' + p; };
 // The rolling history: the one list of lines the state holds beside the path.
 const history = function () {
   const s = stateOf();
@@ -64,6 +65,10 @@ test.run('"path app" at the root stores app as the path in spirit/state/console/
   await go('path app');
   return at() === 'app' || false;
 }, test.limit.slow, { why: 'it runs console.js as a child process' });
+test.run('the stored path is a whole name: spirit.app after "path app"', 0.4, function () {
+  const s = stateOf();
+  return (!!s && s.path === 'spirit.app') || false;
+}, test.limit.quick);
 test.run('and the command log stores "path app"', 0.4, function () {
   return (up() && last() === 'path app') || false;
 }, test.limit.quick);
@@ -199,7 +204,7 @@ test.run('"verb" at spirit.app.desk prints the verbs the console offers there, s
   if (!up() || at() !== 'app.desk') return false;
   const p = await go('verb');
   let offered = null;
-  try { offered = await LOADER.requireScript('spirit/console/command/script.js').verbsAt('app.desk'); } catch (e) { offered = null; }
+  try { offered = await LOADER.requireScript('spirit/console/command/script.js').verbsAt('spirit.app.desk'); } catch (e) { offered = null; }
   const want = offered && typeof offered === 'object' ? Object.keys(offered).sort() : null;
   return (!!want && JSON.stringify(json(p.out)) === JSON.stringify(want)) || false;
 }, test.limit.slow, { why: 'it runs console.js and loads the command processor' });
@@ -207,12 +212,12 @@ test.run('"verb" at spirit.app.desk prints the verbs the console offers there, s
 // format, is offered the auto-verbs beside its verbs; backup, a cgi app with no server (goal/G49.31), is not.
 test.run('the console offers remote and DEBUG at spirit.app.agent, a new-format app with a server, beside its verbs', 0.4, async function () {
   let offered = null;
-  try { offered = await LOADER.requireScript('spirit/console/command/script.js').verbsAt('app.agent'); } catch (e) { offered = null; }
+  try { offered = await LOADER.requireScript('spirit/console/command/script.js').verbsAt('spirit.app.agent'); } catch (e) { offered = null; }
   return (!!offered && 'remote' in offered && 'DEBUG' in offered && 'job.run' in offered) || false;
 }, test.limit.slow, { why: 'it loads the command processor and reads the tree' });
 test.run('the console offers no remote and no DEBUG at spirit.app.backup, a cgi app with no server', 0.4, async function () {
   let offered = null;
-  try { offered = await LOADER.requireScript('spirit/console/command/script.js').verbsAt('app.backup'); } catch (e) { offered = null; }
+  try { offered = await LOADER.requireScript('spirit/console/command/script.js').verbsAt('spirit.app.backup'); } catch (e) { offered = null; }
   return (!!offered && 'run' in offered && !('remote' in offered) && !('DEBUG' in offered)) || false;
 }, test.limit.slow, { why: 'it loads the command processor and reads the tree' });
 test.run('"verb" at spirit.app.agent.test, a folder with no api.js, answers a JSON error', 0.4, async function () {

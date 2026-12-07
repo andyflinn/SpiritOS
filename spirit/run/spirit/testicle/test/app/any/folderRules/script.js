@@ -204,7 +204,7 @@ function appRules(all) {
       for (const f of withApi) {
         const own = apiVerbs(f);
         let offered = null;
-        try { offered = await console0.verbsAt('app.' + f.n); } catch (e) { offered = null; }
+        try { offered = await console0.verbsAt(SPIRIT.childPath('spirit.app', f.n)); } catch (e) { offered = null; }
         if (!own || !offered || typeof offered !== 'object') return false;
         const want = f.server ? own.concat(['remote', 'DEBUG']) : own;
         if (sorted(Object.keys(offered)) !== sorted(want)) return false;

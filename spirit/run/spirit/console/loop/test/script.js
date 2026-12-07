@@ -23,7 +23,7 @@ const W = {};
 const UP = '\x1b[A';
 const STATE = function () { return path.join(W.node.run, 'spirit', 'state', 'console', 'node.json'); };
 const stateOf = function () { try { return JSON.parse(fs.readFileSync(STATE(), 'utf8')); } catch (e) { return null; } };
-const at = function () { const s = stateOf(); return s ? String(s.path || '') : null; };
+const at = function () { const s = stateOf(); if (!s) return null; const p = String(s.path || ''); return p === 'spirit' ? '' : p.indexOf('spirit.') === 0 ? p.slice(7) : 'NOT-WHOLE:' + p; };
 // What a terminal shows of it: escapes and carriage returns taken out.
 const plain = function (t) { return String(t).replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\r/g, '\n'); };
 // The loop in a terminal of its own: node spirit/console/script.js, its streams marked a terminal before it loads.
@@ -85,7 +85,7 @@ test.run('the loop starts at the root with the prompt "spirit: "', 0.4, async fu
   // ITS OWN START STATE (goal/G48.4; Andy: "not if spirit/state/console/node.json has an other current path"): the loop shows
   // the stored path (./script.md), so the test plants the root, no history, before the loop opens, whatever the tree held.
   fs.mkdirSync(path.dirname(STATE()), { recursive: true });
-  fs.writeFileSync(STATE(), JSON.stringify({ path: '', history: [] }));
+  fs.writeFileSync(STATE(), JSON.stringify({ path: 'spirit', history: [] }));
   W.t = open();
   const ok = await H.until(function () { return Promise.resolve(plain(W.t.out).indexOf('spirit: ') !== -1); }, 20000);
   return (!!ok && !W.t.ended) || false;

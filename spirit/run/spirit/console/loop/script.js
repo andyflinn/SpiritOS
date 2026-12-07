@@ -15,7 +15,7 @@ const readline = require('readline');
 // The processor, through spirit.requireScript (the general rules).
 const command = spirit.requireScript('spirit/console/command/script.js');
 
-function promptOf(p) { return (p ? 'spirit.' + p : 'spirit') + ': '; }
+function promptOf(p) { return p + ': '; }
 
 // A logged line as it reads from where the loop stands, or null when it cannot be used there.
 // EVERY OTHER COMMAND (Andy: "the up key isn't for navigation only, it's for every command that is successful"): logged
@@ -33,7 +33,7 @@ function inScope(line, here) {
 // The keys' history for where the loop stands, newest first, each line once.
 function historyAt(here) {
   const seen = {};
-  return command.state().history.slice().reverse().map(function (l) { return inScope(l, here); })
+  return command.state().history.slice().reverse().map(function (l) { return inScope(l, command.relative(here)); })
     .filter(function (l) { if (!l || seen[l]) return false; seen[l] = true; return true; });
 }
 

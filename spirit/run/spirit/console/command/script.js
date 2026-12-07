@@ -59,6 +59,7 @@ function pointerWritten(since) {
 }
 const HISTORY_MAX = 256;
 const NAME = /^[A-Za-z0-9_-]+$/;
+const ROOT = 'spirit';
 
 // THE WAIT'S STATE BESIDE THE PATH AND THE HISTORY (goal/G48.6, the box: "the console's state keeps path, history, waits,
 // the timeout and the log's read-pointer"): waits the configured wait-rows as stored, timeout in seconds, since the time
@@ -67,7 +68,9 @@ const WAIT_TIMEOUT_DEFAULT = 600;
 function state() {
   let s = null;
   try { s = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { s = null; }
-  const p = s && typeof s.path === 'string' ? s.path : '';
+  // THE PATH IS KEPT WHOLE, 'spirit' at the root and 'spirit.app.agent' below it (goal/G49.55; Andy: paths are passed whole): a stored
+  // path of another form is no path, and the console starts at the root.
+  const p = s && typeof s.path === 'string' && (s.path === ROOT || s.path.indexOf(ROOT + '.') === 0) ? s.path : ROOT;
   const h = s && Array.isArray(s.history) ? s.history.filter(function (l) { return typeof l === 'string'; }) : [];
   const w = s && Array.isArray(s.waits) ? s.waits.filter(function (l) { return typeof l === 'string' && l; }) : [];
   const t = s && Number.isInteger(s.timeout) && s.timeout > 0 ? s.timeout : WAIT_TIMEOUT_DEFAULT;
@@ -78,11 +81,12 @@ function save(s) {
   fs.writeFileSync(STATE, JSON.stringify({ path: s.path, history: s.history.slice(-HISTORY_MAX), waits: s.waits || [],
     timeout: s.timeout || WAIT_TIMEOUT_DEFAULT }, null, 2));
 }
-function shown(p) { return p ? 'spirit.' + p : 'spirit'; }
+// The path as the history and the up key write it, from the root: '' at the root, 'app.agent' for spirit.app.agent (the lines the box quotes).
+function relative(p) { return p === ROOT ? '' : p.slice(ROOT.length + 1); }
 
 // Whether spirit/<the path's folders> is there, as the node's fs stat answers.
 function there(p) {
-  return fsAsked.then(function (f) { return f.stat({ path: spirit.slashedPath('spirit.' + p) }); })
+  return fsAsked.then(function (f) { return f.stat({ path: spirit.slashedPath(p) }); })
     .then(function (b) { return !(b && b.ok === false); }, function () { return false; });
 }
 
@@ -95,26 +99,26 @@ function refused(s, code, why) { return { ok: false, out: JSON.stringify({ ok: f
 // refused one is not logged.
 function logged(s, line) {
   const l = String(line || '').trim();
-  s.history.push(s.path ? s.path + ' ' + l : l);
+  s.history.push(s.path !== ROOT ? relative(s.path) + ' ' + l : l);
   save(s);
 }
 function moved(s, to) {
   s.path = to;
-  s.history.push(to ? 'path ' + to : 'path <<');
+  s.history.push(to !== ROOT ? 'path ' + relative(to) : 'path <<');
   save(s);
-  return { ok: true, out: shown(to), path: to };
+  return { ok: true, out: to, path: to };
 }
 
 function pathCommand(s, arg) {
-  if (!arg) return Promise.resolve({ ok: true, out: shown(s.path), path: s.path });
+  if (!arg) return Promise.resolve({ ok: true, out: s.path, path: s.path });
   if (arg === '<' || arg === '<<') {
-    if (!s.path) return Promise.resolve(refused(s, 'at-the-root', 'already at the root: spirit'));
-    return Promise.resolve(moved(s, arg === '<<' ? '' : s.path.split('.').slice(0, -1).join('.')));
+    if (s.path === ROOT) return Promise.resolve(refused(s, 'at-the-root', 'already at the root: spirit'));
+    return Promise.resolve(moved(s, arg === '<<' ? ROOT : s.path.split('.').slice(0, -1).join('.')));
   }
   const asked = arg.split('.');
   if (!asked.every(function (n) { return NAME.test(n); })) return Promise.resolve(refused(s, 'no-such-path', 'no such path: ' + arg));
-  const to = (s.path ? s.path + '.' : '') + asked.join('.');
-  return there(to).then(function (yes) { return yes ? moved(s, to) : refused(s, 'no-such-path', 'no such path: ' + shown(to)); });
+  const to = spirit.childPath(s.path, asked.join('.'));
+  return there(to).then(function (yes) { return yes ? moved(s, to) : refused(s, 'no-such-path', 'no such path: ' + to); });
 }
 
 // THE verb COMMAND (named api until goal/G49.45, box v11, point 4: the word api goes; cw's name, as spirit.verb; goal/G48.3, the box: "if I'm at a branch folder, this command without arguments lists all verbs, in
@@ -127,7 +131,7 @@ function pathCommand(s, arg) {
 // optional one in brackets.
 // A BRANCH'S INTERFACE (goal/G49.22): its script.js; the old api.js is asked no more (goal/G49.38).
 // A PATH'S FOLDER: spirit/<its folders>, the root's spirit itself (goal/G49.23, box v22 Part 2: the spirit branch is the root's).
-function dirOf(p) { return p ? spirit.slashedPath('spirit.' + p) : 'spirit'; }
+function dirOf(p) { return spirit.slashedPath(p); }
 // At the root the spirit branch, spirit/script.js, which spirit.requireScript hands back bound with its seven verbs.
 // Its interface as the spirit object names a folder's parts (spirit.appParts), never '/script.js' glued on (fullPathRules).
 function apiFiles(p) { return [spirit.appParts(dirOf(p)).script]; }
@@ -160,10 +164,10 @@ function apiAt(p) {
 // node.mount"): since goal/G49.29 its server/script.js, the old <name>.json read no more (goal/G49.38).
 const AUTO_VERBS = { remote: { id: 'spirit/type/string/ID/script.js?' }, DEBUG: { on: 'spirit/type/boolean/script.js?' } };
 function served(p) {
-  const m = /^app\.([A-Za-z0-9_-]+)$/.exec(p);
+  const m = /^spirit\.app\.([A-Za-z0-9_-]+)$/.exec(p);
   if (!m) return Promise.resolve(false);
   // Its folder by spirit.slashedPath of the whole path (goal/G49.19).
-  const dir = spirit.slashedPath('spirit.' + p);
+  const dir = spirit.slashedPath(p);
   // AN APP (goal/G49.29, box v15; its old <name>.json read no more, goal/G49.38): whether it has a server, its server/script.js, which the node's
   // fs does not serve, is on its app row (spirit.app.searchApp: nodeMount), as the app manager reads it (a cgi app has none,
   // goal/G49.31).
@@ -177,7 +181,7 @@ function served(p) {
   };
   const fresh = function () {
     if (typeof spirit.isNode === 'function' && spirit.isNode()) { const yes = onDisc(); if (yes !== null) return Promise.resolve(yes); }
-    const key = 'spirit.' + p;
+    const key = p;
     return Promise.resolve(appAsked).then(function () {
       return spirit.app.searchApp({ q: m[1] });
     }).then(function (r) {
@@ -204,16 +208,16 @@ function usageOf(verb, request) {
 }
 function verbCommandOf(s, verb, line) {
   return verbsAt(s.path).then(function (verbs) {
-    if (!verbs) return refused(s, 'no-branch', 'no branch here: ' + shown(s.path) + ' has no script.js');
+    if (!verbs) return refused(s, 'no-branch', 'no branch here: ' + s.path + ' has no script.js');
     if (!verb) { logged(s, line); return { ok: true, out: JSON.stringify(Object.keys(verbs).sort(), null, 2), path: s.path }; }
-    if (!Object.prototype.hasOwnProperty.call(verbs, verb)) return refused(s, 'no-such-verb', 'no such verb at ' + shown(s.path) + ': ' + verb);
+    if (!Object.prototype.hasOwnProperty.call(verbs, verb)) return refused(s, 'no-such-verb', 'no such verb at ' + s.path + ': ' + verb);
     const file = dirOf(s.path) + '/' + verb + '.json';
     return fsAsked.then(function (f) { return f.load({ path: file }); }).then(function (r) {
       const j = JSON.parse(String((r && r.text) || ''));
       const out = Object.assign({}, j, { usage: usageOf(verb, verbs[verb]) });
       logged(s, line);
       return { ok: true, out: JSON.stringify(out, null, 2), path: s.path };
-    }, function () { return refused(s, 'no-such-verb', 'no description of ' + verb + ' at ' + shown(s.path)); });
+    }, function () { return refused(s, 'no-such-verb', 'no description of ' + verb + ' at ' + s.path); });
   });
 }
 
@@ -458,4 +462,4 @@ function run(line) {
   });
 }
 
-module.exports = { run: run, state: state, verbsAt: verbsAt, HISTORY_MAX: HISTORY_MAX };
+module.exports = { run: run, state: state, verbsAt: verbsAt, relative: relative, ROOT: ROOT, HISTORY_MAX: HISTORY_MAX };
