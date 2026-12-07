@@ -4,7 +4,7 @@
     "script": "spirit/type/string/fileSelect/script.js",
     "suite": "spirit/type/string/fileSelect/script.js",
     "test": "spirit/type/string/description/script.js",
-    "ms": "spirit/app/desk/type/number/count/script.js"
+    "ms": "spirit/type/number/count/script.js"
   },
   "reply": {
     "key": "spirit/type/string/fileContent/script.js",
@@ -18,7 +18,7 @@
     "judged": "spirit/type/string/fileContent/script.js",
     "suiteHash": "spirit/type/string/fileContent/script.js",
     "severity": "spirit/type/number/probability/script.js",
-    "ms": "spirit/app/desk/type/number/count/script.js",
-    "limitMs": "spirit/app/desk/type/number/count/script.js"
+    "ms": "spirit/type/number/count/script.js",
+    "limitMs": "spirit/type/number/count/script.js"
   }
 }

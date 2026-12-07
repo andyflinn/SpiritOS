@@ -37,7 +37,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/fieldInput/script.js');
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13; Andy: "The UI elements need to know which spirit/type
   // their fields are and require that type"): the types fieldInput holds its fields to.
-  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/description/script.js'); window.spirit.requireScript('spirit/app/desk/type/number/count/script.js'); }
+  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/description/script.js'); window.spirit.requireScript('spirit/type/number/count/script.js'); }
   var S = window.spirit = window.spirit || {};
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): its row, testicle's interface and its cache manager.
   var parts = Promise.all(['spirit/element/search/testicle/row/script.js', 'spirit/app/testicle/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js']
@@ -149,7 +149,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       limitInput.value = String(Number(current.limitMs) || 0);
       limited.span.appendChild(document.createTextNode('Limit ms (best ' + (Number(current.ms) || 0) + ') '));
       limited.span.appendChild(limitInput);
-      ANSWER['spirit/element/fieldInput/script.js'].attach(limitInput, 'spirit/app/desk/type/number/count/script.js');
+      ANSWER['spirit/element/fieldInput/script.js'].attach(limitInput, 'spirit/type/number/count/script.js');
       function limit() {
         said('');
         return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['testicle.timeLimit']({ script: script, suite: suite, test: test, ms: Number(limitInput.value) }))

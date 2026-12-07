@@ -1,5 +1,5 @@
 'use strict';
-// spirit/run/spirit/app/desk/type/number/count/script.js
+// spirit/run/spirit/type/number/count/script.js
 // THE TYPE spirit.type.number.count (goal/G49.51): a count: a whole number of at least 0, such as milliseconds or tokens.
 // The same file on the node and on a page: on the node it is this module, on a page it stands at spirit.type.number.count.
 // Its test: ./test/script.js.

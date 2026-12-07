@@ -10,9 +10,9 @@
         "mode": "spirit/app/desk/type/string/replyMode/script.js",
         "why": "spirit/type/string/fileContent/script.js?",
         "startTime": "spirit/app/desk/type/string/isoTime/script.js",
-        "executionTime": "spirit/app/desk/type/number/count/script.js",
-        "tokensIn": "spirit/app/desk/type/number/count/script.js?",
-        "tokensOut": "spirit/app/desk/type/number/count/script.js?"
+        "executionTime": "spirit/type/number/count/script.js",
+        "tokensIn": "spirit/type/number/count/script.js?",
+        "tokensOut": "spirit/type/number/count/script.js?"
       },
       "reply": "spirit/type/string/fileContent/script.js"
     }
