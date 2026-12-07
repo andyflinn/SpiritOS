@@ -26,15 +26,10 @@ appServer.serve({
   'script.set': verb(function (a) { return engine.classify(a); }),
   'suite.search': verb(function (a) {
     const found = engine.suiteSearch(Object.assign({ text: '' }, a, { result: undefined }));
-    if (a.result === undefined) return Object.assign(found, { pending: 0 });
-    // RED, GREEN OR PENDING, AS A SEARCH (box v11; v10, point 10): the rows of that outcome, the order kept. A red suite flagged to run
-    // again, since less than the pending limit ago, is pending, not red; the ones a red list leaves out are counted in pending.
-    const cut = engine.pendingCut();
-    const rowOf = function (i) { try { return JSON.parse(i.label); } catch (e) { return {}; } };
-    const waits = function (r) { return r.outcome === 'red' && r.status === 'needs running' && Number(r.changed) > cut; };
-    const want = a.result === 'pending' ? 'pending' : a.result === 'red' ? 'red' : 'green';
-    const pick = function (r) { return want === 'pending' ? waits(r) : want === 'red' ? r.outcome === 'red' && !waits(r) : r.outcome === 'green'; };
-    return { items: found.items.filter(function (i) { return pick(rowOf(i)); }), more: found.more, pending: a.result === 'red' ? found.items.filter(function (i) { return waits(rowOf(i)); }).length : 0 };
+    if (a.result === undefined) return found;
+    // RED, OR GREEN, AS A SEARCH (box v11): the rows of that outcome, the order kept.
+    const want = a.result === 'red' ? 'red' : 'green';
+    return { items: found.items.filter(function (i) { try { return JSON.parse(i.label).outcome === want; } catch (e) { return false; } }), more: found.more };
   }),
   'suite.set': verb(function (a) { return engine.suiteSuccess(a); }),
   'testicle.search': verb(function (a) {
@@ -44,9 +39,9 @@ appServer.serve({
   }),
   'testicle.result': verb(function (a) { return engine.testSet(a); }),
   'testicle.rename': verb(function (a) { return engine.testTitle(a); }),
+  'testicle.timeLimit': verb(function (a) { return engine.timeLimit(a); }),
   'runLimit.get': verb(function () { return engine.runLimitGet(); }),
   'runLimit.set': verb(function (a) { return engine.runLimitSet(a); }),
-  'testicle.timeLimit': verb(function (a) { return engine.timeLimit(a); }),
   'testicle.hold': { accepts: anObject, handler: function (a, caller) { return engine.hold(a, caller); } },
   run: {
     accepts: anObject,

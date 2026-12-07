@@ -140,12 +140,6 @@ db.exec('CREATE INDEX IF NOT EXISTS testicle_current ON testicle (verified, seve
 // read the whole table, 37 ms of this one thread for every report that lands on a table of 30,000 rows, and the analyze tool's
 // reading held the writes 2.3 s; with it 0.1 ms. Made once as the server starts, nothing old changed.
 db.exec('CREATE INDEX IF NOT EXISTS testicle_key ON testicle (script, suite, test, id)');
-// A ROW WITH A RERUN PENDING IS NOT RED (goal/G49.55, box v10, point 10; Andy: "the red verb itself may have to somehow bypass those reds that
-// have a pending re-evaluation"): a test row whose suite row for its script is flagged to run again, since less than PENDING_MS ago, is
-// pending, never red: the run limit of point 9 when one is set, else ten minutes. Past it the row counts as red again ("no rerun finished").
-const PENDING_DEFAULT_MS = 10 * 60000;
-function pendingCut() { return Date.now() - (runLimit > 0 ? runLimit : PENDING_DEFAULT_MS); }
-const NOT_PENDING = ' AND NOT EXISTS (SELECT 1 FROM suite s WHERE s.script = testicle.script AND s.suite = testicle.suite AND s.test = 1 AND s.deleted = 0 AND s.changed > ?)';
 const T = {
   current: db.prepare('SELECT * FROM testicle WHERE script = ? AND suite = ? AND test = ? AND current = 1'),
   add: db.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms, limitMs) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)'),
@@ -157,7 +151,7 @@ const T = {
   // The current rows in the index's order: the failed first, then most severe first, the newest report first among equals
   // (goal/G47.1, the box: "Every test search answers its failed tests first, then by severity").
   currents: db.prepare('SELECT * FROM testicle WHERE current = 1 ORDER BY verified, severity DESC, tested DESC'),
-  reds: db.prepare('SELECT * FROM testicle WHERE current = 1 AND verified = 0' + NOT_PENDING + ' ORDER BY severity DESC, tested DESC'),
+  reds: db.prepare('SELECT * FROM testicle WHERE current = 1 AND verified = 0 ORDER BY severity DESC, tested DESC'),
   row: db.prepare('SELECT * FROM testicle WHERE id = ?'),
   // A red's hold (goal/G49.7): its holder and since when, cleared as '' and 0.
   hold: db.prepare('UPDATE testicle SET heldBy = ?, heldSince = ? WHERE id = ?'),
@@ -1774,23 +1768,12 @@ function testSet(a) {
 // the current test rows, or one test's history (testicle.search).
 function testSearch(a) {
   const words = String(a.text || '').trim();
-  // PENDING (box v10, point 10): a failed row whose suite is flagged to run again is pending, asked for as result pending and never
-  // among the red; the rows left out of a red list for it are counted in pending.
-  const cut = pendingCut();
-  const waits = function (row) {
-    if (row.verified || !row.current) return false;
-    const sr = Q.suiteRow.get(row.script, row.suite);
-    return !!sr && !!sr.test && !sr.deleted && Number(sr.changed) > cut;
-  };
   const kept = function (row) {
-    const result = a.result === undefined ? true : a.result === 'green' ? row.verified : a.result === 'pending' ? waits(row) : !row.verified && !waits(row);
-    return result && (!words || (Number(probabilityStringObjectMatch(words, row)) || 0) > 0);
+    return (a.result === undefined || row.verified === (a.result === 'green')) && (!words || (Number(probabilityStringObjectMatch(words, row)) || 0) > 0);
   };
-  const pendingOf = function (rows) { return a.result === 'red' ? rows.filter(function (r) { return waits(r) && (!words || (Number(probabilityStringObjectMatch(words, r)) || 0) > 0); }).length : 0; };
-  if (a.test !== undefined) { const all = T.history.all(a.script, a.suite, a.test).map(testServed); return Object.assign(mostSevereFirst(all.filter(kept)), { pending: pendingOf(all) }); }
-  const base = T.currents.all().filter(function (r) { return (a.script === undefined || r.script === a.script) && (a.suite === undefined || r.suite === a.suite); })
-    .map(testServed);
-  const rows = base.filter(kept);
+  if (a.test !== undefined) return mostSevereFirst(T.history.all(a.script, a.suite, a.test).map(testServed).filter(kept));
+  const rows = T.currents.all().filter(function (r) { return (a.script === undefined || r.script === a.script) && (a.suite === undefined || r.suite === a.suite); })
+    .map(testServed).filter(kept);
   // WITH WORDS, THE BEST MATCH FIRST (goal/G47.1; testicle.js: "cut and full: of the rows that match, as many as the answer
   // holds are in it"): an answer cut by its room held the most severe of the rows the words touched at all, so a test
   // matching every word fell below ones matching one. The match orders them, the most severe first among equals.
@@ -1798,13 +1781,10 @@ function testSearch(a) {
     const score = new Map(rows.map(function (r) { return [r, Number(probabilityStringObjectMatch(words, r)) || 0]; }));
     rows.sort(function (x, y) { return score.get(y) - score.get(x); });
   }
-  return Object.assign(mostSevereFirst(rows), { pending: pendingOf(base) });
+  return mostSevereFirst(rows);
 }
-// every failed current test not pending, most severe first (testicle.search with result red), and how many are pending.
-function reds() {
-  const cut = pendingCut();
-  return Object.assign(mostSevereFirst(T.reds.all(cut).map(testServed)), { pending: Number(db.prepare('SELECT COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0').get().n) - Number(db.prepare('SELECT COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0' + NOT_PENDING).get(cut).n) });
-}
+// every failed current test, most severe first (testicle.search with result red).
+function reds() { return mostSevereFirst(T.reds.all().map(testServed)); }
 // a red held by the one fixing it (testicle.hold).
 function hold(a, caller) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
@@ -1851,5 +1831,5 @@ const CODES = {
   'held': { status: 409, text: 'the red is held, and the hold has not expired' },
 };
 
-module.exports = { pendingCut: pendingCut, run: run, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
+module.exports = { run: run, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
   suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, testSearch: testSearch, reds: reds, hold: hold, refused: refused, CODES: CODES };

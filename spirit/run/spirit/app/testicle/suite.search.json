@@ -1,5 +1,5 @@
 {
-  "description": "The suite rows of one production script, a standard table search: {items, more}, each item keyed by script|suite, its label the row with the suite's filename and its status: \"needs running\" while it is flagged (never ran, or the script or suite changed since), \"still red\" or \"green\" as the suite's last success for that script said (suite.success, never summed from its test rows), still red when a run of it gave none. Only that script's rows, each suite once; the words narrow among them, '' for all. With no script, every suite, each once, its script '' and its key |suite: \"needs running\" if any of its rows is flagged, else \"still red\" if any is red, else \"green\". result red narrows to the red suites, most severe first: red is a search, no verb of its own. result is red, green or pending: a row flagged to run again is pending, for no longer than the run limit (ten minutes where none is set), and is left out of red; the reply's pending counts the rows a red search left out for it, 0 when none (goal/G49.55, box v10, point 10).",
+  "description": "The suite rows of one production script, a standard table search: {items, more}, each item keyed by script|suite, its label the row with the suite's filename and its status: \"needs running\" while it is flagged (never ran, or the script or suite changed since), \"still red\" or \"green\" as the suite's last success for that script said (suite.success, never summed from its test rows), still red when a run of it gave none. Only that script's rows, each suite once; the words narrow among them, '' for all. With no script, every suite, each once, its script '' and its key |suite: \"needs running\" if any of its rows is flagged, else \"still red\" if any is red, else \"green\". result red narrows to the red suites, most severe first: red is a search, no verb of its own.",
   "request": {
     "script": "spirit/type/string/fileSelect/script.js?",
     "result": "spirit/type/string/testResult/script.js?",
@@ -12,7 +12,6 @@
         "label": "spirit/type/string/json/script.js"
       }
     ],
-    "more": "spirit/type/boolean/script.js",
-    "pending": "spirit/type/number/count/script.js"
+    "more": "spirit/type/boolean/script.js"
   }
 }
