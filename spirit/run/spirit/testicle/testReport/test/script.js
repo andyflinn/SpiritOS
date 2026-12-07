@@ -181,7 +181,7 @@ const TESTICLE = 'spirit.app.testicle';
 // The fake node: its door, /spirit, keeping each spirit.app.testicle.testicle.result. The reporter reads testicle's interface from
 // its own disc and asks the node for none (goal/G49.41; the node's 'api' ask gone with goal/G49.45), so the fake answers none.
 // Each report answered as its verb file describes the reply (goal/G49.42: the caller checks every reply by it).
-const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'zzhash', severity: a.severity }; };
+const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'zzhash', severity: a.severity, ms: Number.isInteger(a.ms) && a.verified === true ? a.ms : 0, limitMs: 0 }; };
 const successReply = function (a) { return { script: a.script, suite: a.suite, success: a.success === true }; };
 function fakeNode() {
   const sets = [];
@@ -371,6 +371,13 @@ test.run('a report carries testHash, the hash of its own test\'s block, differen
   const p = setOf('it passes')[0] || {};
   const f = setOf('it fails with false')[0] || {};
   return (typeof p.testHash === 'string' && p.testHash.length > 0 && typeof f.testHash === 'string' && f.testHash.length > 0 && p.testHash !== f.testHash) || false;
+}, test.limit.quick);
+// goal/G49.55, box v10 (Andy: "the system needs to keep track of single-test-performance, and once a successTime is logged, a limit
+// should be derived from that"): the report of a test that held carries ms, the whole milliseconds it took, which testicle keeps as
+// the test's best time.
+test.run('the report of a test that held carries ms, a whole number of milliseconds of 0 or more', 0.4, function () {
+  const p = setOf('it passes')[0] || {};
+  return (p.verified === true && Number.isInteger(p.ms) && p.ms >= 0) || false;
 }, test.limit.quick);
 test.run('a report carries the severity the test gives', 0.2, function () {
   const p = setOf('it passes')[0] || {};
