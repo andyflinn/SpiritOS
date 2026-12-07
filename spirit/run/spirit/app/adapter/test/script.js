@@ -206,18 +206,19 @@ if (process.platform === 'linux') {
   }, test.limit.quick);
   test.run('a call that breaks icons\'s verb file, with text 42 instead of words, is refused 400', 0.2, async function () {
     if (noNode()) return false;
-    // A run started for the call is a pid of the icons job's that was not its pid before the call; its command line is
-    // read while it runs.
-    const pidNow = function () { return post('spirit.job.get', { key: 'spirit.app.icons' }).then(function (r) { return String((r.body && r.body.job && r.body.job.data && r.body.job.data.pid) || ''); }); };
-    const before = await pidNow();
+    // A run started for the call is a process of icons that was not there before the call (spirit.job.get no longer gives the job's pid,
+    // goal/G49.52); its command line is read while it runs.
+    const before = runsOf(W.s.root, 'icons').slice();
     const fresh = [];
     const seenCmd = [];
     let looking = true;
     const sampler = (async function () {
       while (looking) {
-        const p = await pidNow();
-        if (p && p !== before && fresh.indexOf(p) === -1) fresh.push(p);
-        runsOf(W.s.root, 'icons').map(cmdOf).filter(Boolean).forEach(function (c) { if (seenCmd.indexOf(c) === -1) seenCmd.push(c); });
+        runsOf(W.s.root, 'icons').forEach(function (p) {
+          if (before.indexOf(p) === -1 && fresh.indexOf(p) === -1) fresh.push(p);
+          const c = cmdOf(p);
+          if (c && seenCmd.indexOf(c) === -1) seenCmd.push(c);
+        });
         await H.sleep(5);
       }
     }());
