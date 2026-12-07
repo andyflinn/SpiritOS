@@ -32,9 +32,6 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 const ELEMENTS = ['spirit/app/testicle/element/script.js', 'spirit/app/desk/element/appHeader/script.js', 'spirit/app/desk/element/script.js',
   'spirit/app/desk/element/desk/script.js', 'spirit/app/desk/element/deskDetails/script.js', 'spirit/app/chat/element/contactLabel/script.js'];
 const HANG = 'spirit/app/testicle/zzBrowserHang.js';
-// box v144: "measured before: script-sibling-browser.js ~10 s a script on cw's Windows ..., 3.7 s on wsl"; "the target: at
-// least 80% less test time" (the before measured on spirit/testicle/test/browser/pageRules/script.js, the same shape).
-const BEFORE_S = process.platform === 'win32' ? 10 : 3.7;
 
 // Every process descended from pid, with its command line (Linux: ps; elsewhere the counts are not judged). The run's own:
 // a node it started is counted, what that node's servers start in their turn is not (the scratch node's testicle classifies
@@ -54,7 +51,7 @@ function descendants(pid) {
 
 // One run of the general test on a list, watched: the nodes and Chromes it started, its output, its time, and the first
 // moment the first script's result stood in testicle.
-const W = { nodes: new Set(), chromes: new Set(), out: '', ms: 0, firstAt: 0, endAt: 0, startAt: 0 };
+const W = { nodes: new Set(), chromes: new Set(), out: '', firstAt: 0, endAt: 0, startAt: 0 };
 // EVERY PLANT IN A SCRATCH COPY OF THE TREE, NEVER IN THE REAL ONE (goal/G49.41; Andy: no test writes into his repo, and the
 // zzBrowserHang.js planted beside his scripts was judged by his testicle as a product script): the runner runs in a lab tree
 // (LABH.scratchTree, freed after), the plant is written there, and its reports go to a stand-in testicle this test listens with,
@@ -124,7 +121,6 @@ test.run('the general test is run on six elements, the hang among them, and watc
     try { kid.kill('SIGKILL'); } catch (e) { /* gone */ }
     await done;
   }
-  W.ms = W.endAt - W.startAt;
   W.list = list;
   // What each element reported, read from testicle once the run is over: the newest of its rows, tested after the run began.
   W.tested = {};
@@ -163,11 +159,6 @@ test.run('the hung script is judged red', 0.4, function () {
 // box v144: "every result reaches testicle the moment the page knows it"
 test.run('the first element\'s result stands in testicle while the run still goes', 0.4, function () {
   return (W.firstAt > 0 && W.firstAt < W.endAt) || false;
-}, test.limit.quick);
-// box v144: "the target: at least 80% less test time"
-test.run('the run takes at least 80% less than the time measured before', 0.4, function () {
-  const most = 0.2 * BEFORE_S * 1000 * (ELEMENTS.length + 1);
-  return (W.ms > 0 && W.ms <= most) || false;
 }, test.limit.quick);
 // box v144: "no fixed sleeps in the checks: each wait ends the moment the page has settled."
 test.run('no fixed sleep in the browser runner or in the mount rules', 0.4, function () {

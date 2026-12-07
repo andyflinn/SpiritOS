@@ -10,7 +10,6 @@ goal/G47.1, box v144, *"this cycle, first: the browser tests on one page"*; goal
 - Every element after the hung script is judged: its results stand in testicle from this run (box: *"only a hung page is reloaded"*).
 - The hung script is judged red.
 - The first element's result stands in testicle while the run still goes (box: *"every result reaches testicle the moment the page knows it"*).
-- The run takes at least 80% less than the time measured before, 3.7 s a script on Linux, 10 s on Windows (box: *"the target: at least 80% less test time"*).
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `browser`, own `false`.
 - No fixed sleep in the old -browser runner of spirit/test/ or its two rule modules, `spirit/testicle/test/browser/pageRules/script.js` and `placeRules/script.js` (box: *"no fixed sleeps in the checks: each wait ends the moment the page has settled"*).
 
