@@ -1116,29 +1116,26 @@ test.run('testicle.timeLimit has the suite run again for that script', 0.6, asyn
   return !!(await until(function () { const row = suiteRow(tables(), NONE, NONES); return Promise.resolve(starts() > before || (!!row && yes(row.test))); }, 8000));
 }, test.limit.slow, { why: 'it waits for a run to start after the press' });
 
-// ── A ROW WITH A RERUN PENDING IS NOT RED (goal/G49.55, box v10, point 10; Andy: "the red verb itself may have to somehow bypass those
-// reds that have a pending re-evaluation, so that this excuse falls away: can't work on anything until testicle is done") ──
-// A red row whose suite is flagged to run again is pending: out of the red list, in its own, counted in the red answer's pending.
-test.run('a red row whose suite is flagged to run again is no longer in the red list, is asked for as pending, and the red answer counts it', 0.8, async function () {
+// ── A FLAGGED SUITE'S FAILED ROW STAYS IN THE SEARCH (goal/G49.55, box v15, point 10; Andy, 09:01: "testicle search will behave as it did
+// before this motherfucking item") ──
+// testicle.search answers every failed row, flagged to run again or not, and says nothing of pending; the red verb is the one that leaves flagged ones out.
+test.run('a failed row whose suite is flagged to run again is still in the red answer of testicle.search, which holds no pending word', 0.8, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { interactive: true });
-  const title = 'none is red and then pending';
+  const title = 'none is red and then flagged';
   await ask('testicle.result', { script: NONE, suite: NONES, test: title, verified: false, severity: 0.5 });
   const redBefore = items(await ask('testicle.search', { result: 'red', script: NONE, suite: NONES, text: '' })).some(function (r) { return r.test === title; });
   touch(NONE);
   await sleep(1200);
   const red = await ask('testicle.search', { result: 'red', script: NONE, suite: NONES, text: '' });
-  const pend = await ask('testicle.search', { result: 'pending', script: NONE, suite: NONES, text: '' });
   const inRed = items(red).some(function (r) { return r.test === title; });
-  const inPending = items(pend).some(function (r) { return r.test === title; });
-  const count = (parsed(red.text) || {}).pending;
-  return (redBefore && !inRed && inPending && Number.isInteger(count) && count >= 1) || false;
+  return (redBefore && inRed && red.status === 200 && (parsed(red.text) || {}).pending === undefined) || false;
 }, test.limit.slow, { why: 'it waits the second a change takes to flag its suites' });
-test.run('a search for green leaves a pending row out too, and a row not flagged is never counted pending', 0.6, async function () {
+test.run('a search for green leaves a failed row out, and a red answer of a suite not flagged has no pending word either', 0.6, async function () {
   if (!up()) return false;
   const green = await ask('testicle.search', { result: 'green', script: NONE, suite: NONES, text: '' });
   const other = await ask('testicle.search', { result: 'red', script: ND, suite: NDS, text: '' });
-  return (green.status === 200 && !items(green).some(function (r) { return r.test === 'none is red and then pending'; }) && other.status === 200 && (parsed(other.text) || {}).pending === 0) || false;
+  return (green.status === 200 && !items(green).some(function (r) { return r.test === 'none is red and then flagged'; }) && other.status === 200 && (parsed(other.text) || {}).pending === undefined) || false;
 }, test.limit.quick);
 
 // ── THE WHOLE RUN'S LIMIT (point 9; runLimit.get and runLimit.set, two verbs of their own) ──
@@ -1160,7 +1157,7 @@ test.run('runLimit.set with a runLimit that is no count is refused', 0.4, async 
   return true;
 }, test.limit.quick);
 
-// THE ERROR COUNT KNOWS NOTHING OF PENDING (goal/G49.55, Andy: pending is about what the red search answers, never the count; the count
+// THE ERROR COUNT KNOWS NOTHING OF PENDING (goal/G49.55, Andy 09:01: nothing pending shows in the search or the count; the count
 // is the plain count of failed current rows, one index read). Flagging the suite of a failed row moves the number the stream tells by nothing.
 const redsIn = function (text) { const out = []; const re = /"reds":(\d+)/g; let m; while ((m = re.exec(text))) out.push(Number(m[1])); return out; };
 test.run('flagging the suite of a failed row to run again leaves the error count the stream tells as it was', 0.8, async function () {
@@ -1174,33 +1171,10 @@ test.run('flagging the suite of a failed row to run again leaves the error count
   touch(NONE);
   await sleep(1200);
   const all = redsIn(heard.text);
-  const pend = items(await ask('testicle.search', { result: 'pending', script: NONE, suite: NONES, text: '' })).some(function (r) { return r.test === 'none is red for the count'; });
+  const flagged = items(await ask('testicle.search', { result: 'red', script: NONE, suite: NONES, text: '' })).some(function (r) { return r.test === 'none is red for the count'; });
   heard.stop();
-  return (pend && before.length > 0 && before[before.length - 1] >= 1 && all[all.length - 1] === before[before.length - 1]) || false;
+  return (flagged && before.length > 0 && before[before.length - 1] >= 1 && all[all.length - 1] === before[before.length - 1]) || false;
 }, test.limit.slow, { why: 'it waits for the stream to tell the count, flags the suite, and waits for the flag' });
-// A row stays pending no longer than the whole run's limit (box v10, point 10): past it, with no rerun finished, it is red again.
-// A changed script that holds a red is run again at once, so the row is pending while that run goes; its run here takes eight
-// seconds, the whole run's limit is three.
-test.run('a red row pending for longer than the whole run\'s limit, its rerun not finished, is in the red list again and no longer counted pending', 0.8, async function () {
-  if (!up()) return false;
-  await call('spirit.app.testicle.preferences', { interactive: true });
-  await idle(30000);
-  const title = 'none is red and pending too long';
-  await ask('testicle.result', { script: NONE, suite: NONES, test: title, verified: false, severity: 0.5 });
-  say(NONES, { tests: [{ title: 'none takes eight seconds', outcome: 'slow', ms: 8000 }] });
-  await ask('runLimit.set', { runLimit: 3000 });
-  const inRed = async function () { return items(await ask('testicle.search', { result: 'red', script: NONE, suite: NONES, text: '' })).some(function (r) { return r.test === title; }); };
-  const inPending = async function () { return items(await ask('testicle.search', { result: 'pending', script: NONE, suite: NONES, text: '' })).some(function (r) { return r.test === title; }); };
-  touch(NONE);
-  const pendingFirst = await until(inPending, 6000);
-  const redAgain = await until(inRed, 8000);
-  const pendNow = await inPending();
-  await ask('runLimit.set', { runLimit: 0 });
-  await idle(60000);
-  say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 400 }] });
-  return (!!pendingFirst && !!redAgain && !pendNow) || false;
-}, test.limit.slow, { why: 'it waits out a run limit of three seconds while a rerun of eight goes on' });
-
 // ── THE ALARM, TOLD BY THE ENGINE (goal/G49.55, box v10, point 9; cw: "use spirit.subscribe from the test, ... the alarm is a message,
 // so the test must be subscribed before the run starts") ──
 // The node's stream, read as a client reads it: spirit.subscribe, a POST whose answer stays open; what arrives is kept as text.
