@@ -1067,6 +1067,54 @@ test.run('a result sent with an ms that is a whole number of 0 or more is taken,
   return true;
 }, test.limit.quick);
 
+// ── THE LIMIT BY HAND (goal/G49.55, box v10, point 8; Andy: "let me modify the time-limit by hand in the testicle detail tab") ──
+// testicle.timeLimit {script, suite, test, ms}: the limit of one test, set on its current row, the suite run again for it.
+test.run('testicle.timeLimit sets the limit of a test with a row by hand and answers its row holding it; ms 0 takes it off', 0.6, async function () {
+  if (!up()) return false;
+  const put = parsed((await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is limited by hand', verified: true, severity: 0.2, ms: 400 })).text);
+  const set = await ask('testicle.timeLimit', { script: NONE, suite: NONES, test: 'none is limited by hand', ms: 5000 });
+  const a = parsed(set.text);
+  const off = await ask('testicle.timeLimit', { script: NONE, suite: NONES, test: 'none is limited by hand', ms: 0 });
+  const b = parsed(off.text);
+  return (!!put && set.status === 200 && !!a && a.limitMs === 5000 && a.ms === 400 && a.test === 'none is limited by hand' && off.status === 200 && !!b && b.limitMs === 0) || false;
+}, test.limit.quick);
+test.run('the limit set by hand is kept on the test\'s row in the table', 0.6, async function () {
+  if (!up()) return false;
+  await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is limited and kept', verified: true, severity: 0.2, ms: 300 });
+  const set = await ask('testicle.timeLimit', { script: NONE, suite: NONES, test: 'none is limited and kept', ms: 2500 });
+  let d = null;
+  try {
+    d = db();
+    const row = d.prepare('SELECT limitMs FROM testicle WHERE script = ? AND suite = ? AND test = ? AND current = 1').get(NONE, NONES, 'none is limited and kept');
+    return (set.status === 200 && !!row && Number(row.limitMs) === 2500) || false;
+  } catch (e) { return false; } finally { try { if (d) d.close(); } catch (e) { /* closed */ } }
+}, test.limit.quick);
+test.run('testicle.timeLimit of a test with no current row is refused "no row of that script, suite and title"', 0.4, async function () {
+  if (!up()) return false;
+  const r = await ask('testicle.timeLimit', { script: NONE, suite: NONES, test: 'none has no such test', ms: 1000 });
+  return (r.status >= 400 && /no row of that script, suite and title/.test(r.text)) || false;
+}, test.limit.quick);
+test.run('testicle.timeLimit with an ms that is no count, a fraction or a negative, is refused, and a whole ms is taken', 0.4, async function () {
+  if (!up()) return false;
+  await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is limited badly', verified: true, severity: 0.2, ms: 10 });
+  const good = await ask('testicle.timeLimit', { script: NONE, suite: NONES, test: 'none is limited badly', ms: 1500 });
+  if (good.status !== 200) return false;
+  for (const ms of [-1, 1.5, 'x']) {
+    const r = await ask('testicle.timeLimit', { script: NONE, suite: NONES, test: 'none is limited badly', ms: ms });
+    if (!(r.status >= 400)) return false;
+  }
+  return true;
+}, test.limit.quick);
+test.run('testicle.timeLimit has the suite run again for that script', 0.6, async function () {
+  if (!up()) return false;
+  await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is limited then run', verified: true, severity: 0.2, ms: 20 });
+  const starts = function () { return runlog().filter(function (e) { return e.suite === NONES && e.ev === 'start'; }).length; };
+  const before = starts();
+  const r = await ask('testicle.timeLimit', { script: NONE, suite: NONES, test: 'none is limited then run', ms: 3000 });
+  if (r.status !== 200) return false;
+  return !!(await until(function () { const row = suiteRow(tables(), NONE, NONES); return Promise.resolve(starts() > before || (!!row && yes(row.test))); }, 8000));
+}, test.limit.slow, { why: 'it waits for a run to start after the press' });
+
 // ── THE DATABASE (goal/G49.6, box v15: "index: yes"; box v18: "i opt for the new testHash field") ──
 test.run('testicle.db holds an index of the testicle table on script, suite, test and id, in that order, and a testHash column', 0.4, function () {
   if (!up()) return false;
