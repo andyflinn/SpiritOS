@@ -1546,7 +1546,10 @@ function run(a) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
   const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
   if (!/\.js$/.test(script) || isSuite(script) || script.indexOf('..') !== -1 || ignored(path.join(RUN, script))) throw refused('not-a-production-script');
-  if (!/\.js$/.test(suite) || !isSuite(suite) || suite.indexOf('..') !== -1) throw refused('not-a-suite');
+  // A GENERAL SUITE IS ONE TOO (goal/G49.55; wsl: "is there a way to rerun a general rule's rows other than a full run?"): a file that is no
+  // test/ folder's own, such as spirit/testicle/run/none/script.js, has suite rows of its own for the scripts it judges; asked for one
+  // of them it runs for that script.
+  if (!/\.js$/.test(suite) || suite.indexOf('..') !== -1 || !(isSuite(suite) || Q.suiteRow.get(script, suite))) throw refused('not-a-suite');
   if (!there(script) || !there(suite)) throw refused('no-such-file');
   // THE CLASSIFIER IS NO SUITE TO PRESS (Andy: "scriptClassify NEVER runs as a normal, general TEST."): asked for, the
   // script is owed a class, and the runner classifies it next, as it would after a change.
