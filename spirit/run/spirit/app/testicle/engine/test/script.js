@@ -1028,6 +1028,45 @@ test.run('a result reported for the removed node fake is refused "no such file",
   return (r.status >= 400 && /no such file/.test(r.text) && rows.length > 0 && rows.every(function (x) { return yes(x.deleted); }) && !current(t, ND, NDS, 'node answers late')) || false;
 }, test.limit.quick);
 
+// ── THE BEST TIME OF A TEST (goal/G49.55, box v10; Andy: "the system needs to keep track of single-test-performance, and once a
+// successTime is logged, a limit should be derived from that") ──
+// ms, the best time a green of the test took, and limitMs, the limit set by hand, 0 for none; testicle.result gains an optional ms.
+test.run('the testicle table holds the columns ms and limitMs, whole numbers, 0 for every row that had none', 0.6, function () {
+  if (!up()) return false;
+  let d = null;
+  try {
+    d = db();
+    const cols = d.prepare('PRAGMA table_info(testicle)').all();
+    const ok = function (n) { const c = cols.filter(function (x) { return x.name === n; })[0]; return !!c && /INT/i.test(c.type) && String(c.dflt_value) === '0' && Number(c.notnull) === 1; };
+    return (ok('ms') && ok('limitMs')) || false;
+  } catch (e) { return false; } finally { try { if (d) d.close(); } catch (e) { /* closed */ } }
+}, test.limit.quick);
+test.run('a green result sent with ms keeps it as the test\'s best time, a quicker green lowers it and a slower one does not; the answer says ms and limitMs 0', 0.6, async function () {
+  if (!up()) return false;
+  const send = async function (verified, ms) { return parsed((await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is timed', verified: verified, severity: 0.2, ms: ms })).text); };
+  const a = await send(true, 900), b = await send(true, 1400), c = await send(true, 300);
+  return (!!a && a.ms === 900 && a.limitMs === 0 && !!b && b.ms === 900 && !!c && c.ms === 300) || false;
+}, test.limit.quick);
+test.run('a red result sent with ms leaves the best time as it was, and a green one that is the test\'s first sets it', 0.6, async function () {
+  if (!up()) return false;
+  const send = async function (test2, verified, ms) { return parsed((await ask('testicle.result', { script: NONE, suite: NONES, test: test2, verified: verified, severity: 0.2, ms: ms })).text); };
+  const first = await send('none is timed by a red first', false, 50);
+  const green = await send('none is timed by a red first', true, 700);
+  const red = await send('none is timed by a red first', false, 20);
+  return (!!first && first.ms === 0 && !!green && green.ms === 700 && !!red && red.ms === 700) || false;
+}, test.limit.quick);
+test.run('a result sent with an ms that is a whole number of 0 or more is taken, and one that is none is refused', 0.4, async function () {
+  if (!up()) return false;
+  const good = await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is timed badly', verified: true, severity: 0.2, ms: 0 });
+  if (good.status !== 200) return false;
+  const bad = [-1, 1.5, 'x'];
+  for (const ms of bad) {
+    const r = await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is timed badly', verified: true, severity: 0.2, ms: ms });
+    if (!(r.status >= 400)) return false;
+  }
+  return true;
+}, test.limit.quick);
+
 // ── THE DATABASE (goal/G49.6, box v15: "index: yes"; box v18: "i opt for the new testHash field") ──
 test.run('testicle.db holds an index of the testicle table on script, suite, test and id, in that order, and a testHash column', 0.4, function () {
   if (!up()) return false;
