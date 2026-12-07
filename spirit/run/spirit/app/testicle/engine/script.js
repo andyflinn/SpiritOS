@@ -1523,9 +1523,13 @@ function suiteServed(r) { return { key: r.script + '|' + r.suite, script: r.scri
 // falls with its place), cut to what one answer holds, more saying it was cut.
 // ONE ANSWER, NEVER IN PARTS (Andy: no paging; goal/G47.1, Q17): the most severe first, as many as one answer holds,
 // more saying some were left out; the asker narrows its search to see the rest.
-function mostSevereFirst(rows) {
+// A LIST'S ROW IS WHAT THE TABLE DRAWS AND THE KEY (goal/G49.55; Andy, 10:41: "ALL UI SEARCHES ONLY GET the info (keys) to load details AND THE FUCKING FIELDS IT DRAWS"):
+// a test's row in a list answer carries its key outside, and in its label the fields the table draws and the ones that tell it apart (id, current, tested), not its
+// hashes, its times nor its key again; a test's own history (asked with its test) is whole, since the analyze tool reads its hashes. The key is the item's, never repeated.
+function leanRow(row) { return { id: row.id, script: row.script, suite: row.suite, test: row.test, current: row.current, verified: row.verified, tested: row.tested, severity: row.severity }; }
+function mostSevereFirst(rows, lean) {
   const bucket = createProbabilityBucket(Infinity);
-  rows.forEach(function (row, i) { bucket.seatFor(1 - i / (rows.length + 1), { key: row.key, label: JSON.stringify(row) }); });
+  rows.forEach(function (row, i) { bucket.seatFor(1 - i / (rows.length + 1), { key: row.key, label: JSON.stringify(lean ? leanRow(row) : row) }); });
   const out = bucket.serialize(null, SEARCH_ROOM);
   return { items: out.items, more: !!out.more };
 }
@@ -1781,16 +1785,16 @@ function testSearch(a) {
     const score = new Map(rows.map(function (r) { return [r, Number(probabilityStringObjectMatch(words, r)) || 0]; }));
     rows.sort(function (x, y) { return score.get(y) - score.get(x); });
   }
-  return mostSevereFirst(rows);
+  return mostSevereFirst(rows, true);
 }
 // every failed current test, most severe first (testicle.search with result red).
-function reds() { return mostSevereFirst(T.reds.all().map(testServed)); }
+function reds() { return mostSevereFirst(T.reds.all().map(testServed), true); }
 // THE RED VERB (goal/G49.55, box v15; Andy, 09:01: "the first few errors to fix that are DEFINITELY red, and don't have a change not judged yet"): the first
 // RED_FIRST failed current rows, most severe first, left out when their suite row for the script is flagged to run again.
 const RED_FIRST = 10;
 function redVerb() {
   const sure = T.reds.all().filter(function (r) { const sr = Q.suiteRow.get(r.script, r.suite); return !(sr && sr.test && !sr.deleted); });
-  return mostSevereFirst(sure.slice(0, RED_FIRST).map(testServed));
+  return mostSevereFirst(sure.slice(0, RED_FIRST).map(testServed), true);
 }
 // a red held by the one fixing it (testicle.hold).
 function hold(a, caller) {

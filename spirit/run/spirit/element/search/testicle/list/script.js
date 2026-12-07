@@ -53,7 +53,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
   parts.catch(function () {});
 
   function rowsOf(body) {
-    return ((body && body.items) || []).map(function (i) { try { return JSON.parse(i.label); } catch (e) { return null; } }).filter(Boolean);
+    return ((body && body.items) || []).map(function (i) { try { var r = JSON.parse(i.label); if (r && r.key === undefined) r.key = i.key; return r; } catch (e) { return null; } }).filter(Boolean);
   }
   // A PRODUCTION SCRIPT: a .js outside any test/ folder, as testicle's left pane lists them (spirit/app/testicle/element/script.js).
   function production(row) {
