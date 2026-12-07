@@ -147,6 +147,27 @@ const SCRIPT = (function () {
 // loaded with the suite's spirit and window hidden, and whatever the suite had set is put back. A suite with none of its own
 // keeps the real one as its global (goal/G47.2: a module requiring spirit.js after a report must find it).
 let testicle = null;
+// THE TYPES THE REPORT IS CHECKED BY, LOADED BEFORE ANY TEST RUNS (goal/G49.55: file/row, the search and the contact list stand a bare window and
+// hand the spirit object a stand-in; the reporter's first report then loaded fileSelect under that stand-in, which never answered
+// spirit.type.string.file, so every result of those suites was refused "a file select ... not loaded yet", tried three times and dropped, and
+// their reds stood seven days): the testicle branch and the types of the two verbs it reports with are loaded now, the spirit object being the real one.
+(function warm() {
+  try {
+    spiritObject(true, function (real) {
+      real.requireScript('spirit/app/testicle/script.js');
+      ['testicle.result', 'suite.set'].forEach(function (verb) {
+        let held = null;
+        try { held = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'app', 'testicle', verb + '.json'), 'utf8')); } catch (e) { held = null; }
+        const seen = {};
+        (function walk(v) {
+          if (typeof v === 'string') { const p = v.replace(/\?$/, ''); if (/^spirit\/.*\/script\.js$/.test(p) && !seen[p]) { seen[p] = true; try { real.requireScript(p); } catch (e) { /* the report says it */ } } }
+          else if (Array.isArray(v)) v.forEach(walk);
+          else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k]); });
+        }(held && [held.request, held.reply]));
+      });
+    });
+  } catch (e) { /* a checkout with no testicle branch reports nowhere */ }
+}());
 let reportsOut = 0;
 const reportsLanded = [];
 // EACH REPORT AT ONCE, NONE WAITING FOR THE ONE BEFORE (goal/G49.8; Andy: "make it smaller! make it faster! do it.", after the
