@@ -1141,21 +1141,21 @@ test.run('a search for green leaves a pending row out too, and a row not flagged
 }, test.limit.quick);
 
 // ── THE WHOLE RUN'S LIMIT (point 9; runLimit.get and runLimit.set, two verbs of their own) ──
-test.run('runLimit.get answers the limit of the whole run in ms, 0 for none, and runLimit.set sets it and answers it, 0 taking it off', 0.6, async function () {
+test.run('runLimit.get answers the limit of the whole run in ms as runLimit, 0 for none, and runLimit.set sets it and answers it, 0 taking it off', 0.6, async function () {
   if (!up()) return false;
   const a = parsed((await ask('runLimit.get', {})).text);
-  const set = await ask('runLimit.set', { ms: 600000 });
+  const set = await ask('runLimit.set', { runLimit: 600000 });
   const b = parsed(set.text);
   const c = parsed((await ask('runLimit.get', {})).text);
-  const off = parsed((await ask('runLimit.set', { ms: 0 })).text);
-  return (!!a && Number.isInteger(a.ms) && set.status === 200 && !!b && b.ms === 600000 && !!c && c.ms === 600000 && !!off && off.ms === 0) || false;
+  const off = parsed((await ask('runLimit.set', { runLimit: 0 })).text);
+  return (!!a && Number.isInteger(a.runLimit) && set.status === 200 && !!b && b.runLimit === 600000 && !!c && c.runLimit === 600000 && !!off && off.runLimit === 0) || false;
 }, test.limit.quick);
-test.run('runLimit.set with an ms that is no count is refused', 0.4, async function () {
+test.run('runLimit.set with a runLimit that is no count is refused', 0.4, async function () {
   if (!up()) return false;
-  const good = await ask('runLimit.set', { ms: 5000 });
+  const good = await ask('runLimit.set', { runLimit: 5000 });
   if (good.status !== 200) return false;
-  for (const ms of [-1, 1.5, 'x']) { if (!((await ask('runLimit.set', { ms: ms })).status >= 400)) return false; }
-  await ask('runLimit.set', { ms: 0 });
+  for (const ms of [-1, 1.5, 'x']) { if (!((await ask('runLimit.set', { runLimit: ms })).status >= 400)) return false; }
+  await ask('runLimit.set', { runLimit: 0 });
   return true;
 }, test.limit.quick);
 
