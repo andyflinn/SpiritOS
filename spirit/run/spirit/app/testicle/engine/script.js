@@ -672,7 +672,11 @@ function nextJob() {
   };
   // IN DEBUG MODE NO WORLD (goal/G49.41, wsl's find): its fakes need no node or Chrome, and booting them took longer than the
   // one-second limit, so every fake was killed before it started; launched at once.
+  // A SUITE THAT SEATS THE WHOLE LAB IS HANDED NO WORLD (goal/G49.55; Andy, 22:52: no more resources, "a seventh lab node?"): the world holds one of
+  // the lab's six personal nodes for as long as it stands, and publishData's measurement seats all six, so it waited for a sixth that never came
+  // and its 19 tests stood red. The world is let go before that suite starts, and boots again for the next one that takes it.
   if (DEBUG) launch(null);
+  else if (WHOLE_LAB.indexOf(j.suite) !== -1) { dropWorld(); launch(null); }
   else handWorld().then(function (w) { launch(w.env); }, function () { launch(null); });
   // The whole run's ten minutes from now, the world's boot inside them; a general test's clock is set again at its launch.
   armLimit(j, jobLimitMs());
@@ -691,6 +695,7 @@ let treeChangedAt = 0;
 // loads or requires any test file"): spirit/testicle/headLessChrome/script.js --world, which prints where they are and holds them until
 // its input closes.
 const WORLD_TOOL = 'spirit/testicle/headLessChrome/script.js';
+const WHOLE_LAB = ['spirit/app/publishData/measure/test/script.js'];
 function handWorld() {
   if (world && treeChangedAt >= world.since) dropWorld();
   if (world) return Promise.resolve(world);
