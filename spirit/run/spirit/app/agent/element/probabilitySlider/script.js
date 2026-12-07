@@ -21,7 +21,7 @@
     var pre = 'probabilitySlider' + made;
     var value = clamp(o.value);
     var down = false;
-    container.innerHTML = '<span style="display:inline-flex;align-items:center;gap:0.6em">' +
+    container.innerHTML = '<span class="agent-slider">' +
       '<input type="range" id="' + pre + 'range" min="0" max="1" step="' + STEP + '" value="' + value + '" style="flex:1 1 12em">' +
       '<span id="' + pre + 'words" style="min-width:4em"></span></span>';
     var range = container.querySelector('#' + pre + 'range');

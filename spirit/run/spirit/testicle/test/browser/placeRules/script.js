@@ -42,6 +42,8 @@ const WAIT = 20000;
 const SERVERS = { servers: ['spirit.app.agent'] };
 // The scratch node and headless Chrome, shared with any test that opens a page (spirit/testicle/headLessChrome/script.js).
 const { until, findChrome, scratchNode, chromePage } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+// How many pages, or runs, at once (goal/G49.55).
+const PAGES = 4;
 // Every product script of the run judged (tools.run, the tree; a test hands a planted one), vendored code left out.
 function productScripts(run) {
   return require('child_process').execFileSync('git', ['ls-files'], { cwd: run, encoding: 'utf8' }).split('\n')
@@ -99,7 +101,13 @@ function every(tools) {
     if (!page || page.error) return false;
     E.pageLoaded = []; E.pageBad = []; E.noFactory = []; E.nodeOnly = [];
     E.elementScripts = [];
-    for (const f of E.req) {
+    // FOUR PAGES AT ONCE (goal/G49.55): one page after another took past the long limit on Windows, with every product script a fresh load.
+    const pages = [page];
+    for (let i = 1; i < PAGES; i += 1) { const more = await chromePage(chrome); if (more && !more.error) pages.push(more); }
+    E.pages = pages;
+    const loadAll = async function (pg, mine) {
+    for (const f of mine) {
+      const page = pg;
       await page.send('Page.navigate', { url: E.node.base + '/' });
       await until(function () { return page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, WAIT);
       const keys = JSON.stringify(placeKeys(f));
@@ -117,8 +125,12 @@ function every(tools) {
       if (!r.placed && FACE_SCRIPTS.indexOf(f) === -1) E.pageBad.push(f);
       if (isElementScript(f, r)) { E.elementScripts.push(f); if (!r.factory || !r.same) E.noFactory.push(f); }
     }
-    try { if (page.kid) page.kid.kill(); } catch (e) { /* gone */ }
-    try { if (page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) { /* scratch */ }
+    };
+    await Promise.all(pages.map(function (pg, i) { return loadAll(pg, E.req.filter(function (x, k) { return k % pages.length === i; })); }));
+    pages.forEach(function (pg) {
+      try { if (pg.kid) pg.kid.kill(); } catch (e) { /* gone */ }
+      try { if (pg.profile) fs.rmSync(pg.profile, { recursive: true, force: true }); } catch (e) { /* scratch */ }
+    });
     return E.pageLoaded.length > 0 || false;
   }, test.limit.long, { why: 'it loads each product script on a page in Chrome' });
   test.run('every product script that loads on a page stands on the spirit object under its own path', 0.4, function () {
@@ -140,7 +152,7 @@ function every(tools) {
     // (LACKS_NODE, the classifier's rule).
     const onPage = (E.files2 || []).filter(function (f) { return (E.nodeOnly || []).indexOf(f) === -1; });
     if (!onPage.length) return false;
-    for (const f of onPage) {
+    const judgeOne = async function (f) {
       const out = await new Promise(function (resolve) {
         const kid = spawn(process.execPath, [tools.runner, f], { cwd: RUN, env: Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: E.node.base, SPIRIT_RULE_MODULES: 'spirit/testicle/test/browser/pageRules' }), stdio: ['ignore', 'pipe', 'pipe'] });
         let text = '';
@@ -151,12 +163,16 @@ function every(tools) {
       const greens = Number((/✅:(\d+)/.exec(out) || [])[1] || 0);
       const reds = Number((/❌:(\d+)/.exec(out) || [])[1] || 0);
       if (!(reds === 0 && greens > 0)) red.push(true);
-    }
+    };
+    // FOUR RUNS AT ONCE (goal/G49.55), each in a process of its own on the one scratch node.
+    let next = 0;
+    const lane = async function () { while (next < onPage.length) { const f = onPage[next]; next += 1; await judgeOne(f); } };
+    await Promise.all(Array.from({ length: PAGES }, lane));
     return listed(red);
   }, test.limit.long, { why: 'it runs the browser runner on each page module' });
 
   test.after(async function () {
-    if (E.page) { try { if (E.page.kid) E.page.kid.kill(); } catch (e) { /* gone */ } }
+    (E.pages || [E.page]).forEach(function (pg) { try { if (pg && pg.kid) pg.kid.kill(); } catch (e) { /* gone */ } });
     if (E.node) {
       // Its node stopped and its lab node freed, by the node's own release: it waits for the node to end, no fixed time.
       try { await E.node.release(); } catch (e) { /* freed when this process ends */ }

@@ -8,6 +8,7 @@
 //
 //   (dir, read) -> true when dir is spirit/app/<name> and read(<its state folder>/node.json) is JSON with active true;
 //                  read(path) answers that file's text, or null
+(function () {
 function live(dir, read) {
   if (!/^spirit\/app\/[^/]+$/.test(String(dir || ''))) return false;
   const text = read(spirit.statePath(String(dir)) + '/node.json');
@@ -16,3 +17,4 @@ function live(dir, read) {
 }
 // What it hands out: an object holding its function (goal/G49.16; Andy: "A FUNCTION MUST ALWAYS BE INSTALLED INSIDE A CONTAINING OBJECT. PERIOD!").
 module.exports = { live: live };
+}());

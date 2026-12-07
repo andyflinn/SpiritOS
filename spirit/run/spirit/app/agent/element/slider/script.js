@@ -26,7 +26,7 @@
     var value = typeof o.value === 'number' ? o.value : fallback;
     var down = false;
     var track = Array.isArray(o.gradient) && o.gradient.length === 2 ? 'background:linear-gradient(to right,' + o.gradient[0] + ',' + o.gradient[1] + ');' : '';
-    container.innerHTML = '<span style="display:inline-flex;align-items:center;gap:0.6em">' +
+    container.innerHTML = '<span class="agent-slider">' +
       '<input type="range" id="' + pre + 'range" min="' + min + '" max="' + max + '" step="' + step + '" style="flex:1 1 12em;' + track + '">' +
       '<span id="' + pre + 'words" style="min-width:6em"></span>' +
       '<button type="button" id="' + pre + 'reset">Reset</button></span>';
