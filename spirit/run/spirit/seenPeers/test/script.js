@@ -230,7 +230,10 @@ test.run('a note sheds too: the bound holds after a write, not only when asked t
   if (!F.store) return false;
   const s = P.createSeenPeers({ store: F.store, maxBytes: Math.floor(F.bytes / 4) });
   s.note('MCowNEWONE', { label: 'n' });
-  return F.store.contact.bytes() <= s.maxBytes || false;
+  // The bound holds, or nothing but the kept rows is left (a kept row is never shed, and 20 of them fill the store file's own pages,
+  // which may be more than a quarter of what 600 rows took).
+  const onlyKept = F.kept.every(function (k) { return s.get(k) !== null; }) && F.store.contact.size() === F.kept.length;
+  return (F.store.contact.bytes() <= s.maxBytes || onlyKept) && F.plain.every(function (k) { return s.get(k) === null; }) || false;
 }, test.limit.quick);
 test.run('roomToAdd counts the store full when kept rows alone spend the cap; then a kept row needs no room, a new one is refused', 0.2, function () {
   if (!F.store) return false;
