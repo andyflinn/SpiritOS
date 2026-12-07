@@ -1,8 +1,40 @@
 {
+  "✴": [
+    "eight",
+    "point",
+    "star"
+  ],
+  "🔷": [
+    "large",
+    "blue",
+    "diamond"
+  ],
+  "🔶": [
+    "large",
+    "orange",
+    "diamond"
+  ],
+  "♠": [
+    "spade",
+    "suit"
+  ],
+  "♣": [
+    "club",
+    "suit"
+  ],
+  "♥": [
+    "heart",
+    "suit"
+  ],
+  "♦": [
+    "diamond",
+    "suit"
+  ],
   "🏮": [
     "red",
     "paper",
-    "lantern"
+    "lantern",
+    "lampion"
   ],
   "🔦": [
     "flashlight"
@@ -1588,10 +1620,10 @@
     "heart"
   ],
   "👨‍👩‍👦": [
-    "household"
+    "family"
   ],
   "👨‍👩‍👧‍👦": [
-    "household"
+    "family"
   ],
   "👣": [
     "foot",
