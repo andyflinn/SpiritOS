@@ -346,13 +346,39 @@ function stopAsked() { if (stopping) return; stopping = true; runAfters().then(f
 process.on('SIGTERM', stopAsked);
 process.on('message', function (m) { if (m && m.stop === true) stopAsked(); });
 
+// THE TIMED LIMIT (goal/G49.55; Andy: "the system needs to keep track of single-test-performance, and once a successTime is logged, a limit
+// should be derived from that. I'm not going to fucking compromise in a way that reduces the strictness of QA"): the engine names, in
+// SPIRIT_TEST_TIMES, a json file { title: ms } of this suite's tests that have a best time, the least time of a green run. A test with a
+// time gets 1.5 times it, never below TIMED_FLOOR_MS (a test of 5 ms would flake at 7), and never more than the fixed number it was
+// written with, so nothing is looser than before; a test with none keeps its fixed number. Read once, when the first test runs.
+const TIMED_FLOOR_MS = 100;
+const TIMED_FACTOR = 1.5;
+let timesHeld = null;
+function bestTimes() {
+  if (timesHeld) return timesHeld;
+  timesHeld = {};
+  const file = process.env.SPIRIT_TEST_TIMES;
+  if (!file) return timesHeld;
+  try {
+    const v = JSON.parse(require('fs').readFileSync(file, 'utf8'));
+    if (v && typeof v === 'object' && !Array.isArray(v)) timesHeld = v;
+  } catch (e) { timesHeld = {}; }
+  return timesHeld;
+}
+function limitOf(t) {
+  const fixed = Number(t.limit) > 0 ? Number(t.limit) : test.limit.quick;
+  const best = Number(bestTimes()[t.title]);
+  if (!(best > 0)) return fixed;
+  return Math.min(fixed, Math.max(TIMED_FLOOR_MS, Math.ceil(best * TIMED_FACTOR)));
+}
+
 function one(t) {
   return new Promise(function (resolve) {
     t.resolve = resolve;
     current = t;
     // PAST ITS LIMIT IT HUNG, told apart from a throw (goal/G47.6, box point 1: "crashed or hung when no verdict was reached").
-    const limit = Number(t.limit) > 0 ? Number(t.limit) : test.limit.quick;
-    const unsaid = limit > test.limit.quick && !t.why;
+    const limit = limitOf(t);
+    const unsaid = Number(t.limit) > test.limit.quick && !t.why;
     const timer = ownTimeout(function () { settle(t, { pass: false, crash: true, hung: true }); }, limit);
     // A BODY THAT NEVER YIELDS IS TIMED WHEN IT ANSWERS (goal/G49.27, the file runner: checks of 14 to 31 s each passed under
     // the one-second limit, the timer never getting its turn): an answer that comes past the limit is a hang all the same.
