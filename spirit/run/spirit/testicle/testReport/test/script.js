@@ -109,9 +109,10 @@ const TIMED = [
 const TIMES = { 'timed, as long as its best time': 100, 'timed, well past its best time': 100, 'timed, past the floor of a tiny best time': 5,
   'timed, inside the floor of a tiny best time': 5, 'timed, a best time above its fixed number': 4000 };
 // THE STEPS OF A TEST WITH NO TIME (goal/G49.55, box v10, point 6; Andy: "a test that starts with let's say 1000ms limit, should only
-// increase its limit by its initialize-limit ie: start at 1s, try 2s, try 3s"; three steps, cw's read: the one run is waited on, not
-// run again, its body having effects): a quick test with no best time and none by hand is waited on to 2 s, then 3 s; green inside
-// them it says 'needed N ms, past its fixed 1000 ms'; at 3 s, red as a hang. A test with a best time gets no step.
+// increase its limit by its initialize-limit", then, 2026-12-07 04:34: "even a hang-verdict should be issued fairly fast ... where the
+// expectation was 1s timout it should never be given 60s, maybe 2s"; so one step, cw's read: the one run is waited on, not run
+// again, its body having effects): a quick test with no best time and none by hand is waited on to 2 s in all; green inside it
+// says 'needed N ms, past its fixed 1000 ms'; past 2 s, red as a hang. A test with a best time gets no step.
 const STEPPED = [
   "'use strict';",
   "const test = " + REPORTER_FROM(2) + ";",
@@ -628,11 +629,10 @@ test.run('a test with no time that takes 1500 ms against its fixed 1000 passes, 
   const l = lineOf(W.stepped && W.stepped.out, 'stepped, takes 1500 ms');
   return (/✅/.test(l) && /needed \d+ ms, past its fixed 1000 ms/.test(l)) || false;
 }, test.limit.quick);
-test.run('a test with no time that takes 2500 ms passes at its third step, saying what it needed', 0.4, function () {
-  const l = lineOf(W.stepped && W.stepped.out, 'stepped, takes 2500 ms');
-  return (/✅/.test(l) && /needed \d+ ms, past its fixed 1000 ms/.test(l)) || false;
+test.run('a test with no time that takes 2500 ms is red, a hang, past its two steps (2 s in all)', 0.4, function () {
+  return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, takes 2500 ms'));
 }, test.limit.quick);
-test.run('a test with no time that takes 3600 ms is red, a hang, after its three steps', 0.4, function () {
+test.run('a test with no time that takes 3600 ms is red, a hang, as at 2500 ms', 0.4, function () {
   return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, takes 3600 ms'));
 }, test.limit.quick);
 test.run('a test with no time that never answers is red, a hang', 0.4, function () {
