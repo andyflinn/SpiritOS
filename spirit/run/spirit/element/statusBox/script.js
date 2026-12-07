@@ -116,6 +116,9 @@
       var words = rowsOf(m || {});
       // THE ALARM ON THE WHOLE RUN (goal/G49.55, point 9): its words stand in the bar's second row while it holds.
       if (m && typeof m.alarm === 'string' && m.alarm) words[1] = ['', m.alarm];
+      // A RED BORDER ON THE RUN STATUS ICON while it stands (Andy, 04:46: "it puts a red border around the 'run' status icon").
+      icon.style.outline = m && m.alarm ? '2px solid #d00' : '';
+      icon.title = (busy ? 'working' : 'idle') + (m && m.alarm ? ': ' + m.alarm : '');
       [0, 1].forEach(function (i) {
         var num = rows[i].querySelector('.testicle-num'), say = rows[i].querySelector('.testicle-words'), w = words[i];
         if (num.textContent !== w[0]) num.textContent = w[0];
