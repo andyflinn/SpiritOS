@@ -344,10 +344,8 @@ test.run('scratchRelay hands out one of lab\'s two relays, under repo://lab/node
 // an app's server stood in on a scratch node answers its fixed answers, and what the test publishes through spirit.publish lands
 // on the app's job, as its own server's would. Asked of this process, on its own lab node, released at its end.
 const PUB = { H: null, node: null };
-const jobOf = function (id) {
-  return fetch(PUB.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.job.get', args: { key: id } }) })
-    .then(function (r) { return r.json(); }, function () { return null; }).then(function (b) { return (b && (b.job || (b.body && b.body.job))) || null; });
-};
+// THE JOB AS THE NODE'S STREAM CARRIES IT, app included (goal/G49.52: job get no longer gives it; goal/G49.55: spirit/testicle/jobStream).
+const jobOf = function (id) { return SPIRIT.requireScript('spirit/testicle/jobStream/script.js').jobOf(PUB.node.base, id, { ms: 600 }); };
 const callApp = function (verb, args) {
   return fetch(PUB.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) })
     .then(function (r) { return r.json(); }, function () { return null; });
