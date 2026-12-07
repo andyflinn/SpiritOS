@@ -390,10 +390,10 @@ function limitOf(t) {
 
 // THE MORE TIME A TEST WITH NO LOGGED TIME IS GIVEN (goal/G49.55, box v10, point 6; Andy, 04:29: "a test that starts with let's say 1000ms
 // limit, should only increase its limit by its initialize-limit ie: start at 1s, try 2s, try 3s, at most 3, 4 or 5 times"): its one run is
-// not run again (a body run twice has side effects) but waited on, the limit growing by its fixed number each step, TRIES in all, counted
+// not run again (a body run twice has side effects) but waited on, the limit growing by its fixed number each step, TRIES in all (Andy, 04:34: even a hang verdict fast, 2 s for a 1 s test), counted
 // from its start. Inside the last it is green, its time is what it took (reported as ms) and its line says why it needed more; past it,
 // red, a hang, no time logged. A test with a time (1.5 times it) or one by hand gets no more: a real slowdown shows.
-const TRIES = 3;
+const TRIES = 2;
 function one(t) {
   return new Promise(function (resolve) {
     t.resolve = resolve;
