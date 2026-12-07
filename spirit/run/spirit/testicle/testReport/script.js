@@ -185,6 +185,7 @@ const pendingOf = Object.create(null);
 // all, its door refused or no port named, the reports after are not sent. A refusal for any other cause (the testicle
 // branch still loading, the first report's race) is tried again, as before.
 let nowhere = false;
+const lostReports = [];
 function unreachable(e) { return !!e && (e.code === 'no-node' || (!!e.cause && e.cause.code === 'ECONNREFUSED')); }
 // THE REPORTER'S OWN LOADS (goal/G47.6): what spirit.js and the testicle branch pull in to report, kept apart, so a script's
 // own suite never counts them as that script's dependencies (requiresOfSuite).
@@ -215,7 +216,9 @@ function reportToTesticle(rec, verb, after) {
     const sent = Promise.resolve(after).then(function () {
       const again = function (e) { if (unreachable(e)) { nowhere = true; return undefined; } return wait().then(once); };
       return once().catch(again).catch(again)
-        .catch(function () { /* a checkout with no node reports nowhere */ });
+        // A REPORT THAT NEVER LANDED IS SAID, NEVER DROPPED (goal/G49.55: the results of three suites were refused for a week, tried three times and
+        // dropped without a word, and their reds stood): the node being there, a refusal after the third try is written out and ends the run red.
+        .catch(function (e) { if (nowhere || unreachable(e)) return; lostReports.push(String((e && (e.message || e)) || e).slice(0, 300)); });
     }).then(function () { reportsOut -= 1; });
     reportsLanded.push(sent);
     const key = String(rec.script || '');
@@ -596,7 +599,8 @@ async function runAll() {
     await Promise.race([Promise.all(reportsLanded), new Promise(function (r) { ownTimeout(r, RECORD_WAIT_MS); })]);
     if (reportsOut <= 0 || reportsOut >= left) break;
   }
-  process.exit(test.failureCount > 0 ? 1 : 0);
+  if (lostReports.length) { process.stderr.write('\n' + lostReports.length + ' report(s) to testicle were refused and are lost, the first: ' + lostReports[0] + '\n'); }
+  process.exit(test.failureCount > 0 || lostReports.length ? 1 : 0);
 }
 
 module.exports = test;
