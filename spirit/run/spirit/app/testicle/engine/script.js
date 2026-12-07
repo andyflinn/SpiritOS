@@ -127,6 +127,12 @@ if (!db.prepare('PRAGMA table_info(testicle)').all().some(function (c) { return 
 // began, 0 when not held. Added as the server starts when they are not there; rows already kept stay as they are, not held.
 if (!db.prepare('PRAGMA table_info(testicle)').all().some(function (c) { return c.name === 'heldBy'; })) db.exec("ALTER TABLE testicle ADD COLUMN heldBy TEXT NOT NULL DEFAULT ''");
 if (!db.prepare('PRAGMA table_info(testicle)').all().some(function (c) { return c.name === 'heldSince'; })) db.exec('ALTER TABLE testicle ADD COLUMN heldSince INTEGER NOT NULL DEFAULT 0');
+// A TEST'S TIME AND ITS LIMIT BY HAND (goal/G49.55, box v10, points 4 and 8; Andy: "the system needs to keep track of
+// single-test-performance, and once a successTime is logged, a limit should be derived from that", "let me modify the time-limit by
+// hand in the testicle detail tab"): ms, the least time of a green run in ms, 0 for none; limitMs, the limit the node's owner set by
+// hand, 0 for none. Added as the server starts when they are not there; every row already kept says 0, no time yet, nothing mended.
+if (!db.prepare('PRAGMA table_info(testicle)').all().some(function (c) { return c.name === 'ms'; })) db.exec('ALTER TABLE testicle ADD COLUMN ms INTEGER NOT NULL DEFAULT 0');
+if (!db.prepare('PRAGMA table_info(testicle)').all().some(function (c) { return c.name === 'limitMs'; })) db.exec('ALTER TABLE testicle ADD COLUMN limitMs INTEGER NOT NULL DEFAULT 0');
 // A hold stands an hour (the box: "ownership expires after one hour").
 const HOLD_MS = 60 * 60000;
 db.exec('CREATE INDEX IF NOT EXISTS testicle_current ON testicle (verified, severity DESC, tested DESC) WHERE current = 1');
@@ -136,8 +142,11 @@ db.exec('CREATE INDEX IF NOT EXISTS testicle_current ON testicle (verified, seve
 db.exec('CREATE INDEX IF NOT EXISTS testicle_key ON testicle (script, suite, test, id)');
 const T = {
   current: db.prepare('SELECT * FROM testicle WHERE script = ? AND suite = ? AND test = ? AND current = 1'),
-  add: db.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?)'),
-  tested: db.prepare('UPDATE testicle SET tested = ?, judged = ?, severity = ?, suiteHash = ?, testHash = ? WHERE id = ?'),
+  add: db.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms, limitMs) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)'),
+  tested: db.prepare('UPDATE testicle SET tested = ?, judged = ?, severity = ?, suiteHash = ?, testHash = ?, ms = ? WHERE id = ?'),
+  limitSet: db.prepare('UPDATE testicle SET limitMs = ? WHERE id = ?'),
+  // The timed tests of one suite's current rows, for the file of times a run is handed.
+  timed: db.prepare('SELECT script, test, ms FROM testicle WHERE suite = ? AND current = 1 AND ms > 0'),
   retire: db.prepare('UPDATE testicle SET current = 0 WHERE id = ?'),
   // The current rows in the index's order: the failed first, then most severe first, the newest report first among equals
   // (goal/G47.1, the box: "Every test search answers its failed tests first, then by severity").
@@ -206,7 +215,7 @@ function statusOf(test, outcome) { return test ? 'needs running' : outcome === '
 // they are kept.
 function testServed(r) {
   return { key: r.script + '|' + r.suite + '|' + r.test + '|' + Number(r.id), id: Number(r.id), script: r.script, suite: r.suite, test: r.test, current: !!r.current,
-    verified: !!r.verified, tested: Number(r.tested), judged: r.judged, suiteHash: String(r.suiteHash || ''), severity: Number(r.severity) };
+    verified: !!r.verified, tested: Number(r.tested), judged: r.judged, suiteHash: String(r.suiteHash || ''), severity: Number(r.severity), ms: Number(r.ms) || 0, limitMs: Number(r.limitMs) || 0 };
 }
 
 function posix(p) { return String(p).split(path.sep).join('/'); }
@@ -562,6 +571,8 @@ function nextJob() {
     j.endedAt = Date.now();
     clearTimeout(j.timer);
     if (job === j) job = null;
+    // The file of times it was handed is gone before its temp folder is judged (box v10, point 5).
+    dropTimes(j);
     // Its temp folder judged once the run has ended (judgeStray), before the run is judged whole.
     judgeStray(j);
     judgeLeftovers(j);
@@ -584,7 +595,7 @@ function nextJob() {
     if (!j.classify) j.runNames = runNames();
     j.mark = String(process.pid) + '-' + Date.now() + '-' + Math.random().toString(36).slice(2);
     j.launchedAt = Date.now();
-    j.kid = spawn(process.execPath, args, { cwd: RUN, env: suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark })), stdio: ['ignore', 'ignore', 'ignore', 'ipc'], windowsHide: true });
+    j.kid = spawn(process.execPath, args, { cwd: RUN, env: suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }, timesEnv(j))), stdio: ['ignore', 'ignore', 'ignore', 'ipc'], windowsHide: true });
     j.kid.on('error', end);
     j.kid.on('exit', function (code) { j.exitCode = code; end(); });
     // A general test's minute starts when its run does, not while the world boots (armLimit).
@@ -925,6 +936,34 @@ const RUN_MARK = 'SPIRIT_TESTICLE_RUN';
 // hands testicle's server its job id, SPIRIT_JOB_ID, which spirit/job/processJob/script.js reports on; a suite and the world it
 // starts are handed everything else, never that id, so nothing they run can end, fail or log testicle's job.
 function suiteEnv(env) { delete env.SPIRIT_JOB_ID; return env; }
+// THE FILE OF TIMES A RUN IS HANDED (goal/G49.55, box v10, point 5; Andy: "the system needs to keep track of single-test-performance, and
+// once a successTime is logged, a limit should be derived from that"): before a suite starts, {title: ms} of its tests that have a time,
+// written into a temp folder of its own (spirit/tempFolder, the one door) and named in SPIRIT_TEST_TIMES, which testReport reads to
+// give each such test 1.5 times its best. A run of one script gets that script's rows; a general test's run over many, the rows of
+// the scripts it was given, the greater of two times where a title repeats (never a limit the best of another script earns). A
+// classifying run and a run with no timed test are handed none. Removed when the run ends, before its temp folder is judged.
+let timesRuns = 0;
+function timesEnv(j) {
+  if (j.classify || j.whole) return {};
+  const scripts = j.batch ? j.scripts : [j.script];
+  const times = Object.create(null);
+  T.timed.all(j.suite).forEach(function (r) {
+    if (scripts.indexOf(r.script) === -1) return;
+    times[r.test] = Math.max(Number(times[r.test]) || 0, Number(r.ms));
+  });
+  if (!Object.keys(times).length) return {};
+  try {
+    j.timesDir = spirit.requireScript('spirit/tempFolder/script.js')('spirit/app/testicle/times/run' + (++timesRuns));
+    const file = path.join(j.timesDir, 'times.json');
+    fs.writeFileSync(file, JSON.stringify(times));
+    return { SPIRIT_TEST_TIMES: file };
+  } catch (e) { logError('timesEnv ' + j.script + ' ' + j.suite, e); dropTimes(j); return {}; }
+}
+function dropTimes(j) {
+  if (!j || !j.timesDir) return;
+  try { fs.rmSync(j.timesDir, { recursive: true, force: true }); } catch (e) { logError('dropTimes ' + j.script + ' ' + j.suite, e); }
+  j.timesDir = null;
+}
 const LEFTOVER = 'it leaves no process behind';
 const LEFTOVER_SEVERITY = 0.7;
 // The checks testicle judges itself, never a suite: a killed run fails none of them blind (killJob).
@@ -1013,18 +1052,24 @@ function judgeLeftovers(j) {
 // current row retired and a new one made (goal/G47.1, the test-table cycle), each tagged with the two hashes. On a flip the
 // replaced row, current false now, is published too, before the new current row ("on a flip, the replaced row turning
 // current false is published too, beside the new current row"). Answers the current row as served.
-function setResult(script, suite, name, verified, severity, scriptHash, suiteHash, testHash) {
+function setResult(script, suite, name, verified, severity, scriptHash, suiteHash, testHash, runMs) {
   const ownHash = String(testHash || '');
   const now = Date.now();
   const was = T.current.get(script, suite, name);
   const same = !!was && !!was.verified === !!verified;
+  // THE LEAST TIME OF A GREEN RUN (box v10, point 4): kept from the row it replaces, the time of a green run taken when it is
+  // less; it starts again when the test's own code changed (its testHash), the new run's time its first.
+  const had = was && !(ownHash && was.testHash && was.testHash !== ownHash) ? Number(was.ms) || 0 : 0;
+  const took = Math.floor(Number(runMs)) || 0;
+  const ms = verified && took > 0 ? (had > 0 ? Math.min(had, took) : took) : had;
+  const limitMs = was ? Number(was.limitMs) || 0 : 0;
   let id = 0;
   db.exec('BEGIN');
   try {
-    if (same) { id = Number(was.id); T.tested.run(now, scriptHash, severity, suiteHash, ownHash, id); }
+    if (same) { id = Number(was.id); T.tested.run(now, scriptHash, severity, suiteHash, ownHash, ms, id); }
     else {
       if (was) T.retire.run(Number(was.id));
-      id = Number(T.add.run(script, suite, name, verified ? 1 : 0, now, scriptHash, severity, suiteHash, ownHash).lastInsertRowid);
+      id = Number(T.add.run(script, suite, name, verified ? 1 : 0, now, scriptHash, severity, suiteHash, ownHash, ms, limitMs).lastInsertRowid);
     }
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
@@ -1655,7 +1700,7 @@ function testSet(a) {
     const late = own ? null : killed.get(script + '|' + suite);
     const isLate = !!late && late.scriptHash === scriptHash && late.suiteHash === suiteHash;
     if (late && !isLate) killed.delete(script + '|' + suite);
-    const out = setResult(script, suite, name, isLate ? false : !!a.verified, severity, scriptHash, suiteHash, String(a.testHash || ''));
+    const out = setResult(script, suite, name, isLate ? false : !!a.verified, severity, scriptHash, suiteHash, String(a.testHash || ''), a.ms);
     // A classifying run's count moves with each script it has said its class of (runningNow), and is told.
     if (asClassified && !asClassified.seen[script]) { asClassified.seen[script] = true; asClassified.done += 1; asClassified.lastClassified = script; told(); }
     return out;
