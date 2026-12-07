@@ -202,6 +202,22 @@ const suiteRow = function (t, name, suite) { return t.suite.filter(function (r) 
 const suitesOf = function (t, name) { return t.suite.filter(function (r) { return r.script === name && !yes(r.deleted); }).map(function (r) { return r.suite; }).sort(); };
 const rowsOf = function (t, script, suite, title) { return t.test.filter(function (r) { return r.script === script && r.suite === suite && r.test === title; }); };
 const current = function (t, script, suite, title) { return rowsOf(t, script, suite, title).filter(function (r) { return yes(r.current); })[0] || null; };
+// WHAT THE FOUR TABLES STILL HOLD OF A FILE (Andy, 2026-12-07, goal/G49.55: "all rows referencing non-existent files must be
+// auto-DELETED from all tables.... we don't keep irrelevant information."): its row in script, the suite and testicle rows under
+// it, and the dependency rows naming it either way. A file gone from the tree leaves none of them.
+function leftOf(name) {
+  let d = null;
+  try {
+    d = db();
+    return {
+      script: d.prepare('SELECT name FROM script WHERE name = ?').all(name).length,
+      suite: d.prepare('SELECT suite FROM suite WHERE script = ? OR suite = ?').all(name, name).length,
+      test: d.prepare('SELECT id FROM testicle WHERE script = ? OR suite = ?').all(name, name).length,
+      dependency: d.prepare('SELECT script FROM dependency WHERE script = ? OR requires = ?').all(name, name).length,
+    };
+  } catch (e) { return null; } finally { try { if (d) d.close(); } catch (e) { /* closed */ } }
+}
+const nothingLeft = function (name) { const l = leftOf(name); return !!l && !l.script && !l.suite && !l.test && !l.dependency; };
 const ownStarts = function (from) { return starts(from).filter(function (l) { return [NONES, BRS, NDS].indexOf(l.suite) !== -1; }); };
 const sameSet = function (a, b) { return JSON.stringify((a || []).slice().sort()) === JSON.stringify((b || []).slice().sort()); };
 
@@ -1003,40 +1019,46 @@ test.run('testicle turned off, the node staying up; while it is off, browser\'s 
   touch(NONE);
   return true;
 }, test.limit.slow, { why: 'it turns testicle off and waits for it to go' });
-test.run('turned on again, the tables follow the tree: browser\'s own suite row deleted, none of its results current; none holds its new hash', 0.8, async function () {
+test.run('turned on again, the tables follow the tree: nothing of browser\'s own suite is left in any of the four tables; none holds its new hash', 0.8, async function () {
   if (!off) return false;
   await call('spirit.app.active', { key: 'spirit.app.testicle', active: true });
   if (!(await until(testicleAnswers, 30000))) return false;
   const ok = await until(function () {
     const t = tables();
-    const r = suiteRow(t, BR, BRS), n = scriptRow(t, NONE);
-    const cur = t.test.filter(function (x) { return x.script === BR && x.suite === BRS && yes(x.current); });
-    return Promise.resolve(!!r && yes(r.deleted) && !cur.length && !!n && n.hash !== off.hash);
+    const n = scriptRow(t, NONE);
+    return Promise.resolve(nothingLeft(BRS) && !!n && n.hash !== off.hash);
   }, 15000);
   await idle(20000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it turns testicle on and waits for its tables' });
 
-// ── A DELETED FILE'S ROWS GO (goal/G47.1, the box: "A removed file's row is marked deleted"; "results current only under a live
-// suite row") ──
-test.run('the node fake deleted: one second later its row is deleted, its suite rows too', 0.8, async function () {
+// ── A DELETED FILE'S ROWS GO, FOR GOOD (Andy, 2026-12-07, goal/G49.55: "all rows referencing non-existent files must be
+// auto-DELETED from all tables.... we don't keep irrelevant information."; the earlier box point, a removed file's row "marked
+// deleted", is replaced by it) ──
+// The node fake first has a row in each of the four tables: a script row, suite rows, results, and a dependency row both ways.
+test.run('the node fake deleted: one second later no row of it is left in the script, suite, testicle or dependency table', 0.8, async function () {
   if (!up()) return false;
+  const req = {}; req[ND] = [NONE];
+  say(CLS, { requires: req });
+  touch(ND);
+  const held = await until(function () {
+    const l = leftOf(ND);
+    return Promise.resolve(!!l && l.script > 0 && l.suite > 0 && l.test > 0 && links(ND, NONE));
+  }, 15000);
+  await idle(15000);
+  say(CLS, {});
+  if (!held) return false;
   fs.rmSync(abs(ND), { force: true });
   await sleep(1000);
-  const t = tables();
-  const r = scriptRow(t, ND);
-  return (!!r && yes(r.deleted) && t.suite.filter(function (x) { return x.script === ND; }).every(function (x) { return yes(x.deleted); })) || false;
-}, test.limit.slow, { why: 'it waits the one second the box gives' });
+  return nothingLeft(ND) || false;
+}, test.limit.slow, { why: 'it plants the rows, then waits the one second the box gives' });
 // A RESULT ARRIVING AFTER THE FILE IS GONE (found on wsl's node, 2026-11-13: a classifier run that began before two files were
-// removed reported 2 s after, and their classifier rows stood live and red for hours): the box's "A removed file's row is marked
-// deleted" holds for a late result too.
-test.run('a result reported for the removed node fake is refused "no such file", and its suite rows stay deleted', 0.6, async function () {
+// removed reported 2 s after, and their classifier rows stood live and red for hours): a late result leaves no row either.
+test.run('a result reported for the removed node fake is refused "no such file", and no row of it comes back in any table', 0.6, async function () {
   if (!up()) return false;
   const r = await ask('testicle.result', { script: ND, suite: NDS, test: 'node answers late', verified: false, severity: 0.8 });
   await sleep(500);
-  const t = tables();
-  const rows = t.suite.filter(function (x) { return x.script === ND; });
-  return (r.status >= 400 && /no such file/.test(r.text) && rows.length > 0 && rows.every(function (x) { return yes(x.deleted); }) && !current(t, ND, NDS, 'node answers late')) || false;
+  return (r.status >= 400 && /no such file/.test(r.text) && nothingLeft(ND)) || false;
 }, test.limit.quick);
 
 // ── THE BEST TIME OF A TEST (goal/G49.55, box v10; Andy: "the system needs to keep track of single-test-performance, and once a
