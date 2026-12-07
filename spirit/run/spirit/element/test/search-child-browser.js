@@ -87,9 +87,12 @@ const LONG = 'zzLongValue' + 'W'.repeat(300);
 // its key, so a copy kept the copied row's name, "spirit", and all 60 planted rows were drawn hidden under that one name; the list never
 // grew, red on "the list scrolls"): a field equal to the key is kept as it is, unless it is the row's name.
 const NAMED = { api: 'name' };
+// THE ENDING A PLANTED ROW MUST KEEP TO BE SHOWN (goal/G49.55: the script search lists production .js paths alone, spirit/element/search/
+// script/list/script.js production; a planted path ending in the long value was filtered out, the list drew nothing and four checks read red).
+const ENDING = { script: { path: '.js' } };
 
 // What the page does for one search, as one script: mounted, planted, measured, the details opened. Its answer is a report.
-const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, OPTIONS, SHAPES, KEEP, FORCE, NAMED) {
+const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, OPTIONS, SHAPES, KEEP, FORCE, NAMED, ENDING) {
   var S = window.spirit;
   var R = { name: name };
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -125,6 +128,7 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
     delete row.key;
     Object.assign(row, FORCE[name] || {});
     if (NAMED[name]) row[NAMED[name]] = LONG + i;
+    Object.keys(ENDING[name] || {}).forEach(function (k) { row[k] = String(row[k]) + ENDING[name][k]; });
     return row;
   }
   return Promise.resolve(S.readyPromise).then(function () {
@@ -337,7 +341,7 @@ async function openEach() {
     await W.page.send('Page.navigate', { url: W.node.base + '/' });
     await until(function () { return W.page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, 20000);
     let got = null;
-    try { got = await Promise.race([W.page.evaluate('Promise.resolve(' + PAGE + '(' + JSON.stringify(n) + ',' + ROWS + ',' + JSON.stringify(LONG) + ',' + PANE_W + ',' + PANE_H + ',' + JSON.stringify(VIA_LIST) + ',' + JSON.stringify(OPTIONS) + ',' + JSON.stringify(SHAPES) + ',' + JSON.stringify(KEEP) + ',' + JSON.stringify(FORCE) + ',' + JSON.stringify(NAMED) + ')).then(function (r) { return JSON.stringify(r); })'), sleep(60000).then(function () { return null; })]); } catch (e) { got = null; }
+    try { got = await Promise.race([W.page.evaluate('Promise.resolve(' + PAGE + '(' + JSON.stringify(n) + ',' + ROWS + ',' + JSON.stringify(LONG) + ',' + PANE_W + ',' + PANE_H + ',' + JSON.stringify(VIA_LIST) + ',' + JSON.stringify(OPTIONS) + ',' + JSON.stringify(SHAPES) + ',' + JSON.stringify(KEEP) + ',' + JSON.stringify(FORCE) + ',' + JSON.stringify(NAMED) + ',' + JSON.stringify(ENDING) + ')).then(function (r) { return JSON.stringify(r); })'), sleep(60000).then(function () { return null; })]); } catch (e) { got = null; }
     let r = null; try { r = JSON.parse(got); } catch (e) { r = null; }
     REPORTS[n] = r || { name: n, fail: true };
     if (REPORTS[n].fail) failed.push(n);
