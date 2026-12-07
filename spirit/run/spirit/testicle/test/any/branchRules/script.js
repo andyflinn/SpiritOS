@@ -408,7 +408,7 @@ if (onNode.length || relayHere.length) {
         if (on.status !== 200) ok = false;
       }
       return ok;
-    }, test.limit.quick);
+    }, test.limit.slow, { why: 'it switches every app on, one after the other, each starting its server' });
   }
   // required on the node
   // Required on the node, in a process of the scratch node's run root, so its spirit.js knows that node (its
