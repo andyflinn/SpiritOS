@@ -18,7 +18,7 @@ const REL = 'spirit/element/testicleWords/script.js';
 // A script's code with its comments left out, so a comment quoting the box is not a phrase built.
 function codeOf(text) { return String(text).replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map(function (l) { return l.replace(/(^|[^:'"])\/\/.*$/, '$1'); }).join('\n'); }
 // testicle's scripts: its own, and its elements and searches, in spirit/element since goal/G49.36.
-const OTHERS = execFileSync('git', ['ls-files', '--', 'spirit/app/testicle', 'spirit/element/scriptDetail', 'spirit/element/settingsPanel', 'spirit/element/statusBox',
+const OTHERS = execFileSync('git', ['ls-files', '--', 'spirit/app/testicle', 'spirit/element/scriptDetail', 'spirit/element/testicleSetting', 'spirit/element/statusBox',
   'spirit/element/search/testicle', 'spirit/element/search/suite'], { cwd: RUN, encoding: 'utf8' }).split('\n')
   .filter(function (f) { return /\.js$/.test(f) && !/(^|\/)test\//.test(f) && !/\/temp\//.test(f) && f !== REL; });
 // What a script builds itself: a result icon, or one of the status phrases.

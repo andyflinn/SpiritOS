@@ -220,7 +220,7 @@ test.run('it has a server beside the face, its server/script.js', 0.2, function 
 // the hand lists of its folder and of its element/ folder went; spirit/testicle/test/app/any/folderRules/script.js judges an app's folder.
 // Its parts (box v134: "every part of testicle's face an element of its own ... with its own test") stand in spirit/element since
 // goal/G49.36, judged below and by their own tests there.
-const PART_NAMES = ['scriptDetail', 'settingsPanel', 'statusBox'];
+const PART_NAMES = ['scriptDetail', 'testicleSetting', 'statusBox'];
 // The box: "spirit/app/test/ stays the app branch's test folder".
 test.run('spirit/app/test/ stays the app branch\'s test folder and is no app', 0.2, function () {
   return (fs.existsSync(path.join(RUN, 'spirit', 'app', 'test')) && !fs.existsSync(path.join(RUN, 'spirit', 'app', 'test', 'test.json'))) || false;
@@ -938,9 +938,10 @@ test.run('scriptDetail stands under spirit/element, its test with it', 0.4, func
   const at = folderNamed('scriptDetail');
   return (at.length === 1 && withTest(at[0])) || false;
 }, test.limit.quick);
-test.run('settingsPanel stands under spirit/element, its test with it', 0.4, function () {
-  const at = folderNamed('settingsPanel');
-  return (at.length === 1 && withTest(at[0])) || false;
+// Andy, 12:25: "it probably should be spirit/element/testicleSetting/script.js so it's clear which settings it paints" (then "go!", 12:26).
+test.run('testicleSetting stands under spirit/element, its test with it, and no settingsPanel folder is left', 0.4, function () {
+  const at = folderNamed('testicleSetting');
+  return (at.length === 1 && withTest(at[0]) && folderNamed('settingsPanel').length === 0) || false;
 }, test.limit.quick);
 test.run('statusBox stands under spirit/element, its test with it', 0.4, function () {
   const at = folderNamed('statusBox');
