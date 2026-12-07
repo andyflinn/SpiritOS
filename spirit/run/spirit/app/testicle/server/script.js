@@ -25,11 +25,8 @@ appServer.serve({
   'script.get': verb(function (a) { return engine.scriptGet({ name: a.script }); }),
   'script.set': verb(function (a) { return engine.classify(a); }),
   'suite.search': verb(function (a) {
-    const found = engine.suiteSearch(Object.assign({ text: '' }, a, { result: undefined }));
-    if (a.result === undefined) return found;
-    // RED, OR GREEN, AS A SEARCH (box v11): the rows of that outcome, the order kept.
-    const want = a.result === 'red' ? 'red' : 'green';
-    return { items: found.items.filter(function (i) { try { return JSON.parse(i.label).outcome === want; } catch (e) { return false; } }), more: found.more };
+    // RED, OR GREEN, AS A SEARCH (box v11): the rows of that outcome, the order kept; the engine asks it, its labels carry no outcome.
+    return engine.suiteSearch(Object.assign({ text: '' }, a));
   }),
   'suite.set': verb(function (a) { return engine.suiteSuccess(a); }),
   'testicle.search': verb(function (a) {

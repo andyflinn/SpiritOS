@@ -67,7 +67,9 @@
       var deleted = all.every(function (r) { return !!r.deleted; });
       var changed = Math.max.apply(null, all.map(function (r) { return Number(r.changed) || 0; }));
       // Its outcome as the server's: red if any is, green if all are (testicle.js, everySuite and statusOf).
-      var outcome = all.some(function (r) { return r.outcome === 'red'; }) ? 'red' : all.every(function (r) { return r.outcome === 'green'; }) ? 'green' : '';
+      // A row a list answer brought has no outcome (goal/G49.55): its status, the server's word, says it.
+      var outcomeOf = function (r) { return r.outcome !== undefined ? r.outcome : r.status === 'still red' ? 'red' : r.status === 'green' ? 'green' : ''; };
+      var outcome = all.some(function (r) { return outcomeOf(r) === 'red'; }) ? 'red' : all.every(function (r) { return outcomeOf(r) === 'green'; }) ? 'green' : '';
       var status = test ? 'needs running' : outcome === 'red' ? 'still red' : outcome === 'green' ? 'green' : 'needs running';
       V.merge('suite/|' + suite, { key: '|' + suite, script: '', suite: suite, test: test, status: status, deleted: deleted, outcome: outcome, changed: changed });
     }
