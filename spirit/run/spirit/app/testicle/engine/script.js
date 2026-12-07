@@ -428,8 +428,40 @@ function unfit(script, suite) {
       T.retire.run(t.id);
       tell('testicle', testServed(T.row.get(t.id)), 'updated');
     });
+    purgeGone();
   }
   return true;
+}
+// NO ROW STANDS FOR WHAT IS NOT THERE (goal/G49.55; Andy, 15:02: "all rows referencing non-existent files must be auto-DELETED from all tables....
+// we don't keep irrelevant information"; before, "isn't a classify run supposed to trim the script table and remove all suites, dependencies and
+// testicles for files that have disappeared?"): a row marked deleted has been told to every client, so it is deleted for good, with its
+// test rows and its history; run after every write that marks one, and at the start. The dependency rows go with dropStale.
+function purgeGone() {
+  db.exec('BEGIN');
+  try {
+    db.exec('DELETE FROM testicle WHERE EXISTS (SELECT 1 FROM suite s WHERE s.script = testicle.script AND s.suite = testicle.suite AND s.deleted = 1) OR EXISTS (SELECT 1 FROM script c WHERE c.name = testicle.script AND c.deleted = 1)');
+    db.exec('DELETE FROM suite WHERE deleted = 1 OR EXISTS (SELECT 1 FROM script c WHERE c.name = suite.script AND c.deleted = 1)');
+    db.exec('DELETE FROM script WHERE deleted = 1');
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); logError('purgeGone', e); }
+}
+// At the start too, the rows of files that are gone from the disc whatever their mark says (a node stopped before it could mark them).
+function purgeMissing() {
+  const names = new Set();
+  db.prepare('SELECT script, suite FROM testicle GROUP BY script, suite').all().forEach(function (r) { names.add(r.script); names.add(r.suite); });
+  db.prepare('SELECT script, suite FROM suite').all().forEach(function (r) { names.add(r.script); if (r.suite) names.add(r.suite); });
+  db.prepare('SELECT name FROM script').all().forEach(function (r) { names.add(r.name); });
+  const gone = Array.from(names).filter(function (n) { try { return !fs.statSync(path.join(RUN, n)).isFile(); } catch (e) { return true; } });
+  if (!gone.length) return;
+  db.exec('BEGIN');
+  try {
+    gone.forEach(function (n) {
+      db.prepare('DELETE FROM testicle WHERE script = ? OR suite = ?').run(n, n);
+      db.prepare('DELETE FROM suite WHERE script = ? OR suite = ?').run(n, n);
+      db.prepare('DELETE FROM script WHERE name = ?').run(n);
+    });
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); logError('purgeMissing', e); }
 }
 // Every live suite row of one script its class rules out, dropped.
 function pruneUnfit(script) { Q.suitesOfScript.all(script).forEach(function (r) { if (!r.deleted) unfit(script, r.suite); }); }
@@ -1335,6 +1367,7 @@ function apply(changed, P) {
   files.forEach(function (file) { const r = Q.script.get(file); if (r) tell('script', served(r), r.deleted ? 'deleted' : had['script|' + file] ? 'updated' : 'added'); });
   written.forEach(function (p) { const r = Q.suiteRow.get(p[0], p[1]); if (r) tell('suite', suiteServed(r), r.deleted ? 'deleted' : had['suite|' + p[0] + '|' + p[1]] ? 'updated' : 'added'); });
   retired.forEach(function (id) { tell('testicle', testServed(T.row.get(id)), 'updated'); });
+  purgeGone();
   // Whatever wrote it, a file change, a script.get or a testicle.set, a flag written wakes the runner (wsl's gap).
   if (written.size || wake) soon();
 }
@@ -1506,6 +1539,8 @@ function startScan() {
   // TEST ROWS OF A SUITE ROW ALREADY DELETED ARE CURRENT NO MORE (goal/G48.5; box v95, 5): a node stopped between the
   // delete and the retire, before the two shared one write, left a deleted script's reds current; each start retires them.
   db.prepare('UPDATE testicle SET current = 0 WHERE current = 1 AND EXISTS (SELECT 1 FROM suite s WHERE s.script = testicle.script AND s.suite = testicle.suite AND s.deleted = 1)').run();
+  purgeMissing();
+  purgeGone();
   kick();
 }
 whole();
