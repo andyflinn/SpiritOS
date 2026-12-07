@@ -26,8 +26,9 @@ const KEEPS = 'spirit/zzPlace/keeps/script.js';
 const BREAKS = 'spirit/zzPlace/breaks/script.js';
 const FILES = {};
 FILES[KEEPS] = "'use strict';\nmodule.exports = { kept: true };\n";
-// Placed by the loader as it runs, then taken off its place before anyone asks for it there.
-FILES[BREAKS] = "'use strict';\nmodule.exports = { kept: false };\nPromise.resolve().then(function () { if (window.spirit && window.spirit.zzPlace) delete window.spirit.zzPlace.breaks; });\n";
+// Never to stand at its place: the loader places a script's module.exports after the script has run (spirit/script.js placeAt, goal/G49.9),
+// so a script that deletes itself as it runs deletes nothing; this one leaves its place a slot that takes the value and answers none.
+FILES[BREAKS] = "'use strict';\nmodule.exports = { kept: false };\nwindow.spirit.zzPlace = window.spirit.zzPlace || {};\nObject.defineProperty(window.spirit.zzPlace, 'breaks', { get: function () { return undefined; }, set: function () {}, configurable: false });\n";
 // A git run of its own for one script: what the module lists as the run's product scripts.
 function runOf(rel) {
   const run = path.join(PLANTS, rel.split('/')[1] + '-' + rel.split('/')[2], 'spirit', 'run');
