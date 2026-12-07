@@ -388,6 +388,8 @@ function one(t) {
     try { answered = Promise.resolve(t.body()); } catch (e) { answered = Promise.reject(e); }
     answered.then(function (v) {
       if (late()) { settle(t, { pass: false, crash: true, hung: true }); return; }
+      // Its time, reported with a green result as the box's ms (goal/G49.55, point 4): testicle keeps the least.
+      t.tookMs = Math.max(1, Date.now() - began);
       settle(t, { pass: v === true && !unsaid });
     }, function () { settle(t, { pass: false, crash: true }); });
   }).then(function () { current = null; });
@@ -495,7 +497,9 @@ async function runAll() {
         if (t.module) process.stderr.write(ICON.ERROR + ' ' + rowScript + ' | ' + t.module + ' | ' + title + '\n');
       }
       if (!pass) held[rowScript] = false;
-      reportToTesticle({ script: rowScript, suite: SUITE_FILE, test: title, verified: !!pass, severity: rowSeverity, testHash: testHash });
+      const result = { script: rowScript, suite: SUITE_FILE, test: title, verified: !!pass, severity: rowSeverity, testHash: testHash };
+      if (pass && t.tookMs > 0) result.ms = t.tookMs;
+      reportToTesticle(result);
     };
     // A WHOLE-TREE CHECK'S REDS, ONE ROW PER FAILING FILE (goal/G49.27, test.over; Andy's Go on the box: every row keeps the
     // suite file as its suite, the red rows differing only by their script, the failing file): a walk that reached its verdict
