@@ -388,6 +388,12 @@ function limitOf(t) {
   return Math.min(fixed, Math.max(TIMED_FLOOR_MS, Math.ceil(best * TIMED_FACTOR)));
 }
 
+// THE MORE TIME A TEST WITH NO LOGGED TIME IS GIVEN (goal/G49.55, box v10, point 6; Andy, 04:29: "a test that starts with let's say 1000ms
+// limit, should only increase its limit by its initialize-limit ie: start at 1s, try 2s, try 3s, at most 3, 4 or 5 times"): its one run is
+// not run again (a body run twice has side effects) but waited on, the limit growing by its fixed number each step, TRIES in all, counted
+// from its start. Inside the last it is green, its time is what it took (reported as ms) and its line says why it needed more; past it,
+// red, a hang, no time logged. A test with a time (1.5 times it) or one by hand gets no more: a real slowdown shows.
+const TRIES = 3;
 function one(t) {
   return new Promise(function (resolve) {
     t.resolve = resolve;
@@ -395,17 +401,20 @@ function one(t) {
     // PAST ITS LIMIT IT HUNG, told apart from a throw (goal/G47.6, box point 1: "crashed or hung when no verdict was reached").
     const limit = limitOf(t);
     const unsaid = Number(t.limit) > test.limit.quick && !t.why;
-    const timer = ownTimeout(function () { settle(t, { pass: false, crash: true, hung: true }); }, limit);
+    const grows = Number(bestTimes()[t.title]) > 0 || Number(handLimits()[t.title]) > 0 ? 1 : TRIES;
+    const hung = function () { settle(t, { pass: false, crash: true, hung: true }); };
+    const timer = ownTimeout(hung, limit * grows);
     // A BODY THAT NEVER YIELDS IS TIMED WHEN IT ANSWERS (goal/G49.27, the file runner: checks of 14 to 31 s each passed under
     // the one-second limit, the timer never getting its turn): an answer that comes past the limit is a hang all the same.
     const began = Date.now();
-    const late = function () { return Date.now() - began > limit; };
+    const late = function () { return Date.now() - began > limit * grows; };
     let answered;
     try { answered = Promise.resolve(t.body()); } catch (e) { answered = Promise.reject(e); }
     answered.then(function (v) {
-      if (late()) { settle(t, { pass: false, crash: true, hung: true }); return; }
+      if (late()) { hung(); return; }
       // Its time, reported with a green result as the box's ms (goal/G49.55, point 4): testicle keeps the least.
       t.tookMs = Math.max(1, Date.now() - began);
+      if (v === true && t.tookMs > limit) t.needed = 'needed ' + t.tookMs + ' ms, past its fixed ' + limit + ' ms';
       settle(t, { pass: v === true && !unsaid });
     }, function () { settle(t, { pass: false, crash: true }); });
   }).then(function () { current = null; });
@@ -507,7 +516,7 @@ async function runAll() {
     const testHash = require('crypto').createHash('sha256').update(String(t.over ? t.judge : t.body)).digest('hex').slice(0, 32);
     // One row: its line, the title and its mark, nothing else, under its script's heading; and its report.
     const row = function (rowScript, pass, rowSeverity) {
-      if (pass) { test.successCount++; line(title + ' ' + ICON.SUCCESS); }
+      if (pass) { test.successCount++; line(title + ' ' + ICON.SUCCESS + (t.needed ? ' (' + t.needed + ')' : '')); }
       else {
         test.failureCount++; line(title + ' ' + ICON.ERROR);
         if (t.module) process.stderr.write(ICON.ERROR + ' ' + rowScript + ' | ' + t.module + ' | ' + title + '\n');
