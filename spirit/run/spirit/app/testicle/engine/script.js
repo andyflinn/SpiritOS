@@ -307,8 +307,6 @@ function readRunLimit() {
   try { const n = Number(JSON.parse(fs.readFileSync(RUNLIMIT_FILE, 'utf8')).runLimit); return Number.isInteger(n) && n >= 0 ? n : 0; } catch (e) { return 0; }
 }
 let runLimit = readRunLimit();
-// A row's pending ends by the clock with no event to tell it: the numbers are told again each minute, as a row goes back to red.
-setInterval(function () { try { toldOwed(); } catch (e) { /* the next one */ } }, 60000).unref();
 let runStarted = 0;
 let runAlarm = '';
 let runAlarmTimer = null;
@@ -1377,17 +1375,18 @@ const owedClassifications = db.prepare('SELECT COUNT(*) AS n FROM script WHERE r
 // THE NUMBER OF REDS (goal/G48.4, Andy: "what's the cost of streaming the number of reds, and displaying it in a large, RED box
 // at the right windows edge of the status bar????", then "NOW! including test."): the current test rows that failed, counted
 // by the reds index, sent beside owed, the same way: when it moved, and kept in the job's data for a page that connects.
-const redCount = db.prepare('SELECT COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0' + NOT_PENDING);
+// THE ERROR COUNT IS THE PLAIN COUNT of failed current rows, one index read, pending or not (Andy, 07:53: pending was about what the red verb answers,
+// "NOT about changing the error-count"); only the red search leaves pending rows out.
+const redCount = db.prepare('SELECT COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0');
 // THE TWO LEADERS OF THE REDS (goal/G48.4, Andy: "would knowledge of the largest contributors to the reds help in prioritizing
 // a fixing strategy?", "when idle, the status bar could show the most relevant information regarding these priorities", then
 // "agreed on the how of streaming the info... then go!"): the test, a title in its suite, red for the most scripts, and the
 // script with the most reds, each with its count; counted from the current reds when their number moves, sent beside it.
-const topTest = db.prepare('SELECT suite, test, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0' + NOT_PENDING + ' GROUP BY suite, test ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
-const topScript = db.prepare('SELECT script, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0' + NOT_PENDING + ' GROUP BY script ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
+const topTest = db.prepare('SELECT suite, test, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 GROUP BY suite, test ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
+const topScript = db.prepare('SELECT script, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 GROUP BY script ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
 function leadersNow() {
-  const cut = pendingCut();
-  const t = topTest.get(cut);
-  const s = topScript.get(cut);
+  const t = topTest.get();
+  const s = topScript.get();
   return { test: t ? { suite: t.suite, test: t.test, n: Number(t.n) } : null, script: s ? { script: s.script, n: Number(s.n) } : null };
 }
 let owedTold = '';
@@ -1399,7 +1398,7 @@ function toldOwed() {
   let reds = 0;
   try {
     o = owedNow();
-    reds = Number(redCount.get(pendingCut()).n) || 0;
+    reds = Number(redCount.get().n) || 0;
     if (reds !== leadersAt) { leaders = leadersNow(); leadersAt = reds; }
   } catch (e) { return; }
   const top = leaders;
@@ -1804,7 +1803,7 @@ function testSearch(a) {
 // every failed current test not pending, most severe first (testicle.search with result red), and how many are pending.
 function reds() {
   const cut = pendingCut();
-  return Object.assign(mostSevereFirst(T.reds.all(cut).map(testServed)), { pending: Number(db.prepare('SELECT COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0').get().n) - Number(redCount.get(cut).n) });
+  return Object.assign(mostSevereFirst(T.reds.all(cut).map(testServed)), { pending: Number(db.prepare('SELECT COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0').get().n) - Number(db.prepare('SELECT COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0' + NOT_PENDING).get(cut).n) });
 }
 // a red held by the one fixing it (testicle.hold).
 function hold(a, caller) {
