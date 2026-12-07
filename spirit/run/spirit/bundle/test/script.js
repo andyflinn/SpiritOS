@@ -35,7 +35,9 @@ test.run('spirit/bundle/client/script.js is there', 0.2, function () {
 // "verbs: search, get, add, delete": exactly these, the same four on every table.
 test.run('its verbs are exactly add, delete, get and search', 0.2, function () {
   const verbs = iface && iface.verbs;
-  return (!!verbs && Object.keys(verbs).sort().join() === 'add,delete,get,search') || false;
+  // The export's verbs is the list of names, or the table keyed by them once the loader has put it there (testReport loads the branches first).
+  const names = Array.isArray(verbs) ? verbs : Object.keys(verbs || {});
+  return (!!verbs && names.slice().sort().join() === 'add,delete,get,search') || false;
 }, test.limit.quick);
 
 const W = { node: null, tree: null };
