@@ -1160,6 +1160,24 @@ test.run('runLimit.set with a runLimit that is no count is refused', 0.4, async 
   return true;
 }, test.limit.quick);
 
+// THE ERROR COUNT KNOWS NOTHING OF PENDING (goal/G49.55, Andy: pending is about what the red search answers, never the count; the count
+// is the plain count of failed current rows, one index read). Flagging the suite of a failed row moves the number the stream tells by nothing.
+const redsIn = function (text) { const out = []; const re = /"reds":(\d+)/g; let m; while ((m = re.exec(text))) out.push(Number(m[1])); return out; };
+test.run('flagging the suite of a failed row to run again leaves the error count the stream tells as it was', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { interactive: true });
+  const heard = listen();
+  await sleep(500);
+  await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is red for the count', verified: false, severity: 0.5 });
+  await sleep(1500);
+  const before = redsIn(heard.text);
+  touch(NONE);
+  await sleep(1200);
+  const all = redsIn(heard.text);
+  const pend = items(await ask('testicle.search', { result: 'pending', script: NONE, suite: NONES, text: '' })).some(function (r) { return r.test === 'none is red for the count'; });
+  heard.stop();
+  return (pend && before.length > 0 && before[before.length - 1] >= 1 && all[all.length - 1] === before[before.length - 1]) || false;
+}, test.limit.slow, { why: 'it waits for the stream to tell the count, flags the suite, and waits for the flag' });
 // A row stays pending no longer than the whole run's limit (box v10, point 10): past it, with no rerun finished, it is red again.
 // A changed script that holds a red is run again at once, so the row is pending while that run goes; its run here takes eight
 // seconds, the whole run's limit is three.
