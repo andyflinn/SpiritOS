@@ -108,6 +108,21 @@ const TIMED = [
 ].join('\n');
 const TIMES = { 'timed, as long as its best time': 100, 'timed, well past its best time': 100, 'timed, past the floor of a tiny best time': 5,
   'timed, inside the floor of a tiny best time': 5, 'timed, a best time above its fixed number': 4000 };
+// THE STEPS OF A TEST WITH NO TIME (goal/G49.55, box v10, point 6; Andy: "a test that starts with let's say 1000ms limit, should only
+// increase its limit by its initialize-limit ie: start at 1s, try 2s, try 3s"; three steps, cw's read: the one run is waited on, not
+// run again, its body having effects): a quick test with no best time and none by hand is waited on to 2 s, then 3 s; green inside
+// them it says 'needed N ms, past its fixed 1000 ms'; at 3 s, red as a hang. A test with a best time gets no step.
+const STEPPED = [
+  "'use strict';",
+  "const test = " + REPORTER_FROM(2) + ";",
+  "const wait = function (ms) { return new Promise(function (r) { setTimeout(function () { r(true); }, ms); }); };",
+  "test.run('stepped, a fast one', 0.2, function () { return wait(50); }, test.limit.quick);",
+  "test.run('stepped, takes 1500 ms', 0.2, function () { return wait(1500); }, test.limit.quick);",
+  "test.run('stepped, takes 2500 ms', 0.2, function () { return wait(2500); }, test.limit.quick);",
+  "test.run('stepped, takes 3600 ms', 0.2, function () { return wait(3600); }, test.limit.quick);",
+  "test.run('stepped, never answers', 0.2, function () { return new Promise(function () {}); }, test.limit.quick);",
+  "test.run('stepped, a timed one takes 1500 ms', 0.2, function () { return wait(1500); }, test.limit.quick);",
+].join('\n');
 const GENERAL = [
   "'use strict';",
   "const test = " + REPORTER_FROM(2) + ";",
@@ -170,6 +185,8 @@ function scratchTree(port) {
   put('probe/test/over.js', OVER);
   put('probe/test/timed.js', TIMED);
   put('probe/times.json', JSON.stringify(TIMES));
+  put('probe/test/stepped.js', STEPPED);
+  put('probe/steppedTimes.json', JSON.stringify({ 'stepped, a timed one takes 1500 ms': 100 }));
   // A general test is named <name>-sibling-<what>.js beside ./<name>.js: spirit/script.js is in the copy.
   put('spirit/test/script-sibling-zzProbeRules.js', GENERAL);
   put('spirit/test/script-sibling-zzProbeTwo.js', GENERAL_TWO);
@@ -236,6 +253,7 @@ const markIn = function (out, title) {
   String(out || '').split('\n').forEach(function (l) { const t = l.replace(/^\*+\s*/, '').trim(); if (t === title + ' ✅' || t === title + ' ❌') mark = t.slice(-1); });
   return mark;
 };
+const lineOf = function (out, title) { return String(out || '').split('\n').map(function (l) { return l.replace(/^\*+\s*/, '').trim(); }).filter(function (t) { return t.indexOf(title + ' ') === 0; })[0] || ''; };
 const passed = function (title) { return !!W.probe && markIn(W.probe.out, title) === '✅'; };
 const failed = function (title) { return !!W.probe && markIn(W.probe.out, title) === '❌'; };
 
@@ -599,6 +617,34 @@ test.run('a tiny best time never gives a limit below 100 ms: 40 ms passes', 0.4,
 }, test.limit.quick);
 test.run('a best time above the fixed number never loosens it: 1500 ms past a 1000 ms fixed limit is red', 0.4, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, a best time above its fixed number') === '❌';
+}, test.limit.quick);
+
+// ── THE STEPS OF A TEST WITH NO TIME ──
+test.run('a suite whose tests have no time, or a long one, runs to its end', 0.4, async function () {
+  W.stepped = await runSuite(W.tree.run, 'probe/test/stepped.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'probe', 'steppedTimes.json') });
+  return /Test completed\./.test(W.stepped.out) || false;
+}, test.limit.slow, { why: 'it runs a planted suite whose tests wait seconds, as a process' });
+test.run('a test with no time that takes 1500 ms against its fixed 1000 passes, saying what it needed', 0.4, function () {
+  const l = lineOf(W.stepped && W.stepped.out, 'stepped, takes 1500 ms');
+  return (/✅/.test(l) && /needed \d+ ms, past its fixed 1000 ms/.test(l)) || false;
+}, test.limit.quick);
+test.run('a test with no time that takes 2500 ms passes at its third step, saying what it needed', 0.4, function () {
+  const l = lineOf(W.stepped && W.stepped.out, 'stepped, takes 2500 ms');
+  return (/✅/.test(l) && /needed \d+ ms, past its fixed 1000 ms/.test(l)) || false;
+}, test.limit.quick);
+test.run('a test with no time that takes 3600 ms is red, a hang, after its three steps', 0.4, function () {
+  return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, takes 3600 ms'));
+}, test.limit.quick);
+test.run('a test with no time that never answers is red, a hang', 0.4, function () {
+  return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, never answers'));
+}, test.limit.quick);
+test.run('a test inside its fixed limit passes and says nothing of needing more', 0.4, function () {
+  const l = lineOf(W.stepped && W.stepped.out, 'stepped, a fast one');
+  return (/✅/.test(l) && !/needed/.test(l)) || false;
+}, test.limit.quick);
+test.run('a test with a best time gets no step: 1500 ms against a best of 100 ms is red', 0.4, function () {
+  const l = lineOf(W.stepped && W.stepped.out, 'stepped, a timed one takes 1500 ms');
+  return (/❌/.test(l) && !/needed/.test(l)) || false;
 }, test.limit.quick);
 
 test.after(function () {
