@@ -853,7 +853,30 @@ test.run('a post with hints is taken no more: refused as a bad request', 0.2, fu
   return HN.hinted.status === 400 || false;
 }, test.limit.quick);
 
+// A STRANGER'S BAN HAS A CEILING (goal/G49.55; Andy, of a claim on noderoutes.net answered "too early — wait Infinity ms", the ban
+// doubling on each early request with no end, so one address was shut out for good): a stranger posting again and again within its
+// ban is told to wait a finite time, one hour at most.
+const BAN = { R: null, last: null, sent: 0 };
+test.run('a stranger that posts too early a thousand and more times is told to wait a finite time, an hour at most', 0.4, async function () {
+  // THE PARTS BEFORE LET THEIR RELAYS GO FIRST: the lab holds two relays (spirit/testicle/labNodes/script.js).
+  for (const k of ['R', 'R2']) { const r = HN[k]; HN[k] = null; try { if (r && r.release) await r.release(); else if (r && r.stop) await r.stop(); } catch (e) { /* gone */ } }
+  BAN.R = await scratchRelay({});
+  if (!BAN.R.up) return false;
+  HOST = new URL(BAN.R.base).host;
+  for (let i = 0; i < 1100; i += 1) {
+    const r = await post(BAN.R.base, 'card', cardAsk(BAN.R).body);
+    BAN.sent += 1;
+    if (r && r.status === 429) BAN.last = r;
+  }
+  let wait = NaN;
+  // The text is the chunked body as it came; its JSON is the one object in it (Infinity is written as null).
+  try { const o = JSON.parse(/\{[\s\S]*\}/.exec(BAN.last.text)[0]); wait = o.retryAfterMs === null ? Infinity : Number(o.retryAfterMs); } catch (e) { wait = NaN; }
+  // Its relay is let go at once: the lab holds two, and the parts after take theirs.
+  const mine = BAN.R; BAN.R = null; try { if (mine.release) await mine.release(); else mine.stop(); } catch (e) { /* gone */ }
+  return (BAN.sent === 1100 && Number.isFinite(wait) && wait > 0 && wait <= 3600000) || false;
+}, test.limit.slow, { why: 'it posts over a thousand times to a scratch relay' });
 test.after(function () {
+  if (BAN.R) { try { BAN.R.stop(); } catch (e) { /* gone */ } }
   [HN.R, HN.R2].forEach(function (r) { if (r) { try { r.stop(); } catch (e) { /* gone */ } } });
   if (FP.R) { try { FP.R.stop(); } catch (e) { /* gone */ } }
   if (G.relay) {
