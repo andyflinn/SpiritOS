@@ -33,6 +33,21 @@ function plant(run) {
   const state = path.join(run, 'spirit', 'state', 'app', 'zznewtask');
   fs.mkdirSync(state, { recursive: true });
   fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
+  // goal/G49.58, step 5: zzargtask is a cgi app whose run takes a word and publishes it, for the task's optional function that gives the args.
+  const arg = path.join(run, 'spirit', 'app', 'zzargtask');
+  fs.mkdirSync(path.join(arg, 'cgi'), { recursive: true });
+  fs.mkdirSync(path.join(arg, 'client'), { recursive: true });
+  fs.writeFileSync(path.join(arg, 'manifest.json'), JSON.stringify({ icon: '🎯', label: 'Zz Arg Task', intrinsic: false }));
+  fs.writeFileSync(path.join(arg, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
+  fs.writeFileSync(path.join(arg, 'run.json'), JSON.stringify({ description: 'Publishes the word it is given.', request: { word: 'spirit/type/string/word/script.js?' }, reply: { started: 'spirit/type/boolean/script.js' } }));
+  fs.writeFileSync(path.join(arg, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(arg, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');",
+    "spirit.requireScript('spirit/server/app/script.js').serve({",
+    "  run: { request: { word: 'spirit/type/string/word/script.js?' }, reply: { started: true }, handler: function (args) { spirit.eventStream.publish({ job: { state: 'progress', name: 'zz', done: 1, total: 2, text: 'got ' + String((args || {}).word) } }); setTimeout(function () { process.exit(0); }, 60000); return { started: true }; } },",
+    '}, {});', ''].join('\n'));
+  const argState = path.join(run, 'spirit', 'state', 'app', 'zzargtask');
+  fs.mkdirSync(argState, { recursive: true });
+  fs.writeFileSync(path.join(argState, 'node.json'), JSON.stringify({ active: true }));
   const old = path.join(run, 'spirit', 'app', 'zzoldrun');
   fs.mkdirSync(old, { recursive: true });
   fs.writeFileSync(path.join(old, 'zzoldrun.json'), JSON.stringify({ identity: { icon: '🧪', label: 'Zz Old Run', intrinsic: false }, mount: { 'zzoldrun.js': true }, shell: { mount: false, tile: false }, node: { mount: false, run: true } }));
@@ -113,6 +128,18 @@ test.run('pressed again while that run goes, the node refuses it, and the refusa
   const said = await until(function () { return look('zznewtask').then(function (l) { return /already[ -]running/.test(l.text) ? l : null; }); }, 15000);
   return said ? true : false;
 }, test.limit.long, { why: 'it presses Run during a run and waits for the refusal' });
+// goal/G49.58, step 5 (cw's box v29; Andy 13:37 on the common element: the task is the run button and the status line for a one-shot job, which
+// takes arguments): the task takes an optional function that gives the args at the press, unchanged without it. Its name, args, is my proposal.
+const mountWith = function (app) { return chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "task-' + app + '"; document.body.appendChild(c); window["t_' + app + '"] = spirit.element.monitor.task.create(c, { id: "spirit.app.' + app + '", args: function () { return { word: "zzvalue" }; } }); return true; }())'); };
+test.run('given a function that gives its args, a press calls run with them: the line shows what run published of them', 0.4, async function () {
+  if (loaded !== 'loaded') return false;
+  await mountWith('zzargtask');
+  const shown = await waitFor('zzargtask', function (l) { return l.button === 'Run'; });
+  if (!shown) return false;
+  await press('zzargtask');
+  const got = await waitFor('zzargtask', function (l) { return l.line === 'Zz Arg Task: got zzvalue'; }, 15000);
+  return !!got || false;
+}, test.limit.long, { why: 'it presses Run and waits for the text run published' });
 test.run('destroyed, it leaves its container empty', 0.2, async function () {
   if (!newShown) return false;
   const html = await chrome.evaluate('(function () { window.t_zznewtask.destroy(); return document.getElementById("task-zznewtask").innerHTML; }())');
