@@ -234,10 +234,44 @@ test.run('forgetting noderoutes.net is refused, and it stays on the list', 0.4, 
   const a = await forgetRelay(W.kept);
   return (a.status >= 400 && a.status < 500 && listedKeys().indexOf(W.kept) !== -1) || false;
 }, test.limit.quick);
-test.run('forgetting a relay still holding this node\'s seat is refused, and it stays on the list', 0.4, async function () {
+// LEAVING AND FORGETTING A RELAY FAIL ONLY FOR ITS OWNER (goal/G49.55; Andy, 2026-12-08: "i can't leave/or forget a relay if the relay
+// doesn't answer a call to remove me as member of that relay. if the relay call fails, my leave/forget must still succeed, it is the
+// relay's problem to shed a member in time, or the relay owners problem to eject a member", and "leave and forget may only fail if
+// you're the relays owner"). This replaces the refusal this test held for a relay still holding the seat.
+test.run('forgetting a relay still holding this node\'s seat takes it off the list, the relay having been asked nothing', 0.4, async function () {
   if (!W.relayHub) return false;
   const a = await forgetRelay(W.seatRelay);
-  return (a.status >= 400 && a.status < 500 && listedKeys().indexOf(W.seatRelay) !== -1) || false;
+  return (a.status === 200 && listedKeys().indexOf(W.seatRelay) === -1) || false;
+}, test.limit.quick);
+test.run('leaving a relay that does not answer still clears the seat on this node, and succeeds', 0.4, async function () {
+  if (!W.relayHub) return false;
+  const relayAuth = SPIRIT.requireScript('spirit/relayAuth/script.js');
+  const relayKeys = SPIRIT.requireScript('spirit/peer/relay/key/script.js');
+  const seen = SPIRIT.requireScript('spirit/seenPeers/script.js').createSeenPeers({ rootDir: W.relayHome });
+  const silent = relayAuth.generateIdentity().publicKey;
+  seen.set(silent, { relay: true, keep: true, seated: true, url: 'https://silent.example', label: 'silent' });
+  const a = await W.relayHub.relayLeave({ key: 'https://silent.example' }, { router: { post: function () { return Promise.reject(new Error('no answer')); }, relayStatus: function () { return {}; } } });
+  const row = relayKeys.byUrl(W.relayHome, 'https://silent.example') || {};
+  return (a.ok === true && !row.seated) || false;
+}, test.limit.quick);
+test.run('leaving a relay that answers with a refusal still clears the seat on this node, and succeeds', 0.4, async function () {
+  if (!W.relayHub) return false;
+  const relayAuth = SPIRIT.requireScript('spirit/relayAuth/script.js');
+  const relayKeys = SPIRIT.requireScript('spirit/peer/relay/key/script.js');
+  const seen = SPIRIT.requireScript('spirit/seenPeers/script.js').createSeenPeers({ rootDir: W.relayHome });
+  const grumpy = relayAuth.generateIdentity().publicKey;
+  seen.set(grumpy, { relay: true, keep: true, seated: true, url: 'https://grumpy.example', label: 'grumpy' });
+  const a = await W.relayHub.relayLeave({ key: 'https://grumpy.example' }, { router: { post: function () { return Promise.resolve({ ok: false, status: 500, error: 'no' }); }, relayStatus: function () { return {}; } } });
+  const row = relayKeys.byUrl(W.relayHome, 'https://grumpy.example') || {};
+  return (a.ok === true && !row.seated) || false;
+}, test.limit.quick);
+test.run('leaving a relay this node owns is still refused', 0.4, async function () {
+  if (!W.relayHub) return false;
+  const relayAuth = SPIRIT.requireScript('spirit/relayAuth/script.js');
+  const seen = SPIRIT.requireScript('spirit/seenPeers/script.js').createSeenPeers({ rootDir: W.relayHome });
+  seen.set(relayAuth.generateIdentity().publicKey, { relay: true, keep: true, seated: true, url: 'https://mine.example', label: 'mine' });
+  const a = await W.relayHub.relayLeave({ key: 'https://mine.example' }, { router: { post: function () { return Promise.resolve({ ok: true }); }, relayStatus: function () { return { 'https://mine.example': {} }; } } });
+  return (a.ok === false && a.status === 409) || false;
 }, test.limit.quick);
 test.run('forgetting a plain relay, with noderoutes.net still listed, takes it off the list', 0.4, async function () {
   if (!W.relayHub) return false;
