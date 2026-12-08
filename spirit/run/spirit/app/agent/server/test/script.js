@@ -92,7 +92,16 @@ function filesUnder(dir) {
       // The page before it is marked, so what is waited for is the new one: the address may be the same.
       await c.evaluate('window.__gone = true');
       await c.send('Page.navigate', { url: N.base + '/' });
-      return until(function () { return c.evaluate('!window.__gone && !!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+      const up = await until(function () { return c.evaluate('!window.__gone && !!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+      // A page that has spirit is still settling: a box built into it then is lost. It is ready when what it draws and its
+      // scripts have stood unchanged for half a second (at most 8 s), never after a fixed wait.
+      let last = '', still = 0;
+      for (let t = 0; up && still < 5 && t < 80; t++) {
+        const now = String(await c.evaluate('document.readyState + document.documentElement.outerHTML.length + document.scripts.length'));
+        still = now === last ? still + 1 : 0; last = now;
+        await sleep(100);
+      }
+      return up;
     };
     return (await open()) ? true : false;
   }, test.limit.slow, { why: 'it opens a page in Chrome and waits for spirit' });
