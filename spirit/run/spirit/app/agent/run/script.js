@@ -26,7 +26,13 @@ const OFFER = spirit.requireScript('spirit/provider/offer/script.js');
 const PROVIDER = spirit.requireScript('spirit/provider/script.js');
 const CHAT = spirit.requireScript('spirit/api/openaiChat/script.js');
 
-const VARIABLE = /&([A-Za-z_][A-Za-z0-9_]*)/g;
+const FS = require('fs');
+const PATH = require('path');
+const LIMITS = spirit.requireScript('spirit/limits/script.js');
+// The run root, the folder every file named in a run's files starts at (four up from this folder).
+const RUN_ROOT = PATH.join(__dirname, '..', '..', '..', '..');
+// &word is a value, @word is a file (goal/G49.58, step 3).
+const VARIABLE = /([&@])([A-Za-z_][A-Za-z0-9_]*)/g;
 const LIST_WAIT_MS = 5000;
 const RETRY_MS = 2000;
 const RETRY_FOR_MS = 60000;
@@ -34,15 +40,34 @@ const NEWLINE = String.fromCharCode(10);
 
 function refuse(code, why) { const e = new Error(why); e.refusal = code; e.extra = { why: why }; return e; }
 
-// The text with its values in. They are searched for in the text alone; a value goes in as it is.
-function filled(text, values) {
+// The text with its values and files in, in one pass: a file's text or a value goes in as it is, and is not searched again. An @word no file
+// is named for stays as written; a &word with no value refuses the run.
+function filled(text, values, files) {
   const lacking = [];
-  const out = String(text).replace(VARIABLE, function (whole, name) {
+  const out = String(text).replace(VARIABLE, function (whole, mark, name) {
+    if (mark === '@') {
+      const named = (files || []).filter(function (f) { return f.word === name; })[0];
+      if (!named) return whole;
+      try { return FS.readFileSync(PATH.join(RUN_ROOT, named.file), 'utf8'); } catch (e) { throw refuse('bad-request', 'job: run: the file ' + named.file + ' for @' + name + ' cannot be read'); }
+    }
     if (Object.prototype.hasOwnProperty.call(values, name)) return values[name];
     if (lacking.indexOf(whole) === -1) lacking.push(whole);
     return whole;
   });
   if (lacking.length) throw refuse('bad-request', 'job: run: no value is given for ' + lacking.join(', '));
+  return out;
+}
+
+// The text cut at a whole character to fit the bytes a payload may hold, never inside a character.
+function cutToFit(text, max) {
+  let bytes = 0;
+  let out = '';
+  for (const c of Array.from(String(text))) {
+    const n = Buffer.byteLength(c);
+    if (bytes + n > max) break;
+    bytes += n;
+    out += c;
+  }
   return out;
 }
 
@@ -144,12 +169,23 @@ function runs(ctx) {
   // the job, the model and its provider, the mode, why when it was not answered, when the run began and how long it took, and the tokens
   // where the provider counted them (point 10).
   async function asked(job, prompt) {
+    const got = await askedOnce(job, prompt);
+    if (got.head.mode === 'not answered' || Buffer.byteLength(got.reply) <= LIMITS.PAYLOAD_MAX) return got;
+    // TOO LONG IS PAYLOAD_MAX (goal/G49.58, step 3; Andy 09:55): the answer goes back to the model that answered, for a cap; still too long, the
+    // ORIGINAL is cut at a whole character.
+    const capped = await askedOf(got.rated, {}, 'Shorten the text below to under ' + Math.floor(LIMITS.PAYLOAD_MAX / 2) + ' characters, keeping what matters most. Answer with the shortened text alone.' + NEWLINE + NEWLINE + got.reply);
+    if (capped.answered && capped.answered.text && Buffer.byteLength(capped.answered.text) <= LIMITS.PAYLOAD_MAX) return { head: got.head, reply: capped.answered.text };
+    return { head: got.head, reply: cutToFit(got.reply, LIMITS.PAYLOAD_MAX) };
+  }
+
+  async function askedOnce(job, prompt) {
     const start = Date.now();
     const head = { job: job.label, model: '', provider: '', mode: 'not answered', startTime: new Date(start).toISOString(), executionTime: 0 };
     let rated = [];
     try { rated = ctx.db.prepare('SELECT id, label, offer FROM "model" WHERE useProbability > 0 ORDER BY useProbability DESC, label ASC, id ASC').all(); } catch (e) { head.why = 'the models could not be read: ' + String((e && e.message) || e); }
     const tried = [];
     let reply = '';
+    let asker = null;
     if (!rated.length && head.why === undefined) head.why = 'no model is rated above 0';
     for (let k = 0; k < rated.length; k += 1) {
       const got = await askedOf(rated[k], job, prompt);
@@ -159,6 +195,7 @@ function runs(ctx) {
         head.mode = got.answered.mode;
         if (got.answered.tokensIn !== undefined) { head.tokensIn = got.answered.tokensIn; head.tokensOut = got.answered.tokensOut; }
         reply = got.answered.text;
+        asker = rated[k];
         break;
       }
       if (got.busy) { head.model = got.busy.model; head.provider = got.busy.provider; head.why = 'busy'; break; }
@@ -166,12 +203,12 @@ function runs(ctx) {
     }
     if (head.mode === 'not answered' && head.why === undefined) head.why = 'no rated model answered; ' + tried.join('; ');
     head.executionTime = Date.now() - start;
-    return { head: head, reply: reply };
+    return { head: head, reply: reply, rated: asker };
   }
 
   // The op run on a job's row.
   function run(a, job) {
-    const prompt = filled(job.job, a.values);
+    const prompt = filled(job.job, a.values || {}, a.files);
     if (!prompt.trim()) throw refuse('bad-request', 'job: run: this job has no text');
     made += 1;
     const id = String(made);
