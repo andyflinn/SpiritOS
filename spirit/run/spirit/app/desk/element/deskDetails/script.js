@@ -49,6 +49,21 @@ function ddInstance() {
 var ddRoot = null;
 function ddEl(id) { return ddRoot ? ddRoot.querySelector('#' + id) : null; }
 var ddRelease = null;
+var ddWatching = '';
+// What the desk's cache says, listened to once for the news and once for the open item's parts, both let go when the item changes or this is destroyed.
+function ddListen() {
+  var K = ddKept();
+  if (!K || typeof K.hear !== 'function' || !K.parts || typeof K.parts.watch !== 'function') return;
+  if (typeof ddRelease !== 'function') ddRelease = K.hear(ddTake);
+  if (ddWatching !== ddId && ddId) {
+    if (typeof ddWatchRelease === 'function') ddWatchRelease();
+    ddWatching = ddId;
+    ddWatchRelease = K.parts.watch(ddId, function (whole) {
+      if (whole && ddId === ddWatching && typeof whole.box === 'string' && Array.isArray(whole.chat)) { ddBox = whole.box; ddChat = whole.chat; ddChatMore = !!whole.chatMore; if (Array.isArray(whole.checks)) ddChecks = whole.checks; ddPaint(); }
+    });
+  }
+}
+var ddWatchRelease = null;
 var ddApi = null;
 var ddId = '';
 var ddFacts = null;          // the item's facts, as the server last said them
@@ -939,13 +954,15 @@ var ddApp = {
         if (event && event.target && event.target.id === 'dd-box-input') ddBoxBlur();
       });
     });
-    // The desk server's changes, which the shell would otherwise hand only to Desk.
-    if (api && typeof api.onPublished === 'function') ddRelease = api.onPublished(ddTake, 'desk');
+    // THE DESK'S NEWS, HEARD FROM THE STORE ITSELF (goal/G49.58, Andy: a page that writes listens through the store, by itself, never through
+    // what the shell hands it): the desk's cache tells every news as the stream brings it (hear), and an item's parts as they change (parts.watch).
+    ddListen();
   },
 
   // Every call: which item this is. Nothing stale from the last one.
   open: function (params) {
     ddId = String((params && params.id) || '');
+    ddListen();
     // Every item opens on its box (goal/G30.8).
     ddPanelSel = 'box';
     ddFacts = null;
@@ -972,6 +989,9 @@ var ddApp = {
   destroy: function () {
     if (typeof ddRelease === 'function') ddRelease();
     ddRelease = null;
+    if (typeof ddWatchRelease === 'function') ddWatchRelease();
+    ddWatchRelease = null;
+    ddWatching = '';
     ddDropReview();
     if (ddRoot) ddRoot.innerHTML = '';
     ddRoot = null;
