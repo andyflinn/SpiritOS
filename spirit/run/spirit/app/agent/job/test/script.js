@@ -800,6 +800,12 @@ test.run('an answer still too long after that is the original, cut at a whole ch
   const bytes = Buffer.byteLength(text);
   return (text !== '' && original.indexOf(text) === 0 && text.indexOf('�') === -1 && bytes <= LIMITS.PAYLOAD_MAX && bytes > LIMITS.PAYLOAD_MAX / 2) || false;
 }, test.limit.slow, { why: 'the call goes out and back, twice' });
+// Andy, 2026-12-08, Q2 of step 3, answer a: the cut answer is made a bit smaller so the whole message, the answer with its head, fits.
+test.run('the cut answer with its head, as the callback is handed them, fits the payload limit together', 0.5, async function () {
+  await rate({ 'm-run': 0.5 });
+  const k = await keptRunWith('Whole job', 'hugejob whole');
+  return (!!k && typeof k.reply === 'string' && k.reply !== '' && Buffer.byteLength(JSON.stringify(k)) <= LIMITS.PAYLOAD_MAX) || false;
+}, test.limit.slow, { why: 'the call goes out and back, twice' });
 test.run('what the callback is handed passes the agentReply type', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Typed job', 'typedjob');
