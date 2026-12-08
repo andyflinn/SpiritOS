@@ -100,19 +100,19 @@ test.run('search takes an optional search string and nothing else, so no filters
 // goal/G43.9, Andy's yes on Q1: "spirit.app gains a verb: "active"."
 test.run('active takes the app\'s key and active, a true or false, both required', 0.2, function () {
   if (!W.api) return false;
-  return (passes('active', { key: 'desk', active: false }) && refusedAs('active', { key: 'desk' }) === 'bad-request'
-    && refusedAs('active', { active: true }) === 'bad-request' && refusedAs('active', { key: 'desk', active: 'yes' }) === 'bad-request')
+  return (passes('active', { key: 'spirit.app.desk', active: false }) && refusedAs('active', { key: 'spirit.app.desk' }) === 'bad-request'
+    && refusedAs('active', { active: true }) === 'bad-request' && refusedAs('active', { key: 'spirit.app.desk', active: 'yes' }) === 'bad-request')
     || false;
 }, test.limit.quick);
 // Q4, Andy: "yes.": the node's choices, over what <name>.json says.
 test.run('label takes the app\'s key and its label, both texts, both required', 0.2, function () {
   if (!W.api) return false;
-  return (passes('label', { key: 'desk', label: 'Desk' }) && refusedAs('label', { key: 'desk' }) === 'bad-request' && refusedAs('label', { key: 'desk', label: 1 }) === 'bad-request')
+  return (passes('label', { key: 'spirit.app.desk', label: 'Desk' }) && refusedAs('label', { key: 'spirit.app.desk' }) === 'bad-request' && refusedAs('label', { key: 'spirit.app.desk', label: 1 }) === 'bad-request')
     || false;
 }, test.limit.quick);
 test.run('icon takes the app\'s key and its icon, both texts, both required', 0.2, function () {
   if (!W.api) return false;
-  return (passes('icon', { key: 'desk', icon: '🗂' }) && refusedAs('icon', { icon: '🗂' }) === 'bad-request' && refusedAs('icon', { key: 'desk', icon: 1 }) === 'bad-request')
+  return (passes('icon', { key: 'spirit.app.desk', icon: '🗂' }) && refusedAs('icon', { icon: '🗂' }) === 'bad-request' && refusedAs('icon', { key: 'spirit.app.desk', icon: 1 }) === 'bad-request')
     || false;
 }, test.limit.quick);
 

@@ -1,7 +1,7 @@
 {
   "description": "Sets the icon this node shows for an app in its app folder, in spirit/state/<key>/node.json, over what <key>.json says. A key that is no app is refused. It answers no rows: the node publishes them on its 'apps' job.",
   "request": {
-    "key": "spirit/type/string/word/script.js",
+    "key": "spirit/type/string/path/script.js",
     "icon": "spirit/type/string/glyphSelect/script.js"
   },
   "reply": {
