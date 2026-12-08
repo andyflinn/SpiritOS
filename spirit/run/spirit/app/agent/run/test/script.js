@@ -12,7 +12,8 @@ const published = [];
 // A job holds no model (goal/G49.51, box v15, point 2); with no database to read a rated model from, its run reaches the callback
 // without asking anything of a node.
 const JOB = { label: 'Bare', job: 'say &word' };
-const callback = function () { return { call: 'spirit.zzNoBranch.nothing', args: {}, into: 'text' }; };
+// A callback verb that is active refuses another run (goal/G49.58, step 5), so the tests that send two runs give each its own verb: n names it.
+const callback = function (n) { return { call: 'spirit.zzNoBranch.nothing' + (n || ''), args: {}, into: 'text' }; };
 const refusal = function (a, job) { try { R.run(a, job || JOB); return ''; } catch (e) { return e.refusal === 'bad-request' ? String(e.message) : ''; } };
 
 test.run('it hands out runs, whose answer runs a job', 0.2, function () {
@@ -55,7 +56,7 @@ test.run('a job with no text is refused', 0.4, function () {
 test.run('a run answers {run} at once, a new one each time', 0.4, function () {
   if (!R) return false;
   const one = R.run({ values: { word: 'w' }, callback: callback() }, JOB);
-  const two = R.run({ values: { word: 'w' }, callback: callback() }, JOB);
+  const two = R.run({ values: { word: 'w' }, callback: callback('Two') }, JOB);
   return (!!one.run && !!two.run && one.run !== two.run) || false;
 }, test.limit.quick);
 // "A callback given up on is published as news of agent's server job" (box v7, point 3).
@@ -64,7 +65,7 @@ test.run('a callback that names no verb is given up, and published as news namin
   const until = Date.now() + 5000;
   while (published.length < 2 && Date.now() < until) await new Promise(function (r) { setTimeout(r, 50); });
   await new Promise(function (r) { setTimeout(r, 200); });
-  const n = published.filter(function (x) { return x.agentGaveUp && x.agentGaveUp.call === 'spirit.zzNoBranch.nothing' && /no verb/.test(x.agentGaveUp.why); });
+  const n = published.filter(function (x) { return x.agentGaveUp && /^spirit\.zzNoBranch\.nothing(Two)?$/.test(x.agentGaveUp.call) && /no verb/.test(x.agentGaveUp.why); });
   // A refused callback is followed once (point 12), so a run may publish two, never more, and none after.
   return (n.length === published.length && published.length >= 2 && published.length <= 4) || false;
 }, test.limit.slow, { why: 'the given-up callbacks are waited for' });
@@ -359,16 +360,17 @@ test.run('a model the provider says is not loaded is not switched to: the line n
 }, test.limit.slow, { why: 'the provider is asked' });
 // Test 4: "The higher model busy with a long request, Review pressed twice: the second line says "Not answered: busy" at once and no other
 // model was asked." (point 5: "the run never moves on to a paid model")
-test.run('the higher model busy with a long request, run twice: the second line says "Not answered: busy" at once, and no other model was asked', 0.2, async function () {
+test.run('the higher model busy with a long request, run twice: the second says "not answered, busy" at once, and no other model was asked', 0.2, async function () {
   await rate({ 'm-busy': 0.9, 'm-second': 0.4 });
   const first = await oneRunStarted('Busy first', 'busyfirst slowjob');
   if (!first) return false;
   await until(function () { return Promise.resolve(wentTo('busyfirst').length > 0); }, 10000);
   const began = Date.now();
-  const second = await oneRun('Busy second', 'busysecond');
+  // The second run has a callback verb of its own: the first one's, Desk's chat.reply, is active, and the agent refuses a second run for it.
+  const second = await keptRun('Busy second', 'busysecond');
   const at = Date.now() - began;
   N.busyFirst = first;
-  return (second.line.indexOf('Not answered: busy') !== -1 && at < 12000 && completions('busysecond').length === 0 && wentTo('busyfirst').join(',') === '/busy') || false;
+  return (!!second && second.head.mode === 'not answered' && second.head.why === 'busy' && at < 12000 && completions('busysecond').length === 0 && wentTo('busyfirst').join(',') === '/busy') || false;
 }, test.limit.long, { why: 'the first request is long' });
 test.run('the busy model\'s long request still answers when it is done', 0.2, async function () {
   if (!N.busyFirst) return false;
