@@ -27,7 +27,7 @@ function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } ca
 
 // The app is known by its id, its folder's path in dots (goal/G49.19): its job's module, its key, its calls and its data branch.
 const MODULE = 'spirit.app.agent';
-const ROWS = { model: 'zzModel', persona: 'zzPersona', job: 'zzJob' };
+const ROWS = { model: 'zzModel', persona: 'zzPersona' };
 
 function scratch() {
   const root = LABH.scratchTree().root;
@@ -66,7 +66,7 @@ function filesUnder(dir) {
 // ── THE Agent PART ────────────────────────────────────────
 {
   let STOP = false;
-  let s, live, c, N, where, open, selector, shown, shows, press, pressInstaller, tool, pressed, db, M, Pe, J, openTile, MODEL_ROW, PERSONA_ROW, added, liveId, onPage, serverIcon, debugRow, panelRows, kept, page, closed, deact, sidecars, code, old, thrown;
+  let s, live, c, N, where, open, selector, shown, shows, press, pressInstaller, tool, pressed, db, M, Pe, openTile, MODEL_ROW, PERSONA_ROW, added, liveId, onPage, serverIcon, debugRow, panelRows, kept, page, closed, deact, sidecars, code, old, thrown;
   test.after(async function () {
     (live || []).forEach(function (x) { try { x.kill(); } catch (e) { /* gone */ } });
     if (c && c.kid) { try { c.kid.kill(); } catch (e) { /* gone */ } }
@@ -169,7 +169,7 @@ function filesUnder(dir) {
   test.run('the server takes a model and a persona', 0.2, async function () {
     if (STOP) return false;
 
-    // Rows for the tables to show, made by the server's verbs; a persona names its model (goal/G49.48); the job table is gone (goal/G49.58, step 4).
+    // Rows for the tables to show, made by the server's verbs; a persona names its model (goal/G49.48). The job table is gone (goal/G49.58, step 4).
     M = await call(N.base, MODULE + '.model.add', { icon: '🧬', label: ROWS.model });
     Pe = await call(N.base, MODULE + '.persona.add', { icon: '🧙', label: ROWS.persona, persona: 'zz', model: M.body && M.body.id });
     return ([M, Pe].every(function (r) { return r.status === 200 && r.body && r.body.id; })) ? true : false;

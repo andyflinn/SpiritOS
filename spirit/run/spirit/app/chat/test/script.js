@@ -83,7 +83,7 @@ test.run('asked for the branch spirit.app.chat, the node answers a list holding 
 }, test.limit.quick);
 test.run('asked for the old branch chatClerver, the node answers no verb', 0.2, async function () {
   if (!X.call) return false;
-  const old = await X.call('spirit.verb', { branch: 'chatClerver', which: '' });
+  const old = await X.call('spirit.verb', { branch: 'spirit.app.chatClerver', which: '' });
   return (old.status === 200 && old.body && Array.isArray(old.body.verbs) && old.body.verbs.length === 0) || false;
 }, test.limit.quick);
 

@@ -224,7 +224,7 @@ test.run('with no agent branch\'s cache on the page, branchOf refuses and says w
   const keptAD = w.agentRows;
   w.agentRows = null;
   let why = null; let drawn;
-  try { drawn = AD.branchOf('job'); } catch (e) { why = e; }
+  try { drawn = AD.branchOf('persona'); } catch (e) { why = e; }
   w.agentRows = keptAD;
   return !!why && /agent/.test(String(why.message)) && /cache/.test(String(why.message)) ? true : false;
 }, test.limit.quick);

@@ -86,6 +86,7 @@ test.run('search with no q answers the node\'s apps as {ok, items, more}, each l
   const r = await ask(NAME + '.search', {});
   W.rows = rowsOf(r);
   W.plain = (W.rows.filter(function (x) { return x.row && !x.row.intrinsic && !x.row.nodeMount; })[0] || {}).row || null;
+  // Only an intrinsic app with no server is always active, so refused 409; one with a server is switched as any app (goal/G49.36).
   W.intrinsic = (W.rows.filter(function (x) { return x.row && x.row.intrinsic === true && !x.row.nodeMount; })[0] || {}).row || null;
   return (r.status === 200 && r.body.ok === true && typeof r.body.more === 'boolean' && W.rows.length > 0 &&
     W.rows.every(function (x) { return !!x.row && x.row.key === x.key && typeof x.row.label === 'string'; })) || false;

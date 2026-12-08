@@ -33,8 +33,6 @@ try { execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); exec
 
 // What checks says for one path, kept and not reported; the verdict of one title, true, false, or null when it was not said.
 const ONE = 'none of its verbs takes an op: each action is a verb of its own';
-const ONE2 = 'none of its verbs gets and sets in one: a read verb and a set verb are two';
-const TREE2 = 'no verb gets and sets in one: a whole-optional request its reply echoes is a read verb and a set verb';
 const TREE = 'no verb takes an op: each action is a verb of its own, with its own verb file';
 async function verdict(scriptPath, title) {
   const kept = [];
@@ -71,16 +69,9 @@ test.run('judging the tree with no verb taking an op, it is green', 0.4, async f
   plant('spirit/zz/breaks/table.json', '{ "request": { "id": "x?" } }\n');
   return (await verdict('', TREE)) === true;
 }, test.limit.quick);
-test.run('a planted verb that reads when given nothing and sets when given a field is red', 0.4, async function () {
-  return (await verdict(SETS, ONE2)) === false && (await verdict(KEEPS, ONE2)) === true;
-}, test.limit.quick);
-test.run('a verb with one required field, or a reply that echoes none, is not taken for get and set', 0.4, async function () {
-  plant('spirit/zz/sets/flag.json', '{ "request": { "on": "x?", "id": "x" }, "reply": { "on": "x" } }\n');
-  const required = await verdict('spirit/zz/sets/flag.json', ONE2);
-  plant('spirit/zz/sets/flag.json', '{ "request": { "on": "x?" }, "reply": { "ok": "x" } }\n');
-  return required === true && (await verdict('spirit/zz/sets/flag.json', ONE2)) === true;
-}, test.limit.quick);
-test.run('judging the tree, a get-and-set verb turns the tree red', 0.4, async function () {
-  plant('spirit/zz/sets/flag.json', '{ "request": { "on": "x?" }, "reply": { "on": "x" } }\n');
-  return (await verdict('', TREE2)) === false;
+// Andy, 2026-12-08: "a verbs request and reply type can have optional argument, i NEVER forbade that."
+test.run('a planted verb that reads when given nothing and sets when given a field is not judged: no get-and-set title is said, and the op check keeps it', 0.4, async function () {
+  const oneTitle = 'none of its verbs gets and sets in one: a read verb and a set verb are two';
+  const treeTitle = 'no verb gets and sets in one: a whole-optional request its reply echoes is a read verb and a set verb';
+  return (await verdict(SETS, oneTitle)) === null && (await verdict('', treeTitle)) === null && (await verdict(SETS, ONE)) === true;
 }, test.limit.quick);
