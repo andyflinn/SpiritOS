@@ -25,7 +25,8 @@ const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 
 // The sender's public key, base64 with a + and a / in it, as a node's key is; and another node's.
 const HOME_KEY = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
-const TABLES = ['job', 'model', 'persona'];
+// THE JOB TABLE IS GONE (goal/G49.58, step 4: jobs are files, <branch>/cognitive/job/<name>.json): the agent server has a model and a persona table.
+const TABLES = ['model', 'persona'];
 
 const W = {};
 let n = 0;
@@ -53,7 +54,7 @@ test.run('loaded in a window beside the real data set, the agent branch\'s reads
   W.A = A && typeof A.row === 'function' ? A : null;
   return !!W.A || false;
 }, test.limit.quick);
-test.run('its tables are job, model and persona', 0.2, function () {
+test.run('its tables are model and persona', 0.2, function () {
   if (!W.A) return false;
   return JSON.stringify(W.A.tables) === JSON.stringify(TABLES) || false;
 }, test.limit.quick);
@@ -71,12 +72,11 @@ test.run('a row published again is merged, not replaced, and keeps the fields it
   const r = at('persona', 'P1');
   return (!!r && r.label === 'Unsloth Studio' && r.url === 'http://x') || false;
 }, test.limit.quick);
-test.run('each of the three tables has its branch: a job, a model and a persona are kept the same way', 0.2, function () {
+test.run('each of the two tables has its branch: a model and a persona are kept the same way', 0.2, function () {
   if (!W.A) return false;
-  job({ agent: { table: 'job', row: { id: 'J1', label: 'nightly' } } });
   job({ agent: { table: 'model', row: { id: 'M1', label: 'qwen' } } });
   job({ agent: { table: 'persona', row: { id: 'R1', label: 'critic' } } });
-  return (at('job', 'J1') && at('model', 'M1') && at('persona', 'R1')) ? true : false;
+  return (at('model', 'M1') && at('persona', 'R1')) ? true : false;
 }, test.limit.quick);
 test.run('a row published as removed, by its table and id, is taken out of its branch', 0.2, function () {
   if (!W.A) return false;
@@ -90,8 +90,8 @@ test.run('another table\'s rows write nothing', 0.2, function () {
 }, test.limit.quick);
 test.run('another module\'s rows write nothing', 0.2, function () {
   if (!W.A) return false;
-  job({ agent: { table: 'job', row: { id: 'J9' } } }, 'spirit.app.desk');
-  return at('job', 'J9') === undefined || false;
+  job({ agent: { table: 'model', row: { id: 'M9' } } }, 'spirit.app.desk');
+  return at('model', 'M9') === undefined || false;
 }, test.limit.quick);
 test.run('a row with no id writes nothing', 0.2, function () {
   if (!W.A) return false;
@@ -130,7 +130,7 @@ test.run('a table\'s watch with a function is told the id and the row on every c
   const heard = [];
   const release = W.A.model.watch(function (id, row) { heard.push([id, row && row.label]); });
   job({ agent: { table: 'model', row: { id: 'M2', label: 'llama' } } });
-  job({ agent: { table: 'job', row: { id: 'J2', label: 'other table' } } });
+  job({ agent: { table: 'persona', row: { id: 'J2', label: 'other table' } } });
   W.releaseAll = release; W.heardAll = heard;
   return (heard.length === 1 && heard[0][0] === 'M2' && heard[0][1] === 'llama') || false;
 }, test.limit.quick);
@@ -157,8 +157,8 @@ test.run('a row\'s watch answers its release too', 0.2, function () {
   return W.heardOne.length === 2 || false;
 }, test.limit.quick);
 test.run('a table\'s watch with no id and no function watches nothing and answers a release that throws nothing', 0.2, function () {
-  if (!W.A || !W.A.job) return false;
-  const r = W.A.job.watch('');
+  if (!W.A || !W.A.model) return false;
+  const r = W.A.model.watch('');
   try { r(); } catch (e) { return false; }
   return typeof r === 'function' || false;
 }, test.limit.quick);
