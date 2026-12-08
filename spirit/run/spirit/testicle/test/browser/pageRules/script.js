@@ -200,7 +200,10 @@ const WATCH = String.raw`(function () {
   function kept(kind, fn) {
     return function () {
       var s = { kind: kind, mine: moduleMade(), live: true, path: kind === 'data.watch' ? String(arguments[0] || '') : '' }; W.subs.push(s);
-      var off = fn.apply(this, arguments);
+      // A WATCH ANSWERED IS THE NODE'S WORD (rule/19: "what it draws from the stream is its stream's, not its own"): the store's change reaches
+      // a watcher while a write is out, and what the watcher then draws ends the watch, as a stream event does.
+      var args = Array.prototype.map.call(arguments, function (a) { return kind === 'data.watch' && typeof a === 'function' ? function () { streamed(); return a.apply(this, arguments); } : a; });
+      var off = fn.apply(this, args);
       return function () { s.live = false; return typeof off === 'function' ? off.apply(this, arguments) : undefined; };
     };
   }
