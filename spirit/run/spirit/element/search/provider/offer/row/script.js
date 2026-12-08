@@ -19,6 +19,14 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   if (window.spirit && typeof window.spirit.requireScript === 'function') { keepAnswer('spirit/element/row/script.js'); keepAnswer('spirit/element/armingButton/script.js'); }
   var ready = Promise.all([keepAnswer(BRANCH), Promise.resolve(window.spirit.readyPromise)]);
   function esc(s) { return window.spirit.escapeHtml(String(s == null ? '' : s)); }
+  // THE ICON IS THE ICON ELEMENT (goal/G41.23; "every pictograph it draws lies inside the icon element"), handed on as its markup, since a cell is painted as text.
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
+  function iconHtml(glyph) {
+    if (!ANSWER['spirit/element/icon/script.js']) return esc(glyph);
+    var hold = document.createElement('span');
+    ANSWER['spirit/element/icon/script.js'].create(hold, { glyph: glyph });
+    return hold.innerHTML;
+  }
   function view(v) {
     return { id: String(v.id || ''), icon: String(v.icon || ''), label: String(v.label || ''), api: String(v.api || ''), default: !!v['default'] };
   }
@@ -43,7 +51,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       index: kind,
       row: r,
       fields: [
-        { name: 'icon', paint: function (v) { return esc(v.icon); } },
+        { name: 'icon', paint: function (v) { return iconHtml(v.icon); } },
         { name: 'label', paint: function (v) { return esc(v.label); } },
         { name: 'api', paint: function (v) { return esc(v.api); } },
         { name: 'default', paint: function (v) { return v['default'] ? '✅ default' : '<button type="button" data-action="default">Make default</button>'; } },
