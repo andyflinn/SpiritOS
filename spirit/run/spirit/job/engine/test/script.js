@@ -741,8 +741,10 @@ test.run('the node still answers after all the crooked starts and ids', 0.2, asy
 // the tree's app servers switched on. Never a live node.
 
 // What an app's folder of the node's state may hold (the box, "spirit/state/<name>/ holds node.json, cache/, data/, and on
-// Linux door.sock"; Andy: "so far, so good.").
-const MAY = ['node.json', 'cache', 'data'].concat(process.platform === 'win32' ? [] : ['door.sock']);
+// Linux door.sock"; Andy: "so far, so good."; the door left the folder, goal/G49.58).
+// THE DOOR IS NOT IN THE STATE FOLDER (goal/G49.58, Andy, 2026-12-08 15:14: a short socket in the machine's temp folder, adapter pipePathFor): the folder holds node.json, cache/ and data/.
+const MAY = ['node.json', 'cache', 'data'];
+const doorOf = function (run, n) { return SPIRIT.requireScript('spirit/app/adapter/script.js').pipePathFor(run, 'spirit/app/' + n, 'linux'); };
 // The tree's app servers, each switched on: every app folder whose manifest.json stands beside a server/script.js (goal/G49.29;
 // goal/G49.38: the one format left), read from the folders
 // (Andy: "where is the test that verifies that an app who claims to be mountable, ACTUALLY can be mounted?"), so a new one
@@ -794,7 +796,7 @@ test.run('there are apps that say node.mount true', 0.2, async function () {
 // are judged per app from its own manifest in spirit/testicle/test/app/browser/mountRules/script.js (goal/G47.4; Andy: "you make bloody well sure
 // that such stupid hard-coded tests move to app-child-* immediately"). This file keeps what is about the job system.
 
-// spirit/state/app/<name>/ holds node.json, cache/, data/ and on Linux door.sock, nothing else
+// spirit/state/app/<name>/ holds node.json, cache/ and data/, nothing else
 const stateFolders = function () { if (!fs.existsSync(SL.apps)) return []; return fs.readdirSync(SL.apps).filter(function (n) { return fs.statSync(path.join(SL.apps, n)).isDirectory(); }); };
 test.run('each app switched on has its folder in spirit/state/app/', 0.2, function () {
   const folders = stateFolders();
@@ -813,9 +815,9 @@ MOUNTED.forEach(function (n) {
   // nothing, it would be a vacuous green).
   if (process.platform === 'win32') return;
   test.forScript(serverScriptOf(n), function () {
-    test.run('each app server\'s door.sock is spirit/state/app/<name>/door.sock', 0.2, async function () {
+    test.run('each app server\'s door is the short socket pipePathFor names in the temp folder', 0.2, async function () {
       if (!SL.state) return false;
-      return (await H.until(function () { return Promise.resolve(fs.existsSync(path.join(SL.apps, n, 'door.sock'))); }, 10000)) ? true : false;
+      return (await H.until(function () { return Promise.resolve(fs.existsSync(doorOf(SL.run, n))); }, 10000)) ? true : false;
     }, test.limit.quick);
   });
 });
@@ -1336,10 +1338,10 @@ function mountPart() {
   // the box: "Its door.sock lives in spirit/state/<name>/", and its state stays in data/
   if (POSIX) {
     // Where the door lies is the requirement here, so its path is read and never connected to: a call goes through the node.
-    test.run('its door is a socket in spirit/state/app/probe/', 0.2, function () {
+    test.run('its door is the socket pipePathFor names in the temp folder, outside its state folder', 0.2, function () {
       if (!s) return false;
-      const door = path.join(state(), 'door.sock');
-      return (fs.existsSync(door) && fs.statSync(door).isSocket()) || false;
+      const door = doorOf(s.run, 'probe');
+      return (fs.existsSync(door) && fs.statSync(door).isSocket() && !fs.existsSync(path.join(state(), 'door.sock'))) || false;
     }, test.limit.quick);
     test.run('there is no door socket in its data/ folder', 0.2, function () {
       if (!s) return false;
