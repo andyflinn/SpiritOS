@@ -806,6 +806,62 @@ test.run('the cut answer with its head, as the callback is handed them, fits the
   const k = await keptRunWith('Whole job', 'hugejob whole');
   return (!!k && typeof k.reply === 'string' && k.reply !== '' && Buffer.byteLength(JSON.stringify(k)) <= LIMITS.PAYLOAD_MAX) || false;
 }, test.limit.slow, { why: 'the call goes out and back, twice' });
+// ── STEP 4 OF goal/G49.58: a job is a file (Andy, 2026-12-08 10:08) ──
+// "every <branch> may have a sub-folder set <branch>/cognitive/job/ that contains <name>.json files for job, primarily the prompt.
+// (optionally temparature and max_tokens", "the run verb accepts filenames for that format */cognitive/job/<name>.json as a standard
+// argument", "throw out the job table in agent". The argument is called job here, a file name in run:// (cw's box: run takes a job
+// file instead of an id; the name job is mine and open). These tests plant their job files in the scratch node's run folder, so
+// none of them uses the job table that goes.
+const keptRunFile = async function (file, more) {
+  N.tag += 1;
+  const tag = 'file' + N.tag;
+  const ran = await door('spirit.app.agent.job.run', Object.assign({ job: file, values: {}, callback: { call: 'spirit.sink.keep', args: { tag: tag }, into: 'reply' } }, more || {}));
+  if (!ran.ok) return { refused: true, reply: null };
+  let got = null;
+  await until(async function () {
+    let raw = '';
+    try { raw = require('fs').readFileSync(KEPT(), 'utf8'); } catch (e) { raw = ''; }
+    got = raw.split('\n').filter(Boolean).map(function (l) { try { return JSON.parse(l); } catch (e) { return {}; } }).filter(function (r) { return r.tag === tag; })[0] || null;
+    return !!got;
+  }, 20000);
+  return { refused: false, reply: got ? got.reply : null };
+};
+const plantJob = function (rel, o) {
+  const at = path.join(N.node.run, rel);
+  fs.mkdirSync(path.dirname(at), { recursive: true });
+  fs.writeFileSync(at, typeof o === 'string' ? o : JSON.stringify(o));
+};
+test.run('job.run.json takes a job file, named job, and no longer an id', 0.5, function () {
+  const req = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'job.run.json'), 'utf8')).request;
+  return (typeof req.job === 'string' && !('id' in req)) || false;
+}, test.limit.quick);
+test.run('a run of a job file asks the model its prompt with the values in, with the file\'s temperature and token limit', 0.5, async function () {
+  plantJob('spirit/zz/cognitive/job/say.json', { prompt: 'filejob say &word', temperature: 0.3, maxTokens: 50 });
+  await rate({ 'm-run': 0.5 });
+  const k = await keptRunFile('spirit/zz/cognitive/job/say.json', { values: { word: 'WORDVALUE' } });
+  const asked = completions('filejob');
+  const b = (asked[0] && asked[0].body) || {};
+  const m = b.messages || [];
+  return (!k.refused && !!k.reply && k.reply.reply === 'answerword' && asked.length === 1 && m.length === 1 && m[0].content === 'filejob say WORDVALUE' && b.temperature === 0.3 && b.max_tokens === 50) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('a job file with a prompt alone asks the model with no temperature and no token limit', 0.5, async function () {
+  plantJob('spirit/zz/cognitive/job/bare.json', { prompt: 'barefilejob' });
+  await rate({ 'm-run': 0.5 });
+  const k = await keptRunFile('spirit/zz/cognitive/job/bare.json');
+  const b = (completions('barefilejob')[0] || {}).body || {};
+  return (!k.refused && !!k.reply && !('temperature' in b) && !('max_tokens' in b)) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('a right job file is taken, and a file that is no job file, a missing one, and one that is not a cognitiveJob are refused, and the model is asked nothing', 0.5, async function () {
+  plantJob('spirit/zz/other/note.json', { prompt: 'notajobfile' });
+  plantJob('spirit/zz/cognitive/job/empty.json', { temperature: 0.3 });
+  // The run of a right job file is taken, so the refusals below are the file's and not the verb's refusal of everything.
+  plantJob('spirit/zz/cognitive/job/right.json', { prompt: 'rightfilejob' });
+  const right = await keptRunFile('spirit/zz/cognitive/job/right.json');
+  const outside = await keptRunFile('spirit/zz/other/note.json');
+  const missing = await keptRunFile('spirit/zz/cognitive/job/nothere.json');
+  const invalid = await keptRunFile('spirit/zz/cognitive/job/empty.json');
+  return (!right.refused && outside.refused && missing.refused && invalid.refused && completions('notajobfile').length === 0) || false;
+}, test.limit.slow, { why: 'three runs are refused one after another' });
 test.run('what the callback is handed passes the agentReply type', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Typed job', 'typedjob');
