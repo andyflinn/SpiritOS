@@ -1,4 +1,5 @@
 'use strict';
+require('../../../../script.js');
 
 // spirit/run/spirit/type/object/agentJobFile/test/script.js
 // The tests of spirit/type/object/agentJobFile/script.js, and of no other module (spec: ./script.md). goal/G49.58, box v16; Andy,
