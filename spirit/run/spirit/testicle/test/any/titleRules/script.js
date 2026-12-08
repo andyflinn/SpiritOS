@@ -174,9 +174,16 @@ function oldCallsOf(src) {
 }
 // What a suite breaks: no test at all, an old call, a title not plain, a title said twice, a severity not a number from 0.0
 // to 1.0, a time limit not a number of milliseconds.
+// A RULE MODULE THAT HANDS OUT A LIST OF { field, title } (goal/G49.58, box v16: the generic cognitive test, "two arguments: the field
+// name in script.json, the test's description"): its test names its title from the list, 'cognitive: ' + the entry's title, which no
+// literal can say. That ONE form keeps the rule, and only in a module whose exports hand out a list called fields; any other built
+// title there, and the same form in a module with no such list, stays red.
+const FROM_LIST = /^'cognitive: '\s*\+\s*[A-Za-z_$][\w$]*\.title$/;
+function handsOutFields(src) { return /module\.exports\s*=\s*\{[^}]*\bfields\s*:/.test(String(src || '')); }
 function judge(src) {
   const titles = testsOf(src);
-  const built = titles.filter(function (t) { return t.value === null; });
+  const listed = handsOutFields(src);
+  const built = titles.filter(function (t) { return t.value === null && !(listed && FROM_LIST.test(String(t.text || '').trim())); });
   const seen = Object.create(null);
   const twice = [];
   titles.forEach(function (t) { if (t.value === null) return; if (seen[t.value]) twice.push(t); else seen[t.value] = true; });
