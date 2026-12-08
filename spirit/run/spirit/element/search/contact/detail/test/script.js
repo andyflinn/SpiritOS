@@ -804,6 +804,27 @@ test.run('A relay\'s detail draws its 😏 button as an arming button', 0.2, asy
   L.s5 = relayStarOf(L.w5);
   return !!L.s5 || false;
 }, test.limit.quick);
+// A RELAY'S NAME FOR ITSELF IS CHANGED AS ANY CONTACT'S IS (goal/G49.55; Andy, 2026-12-08: "a user should be able to change his own
+// name for a relay just like he can for any other contact. It's that block in contactDetail that should exist for relays as
+// well."; "go, fix that label change"): the block "Change My Label" and its input on a relay's detail as on a person's (the
+// relay's details are drawn by cdRelay); a new label goes through spirit.contact.label with the relay's key, as a person's does.
+test.run('A relay\'s detail draws the "Change My Label" block, its input holding the label this node gave the relay', 0.2, async function () {
+  L.wl = relayWorld(MEMBER.map(function (r) { return Object.assign({}, r, { myLabel: 'my relay' }); }), {});
+  L.wl.open('RK2');
+  await settle();
+  const input = L.wl.document.getElementById('cd-label-input');
+  return (!!input && String(input.value) === 'my relay' && /Change My Label/.test(pageText(L.wl))) || false;
+}, test.limit.quick);
+test.run('a label typed there is sent as spirit.contact.label with the relay\'s key and the typed words', 0.2, async function () {
+  if (!L.wl) return false;
+  const input = L.wl.document.getElementById('cd-label-input');
+  if (!input) return false;
+  input.value = 'home relay';
+  input.dispatchEvent({ type: 'change', target: input });
+  await settle();
+  const sent = L.wl.calls.filter(function (c) { return c.name === 'spirit.contact.label'; }).pop();
+  return (!!sent && sent.body.publicKey === 'RK2' && sent.body.myLabel === 'home relay') || false;
+}, test.limit.quick);
 test.run('a relay that does not claim this node names who must be trusted, "says it is owned by" its owner', 0.2, function () {
   if (!L.w5) return false;
   return /says it is owned by Olga/.test(pageText(L.w5)) || false;
