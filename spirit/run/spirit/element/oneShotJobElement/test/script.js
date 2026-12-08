@@ -70,6 +70,11 @@ const mount = function (name, widgets) {
 const look = function (name) {
   return chrome.evaluate('(function () { var c = document.getElementById("one-' + name + '"); if (!c) return JSON.stringify({ none: true }); var q = function (s) { return c.querySelectorAll(s); }; var f = function (key) { var b = c.querySelector("[data-part=\\"field:" + key + "\\"]"); return b ? { there: true, inputs: b.querySelectorAll("input,textarea").length || (b.tagName === "INPUT" || b.tagName === "TEXTAREA" ? 1 : 0), widgets: Array.prototype.map.call(b.querySelectorAll("[data-widget]"), function (w) { return w.getAttribute("data-widget"); }), faces: Array.prototype.map.call(b.querySelectorAll("[data-widget]"), function (w) { return w.getAttribute("data-face"); }) } : { there: false }; }; var run = c.querySelector("[data-part=run]"); var st = c.querySelector("[data-part=status]"); return JSON.stringify({ word: f("word"), pick: f("pick"), runs: q("[data-part=run]").length, runIsButton: !!(run && (run.tagName === "BUTTON" || run.querySelector("button"))), statuses: q("[data-part=status]").length, buttons: q("button").length, status: st ? st.textContent : "", html: c.innerHTML }); }())').then(JSON.parse);
 };
+// WHERE EACH PART SITS: the bubble is the one-row form's (.shell-row-form), and what it holds in order (Andy, 2026-12-08 21:36: "YOU CAN'T PUT THE FUCKING DROPDOWN INTO THE ROW FORM???",
+// 21:37: "GO FIX IT! ASSERT IT."). Where the status line sits in the bubble is the one-row form's own (its span), judged only as inside it.
+const where = function (name) {
+  return chrome.evaluate('(function () { var c = document.getElementById("one-' + name + '"); var rows = c.querySelectorAll(".shell-row-form"); var f = c.querySelector("[data-part=\\"field:pick\\"]"); var g = c.querySelector("[data-part=\\"field:word\\"]"); var run = c.querySelector("[data-part=run]"); var st = c.querySelector("[data-part=status]"); var row = rows[0] || null; var before = function (a, b) { return !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); }; return JSON.stringify({ rows: rows.length, fieldIn: !!(row && f && row.contains(f)), wordIn: !!(row && g && row.contains(g)), runIn: !!(row && run && row.contains(run)), statusIn: !!(row && st && row.contains(st)), fieldBeforeRun: before(f, run), runBeforeStatus: before(run, st) }); }())').then(JSON.parse);
+};
 const typeInto = function (name, key, value) {
   return chrome.evaluate('(function () { var b = document.querySelector("#one-' + name + ' [data-part=\\"field:' + key + '\\"]"); var i = b.tagName === "INPUT" || b.tagName === "TEXTAREA" ? b : b.querySelector("input,textarea"); i.value = ' + JSON.stringify(value) + '; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); return true; }())');
 };
@@ -116,6 +121,16 @@ test.run('it draws one run button and one status line, the task\'s, and no secon
   return (drawn.runs === 1 && drawn.runIsButton && drawn.statuses === 1 && drawn.buttons === 1) || false;
 }, test.limit.quick);
 
+test.run('the fields are inside the one-row form, the same bubble as the Run button and the status line: one row, not a box above it', 0.4, async function () {
+  if (!drawn) return false;
+  const w = await where('plain');
+  return (w.rows === 1 && w.fieldIn && w.wordIn && w.runIn && w.statusIn) || false;
+}, test.limit.quick);
+test.run('in the row the fields come before the Run button', 0.4, async function () {
+  if (!drawn) return false;
+  const w = await where('plain');
+  return w.fieldBeforeRun || false;
+}, test.limit.quick);
 test.run('pressed, Run calls the app\'s run with the argument typed into its field, and the status line shows what the app published of it', 0.4, async function () {
   if (!drawn) return false;
   await typeInto('plain', 'word', 'abcword');
