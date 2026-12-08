@@ -1318,6 +1318,42 @@ function ndRelayLabelHtml() {
     'natter-relaylabel');
 }
 
+// WHAT THIS NODE CALLS THIS RELAY, CHANGED AS ANY CONTACT'S IS (goal/G49.55; Andy, 2026-12-08: "a user should be able to change
+// his own name for a relay just like he can for any other contact. It's that block in contactDetail that should exist for
+// relays as well."; "go, fix that label change"): the same block, input and verb as a person's (cdRender), spirit.contact.label
+// with the relay's key; no new verb. Drawn open, as a person's is, for every relay on the list.
+function ndMyLabelHtml() {
+  if (!ndBadge) return '';
+  var handle = ndBadge.publicLabel || '';
+  var caption = handle ? 'Change My Label for ' + ndEscapeHtml(handle) : 'Change My Label';
+  return '<div class="stat-tile wide nd-my-label">' +
+    '<div class="start-job-form card">' +
+      '<label class="field-label grow">' + caption +
+        '<input type="text" id="cd-label-input" value="' + ndEscapeHtml(ndBadge.myLabel || '') + '"' +
+        ' placeholder="' + ndEscapeHtml(handle) + '">' +
+      '</label>' +
+    '</div>' +
+    '<div class="job-manifest-note nd-my-label-out"></div>' +
+  '</div>';
+}
+
+function ndSetMyLabel(input) {
+  var out = ndContainer.querySelector('.nd-my-label-out');
+  function say(text) { if (out) out.textContent = text; }
+  var typed = String(input.value || '').trim();
+  // Checked here before anything is asked, by the same rule the node checks again; empty goes back to the relay's own name.
+  var bad = typed ? ndLabelProblem(typed) : '';
+  if (bad) { say(bad); return; }
+  if (!ndKey) { ndNoKey(out, 'nd-my-label-out'); return; }
+  say('asking…');
+  ndPost('spirit/contact/script.js', 'label', { publicKey: ndKey, myLabel: typed }).then(function (r) {
+    if (r.status !== 200) { say('label failed: ' + r.status + ' ' + r.text); return; }
+    ndChanged = true;
+    say('');
+    ndLoad();
+  });
+}
+
 function ndSetRelayLabel(button) {
   var panel = button.closest('.natter-relaylabel');
   var out = panel.querySelector('.nd-relay-label-out');
@@ -1641,6 +1677,7 @@ function ndRender() {
   var name = ndRelayNamed || ndRelayName();
   body.innerHTML =
     (name ? '<div class="panel-heading nd-name">' + ndEscapeHtml(name) + '</div>' : '') +
+    ndMyLabelHtml() +
     ndReportHtml() +
     ndLocalHtml() +
     // Claim renders only where this node holds no seat. See ndClaimHtml.
@@ -1911,6 +1948,12 @@ var ndPage = ({
     // The `change` listener for the partner picker stood here; the picker
     // went with partnering (goal/G22.6).
 
+    // What this node calls the relay, written when the field is left (goal/G49.55), as a person's is.
+    ndBody().addEventListener('change', function (event) {
+      var t = event.target;
+      if (t && t.id === 'cd-label-input') ndSetMyLabel(t);
+    });
+
     // The members a memory figure serves, said as it is typed (goal/G30.15).
     ndBody().addEventListener('input', function (event) {
       var t = event.target;
@@ -2023,6 +2066,7 @@ function ndTypeFields(scope) {
   if (!FI || !scope) return;
   var one = function (sel) { return scope.querySelector(sel); };
   if (one('.nd-relay-label')) FI.attach(one('.nd-relay-label'), 'spirit/type/string/label/script.js');
+  if (one('#cd-label-input')) FI.attach(one('#cd-label-input'), 'spirit/type/string/label/script.js');
   if (one('.nd-alloc-ram')) FI.attach(one('.nd-alloc-ram'), 'spirit/type/number/integer/script.js');
   // The disc in gigabytes, with decimals (Q23).
   if (one('.nd-alloc-disc')) FI.attach(one('.nd-alloc-disc'), 'spirit/type/number/float/script.js');
