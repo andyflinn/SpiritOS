@@ -1,0 +1,92 @@
+'use strict';
+const SPIRIT = require('../../../../../script.js');
+
+// spirit/run/spirit/testicle/test/any/cognitiveRules/test/script.js
+// THE COGNITIVE RULES MODULE ON A TREE OF ITS OWN (goal/G49.58, box v16: Andy, 2026-12-08, "one general test, the documentation
+// is up to date and true, that checks { staleDocumentation } in script.json and if staleDocumentation is empty or missing, or the
+// file is missing, then it's green, otherwise red", "other cognitive assertions will receive their own field in script.json with
+// a general test that checks that field"; and "a generic format ... two arguments: the field name in script.json, the test's
+// description"). The module ../script.js hands out the usual { appliesTo, resource, own, forbids, checks } and a list `fields`,
+// one { field, title } per cognitive assertion, its first entry staleDocumentation with the title the box names. checks says
+// one test.run for each entry, under its title, and judges the script.json beside each script it is handed (none handed: every
+// script.json of the tree). Planted in a scratch run: a script whose script.json holds a complaint, one whose field is empty,
+// one with no script.json, one whose script.json holds other fields only, and a second field given to checks by the list.
+
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
+// ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1), removed when the suite ends.
+const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
+const ROUTE = 'spirit/testicle/test/any/cognitiveRules/test/script';
+const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
+
+// The module is loaded inside each test, so one that does not exist yet is each test red and not a suite that never ran.
+function module_() { try { return SPIRIT.requireScript('spirit/testicle/test/any/cognitiveRules/script.js'); } catch (e) { return null; } }
+
+const TITLE = 'the documentation is up to date and true';
+const FILLS = 'spirit/zz/fills/script.js';
+const EMPTY = 'spirit/zz/empty/script.js';
+const NONE = 'spirit/zz/none/script.js';
+const OTHER = 'spirit/zz/other/script.js';
+for (const rel of [FILLS, EMPTY, NONE, OTHER]) {
+  plant(rel, "'use strict';\n");
+  plant(rel.replace(/script\.js$/, 'script.md'), '# it\n');
+}
+plant('spirit/zz/fills/script.json', JSON.stringify({ staleDocumentation: 'script.md says it answers 3 rows; the code answers 5' }));
+plant('spirit/zz/empty/script.json', JSON.stringify({ staleDocumentation: '' }));
+plant('spirit/zz/other/script.json', JSON.stringify({ somethingElse: 'a complaint of another kind' }));
+const GIT = { made: false };
+try { execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); execFileSync('git', ['add', '-A'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
+
+// What checks says for one path (fields given, or the module's own), kept and not reported; the verdict of one title: true,
+// false, or null when it was not said or the module is missing.
+async function verdict(scriptPath, title, fields) {
+  const RULE = module_();
+  if (!RULE) return null;
+  const kept = [];
+  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; for (const f of l) { if ((await judge(f)) !== true) return false; } return true; } }); } };
+  RULE.checks(scriptPath, { test: T, run: PLANT, spirit: SPIRIT, node: { node: null } }, fields);
+  const one = kept.filter(function (t) { return t.title === title; })[0];
+  if (!one) return null;
+  try { return (await one.body()) === true; } catch (e) { return null; }
+}
+
+test.run('it hands out appliesTo, its resource none, own false, its forbids, checks and fields', 0.4, function () {
+  const RULE = module_();
+  return (!!RULE && typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function' && Array.isArray(RULE.fields)) || false;
+}, test.limit.quick);
+test.run('its first field is staleDocumentation, with the title the box names', 0.4, function () {
+  const RULE = module_();
+  const first = RULE && RULE.fields && RULE.fields[0];
+  return (!!first && first.field === 'staleDocumentation' && first.title === TITLE) || false;
+}, test.limit.quick);
+test.run('the planted run is a git tree', 0.2, function () {
+  return GIT.made || false;
+}, test.limit.quick);
+test.run('a script whose script.json holds a complaint in staleDocumentation is red', 0.5, async function () {
+  return (await verdict(FILLS, TITLE)) === false;
+}, test.limit.quick);
+test.run('a script whose staleDocumentation is empty is green', 0.5, async function () {
+  return (await verdict(EMPTY, TITLE)) === true;
+}, test.limit.quick);
+test.run('a script with no script.json is green', 0.5, async function () {
+  return (await verdict(NONE, TITLE)) === true;
+}, test.limit.quick);
+test.run('a script.json without the field is green', 0.5, async function () {
+  return (await verdict(OTHER, TITLE)) === true;
+}, test.limit.quick);
+test.run('a script.json of another script does not make this script red', 0.5, async function () {
+  return (await verdict(EMPTY, TITLE)) === true && (await verdict(FILLS, TITLE)) === false;
+}, test.limit.quick);
+test.run('with no script handed, one complaint anywhere in the tree is red', 0.5, async function () {
+  return (await verdict('', TITLE)) === false;
+}, test.limit.quick);
+test.run('a second field in the list gets its own test, under its own title', 0.5, async function () {
+  const fields = [{ field: 'staleDocumentation', title: TITLE }, { field: 'somethingElse', title: 'the other thing is true' }];
+  return (await verdict(OTHER, 'the other thing is true', fields)) === false
+    && (await verdict(OTHER, TITLE, fields)) === true
+    && (await verdict(FILLS, 'the other thing is true', fields)) === true;
+}, test.limit.quick);
