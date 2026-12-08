@@ -33,7 +33,7 @@ const ASYNC_READ = plant('spirit/zz/asyncRead/script.js', HEAD + "module.exports
 const STREAM = plant('spirit/zz/stream/script.js', HEAD + "module.exports = { code: function () { return fs.createReadStream('spirit/app/x/script.js'); } };\n");
 const LOADFILE = plant('spirit/zz/loadFile/script.js', "'use strict';\nmodule.exports = { has: function (s, p) { return s.loadFile(p.cgi).then(function (code) { return !!code; }); } };\n");
 // What stays: loading, serving, reading what is no production code, and a comment that names a read.
-const LOADING = plant('spirit/zz/loading/script.js', HEAD + "module.exports = { code: function () { return require('../other/script.js'); }, again: function (S) { return S.requireScript('spirit/zz/other/script.js'); } };\n");
+const LOADING = plant('spirit/zz/loading/script.js', HEAD + "module.exports = { code: function () { return require('../other/script.js'); }, again: function (S) { return S.requireScript(" + "'spirit/zz/other/script.js'" + "); } };\n");
 const SERVING = plant('spirit/zz/serving/script.js', HEAD + "module.exports = { serve: function (res) { res.sendFile(path.join(__dirname, '..', 'other', 'script.js')); } };\n");
 const DATA = plant('spirit/zz/data/script.js', HEAD + "module.exports = { rows: function () { return fs.readFileSync(path.join(__dirname, 'rows.json'), 'utf8') + fs.readFileSync(path.join(__dirname, 'script.md'), 'utf8'); } };\n");
 const COMMENT = plant('spirit/zz/comment/script.js', HEAD + "// it once did fs.readFileSync('spirit/zz/other/script.js', 'utf8'); it does not now\nmodule.exports = {};\n");
