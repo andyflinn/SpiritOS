@@ -808,12 +808,35 @@ test.run('A relay\'s detail draws its 😏 button as an arming button', 0.2, asy
 // name for a relay just like he can for any other contact. It's that block in contactDetail that should exist for relays as
 // well."; "go, fix that label change"): the block "Change My Label" and its input on a relay's detail as on a person's (the
 // relay's details are drawn by cdRelay); a new label goes through spirit.contact.label with the relay's key, as a person's does.
-test.run('A relay\'s detail draws the "Change My Label" block, its input holding the label this node gave the relay', 0.2, async function () {
-  L.wl = relayWorld(MEMBER.map(function (r) { return Object.assign({}, r, { myLabel: 'my relay' }); }), {});
+test.run('A relay\'s detail draws the "Change My Label" block, its input holding the label this node gives the relay, as the node\'s relay rows carry it (label, no myLabel)', 0.2, async function () {
+  L.wl = relayWorld(MEMBER.map(function (r) { return Object.assign({}, r, { label: 'my relay' }); }), {});
   L.wl.open('RK2');
   await settle();
   const input = L.wl.document.getElementById('cd-label-input');
   return (!!input && String(input.value) === 'my relay' && /Change My Label/.test(pageText(L.wl))) || false;
+}, test.limit.quick);
+// ONE BLOCK, NOT TWO (Andy, 2026-12-08, on andy-ubuntu: "looks completely different from the contact version of the 'Change my label',
+// why should this shit be implemented TWICE????"): the relay's block and the person's are the same markup: the same elements in the
+// same order, the same classes, whatever the words and values.
+const labelSkeleton = function (w) {
+  const input = w.document.getElementById('cd-label-input');
+  if (!input) return '';
+  const chain = [];
+  for (let n = input; n && n.tagName && chain.length < 6; n = n.parentNode) {
+    if (n.tagName === 'BODY') break;
+    chain.push(String(n.tagName).toLowerCase() + '.' + String(n.className || '').split(/\s+/).filter(Boolean).filter(function (c) { return c !== 'nd-my-label'; }).sort().join('.'));
+  }
+  return chain.slice(0, 4).join(' < ');
+};
+test.run('a relay\'s label block has the same elements and classes as a person\'s', 0.2, async function () {
+  const person = personWorld({ key: 'KS', publicLabel: 'sam', myLabel: 'sammy', blocked: false }, []);
+  person.open('KS');
+  await settle();
+  const relay = relayWorld(MEMBER, {});
+  relay.open('RK2');
+  await settle();
+  const a = labelSkeleton(person), b = labelSkeleton(relay);
+  return (!!a && a === b) || false;
 }, test.limit.quick);
 test.run('a label typed there is sent as spirit.contact.label with the relay\'s key and the typed words', 0.2, async function () {
   if (!L.wl) return false;

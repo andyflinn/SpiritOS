@@ -265,6 +265,23 @@ test.run('leaving a relay that answers with a refusal still clears the seat on t
   const row = relayKeys.byUrl(W.relayHome, 'https://grumpy.example') || {};
   return (a.ok === true && !row.seated) || false;
 }, test.limit.quick);
+// A RELAY THAT NEVER ANSWERS (Andy, 2026-12-08, 05:51, andy-ubuntu, on a node already running b952a58fc: "leave this relay
+// (spirit.andyflinn.com) hangs"): the post is neither answered nor refused, it just stays pending. Leave still gives up on it and clears
+// the seat, within a few seconds.
+test.run('leaving a relay whose answer never comes still clears the seat on this node within five seconds, and succeeds', 0.4, async function () {
+  if (!W.relayHub) return false;
+  const relayAuth = SPIRIT.requireScript('spirit/relayAuth/script.js');
+  const relayKeys = SPIRIT.requireScript('spirit/peer/relay/key/script.js');
+  const seen = SPIRIT.requireScript('spirit/seenPeers/script.js').createSeenPeers({ rootDir: W.relayHome });
+  seen.set(relayAuth.generateIdentity().publicKey, { relay: true, keep: true, seated: true, url: 'https://hanging.example', label: 'hanging' });
+  const router = { post: function () { return new Promise(function () {}); }, relayStatus: function () { return {}; } };
+  const a = await Promise.race([
+    W.relayHub.relayLeave({ key: 'https://hanging.example' }, { router: router }),
+    new Promise(function (resolve) { setTimeout(function () { resolve({ ok: false, hung: true }); }, 5000); }),
+  ]);
+  const row = relayKeys.byUrl(W.relayHome, 'https://hanging.example') || {};
+  return (a.ok === true && !a.hung && !row.seated) || false;
+}, test.limit.quick);
 test.run('leaving a relay this node owns is still refused', 0.4, async function () {
   if (!W.relayHub) return false;
   const relayAuth = SPIRIT.requireScript('spirit/relayAuth/script.js');
