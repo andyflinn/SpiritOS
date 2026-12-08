@@ -159,17 +159,18 @@ test.run('there is a model table, with its keys, label, offer, capabilities and 
 test.run('the model table is keyed by its id alone', 0.2, function () { return keyedTable('model'); }, test.limit.quick);
 test.run('there is a persona table, with its keys, label, persona, model and temperature', 0.2, function () { return hasTable('persona'); }, test.limit.quick);
 test.run('the persona table is keyed by its id alone', 0.2, function () { return keyedTable('persona'); }, test.limit.quick);
-test.run('there is a job table, with its keys, label, job, maxTokens and temperature', 0.2, function () { return hasTable('job'); }, test.limit.quick);
+// goal/G49.58, step 4: a job is a file, <branch>/cognitive/job/<name>.json, and the agent holds no job table.
+test.run('there is no job table: a job is a file <branch>/cognitive/job/<name>.json', 0.2, function () { return !!T.look && T.tables.length > 0 && !tableOf('job') || false; }, test.limit.quick);
 // goal/G49.51, box v15, point 2: "A cognitive job loses its model field. A persona keeps its model."
-test.run('the job table has no model column', 0.2, function () { return !!T.look && colsOf(tableOf('job')).length > 0 && colsOf(tableOf('job')).every(function (c) { return c.name !== 'model'; }) ? true : false; }, test.limit.quick);
-test.run('the job table is keyed by its id alone', 0.2, function () { return keyedTable('job'); }, test.limit.quick);
 test.after(function () { try { if (T.look) T.look.close(); } catch (e) { /* closed */ } });
 
 // ── goal/G41.4, G49.48, G49.50: one verb for each action of a table, in its branch interface, each table in its own folder; grant gone ──
-const TABLES = ['model', 'persona', 'job'];
+const TABLES = ['model', 'persona'];
+// The verbs a table once had that are gone: a job is a file now (goal/G49.58, step 4).
+const GONE = ['model', 'persona', 'job'];
 const ACTIONS = ['persona.add', 'persona.set', 'persona.delete', 'persona.get', 'persona.search',
   'model.add', 'model.set', 'model.delete', 'model.get', 'model.search', 'model.fill',
-  'job.add', 'job.set', 'job.delete', 'job.get', 'job.search', 'job.run'];
+  'job.run'];
 const V = { verbs: {} };
 test.run('the agent\'s interface declares a verb for each action of model, persona and job, and no provider and no grant', 0.2, function () {
   const fam = X.branch;
@@ -178,9 +179,9 @@ test.run('the agent\'s interface declares a verb for each action of model, perso
 }, test.limit.quick);
 // goal/G49.48: a persona's model is a key the call may leave out; a key is spirit.type.string.IDNew (goal/G48.4, Q13, Andy: "for
 // now, use IDNew.js for them."). goal/G49.51, box v15, point 2: a job has none.
-test.run('persona.add takes a model, a key the call may leave out, and no provider; job.add takes no model and no provider', 0.2, function () {
-  const p = V.verbs['persona.add'], j = V.verbs['job.add'];
-  return p && j && /^spirit\/type\/string\/IDNew\/script\.js\??$/.test(String(p.model || '')) && !('provider' in p) && !('provider' in j) && !('model' in j) ? true : false;
+test.run('persona.add takes a model, a key the call may leave out, and no provider; there is no job.add, no job.set, no job.delete, no job.get and no job.search', 0.2, function () {
+  const p = V.verbs['persona.add'];
+  return p && /^spirit\/type\/string\/IDNew\/script\.js\??$/.test(String(p.model || '')) && !('provider' in p) && ['job.add', 'job.set', 'job.delete', 'job.get', 'job.search'].every(function (v) { return !(v in V.verbs); }) ? true : false;
 }, test.limit.quick);
 // goal/G49.30, box v19: "<app>/table/job/server.js --> <app>/job/script.js" and the elements by the standard rule.
 test.run('each table has a folder of its own name under spirit/app/agent with its script.js, and its list and row each a folder with its script.js', 0.2, function () {
@@ -243,26 +244,17 @@ test.run('adding a model keys its own row', 0.2, async function () {
   return isKey(R.mid) && R.mid !== R.pid && !!mrow && mrow.label === 'test-model-1' ? true : false;
 }, test.limit.quick);
 // A job holds no model (goal/G49.51, box v15, point 2); its loop and persona went with goal/G49.49, its bundle with goal/G49.39 (box v12).
-test.run('a job holds no model, bundle, loop or persona, and setting a model on it is refused, the row kept', 0.2, async function () {
-  if (!isKey(R.mid)) return false;
-  const jobAdd = await ask('job.add', { icon: '📋', label: 'Code review', job: 'Review the diff.' });
-  R.jid = jobAdd.body && jobAdd.body.id;
-  if (!isKey(R.jid)) return false;
-  const jSet = await ask('job.set', { id: R.jid, model: R.mid });
-  const jrow = rowOf(tableOf('job'), R.jid);
-  return jSet.status !== 200 && !!jrow && !('bundle' in jrow) && !('loop' in jrow) && !('persona' in jrow) && !('model' in jrow) && jrow.job === 'Review the diff.' ? true : false;
-}, test.limit.quick);
 // The model's use probability is a column, a number from 0 to 1, 0 when none is given (box v15, points 1 and 6).
 test.run('a model row holds useProbability, 0 when none was given', 0.2, function () {
   if (!isKey(R.mid) || !R.look2) return false;
   const mrow = rowOf(tableOf('model'), R.mid);
   return !!mrow && mrow.useProbability === 0 ? true : false;
 }, test.limit.quick);
-// A job's and a persona's temperature is a column, a number from 0 to 2 or -1 for none, -1 when none is given (box v18, point 11).
-test.run('a persona row and a job row hold temperature, -1 when none was given', 0.2, function () {
-  if (!isKey(R.pid) || !isKey(R.jid) || !R.look2) return false;
-  const p = rowOf(tableOf('persona'), R.pid), j = rowOf(tableOf('job'), R.jid);
-  return !!p && !!j && p.temperature === -1 && j.temperature === -1 ? true : false;
+// A persona's temperature is a column, a number from 0 to 2 or -1 for none, -1 when none is given (box v18, point 11).
+test.run('a persona row holds temperature, -1 when none was given', 0.2, function () {
+  if (!isKey(R.pid) || !R.look2) return false;
+  const p = rowOf(tableOf('persona'), R.pid);
+  return !!p && p.temperature === -1 ? true : false;
 }, test.limit.quick);
 test.run('getting a persona answers the row without the private halves of its keys', 0.8, async function () {
   if (!isKey(R.pid)) return false;
@@ -285,7 +277,7 @@ test.run('the server serves no verb persona, model or job any more, whatever op 
   if (!X.up) return false;
   const served = (await ask('DEBUG', {})).status === 200;
   const answers = [];
-  for (const t of TABLES) answers.push(await ask(t, { op: 'search', text: '' }));
+  for (const t of GONE) answers.push(await ask(t, { op: 'search', text: '' }));
   if (R.look2) R.look2.close();
   return served && answers.every(function (a) { return a.status !== 200 || (a.body && a.body.ok === false); }) ? true : false;
 }, test.limit.quick);
