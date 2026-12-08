@@ -468,19 +468,18 @@ test.run('a save of the row never sends the output field', 0.2, async function (
   return verdict;
 }, test.limit.quick);
 
-// ── a pick on a real job row saves, whatever else is unpicked (goal/G41.21) ──
+// ── a pick on a real persona row saves, whatever else is unpicked (goal/G41.21) ──
 // Andy: "when i pick a persona, provider, or a bundle, the UI responds to ALL three of those picker changes with exactly
 // these words: "Not saved: agent.job: provider must be a peer's public key".... WTF!", and "that message could not be more
-// stupid, when the user just selected a key by label for the respective table!!!!!". The server here is the real job,
-// persona and model tables on a scratch agent.db: a job whose persona and model are not picked yet.
-const J = { scratch: '', sctx: null, ej: null, rj: null, before: 0, PZ: '', JZ: '' };
+// stupid, when the user just selected a key by label for the respective table!!!!!". The server here is the real persona
+// and model tables on a scratch agent.db. The job table is gone (goal/G49.58, step 4).
+const J = { scratch: '', sctx: null, ep: null, rp: null, before: 0 };
 test.after(function () { if (J.scratch) fs.rmSync(J.scratch, { recursive: true, force: true }); });
 // A verb asked of the real tables by its name, <table>.<action> (goal/G49.50).
 const viaTables = function (name, a) {
   const at = String(name).split('.');
   try { return J.sctx.tables[at[0]].verbs[at[1]].handler(a); } catch (e) { return refused(String((e.extra && e.extra.why) || e.message)); }
 };
-const saidNow = function () { return J.ej.innerHTML + ' ' + Object.keys(J.ej.parts).map(function (k) { return String(J.ej.parts[k].textContent || ''); }).join(' '); };
 const pickIn = function (table, key) {
   const s = w.searches.slice(J.before).filter(function (x) { return x.o && x.o.verb === table + '.search'; }).pop();
   if (!s) return false;
@@ -488,7 +487,7 @@ const pickIn = function (table, key) {
   if (typeof s.o.pick === 'function') s.o.pick(s.row, key);
   return true;
 };
-test.run('picking a persona, with the model not picked yet, saves the job with the persona picked, and nothing says Not saved', 0.2, async function () {
+test.run('picking a model saves the persona, and nothing says Not saved', 0.2, async function () {
   if (!E.agentRow) return false;
   const { DatabaseSync } = require('node:sqlite');
   J.scratch = ownTemp('spirit-list');
@@ -498,26 +497,10 @@ test.run('picking a persona, with the model not picked yet, saves the job with t
   const pageSpiritObj = global.spirit;
   global.spirit = require(path.join(RUN, 'spirit', 'script.js'));
   try {
-    ['model', 'persona', 'job'].forEach(function (n) { J.sctx.tables[n] = S.requireScript('spirit/app/agent/' + n + '/script.js').table(J.sctx); });
+    ['model', 'persona'].forEach(function (n) { J.sctx.tables[n] = S.requireScript('spirit/app/agent/' + n + '/script.js').table(J.sctx); });
   } finally { global.spirit = pageSpiritObj; }
-  J.PZ = viaTables('persona.add', { icon: '🎭', label: 'A reviewer', persona: 'You review.' }).id;
-  J.JZ = viaTables('job.add', { icon: '📋', label: 'A job' }).id;
   w.calls.length = 0;
   w.answer = function (table, a, v) { return viaTables(table + '.' + v, a); };
-  J.before = w.searches.length;
-  J.ej = box('real-job');
-  J.rj = E.agentRow.create(J.ej, { table: 'job', id: J.JZ, added: false, look: look, fields: [{ field: 'label', label: 'Label', kind: 'name' },
-    { field: 'persona', label: 'Persona', kind: 'pick', pick: 'persona' }, { field: 'model', label: 'Model', kind: 'pick', pick: 'model' }] });
-  await settle(); await settle();
-  const picked = pickIn('persona', J.PZ); await settle(); await settle();
-  const after = viaTables('job.get', { id: J.JZ });
-  return picked && after.persona === J.PZ && !/Not saved/.test(saidNow()) ? true : false;
-}, test.limit.quick);
-// A JOB HAS NO MODEL NOW (goal/G49.51, box v15, point 2: "A cognitive job loses its model field. A persona keeps its model."): the
-// model is picked in a persona's row, the real persona table on the same scratch agent.db.
-test.run('picking a model saves the persona, and nothing says Not saved', 0.2, async function () {
-  if (!J.ej) return false;
-  J.rj.destroy();
   const M = viaTables('model.add', { label: 'a-model' }).id;
   const PE = viaTables('persona.add', { icon: '🎭', label: 'Another reviewer', persona: 'You also review.' }).id;
   J.before = w.searches.length;
@@ -535,9 +518,9 @@ test.run('picking a model saves the persona, and nothing says Not saved', 0.2, a
 
 // ── a code field left is saved, and says so (goal/G49.48) ──
 // Andy: "in agent, those codeMirror items, they don't report \"saved\" and don't save when left....", and "flaky is it,
-// sometimes they save but i can't tell." A real node and a real page: the persona's and the job's editors as the app mounts
+// sometimes they save but i can't tell." A real node and a real page: the persona editor as the app mounts
 // them, typed into with the keyboard and left for the label field. Nothing else of the row is changed.
-const B = { node: null, chrome: null, persona: '', job: '' };
+const B = { node: null, chrome: null, persona: '' };
 test.after(async function () {
   try { if (B.chrome && B.chrome.kid) B.chrome.kid.kill(); } catch (e) { /* gone */ }
   try { if (B.node) await B.node.release(); } catch (e) { /* gone */ }
@@ -573,19 +556,17 @@ const holds = function (table, field, id, words) {
 };
 const saysSaved = function () { return PAGE_LOAD.until(async function () { return String(await inPage(saysIn)) === 'Saved.'; }, 4000); };
 
-test.run('a scratch node comes up with a persona and a job, and Chrome on its page', 0.2, async function () {
+test.run('a scratch node comes up with a persona, and Chrome on its page', 0.2, async function () {
   B.node = await PAGE_LOAD.scratchNode({ servers: ['spirit.app.agent'] });
   if (!B.node || !B.node.up) return false;
   const up = await PAGE_LOAD.until(async function () { return !!(await nodeAsk('DEBUG', {})); }, 15000);
   const p = await nodeAsk('persona.add', { icon: '🧙', label: 'zzPersona', persona: 'first' });
-  const j = await nodeAsk('job.add', { icon: '🧰', label: 'zzJob', job: 'first' });
   B.persona = (p && p.id) || '';
-  B.job = (j && j.id) || '';
   B.chrome = await PAGE_LOAD.chromePage(PAGE_LOAD.findChrome());
   if (!B.chrome || B.chrome.error) return false;
   await B.chrome.send('Page.navigate', { url: B.node.base + '/' });
   const page = await PAGE_LOAD.until(function () { return inPage('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
-  return (!!up && B.persona !== '' && B.job !== '' && !!page) || false;
+  return (!!up && B.persona !== '' && !!page) || false;
 }, test.limit.slow, { why: 'a node and a browser are started' });
 // One field's three checks, each under its own title below.
 const LEFT = {};
@@ -607,9 +588,6 @@ const SAID = { why: 'it waits for the page to say it' };
 test.run('a persona\'s text typed and left is saved', 0.2, function () { return saved('persona'); }, test.limit.slow, HELD);
 test.run('a persona\'s text typed and left says Saved.', 0.2, function () { return said('persona'); }, test.limit.slow, SAID);
 test.run('a persona\'s text typed and left a second time is saved too', 0.2, function () { return savedAgain('persona'); }, test.limit.slow, HELD);
-test.run('a job\'s text typed and left is saved', 0.2, function () { return saved('job'); }, test.limit.slow, HELD);
-test.run('a job\'s text typed and left says Saved.', 0.2, function () { return said('job'); }, test.limit.slow, SAID);
-test.run('a job\'s text typed and left a second time is saved too', 0.2, function () { return savedAgain('job'); }, test.limit.slow, HELD);
 // Closed is left too: the editor taken down with the cursor still in the field.
 test.run('a persona\'s text typed and not yet left is saved when its editor is closed', 0.2, async function () {
   if (!B.persona || !(await editorOf('persona', B.persona))) return false;
