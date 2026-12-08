@@ -1339,6 +1339,49 @@ test.run('on the node, spirit.subscribe opens the stream, and event.subscribe is
   const no = await door('event.subscribe', {});
   return (!!yes && yes.status === 200 && yes.stream === true && !!no && no.status !== 200 && !no.stream) || false;
 }, test.limit.slow, { why: 'it opens the node stream over HTTP twice' });
+// A BRANCH WHOSE NAME IS LONGER THAN A WORD (goal/G49.58, step 5; box v32, Andy 2026-12-08 14:29: "i agree to the types, go!"): the app
+// spirit.app.cognitive.job.identifyDocStaleness is 46 bytes, over the 32 of spirit.type.string.word, and spirit.branch answered bad-reply for the
+// whole node once it was on. A scratch node of its own, with an app of a 37-byte name planted and on.
+const LONG = 'zzLongBranchNameForTheDoor';
+const LONGID = 'spirit.app.' + LONG;
+const D = { node: null };
+test.run('spirit.branch and spirit.verb declare their branch as a path, not a word', 0.2, function () {
+  const b = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'branch.json'), 'utf8'));
+  const v = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'verb.json'), 'utf8'));
+  return (JSON.stringify(b.reply.branches) === '["spirit/type/string/path/script.js"]' && v.request.branch === 'spirit/type/string/path/script.js') || false;
+}, test.limit.quick);
+test.run('a scratch node comes up with an app named over 32 bytes planted and on', 0.2, async function () {
+  D.node = await H.scratchNode({ before: function (run) {
+    const dir = path.join(run, 'spirit', 'app', LONG);
+    fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🎲', label: 'Long', intrinsic: false }));
+    fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
+    fs.writeFileSync(path.join(dir, 'run.json'), JSON.stringify({ description: 'Does nothing.', request: {}, reply: {} }));
+    fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+    fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), "'use strict';\nrequire('../../../script.js');\nspirit.requireScript('spirit/server/app/script.js').serve({ run: { request: {}, reply: {}, handler: function () { return {}; } } }, {});\n");
+    const state = path.join(run, 'spirit', 'state', 'app', LONG);
+    fs.mkdirSync(state, { recursive: true });
+    fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
+  } });
+  return (!!D.node && D.node.up && LONG.length + 'spirit.app.'.length > 32) || false;
+}, test.limit.slow, { why: 'it starts a scratch node' });
+const doorOf = async function (call, args) {
+  if (!D.node || !D.node.up) return null;
+  try {
+    const r = await fetch(D.node.base + '/spirit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
+    return { status: r.status, body: await r.json().catch(function () { return null; }) };
+  } catch (e) { return null; }
+};
+test.run('on the node, spirit.branch answers with the app of the long name among the branches, and no bad-reply', 0.2, async function () {
+  const r = await doorOf('spirit.branch', {});
+  return (!!r && r.status === 200 && !!r.body && Array.isArray(r.body.branches) && r.body.branches.indexOf(LONGID) !== -1) || false;
+}, test.limit.slow, { why: 'it calls the node over HTTP' });
+test.run('on the node, spirit.verb answers the verbs of the app of the long name', 0.2, async function () {
+  const r = await doorOf('spirit.verb', { branch: LONGID, which: '' });
+  return (!!r && r.status === 200 && !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.indexOf('run') !== -1) || false;
+}, test.limit.slow, { why: 'it calls the node over HTTP' });
+test.after(async function () { try { if (D.node) await D.node.release(); } catch (e) { /* freed as this process ends */ } });
 test.run('spirit/node/ and spirit/event/ are gone, and each of the seven verbs has its spirit/<verb>.json', 0.2, function () {
   const RUNP = path.resolve(__dirname, '..', '..');
   const gone = !fs.existsSync(path.join(RUNP, 'spirit', 'node')) && !fs.existsSync(path.join(RUNP, 'spirit', 'event'));
@@ -1423,9 +1466,9 @@ test.run('a planted folder of the old branch shape, api.js and data.js and no sc
   if (!L.atLoad) return false;
   // goal/G49.45: the list is spirit.branch {} → {branches}, a branch's verbs spirit.verb {branch, which} → {verbs}.
   const list = await door('spirit.branch', {});
-  const a = await door('spirit.verb', { branch: 'zzoldshape', which: '' });
+  const a = await door('spirit.verb', { branch: 'spirit.zzoldshape', which: '' });
   const names = list && list.body && list.body.branches;
-  return (!!list && list.status === 200 && Array.isArray(names) && names.length > 0 && names.indexOf('zzoldshape') === -1
+  return (!!list && list.status === 200 && Array.isArray(names) && names.length > 0 && names.indexOf('spirit.zzoldshape') === -1 && names.indexOf('zzoldshape') === -1
     && !!a && a.status === 200 && !!a.body && Array.isArray(a.body.verbs) && a.body.verbs.length === 0) || false;
 }, test.limit.quick);
 
