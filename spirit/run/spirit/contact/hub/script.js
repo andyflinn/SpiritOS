@@ -1974,6 +1974,8 @@ function createHub(rootDir) {
   // relay's yes the seat and the face name on that relay's row are cleared and the relay
   // stays on the list, so a join can follow. The row's seated changing is on the shadow stream: every screen hears
   // the leaving. Refused for a relay this node owns: its owner's seat is made at every boot (goal/G30.7).
+  // The longest leave waits for the relay's answer before it clears the seat here anyway (goal/G49.55).
+  var LEAVE_ASK_MS = 3000;
   function relayLeave(body, deps) {
     var url = ownerBadge.normalizeUrl(String((body && body.key) || ''));
     if (!url) return Promise.resolve({ ok: false, status: 400, error: 'which relay? give its key, its url' });
@@ -1994,7 +1996,14 @@ function createHub(rootDir) {
       relayKeys.keepFace(rootDir, row.url, '');
       return { ok: true, status: 200, key: row.url };
     }
-    return sendPacket(deps.router, row.url, row.key, made.text, { call: made.call }).then(shed, shed);
+    // A RELAY THAT NEVER ANSWERS is given up on (Andy, 2026-12-08, andy-ubuntu: "leave this relay hangs"): the one ask waits for the relay
+    // LEAVE_ASK_MS at most, then the seat is cleared here all the same.
+    return new Promise(function (resolve) {
+      var timer = setTimeout(function () { resolve(shed()); }, LEAVE_ASK_MS);
+      if (timer && typeof timer.unref === 'function') timer.unref();
+      var done = function () { clearTimeout(timer); resolve(shed()); };
+      sendPacket(deps.router, row.url, row.key, made.text, { call: made.call }).then(done, done);
+    });
   }
 
   function statusFor(res, name, deps) {
