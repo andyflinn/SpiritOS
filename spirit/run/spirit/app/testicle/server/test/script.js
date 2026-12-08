@@ -26,15 +26,25 @@ async function call(base, verb, args) {
 }
 function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null || c.signalCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 const codeOf = function (r) { return (r && r.body && r.body.code) || ''; };
-const itemsOf = function (r) { return ((r && r.body && r.body.items) || []).map(function (i) { return { key: i.key, row: parsed(i.label) || {} }; }); };
+// A ROW IS LEAN, ONLY ITS KEY AND THE FIELDS THE LISTS DRAW (goal/G49.55, Andy: "all UI searches get only the keys ... and the fields they
+// draw"): a test row's script, suite, test and id are read off its key, script|suite|test|id.
+const itemsOf = function (r) {
+  return ((r && r.body && r.body.items) || []).map(function (i) {
+    const row = parsed(i.label) || {};
+    const p = String(i.key || '').split('|');
+    if (p.length === 4 && row.script === undefined) Object.assign(row, { script: p[0], suite: p[1], test: p[2], id: Number(p[3]) });
+    return { key: i.key, row: row };
+  });
+};
 
 // The script and the suite the table checks use: one of testicle's own, tracked, so the scratch copy holds both.
 const SCRIPT = 'spirit/app/testicle/job/analyze/script.js';
 const SUITE = 'spirit/app/testicle/job/analyze/test/script.js';
 const TITLE = 'zz a result the server test sets';
-const SERVED = ['script.get', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe'];
+// The verbs the box has added beside the table verbs (goal/G49.55: testicle.timeLimit, runLimit.get and set, red).
+const SERVED = ['script.get', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'testicle.timeLimit', 'runLimit.get', 'runLimit.set', 'red', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe'];
 // The verbs that go: the three op verbs, with no alias (goal/G49.50, point 3), and what went before them (goal/G49.36).
-const GONE = ['script', 'suite', 'testicle', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title', 'red', 'hold'];
+const GONE = ['script', 'suite', 'testicle', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title', 'hold'];
 const W = { s: null, child: null, base: '', up: false, none: null };
 const ask = function (verb, args) { return call(W.base, 'spirit.app.testicle.' + verb, args || {}); };
 test.after(async function () {
@@ -98,7 +108,7 @@ test.run('suite.set with success false, then suite.search with result red, lists
   const red = itemsOf(await ask('suite.search', { script: SCRIPT, text: '', result: 'red' }));
   const green = itemsOf(await ask('suite.search', { script: SCRIPT, text: '', result: 'green' }));
   const has = function (list) { return list.some(function (i) { return i.row.suite === SUITE; }); };
-  return (set.status === 200 && !!set.body && set.body.success === false && has(red) && !has(green) && red.every(function (i) { return i.row.outcome === 'red'; })) || false;
+  return (set.status === 200 && !!set.body && set.body.success === false && has(red) && !has(green) && red.every(function (i) { return i.row.status === 'still red'; })) || false;
 }, test.limit.slow, { why: 'it waits for the suite rows testicle writes at start' });
 test.run('testicle.result with verified false sets a result: testicle.search with result red alone then lists it', 0.4, async function () {
   if (!W.up) return false;
