@@ -132,7 +132,7 @@ test.run('the verb model.fill declares in its own file its request, field by fie
 }, test.limit.quick);
 // job.run {job, values, files?, callback} -> {run} (goal/G49.58: a job file, and the files list; this check reads a list as a member it NEEDs, the list's own ? is on its element)
 test.run('the verb job.run declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('job.run', { job: NEED, values: NEED, files: NEED, callback: { call: NEED, args: NEED, into: NEED } }, ['run'], true);
+  return declares('job.run', { job: NEED, values: NEED, files: NEED, timeBudget: MAY, callback: { call: NEED, args: NEED, into: NEED } }, ['run'], true);
 }, test.limit.quick);
 // goal/G49.51, box v15, point 6 and the verbs: useProbability is of the type spirit.type.number.probability, "a number from 0 to 1,
 // default 0", in the request of the verbs that take it and in the reply of the ones that answer it.
