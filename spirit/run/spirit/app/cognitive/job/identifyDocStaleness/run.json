@@ -1,0 +1,7 @@
+{
+  "description": "Looks for documentation that is not up to date and true: for the script it is given, or for every script that has a script.md when it is given none (empty), one agent run each, one after the other, the script and its script.md handed to the model. What the model answers is the script's complaint, filed by complain; what the run does goes out on the app's job. Answers {} at once.",
+  "request": {
+    "script": "spirit/type/string/scriptSelect/script.js"
+  },
+  "reply": {}
+}

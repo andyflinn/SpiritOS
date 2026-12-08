@@ -2,6 +2,6 @@
   "description": "The branches this caller may reach at this door, sorted: every branch holding a verb its grants reach (the owner: every active branch). Answered to every known caller with no grant of its own; the gate cuts the answer, never refuses the question.",
   "request": {},
   "reply": {
-    "branches": ["spirit/type/string/word/script.js"]
+    "branches": ["spirit/type/string/path/script.js"]
   }
 }

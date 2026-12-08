@@ -1,0 +1,3 @@
+{
+  "prompt": "Below is a script and the documentation that sits beside it. Say, in short plain words, what in the documentation is not up to date or not true of the script. If the documentation is up to date and true, answer with nothing at all.\n\nTHE SCRIPT:\n@script\n\nITS DOCUMENTATION:\n@doc"
+}

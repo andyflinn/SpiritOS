@@ -1,7 +1,7 @@
 {
   "description": "The verbs of one branch this caller may call, sorted: which \"\" for all of them, or one verb's name for that verb alone. A branch unknown or not granted answers { verbs: [] }. Answered to every known caller with no grant of its own. What a verb takes and answers is not here: every side reads it from its own copy of the verb files.",
   "request": {
-    "branch": "spirit/type/string/word/script.js",
+    "branch": "spirit/type/string/path/script.js",
     "which": "spirit/type/string/wordSelect/script.js"
   },
   "reply": {
