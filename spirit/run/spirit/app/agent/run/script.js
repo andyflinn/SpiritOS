@@ -247,7 +247,9 @@ function runs(ctx) {
       const head = { job: job.label, model: '', provider: '', mode: 'not answered', why: 'too slow', startTime: new Date(start).toISOString(), executionTime: Date.now() - start };
       callBack(a.callback, head, '').then(free, free);
     }, budget);
-    asked(job, prompt, Buffer.byteLength(JSON.stringify(a.callback.args || {})) + 64).then(function (got) {
+    let pending = null;
+    try { pending = asked(job, prompt, Buffer.byteLength(JSON.stringify(a.callback.args || {})) + 64); } catch (e) { clearTimeout(timer); free(); throw e; }
+    pending.then(function (got) {
       if (over) return null;
       clearTimeout(timer);
       return callBack(a.callback, got.head, got.reply).then(free, free);
