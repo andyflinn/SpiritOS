@@ -51,6 +51,27 @@ test.run('a planted type file whose isValid answers false for null is red', 0.4,
   return (await verdict(BREAKS, RULE_TITLE)) === false;
 }, test.limit.quick);
 
+// A TYPE'S FACE IS AN ELEMENT THAT EXISTS (goal/G49.58, step 5; Andy, 2026-12-08 13:41: "optional on any type", "and general tests will assert that any type
+// specified actually exists?", then "i mean, test assert that any element script specified actually exists?"; the member's name, face, is cw's):
+// a type may name the element that draws a value of it, face, the path of an element script; one that names a path with no file there is red,
+// one that names none (the member is optional) or an element that is there keeps the rule. The title is mine.
+const FACE_TITLE = 'for every type file that names a face, the face is an element script that exists';
+const FACE_KEEPS = 'spirit/type/zz/faceKeeps/script.js';
+const FACE_BREAKS = 'spirit/type/zz/faceBreaks/script.js';
+const faced = function (path_) { return "'use strict';\nmodule.exports = { defaultValue: function () { return 'a'; }, isValid: function (v) { if (v === null || v === undefined) throw new Error('none'); return typeof v === 'string'; }, ruleDescription: function () { return 'a string'; }, face: '" + path_ + "' };\n"; };
+plant('spirit/element/zzFaceThere/script.js', "'use strict';\nmodule.exports = { create: function () { return { destroy: function () {} }; } };\n");
+plant(FACE_KEEPS, faced('spirit/element/zzFaceThere/script.js'));
+plant(FACE_BREAKS, faced('spirit/element/zzFaceGone/script.js'));
+test.run('a planted type that names a face that is an element script there keeps the face rule', 0.4, async function () {
+  return (await verdict(FACE_KEEPS, FACE_TITLE)) === true;
+}, test.limit.quick);
+test.run('a planted type that names no face keeps the face rule: the member is optional', 0.4, async function () {
+  return (await verdict(KEEPS, FACE_TITLE)) === true;
+}, test.limit.quick);
+test.run('a planted type that names a face with no element script there is red', 0.4, async function () {
+  return (await verdict(FACE_BREAKS, FACE_TITLE)) === false;
+}, test.limit.quick);
+
 // AN APP'S OWN TYPE IS A TYPE FILE TOO (goal/G49.30; Andy: "non intrinsic app ... must keep their own types in <app>/type/",
 // "the tests must adapt accordingly"): a type under spirit/app/<name>/type/ is judged as one under spirit/type/ is.
 const APP_KEEPS = 'spirit/app/zzapp/type/string/keeps/script.js';

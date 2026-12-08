@@ -48,6 +48,21 @@ const WRAPPED = 'spirit/element/zzListen/wrapped.js';
 TREE_PLANT[WRAPPED] = '\'use strict\';\nfunction keepAnswer(p) { return window.spirit.requireScript(p); }\nkeepAnswer(\'spirit/element/zzListen/child.js\');\nvar ask = { op: \'set\', table: \'zz\' };\nmodule.exports = { create: function () { return ask; } };\n';
 TREE_PLANT[DEAF] ='\'use strict\';\nvar ask = { op: \'set\', id: \'zz\' };\nmodule.exports = { create: function () { return ask; } };\n';
 
+// A ONE-SHOT JOB APP'S ELEMENT IS BUILT ON THE COMMON ELEMENT (goal/G49.58, step 5; Andy, 2026-12-08 12:41: "we can even rule that one shot jobs
+// app.element must be built on that common element, which makes sure that app detail can nicely insert job elements in the app detail";
+// 13:10: "no code repeats", cw's box: "a job element is red if it is not built on the template or draws a form, button or status of its own"):
+// a one-shot job app is spirit/app/cognitive/job/<name>/, its element its element/script.js. Three planted: one that requires the common
+// element, spirit/element/oneShotJobElement, and calls its create, which keeps both checks; one that does so and draws a button of its own;
+// one that does not require it at all. The titles are mine.
+const JOB_BUILT_TITLE = 'a one-shot job app\'s element is built on spirit/element/oneShotJobElement';
+const JOB_OWN_TITLE = 'a one-shot job app\'s element draws no form, button or status of its own';
+const JOB_FILLS = 'spirit/app/cognitive/job/zzfills/element/script.js';
+const JOB_DRAWS = 'spirit/app/cognitive/job/zzdraws/element/script.js';
+const JOB_ALONE = 'spirit/app/cognitive/job/zzalone/element/script.js';
+TREE_PLANT[JOB_FILLS] = '\'use strict\';\nvar T = window.spirit.requireScript(\'spirit/element/oneShotJobElement/script.js\');\nmodule.exports = { create: function (host) { return Promise.resolve(T).then(function (t) { return t.create(host, { app: \'spirit/app/cognitive/job/zzfills/script.js\', widgets: {} }); }); } };\n';
+TREE_PLANT[JOB_DRAWS] = '\'use strict\';\nvar T = window.spirit.requireScript(\'spirit/element/oneShotJobElement/script.js\');\nmodule.exports = { create: function (host) { var b = document.createElement(\'button\'); b.textContent = \'Go\'; host.appendChild(b); return Promise.resolve(T).then(function (t) { return t.create(host, { app: \'spirit/app/cognitive/job/zzdraws/script.js\', widgets: {} }); }); } };\n';
+TREE_PLANT[JOB_ALONE] = '\'use strict\';\nmodule.exports = { create: function (host) { var d = document.createElement(\'div\'); d.textContent = \'my own form\'; host.appendChild(d); return { destroy: function () {} }; } };\n';
+
 let root = null, run = null;
 // The runner run in the scratch tree, handed arg: its check as printed (spirit/testicle/testReport/script.js prints each test
 // as its title and its mark, under its script's heading), { red, script }, or null when the check printed nothing.
@@ -90,5 +105,25 @@ test.run('an element that writes and asks its child on a branch through a wrappe
 test.run('an element that writes and listens to nothing, no watch, no search, no child on a branch: the check is red', 0.2, function () {
   if (!run) return false;
   const l = lineOf(DEAF, WRITES);
+  return (!!l && l.red) || false;
+}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+test.run('a one-shot job app\'s element that requires the common element and calls its create is built on it: the check is green', 0.2, function () {
+  if (!run) return false;
+  const l = lineOf(JOB_FILLS, JOB_BUILT_TITLE);
+  return (!!l && !l.red) || false;
+}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+test.run('a one-shot job app\'s element that does not require the common element is not built on it: the check is red', 0.2, function () {
+  if (!run) return false;
+  const l = lineOf(JOB_ALONE, JOB_BUILT_TITLE);
+  return (!!l && l.red) || false;
+}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+test.run('a one-shot job app\'s element that fills the template and draws nothing of its own keeps the own-parts check green', 0.2, function () {
+  if (!run) return false;
+  const l = lineOf(JOB_FILLS, JOB_OWN_TITLE);
+  return (!!l && !l.red) || false;
+}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+test.run('a one-shot job app\'s element that draws a button of its own is red on the own-parts check', 0.2, function () {
+  if (!run) return false;
+  const l = lineOf(JOB_DRAWS, JOB_OWN_TITLE);
   return (!!l && l.red) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
