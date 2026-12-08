@@ -677,3 +677,11 @@ test.run('a job table and a persona table made before temperature get the column
   look.close();
   return (has && !!a && !!b && ok(a) && ok(b) && a.body.label === 'zz-old-temp-job' && b.body.label === 'zz-old-temp-persona' && a.body.temperature === -1 && b.body.temperature === -1) || false;
 }, test.limit.long, { why: 'the node is restarted' });
+
+// THE AGENT APP IS INTRINSIC (goal/G49.56, Andy 2026-12-08: "spirit.app.agent is intrinsic"): its manifest says so, as testicle's does.
+// The tree rules that follow from it (no type folder, no element but its face) are the app tree rule's own test, run on this app.
+test.run('The Agent app\'s manifest says intrinsic: true', 0.2, function () {
+  let manifest = {};
+  try { manifest = JSON.parse(read('spirit/app/agent/manifest.json')); } catch (e) { manifest = {}; }
+  return manifest.intrinsic === true || false;
+}, test.limit.quick);
