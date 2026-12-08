@@ -37,6 +37,7 @@ require('../../script.js');
 
 const path = require('path');
 const crypto = require('crypto');
+const os = require('os');
 const relayRequest = spirit.requireScript('spirit/relayRequest/script.js');
 const limits = spirit.requireScript('spirit/limits/script.js');
 const errors = spirit.requireScript('spirit/error/script.js');
@@ -68,7 +69,7 @@ const STATUS = {
 // checkout: a short hash of its root, or both nodes' desk would collide.
 // EVERY SERVER IS AN APP OF spirit/app/ (goal/G43.12, goal/G43.20). Andy: "their new door.sock will live in
 // run://spirit/state/<name>/, owned by the node.", and "put those in spirit/state/<name>/ since they belong to the node."
-// kind is no longer told apart: every server's socket is door.sock in its app's state folder, its Windows pipe 'app-<its id>'.
+// kind is no longer told apart: every server's door is named by its app's path (below: a pipe on Windows, a short socket in the temp folder elsewhere).
 // dir: the app's folder by its run path, spirit/app/desk (goal/G49.19: an app is known by its folder, never by a name); the
 // socket in spirit.statePath of it (goal/G49.17), the pipe named by the folder's path in dots.
 function pipePathFor(rootDir, dir, platform) {
@@ -77,7 +78,12 @@ function pipePathFor(rootDir, dir, platform) {
     const tag = crypto.createHash('sha256').update(path.resolve(String(rootDir))).digest('hex').slice(0, 12);
     return '\\\\.\\pipe\\spirit-' + tag + '-app-' + spirit.dottedPath(d);
   }
-  return path.join(rootDir, ...spirit.statePath(d).split('/'), 'door.sock');
+  // LINUX: A SHORT NAME IN THE MACHINE'S TEMP FOLDER, MADE FROM THE APP'S PATH (goal/G49.58, step 5; Andy, 2026-12-08 15:14: "agreed. with a big fat
+  // note: document at the script.md of where it lives"): a unix socket's whole file path may hold 107 characters, and the door that stood in the app's
+  // state folder, <checkout>/spirit/state/app/<the app's folders>/door.sock, outgrew it (129 in a lab tree). The name is the same every time for the same
+  // checkout and app (12 characters of a hash of both, then the app's last word, to read it by), so nothing is stored: ./script.md says it.
+  const tag = crypto.createHash('sha256').update(path.resolve(String(rootDir)) + ' ' + d).digest('hex').slice(0, 12);
+  return path.join(os.tmpdir(), 'spirit-' + tag + '-' + d.slice(d.lastIndexOf('/') + 1) + '.sock');
 }
 
 // opts: { rootDir, log, request }
