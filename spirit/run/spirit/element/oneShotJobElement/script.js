@@ -70,9 +70,10 @@
           return cell;
         }
         return element(facePath).then(function (face) {
+          // A field of a form is a closed field, never the pane (goal/G49.58; Andy, 2026-12-08 21:30: "THAT'S A FUCKING search.script:pane, not a fucking search.script:dropdown").
           var holder = document.createElement('span');
           cell.appendChild(holder);
-          var made = face && typeof face.create === 'function' ? face.create(holder, { name: f.key }) : null;
+          var made = face && typeof face.create === 'function' ? face.create(holder, { name: f.key, face: 'dropdown' }) : null;
           if (made) drawn.push(made);
           readers[f.key] = function () { return made && made.value !== undefined ? made.value : ''; };
           return cell;
