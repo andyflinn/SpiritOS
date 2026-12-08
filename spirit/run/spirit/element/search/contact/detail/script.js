@@ -35,12 +35,43 @@
   // ITS FACT ROWS, ITS OWN (goal/G49.42; Andy: "spirit.fuckingGarbage????"): the label-and-value row it was the only user of, a
   // garbage-folder helper of its own before, now drawn here, so nothing of a garbage folder stands on the spirit object.
   // pairs: [[label, value], ...], each escaped.
+  function escaper() { return (typeof spirit !== 'undefined' && spirit && spirit.escapeHtml) || window.spirit.escapeHtml; }
   function factRow(pairs) {
-    var esc = window.spirit.escapeHtml;
+    var esc = escaper();
     return '<div class="fact-row">' + (pairs || []).map(function (pair) {
       return '<div class="fact"><span class="fact-label">' + esc(String(pair[0])) + '</span><span class="fact-value">' + esc(String(pair[1])) + '</span></div>';
     }).join('') + '</div>';
   }
+  // WHO THEY ARE AND WHAT THIS NODE CALLS THEM, ONE BLOCK FOR A PERSON AND A RELAY ALIKE (goal/G49.55; Andy, 2026-12-08: "why should this
+  // shit be implemented TWICE????"): the facts (public handle, my label, the storage a person holds), then the caption and its input, which
+  // is written when it is left, and the buttons the caller has for this row at the end. cdRender draws it for a person, ndRender for a relay.
+  function labelBlockHtml(person, buttons, withStorage, mine) {
+    // What this node calls them: a person's row says myLabel; a relay's row says label (the name the node's relay list holds).
+    mine = mine == null ? (person.myLabel || '') : mine;
+    var pairs = [
+      ['Public Handle', person.publicLabel || '(none)'],
+      ['My Label', mine || '(none)'],
+    ];
+    if (withStorage) pairs.push(['Storage', spirit.formatBytes(person.bytesHeld || 0)]);
+    var esc = escaper();
+    var handle = person.publicLabel || '';
+    var caption = handle ? 'Change My Label for ' + esc(handle) : 'Change My Label';
+    return '<div class="stat-tile wide">' +
+      factRow(pairs) +
+      // The caption and its input take the width and the buttons fill the
+      // end; align-items:flex-end on the row is what lines a button up
+      // with the input rather than with the caption above it.
+      '<div class="start-job-form card">' +
+        '<label class="field-label grow">' + caption +
+          '<input type="text" id="cd-label-input"' +
+          ' value="' + esc(mine) + '"' +
+          ' placeholder="' + esc(person.publicLabel || '') + '">' +
+        '</label>' +
+        (buttons || '') +
+      '</div>' +
+    '</div>';
+  }
+
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/contact/ownerBadge/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/contact/script.js');
   function contacts() { var b = ANSWER['spirit/contact/script.js']; return (b && b.client) || null; }
@@ -250,11 +281,6 @@ function cdRender() {
   //
   // NO COUNTERS (goal/G43.14; Andy: "KILL those fields in shadow-roll, KILL the functionality, KILL it!"): unanswered inbound
   // and the two rates went, even for a row that still carries them.
-  var facts = factRow([
-    ['Public Handle', cdPerson.publicLabel || '(none)'],
-    ['My Label', cdPerson.myLabel || '(none)'],
-    ['Storage', spirit.formatBytes(cdPerson.bytesHeld || 0)],
-  ]);
 
   // Accept is offered only to somebody waiting, Unblock only to somebody
   // refused: the buttons are how the two states are told apart, which is
@@ -290,24 +316,8 @@ function cdRender() {
   // wrote — myLabel is theirs and is not on any relay to be recovered from.
   buttons += '<button type="button" class="cancel-btn" id="cd-forget">Forget</button>';
 
-  var handle = cdPerson.publicLabel || '';
-  var caption = handle ? 'Change My Label for ' + cdEscapeHtml(handle) : 'Change My Label';
-
   body.innerHTML =
-    '<div class="stat-tile wide">' +
-      facts +
-      // The caption and its input take the width and the buttons fill the
-      // end; align-items:flex-end on the row is what lines a button up
-      // with the input rather than with the caption above it.
-      '<div class="start-job-form card">' +
-        '<label class="field-label grow">' + caption +
-          '<input type="text" id="cd-label-input"' +
-          ' value="' + cdEscapeHtml(cdPerson.myLabel || '') + '"' +
-          ' placeholder="' + cdEscapeHtml(cdPerson.publicLabel || '') + '">' +
-        '</label>' +
-        buttons +
-      '</div>' +
-    '</div>' +
+    labelBlockHtml(cdPerson, buttons, true) +
     cdFaceBlock() +
     '<div class="job-manifest-note" id="cd-status">' +
       cdEscapeHtml(cdMessage) + '</div>';
@@ -1324,17 +1334,7 @@ function ndRelayLabelHtml() {
 // with the relay's key; no new verb. Drawn open, as a person's is, for every relay on the list.
 function ndMyLabelHtml() {
   if (!ndBadge) return '';
-  var handle = ndBadge.publicLabel || '';
-  var caption = handle ? 'Change My Label for ' + ndEscapeHtml(handle) : 'Change My Label';
-  return '<div class="stat-tile wide nd-my-label">' +
-    '<div class="start-job-form card">' +
-      '<label class="field-label grow">' + caption +
-        '<input type="text" id="cd-label-input" value="' + ndEscapeHtml(ndBadge.myLabel || '') + '"' +
-        ' placeholder="' + ndEscapeHtml(handle) + '">' +
-      '</label>' +
-    '</div>' +
-    '<div class="job-manifest-note nd-my-label-out"></div>' +
-  '</div>';
+  return '<div class="nd-my-label">' + labelBlockHtml(ndBadge, '', false, ndBadge.myLabel || ndBadge.label || '') + '<div class="job-manifest-note nd-my-label-out"></div></div>';
 }
 
 function ndSetMyLabel(input) {
