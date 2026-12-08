@@ -107,14 +107,23 @@ test.run('an element that writes and listens to nothing, no watch, no search, no
   const l = lineOf(DEAF, WRITES);
   return (!!l && l.red) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
-// THE JOB APP'S OWN ELEMENT IS GONE, AND WITH IT THE RULES ABOUT IT (goal/G49.58, step 5; Andy, 2026-12-08 20:12: "IT'S NOT SUPPOSED TO BE
-// MOTHERFUCKING APP-SPECIFIC", "WHY THE FUCK WOULD I WANT ANOTHER TILE"; cw: the app detail draws the form of any app's run, a job app has no
-// element of its own): no check is made of a one-shot job app's element, built on the common element or drawing parts of its own.
-test.run('no check says a one-shot job app\'s element is built on spirit/element/oneShotJobElement: an element that does not require it has no such line', 0.2, function () {
+test.run('a one-shot job app\'s element that requires the common element and calls its create is built on it: the check is green', 0.2, function () {
   if (!run) return false;
-  return lineOf(JOB_ALONE, JOB_BUILT_TITLE) === null || false;
+  const l = lineOf(JOB_FILLS, JOB_BUILT_TITLE);
+  return (!!l && !l.red) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
-test.run('no check says a one-shot job app\'s element draws no form, button or status of its own: an element that draws a button has no such line', 0.2, function () {
+test.run('a one-shot job app\'s element that does not require the common element is not built on it: the check is red', 0.2, function () {
   if (!run) return false;
-  return lineOf(JOB_DRAWS, JOB_OWN_TITLE) === null || false;
+  const l = lineOf(JOB_ALONE, JOB_BUILT_TITLE);
+  return (!!l && l.red) || false;
+}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+test.run('a one-shot job app\'s element that fills the template and draws nothing of its own keeps the own-parts check green', 0.2, function () {
+  if (!run) return false;
+  const l = lineOf(JOB_FILLS, JOB_OWN_TITLE);
+  return (!!l && !l.red) || false;
+}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+test.run('a one-shot job app\'s element that draws a button of its own is red on the own-parts check', 0.2, function () {
+  if (!run) return false;
+  const l = lineOf(JOB_DRAWS, JOB_OWN_TITLE);
+  return (!!l && l.red) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });

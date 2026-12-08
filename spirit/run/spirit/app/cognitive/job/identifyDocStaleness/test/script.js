@@ -25,9 +25,9 @@ const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 
 const json = function (rel) { try { return JSON.parse(read(rel)); } catch (e) { return null; } };
 
 // ── Part 1: the files ──
-test.run('its folder is a cgi app and a branch: cgi/script.js, script.js, client/script.js and manifest.json, no server and no element of its own (the app detail draws its form)', 0.4, function () {
+test.run('its folder is a cgi app and a branch: cgi/script.js, script.js, client/script.js, manifest.json and the element beside them, no server', 0.4, function () {
   const p = SPIRIT.appParts(DIR);
-  return (has(p.cgi) && has(p.script) && has(p.client) && has(p.manifest) && !has(p.face) && !has(p.server) &&
+  return (has(p.cgi) && has(p.script) && has(p.client) && has(p.manifest) && has(p.face) && !has(p.server) &&
     SPIRIT.isAppPath(DIR, has, read) === true && SPIRIT.isBranchPath(DIR, has) === true) || false;
 }, test.limit.quick);
 test.run('its script.js declares the verbs run and complain, and no other', 0.4, function () {
