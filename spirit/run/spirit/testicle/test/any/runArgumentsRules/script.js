@@ -62,9 +62,9 @@ function checks(scriptPath, tools) {
   };
   // One list, one judge: a script handed is judged as the app it belongs to (a script of no app is green); none handed, every app of the tree.
   const files = function () { if (asked) return [asked]; const l = allApps().map(function (d) { return d + '/script.js'; }); return l.length ? l : null; };
-  // An app with a server of its own (server/script.js) has a verb run like any other, called with what the caller likes (the testicle's run puts a suite first);
-  // its Run row is not the one-shot job's, so the rules leave it be.
-  const of = function (ok) { return function (rel) { const dir = appOf(rel); return dir === '' || fs.existsSync(path.join(RUN, ...dir.split('/'), 'server', 'script.js')) ? true : ok(dir); }; };
+  // THE RUN ROW IS A CGI APP'S (goal/G49.58; Andy, 2026-12-08 21:08: "the manifest:runArguments applies to cgi apps and means app search does NOT draw a tile for it"):
+  // an app with no cgi/script.js (the testicle, a server app whose verb run is an ordinary verb) has no Run row and is not judged here.
+  const of = function (ok) { return function (rel) { const dir = appOf(rel); return dir === '' || !fs.existsSync(path.join(RUN, ...dir.split('/'), 'cgi', 'script.js')) ? true : ok(dir); }; };
   test.over('its manifest says runArguments exactly when its run.json asks for arguments', 0.4, files, of(SAYS_OK), test.limit.quick);
   test.over('an app that takes run arguments has an element built on the common part, drawing nothing of its own', 0.4, files, of(ELEMENT_OK), test.limit.quick);
 }
