@@ -86,7 +86,8 @@ test.run('search with no q answers the node\'s apps as {ok, items, more}, each l
   const r = await ask(NAME + '.search', {});
   W.rows = rowsOf(r);
   W.plain = (W.rows.filter(function (x) { return x.row && !x.row.intrinsic && !x.row.nodeMount; })[0] || {}).row || null;
-  W.intrinsic = (W.rows.filter(function (x) { return x.row && x.row.intrinsic === true; })[0] || {}).row || null;
+  // Only an intrinsic app with no server is always active, so refused 409; one with a server is switched as any app (goal/G49.36).
+  W.intrinsic = (W.rows.filter(function (x) { return x.row && x.row.intrinsic === true && !x.row.nodeMount; })[0] || {}).row || null;
   return (r.status === 200 && r.body.ok === true && typeof r.body.more === 'boolean' && W.rows.length > 0 &&
     W.rows.every(function (x) { return !!x.row && x.row.key === x.key && typeof x.row.label === 'string'; })) || false;
 }, test.limit.quick);
@@ -113,7 +114,7 @@ test.run('label empty goes back to the app\'s own label', 0.2, async function ()
   return (r.status === 200 && !!now && now.label === one.label) || false;
 }, test.limit.quick);
 test.run('label of a key that is no app is refused 404', 0.2, async function () {
-  return refused(await ask(NAME + '.label', { key: 'zzNoSuchApp', label: 'Zz' }), 404) || false;
+  return refused(await ask(NAME + '.label', { key: 'spirit.app.zzNoSuchApp', label: 'Zz' }), 404) || false;
 }, test.limit.quick);
 test.run('icon sets the icon search shows for that app, answering no rows', 0.2, async function () {
   const one = W.plain;
@@ -130,7 +131,7 @@ test.run('icon empty goes back to the app\'s own icon', 0.2, async function () {
   return (r.status === 200 && !!now && now.icon === one.icon) || false;
 }, test.limit.quick);
 test.run('icon of a key that is no app is refused', 0.2, async function () {
-  const r = await ask(NAME + '.icon', { key: 'zzNoSuchApp', icon: '🦉' });
+  const r = await ask(NAME + '.icon', { key: 'spirit.app.zzNoSuchApp', icon: '🦉' });
   return (r.status >= 400 && r.status < 500 && !!r.body && r.body.ok !== true) || false;
 }, test.limit.quick);
 // active.json: "Sets whether an app ... is active, in spirit/state/<key>/node.json ... It answers no rows".
@@ -148,7 +149,7 @@ test.run('active switches an app on and off, in its node.json and as search show
     off.status === 200 && !!offRow && offRow.active === false) || false;
 }, test.limit.quick);
 test.run('active of a key that is no app is refused 404', 0.2, async function () {
-  return refused(await ask(NAME + '.active', { key: 'zzNoSuchApp', active: true }), 404) || false;
+  return refused(await ask(NAME + '.active', { key: 'spirit.app.zzNoSuchApp', active: true }), 404) || false;
 }, test.limit.quick);
 test.run('active of an intrinsic app is refused 409', 0.2, async function () {
   if (!W.intrinsic) return false;
