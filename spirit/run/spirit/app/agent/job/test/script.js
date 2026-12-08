@@ -427,8 +427,15 @@ const rate = async function (ratings) {
   for (const n of Object.keys(N.models)) await door('spirit.app.agent.model.set', { id: N.models[n], useProbability: ratings[n] || 0 });
 };
 const newItem = async function () { const r = await door('spirit.app.desk.item.add', { goal: N.goal, title: 'a spare item' }); return r.body.id || ''; };
-const newJob = async function (label, header, more) { const r = await door('spirit.app.agent.job.add', Object.assign({ icon: '📋', label: label, job: header }, more || {})); return r.body.id || ''; };
-const runInto = function (job, item, values) { return door('spirit.app.agent.job.run', { id: job, values: values || {}, callback: { call: 'spirit.app.desk.chat.reply', args: { id: item }, into: 'answer' } }); };
+// A job is a file now (goal/G49.58, step 4): newJob plants one in the scratch node's run folder, named after its label, and answers its path.
+const newJob = async function (label, header, more) {
+  const rel = 'spirit/zz/cognitive/job/' + label + '.json';
+  const at = path.join(N.node.run, rel);
+  fs.mkdirSync(path.dirname(at), { recursive: true });
+  fs.writeFileSync(at, JSON.stringify(Object.assign({ prompt: header }, more || {})));
+  return rel;
+};
+const runInto = function (job, item, values) { return door('spirit.app.agent.job.run', { job: job, values: values || {}, callback: { call: 'spirit.app.desk.chat.reply', args: { id: item }, into: 'answer' } }); };
 const lines = async function (item) { const r = await door('spirit.app.desk.item.chat', { id: item }); return (r.body.chat || []).map(function (l) { return String(l.text); }); };
 const jobLine = async function (item, ms) {
   let got = '';
@@ -449,7 +456,7 @@ const keptRun = async function (label, header, more) {
   if (!job) return null;
   N.tag += 1;
   const tag = 'run' + N.tag;
-  const ran = await door('spirit.app.agent.job.run', { id: job, values: {}, callback: { call: 'spirit.sink.keep', args: { tag: tag }, into: 'reply' } });
+  const ran = await door('spirit.app.agent.job.run', { job: job, values: {}, callback: { call: 'spirit.sink.keep', args: { tag: tag }, into: 'reply' } });
   if (!ran.ok) return null;
   let got = null;
   await until(async function () {
@@ -482,7 +489,7 @@ test.run('a scratch node with the agent and the desk on, and a model of each of 
     fs.writeFileSync(path.join(run, 'spirit', 'sink', 'script.js'), SINK);
   } });
   if (!N.node || !N.node.up) return false;
-  await until(async function () { return (await door('spirit.app.agent.job.search', {})).ok && (await door('spirit.app.desk.item.get', { id: 'goal/G0' })).body.code !== 'app-not-running'; }, 30000);
+  await until(async function () { return (await door('spirit.app.agent.model.search', {})).ok && (await door('spirit.app.desk.item.get', { id: 'goal/G0' })).body.code !== 'app-not-running'; }, 30000);
   const pairings = [['local-run', at + '/v1', false], ['second-run', at + '/second/v1', false], ['busy-run', at + '/busy/v1', true], ['idle-run', at + '/idle/v1', false], ['dead-run', dead, false]];
   const offers = {};
   for (let i = 0; i < pairings.length; i++) {
@@ -683,27 +690,6 @@ test.run('a callback that nothing answers is tried again, and lands when the app
   const line = ran.ok ? await jobLine(item, 45000) : '';
   return (line === 'from: Late job/m-run/local-run\n\nanswerword' && completions('latejob').length === 1) || false;
 }, test.limit.long, { why: 'the desk is switched off and on' });
-// Test 5: "A job row has no model field; an old row holding one still runs." (the old value is never read: the run is the rated model's.)
-test.run('a job row an older agent made, holding a model value, still runs, by the rated model and not by the one it names', 0.2, async function () {
-  const item = await newItem();
-  const job = await newJob('Older job', 'olderjob');
-  if (!item || !job) return false;
-  await rate({ 'm-run': 0.7 });
-  await N.node.stop();
-  const file = dbOf(path.join(N.node.run, 'spirit', 'state'));
-  if (!file) return false;
-  const db = new DatabaseSync(file);
-  try {
-    if (db.prepare('PRAGMA table_info("job")').all().every(function (c) { return c.name !== 'model'; })) db.exec('ALTER TABLE "job" ADD COLUMN model TEXT');
-    db.prepare('UPDATE "job" SET model = ? WHERE id = ?').run(N.models['m-second'], job);
-  } finally { db.close(); }
-  await N.node.start();
-  await until(async function () { return (await door('spirit.app.agent.job.search', {})).ok && (await door('spirit.app.desk.item.get', { id: 'goal/G0' })).body.code !== 'app-not-running'; }, 30000);
-  const ran = await runInto(job, item, {});
-  const line = ran.ok ? await jobLine(item) : '';
-  const got = await door('spirit.app.agent.job.get', { id: job });
-  return (line === 'from: Older job/m-run/local-run\n\nanswerword' && wentTo('olderjob').join(',') === '' && got.ok && !('model' in got.body)) || false;
-}, test.limit.long, { why: 'the node is restarted' });
 // THE TEMPERATURE OF A JOB (goal/G49.51, box v18, point 11 and test 10: "sent to the model as temperature only when set, by a job's run ...
 // and left out of the request when not set, so the model's own default holds. Unset is -1, what a new row holds; 0 is a value."; "A job
 // with temperature 0.3, run: the model is asked with temperature 0.3; a job with none: the request holds no temperature").
@@ -747,7 +733,7 @@ const keptRunWith = async function (label, header, more) {
   if (!job) return null;
   N.tag += 1;
   const tag = 'step' + N.tag;
-  const ran = await door('spirit.app.agent.job.run', Object.assign({ id: job, values: {}, callback: { call: 'spirit.sink.keep', args: { tag: tag }, into: 'reply' } }, more || {}));
+  const ran = await door('spirit.app.agent.job.run', Object.assign({ job: job, values: {}, callback: { call: 'spirit.sink.keep', args: { tag: tag }, into: 'reply' } }, more || {}));
   if (!ran.ok) return null;
   let got = null;
   await until(async function () {

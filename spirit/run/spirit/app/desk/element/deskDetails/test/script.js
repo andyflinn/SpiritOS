@@ -952,3 +952,17 @@ test.run('with the page closed right after Review is pressed, the line still lan
   return (completions().length === n + 1 && got.length === 1 && got[0].indexOf('from: Box review/m-rev/local-rev\n\n') === 0) || false;
 }, test.limit.long, { why: 'the stand-in answers after the page is gone' });
 }
+
+// ── STEP 4 OF goal/G49.58: the Review button runs its own job file (Andy, 2026-12-08 10:15: "this kind of eliminates the need for desks
+// item-detail to have a dropdown job picker, desk can just hardcode the job under a button"; box v16: the review prompt is in
+// spirit/app/desk/cognitive/job/) ──
+test.run('the review prompt is a job file of the desk, a cognitiveJob with the title and the box to fill in', 0.5, function () {
+  const at = path.join(RUN, 'spirit/app/desk/cognitive/job/review.json');
+  let job = null;
+  try { job = JSON.parse(fs.readFileSync(at, 'utf8')); } catch (e) { job = null; }
+  return (!!job && typeof job.prompt === 'string' && job.prompt.indexOf('&title') !== -1 && job.prompt.indexOf('&box') !== -1) || false;
+}, test.limit.quick);
+test.run('the Review button runs that file, and no job picker is left: no job table is searched', 0.5, function () {
+  const code = fs.readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
+  return (code.indexOf('spirit/app/desk/cognitive/job/review.json') !== -1 && code.indexOf("table: 'job'") === -1 && code.indexOf('Pick a job') === -1) || false;
+}, test.limit.quick);

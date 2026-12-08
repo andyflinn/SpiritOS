@@ -150,9 +150,9 @@ test.run('the verb job.get declares in its own file its request, field by field,
 test.run('the verb job.search declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('job.search', { text: MAY, icon: MAY, label: MAY, job: MAY, maxTokens: MAY, temperature: MAY }, ['items', 'more'], true);
 }, test.limit.quick);
-// job.run {id, values, callback} -> {run}
+// job.run {job, values, files?, callback} -> {run} (goal/G49.58: a job file, and the files list; this check reads a list as a member it NEEDs, the list's own ? is on its element)
 test.run('the verb job.run declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('job.run', { id: NEED, values: NEED, callback: { call: NEED, args: NEED, into: NEED } }, ['run'], true);
+  return declares('job.run', { job: NEED, values: NEED, files: NEED, callback: { call: NEED, args: NEED, into: NEED } }, ['run'], true);
 }, test.limit.quick);
 // goal/G49.51, box v15, point 6 and the verbs: useProbability is of the type spirit.type.number.probability, "a number from 0 to 1,
 // default 0", in the request of the verbs that take it and in the reply of the ones that answer it.
@@ -678,4 +678,20 @@ test.run('The Agent app\'s manifest says intrinsic: true', 0.2, function () {
   let manifest = {};
   try { manifest = JSON.parse(read('spirit/app/agent/manifest.json')); } catch (e) { manifest = {}; }
   return manifest.intrinsic === true || false;
+}, test.limit.quick);
+
+// ── STEP 4 OF goal/G49.58: a job is a file, the job table goes (Andy, 2026-12-08 10:08: "throw out the job table in agent"; box v16:
+// the five job verbs, the table and the Jobs tab go; job.run stays and changes) ──
+test.run('the agent has no job verb but run: job.add, set, delete, get and search have no verb file and are not in its verbs, and job.run stays', 0.5, function () {
+  const verbs = (/verbs: \[([^\]]*)\]/.exec(read('spirit/app/agent/script.js')) || [])[1] || '';
+  const gone = ['add', 'set', 'delete', 'get', 'search'];
+  return (gone.every(function (v) { return !fs.existsSync(path.join(RUN, 'spirit/app/agent/job.' + v + '.json')) && verbs.indexOf("'job." + v + "'") === -1; })
+    && fs.existsSync(path.join(RUN, 'spirit/app/agent/job.run.json')) && verbs.indexOf("'job.run'") !== -1) || false;
+}, test.limit.quick);
+test.run('the agent has no job table: its job module is gone', 0.5, function () {
+  return !fs.existsSync(path.join(RUN, 'spirit/app/agent/job/script.js')) || false;
+}, test.limit.quick);
+test.run('the Agent app shows no Jobs tab, and the Jobs list and row elements are gone', 0.5, function () {
+  const tabs = read('spirit/app/agent/element/script.js');
+  return (tabs.indexOf("name: 'job'") === -1 && !fs.existsSync(path.join(RUN, 'spirit/element/table/job'))) || false;
 }, test.limit.quick);
