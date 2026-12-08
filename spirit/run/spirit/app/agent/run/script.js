@@ -168,14 +168,18 @@ function runs(ctx) {
   // of one number by label; the first to answer is the one. A busy one ends the run, "busy". The reply: { head, reply }, the head
   // the job, the model and its provider, the mode, why when it was not answered, when the run began and how long it took, and the tokens
   // where the provider counted them (point 10).
-  async function asked(job, prompt) {
+  async function asked(job, prompt, spare) {
     const got = await askedOnce(job, prompt);
-    if (got.head.mode === 'not answered' || Buffer.byteLength(got.reply) <= LIMITS.PAYLOAD_MAX) return got;
-    // TOO LONG IS PAYLOAD_MAX (goal/G49.58, step 3; Andy 09:55): the answer goes back to the model that answered, for a cap; still too long, the
-    // ORIGINAL is cut at a whole character.
-    const capped = await askedOf(got.rated, {}, 'Shorten the text below to under ' + Math.floor(LIMITS.PAYLOAD_MAX / 2) + ' characters, keeping what matters most. Answer with the shortened text alone.' + NEWLINE + NEWLINE + got.reply);
-    if (capped.answered && capped.answered.text && Buffer.byteLength(capped.answered.text) <= LIMITS.PAYLOAD_MAX) return { head: got.head, reply: capped.answered.text };
-    return { head: got.head, reply: cutToFit(got.reply, LIMITS.PAYLOAD_MAX) };
+    // THE ROOM THE ANSWER HAS (goal/G49.58, step 3; Andy 10:57, Q2 a): PAYLOAD_MAX less the head and the callback's other arguments, so the whole message fits.
+    const room = LIMITS.PAYLOAD_MAX - Buffer.byteLength(JSON.stringify(got.head)) - spare;
+    if (got.head.mode === 'not answered' || Buffer.byteLength(got.reply) <= room) return got;
+    // TOO LONG (Andy 09:55; Q1 b, 10:56): the answer goes to the first model of the rated list for a cap, whether it was the one that answered or not; if that
+    // one cannot answer, or its answer is still too long, the ORIGINAL is cut at a whole character.
+    if (got.first) {
+      const capped = await askedOf(got.first, {}, 'Shorten the text below to under ' + Math.floor(room / 2) + ' characters, keeping what matters most. Answer with the shortened text alone.' + NEWLINE + NEWLINE + got.reply);
+      if (capped.answered && capped.answered.text && Buffer.byteLength(capped.answered.text) <= room) return { head: got.head, reply: capped.answered.text };
+    }
+    return { head: got.head, reply: cutToFit(got.reply, room) };
   }
 
   async function askedOnce(job, prompt) {
@@ -185,7 +189,6 @@ function runs(ctx) {
     try { rated = ctx.db.prepare('SELECT id, label, offer FROM "model" WHERE useProbability > 0 ORDER BY useProbability DESC, label ASC, id ASC').all(); } catch (e) { head.why = 'the models could not be read: ' + String((e && e.message) || e); }
     const tried = [];
     let reply = '';
-    let asker = null;
     if (!rated.length && head.why === undefined) head.why = 'no model is rated above 0';
     for (let k = 0; k < rated.length; k += 1) {
       const got = await askedOf(rated[k], job, prompt);
@@ -195,7 +198,6 @@ function runs(ctx) {
         head.mode = got.answered.mode;
         if (got.answered.tokensIn !== undefined) { head.tokensIn = got.answered.tokensIn; head.tokensOut = got.answered.tokensOut; }
         reply = got.answered.text;
-        asker = rated[k];
         break;
       }
       if (got.busy) { head.model = got.busy.model; head.provider = got.busy.provider; head.why = 'busy'; break; }
@@ -203,7 +205,7 @@ function runs(ctx) {
     }
     if (head.mode === 'not answered' && head.why === undefined) head.why = 'no rated model answered; ' + tried.join('; ');
     head.executionTime = Date.now() - start;
-    return { head: head, reply: reply, rated: asker };
+    return { head: head, reply: reply, first: rated[0] || null };
   }
 
   // The op run on a job's row.
@@ -212,7 +214,7 @@ function runs(ctx) {
     if (!prompt.trim()) throw refuse('bad-request', 'job: run: this job has no text');
     made += 1;
     const id = String(made);
-    asked(job, prompt).then(function (got) {
+    asked(job, prompt, Buffer.byteLength(JSON.stringify(a.callback.args || {})) + 64).then(function (got) {
       return callBack(a.callback, got.head, got.reply);
     }).catch(function (e) { gaveUp(a.callback, String((e && e.message) || e)); });
     return { run: id };
