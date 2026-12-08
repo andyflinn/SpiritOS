@@ -11,9 +11,7 @@ GO MOTHERFUCKING FIX THEM ALL....."*
 - No verb takes an argument `op`: a branch's verb files, the `.json` files with a `request` beside its `script.js`, are
   judged; given a branch's script or a verb file, that one, and given nothing, the tree, each offender red under its
   branch's script.
-- No verb gets and sets in one (Andy, 2026-12-07): a request wholly optional, whose reply holds a field the request names,
-  is red under its branch's script, `preferences` and `debug` the two it finds; a request with a required field, or a
-  reply that echoes none, is not taken for it.
+- A verb whose request holds optional arguments, and whose reply echoes one, is not judged (Andy, 2026-12-08: "a verbs request and reply type can have optional argument, i NEVER forbade that"); only an argument named `op` is.
 - A script with no verb file beside it is told nothing; a tree with no verb file is red.
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `none`, own `false`.
 
