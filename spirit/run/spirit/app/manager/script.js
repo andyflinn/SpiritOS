@@ -45,7 +45,19 @@ function isManifest(p) { const parts = String(p).split('/'); return parts.length
 // The verbs as spirit.requireScript hands the branch back (goal/G49.23; goal/G49.9: never read at its place), kept once bound:
 // they are asked only when a folder is judged, never as this file loads.
 let VERBS = {};
-Promise.resolve(spirit.requireScript('spirit/app/script.js')).then(function (b) { VERBS = (b && b.verbs) || {}; }, function () { /* not bound: no verb name is held back */ });
+// BOUND AGAIN UNTIL IT IS (goal/G49.55: a node that starts this server before spirit/state/environment.json names its port refuses the
+// branch's interface once, "this VM has no node", and the one try the file made at load was all it made, so no folder named like a verb was
+// ever held back and the rule's test stood red in the scratch node): asked again each second, up to a minute, until the interface answers.
+function bindVerbs(tries) {
+  Promise.resolve(spirit.requireScript('spirit/app/script.js')).then(function (b) {
+    const held = (b && b.verbs) || {};
+    VERBS = {};
+    (Array.isArray(held) ? held : Object.keys(held)).forEach(function (n) { VERBS[String(n)] = true; });
+  }, function () {
+    if (tries < 60) { const t = setTimeout(function () { bindVerbs(tries + 1); }, 1000); if (t && typeof t.unref === 'function') t.unref(); }
+  });
+}
+bindVerbs(0);
 
 function tree() { return spirit.requireScript('spirit/fs/dataset/script.js'); }
 // What spirit.isAppPath judges an app by, besides its manifest: its script.js, and its element/, server/, cgi/ and client/ folders and
