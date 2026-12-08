@@ -16,11 +16,11 @@ codeMirror-field for the persona-description i give it with every prompt)"*.
 - A persona deleted takes no grants: grants are a job's.
 - **A search answers the id, the icon and the label of a row, nothing else** (goal/G41.18; Andy: *"only the ID and
   the fields shown in a table, that's all it needs."*): what its list shows. The editor reads the rest by get.
-- `list.js` registers `spirit.required.spirit.app.agent.element.table.persona.list.create(container, detail)`, handed no api: its list asks `agent.<table>` through the spirit object itself (goal/G43.24):
+- `list.js` registers `spirit.required.spirit.element.table.persona.list.create(container, detail)`, handed no api: its list asks `agent.<table>` through the spirit object itself (goal/G43.24):
   - It requires the shared element and its own `row.js`.
   - It builds on `agentTable` for the persona table, with the shared Add.
   - A row it opens is a `personaRow`.
-- `row.js` registers `spirit.required.spirit.app.agent.element.table.persona.row.create(container, id, added, detail)`, handed no api:
+- `row.js` registers `spirit.required.spirit.element.table.persona.row.create(container, id, added, detail)`, handed no api:
   - It builds on `agentRow` with the persona table's look.
   - Its fields are the label, the persona in a CodeMirror editor, then the model (below).
 

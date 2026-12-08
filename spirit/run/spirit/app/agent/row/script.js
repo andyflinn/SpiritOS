@@ -54,7 +54,7 @@ function numberDefault(rule) {
 }
 function sqlType(rule) {
   const r = String(rule).replace(/\?$/, '');
-  if (r === 'spirit/type/number/probability/script.js' || r === 'spirit/app/agent/type/number/temperature/script.js') return 'REAL';
+  if (r === 'spirit/type/number/probability/script.js' || r === 'spirit/type/number/temperature/script.js') return 'REAL';
   return r === 'bool' || r === 'spirit/type/number/integer/script.js' ? 'INTEGER' : 'TEXT';
 }
 

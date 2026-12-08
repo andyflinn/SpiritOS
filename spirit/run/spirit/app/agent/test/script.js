@@ -169,7 +169,7 @@ test.run('no job verb names a model in its request or its reply', 0.2, function 
 }, test.limit.quick);
 // TEMPERATURE (goal/G49.51, box v18, point 11: "A job and a persona each get an optional field, temperature ... of the type
 // spirit.type.number.temperature, a number from 0 to 2, or -1 for none"): in the request of the verbs that take it, in the reply of the ones that answer it.
-const TEMP = 'spirit/app/agent/type/number/temperature/script.js';
+const TEMP = 'spirit/type/number/temperature/script.js';
 test.run('job.add, job.set, job.search, persona.add, persona.set and persona.search declare temperature as the type spirit.type.number.temperature, a key the call may leave out', 0.2, function () {
   return ['job.add', 'job.set', 'job.search', 'persona.add', 'persona.set', 'persona.search'].every(function (v) { const d = verbJson(v); return !!d && !!d.request && d.request.temperature === TEMP + '?'; }) ? true : false;
 }, test.limit.quick);
@@ -220,15 +220,9 @@ const MOVED = [
   ['table/job/server.js', 'job/script.js'], ['table/job/test/server.js', 'job/test/script.js'],
   ['table/model/server.js', 'model/script.js'], ['table/model/test/server.js', 'model/test/script.js'],
   ['table/persona/server.js', 'persona/script.js'], ['table/persona/test/server.js', 'persona/test/script.js'],
-  ['element/chatPane.js', 'element/chatPane/script.js'], ['element/test/chatPane.js', 'element/chatPane/test/script.js'],
-  ['element/table/row.js', 'element/table/row/script.js'], ['element/table/test/row.js', 'element/table/row/test/script.js'],
-  ['element/table/list.js', 'element/table/list/script.js'], ['element/table/test/list.js', 'element/table/list/test/script.js'],
-].concat(['job', 'model', 'persona'].reduce(function (all, t) {
-  return all.concat(['row', 'list'].reduce(function (two, e) {
-    return two.concat([['element/table/' + t + '/' + e + '.js', 'element/table/' + t + '/' + e + '/script.js'],
-      ['element/table/' + t + '/test/' + e + '.js', 'element/table/' + t + '/' + e + '/test/script.js']]);
-  }, []));
-}, []));
+  // THE ELEMENTS THAT STOOD HERE MOVED ON (goal/G49.56): an intrinsic app holds no element but its face, so chatPane, slider,
+  // probabilitySlider and table went to spirit/element/, and this list ends with the face.
+];
 const there = function (rel) { return fs.existsSync(path.join(RUN, A + rel)); };
 test.run('every file v19 moves is gone from its old place in spirit/app/agent', 0.2, function () {
   return MOVED.every(function (m) { return !there(m[0]); }) || false;
@@ -240,12 +234,12 @@ test.run('each moved test\'s .md stands beside it, as script.md, and none is lef
   const tests = MOVED.filter(function (m) { return /\/test\//.test('/' + m[0]); });
   return tests.every(function (m) { return there(m[1].replace(/script\.js$/, 'script.md')) && !there(m[0].replace(/\.js$/, '.md')); }) || false;
 }, test.limit.quick);
-test.run('spirit/app/agent/manifest.json is the box\'s: icon 🤖, label Agent, intrinsic false, and a valid manifest', 0.2, function () {
+test.run('spirit/app/agent/manifest.json is the box\'s: icon 🤖, label Agent, intrinsic true, and a valid manifest', 0.2, function () {
   let m = null;
   try { m = JSON.parse(read(A + 'manifest.json')); } catch (e) { m = null; }
   let valid = false;
   try { valid = S.requireScript('spirit/type/object/manifest/script.js').isValid(m) === true; } catch (e) { valid = false; }
-  return (!!m && m.icon === '🤖' && m.label === 'Agent' && m.intrinsic === false && valid) || false;
+  return (!!m && m.icon === '🤖' && m.label === 'Agent' && m.intrinsic === true && valid) || false;
 }, test.limit.quick);
 test.run('spirit.isAppPath takes spirit/app/agent by its folders, with no agent.json in it', 0.2, function () {
   const has = function (p) { return fs.existsSync(path.join(RUN, p)); };

@@ -31,7 +31,7 @@ const SLOW = { why: 'a form is typed into and given time to save' };
 const GOOD = "[1, 2].forEach(function () { var i = input(root); i.onchange = function () { ask(i.value); }; });";
 
 test.run('it judges an app\'s own face, and no other script', 0.2, function () {
-  return (RULE.appliesTo('spirit/app/agent/element/script.js') === true && RULE.appliesTo('spirit/app/agent/element/table/row/script.js') === false && RULE.appliesTo('spirit/element/search/script.js') === false && RULE.resource === 'browser' && RULE.own === true) || false;
+  return (RULE.appliesTo('spirit/app/agent/element/script.js') === true && RULE.appliesTo('spirit/element/table/row/script.js') === false && RULE.appliesTo('spirit/element/search/script.js') === false && RULE.resource === 'browser' && RULE.own === true) || false;
 }, test.limit.quick);
 test.run('a headless Chrome comes up', 0.2, async function () {
   W.page = await chromePage(findChrome());

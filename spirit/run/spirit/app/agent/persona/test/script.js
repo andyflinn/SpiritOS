@@ -36,8 +36,8 @@ function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/agent/tab
 const { DatabaseSync } = require('node:sqlite');
 
 const DIR = path.join(__dirname, '..');
-// Its list and editor are the agent app's elements, in spirit/app/agent/element/table/persona/ since goal/G43.32 (rule 5).
-const EL = path.join(__dirname, '..', '..', 'element', 'table', 'persona');
+// Its list and editor are the agent app's elements, in spirit/element/table/persona/ since goal/G43.32 (rule 5).
+const EL = path.join(__dirname, '..', '..', '..', '..', 'element', 'table', 'persona');
 // The page's own node, as node.card answers it: a public key in base64, its + and / kept, so the data set names it in
 // base64url (the store's nodeId).
 const HOME_KEY = 'MCowBQYDK2VwAyEA+home/node+key/for+the+page/test0000000=';
@@ -170,7 +170,7 @@ test.run('a search answers the id, the icon and the label of a row, nothing else
 // ── the page: list.js and row.js ──
 const detail = { open: function () {}, look: function (t2) { return { icon: '🎭', name: 'Persona', title: 'Personas', table: t2 }; } };
 const box = { innerHTML: '' };
-test.run('the page files place spirit.app.agent.element.table.persona.list and row', 0.2, function () {
+test.run('the page files place spirit.element.table.persona.list and row', 0.2, function () {
   const made = X.made = { tables: [], rows: [], required: [] };
   const STAND = {
     agentTable: { create: function (c, o) { made.tables.push({ c: c, o: o }); return { refresh: function () { made.refreshed = true; }, destroy: function () { made.destroyed = true; } }; } },
@@ -178,7 +178,7 @@ test.run('the page files place spirit.app.agent.element.table.persona.list and r
   };
   global.window = { spirit: {} };
   global.spirit = global.window.spirit;
-  const ANSWERS = { 'spirit/app/agent/element/table/list/script.js': STAND.agentTable, 'spirit/app/agent/element/table/row/script.js': STAND.agentRow };
+  const ANSWERS = { 'spirit/element/table/list/script.js': STAND.agentTable, 'spirit/element/table/row/script.js': STAND.agentRow };
   // The agent branch's interface brings its data.js, as the real api.js does: given spirit/app/agent/script.js, its data.js
   // runs once, as the page runs it, into this page's store.
   global.window.spirit.requireScript = function (p) {
@@ -204,7 +204,7 @@ test.run('the page files place spirit.app.agent.element.table.persona.list and r
   // What the page files require is what is asked from here on; the runner's own asks come before it.
   made.from = made.required.length;
   ['list/script.js', 'row/script.js'].forEach(function (f) { ANSWERS[path.relative(RUN, path.join(EL, f)).split(path.sep).join('/')] = PAGE_LOAD.runAsPage(path.join(EL, f)); });
-  const T = global.window.spirit.app.agent.element.table.persona || {};
+  const T = global.window.spirit.element.table.persona || {};
   X.E = { personaTable: T.list, personaRow: T.row };
   return X.E.personaTable && typeof X.E.personaTable.create === 'function' && X.E.personaRow && typeof X.E.personaRow.create === 'function' ? true : false;
 }, test.limit.quick);
@@ -213,7 +213,7 @@ test.run('list.js requires the shared element and its own row element', 0.2, asy
   X.list = X.E.personaTable.create(box, detail);
   await settle();
   const made = X.made;
-  return made.required.indexOf('spirit/app/agent/element/table/list/script.js') !== -1 && made.required.indexOf('spirit/app/agent/element/table/persona/row/script.js') !== -1 ? true : false;
+  return made.required.indexOf('spirit/element/table/list/script.js') !== -1 && made.required.indexOf('spirit/element/table/persona/row/script.js') !== -1 ? true : false;
 }, test.limit.quick);
 test.run('it builds on agentTable, in its box, for the persona table, with the detail pane and no api, and the shared Add', 0.2, function () {
   if (!X.list) return false;

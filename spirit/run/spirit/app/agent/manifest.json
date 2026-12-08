@@ -1,5 +1,5 @@
 {
   "icon": "🤖",
   "label": "Agent",
-  "intrinsic": false
+  "intrinsic": true
 }

@@ -48,7 +48,7 @@ on a persona in the left hand \"💬 Select Persona\" pane, the chat pane shows 
 - Mounted, it loads the agent tables' element itself and draws its title row, 💬 Select Persona, then, in a box of its
   own, only a personaSelector:pane: the persona table's search in pane mode (`agentDetail.search`, rule/29), handed
   no api, and no Add.
-- A persona picked there loads `spirit/app/agent/element/chatPane/script.js` and opens the chat pane (`./chatPane.md`) in a closable tab of the
+- A persona picked there loads `spirit/element/chatPane/script.js` and opens the chat pane (`./chatPane.md`) in a closable tab of the
   workBench's centre, for that persona; another persona picked opens its own tab beside it (goal/G41.31:
   `spirit/app/agent/server/test/script.md`, its centreTabs part).
 
@@ -104,7 +104,7 @@ asks that of the app as a whole, the way Desk's does (`spirit/app/desk/element/d
 - The app mounts into a `fill` box of the whole app area.
 - Shown by its strip button, the list pane of each tool stands in a `fill` box, and so does every box from it up to the
   app:
-  - model, persona and job: the table's list (`spirit/app/agent/element/table/list/script.js`).
+  - model, persona and job: the table's list (`spirit/element/table/list/script.js`).
 - Every list pane the app drew, three at least, meets the same rule. A list drawn as a dropdown stands inline, as every
   picker in the tree does, and is not asked.
 

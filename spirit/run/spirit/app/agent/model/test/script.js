@@ -38,8 +38,8 @@ const { DatabaseSync } = require('node:sqlite');
 
 // One test.run per test (goal/G47.2).
 const DIR = path.join(__dirname, '..');
-// Its list and editor are the agent app's elements, in spirit/app/agent/element/table/model/ since goal/G43.32 (rule 5).
-const EL = path.join(__dirname, '..', '..', 'element', 'table', 'model');
+// Its list and editor are the agent app's elements, in spirit/element/table/model/ since goal/G43.32 (rule 5).
+const EL = path.join(__dirname, '..', '..', '..', '..', 'element', 'table', 'model');
 // The page's own node, as node.card answers it: a public key in base64, its + and / kept, so the data set names it in
 // base64url (the store's nodeId).
 const HOME_KEY = 'MCowBQYDK2VwAyEA+home/node+key/for+the+page/test0000000=';
@@ -193,7 +193,7 @@ test.run('list.js and row.js place the agent app\'s model list and model row ele
   global.spirit = global.window.spirit;
   // The list draws its Ask row on the page it runs on (goal/G49.48, box point 11): its own test judges that row.
   global.document = { createElement: function () { return { style: {} }; } };
-  const ANSWERS = { 'spirit/element/rowForm/script.js': { create: function () { return { span: {} }; } }, 'spirit/element/search/provider/script.js': { create: function () { return { value: '', destroy: function () {} }; } }, 'spirit/app/agent/element/table/list/script.js': STAND.agentTable, 'spirit/app/agent/element/table/row/script.js': STAND.agentRow };
+  const ANSWERS = { 'spirit/element/rowForm/script.js': { create: function () { return { span: {} }; } }, 'spirit/element/search/provider/script.js': { create: function () { return { value: '', destroy: function () {} }; } }, 'spirit/element/table/list/script.js': STAND.agentTable, 'spirit/element/table/row/script.js': STAND.agentRow };
   const ran = {};
   global.window.spirit.requireScript = function (p) {
     made.required.push(String(p));
@@ -209,7 +209,7 @@ test.run('list.js and row.js place the agent app\'s model list and model row ele
   STORE = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'client', 'script.js'));
   global.window.spirit.nodeFacts = { key: HOME_KEY };
   ['list/script.js', 'row/script.js'].forEach(function (f) { ANSWERS[path.relative(RUN, path.join(EL, f)).split(path.sep).join('/')] = PAGE_LOAD.runAsPage(path.join(EL, f)); });
-  const T = global.window.spirit.app.agent.element.table.model || {};
+  const T = global.window.spirit.element.table.model || {};
   X.E = { modelTable: T.list, modelRow: T.row };
   return X.E.modelTable && typeof X.E.modelTable.create === 'function' && X.E.modelRow && typeof X.E.modelRow.create === 'function' ? true : false;
 }, test.limit.quick);
@@ -218,7 +218,7 @@ test.run('list.js requires the shared element and its own row element', 0.2, asy
   X.list = X.E.modelTable.create({ innerHTML: '', querySelector: function () { return null; } }, detail);
   await settle();
   const made = X.made;
-  return made.required.indexOf('spirit/app/agent/element/table/list/script.js') !== -1 && made.required.indexOf('spirit/app/agent/element/table/model/row/script.js') !== -1 ? true : false;
+  return made.required.indexOf('spirit/element/table/list/script.js') !== -1 && made.required.indexOf('spirit/element/table/model/row/script.js') !== -1 ? true : false;
 }, test.limit.quick);
 test.run('the model list builds on agentTable, in its box, for the model table, with the detail pane, no api and no Add button', 0.2, function () {
   if (!X.list) return false;

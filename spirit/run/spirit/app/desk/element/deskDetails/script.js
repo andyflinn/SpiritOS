@@ -220,7 +220,7 @@ function ddFrame() {
 // by the callback named here, so the page may close. It never writes the box. On a node where the agent app does not run
 // the row says so.
 var ddReviewParts = typeof spirit !== 'undefined' && spirit.requireScript
-  ? Promise.all([keepAnswer('spirit/element/rowForm/script.js'), keepAnswer('spirit/app/agent/element/table/list/script.js')])
+  ? Promise.all([keepAnswer('spirit/element/rowForm/script.js'), keepAnswer('spirit/element/table/list/script.js')])
   : Promise.resolve(null);
 var ddReviewJobs = null;
 function ddDropReview() {
@@ -230,7 +230,7 @@ function ddDropReview() {
 function ddReviewSay(text) { var said = ddEl('dd-review-said'); if (said) said.textContent = text; }
 function ddMakeReview(n) {
   var R = ANSWER['spirit/element/rowForm/script.js'];
-  var T = ANSWER['spirit/app/agent/element/table/list/script.js'];
+  var T = ANSWER['spirit/element/table/list/script.js'];
   var row = ddEl('dd-review-row');
   if (n !== ddFrameN || !R || typeof R.create !== 'function' || !T || typeof T.whenBranch !== 'function' || !row || row.firstChild) return;
   var form = R.create(row, { icon: '🔦', button: 'Review', press: function () { return ddReview(); } });

@@ -45,9 +45,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   // one: the table's name as a detail pane's title row says it ("[Table-Icon] \"Add | Change\" [Table-name]").
   var TABLES = [
     // Each table's element by its full path, written out (goal/G49.13; Andy: "YOU FUCKING FIX THE CALLERS AND REMOVE THE MOTHERFUCKING SHIM").
-    { name: 'model', icon: '🧠', title: 'Models', one: 'Model', load: function () { return spirit.requireScript('spirit/app/agent/element/table/model/list/script.js'); } },
-    { name: 'persona', icon: '🎭', title: 'Personas', one: 'Persona', load: function () { return spirit.requireScript('spirit/app/agent/element/table/persona/list/script.js'); } },
-    { name: 'job', icon: '📋', title: 'Jobs', one: 'Job', load: function () { return spirit.requireScript('spirit/app/agent/element/table/job/list/script.js'); } },
+    { name: 'model', icon: '🧠', title: 'Models', one: 'Model', load: function () { return spirit.requireScript('spirit/element/table/model/list/script.js'); } },
+    { name: 'persona', icon: '🎭', title: 'Personas', one: 'Persona', load: function () { return spirit.requireScript('spirit/element/table/persona/list/script.js'); } },
+    { name: 'job', icon: '📋', title: 'Jobs', one: 'Job', load: function () { return spirit.requireScript('spirit/element/table/job/list/script.js'); } },
   ];
 
   // ITS TABLES ASK FOR THEMSELVES (goal/G43.24; Andy: "every element that accesses ANY api must require them themselves"):
@@ -56,7 +56,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 
   function create(container) {
       // The tables' shared element, asked once with the app, kept as spirit.requireScript hands it back (goal/G49.9).
-      keepAnswer('spirit/app/agent/element/table/list/script.js');
+      keepAnswer('spirit/element/table/list/script.js');
       var gone = false;
       var serverPanel = null;
 
@@ -110,7 +110,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
           var s = spec || {};
           var adding = !s.id;
           var name = adding ? s.table + '/new' + (++unsaved) : (s.chat ? 'chat/' : s.table + '/') + s.id;
-          var T = ANSWER['spirit/app/agent/element/table/list/script.js'];
+          var T = ANSWER['spirit/element/table/list/script.js'];
           var kept = !adding && keptRows('spirit/app/agent/script.js') ? keptRows('spirit/app/agent/script.js').row(s.table, s.id) : null;
           var off = null;
           tabs.add({ name: name, label: adding ? 'new ' + s.table + '*' : header(s, Object.assign({}, s.row || {}, kept || {})), closable: true, mount: function (box) {
@@ -152,8 +152,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
           // pane shows up in the center pane of workBench"). The personaSelector:pane is the persona table's search in pane
           // mode (rule/29), the agent tables' own; a persona picked opens its chat in the centre, in place of what was there.
           box.className = 'fill';
-          Promise.resolve(keepAnswer('spirit/app/agent/element/table/list/script.js')).then(function () {
-            var D = ANSWER['spirit/app/agent/element/table/list/script.js'];
+          Promise.resolve(keepAnswer('spirit/element/table/list/script.js')).then(function () {
+            var D = ANSWER['spirit/element/table/list/script.js'];
             box.innerHTML = '<div class="fill">' + D.titleRow({ icon: '💬' }, ['Select Persona']) + '<div id="agent-personas" class="fill" style="margin-top:1em"></div></div>';
             own(D.search(box.querySelector('#agent-personas'), { table: 'persona' }, { face: 'pane', pick: function (row, key) {
               var picked = { id: String((row && row.id) || key || ''), label: String((row && row.label) || '') };
@@ -161,8 +161,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
               detail.open(function (centre) {
                 var pane = null;
                 var closed = false;
-                Promise.resolve(keepAnswer('spirit/app/agent/element/chatPane/script.js')).then(function () {
-                  if (!closed) pane = ANSWER['spirit/app/agent/element/chatPane/script.js'].create(centre, { persona: picked });
+                Promise.resolve(keepAnswer('spirit/element/chatPane/script.js')).then(function () {
+                  if (!closed) pane = ANSWER['spirit/element/chatPane/script.js'].create(centre, { persona: picked });
                 });
                 return { destroy: function () { closed = true; if (pane) pane.destroy(); } };
               }, { table: 'persona', id: picked.id, row: picked, chat: true });

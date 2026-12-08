@@ -234,14 +234,14 @@ async function mountTable(name) {
   const before = w.required.length;
   const made = [];
   const standIn = { create: function (into, detail) { made.push({ into: into, detail: detail, handed: arguments.length }); return { refresh: function () {}, destroy: function () {} }; } };
-  w.stands['spirit/app/agent/element/table/' + name + '/list/script.js'] = standIn;
+  w.stands['spirit/element/table/' + name + '/list/script.js'] = standIn;
   // Handed as requireScript's answer alone (goal/G49.23): the app keeps what the require hands back, no place.
   const tb = box('table-' + name); t.mount(tb); await settle();
   const asked = w.required.slice(before);
   const d = made[0] && made[0].detail;
   const look = d && d.look(name);
   return {
-    required: asked.indexOf('spirit/app/agent/element/table/' + name + '/list/script.js') !== -1 && /\bfill\b/.test(tb.className),
+    required: asked.indexOf('spirit/element/table/' + name + '/list/script.js') !== -1 && /\bfill\b/.test(tb.className),
     // WHAT IT NEEDS, IT REQUIRES ITSELF (goal/G43.24; Andy: "anybody can mount any element without knowing what it actually
     // needs...."): the table is handed its box and the detail pane, no api; its list asks agent.<table> itself.
     created: made.length === 1 && made[0].into === tb && made[0].handed === 2 && d && typeof d.open === 'function' && typeof d.look === 'function',
@@ -275,24 +275,24 @@ test.run('the detail pane\'s look of a job is its tool\'s icon and title, and it
 // Andy, box: "this new panel, below the title contains, for now, only a personaSelector:pane", "When the user clicks on
 // a persona in the left hand \"💬 Select Persona\" pane, the chat pane shows up in the center pane of workBench".
 // A personaSelector:pane is the persona table's probabilitySearch in pane mode (rule/29), the agent tables' own
-// (spirit/app/agent/element/table/list/script.js, agentDetail.search); the chat pane is spirit/app/agent/element/chatPane/script.js, tested in
+// (spirit/element/table/list/script.js, agentDetail.search); the chat pane is spirit/element/chatPane/script.js, tested in
 // its own file.
 const C = { sels: [], chats: [], prevDetail: null, cb: null, asked: [], sel: null };
 test.run('the Select Persona tool\'s mount loads the agent tables\' element itself', 0.2, async function () {
   if (X.R.length !== 2) return false;
   if (X.CHAT_TOOL.length !== 1) return false;
   const w = X.w;
-  C.prevDetail = w.stands['spirit/app/agent/element/table/list/script.js'];
-  w.stands['spirit/app/agent/element/table/list/script.js'] = Object.assign({}, C.prevDetail || {}, { branchOf: function (table) { return 'agent/' + table; },
+  C.prevDetail = w.stands['spirit/element/table/list/script.js'];
+  w.stands['spirit/element/table/list/script.js'] = Object.assign({}, C.prevDetail || {}, { branchOf: function (table) { return 'agent/' + table; },
     titleRow: function (look, names) { return '<div class="agent-title"><span>' + (look && look.icon || '') + '</span> ' + (names || []).join(' ') + '</div>'; },
     search: function (host, o, more) { const s2 = { host: host, o: o, more: more || {}, refresh: function () {}, destroy: function () {} }; C.sels.push(s2); return s2; },
   });
-  w.stands['spirit/app/agent/element/chatPane/script.js'] = { create: function (into, opts) { const c = { into: into, opts: opts || {}, destroy: function () { c.destroyed = true; } }; C.chats.push(c); return c; } };
+  w.stands['spirit/element/chatPane/script.js'] = { create: function (into, opts) { const c = { into: into, opts: opts || {}, destroy: function () { c.destroyed = true; } }; C.chats.push(c); return c; } };
   const before = w.required.length;
   C.cb = box('chat'); X.CHAT_TOOL[0].mount(C.cb); await settle();
   C.asked = w.required.slice(before);
   C.sel = C.sels[0];
-  return C.asked.indexOf('spirit/app/agent/element/table/list/script.js') !== -1 ? true : false;
+  return C.asked.indexOf('spirit/element/table/list/script.js') !== -1 ? true : false;
 }, test.limit.quick);
 test.run('its panel is titled 💬 Select Persona', 0.2, function () {
   const cb = C.cb;
@@ -310,13 +310,13 @@ test.run('the persona selector stands in a box of its own, not over the title, w
   const sel = C.sel, cb = C.cb;
   return !!sel && !!sel.host && sel.host !== cb && !/Add a persona/.test(cb.innerHTML) ? true : false;
 }, test.limit.quick);
-test.run('a persona picked loads spirit/app/agent/element/chatPane/script.js', 0.2, async function () {
+test.run('a persona picked loads spirit/element/chatPane/script.js', 0.2, async function () {
   const sel = C.sel;
   if (!sel || typeof sel.more.pick !== 'function') return false;
   const w = X.w;
   const cBefore = w.required.length;
   sel.more.pick({ id: 'KA', label: 'Ada <the reviewer>' }, 'KA'); await settle();
-  return w.required.slice(cBefore).indexOf('spirit/app/agent/element/chatPane/script.js') !== -1 ? true : false;
+  return w.required.slice(cBefore).indexOf('spirit/element/chatPane/script.js') !== -1 ? true : false;
 }, test.limit.quick);
 test.run('the centre holds the tabContainer', 0.2, function () {
   if (!C.sel || typeof C.sel.more.pick !== 'function') return false;
@@ -335,8 +335,8 @@ test.run('another persona picked opens its own chat in a tab beside the first', 
   const chats = C.chats;
   C.sel.more.pick({ id: 'KB', label: 'Bea' }, 'KB'); await settle();
   const verdict = chats.length === 2 && chats[0].destroyed !== true && chats[1].opts.persona.id === 'KB' ? true : false;
-  X.w.stands['spirit/app/agent/element/table/list/script.js'] = C.prevDetail;
-  delete X.w.stands['spirit/app/agent/element/chatPane/script.js'];
+  X.w.stands['spirit/element/table/list/script.js'] = C.prevDetail;
+  delete X.w.stands['spirit/element/chatPane/script.js'];
   return verdict;
 }, test.limit.quick);
 
@@ -883,11 +883,11 @@ async function tabOpens(kind, row) {
   // The real files the app and its elements load, run on the page when they are required; anything else is answered and
   // not run.
   const REAL = [
-    'spirit/client/script.js', 'spirit/element/workBench/script.js', 'spirit/element/tabContainer/script.js', 'spirit/app/agent/element/table/list/script.js', 'spirit/app/agent/element/table/row/script.js',
-    'spirit/app/agent/element/table/model/list/script.js', 'spirit/app/agent/element/table/model/row/script.js', 'spirit/element/busyButton/script.js',
+    'spirit/client/script.js', 'spirit/element/workBench/script.js', 'spirit/element/tabContainer/script.js', 'spirit/element/table/list/script.js', 'spirit/element/table/row/script.js',
+    'spirit/element/table/model/list/script.js', 'spirit/element/table/model/row/script.js', 'spirit/element/busyButton/script.js',
     'spirit/element/icon/script.js',
-    'spirit/app/agent/element/table/persona/list/script.js', 'spirit/app/agent/element/table/persona/row/script.js',
-    'spirit/app/agent/element/table/job/list/script.js', 'spirit/app/agent/element/table/job/row/script.js',
+    'spirit/element/table/persona/list/script.js', 'spirit/element/table/persona/row/script.js',
+    'spirit/element/table/job/list/script.js', 'spirit/element/table/job/row/script.js',
   ];
 
   function world() {

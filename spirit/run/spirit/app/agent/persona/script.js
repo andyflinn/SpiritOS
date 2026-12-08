@@ -11,7 +11,7 @@ const { rowTable } = spirit.requireScript('spirit/app/agent/row/script.js');
 
 function table(ctx) {
   return rowTable(ctx.db, {
-    name: 'persona', fields: { persona: 'text?', model: 'key?', temperature: 'spirit/app/agent/type/number/temperature/script.js?' },
+    name: 'persona', fields: { persona: 'text?', model: 'key?', temperature: 'spirit/type/number/temperature/script.js?' },
     // goal/G41.21: "# mandatory fields (server AND ui)"; "persona: icon, label".
     required: ['icon', 'label'],
     // Its list shows the temperature too (goal/G49.51), which a search answers.

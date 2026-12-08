@@ -186,7 +186,7 @@ test.run('persona.add takes a model, a key the call may leave out, and no provid
 test.run('each table has a folder of its own name under spirit/app/agent with its script.js, and its list and row each a folder with its script.js', 0.2, function () {
   if (fs.existsSync(path.join(RUN, 'spirit', 'app', 'agent', 'table'))) return false;
   const files = [];
-  TABLES.forEach(function (t) { files.push(path.join('spirit', 'app', 'agent', t, 'script.js')); ['list', 'row'].forEach(function (f) { files.push(path.join('spirit', 'app', 'agent', 'element', 'table', t, f, 'script.js')); }); });
+  TABLES.forEach(function (t) { files.push(path.join('spirit', 'app', 'agent', t, 'script.js')); ['list', 'row'].forEach(function (f) { files.push(path.join('spirit', 'element', 'table', t, f, 'script.js')); }); });
   const absent = files.filter(function (f) { return !fs.existsSync(path.join(RUN, f)); });
   return !absent.length ? true : false;
 }, test.limit.quick);
