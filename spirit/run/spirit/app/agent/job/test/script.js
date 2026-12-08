@@ -776,13 +776,22 @@ test.run('an answer that fits makes one request of the model, the cap is not ask
   const k = await keptRunWith('Fits job', 'fitsjob');
   return (!!k && k.reply === 'answerword' && completions('fitsjob').length === 1) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
-test.run('an answer longer than the payload limit is sent back to the model that answered, and the callback gets what that said', 0.5, async function () {
+test.run('an answer longer than the payload limit is sent to the first model of the rated list, and the callback gets what that said', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Big job', 'bigjob');
   const first = completions('bigjob')[0];
   const cap = completions('bigword bigword')[0];
   return (!!k && k.reply === 'condensedword' && !!first && !!cap && cap.url === first.url && completions('bigjob').length === 1) || false;
 }, test.limit.slow, { why: 'the call goes out and back, twice' });
+// Andy, 2026-12-08, Q1 of step 3, answer b: the cap goes to the first model of the rated list, not to the model that answered. The first
+// model here (rated highest) is not loaded, so it is skipped for the answer and cannot cap; the model that answered must not stand in.
+test.run('the cap goes to the first model of the rated list, not to the one that answered', 0.5, async function () {
+  await rate({ 'm-idle': 0.9, 'm-second': 0.5 });
+  const k = await keptRunWith('Second job', 'bigjob again');
+  const capped = completions('bigword bigword');
+  const text = k && typeof k.reply === 'string' ? k.reply : '';
+  return (!!k && text.indexOf('bigword') === 0 && text !== 'condensedword' && !capped.some(function (x) { return /\/second\//.test(x.url); })) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
 test.run('an answer still too long after that is the original, cut at a whole character to fit the payload limit', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Huge job', 'hugejob');
