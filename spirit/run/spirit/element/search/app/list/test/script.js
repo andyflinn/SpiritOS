@@ -39,7 +39,10 @@ const DIRS = [];
   });
 }('spirit'));
 const TREE = DIRS.map(function (dir) {
-  return { key: dir.split('/').join('.'), tile: has(dir + '/element/script.js') };
+  // An app whose manifest says runArguments has its element for the Run row of its detail, and no tile (goal/G49.58; Andy: "the manifest:runArguments applies to cgi apps and means app search does NOT draw a tile for it").
+  let held = null;
+  try { held = JSON.parse(readOf(dir + '/manifest.json')); } catch (e) { held = null; }
+  return { key: dir.split('/').join('.'), tile: has(dir + '/element/script.js') && !(held && held.runArguments === true) };
 });
 const keysOf = function (f) { return TREE.filter(f).map(function (a) { return a.key; }).sort(); };
 
