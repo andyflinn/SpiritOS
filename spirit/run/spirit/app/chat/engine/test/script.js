@@ -123,9 +123,9 @@ test.run('the line is also the grant to answer, so K may call spirit.app.chat.li
   return grant.status === 200 && !!grant.body && grant.body.allowed === true ? true : false;
 }, test.limit.quick);
 // A grant under the old name would let K reach what nobody granted it.
-test.run('K may never call chatClerver.line.receive', 0.8, async function () {
+test.run('K may never call spirit.app.chatClerver.line.receive', 0.8, async function () {
   if (!X.K) return false;
-  const oldGrant = await X.call('spirit.grant.get', { key: X.K, path: 'chatClerver.line.receive' });
+  const oldGrant = await X.call('spirit.grant.get', { key: X.K, path: 'spirit.app.chatClerver.line.receive' });
   return oldGrant.status === 200 && !!oldGrant.body && oldGrant.body.allowed === false ? true : false;
 }, test.limit.quick);
 

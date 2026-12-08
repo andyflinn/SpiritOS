@@ -145,7 +145,7 @@ test.run("run takes a script and a suite, required, and a test's title, optional
 }, test.limit.quick);
 test.run('subscribe takes the branch, a non-empty id, and optional run and since, and unsubscribe takes nothing', 0.2, function () {
   if (!W.api) return false;
-  return (passes('subscribe', { branch: 'testicle' }) && passes('subscribe', { branch: 'testicle', run: 'r', since: 3 }) && refusedAs('subscribe', { branch: '' }) === 'bad-request'
+  return (passes('subscribe', { branch: 'spirit.app.testicle' }) && passes('subscribe', { branch: 'spirit.app.testicle', run: 'r', since: 3 }) && refusedAs('subscribe', { branch: '' }) === 'bad-request'
     && passes('unsubscribe', {}) && refusedAs('unsubscribe', { branch: 'testicle' }) === 'no-such-argument') || false;
 }, test.limit.quick);
 

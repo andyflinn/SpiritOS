@@ -19,6 +19,7 @@ const SUBJECT = path.join(FOLDER, 'script.js');
 const BRANCH = 'spirit.bundle.entry';
 const WORD = 'spirit/type/string/word/script.js';
 const LABEL = 'spirit/type/string/label/script.js';
+const PATH = 'spirit/type/string/path/script.js';
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -43,9 +44,9 @@ test.run('its verbs are exactly add, delete, get and search', 0.2, function () {
   const verbs = iface && iface.verbs;
   return (Array.isArray(verbs) && verbs.slice().sort().join() === 'add,delete,get,search') || false;
 }, test.limit.quick);
-test.run('add, get and delete each take owner, label and path, all three required, owner and path words, label a label', 0.2, function () {
+test.run('add, get and delete each take owner, label and path, all three required, owner a word, path a spirit path, label a label', 0.2, function () {
   const verbs = filed();
-  const want = { owner: WORD, label: LABEL, path: WORD };
+  const want = { owner: WORD, label: LABEL, path: PATH };
   return ['add', 'get', 'delete'].every(function (v) { return same(verbs[v], want); }) || false;
 }, test.limit.quick);
 test.run('search takes text, owner, label and path, each optional', 0.2, function () {
