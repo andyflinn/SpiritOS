@@ -221,7 +221,7 @@ test.run('a folder with no manifest is not one', 0.2, async function () {
 const NEW_PARTS = { zznewapp: ['element/script.js', 'server/script.js', 'client/script.js', 'script.js'], zznewrun: ['cgi/script.js', 'script.js', 'client/script.js'],
   zzjobel: ['cgi/script.js', 'script.js', 'client/script.js', 'element/script.js'], zzcgiface: ['cgi/script.js', 'script.js', 'client/script.js', 'element/script.js'] };
 const NEW_MANIFEST = { zznewapp: { icon: '🧪', label: 'Zz New App', intrinsic: false, remote: false }, zznewrun: { icon: '🏃', label: 'Zz New Run', intrinsic: false },
-  zzjobel: { icon: '🧹', label: 'Zz Job El', intrinsic: false }, zzcgiface: { icon: '🪟', label: 'Zz Cgi Face', intrinsic: false } };
+  zzjobel: { icon: '🧹', label: 'Zz Job El', intrinsic: false, runArguments: true }, zzcgiface: { icon: '🪟', label: 'Zz Cgi Face', intrinsic: false } };
 const NEW_ROWS = {};
 function plantNew(name) {
   const dir = scratchApp(name);
@@ -707,14 +707,15 @@ test.run('the job engine, the app manager, the app list, the monitor task and ap
   }) || false;
 }, test.limit.quick);
 
-// A JOB APP'S ELEMENT GIVES NO TILE (goal/G49.58, step 5; Andy, 2026-12-08 20:16: "A MOTHERFUCKING ELEMENT FOR ANY APP, BUT RECOGNIZED BY THE SHELL BECAUSE OF ITS
-// DERIVATION FROM THE FUCKKING COMMON PART, spirit/element/oneShotJobElement/script.js"; 20:12: "WHY THE FUCK WOULD I WANT ANOTHER TILE CLUTTERING UP THE FUCKING SHEL"):
-// an app whose element is built on the common part has its element, and its row says shellMount false, so the shell draws no tile for it; an app
-// with an element of another kind keeps its tile, whatever kind of app it is.
-test.run('an app whose element is built on the common one-shot job element has an element and its row says shellMount false, no tile', 0.2, async function () {
+// AN APP THAT TAKES RUN ARGUMENTS GIVES NO TILE (goal/G49.58, step 5; Andy, 2026-12-08 20:12: "WHY THE FUCK WOULD I WANT ANOTHER TILE CLUTTERING UP THE FUCKING SHEL"; 20:30:
+// "NO FUCKING PRODUCTION CODE READS FUCKING PRODUCTION CODE! - addendum to app manifest format: runArguments:spirit.type.boolean"): an app whose manifest.json says runArguments true
+// has its element and its row says shellMount false, so the shell draws no tile for it; an app whose manifest says nothing keeps its tile, whatever its element is built on.
+test.run('an app whose manifest says runArguments true has its element and its row says shellMount false, no tile', 0.2, async function () {
   if (noNode()) return false;
   plantNew('zzjobel');
   plantNew('zzcgiface');
+  // zzcgiface has an element built on the common part too, and its manifest says nothing of runArguments: nothing reads code to know it (Andy: "NO FUCKING PRODUCTION CODE READS FUCKING PRODUCTION CODE"), so it keeps its tile.
+  fs.writeFileSync(path.join(scratchApp('zzcgiface'), 'element', 'script.js'), "'use strict';\nvar T = window.spirit.requireScript('spirit/element/oneShotJobElement/script.js');\nmodule.exports = { create: function (host) { return Promise.resolve(T).then(function (c) { return c.create(host, { app: 'spirit/app/zzcgiface/script.js' }); }); } };\n");
   fs.writeFileSync(path.join(scratchApp('zzjobel'), 'element', 'script.js'), "'use strict';\nvar T = window.spirit.requireScript('spirit/element/oneShotJobElement/script.js');\nmodule.exports = { create: function (host) { return Promise.resolve(T).then(function (c) { return c.create(host, { app: 'spirit/app/zzjobel/script.js' }); }); } };\n");
   await until(function () { return newRow('zzjobel').then(function (r) { return !!r; }); }, 5000);
   await until(function () { return newRow('zzcgiface').then(function (r) { return !!r; }); }, 5000);
@@ -722,7 +723,7 @@ test.run('an app whose element is built on the common one-shot job element has a
   const r = NEW_ROWS.zzjobel;
   return (!!r && r.cgi === true && r.shellMount === false) || false;
 }, test.limit.slow, { why: 'it plants two apps and waits for the app list' });
-test.run('a cgi app whose element is no job element keeps its tile: shellMount true', 0.2, async function () {
+test.run('a cgi app whose manifest does not say runArguments keeps its tile, shellMount true, even with an element built on the common part', 0.2, async function () {
   NEW_ROWS.zzcgiface = await newRow('zzcgiface');
   const r = NEW_ROWS.zzcgiface;
   return (!!r && r.cgi === true && r.shellMount === true) || false;

@@ -55,6 +55,10 @@ test.run('a manifest without intrinsic is refused', 0.4, function () { return (!
 test.run('an icon that is no glyph is refused', 0.4, function () { return (!!T && valid(ok()) && throws(with_('icon', 5))) || false; }, test.limit.quick);
 test.run('a label that is no label is refused', 0.4, function () { return (!!T && valid(ok()) && throws(with_('label', 5))) || false; }, test.limit.quick);
 test.run('an intrinsic that is no boolean is refused', 0.4, function () { return (!!T && valid(ok()) && throws(with_('intrinsic', 'yes'))) || false; }, test.limit.quick);
+test.run('a manifest with runArguments true, or runArguments false, beside them is valid', 0.2, function () {
+  return (!!T && valid(with_('runArguments', true)) && valid(with_('runArguments', false))) || false;
+}, test.limit.quick);
+test.run('a runArguments that is no boolean is refused', 0.4, function () { return (!!T && valid(ok()) && throws(with_('runArguments', 'yes')) && throws(with_('runArguments', 1))) || false; }, test.limit.quick);
 test.run('a remote that is no boolean is refused', 0.4, function () { return (!!T && valid(ok()) && throws(with_('remote', 'no'))) || false; }, test.limit.quick);
 test.run('a manifest with a shell member is refused', 0.4, function () { return (!!T && valid(ok()) && throws(with_('shell', { mount: true }))) || false; }, test.limit.quick);
 test.run('a manifest with a node member is refused', 0.4, function () { return (!!T && valid(ok()) && throws(with_('node', { mount: true }))) || false; }, test.limit.quick);
@@ -67,9 +71,9 @@ test.run('what is no object is refused: null, a list, a string, a number', 0.4, 
 }, test.limit.quick);
 
 // ── ITS MEMBERS (goal/G49.52, box v17, decided 1) ── The shape it hands the argument check is its members, under that one name.
-test.run('it holds its members under the one name members: icon, label, intrinsic and the optional remote', 0.2, function () {
+test.run('it holds its members under the one name members: icon, label, intrinsic and the optional remote and runArguments (goal/G49.58, Andy: runArguments:spirit.type.boolean)', 0.2, function () {
   if (!T) return false;
   const m = T.members;
-  return (!!m && m.icon === 'spirit/type/string/glyph/script.js' && m.label === 'spirit/type/string/label/script.js' && m.intrinsic === 'spirit/type/boolean/script.js' && m.remote === 'spirit/type/boolean/script.js?' && Object.keys(m).length === 4) || false;
+  return (!!m && m.icon === 'spirit/type/string/glyph/script.js' && m.label === 'spirit/type/string/label/script.js' && m.intrinsic === 'spirit/type/boolean/script.js' && m.remote === 'spirit/type/boolean/script.js?' && m.runArguments === 'spirit/type/boolean/script.js?' && Object.keys(m).length === 5) || false;
 }, test.limit.quick);
 test.run('it holds no FIELDS, the shape being its members', 0.2, function () { return (!!T && !('FIELDS' in T)) || false; }, test.limit.quick);

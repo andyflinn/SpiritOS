@@ -34,14 +34,15 @@ function plantRunApp(run) {
   fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ run: { request: {}, reply: { started: true }, handler: function () { setTimeout(function () {}, 200); return { started: true }; } } });", ''].join('\n'));
 }
 // A CGI APP WHOSE run TAKES ARGUMENTS (goal/G49.58, step 5; Andy, 2026-12-08 20:12: the app detail shows the job's form, "IT'S NOT SUPPOSED TO BE MOTHERFUCKING
-// APP-SPECIFIC", "WHY THE FUCK WOULD I WANT ANOTHER TILE"): planted at spirit/app/zzargs, no job app by its place, its run taking a word and a pick whose type
-// names a face. Whatever the app, the detail draws the common element's form in the Run row's place: one field for each argument, Run, the status.
+// APP-SPECIFIC", 20:30: "addendum to app manifest format: runArguments:spirit.type.boolean"): planted at spirit/app/zzargs, no job app by its place, its manifest saying
+// runArguments true, its run taking a word and a pick whose type names a face. The detail draws the app's own element, built on the common part, in the Run row's place:
+// one field for each argument, Run, the status. An app whose manifest says nothing keeps the plain Run row, whatever its run.json asks.
 const ARGS_ROW = { key: 'spirit.app.zzargs', label: 'Zz Args Label', icon: '🧮' };
 function plantArgsApp(run) {
   const dir = path.join(run, 'spirit', 'app', 'zzargs');
   fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: ARGS_ROW.icon, label: ARGS_ROW.label, intrinsic: false }));
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: ARGS_ROW.icon, label: ARGS_ROW.label, intrinsic: false, runArguments: true }));
   fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
   fs.writeFileSync(path.join(dir, 'run.json'), JSON.stringify({ description: 'Publishes the word it is given.',
     request: { word: 'spirit/type/string/word/script.js', pick: 'spirit/type/string/zzFaced/script.js?' }, reply: { started: 'spirit/type/boolean/script.js' } }));
@@ -64,7 +65,7 @@ function plantArgsApp(run) {
   fs.mkdirSync(el, { recursive: true });
   fs.writeFileSync(path.join(el, 'script.js'), "'use strict';\nmodule.exports = { create: function (box) { var s = document.createElement('span'); s.setAttribute('data-widget', 'zzFacePick'); box.appendChild(s); return { destroy: function () { s.remove(); } }; } };\n");
 }
-// AN APP WHOSE run TAKES ARGUMENTS AND HAS NO JOB ELEMENT keeps the plain Run row (the shell recognizes a job element by its derivation, not by the arguments).
+// AN APP WHOSE run TAKES ARGUMENTS BUT WHOSE MANIFEST SAYS NOTHING OF runArguments keeps the plain Run row (nothing reads code or run.json to know it).
 const PLAIN_ROW = { key: 'spirit.app.zzplain', label: 'Zz Plain Label', icon: '📎' };
 function plantPlainApp(run) {
   const dir = path.join(run, 'spirit', 'app', 'zzplain');
@@ -189,7 +190,7 @@ test.run('in the panel, an app whose run takes nothing shows no field, only its 
   const n = await chrome.evaluate('document.querySelectorAll("#under-run [data-part^=\\"field:\\"]").length');
   return n === 0 || false;
 }, test.limit.quick);
-test.run('in the panel, an app whose run takes arguments but has no job element keeps the plain Run row: no field', 0.4, async function () {
+test.run('in the panel, an app whose run takes arguments but whose manifest does not say runArguments keeps the plain Run row: no field', 0.4, async function () {
   if (!argsMade) return false;
   await chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "under-plain"; document.body.appendChild(c); window.plainDetail = spirit.element.search.app.detail.create(c, { row: ' + JSON.stringify(PLAIN_ROW) + ', panel: true }); return true; }())');
   const run = await until(function () { return chrome.evaluate('[].some.call(document.querySelectorAll("#under-plain button"), function (b) { return b.textContent.trim() === "Run"; })'); }, 10000);
