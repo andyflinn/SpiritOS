@@ -4,12 +4,12 @@ const SPIRIT = require('../../../../../script.js');
 // spirit/run/spirit/testicle/test/any/codeReadRules/test/script.js
 // THE CODE-READ RULES MODULE ON A TREE OF ITS OWN (goal/G49.58, box v41, "AGREED, NOT BUILT"; Andy, 2026-12-08 20:30 to 20:35: "ALL, NO
 // FUCKING PRODUCTION CODE READS FUCKING PRODUCTION CODE!", "ALL, A PRODUCTION SCRIPT READING A FUCKING PRODUCTION SCRIPT HAS FUCKING BEEN
-// FORBIDDEN FOREVER FUCKING ASSERT IT!!!!! INCLUDING FIXING ANYTHING THAT DOES IT.", "ALL, EXCEPTION moveScript"). The box: "no production
+// FORBIDDEN FOREVER FUCKING ASSERT IT!!!!! INCLUDING FIXING ANYTHING THAT DOES IT.", then, 20:47: "kill the whole spirit/devtool/ folder, remove the exception in the test"). The box: "no production
 // code reads production code (never opens a production .js file as text to search or parse it; loading and serving stay). Forbidden
-// forever: the test asserts it, whatever does it is fixed. Exception: spirit/devtool/moveScript." The module ../script.js hands out the
+// forever: the test asserts it, whatever does it is fixed." The module ../script.js hands out the
 // usual { appliesTo, resource, own, forbids, checks } and says one test, 'no production code reads production code', judging the script
 // handed (none handed: every production script the repository tracks, one row under each that reads). Tests are not production
-// (they may read code, the box), and spirit/devtool/moveScript is the one exception. Loading (require, requireScript) and serving a
+// (they may read code, the box); there is no other exception. Loading (require, requireScript) and serving a
 // file are not reading it as text. Planted in a scratch run, a git repository.
 
 const fs = require('fs');
@@ -38,9 +38,8 @@ const SERVING = plant('spirit/zz/serving/script.js', HEAD + "module.exports = { 
 const DATA = plant('spirit/zz/data/script.js', HEAD + "module.exports = { rows: function () { return fs.readFileSync(path.join(__dirname, 'rows.json'), 'utf8') + fs.readFileSync(path.join(__dirname, 'script.md'), 'utf8'); } };\n");
 const COMMENT = plant('spirit/zz/comment/script.js', HEAD + "// it once did fs.readFileSync('spirit/zz/other/script.js', 'utf8'); it does not now\nmodule.exports = {};\n");
 const OTHER = plant('spirit/zz/other/script.js', "'use strict';\nmodule.exports = {};\n");
-// A test reads code (the box), and the exception reads it.
+// A test reads code (the box).
 const A_TEST = plant('spirit/zz/literal/test/script.js', HEAD + "module.exports = { code: function () { return fs.readFileSync(path.join(__dirname, '..', 'script.js'), 'utf8'); } };\n");
-const MOVE = plant('spirit/devtool/moveScript/script.js', HEAD + "module.exports = { move: function (from) { return fs.readFileSync(from + '/script.js', 'utf8'); } };\n");
 plant('spirit/zz/data/rows.json', '[]');
 plant('spirit/zz/data/script.md', '# it\n');
 const GIT = { made: false };
@@ -82,7 +81,6 @@ test.run('a script that serves a script file is green: serving stays', 0.4, asyn
 test.run('a script that reads a json or a markdown file is green: what is no code', 0.4, async function () { return (await verdict(DATA)) === true; }, test.limit.quick);
 test.run('a script whose comment names a read, and nothing else does, is green', 0.4, async function () { return (await verdict(COMMENT)) === true; }, test.limit.quick);
 test.run('a test script that reads code is green: tests are not production', 0.4, async function () { return (await verdict(A_TEST)) === true; }, test.limit.quick);
-test.run('spirit/devtool/moveScript is the one exception: green though it reads a script', 0.4, async function () { return (await verdict(MOVE)) === true; }, test.limit.quick);
 test.run('a script that reads nothing is green, the one it might read too', 0.4, async function () { return (await verdict(OTHER)) === true; }, test.limit.quick);
 test.run('handed no script it judges every production script the repository tracks: red while one reads, a row for each', 0.4, async function () {
   if (!GIT.made) return false;
