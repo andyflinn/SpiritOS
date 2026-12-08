@@ -28,7 +28,7 @@ const FILEJ = require('path').join(__dirname, '..', '..', 'job.run.json');
 const SOURCE = fs.readFileSync(require('path').join(__dirname, '..', 'script.js'), 'utf8');
 const REQUEST = JSON.parse(fs.readFileSync(FILEJ, 'utf8')).request;
 const ID = 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';
-const judged = function (a) { return S.checkArgs('job.run', REQUEST, Object.assign({ id: ID, values: { word: 'w' }, callback: callback() }, a)); };
+const judged = function (a) { return S.checkArgs('job.run', REQUEST, Object.assign({ job: 'spirit/zz/cognitive/job/x.json', values: { word: 'w' }, callback: callback() }, a)); };
 test.run('job.run.json declares values by the textMap type and callback.call by the verbName type', 0.2, function () {
   return (REQUEST.values === 'spirit/type/object/textMap/script.js' && !!REQUEST.callback && REQUEST.callback.call === 'spirit/type/string/verbName/script.js') || false;
 }, test.limit.quick);
