@@ -10,7 +10,7 @@ const SPIRIT = require('../../../../../script.js');
 // one { field, title } per cognitive assertion, its first entry staleDocumentation with the title the box names. checks says
 // one test.run for each entry, under its title, and judges the script.json beside each script it is handed (none handed: every
 // script.json of the tree). Planted in a scratch run: a script whose script.json holds a complaint, one whose field is empty,
-// one with no script.json, one whose script.json holds other fields only, and a second field given to checks by the list.
+// one with no test/script.json, one whose test/script.json holds other fields only, one with a script.json beside the script itself (not read), and a second field given to checks by the list.
 
 const fs = require('fs');
 const path = require('path');
@@ -33,11 +33,15 @@ const NONE = 'spirit/zz/none/script.js';
 const OTHER = 'spirit/zz/other/script.js';
 for (const rel of [FILLS, EMPTY, NONE, OTHER]) {
   plant(rel, "'use strict';\n");
-  plant(rel.replace(/script\.js$/, 'script.md'), '# it\n');
+  plant(rel.replace(/script\.js$/, 'test/script.md'), '# it\n');
 }
-plant('spirit/zz/fills/script.json', JSON.stringify({ staleDocumentation: 'script.md says it answers 3 rows; the code answers 5' }));
-plant('spirit/zz/empty/script.json', JSON.stringify({ staleDocumentation: '' }));
-plant('spirit/zz/other/script.json', JSON.stringify({ somethingElse: 'a complaint of another kind' }));
+plant('spirit/zz/fills/test/script.json', JSON.stringify({ staleDocumentation: 'script.md says it answers 3 rows; the code answers 5' }));
+plant('spirit/zz/empty/test/script.json', JSON.stringify({ staleDocumentation: '' }));
+plant('spirit/zz/other/test/script.json', JSON.stringify({ somethingElse: 'a complaint of another kind' }));
+// The old place, beside the production script itself: not read (Andy, 2026-12-08 21:46: "i SAID a file test/script.json beside the existing motherfucking test/script.md").
+const BESIDE = 'spirit/zz/beside/script.js';
+plant(BESIDE, "'use strict';\n");
+plant('spirit/zz/beside/script.json', JSON.stringify({ staleDocumentation: 'a complaint in the wrong place' }));
 const GIT = { made: false };
 try { execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); execFileSync('git', ['add', '-A'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
 
@@ -67,13 +71,16 @@ test.run('its first field is staleDocumentation, with the title the box names', 
 test.run('the planted run is a git tree', 0.2, function () {
   return GIT.made || false;
 }, test.limit.quick);
-test.run('a script whose script.json holds a complaint in staleDocumentation is red', 0.5, async function () {
+test.run('a script whose test/script.json holds a complaint in staleDocumentation is red', 0.5, async function () {
   return (await verdict(FILLS, TITLE)) === false;
 }, test.limit.quick);
 test.run('a script whose staleDocumentation is empty is green', 0.5, async function () {
   return (await verdict(EMPTY, TITLE)) === true;
 }, test.limit.quick);
-test.run('a script with no script.json is green', 0.5, async function () {
+test.run('a script.json beside the production script itself, not in its test folder, is not read: green', 0.5, async function () {
+  return (await verdict(BESIDE, TITLE)) === true;
+}, test.limit.quick);
+test.run('a script with no test/script.json is green', 0.5, async function () {
   return (await verdict(NONE, TITLE)) === true;
 }, test.limit.quick);
 test.run('a script.json without the field is green', 0.5, async function () {

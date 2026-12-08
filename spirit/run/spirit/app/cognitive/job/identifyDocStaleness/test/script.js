@@ -4,7 +4,7 @@ require('../../../../../script.js');
 // spirit/run/spirit/app/cognitive/job/identifyDocStaleness/test/script.js
 // THE FIRST COGNITIVE JOB APP (goal/G49.58, step 5, box v31 part B; Andy, 2026-12-08: "each cognitive job is it's own cgi-one-shot-job-branch",
 // "identifyDocStaleness accepts a script or '' (all)"): for each script it is given, one agent run, handed @script (the script) and @doc (its
-// script.md); the model's answer text is the complaint filed in the field staleDocumentation of the script's script.json (the field the general
+// test/script.md); the model's answer text is the complaint filed in the field staleDocumentation of the script's test/script.json (the field the general
 // test "cognitive: the documentation is up to date and true" reads). Its verbs: run (script, answers {} at once) and complain (script, answer;
 // the one the agent's job.run calls back; answers {}).
 // Part 1 judges the files on disc, no node. Part 2 starts a scratch node with the agent and this app on, a stand-in provider on this machine
@@ -79,9 +79,11 @@ const plant = function (run) {
     const dir = path.join(run, 'spirit', 'zz', 'doc', name);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\n// " + (code || 'CODE' + name) + "\nmodule.exports = {};\n");
-    fs.writeFileSync(path.join(dir, 'script.md'), md);
-    if (json0 === 'dir') fs.mkdirSync(path.join(dir, 'script.json'));
-    else if (json0 !== null) fs.writeFileSync(path.join(dir, 'script.json'), json0);
+    // THE DOCUMENT AND THE COMPLAINT ARE IN THE TEST FOLDER (Andy, 2026-12-08 21:46: "a file test/script.json beside the existing motherfucking test/script.md").
+    fs.mkdirSync(path.join(dir, 'test'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'test', 'script.md'), md);
+    if (json0 === 'dir') fs.mkdirSync(path.join(dir, 'test', 'script.json'));
+    else if (json0 !== null) fs.writeFileSync(path.join(dir, 'test', 'script.json'), json0);
   };
   one('stale', 'DOCstale MARKSTALE', JSON.stringify({ other: 'keepme' }));
   one('fine', 'DOCfine MARKFINE', JSON.stringify({ other: 'keepme', staleDocumentation: 'an old complaint' }));
@@ -106,7 +108,7 @@ const runApp = async function (script) {
   while (!r.ok && r.body && r.body.code === 'already-running' && Date.now() < stop) { await new Promise(function (x) { setTimeout(x, 150); }); r = await door(APP + '.run', { script: script }); }
   return r;
 };
-const fileOf = function (name, f) { try { return fs.readFileSync(path.join(N.node.run, 'spirit', 'zz', 'doc', name, f || 'script.json'), 'utf8'); } catch (e) { return null; } };
+const fileOf = function (name, f) { try { return fs.readFileSync(path.join(N.node.run, 'spirit', 'zz', 'doc', name, f || 'test/script.json'), 'utf8'); } catch (e) { return null; } };
 const fieldOf = function (name) { try { return JSON.parse(fileOf(name)).staleDocumentation; } catch (e) { return undefined; } };
 test.after(async function () {
   try { if (STAND.server) STAND.server.close(); } catch (e) { /* gone */ }
@@ -146,26 +148,26 @@ test.run('a doc the model finds nothing wrong with empties the field and keeps t
   let j = null; try { j = JSON.parse(fileOf('fine')); } catch (e) { j = null; }
   return (!!got && !!j && j.other === 'keepme') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('a script with no script.json gets one holding only the field', 0.4, async function () {
+test.run('a script with no test/script.json gets one holding only the field', 0.4, async function () {
   await runApp(Z + 'bare/script.js');
   const got = await filed('bare', 'complaintword: the doc says it adds, the code subtracts');
   let j = null; try { j = JSON.parse(fileOf('bare')); } catch (e) { j = null; }
   return (!!got && !!j && JSON.stringify(Object.keys(j)) === '["staleDocumentation"]') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('a script whose agent run fails keeps its script.json byte for byte', 0.4, async function () {
+test.run('a script whose agent run fails keeps its test/script.json byte for byte', 0.4, async function () {
   const before = fileOf('failing');
   await runApp(Z + 'failing/script.js');
   const asked = await until(function () { return askedAbout('DOCfailing').length >= 1; }, 30000);
   await new Promise(function (r) { setTimeout(r, 1500); });
   return (!!asked && !!before && fileOf('failing') === before) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('a script whose script.json cannot be written does not stop the app: a script run after it is still filed', 0.4, async function () {
+test.run('a script whose test/script.json cannot be written does not stop the app: a script run after it is still filed', 0.4, async function () {
   await runApp(Z + 'locked/script.js');
   await until(function () { return askedAbout('DOClocked').length >= 1; }, 30000);
   await new Promise(function (r) { setTimeout(r, 1500); });
   await runApp(Z + 'stale/script.js');
   // the stale one was filed before; empty it by hand so the second filing is seen
-  fs.writeFileSync(path.join(N.node.run, 'spirit', 'zz', 'doc', 'stale', 'script.json'), JSON.stringify({ other: 'keepme' }));
+  fs.writeFileSync(path.join(N.node.run, 'spirit', 'zz', 'doc', 'stale', 'test', 'script.json'), JSON.stringify({ other: 'keepme' }));
   return !!(await filed('stale', 'complaintword: the doc says it adds, the code subtracts')) || false;
 }, test.limit.slow, { why: 'two agent runs are waited for' });
 
@@ -174,14 +176,14 @@ test.run('complain with an answered reply replaces the complaint, with the text 
   const r = await door(APP + '.complain', { script: Z + 'direct/script.js', answer: REPLY('answered', 'directword') });
   return (r.ok && fieldOf('direct') === 'directword') || false;
 }, test.limit.long, { why: 'a node is asked' });
-test.run('complain with a not answered reply leaves script.json as it was, byte for byte', 0.4, async function () {
+test.run('complain with a not answered reply leaves test/script.json as it was, byte for byte', 0.4, async function () {
   const before = fileOf('direct');
   const r = await door(APP + '.complain', { script: Z + 'direct/script.js', answer: REPLY('not answered', '') });
   return (r.ok && !!before && fileOf('direct') === before) || false;
 }, test.limit.long, { why: 'a node is asked' });
 test.run('complain refuses a script that is no script, naming nothing written', 0.4, async function () {
   const r = await door(APP + '.complain', { script: Z + 'direct/script.md', answer: REPLY('answered', 'x') });
-  return (!r.ok && fileOf('direct', 'script.md') === 'DOCdirect') || false;
+  return (!r.ok && fileOf('direct', 'test/script.md') === 'DOCdirect') || false;
 }, test.limit.long, { why: 'a node is asked' });
 test.run('run with an empty script goes through the scripts with one agent run at a time, never two together', 0.4, async function () {
   STAND.maxInFlight = 0;
