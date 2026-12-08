@@ -36,6 +36,9 @@ const HANG = 'spirit/app/testicle/zzBrowserHang.js';
 // Every process descended from pid, with its command line (Linux: ps; elsewhere the counts are not judged). The run's own:
 // a node it started is counted, what that node's servers start in their turn is not (the scratch node's testicle classifies
 // at its start, with a node and a Chrome of its own).
+// THE RUN'S OWN CHROME AND NODE: testicle's run hands its own Chrome and mount address down in its environment, and a child
+// that inherits them starts none of its own, so nothing would be counted. The child gets neither.
+function ownEnv(extra) { const e = Object.assign({}, process.env, extra || {}); delete e.SPIRIT_CHROME_PORT; delete e.SPIRIT_MOUNT_BASE; delete e.SPIRIT_MOUNT_RUN; return e; }
 function descendants(pid) {
   if (process.platform !== 'linux') return null;
   let rows = [];
@@ -100,7 +103,7 @@ test.run('the general test is run on six elements, the hang among them, and watc
   const list = ELEMENTS.slice(0, 2).concat([HANG]).concat(ELEMENTS.slice(2));
   if (!SCR.tree) return false;
   W.startAt = Date.now();
-  const kid = spawn(process.execPath, [SCR.subject].concat(list), { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/test/app/browser/mountRules' }) });
+  const kid = spawn(process.execPath, [SCR.subject].concat(list), { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/app/browser/mountRules' }) });
   kid.stdout.on('data', function (d) { W.out += d; });
   kid.stderr.on('data', function (d) { W.out += d; });
   let ended = false;

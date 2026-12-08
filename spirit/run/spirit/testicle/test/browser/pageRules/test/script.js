@@ -41,6 +41,9 @@ function processRows() {
   }
   return [];
 }
+// THE RUN'S OWN CHROME AND NODE: testicle's run hands its own Chrome and mount address down in its environment, and a child
+// that inherits them starts none of its own, so nothing would be counted. The child gets neither.
+function ownEnv(extra) { const e = Object.assign({}, process.env, extra || {}); delete e.SPIRIT_CHROME_PORT; delete e.SPIRIT_MOUNT_BASE; delete e.SPIRIT_MOUNT_RUN; return e; }
 function descendants(pid) {
   let rows = [];
   try { rows = processRows(); } catch (e) { return []; }
@@ -104,7 +107,7 @@ test.run('the general test runs on six elements with the hung script among them,
   const list = ELEMENTS.slice(0, 2).concat([HANG]).concat(ELEMENTS.slice(2));
   if (!SCR.tree) return false;
   W.startAt = Date.now();
-  const kid = spawn(process.execPath, [SCR.subject].concat(list), { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/test/browser' }) });
+  const kid = spawn(process.execPath, [SCR.subject].concat(list), { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/browser' }) });
   kid.stdout.on('data', function (d) { W.out += d; });
   kid.stderr.on('data', function (d) { W.out += d; });
   let ended = false;
@@ -216,7 +219,7 @@ test.run('a change written into a row of true or false fields alone redraws the 
     '  module.exports = { create: create };',
     '})();', ''].join('\n'));
   let out = '';
-  const kid = spawn(process.execPath, [SCR.subject, FLAG], { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'] });
+  const kid = spawn(process.execPath, [SCR.subject, FLAG], { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv() });
   kid.stdout.on('data', function (d) { out += d; });
   kid.stderr.on('data', function (d) { out += d; });
   await new Promise(function (r) { kid.on('close', r); });
@@ -241,7 +244,7 @@ async function judged(src) {
   if (!(await scratch())) return '';
   plant(LEAK, src);
   let out = '';
-  const kid = spawn(process.execPath, [SCR.subject, LEAK], { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'] });
+  const kid = spawn(process.execPath, [SCR.subject, LEAK], { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv() });
   kid.stdout.on('data', function (d) { out += d; });
   kid.stderr.on('data', function (d) { out += d; });
   await new Promise(function (r) { kid.on('close', r); });
