@@ -281,7 +281,7 @@ test.run('leaving a relay whose answer never comes still clears the seat on this
   ]);
   const row = relayKeys.byUrl(W.relayHome, 'https://hanging.example') || {};
   return (a.ok === true && !a.hung && !row.seated) || false;
-}, test.limit.slow);
+}, test.limit.slow, { why: 'it waits seconds for a relay that never answers' });
 test.run('leaving a relay this node owns is still refused', 0.4, async function () {
   if (!W.relayHub) return false;
   const relayAuth = SPIRIT.requireScript('spirit/relayAuth/script.js');
