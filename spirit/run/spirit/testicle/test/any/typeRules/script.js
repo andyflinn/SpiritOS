@@ -87,6 +87,13 @@ function unforbidden(rel, text) {
   test.over('every type file, under spirit/type/ or any folder\'s own type/, is an object holding defaultValue, isValid and ruleDescription', 0.4, targets, eachType(function (T) { return typeof T === 'object' && typeof T.defaultValue === 'function' && typeof T.isValid === 'function' && typeof T.ruleDescription === 'function'; }), test.limit.quick);
   test.over('for every type file, isValid answers true for its own defaultValue()', 0.4, targets, eachType(function (T) { try { return T.isValid(T.defaultValue()) === true; } catch (e) { return false; } }), test.limit.quick);
   test.over('for every type file, isValid throws an error for null and for undefined', 0.4, targets, eachType(function (T) { return throws(T, null) && throws(T, undefined); }), test.limit.quick);
+  // A TYPE'S FACE IS AN ELEMENT THAT EXISTS (goal/G49.58, step 5; Andy, 2026-12-08 13:41: "optional on any type", "test assert that any element script
+  // specified actually exists?"): a type may name the element that draws a value of it, face, the path of an element script; one that names none
+  // keeps the rule, one that names a path with no file there is red.
+  test.over('for every type file that names a face, the face is an element script that exists', 0.4, targets, eachType(function (T) {
+    if (T.face === undefined) return true;
+    return typeof T.face === 'string' && /^spirit\/([A-Za-z][A-Za-z0-9]*\/)+script\.js$/.test(T.face) && at(T.face);
+  }), test.limit.quick);
   // Box v23 (goal/G48.4): "the third filed is ruleDesription(), it returns a short description if what the isValid() checks."
   const D = load('spirit/type/string/description/script.js');
   test.over('for every type file, ruleDescription() answers a short description of what isValid checks: a description of 1 to 128 bytes', 0.4, function () {

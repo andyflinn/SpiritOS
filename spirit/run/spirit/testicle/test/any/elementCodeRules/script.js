@@ -130,6 +130,18 @@ function oneFile() {
     return;
   }
   const ownCode = fs.readFileSync(full, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
+  // A ONE-SHOT JOB APP'S ELEMENT IS BUILT ON THE COMMON ELEMENT (goal/G49.58, step 5; Andy, 2026-12-08 12:41: "we can even rule that one shot jobs
+  // app.element must be built on that common element, which makes sure that app detail can nicely insert job elements in the app detail", 13:10:
+  // "no code repeats"): a one-shot job app is spirit/app/cognitive/job/<name>/, its element its element/script.js. It requires
+  // spirit/element/oneShotJobElement by its full path and calls its create, and draws no form, button or status of its own.
+  if (/^spirit\/app\/cognitive\/job\/[^/]+\/element\/script\.js$/.test(rel)) {
+    test.run("a one-shot job app's element is built on spirit/element/oneShotJobElement", 0.4, function () {
+      return (/requireScript\(\s*['"]spirit\/element\/oneShotJobElement\/script\.js['"]\s*\)/.test(ownCode) && /\.create\(/.test(ownCode)) || false;
+    }, test.limit.quick);
+    test.run("a one-shot job app's element draws no form, button or status of its own", 0.4, function () {
+      return (!/createElement\(\s*['"](button|input|textarea|select|form)['"]\s*\)/.test(ownCode) && !/<(button|input|textarea|select|form)/i.test(ownCode)) || false;
+    }, test.limit.quick);
+  }
   // ITS ROWS FROM ITS BRANCH (goal/G49.23, box v21; Andy: "no spirit.dataStore"): an element reads a branch's rows from the
   // branch spirit.requireScript hands back, at its client; it reads no spirit.dataStore and asks for no client script.
   // <address>: it reads its rows from the branch it requires
