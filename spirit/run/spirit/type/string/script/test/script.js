@@ -1,5 +1,6 @@
 'use strict';
 
+require('../../../../script.js');
 // spirit/run/spirit/type/string/script/test/script.js
 // The tests of spirit/type/string/script/script.js, and of no other module (goal/G49.58, step 5, red 3). Andy, 2026-12-08 14:02: "if there IS
 // already a spirit/element/search/script/ why is that not the one specified in spirit/type/string/script/": spirit.type.string.script, a

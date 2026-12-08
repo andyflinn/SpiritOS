@@ -1,5 +1,6 @@
 'use strict';
 
+require('../../../../script.js');
 // spirit/run/spirit/type/string/scriptSelect/test/script.js
 // The tests of spirit/type/string/scriptSelect/script.js, and of no other module (goal/G49.58, step 5, red 3). goal/G48.4, Andy:
 // "<type>Select.js requires <type>.js, when validating <type>Select.js FIRST checks for \"\", and returns true if the value is \"\", it
