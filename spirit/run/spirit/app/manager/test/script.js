@@ -728,3 +728,34 @@ test.run('a cgi app whose manifest does not say runArguments keeps its tile, she
   const r = NEW_ROWS.zzcgiface;
   return (!!r && r.cgi === true && r.shellMount === true) || false;
 }, test.limit.quick);
+
+// A NESTED APP IS SWITCHED, LABELLED AND ICONED BY ITS OWN KEY (goal/G49.58; Andy, 2026-12-08 21:09: "i still cannot active docStaleness"). The first job app is
+// spirit/app/cognitive/job/identifyDocStaleness, its key spirit.app.cognitive.job.identifyDocStaleness (46 bytes, dots in it): the app search hands it out as a key, and
+// active, label and icon refused it, "key must be a word is at most 32 bytes". Planted: a nested cgi app whose key is as long and as dotted.
+const NESTED_KEY = 'spirit.app.zzgroup.zzjob.zzLongNamedNestedJobApp';
+test.run('a nested app with a long key is planted and its row comes in the app list', 0.2, async function () {
+  if (noNode()) return false;
+  const dir = scratchApp('zzgroup', 'zzjob', 'zzLongNamedNestedJobApp');
+  ['cgi/script.js', 'script.js', 'client/script.js'].forEach(function (p) {
+    const f = path.join(dir, ...p.split('/'));
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, "'use strict';\nmodule.exports = {};\n");
+  });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧱', label: 'Zz Nested Job', intrinsic: false }));
+  return (await until(function () { return ask(W.node.base, 'spirit.app.search', { q: 'Zz Nested Job' }).then(function (r) { return holds(rows(r), NESTED_KEY); }); }, 5000)) ? true : false;
+}, test.limit.slow, { why: 'it plants a folder and waits for the app list' });
+test.run('active takes the key of a nested app: it answers 200 and writes active true in the app\'s state', 0.4, async function () {
+  const r = await ask(W.node.base, 'spirit.app.active', { key: NESTED_KEY, active: true });
+  const state = path.join(W.node.root, 'spirit', 'run', ...SPIRIT.statePath(SPIRIT.slashedPath(NESTED_KEY)).split('/'), 'node.json');
+  let on;
+  try { on = JSON.parse(fs.readFileSync(state, 'utf8')).active; } catch (e) { on = undefined; }
+  return (r.status === 200 && on === true) || false;
+}, test.limit.quick);
+test.run('label takes the key of a nested app and answers 200', 0.4, async function () {
+  const r = await ask(W.node.base, 'spirit.app.label', { key: NESTED_KEY, label: 'Zz Nested Renamed' });
+  return r.status === 200 || false;
+}, test.limit.quick);
+test.run('icon takes the key of a nested app and answers 200', 0.4, async function () {
+  const r = await ask(W.node.base, 'spirit.app.icon', { key: NESTED_KEY, icon: '🧪' });
+  return r.status === 200 || false;
+}, test.limit.quick);
