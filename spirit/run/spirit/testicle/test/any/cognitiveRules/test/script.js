@@ -42,17 +42,23 @@ plant('spirit/zz/other/test/script.json', JSON.stringify({ somethingElse: 'a com
 const BESIDE = 'spirit/zz/beside/script.js';
 plant(BESIDE, "'use strict';\n");
 plant('spirit/zz/beside/script.json', JSON.stringify({ staleDocumentation: 'a complaint in the wrong place' }));
+// A TREE WITH NO COMPLAINT FILED (testicle's own test.over: a files function that answers no list is a red, an empty list is green): a git repository with a script and its test/script.md and no test/script.json.
+const CLEAN = path.join(PLANT, '..', '..', 'clean', 'spirit', 'run');
+fs.mkdirSync(path.join(CLEAN, 'spirit', 'zz', 'clean', 'test'), { recursive: true });
+fs.writeFileSync(path.join(CLEAN, 'spirit', 'zz', 'clean', 'script.js'), "'use strict';\n");
+fs.writeFileSync(path.join(CLEAN, 'spirit', 'zz', 'clean', 'test', 'script.md'), '# it\n');
 const GIT = { made: false };
+try { execFileSync('git', ['init', '-q'], { cwd: CLEAN, stdio: 'ignore' }); execFileSync('git', ['add', '-A'], { cwd: CLEAN, stdio: 'ignore' }); } catch (e) { /* the clean tree test says so */ }
 try { execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); execFileSync('git', ['add', '-A'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
 
 // What checks says for one path (fields given, or the module's own), kept and not reported; the verdict of one title: true,
 // false, or null when it was not said or the module is missing.
-async function verdict(scriptPath, title, fields) {
+async function verdict(scriptPath, title, fields, runRoot) {
   const RULE = module_();
   if (!RULE) return null;
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; for (const f of l) { if ((await judge(f)) !== true) return false; } return true; } }); } };
-  RULE.checks(scriptPath, { test: T, run: PLANT, spirit: SPIRIT, node: { node: null } }, fields);
+  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { if ((await judge(f)) !== true) return false; } return true; } }); } };
+  RULE.checks(scriptPath, { test: T, run: runRoot || PLANT, spirit: SPIRIT, node: { node: null } }, fields);
   // The test is registered as 'cognitive: ' + the list's title (Andy, 09:04: the description 'cognitive: the documentation is up to date and true').
   const one = kept.filter(function (t) { return t.title === 'cognitive: ' + title; })[0];
   if (!one) return null;
@@ -91,6 +97,9 @@ test.run('a script.json of another script does not make this script red', 0.5, a
 }, test.limit.quick);
 test.run('with no script handed, one complaint anywhere in the tree is red', 0.5, async function () {
   return (await verdict('', TITLE)) === false;
+}, test.limit.quick);
+test.run('with no script handed and no complaint filed anywhere (no test/script.json tracked), the whole-tree check is green, not red: nothing is red until a complaint is filed', 0.5, async function () {
+  return (await verdict('', TITLE, undefined, CLEAN)) === true;
 }, test.limit.quick);
 test.run('a second field in the list gets its own test, under its own title', 0.5, async function () {
   const fields = [{ field: 'staleDocumentation', title: TITLE }, { field: 'somethingElse', title: 'the other thing is true' }];
