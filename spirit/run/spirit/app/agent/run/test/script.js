@@ -563,4 +563,74 @@ test.run('what the callback is handed passes the agentReply type', 0.5, async fu
   const k = await keptRunWith('Typed job', 'typedjob');
   return (!!k && S.checkArgs('t', { v: 'spirit/type/object/agentReply/script.js' }, { v: k }) === null) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
+// ── STEP 5 OF goal/G49.58: job.run refuses a callback verb that is already active, and has a time budget ──
+// Andy, 2026-12-08 12:55: "the agent app should instantly refuse any run request for a callback address that's already active."
+// 12:56: "the args don't matter, the address is the callback verb". 13:01: "yes, put the timeout safeguards as well, 10 minutes sounds
+// fine", the time budget part of the call. The box (v28): the optional argument timeBudget, whole seconds, default 600; when it runs
+// out the callback is made as not answered, why too slow, with an empty reply, and the callback verb is free again; the refusal
+// is named already-running (cw's name). An AGENT RUN is one call of job.run, one prompt.
+const startKept = function (file, tag, more) {
+  return door('spirit.app.agent.job.run', Object.assign({ job: file, values: {}, callback: { call: 'spirit.sink.keep', args: { tag: tag }, into: 'reply' } }, more || {}));
+};
+const keptReply = async function (tag, ms) {
+  let got = null;
+  await until(async function () {
+    let raw = '';
+    try { raw = fs.readFileSync(KEPT(), 'utf8'); } catch (e) { raw = ''; }
+    got = raw.split('\n').filter(Boolean).map(function (l) { try { return JSON.parse(l); } catch (e) { return {}; } }).filter(function (r) { return r.tag === tag; })[0] || null;
+    return !!got;
+  }, ms || 20000);
+  return got ? got.reply : null;
+};
+test.run('job.run takes an optional timeBudget in whole seconds: none is right, 5 is right, 1.5 and a word are refused', 0.5, function () {
+  const req = JSON.parse(fs.readFileSync(FILEJ, 'utf8')).request;
+  const ok = function (a) { return S.checkArgs('job.run', req, Object.assign({ job: 'spirit/zz/cognitive/job/x.json', values: { word: 'w' }, callback: callback() }, a)); };
+  return ('timeBudget' in req && ok({}) === null && ok({ timeBudget: 5 }) === null && ok({ timeBudget: 1.5 }) !== null && ok({ timeBudget: 'soon' }) !== null) || false;
+}, test.limit.quick);
+test.run('an agent run whose answer is not in when its time budget runs out makes its callback as not answered, too slow, with an empty reply, long before the model answers', 0.5, async function () {
+  plantJob('spirit/zz/cognitive/job/budget.json', { prompt: 'budgetjob slowjob' });
+  await rate({ 'm-run': 0.9 });
+  const began = Date.now();
+  const ran = await startKept('spirit/zz/cognitive/job/budget.json', 'budget1', { timeBudget: 2 });
+  if (!ran.ok) return false;
+  const reply = await keptReply('budget1', 12000);
+  const took = Date.now() - began;
+  return (!!reply && reply.head.mode === 'not answered' && /too slow/.test(String(reply.head.why)) && reply.reply === '' && took < 10000 && completions('budgetjob').length === 1) || false;
+}, test.limit.slow, { why: 'the stand-in takes 14 seconds and the budget is 2' });
+test.run('once the time budget has run out, the same callback verb takes an agent run again', 0.5, async function () {
+  plantJob('spirit/zz/cognitive/job/after.json', { prompt: 'afterjob' });
+  let taken = false;
+  await until(async function () { N.tag += 1; const r = await startKept('spirit/zz/cognitive/job/after.json', 'after' + N.tag); taken = r.ok; return taken; }, 3000);
+  return taken || false;
+}, test.limit.slow, { why: 'a refused run is tried again for a few seconds' });
+test.run('while an agent run\'s callback verb is active, another agent run for that verb, with other args, is refused at once as already-running, and its model is not asked', 0.5, async function () {
+  plantJob('spirit/zz/cognitive/job/long.json', { prompt: 'activejob slowjob' });
+  plantJob('spirit/zz/cognitive/job/second.json', { prompt: 'secondactivejob' });
+  await rate({ 'm-run': 0.9 });
+  // A time budget is not what ends the first here: it is the model, in 14 seconds, so this test holds without the budget.
+  const first = await startKept('spirit/zz/cognitive/job/long.json', 'active1');
+  if (!first.ok) return false;
+  const began = Date.now();
+  const second = await startKept('spirit/zz/cognitive/job/second.json', 'active2');
+  const at = Date.now() - began;
+  N.activeFirst = true;
+  return (!second.ok && JSON.stringify(second.body).indexOf('already-running') !== -1 && at < 3000 && completions('secondactivejob').length === 0) || false;
+}, test.limit.slow, { why: 'the first agent run is long' });
+test.run('while that callback verb is active, an agent run for another callback verb is taken', 0.5, async function () {
+  if (!N.activeFirst) return false;
+  plantJob('spirit/zz/cognitive/job/other.json', { prompt: 'otherverbjob' });
+  const item = await newItem();
+  if (!item) return false;
+  const ran = await door('spirit.app.agent.job.run', { job: 'spirit/zz/cognitive/job/other.json', values: {}, callback: { call: 'spirit.app.desk.chat.reply', args: { id: item }, into: 'answer' } });
+  return ran.ok || false;
+}, test.limit.slow, { why: 'a run is taken while another is active' });
+test.run('once that agent run is done, the same callback verb takes an agent run again', 0.5, async function () {
+  if (!N.activeFirst) return false;
+  const reply = await keptReply('active1', 30000);
+  if (!reply) return false;
+  plantJob('spirit/zz/cognitive/job/again.json', { prompt: 'againjob' });
+  let taken = false;
+  await until(async function () { N.tag += 1; const r = await startKept('spirit/zz/cognitive/job/again.json', 'again' + N.tag); taken = r.ok; return taken; }, 3000);
+  return taken || false;
+}, test.limit.long, { why: 'the first agent run takes 14 seconds' });
 }
