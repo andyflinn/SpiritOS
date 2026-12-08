@@ -83,12 +83,29 @@ function plantCgi(run) {
 }
 const alive = function (pid) { try { process.kill(Number(pid), 0); return true; } catch (e) { return false; } };
 
-// AN APP'S DOOR IN ITS STATE FOLDER (goal/G49.17, box v5: "spirit/app/adapter/script.js: an app's door.sock"; the state of
-// spirit/app/<name> is spirit/state/app/<name>/).
-test.run('an app\'s door is spirit/state/app/<name>/door.sock, spirit.statePath\'s place', 0.2, function () {
-  const A = SPIRIT.requireScript('spirit/app/adapter/script.js');
-  // The app by its folder, spirit/app/desk, never its bare word (goal/G49.19).
-  return A.pipePathFor('/zzRoot', 'spirit/app/desk', 'linux') === path.join('/zzRoot', 'spirit', 'state', 'app', 'desk', 'door.sock') || false;
+// AN APP'S DOOR IS NAMED BY ITS PATH, A SHORT NAME ON LINUX (goal/G49.58, step 5; Andy, 2026-12-08 15:14: "agreed. with a big fat note: document at
+// the script.md of where it lives"; before it the door was spirit/state/app/<name>/door.sock of goal/G49.17, a path that outgrew the 107 characters a
+// Linux socket may have, in a lab tree: 129): the name is made from the checkout and the app's path, the same every time, in the machine's
+// temp folder, and its length does not depend on how deep the checkout is.
+const LONGAPP = 'spirit/app/cognitive/job/identifyDocStaleness';
+const DEEP = '/' + 'zzDeepFolder/'.repeat(25) + 'spirit/run';
+const doorOf = function (root, dir) { return SPIRIT.requireScript('spirit/app/adapter/script.js').pipePathFor(root, dir, 'linux'); };
+test.run('on Linux an app\'s door path is at most 107 characters, however deep the checkout stands', 0.4, function () {
+  const a = doorOf(DEEP, LONGAPP);
+  const b = doorOf('/zzRoot', LONGAPP);
+  return (typeof a === 'string' && DEEP.length > 200 && a.length <= 107 && typeof b === 'string' && b.length <= 107) || false;
+}, test.limit.quick);
+test.run('on Linux an app\'s door is the same path every time, a different one for another app and for another checkout', 0.4, function () {
+  const a = doorOf('/zzRoot', LONGAPP);
+  return (a === doorOf('/zzRoot', LONGAPP) && a !== doorOf('/zzRoot', 'spirit/app/desk') && a !== doorOf('/zzOther', LONGAPP)) || false;
+}, test.limit.quick);
+test.run('on Linux an app\'s door is not inside the checkout, but in the temp folder', 0.4, function () {
+  const a = doorOf('/zzRoot', LONGAPP);
+  return (typeof a === 'string' && a.indexOf('/zzRoot') !== 0 && path.resolve(a).indexOf(path.resolve(os.tmpdir())) === 0) || false;
+}, test.limit.quick);
+test.run('the script.md of spirit/app/adapter documents the door name, pipePathFor and the 107 characters', 0.4, function () {
+  let md = ''; try { md = fs.readFileSync(path.join(RUN, 'spirit', 'app', 'adapter', 'script.md'), 'utf8'); } catch (e) { md = ''; }
+  return (/pipePathFor/.test(md) && /107/.test(md) && /socket/i.test(md)) || false;
 }, test.limit.quick);
 
 // What the tests share: the scratch copy, its node and the answers later tests judge.
