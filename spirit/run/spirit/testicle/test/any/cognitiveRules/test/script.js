@@ -49,7 +49,8 @@ async function verdict(scriptPath, title, fields) {
   const kept = [];
   const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; for (const f of l) { if ((await judge(f)) !== true) return false; } return true; } }); } };
   RULE.checks(scriptPath, { test: T, run: PLANT, spirit: SPIRIT, node: { node: null } }, fields);
-  const one = kept.filter(function (t) { return t.title === title; })[0];
+  // The test is registered as 'cognitive: ' + the list's title (Andy, 09:04: the description 'cognitive: the documentation is up to date and true').
+  const one = kept.filter(function (t) { return t.title === 'cognitive: ' + title; })[0];
   if (!one) return null;
   try { return (await one.body()) === true; } catch (e) { return null; }
 }
