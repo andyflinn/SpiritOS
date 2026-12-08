@@ -37,7 +37,6 @@ require('../../script.js');
 
 const path = require('path');
 const crypto = require('crypto');
-const os = require('os');
 const relayRequest = spirit.requireScript('spirit/relayRequest/script.js');
 const limits = spirit.requireScript('spirit/limits/script.js');
 const errors = spirit.requireScript('spirit/error/script.js');
@@ -82,8 +81,7 @@ function pipePathFor(rootDir, dir, platform) {
   // note: document at the script.md of where it lives"): a unix socket's whole file path may hold 107 characters, and the door that stood in the app's
   // state folder, <checkout>/spirit/state/app/<the app's folders>/door.sock, outgrew it (129 in a lab tree). The name is the same every time for the same
   // checkout and app (12 characters of a hash of both, then the app's last word, to read it by), so nothing is stored: ./script.md says it.
-  const tag = crypto.createHash('sha256').update(path.resolve(String(rootDir)) + ' ' + d).digest('hex').slice(0, 12);
-  return path.join(os.tmpdir(), 'spirit-' + tag + '-' + d.slice(d.lastIndexOf('/') + 1) + '.sock');
+  return spirit.requireScript('spirit/tempFolder/script.js').doorPath(rootDir, d);
 }
 
 // opts: { rootDir, log, request }

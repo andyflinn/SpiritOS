@@ -125,7 +125,15 @@ function tempFolder(route, opts) {
   return dir;
 }
 tempFolder.path = pathOf;
+// A DOOR'S SOCKET FILE (goal/G49.58, step 5), the one place a door's short name is built: a unix socket's whole path may hold 107 characters, so
+// it stands directly in the system temp folder, <tmp>/spirit-<12 hex of sha256(checkout + ' ' + app path)>-<the app's last word>.sock, and NOT
+// under <tmp>/spirit/ (a node's temp root there is swept once nothing of it lives; a live server's door is not a spot of any process).
+function doorPath(rootDir, dir) {
+  const d = String(dir || '');
+  const tag = crypto.createHash('sha256').update(path.resolve(String(rootDir)) + ' ' + d).digest('hex').slice(0, 12);
+  return path.join(os.tmpdir(), 'spirit-' + tag + '-' + d.slice(d.lastIndexOf('/') + 1) + '.sock');
+}
 
 // What it hands out: an object holding its two functions (goal/G49.16; Andy: "A FUNCTION MUST ALWAYS BE INSTALLED INSIDE A CONTAINING OBJECT. PERIOD!").
-module.exports = { tempFolder: tempFolder, path: pathOf };
+module.exports = { tempFolder: tempFolder, path: pathOf, doorPath: doorPath };
 }());

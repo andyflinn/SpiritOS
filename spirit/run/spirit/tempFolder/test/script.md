@@ -23,3 +23,5 @@ Its test is `./script.js`: runs of its own with keys of their own, every folder 
 A hand-out in a fresh process sweeps every root under <tmp>/spirit: a dead process's spot in another node's root goes, and that root
 with it once no live owner is left and it is an hour untouched; a root no process owns, an hour old, goes whole; a root whose
 owner still runs stays, however old.
+
+`tempFolder.doorPath(rootDir, appPath)` answers a door's socket file: `<temp>/spirit-<12 hex of a hash of the checkout and the app's path>-<the app's last word>.sock`, directly in the system temp folder (not under `spirit/`, whose roots are swept), short for the 107 characters a unix socket path may hold; the same every time for the same checkout and app. spirit/app/adapter's pipePathFor asks it.

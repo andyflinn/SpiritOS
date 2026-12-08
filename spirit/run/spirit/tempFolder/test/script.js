@@ -175,3 +175,8 @@ test.run('a root whose owner still runs stays, its spot with it, however old', 0
   if (PLANT.live) try { fs.rmSync(PLANT.live.root, { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ }
   return kept || false;
 }, test.limit.quick);
+test.run('the socket file of a door stands directly in the system temp folder, short, the same for the same checkout and app, outside spirit/', 0.2, function () {
+  const T = S.requireScript('spirit/tempFolder/script.js');
+  const a = T.doorPath('/zzRoot', 'spirit/app/desk');
+  return (a === T.doorPath('/zzRoot', 'spirit/app/desk') && a !== T.doorPath('/zzRoot', 'spirit/app/chat') && path.dirname(a) === os.tmpdir() && /^spirit-[0-9a-f]{12}-desk\.sock$/.test(path.basename(a)) && a.length < 107) || false;
+}, test.limit.quick);
