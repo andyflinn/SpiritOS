@@ -1,5 +1,5 @@
 {
-  "description": "What the agent's job.run calls back with the model's answer for one script: an answered reply is filed as the script's staleDocumentation in the script.json beside it (empty when the model found nothing wrong; the file is made when there is none; its other fields stay); a reply not answered changes nothing and goes out on the app's job as failed with its reason. Answers {}.",
+  "description": "What the agent's job.run calls back with the model's answer for one script: an answered reply is filed as the script's staleDocumentation in the script's test/script.json (empty when the model found nothing wrong; the file is made when there is none; its other fields stay); a reply not answered changes nothing and goes out on the app's job as failed with its reason. Answers {}.",
   "request": {
     "script": "spirit/type/string/script/script.js",
     "answer": "spirit/type/object/agentReply/script.js"

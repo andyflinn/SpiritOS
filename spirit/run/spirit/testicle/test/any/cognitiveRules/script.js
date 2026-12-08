@@ -12,7 +12,7 @@
 // words of the test. A new kind of cognitive assertion is one more entry here, and nothing else. The test is registered as
 // "cognitive: " + title, as Andy wrote it.
 //
-// WHAT IT JUDGES. Given a script, the script.json beside it: green when the file is not there, holds no such field, or the field is
+// WHAT IT JUDGES. Given a script, its test/script.json (beside test/script.md and the test script.js, Andy 21:46): green when the file is not there, holds no such field, or the field is
 // empty; red, showing the complaint, when the field holds one. Given no script, every script.json the repository tracks, one row under
 // each script that holds a complaint. It reads files and nothing else (no node, no browser): a complaint is filed by a batch job and
 // cleared by whoever corrects the script or its documentation. NOTHING IS RED UNTIL A COMPLAINT IS FILED.
@@ -24,7 +24,7 @@ const fields = [
 ];
 
 function appliesTo(scriptPath) {
-  // Every script: the script.json beside it is judged; given none, every script.json of the tree.
+  // Every script: its test/script.json is judged; given none, every script.json of the tree.
   return true;
 }
 
@@ -40,10 +40,10 @@ function complaintOf(file, field) {
   return typeof said === 'string' ? said.trim() : '';
 }
 
-// The script.json beside a script, by the script's path in the run.
+// The test/script.json of a script, by the script's path in the run (Andy 21:46: beside test/script.md and the test script.js).
 function jsonBeside(RUN, scriptRel) {
   const path = require('path');
-  return path.join(RUN, path.dirname(String(scriptRel)), 'script.json');
+  return path.join(RUN, path.dirname(String(scriptRel)), 'test', 'script.json');
 }
 
 // checks(scriptPath, tools, list): tools { test, run, spirit }; scriptPath '' judges the whole tree; list is the fields to check
@@ -61,8 +61,8 @@ function checks(scriptPath, tools, list) {
     const scripts = function () {
       // Asked of git from the run folder, so each path is the run's own (the path testicle keys a row by).
       let out = '';
-      try { out = require('child_process').execFileSync('git', ['ls-files', '--', '*script.json'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { return null; }
-      const list2 = out.split('\n').filter(Boolean).map(function (f) { return f.replace(/script\.json$/, 'script.js'); });
+      try { out = require('child_process').execFileSync('git', ['ls-files', '--', '*/test/script.json'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { return null; }
+      const list2 = out.split('\n').filter(Boolean).map(function (f) { return f.replace(/test\/script\.json$/, 'script.js'); });
       return list2.length ? list2 : null;
     };
     test.over('cognitive: ' + entry.title, 0.5, scripts, function (rel) { return complaintOf(jsonBeside(RUN, rel), entry.field) === ''; }, test.limit.slow,
