@@ -24,7 +24,8 @@ const AGENT_BRANCH = 'spirit/app/agent/script.js';
 // The tables of agent.db, in the order of their left tools (goal/G41.4, box v22).
 // goal/G41.21 (box v17): "agent.grant is removed altogether: its table, its server, and the Grants tool in the left strip".
 // goal/G49.48, box v7: agent's own provider table and its screen go.
-const TABLES = ['model', 'persona', 'job'];
+// The job table is gone (goal/G49.58, step 4): the left strip has a model and a persona tool.
+const TABLES = ['model', 'persona'];
 
 function readJson(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } }
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
@@ -263,13 +264,6 @@ test.run('the persona tool requires its own list.js into a fill box', 0.2, async
 }, test.limit.quick);
 test.run('the persona tool creates the persona table once in its fill box, with its detail pane and no api', 0.2, function () { if (!MT.persona) return false; return MT.persona.created ? true : false; }, test.limit.quick);
 test.run('the detail pane\'s look of a persona is its tool\'s icon and title, and its one name', 0.2, function () { if (!MT.persona) return false; return MT.persona.looks ? true : false; }, test.limit.quick);
-test.run('the job tool requires its own list.js into a fill box', 0.2, async function () {
-  if (X.R.length !== 2) return false;
-  MT.job = await mountTable('job');
-  return MT.job.required ? true : false;
-}, test.limit.quick);
-test.run('the job tool creates the job table once in its fill box, with its detail pane and no api', 0.2, function () { if (!MT.job) return false; return MT.job.created ? true : false; }, test.limit.quick);
-test.run('the detail pane\'s look of a job is its tool\'s icon and title, and its one name', 0.2, function () { if (!MT.job) return false; return MT.job.looks ? true : false; }, test.limit.quick);
 
 // ── 💬 Select Persona: a personaSelector:pane, a persona picked opens its chat in the centre (goal/G41.26) ──
 // Andy, box: "this new panel, below the title contains, for now, only a personaSelector:pane", "When the user clicks on
@@ -475,7 +469,7 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
   const { scratchNode, chromePage, findChrome, sleep, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
   function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
-  const ICON = { model: '🧬', persona: '🧙', job: '🧰' };
+  const ICON = { model: '🧬', persona: '🧙' };
   const CHAT = '💬';
 
   // ── centreTabs: the agent app's centre is closable tabs (goal/G41.31) ──
@@ -505,13 +499,11 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
     await until(function () { return home('spirit.app.agent.model.add', { icon: ICON.model, label: 'zzModel' }).then(function (a) { M = a; return a.status === 200 && !!(a.body && a.body.id); }); }, 20000);
     return (!!(M && M.body && M.body.id)) ? true : false;
   }, test.limit.slow, { why: 'it starts a scratch node and sets a model' });
-  test.run('a persona and a job are added', 0.2, async function () {
+  test.run('a persona is added', 0.2, async function () {
     if (STOP) return false;
     if (!(M && M.body && M.body.id)) { STOP = true; return false; }
     Pe = await home('spirit.app.agent.persona.add', { icon: ICON.persona, label: 'zzPersona', persona: 'zz', model: M.body.id });
-    // A job has no model (goal/G49.51, box v15, point 2).
-    J = await home('spirit.app.agent.job.add', { icon: ICON.job, label: 'zzJob', job: 'zz' });
-    return (Pe.status === 200 && J.status === 200) ? true : false;
+    return (Pe.status === 200) ? true : false;
   }, test.limit.quick);
   test.run('a bundle of the node\'s is added', 0.2, async function () {
     if (STOP) return false;
@@ -583,15 +575,6 @@ async function tabOpens(kind, row) {
     if (STOP) return false;
     return (PERSONA_TAB.closable) ? true : false;
   }, test.limit.quick);
-  test.run('a job row opens a tab named by its icon and label, and it is active', 0.2, async function () {
-    if (STOP) return false;
-    JOB_TAB = await tabOpens('job', 'zzJob');
-    return (JOB_TAB.opens) ? true : false;
-  }, test.limit.quick);
-  test.run('the job row\'s tab has a close button', 0.2, async function () {
-    if (STOP) return false;
-    return (JOB_TAB.closable) ? true : false;
-  }, test.limit.quick);
   // ── a row already open: its tab is made active, no second one ──
   test.run('the model\'s tab is active again, and alone', 0.2, async function () {
     if (STOP) return false;
@@ -619,9 +602,9 @@ async function tabOpens(kind, row) {
     if (STOP) return false;
 
     before = (await tabs()).length;
-    await tool('job');
+    await tool('persona');
     await sleep(500);
-    return (before >= 3 && (await tabs()).length === before) ? true : false;
+    return (before >= 2 && (await tabs()).length === before) ? true : false;
   }, test.limit.quick);
   // ── a chat is a tab of its own beside its persona's ──
   test.run('a persona picked opens its chat as a tab named by the chat icon and the persona, and it is active', 0.2, async function () {
@@ -695,14 +678,6 @@ async function tabOpens(kind, row) {
     return (afterClose === 0) ? true : false;
   }, test.limit.quick);
   // ── a row deleted elsewhere closes its tab ──
-  test.run('the job\'s tab closes itself', 0.2, async function () {
-    if (STOP) return false;
-
-    hadJob = (await tabOf(ICON.job + ' zzJob')).length === 1;
-    await home('spirit.app.agent.job.delete', { id: J.body.id });
-    await until(function () { return tabOf(ICON.job + ' zzJob').then(function (t) { return !t.length; }); }, 5000);
-    return (hadJob && (await tabOf(ICON.job + ' zzJob')).length === 0) ? true : false;
-  }, test.limit.quick);
   test.run('the bundle\'s tab closes itself too when its bundle is deleted', 0.2, async function () {
     if (STOP) return false;
     hadBundle = (await tabOf('zzNodeBundle')).length === 1;
@@ -887,7 +862,6 @@ async function tabOpens(kind, row) {
     'spirit/element/table/model/list/script.js', 'spirit/element/table/model/row/script.js', 'spirit/element/busyButton/script.js',
     'spirit/element/icon/script.js',
     'spirit/element/table/persona/list/script.js', 'spirit/element/table/persona/row/script.js',
-    'spirit/element/table/job/list/script.js', 'spirit/element/table/job/row/script.js',
   ];
 
   function world() {
@@ -976,7 +950,7 @@ async function tabOpens(kind, row) {
   function nestSearch(o) { Object.keys(o).forEach(function (k) { if (k !== 'search' && k.indexOf('search.') !== 0) return; var v = o[k]; delete o[k]; var ks = k.split('.'); var at = o; ks.slice(0, -1).forEach(function (p) { at = at[p] = at[p] || {}; }); var last = ks[ks.length - 1]; at[last] = Object.assign(at[last] || {}, v); }); return o; }
   // True once an earlier test of this part failed: nothing after it is judged.
   let STOP = false;
-  let w, app, modelOrder, order, strip, want, MODEL_PANE, PERSONA_PANE, JOB_PANE, mo, all, bad, AD, off;
+  let w, app, modelOrder, order, strip, want, MODEL_PANE, PERSONA_PANE, mo, all, bad, AD, off;
   // ── each tool's list pane ──
 async function paneFills(t) {
   const b = strip(t[0]);
@@ -1022,7 +996,7 @@ async function paneFills(t) {
 
       // goal/G41.21: the grant tool went with agent.grant.
       // Each list asks its table's own search verb (goal/G49.50, box v2).
-      want = [['model', 'model.search'], ['persona', 'persona.search'], ['job', 'job.search']];
+      want = [['model', 'model.search'], ['persona', 'persona.search']];
       // One tool at a time, each check its own plain title (goal/G45.6: a title has no value built into it).
 
     }());
@@ -1039,11 +1013,6 @@ async function paneFills(t) {
     if (STOP) return false;
     PERSONA_PANE = await paneFills(want[1]);
     return (PERSONA_PANE.ok) ? true : false;
-  }, test.limit.quick);
-  test.run('the job tool\'s list stands in a fill box, and every box up to the app is fill too', 0.2, async function () {
-    if (STOP) return false;
-    JOB_PANE = await paneFills(want[2]);
-    return (JOB_PANE.ok) ? true : false;
   }, test.limit.quick);
   // ── the 🧠 Models pane: its title row first (goal/G41.26) ──
   test.run('the pane draws one 🧠 Models title row', 0.2, async function () {
@@ -1068,7 +1037,7 @@ async function paneFills(t) {
 
     all = w.panes.filter(function (p) { return p.o.face !== 'dropdown' && under(p.host, app); });
     bad = all.filter(function (p) { return gaps(p.host, app).length; });
-    return (all.length >= 3 && !bad.length) ? true : false;
+    return (all.length >= 2 && !bad.length) ? true : false;
   }, test.limit.quick);
   // ── each list pane is a view of its table in the agent branch's cache (goal/G41.28) ──
   test.run('every list pane is handed a handle on its table\'s branch of the agent branch\'s cache', 0.2, async function () {
@@ -1078,7 +1047,7 @@ async function paneFills(t) {
     // search watches, at the table's branch (goal/G49.34: a path it cannot watch, and a saved row never reached the list).
     AD = (((w.win.spirit || {}).app || {}).agent || {}).client;
     off = all.filter(function (p) { return !AD || !p.o.data || typeof p.o.data.watch !== 'function' || p.o.data.path !== AD.branch(String(p.o.verb).split('.')[0]); });
-    return (!!AD && all.length >= 3 && !off.length) ? true : false;
+    return (!!AD && all.length >= 2 && !off.length) ? true : false;
   }, test.limit.quick);
 }
 }
