@@ -57,13 +57,13 @@ function checks(scriptPath, tools, list) {
       test.run('cognitive: ' + entry.title, 0.5, function () { return complaintOf(jsonBeside(RUN, scriptPath), entry.field) === ''; }, test.limit.quick);
       return;
     }
-    // THE WHOLE TREE: each tracked script.json, judged as the script beside it (its script.js is the row's script).
+    // THE WHOLE TREE: each test/script.json, tracked or not yet (a job files its complaint before anyone commits it; goal/G49.58), judged as the script beside it (its script.js is the row's script).
     const scripts = function () {
       // Asked of git from the run folder, so each path is the run's own (the path testicle keys a row by).
       let out = '';
-      try { out = require('child_process').execFileSync('git', ['ls-files', '--', '*/test/script.json'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { return null; }
+      try { out = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '--', '*/test/script.json'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { return null; }
       const list2 = out.split('\n').filter(Boolean).map(function (f) { return f.replace(/test\/script\.json$/, 'script.js'); });
-      return list2.length ? list2 : null;
+      return list2;
     };
     test.over('cognitive: ' + entry.title, 0.5, scripts, function (rel) { return complaintOf(jsonBeside(RUN, rel), entry.field) === ''; }, test.limit.slow,
       { why: 'it reads every tracked script.json of the repository' });
