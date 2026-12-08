@@ -73,7 +73,7 @@ is an app (from the path pattern), why the fuck would would it need manifests fo
 
 - an **app** is `shell/<app>/<app>.js`;
 - an **element** is any script under `spirit/element/`. The agent tables' pages (goal/G41.27; Andy, Q5: *"it covers
-  them, too"*) were in the agent app's table folder from goal/G43.12 (in `spirit/app/agent/job/` and its siblings since goal/G49.30), which no pattern of the test matched, so today
+  them, too"*) were in the agent app's table folder from goal/G43.12 (in the folders of its tables, such as `spirit/app/agent/model/`, since goal/G49.30; the job table went with goal/G49.58), which no pattern of the test matched, so today
   none of them is counted as an element;
 - also an element: the app app's element.js (`spirit/element/script.js` since goal/G49.4) and the files of the old appSelector folder (goal/G43.2; in `spirit/element/search/app/` since goal/G43.32), and an app of
   the new folder, `spirit/app/<name>/<name>.js` (goal/G43.2);
