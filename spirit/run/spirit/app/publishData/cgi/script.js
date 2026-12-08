@@ -538,7 +538,8 @@ function work() {
   moved('starting');
   return main().catch(crashed);
 }
-if (process.argv.indexOf('--pipe') !== -1) {
+// RUN ONLY AS A COMMAND (goal/G49.42, "required alone, a script leaves no timer"): required, it starts no run and no clock.
+if (require.main !== module) { /* loaded, not run */ } else if (process.argv.indexOf('--pipe') !== -1) {
   spirit.requireScript('spirit/server/app/script.js').serve({
     run: { handler: function () { setImmediate(work); return { started: true }; } },
   });
