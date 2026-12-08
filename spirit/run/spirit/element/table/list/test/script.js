@@ -214,7 +214,7 @@ test.run('fieldLine draws the label, a 1em gap, then the input to the right edge
 }, test.limit.quick);
 test.run('branchOf a table is spirit.app.agent/<table>, no node in it, as the agent branch\'s cache names it', 0.2, function () {
   if (!E.agentTable || !AD.titleRow) return false;
-  return AD.branchOf('job') === BRANCH('job') ? true : false;
+  return AD.branchOf('persona') === BRANCH('persona') ? true : false;
 }, test.limit.quick);
 // A page where the agent branch's cache could not be loaded (its server not running on the node) is refused, saying
 // why: never a list drawn with no branch.

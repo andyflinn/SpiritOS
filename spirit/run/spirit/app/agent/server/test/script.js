@@ -66,7 +66,7 @@ function filesUnder(dir) {
 // ── THE Agent PART ────────────────────────────────────────
 {
   let STOP = false;
-  let s, live, c, N, where, open, selector, shown, shows, press, pressInstaller, tool, pressed, db, M, Pe, J, openTile, MODEL_ROW, PERSONA_ROW, JOB_ROW, added, liveId, onPage, serverIcon, debugRow, panelRows, kept, page, closed, deact, sidecars, code, old, thrown;
+  let s, live, c, N, where, open, selector, shown, shows, press, pressInstaller, tool, pressed, db, M, Pe, J, openTile, MODEL_ROW, PERSONA_ROW, added, liveId, onPage, serverIcon, debugRow, panelRows, kept, page, closed, deact, sidecars, code, old, thrown;
   test.after(async function () {
     (live || []).forEach(function (x) { try { x.kill(); } catch (e) { /* gone */ } });
     if (c && c.kid) { try { c.kid.kill(); } catch (e) { /* gone */ } }
@@ -166,14 +166,13 @@ function filesUnder(dir) {
     db = path.join(s.run, 'spirit', 'state', 'app', 'agent', 'data', 'agent.db');
     return (fs.existsSync(db)) ? true : false;
   }, test.limit.quick);
-  test.run('the server takes a model, a persona and a job', 0.2, async function () {
+  test.run('the server takes a model and a persona', 0.2, async function () {
     if (STOP) return false;
 
-    // Rows for the tables to show, made by the server's verbs; a persona names its model (goal/G49.48), a job none (goal/G49.51).
+    // Rows for the tables to show, made by the server's verbs; a persona names its model (goal/G49.48); the job table is gone (goal/G49.58, step 4).
     M = await call(N.base, MODULE + '.model.add', { icon: '🧬', label: ROWS.model });
     Pe = await call(N.base, MODULE + '.persona.add', { icon: '🧙', label: ROWS.persona, persona: 'zz', model: M.body && M.body.id });
-    J = await call(N.base, MODULE + '.job.add', { icon: '🧰', label: ROWS.job, job: 'zz' });
-    return ([M, Pe, J].every(function (r) { return r.status === 200 && r.body && r.body.id; })) ? true : false;
+    return ([M, Pe].every(function (r) { return r.status === 200 && r.body && r.body.id; })) ? true : false;
   }, test.limit.quick);
   // ── the box: "The Agent's tile opens, its tables work, and its rows are there" ──
   test.run('its tile opens the app', 0.2, async function () {
@@ -198,11 +197,6 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
     if (STOP) return false;
     PERSONA_ROW = await rowShows('persona');
     return (PERSONA_ROW) ? true : false;
-  }, test.limit.quick);
-  test.run('the job table shows the job row the test planted', 0.2, async function () {
-    if (STOP) return false;
-    JOB_ROW = await rowShows('job');
-    return (JOB_ROW) ? true : false;
   }, test.limit.quick);
   // ── the box: "data.js takes the id spirit.app.agent, not process/js/agent." ──
   test.run('the server adds one more persona', 0.2, async function () {
