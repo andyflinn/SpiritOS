@@ -25,6 +25,17 @@ const KEEPS = 'spirit/zz/keeps/test/script.js';
 const BREAKS = 'spirit/zz/breaks/test/script.js';
 plant(KEEPS, "test.run('the row is drawn', 0.4, function () { return true; }, test.limit.quick);\n");
 plant(BREAKS, "test.run('found ' + n + ' rows', 0.4, function () { return true; }, test.limit.quick);\n");
+// A RULE MODULE THAT HANDS OUT A LIST OF { field, title } (goal/G49.58, box v16: the generic cognitive test, "two arguments: the field
+// name in script.json, the test's description"): its one test.run names its title from the list, 'cognitive: ' + the entry's
+// title, which no literal can say. That one form keeps the rule in a module handing out a list called fields; any other built
+// title there, and the same form in a module with no such list, stays red.
+const FIELDS_KEEPS = 'spirit/testicle/test/any/zzFieldsKeeps/script.js';
+const FIELDS_BREAKS = 'spirit/testicle/test/any/zzFieldsBreaks/script.js';
+const NO_LIST = 'spirit/testicle/test/any/zzNoList/script.js';
+const FIELDS_LIST = "const fields = [{ field: 'staleDocumentation', title: 'the documentation is up to date and true' }];\n";
+plant(FIELDS_KEEPS, FIELDS_LIST + "function checks(p, tools) { fields.forEach(function (e) { tools.test.run('cognitive: ' + e.title, 0.5, function () { return true; }, tools.test.limit.quick); }); }\nmodule.exports = { fields: fields, checks: checks };\n");
+plant(FIELDS_BREAKS, FIELDS_LIST + "function checks(p, tools) { fields.forEach(function (e) { tools.test.run('found ' + fields.length + ' fields', 0.5, function () { return true; }, tools.test.limit.quick); }); }\nmodule.exports = { fields: fields, checks: checks };\n");
+plant(NO_LIST, FIELDS_LIST + "function checks(p, tools) { fields.forEach(function (e) { tools.test.run('cognitive: ' + e.title, 0.5, function () { return true; }, tools.test.limit.quick); }); }\nmodule.exports = { checks: checks };\n");
 const GIT = { made: false };
 try { execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
 
@@ -50,4 +61,13 @@ test.run('a planted suite whose titles are plain strings keeps the rule', 0.4, a
 }, test.limit.quick);
 test.run('a planted suite with a title built at run time is red', 0.4, async function () {
   return (await verdict(BREAKS, RULE_TITLE)) === false;
+}, test.limit.quick);
+test.run('a module handing out a fields list may name its title from the list as cognitive: and the entry\'s title', 0.4, async function () {
+  return (await verdict(FIELDS_KEEPS, RULE_TITLE)) === true;
+}, test.limit.quick);
+test.run('a module handing out a fields list that builds any other title is red', 0.4, async function () {
+  return (await verdict(FIELDS_BREAKS, RULE_TITLE)) === false;
+}, test.limit.quick);
+test.run('the same title form in a module with no fields list is red', 0.4, async function () {
+  return (await verdict(NO_LIST, RULE_TITLE)) === false;
 }, test.limit.quick);
