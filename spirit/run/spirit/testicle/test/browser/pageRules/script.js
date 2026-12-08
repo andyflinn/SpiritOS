@@ -422,11 +422,12 @@ async function session() {
   const needed = [];
   try {
     const src = fs.readFileSync(path.join(RUN, rel), 'utf8');
-    const seen = /spirit\/app\/([A-Za-z0-9_-]+)\/script\.js/g;
+    const seen = /spirit\/app\/[A-Za-z0-9_-]+(?=\/script\.js)/g;
     let m;
     while ((m = seen.exec(src))) {
-      const id = SPIRIT.dottedPath('spirit/app/' + m[1]);
-      if (id !== ownId && needed.indexOf(id) === -1 && fs.existsSync(path.join(RUN, 'spirit', 'app', m[1], 'manifest.json')) && fs.existsSync(path.join(RUN, 'spirit', 'app', m[1], 'server', 'script.js'))) needed.push(id);
+      const id = SPIRIT.dottedPath(m[0]);
+      const parts = SPIRIT.appParts(m[0]);
+      if (id !== ownId && needed.indexOf(id) === -1 && fs.existsSync(path.join(RUN, ...m[0].split('/'), 'manifest.json')) && fs.existsSync(path.join(RUN, ...parts.server.split('/')))) needed.push(id);
     }
   } catch (e) { /* unreadable: none */ }
   const node = P.node = await scratchNode({ shared: true, servers: SERVERS.servers.concat(ownServer && SERVERS.servers.indexOf(ownId) === -1 ? [ownId] : []).concat(needed.filter(function (id) { return SERVERS.servers.indexOf(id) === -1; })) });
