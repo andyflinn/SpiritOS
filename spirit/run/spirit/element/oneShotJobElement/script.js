@@ -34,7 +34,9 @@
     var box = document.createElement('div');
     box.style.overflow = 'clip';
     host.appendChild(box);
-    var fieldsBox = document.createElement('div');
+    var fieldsBox = document.createElement('span');
+    // In the row form's span, beside the line: the fields in a row of their own.
+    fieldsBox.style.cssText = 'display:inline-flex;gap:0.5em;align-items:center;margin-right:0.5em';
     var taskBox = document.createElement('div');
     box.appendChild(taskBox);
     var gone = false;
@@ -53,7 +55,8 @@
     }
     // One field of the form, in its own box: the label, then the face it is drawn by.
     function drawField(f, typePath) {
-      var cell = document.createElement('div');
+      var cell = document.createElement('span');
+      cell.style.cssText = 'display:inline-flex;gap:0.25em;align-items:center';
       cell.setAttribute('data-part', 'field:' + f.key);
       var label = document.createElement('label');
       label.textContent = f.key;
@@ -86,7 +89,6 @@
       fields.forEach(function (f) { texts[f.key] = readers[f.key] ? readers[f.key]() : ''; });
       return ANSWER['spirit/element/introSpector/script.js'].argsOf(fields, texts);
     }
-    function show() { if (!gone && !fieldsBox.parentNode) box.insertBefore(fieldsBox, taskBox); }
 
     Promise.all([parts, S.readyPromise]).then(function () {
       return Promise.resolve(S.requireScript('spirit/fs/script.js')).then(function (fs) { return fs.loadFile(dir + '/run.json'); });
@@ -96,18 +98,11 @@
       var request = (spec && spec.request) || {};
       fields = ANSWER['spirit/element/introSpector/script.js'].fieldsOf(request);
       if (gone) return null;
-      task = ANSWER['spirit/element/monitor/task/script.js'].create(taskBox, { id: dir.split('/').join('.'), args: args });
+      task = ANSWER['spirit/element/monitor/task/script.js'].create(taskBox, { id: dir.split('/').join('.'), args: args, fields: fieldsBox });
       return Promise.all(fields.map(function (f) { return drawField(f, request[f.key]); }));
     }).then(function (cells) {
       if (gone || !cells) return;
       cells.forEach(function (c) { fieldsBox.appendChild(c); });
-      // The form is shown once the task has drawn its button, so what is on the page is whole; or after 3 seconds, for an app the task does not show.
-      var until = Date.now() + 3000;
-      (function wait() {
-        if (gone) return;
-        if (taskBox.querySelector('[data-part=run]') || Date.now() > until) { show(); return; }
-        setTimeout(wait, 20);
-      }());
     }).then(null, function () { /* an app that cannot be read: nothing to run */ });
 
     return {

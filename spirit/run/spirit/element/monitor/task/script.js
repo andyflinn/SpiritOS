@@ -8,6 +8,7 @@
 //   spirit.element.monitor.task.create(container, { id }) -> { destroy() }
 //     id   the app's job id, spirit.app.<name>: a run's job id is its app's route (spirit/job/engine/script.js, goal/G43.20)
 //     args optional, a function giving the arguments of the run at the press (goal/G49.58, step 5: a one-shot job's form); none: {}
+//     fields optional, an element drawn in the row's span before the line (the fields of that form)
 //
 // IT SHOWS ONLY FOR A CGI APP WITH A VERB run (goal/G49.31, box v9; goal/G49.32, box v7: the old node.run kind is gone, its last apps
 // cgi apps now): an app whose folder holds manifest.json and cgi/script.js; for any other it draws nothing, as the app detail's other
@@ -47,6 +48,7 @@
     var off = null;
     var form = null;
     var said = null;
+    var lineEl = null;
     var label = name;
     // THE INTERFACE ITS Run CALLS (goal/G49.31, box v9: "a Run press calls the app's verb run"): the app's script.js.
     var calls = S.appParts(dir).script;
@@ -65,7 +67,7 @@
       var j = job();
       var m = String((j && j.app && typeof j.app === 'object' && j.app.job && j.app.job.text) || '');
       var line = label + (m ? ': ' + m : '');
-      if (form.span.textContent !== line) form.span.textContent = line;
+      if (lineEl && lineEl.textContent !== line) lineEl.textContent = line;
       word(form.button, 'Run');
     }
     function press() {
@@ -93,7 +95,12 @@
         form = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: it.icon || '▶️', button: 'Run', press: press });
         // What a mounter reads it by (goal/G49.58, step 5): the button that runs, the line that says.
         form.button.setAttribute('data-part', 'run');
-        form.span.setAttribute('data-part', 'status');
+        // The row's span holds, in order, the fields a mounter hands it (goal/G49.58, Andy 21:36: "YOU CAN'T PUT THE FUCKING DROPDOWN INTO THE ROW FORM???"),
+        // then the line.
+        if (options && options.fields && options.fields.nodeType === 1) form.span.appendChild(options.fields);
+        lineEl = document.createElement('span');
+        lineEl.setAttribute('data-part', 'status');
+        form.span.appendChild(lineEl);
         said = document.createElement('div');
         box.appendChild(said);
         var J = cache();
