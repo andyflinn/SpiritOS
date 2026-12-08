@@ -36,7 +36,7 @@
     host.appendChild(box);
     var fieldsBox = document.createElement('span');
     // In the row form's span, beside the line: the fields in a row of their own.
-    fieldsBox.style.cssText = 'display:inline-flex;gap:0.5em;align-items:center;margin-right:0.5em';
+    fieldsBox.style.cssText = 'display:inline-flex;align-items:center';
     var taskBox = document.createElement('div');
     box.appendChild(taskBox);
     var gone = false;
@@ -56,11 +56,12 @@
     // One field of the form, in its own box: the label, then the face it is drawn by.
     function drawField(f, typePath) {
       var cell = document.createElement('span');
-      cell.style.cssText = 'display:inline-flex;gap:0.25em;align-items:center';
+      cell.style.cssText = 'display:inline-flex;align-items:center';
       cell.setAttribute('data-part', 'field:' + f.key);
       var label = document.createElement('label');
       label.textContent = f.key;
       cell.appendChild(label);
+      cell.appendChild(document.createTextNode(' '));
       var named = widgets[f.key] ? Promise.resolve(String(widgets[f.key])) : faceOf(typePath);
       return named.then(function (facePath) {
         if (!facePath) {
@@ -102,7 +103,7 @@
       return Promise.all(fields.map(function (f) { return drawField(f, request[f.key]); }));
     }).then(function (cells) {
       if (gone || !cells) return;
-      cells.forEach(function (c) { fieldsBox.appendChild(c); });
+      cells.forEach(function (c) { fieldsBox.appendChild(c); fieldsBox.appendChild(document.createTextNode(' ')); });
     }).then(null, function () { /* an app that cannot be read: nothing to run */ });
 
     return {
