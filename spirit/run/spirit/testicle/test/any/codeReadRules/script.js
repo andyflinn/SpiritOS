@@ -2,9 +2,8 @@
 // spirit/run/spirit/testicle/test/any/codeReadRules/script.js
 // A RULE MODULE OF THE GENERAL TEST: NO PRODUCTION CODE READS PRODUCTION CODE (goal/G49.58, step 5; Andy, 2026-12-08 20:28 to 20:35: "ALL, NO FUCKING
 // PRODUCTION CODE READS FUCKING PRODUCTION CODE!", "ALL, A PRODUCTION SCRIPT READING A FUCKING PRODUCTION SCRIPT HAS FUCKING BEEN FORBIDDEN FOREVER FUCKING
-// ASSERT IT!!!!! INCLUDING FIXING ANYTHING THAT DOES IT.", "ALL, EXCEPTION moveScript"). The box: "no production code reads production code (never opens a
-// production .js file as text to search or parse it; loading and serving stay). Forbidden forever: the test asserts it, whatever does it is fixed.
-// Exception: spirit/devtool/moveScript." Its runner is spirit/testicle/run/none/script.js; its own test ./test/script.js; spec ./test/script.md.
+// ASSERT IT!!!!! INCLUDING FIXING ANYTHING THAT DOES IT.", and then 20:47 "kill the whole spirit/devtool/ folder, remove the exception in the test"). The box: "no production code reads production code (never opens a
+// production .js file as text to search or parse it; loading and serving stay). Forbidden forever: the test asserts it, whatever does it is fixed." Its runner is spirit/testicle/run/none/script.js; its own test ./test/script.js; spec ./test/script.md.
 // A rule module hands out { appliesTo, resource, own, forbids, checks } (spirit/testicle/test/any/oldNameRules/script.js says each).
 //
 // WHAT IT JUDGES. Given a script, that script; given none, every production script the repository tracks, one row under each that reads production code.
@@ -14,8 +13,6 @@
 // serving are not reading it as text; a json, markdown or data file read is not code.
 const SPIRIT = require('../../../../script.js');
 
-// The one exception: the tool that moves a script reads it to rewrite the references to it.
-const EXCEPTION = 'spirit/devtool/moveScript/';
 const READS = /\b(?:readFileSync|readFile|createReadStream|openSync|loadFile)\s*\(/g;
 // An app's own script files, named as the app parts: p.cgi, parts.face, app.server ...
 const APP_PART = /\.\s*(?:cgi|face|server|script|client|element)\b/;
@@ -73,9 +70,9 @@ function checks(scriptPath, tools) {
   const path = require('path');
   const asked = String(scriptPath || '').split(path.sep).join('/').replace(/^\.\//, '').replace(/^spirit\/run\//, '');
   const VENDORED = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
-  // A production script: a .js file outside any test folder, outside the vendored libraries, and not the exception.
+  // A production script: a .js file outside any test folder, outside the vendored libraries.
   const production = function (rel) {
-    return /\.js$/.test(rel) && !/(^|\/)test\//.test(rel) && !VENDORED.holds(rel) && rel.indexOf(EXCEPTION) !== 0;
+    return /\.js$/.test(rel) && !/(^|\/)test\//.test(rel) && !VENDORED.holds(rel);
   };
   const reads = function (rel) {
     let text = '';
