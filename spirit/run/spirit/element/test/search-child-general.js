@@ -67,7 +67,8 @@ function selectorOf(n) { return SEARCH + '/' + n + '/script.js'; }
 function partOf(n, part) { return SEARCH + '/' + n + '/' + part + '/script.js'; }
 // NO DETAIL WHERE NONE OPENS (Andy: "branch and icon: if no details are ever openened, there needs to be now detail panel.").
 // suite: a suite row in testicle's file detail opens nothing (goal/G47.1, the UI cycle), so by the same words it has none.
-const NO_DETAIL = ['branch', 'icon', 'suite'];
+// branch is not here: its folder holds a detail, the branch's verbs (goal/G43.32, "contain list, row an detail elements"; goal/G49.45).
+const NO_DETAIL = ['icon', 'suite'];
 
 // EACH RULE ONE TEST, OVER EVERY SEARCH JUDGED (goal/G47.2): a title is steady, so no search's name is built into it; the
 // searches that break a rule are named in what its test answers.
@@ -114,7 +115,9 @@ if (TARGETS.some(function (n) { return NO_DETAIL.indexOf(n) !== -1; })) {
 // selector requires its list and draws it, and makes no list of its own: no probabilitySearch, no rows.
 test.run('each search\'s selector draws its own list.js', 0.4, function () {
   return eachSearch(function (n) {
-    const sel = selectorOf(n); const dir = SEARCH + '/' + n; const c = code(sel);
+    // The branch search's script.js is the picker (file search and verb, goal/G49.39); the dropdown that draws its list stands in
+    // its own selector/script.js, so a search's selector is any of the two files that draw its list.
+    const dir = SEARCH + '/' + n; const c = code(selectorOf(n)) + '\n' + (isFile(dir + '/selector/script.js') ? code(dir + '/selector/script.js') : '');
     // It requires its list by its path and creates through that require's answer (goal/G49.9: never through spirit.required).
     const listPath = dir + '/list/script.js';
     const asked = new RegExp("['\"]" + listPath.replace(/\//g, '\\/').replace(/\./g, '\\.') + "['\"]").test(c);
