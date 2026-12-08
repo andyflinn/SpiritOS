@@ -7,6 +7,7 @@
 //
 //   spirit.element.monitor.task.create(container, { id }) -> { destroy() }
 //     id   the app's job id, spirit.app.<name>: a run's job id is its app's route (spirit/job/engine/script.js, goal/G43.20)
+//     args optional, a function giving the arguments of the run at the press (goal/G49.58, step 5: a one-shot job's form); none: {}
 //
 // IT SHOWS ONLY FOR A CGI APP WITH A VERB run (goal/G49.31, box v9; goal/G49.32, box v7: the old node.run kind is gone, its last apps
 // cgi apps now): an app whose folder holds manifest.json and cgi/script.js; for any other it draws nothing, as the app detail's other
@@ -69,7 +70,7 @@
     }
     function press() {
       said.textContent = '';
-      return S.readyPromise.then(function () { return S.requireScript(calls); }).then(function (b) { return b.run({}); })
+      return S.readyPromise.then(function () { return S.requireScript(calls); }).then(function (b) { return Promise.resolve(options && typeof options.args === 'function' ? options.args() : {}).then(function (a) { return b.run(a || {}); }); })
         .then(function () { paint(); }, function (e) { if (!gone) said.textContent = String((e && e.message) || e); });
     }
 
@@ -89,6 +90,9 @@
         if (gone || !it) return;
         label = String(it.label || name);
         form = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: it.icon || '▶️', button: 'Run', press: press });
+        // What a mounter reads it by (goal/G49.58, step 5): the button that runs, the line that says.
+        form.button.setAttribute('data-part', 'run');
+        form.span.setAttribute('data-part', 'status');
         said = document.createElement('div');
         box.appendChild(said);
         var J = cache();

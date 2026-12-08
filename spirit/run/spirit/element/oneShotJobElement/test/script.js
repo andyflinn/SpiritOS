@@ -1,5 +1,6 @@
 'use strict';
 
+require('../../../script.js');
 // spirit/run/spirit/element/oneShotJobElement/test/script.js
 // The tests of spirit/element/oneShotJobElement/script.js, and of no other module (goal/G49.58, step 5, red 2). A real Chrome on a scratch
 // node's face page, with a one-shot job app planted in the scratch tree; neither Andy's node nor an agent's is touched.
