@@ -223,15 +223,35 @@ function runs(ctx) {
     return { head: head, reply: reply, first: rated[0] || null };
   }
 
+  // ONE AGENT RUN AT A TIME FOR A CALLBACK VERB, AND A TIME BUDGET (goal/G49.58, step 5; Andy 12:55 "the agent app should instantly refuse any run
+  // request for a callback address that's already active", 12:56 "the args don't matter, the address is the callback verb", 13:01 the time budget
+  // part of the call, 10 minutes): the callback verb stays taken until its callback is made; when the budget runs out the callback is made as
+  // not answered, too slow, with an empty reply, and the verb is free again; an answer that comes later is dropped.
+  const active = {};
+  const BUDGET_SECONDS = 600;
   // The op run on a job's row.
   function run(a, job) {
     const prompt = filled(job.job, a.values || {}, a.files);
     if (!prompt.trim()) throw refuse('bad-request', 'job: run: this job has no text');
+    const verb = String(a.callback.call);
+    if (active[verb]) throw refuse('already-running', 'job: run: ' + verb + ' is already active: one agent run at a time for a callback verb');
+    active[verb] = true;
     made += 1;
     const id = String(made);
+    const start = Date.now();
+    let over = false;
+    const free = function () { delete active[verb]; };
+    const budget = (a.timeBudget > 0 ? a.timeBudget : BUDGET_SECONDS) * 1000;
+    const timer = setTimeout(function () {
+      over = true;
+      const head = { job: job.label, model: '', provider: '', mode: 'not answered', why: 'too slow', startTime: new Date(start).toISOString(), executionTime: Date.now() - start };
+      callBack(a.callback, head, '').then(free, free);
+    }, budget);
     asked(job, prompt, Buffer.byteLength(JSON.stringify(a.callback.args || {})) + 64).then(function (got) {
-      return callBack(a.callback, got.head, got.reply);
-    }).catch(function (e) { gaveUp(a.callback, String((e && e.message) || e)); });
+      if (over) return null;
+      clearTimeout(timer);
+      return callBack(a.callback, got.head, got.reply).then(free, free);
+    }).catch(function (e) { if (!over) { clearTimeout(timer); free(); } gaveUp(a.callback, String((e && e.message) || e)); });
     return { run: id };
   }
 
