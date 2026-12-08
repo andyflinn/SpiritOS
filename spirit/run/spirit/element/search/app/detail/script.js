@@ -22,8 +22,9 @@
   keepAnswer('spirit/element/search/app/serverDEBUG/script.js');
   keepAnswer('spirit/element/search/app/changeAppIcon/script.js');
   keepAnswer('spirit/element/search/app/changeAppLabel/script.js');
-  // goal/G43.21, goal/G47.1: the Run row is the task row.
-  keepAnswer('spirit/element/monitor/task/script.js');
+  // goal/G43.21, goal/G47.1: the Run row is the task row; goal/G49.58 (step 5; Andy, 2026-12-08 20:12: not app-specific): drawn by the common element, which
+  // wraps the task and adds one field for each argument of the app's run.json, for any app.
+  keepAnswer('spirit/element/oneShotJobElement/script.js');
 
   // THE PANEL'S FORM (goal/G43.9, as Andy drew it), rowForms under the title bar. What the node chose comes on the row, and follows
   // it; what its manifest.json and folders describe, whether it has a face or a server, is read by the switch from the file, again each time its row changes, so it stays off the rows.
@@ -59,7 +60,7 @@
     // improvement on the current run-rowForm in app and isolate it as spirit/element/monitor/task/script.js"): it shows only for an app
     // that is a cgi app with a verb run, and calls run (goal/G49.32, box v7: the old node.run kind is gone). ITS id IS THE ROW'S KEY,
     // the app's id itself, spirit.app.backup (goal/G49.19): it was handed 'spirit.app.' + key, an id that names no app.
-    var task = ANSWER['spirit/element/monitor/task/script.js'].create(runBox, { id: key });
+    var task = ANSWER['spirit/element/oneShotJobElement/script.js'].create(runBox, { app: S.appParts(S.slashedPath(key)).script });
     return { destroy: function () { task.destroy(); icon.destroy(); label.destroy(); active.destroy(); debug.destroy(); host.innerHTML = ''; } };
   }
 
