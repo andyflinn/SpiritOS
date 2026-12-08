@@ -246,6 +246,9 @@ function ddWorld(facts, checks, o) {
   // hands some: the desk branch's kept rows, as spirit/app/desk/client/script.js gives them a page, at the branch's client, the one
   // place an element reads a branch's rows (goal/G49.23, box v22 Part 1; the old .data gone with goal/G49.38; cw's trace, goal/G49.41).
   if (o && o.kept) STANDS['spirit/app/desk/script.js'] = Object.defineProperty({}, 'client', { enumerable: false, value: { part: function () { return null; }, items: function () { return o.kept; }, forget: function () {} } });
+  // THE DESK'S CACHE AS A STAND-IN THAT HEARS (goal/G49.58: the item detail listens to the desk's cache itself, hear for the news, parts.watch
+  // for an item's parts): a case hands the cache it wants to feed, its hear and parts.watch its own.
+  if (o && o.cache) STANDS['spirit/app/desk/script.js'] = Object.defineProperty({}, 'client', { enumerable: false, value: o.cache });
   // A page's spirit (spirit/testicle/headLessChrome/script.js pageSpirit); what it does not know it hands to the requireScript above.
   SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit);
   vm.createContext(win);
@@ -253,6 +256,8 @@ function ddWorld(facts, checks, o) {
   const dialog = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').runAsPage(FILE, win, S.raw);
   const w = { document: document, made: made, asked: asked, required: required, closed: closed, api: api, win: win, benches: benches, titles: titles };
   w.open = async function () {
+    // THE PAGE HAS LOADED ITS KEPT BRANCHES BEFORE IT IS OPENED (it asks requireScript at load, the answers come a tick later), as in a real page.
+    await settle();
     // THE ELEMENT (goal/G43.27, requirement 23): made in a layer over the Desk page, handed the page's way to the node.
     dialog.create(document.body.appendChild(document.createElement('div')), { id: facts.id, via: api });
     await settle();
@@ -581,9 +586,10 @@ const shownNow = function () { const l = (log() ? log().children : []).filter(fu
 const pinned = function () { if (reversed()) return true; for (let p = log(); p && p !== S.cw.document.root; p = p.parentNode) { if (p.scrollTop >= p.scrollHeight - p.clientHeight) return true; } return false; };
 const words = function (l) { return JSON.stringify(l.map(function (b) { return b.textContent.replace(/[\s\S]*(the \w+ line)[\s\S]*/, '$1'); })); };
 test.run('it opens with the two lines, the newest at the bottom', 0.2, async function () {
-  const cw = ddWorld(CHATTY, []);
   S.heard = null;
-  cw.api.onPublished = function (fn, from) { if (from === 'desk' || !S.heard) S.heard = fn; return function () {}; };
+  const cache = { part: function () { return null; }, items: function () { return {}; }, forget: function () {},
+    hear: function (fn) { S.heard = fn; return function () {}; }, parts: { watch: function () { return function () {}; } } };
+  const cw = ddWorld(CHATTY, [], { cache: cache });
   const verbBefore = cw.api.verb;
   cw.api.verb = function (branch, name, args) { if (branch === DESK_API && name === 'item.chat') return Promise.resolve({ status: 200, body: { chat: [L1, L2] } }); return verbBefore(branch, name, args); };
   await cw.open();
