@@ -74,14 +74,15 @@
         .then(function () { paint(); }, function (e) { if (!gone) said.textContent = String((e && e.message) || e); });
     }
 
-    // A CGI APP (goal/G49.31, box v9): its manifest.json holds its icon and label, and its cgi/script.js says it is one.
+    // A CGI APP (goal/G49.31, box v9): its manifest.json holds its icon and label, and the cgi/script.js beside it (only its being there) says it is one.
     function parsed(text) { try { var v = JSON.parse(String(text)); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } }
     function facts(s) {
       var p = S.appParts(dir);
       return Promise.resolve(s.loadFile(p.manifest)).then(function (text) {
         var m = parsed(text);
         if (!m) return null;
-        return Promise.resolve(s.loadFile(p.cgi)).then(function (code) { return code ? { label: m.label, icon: m.icon } : null; }, function () { return null; });
+        // Whether the app has a cgi script is asked of its stat, never read as text (goal/G49.58: no production code reads production code).
+        return Promise.resolve(s.statFile(p.cgi)).then(function (there) { return there ? { label: m.label, icon: m.icon } : null; }, function () { return null; });
       }, function () { return null; });
     }
     if (name) {

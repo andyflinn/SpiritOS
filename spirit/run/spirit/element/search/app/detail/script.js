@@ -22,9 +22,8 @@
   keepAnswer('spirit/element/search/app/serverDEBUG/script.js');
   keepAnswer('spirit/element/search/app/changeAppIcon/script.js');
   keepAnswer('spirit/element/search/app/changeAppLabel/script.js');
-  // goal/G43.21, goal/G47.1: the Run row is the task row; goal/G49.58 (step 5; Andy, 2026-12-08 20:12: not app-specific): drawn by the common element, which
-  // wraps the task and adds one field for each argument of the app's run.json, for any app.
-  keepAnswer('spirit/element/oneShotJobElement/script.js');
+  // goal/G43.21, goal/G47.1: the Run row is the task row.
+  keepAnswer('spirit/element/monitor/task/script.js');
 
   // THE PANEL'S FORM (goal/G43.9, as Andy drew it), rowForms under the title bar. What the node chose comes on the row, and follows
   // it; what its manifest.json and folders describe, whether it has a face or a server, is read by the switch from the file, again each time its row changes, so it stays off the rows.
@@ -60,8 +59,21 @@
     // improvement on the current run-rowForm in app and isolate it as spirit/element/monitor/task/script.js"): it shows only for an app
     // that is a cgi app with a verb run, and calls run (goal/G49.32, box v7: the old node.run kind is gone). ITS id IS THE ROW'S KEY,
     // the app's id itself, spirit.app.backup (goal/G49.19): it was handed 'spirit.app.' + key, an id that names no app.
-    var task = ANSWER['spirit/element/oneShotJobElement/script.js'].create(runBox, { app: S.appParts(S.slashedPath(key)).script });
-    return { destroy: function () { task.destroy(); icon.destroy(); label.destroy(); active.destroy(); debug.destroy(); host.innerHTML = ''; } };
+    // AN APP WHOSE MANIFEST SAYS runArguments TRUE (goal/G49.58, step 5; Andy, 2026-12-08 20:16, 20:30: "NO FUCKING PRODUCTION CODE READS FUCKING PRODUCTION CODE!",
+    // "addendum to app manifest format: runArguments:spirit.type.boolean"): its own element, built on the common part, is drawn in the Run row's place, and
+    // the shell gives it no tile; any other app keeps the task row.
+    var task = null;
+    var gone = false;
+    var parts = S.appParts(S.slashedPath(key));
+    function plain() { if (!gone) task = ANSWER['spirit/element/monitor/task/script.js'].create(runBox, { id: key }); }
+    Promise.resolve(S.requireScript('spirit/fs/script.js')).then(function (fs) { return fs.loadFile(parts.manifest); }).then(function (text) {
+      if (gone) return null;
+      var m = null;
+      try { m = JSON.parse(String(text || '')); } catch (e) { m = null; }
+      if (!m || m.runArguments !== true) { plain(); return null; }
+      return Promise.resolve(S.requireScript(parts.face)).then(function (el) { if (!gone) task = el.create(runBox, { id: key, app: parts.script }); });
+    }).then(null, plain);
+    return { destroy: function () { gone = true; if (task) task.destroy(); icon.destroy(); label.destroy(); active.destroy(); debug.destroy(); host.innerHTML = ''; } };
   }
 
   function create(host, opts) {

@@ -99,7 +99,8 @@ function createApp(opts) {
       cgi: facts.cgi === true,
       // A FACE ON THE SHELL (goal/G43.20; Andy: "MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!"): its element/script.js,
       // the one thing that gives it a tile (goal/G49.29).
-      shellMount: facts.face === true,
+      // An app whose manifest says runArguments true gives no tile: the app detail draws its element in the Run row (goal/G49.58; Andy, 2026-12-08 20:12, 20:30).
+      shellMount: facts.face === true && facts.runArguments !== true,
       // A BRANCH OF ITS OWN (goal/G43.27; Andy: "an app must have an api.js"): since goal/G49.15 its script.js and client/script.js, the
       // folder's branch mark in the dataset (goal/G49.2, Q1: "sure, retrofit that"); the old api mark is gone (goal/G49.38). Named
       // branch since goal/G49.45 (box v11, point 4: "Where it names a branch instead, it becomes 'branch'").

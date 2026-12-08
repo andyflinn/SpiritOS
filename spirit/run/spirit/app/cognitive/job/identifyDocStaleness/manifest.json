@@ -1,5 +1,6 @@
 {
   "icon": "🔎",
   "label": "Doc staleness",
-  "intrinsic": false
+  "intrinsic": false,
+  "runArguments": true
 }

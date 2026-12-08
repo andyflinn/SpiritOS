@@ -61,17 +61,17 @@ const STATUS = {
   'app-answer-too-large': 502,
 };
 
-// THE NODE NAMES THE PIPE, and hands it to the process it starts, so it
-// always knows where to knock and the process never chooses. A socket file
-// in the process's own state folder off Windows (gitignored, file
-// permissions). A Windows pipe name is global to the machine, and one box
+// THE NODE NAMES THE DOOR, and hands it to the process it starts, so it
+// always knows where to knock and the process never chooses. Off Windows a
+// socket file with a SHORT name in the machine's temp folder (a Linux socket's
+// whole path may hold 107 characters; goal/G49.58, Andy, 2026-12-08 15:14), on
+// Windows a pipe. A Windows pipe name is global to the machine, and one box
 // can run two nodes (Andy's and an agent's), so the name carries this
 // checkout: a short hash of its root, or both nodes' desk would collide.
-// EVERY SERVER IS AN APP OF spirit/app/ (goal/G43.12, goal/G43.20). Andy: "their new door.sock will live in
-// run://spirit/state/<name>/, owned by the node.", and "put those in spirit/state/<name>/ since they belong to the node."
+// EVERY SERVER IS AN APP OF spirit/app/ (goal/G43.12, goal/G43.20). Where the door is and why its name is short: ./script.md.
 // kind is no longer told apart: every server's door is named by its app's path (below: a pipe on Windows, a short socket in the temp folder elsewhere).
 // dir: the app's folder by its run path, spirit/app/desk (goal/G49.19: an app is known by its folder, never by a name); the
-// socket in spirit.statePath of it (goal/G49.17), the pipe named by the folder's path in dots.
+// socket in the temp folder named by a hash of the checkout and this path (below), the pipe by the folder's path in dots.
 function pipePathFor(rootDir, dir, platform) {
   const d = String(dir || '');
   if ((platform || process.platform) === 'win32') {

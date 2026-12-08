@@ -32,7 +32,7 @@ function appIntrinsic(root, dir) {
   return facts ? facts.intrinsic : undefined;
 }
 // AN APP'S FACTS, READ IN ONE PLACE (goal/G49.29, box v15): null when the folder holds no manifest.json, else { label, icon,
-// intrinsic, face, server, cgi, remote }, from its manifest.json (label, icon, intrinsic, remote) and its folders (the box):
+// intrinsic, face, server, cgi, remote, runArguments }, from its manifest.json (label, icon, intrinsic, remote, runArguments) and its folders (the box):
 // element/script.js its face, server/script.js its server, cgi/script.js its cgi (goal/G49.31). THE OLD FORMAT, <name>.json, IS READ
 // NO MORE (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support").
 // root is the repository's root, dir the app's folder by its run path.
@@ -43,7 +43,7 @@ function appFacts(root, dir) {
   try { m = JSON.parse(fsys.readFileSync(path.join(at, 'manifest.json'), 'utf8')); } catch (e) { return null; }
   if (!m || typeof m !== 'object') return null;
   const there = function (rel) { return fsys.existsSync(path.join(at, ...rel.split('/'))); };
-  return { label: m.label, icon: m.icon, intrinsic: m.intrinsic, face: there('element/script.js'), server: there('server/script.js'), cgi: there('cgi/script.js'), remote: m.remote !== false };
+  return { label: m.label, icon: m.icon, intrinsic: m.intrinsic, face: there('element/script.js'), server: there('server/script.js'), cgi: there('cgi/script.js'), remote: m.remote !== false, runArguments: m.runArguments === true };
 }
 // The shell's frame: every app is loaded and drawn by these (goal/G6.7).
 // spirit.js at the run root is the one spirit object (goal/G40.1): core.
