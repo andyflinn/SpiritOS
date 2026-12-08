@@ -416,7 +416,20 @@ async function session() {
   const ownServer = !!own && fs.existsSync(path.join(RUN, 'spirit', 'app', own, 'manifest.json')) && fs.existsSync(path.join(RUN, 'spirit', 'app', own, 'server', 'script.js'));
   // Its server by its id, its folder in dots (goal/G49.19).
   const ownId = own ? SPIRIT.dottedPath('spirit/app/' + own) : '';
-  const node = P.node = await scratchNode({ shared: true, servers: SERVERS.servers.concat(ownServer && SERVERS.servers.indexOf(ownId) === -1 ? [ownId] : []) });
+  // THE BRANCHES AN ELEMENT OUTSIDE AN APP'S FOLDER REQUIRES (spirit/app/<name>/script.js in its source), THEIR SERVERS ON TOO: the
+  // settings panel of testicle stands in spirit/element/ and asks testicle's preferences; with that server off, no row of it is ever
+  // held and nothing it watches could redraw it.
+  const needed = [];
+  try {
+    const src = fs.readFileSync(path.join(RUN, rel), 'utf8');
+    const seen = /spirit\/app\/([A-Za-z0-9_-]+)\/script\.js/g;
+    let m;
+    while ((m = seen.exec(src))) {
+      const id = SPIRIT.dottedPath('spirit/app/' + m[1]);
+      if (id !== ownId && needed.indexOf(id) === -1 && fs.existsSync(path.join(RUN, 'spirit', 'app', m[1], 'manifest.json')) && fs.existsSync(path.join(RUN, 'spirit', 'app', m[1], 'server', 'script.js'))) needed.push(id);
+    }
+  } catch (e) { /* unreadable: none */ }
+  const node = P.node = await scratchNode({ shared: true, servers: SERVERS.servers.concat(ownServer && SERVERS.servers.indexOf(ownId) === -1 ? [ownId] : []).concat(needed.filter(function (id) { return SERVERS.servers.indexOf(id) === -1; })) });
   if (!node.up) { P.fail = true; return P; }
   if (!node.debug) { P.fail = true; return P; }
   // Served once the node answers its branch's verb names, spirit.verb's { verbs }, [] before (goal/G49.45; goal/G49.41, Q9).
@@ -705,6 +718,13 @@ async function session() {
   // AND ITS WATCHING REDRAWS IT (goal/G41.28; Andy: "YOUR TEST WILL MAKE SURE THAT THE CACHING AND LISTENING IS DONE TO
   // FUCKING SPEC AS GOOD AS YOU POSSIBLY CAN"): a marked row written into each path of the store it watches must change
   // its box. A watch that redraws nothing is not listening.
+  // A ROW IT WATCHES IS PROBED ONCE THE STORE HOLDS IT: an element asks its branch once it stands (testicle's settings panel asks
+  // preferences and keeps the answer), and the row it watches is not in the store before that answer; probed first, a row of
+  // marks was written that the element drew nothing from. Each watched path naming a row (branch/table/row) is waited for, never
+  // past QUIET_LIMIT_MS; a path that never holds one (a table, a row nobody keeps) is probed as before.
+  await until(function () {
+    return page.evaluate('(function () { var D = window.spirit && window.spirit.client; var paths = []; ((document["spirit/testicle/test/browser/pageRules"].watch || {}).subs || []).forEach(function (x) { if (x.mine && x.live && x.kind === "data.watch" && x.path && /^[^/]+\\/[^/]+\\/[^/]+/.test(x.path)) paths.push(x.path); }); return !D || typeof D.getPath !== "function" || paths.every(function (p) { return D.getPath(p) !== undefined; }); }())').then(function (held) { return !!held; }, function () { return true; });
+  }, HELD_LIMIT_MS);
   let probed = JSON.parse(await page.evaluate('Promise.resolve(document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.probe ? document["spirit/testicle/test/browser/pageRules"].watch.probe() : []).then(function (x) { return JSON.stringify(x); })'));
   // A CLOSED DROPDOWN DRAWS ITS LIST WHEN IT OPENS (spirit/element/search/script.js, setOpen: "opened, ... draw()"): while
   // nothing it watches has redrawn, each closed dropdown on the page is opened in turn, what it watches written again,
@@ -756,6 +776,8 @@ const PING_MS = 500;
 // quiet(): asked every QUIET_POLL_MS whether its calls are back, at most QUIET_LIMIT_MS; a node load ended at KILL_LIMIT_MS.
 const QUIET_POLL_MS = 20;
 const QUIET_LIMIT_MS = 2000;
+// THE LONGEST A WATCHED ROW IS WAITED FOR before the probe, in the store; it ends the moment the store holds the row (the element asks its branch as it stands, a loaded node answers late).
+const HELD_LIMIT_MS = 10000;
 const KILL_LIMIT_MS = 20000;
 const HANG_MS = 1000;
 let drawing = null;

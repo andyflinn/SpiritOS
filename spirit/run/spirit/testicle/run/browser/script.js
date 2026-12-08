@@ -42,6 +42,17 @@ function serversFor(given) {
     const dir = (/^spirit\/app\/[^/]+(?=\/)/.exec(one) || [])[0];
     const id = dir ? SPIRIT.dottedPath(dir) : '';
     if (dir && mounted(dir) && servers.indexOf(id) === -1) servers.push(id);
+    // THE BRANCHES ITS SOURCE REQUIRES (spirit/app/<name>/script.js), THEIR SERVERS ON TOO: an element outside an app's folder (testicle's
+    // settings panel) asks that app's verbs; with its server off no row of it is ever held.
+    let src = '';
+    try { src = fs.readFileSync(path.join(RUN, one), 'utf8'); } catch (e) { /* not a file of the tree */ }
+    const seen = /spirit\/app\/([A-Za-z0-9_-]+)\/script\.js/g;
+    let m;
+    while ((m = seen.exec(src))) {
+      const need = 'spirit/app/' + m[1];
+      const needId = SPIRIT.dottedPath(need);
+      if (mounted(need) && servers.indexOf(needId) === -1) servers.push(needId);
+    }
   });
   return servers;
 }
