@@ -611,6 +611,8 @@ async function session() {
   P.iconMark = await page.evaluate('document["spirit/testicle/test/browser/pageRules"].iconMark || ""');
   const loose = {};
   const iconProbe = async function () { const s = await page.evaluate('JSON.stringify(' + ICONS + ')'); (s ? JSON.parse(s) : []).forEach(function (x) { loose[x] = true; }); };
+  // The page settled first: a glyph still being replaced by its icon element is not a loose one (a loaded node draws late).
+  await quiet();
   await iconProbe();
   const seen = P.boxes = {};
   const bounded = function (p) { return p.tall.kept && p.tall.inside && !p.tall.spilt && p.wide.kept && p.wide.inside && !p.wide.spilt; };
