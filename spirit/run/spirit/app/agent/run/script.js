@@ -58,6 +58,21 @@ function filled(text, values, files) {
   return out;
 }
 
+// THE JOB IS A FILE (goal/G49.58, step 4; Andy, 2026-12-08 10:08: "every <branch> may have a sub-folder set <branch>/cognitive/job/ that contains
+// <name>.json files for job, primarily the prompt", "the run verb accepts filenames for that format */cognitive/job/<name>.json as a standard
+// argument"): the file named, from the run folder, as a spirit.type.object.cognitiveJob; one not in a cognitive/job folder, not there, or not that type is refused.
+const JOB_FILE = /^(?:[^/]+\/)*cognitive\/job\/([^/]+)\.json$/;
+function jobFile(name) {
+  const rel = String(name).split(PATH.sep).join('/');
+  const m = JOB_FILE.exec(rel);
+  if (!m || rel.split('/').indexOf('..') !== -1) throw refuse('bad-request', 'job: run: ' + rel + ' is not a job file, <branch>/cognitive/job/<name>.json');
+  let value = null;
+  try { value = JSON.parse(FS.readFileSync(PATH.join(RUN_ROOT, rel), 'utf8')); } catch (e) { throw refuse('bad-request', 'job: run: the job file ' + rel + ' cannot be read as JSON'); }
+  const fault = spirit.checkArgs('job', { job: 'spirit/type/object/cognitiveJob/script.js' }, { job: value });
+  if (fault) throw refuse('bad-request', 'job: run: ' + rel + ' is no job: ' + (fault.message || 'refused'));
+  return { label: m[1], job: value.prompt, temperature: value.temperature === undefined ? -1 : value.temperature, maxTokens: value.maxTokens || 0 };
+}
+
 // The text cut at a whole character to fit the bytes a payload may hold, never inside a character.
 function cutToFit(text, max) {
   let bytes = 0;
@@ -220,7 +235,7 @@ function runs(ctx) {
     return { run: id };
   }
 
-  return { run: run };
+  return { run: run, jobFile: jobFile };
 }
 
 module.exports = { runs: runs };

@@ -25,8 +25,8 @@ function table(ctx) {
   }, ctx.publish);
   const running = runs(ctx);
   table.verbs.run = {
-    accepts: table.verbs.get.accepts,
-    handler: function (a) { return running.run(a, table.verbs.get.handler({ id: a.id })); },
+    accepts: function (a) { return !!a && typeof a === 'object' && !Array.isArray(a); },
+    handler: function (a) { return running.run(a, running.jobFile(a.job)); },
   };
   return table;
 }
