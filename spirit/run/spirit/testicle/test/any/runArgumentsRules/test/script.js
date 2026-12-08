@@ -37,6 +37,9 @@ function app(name, o) {
   const dir = 'spirit/app/' + name;
   plant(dir + '/manifest.json', MANIFEST(o.manifest));
   plant(dir + '/script.js', "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
+  // runArguments applies to cgi apps (Andy, 2026-12-08 21:08, c): an app is judged when it has cgi/script.js.
+  if (!o.noCgi) plant(dir + '/cgi/script.js', "'use strict';\n");
+  if (o.server) plant(dir + '/server/script.js', "'use strict';\n");
   if (o.run) plant(dir + '/run.json', o.run);
   if (o.element) plant(dir + '/element/script.js', o.element);
   return dir + '/script.js';
@@ -58,6 +61,9 @@ const NO_ELEMENT_APP = app('zzNoElement', { manifest: { runArguments: true }, ru
 // An app with no arguments keeps any element it likes: its face is its own, and it keeps its tile.
 const FACE_APP = app('zzFace', { manifest: {}, run: NO_REQUEST, element: NOT_ON_COMMON });
 const FACE_BUTTON_APP = app('zzFaceButton', { manifest: { runArguments: false }, run: NO_REQUEST, element: OWN_BUTTON });
+// An app with no cgi script is no cgi app and is not judged (Andy, 2026-12-08 21:08: "the manifest:runArguments applies to cgi apps"): the testicle, a server app whose run takes a suite.
+const SERVER_APP = app('zzServerApp', { manifest: {}, run: REQUEST, server: true, noCgi: true, element: NOT_ON_COMMON });
+const NO_CGI_APP = app('zzNoCgi', { manifest: { runArguments: true }, run: NO_REQUEST, noCgi: true });
 // A job app nested as the real ones are: spirit/app/cognitive/job/<name>/.
 const NESTED = app('cognitive/job/zzNested', { manifest: { runArguments: true }, run: REQUEST, element: ON_COMMON });
 
@@ -105,6 +111,9 @@ test.run('an app with runArguments true whose element is not built on the common
 test.run('an app with runArguments true that has no element is red', 0.4, async function () { return (await verdict(NO_ELEMENT_APP, ELEMENT)) === false; }, test.limit.quick);
 test.run('an app with runArguments false keeps an element of its own: green, even one that draws a button', 0.4, async function () {
   return ((await verdict(FACE_APP, ELEMENT)) === true && (await verdict(FACE_BUTTON_APP, ELEMENT)) === true) || false;
+}, test.limit.quick);
+test.run('an app with no cgi script, a server app whose run takes arguments, is not judged: green in both tests, whatever its manifest says', 0.4, async function () {
+  return ((await verdict(SERVER_APP, SAYS)) === true && (await verdict(SERVER_APP, ELEMENT)) === true && (await verdict(NO_CGI_APP, SAYS)) === true && (await verdict(NO_CGI_APP, ELEMENT)) === true) || false;
 }, test.limit.quick);
 test.run('a script that belongs to no app is green in both tests', 0.4, async function () {
   plant('spirit/zz/loose/script.js', "'use strict';\n");
