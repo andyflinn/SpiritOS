@@ -843,7 +843,6 @@ const page = function (x) { return W.chrome && W.chrome.evaluate ? W.chrome.eval
 // In the item detail: the visible buttons.
 const SHOWN = "Array.prototype.filter.call(document.querySelectorAll('#zzDesk .app-container button'), function (b) { return b.getClientRects().length; })";
 const reviewButton = SHOWN + ".filter(function (b) { return b.textContent.trim() === 'Review'; })[0]";
-const jobFace = SHOWN + ".filter(function (b) { return /job|Box review/i.test(b.textContent) && b.textContent.trim() !== 'Review'; })[0]";
 const jobLines = async function (id) { const r = await door('spirit.app.desk.item.chat', { id: id }); return (r.chat || []).map(function (l) { return String(l.text); }).filter(function (t) { return t.indexOf('from:') === 0; }); };
 const mountDesk = "(function () { var d = document.createElement('div'); d.id = 'zzDesk'; d.style.cssText = 'position:fixed;top:0;left:0;width:1200px;height:800px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); return Promise.resolve(window.spirit.requireScript('spirit/app/desk/element/script.js')).then(function (E) { E.create(d, {}); return true; }); })()";
 async function openItem(title) {
@@ -852,17 +851,9 @@ async function openItem(title) {
   await page('window.spirit.readyPromise.then(function () { return ' + mountDesk + '; })');
   return !!(await NODE.until(function () { return page("(function () { var all = Array.prototype.slice.call(document.querySelectorAll('#zzDesk *')).filter(function (x) { return x.tagName === 'TD' && x.textContent.indexOf(" + JSON.stringify(title) + ") !== -1 && !x.closest('.app-container'); }); if (!all.length) return false; all[all.length - 1].click(); return true; })()"); }, 15000));
 }
-// The job picked in the row's dropdown: its face pressed, then the offered row naming it.
-async function pickJob() {
-  if (!(await NODE.until(function () { return page('(function () { var b = ' + jobFace + '; if (!b) return false; b.click(); return true; })()'); }, 10000))) return false;
-  await NODE.sleep(1500);
-  const picked = await page("(function () { var face = " + jobFace + "; var all = Array.prototype.filter.call(document.querySelectorAll('body *'), function (x) { return x.getClientRects().length && x.textContent.indexOf('Box review') !== -1 && !Array.prototype.some.call(x.children, function (c) { return c.textContent.indexOf('Box review') !== -1; }); }); var row = all.filter(function (x) { return x !== face && !(face && face.contains(x)); }).pop() || all.pop(); if (!row) return false; row.click(); return true; })()");
-  await NODE.sleep(800);
-  return picked === true;
-}
 const press = function () { return page('(function () { var b = ' + reviewButton + '; if (!b) return false; b.click(); return true; })()'); };
 
-test.run('a node with agent and desk, a Box review job, and an item with a box, its detail open in a real browser', 0.2, async function () {
+test.run('a node with agent and desk, the review job file, and an item with a box, its detail open in a real browser', 0.2, async function () {
   W.server = require('http').createServer(function (q, s) {
     let raw = ''; q.setEncoding('utf8'); q.on('data', function (d) { raw += d; });
     q.on('end', function () {
@@ -874,9 +865,14 @@ test.run('a node with agent and desk, a Box review job, and an item with a box, 
     });
   });
   await new Promise(function (r) { W.server.listen(0, '127.0.0.1', r); });
-  W.node = await NODE.scratchNode({ servers: ['spirit.app.agent', 'spirit.app.desk'] });
+  // The Review button runs the desk's own job file (goal/G49.58, step 4): the scratch node holds its prompt, planted before it starts.
+  W.node = await NODE.scratchNode({ servers: ['spirit.app.agent', 'spirit.app.desk'], before: function (run) {
+    const at = path.join(run, 'spirit', 'app', 'desk', 'cognitive', 'job', 'review.json');
+    fs.mkdirSync(path.dirname(at), { recursive: true });
+    fs.writeFileSync(at, JSON.stringify({ prompt: HEADER }));
+  } });
   if (!W.node || !W.node.up) return false;
-  await NODE.until(async function () { return !!(await door('spirit.app.agent.job.search', {})).items && !!(await door('spirit.app.desk.items.search', { text: '' })).items; }, 40000);
+  await NODE.until(async function () { return !!(await door('spirit.app.agent.model.search', {})).items && !!(await door('spirit.app.desk.items.search', { text: '' })).items; }, 40000);
   const p = await door('spirit.provider.add', { icon: '🦙', label: 'local-rev', url: 'http://127.0.0.1:' + W.server.address().port + '/v1' });
   await door('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: p.id, icon: '🅰', label: 'one', default: true });
   await door('spirit.app.agent.model.fill', {});
@@ -885,7 +881,6 @@ test.run('a node with agent and desk, a Box review job, and an item with a box, 
   // goal/G49.51: a job names no model, agent picks one rated above 0, and a model Fill adds is at 0: the stand-in's is rated 1 here.
   W.model = model || '';
   await door('spirit.app.agent.model.set', { id: model, useProbability: 1 });
-  const job = await door('spirit.app.agent.job.add', { icon: '🔦', label: 'Box review', job: HEADER });
   const g = await door('spirit.app.desk.goal.add', { title: 'Reviewing goal' });
   await door('spirit.app.desk.press.make-current', { id: g.id });
   const item = await door('spirit.app.desk.item.add', { goal: g.id, title: 'Review me' });
@@ -898,7 +893,7 @@ test.run('a node with agent and desk, a Box review job, and an item with a box, 
   W.third = unrated.id || '';
   await door('spirit.app.desk.box.write', { id: W.third, version: 0, text: 'third words' });
   W.chrome = await NODE.chromePage(NODE.findChrome());
-  if (!job.id || !W.item || !W.chrome || W.chrome.error) return false;
+  if (!W.item || !W.chrome || W.chrome.error) return false;
   return (await openItem('Review me')) || false;
 }, test.limit.long, { why: 'a node, two app servers and a browser are started' });
 test.run('the item detail shows a Review button', 0.2, async function () {
@@ -911,9 +906,9 @@ test.run('Review sends its job with the callback spirit.app.desk.chat.reply, int
   const body = at ? at[0] : '';
   return (!!body && /call:\s*'spirit\.app\.desk\.chat\.reply'/.test(body) && /into:\s*'answer'/.test(body) && !/chat\.add/.test(body)) || false;
 }, test.limit.quick);
-test.run('with the job picked and Review pressed, the job gets the item\'s title and box in its header', 0.2, async function () {
+test.run('with Review pressed, the job gets the item\'s title and box in its header', 0.2, async function () {
   if (!W.chrome || !(await page('!!' + reviewButton))) return false;
-  if (!(await pickJob()) || !(await press())) return false;
+  if (!(await press())) return false;
   await NODE.until(function () { return Promise.resolve(completions().length > 0); }, 15000);
   const m = (completions()[0] && completions()[0].body.messages) || [];
   return (m.length === 1 && m[0].content === 'revjob\nTitle: Review me\nDescription:\nthe box words') || false;
@@ -922,7 +917,7 @@ test.run('the answer lands as a line in that item\'s chat, opening from: job/mod
   if (!completions().length) return false;
   let got = [];
   await NODE.until(async function () { got = await jobLines(W.item); return got.length > 0; }, 15000);
-  return (got.length === 1 && got[0] === 'from: Box review/m-rev/local-rev\n\nfinding1') || false;
+  return (got.length === 1 && got[0] === 'from: review/m-rev/local-rev\n\nfinding1') || false;
 }, test.limit.slow, { why: 'the callback is waited for' });
 // goal/G49.51, box v15, point 5a and test 2: with every model at 0 the line says "Not answered: no model is rated above 0".
 test.run('with the only model rated 0 and Review pressed, the line says Not answered: no model is rated above 0', 0.2, async function () {
@@ -931,11 +926,11 @@ test.run('with the only model rated 0 and Review pressed, the line says Not answ
   const n = completions().length;
   if (!(await openItem('Unrated me'))) return false;
   if (!(await NODE.until(function () { return page('!!' + reviewButton); }, 10000))) return false;
-  if (!(await pickJob()) || !(await press())) return false;
+  if (!(await press())) return false;
   let got = [];
   await NODE.until(async function () { got = await jobLines(W.third); return got.length > 0; }, 15000);
   await door('spirit.app.agent.model.set', { id: W.model, useProbability: 1 });
-  return (completions().length === n && got.length === 1 && got[0].indexOf('from: Box review') === 0 && got[0].indexOf('Not answered: no model is rated above 0') !== -1) || false;
+  return (completions().length === n && got.length === 1 && got[0].indexOf('from: review') === 0 && got[0].indexOf('Not answered: no model is rated above 0') !== -1) || false;
 }, test.limit.long, { why: 'the stand-in is asked for nothing, the callback is waited for' });
 test.run('with the page closed right after Review is pressed, the line still lands', 0.2, async function () {
   if (!W.chrome || !completions().length) return false;
@@ -943,13 +938,13 @@ test.run('with the page closed right after Review is pressed, the line still lan
   if (!(await openItem('Close on me'))) return false;
   if (!(await NODE.until(function () { return page('!!' + reviewButton); }, 10000))) return false;
   const n = completions().length;
-  if (!(await pickJob()) || !(await press())) return false;
+  if (!(await press())) return false;
   await NODE.until(function () { return Promise.resolve(completions().length > n); }, 10000);
   await W.chrome.send('Page.navigate', { url: 'about:blank' });
   let got = [];
   await NODE.until(async function () { got = await jobLines(W.second); return got.length > 0; }, 25000);
   await stop();
-  return (completions().length === n + 1 && got.length === 1 && got[0].indexOf('from: Box review/m-rev/local-rev\n\n') === 0) || false;
+  return (completions().length === n + 1 && got.length === 1 && got[0].indexOf('from: review/m-rev/local-rev\n\n') === 0) || false;
 }, test.limit.long, { why: 'the stand-in answers after the page is gone' });
 }
 
