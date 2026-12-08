@@ -1,4 +1,5 @@
 'use strict';
+require('../../../script.js');
 
 // spirit/run/spirit/contact/ownerBadge/test/script.js
 // The tests of spirit/contact/ownerBadge/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
@@ -15,7 +16,7 @@ const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 // ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
 // it asks, under its suite's path, the whole of it removed when the suite ends.
-const tempFolder = require('../../../tempFolder/script.js').tempFolder;
+const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/ownerBadge/' + name + tempAsked); }
 // ITS STORES CLOSED BEFORE ITS FOLDER GOES (goal/G48.4; Andy, of the 0.7s: "it leaves no temp folder behind"): on Windows a
@@ -64,9 +65,9 @@ test.run('noderoutes.net is never removed, even with another public relay left',
   const why = B.removalRefusal([{ url: KEPT }, { url: OTHER }], KEPT + '/');
   return why === 'noderoutes.net is kept on every node' || false;
 }, test.limit.quick);
-test.run('a relay this node owns, or holds a seat on, is not removed, and the refusal says why in Andy\'s sentences', 0.2, function () {
+test.run('a relay this node owns is not removed, and the refusal says why; a seat held on one it does not own is no refusal (goal/G49.55)', 0.2, function () {
   const a = B.removalRefusal([{ url: KEPT }, { url: MINE, owned: true }], MINE), b = B.removalRefusal([{ url: KEPT }, { url: MINE, claimed: true }], MINE);
-  return (a === 'you cannot remove a relay you own' && b === 'you must remove yourself from this relay before you can remove the relay from your contacts') || false;
+  return (a === 'you cannot remove a relay you own' && b === '') || false;
 }, test.limit.quick);
 test.run('a row may go only if another public row survives, and a lab relay does not count as one', 0.2, function () {
   const lab = B.removalRefusal([{ url: OTHER }, { url: 'http://127.0.0.1:9000' }], OTHER);
@@ -106,6 +107,10 @@ test.run('the seed asserted again at the next boot is left as it is, still one r
 test.run('a successful claim appends its relay under the key it learned', 0.2, function () {
   if (!W.home) return false;
   B.addRelay(W.home, MINE + '/', 'mine', KEY_MINE);
+  // The list's order is the first time each was seen: two added in one millisecond tie and fall to their keys, so the second waits
+  // for the clock to move.
+  const t0 = Date.now();
+  while (Date.now() === t0) { /* the next millisecond */ }
   const rows = B.addRelay(W.home, OTHER, 'other', KEY_OTHER);
   return short(rows.map(function (r) { return r.url; })) === short([KEPT, MINE, OTHER]) || false;
 }, test.limit.quick);
@@ -119,13 +124,15 @@ test.run('removeRelay refuses noderoutes.net with 409, an unknown url with 404 a
   const got = [B.removeRelay(W.home, KEPT), B.removeRelay(W.home, 'https://nope.example'), B.removeRelay(W.home, '')];
   return (got[0].status === 409 && got[1].status === 404 && got[2].status === 400 && B.configuredUrls(W.home).length === 3) || false;
 }, test.limit.quick);
-test.run('removeRelay refuses a relay this node owns, and one where it holds a seat', 0.2, function () {
+test.run('removeRelay refuses a relay this node owns, and takes one where it holds a seat off the list (goal/G49.55)', 0.2, function () {
   if (!W.home) return false;
   const owned = B.removeRelay(W.home, MINE, { owned: true });
-  relayKeys.seat(W.home, MINE);
-  const seated = B.removeRelay(W.home, MINE);
-  relayKeys.unseat(W.home, MINE);
-  return (owned.status === 409 && /you own/.test(owned.error) && seated.status === 409 && /remove yourself/.test(seated.error)) || false;
+  // A relay of its own for the seat, so the list the tests after it read is as it was.
+  const SEATED = 'https://seated.example';
+  B.addRelay(W.home, SEATED, 'seated', 'MCowBQYDK2VwAyEASEATSEATSEATSEATSEATSEATSEA=');
+  relayKeys.seat(W.home, SEATED);
+  const seated = B.removeRelay(W.home, SEATED);
+  return (owned.status === 409 && /you own/.test(owned.error) && seated.ok === true && B.configuredUrls(W.home).indexOf(SEATED) === -1) || false;
 }, test.limit.quick);
 test.run('removeRelay takes any other relay off the list', 0.2, function () {
   if (!W.home) return false;

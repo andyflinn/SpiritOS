@@ -84,7 +84,6 @@ function isPublicRelay(url) {
 // (this node owns that relay) and claimed (this node holds a seat there). Andy, 2026-10-20: "Owning a relay or holding a
 // seat there should block it from being removed", with the sentences below.
 var REFUSE_OWNED = 'you cannot remove a relay you own';
-var REFUSE_SEATED = 'you must remove yourself from this relay before you can remove the relay from your contacts';
 function removalRefusal(relays, url) {
   // A count, from the version before this one, is a question this rule no longer answers: no is the safe half of wrong.
   if (!Array.isArray(relays)) return 'this node must keep one public relay';
@@ -93,7 +92,8 @@ function removalRefusal(relays, url) {
   if (going === normalizeUrl(KEPT_RELAY.url)) return 'noderoutes.net is kept on every node';
   var row = relays.filter(function (r) { return normalizeUrl(String((r && r.url) || r || '')) === going; })[0] || null;
   if (row && row.owned) return REFUSE_OWNED;
-  if (row && row.claimed) return REFUSE_SEATED;
+  // A SEAT HELD IS NO REFUSAL (goal/G49.55; Andy, 2026-12-08: "leave and forget may only fail if you're the relays owner"): a relay that
+  // cannot be asked to release it is forgotten on this node's side all the same; the owner's refusal above is the one.
   var another = relays.some(function (r) {
     var u = normalizeUrl(String((r && r.url) || r || ''));
     return u !== going && isPublicRelay(u);
@@ -195,9 +195,6 @@ function removeRelay(rootDir, url, opts) {
     var row = { url: r.url, label: r.label };
     if (r.url === u) {
       row.owned = !!(opts && opts.owned);
-      // A seat the relay has refused is gone already (goal/G19.1, seated cleared): only a seat it still honours blocks
-      // the removal.
-      row.claimed = !!(relayKeys.byUrl(rootDir, r.url) || {}).seated;
     }
     return row;
   });

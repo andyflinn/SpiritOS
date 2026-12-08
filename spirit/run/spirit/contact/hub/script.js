@@ -1985,20 +1985,16 @@ function createHub(rootDir) {
     var me = auth.loadIdentity(rootDir);
     // The relay's own verb by its name (goal/G49.25): spirit.relay.removePeer.
     var made = systemCall('removePeer', { key: me.publicKey });
-    return sendPacket(deps.router, row.url, row.key, made.text, { call: made.call }).then(function (answer) {
-      if (!answer || !answer.ok) return { ok: false, status: (answer && answer.status) || 502, error: (answer && answer.error) || 'the relay did not answer' };
-      var said = null;
-      // The one decoder opens the relay's answer (arrivals.js envelopeOf; G16.5, goal/G43.23 item 8).
-      try { var env = arrivals.envelopeOf(answer.text); said = env ? env.body : null; } catch (e) { said = null; }
-      if (!said || typeof said !== 'object') return { ok: false, status: 502, error: 'the relay answered something this node cannot read' };
-      if (said.ok !== true) return { ok: false, status: said.status || 400, error: said.error || 'the relay refused' };
+    // LEAVING FAILS ONLY FOR THE RELAY'S OWNER (goal/G49.55; Andy, 2026-12-08: "i can't leave/or forget a relay if the relay doesn't answer a
+    // call to remove me as member of that relay. if the relay call fails, my leave/forget must still succeed, it is the relay's problem to shed a
+    // member in time"): the relay is asked once; whatever it answers, or nothing, the seat is cleared here.
+    function shed() {
       relayKeys.unseat(rootDir, row.url);
       // The relay gave up the face it held for this seat too.
       relayKeys.keepFace(rootDir, row.url, '');
       return { ok: true, status: 200, key: row.url };
-    }, function (e) {
-      return { ok: false, status: 502, error: 'no answer from that relay: ' + ((e && e.message) || 'no answer') };
-    });
+    }
+    return sendPacket(deps.router, row.url, row.key, made.text, { call: made.call }).then(shed, shed);
   }
 
   function statusFor(res, name, deps) {
