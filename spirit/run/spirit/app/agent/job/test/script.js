@@ -389,6 +389,11 @@ function standIn(q, s) {
     if (said.indexOf('chopjob') !== -1) return send(200, { choices: [{ index: 0, message: { role: 'assistant', content: 'chopped wor' }, finish_reason: 'length' }] });
     if (said.indexOf('failjob') !== -1) return send(500, { error: { message: 'boomword broke' } });
     let words = 'answerword';
+    // goal/G49.58 step 3: bigjob answers over the payload limit, and a request carrying that answer back (the cap) is answered short;
+    // hugejob answers over it in a multi-byte character, and so does the request carrying that answer back.
+    if (said.indexOf('bigjob') !== -1) words = 'bigword '.repeat(4000);
+    if (said.indexOf('bigword bigword') !== -1) words = 'condensedword';
+    if (said.indexOf('hugejob') !== -1 || said.indexOf('\u3042\u3042\u3042') !== -1) words = '\u3042'.repeat(30000);
     if (said.indexOf('longjob') !== -1) words = 'longword '.repeat(400);
     if (said.indexOf('dirtyjob') !== -1) words = 'a​b\u0007c\nd\te';
     const answer = function () {
@@ -729,4 +734,66 @@ async function oneRunStarted(label, header) {
   const ran = await runInto(job, item, {});
   return ran.ok ? { item: item } : null;
 }
+
+// ── STEP 3 OF goal/G49.58 (box v16): the run takes files, caps and cuts a long answer, and its callback argument is a type ──
+// Andy, 2026-12-08: the run names its files as a list of agentJobFile ({ word, file }, inside run://) beside its values; the mark of a
+// file in the job text is @word, a string stays &word (09:57); "1) the job assembles a prompt (no tools nothing) 2) if the reply is
+// too long it is sent to the local first choice for a cap (no job needed, done internally) 3) if the response is still too long
+// then the first response is cut, brutally, by bytes, and send back via the callback" and "cut the ORIGINAL response at character"
+// (09:55, 09:57); "the callback argument must be defined as type" (10:19). Too long is what the payload limit says, PAYLOAD_MAX.
+const LIMITS = S.requireScript('spirit/limits/script.js');
+const keptRunWith = async function (label, header, more) {
+  const job = await newJob(label, header);
+  if (!job) return null;
+  N.tag += 1;
+  const tag = 'step' + N.tag;
+  const ran = await door('spirit.app.agent.job.run', Object.assign({ id: job, values: {}, callback: { call: 'spirit.sink.keep', args: { tag: tag }, into: 'reply' } }, more || {}));
+  if (!ran.ok) return null;
+  let got = null;
+  await until(async function () {
+    let raw = '';
+    try { raw = require('fs').readFileSync(KEPT(), 'utf8'); } catch (e) { raw = ''; }
+    got = raw.split('\n').filter(Boolean).map(function (l) { try { return JSON.parse(l); } catch (e) { return {}; } }).filter(function (r) { return r.tag === tag; })[0] || null;
+    return !!got;
+  }, 20000);
+  return got ? got.reply : null;
+};
+test.run('job.run.json declares files as a list of the agentJobFile type', 0.5, function () {
+  const files = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'job.run.json'), 'utf8')).request.files;
+  return (Array.isArray(files) && files.length === 1 && String(files[0]).indexOf('spirit/type/object/agentJobFile/script.js') === 0) || false;
+}, test.limit.quick);
+test.run('a file named in files is put in for its @word, and a value for its &word, in the one message the model is asked', 0.5, async function () {
+  fs.mkdirSync(path.join(N.node.run, 'spirit', 'zz'), { recursive: true });
+  fs.writeFileSync(path.join(N.node.run, 'spirit', 'zz', 'docs.md'), 'DOCSFILEBODY');
+  await rate({ 'm-run': 0.5 });
+  const k = await keptRunWith('Files job', 'filesjob Is @docs true of &code', { values: { code: 'CODEVALUE' }, files: [{ word: 'docs', file: 'spirit/zz/docs.md' }] });
+  const asked = completions('filesjob');
+  const m = (asked[0] && asked[0].body && asked[0].body.messages) || [];
+  return (!!k && asked.length === 1 && m.length === 1 && m[0].content === 'filesjob Is DOCSFILEBODY true of CODEVALUE') || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('an answer that fits makes one request of the model, the cap is not asked', 0.5, async function () {
+  await rate({ 'm-run': 0.5 });
+  const k = await keptRunWith('Fits job', 'fitsjob');
+  return (!!k && k.reply === 'answerword' && completions('fitsjob').length === 1) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('an answer longer than the payload limit is sent back to the model that answered, and the callback gets what that said', 0.5, async function () {
+  await rate({ 'm-run': 0.5 });
+  const k = await keptRunWith('Big job', 'bigjob');
+  const first = completions('bigjob')[0];
+  const cap = completions('bigword bigword')[0];
+  return (!!k && k.reply === 'condensedword' && !!first && !!cap && cap.url === first.url && completions('bigjob').length === 1) || false;
+}, test.limit.slow, { why: 'the call goes out and back, twice' });
+test.run('an answer still too long after that is the original, cut at a whole character to fit the payload limit', 0.5, async function () {
+  await rate({ 'm-run': 0.5 });
+  const k = await keptRunWith('Huge job', 'hugejob');
+  const text = k && typeof k.reply === 'string' ? k.reply : '';
+  const original = 'あ'.repeat(30000);
+  const bytes = Buffer.byteLength(text);
+  return (text !== '' && original.indexOf(text) === 0 && text.indexOf('�') === -1 && bytes <= LIMITS.PAYLOAD_MAX && bytes > LIMITS.PAYLOAD_MAX / 2) || false;
+}, test.limit.slow, { why: 'the call goes out and back, twice' });
+test.run('what the callback is handed passes the agentReply type', 0.5, async function () {
+  await rate({ 'm-run': 0.5 });
+  const k = await keptRunWith('Typed job', 'typedjob');
+  return (!!k && S.checkArgs('t', { v: 'spirit/type/object/agentReply/script.js' }, { v: k }) === null) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
 }
