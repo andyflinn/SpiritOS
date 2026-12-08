@@ -51,7 +51,7 @@ function plant(run) {
   ['zzFacePick', 'zzWidgetX'].forEach(function (name) {
     const el = path.join(run, 'spirit', 'element', name);
     fs.mkdirSync(el, { recursive: true });
-    fs.writeFileSync(path.join(el, 'script.js'), "'use strict';\nmodule.exports = { create: function (box) { var s = document.createElement('span'); s.setAttribute('data-widget', '" + name + "'); box.appendChild(s); return { destroy: function () { s.remove(); } }; } };\n");
+    fs.writeFileSync(path.join(el, 'script.js'), "'use strict';\nmodule.exports = { create: function (box, opts) { var s = document.createElement('span'); s.setAttribute('data-widget', '" + name + "'); s.setAttribute('data-face', String((opts || {}).face || '')); box.appendChild(s); return { destroy: function () { s.remove(); } }; } };\n");
   });
 }
 
@@ -68,7 +68,7 @@ const mount = function (name, widgets) {
   return chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "one-' + name + '"; document.body.appendChild(c); window["o_' + name + '"] = spirit.element.oneShotJobElement.create(c, { app: "spirit/app/zzone/script.js", widgets: ' + JSON.stringify(widgets || {}) + ' }); return true; }())');
 };
 const look = function (name) {
-  return chrome.evaluate('(function () { var c = document.getElementById("one-' + name + '"); if (!c) return JSON.stringify({ none: true }); var q = function (s) { return c.querySelectorAll(s); }; var f = function (key) { var b = c.querySelector("[data-part=\\"field:" + key + "\\"]"); return b ? { there: true, inputs: b.querySelectorAll("input,textarea").length || (b.tagName === "INPUT" || b.tagName === "TEXTAREA" ? 1 : 0), widgets: Array.prototype.map.call(b.querySelectorAll("[data-widget]"), function (w) { return w.getAttribute("data-widget"); }) } : { there: false }; }; var run = c.querySelector("[data-part=run]"); var st = c.querySelector("[data-part=status]"); return JSON.stringify({ word: f("word"), pick: f("pick"), runs: q("[data-part=run]").length, runIsButton: !!(run && (run.tagName === "BUTTON" || run.querySelector("button"))), statuses: q("[data-part=status]").length, buttons: q("button").length, status: st ? st.textContent : "", html: c.innerHTML }); }())').then(JSON.parse);
+  return chrome.evaluate('(function () { var c = document.getElementById("one-' + name + '"); if (!c) return JSON.stringify({ none: true }); var q = function (s) { return c.querySelectorAll(s); }; var f = function (key) { var b = c.querySelector("[data-part=\\"field:" + key + "\\"]"); return b ? { there: true, inputs: b.querySelectorAll("input,textarea").length || (b.tagName === "INPUT" || b.tagName === "TEXTAREA" ? 1 : 0), widgets: Array.prototype.map.call(b.querySelectorAll("[data-widget]"), function (w) { return w.getAttribute("data-widget"); }), faces: Array.prototype.map.call(b.querySelectorAll("[data-widget]"), function (w) { return w.getAttribute("data-face"); }) } : { there: false }; }; var run = c.querySelector("[data-part=run]"); var st = c.querySelector("[data-part=status]"); return JSON.stringify({ word: f("word"), pick: f("pick"), runs: q("[data-part=run]").length, runIsButton: !!(run && (run.tagName === "BUTTON" || run.querySelector("button"))), statuses: q("[data-part=status]").length, buttons: q("button").length, status: st ? st.textContent : "", html: c.innerHTML }); }())').then(JSON.parse);
 };
 const typeInto = function (name, key, value) {
   return chrome.evaluate('(function () { var b = document.querySelector("#one-' + name + ' [data-part=\\"field:' + key + '\\"]"); var i = b.tagName === "INPUT" || b.tagName === "TEXTAREA" ? b : b.querySelector("input,textarea"); i.value = ' + JSON.stringify(value) + '; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); return true; }())');
@@ -106,6 +106,10 @@ test.run('an argument whose type names no face is drawn as a plain input', 0.4, 
 test.run('an argument whose type names a face is drawn by that element, and with no plain input of its own', 0.4, async function () {
   if (!drawn) return false;
   return (drawn.pick.widgets.length === 1 && drawn.pick.widgets[0] === 'zzFacePick' && drawn.pick.inputs === 0) || false;
+}, test.limit.quick);
+test.run('a face that takes a mode is handed dropdown: a field of a form is a closed field, never the pane (Andy, 2026-12-08 21:30: "THAT\'S A FUCKING search.script:pane, not a fucking search.script:dropdown")', 0.4, async function () {
+  if (!drawn) return false;
+  return (drawn.pick.faces.length === 1 && drawn.pick.faces[0] === 'dropdown') || false;
 }, test.limit.quick);
 test.run('it draws one run button and one status line, the task\'s, and no second of either', 0.4, async function () {
   if (!drawn) return false;
