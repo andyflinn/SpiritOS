@@ -98,6 +98,14 @@ const door = async function (name, args) {
     return { ok: r.status === 200, status: r.status, body: await r.json().catch(function () { return {}; }) || {} };
   } catch (e) { return { ok: false, status: 0, body: {} }; }
 };
+// The node refuses a second run while the first process is still there, already-running (the run process leaves 250 ms after it has asked): a person
+// pressing Run again is asked to try again, and so does this: run is asked again for up to 5 seconds while it answers already-running.
+const runApp = async function (script) {
+  const stop = Date.now() + 5000;
+  let r = await door(APP + '.run', { script: script });
+  while (!r.ok && r.body && r.body.code === 'already-running' && Date.now() < stop) { await new Promise(function (x) { setTimeout(x, 150); }); r = await door(APP + '.run', { script: script }); }
+  return r;
+};
 const fileOf = function (name, f) { try { return fs.readFileSync(path.join(N.node.run, 'spirit', 'zz', 'doc', name, f || 'script.json'), 'utf8'); } catch (e) { return null; } };
 const fieldOf = function (name) { try { return JSON.parse(fileOf(name)).staleDocumentation; } catch (e) { return undefined; } };
 test.after(async function () {
@@ -120,7 +128,7 @@ test.run('a scratch node comes up with the agent and the app on, a stand-in mode
 
 const filed = function (name, want) { return until(function () { return fieldOf(name) === want; }, 30000); };
 test.run('run on a script answers {} at once', 0.4, async function () {
-  const r = await door(APP + '.run', { script: Z + 'stale/script.js' });
+  const r = await runApp(Z + 'stale/script.js');
   return (r.ok && JSON.stringify(r.body) === '{}') || false;
 }, test.limit.long, { why: 'a node is asked' });
 test.run('a script whose doc is stale gets the model\'s answer text as its staleDocumentation, and its other fields stay', 0.4, async function () {
@@ -133,29 +141,29 @@ test.run('the model is handed the script and its doc in one prompt: @script and 
   return (a.length === 1 && a[0].said.indexOf('CODEstale') !== -1) || false;
 }, test.limit.quick);
 test.run('a doc the model finds nothing wrong with empties the field and keeps the other fields', 0.4, async function () {
-  await door(APP + '.run', { script: Z + 'fine/script.js' });
+  await runApp(Z + 'fine/script.js');
   const got = await filed('fine', '');
   let j = null; try { j = JSON.parse(fileOf('fine')); } catch (e) { j = null; }
   return (!!got && !!j && j.other === 'keepme') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('a script with no script.json gets one holding only the field', 0.4, async function () {
-  await door(APP + '.run', { script: Z + 'bare/script.js' });
+  await runApp(Z + 'bare/script.js');
   const got = await filed('bare', 'complaintword: the doc says it adds, the code subtracts');
   let j = null; try { j = JSON.parse(fileOf('bare')); } catch (e) { j = null; }
   return (!!got && !!j && JSON.stringify(Object.keys(j)) === '["staleDocumentation"]') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('a script whose agent run fails keeps its script.json byte for byte', 0.4, async function () {
   const before = fileOf('failing');
-  await door(APP + '.run', { script: Z + 'failing/script.js' });
+  await runApp(Z + 'failing/script.js');
   const asked = await until(function () { return askedAbout('DOCfailing').length >= 1; }, 30000);
   await new Promise(function (r) { setTimeout(r, 1500); });
   return (!!asked && !!before && fileOf('failing') === before) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('a script whose script.json cannot be written does not stop the app: a script run after it is still filed', 0.4, async function () {
-  await door(APP + '.run', { script: Z + 'locked/script.js' });
+  await runApp(Z + 'locked/script.js');
   await until(function () { return askedAbout('DOClocked').length >= 1; }, 30000);
   await new Promise(function (r) { setTimeout(r, 1500); });
-  await door(APP + '.run', { script: Z + 'stale/script.js' });
+  await runApp(Z + 'stale/script.js');
   // the stale one was filed before; empty it by hand so the second filing is seen
   fs.writeFileSync(path.join(N.node.run, 'spirit', 'zz', 'doc', 'stale', 'script.json'), JSON.stringify({ other: 'keepme' }));
   return !!(await filed('stale', 'complaintword: the doc says it adds, the code subtracts')) || false;
@@ -178,7 +186,7 @@ test.run('complain refuses a script that is no script, naming nothing written', 
 test.run('run with an empty script goes through the scripts with one agent run at a time, never two together', 0.4, async function () {
   STAND.maxInFlight = 0;
   const before = STAND.asked.length;
-  await door(APP + '.run', { script: '' });
+  await runApp('');
   const several = await until(function () { return STAND.asked.length >= before + 5; }, 30000);
   return (!!several && STAND.maxInFlight === 1) || false;
 }, test.limit.slow, { why: 'the app runs over the scripts of the tree' });
