@@ -519,9 +519,11 @@ test.run('Contacts opens, 📡 Relays is chosen, and the relay\'s row is pressed
 test.run('the relay\'s panel opens with its folds', 0.2, async function () {
   if (!RF.chrome || RF.chrome.error || !RF.FACE) return false;
   await until(function () { return RF.chrome.evaluate('document.querySelectorAll(".nd-fold").length > 0'); }, 8000);
-  RF.relayOpened = await RF.chrome.evaluate('JSON.stringify({ folds: document.querySelectorAll(".nd-fold").length, person: /Public Handle/.test(document.body.innerText) })').then(JSON.parse);
+  RF.relayOpened = await RF.chrome.evaluate('JSON.stringify({ folds: document.querySelectorAll(".nd-fold").length, person: /Storage/.test(document.body.innerText) })').then(JSON.parse);
   return RF.relayOpened.folds > 0 ? true : false;
 }, test.limit.long, { why: 'it waits for the relay panel to draw its folds' });
+// Since goal/G49.55 a relay's panel draws the same label block as a person's (Andy: "why should this shit be implemented TWICE????"), with Public
+// Handle in both; what only a person's page holds is the Storage fact.
 test.run('the relay\'s panel is not the person\'s page', 0.2, function () {
   if (!RF.relayOpened) return false;
   return RF.relayOpened.person === false ? true : false;
