@@ -1,6 +1,6 @@
 # agent: Agent, for agents
 
-The agent app: its tables of models, personas and jobs, kept by its server in agent.db, the face that edits them, and a chat with a persona. Its providers are the node's, spirit.provider; it calls models through spirit.api.openaiChat.
+The agent app: its tables of models and personas, kept by its server in agent.db, the face that edits them, and a chat with a persona. Its providers are the node's, spirit.provider; it calls models through spirit.api.openaiChat.
 
 - Its id is spirit.app.agent, its folder spirit/app/agent.
 - It is a face, its tile in the shell; a server the node runs while the app is on.
@@ -11,7 +11,6 @@ The agent app: its tables of models, personas and jobs, kept by its server in ag
 - `persona.add`, `persona.set`, `persona.delete`, `persona.get`, `persona.search`: the persona table, one verb per action (goal/G49.50).
 - `model.add`, `model.set`, `model.delete`, `model.get`, `model.search`: the model table.
 - `model.fill`: fills the model list from the providers.
-- `job.add`, `job.set`, `job.delete`, `job.get`, `job.search`: the job table.
 - `job.run`: a job sent to a model the run picks by useProbability, the wrapped reply {head, reply} going to a callback (goal/G49.49, G49.51).
 
 Each verb's file is `<verb>.json`.

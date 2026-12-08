@@ -215,27 +215,21 @@ function ddFrame() {
   ddReviewParts.then(function (parts) { if (parts) ddMakeReview(n); }, function () { /* no agent app here: no review */ });
 }
 // THE REVIEW (goal/G49.49, box v7, points 6, 7 and 9; Andy: "picture a button in desk item detail, that sends the box to an
-// agent-job"): a rowForm above the box, a job of the agent app and Review. The box as it stands on screen goes to the job
+// agent-job"): a rowForm above the box, a Review button that runs the desk's own job file, spirit/app/desk/cognitive/job/review.json (goal/G49.58, step 4; Andy: "desk can just hardcode the job under a button"). The box as it stands on screen goes to the job
 // as &box, the title as &title; the agent app answers at once and posts what its model said into this item's chat itself,
 // by the callback named here, so the page may close. It never writes the box. On a node where the agent app does not run
 // the row says so.
 var ddReviewParts = typeof spirit !== 'undefined' && spirit.requireScript
   ? Promise.all([keepAnswer('spirit/element/rowForm/script.js'), keepAnswer('spirit/element/table/list/script.js')])
   : Promise.resolve(null);
-var ddReviewJobs = null;
-function ddDropReview() {
-  if (ddReviewJobs) ddReviewJobs.destroy();
-  ddReviewJobs = null;
-}
+function ddDropReview() { /* nothing is kept: the button runs its own job file */ }
 function ddReviewSay(text) { var said = ddEl('dd-review-said'); if (said) said.textContent = text; }
 function ddMakeReview(n) {
   var R = ANSWER['spirit/element/rowForm/script.js'];
   var T = ANSWER['spirit/element/table/list/script.js'];
   var row = ddEl('dd-review-row');
   if (n !== ddFrameN || !R || typeof R.create !== 'function' || !T || typeof T.whenBranch !== 'function' || !row || row.firstChild) return;
-  var form = R.create(row, { icon: '🔦', button: 'Review', press: function () { return ddReview(); } });
-  var host = document.createElement('div');
-  form.span.appendChild(host);
+  R.create(row, { icon: '🔦', button: 'Review', press: function () { return ddReview(); } });
   var said = document.createElement('div');
   said.id = 'dd-review-said';
   said.className = 'job-manifest-note';
@@ -243,18 +237,14 @@ function ddMakeReview(n) {
   row.appendChild(said);
   Promise.resolve(T.whenBranch()).then(function (here) {
     if (n !== ddFrameN) return;
-    if (!here) { ddReviewSay('the agent app does not run on this node'); return; }
-    ddDropReview();
-    ddReviewJobs = T.search(host, { table: 'job' }, { face: 'dropdown', placeholder: 'Pick a job' });
+    if (!here) ddReviewSay('the agent app does not run on this node');
   });
 }
 function ddReview() {
   var id = ddId;
-  var job = String((ddReviewJobs && ddReviewJobs.value) || '');
-  if (!job) { ddReviewSay('Pick a job first.'); return Promise.resolve(false); }
   if (!ddBoxLoaded) { ddReviewSay('The box has not been read yet.'); return Promise.resolve(false); }
   ddReviewSay('');
-  return Promise.resolve(ddApi.verb('spirit/app/agent/script.js', 'job.run', { id: job,
+  return Promise.resolve(ddApi.verb('spirit/app/agent/script.js', 'job.run', { job: 'spirit/app/desk/cognitive/job/review.json',
     values: { title: String((ddFacts && ddFacts.title) || ''), box: ddBoxText() },
     callback: { call: 'spirit.app.desk.chat.reply', args: { id: id }, into: 'answer' } })).then(function (r) {
     var body = (r && r.body) || {};

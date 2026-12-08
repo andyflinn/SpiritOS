@@ -47,7 +47,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     // Each table's element by its full path, written out (goal/G49.13; Andy: "YOU FUCKING FIX THE CALLERS AND REMOVE THE MOTHERFUCKING SHIM").
     { name: 'model', icon: '🧠', title: 'Models', one: 'Model', load: function () { return spirit.requireScript('spirit/element/table/model/list/script.js'); } },
     { name: 'persona', icon: '🎭', title: 'Personas', one: 'Persona', load: function () { return spirit.requireScript('spirit/element/table/persona/list/script.js'); } },
-    { name: 'job', icon: '📋', title: 'Jobs', one: 'Job', load: function () { return spirit.requireScript('spirit/element/table/job/list/script.js'); } },
   ];
 
   // ITS TABLES ASK FOR THEMSELVES (goal/G43.24; Andy: "every element that accesses ANY api must require them themselves"):

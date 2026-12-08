@@ -25,7 +25,7 @@ const STATE = at !== -1 ? argv[at + 1] : '';
 if (!STATE) { console.error('agent: no --state; the node that starts a server names its state folder'); process.exit(2); }
 fs.mkdirSync(STATE, { recursive: true });
 
-// THE APP'S DATABASE, AND ITS DATA SET (goal/G41.4): the model, persona and job tables, each with its own folder,
+// THE APP'S DATABASE, AND ITS DATA SET (goal/G41.4): the model and persona tables, each with its own folder,
 // ../<name>/, whose script.js makes the table and serves its one verb. NO PROVIDER TABLE: its providers are the node's
 // (goal/G49.48, box v7: "spirit.app.agent.provider goes"). NO GRANT TABLE (goal/G41.21, box v17: "agent.grant is removed altogether"; a job's grant is its
 // bundle). No table made before is mended or dropped (Andy, goal/G47.1: "old files or tables should not be mended, THE
@@ -37,9 +37,11 @@ const tables = {};
 const ctx = { db: db, dbFile: DB_FILE, tables: tables, publish: function (x) { appServer.publish(x); } };
 tables.model = spirit.requireScript('spirit/app/agent/model/script.js').table(ctx);
 tables.persona = spirit.requireScript('spirit/app/agent/persona/script.js').table(ctx);
-tables.job = spirit.requireScript('spirit/app/agent/job/script.js').table(ctx);
+// job.run, the one verb left of the jobs (goal/G49.58, step 4: a job is a file, <branch>/cognitive/job/<name>.json; no job table): its argument check is job.run.json's.
+const running = spirit.requireScript('spirit/app/agent/run/script.js').runs(ctx);
 
 const verbs = {};
+verbs['job.run'] = { accepts: function (a) { return !!a && typeof a === 'object' && !Array.isArray(a); }, handler: function (a) { return running.run(a, running.jobFile(a.job)); } };
 // One verb per action (goal/G49.50), <table>.<action>.
 Object.keys(tables).forEach(function (name) { Object.keys(tables[name].verbs).forEach(function (action) { verbs[name + '.' + action] = tables[name].verbs[action]; }); });
 
