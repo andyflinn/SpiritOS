@@ -200,7 +200,7 @@ test.run('the server serves a verb for each action of each table', 0.2, async fu
   const answers = [];
   for (const v of ACTIONS) answers.push(await ask(v, {}));
   return served && answers.every(function (a) { return !(a.body && a.body.code === 'no-such-verb') && !/no.such.verb|unknown verb/i.test(short(a)); }) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it asks every action of every table, one after another, of a server' });
 
 // ONE VERB PER ACTION (goal/G49.50, box v2, point 1: "No verb switches on an argument. Each action is its own verb").
 // ── goal/G41.4: add makes a row with its key set; set changes it; delete removes it ──
