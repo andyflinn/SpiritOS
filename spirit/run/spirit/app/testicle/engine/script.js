@@ -705,7 +705,7 @@ function handWorld() {
       const kid = spawn(process.execPath, [WORLD_TOOL, '--world'], { cwd: RUN, env: suiteEnv(Object.assign({}, process.env)), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
       let out = '';
       let said = false;
-      const say = function (env) { if (said) return; said = true; world = { kid: kid, env: env, since: since }; resolve(world); };
+      const say = function (env) { if (said) return; said = true; world = { kid: kid, env: env, since: since }; resolve(world); if (worldDrop) { worldDrop = false; dropWorld(); } };
       kid.stdout.on('data', function (d) {
         out += d;
         const m = /@@WORLD (.*)\r?\n/.exec(out);
@@ -722,8 +722,10 @@ function handWorld() {
   }
   return worldBoot;
 }
+// A world still booting when it is to be let go (wsl-claude, 01:30: on its node a world stood through publishData's measurement): it is let go the moment it has booted.
+let worldDrop = false;
 function dropWorld() {
-  if (!world) return;
+  if (!world) { if (worldBoot) worldDrop = true; return; }
   const w = world;
   world = null;
   worldBoot = null;
