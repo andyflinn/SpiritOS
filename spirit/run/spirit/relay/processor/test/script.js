@@ -550,3 +550,22 @@ test.run('after a label change the relay\'s node card names the new label, its c
   const next = nodeCardOf(NC.R.relay.relayCard());
   return (!!set && set.ok !== false && !!next && next.name === 'Zz Renamed Relay' && next.at > NC.first.at) || false;
 }, test.limit.quick);
+
+// THE WIRE HOLDS NUMBERS UNDER THE NAME WITHOUT At (Andy, 2026-12-09 13:44 and 14:05: "i want date stuff EVERYWHERE as integers", "the relay ... is a fucking node, after all", "cw. fix it"; box v28, rule 4):
+// what a relay answers a claim holds the time it was claimed as claimed, a UTC number, and no claimedAt.
+test.run('a claim answers the seated member with claimed as a number, and no claimedAt', 0.2, function () {
+  const home = ownTemp('spirit-relay-wire-');
+  fs.mkdirSync(path.join(home, 'spirit', 'state'), { recursive: true });
+  auth.saveIdentity(home, auth.generateIdentity('relay'));
+  const owner = auth.generateIdentity('owner');
+  auth.writeOwner(home, owner.publicKey);
+  const box = S.requireScript('spirit/relay/processor/script.js').createRelay(home);
+  const own = box.claim('owner', auth.sign(owner.privateKey, auth.claimMessage('owner')), owner.publicKey);
+  if (!own || own.ok === false) return false;
+  const peer = auth.generateIdentity('peer');
+  const minted = box.mint('owner', 'peer', 7, '');
+  if (!minted || minted.ok === false || !minted.invite) return false;
+  const c = box.claim('peer', auth.sign(peer.privateKey, auth.claimMessage('peer')), peer.publicKey, null, minted.invite.token, 'peer');
+  const m = c && c.peer;
+  return (!!m && Number.isInteger(m.claimed) && m.claimed > 1e12 && !('claimedAt' in m)) || false;
+}, test.limit.quick);
