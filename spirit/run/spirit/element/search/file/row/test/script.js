@@ -42,6 +42,8 @@ test.run('the row runs on a bare window, with the page\'s real data set', 0.2, a
   // fail/throw"): the real shared row element and the real fstat, each run as the page's loader runs it and its answer handed
   // on; any other part (the icon, word) answers an empty object.
   const STANDS = {
+    // The one painter of a time is the real one (goal/G49.59): the row paints its modified time through it.
+    'spirit/time/script.js': function () { return LOADER.requireScript('spirit/time/script.js'); },
     // THE DATA SET IS requireScript's ANSWER TOO (goal/G49.23): the fs client files into what spirit/client/script.js hands back; the
     // element reads the fs branch's client (box v22 Part 1), never the store.
     'spirit/client/script.js': function () { return global.window.spirit.client; },
@@ -173,10 +175,10 @@ test.run('the name cell shows a text file\'s icon 📜, where it lives, and its 
   const cells = cellsOf(el);
   return /📜/.test(cells.name) && /page&lt;1&gt;\.html/.test(cells.name) && /web\//.test(cells.name) && !/<1>/.test(cells.name) ? true : false;
 }, test.limit.quick);
-test.run('its size is shown through formatBytes, and its time to the minute', 0.2, function () {
+test.run('its size is shown through formatBytes, and its time through the one shared painter', 0.2, function () {
   if (!el) return false;
   const cells = cellsOf(el);
-  return cells.size === '2 KB' && cells.size === global.window.spirit.formatBytes(2048) && cells.changed === '2030-01-02 03:04' ? true : false;
+  return cells.size === '2 KB' && cells.size === global.window.spirit.formatBytes(2048) && cells.changed === LOADER.requireScript('spirit/time/script.js').local(Date.parse('2030-01-02T03:04:00Z')) ? true : false;
 }, test.limit.quick);
 test.run('a folder shows its icon and no size', 0.2, function () {
   if (noRow()) return false;

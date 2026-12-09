@@ -8,3 +8,4 @@ of the same helper"*.
 - `utc(ms)` answers the moment as a UTC string, for the docs publishData writes; it reads back (`Date.parse`) as the same moment.
 - Neither keeps any state. The format is cw's to choose; this test asserts what Andy said, not a format.
 - Its test must try to break: a local() that paints UTC; a utc() that paints local; two moments painted alike; a utc string that does not read back.
+- `iso(ms)` answers what `toISOString` gives for that moment: the text a stored or sent time keeps (goal/G49.59: toISOString stands in this file and in the doc writers, nowhere else).

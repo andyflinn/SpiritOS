@@ -1,5 +1,6 @@
 'use strict';
 require('../../script.js');
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 
 // spirit/run/spirit/peer/post/script.js
 // The personal node's half of the router: post to a peer, answer a peer.
@@ -587,7 +588,7 @@ function createPeerPost(opts) {
     var meant = spiritErrors.classify(status, said && said.error, said || {});
     if (!meant || meant.code !== 'not-a-sender') return false;
     var u = plainUrl(relayUrl);
-    var refusal = { code: meant.code, why: String((said && said.error) || ''), at: new Date().toISOString() };
+    var refusal = { code: meant.code, why: String((said && said.error) || ''), at: spiritTime.iso(Date.now()) };
     // A refusal as no member clears seated on that relay's row (box v24).
     try {
       var row = relayKeys.byUrl(rootDir, u);
@@ -1542,7 +1543,7 @@ function createPeerPost(opts) {
       hash: hash,
       from: body.from,
       text: body.text,
-      at: new Date().toISOString(),
+      at: spiritTime.iso(Date.now()),
       relay: relayUrl,
     };
     // A DROP KEEPS NOTHING: no line kept, and nothing for an app to be handed. The receipt still goes out, below — the

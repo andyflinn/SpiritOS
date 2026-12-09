@@ -26,6 +26,7 @@
 
 // The spirit object first, as the global spirit (goal/G40.1).
 require('../../../script.js');
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 const fs = require('fs');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
@@ -1079,7 +1080,7 @@ function write(verb, a, check) {
   shownGoals.forEach(function (g) { goalIds(s, g).forEach(function (id) { before[id] = seen(id); }); });
   const currentBefore = s.current;
   s.change += 1;
-  const r = { n: s.change, at: new Date().toISOString(), verb: verb, by: by, key: key };
+  const r = { n: s.change, at: spiritTime.iso(Date.now()), verb: verb, by: by, key: key };
   const item = function (id) { return s.items[id] || null; };
   const goalOf = function (id) { const x = item(id); return x ? (x.goal ? s.goals[x.id] : s.goals[x.goalId]) : null; };
   apply(s, r, body, item, goalOf);
@@ -1206,7 +1207,7 @@ function chatAdd(a, caller) {
   const it0 = st0.items[String(a.id)];
   // Measured as it is stored and answered, with the key it is answered with (goal/G21.1), else the largest line
   // that passes here would not come back whole (oversize.js caught the ten bytes).
-  const bytes = chatLineBytes(it0 ? it0.chat.length : 0, { by: w.by, at: new Date().toISOString(), text: String(a.text), key: w.key, to: toOf(a.text) });
+  const bytes = chatLineBytes(it0 ? it0.chat.length : 0, { by: w.by, at: spiritTime.iso(Date.now()), text: String(a.text), key: w.key, to: toOf(a.text) });
   if (bytes > CHAT_ROOM) throw tooLarge(bytes, CHAT_ROOM);
   // HIS CLEAR OF RED QS (goal/G21.2, clearOf): which open Qs it names, refused with a why when it names none.
   const clear = caller.owner === true && it0 ? clearOf(a.text) : null;

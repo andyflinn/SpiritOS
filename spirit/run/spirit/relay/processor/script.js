@@ -1,5 +1,6 @@
 'use strict';
 require('../../script.js');
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 
 const fs = require('fs');
 const path = require('path');
@@ -176,7 +177,7 @@ function onWire(m) {
   if (!m) return m;
   var out = {};
   Object.keys(m).forEach(function (k) { out[k] = m[k]; });
-  out.claimedAt = new Date(Number(m.claimedAt) || 0).toISOString();
+  out.claimedAt = spiritTime.iso(Number(m.claimedAt) || 0);
   return out;
 }
 function createRelay(rootDir, deps) {
@@ -1560,7 +1561,7 @@ function createRelay(rootDir, deps) {
   function announceMember(key, label) {
     var k = String(key || '').trim();
     if (!k) return 0;
-    var row = { key: k, at: mineKey(), label: String(label || ''), seen: new Date().toISOString() };
+    var row = { key: k, at: mineKey(), label: String(label || ''), seen: spiritTime.iso(Date.now()) };
     // Present only when it is true. A claim lands before its stream opens,
     // and a relay that said "present" of somebody it cannot see would be
     // the one lie this design cannot afford.
@@ -1678,14 +1679,14 @@ function createRelay(rootDir, deps) {
     // the owner already holds by having just made it. A log carrying live
     // tokens would be a stream worth stealing.
     // THE WIRE STILL SAYS AN ISO TIME (goal/G49.43: only the store's times went to ms).
-    ownerEvent('invite-minted', { invite: row.label, expiresAt: new Date(Number(row.expiresAt) || 0).toISOString(), cause: cause });
+    ownerEvent('invite-minted', { invite: row.label, expiresAt: spiritTime.iso(Number(row.expiresAt) || 0), cause: cause });
     return {
       ok: true,
       status: 201,
       invite: {
         token: row.token,
         label: row.label,
-        expiresAt: new Date(Number(row.expiresAt) || 0).toISOString(),
+        expiresAt: spiritTime.iso(Number(row.expiresAt) || 0),
         invitedBy: row.invitedBy,
       },
     };
@@ -2650,7 +2651,7 @@ function createRelay(rootDir, deps) {
             publicKey: row.publicKey,
             publicLabel: row.publicLabel,
             // The wire still says an ISO time (goal/G49.43: only the store's times went to ms).
-            claimedAt: new Date(Number(row.claimedAt) || 0).toISOString(),
+            claimedAt: spiritTime.iso(Number(row.claimedAt) || 0),
             // `owner` and `present` STOOD HERE (2026-09-19). A row does not
             // know who owns the relay, and every row found is connected
             // (walkRoll).
@@ -3510,7 +3511,7 @@ function createRelay(rootDir, deps) {
   function ownerEvent(kind, extra) {
     if (!ownerKey) return false;
     if (!presentNow.isPresent(ownerKey)) return false;
-    var row = { at: new Date().toISOString(), kind: String(kind || '') };
+    var row = { at: spiritTime.iso(Date.now()), kind: String(kind || '') };
     if (extra) Object.keys(extra).forEach(function (k) { row[k] = extra[k]; });
 
 
@@ -3591,7 +3592,7 @@ function createRelay(rootDir, deps) {
     if (!monitorWants(kind, from, to)) return false;
     if (!ownerKey || !presentNow.isPresent(ownerKey)) return false;
     var row = {
-      at: new Date().toISOString(),
+      at: spiritTime.iso(Date.now()),
       kind: kind,
       from: from || '',
       to: to || '',
@@ -3686,7 +3687,7 @@ function createRelay(rootDir, deps) {
       // a setting applied while the owner's stream was down is not seen
       // until the next report, and "as of 14:02" is the difference
       // between a monitor that is behind and a monitor that is wrong.
-      at: new Date().toISOString(),
+      at: spiritTime.iso(Date.now()),
       // SWEPT BEFORE IT IS READ.
       //
       //   Andy: "anytime the UI askes for a list of pending invites, the

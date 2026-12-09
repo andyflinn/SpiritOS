@@ -5,6 +5,7 @@
 //
 //   spirit.time.local(ms)  ->  'YYYY-MM-DD HH:MM:SS' in the local time zone; '' for a value that is no time
 //   spirit.time.utc(ms)    ->  'YYYY-MM-DD HH:MM:SS UTC', the string a document gives
+//   spirit.time.iso(ms)    ->  'YYYY-MM-DDTHH:MM:SS.mmmZ', what toISOString gives; the text a stored or sent time keeps
 //
 // A page and the node load it the same way: spirit.requireScript('spirit/time/script.js').
 (function () {
@@ -20,5 +21,8 @@
     var d = new Date(ms);
     return d.getUTCFullYear() + '-' + two(d.getUTCMonth() + 1) + '-' + two(d.getUTCDate()) + ' ' + two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()) + ':' + two(d.getUTCSeconds()) + ' UTC';
   }
-  module.exports = { local: local, utc: utc };
+  // iso(ms) is toISOString of that time, the string a node's rows and wire carry (goal/G49.59: toISOString stands in this file, a doc writer, and nowhere else;
+  // a stored or sent time keeps the text it always had, by this one door).
+  function iso(ms) { return new Date(ms).toISOString(); }
+  module.exports = { local: local, utc: utc, iso: iso };
 }());

@@ -23,6 +23,7 @@ require('../script.js');
 if (require.main === module && process.argv.slice(2).indexOf('--relay') !== -1) spirit.IS_RELAY = true;
 // THIS PROCESS IS A RELAY (goal/G49.25, box v16: "when spirit/server/script.js is launched with --relay, it sets spirit.IS_RELAY to
 // true immediately after spirit/script.js is loaded, before spirit.fs is used"), the line above; nothing else sets it.
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 
 // ══ WHAT EVERY SERVER NEEDS: THE HELPERS (serveCommon's, goal/G49.25) ══════════════════════════════════════════════════════════
 // ── WHAT BOTH SERVERS NEED, AND NOTHING EITHER ONE OWNS ──────────────
@@ -495,7 +496,7 @@ function refuseListenError(server, port, entry) {
 // not a caption), becomes 'relay' and its machine's name, so no two relays read alike by default and no key's tail is
 // shown (goal/G40.1; rule/13: "the machine name as its default name").
 function firstDescription(kind, now) {
-  const at = (now instanceof Date ? now : new Date()).toISOString();
+  const at = spiritTime.iso((now instanceof Date ? now : new Date()).getTime());
   // 2026-09-17T14:23:07.123Z -> 2026-09-17 14:23:07 UTC
   return 'this ' + kind + ' described for the first time ' + at.slice(0, 10) + ' ' + at.slice(11, 19) + ' UTC';
 }

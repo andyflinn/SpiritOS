@@ -1,5 +1,6 @@
 'use strict';
 require('../../script.js');
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 
 // spirit/run/spirit/relay/status/script.js
 // WHAT A RELAY TELLS ITS OWNER ABOUT ITSELF.
@@ -77,7 +78,7 @@ function report(opts) {
   // something is wrong, and that is exactly the kind of thing a monitor
   // exists to show. So both numbers travel.
   return {
-    at: new Date(nowMs).toISOString(),
+    at: spiritTime.iso(nowMs),
     owner: snap.owner || '',
     mode: snap.mode || '',
     key: snap.relayPublicKey || '',
@@ -190,7 +191,7 @@ function report(opts) {
       return {
         label: String(row.label),
         // The owner's page still reads an ISO time (goal/G49.43: only the store's times went to ms).
-        expiresAt: new Date(Number(row.expiresAt) || 0).toISOString(),
+        expiresAt: spiritTime.iso(Number(row.expiresAt) || 0),
         invitedBy: String(row.invitedBy || ''),
       };
     }),

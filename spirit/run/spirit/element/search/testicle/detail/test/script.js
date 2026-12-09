@@ -200,7 +200,7 @@ test.run('each row shows the date it last ran', 0.2, async function () {
   const got = await call(N.base, 'spirit.app.testicle.testicle.search', { script: A, suite: AS, test: FLIPS, text: '' });
   const ran = {};
   ((got.body && got.body.items) || []).forEach(function (it) { let row = null; try { row = JSON.parse(it.label); } catch (e) { row = null; } if (row && row.tested) ran[it.key] = Number(row.tested); });
-  const bad = (v && v.rows || []).filter(function (r) { return !ran[r.key] || r.cells[0] !== new Date(ran[r.key]).toISOString().replace('T', ' ').slice(0, 19); });
+  const bad = (v && v.rows || []).filter(function (r) { return !ran[r.key] || r.cells[0] !== S.requireScript('spirit/time/script.js').local(ran[r.key]); });
   return (!!v && v.rows.length === 3 && !bad.length) || false;
 }, test.limit.quick);
 // "It asks again whenever testicle publishes a row of this test."

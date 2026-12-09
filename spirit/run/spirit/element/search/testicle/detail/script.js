@@ -34,6 +34,8 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
   // What it reads, it asks for itself, as it runs (goal/G49.9; rule/26).
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/testicle/row/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/rowForm/script.js');
+  // A TIME IS PAINTED BY THE ONE SHARED PAINTER, spirit/time/script.js local(ms) (goal/G49.59, dates everywhere).
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/time/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/fieldInput/script.js');
   // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13; Andy: "The UI elements need to know which spirit/type
   // their fields are and require that type"): the types fieldInput holds its fields to.
@@ -98,7 +100,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
         // ONE DATE, THE LAST RUN (goal/G48.4, Andy: "a run that doesn't flip needs to update the run date in any event.", then
         // "who the fuck said it need two motherfucking dates?????"): every run sets the row's tested and publishes it, so a test
         // that stays red shows when it last ran; the rows still stand newest flip first.
-        var ran = r.tested ? new Date(Number(r.tested)).toISOString().replace('T', ' ').slice(0, 19) : '';
+        var ran = r.tested && ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(Number(r.tested)) : '';
         // THE CURRENT ROW IN BOLD (goal/G47.4, Andy: "the one thing not instantly obvious is the fact that the first row IS the
         // 'current' and the one that counts 'right now'", then "current row in bold sound like the most simple approach. let's
         // try it."): marked by its own current flag, not by standing on top.

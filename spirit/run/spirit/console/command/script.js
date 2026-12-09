@@ -23,6 +23,7 @@
 // Each line that moved the path is logged as if typed at the root, "path app.agent" (the box: "logs the command as path
 // app.agent"); the root itself as "path <<". The newest 256 are kept.
 require('../../script.js');
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 const fs = require('fs');
 const path = require('path');
 // WHAT IT LOADS, HELD HERE (goal/G49.46; Andy: "re-requiring is STRICTLY forbidden."): the two branches asked once as this
@@ -401,7 +402,7 @@ function waitCommand(s, words, line) {
   process.once('exit', unlock);
   const log = trafficLog.createTrafficLog({ rootDir: RUN });
   // THE FIRST WAIT STARTS AT THE NEWEST ROW (the box): with no pointer, now.
-  if (!s.since) { s.since = new Date().toISOString(); pointerWritten(s.since); }
+  if (!s.since) { s.since = spiritTime.iso(Date.now()); pointerWritten(s.since); }
   const deadline = Date.now() + s.timeout * 1000;
   const notes = [];
   // Rows shed under the pointer (the box: "when the pointer is older than the oldest row left, the wait says rows were shed").

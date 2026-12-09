@@ -1,5 +1,6 @@
 'use strict';
 require('../script.js');
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 
 // spirit/run/spirit/seal/script.js
 // WHAT THE RELAY CARRIES AND CANNOT READ — cycle 10, R4.
@@ -165,7 +166,7 @@ function seal(toSealKey, fromKey, toKey, text, now) {
   const nonce = crypto.randomBytes(NONCE_BYTES);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, nonce);
   cipher.setAAD(associated(fromKey, toKey));
-  const at = (now instanceof Date ? now : new Date()).toISOString();
+  const at = spiritTime.iso((now instanceof Date ? now : new Date()).getTime());
   const body = Buffer.concat([
     cipher.update(Buffer.from(sealedDocument(text, at), 'utf8')),
     cipher.final(),

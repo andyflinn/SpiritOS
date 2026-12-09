@@ -344,7 +344,7 @@ function chSend() {
     var seq = Number(body.seq);
     // The publish may have kept it already, with a newer mark; it is never overwritten by this answer.
     if (seq && !(chData() && chData().line(to, 1, seq))) {
-      chKeep(to, [{ sent: 1, seq: seq, at: new Date().toISOString(), text: text, re: re,
+      chKeep(to, [{ sent: 1, seq: seq, at: chTime ? chTime.iso(Date.now()) : '', text: text, re: re,
         refused: body.outcome === 'sent' ? '' : body.outcome === 'refused' ? 'refused' : 'unsent' }]);
       var list = chEl('ch-lines');
       if (list) list.scrollTop = list.scrollHeight;

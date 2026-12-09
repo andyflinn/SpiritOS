@@ -70,6 +70,7 @@
 
 // The spirit object first (goal/G43.32): every other part of the tree through spirit.requireScript.
 require('../script.js');
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 const fs = require('fs');
 const path = require('path');
 
@@ -789,7 +790,7 @@ function open(rootDir, opts) {
       // The indexed reads (transport/R19.4). `since` is an ISO time, '' for all.
       byHash: function (hash) { return tq.byHash.all(String(hash || '')).map(trafficRow); },
       arrivals: function (since, limit) { return tq.arrivals.all(String(since || ''), Number(limit) || 200).map(trafficRow); },
-      untaken: function () { return tq.untaken.all(new Date(Date.now() - BACKLOG_MS).toISOString()).map(trafficRow); },
+      untaken: function () { return tq.untaken.all(spiritTime.iso(Date.now() - BACKLOG_MS)).map(trafficRow); },
       lastAt: function () { const r = tq.lastAt.get(); return (r && r.at) || ''; },
       count: function () { return tq.count.get().n; },
       bytes: function () { return tq.bytes.get().n; },

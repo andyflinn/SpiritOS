@@ -25,6 +25,7 @@
 //   start(rootDir, jobs) -> the watcher's job, spirit.fs, in the node's job table (spirit/job/engine/script.js's installJobs);
 //                           its updates carry each command, which is how pages get the tree
 require('../../script.js');
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 
 const fs = require('fs');
 const path = require('path');
@@ -108,7 +109,7 @@ function kept(p, held, homeAt, serverAt) {
 function statOf(full, kind) {
   let st = null;
   try { st = fs.statSync(full); } catch (e) { return { kind: kind }; }
-  return kind === 'folder' ? { kind: kind, modified: st.mtime.toISOString() } : { kind: kind, size: st.size, modified: st.mtime.toISOString() };
+  return kind === 'folder' ? { kind: kind, modified: spiritTime.iso(st.mtimeMs) } : { kind: kind, size: st.size, modified: spiritTime.iso(st.mtimeMs) };
 }
 // A CORE FILE SAYS SO (goal/G30.21: "the files list thing should display core files with yellow typeface"), by the one
 // rule the commit check reads (coreFiles.js); the run folder is spirit/run of the checkout two folders up.
@@ -138,7 +139,7 @@ function start(rootDir, jobs) {
   Object.keys(tree.files()).sort().reverse().forEach(function (p) { const was = tree.file(p); if (was) fsWrite({ op: was.kind === 'folder' ? 'deleteDirectory' : 'deleteFile', path: p }); });
   const seed = new Map();
   fileSystem.scanFolder(rootDir, [], true).forEach(function (entry) { const m = mapEntry(entry, rootDir); seed.set(m.relativePath, heldOf(m.relativePath, m.fullPath, m.kind)); });
-  const seedAt = new Date().toISOString();
+  const seedAt = spiritTime.iso(Date.now());
   // In path order a folder comes before what is under it, so its flags, and whether it is a home, are known first.
   const homes = new Set();
   const servers = new Set();
@@ -196,7 +197,7 @@ function start(rootDir, jobs) {
       const now = Object.assign(row ? Object.assign({}, row) : statOf(path.join(rootDir, dir), 'folder'), flags);
       const wasHome = isHome(dir, row);
       const keep = kept(dir, now, homeAt, serverAt);
-      const at = new Date().toISOString();
+      const at = spiritTime.iso(Date.now());
       if (keep && (!row || !sameFlags(flags, row))) send(commandOf('createDirectory', dir, at, now));
       if (!wasHome && isHome(dir, now)) {
         under(dir).forEach(function (u) {
@@ -217,7 +218,7 @@ function start(rootDir, jobs) {
     }
     if (!row || row.kind !== 'folder') return;
     const flags = folderFlags(dir, has, read);
-    if (!sameFlags(flags, row)) send(commandOf('createDirectory', dir, new Date().toISOString(), Object.assign({}, row, flags)));
+    if (!sameFlags(flags, row)) send(commandOf('createDirectory', dir, spiritTime.iso(Date.now()), Object.assign({}, row, flags)));
   };
   watcher.on('all', function (event, full) {
     const op = FS_OPS[event];
@@ -236,7 +237,7 @@ function start(rootDir, jobs) {
     // On a relay only a kept row is sent, and only a held row is deleted; on a node every path is, as before.
     const sendable = op === 'deleteFile' || op === 'deleteDirectory' ? held !== undefined : kept(rel, held, homeAt, serverAt);
     if (!sendable && !spirit.IS_RELAY) return;
-    if (sendable) send(commandOf(op, rel, new Date().toISOString(), held));
+    if (sendable) send(commandOf(op, rel, spiritTime.iso(Date.now()), held));
     // A FOLDER'S FLAGS FOLLOW ITS FILES (goal/G49.1): a file made or gone inside a folder works the folder's flags out
     // again, and its parent's (client/script.js is a level down); a changed file changes no flag of its own folder's.
     const cut = rel.lastIndexOf('/');
@@ -269,7 +270,7 @@ function start(rootDir, jobs) {
         if (h.kind !== 'file' || p.indexOf(under) !== 0 || p === rel) return;
         const core = coreFiles.isCore('spirit/run/' + p, path.resolve(RUN_ROOT, '..', '..'));
         if (core === (h.core === true)) return;
-        send(commandOf('changeFile', p, new Date().toISOString(), Object.assign({}, h, { core: core })));
+        send(commandOf('changeFile', p, spiritTime.iso(Date.now()), Object.assign({}, h, { core: core })));
       });
     }
   });

@@ -27,6 +27,7 @@
 
 // The spirit object first, as the global spirit (goal/G40.1).
 require('../../../script.js');
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 const fs = require('fs');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
@@ -131,7 +132,7 @@ function answered(peer, re) {
 // travels as a UTC time, milliseconds since 1970 (goal/G48.4, Q5, Andy: "times are fucking numbers ...
 // spirit.type.number.UTC"); this table keeps it as the text it always kept, turned at this door both ways.
 function utcOf(at) { const t = Date.parse(String(at || '')); return isFinite(t) ? t : 0; }
-function keptAt(utc) { return new Date(utc).toISOString(); }
+function keptAt(utc) { return spiritTime.iso(utc); }
 // The chat app on the peer's node by its id, its folder in dots (goal/G49.19, box v13: no app on the wire by a word).
 const APP_ID = 'spirit.app.chat';
 // A call in the one shape (goal/G49.45, box v11, point 5): { call: '<branch>.<verb>', args }, posted as kind 'call'.
@@ -143,7 +144,7 @@ function bodyOf(l) {
 function post(to, l) {
   return spirit.peerPost(to, 'call', bodyOf(l), { patienceMs: PATIENCE_MS }).then(function (got) {
     if (got && got.kept === true) markRefused.run('', '', to, l.seq);
-    else markRefused.run(String((got && (got.code || got.error)) || 'no-answer'), new Date().toISOString(), to, l.seq);
+    else markRefused.run(String((got && (got.code || got.error)) || 'no-answer'), spiritTime.iso(Date.now()), to, l.seq);
     publishLine(to, 1, l.seq);
     return got && got.kept === true ? 'sent' : 'refused';
   });
@@ -247,7 +248,7 @@ appServer.serve({
       const re = { writer: String((a.re && a.re.writer) || ''), seq: Number((a.re && a.re.seq) || 0) };
       const text = String(a.text);
       // Measured before anything is asked, with the largest number this line could carry.
-      const made = packet.encode('call', bodyOf({ seq: Number.MAX_SAFE_INTEGER, at: new Date().toISOString(), text: text, reWriter: re.writer, reSeq: re.seq }));
+      const made = packet.encode('call', bodyOf({ seq: Number.MAX_SAFE_INTEGER, at: spiritTime.iso(Date.now()), text: text, reWriter: re.writer, reSeq: re.seq }));
       if (!made || !made.ok || !limits.fitsSealed(made.text)) throw refused('line-too-large');
       return onNode(spirit.requireScript('spirit/contact/script.js'), function (contact) { return contact.get({ key: to }); }).then(function (r) {
         // A key the book never saw is nobody's block; a book that does not answer cannot vouch for one.
@@ -266,7 +267,7 @@ appServer.serve({
         if (g.status !== 200 && !already) throw refused('store-unavailable');
         // The record first: what was written is kept before it travels, so a crash loses nothing. Marked unsent
         // until the peer keeps it: a line lost in flight or to a crash goes again like a refused one.
-        const at = new Date().toISOString();
+        const at = spiritTime.iso(Date.now());
         const row = getPeer.get(to);
         const seq = (row ? Number(row.highestSent) : 0) + 1;
         if (!row) addPeer.run(to, at);
@@ -322,7 +323,7 @@ appServer.serve({
       const seq = Number(a.seq);
       if (!(seq > 0)) throw refused('bad-request', 'a line needs its seq, a number above 0');
       const re = { writer: String((a.re && a.re.writer) || ''), seq: Number((a.re && a.re.seq) || 0) };
-      const receivedAt = new Date().toISOString();
+      const receivedAt = spiritTime.iso(Date.now());
       if (!getPeer.get(peer)) addPeer.run(peer, receivedAt);
       if (typeof a.at !== 'number' || !isFinite(a.at) || Math.floor(a.at) !== a.at) throw refused('bad-request', 'a line\'s at is a UTC time, milliseconds since 1970');
       const fresh = takeLine.run(peer, seq, keptAt(a.at), String(a.text), receivedAt, re.writer, re.seq).changes > 0;

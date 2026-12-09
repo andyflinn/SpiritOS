@@ -11,6 +11,7 @@
 //
 // Node only. It changes no caller (box v17, "OUT OF SCOPE OF THIS ITEM: changing any future client of spirit/fs/dataset/script.js").
 require('../../script.js');
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 // The branch's script.js, which brings its companion spirit/fs/client/script.js, which makes spirit.fs. In node spirit.requireScript
 // loads the file at once and then binds spirit.fs; a process with no port to bind to (the node's own main process on a
 // fresh tree) is refused the binding, never the file, so that refusal is let go.
@@ -57,7 +58,7 @@ module.exports = {
   commands: function () {
     fill();
     const files = reads().files();
-    const at = new Date().toISOString();
+    const at = spiritTime.iso(Date.now());
     return Object.keys(files).sort().map(function (p) { return CommandOf(files[p].kind === 'folder' ? 'createDirectory' : 'createFile', p, at, files[p]); });
   },
   entries: function () {

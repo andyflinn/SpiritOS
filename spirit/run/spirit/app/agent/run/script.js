@@ -1,5 +1,6 @@
 'use strict';
 require('../../../script.js');
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 
 // spirit/run/spirit/app/agent/run/script.js
 // ONE RUN OF A JOB (goal/G49.49, box v7; Andy: "PUT with callback-PUT", "the use of a cognitive engine without the engine
@@ -252,7 +253,7 @@ function runs(ctx) {
 
   async function askedOnce(job, prompt) {
     const start = Date.now();
-    const head = { job: job.label, model: '', provider: '', mode: 'not answered', startTime: new Date(start).toISOString(), executionTime: 0 };
+    const head = { job: job.label, model: '', provider: '', mode: 'not answered', startTime: spiritTime.iso(start), executionTime: 0 };
     let rated = [];
     try { rated = ctx.db.prepare('SELECT id, label, offer FROM "model" WHERE useProbability > 0 ORDER BY useProbability DESC, label ASC, id ASC').all(); } catch (e) { head.why = 'the models could not be read: ' + String((e && e.message) || e); }
     const tried = [];
@@ -297,7 +298,7 @@ function runs(ctx) {
     const budget = (a.timeBudget > 0 ? a.timeBudget : BUDGET_SECONDS) * 1000;
     const timer = setTimeout(function () {
       over = true;
-      const head = { job: job.label, model: '', provider: '', mode: 'not answered', why: 'too slow', startTime: new Date(start).toISOString(), executionTime: Date.now() - start };
+      const head = { job: job.label, model: '', provider: '', mode: 'not answered', why: 'too slow', startTime: spiritTime.iso(start), executionTime: Date.now() - start };
       callBack(a.callback, head, '').then(free, free);
     }, budget);
     let pending = null;

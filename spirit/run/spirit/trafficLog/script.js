@@ -4,6 +4,7 @@
 // inside one function, and what it hands out goes onto the spirit object or module.exports, never the window.
 (function () {
 require('../script.js');
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 
 // spirit/run/spirit/trafficLog/script.js
 // What this node sent and what it received. Personal nodes only.
@@ -207,7 +208,7 @@ function createTrafficLog(opts) {
   // Each reader that wants a few rows asks node.db for exactly those, by
   // the partial index made for it, instead of reading every row and
   // filtering. The answers are the same as filtering read().
-  function sinceIso(ms) { return ms ? new Date(ms).toISOString() : ''; }
+  function sinceIso(ms) { return ms ? spiritTime.iso(ms) : ''; }
   function byTime(a, b) { return Date.parse(a.at) - Date.parse(b.at); }
   // Folds `takenAt` onto rows from their marks, as historyOf does.
   function foldTaken(rows, marks) {
@@ -234,7 +235,7 @@ function createTrafficLog(opts) {
     var ms = clock();
     if (!(ms > lastMs)) ms = lastMs + 1;
     lastMs = ms;
-    return new Date(ms).toISOString();
+    return spiritTime.iso(ms);
   }
 
   // THE GATE. Read the comment at the top of this file before removing
