@@ -42,9 +42,26 @@ test.run('every answer is a number from 0 to 1', 0.2, function () {
   const bad = pairs.filter(function (x) { return !inRange(p(x[0], x[1])); });
   return bad.length === 0 || false;
 }, test.limit.quick);
-test.run('strings that share nothing give 0', 0.2, function () {
-  const got = [p('relay', 'xyz'), p('abc', 'abd'), p('ab', 'ba')];
+test.run('strings that share no letter give 0', 0.2, function () {
+  const got = [p('cat', 'ouse'), p('abc', 'xyz'), p('ab', 'xy')];
   return got.every(function (x) { return x === 0; }) || false;
+}, test.limit.quick);
+// goal/G49.61 (Andy, 2026-12-09: "everything is a match, even 0.0 is a match, just the lousiest one"): two strings with a letter in common
+// rank above the lowest place, whatever order the letters are in; the score only orders them.
+test.run('strings that share a letter rank above the lowest place: ab and ba, abc and abd, relay and xyz, ouse and couch', 0.2, function () {
+  const got = [p('ab', 'ba'), p('abc', 'abd'), p('relay', 'xyz'), p('ouse', 'couch'), p('ouse', 'dog')];
+  return got.every(function (x) { return x > 0; }) || false;
+}, test.limit.quick);
+test.run('for "ouse": house, mouse and blouse rank above couch, sofa and dog, all above the lowest place, couch above dog', 0.2, function () {
+  const top = [p('ouse', 'house'), p('ouse', 'mouse'), p('ouse', 'blouse')];
+  const low = [p('ouse', 'couch'), p('ouse', 'sofa'), p('ouse', 'dog')];
+  return (Math.min.apply(null, top) > Math.max.apply(null, low) && Math.min.apply(null, low) > 0 && p('ouse', 'couch') > p('ouse', 'dog')) || false;
+}, test.limit.quick);
+test.run('for "fucking": fuking, one letter missing, ranks above fawking, one letter changed, and both rank above the lowest place', 0.2, function () {
+  return (p('fucking', 'fuking') > p('fucking', 'fawking') && p('fucking', 'fawking') > 0) || false;
+}, test.limit.quick);
+test.run('"FuCkIng" against "fucking" is almost as good as an exact match', 0.2, function () {
+  return p('FuCkIng', 'fucking') > 0.99 || false;
 }, test.limit.quick);
 
 // ── how good a match is ──
@@ -64,8 +81,9 @@ test.run('the closer the lengths, the higher the match, so a word in a short tex
   return (a > b && b > 0) || false;
 }, test.limit.quick);
 test.run('there are no wildcards, so * and ? are characters like any other', 0.2, function () {
-  const got = [p('*', 'abc'), p('a*', 'abc'), p('a?', 'abc'), p('*', 'a*c'), p('a?', 'xa?')];
-  return (got[0] === 0 && got[1] === 0 && got[2] === 0 && got[3] > 0 && got[4] > 0) || false;
+  const got = [p('*', 'abc'), p('*', 'a*c'), p('a?', 'xa?')];
+  // The character itself found ranks above the same letters without it; * and ? stand for nothing.
+  return (got[0] === 0 && got[1] > 0 && got[2] > 0 && p('a*', 'a*c') > p('a*', 'abc') && p('a?', 'a?c') > p('a?', 'abc')) || false;
 }, test.limit.quick);
 test.run('accents fold both ways: ü matches u and é matches e', 0.2, function () {
   const got = [p('ü', 'u'), p('u', 'ü'), p('café', 'cafe'), p('cafe', 'café')];
