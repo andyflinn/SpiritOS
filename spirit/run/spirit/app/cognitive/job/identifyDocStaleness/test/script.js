@@ -234,17 +234,16 @@ test.run('a sentence the model repeats at the same severity keeps the first entr
   const f = fieldOf('tie');
   return (!!got && !!f && f.gaps[0].confidence === 0.3 && f.gaps[0].quote === 'var marker') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('a gap whose quote is empty or missing is dropped, not filed: only the gap with its quote is', 0.4, async function () {
+test.run('a gap whose quote is empty or missing is still filed: the quote is a reference the model is asked for, and no gap is dropped for it (Andy: validating a gap always takes cognition)', 0.4, async function () {
   await runApp(Z + 'noquote/script.js');
-  const got = await filedGaps('noquote', 1);
-  const f = fieldOf('noquote');
-  return (!!got && !!f && f.gaps[0].sentence === 'gapword: kept with its quote') || false;
+  const got = await filedGaps('noquote', 3);
+  return !!got || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('a gap whose quote is found in none of the script, its test and its spec is dropped: invented evidence goes', 0.4, async function () {
+test.run('a gap whose quote is found in none of the script, its test and its spec is still filed: the job does not match quotes', 0.4, async function () {
   await runApp(Z + 'invent/script.js');
-  const got = await filedGaps('invent', 1);
+  const got = await filedGaps('invent', 2);
   const f = fieldOf('invent');
-  return (!!got && !!f && f.gaps[0].sentence === 'gapword: kept, quote is there') || false;
+  return (!!got && !!f && f.gaps[1].quote === 'zzqqxx found in no file') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('two gaps with the same confidence are both filed: only the range 0 to 1 is checked of a confidence', 0.4, async function () {
   await runApp(Z + 'sameconf/script.js');
