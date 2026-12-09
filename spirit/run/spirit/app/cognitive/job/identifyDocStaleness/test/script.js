@@ -8,7 +8,7 @@ require('../../../../../script.js');
 // test "cognitive: the documentation is up to date and true" reads). Its verbs: run (script, answers {} at once) and complain (script, answer;
 // the one the agent's job.run calls back; answers {}).
 // Part 1 judges the files on disc, no node. Part 2 starts a scratch node with the agent and this app on, a stand-in provider on this machine
-// answering by marks in the prompt, and scripts and docs planted in the scratch tree under spirit/zz/doc/.
+// answering by marks in the prompt, and scripts and docs planted in the scratch tree under spirit/app/testicle/zz/doc/, inside the scope of testicle in debug mode, whose script table the job reads (goal/G49.58).
 
 const fs = require('fs');
 const path = require('path');
@@ -73,10 +73,14 @@ function standIn(q, s) {
   });
 }
 const askedAbout = function (mark) { return STAND.asked.filter(function (x) { return x.said.indexOf(mark) !== -1; }); };
-const Z = 'spirit/zz/doc/';
+const Z = 'spirit/app/testicle/zz/doc/';
 const plant = function (run) {
+  // TESTICLE ON IN DEBUG MODE (its scope is spirit/app/testicle/): the job's scripts come from its script table, so the planted scripts stand inside its scope.
+  const on = path.join(run, 'spirit', 'state', 'app', 'testicle', 'data');
+  fs.mkdirSync(on, { recursive: true });
+  fs.writeFileSync(path.join(on, 'preferences.json'), JSON.stringify({ debug: true }));
   const one = function (name, md, json0, code) {
-    const dir = path.join(run, 'spirit', 'zz', 'doc', name);
+    const dir = path.join(run, 'spirit', 'app', 'testicle', 'zz', 'doc', name);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nvar marker = '" + (code || 'CODE' + name) + "'; // a comment: the run-job service strips it (goal/G49.58)\nmodule.exports = {};\n");
     // THE DOCUMENT AND THE COMPLAINT ARE IN THE TEST FOLDER (Andy, 2026-12-08 21:46: "a file test/script.json beside the existing motherfucking test/script.md").
@@ -108,7 +112,7 @@ const runApp = async function (script) {
   while (!r.ok && r.body && r.body.code === 'already-running' && Date.now() < stop) { await new Promise(function (x) { setTimeout(x, 150); }); r = await door(APP + '.run', { script: script }); }
   return r;
 };
-const fileOf = function (name, f) { try { return fs.readFileSync(path.join(N.node.run, 'spirit', 'zz', 'doc', name, f || 'test/script.json'), 'utf8'); } catch (e) { return null; } };
+const fileOf = function (name, f) { try { return fs.readFileSync(path.join(N.node.run, 'spirit', 'app', 'testicle', 'zz', 'doc', name, f || 'test/script.json'), 'utf8'); } catch (e) { return null; } };
 const fieldOf = function (name) { try { return JSON.parse(fileOf(name)).staleDocumentation; } catch (e) { return undefined; } };
 test.after(async function () {
   try { if (STAND.server) STAND.server.close(); } catch (e) { /* gone */ }
@@ -119,7 +123,7 @@ test.run('a scratch node comes up with the agent and the app on, a stand-in mode
   if (!has(DIR + '/cgi/script.js')) return false;
   STAND.server = require('http').createServer(standIn);
   await new Promise(function (r) { STAND.server.listen(0, '127.0.0.1', r); });
-  N.node = await scratchNode({ servers: ['spirit.app.agent', APP], before: plant });
+  N.node = await scratchNode({ servers: ['spirit.app.agent', 'spirit.app.testicle', APP], before: plant });
   if (!N.node || !N.node.up) return false;
   await until(async function () { return (await door('spirit.app.agent.model.search', {})).ok; }, 30000);
   const p = await door('spirit.provider.add', { icon: '🦙', label: 'doc-run', url: 'http://127.0.0.1:' + STAND.server.address().port + '/v1', refuseMultipleRequests: false });
@@ -167,7 +171,7 @@ test.run('a script whose test/script.json cannot be written does not stop the ap
   await new Promise(function (r) { setTimeout(r, 1500); });
   await runApp(Z + 'stale/script.js');
   // the stale one was filed before; empty it by hand so the second filing is seen
-  fs.writeFileSync(path.join(N.node.run, 'spirit', 'zz', 'doc', 'stale', 'test', 'script.json'), JSON.stringify({ other: 'keepme' }));
+  fs.writeFileSync(path.join(N.node.run, 'spirit', 'app', 'testicle', 'zz', 'doc', 'stale', 'test', 'script.json'), JSON.stringify({ other: 'keepme' }));
   return !!(await filed('stale', 'complaintword: the doc says it adds, the code subtracts')) || false;
 }, test.limit.slow, { why: 'two agent runs are waited for' });
 

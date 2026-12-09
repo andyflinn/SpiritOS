@@ -18,7 +18,6 @@ require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const appServer = spirit.requireScript('spirit/server/app/script.js');
-const VENDORED = spirit.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
 
 const APP_DIR = 'spirit/app/cognitive/job/identifyDocStaleness';
 const APP = 'spirit.app.cognitive.job.identifyDocStaleness';
@@ -33,22 +32,16 @@ const RETRY_MS = 400;
 function tell(state, text) { spirit.eventStream.publish({ job: { state: state, text: text } }); }
 function why(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && e.message) || e); }
 
-// Every script that has a test/script.md, its documentation (Andy 21:46: the document is test/script.md, beside test/script.js and test/script.json), by its path
-// from the run folder: the .js files named script.js, outside any test folder, any state folder and any vendored one.
-function scripts() {
-  const out = [];
-  (function walk(dir) {
-    let names = [];
-    try { names = fs.readdirSync(path.join(RUN, dir), { withFileTypes: true }); } catch (e) { return; }
-    names.forEach(function (d) {
-      const rel = dir + '/' + d.name;
-      if (d.isDirectory()) {
-        if (d.name === 'test' || d.name === 'state' || d.name.charAt(0) === '.' || VENDORED.holds(rel + '/x.js')) return;
-        walk(rel);
-      } else if (d.name === 'script.js' && fs.existsSync(path.join(RUN, dir, 'test', 'script.md'))) out.push(rel);
-    });
-  }('spirit'));
-  return out.sort();
+// Every script of testicle's script table, as testicle's script.search answers it with no words (goal/G49.58, the box "Script search cleanup"; Andy, 2026-12-09:
+// "the identifyDocStaleness app of course needs to loop through the testicle-script-table"): a search is bounded, its first payload and nothing more, so "all" is
+// what the table's first payload holds, and the last line says when the search had more. It keeps the scripts that have a test/script.md, the documentation
+// (Andy 21:46: beside test/script.js and test/script.json). The disk is asked only whether that one file is there.
+async function scripts() {
+  const interface_ = await spirit.requireScript('spirit/app/testicle/script.js');
+  const answer = await interface_['script.search']({ text: '' });
+  const named = ((answer && answer.items) || []).map(function (i) { return String(i.key || ''); }).filter(Boolean);
+  const out = named.filter(function (s) { return fs.existsSync(path.join(RUN, path.dirname(s), 'test', 'script.md')); });
+  return { list: out.sort(), more: !!(answer && answer.more) };
 }
 
 // One agent run for one script, asked until the agent takes it: it refuses a callback verb that is still active, already-running.
@@ -71,7 +64,12 @@ async function ask(script, agent) {
 }
 
 async function goThrough(given) {
-  const list = given ? [given] : scripts();
+  let list = null;
+  let more = false;
+  if (given) list = [given];
+  else {
+    try { const t = await scripts(); list = t.list; more = t.more; } catch (e) { tell('failed', 'the script search failed: ' + why(e)); return; }
+  }
   tell('running', 'judging ' + list.length + ' script' + (list.length === 1 ? '' : 's'));
   let agent = null;
   try { agent = await spirit.requireScript('spirit/app/agent/script.js'); } catch (e) { tell('failed', 'the agent app is not there: ' + why(e)); return; }
@@ -85,7 +83,7 @@ async function goThrough(given) {
     else if (refused) { failed += 1; tell('progress', list[k] + ' failed: ' + refused); if (reasons.indexOf(refused) === -1) reasons.push(refused); }
   }
   // The last line says how many were asked, and the reason of whatever was skipped or failed.
-  tell(failed ? 'failed' : 'done', 'asked ' + (list.length - failed - skipped) + ' of ' + list.length + (skipped ? ', ' + skipped + ' skipped' : '') + (failed ? ', ' + failed + ' failed' : '') + (reasons.length ? ': ' + reasons.join('; ') : ''));
+  tell(failed ? 'failed' : 'done', 'asked ' + (list.length - failed - skipped) + ' of ' + list.length + (skipped ? ', ' + skipped + ' skipped' : '') + (failed ? ', ' + failed + ' failed' : '') + (reasons.length ? ': ' + reasons.join('; ') : '') + (more ? ' (the first payload of the script search; more scripts are there)' : ''));
 }
 
 // The test/script.json of a script: its object ({} when there is none).
