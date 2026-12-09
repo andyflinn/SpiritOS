@@ -56,3 +56,13 @@ test.run('iso gives what toISOString gives, for the same time', 0.2, function ()
   const ms = Date.UTC(2026, 11, 9, 11, 2, 3, 456);
   return T.iso(ms) === '2026-12-09T11:02:03.456Z' && T.iso(0) === new Date(0).toISOString();
 }, test.limit.quick);
+test.run('fromTexts turns each text to its milliseconds, an empty text to 0', 0.2, function () {
+  const r = T.fromTexts(['2026-12-09T11:02:03.456Z', '', '1970-01-01T00:00:01.000Z']);
+  return r[0] === Date.UTC(2026, 11, 9, 11, 2, 3, 456) && r[1] === 0 && r[2] === 1000;
+}, test.limit.quick);
+test.run('fromTexts gives a text that does not parse its neighbour\'s number: the one before it, else the one after, else 0 (Andy 12:19)', 0.2, function () {
+  const a = Date.UTC(2026, 0, 1), b = Date.UTC(2026, 0, 2);
+  const r = T.fromTexts(['garbage', '2026-01-01T00:00:00.000Z', 'nope', '2026-01-02T00:00:00.000Z', 'x']);
+  const lone = T.fromTexts(['not a time']);
+  return r[0] === a && r[1] === a && r[2] === a && r[3] === b && r[4] === b && lone[0] === 0 && T.fromTexts().length === 0;
+}, test.limit.quick);

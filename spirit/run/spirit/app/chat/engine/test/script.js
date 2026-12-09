@@ -165,8 +165,8 @@ test.run('chat.read before a line\'s UTC time answers the line before it, and af
   const two = labels((await X.call(ID + '.chat.read', { peer: X.K, before: 0, after: 0 })).body);
   if (two.length !== 2) return false;
   const newer = two[0].seq === 2 ? two[0] : two[1], older = two[0].seq === 2 ? two[1] : two[0];
-  const before = labels((await X.call(ID + '.chat.read', { peer: X.K, before: Date.parse(newer.at), after: 0 })).body);
-  const after = labels((await X.call(ID + '.chat.read', { peer: X.K, before: 0, after: Date.parse(older.at) })).body);
+  const before = labels((await X.call(ID + '.chat.read', { peer: X.K, before: newer.created, after: 0 })).body);
+  const after = labels((await X.call(ID + '.chat.read', { peer: X.K, before: 0, after: older.created })).body);
   return (before.length === 1 && before[0].seq === 1 && after.length === 1 && after[0].seq === 2) || false;
 }, test.limit.quick);
 
@@ -188,3 +188,36 @@ test.run('past a thousand lines, chat.search finds the newest needle, never the 
   const texts = labels(r.body).map(function (l) { return l.text; });
   return (r.status === 200 && texts.indexOf('zz needle newest') !== -1 && texts.indexOf('zz needle oldest') === -1 && !!r.body && r.body.more === true) || false;
 }, test.limit.slow, { why: 'it writes a thousand lines' });
+
+// ── goal/G49.59 (box v22): THE OLD TEXT TIMES, MIGRATED ONCE (Andy 12:18: "can the old strings be transferred once to the new integers so that no code ever references the strings anymore",
+// 12:19: "a row whose text does not parse, set it to its neighbour"). A chat.db made before is read by the engine started on its folder: the engine migrates it and stops (no --pipe).
+test.run('a chat.db made before, with text times, is migrated once: numbers in created, received, refusedMs and born, an unparsed text taking its neighbour\'s, and a copy kept beside it', 0.2, function () {
+  const { DatabaseSync } = require('node:sqlite');
+  const { spawnSync } = require('child_process');
+  const dir = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder.path('spirit/app/chat/engine/test/script/migrate');
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  const old = new DatabaseSync(path.join(dir, 'chat.db'));
+  old.exec("CREATE TABLE lines (peer TEXT NOT NULL, sent INTEGER NOT NULL, seq INTEGER NOT NULL, at TEXT NOT NULL, text TEXT NOT NULL, receivedAt TEXT NOT NULL DEFAULT '', reWriter TEXT NOT NULL DEFAULT '', reSeq INTEGER NOT NULL DEFAULT 0, refused TEXT NOT NULL DEFAULT '', refusedAt TEXT NOT NULL DEFAULT '', PRIMARY KEY (peer, sent, seq));");
+  old.exec('CREATE TABLE peers (peer TEXT PRIMARY KEY, highestSent INTEGER NOT NULL DEFAULT 0, highestReceived INTEGER NOT NULL DEFAULT 0, bornAt TEXT NOT NULL);');
+  old.exec("INSERT INTO peers VALUES ('p1', 2, 1, '2026-11-01T10:00:00.000Z'), ('p2', 0, 0, 'garbage')");
+  const put = old.prepare('INSERT INTO lines VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  put.run('p1', 1, 1, '2026-11-01T10:00:00.000Z', 'one', '', '', 0, '', '');
+  put.run('p1', 1, 2, 'broken', 'two', '', '', 0, 'unsent', '2026-11-01T10:05:00.000Z');
+  put.run('p1', 0, 1, '2026-11-01T10:03:00.000Z', 'three', '2026-11-01T10:03:01.000Z', '', 0, '', '');
+  old.close();
+  spawnSync(process.execPath, [FILE, '--state', dir], { cwd: RUN, encoding: 'utf8', timeout: 60000 });
+  const db = new DatabaseSync(path.join(dir, 'chat.db'));
+  const lines = db.prepare('SELECT peer, sent, seq, created, received, refused, refusedMs FROM lines ORDER BY peer, sent, seq').all();
+  const peers = db.prepare('SELECT peer, born FROM peers ORDER BY peer').all();
+  const names = db.prepare('PRAGMA table_info(lines)').all().map(function (c) { return c.name; });
+  db.close();
+  const t = function (s) { return Date.parse(s); };
+  return lines.length === 3
+    && lines[0].created === t('2026-11-01T10:03:00.000Z') && lines[0].received === t('2026-11-01T10:03:01.000Z')
+    && lines[1].created === t('2026-11-01T10:00:00.000Z') && lines[1].received === 0
+    && lines[2].created === t('2026-11-01T10:00:00.000Z') && lines[2].refused === 'unsent' && lines[2].refusedMs === t('2026-11-01T10:05:00.000Z')
+    && peers[0].born === t('2026-11-01T10:00:00.000Z') && peers[1].born === t('2026-11-01T10:00:00.000Z')
+    && names.indexOf('at') === -1 && names.indexOf('receivedAt') === -1 && names.indexOf('refusedAt') === -1
+    && fs.existsSync(path.join(dir, 'chat.db.before-dates')) || false;
+}, test.limit.slow, { why: 'it starts the engine on an old db and waits for it to stop' });

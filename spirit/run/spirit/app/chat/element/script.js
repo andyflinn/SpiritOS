@@ -104,7 +104,7 @@ function chSay(text) {
 
 // ── THE PEERS (G4.10) ────────────────────────────────────────────────
 
-// chats.search's rows carry the record as label: {peer, at, sent, seq, unanswered}. The pane is handed keys alone
+// chats.search's rows carry the record as label: {peer, created, sent, seq, unanswered}. The pane is handed keys alone
 // (the label element names them); the record only decides the mark.
 //
 // ONE PANE, THE CONTACTS (goal/G29.9, goal/G41.28): the contact search in pane face, a view of the contacts the contact
@@ -113,7 +113,7 @@ function chSay(text) {
 // starts from any of them.
 var CH_OFFERED = { name: 'offered', when: function () { return false; },
   test: function (row) { return row && row.key !== chSelf && row.blocked !== true ? 1 : 0; } };
-// THE ⌛ MARKS: the chats (chats.search, the record {peer, at, sent, seq, unanswered}), kept in the chat branch's
+// THE ⌛ MARKS: the chats (chats.search, the record {peer, created, sent, seq, unanswered}), kept in the chat branch's
 // cache, decide which contact has a line waiting. Exactly the verb's keys: the app server refuses any other shape
 // (appServer.js, no-such-argument).
 function chMarkChats() {
@@ -130,12 +130,12 @@ function chMarkChats() {
 function chWaiting(key) {
   var row = chData() ? chData().chat(key) : null;
   if (!row || !(Number(row.unanswered) > 0)) return false;
-  return !chSeen[key] || String(row.at || '') > chSeen[key];
+  return !chSeen[key] || Number(row.created || 0) > chSeen[key];
 }
 
-function chMarkSeen(key, at) {
-  if (!key || !at || (chSeen[key] && chSeen[key] >= at)) return;
-  chSeen[key] = String(at);
+function chMarkSeen(key, created) {
+  if (!key || !created || (chSeen[key] && chSeen[key] >= created)) return;
+  chSeen[key] = Number(created);
   if (chPane) chPane.mark(key, chWaiting(key) ? 'unanswered' : 'none');
 }
 
@@ -156,7 +156,7 @@ function chAnsweredKey(re) {
 }
 
 function chBefore(a, b) {
-  if (a.at !== b.at) return a.at < b.at;
+  if (a.created !== b.created) return a.created < b.created;
   if (a.sent !== b.sent) return a.sent < b.sent;
   return a.seq < b.seq;
 }
@@ -168,11 +168,8 @@ function chMark(l) {
   return '❗' || '❗';
 }
 
-function chTime(at) {
-  var d = new Date(at);
-  if (isNaN(d.getTime())) return '';
-  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-}
+// A line's time of day, by the one shared painter (goal/G49.59): spirit/time/script.js clock(ms), '' until it has loaded.
+function chClock(ms) { return chPaint ? chPaint.clock(Number(ms)) : ''; }
 
 function chQuoteText(l) {
   var k = chAnsweredKey(l.re);
@@ -207,7 +204,7 @@ function chPaintLine(entry) {
   var meta = document.createElement('span');
   meta.className = 'ch-meta';
   var mark = chMark(l);
-  meta.textContent = chTime(l.at) + (mark ? ' ' + mark : '');
+  meta.textContent = chClock(l.created) + (mark ? ' ' + mark : '');
   if (l.refused && l.refused !== 'unsent') meta.title = 'refused: ' + l.refused;
   el.appendChild(meta);
 }
@@ -215,8 +212,8 @@ function chPaintLine(entry) {
 // Placed by its data, never by its arrival; a line already drawn is updated in place. Answers whether it was new.
 function chUpsert(l) {
   var line = {
-    sent: Number(l.sent), seq: Number(l.seq), at: String(l.at || ''), text: String(l.text || ''),
-    receivedAt: String(l.receivedAt || ''), re: l.re || { writer: '', seq: 0 }, refused: String(l.refused || ''),
+    sent: Number(l.sent), seq: Number(l.seq), created: Number(l.created || 0), text: String(l.text || ''),
+    received: Number(l.received || 0), re: l.re || { writer: '', seq: 0 }, refused: String(l.refused || ''),
   };
   var key = chKey(line.sent, line.seq);
   var list = chEl('ch-lines');
@@ -292,7 +289,7 @@ function chOpen(key) {
   // The count is said once, as the chat opens ("Andy: 35 new messages"), and the chat is then read.
   var row = chData() ? chData().chat(key) : null;
   chShowCount(chWaiting(key) ? Number(row.unanswered) : 0);
-  if (row) chMarkSeen(key, row.at);
+  if (row) chMarkSeen(key, row.created);
   var box = chEl('ch-input');
   if (box) box.disabled = false;
   chSay('');
@@ -309,7 +306,6 @@ function chOpen(key) {
 }
 
 // A line's time as chat.read takes it: a UTC time, milliseconds since 1970, 0 for none (goal/G48.4, Q5).
-function chUTC(at) { var t = Date.parse(String(at || '')); return isFinite(t) ? t : 0; }
 
 function chOlder() {
   if (!chPeer || !chMore || chLoadingOlder || !chOrder.length) return;
@@ -317,7 +313,7 @@ function chOlder() {
   var peer = chPeer;
   var list = chEl('ch-lines');
   var height = list ? list.scrollHeight : 0;
-  chAsk('chat.read', { peer: peer, before: chUTC(chLines[chOrder[0]].line.at), after: 0 }).then(function (body) {
+  chAsk('chat.read', { peer: peer, before: Number(chLines[chOrder[0]].line.created) || 0, after: 0 }).then(function (body) {
     chLoadingOlder = false;
     if (peer !== chPeer) return;
     chMore = !!body.more;
@@ -344,7 +340,7 @@ function chSend() {
     var seq = Number(body.seq);
     // The publish may have kept it already, with a newer mark; it is never overwritten by this answer.
     if (seq && !(chData() && chData().line(to, 1, seq))) {
-      chKeep(to, [{ sent: 1, seq: seq, at: chTime ? chTime.iso(Date.now()) : '', text: text, re: re,
+      chKeep(to, [{ sent: 1, seq: seq, created: Date.now(), text: text, re: re,
         refused: body.outcome === 'sent' ? '' : body.outcome === 'refused' ? 'refused' : 'unsent' }]);
       var list = chEl('ch-lines');
       if (list) list.scrollTop = list.scrollHeight;
@@ -364,7 +360,7 @@ function chArrived(peer, l, fresh) {
   chMarkChats();
   if (l.peer !== chPeer) return;
   // A line of theirs arriving in the open chat is read as it is drawn.
-  if (Number(l.sent) === 0) chMarkSeen(l.peer, l.at);
+  if (Number(l.sent) === 0) chMarkSeen(l.peer, l.created);
   if (fresh) {
     chSetCurrent(chKey(l.sent, l.seq));
     var list = chEl('ch-lines');
@@ -588,7 +584,7 @@ function chMount(container) {
     // so joins the history (Andy, 2026-10-18: "all found lines are added to the chat, if they're missing, that won't
     // hurt"), each by its time.
     var chSearchRows = null;
-    var chTime = null; // spirit/time/script.js, the one painter of a time
+    var chPaint = null; // spirit/time/script.js, the one painter of a time
     function chSearchRow(row) {
       var R = ANSWER['spirit/element/row/script.js'];
       var l = row || {};
@@ -596,14 +592,14 @@ function chMount(container) {
       return R.create({
         kind: 'chatLine', key: String(l.key || ''), index: chSearchRows, row: l,
         fields: [
-          { name: 'at', paint: function (v) { return chEscapeHtml(v.at && chTime ? chTime.local(new Date(v.at).getTime()) : ''); } },
+          { name: 'created', paint: function (v) { return chEscapeHtml(v.created && chPaint ? chPaint.local(Number(v.created)) : ''); } },
           { name: 'who', paint: function (v) { return Number(v.sent) === 1 ? 'me' : 'them'; } },
           { name: 'text', paint: function (v) { return chEscapeHtml(String(v.text || '')); } },
         ],
         actions: [],
       });
     }
-    Promise.all([keepAnswer('spirit/element/search/script.js'), keepAnswer('spirit/element/row/script.js'), keepAnswer('spirit/app/chat/script.js'), Promise.resolve(window.spirit.requireScript('spirit/time/script.js')).then(function (m) { chTime = m; })]).then(function () {
+    Promise.all([keepAnswer('spirit/element/search/script.js'), keepAnswer('spirit/element/row/script.js'), keepAnswer('spirit/app/chat/script.js'), Promise.resolve(window.spirit.requireScript('spirit/time/script.js')).then(function (m) { chPaint = m; })]).then(function () {
       var C = chData();
       if (!C) return;
       chSearch = ANSWER['spirit/element/search/script.js'].create(chEl('ch-search'), {
@@ -624,7 +620,7 @@ function chMount(container) {
         branch: 'spirit/app/chat/script.js',
         verb: 'chat.search',
         args: function (text, filters) { return { text: text, who: filters.who === 'both' ? '' : filters.who }; },
-        columns: [{ field: 'at', label: 'When', sort: 'date' }, { field: 'who', label: '' }, { field: 'text', label: 'Line' }],
+        columns: [{ field: 'created', label: 'When', sort: 'date' }, { field: 'who', label: '' }, { field: 'text', label: 'Line' }],
         filters: [{ name: 'who', choices: [{ value: 'both', word: 'both' }, { value: 'me', word: 'me' }, { value: 'them', word: 'the other' }],
           test: function (l, v) {
             if (!l || l.peer !== chPeer) return 0;
@@ -644,8 +640,8 @@ function chMount(container) {
           var peer = chPeer;
           chSetCurrent(chKey(l.sent, l.seq));
           var one = function (body) { chKeep(peer, chItemsToLines((body && body.items) || []).slice(0, 1)); };
-          chAsk('chat.read', { peer: peer, before: chUTC(l.at), after: 0 }).then(one)
-            .then(function () { return chAsk('chat.read', { peer: peer, before: 0, after: chUTC(l.at) }); }).then(one)
+          chAsk('chat.read', { peer: peer, before: Number(l.created) || 0, after: 0 }).then(one)
+            .then(function () { return chAsk('chat.read', { peer: peer, before: 0, after: Number(l.created) || 0 }); }).then(one)
             .catch(function () { /* the picked line stands; its neighbours come with the next read */ });
         },
         empty: 'Type words to search this chat.',

@@ -20,3 +20,4 @@ A scratch node of its own; the app switched on (`app.active {key: chat}`); every
 - A server that names its database otherwise.
 - A branch still answering as chatClerver, or a grant path still chatClerver's.
 - A line with no `to` taken as the node's fault (it is refused 4xx); a line too large to travel kept (it is refused `line-too-large`, and the chat keeps only its lines).
+- The old text times (goal/G49.59): a chat.db made before is migrated once at the engine's start: created, received, refusedMs and born are numbers, an unparsed text takes its neighbour's (Andy 12:19), and a copy of the file is kept beside it (chat.db.before-dates).

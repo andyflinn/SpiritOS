@@ -7,8 +7,8 @@
 //
 // THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (Chatter's window and its search) asks
 // spirit.app.chat.client (below), never a branch by name.
-//   lines   peer + newline + sent + ':' + seq -> the line { peer, sent, seq, at, text, receivedAt, re, refused }
-//   chats   peer -> that chat's row as chats.search answers it { at, sent, seq, unanswered }
+//   lines   peer + newline + sent + ':' + seq -> the line { peer, sent, seq, created, text, received, re, refused }
+//   chats   peer -> that chat's row as chats.search answers it { created, sent, seq, unanswered }
 // Every line the server publishes ({ line }, goal/G4.2: each kept line, written or received, and each change of a
 // written line's mark) is kept as it came; a reader seats the lines a read or a search answered (keep). It asks nothing.
 (function client(given, out) {
@@ -21,8 +21,8 @@
   var CHATS = 'chats';
   function keyOf(peer, sent, seq) { return String(peer) + '\n' + Number(sent) + ':' + Number(seq); }
   function lineOf(peer, l) {
-    return { peer: String(peer), sent: Number(l.sent), seq: Number(l.seq), at: String(l.at || ''), text: String(l.text || ''),
-      receivedAt: String(l.receivedAt || ''), re: l.re || { writer: '', seq: 0 }, refused: String(l.refused || '') };
+    return { peer: String(peer), sent: Number(l.sent), seq: Number(l.seq), created: Number(l.created || 0), text: String(l.text || ''),
+      received: Number(l.received || 0), re: l.re || { writer: '', seq: 0 }, refused: String(l.refused || '') };
   }
   var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;
   // ON A PAGE, THE DATA SET AS spirit.requireScript HANDS IT BACK (goal/G49.23; goal/G49.9: never read at its place): this file runs
@@ -72,7 +72,7 @@
         var all = HOME.branch(LINES);
         var pre = String(peer) + '\n';
         return Object.keys(all).filter(function (k) { return k.indexOf(pre) === 0; }).map(function (k) { return all[k]; })
-          .sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : a.seq - b.seq; });
+          .sort(function (a, b) { return a.created < b.created ? -1 : a.created > b.created ? 1 : a.seq - b.seq; });
       },
       watch: function (fn) { return HOME.watch(LINES, function (whole, v) { if (v && typeof fn === 'function') fn(v.peer, v); }); },
       forgot: function (fn) { return HOME.watch(LINES, function (whole, v) { if (v === undefined && String(whole) === String(HOME.path(LINES)) && typeof fn === 'function') fn(); }); },

@@ -43,7 +43,7 @@ function world() {
     // A line the server published, as the stream hands it: a job of module spirit.app.chat whose app holds the line.
     job: function (line, module) { D.takeJob({ id: 'j' + (++n), module: module || 'spirit.app.chat', data: {}, app: { line: line } }, HOME); } };
 }
-const line = function (peer, sent, seq, at, text) { return { peer: peer, sent: sent, seq: seq, at: at, text: text, receivedAt: '', re: { writer: '', seq: 0 }, refused: '' }; };
+const line = function (peer, sent, seq, created, text) { return { peer: peer, sent: sent, seq: seq, created: Date.parse(created), text: text, received: 0, re: { writer: '', seq: 0 }, refused: '' }; };
 
 // What the tests make, for the tests after them.
 const X = { w: null, told: [], off: null };
@@ -123,7 +123,7 @@ test.run('each peer\'s lines are its own', 0.2, function () {
 test.run('the row of a chat is kept by its peer', 0.2, function () {
   const w = X.w;
   if (!w || !w.C) return false;
-  w.C.keepChats({ items: [{ key: PEER, label: JSON.stringify({ peer: PEER, at: '2026-11-09T10:02:00.000Z', sent: 1, seq: 2, unanswered: 0 }) }, { key: OTHER, label: 'not json' }] });
+  w.C.keepChats({ items: [{ key: PEER, label: JSON.stringify({ peer: PEER, created: Date.parse('2026-11-09T10:02:00.000Z'), sent: 1, seq: 2, unanswered: 0 }) }, { key: OTHER, label: 'not json' }] });
   return !!w.C.chat(PEER) && w.C.chat(PEER).seq === 2 ? true : false;
 }, test.limit.quick);
 test.run('a row whose label is no record is not kept', 0.2, function () {

@@ -9,3 +9,4 @@ of the same helper"*.
 - Neither keeps any state. The format is cw's to choose; this test asserts what Andy said, not a format.
 - Its test must try to break: a local() that paints UTC; a utc() that paints local; two moments painted alike; a utc string that does not read back.
 - `iso(ms)` answers what `toISOString` gives for that moment: the text a stored or sent time keeps (goal/G49.59: toISOString stands in this file and in the doc writers, nowhere else).
+- `fromTexts(list)` turns the old text times of a table into milliseconds, once, for a migration: an empty text is 0; a text that does not parse takes its neighbour's number, the nearest row before it that parsed, else the nearest after it, else 0 (Andy, 2026-12-09 12:19).
