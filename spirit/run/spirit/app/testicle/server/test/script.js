@@ -124,12 +124,12 @@ test.run('script.search with the full path of a servable script lists it first',
   const names = namesOf(await ask('script.search', { text: SCRIPT }));
   return names[0] === SCRIPT || false;
 }, test.limit.quick);
-test.run('script.search with words no script path has answers no items', 0.4, async function () {
+// Andy, 2026-12-09 02:57: "ouse" matches "house" and "mouse" well and "couch" just not as well; a search does not end with few results.
+test.run('script.search with letters that only share the path\'s letters, not its words, still lists that script', 0.4, async function () {
   if (!W.up) return false;
-  const r = await ask('script.search', { text: 'zzNoSuchScriptAnywhere' });
-  return (r.status === 200 && !!r.body && (r.body.items || []).length === 0) || false;
+  const names = namesOf(await ask('script.search', { text: 'tstclsrvr' }));
+  return names.indexOf(UNSERVABLE_SCRIPT) !== -1 || false;
 }, test.limit.quick);
-
 test.run('script.set sets a script\'s class and answers its row', 0.4, async function () {
   if (!W.up) return false;
   const r = await ask('script.set', { script: SCRIPT, browserOnly: false, nodeOnly: true });
