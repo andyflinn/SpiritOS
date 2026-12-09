@@ -40,6 +40,11 @@ function code(src) {
 const TIMEY = /^(at|time|date|ts|when|until|modified|created|updated)$|(At|Time|Date|Ms|Modified)$/;
 const SPAN = /timeout|interval|duration|delay|elapsed|ttl|age|wait|limit|budget|granted|patience/i;
 const holdsTime = function (name) { return TIMEY.test(name) && !SPAN.test(name); };
+// THE DEPRECATED TIME COLUMNS, LEFT ALONE FOR NOW (Andy, 2026-12-09 12:11: "let deprecated date fields in database tables alone for now. we don't want to loose
+// our dataSets right now"): the chat's lines and the desk's items, chat, box and checks keep the TEXT time columns they have; new rows stay as they were.
+// A new table, or a new column, is judged.
+const DEPRECATED = { 'spirit/app/chat/engine/script.js': ['at', 'receivedAt', 'refusedAt', 'bornAt'], 'spirit/app/desk/engine/script.js': ['at'] };
+const deprecated = function (f, col) { return (DEPRECATED[f] || []).indexOf(col) !== -1; };
 // Every column of every CREATE TABLE in a production script that holds a time, with its declared type.
 function columns() {
   const out = [];
@@ -54,7 +59,7 @@ function columns() {
       if (end !== -1) rest = rest.slice(0, end);
       const c = /(?:^|[,(]\s*)(\w+)\s+(TEXT|INTEGER|REAL|BLOB|NUMERIC)\b/g;
       let k;
-      while ((k = c.exec(rest))) if (holdsTime(k[1])) out.push({ key: f + ' ' + k[1], type: k[2] });
+      while ((k = c.exec(rest))) if (holdsTime(k[1]) && !deprecated(f, k[1])) out.push({ key: f + ' ' + k[1], type: k[2] });
     }
   });
   return out;
