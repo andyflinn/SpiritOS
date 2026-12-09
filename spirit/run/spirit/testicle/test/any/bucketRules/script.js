@@ -35,10 +35,10 @@ function code(file) {
     .replace(/\/\*[\s\S]*?\*\//g, function (c) { return c.replace(/[^\n]/g, ' '); })
     .replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
 }
-const WORDS = '(score|\\bp\\b|prob\\w*|rank|words|\\bq\\b|found|match\\w*)';
-const GUARDED = new RegExp('\\bif\\s*\\([^()]*' + WORDS + '[^()]*\\)\\s*\\{?\\s*[\\w.]+\\.seatFor\\(');
+const WORDS = '(score|\\bp\\s*[<>=!]|prob\\w*|rank|words|\\bq\\b|found|match\\w*)';
+const GUARDED = new RegExp('\\bif\\s*\\((?!\\s*!\\s*\\w+\\s*\\))[^()]*' + WORDS + '[^()]*\\)\\s*\\{?\\s*[\\w.]+\\.seatFor\\(');
 const DROPS = new RegExp('\\b(continue|return)\\s*;');
-const ABOUT_WORDS = new RegExp('\\b' + WORDS + '\\b');
+const ABOUT_WORDS = new RegExp('\\b' + WORDS);
 // The lines (1-based) of every seat a row can be dropped before.
 function dropped(file) {
   const lines = code(file).split('\n');
@@ -47,7 +47,7 @@ function dropped(file) {
     if (!/\.seatFor\(/.test(line)) return;
     let drop = GUARDED.test(line);
     for (let k = Math.max(0, i - 6); k < i && !drop; k++) {
-      if (DROPS.test(lines[k]) && ABOUT_WORDS.test(lines[k])) drop = true;
+      if (DROPS.test(lines[k]) && ABOUT_WORDS.test(lines[k]) && !/\.seatFor\(/.test(lines[k])) drop = true;
     }
     if (drop) out.push(i + 1);
   });
