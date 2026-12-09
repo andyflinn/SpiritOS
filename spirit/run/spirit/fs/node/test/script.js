@@ -71,6 +71,19 @@ test.run('the world: a copy of the tree asks its own node half to save and delet
     const s = require(${JSON.stringify(path.join(root, 'spirit', 'script.js'))});
     const N = s.requireScript(${JSON.stringify(SUBJECT)});
     const out = {};
+    // A MEMBER, a peer the owner granted fs: the door hands his key and no owner mark; he is judged by the old rules (Andy 11:14, 11:16).
+    const M = { key: 'zzMemberKey' };
+    out.mSave = N.answer('save', { path: 'media/zzNode/zzMember.txt', content: 'member saved' }, M);
+    out.mSaveCore = N.answer('save', { path: 'spirit/script.js', content: 'member wrote' }, M);
+    out.mSaveRoot = N.answer('save', { path: 'zzMemberRoot.txt', content: 'x' }, M);
+    out.mSaveVendored = N.answer('save', { path: 'spirit/element/codeMirror/zzMember.txt', content: 'x' }, M);
+    out.mSaveSidecar = N.answer('save', { path: 'media/zzNode/zzMember.txt.sidecar.json', content: 'x' }, M);
+    out.mSaveState = N.answer('save', { path: 'spirit/state/zzMemberNew.json', content: 'x' }, M);
+    out.mDelCore = N.answer('delete', { path: 'spirit/element/icon/script.js' }, M);
+    out.mLoadUnserved = N.answer('load', { path: 'spirit/fs/fileSystem/script.js' }, M);
+    out.mStatUnserved = N.answer('stat', { path: 'spirit/fs/fileSystem/script.js' }, M);
+    out.mLoadState = N.answer('load', { path: 'spirit/state/zzOwnerState.json' }, M);
+    out.mLoadOwn = N.answer('load', { path: 'media/zzNode/zzMember.txt' }, M);
     out.save = N.answer('save', { path: 'media/zzNode/saved.txt', content: 'saved here' });
     out.saveRoot = N.answer('save', { path: 'zzRootLevel.txt', content: 'x' });
     out.saveCore = N.answer('save', { path: 'spirit/script.js', content: 'x' });
@@ -92,7 +105,7 @@ test.run('the world: a copy of the tree asks its own node half to save and delet
     process.stdout.write(JSON.stringify(out));
   `;
   const r = spawnSync(process.execPath, ['-e', script], { cwd: root, encoding: 'utf8', timeout: 20000 });
-  try { W.o = JSON.parse(r.stdout.slice(r.stdout.indexOf('{"save"'))); } catch (e) { W.o = null; }
+  try { W.o = JSON.parse(r.stdout.slice(r.stdout.indexOf('{"mSave"'))); } catch (e) { W.o = null; }
   return !!W.o;
 }, test.limit.slow, { why: 'it copies the tree and runs a child process' });
 test.run('save writes the file and answers 204', 0.2, function () {
@@ -139,9 +152,11 @@ test.run('save to a path of spirit/state/ answers 403 forbidden, and writes noth
   return (same(o.saveState, no) && same(o.saveStateKept, no) && !fs.existsSync(path.join(W.root, 'spirit', 'state', 'zzOwnerNew.json'))
     && fs.readFileSync(path.join(W.root, 'spirit', 'state', 'zzOwnerState.json'), 'utf8') === 'state kept') || false;
 }, test.limit.quick);
-test.run('load and stat of a path of spirit/state/ say not-found', 0.2, function () {
+// Andy, 2026-12-09 11:20: "fileServable blocks nothing for owner: i feel the need to easily view ANYTHING, event state."
+test.run('load and stat of a path of spirit/state/ answer the owner', 0.2, function () {
   const o = W.o; if (!o) return false;
-  return (same(o.loadState, { status: 404, body: { code: 'not-found' } }) && !!o.statState && o.statState.status === 200 && !!o.statState.body && o.statState.body.ok === false && o.statState.body.code === 'not-found') || false;
+  return (!!o.loadState && o.loadState.status === 200 && o.loadState.body.text === 'state kept'
+    && !!o.statState && o.statState.status === 200 && o.statState.body.size === Buffer.byteLength('state kept', 'utf8')) || false;
 }, test.limit.quick);
 test.run('delete of a path of spirit/state/ answers 403 forbidden, and leaves the file', 0.2, function () {
   const o = W.o; if (!o) return false;
@@ -162,4 +177,28 @@ test.run('delete of a core file answers 204, and the file is gone', 0.2, functio
 test.run('delete that the disc refuses answers 500 failed', 0.2, function () {
   const o = W.o; if (!o) return false;
   return (same(o.delFolder, { status: 500, body: { code: 'failed' } }) && fs.existsSync(path.join(W.root, 'media', 'zzNode', 'aFolder'))) || false;
+}, test.limit.quick);
+
+// A MEMBER KEEPS THE OLD RULES (goal/G49.63; Andy 11:14: "the old rules still apply for everyone but the owner", 11:16: "I LIKE the system how it was").
+test.run('a member saves a file of an open folder and reads it back', 0.2, function () {
+  const o = W.o; if (!o) return false;
+  return (same(o.mSave, { status: 204, body: {} }) && !!o.mLoadOwn && o.mLoadOwn.status === 200 && o.mLoadOwn.body.text === 'member saved') || false;
+}, test.limit.quick);
+test.run('a member is refused 403 forbidden a root file, a vendored file, a sidecar name and a core file, and nothing is written', 0.2, function () {
+  const o = W.o; if (!o) return false;
+  const no = { status: 403, body: { code: 'forbidden' } };
+  return (same(o.mSaveRoot, no) && same(o.mSaveVendored, no) && same(o.mSaveSidecar, no) && same(o.mSaveCore, no)
+    && !fs.existsSync(path.join(W.root, 'zzMemberRoot.txt'))
+    && !fs.existsSync(path.join(W.root, 'spirit', 'element', 'codeMirror', 'zzMember.txt'))
+    && !fs.existsSync(path.join(W.root, 'media', 'zzNode', 'zzMember.txt.sidecar.json'))) || false;
+}, test.limit.quick);
+test.run('a member is refused 403 forbidden a delete of a core file and a save into spirit/state/', 0.2, function () {
+  const o = W.o; if (!o) return false;
+  const no = { status: 403, body: { code: 'forbidden' } };
+  return (same(o.mDelCore, no) && same(o.mSaveState, no)) || false;
+}, test.limit.quick);
+test.run('a member is answered 404 not-found for a load, and not-found for a stat, of a file never served, and of spirit/state/', 0.2, function () {
+  const o = W.o; if (!o) return false;
+  return (same(o.mLoadUnserved, { status: 404, body: { code: 'not-found' } }) && same(o.mLoadState, { status: 404, body: { code: 'not-found' } })
+    && !!o.mStatUnserved && o.mStatUnserved.status === 200 && !!o.mStatUnserved.body && o.mStatUnserved.body.ok === false && o.mStatUnserved.body.code === 'not-found') || false;
 }, test.limit.quick);

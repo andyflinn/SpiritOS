@@ -8,8 +8,8 @@ in a process of its own, since the file system is pinned to the run folder it st
 - `spirit.requireScript('spirit/fs/node/script.js')` hands back `{ answer }`; `answer(verb, args)` is `{ status, body }`,
   what the node's verb answers, or undefined for a verb it does not answer (`search` among them).
 - `stat`: 200 `{ size, mtimeMs, birthtimeMs }`, or, for a file not there, 200 `{ ok: false, code: not-found }` (Q18). `load`: 200 `{ path, text }`, or 404 `not-found`
-  for a file not there, a path of spirit/state/, or no path (goal/G49.63: a file never served to a page is read).
-- `save` and `delete`: 204 `{}` when done (a delete of a file not there too); 403 `forbidden` for a path of spirit/state/ alone (goal/G49.63: the owner writes core, vendored, sidecar and root files); 400 `bad-path` for a name the disc will not take (a save onto a folder); 500 `failed` for any other failure
+  for a file not there, or no path (goal/G49.63: the owner, `caller` absent or `owner: true`, reads a file never served to a page, and spirit/state/ too; a member, `caller` with a key and no owner mark, is judged as before).
+- `save` and `delete`: 204 `{}` when done (a delete of a file not there too); 403 `forbidden` for the owner on a path of spirit/state/ alone, and for a member on core, vendored, sidecar, root and spirit/state/ paths (goal/G49.63); 400 `bad-path` for a name the disc will not take (a save onto a folder); 500 `failed` for any other failure
   (a delete of a folder).
 
 ## What its test must try to break
