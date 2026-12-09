@@ -200,11 +200,6 @@ test.run('a run keeps the prompt text it was asked with, as written in the job f
   const j = json(JOBFILE);
   return (!!f && !!j && typeof f.prompt === 'string' && f.prompt === j.prompt && f.prompt.indexOf('@script') !== -1 && f.prompt.indexOf('CODEstale') === -1) || false;
 }, test.limit.quick);
-test.run('a run filed by complain keeps the prompt as well: the job file\'s text as written', 0.4, function () {
-  const f = fieldOf('direct');
-  const j = json(JOBFILE);
-  return (!!f && !!j && f.prompt === j.prompt) || false;
-}, test.limit.quick);
 test.run('a run keeps the callback\'s own head as it came: the job, the model that answered, the mode and the tokens', 0.4, function () {
   const f = fieldOf('stale');
   const h = f && f.head;
@@ -312,6 +307,11 @@ test.run('complain with an answered reply of valid JSON files one run: the hash,
   return (r.ok && !!f && f.gaps.length === 1 && JSON.stringify(f.gaps[0]) === JSON.stringify({ sentence: 'directword', severity: 0.5, confidence: 0.6, quote: 'DOCdirect' }) &&
     f.hash === hashOf(Z + 'direct/script.js', N.node.run) && JSON.stringify(f.head) === JSON.stringify(reply.head)) || false;
 }, test.limit.long, { why: 'a node is asked' });
+test.run('a run filed by complain keeps the prompt as well: the job file\'s text as written', 0.4, function () {
+  const f = fieldOf('direct');
+  const j = json(JOBFILE);
+  return (!!f && !!j && f.prompt === j.prompt) || false;
+}, test.limit.quick);
 test.run('complain with an old-style answer, plain words and no JSON, files nothing', 0.4, async function () {
   const before = fileOf('direct');
   await door(APP + '.complain', { script: Z + 'direct/script.js', answer: REPLY('answered', 'the doc says three rows') });
