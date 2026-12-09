@@ -1232,6 +1232,27 @@ test.run('a row of suite.search holds its key and the fields the suite list draw
   return drawnOnly(await ask('suite.search', { script: NONE, text: '' }), SUITE_DRAWN) || false;
 }, test.limit.quick);
 
+// ── THE SCRIPT SEARCH (goal/G49.58, box v54: script.search over testicle's script table) ──
+// The scratch node's testicle watches its own scope, spirit/app/testicle/, so its own scripts are the rows the table holds.
+const SCRIPT_DRAWN = ['name', 'changed', 'reClassify', 'browserOnly', 'nodeOnly'];
+const ITS_ENGINE = 'spirit/app/testicle/engine/script.js';
+test.run('script.search answers the script rows of the table as items and more, the engine of testicle among them', 0.8, async function () {
+  if (!up()) return false;
+  const r = await ask('script.search', { text: '' });
+  const keys = ((r.body && r.body.items) || []).map(function (i) { return i.key; });
+  return (r.status === 200 && typeof r.body.more === 'boolean' && keys.indexOf(ITS_ENGINE) !== -1) || false;
+}, test.limit.quick);
+test.run('script.search with the full path of a script answers that script first', 0.8, async function () {
+  if (!up()) return false;
+  const r = await ask('script.search', { text: ITS_ENGINE });
+  return (r.status === 200 && ((r.body.items || [])[0] || {}).key === ITS_ENGINE) || false;
+}, test.limit.quick);
+test.run('a row of script.search holds its key and the fields the script list draws, no hash and no deleted', 0.8, async function () {
+  if (!up()) return false;
+  const rows = rawItems(await ask('script.search', { text: ITS_ENGINE }));
+  return (rows.length > 0 && rows.every(function (row) { return Object.keys(row).every(function (k) { return SCRIPT_DRAWN.indexOf(k) !== -1; }); })) || false;
+}, test.limit.quick);
+
 // ── THE WHOLE RUN'S LIMIT (point 9; runLimit.get and runLimit.set, two verbs of their own) ──
 test.run('runLimit.get answers the limit of the whole run in ms as runLimit, 0 for none, and runLimit.set sets it and answers it, 0 taking it off', 0.6, async function () {
   if (!up()) return false;

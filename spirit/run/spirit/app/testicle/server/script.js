@@ -24,6 +24,7 @@ function verb(handler) { return { accepts: anObject, handler: handler }; }
 appServer.serve({
   'script.get': verb(function (a) { return engine.scriptGet({ name: a.script }); }),
   'script.set': verb(function (a) { return engine.classify(a); }),
+  'script.search': verb(function (a) { return engine.scriptSearch(Object.assign({ text: '' }, a)); }),
   'suite.search': verb(function (a) {
     // RED, OR GREEN, AS A SEARCH (box v11): the rows of that outcome, the order kept; the engine asks it, its labels carry no outcome.
     return engine.suiteSearch(Object.assign({ text: '' }, a));

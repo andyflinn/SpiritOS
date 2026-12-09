@@ -10,6 +10,7 @@
 // ("the server writes the rows from the tree, so no caller adds or deletes one"):
 //   script.get       a production script's row (made with its suite rows when it has none)
 //   script.set       what the classifier sets: its two flags, browserOnly and nodeOnly, never both, and what it requires
+//   script.search    the script rows, the words narrowing them, the first payload when empty (goal/G49.58)
 //   suite.search     the suite rows, of one script or all, the words narrowing them, result red for the red ones
 //   suite.set        one suite's success or failure for one script, the only thing that sets a suite row's outcome
 //   testicle.search  the current test rows, the failed first, then most severe first, result red or green; a test with its
@@ -22,5 +23,5 @@
 // THE TABLE OF THE TESTS KEEPS ITS NAME (Andy: "the table name will remain \"testicle\" to avoid name collisions").
 if (typeof require === 'function') require('../../script.js').requireScript('spirit/app/testicle/client/script.js'); else window.spirit.requireScript('spirit/app/testicle/client/script.js');
 module.exports = {
-  verbs: ['script.get', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'testicle.timeLimit', 'runLimit.get', 'runLimit.set', 'red', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe'],
+  verbs: ['script.get', 'script.set', 'script.search', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'testicle.timeLimit', 'runLimit.get', 'runLimit.set', 'red', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe'],
 };

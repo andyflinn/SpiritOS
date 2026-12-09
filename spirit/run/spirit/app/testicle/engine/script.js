@@ -84,6 +84,7 @@ db.exec('CREATE TABLE IF NOT EXISTS dependency (script TEXT NOT NULL, requires T
 // The fields are in the table as it is made, above.
 const Q = {
   script: db.prepare('SELECT * FROM script WHERE name = ?'),
+  allScripts: db.prepare('SELECT * FROM script WHERE deleted = 0 ORDER BY name'),
   putScript: db.prepare('INSERT INTO script (name, hash, deleted, changed, reClassify) VALUES (?, ?, 0, ?, 1) ON CONFLICT(name) DO UPDATE SET ' +
     'reClassify = CASE WHEN script.hash <> excluded.hash THEN 1 ELSE script.reClassify END, hash = excluded.hash, deleted = 0, changed = excluded.changed'),
   goneScript: db.prepare('INSERT INTO script (name, hash, deleted, changed) VALUES (?, \'\', 1, ?) ON CONFLICT(name) DO UPDATE SET deleted = 1, changed = excluded.changed'),
@@ -1692,6 +1693,24 @@ function suiteSearch(a) {
   const out = bucket.serialize(null, SEARCH_ROOM);
   return { items: out.items, more: !!out.more };
 }
+// THE SCRIPT TABLE AS A SEARCH (goal/G49.58, box v54; Andy, 2026-12-09: "the script search is over testicle's script table"): script.search, the rows of
+// the script table, the words narrowing them as an object, a full path typed ranking that script first. One bounded answer, the first payload when the words
+// are empty and nothing more until the asker types; more says it was cut. A list's row is its key and what it draws: no hash, no deleted (a gone script's
+// row is purged, purgeGone), so a page learns the name of a script the node never serves it, never its content.
+function scriptSearch(a) {
+  const words = String((a && a.text) || '').trim();
+  const bucket = createProbabilityBucket(Infinity);
+  let n = 0;
+  Q.allScripts.all().forEach(function (r) {
+    const row = served(r);
+    const lean = { name: row.name, changed: row.changed, reClassify: row.reClassify, browserOnly: row.browserOnly, nodeOnly: row.nodeOnly };
+    const score = words ? Number(probabilityStringObjectMatch(words, lean)) || 0 : 1;
+    n += 1;
+    if (score > 0) bucket.seatFor(score * (1 - 1e-9) + 1e-9 / (1 + n), { key: row.name, label: JSON.stringify(lean) });
+  });
+  const out = bucket.serialize(null, SEARCH_ROOM);
+  return { items: out.items, more: !!out.more };
+}
 // one suite's success or failure for one script (suite.set).
 function suiteSuccess(a) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
@@ -1889,5 +1908,5 @@ const CODES = {
   'held': { status: 409, text: 'the red is held, and the hold has not expired' },
 };
 
-module.exports = { redVerb: redVerb, run: run, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
+module.exports = { scriptSearch: scriptSearch, redVerb: redVerb, run: run, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
   suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, testSearch: testSearch, reds: reds, hold: hold, refused: refused, CODES: CODES };

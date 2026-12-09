@@ -1,0 +1,15 @@
+{
+  "description": "The script rows of testicle's script table, a standard table search: {items, more}, each item keyed by the script's path, its label the row as JSON: {name, changed, reClassify, browserOnly, nodeOnly}. The words narrow among every script of the table as an object, a full path typed ranks that script first, '' for the first payload. One bounded answer: with no words only the first payload, nothing more until the asker types; more says the list was cut. No hash and no deleted in a row: a page learns the name of a script, never its content, and a gone script's row is deleted for good by the engine.",
+  "request": {
+    "text": "spirit/type/string/descriptionSelect/script.js?"
+  },
+  "reply": {
+    "items": [
+      {
+        "key": "spirit/type/string/fileContent/script.js",
+        "label": "spirit/type/string/json/script.js"
+      }
+    ],
+    "more": "spirit/type/boolean/script.js"
+  }
+}
