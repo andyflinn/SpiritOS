@@ -1290,6 +1290,37 @@ test.run('flagging the suite of a failed row to run again leaves the error count
   heard.stop();
   return (flagged && before.length > 0 && before[before.length - 1] >= 1 && all[all.length - 1] === before[before.length - 1]) || false;
 }, test.limit.slow, { why: 'it waits for the stream to tell the count, flags the suite, and waits for the flag' });
+// COGNITIVE ROWS ARE NO ERRORS (goal/G49.65, box v23: "a cognitive red at any severity leaves count, gate and monitors unchanged, a code red turns them red"): a failed row
+// of the suite of cognitiveRules leaves the number the stream tells and the red search as they were; a failed row of any other suite raises the number by one.
+const COGNITIVE = 'spirit/testicle/test/any/cognitiveRules/script.js';
+test.run('a failed row of the cognitive suite, at any severity, leaves the error count the stream tells and the red search as they were, and a failed row of a code suite raises the count by one', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { interactive: true });
+  const heard = listen();
+  await sleep(500);
+  await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is red for the count baseline', verified: false, severity: 0.5 });
+  await sleep(1500);
+  const base = redsIn(heard.text);
+  const at = base[base.length - 1];
+  await ask('testicle.result', { script: NONE, suite: COGNITIVE, test: 'cognitive: a gap of the documentation', verified: false, severity: 0.9 });
+  await ask('testicle.result', { script: NONE, suite: COGNITIVE, test: 'cognitive: another gap', verified: false, severity: 0.1 });
+  await sleep(1500);
+  const afterCognitive = redsIn(heard.text);
+  const searched = items(await ask('testicle.search', { result: 'red', script: NONE, text: '' })).map(function (r) { return r.suite; });
+  const same = afterCognitive[afterCognitive.length - 1] === at;
+  await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is red for the count, a code red', verified: false, severity: 0.2 });
+  await sleep(1500);
+  const afterCode = redsIn(heard.text);
+  heard.stop();
+  return (base.length > 0 && at >= 1 && same && afterCode[afterCode.length - 1] === at + 1 && searched.indexOf(NONES) !== -1) || false;
+}, test.limit.slow, { why: 'it waits for the stream to tell the count three times' });
+test.run('the red verb leaves out the rows of the cognitive suite, however severe', 0.8, async function () {
+  if (!up()) return false;
+  await ask('testicle.result', { script: NONE, suite: COGNITIVE, test: 'cognitive: the most severe gap', verified: false, severity: 1 });
+  const r = await ask('red', {});
+  const rows = items(r);
+  return (r.status === 200 && rows.length > 0 && rows.every(function (x) { return x.suite !== COGNITIVE; })) || false;
+}, test.limit.slow, { why: 'a node is asked' });
 // ── THE ALARM, TOLD BY THE ENGINE (goal/G49.55, box v10, point 9; cw: "use spirit.subscribe from the test, ... the alarm is a message,
 // so the test must be subscribed before the run starts") ──
 // The node's stream, read as a client reads it: spirit.subscribe, a POST whose answer stays open; what arrives is kept as text.
