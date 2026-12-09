@@ -245,7 +245,7 @@ test.run('it asks the node only through spirit: no peerPost, no fetch', 0.2, fun
   return (src !== '' && !/\.peerPost\(|\bfetch\(|XMLHttpRequest/.test(src)) || false;
 }, test.limit.quick);
 // goal/G47.1, the box: "testicle turns flat on."
-// Flat is the script list's own (spirit/element/search/script/list/script.js, its test), so the face draws the script search and no more.
+// The script search is a search over testicle's script table (spirit/element/search/script/script.js, its test), so the face draws the script search and no more.
 test.run('it draws the script search in its left pane, by create', 0.2, function () {
   return (/ANSWER\['spirit\/element\/search\/script\/script\.js'\]\.create\(/).test(src) || false;
 }, test.limit.quick);
@@ -936,9 +936,9 @@ test.run('testicle holds no element but its face: nothing under element/ but ele
   return (left.indexOf('script.js') !== -1 && left.every(function (r) { return r === 'script.js' || r === 'test/script.js' || r === 'test/script.md'; })) || false;
 }, test.limit.quick);
 // Andy, 13:04, "yes": spirit/element/search/script/detail/script.js, the script a search of its own with its list beside the detail (cw: selector, list, row, detail).
-test.run('the script search stands under spirit/element/search/script with its list, its row and its detail, each with its test, and no scriptDetail folder is left', 0.4, function () {
+test.run('the script search stands under spirit/element/search/script with its row and its detail, each with its test, and no scriptDetail folder is left', 0.4, function () {
   const base = 'search/script';
-  return (isFileAt(path.join(EL_ROOT, base, 'script.js')) && withTest(base) && ['list', 'row', 'detail'].every(function (p) { return isFileAt(path.join(EL_ROOT, base, p, 'script.js')) && withTest(base + '/' + p); }) && folderNamed('scriptDetail').length === 0) || false;
+  return (isFileAt(path.join(EL_ROOT, base, 'script.js')) && withTest(base) && ['row', 'detail'].every(function (p) { return isFileAt(path.join(EL_ROOT, base, p, 'script.js')) && withTest(base + '/' + p); }) && folderNamed('scriptDetail').length === 0) || false;
 }, test.limit.quick);
 // Andy, 12:25: "it probably should be spirit/element/testicleSetting/script.js so it's clear which settings it paints" (then "go!", 12:26).
 test.run('testicleSetting stands under spirit/element, its test with it, and no settingsPanel folder is left', 0.4, function () {

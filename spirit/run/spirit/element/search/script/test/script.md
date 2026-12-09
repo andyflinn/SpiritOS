@@ -1,7 +1,10 @@
 # spirit/element/search/script/script.js
 
-`spirit/run/spirit/element/search/script/script.js` is the script selector (goal/G49.55, Andy 13:04: the script a search of its own): a thin
-element over its list, `./list/script.js`, as the file selector is over the file list. Its test is `./script.js`.
+`spirit/run/spirit/element/search/script/script.js` is the script selector, a search over testicle's script table (goal/G49.58, the box "Script search cleanup": *"the script search is over the testicle's script table"*; Andy, 2026-12-09). Its test is `./script.js`.
 
-- The container and the options go to the list's `create`, and its answer comes back.
+- It makes the standard search over the table's own handle: its data is the `script` table of testicle's cache, its verb `testicle.script.search`; face, placeholder, all and pick go through as they came.
+- What the search asks is `script.search` with the words as typed, answered as `{status, body: {items, more}}`, the rows kept in the `script` table.
+- With no words the first payload is asked once, when the list opens; nothing more until the user types.
+- A row is drawn by `./row/script.js`; the name a dropdown shows for a pick is the script's path.
+- A pick goes to the caller's `pick` with the row and its key; `destroy` empties the container.
 - It hands out `create` and nothing else.
