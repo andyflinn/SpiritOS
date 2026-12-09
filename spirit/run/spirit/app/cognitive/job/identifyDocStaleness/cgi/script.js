@@ -121,23 +121,13 @@ function fileObject(script) {
   return { file: file, value: value };
 }
 
-function squeezed(text) { return String(text).replace(/\s+/g, ' ').trim(); }
-
-function textsOf(script) {
-  const dir = path.dirname(script);
-  return [script, dir + '/test/script.js', dir + '/test/script.md'].map(function (f) {
-    try { return squeezed(fs.readFileSync(path.join(RUN, f), 'utf8')); } catch (e) { return ''; }
-  });
-}
-
 function inRange(n) { return typeof n === 'number' && isFinite(n) && n >= 0 && n <= 1; }
 
-function gapsOf(text, script) {
+function gapsOf(text) {
   const body = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   let value = null;
   try { value = JSON.parse(body); } catch (e) { throw new Error('the answer is no JSON'); }
   if (!value || typeof value !== 'object' || !Array.isArray(value.gaps)) throw new Error('the answer has no gaps list');
-  const texts = textsOf(script);
   const kept = {};
   const order = [];
   value.gaps.forEach(function (g) {
@@ -145,9 +135,7 @@ function gapsOf(text, script) {
     if (!sentence) throw new Error('a gap has no sentence');
     if (!inRange(g.severity)) throw new Error('a gap has no severity from 0 to 1');
     if (!inRange(g.confidence)) throw new Error('a gap has no confidence from 0 to 1');
-    const quote = typeof g.quote === 'string' ? squeezed(g.quote) : '';
-    if (!quote || !texts.some(function (t) { return t.indexOf(quote) !== -1; })) return;
-    const entry = { sentence: sentence, severity: g.severity, confidence: g.confidence, quote: g.quote.trim() };
+    const entry = { sentence: sentence, severity: g.severity, confidence: g.confidence, quote: typeof g.quote === 'string' ? g.quote.trim() : '' };
     if (!(sentence in kept)) { kept[sentence] = entry; order.push(sentence); } else if (entry.severity > kept[sentence].severity) kept[sentence] = entry;
   });
   return order.map(function (sentence) { return kept[sentence]; });
@@ -160,7 +148,7 @@ function complain(args) {
     return {};
   }
   try {
-    const gaps = gapsOf(answer.reply, args.script);
+    const gaps = gapsOf(answer.reply);
     const here = fileObject(args.script);
     const run = { hash: hashOf(args.script), head: answer.head, gaps: gaps };
     here.value[FIELD] = { runs: [run].concat(runsOf(here.value)).slice(0, KEPT_RUNS) };
