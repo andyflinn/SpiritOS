@@ -85,6 +85,8 @@ Andy looks at the spirit-shell whenever a cycle changes what a human sees. That 
 - **A UI tweak that stays in the app and off the wire is in-file work.** Layout, copy, marks, CSS, what a filter shows, what a row says — patch the app, run the neighbours, hand it to Andy to look at.
 - **A tweak that needs bones surgery is not a tweak.** `relay.js` gates, invite consume, the contacts' schema (the `contact` table in `node.db`), a hub URL switch, relay identity, a new persist shape — stop and call a team review (Andy + the reviewer) before writing any of it. The tell is that the UI change cannot be made without changing what crosses the wire or what is stored. **Do not patch `relay.js` so a dropdown works.**
 
+**Comments are forbidden** in every `.js` under `spirit/`, production and test scripts alike, the path line too (Andy, 2026-12-09, goal/G49.65: *"every single comment goes"*). A decision lives in the script's spec, `test/script.md`, or in the item's box; the general test `commentRules` makes a comment in a script or its `test/script.js` red on the production script.
+
 ## What you do not do unless asked
 
 - Kamatera cutover

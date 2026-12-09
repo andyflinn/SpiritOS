@@ -20,7 +20,7 @@ You hold the **in-studio** position (`AGENT.md`, Split of labour): you work **in
 
 ## Delivering an implementation sitting
 
-1. **Comment the code where behaviour is fixed by a decision that is not yours.** Point at the item or the decision file. Do not rewrite the decision in a tone that invites the next session to undo it.
+1. **Write no comment, in any `.js`, production or test.** Andy, 2026-12-09 (goal/G49.65): *"every single comment goes"*; a general test asserts it. A behaviour fixed by a decision that is not yours goes in the script's spec, `test/script.md`, or the item's box, never in the code; the test titles say what a test checks.
 2. **Stage by name; never `git add -A`.**
 
 ## Delivering a design sitting
