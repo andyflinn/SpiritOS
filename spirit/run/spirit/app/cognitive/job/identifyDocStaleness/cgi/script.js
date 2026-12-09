@@ -60,6 +60,14 @@ async function ask(script, agent) {
   }
 }
 
+function lasting(ms) {
+  const seconds = Math.max(1, Math.round(ms / 1000));
+  if (seconds < 90) return seconds + ' s';
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 90) return minutes + ' min';
+  return Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min';
+}
+
 async function goThrough(given) {
   let list = null;
   let more = false;
@@ -73,9 +81,13 @@ async function goThrough(given) {
   let failed = 0;
   let skipped = 0;
   const reasons = [];
+  let began = 0;
   for (let k = 0; k < list.length; k += 1) {
-    tell('progress', list[k] + ' (' + (k + 1) + ' of ' + list.length + ')');
+    let estimate = '';
+    if (list.length > 1) estimate = k === 0 ? ', estimating' : ', about ' + lasting((Date.now() - began) / k * (list.length - k)) + ' left';
+    tell('progress', list[k] + ' (' + (k + 1) + ' of ' + list.length + ')' + estimate);
     const refused = await ask(list[k], agent);
+    if (k === 0) began = Date.now();
     if (refused && refused.skipped) { skipped += 1; tell('progress', list[k] + ' skipped: ' + refused.skipped); if (reasons.indexOf(refused.skipped) === -1) reasons.push(refused.skipped); }
     else if (refused) { failed += 1; tell('progress', list[k] + ' failed: ' + refused); if (reasons.indexOf(refused) === -1) reasons.push(refused); }
   }
