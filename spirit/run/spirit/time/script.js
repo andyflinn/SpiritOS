@@ -7,7 +7,6 @@
 //   spirit.time.day(ms)    ->  'Wednesday, December 9, 2026, 11:02 UTC', the day line of a document
 //   spirit.time.clock(ms)  ->  'HH:MM' on the reader's own clock, where only the time of day is shown
 //   spirit.time.utc(ms)    ->  'YYYY-MM-DD HH:MM:SS UTC', the string a document gives
-//   spirit.time.iso(ms)    ->  'YYYY-MM-DDTHH:MM:SS.mmmZ', what toISOString gives; the text a stored or sent time keeps
 //
 // A page and the node load it the same way: spirit.requireScript('spirit/time/script.js').
 (function () {
@@ -31,14 +30,11 @@
     var d = new Date(ms);
     return WEEKDAYS[d.getUTCDay()] + ', ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear() + ', ' + two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()) + ' UTC';
   }
-  // iso(ms) is toISOString of that time, the string a node's rows and wire carry (goal/G49.59: toISOString stands in this file, a doc writer, and nowhere else;
-  // a stored or sent time keeps the text it always had, by this one door).
   // clock(ms) is the time of day on the reader's own clock, HH:MM, for a place that shows nothing more (a chat line's mark).
   function clock(ms) {
     if (!valid(ms)) return '';
     var d = new Date(ms);
     return two(d.getHours()) + ':' + two(d.getMinutes());
   }
-  function iso(ms) { return new Date(ms).toISOString(); }
-  module.exports = { local: local, clock: clock, utc: utc, day: day, iso: iso };
+  module.exports = { local: local, clock: clock, utc: utc, day: day };
 }());

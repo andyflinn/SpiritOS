@@ -52,7 +52,3 @@ test.run('the helper holds no state: the same moment asked twice is the same str
   if (!T) return false;
   return (T.local(MS) === T.local(MS) && T.utc(MS) === T.utc(MS)) || false;
 }, test.limit.quick);
-test.run('iso gives what toISOString gives, for the same time', 0.2, function () {
-  const ms = Date.UTC(2026, 11, 9, 11, 2, 3, 456);
-  return T.iso(ms) === '2026-12-09T11:02:03.456Z' && T.iso(0) === new Date(0).toISOString();
-}, test.limit.quick);
