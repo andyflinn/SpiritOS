@@ -171,7 +171,7 @@ function gatePath(filePath) {
 // THE OWNER (goal/G49.63; Andy, 2026-12-09 11:14: "the old rules still apply for everyone but the owner, so fileWritable must treat the
 // owner differently and fileServable doesn't block anything for the owner"; 11:01: "only spirit/state/ i protected"): owner === true is the
 // mark the door hands a verb (the owner's call carries owner: true, a member's carries none). For him a path is refused only when it leaves
-// the tree (gatePath) or is the node's own state; everyone else, and every caller that hands no mark, gets the rules below.
+// the tree (gatePath), and a write refuses the node's own state too; everyone else, and every caller that hands no mark, gets the rules below.
 function fileWritable(filePath, owner) {
   const canonical = gatePath(filePath);
   if (canonical === null) return false;
@@ -198,7 +198,7 @@ function fileServable(filePath, owner) {
   // in one place, for every consumer (loadFile, statFile, scanFolder,
   // getAnnotations, and server.js's static route alike).
   if (canonical === null) return false;
-  if (owner === true) return !NODE_STATE.test(canonical);
+  if (owner === true) return true; // Andy, 11:20: "fileServable blocks nothing for owner ... even state": he reads anything of the tree
   if (UNSERVABLE_FILES.indexOf(canonical) !== -1) return false;
   if (UNSERVABLE_FOLDERS.some(function (f) { return canonical.indexOf(f) === 0; })) return false;
   if (APP_SERVER_FOLDER.test(canonical) || BRANCH_SERVER_FOLDER.test(canonical)) return false;
