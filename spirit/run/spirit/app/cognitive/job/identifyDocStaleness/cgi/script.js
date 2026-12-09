@@ -1,20 +1,5 @@
 'use strict';
 require('../../../../../script.js');
-
-// spirit/run/spirit/app/cognitive/job/identifyDocStaleness/cgi/script.js
-// THE FIRST COGNITIVE JOB, A CGI APP (goal/G49.58, step 5; Andy, 2026-12-08: "each cognitive jobs is it's own cgi-one-shot-job-branch", "the
-// identifyDocStaleness job needs to accept either a script ... or \"\" (all)"; box v31 part B). It looks for documentation that is not up to date and true.
-//
-//   run {script}      answers {} at once. For the script given, or for every script with a test/script.md when none is given, ONE AGENT RUN
-//                     EACH (the agent's job.run, one prompt, the job file ./cognitive/job/identifyDocStaleness.json, @script the script and @doc
-//                     its test/script.md), one after the other: the agent refuses a callback verb that is active (already-running), and this waits
-//                     for it to be free before it asks the next. What the run does goes out on the app's job.
-//   complain {script, answer}   what the agent's job.run calls back, one answer for one script: an answered reply is filed, the model's answer text,
-//                     as staleDocumentation in the script's test/script.json (made when there is none; its other fields stay; empty when the
-//                     model found nothing wrong); a reply not answered changes nothing and goes out as failed, with its reason. A script.json that
-//                     cannot be written goes out as failed, and the app goes on.
-// The app knows nothing else: no reader, no store, no log (Andy 10:23). A cgi process is new at every call, so the two verbs share nothing.
-
 const fs = require('fs');
 const path = require('path');
 const appServer = spirit.requireScript('spirit/server/app/script.js');
@@ -22,20 +7,29 @@ const appServer = spirit.requireScript('spirit/server/app/script.js');
 const APP_DIR = 'spirit/app/cognitive/job/identifyDocStaleness';
 const APP = 'spirit.app.cognitive.job.identifyDocStaleness';
 const JOB_FILE = APP_DIR + '/cognitive/job/identifyDocStaleness.json';
-const FIELD = 'staleDocumentation';
-// The run root, the folder every path of the tree starts at: this file is six folders below it.
+const FIELD = 'documentationJudged';
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-// How long a run waits for the agent to take its next request: the agent's time budget and some, for one agent run before it.
 const WAIT_MS = 10 * 60 * 1000 + 15 * 1000;
 const RETRY_MS = 400;
 
 function tell(state, text) { spirit.eventStream.publish({ job: { state: state, text: text } }); }
 function why(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && e.message) || e); }
+function hashOf(script) { return spirit.requireScript(APP_DIR + '/judgedHash/script.js').judgedHash(script, RUN); }
+function jsonFile(script) { return path.join(RUN, path.dirname(script), 'test', 'script.json'); }
 
-// Every script of testicle's script table, as testicle's script.search answers it with no words (goal/G49.58, the box "Script search cleanup"; Andy, 2026-12-09:
-// "the identifyDocStaleness app of course needs to loop through the testicle-script-table"): a search is bounded, its first payload and nothing more, so "all" is
-// what the table's first payload holds, and the last line says when the search had more. It keeps the scripts that have a test/script.md, the documentation
-// (Andy 21:46: beside test/script.js and test/script.json). The disk is asked only whether that one file is there.
+function filedHash(script) {
+  try {
+    const value = JSON.parse(fs.readFileSync(jsonFile(script), 'utf8'));
+    const said = value && typeof value === 'object' ? value[FIELD] : null;
+    return said && typeof said === 'object' && !Array.isArray(said) ? String(said.hash || '') : '';
+  } catch (e) { return ''; }
+}
+
+function due(script) {
+  const filed = filedHash(script);
+  return !filed || filed !== hashOf(script);
+}
+
 async function scripts() {
   const interface_ = await spirit.requireScript('spirit/app/testicle/script.js');
   const answer = await interface_['script.search']({ text: '' });
@@ -44,12 +38,12 @@ async function scripts() {
   return { list: out.sort(), more: !!(answer && answer.more) };
 }
 
-// One agent run for one script, asked until the agent takes it: it refuses a callback verb that is still active, already-running.
 async function ask(script, agent) {
-  const doc = path.posix.join(path.posix.dirname(script), 'test', 'script.md');
-  // A script with no test/script.md has no document to judge: skipped, and said so (Andy 21:46).
+  const dir = path.posix.dirname(script);
+  const doc = dir + '/test/script.md';
+  const own = dir + '/test/script.js';
   if (!fs.existsSync(path.join(RUN, doc))) return { skipped: 'no test/script.md' };
-  const args = { job: JOB_FILE, values: {}, files: [{ word: 'script', file: script }, { word: 'doc', file: doc }], callback: { call: APP + '.complain', args: { script: script }, into: 'answer' } };
+  const args = { job: JOB_FILE, values: {}, files: [{ word: 'script', file: script }, { word: 'test', file: own }, { word: 'doc', file: doc }], callback: { call: APP + '.complain', args: { script: script }, into: 'answer' } };
   const until = Date.now() + WAIT_MS;
   for (;;) {
     try { await agent['job.run'](args); return null; } catch (e) {
@@ -68,7 +62,7 @@ async function goThrough(given) {
   let more = false;
   if (given) list = [given];
   else {
-    try { const t = await scripts(); list = t.list; more = t.more; } catch (e) { tell('failed', 'the script search failed: ' + why(e)); return; }
+    try { const t = await scripts(); list = t.list.filter(due); more = t.more; } catch (e) { tell('failed', 'the script search failed: ' + why(e)); return; }
   }
   tell('running', 'judging ' + list.length + ' script' + (list.length === 1 ? '' : 's'));
   let agent = null;
@@ -82,18 +76,33 @@ async function goThrough(given) {
     if (refused && refused.skipped) { skipped += 1; tell('progress', list[k] + ' skipped: ' + refused.skipped); if (reasons.indexOf(refused.skipped) === -1) reasons.push(refused.skipped); }
     else if (refused) { failed += 1; tell('progress', list[k] + ' failed: ' + refused); if (reasons.indexOf(refused) === -1) reasons.push(refused); }
   }
-  // The last line says how many were asked, and the reason of whatever was skipped or failed.
-  tell(failed ? 'failed' : 'done', 'asked ' + (list.length - failed - skipped) + ' of ' + list.length + (skipped ? ', ' + skipped + ' skipped' : '') + (failed ? ', ' + failed + ' failed' : '') + (reasons.length ? ': ' + reasons.join('; ') : '') + (more ? ' (the first payload of the script search; more scripts are there)' : ''));
+  tell(failed ? 'failed' : 'done', 'asked ' + (list.length - failed - skipped) + ' of ' + list.length + (skipped ? ', ' + skipped + ' skipped' : '') + (failed ? ', ' + failed + ' failed' : '') + (reasons.length ? ': ' + reasons.join('; ') : '') + (more ? ' (the first payload of the script search; more scripts than it holds)' : ''));
 }
 
-// The test/script.json of a script: its object ({} when there is none).
-function jsonBeside(script) {
-  const file = path.join(RUN, path.dirname(script), 'test', 'script.json');
+function fileObject(script) {
+  const file = jsonFile(script);
   let text = null;
   try { text = fs.readFileSync(file, 'utf8'); } catch (e) { if (e && e.code === 'ENOENT') return { file: file, value: {} }; throw e; }
   const value = JSON.parse(text);
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('script.json is no object');
   return { file: file, value: value };
+}
+
+function gapsOf(text) {
+  const body = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  let value = null;
+  try { value = JSON.parse(body); } catch (e) { throw new Error('the answer is no JSON'); }
+  if (!value || typeof value !== 'object' || !Array.isArray(value.gaps)) throw new Error('the answer has no gaps list');
+  const kept = {};
+  const order = [];
+  value.gaps.forEach(function (g) {
+    const sentence = g && typeof g.sentence === 'string' ? g.sentence.trim() : '';
+    const severity = g ? g.severity : undefined;
+    if (!sentence) throw new Error('a gap has no sentence');
+    if (typeof severity !== 'number' || !isFinite(severity) || severity < 0 || severity > 1) throw new Error('a gap has no severity from 0 to 1');
+    if (!(sentence in kept)) { kept[sentence] = severity; order.push(sentence); } else if (severity > kept[sentence]) kept[sentence] = severity;
+  });
+  return order.map(function (sentence) { return { sentence: sentence, severity: kept[sentence] }; });
 }
 
 function complain(args) {
@@ -103,10 +112,11 @@ function complain(args) {
     return {};
   }
   try {
-    const here = jsonBeside(args.script);
-    here.value[FIELD] = String(answer.reply || '').trim();
+    const gaps = gapsOf(answer.reply);
+    const here = fileObject(args.script);
+    here.value[FIELD] = { hash: hashOf(args.script), gaps: gaps };
     fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
-    tell('progress', args.script + (here.value[FIELD] ? ': complaint filed' : ': nothing wrong'));
+    tell('progress', args.script + (gaps.length ? ': ' + gaps.length + ' gap' + (gaps.length === 1 ? '' : 's') + ' filed' : ': nothing wrong'));
   } catch (e) {
     tell('progress', args.script + ' failed: ' + why(e));
   }
