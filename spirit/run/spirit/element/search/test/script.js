@@ -270,8 +270,10 @@ test.run('the best match is on top, an equal one in arrival order', 0.2, functio
   return (r[0].key === 'b1' && r[1].key === 'b2' && r[0].rank > 0) ? true : false;
 }, test.limit.quick);
 test.run('every row is ranked: a row sharing a letter with the words stands above one sharing none, which takes the lowest place, 0', 0.2, function () {
-  // goal/G49.61 (Andy, 2026-12-09: "everything is a match, even 0.0 is a match, just the lousiest one"): zed shares the e of "be", quinn shares nothing.
-  return (r[2].key === 'z' && r[2].rank > 0 && r[3].key === 'q' && r[3].rank === 0) ? true : false;
+  // goal/G49.61 (Andy, 2026-12-09: "everything is a match, even 0.0 is a match, just the lousiest one"): the whole row is matched, keys too, so the
+  // k1 shares no letter with the words, k2 only the b.
+  const two = PS.order([{ key: 'k1', row: { v: 'xyz' }, at: 0 }, { key: 'k2', row: { v: 'bxy' }, at: 1 }], { words: 'ab' });
+  return (two.length === 2 && two[0].key === 'k2' && two[0].rank > 0 && two[1].key === 'k1' && two[1].rank === 0) ? true : false;
 }, test.limit.quick);
 test.run('the rank is the match times the filters\' product', 0.2, function () {
   r = PS.order(W, { words: 'be', filters: [{ name: 'f', test: function (row) { return row === W[3].row ? 0.5 : 1; } }] });
@@ -1870,7 +1872,7 @@ async function tilesPart() {
   }, test.limit.quick);
   test.run('with words sharing no letter with a tile, the tiles stay and every bar is empty (the lowest place)', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    await type('qqqqzzzzxxxx');
+    await type('#####');
     none = await read();
     return (none.tiles.length === 3 && none.tiles.every(function (t) { return t.hasBar && (!t.fill || t.fill.w === 0); })) ? true : false;
   }, test.limit.quick);
