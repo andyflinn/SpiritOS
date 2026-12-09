@@ -136,6 +136,11 @@ function installJobs(port) {
     const job = jobsMap.get(id);
     if (!job) return null;
     if (TERMINAL_STATUSES.has(job.status)) return job;
+    if (typeof job._stopRun === 'function') {
+      job._stopRun();
+      job._stopRun = null;
+      return updateJob(id, { logMessage: 'cancelled', app: { job: { state: 'cancelled', text: 'cancelled' } } });
+    }
     if (typeof job._stop === 'function') job._stop();
     const nextStatus = job.kind === 'permanent' ? 'stopped' : 'cancelled';
     return updateJob(id, { status: nextStatus, logMessage: 'cancelled' });
@@ -325,6 +330,7 @@ function installJobs(port) {
       if (process.platform !== 'win32') { try { fs.rmSync(pipe, { force: true }); } catch (e) {  } }
       const args = appServerArgs(rootDir, script).concat(['{}', '--pipe', pipe, '--state', state], nodeArgOf(rootDir), ['--debug', String(appDebug(rootDir, dir))]);
       const child = launch(job, process.execPath, args, rootDir);
+      job._stopRun = function () { try { child.kill(); } catch (e) {  } };
       child.on('exit', function (code) {
         if (child.killed || typeof code !== 'number') return;
         updateJob(job.id, { data: { exitCode: code } });
