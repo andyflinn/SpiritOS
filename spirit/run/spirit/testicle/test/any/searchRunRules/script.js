@@ -59,11 +59,15 @@ function raw(call, args) {
 const itemsOf = function (r) { return r && r.status === 200 && r.body && Array.isArray(r.body.items) ? r.body.items : null; };
 
 test.run('a scratch node comes up for this suite', 0.2, async function () {
-  if (!N.node) N.node = await H.scratchNode({ shared: true, servers: PLANTS.servers, before: PLANTS.before });
+  // A node handed with its plants in (tools.node.node.planted, the rule's own test) is used as it is; the runner's node has no apps on, so the rule asks for its own.
+  if (!N.node) N.node = tools.node.node && tools.node.node.planted === true ? tools.node.node : await H.scratchNode({ shared: true, servers: PLANTS.servers, before: PLANTS.before });
   if (!N.node.up) return false;
-  N.planted = await PLANTS.plant(raw);
-  if (N.planted.failed.length) process.stderr.write('searchRunRules, not planted: ' + N.planted.failed.join('; ') + '\n');
-  return !N.planted.failed.length || false;
+  if (!N.node.planted) {
+    N.planted = await PLANTS.plant(raw);
+    if (N.planted.failed.length) process.stderr.write('searchRunRules, not planted: ' + N.planted.failed.join('; ') + '\n');
+    return !N.planted.failed.length || false;
+  }
+  return true;
 }, test.limit.slow, { why: 'it starts a scratch node' });
 // WHAT EACH SEARCH SAYS, ASKED ONCE FOR BOTH CHECKS: { call, none, words } with the rows (null when refused).
 let asked = null;
