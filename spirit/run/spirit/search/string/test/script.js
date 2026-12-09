@@ -42,9 +42,16 @@ test.run('every answer is a number from 0 to 1', 0.2, function () {
   const bad = pairs.filter(function (x) { return !inRange(p(x[0], x[1])); });
   return bad.length === 0 || false;
 }, test.limit.quick);
-test.run('strings that share nothing give 0', 0.2, function () {
-  const got = [p('relay', 'xyz'), p('abc', 'abd'), p('ab', 'ba')];
+test.run('strings that share no character give 0', 0.2, function () {
+  const got = [p('relay', 'qxz'), p('abc', 'xyz'), p('ab', 'cd')];
   return got.every(function (x) { return x === 0; }) || false;
+}, test.limit.quick);
+// goal/G49.58, Andy, 2026-12-09: "the idea that two strings with at least one character in common don't show a miniscule match-rating is the fucking crime against logic".
+test.run('strings with a character in common give a faint score above 0, below every real match: house and mouse, then blouse, then couch, sofa and dog for ouse', 0.2, function () {
+  const house = p('ouse', 'house');
+  const blouse = p('ouse', 'blouse');
+  const faint = [p('ouse', 'couch'), p('ouse', 'sofa'), p('ouse', 'dog'), p('abc', 'abd'), p('ab', 'ba')];
+  return (house > blouse && blouse > 0.5 && faint.every(function (x) { return x > 0 && x <= 0.05; }) && p('ouse', 'couch') > p('ouse', 'dog') && p('ouse', 'cat') === 0) || false;
 }, test.limit.quick);
 
 // ── how good a match is ──
@@ -65,7 +72,8 @@ test.run('the closer the lengths, the higher the match, so a word in a short tex
 }, test.limit.quick);
 test.run('there are no wildcards, so * and ? are characters like any other', 0.2, function () {
   const got = [p('*', 'abc'), p('a*', 'abc'), p('a?', 'abc'), p('*', 'a*c'), p('a?', 'xa?')];
-  return (got[0] === 0 && got[1] === 0 && got[2] === 0 && got[3] > 0 && got[4] > 0) || false;
+  // '*' shares nothing with abc: 0. 'a*' and 'a?' share the letter a with abc, a faint score and no more, never the match of a wildcard.
+  return (got[0] === 0 && got[1] > 0 && got[1] <= 0.05 && got[2] > 0 && got[2] <= 0.05 && got[3] > 0.05 && got[4] > 0.05) || false;
 }, test.limit.quick);
 test.run('accents fold both ways: ü matches u and é matches e', 0.2, function () {
   const got = [p('ü', 'u'), p('u', 'ü'), p('café', 'cafe'), p('cafe', 'café')];

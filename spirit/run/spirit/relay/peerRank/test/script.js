@@ -34,9 +34,9 @@ test.run('a number of slots given caps the list, and a list that fits says no mo
 }, test.limit.quick);
 
 // ── words ──
-test.run('with words, a row that does not match is left out', 0.2, function () {
+test.run('with words, a row that does not match well comes last, faintly (goal/G49.58: a shared character shows a faint match)', 0.2, function () {
   const got = labels(P.rank(ROWS, 'andy'));
-  return (got.length > 0 && got.indexOf('zebra') === -1) || false;
+  return (got.length > 0 && (got.indexOf('zebra') === -1 || got.indexOf('zebra') === got.length - 1)) || false;
 }, test.limit.quick);
 test.run('the best match comes first: the row that is the words, before one that holds them', 0.2, function () {
   const got = labels(P.rank(ROWS, 'andy'));

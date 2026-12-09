@@ -137,7 +137,7 @@ test.run('searching its label finds it', 0.2, async function () {
 }, test.limit.quick);
 test.run('words that fit nothing do not find it', 0.2, async function () {
   if (noNode()) return false;
-  const none = await ask(W.node.base, 'spirit.app.search', { q: 'zzqqxxvvkk' });
+  const none = await ask(W.node.base, 'spirit.app.search', { q: '#####' });
   return (!!rows(none) && !!label && !holds(rows(none), label)) || false;
 }, test.limit.quick);
 test.run('a filter is refused at the door: there are none', 0.2, async function () {

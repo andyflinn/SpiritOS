@@ -207,6 +207,26 @@ function caseMisses(longer, shorter) {
   return misses;
 }
 
+// TWO STRINGS WITH A CHARACTER IN COMMON ALWAYS SHOW A MATCH, A FAINT ONE (goal/G49.58; Andy, 2026-12-09: "the idea that two strings with at least one character in
+// common don't show a miniscule match-rating is the fucking crime against logic", "ouse should match house and mouse, AND I ALSO EXPECT IT TO MATCH couch, just not as
+// well"): where the query is found nowhere in the text, as it stands or word by word, what is left is the share of the query's letters the text holds and the longest
+// run the two share, worth at most FAINT, below the least a real match is worth (the match signal alone gives 0.075), so every real match ranks above every faint one.
+var FAINT = 0.05;
+function faint(text, q) {
+  var letters = q.replace(/[\s\-_.,/]/g, '');
+  if (!letters.length) return 0;
+  var pool = {};
+  for (var i = 0; i < text.length; i++) pool[text[i]] = (pool[text[i]] || 0) + 1;
+  var shared = 0;
+  for (var k = 0; k < letters.length; k++) {
+    var c = letters[k];
+    if (pool[c] > 0) { pool[c] -= 1; shared += 1; }
+  }
+  if (!shared) return 0;
+  var run = longestRun(q, text);
+  return FAINT * (0.5 * (run / q.length) + 0.5 * (shared / letters.length));
+}
+
 // THE LONGER GRADED AGAINST THE SHORTER: the weighted mean of the signals, 0 to 1.
 function graded(longer, shorter) {
   var q = fold(shorter);
@@ -217,7 +237,7 @@ function graded(longer, shorter) {
     queryTokens: qTokens, literal: q.length,
     typed: qTokens.reduce(function (n, t) { return n + t.length; }, 0),
   };
-  if (s.rank < 0) return 0;
+  if (s.rank < 0) return faint(text, q);
   var total = 0;
   var sum = 0;
   SIGNALS.forEach(function (sig) {
