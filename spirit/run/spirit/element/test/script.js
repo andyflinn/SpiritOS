@@ -127,7 +127,7 @@ test.after(stopAll);
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var c = document.querySelector("#under-test .app-container-close"); if (c) c.click(); return !!c; }())');
     // THE WORDS.
-    await chrome.evaluate('(function () { var i = document.querySelector("#under-test input"); if (!i) return; i.value = "zzqqxxvvkk"; i.dispatchEvent(new Event("input", { bubbles: true })); }())');
+    await chrome.evaluate('(function () { var i = document.querySelector("#under-test input"); if (!i) return; i.value = "#####"; i.dispatchEvent(new Event("input", { bubbles: true })); }())');
     const ranked = await until(function () { return chrome.evaluate('(function () { var b = document.querySelector("#under-test .list-rank div div"); return !!b && b.style.width === "0%"; }())'); }, 4000);
     return (ranked) ? true : false;
   }, test.limit.slow, { why: 'it waits for the page to rank the typed words' });
