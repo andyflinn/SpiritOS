@@ -9,10 +9,13 @@ nothing by itself.
 
 ## Requirements
 
-- It serves script.get, script.set, suite.search, suite.set, testicle.search, testicle.result, testicle.rename,
+- It serves script.get, script.search, script.set, suite.search, suite.set, testicle.search, testicle.result, testicle.rename,
   testicle.hold, run, busy, preferences, subscribe and unsubscribe; none is refused as a verb it has not.
 - The old verbs are gone (script, suite, testicle, script.classify, suite.success, testicle.set, testicle.title, red, hold):
   each is refused as a verb it has not. An op among a verb's arguments is refused at the door.
+- script.search (goal/G49.58, box v54) reads testicle's script table: with no words it answers the first bounded payload and says more,
+  never the whole table; its items are keyed by the script path, the label the row without hash and without deleted; the full path of a
+  script the file cache lacks (spirit/relay/processor/script.js) or of a servable one is listed first; words no path has give no items.
 - script.get answers the row of the script it names; script.set sets its class and answers the row.
 - suite.set sets a suite's success; suite.search with result red lists the red suites, result green the green ones.
 - testicle.result sets a result; testicle.search with result red alone is the red search and lists it. testicle.rename of a

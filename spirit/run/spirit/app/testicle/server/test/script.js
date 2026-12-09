@@ -42,7 +42,7 @@ const SCRIPT = 'spirit/app/testicle/job/analyze/script.js';
 const SUITE = 'spirit/app/testicle/job/analyze/test/script.js';
 const TITLE = 'zz a result the server test sets';
 // The verbs the box has added beside the table verbs (goal/G49.55: testicle.timeLimit, runLimit.get and set, red).
-const SERVED = ['script.get', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'testicle.timeLimit', 'runLimit.get', 'runLimit.set', 'red', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe'];
+const SERVED = ['script.get', 'script.search', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'testicle.timeLimit', 'runLimit.get', 'runLimit.set', 'red', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe'];
 // The verbs that go: the three op verbs, with no alias (goal/G49.50, point 3), and what went before them (goal/G49.36).
 const GONE = ['script', 'suite', 'testicle', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title', 'hold'];
 const W = { s: null, child: null, base: '', up: false, none: null };
@@ -75,8 +75,7 @@ const asNone = function (r) { return !!W.none && r.status === W.none.status && c
 test.run('it serves the eight table verbs, run, busy, preferences, subscribe and unsubscribe: none is refused as a verb it has not', 0.2, async function () {
   if (!W.up || !W.none) return false;
   const asked = await Promise.all(SERVED.map(function (v) { return call(W.base, 'spirit.app.testicle.' + v, {}); }));
-  W.served = asked.every(function (r) { return r.status !== 0 && !asNone(r); });
-  return W.served || false;
+  return asked.every(function (r) { return r.status !== 0 && !asNone(r); }) || false;
 }, test.limit.quick);
 test.run('the nine old verbs are gone: each is refused as a verb it has not', 0.2, async function () {
   if (!W.up || !W.none) return false;
@@ -86,7 +85,7 @@ test.run('the nine old verbs are gone: each is refused as a verb it has not', 0.
 
 // ── ONE VERB PER ACTION ──
 test.run('an op among a table verb\'s arguments is refused at the door', 0.2, async function () {
-  if (!W.up || !W.served) return false;
+  if (!W.up) return false;
   const r = await ask('script.get', { script: SCRIPT, op: 'get' });
   return r.status === 400 ? true : false;
 }, test.limit.quick);
@@ -96,6 +95,40 @@ test.run('script.get answers the row of the script it names', 0.2, async functio
   await until(function () { return ask('script.get', { script: SCRIPT }).then(function (a) { r = a; return a.status === 200; }); }, 60000);
   return (!!r && r.status === 200 && !!r.body && r.body.name === SCRIPT) || false;
 }, test.limit.slow, { why: 'it waits for testicle to have read its tree at start' });
+// ── THE SCRIPT SEARCH (goal/G49.58, box v54: the testicle's script table is the one source of scripts) ──
+// A script the page's file cache lacks: the node's own relay processor, named UNSERVABLE by spirit/fs/fileSystem. Its name is in the table.
+const UNSERVABLE_SCRIPT = 'spirit/relay/processor/script.js';
+const namesOf = function (r) { return itemsOf(r).map(function (i) { return i.row.name; }); };
+test.run('script.search asked with no words answers the first bounded payload and says more, never the whole table', 0.4, async function () {
+  if (!W.up) return false;
+  let r = null;
+  await until(function () { return ask('script.search', { text: '' }).then(function (a) { r = a; return a.status === 200 && !!a.body && (a.body.items || []).length > 0; }); }, 60000);
+  const n = ((r && r.body && r.body.items) || []).length;
+  return (!!r && r.status === 200 && n > 0 && n < 300 && r.body.more === true) || false;
+}, test.limit.slow, { why: 'it waits for testicle to have read its tree at start' });
+test.run('script.search items are keyed by the script path, their label the row without a hash and without a deleted field', 0.4, async function () {
+  if (!W.up) return false;
+  const items = itemsOf(await ask('script.search', { text: '' }));
+  return (items.length > 0 && items.every(function (i) {
+    return i.key === i.row.name && /^spirit\/.*\.js$/.test(i.key) && 'changed' in i.row && !('hash' in i.row) && !('deleted' in i.row);
+  })) || false;
+}, test.limit.quick);
+test.run('script.search with the full path of a script the file cache lacks lists it first', 0.4, async function () {
+  if (!W.up) return false;
+  const names = namesOf(await ask('script.search', { text: UNSERVABLE_SCRIPT }));
+  return names[0] === UNSERVABLE_SCRIPT || false;
+}, test.limit.quick);
+test.run('script.search with the full path of a servable script lists it first', 0.4, async function () {
+  if (!W.up) return false;
+  const names = namesOf(await ask('script.search', { text: SCRIPT }));
+  return names[0] === SCRIPT || false;
+}, test.limit.quick);
+test.run('script.search with words no script path has answers no items', 0.4, async function () {
+  if (!W.up) return false;
+  const r = await ask('script.search', { text: 'zzNoSuchScriptAnywhere' });
+  return (r.status === 200 && !!r.body && (r.body.items || []).length === 0) || false;
+}, test.limit.quick);
+
 test.run('script.set sets a script\'s class and answers its row', 0.4, async function () {
   if (!W.up) return false;
   const r = await ask('script.set', { script: SCRIPT, browserOnly: false, nodeOnly: true });
@@ -122,7 +155,7 @@ test.run('testicle.rename of a title no row has is refused no-such-test', 0.2, a
   return (r.status === 404 && codeOf(r) === 'no-such-test') || false;
 }, test.limit.quick);
 test.run('testicle.hold without a test is refused', 0.2, async function () {
-  if (!W.up || !W.served) return false;
+  if (!W.up) return false;
   const r = await ask('testicle.hold', { script: SCRIPT, suite: SUITE });
   return r.status === 400 ? true : false;
 }, test.limit.quick);
