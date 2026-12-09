@@ -21,7 +21,7 @@ const path = require('path');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const RUN = tools.run;
 const ASK_MS = 15000;
-const WORDS = 'zzqqxxjjkk';
+const WORDS = '#####';
 const PLANTS = require('./plants/script.js');
 const SKIP_FOLDERS = /^(node_modules|state|\.git|vendor)$/;
 
@@ -59,7 +59,7 @@ function raw(call, args) {
 const itemsOf = function (r) { return r && r.status === 200 && r.body && Array.isArray(r.body.items) ? r.body.items : null; };
 
 test.run('a scratch node comes up for this suite', 0.2, async function () {
-  if (!N.node) N.node = tools.node.node || (tools.node.node = await H.scratchNode({ shared: true, servers: PLANTS.servers, before: PLANTS.before }));
+  if (!N.node) N.node = await H.scratchNode({ shared: true, servers: PLANTS.servers, before: PLANTS.before });
   if (!N.node.up) return false;
   N.planted = await PLANTS.plant(raw);
   if (N.planted.failed.length) process.stderr.write('searchRunRules, not planted: ' + N.planted.failed.join('; ') + '\n');
