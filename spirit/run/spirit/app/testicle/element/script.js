@@ -91,9 +91,9 @@
     function open(file) {
       if (gone || !tabs) return;
       // THE SCRIPT'S OWN TAB is named by the script's containing folder too, so a tab says at a glance what it is about (Andy, 2026-12-09 13:11: "the text on all four script-tab-types should be the folder name
-      // of the script"); the three of its files carry a mark, the script itself none (see openFile).
+      // of the script"); the three of its files carry a mark, the script itself 📜 (Andy, 13:41: "agreed") (see openFile).
       var W = ANSWER['spirit/element/testicleWords/script.js'];
-      tabs.add({ name: file, label: W && typeof W.name === 'function' ? W.name(file) : file.slice(file.lastIndexOf('/') + 1), closable: true, mount: function (box) { return ANSWER['spirit/element/search/script/detail/script.js'].create(box, { script: file, open: openFile }); } });
+      tabs.add({ name: file, label: '📜 ' + (W && typeof W.name === 'function' ? W.name(file) : file.slice(file.lastIndexOf('/') + 1)), closable: true, mount: function (box) { return ANSWER['spirit/element/search/script/detail/script.js'].create(box, { script: file, open: openFile }); } });
     }
     // A CLICK ON ONE OF A SCRIPT'S THREE BUTTONS (goal/G49.59): the file's own tab, opened and made active; a second click only activates it. The test's
     // and the md file's tabs are named by their own full paths; the script's text has its own tab beside the detail that bears the script's path, so

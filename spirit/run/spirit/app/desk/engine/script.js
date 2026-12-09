@@ -277,6 +277,8 @@ db.exec(
   // THE RULES ARE GONE FROM THE DESK (goal/G47.4, box v36; Andy: "Next we kill rules from desk. nobody observes them",
   // "box the rule tables auto-kill"): their three tables are not made, and an old desk.db's are dropped here at start.
   'DROP TABLE IF EXISTS rules; DROP TABLE IF EXISTS rule_drafts; DROP TABLE IF EXISTS rule_chat;' +
+  // THE OLD TABLES NOBODY READS (goal/G49.59; Andy, 2026-12-09 13:41: "drop them", on claims, agents and files of an old desk.db, which kept an at of text): dropped the same way.
+  'DROP TABLE IF EXISTS claims; DROP TABLE IF EXISTS agents; DROP TABLE IF EXISTS files;' +
   // THE KEYED TABLES (goal/G33.4).
   'CREATE TABLE IF NOT EXISTS items (goal INTEGER NOT NULL, item INTEGER NOT NULL, creator TEXT NOT NULL, special INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL DEFAULT 0, data TEXT NOT NULL,' +
   " change INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (goal, item));" +
