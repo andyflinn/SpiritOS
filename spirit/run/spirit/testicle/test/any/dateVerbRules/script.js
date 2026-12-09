@@ -49,11 +49,26 @@ function fields() {
     try { j = JSON.parse(read(f)); } catch (e) { return; }
     if (!j || typeof j !== 'object' || (typeof j.request !== 'object' && typeof j.reply !== 'object')) return;
     ['request', 'reply'].forEach(function (side) {
-      const o = j[side];
-      if (!o || typeof o !== 'object' || Array.isArray(o)) return;
-      Object.keys(o).forEach(function (k) { if (holdsTime(k) && typeof o[k] === 'string') out.push({ key: f + ' ' + side + '.' + k, type: o[k] }); });
+      // Each field, nested ones too (an array's element is its one shape): its path, and the type it names.
+      (function walkType(o, at) {
+        if (!o || typeof o !== 'object') return;
+        if (Array.isArray(o)) { o.forEach(function (e) { walkType(e, at); }); return; }
+        Object.keys(o).forEach(function (k) {
+          const p = at + '.' + k;
+          if (typeof o[k] === 'string') { if (holdsTime(k)) out.push({ key: f + ' ' + p, type: o[k] }); } else walkType(o[k], p);
+        });
+      })(j[side], side);
     });
   });
+  return out;
+}
+// THE NEW NUMBERS EACH OLD TEXT FIELD BECOMES (Andy, 2026-12-09 12:15, 12:16 and 12:29, box v22): the verb field that must be there, the UTC number.
+const EXPECTED = { 'spirit/app/desk/item.chat.json': ['reply.chat.created'], 'spirit/app/desk/item.checks.json': ['reply.checks.created'], 'spirit/contact/claim.json': ['reply.claimed'] };
+function expected() {
+  const have = {};
+  fields().forEach(function (x) { have[x.key] = x.type; });
+  const out = [];
+  Object.keys(EXPECTED).forEach(function (f) { EXPECTED[f].forEach(function (p) { out.push({ key: f + ' ' + p, type: have[f + ' ' + p] || '' }); }); });
   return out;
 }
 let all = null;
@@ -61,6 +76,11 @@ test.run('there are verb files to judge', 0.2, function () { all = all || fields
 // <verb file> <side>.<field>: a field that holds a time has the type spirit.type.number.UTC (Andy: "(1) every verb field that holds a time has the type spirit.type.number.UTC").
 test.over('every verb field that holds a time has the type spirit.type.number.UTC', 0.4, function () { all = all || fields(); return all.length ? all.map(function (x) { return x.key; }) : null; }, function (key) {
   const hit = (all || []).filter(function (x) { return x.key === key; })[0];
+  return !!hit && /^spirit\/type\/number\/UTC\/script\.js\??$/.test(hit.type);
+}, test.limit.quick);
+// <verb file> <side>.<field>: the number an old text time becomes is there, and is the UTC type.
+test.over('every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks', 0.4, function () { return expected().map(function (x) { return x.key; }); }, function (key) {
+  const hit = expected().filter(function (x) { return x.key === key; })[0];
   return !!hit && /^spirit\/type\/number\/UTC\/script\.js\??$/.test(hit.type);
 }, test.limit.quick);
 }

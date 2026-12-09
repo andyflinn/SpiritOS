@@ -71,3 +71,6 @@ test.run('the claim verb that still holds its old string claimedAt is red on the
 test.run('a claim verb whose old string stays beside a number that is not the UTC type is red on the rule', 0.4, async function () {
   return (await verdict(TITLE, OLD_NEW)) === false;
 }, test.limit.quick);
+test.run('a run holding none of the new numbers is red on the rule that asks for them', 0.4, async function () {
+  return (await verdict('every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks', EMPTY)) === false;
+}, test.limit.quick);

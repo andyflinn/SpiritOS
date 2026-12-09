@@ -60,11 +60,32 @@ function columns() {
   });
   return out;
 }
+// THE NEW INTEGERS EACH OLD TEXT COLUMN BECOMES (Andy, 2026-12-09 12:15, 12:16 and 12:29, box v22): the table's column that must be there, INTEGER.
+const EXPECTED = { 'spirit/app/chat/engine/script.js': { lines: ['created', 'received', 'refusedMs'], peers: ['born'] }, 'spirit/app/desk/engine/script.js': { items: ['created'], chat: ['created'], box: ['created'] } };
+function expected() {
+  const out = [];
+  Object.keys(EXPECTED).forEach(function (f) {
+    const src = read(f).replace(/['"`]\s*\+\s*['"`]/g, '');
+    Object.keys(EXPECTED[f]).forEach(function (table) {
+      const m = new RegExp('CREATE TABLE[^(]*\\b' + table + '\\s*\\(([^;]*?)\\)\\s*[\'"`;]').exec(src);
+      EXPECTED[f][table].forEach(function (col) {
+        const c = m ? new RegExp('(?:^|[,(]\\s*)' + col + '\\s+(\\w+)').exec(m[1]) : null;
+        out.push({ key: f + ' ' + table + '.' + col, type: c ? c[1] : '' });
+      });
+    });
+  });
+  return out;
+}
 let all = null;
 test.run('there are production scripts to judge', 0.2, function () { all = all || columns(); return FILES.filter(function (f) { return /\.js$/.test(f); }).length > 0 || false; }, test.limit.quick);
 // <script> <column>: a column that holds a time is INTEGER (Andy: "(2) a table column that holds a time is INTEGER").
 test.over('every table column that holds a time is INTEGER', 0.4, function () { all = all || columns(); return all.length ? all.map(function (x) { return x.key; }) : null; }, function (key) {
   const hit = (all || []).filter(function (x) { return x.key === key; })[0];
+  return !!hit && hit.type === 'INTEGER';
+}, test.limit.quick);
+// <script> <table>.<column>: the integer an old text time becomes is there.
+test.over('every old TEXT time column has its INTEGER: created, received, refusedMs, born', 0.4, function () { return expected().map(function (x) { return x.key; }); }, function (key) {
+  const hit = expected().filter(function (x) { return x.key === key; })[0];
   return !!hit && hit.type === 'INTEGER';
 }, test.limit.quick);
 }

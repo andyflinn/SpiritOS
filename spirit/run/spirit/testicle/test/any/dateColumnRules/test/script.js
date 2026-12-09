@@ -71,3 +71,6 @@ test.run('a chat engine that still holds its old TEXT column at is red on the ru
 test.run('a TEXT created beside a left-over TEXT at is red on the rule', 0.4, async function () {
   return (await verdict(TITLE, OLD_NEW)) === false;
 }, test.limit.quick);
+test.run('a run holding none of the new numbers is red on the rule that asks for them', 0.4, async function () {
+  return (await verdict('every old TEXT time column has its INTEGER: created, received, refusedMs, born', EMPTY)) === false;
+}, test.limit.quick);
