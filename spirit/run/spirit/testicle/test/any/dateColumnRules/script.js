@@ -37,14 +37,10 @@ function code(src) {
 }
 // A NAME THAT HOLDS A TIME: at, time, date, when, until, modified, created, updated, or ending At, Time, Date, Ms, Modified. A name that says a
 // length of time, not a moment (timeout, interval, duration, delay, elapsed, ttl, age, wait, limit, granted, patience), is none.
-const TIMEY = /^(at|time|date|ts|when|until|modified|created|updated)$|(At|Time|Date|Ms|Modified)$/;
+const TIMEY = /^(at|time|date|ts|when|until|modified|created|updated|claimed|received|refused|born)$|(At|Time|Date|Ms|Modified)$/;
 const SPAN = /timeout|interval|duration|delay|elapsed|ttl|age|wait|limit|budget|granted|patience/i;
 const holdsTime = function (name) { return TIMEY.test(name) && !SPAN.test(name); };
-// THE DEPRECATED TIME COLUMNS, LEFT ALONE FOR NOW (Andy, 2026-12-09 12:11: "let deprecated date fields in database tables alone for now. we don't want to loose
-// our dataSets right now"): the chat's lines and the desk's items, chat, box and checks keep the TEXT time columns they have; new rows stay as they were.
-// A new table, or a new column, is judged.
-const DEPRECATED = { 'spirit/app/chat/engine/script.js': ['at', 'receivedAt', 'refusedAt', 'bornAt'], 'spirit/app/desk/engine/script.js': ['at'] };
-const deprecated = function (f, col) { return (DEPRECATED[f] || []).indexOf(col) !== -1; };
+// THE OLD TEXT TIME COLUMNS ARE MIGRATED ONCE AND GONE (Andy, 2026-12-09 12:18 and 12:19: "can the old strings be transferred once to the new integers so that no code ever references the strings anymore", a row that does not parse "set it to its neighbour"): no column is left alone, the old name is judged like any other.
 // Every column of every CREATE TABLE in a production script that holds a time, with its declared type.
 function columns() {
   const out = [];
@@ -59,15 +55,7 @@ function columns() {
       if (end !== -1) rest = rest.slice(0, end);
       const c = /(?:^|[,(]\s*)(\w+)\s+(TEXT|INTEGER|REAL|BLOB|NUMERIC)\b/g;
       let k;
-      const table = (/CREATE TABLE\s+(?:IF NOT EXISTS\s+)?(\w+)/.exec(src.slice(m.index, re.lastIndex)) || [])[1] || '';
-      const cols = {};
-      while ((k = c.exec(rest))) cols[k[1]] = k[2];
-      Object.keys(cols).forEach(function (name) {
-        if (holdsTime(name) && !deprecated(f, name)) out.push({ key: f + ' ' + name, type: cols[name] });
-        // THE NUMBER BESIDE THE OLD TEXT (Andy, 12:15 and 12:16: "claimedAt becomes claimed, use that pattern", "desk's at becomes created"): the old name
-        // without its At, and a bare at is created, an INTEGER in the same table.
-        if (deprecated(f, name)) { const num = name === 'at' ? 'created' : name.replace(/At$/, ''); out.push({ key: f + ' ' + table + '.' + num, type: cols[num] || '' }); }
-      });
+      while ((k = c.exec(rest))) if (holdsTime(k[1])) out.push({ key: f + ' ' + k[1], type: k[2] });
     }
   });
   return out;

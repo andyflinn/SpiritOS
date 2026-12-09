@@ -37,13 +37,10 @@ function code(src) {
 }
 // A NAME THAT HOLDS A TIME: at, time, date, when, until, modified, created, updated, or ending At, Time, Date, Ms, Modified. A name that says a
 // length of time, not a moment (timeout, interval, duration, delay, elapsed, ttl, age, wait, limit, granted, patience), is none.
-const TIMEY = /^(at|time|date|ts|when|until|modified|created|updated)$|(At|Time|Date|Ms|Modified)$/;
+const TIMEY = /^(at|time|date|ts|when|until|modified|created|updated|claimed|received|refused|born)$|(At|Time|Date|Ms|Modified)$/;
 const SPAN = /timeout|interval|duration|delay|elapsed|ttl|age|wait|limit|budget|granted|patience/i;
 const holdsTime = function (name) { return TIMEY.test(name) && !SPAN.test(name); };
-// THE DEPRECATED TIME FIELDS, LEFT AS THEY ARE (Andy, 2026-12-09 12:11 and 12:13: "leave the text based fields there, but start using new numeric integer fields from now on,
-// everywhere, including the wire"): an old field of a verb that is a string stays; a new time field is judged and must be the UTC type.
-const DEPRECATED = { 'spirit/contact/claim.json': ['reply.claimedAt'] };
-const deprecated = function (f, side, k) { return (DEPRECATED[f] || []).indexOf(side + '.' + k) !== -1; };
+// THE OLD TEXT TIME FIELDS ARE MIGRATED ONCE AND GONE (Andy, 2026-12-09 12:18: "no code ever references the strings anymore"): no field is left alone.
 // Every verb file (a json with a request or a reply of fields) of the run, each field of it that holds a time: its name, the field, its type path.
 function fields() {
   const out = [];
@@ -54,11 +51,7 @@ function fields() {
     ['request', 'reply'].forEach(function (side) {
       const o = j[side];
       if (!o || typeof o !== 'object' || Array.isArray(o)) return;
-      Object.keys(o).forEach(function (k) {
-        if (holdsTime(k) && typeof o[k] === 'string' && !deprecated(f, side, k)) out.push({ key: f + ' ' + side + '.' + k, type: o[k] });
-        // THE NUMBER BESIDE THE OLD TEXT (Andy, 12:15: "claimedAt becomes claimed, use that pattern"): the old name without its At, a UTC number.
-        if (deprecated(f, side, k)) out.push({ key: f + ' ' + side + '.' + k.replace(/At$/, ''), type: typeof o[k.replace(/At$/, '')] === 'string' ? o[k.replace(/At$/, '')] : '' });
-      });
+      Object.keys(o).forEach(function (k) { if (holdsTime(k) && typeof o[k] === 'string') out.push({ key: f + ' ' + side + '.' + k, type: o[k] }); });
     });
   });
   return out;

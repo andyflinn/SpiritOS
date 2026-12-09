@@ -23,9 +23,9 @@ const KEEPS = run('keeps', "'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NUL
 const BREAKS = run('breaks', "'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NULL, at TEXT NOT NULL,' +\n    ' body TEXT)'");
 const BREAKS_NAME = run('breaksName', "'CREATE TABLE IF NOT EXISTS rows (id TEXT, createdAt TEXT)'");
 const EMPTY = run('empty', "'select 1'");
-// The chat's engine and the desk's keep their TEXT time columns for now (Andy 12:11), a new column beside them is judged.
+// The old TEXT time columns are migrated and gone (Andy 12:18): one left is red.
 const runAt = function (name, rel, sql) { const root = path.join(tempFolder(ROUTE + '/' + name), 'spirit', 'run'); fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), "'use strict';\nmodule.exports = function (db) {\n  db.exec(" + sql + ");\n};\n"); return root; };
-const OLD_KEPT = runAt('oldKept', 'spirit/app/chat/engine/script.js', "'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NULL, at TEXT NOT NULL, created INTEGER)'");
+const OLD_KEPT = runAt('oldKept', 'spirit/app/chat/engine/script.js', "'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NULL, created INTEGER)'");
 const OLD_ONLY = runAt('oldOnly', 'spirit/app/chat/engine/script.js', "'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NULL, at TEXT NOT NULL)'");
 const OLD_NEW = runAt('oldNew', 'spirit/app/chat/engine/script.js', "'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NULL, at TEXT NOT NULL, created TEXT)'");
 
@@ -62,12 +62,12 @@ test.run('a table whose column createdAt is TEXT is red on the rule', 0.4, async
 test.run('a run with no table has nothing to judge, and the rule is red: never green on nothing', 0.4, async function () {
   return (await verdict(TITLE, EMPTY)) === false;
 }, test.limit.quick);
-test.run('the chat engine\'s old TEXT column at is left alone, a new INTEGER time column beside it is judged and kept', 0.4, async function () {
+test.run('the chat engine whose old TEXT column at is migrated to an INTEGER created keeps the rule', 0.4, async function () {
   return (await verdict(TITLE, OLD_KEPT)) === true;
 }, test.limit.quick);
-test.run('a chat engine with only its old TEXT column has nothing left to judge, and the rule is red: never green on nothing', 0.4, async function () {
+test.run('a chat engine that still holds its old TEXT column at is red on the rule', 0.4, async function () {
   return (await verdict(TITLE, OLD_ONLY)) === false;
 }, test.limit.quick);
-test.run('a new TEXT time column beside the old ones is red on the rule', 0.4, async function () {
+test.run('a TEXT created beside a left-over TEXT at is red on the rule', 0.4, async function () {
   return (await verdict(TITLE, OLD_NEW)) === false;
 }, test.limit.quick);
