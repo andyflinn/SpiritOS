@@ -1087,6 +1087,24 @@ test.run('the Source tab fills its pane: what it shows reaches the pane\'s botto
   return await fills();
 }, test.limit.slow, { why: 'it selects the tab and measures it' });
 
+// Andy, 2026-12-09 13:23: "with the current style sheets, the mdViewer appears only in a very ghostly fashion, almost invisible, I'm pretty pleased with the layout/decorating itself".
+// Cause seen: the viewer's sheet colours its text var(--spirit-text, #24292f), a name no sheet defines, so it falls back to a dark ink on the shell's dark ground. Judged by what is drawn:
+// the contrast of the text with the ground it stands on, WCAG's ratio, at least 4.5 (a body text's AA).
+const CONTRAST = '(function () { var b = document.getElementById("zzBox"); var seen = function (e) { return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden"; };' +
+  ' var v = Array.prototype.slice.call(b.querySelectorAll("h1")).filter(seen)[0]; if (!v) return null; v = v.parentElement;' +
+  ' var rgba = function (s) { var m = /rgba?\\(([^)]+)\\)/.exec(s); if (!m) return [0, 0, 0, 0]; var p = m[1].split(",").map(function (x) { return parseFloat(x); }); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };' +
+  ' var ground = function (e) { var layers = []; while (e) { var c = rgba(getComputedStyle(e).backgroundColor); if (c[3] > 0) layers.push(c); if (c[3] >= 1) break; e = e.parentElement; } var out = [0, 0, 0]; if (!layers.length || layers[layers.length - 1][3] < 1) out = [255, 255, 255]; for (var i = layers.length - 1; i >= 0; i--) { var l = layers[i]; out = [0, 1, 2].map(function (k) { return l[k] * l[3] + out[k] * (1 - l[3]); }); } return out; };' +
+  ' var lum = function (c) { var f = c.map(function (x) { x = x / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };' +
+  ' var ratio = function (e) { var t = rgba(getComputedStyle(e).color); var g = ground(e); var a = lum(t), c = lum(g); return (Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05); };' +
+  ' var kids = [v].concat(Array.prototype.slice.call(v.querySelectorAll("h1, p, li, a, code")).filter(seen)); return kids.map(function (e) { return { tag: e.tagName, ratio: Math.round(ratio(e) * 100) / 100 }; }); }())';
+test.run('the Document tab\'s markdown is readable: its text, headings and links keep a contrast of at least 4.5 with the ground they stand on', 0.2, async function () {
+  if (!face()) return false;
+  if (!(await T('selectTab(' + JSON.stringify(PANEL_MD) + ')'))) return false;
+  await until(function () { return c.evaluate(PANEL_H1).then(function (r) { return !!r; }); }, 10000);
+  const r = await c.evaluate(CONTRAST);
+  return (Array.isArray(r) && r.length >= 1 && r.every(function (x) { return x.ratio >= 4.5; })) || false;
+}, test.limit.slow, { why: 'it selects the tab and measures the colours as drawn' });
+
 // destroy
 test.run('destroy leaves its container empty', 0.2, async function () {
   if (!face()) return false;
