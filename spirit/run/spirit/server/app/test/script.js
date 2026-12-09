@@ -817,6 +817,15 @@ function stateCachePart() {
 
 // ── its own checks: one stream protocol for every server (goal/G41.11, goal/G41.12) ─────────────────────────────────────
 function ownPart() {
+  // goal/G49.61 (Andy, Q2: "of course, fill the list"): refreshRemote asks every person contact.search gave it, a list cut by no slice and no fixed number.
+  test.run('refreshRemote asks every person the contact search gave it: its list is cut by no slice and no fixed number', 0.2, function () {
+    const src = fs.readFileSync(FILE, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
+    const at = src.indexOf('function refreshRemote()');
+    if (at === -1) return false;
+    const end = src.indexOf('\nfunction ', at + 10);
+    const body = src.slice(at, end === -1 ? undefined : end);
+    return (/contactBranch/.test(body) && /\.map\(/.test(body) && !/\.slice\(|REMOTE_ASK_MAX/.test(body)) || false;
+  }, test.limit.quick);
   // An app server's interface by its path (goal/G49.6; Andy: "spirit.branchPath() must die."): appServer asks every server it
   // reaches by its app's interface, spirit/app/<name>/script.js (goal/G49.30); no app's is api.js any more (goal/G49.38).
   test.run('appServer exports appApiPath', 0.2, function () {
