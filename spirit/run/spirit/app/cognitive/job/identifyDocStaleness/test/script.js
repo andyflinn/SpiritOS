@@ -100,7 +100,7 @@ function standIn(q, s) {
     const words = mark ? JSON.stringify(ANSWERS[mark]) : (said.indexOf('MARKBAD') !== -1 ? 'this is no json at all' : JSON.stringify({ gaps: [] }));
     STAND.inFlight += 1;
     STAND.maxInFlight = Math.max(STAND.maxInFlight, STAND.inFlight);
-    setTimeout(function () { STAND.inFlight -= 1; send(200, { choices: [{ index: 0, message: { role: 'assistant', content: words }, finish_reason: 'stop' }] }); }, 30);
+    setTimeout(function () { STAND.inFlight -= 1; send(200, { choices: [{ index: 0, message: { role: 'assistant', content: words }, finish_reason: 'stop' }], usage: { prompt_tokens: 7, completion_tokens: 3 } }); }, 30);
   });
 }
 const askedAbout = function (mark) { return STAND.asked.filter(function (x) { return x.said.indexOf(mark) !== -1; }); };
@@ -198,7 +198,7 @@ test.run('a script is judged: its state.json holds documentationJudged with one 
 test.run('a run keeps the callback\'s own head as it came: the job, the model that answered, the mode and the tokens', 0.4, function () {
   const f = fieldOf('stale');
   const h = f && f.head;
-  return (!!h && h.model === 'm-doc' && h.mode === 'answered' && typeof h.job === 'string' && h.job.indexOf('identifyDocStaleness') !== -1 && typeof h.startTime === 'number' && typeof h.executionTime === 'number' && 'tokensIn' in h && 'tokensOut' in h) || false;
+  return (!!h && h.model === 'm-doc' && h.mode === 'answered' && typeof h.job === 'string' && h.job.indexOf('identifyDocStaleness') !== -1 && typeof h.startTime === 'number' && typeof h.executionTime === 'number' && h.tokensIn === 7 && h.tokensOut === 3) || false;
 }, test.limit.quick);
 test.run('the model is handed the three files whole in one prompt: @script, @test and @doc are the script\'s text, its test\'s text and its spec\'s text', 0.4, function () {
   const a = askedAbout('DOCstale');
