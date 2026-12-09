@@ -334,25 +334,28 @@ function verbs(node) {
   // fs.save AND fs.load HAVE NO SIZE LIMIT (goal/G33.10, Andy: "i want fs to be hard-coded owner only, with no size
   // limits on it's loadFile and saveFile...."). The owner's alone (apiDoor, apiAuth), so the packet's bound is not theirs.
   const FS_UNBOUNDED = { max: Infinity };
+  // WHO CALLS (goal/G49.63): the door sets req.caller on a call of a member ({ key }, no owner mark); the owner's own request, loopback
+  // or in-process, carries the owner's mark or none, and none counts as the owner (peer door: "a call from your own machine counts as you").
+  function isOwner(req) { const c = req && req.caller; return !c || c.owner === true; }
   return {
     // The node's files by path (puppets/G2). spirit.fs.stat stays the "get".
     'search': { handler: node.proxyVerb(function (b) { return node.nodeSearches.fsSearch(b); }) },
     'stat': { handler: function (req, res) {
       return readJsonBody(req).then(function (body) {
-        const stats = fileSystem.statOwned(String((body && body.path) || ''));
+        const stats = fileSystem.statFile(String((body && body.path) || ''), isOwner(req));
         // A FILE THAT IS NOT THERE IS THE PROTOCOL'S NO, NOT AN HTTP FAILURE (goal/G49.25, Q18; Andy: "it's no http failure when i ask a
         // verb and it properly responds with an error that belongs to the api-protocol"): answered 200, { ok: false, code: 'not-found', error: 'no such file' }.
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify(stats || { ok: false, code: 'not-found', error: 'no such file' }));
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
-    // THE READ AS A VERB (goal/G14.8): a file text by path, through loadOwned (goal/G49.63: the owner reads what a page is never served;
+    // THE READ AS A VERB (goal/G14.8): a file text by path, through loadFile (goal/G49.63: the owner reads what a page is never served;
     // only spirit/state/ and a path off the tree answer 404); 404 by name when there is none. Andy, 2026-10-10: "i'm more inclined to deny URL fetch, and allow
     // loadFile, it's much narrower."
     'load': { handler: function (req, res) {
       return readJsonBody(req, FS_UNBOUNDED).then(function (body) {
         const filePath = String((body && body.path) || '');
-        const text = fileSystem.loadOwned(filePath);
+        const text = fileSystem.loadFile(filePath, isOwner(req));
         if (text === null) {
           res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
           res.end('Not found');
@@ -365,12 +368,12 @@ function verbs(node) {
     // No annotations and no annotate: ANNOTATIONS ARE THE NODE'S ONLY (goal/G43.20). The two writes answer 204, no body.
     'save': { handler: function (req, res) {
       readJsonBody(req, FS_UNBOUNDED).then(function (body) {
-        writeFsResult(res, fileSystem.saveOwned(body.path, body.content));
+        writeFsResult(res, fileSystem.saveFile(body.path, body.content, isOwner(req)));
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
     'delete': { handler: function (req, res) {
       readJsonBody(req).then(function (body) {
-        writeFsResult(res, fileSystem.deleteOwned(body.path));
+        writeFsResult(res, fileSystem.deleteFile(body.path, isOwner(req)));
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
     // LOCAL: this node's own disk.

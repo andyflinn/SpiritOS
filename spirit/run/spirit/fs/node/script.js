@@ -26,20 +26,23 @@ function written(r) {
   return { status: 500, body: { code: 'failed' } };
 }
 
-function answer(verb, args) {
+// THE OWNER'S MARK (goal/G49.63): caller is what the door hands a verb, { owner: true } for the owner; a process of this node that hands
+// none is the node's own, the owner's (the door's own rule: a missing caller counts as the owner).
+function answer(verb, args, caller) {
+  const owner = !caller || caller.owner === true;
   if (verb === 'stat') {
-    const s = FS.statOwned(path(args));
+    const s = FS.statFile(path(args), owner);
     // A FILE THAT IS NOT THERE IS THE PROTOCOL'S NO, NOT AN HTTP FAILURE (goal/G49.25, Q18; Andy: "it's no http failure when i ask a
     // verb and it properly responds with an error that belongs to the api-protocol"): answered 200, { ok: false, code: 'not-found', error: 'no such file' }.
     return { status: 200, body: s || { ok: false, code: 'not-found', error: 'no such file' } };
   }
   if (verb === 'load') {
     const p = path(args);
-    const text = FS.loadOwned(p);
+    const text = FS.loadFile(p, owner);
     return text === null ? { status: 404, body: { code: 'not-found' } } : { status: 200, body: { path: p, text: text } };
   }
-  if (verb === 'save') return written(FS.saveOwned(args && args.path, args && args.content));
-  if (verb === 'delete') return written(FS.deleteOwned(args && args.path));
+  if (verb === 'save') return written(FS.saveFile(args && args.path, args && args.content, owner));
+  if (verb === 'delete') return written(FS.deleteFile(args && args.path, owner));
   return undefined;
 }
 

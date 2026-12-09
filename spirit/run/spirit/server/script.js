@@ -1002,13 +1002,16 @@ const loopbackVerbs = (function nodeBranches() {
   function readBody(rq) { return module.exports.readJsonBody(rq); }
   // ONE CALL, IN-PROCESS (goal/G30.4): the handler a loopback call reaches, called without the network, the args in as
   // its request body and the answer caught off the response; a handler failing at once or later resolves handler-failed, once.
-  function call(verb, args) {
+  // The caller (goal/G49.63) rides on the request as req.caller, for a handler that tells the owner from a member (the fs verbs); a loopback
+  // request and an in-process call with none carry none.
+  function call(verb, args, caller) {
     return new Promise(function (resolve) {
       const handler = handlerFor(verb);
       if (!handler) { resolve({ ok: false, status: 400, code: 'no-such-verb', error: 'no such verb', verb: verb }); return; }
       const text = JSON.stringify(args && typeof args === 'object' && !Array.isArray(args) ? args : {});
       const req = Readable.from([text]);
       req.headers = { 'content-type': 'application/json', 'content-length': String(Buffer.byteLength(text, 'utf8')) };
+      if (caller) req.caller = caller;
       let status = 200;
       const res = {
         writeHead: function (code) { status = Number(code) || 200; return res; },
@@ -1062,7 +1065,7 @@ const loopbackVerbs = (function nodeBranches() {
         // As they came: a node branch's call() reads an object alone, an app's own check judges whatever arrived.
         const args = env ? env.args : {};
         if (handlerFor(name)) {
-          return call(name, args).then(function (a) {
+          return call(name, args, caller).then(function (a) {
             return { status: a.status, body: a.body !== null && a.body !== undefined ? a.body : { ok: a.ok, code: a.code, error: a.error || a.text } };
           });
         }

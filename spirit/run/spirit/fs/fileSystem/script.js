@@ -42,16 +42,16 @@ function loadFileInternal(filePath) {
   }
 }
 
-function loadFile(filePath) {
-  if (!fileServable(filePath)) return null;
+function loadFile(filePath, owner) {
+  if (!fileServable(filePath, owner)) return null;
   return loadFileInternal(filePath);
 }
 
 // Read-only, same boundary as loadFile (anywhere under ROOT_DIR, not just
 // the writable roots) — file metadata for display purposes (viewer info
 // bubbles), not a write capability.
-function statFile(filePath) {
-  if (!fileServable(filePath)) return null;
+function statFile(filePath, owner) {
+  if (!fileServable(filePath, owner)) return null;
   const resolved = fsPath(ROOT_DIR, filePath);
   if (!resolved) return null;
   try {
@@ -168,9 +168,14 @@ function gatePath(filePath) {
   return canonical.toLowerCase();
 }
 
-function fileWritable(filePath) {
+// THE OWNER (goal/G49.63; Andy, 2026-12-09 11:14: "the old rules still apply for everyone but the owner, so fileWritable must treat the
+// owner differently and fileServable doesn't block anything for the owner"; 11:01: "only spirit/state/ i protected"): owner === true is the
+// mark the door hands a verb (the owner's call carries owner: true, a member's carries none). For him a path is refused only when it leaves
+// the tree (gatePath) or is the node's own state; everyone else, and every caller that hands no mark, gets the rules below.
+function fileWritable(filePath, owner) {
   const canonical = gatePath(filePath);
   if (canonical === null) return false;
+  if (owner === true) return !NODE_STATE.test(canonical);
   if (canonical.endsWith(SIDECAR_SUFFIX)) return false; // only annotateFace touches a sidecar's own path
   if (NODE_STATE.test(canonical)) return false; // the node's alone
   if (canonical.split('/').indexOf('relay-state') !== -1) return false; // an old tree's keys, wherever one is left
@@ -186,13 +191,14 @@ function fileWritable(filePath) {
 // at all" instead of "written". A sidecar is hidden from every generic
 // consumer the same way — the only sanctioned way to see one is through
 // getAnnotations, never loadFile/scanFolder/the static route.
-function fileServable(filePath) {
+function fileServable(filePath, owner) {
   const canonical = gatePath(filePath);
   // A path that escapes ROOT_DIR is refused by the read gate itself,
   // not only by fsPath further down inside loadFile — one verdict, made
   // in one place, for every consumer (loadFile, statFile, scanFolder,
   // getAnnotations, and server.js's static route alike).
   if (canonical === null) return false;
+  if (owner === true) return !NODE_STATE.test(canonical);
   if (UNSERVABLE_FILES.indexOf(canonical) !== -1) return false;
   if (UNSERVABLE_FOLDERS.some(function (f) { return canonical.indexOf(f) === 0; })) return false;
   if (APP_SERVER_FOLDER.test(canonical) || BRANCH_SERVER_FOLDER.test(canonical)) return false;
@@ -203,43 +209,6 @@ function fileServable(filePath) {
   // "go." on the fix).
   if (canonical.split('/').indexOf('relay-state') !== -1 || NODE_STATE.test(canonical)) return false;
   return true;
-}
-
-// THE FS VERBS' OWN FUNCTIONS (goal/G49.63; Andy, 2026-12-09 11:01: "Full file access for node owner. only spirit/state/ i
-// protected.", 11:06: "the callers identity is known and needs no extra"): the door (apiDoor) lets the owner, or whom he granted,
-// reach an fs verb, so these ask no caller. They refuse a path that leaves the tree (or has an alias segment) and a path of
-// spirit/state/, nothing else: core, vendored, sidecar, root files and the node's own code are the owner's. fileWritable and
-// fileServable stay the gates of what a page loads and what the node's own callers write.
-function ownerPath(filePath) {
-  const canonical = gatePath(filePath);
-  return canonical !== null && !NODE_STATE.test(canonical);
-}
-function loadOwned(filePath) {
-  return ownerPath(filePath) ? loadFileInternal(filePath) : null;
-}
-function statOwned(filePath) {
-  if (!ownerPath(filePath)) return null;
-  try {
-    const stats = fs.statSync(fsPath(ROOT_DIR, filePath));
-    return { size: stats.size, mtimeMs: stats.mtimeMs, birthtimeMs: stats.birthtimeMs };
-  } catch (err) {
-    return null;
-  }
-}
-function saveOwned(filePath, content) {
-  if (!ownerPath(filePath)) return { ok: false, reason: 'forbidden' };
-  return saveFileInternal(filePath, content);
-}
-function deleteOwned(filePath) {
-  if (!ownerPath(filePath)) return { ok: false, reason: 'forbidden' };
-  try {
-    fs.unlinkSync(fsPath(ROOT_DIR, filePath));
-    return { ok: true };
-  } catch (err) {
-    if (err.code === 'ENOENT') return { ok: true };
-    error(err);
-    return { ok: false, reason: 'error' };
-  }
 }
 
 function saveFileInternal(filePath, content) {
@@ -257,8 +226,8 @@ function saveFileInternal(filePath, content) {
   }
 }
 
-function saveFile(filePath, content) {
-  if (!fileWritable(filePath)) return { ok: false, reason: 'forbidden' };
+function saveFile(filePath, content, owner) {
+  if (!fileWritable(filePath, owner)) return { ok: false, reason: 'forbidden' };
   return saveFileInternal(filePath, content);
 }
 
@@ -284,9 +253,9 @@ function saveJsonValue(filePath, value) {
   }
 }
 
-function deleteFile(filePath) {
+function deleteFile(filePath, owner) {
   const resolved = fsPath(ROOT_DIR, filePath);
-  if (!fileWritable(filePath)) return { ok: false, reason: 'forbidden' };
+  if (!fileWritable(filePath, owner)) return { ok: false, reason: 'forbidden' };
   try {
     fs.unlinkSync(resolved);
     return { ok: true };
@@ -451,10 +420,6 @@ module.exports = {
   fileWritable: fileWritable,
   fileServable: fileServable,
   loadFile: loadFile,
-  loadOwned: loadOwned,
-  statOwned: statOwned,
-  saveOwned: saveOwned,
-  deleteOwned: deleteOwned,
   statFile: statFile,
   saveFile: saveFile,
   loadJsonValue: loadJsonValue,
