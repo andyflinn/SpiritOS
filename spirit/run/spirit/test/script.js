@@ -998,9 +998,20 @@ test.run('face.html loads codeMirror\'s library before its modes and add-ons', 0
   const lib = s.indexOf(CM_FILES[0]);
   return (lib !== -1 && CM_FILES.slice(1).every(function (f) { return s.indexOf(f) > lib; })) || false;
 }, test.limit.quick);
-test.run('face.html loads no other script than spirit/script.js and codeMirror\'s files', 0.2, function () {
+// goal/G49.62 (Andy: "preload that library with the html page same as codeMirror"; box v5 step 2 and 4): markdown-it by a script tag of its own, a file of
+// spirit/element/markdownIt/ that is there, and the viewer's sheet, spirit/element/mdViewer/mdViewer.css, linked beside it.
+const MD_FOLDER = 'spirit/element/markdownIt/';
+test.run('face.html loads markdown-it by a script tag of its own, a file of spirit/element/markdownIt/ that exists', 0.2, function () {
+  const mine = faceScripts().filter(function (f) { return f.indexOf(MD_FOLDER) === 0; });
+  return (mine.length === 1 && fs.existsSync(path.join(RUN, mine[0])) && fs.existsSync(path.join(RUN, MD_FOLDER, 'LICENSE'))) || false;
+}, test.limit.quick);
+test.run('face.html links the viewer\'s sheet, spirit/element/mdViewer/mdViewer.css, and it is there', 0.2, function () {
+  const faceHtml = fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'face.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  return (/<link[^>]*href="\/spirit\/element\/mdViewer\/mdViewer\.css"/.test(faceHtml) && fs.existsSync(path.join(RUN, 'spirit', 'element', 'mdViewer', 'mdViewer.css'))) || false;
+}, test.limit.quick);
+test.run('face.html loads no other script than spirit/script.js, codeMirror\'s files and markdown-it\'s', 0.2, function () {
   const s = faceScripts();
-  return (s.length > 0 && s.every(function (f) { return f === 'spirit/script.js' || CM_FILES.indexOf(f) !== -1; })) || false;
+  return (s.length > 0 && s.every(function (f) { return f === 'spirit/script.js' || CM_FILES.indexOf(f) !== -1 || f.indexOf(MD_FOLDER) === 0; })) || false;
 }, test.limit.quick);
 test.run('the node serves face.html byte for byte as it is on disk', 0.2, async function () {
   const served = await new Promise(function (resolve) {

@@ -172,11 +172,12 @@ test.run('the node writes no preferences.json', 0.2, function () {
 // move of chokidar and readdirp itself is ./job.js, its vendoredLibraries part. The tree read as it is. No node, no port.
 // fileSystem-vendoredFolders: one list of vendored folders, in fileSystem.js, read by every walker (goal/G43.25).
 // 6. one list of vendored folders, in fileSystem.js, read by every walker.
-const VENDORED = ['spirit/fs/chokidar', 'spirit/fs/readdirp', 'spirit/element/codeMirror'];
+// goal/G49.62 (Andy: "grant the same exemptions for general rules that it needs, akin to codeMirror"): markdown-it stands beside codeMirror in the list.
+const VENDORED = ['spirit/fs/chokidar', 'spirit/fs/readdirp', 'spirit/element/codeMirror', 'spirit/element/markdownIt'];
 function trim(p) { return String(p).replace(/\\/g, '/').replace(/^\.?\//, '').replace(/^spirit\/run\//, '').replace(/\/+$/, ''); }
 const fsm = FS;
 const V = { listName: '', scanned: [] };
-test.run('it exports the vendored folders, spirit/fs/chokidar, spirit/fs/readdirp and spirit/element/codeMirror, as one list', 0.2, function () {
+test.run('it exports the vendored folders, spirit/fs/chokidar, spirit/fs/readdirp, spirit/element/codeMirror and spirit/element/markdownIt, as one list', 0.2, function () {
   V.listName = Object.keys(fsm).filter(function (k) {
     const v = fsm[k];
     const arr = Array.isArray(v) ? v : (v instanceof Set ? Array.from(v) : null);
@@ -197,6 +198,7 @@ const scanOf = function (v) {
 };
 test.run('the file scan lists nothing of spirit/fs/chokidar', 0.2, function () { return scanOf('spirit/fs/chokidar'); }, test.limit.quick);
 test.run('the file scan lists nothing of spirit/fs/readdirp', 0.2, function () { return scanOf('spirit/fs/readdirp'); }, test.limit.quick);
+test.run('the file scan lists nothing of spirit/element/markdownIt', 0.2, function () { return scanOf('spirit/element/markdownIt'); }, test.limit.quick);
 test.run('the file scan lists nothing of spirit/element/codeMirror', 0.2, function () { return scanOf('spirit/element/codeMirror'); }, test.limit.quick);
 // Served, never written. Andy, Q1 (the page loads CodeMirror from spirit/element/codeMirror/): "servable but not writeable."
 const servedOnly = function (f) {
