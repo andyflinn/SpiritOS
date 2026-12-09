@@ -63,10 +63,6 @@ const PLANT = {
   [Z + 'gone.js']: '\'use strict\';\n// gone, removed as it is clicked\n',
   // goal/G47.1, the cycle "run a suite from the script tab": iota's own test really runs, waiting a moment, then two tests.
   [Z + 'iota.js']: '\'use strict\';\n// iota\n',
-  // goal/G49.59, the script panel's three buttons: doc has its own test and its own md file.
-  [Z + 'doc.js']: '\'use strict\';\n// doc, with its test and its md\n',
-  [Z + 'test/doc.js']: '\'use strict\';\n// the own test of doc\n',
-  [Z + 'test/doc.md']: '# Zz doc heading\n\nSome zz doc words.\n',
   // A planted suite reports as every suite does: spirit.js first, then the reporter at spirit/testicle/testReport/script.js.
   [Z + 'test/iota.js']: '\'use strict\';\nconst S = require(\'../../../../../../script.js\');\nconst test = S.requireScript(\'spirit/testicle/testReport/script.js\');\n' + [
     "test.run('iota waits a moment before it answers', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 3000); }); }, test.limit.quick);",
@@ -907,6 +903,16 @@ test.run('while it runs a suite, the status bar names the suite in row 1 and its
 // only; [📖Document] shows the md in spirit.element.mdViewer. A time is painted by the one shared painter, spirit/time/script.js local(ms).
 // NOT ASKED HERE, for the box to settle: the [Script] tab's name. The script's own detail tab is already named by that same path, so
 // the box's "named by the file's full path" cannot hold for [Script] without a second name; only that it opens a tab and shows the file.
+// THE PANEL'S SCRIPTS ARE PLANTED WHEN ITS TESTS COME, never at the start (the timing tests above wait on iota's run, and every script planted at
+// the start is classified before it): doc has its own test and its own md file; panel is a script.js named by its folder.
+const PANEL_PLANT = {
+  [Z + 'doc.js']: '\'use strict\';\n// doc, with its test and its md\n',
+  [Z + 'test/doc.js']: '\'use strict\';\n// the own test of doc\n',
+  [Z + 'test/doc.md']: '# Zz doc heading\n\nSome zz doc words.\n',
+  [T_SPIRIT + 'zzPanel/panel/script.js']: '\'use strict\';\n// panel, a script.js named by its folder\n',
+  [T_SPIRIT + 'zzPanel/panel/test/script.js']: '\'use strict\';\n// the own test of panel\n',
+  [T_SPIRIT + 'zzPanel/panel/test/script.md']: '# Zz panel heading\n',
+};
 const DOC = Z + 'doc.js', DOC_TEST = Z + 'test/doc.js', DOC_MD = Z + 'test/doc.md';
 // The shown tab's visible button whose text holds the word; its press; and the shown tab's CodeMirror and its text.
 const PANEL_BUTTON = function (word) {
@@ -924,6 +930,7 @@ const PANEL_LOCAL = function (ms) { return 'window.spirit.requireScript("spirit/
 let docTabs = 0;
 test.run('the script panel: doc.js is clicked, and its tab opens with its title, the full script name', 0.2, async function () {
   if (!face()) return false;
+  Object.keys(PANEL_PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(s.run, f)), { recursive: true }); fs.writeFileSync(path.join(s.run, f), PANEL_PLANT[f]); });
   // The files pane, in case an earlier test left the configuration's open.
   await c.evaluate('(function () { var b = document.querySelector("#zzBox button[data-side=\\"left\\"][data-tool=\\"files\\"]"); var l = b ? document.querySelector("#zzBox [id$=\\"pane-left\\"]") : null; if (b && !(l && l.querySelector(\"input[id$=text]\") && l.querySelector(\"input[id$=text]\").getClientRects().length)) b.click(); return !!b; }())');
   await sleep(500);
@@ -1001,6 +1008,36 @@ test.run('a press on Script opens one more tab, the active one, showing the scri
   const r = await c.evaluate(PANEL_CM);
   return (!!ok && !!r && r.readOnly === true) || false;
 }, test.limit.slow, { why: 'it presses the button and waits for CodeMirror' });
+
+// Andy, 2026-12-09 11:53: "script tabs (4 types) should use the same labeling logic as the columns in testicle search: the scripts containing folder name."
+// The columns' logic is spirit/element/testicleWords/script.js name(path): a <folder>/script.js by its folder's name, a <folder>/test/script.js by the folder it
+// tests, any other file by its own name.
+const PANEL = T_SPIRIT + 'zzPanel/panel/script.js', PANEL_TEST = T_SPIRIT + 'zzPanel/panel/test/script.js', PANEL_MD = T_SPIRIT + 'zzPanel/panel/test/script.md';
+const NAMED = function (p) { return 'window.spirit.requireScript("spirit/element/testicleWords/script.js").then(function (W) { return W.name(' + JSON.stringify(p) + '); })'; };
+test.run('a script.js\'s own tab is labelled by its folder\'s name, as the testicle search\'s columns label it', 0.2, async function () {
+  if (!face()) return false;
+  if (!(await T('selectTab("testicle search")'))) return false;
+  await T('type("zzPanel")');
+  await waitFor('rows().indexOf(' + JSON.stringify(PANEL) + ') !== -1', 10000);
+  if (!(await T('click(' + JSON.stringify(PANEL) + ')'))) return false;
+  const ok = await waitFor('tabs().some(function (t) { return t.name === ' + JSON.stringify(PANEL) + ' && t.selected; })', 10000);
+  const t = ((await T('tabs()')) || []).filter(function (x) { return x.name === PANEL; })[0] || {};
+  return (!!ok && t.label === 'panel' && (await c.evaluate(NAMED(PANEL))) === 'panel') || false;
+}, test.limit.slow, { why: 'it clicks the file and waits for its tab' });
+test.run('the Test tab of a script.js is labelled by the folder it tests, as the columns label a suite', 0.2, async function () {
+  if (!face()) return false;
+  if (!(await c.evaluate(PANEL_PRESS('Test')))) return false;
+  const ok = await waitFor('tabs().some(function (t) { return t.name === ' + JSON.stringify(PANEL_TEST) + ' && t.selected; })', 10000);
+  const t = ((await T('tabs()')) || []).filter(function (x) { return x.name === PANEL_TEST; })[0] || {};
+  return (!!ok && t.label === 'panel') || false;
+}, test.limit.slow, { why: 'it presses the button and waits for the tab' });
+test.run('every tab of a script, its own, its test\'s and its md file\'s, is labelled by testicleWords name of its path', 0.2, async function () {
+  if (!face()) return false;
+  const tabs = ((await T('tabs()')) || []).filter(function (x) { return [DOC, DOC_TEST, DOC_MD, PANEL, PANEL_TEST].indexOf(x.name) !== -1; });
+  if (tabs.length < 4) return false;
+  for (const t of tabs) { if (t.label !== (await c.evaluate(NAMED(t.name)))) return false; }
+  return true;
+}, test.limit.slow, { why: 'it asks the page for each name' });
 
 // destroy
 test.run('destroy leaves its container empty', 0.2, async function () {
