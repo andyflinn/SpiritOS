@@ -141,6 +141,10 @@ function gapsOf(text) {
   return order.map(function (sentence) { return kept[sentence]; });
 }
 
+function promptOf() {
+  return JSON.parse(fs.readFileSync(path.join(RUN, JOB_FILE), 'utf8')).prompt;
+}
+
 function complain(args) {
   const answer = args.answer;
   if (!answer || !answer.head || answer.head.mode === 'not answered') {
@@ -150,7 +154,7 @@ function complain(args) {
   try {
     const gaps = gapsOf(answer.reply);
     const here = fileObject(args.script);
-    const run = { hash: hashOf(args.script), head: answer.head, gaps: gaps };
+    const run = { hash: hashOf(args.script), head: answer.head, prompt: promptOf(), gaps: gaps };
     here.value[FIELD] = { runs: [run].concat(runsOf(here.value)).slice(0, KEPT_RUNS) };
     fs.mkdirSync(path.dirname(here.file), { recursive: true });
     fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
