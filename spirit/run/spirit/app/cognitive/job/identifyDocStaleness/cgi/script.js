@@ -43,6 +43,9 @@ async function ask(script, agent) {
   const doc = dir + '/test/script.md';
   const own = dir + '/test/script.js';
   if (!fs.existsSync(path.join(RUN, doc))) return { skipped: 'no test/script.md' };
+  const size = function (file) { try { return fs.statSync(path.join(RUN, file)).size; } catch (e) { return 0; } };
+  const sizes = [size(script), size(own), size(doc)];
+  tell('progress', script + ': asked with ' + (sizes[0] + sizes[1] + sizes[2]) + ' bytes (script ' + sizes[0] + ', test ' + sizes[1] + ', spec ' + sizes[2] + ')');
   const args = { job: JOB_FILE, values: {}, files: [{ word: 'script', file: script }, { word: 'test', file: own }, { word: 'doc', file: doc }], callback: { call: APP + '.complain', args: { script: script }, into: 'answer' } };
   const until = Date.now() + WAIT_MS;
   for (;;) {
@@ -116,6 +119,8 @@ function complain(args) {
     const here = fileObject(args.script);
     here.value[FIELD] = { hash: hashOf(args.script), gaps: gaps };
     fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
+    const head = answer.head || {};
+    tell('progress', args.script + ' answered by ' + String(head.model || 'a model') + (head.tokensIn !== undefined ? ', ' + head.tokensIn + ' tokens in, ' + head.tokensOut + ' out' : ''));
     tell('progress', args.script + (gaps.length ? ': ' + gaps.length + ' gap' + (gaps.length === 1 ? '' : 's') + ' filed' : ': nothing wrong'));
   } catch (e) {
     tell('progress', args.script + ' failed: ' + why(e));
