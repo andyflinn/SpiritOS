@@ -29,6 +29,8 @@ const CALLS_ISO = run('callsIso', { 'spirit/time/script.js': HELPER, 'spirit/zz/
 const NAMES_ONLY = run('namesOnly', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\n// the " + ISOC + "(ms) text is gone\nmodule.exports = function (t) { return { at: t }; };\n" });
 const HAND_NEW = run('handNew', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\nmodule.exports = function (t) { return new Date(t).getTime(); };\n" });
 const HAND_PARSE = run('handParse', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\nmodule.exports = function (t) { return Date.parse(t); };\n" });
+const HAND_GET = run('handGet', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\nmodule.exports = function (d) { return d.getHours(); };\n" });
+const HAND_UTC = run('handUtc', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\nmodule.exports = function () { return Date.UTC(2026, 0, 1); };\n" });
 const HAND_NONE = run('handNone', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\n// a new Date(t) is not built here\nmodule.exports = function () { return Date.now(); };\n" });
 const NO_HELPER = run('noHelper', { 'spirit/zz/script.js': "'use strict';\nmodule.exports = 1;\n" });
 
@@ -87,4 +89,10 @@ test.run('a script that parses a date with Date.parse is red on the rule', 0.4, 
 }, test.limit.quick);
 test.run('a script that reads Date.now and names new Date only in a comment keeps the rule', 0.4, async function () {
   return (await verdict(TITLE_HAND, HAND_NONE)) === true;
+}, test.limit.quick);
+test.run('a script that reads a date with getHours is red on the rule', 0.4, async function () {
+  return (await verdict(TITLE_HAND, HAND_GET)) === false;
+}, test.limit.quick);
+test.run('a script that builds a time with Date.UTC is red on the rule', 0.4, async function () {
+  return (await verdict(TITLE_HAND, HAND_UTC)) === false;
 }, test.limit.quick);
