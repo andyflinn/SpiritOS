@@ -54,7 +54,11 @@ function fields() {
     ['request', 'reply'].forEach(function (side) {
       const o = j[side];
       if (!o || typeof o !== 'object' || Array.isArray(o)) return;
-      Object.keys(o).forEach(function (k) { if (holdsTime(k) && typeof o[k] === 'string' && !deprecated(f, side, k)) out.push({ key: f + ' ' + side + '.' + k, type: o[k] }); });
+      Object.keys(o).forEach(function (k) {
+        if (holdsTime(k) && typeof o[k] === 'string' && !deprecated(f, side, k)) out.push({ key: f + ' ' + side + '.' + k, type: o[k] });
+        // THE NUMBER BESIDE THE OLD TEXT (Andy, 12:15: "claimedAt becomes claimed, use that pattern"): the old name without its At, a UTC number.
+        if (deprecated(f, side, k)) out.push({ key: f + ' ' + side + '.' + k.replace(/At$/, ''), type: typeof o[k.replace(/At$/, '')] === 'string' ? o[k.replace(/At$/, '')] : '' });
+      });
     });
   });
   return out;

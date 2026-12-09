@@ -24,9 +24,9 @@ const BREAKS = run('breaks', { at: 'spirit/type/number/integer/script.js' });
 const BREAKS_NAME = run('breaksName', { mtimeMs: 'spirit/type/number/float/script.js?' });
 // The claim verb's old claimedAt string stays (Andy 12:11 and 12:13), a new time field beside it is judged.
 const claim = function (name, reply) { const root = path.join(tempFolder(ROUTE + '/' + name), 'spirit', 'run'); fs.mkdirSync(path.join(root, 'spirit', 'contact'), { recursive: true }); fs.writeFileSync(path.join(root, 'spirit', 'contact', 'claim.json'), JSON.stringify({ description: 'planted', request: { key: 'spirit/type/string/ID/script.js' }, reply: reply })); return root; };
-const OLD_KEPT = claim('oldKept', { claimedAt: 'spirit/type/string/description/script.js', claimedAtMs: 'spirit/type/number/UTC/script.js' });
+const OLD_KEPT = claim('oldKept', { claimedAt: 'spirit/type/string/description/script.js', claimed: 'spirit/type/number/UTC/script.js' });
 const OLD_ONLY = claim('oldOnly', { claimedAt: 'spirit/type/string/description/script.js' });
-const OLD_NEW = claim('oldNew', { claimedAt: 'spirit/type/string/description/script.js', claimedAtMs: 'spirit/type/number/integer/script.js' });
+const OLD_NEW = claim('oldNew', { claimedAt: 'spirit/type/string/description/script.js', claimed: 'spirit/type/number/integer/script.js' });
 const EMPTY = run('empty', { path: 'spirit/type/string/file/script.js' });
 
 // What checks says on the planted run, kept and not reported: the verdict of one title, every title before it run first, true, false, or null when it was not said.
@@ -65,7 +65,7 @@ test.run('a run whose verb files hold no time field has nothing to judge, and th
 test.run('the claim verb\'s old string claimedAt is left alone, a new UTC number beside it is judged and kept', 0.4, async function () {
   return (await verdict(TITLE, OLD_KEPT)) === true;
 }, test.limit.quick);
-test.run('the claim verb with only its old string has nothing left to judge, and the rule is red: never green on nothing', 0.4, async function () {
+test.run('the claim verb with only its old string has no number beside it, claimed, and the rule is red', 0.4, async function () {
   return (await verdict(TITLE, OLD_ONLY)) === false;
 }, test.limit.quick);
 test.run('a new time field beside the old string that is not the UTC type is red on the rule', 0.4, async function () {
