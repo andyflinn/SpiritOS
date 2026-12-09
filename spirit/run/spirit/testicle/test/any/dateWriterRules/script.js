@@ -65,7 +65,7 @@ test.run('the shared helper hands out no iso: no time is made text through it', 
 }, test.limit.quick);
 // <script>: no call of iso(ms), the time made a text, stands in it.
 test.over('no script makes a time text with iso(ms)', 0.4, function () { return FILES.filter(function (f) { return /\.js$/.test(f); }); }, function (f) { return isoCallers().indexOf(f) === -1; }, test.limit.quick);
-// NO TIME IS MADE BY HAND (Andy, 2026-12-09 14:09: "I NEED THIS DATE SHIT COMPLETELY CLEANED UP AND ASSERTED"; the name-free rule wsl and cw offered at 14:07): new Date(, Date.parse(, Date.UTC( and the getFullYear, getHours... family stand only in
+// NO TIME IS MADE BY HAND (Andy, 2026-12-09 14:09: "I NEED THIS DATE SHIT COMPLETELY CLEANED UP AND ASSERTED"; the name-free rule wsl and cw offered at 14:07): new Date(, Date.parse(, Date.UTC( and the calls getFullYear, getMonth, getDate, getDay, getHours, getMinutes, getSeconds, getMilliseconds, getTimezoneOffset, setHours, setDate, setMonth, setFullYear stand only in
 // spirit/time/script.js, the one helper. A script reads a moment as a number (Date.now()) and gives it to the helper to paint or write; it never builds or parses a date itself.
 const BY_HAND = /(^|[^\w$.])(new\s+Date\s*\(|Date\s*\.\s*(parse|UTC)\s*\()|\.(getFullYear|getMonth|getDate|getDay|getHours|getMinutes|getSeconds|getMilliseconds|getTimezoneOffset|setHours|setDate|setMonth|setFullYear)\s*\(/;
 let handAll = null;
