@@ -9,6 +9,7 @@
   var COGNITIVE_SUITE = 'spirit/testicle/test/any/cognitiveRules/script.js';
   var FIELD = 'documentationJudged';
   var parts = Promise.all([keepAnswer('spirit/app/testicle/script.js'), keepAnswer('spirit/fs/script.js')]);
+  try { Promise.resolve(keepAnswer('spirit/time/script.js')).catch(function () {}); } catch (e) {}
   parts.catch(function () {});
 
   function hex(buffer) {
@@ -23,15 +24,17 @@
       return Promise.resolve(fs.loadFile(f)).then(function (t) { return sha256(t); }, function () { return sha256(''); });
     })).then(function (hashes) { return sha256(hashes.join('')); });
   }
-  function judgement(fs, script) {
+  var STATE = 'test/general/identifyDocStaleness/state.json';
+  function runsOf(fs, script) {
     var dir = script.slice(0, script.lastIndexOf('/'));
-    return Promise.resolve(fs.loadFile(dir + '/test/script.json')).then(function (text) {
+    return Promise.resolve(fs.loadFile(dir + '/' + STATE)).then(function (text) {
       var value = null;
-      try { value = JSON.parse(text); } catch (e) { return null; }
+      try { value = JSON.parse(text); } catch (e) { return []; }
       var said = value && typeof value === 'object' ? value[FIELD] : null;
-      return said && typeof said === 'object' && !Array.isArray(said) ? said : null;
-    }, function () { return null; });
+      return said && typeof said === 'object' && !Array.isArray(said) && Array.isArray(said.runs) ? said.runs.filter(function (r) { return r && typeof r === 'object'; }) : [];
+    }, function () { return []; });
   }
+  function product(g) { return Number(g.severity) * Number(g.confidence); }
   function scriptsOf(answer) {
     var seen = {};
     var order = [];
@@ -41,15 +44,27 @@
     });
     return order.sort();
   }
+  function olderLine(r) {
+    var head = r.head && typeof r.head === 'object' ? r.head : {};
+    var n = Array.isArray(r.gaps) ? r.gaps.length : 0;
+    var time = ANSWER['spirit/time/script.js'] && typeof head.startTime === 'number' ? ANSWER['spirit/time/script.js'].local(head.startTime) + ', ' : '';
+    return 'run: ' + String(head.model || 'a model') + ', ' + time + n + ' gap' + (n === 1 ? '' : 's');
+  }
   function describe(fs, script) {
-    return judgement(fs, script).then(function (said) {
-      if (!said) return { script: script, lines: ['not judged'] };
-      var gaps = (Array.isArray(said.gaps) ? said.gaps : []).slice().sort(function (a, b) { return Number(b.severity) - Number(a.severity); });
-      var head = function (state) { return String(said.hash || '').slice(0, 8) + ' ' + state; };
-      var lines = gaps.length ? gaps.map(function (g) { return Number(g.severity).toFixed(1) + ' ' + String(g.sentence || ''); }) : ['nothing wrong'];
-      if (!(window.crypto && window.crypto.subtle)) return { script: script, lines: [head('not checked')].concat(lines) };
-      return judgedHash(fs, script).then(function (now) {
-        return { script: script, lines: [head(now === said.hash ? 'current' : 'to be re-judged')].concat(lines) };
+    return runsOf(fs, script).then(function (runs) {
+      if (!runs.length) return { script: script, lines: ['not judged'] };
+      var checkable = !!(window.crypto && window.crypto.subtle);
+      return (checkable ? judgedHash(fs, script) : Promise.resolve('')).then(function (now) {
+        var at = -1;
+        runs.forEach(function (r, k) { if (at < 0 && r.hash === now) at = k; });
+        var shown = at >= 0 ? runs[at] : runs[0];
+        var head = function (state) { return String(shown.hash || '').slice(0, 8) + ' ' + state; };
+        var older = runs.map(olderLine);
+        if (!checkable) return { script: script, lines: [head('not checked')].concat(older) };
+        if (at < 0) return { script: script, lines: [head('to be re-judged')].concat(older) };
+        var gaps = (Array.isArray(shown.gaps) ? shown.gaps : []).slice().sort(function (a, b) { return product(b) - product(a); });
+        var lines = gaps.length ? gaps.map(function (g) { return (Math.round(product(g) * 100) / 100).toFixed(2) + ' ' + String(g.sentence || ''); }) : ['nothing wrong'];
+        return { script: script, lines: [head('current')].concat(lines).concat(older) };
       });
     });
   }
