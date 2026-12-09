@@ -44,7 +44,7 @@ function ranker(q, slots) {
         if (anyone) { bucket.seatFor(0.5 + tie, row); return; }
         // THE ROW AS IT IS SERVED (goal/G41.28; Andy, box v15: "search the whole bloody ROW, as it is served"): the whole row the answer carries, not its label alone.
         var p = Number(probabilityStringObjectMatch(words, row)) || 0;
-        if (p > 0) bucket.seatFor(Math.min(1, p * (1 - 1e-9) + tie), row);
+        bucket.seatFor(Math.min(1, p * (1 - 1e-9) + tie), row);
       });
     },
     result: function () {

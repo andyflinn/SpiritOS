@@ -1688,7 +1688,7 @@ function suiteSearch(a) {
     n += 1;
     // A LIST'S ROW IS THE KEY AND WHAT THE SUITE LIST DRAWS (goal/G49.55; Andy, 10:41): no outcome, reason nor time in the label.
     const lean = { key: row.key, script: row.script, suite: row.suite, test: row.test, status: row.status, deleted: row.deleted };
-    if (score > 0) bucket.seatFor(score * (1 - 1e-9) + 1e-9 / (1 + n), { key: row.key, label: JSON.stringify(lean) });
+    bucket.seatFor(score * (1 - 1e-9) + 1e-9 / (1 + n), { key: row.key, label: JSON.stringify(lean) });
   });
   const out = bucket.serialize(null, SEARCH_ROOM);
   return { items: out.items, more: !!out.more };
@@ -1706,7 +1706,7 @@ function scriptSearch(a) {
     const lean = { name: row.name, changed: row.changed, reClassify: row.reClassify, browserOnly: row.browserOnly, nodeOnly: row.nodeOnly };
     const score = words ? Number(probabilityStringObjectMatch(words, lean)) || 0 : 1;
     n += 1;
-    if (score > 0) bucket.seatFor(score * (1 - 1e-9) + 1e-9 / (1 + n), { key: row.name, label: JSON.stringify(lean) });
+    bucket.seatFor(score * (1 - 1e-9) + 1e-9 / (1 + n), { key: row.name, label: JSON.stringify(lean) });
   });
   const out = bucket.serialize(null, SEARCH_ROOM);
   return { items: out.items, more: !!out.more };

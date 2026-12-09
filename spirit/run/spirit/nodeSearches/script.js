@@ -152,7 +152,6 @@ function createNodeSearches(opts) {
       }
       // THE ROW WHOLE (spirit/testicle/test/any/searchRules/script.js): the entry as the tree holds and serves it, never fields picked from it.
       var score = words ? probabilityStringObjectMatch(words, f) : 0;
-      if (words && !(score > 0)) continue;
       // A tie keeps the tree's order: the earlier entry a hair ahead.
       bucket.seatFor(words ? score * (1 - 1e-9) + 1e-9 / (1 + i) : 1 / (1 + i), { key: p, label: p });
     }

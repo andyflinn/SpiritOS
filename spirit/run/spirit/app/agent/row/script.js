@@ -181,7 +181,7 @@ function rowTable(db, def, publish) {
         // (goal/G41.21).
         const slim = { id: row.id };
         listed.concat(narrow).forEach(function (k) { if (row[k] !== undefined) slim[k] = row[k]; });
-        if (score > 0) bucket.seatFor(score * (1 - 1e-9) + 1e-9 / (1 + n), { key: row.id, label: JSON.stringify(slim) });
+        bucket.seatFor(score * (1 - 1e-9) + 1e-9 / (1 + n), { key: row.id, label: JSON.stringify(slim) });
       });
       const r = bucket.serialize(null, SEARCH_ROOM);
       return { items: r.items, more: !!r.more };

@@ -39,7 +39,6 @@ function table(node, job) {
       const bucket = createProbabilityBucket(Infinity);
       rows.forEach(function (row, i) {
         const score = words ? Number(probabilityStringObjectMatch(words, row)) || 0 : 1;
-        if (!(score > 0)) return;
         bucket.seatFor(words ? score * (1 - 1e-9) + 1e-9 / (2 + i) : 1 / (2 + i), { key: row.id, label: JSON.stringify(row) });
       });
       const r = bucket.serialize(null, SEARCH_ROOM);

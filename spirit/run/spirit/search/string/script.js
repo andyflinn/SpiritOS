@@ -207,6 +207,49 @@ function caseMisses(longer, shorter) {
   return misses;
 }
 
+// EVERY PAIR HAS A SCORE, THE LOWEST PLACE IS 0 (goal/G49.61; Andy, 2026-12-09: "everything is a match, even 0.0 is a match, just the lousiest one possible", "the idea that
+// two strings with at least one character in common don't show a miniscule match-rating is the crime against logic", "fucking should match fuking pretty good, better than
+// fawking", "it's about sequencing and priority, NOT about elimination"): where the query is not found whole in the text, the pair is scored on ONE scale, letters only, case
+// folded, separators left out: the mean of its EDIT SIMILARITY (1 minus the fewest inserts, deletes and one-letter changes that turn one into the other, over the longer
+// length) and its SHARED LETTERS (the letters both hold, each as often as both hold it, over the longer length), times FACTOR. Two strings with no letter in common give 0, the
+// lowest place; with one in common, above it. FACTOR is a pick, Andy's to change; no test holds the number, only the order.
+var FACTOR = 0.5;
+function lettersOf(text) { return String(text).replace(/[\s\-_.,/]/g, ''); }
+function editDistance(a, b) {
+  var prev = new Array(b.length + 1);
+  var cur = new Array(b.length + 1);
+  var i;
+  var j;
+  for (j = 0; j <= b.length; j++) prev[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    cur[0] = i;
+    for (j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    var swap = prev; prev = cur; cur = swap;
+  }
+  return prev[b.length];
+}
+function sharedLetters(a, b) {
+  var pool = {};
+  var n = 0;
+  var i;
+  for (i = 0; i < a.length; i++) pool[a[i]] = (pool[a[i]] || 0) + 1;
+  for (i = 0; i < b.length; i++) {
+    if (pool[b[i]] > 0) { pool[b[i]] -= 1; n += 1; }
+  }
+  return n;
+}
+function notFoundWhole(text, q) {
+  var a = lettersOf(q);
+  var b = lettersOf(text);
+  var longest = Math.max(a.length, b.length);
+  if (!longest || !a.length || !b.length) return 0;
+  var similar = 1 - editDistance(a, b) / longest;
+  var shared = sharedLetters(a, b) / longest;
+  return FACTOR * (similar + shared) / 2;
+}
+
 // THE LONGER GRADED AGAINST THE SHORTER: the weighted mean of the signals, 0 to 1.
 function graded(longer, shorter) {
   var q = fold(shorter);
@@ -217,7 +260,7 @@ function graded(longer, shorter) {
     queryTokens: qTokens, literal: q.length,
     typed: qTokens.reduce(function (n, t) { return n + t.length; }, 0),
   };
-  if (s.rank < 0) return 0;
+  if (s.rank < 0) return notFoundWhole(text, q);
   var total = 0;
   var sum = 0;
   SIGNALS.forEach(function (sig) {

@@ -125,7 +125,6 @@ function createApp(opts) {
       const row = rowOf(dir);
       if (!row) return;
       const p = q ? probabilityStringObjectMatch(q, row) : 0;
-      if (q && !(p > 0)) return;
       bucket.seatFor(p, { key: row.key, label: JSON.stringify(row) });
     });
     const r = bucket.serialize(null, ROOM);

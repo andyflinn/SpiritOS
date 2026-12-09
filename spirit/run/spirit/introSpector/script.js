@@ -157,7 +157,7 @@ function fsVerbs(dir, prefix) {
       const tie = 1e-9 / (1 + i);
       if (!words) { bucket.seatFor(0.5 + tie, item); return; }
       const p = Number(probabilityStringObjectMatch(words, item)) || 0;
-      if (p > 0) bucket.seatFor(Math.min(1, p * (1 - 1e-6) + tie), item);
+      bucket.seatFor(Math.min(1, p * (1 - 1e-6) + tie), item);
     });
     const out = bucket.serialize(function (item) { return item; }, room() - 512);
     return { items: out.items, more: !!out.more };

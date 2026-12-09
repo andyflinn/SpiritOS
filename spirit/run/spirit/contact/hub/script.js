@@ -297,7 +297,6 @@ function searchPeople(people, q, filters) {
     seen += 1;
     // THE PERSON AS contact.get SERVES THEM (goal/G41.28; Andy, box v15: "search the whole bloody ROW, as it is served through a single-row \"get\""): the whole row, not four names picked from it.
     var score = words ? probabilityStringObjectMatch(words, p) : 0;
-    if (words && !(score > 0)) continue;
     bucket.seatFor(score, { key: p.publicKey, label: contactLabel(p) });
   }
   var r = bucket.serialize(null, CONTACT_SEARCH_ROOM);
