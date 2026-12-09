@@ -1839,7 +1839,8 @@ function testSet(a) {
 function testSearch(a) {
   const words = String(a.text || '').trim();
   const kept = function (row) {
-    return (a.result === undefined || row.verified === (a.result === 'green')) && (!words || (Number(probabilityStringObjectMatch(words, row)) || 0) > 0);
+    // THE WORDS ONLY RANK (goal/G49.61; Andy: "everything is a match, even 0.0 is a match"): a row the words do not touch is not left out, it takes the lowest place.
+    return a.result === undefined || row.verified === (a.result === 'green');
   };
   if (a.test !== undefined) return mostSevereFirst(T.history.all(a.script, a.suite, a.test).map(testServed).filter(kept));
   const rows = T.currents.all().filter(function (r) { return (a.script === undefined || r.script === a.script) && (a.suite === undefined || r.suite === a.suite); })
