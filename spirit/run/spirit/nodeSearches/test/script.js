@@ -133,16 +133,18 @@ test.run('fs.search is cut by bytes: a tree too big for one answer says more', 0
 
 // ── fs.search inside the text files (goal/G29.11) ──
 const C = N.fsSearch({ q: 'quokka', contents: true });
-test.run('with contents set to yes, files are ranked by their contents alone, never by their names', 0.2, function () {
+// goal/G49.61 (Andy: "every fucking search must return the fullest bucket possible"): every file is a row, the words only rank; a file they do not hit
+// takes the lowest place, score 0, and a text file is the only one read.
+const scoreOf = function (k) { const row = (C.items || []).filter(function (i) { return i.key === k; })[0]; try { return row ? JSON.parse(row.label).score : null; } catch (e) { return null; } };
+test.run('with contents set to yes, files are ranked by their contents alone, never by their names: the file holding the words stands above the file named by them, which takes the lowest place', 0.2, function () {
   const got = keys(C);
-  return (got.indexOf('app/notes.txt') !== -1 && got.indexOf('app/quokka.txt') === -1) || false;
+  return (got.indexOf('app/notes.txt') !== -1 && got.indexOf('app/quokka.txt') !== -1 && got.indexOf('app/notes.txt') < got.indexOf('app/quokka.txt') && scoreOf('app/quokka.txt') === 0 && scoreOf('app/notes.txt') > 0) || false;
 }, test.limit.quick);
-test.run('only text files are read: a png is not, javascript is', 0.2, function () {
-  const got = keys(C);
-  return (got.indexOf('app/picture.png') === -1 && got.indexOf('app/code.js') !== -1) || false;
+test.run('only text files are read: javascript is and ranks, a png is not read and takes the lowest place', 0.2, function () {
+  return (keys(C).indexOf('app/picture.png') !== -1 && scoreOf('app/picture.png') === 0 && scoreOf('app/code.js') > 0) || false;
 }, test.limit.quick);
-test.run('a file above 1 MB is never read, and is found by name only', 0.2, function () {
-  return keys(C).indexOf('app/big.txt') === -1 || false;
+test.run('a file above 1 MB is never read: it is listed and takes the lowest place', 0.2, function () {
+  return (keys(C).indexOf('app/big.txt') !== -1 && scoreOf('app/big.txt') === 0) || false;
 }, test.limit.quick);
 test.run('each file answers its path, its score and its first matched line', 0.2, function () {
   const row = (C.items || []).filter(function (i) { return i.key === 'app/notes.txt'; })[0];
