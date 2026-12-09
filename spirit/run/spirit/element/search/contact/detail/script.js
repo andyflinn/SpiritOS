@@ -1001,7 +1001,7 @@ function ndGovernorFacts(report) {
   var d = report.decision;
   if (d) {
     rows.push(['Last move', d.from + ' → ' + d.to + ': ' + d.why +
-      (d.closed ? ', closed ' + d.closed : '') + (d.at ? ' at ' + String(d.at).slice(11, 19) : '')]);
+      (d.closed ? ', closed ' + d.closed : '') + (d.at && ndTime ? ' at ' + ndTime.clock(Number(d.at)) : '')]);
   }
   return rows;
 }
@@ -1163,7 +1163,7 @@ function ndInviteRowsHtml() {
     // is deciding about, and an already-lapsed row sorts to the top where
     // it can be cleared.
     rows.sort(function (a, b) {
-      return String((a && a.expiresAt) || '').localeCompare(String((b && b.expiresAt) || ''));
+      return (Number(a && a.expires) || 0) - (Number(b && b.expires) || 0);
     });
     body = '<table class="jobs-table"><thead><tr>' +
       '<th>Name on the invite</th><th>Expires</th><th>Invited by</th><th></th>' +
@@ -1212,13 +1212,13 @@ function ndInviteCount() {
 // a countdown to the minute would be a number that goes stale on a
 // screen that only repaints when something is pressed.
 function ndInviteLapsed(row) {
-  var at = Date.parse(String((row && row.expiresAt) || ''));
+  var at = Number(row && row.expires);
   return !isNaN(at) && at <= Date.now();
 }
 
 function ndInviteWhen(row) {
-  var at = Date.parse(String((row && row.expiresAt) || ''));
-  if (isNaN(at)) return 'unknown';
+  var at = Number(row && row.expires);
+  if (isNaN(at) || !at) return 'unknown';
   var ms = at - Date.now();
   if (ms <= 0) return 'expired';
   var mins = Math.floor(ms / 60000);

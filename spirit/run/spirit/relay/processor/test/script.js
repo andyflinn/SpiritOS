@@ -514,6 +514,22 @@ test.run("the owner's status names no cap on a member's posts a minute", 0.4, fu
   const status = kept.filter(function (s) { return /^event: relay-status\n/.test(s); })[0] || '';
   return (sent === true && !!status && status.indexOf('memberPerMin') === -1) || false;
 }, test.limit.quick);
+// goal/G49.59 (Andy 13:44: "date stuff EVERYWHERE as integers", 13:45: "it is a fucking node"; the number drops the At): the owner's status carries its time as created, a UTC number, and no at.
+test.run("the owner's status carries its capture time as created, a whole number of milliseconds, and no at", 0.4, function () {
+  if (!RL.box || !RL.owner) return false;
+  const kept = [];
+  const sink = { write: function (s) { kept.push(String(s)); return true; }, end: function () {}, on: function () {} };
+  const sig = auth.sign(RL.owner.privateKey, auth.streamMessage(RL.owner.publicKey, RL.box.relayPublicKey()));
+  let opened = null;
+  try { opened = RL.box.streamOpen(RL.owner.publicKey, sig, sink); } catch (e) { opened = null; }
+  if (!opened || opened.ok === false) return false;
+  try { RL.box.statusToOwner(); } catch (e) { return false; }
+  const frame = kept.filter(function (s) { return /^event: relay-status\n/.test(s); })[0] || '';
+  let data = null;
+  try { data = JSON.parse(/\ndata: (.*)\n/.exec(frame)[1]); } catch (e) { data = null; }
+  const body = data && (data.status || data);
+  return (!!body && Number.isInteger(body.created) && body.created > 0 && !('at' in body) && JSON.stringify(body).indexOf('expiresAt') === -1) || false;
+}, test.limit.quick);
 // THE FOLDER GOES LAST (goal/G48.4): registered after every other after hook, so the relays are shut and their stores
 // closable before the folder is removed.
 test.after(function () {

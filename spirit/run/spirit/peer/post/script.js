@@ -577,7 +577,7 @@ function createPeerPost(opts) {
   }
   function refusedAnswer(refusal, hash) {
     return {
-      ok: false, status: 403, hash: hash, code: 'not-a-sender', refused: refusal.at,
+      ok: false, status: 403, hash: hash, code: 'not-a-sender', refusedMs: refusal.at,
       error: 'not sent: this relay refused this node on ' + spiritTime.utc(refusal.at) +
         ' ("' + (refusal.why || 'your id is not a valid sender here') + '"); ' +
         'the seat there is gone, and only a new invite brings it back',

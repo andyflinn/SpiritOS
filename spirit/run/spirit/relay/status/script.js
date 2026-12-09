@@ -78,7 +78,7 @@ function report(opts) {
   // something is wrong, and that is exactly the kind of thing a monitor
   // exists to show. So both numbers travel.
   return {
-    at: spiritTime.iso(nowMs),
+    created: nowMs,
     owner: snap.owner || '',
     mode: snap.mode || '',
     key: snap.relayPublicKey || '',
@@ -169,7 +169,7 @@ function report(opts) {
     // THE CAPTURE TIME, passed through rather than taken here: this file
     // reads no clock it was not handed. It is what lets a monitor say
     // "as of 14:02" instead of drawing a stale report as a live one.
-    at: o.at || undefined,
+    created: o.created || undefined,
     decision: o.decision || undefined,
 
     // THE RING. It is gone (relay.js no longer puts `messages` in the
@@ -190,8 +190,7 @@ function report(opts) {
     invites: liveInvites(o.invites, nowMs).map(function (row) {
       return {
         label: String(row.label),
-        // The owner's page still reads an ISO time (goal/G49.43: only the store's times went to ms).
-        expiresAt: spiritTime.iso(Number(row.expiresAt) || 0),
+        expires: Number(row.expiresAt) || 0,
         invitedBy: String(row.invitedBy || ''),
       };
     }),

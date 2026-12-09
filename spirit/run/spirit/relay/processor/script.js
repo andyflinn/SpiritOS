@@ -172,12 +172,13 @@ var STRANGER_BAN_MAX_MS = 3600000;
 // no longer carries anything onward to a partner relay: partnering as a
 // permission is gone (Andy's decision, goal/G22.6), and a relay carries
 // posts to its OWN members from any sender instead.
-// A MEMBER ROW AS IT GOES ON THE WIRE: claimedAt an ISO time, as it always was there (goal/G49.43: only the store's times went to ms).
+// A MEMBER ROW AS IT GOES ON THE WIRE: claimed, a UTC number, milliseconds since 1970 (goal/G49.59, Andy 13:44: "date stuff EVERYWHERE as integers", 13:45: "it is a fucking node"; the number drops the At, 12:15).
 function onWire(m) {
   if (!m) return m;
   var out = {};
   Object.keys(m).forEach(function (k) { out[k] = m[k]; });
-  out.claimedAt = spiritTime.iso(Number(m.claimedAt) || 0);
+  out.claimed = Number(m.claimedAt) || 0;
+  delete out.claimedAt;
   return out;
 }
 function createRelay(rootDir, deps) {
@@ -1561,7 +1562,7 @@ function createRelay(rootDir, deps) {
   function announceMember(key, label) {
     var k = String(key || '').trim();
     if (!k) return 0;
-    var row = { key: k, at: mineKey(), label: String(label || ''), seen: spiritTime.iso(Date.now()) };
+    var row = { key: k, at: mineKey(), label: String(label || ''), seen: Date.now() };
     // Present only when it is true. A claim lands before its stream opens,
     // and a relay that said "present" of somebody it cannot see would be
     // the one lie this design cannot afford.
@@ -1678,15 +1679,14 @@ function createRelay(rootDir, deps) {
     // NEVER THE TOKEN. It is the credential, and the one thing on that row
     // the owner already holds by having just made it. A log carrying live
     // tokens would be a stream worth stealing.
-    // THE WIRE STILL SAYS AN ISO TIME (goal/G49.43: only the store's times went to ms).
-    ownerEvent('invite-minted', { invite: row.label, expiresAt: spiritTime.iso(Number(row.expiresAt) || 0), cause: cause });
+    ownerEvent('invite-minted', { invite: row.label, expires: Number(row.expiresAt) || 0, cause: cause });
     return {
       ok: true,
       status: 201,
       invite: {
         token: row.token,
         label: row.label,
-        expiresAt: spiritTime.iso(Number(row.expiresAt) || 0),
+        expires: Number(row.expiresAt) || 0,
         invitedBy: row.invitedBy,
       },
     };
@@ -2650,8 +2650,7 @@ function createRelay(rootDir, deps) {
           return {
             publicKey: row.publicKey,
             publicLabel: row.publicLabel,
-            // The wire still says an ISO time (goal/G49.43: only the store's times went to ms).
-            claimedAt: spiritTime.iso(Number(row.claimedAt) || 0),
+            claimed: Number(row.claimedAt) || 0,
             // `owner` and `present` STOOD HERE (2026-09-19). A row does not
             // know who owns the relay, and every row found is connected
             // (walkRoll).
@@ -3511,7 +3510,7 @@ function createRelay(rootDir, deps) {
   function ownerEvent(kind, extra) {
     if (!ownerKey) return false;
     if (!presentNow.isPresent(ownerKey)) return false;
-    var row = { at: spiritTime.iso(Date.now()), kind: String(kind || '') };
+    var row = { created: Date.now(), kind: String(kind || '') };
     if (extra) Object.keys(extra).forEach(function (k) { row[k] = extra[k]; });
 
 
@@ -3592,7 +3591,7 @@ function createRelay(rootDir, deps) {
     if (!monitorWants(kind, from, to)) return false;
     if (!ownerKey || !presentNow.isPresent(ownerKey)) return false;
     var row = {
-      at: spiritTime.iso(Date.now()),
+      created: Date.now(),
       kind: kind,
       from: from || '',
       to: to || '',
@@ -3687,7 +3686,7 @@ function createRelay(rootDir, deps) {
       // a setting applied while the owner's stream was down is not seen
       // until the next report, and "as of 14:02" is the difference
       // between a monitor that is behind and a monitor that is wrong.
-      at: spiritTime.iso(Date.now()),
+      created: Date.now(),
       // SWEPT BEFORE IT IS READ.
       //
       //   Andy: "anytime the UI askes for a list of pending invites, the

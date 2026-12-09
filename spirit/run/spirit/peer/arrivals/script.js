@@ -229,7 +229,7 @@ function createArrivals(opts) {
     try {
       return traffic.read().filter(function (row) {
         return row && row.dir === 'in' && row.outcome === 'delivered' && !row.takenAt;
-      }).sort(function (a, b) { return Date.parse(a.at) - Date.parse(b.at); });
+      }).sort(function (a, b) { return (Number(a.at) || Date.parse(a.at) || 0) - (Number(b.at) || Date.parse(b.at) || 0); });
     } catch (e) {
       return [];
     }

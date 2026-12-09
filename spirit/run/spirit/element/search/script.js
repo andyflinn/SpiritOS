@@ -151,7 +151,7 @@
       if (how === 'number') d = (Number(x) || 0) - (Number(y) || 0);
       // A path as a tree reads it (goal/G30.16): folder by folder, so a folder's contents follow it, before its next sibling.
       else if (how === 'path') d = comparePaths(String(x == null ? '' : x), String(y == null ? '' : y));
-      else if (how === 'date') d = (Date.parse(x) || 0) - (Date.parse(y) || 0);
+      else if (how === 'date') d = (typeof x === 'number' ? x : Date.parse(x) || 0) - (typeof y === 'number' ? y : Date.parse(y) || 0);
       else d = String(x == null ? '' : x).toLowerCase().localeCompare(String(y == null ? '' : y).toLowerCase());
       return d * dir || a.at - b.at;
     };
