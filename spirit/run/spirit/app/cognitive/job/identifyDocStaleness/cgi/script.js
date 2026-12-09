@@ -15,13 +15,19 @@ const RETRY_MS = 400;
 function tell(state, text) { spirit.eventStream.publish({ job: { state: state, text: text } }); }
 function why(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && e.message) || e); }
 function hashOf(script) { return spirit.requireScript(APP_DIR + '/judgedHash/script.js').judgedHash(script, RUN); }
-function jsonFile(script) { return path.join(RUN, path.dirname(script), 'test', 'script.json'); }
+const STATE = 'test/general/identifyDocStaleness/state.json';
+const KEPT_RUNS = 4;
+function stateFile(script) { return path.join(RUN, path.dirname(script), STATE); }
+
+function runsOf(value) {
+  const said = value && typeof value === 'object' ? value[FIELD] : null;
+  return said && typeof said === 'object' && !Array.isArray(said) && Array.isArray(said.runs) ? said.runs : [];
+}
 
 function filedHash(script) {
   try {
-    const value = JSON.parse(fs.readFileSync(jsonFile(script), 'utf8'));
-    const said = value && typeof value === 'object' ? value[FIELD] : null;
-    return said && typeof said === 'object' && !Array.isArray(said) ? String(said.hash || '') : '';
+    const runs = runsOf(JSON.parse(fs.readFileSync(stateFile(script), 'utf8')));
+    return runs.length && runs[0] && typeof runs[0].hash === 'string' ? runs[0].hash : '';
   } catch (e) { return ''; }
 }
 
@@ -107,29 +113,44 @@ async function goThrough(given) {
 }
 
 function fileObject(script) {
-  const file = jsonFile(script);
+  const file = stateFile(script);
   let text = null;
   try { text = fs.readFileSync(file, 'utf8'); } catch (e) { if (e && e.code === 'ENOENT') return { file: file, value: {} }; throw e; }
   const value = JSON.parse(text);
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('script.json is no object');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('state.json is no object');
   return { file: file, value: value };
 }
 
-function gapsOf(text) {
+function squeezed(text) { return String(text).replace(/\s+/g, ' ').trim(); }
+
+function textsOf(script) {
+  const dir = path.dirname(script);
+  return [script, dir + '/test/script.js', dir + '/test/script.md'].map(function (f) {
+    try { return squeezed(fs.readFileSync(path.join(RUN, f), 'utf8')); } catch (e) { return ''; }
+  });
+}
+
+function inRange(n) { return typeof n === 'number' && isFinite(n) && n >= 0 && n <= 1; }
+
+function gapsOf(text, script) {
   const body = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   let value = null;
   try { value = JSON.parse(body); } catch (e) { throw new Error('the answer is no JSON'); }
   if (!value || typeof value !== 'object' || !Array.isArray(value.gaps)) throw new Error('the answer has no gaps list');
+  const texts = textsOf(script);
   const kept = {};
   const order = [];
   value.gaps.forEach(function (g) {
     const sentence = g && typeof g.sentence === 'string' ? g.sentence.trim() : '';
-    const severity = g ? g.severity : undefined;
     if (!sentence) throw new Error('a gap has no sentence');
-    if (typeof severity !== 'number' || !isFinite(severity) || severity < 0 || severity > 1) throw new Error('a gap has no severity from 0 to 1');
-    if (!(sentence in kept)) { kept[sentence] = severity; order.push(sentence); } else if (severity > kept[sentence]) kept[sentence] = severity;
+    if (!inRange(g.severity)) throw new Error('a gap has no severity from 0 to 1');
+    if (!inRange(g.confidence)) throw new Error('a gap has no confidence from 0 to 1');
+    const quote = typeof g.quote === 'string' ? squeezed(g.quote) : '';
+    if (!quote || !texts.some(function (t) { return t.indexOf(quote) !== -1; })) return;
+    const entry = { sentence: sentence, severity: g.severity, confidence: g.confidence, quote: g.quote.trim() };
+    if (!(sentence in kept)) { kept[sentence] = entry; order.push(sentence); } else if (entry.severity > kept[sentence].severity) kept[sentence] = entry;
   });
-  return order.map(function (sentence) { return { sentence: sentence, severity: kept[sentence] }; });
+  return order.map(function (sentence) { return kept[sentence]; });
 }
 
 function complain(args) {
@@ -139,9 +160,11 @@ function complain(args) {
     return {};
   }
   try {
-    const gaps = gapsOf(answer.reply);
+    const gaps = gapsOf(answer.reply, args.script);
     const here = fileObject(args.script);
-    here.value[FIELD] = { hash: hashOf(args.script), gaps: gaps };
+    const run = { hash: hashOf(args.script), head: answer.head, gaps: gaps };
+    here.value[FIELD] = { runs: [run].concat(runsOf(here.value)).slice(0, KEPT_RUNS) };
+    fs.mkdirSync(path.dirname(here.file), { recursive: true });
     fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
     const head = answer.head || {};
     tell('progress', args.script + ' answered by ' + String(head.model || 'a model') + (head.tokensIn !== undefined ? ', ' + head.tokensIn + ' tokens in, ' + head.tokensOut + ' out' : ''));
