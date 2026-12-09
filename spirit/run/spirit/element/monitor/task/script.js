@@ -78,7 +78,7 @@
         stopEl.setAttribute('data-part', 'cancel');
         stopEl.style.cssText = 'display:none;margin-left:0.5em';
         stopEl.addEventListener('click', function () { var j = job(); if (JOB && j) Promise.resolve(JOB.cancel({ id: String(j.id || id) })).then(function () { paint(); }, function (e) { if (!gone) said.textContent = String((e && e.message) || e); }); });
-        form.span.appendChild(stopEl);
+        form.root.appendChild(stopEl);
         said = document.createElement('div');
         box.appendChild(said);
         var J = cache();
