@@ -42,13 +42,66 @@ function refuse(code, why) { const e = new Error(why); e.refusal = code; e.extra
 
 // The text with its values and files in, in one pass: a file's text or a value goes in as it is, and is not searched again. An @word no file
 // is named for stays as written; a &word with no value refuses the run.
+// A .js FILE GOES TO THE MODEL WITHOUT ITS COMMENTS, ITS CODE WHOLE (goal/G49.58; Andy, 2026-12-09: "We have the agent run-job service ALWAYS strip
+// the comments out of a *.js file, NOT DELETING THEM YET, and see what happens." "the only place that holds truth in a script is the code."). A scanner, not a
+// pattern: a // or a /* inside a string, a template or a regular expression is code, and a / after a value is a division, not a regular expression.
+function stripComments(source) {
+  const BS = String.fromCharCode(92);
+  const src = String(source);
+  const n = src.length;
+  let out = '';
+  let i = 0;
+  let last = '';
+  // A regular expression may start where a value cannot end: after an operator, a bracket, a comma, a keyword, or at the start.
+  const KEYWORD = /(?:^|[^\w$])(?:return|typeof|case|in|of|delete|void|throw|new|else|do|yield|await)$/;
+  const regexAllowed = function () { return last === '' || /[(,=:[!&|?{};+\-*%<>~^]$/.test(last) || KEYWORD.test(last); };
+  while (i < n) {
+    const c = src[i];
+    const d = src[i + 1];
+    if (c === '/' && d === '/') { while (i < n && src[i] !== '\n') i += 1; continue; }
+    if (c === '/' && d === '*') { const e = src.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; out += ' '; continue; }
+    if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < n && src[j] !== c && src[j] !== '\n') { if (src[j] === BS) j += 1; j += 1; }
+      out += src.slice(i, j + 1); last = c; i = j + 1; continue;
+    }
+    if (c === '`') {
+      let j = i + 1;
+      let depth = 0;
+      while (j < n) {
+        if (src[j] === BS) { j += 2; continue; }
+        if (src[j] === '`' && depth === 0) break;
+        if (src[j] === '$' && src[j + 1] === '{') { depth += 1; j += 2; continue; }
+        if (src[j] === '}' && depth > 0) depth -= 1;
+        j += 1;
+      }
+      out += src.slice(i, j + 1); last = '`'; i = j + 1; continue;
+    }
+    if (c === '/' && regexAllowed()) {
+      let j = i + 1;
+      let inClass = false;
+      while (j < n && src[j] !== '\n') {
+        if (src[j] === BS) { j += 2; continue; }
+        if (src[j] === '[') inClass = true; else if (src[j] === ']') inClass = false; else if (src[j] === '/' && !inClass) break;
+        j += 1;
+      }
+      out += src.slice(i, j + 1); last = '/'; i = j + 1; continue;
+    }
+    out += c;
+    if (!/\s/.test(c)) last = out.slice(-12).replace(/\s+$/, '');
+    i += 1;
+  }
+  // The lines a comment left empty are dropped, and the space at the end of a line.
+  return out.split('\n').map(function (l) { return l.replace(/[ \t]+$/, ''); }).filter(function (l, k, all) { return l !== '' || (k > 0 && all[k - 1] !== ''); }).join('\n');
+}
+
 function filled(text, values, files) {
   const lacking = [];
   const out = String(text).replace(VARIABLE, function (whole, mark, name) {
     if (mark === '@') {
       const named = (files || []).filter(function (f) { return f.word === name; })[0];
       if (!named) return whole;
-      try { return FS.readFileSync(PATH.join(RUN_ROOT, named.file), 'utf8'); } catch (e) { throw refuse('bad-request', 'job: run: the file ' + named.file + ' for @' + name + ' cannot be read'); }
+      try { const text = FS.readFileSync(PATH.join(RUN_ROOT, named.file), 'utf8'); return /\.js$/.test(named.file) ? stripComments(text) : text; } catch (e) { throw refuse('bad-request', 'job: run: the file ' + named.file + ' for @' + name + ' cannot be read'); }
     }
     if (Object.prototype.hasOwnProperty.call(values, name)) return values[name];
     if (lacking.indexOf(whole) === -1) lacking.push(whole);
