@@ -85,8 +85,9 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
     var shown = kind === 'test' ? f.test : kind === 'document' ? f.md : f.script;
     var gone = false;
     var made = null;
-    container.innerHTML = '<div class="testicle-detail fill" style="overflow:auto"><div class="testicle-title"></div><div class="testicle-dates"></div>' +
-      '<div class="testicle-file-body" style="height:70%;min-height:200px"></div></div>';
+    // THE FILE FILLS WHAT IS LEFT OF ITS PANE (the browser rule for a container: it keeps the size it is given): the title and the dates take their own height, the body the rest, scrolling inside itself.
+    container.innerHTML = '<div class="testicle-detail fill" style="overflow:hidden"><div class="testicle-title"></div><div class="testicle-dates"></div>' +
+      '<div class="testicle-file-body text-view fill" style="overflow:hidden"></div></div>';
     container.querySelector('.testicle-title').textContent = shown;
     drawDates(container.querySelector('.testicle-dates'), file);
     var body = container.querySelector('.testicle-file-body');
@@ -124,7 +125,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       drawDates(container.querySelector('.testicle-dates'), file);
       // THE THREE BUTTONS (goal/G49.59): each opens a tab of the one thing it names, through the open the page hands in.
       var buttons = container.querySelector('.testicle-buttons');
-      [['script', 'Script'], ['test', 'Test'], ['document', '📖Document']].forEach(function (b) {
+      [['script', '✏️Script'], ['test', '🔴Test'], ['document', '📖Document']].forEach(function (b) {
         var el = document.createElement('button');
         el.type = 'button';
         el.textContent = b[1];
