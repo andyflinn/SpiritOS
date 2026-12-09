@@ -281,3 +281,12 @@ test.run('the job\'s progress for a script says how many bytes its three files w
   heard.stop();
   return (total > 0 && !!said) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
+test.run('a batch of several scripts says "estimating" before its first script is finished, and after each finished script says about how long the whole batch has left, as a number with its unit', 0.4, async function () {
+  const heard = listen();
+  await new Promise(function (r) { setTimeout(r, 500); });
+  await runApp('');
+  const left = await until(function () { return /\d+ ?(s|sec|min|h)\b[^"]{0,40}left/.test(heard.text); }, 90000);
+  const early = /estimating/.test(heard.text);
+  heard.stop();
+  return (!!left && early) || false;
+}, test.limit.slow, { why: 'the app runs over the scripts of the tree' });
