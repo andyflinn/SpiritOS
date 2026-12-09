@@ -105,3 +105,6 @@ node.err
 # never a file of the tree, so neither a run nor pullOrigin commits it.
 spirit/run/spirit/element/zzBrowserHang.js
 spirit/run/spirit/app/testicle/zzBrowserHang.js
+
+# goal/G49.65: a judgement of the cognitive job lives on the node that made it
+/spirit/run/spirit/**/test/**/state.json
