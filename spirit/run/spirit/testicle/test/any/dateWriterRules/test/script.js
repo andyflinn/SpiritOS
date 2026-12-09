@@ -23,6 +23,10 @@ const HELPER = "'use strict';\nfunction utc(ms) { return new Date(ms)." + ISO + 
 const KEEPS = run('keeps', { 'spirit/time/script.js': HELPER, 'spirit/app/publishData/cgi/script.js': "'use strict';\nmodule.exports = function (t) { return new Date(t)." + UTC_S + "(); };\n", 'spirit/zz/script.js': "'use strict';\n// not " + ISO + "() here\nmodule.exports = 1;\n" });
 const BREAKS = run('breaks', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\nmodule.exports = function (t) { return new Date(t)." + ISO + "(); };\n" });
 const BREAKS_UTC = run('breaksUtc', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\nmodule.exports = function (t) { return new Date(t)." + UTC_S + "(); };\n" });
+const ISOC = 'i' + 'so';
+const HELPER_ISO = "'use strict';\nfunction utc(ms) { return new Date(ms)." + ISO + "(); }\nfunction " + ISOC + "(ms) { return utc(ms); }\nmodule.exports = { utc: utc, " + ISOC + ": " + ISOC + " };\n";
+const CALLS_ISO = run('callsIso', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\nmodule.exports = function (t) { return { at: spiritTime." + ISOC + "(t) }; };\n" });
+const NAMES_ONLY = run('namesOnly', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\n// the " + ISOC + "(ms) text is gone\nmodule.exports = function (t) { return { at: t }; };\n" });
 const NO_HELPER = run('noHelper', { 'spirit/zz/script.js': "'use strict';\nmodule.exports = 1;\n" });
 
 // What checks says on the planted run, kept and not reported: the verdict of one title, every title before it run first, true, false, or null when it was not said.
@@ -41,6 +45,7 @@ async function verdict(title, run) {
     return null;
   } finally { process.stderr.write = write; }
 }
+const TITLE_ISO = 'no script makes a time text with iso(ms)', TITLE_HELPER = 'the shared helper hands out no iso: no time is made text through it';
 const TITLE = 'toISOString and toUTCString stand only in the doc writers';
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
@@ -57,4 +62,16 @@ test.run('a script outside the list that calls toUTCString is red on the rule', 
 }, test.limit.quick);
 test.run('a run with no spirit/time/script.js is red on the rule: never green on nothing', 0.4, async function () {
   return (await verdict(TITLE, NO_HELPER)) === false;
+}, test.limit.quick);
+test.run('a script that calls iso(ms) is red on the rule: no time is made text', 0.4, async function () {
+  return (await verdict(TITLE_ISO, CALLS_ISO)) === false;
+}, test.limit.quick);
+test.run('a script that names iso(ms) only in a comment keeps the rule', 0.4, async function () {
+  return (await verdict(TITLE_ISO, NAMES_ONLY)) === true;
+}, test.limit.quick);
+test.run('a helper that still hands out iso is red on the rule', 0.4, async function () {
+  return (await verdict(TITLE_HELPER, run('helperIso', { 'spirit/time/script.js': HELPER_ISO }))) === false;
+}, test.limit.quick);
+test.run('a helper that hands out utc alone keeps the rule', 0.4, async function () {
+  return (await verdict(TITLE_HELPER, KEEPS)) === true;
 }, test.limit.quick);

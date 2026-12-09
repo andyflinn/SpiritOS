@@ -88,6 +88,18 @@ test.over('every old TEXT time column has its INTEGER: created, received, refuse
   const hit = expected().filter(function (x) { return x.key === key; })[0];
   return !!hit && hit.type === 'INTEGER';
 }, test.limit.quick);
+// NO TIME IS TYPED TEXT IN A COLUMN LIST (Andy, 2026-12-09 13:44: "i want date stuff EVERYWHERE as integers"): a table made from a list of names and types, as nodeStore's
+// traffic table is from a name to type map and its contact table from pairs, names its time columns as numbers: not at: 'text', not ['claimedAt', 'TEXT ...'].
+const TYPED_MAP = /([A-Za-z_$][\w$]*)\s*:\s*['"]text['"]/g;
+const TYPED_PAIR = /\[\s*['"]([A-Za-z_$][\w$]*)['"]\s*,\s*["'`]\s*TEXT\b/g;
+function typedTexts(f) {
+  const src = code(read(f));
+  const out = [];
+  [TYPED_MAP, TYPED_PAIR].forEach(function (re) { re.lastIndex = 0; let m; while ((m = re.exec(src))) if (holdsTime(m[1])) out.push(m[1]); });
+  return out;
+}
+// <script>: a column list of it names no time as text.
+test.over('no column list types a time as text', 0.4, function () { const l = FILES.filter(function (f) { return /\.js$/.test(f); }); return l.length ? l : null; }, function (f) { return typedTexts(f).length === 0; }, test.limit.quick);
 }
 
 // No name its checks look for is skipped in its files (goal/G49.27, Andy: "All, cw's way"): it forbids none by name.

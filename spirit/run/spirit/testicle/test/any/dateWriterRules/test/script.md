@@ -11,3 +11,8 @@ goal/G49.59, box v21, *"(4) toISOString and toUTCString stand only in the doc wr
 ## What its test must try to break
 
 A call in a comment taken for a call; a writer outside the list judged as one of them.
+
+## No time made text (Andy, 2026-12-09 13:44: "i want date stuff EVERYWHERE as integers")
+
+- The shared helper spirit/time/script.js hands out no `iso`, and no script calls `iso(ms)`: *"the shared helper hands out no iso: no time is made text through it"* and *"no script makes a time text with iso(ms)"*. A name in a comment is no call.
+- What its test must try to break: a call of iso(ms) taken for a comment; a helper that still hands out iso passing.

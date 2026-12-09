@@ -10,3 +10,7 @@ goal/G49.59, box v21, *"(2) a table column that holds a time is INTEGER"*. Its t
 ## What its test must try to break
 
 A TEXT time column; a statement split over concatenated strings; a duration taken for a moment.
+
+## No time typed text in a column list (Andy, 2026-12-09 13:44)
+
+- A table made from a name to type map or from name and type pairs names its time columns as numbers: *"no column list types a time as text"*. `at: 'text'` and `['claimedAt', 'TEXT ...']` are red, `at: 'int'` and `INTEGER` keep it.

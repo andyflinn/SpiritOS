@@ -25,6 +25,11 @@ const BREAKS_NAME = run('breaksName', "'CREATE TABLE IF NOT EXISTS rows (id TEXT
 const EMPTY = run('empty', "'select 1'");
 // The old TEXT time columns are migrated and gone (Andy 12:18): one left is red.
 const runAt = function (name, rel, sql) { const root = path.join(tempFolder(ROUTE + '/' + name), 'spirit', 'run'); fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), "'use strict';\nmodule.exports = function (db) {\n  db.exec(" + sql + ");\n};\n"); return root; };
+const listed = function (name, body) { const root = path.join(tempFolder(ROUTE + '/' + name), 'spirit', 'run'); fs.mkdirSync(path.join(root, 'spirit', 'zz'), { recursive: true }); fs.writeFileSync(path.join(root, 'spirit', 'zz', 'script.js'), "'use strict';\n" + body + "\n"); return root; };
+const MAP_TEXT = listed('mapText', "const TYPES = { at: 'text', dir: 'text', ms: 'int' };");
+const MAP_INT = listed('mapInt', "const TYPES = { at: 'int', dir: 'text', ms: 'int' };");
+const PAIR_TEXT = listed('pairText', "const COLS = [['label', \"TEXT NOT NULL DEFAULT ''\"], ['claimedAt', \"TEXT NOT NULL DEFAULT ''\"]];");
+const PAIR_INT = listed('pairInt', "const COLS = [['label', \"TEXT NOT NULL DEFAULT ''\"], ['claimedAt', 'INTEGER NOT NULL DEFAULT 0']];");
 const OLD_KEPT = runAt('oldKept', 'spirit/app/chat/engine/script.js', "'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NULL, created INTEGER)'");
 const OLD_ONLY = runAt('oldOnly', 'spirit/app/chat/engine/script.js', "'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NULL, at TEXT NOT NULL)'");
 const OLD_NEW = runAt('oldNew', 'spirit/app/chat/engine/script.js', "'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NULL, at TEXT NOT NULL, created TEXT)'");
@@ -45,6 +50,7 @@ async function verdict(title, run) {
     return null;
   } finally { process.stderr.write = write; }
 }
+const TITLE_LIST = 'no column list types a time as text';
 const TITLE = 'every table column that holds a time is INTEGER';
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
@@ -73,4 +79,16 @@ test.run('a TEXT created beside a left-over TEXT at is red on the rule', 0.4, as
 }, test.limit.quick);
 test.run('a run holding none of the new numbers is red on the rule that asks for them', 0.4, async function () {
   return (await verdict('every old TEXT time column has its INTEGER: created, received, refusedMs, born', EMPTY)) === false;
+}, test.limit.quick);
+test.run('a name to type map that types at as text is red on the rule', 0.4, async function () {
+  return (await verdict(TITLE_LIST, MAP_TEXT)) === false;
+}, test.limit.quick);
+test.run('a name to type map that types at as a number keeps the rule', 0.4, async function () {
+  return (await verdict(TITLE_LIST, MAP_INT)) === true;
+}, test.limit.quick);
+test.run('a list of name and type pairs that types claimedAt as TEXT is red on the rule', 0.4, async function () {
+  return (await verdict(TITLE_LIST, PAIR_TEXT)) === false;
+}, test.limit.quick);
+test.run('a list of name and type pairs that types claimedAt as INTEGER keeps the rule', 0.4, async function () {
+  return (await verdict(TITLE_LIST, PAIR_INT)) === true;
 }, test.limit.quick);

@@ -52,6 +52,18 @@ test.over('toISOString and toUTCString stand only in the doc writers', 0.4, func
   all = all || callers();
   return all.length ? all : (read('spirit/time/script.js') ? ['spirit/time/script.js'] : null);
 }, function (f) { return WRITERS.indexOf(f) !== -1 || !CALLS.test(code(read(f))); }, test.limit.quick);
+// NO TIME IS KEPT OR SENT AS TEXT (Andy, 2026-12-09 13:44: "i want date stuff EVERYWHERE as integers"; cw: "iso(ms) leaves spirit/time"): the helper hands out no iso, and no script calls it.
+// The places that made a time text with it (the relay and its status, the seal, peer.post, the fs stream, the traffic log, the console's wait pointer) hand a number, a doc writer writes utc(ms).
+const ISO_CALL = /(^|[^\w$])(?:[\w$]+\.)?iso\s*\(/;
+function isoCallers() {
+  return FILES.filter(function (f) { return /\.js$/.test(f) && f !== 'spirit/time/script.js' && code(read(f)).split('\n').some(function (l) { return ISO_CALL.test(l) && !/function\s+iso\s*\(/.test(l); }); });
+}
+test.run('the shared helper hands out no iso: no time is made text through it', 0.4, function () {
+  const src = code(read('spirit/time/script.js'));
+  return (!!src && !/module\.exports\s*=\s*\{[^}]*\biso\b/.test(src) && !/exports\.iso\b/.test(src)) || false;
+}, test.limit.quick);
+// <script>: no call of iso(ms), the time made a text, stands in it.
+test.over('no script makes a time text with iso(ms)', 0.4, function () { return FILES.filter(function (f) { return /\.js$/.test(f); }); }, function (f) { return isoCallers().indexOf(f) === -1; }, test.limit.quick);
 }
 
 // No name its checks look for is skipped in its files (goal/G49.27, Andy: "All, cw's way"): it forbids none by name.
