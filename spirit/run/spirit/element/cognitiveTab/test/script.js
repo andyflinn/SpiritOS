@@ -47,7 +47,11 @@ const TEXTS = {};
 TEXTS[S1] = 'script text'; TEXTS[D1 + 'script.js'] = 'test text'; TEXTS[D1 + 'script.md'] = '# spec';
 const HASH = judged(S1, TEXTS);
 const FIELD = 'documentationJudged';
-const withJson = function (field) { return Object.assign({}, TEXTS, { [D1 + 'script.json']: JSON.stringify({ other: 1, [FIELD]: field }) }); };
+const STATE = 'test/general/identifyDocStaleness/state.json';
+const HEAD = function (model) { return { job: 'j', model: model || 'm-new', provider: 'p', mode: 'answered', startTime: Date.UTC(2026, 11, 8, 9, 30, 0), executionTime: 7, tokensIn: 10, tokensOut: 20 }; };
+const gap = function (sentence, severity, confidence) { return { sentence: sentence, severity: severity, confidence: confidence === undefined ? 0.5 : confidence, quote: 'a line' }; };
+const withRuns = function (runs) { return Object.assign({}, TEXTS, { [D1 + STATE]: JSON.stringify({ other: 1, [FIELD]: { runs: runs } }) }); };
+const withJson = function (run) { return withRuns([Object.assign({ head: HEAD() }, run)]); };
 
 test.run('spirit/element/cognitiveTab/script.js is there and answers create(container)', 0.4, function () {
   const box = { module: { exports: {} }, window: { spirit: { requireScript: function () { return {}; } } }, document: { createElement: node }, TextEncoder: TextEncoder, Promise: Promise, setTimeout: setTimeout, clearTimeout: clearTimeout, Uint8Array: Uint8Array };
@@ -60,8 +64,8 @@ test.run('it asks testicle.search for the rows of the cognitive suite and no oth
   m.made.destroy();
   return ok || false;
 }, test.limit.slow, { why: 'it waits for the redraw timer' });
-test.run('a script judged with gaps shows its name, its hash\'s first 8 characters, "current", and its gaps, the worst severity first', 0.4, async function () {
-  const m = await mounted(withJson({ hash: HASH, gaps: [{ sentence: 'the low one', severity: 0.1 }, { sentence: 'the high one', severity: 0.9 }, { sentence: 'the middle one', severity: 0.5 }] }), [S1]);
+test.run('a script judged with gaps shows its name, its hash\'s first 8 characters, "current", and its gaps, the worst first by severity times confidence', 0.4, async function () {
+  const m = await mounted(withJson({ hash: HASH, gaps: [gap('the low one', 0.1, 0.9), gap('the high one', 0.9, 0.9), gap('the middle one', 0.5, 0.9)] }), [S1]);
   const l = lines(m.root);
   m.made.destroy();
   return (l.length === 1 && l[0][0] === S1 && l[0][1] === HASH.slice(0, 8) + ' current' && /the high one/.test(l[0][2]) && /the middle one/.test(l[0][3]) && /the low one/.test(l[0][4])) || false;
@@ -73,7 +77,7 @@ test.run('a script judged with no gap says "nothing wrong"', 0.4, async function
   return (l.length === 1 && l[0][1] === HASH.slice(0, 8) + ' current' && l[0][2] === 'nothing wrong') || false;
 }, test.limit.quick);
 test.run('a script whose text changed since it was judged says "to be re-judged" and lists no gap as current', 0.4, async function () {
-  const files = withJson({ hash: HASH, gaps: [{ sentence: 'an old gap', severity: 0.5 }] });
+  const files = withJson({ hash: HASH, gaps: [gap('an old gap', 0.5)] });
   files[S1] = 'script text, changed';
   const m = await mounted(files, [S1]);
   const l = lines(m.root);
@@ -88,12 +92,44 @@ test.run('a script with a changed spec is to be re-judged too: the hash is of th
   m.made.destroy();
   return (l.length === 1 && /to be re-judged$/.test(l[0][1])) || false;
 }, test.limit.quick);
-test.run('a script whose test/script.json holds no documentationJudged is not judged yet', 0.4, async function () {
-  const files = Object.assign({}, TEXTS, { [D1 + 'script.json']: JSON.stringify({ staleDocumentation: 'an old text' }) });
+test.run('a script whose state.json holds no documentationJudged is not judged yet', 0.4, async function () {
+  const files = Object.assign({}, TEXTS, { [D1 + STATE]: JSON.stringify({ staleDocumentation: 'an old text' }) });
   const m = await mounted(files, [S1]);
   const l = lines(m.root);
   m.made.destroy();
   return (l.length === 1 && l[0][0] === S1 && l[0][1] === 'not judged') || false;
+}, test.limit.quick);
+test.run('the gaps are ordered by severity times confidence, not by severity alone: a 0.9 severity at 0.1 confidence comes after a 0.5 severity at 0.9', 0.4, async function () {
+  const m = await mounted(withJson({ hash: HASH, gaps: [gap('sure but small', 0.9, 0.1), gap('likely and medium', 0.5, 0.9)] }), [S1]);
+  const l = lines(m.root);
+  m.made.destroy();
+  return (l.length === 1 && /likely and medium/.test(l[0][2]) && /sure but small/.test(l[0][3])) || false;
+}, test.limit.quick);
+test.run('it reads the judgement from test/general/identifyDocStaleness/state.json and not from the test/script.json a person writes', 0.4, async function () {
+  const files = Object.assign({}, TEXTS, { [D1 + 'script.json']: JSON.stringify({ [FIELD]: { runs: [{ hash: HASH, head: HEAD(), gaps: [gap('a gap in the person\'s file', 0.5)] }] } }) });
+  const m = await mounted(files, [S1]);
+  const l = lines(m.root);
+  m.made.destroy();
+  return (l.length === 1 && l[0][1] === 'not judged') || false;
+}, test.limit.quick);
+test.run('a state.json in the old shape, hash and gaps straight under the field, shows "not judged"', 0.4, async function () {
+  const files = Object.assign({}, TEXTS, { [D1 + STATE]: JSON.stringify({ [FIELD]: { hash: HASH, gaps: [{ sentence: 'an old-shape gap', severity: 0.5 }] } }) });
+  const m = await mounted(files, [S1]);
+  const l = lines(m.root);
+  m.made.destroy();
+  return (l.length === 1 && l[0][1] === 'not judged') || false;
+}, test.limit.quick);
+test.run('the gaps shown are those of the newest run whose hash matches the three files: a newer run with another hash is not shown as current', 0.4, async function () {
+  const m = await mounted(withRuns([{ hash: 'b'.repeat(64), head: HEAD('newest-model'), gaps: [gap('gap of a run on other files', 0.9)] }, { hash: HASH, head: HEAD('matching-model'), gaps: [gap('gap of the matching run', 0.5)] }]), [S1]);
+  const t = m.root.textContent;
+  m.made.destroy();
+  return (/gap of the matching run/.test(t) && /current/.test(t)) || false;
+}, test.limit.quick);
+test.run('the older runs are shown beside the newest, each with its model and its gap count', 0.4, async function () {
+  const m = await mounted(withRuns([{ hash: HASH, head: HEAD('new-model'), gaps: [gap('newest gap', 0.5)] }, { hash: 'c'.repeat(64), head: HEAD('older-model'), gaps: [gap('older gap one', 0.5), gap('older gap two', 0.5)] }]), [S1]);
+  const t = m.root.textContent;
+  m.made.destroy();
+  return (/older-model/.test(t) && /\b2 gaps\b/.test(t) && /new-model/.test(t)) || false;
 }, test.limit.quick);
 test.run('no row of the cognitive suite shows a tab that says no script is judged yet', 0.4, async function () {
   const m = await mounted(TEXTS, []);
