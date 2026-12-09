@@ -51,7 +51,7 @@
     'spirit/app/testicle/script.js',
     // ITS OWN PARTS, EACH AN ELEMENT (goal/G47.1, box v134-135: "element.js keeps only the face: it mounts those elements and the
     // searches, nothing drawn of its own").
-    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js'].map(function (p) { return keepAnswer(p); }));
+    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js', 'spirit/element/testicleWords/script.js'].map(function (p) { return keepAnswer(p); }));
   // A NODE WITH NO TESTICLE refuses its interface: create says testicle could not be loaded; the refusal is never left
   // unhandled.
   parts.catch(function () {});
@@ -100,7 +100,12 @@
       var dir = file.slice(0, file.lastIndexOf('/') + 1), base = file.slice(file.lastIndexOf('/') + 1);
       var path = kind === 'test' ? dir + 'test/' + base : kind === 'document' ? dir + 'test/' + base.replace(/.js$/, '') + '.md' : file;
       var name = kind === 'script' ? file + '|source' : path;
-      tabs.add({ name: name, label: path.slice(path.lastIndexOf('/') + 1) + (kind === 'script' ? ' (source)' : ''), closable: true, mount: function (box) {
+      // ITS LABEL: a mark of what it shows and the script's containing folder, as the testicle search's columns name a script (Andy, 2026-12-09 11:57: "the document tab (book + containing folder
+      // name), the test script tab (red circle + containing folder name), the script source tab (pencil + containing folder name)"); the plain tab of the script stays as it is.
+      var MARK = { test: '🔴', document: '📖', script: '✏️' };
+      var W = ANSWER['spirit/element/testicleWords/script.js'];
+      var label = MARK[kind] + ' ' + (W && typeof W.name === 'function' ? W.name(file) : file.slice(file.lastIndexOf('/') + 1));
+      tabs.add({ name: name, label: label, closable: true, mount: function (box) {
         box.className = 'fill';
         return ANSWER['spirit/element/search/script/detail/script.js'].view(box, { script: file, kind: kind });
       } });
