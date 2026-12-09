@@ -227,3 +227,19 @@ test.run('for every grant set tried, spirit.verb lists exactly the verbs its cal
     return (!!granted && granted.status === 200 && sx.reached.length === 1) || false;
   }, test.limit.quick);
 }
+
+// WHO THE SERVERS ARE TOLD IT IS (goal/G49.63; Andy 11:14, 11:16: the owner has rights apart from the grant system, a granted peer keeps the old rules): the fs verbs
+// judge a call by this caller alone, and a call with none counts as the owner, so a member's call must reach the servers with his key and never an owner mark.
+function askedWho(caller) {
+  let who = null;
+  const s = { ask: function (env, c) { who = c; return { status: 200, body: { ok: true } }; } };
+  return answer(s, callOf('get', { key: 'K' }), caller).then(function () { return who; });
+}
+test.run('a member granted spirit.contact reaches the servers as his key, with no owner mark', 0.8, async function () {
+  const who = await askedWho(member([C]));
+  return (!!who && who.key === 'KEY-MEMBER' && who.owner !== true) || false;
+}, test.limit.quick);
+test.run('the owner reaches the servers with the owner mark', 0.8, async function () {
+  const who = await askedWho(OWNER);
+  return (!!who && who.owner === true) || false;
+}, test.limit.quick);
