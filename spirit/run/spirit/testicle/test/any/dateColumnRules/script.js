@@ -59,7 +59,15 @@ function columns() {
       if (end !== -1) rest = rest.slice(0, end);
       const c = /(?:^|[,(]\s*)(\w+)\s+(TEXT|INTEGER|REAL|BLOB|NUMERIC)\b/g;
       let k;
-      while ((k = c.exec(rest))) if (holdsTime(k[1]) && !deprecated(f, k[1])) out.push({ key: f + ' ' + k[1], type: k[2] });
+      const table = (/CREATE TABLE\s+(?:IF NOT EXISTS\s+)?(\w+)/.exec(src.slice(m.index, re.lastIndex)) || [])[1] || '';
+      const cols = {};
+      while ((k = c.exec(rest))) cols[k[1]] = k[2];
+      Object.keys(cols).forEach(function (name) {
+        if (holdsTime(name) && !deprecated(f, name)) out.push({ key: f + ' ' + name, type: cols[name] });
+        // THE NUMBER BESIDE THE OLD TEXT (Andy, 12:15 and 12:16: "claimedAt becomes claimed, use that pattern", "desk's at becomes created"): the old name
+        // without its At, and a bare at is created, an INTEGER in the same table.
+        if (deprecated(f, name)) { const num = name === 'at' ? 'created' : name.replace(/At$/, ''); out.push({ key: f + ' ' + table + '.' + num, type: cols[num] || '' }); }
+      });
     }
   });
   return out;

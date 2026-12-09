@@ -25,9 +25,9 @@ const BREAKS_NAME = run('breaksName', "'CREATE TABLE IF NOT EXISTS rows (id TEXT
 const EMPTY = run('empty', "'select 1'");
 // The chat's engine and the desk's keep their TEXT time columns for now (Andy 12:11), a new column beside them is judged.
 const runAt = function (name, rel, sql) { const root = path.join(tempFolder(ROUTE + '/' + name), 'spirit', 'run'); fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), "'use strict';\nmodule.exports = function (db) {\n  db.exec(" + sql + ");\n};\n"); return root; };
-const OLD_KEPT = runAt('oldKept', 'spirit/app/chat/engine/script.js', "'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NULL, at TEXT NOT NULL, readAt INTEGER)'");
+const OLD_KEPT = runAt('oldKept', 'spirit/app/chat/engine/script.js', "'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NULL, at TEXT NOT NULL, created INTEGER)'");
 const OLD_ONLY = runAt('oldOnly', 'spirit/app/chat/engine/script.js', "'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NULL, at TEXT NOT NULL)'");
-const OLD_NEW = runAt('oldNew', 'spirit/app/chat/engine/script.js', "'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NULL, at TEXT NOT NULL, readAt TEXT)'");
+const OLD_NEW = runAt('oldNew', 'spirit/app/chat/engine/script.js', "'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NULL, at TEXT NOT NULL, created TEXT)'");
 
 // What checks says on the planted run, kept and not reported: the verdict of one title, every title before it run first, true, false, or null when it was not said.
 async function verdict(title, run) {
