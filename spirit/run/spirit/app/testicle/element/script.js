@@ -51,7 +51,7 @@
     'spirit/app/testicle/script.js',
     // ITS OWN PARTS, EACH AN ELEMENT (goal/G47.1, box v134-135: "element.js keeps only the face: it mounts those elements and the
     // searches, nothing drawn of its own").
-    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js', 'spirit/element/testicleWords/script.js'].map(function (p) { return keepAnswer(p); }));
+    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js', 'spirit/element/testicleWords/script.js', 'spirit/element/cognitiveTab/script.js'].map(function (p) { return keepAnswer(p); }));
   // A NODE WITH NO TESTICLE refuses its interface: create says testicle could not be loaded; the refusal is never left
   // unhandled.
   parts.catch(function () {});
@@ -85,7 +85,8 @@
       });
       // The centre: the testicle search first, never closed; then the file details and the test details, one tab each.
       tabs = ANSWER['spirit/element/tabContainer/script.js'].create(bench.center, { tabs: [{ name: 'testicle search', label: 'Testicle search', closable: false,
-        mount: function (box) { box.className = 'fill'; return ANSWER['spirit/element/search/testicle/script.js'].create(box, { pick: function (row) { openTest(row); } }); } }] });
+        mount: function (box) { box.className = 'fill'; return ANSWER['spirit/element/search/testicle/script.js'].create(box, { pick: function (row) { openTest(row); } }); } },
+        { name: 'cognitive', label: 'Cognitive', closable: false, mount: function (box) { box.className = 'fill'; return ANSWER['spirit/element/cognitiveTab/script.js'].create(box); } }] });
     }, function () { if (!gone) container.textContent = 'testicle could not be loaded.'; });
     // A CLICK ON A PRODUCTION FILE: its tab opened and made active, at once; its detail asks script.get from there.
     function open(file) {
