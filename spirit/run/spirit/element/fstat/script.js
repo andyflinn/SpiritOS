@@ -90,10 +90,12 @@
     var facts = [['MIME type', mimeOf(path)]];
     function draw() { host.innerHTML = factRow(facts); }
     draw();
-    return stat({ path: path }).then(function (s) {
+    // A TIME IS PAINTED BY THE ONE SHARED PAINTER, spirit/time/script.js local(ms) (goal/G49.59, box v21, dates everywhere), required as this runs.
+    return Promise.all([stat({ path: path }), window.spirit.requireScript('spirit/time/script.js')]).then(function (r) {
+      var s = r[0], T = r[1];
       if (!s || typeof s.size !== 'number') return;
       var bytes = sp().formatBytes ? sp().formatBytes(s.size) : s.size + ' B';
-      facts.push(['Size', bytes], ['Changed', new Date(s.mtimeMs).toLocaleString()], ['Created', new Date(s.birthtimeMs).toLocaleString()]);
+      facts.push(['Size', bytes], ['Changed', T.local(s.mtimeMs)], ['Created', T.local(s.birthtimeMs)]);
       draw();
     });
   }

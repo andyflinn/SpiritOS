@@ -32,6 +32,9 @@
   }
   // What it reads, it asks for itself, as it runs (goal/G49.9; rule/26).
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/type/string/label/script.js');
+  // A TIME IS PAINTED BY THE ONE SHARED PAINTER, spirit/time/script.js local(ms) (goal/G49.59, box v21, dates everywhere), required as this runs.
+  var ndTime = null;
+  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/time/script.js')).then(function (m) { ndTime = m; }, function () {});
   // ITS FACT ROWS, ITS OWN (goal/G49.42; Andy: "spirit.fuckingGarbage????"): the label-and-value row it was the only user of, a
   // garbage-folder helper of its own before, now drawn here, so nothing of a garbage folder stands on the spirit object.
   // pairs: [[label, value], ...], each escaped.
@@ -785,7 +788,7 @@ function ndLocalHtml() {
 
 function ndRefusedHtml(refused) {
   var since = new Date(refused.at);
-  var when = isNaN(since.getTime()) ? String(refused.at || 'an unknown time') : since.toLocaleString();
+  var when = isNaN(since.getTime()) || !ndTime ? String(refused.at || 'an unknown time') : ndTime.local(since.getTime());
   var remove = ndRemoveBody();
   return '<div class="stat-tile wide">' +
     '<div class="panel-heading">' + '⚠️' + ' This relay refused this node</div>' +
@@ -1496,13 +1499,12 @@ function ndAllocRestart(button) {
 // "3 days ago" and "2 months ago" both sort two rows correctly and
 // neither tells you which jazz you were talking to in March.
 //
-// Local date, no clock: the relay writes ISO in UTC, and an hour of
-// timezone slip on a row that is months old is noise.
+// The relay writes ISO in UTC; it is painted local, by the one shared painter.
 function ndWhen(iso) {
   if (!iso) return '';
   var at = new Date(iso);
   if (isNaN(at.getTime())) return '';
-  return at.toLocaleDateString();
+  return ndTime ? ndTime.local(at.getTime()) : '';
 }
 
 

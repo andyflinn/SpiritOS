@@ -39,7 +39,8 @@
   // button, and the jobs branch's interface, spirit/job/script.js (it loads the cache manager), whose cancel and delete its buttons call (Andy, goal/G47.1: "JUST BECAUSE api
   // branches are intrinsic doesn't fucking mean the browser has interfaces for them already loaded, EVERY FUCKING ELEMENT
   // REQUIRES THE FUCKING INTERFACES IT FUCKING NEEDS").
-  var parts = Promise.all([keepAnswer('spirit/element/codeMirror.js'), keepAnswer('spirit/job/script.js'), keepAnswer('spirit/element/search/job/row/script.js'), Promise.resolve(window.spirit.readyPromise)]);
+  var parts = Promise.all([keepAnswer('spirit/element/codeMirror.js'), keepAnswer('spirit/job/script.js'), keepAnswer('spirit/element/search/job/row/script.js'), keepAnswer('spirit/time/script.js'), Promise.resolve(window.spirit.readyPromise)]);
+  // A TIME IS PAINTED BY THE ONE SHARED PAINTER, spirit/time/script.js local(ms) (goal/G49.59, box v21, dates everywhere), required as this runs.
 
   function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }
 
@@ -100,7 +101,7 @@
       var l = lines();
       if (!l.length) return '<div class="job-log-empty">(no events heard yet)</div>';
       return l.map(function (e, i) {
-        return '<div class="job-log-entry" data-event="' + i + '" title="' + esc(new Date(e.at).toLocaleTimeString()) +
+        return '<div class="job-log-entry" data-event="' + i + '" title="' + esc(ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(new Date(e.at).getTime()) : '') +
           '" style="cursor:pointer;white-space:nowrap">' + esc(e.json) + '</div>';
       }).join('');
     }
@@ -121,7 +122,7 @@
         ['Status', (STATUS_ICON[j.status] || '') + ' ' + String(j.status || '')],
         ['Id', String(j.id)],
         ['Kind', String(j.kind || '') + (j.module ? ' (' + j.module + ')' : '')],
-        ['Updated', j.updatedAt ? new Date(j.updatedAt).toLocaleTimeString() : ''],
+        ['Updated', j.updatedAt && ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(Number(j.updatedAt)) : ''],
       ]) + '<div class="start-job-form card">' + buttonsHtml(j) + '</div>';
       // Sticky scroll: rebuilding the log resets its scroll, so a log that was at the bottom is pinned back there and one
       // scrolled up to read keeps its place.

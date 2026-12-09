@@ -588,6 +588,7 @@ function chMount(container) {
     // so joins the history (Andy, 2026-10-18: "all found lines are added to the chat, if they're missing, that won't
     // hurt"), each by its time.
     var chSearchRows = null;
+    var chTime = null; // spirit/time/script.js, the one painter of a time
     function chSearchRow(row) {
       var R = ANSWER['spirit/element/row/script.js'];
       var l = row || {};
@@ -595,14 +596,14 @@ function chMount(container) {
       return R.create({
         kind: 'chatLine', key: String(l.key || ''), index: chSearchRows, row: l,
         fields: [
-          { name: 'at', paint: function (v) { return chEscapeHtml(v.at ? new Date(v.at).toLocaleString() : ''); } },
+          { name: 'at', paint: function (v) { return chEscapeHtml(v.at && chTime ? chTime.local(new Date(v.at).getTime()) : ''); } },
           { name: 'who', paint: function (v) { return Number(v.sent) === 1 ? 'me' : 'them'; } },
           { name: 'text', paint: function (v) { return chEscapeHtml(String(v.text || '')); } },
         ],
         actions: [],
       });
     }
-    Promise.all([keepAnswer('spirit/element/search/script.js'), keepAnswer('spirit/element/row/script.js'), keepAnswer('spirit/app/chat/script.js')]).then(function () {
+    Promise.all([keepAnswer('spirit/element/search/script.js'), keepAnswer('spirit/element/row/script.js'), keepAnswer('spirit/app/chat/script.js'), Promise.resolve(window.spirit.requireScript('spirit/time/script.js')).then(function (m) { chTime = m; })]).then(function () {
       var C = chData();
       if (!C) return;
       chSearch = ANSWER['spirit/element/search/script.js'].create(chEl('ch-search'), {

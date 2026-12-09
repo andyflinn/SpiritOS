@@ -7,6 +7,7 @@ const child_process = require('child_process');
 const { EventEmitter } = require('events');
 const { monitorEventLoopDelay } = require('perf_hooks');
 const limits = spirit.requireScript('spirit/limits/script.js');
+const time = spirit.requireScript('spirit/time/script.js'); // the one painter of a time (goal/G49.59)
 const coreFiles = spirit.requireScript('spirit/fs/coreFiles/script.js');
 const appAdapter = spirit.requireScript('spirit/app/adapter/script.js');
 const auth = spirit.requireScript('spirit/relayAuth/script.js');
@@ -142,7 +143,7 @@ function installJobs(port) {
     // performance figure is always present regardless of how the job ended.
     if (patch.status && TERMINAL_STATUSES.has(patch.status)) {
       const durationMs = job.updatedAt - job.createdAt;
-      appendLog(job, 'Job ' + job.status + ' at ' + new Date(job.updatedAt).toLocaleString() +
+      appendLog(job, 'Job ' + job.status + ' at ' + time.local(job.updatedAt) +
         ', running for ' + formatDuration(durationMs));
     }
 

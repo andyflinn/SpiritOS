@@ -27,6 +27,8 @@
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/progressBar/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/row/script.js');
+  // A TIME IS PAINTED BY THE ONE SHARED PAINTER, spirit/time/script.js local(ms) (goal/G49.59, box v21, dates everywhere), required as this runs.
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/time/script.js');
   var S = window.spirit = window.spirit || {};
   // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): the shared row element, the icon element, the progress bar.
   ['spirit/element/row/script.js', 'spirit/element/icon/script.js', 'spirit/element/progressBar/script.js'].forEach(function (p) { S.requireScript(p); });
@@ -110,7 +112,7 @@
         { name: 'name', paint: function (j) { return esc(nameOf(j)); } },
         { name: 'kind', paint: function (j) { return esc(kindOf(j)); } },
         { name: 'progress', paint: function (j) { return progressOf(j); } },
-        { name: 'updated', paint: function (j) { return j.updatedAt ? esc(new Date(j.updatedAt).toLocaleTimeString()) : ''; } },
+        { name: 'updated', paint: function (j) { return j.updatedAt ? esc(ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(Number(j.updatedAt)) : '') : ''; } },
       ],
       actions: [],
     });

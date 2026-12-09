@@ -35,7 +35,8 @@ const DISK_MB = 512;
 // The platforms a folder may be named after (goal/G47.1, box v104: "the platforms will be \"windows\", \"wsl\" and \"ubuntu\"").
 const PLATFORMS = ['windows', 'wsl', 'ubuntu'];
 
-function n(x) { return Number(x || 0).toLocaleString('en-US'); }
+// A number with its thousands separated by commas (no locale call: a time is the one painter's, and a number needs none).
+function n(x) { return String(Number(x || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function mbOf(bytes) { return n(Math.round(Number(bytes || 0) / 1048576)) + ' MB'; }
 function ms(x) { return String(Math.round(Number(x || 0) * 10) / 10); }
 // Milliseconds as seconds, one decimal.
@@ -119,8 +120,10 @@ function machineOf() {
 
 // "<Weekday>, <Month> <day-number-in-month>, <four-digit-year>, <hh:mm> UTC", the day and the minute of the run, in UTC
 // (goal/G49.5; Andy: "README.md does not show the fucking time at all (UTC!!!)").
+var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function dayOf(at) {
-  var day = at.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  var day = WEEKDAYS[at.getUTCDay()] + ', ' + MONTHS[at.getUTCMonth()] + ' ' + at.getUTCDate() + ', ' + at.getUTCFullYear();
   return day + ', ' + at.toISOString().slice(11, 16) + ' UTC';
 }
 
