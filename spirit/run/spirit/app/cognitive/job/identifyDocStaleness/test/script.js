@@ -50,10 +50,10 @@ test.run('its prompt asks per exported function for the test that exercises it a
   const p = String((j && j.prompt) || '');
   return (/export/i.test(p) && /spec/i.test(p) && /test/i.test(p)) || false;
 }, test.limit.quick);
-test.run('its prompt gives the five steps of severity, 0.1, 0.3, 0.5, 0.7 and 0.9, and asks for JSON with gaps, sentence and severity', 0.4, function () {
+test.run('its prompt asks for a severity from 0 to 1 for each gap and for JSON with gaps, sentence and severity (Andy\'s own prompt edit replaced the five fixed steps with a relative ranking)', 0.4, function () {
   const j = json(JOBFILE);
   const p = String((j && j.prompt) || '');
-  return (['0.1', '0.3', '0.5', '0.7', '0.9'].every(function (n) { return p.indexOf(n) !== -1; }) && /JSON/.test(p) && /gaps/.test(p) && /sentence/.test(p) && /severity/.test(p)) || false;
+  return (/JSON/i.test(p) && /gaps/.test(p) && /sentence/.test(p) && /severity/i.test(p) && /\b0 to 1\b/.test(p)) || false;
 }, test.limit.quick);
 test.run('its prompt asks every gap for a confidence from 0 to 1, spread so the surest gap is near 1, the least sure near 0 and none the same, and for a quote of the script line and the spec or test words the gap rests on', 0.4, function () {
   const p = String((json(JOBFILE) || {}).prompt || '');
