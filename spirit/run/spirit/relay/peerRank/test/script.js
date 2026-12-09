@@ -34,9 +34,10 @@ test.run('a number of slots given caps the list, and a list that fits says no mo
 }, test.limit.quick);
 
 // ── words ──
-test.run('with words, a row that does not match is left out', 0.2, function () {
+test.run('with words, every row is listed, the best first; a row sharing no letter with them stands last: nothing is left out', 0.2, function () {
+  // goal/G49.61 (Andy, 2026-12-09: "everything is a match, even 0.0 is a match, just the lousiest one"): zebra shares the a of andy, bob shares nothing.
   const got = labels(P.rank(ROWS, 'andy'));
-  return (got.length > 0 && got.indexOf('zebra') === -1) || false;
+  return (got.length === 4 && got[0] === 'andy' && got[3] === 'bob' && got.indexOf('zebra') < 3) || false;
 }, test.limit.quick);
 test.run('the best match comes first: the row that is the words, before one that holds them', 0.2, function () {
   const got = labels(P.rank(ROWS, 'andy'));
