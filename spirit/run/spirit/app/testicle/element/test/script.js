@@ -1049,6 +1049,44 @@ test.run('the script source tab is labelled ✏️ and the containing folder\'s 
   return !!ok || false;
 }, test.limit.slow, { why: 'it presses the button and waits for the tab' });
 
+// Andy, 2026-12-09 13:17: "the new tabs in testicle: they don't fill the remaining space in their pane. ie, they don't follow the rules for container bounding", and "the buttons opening the
+// script, test and doc tabs should ALL feature the icon that is associated with the tab". What the shown tab shows (its CodeMirror, or the markdown view) reaches the bottom and right edge of the tab's box, to a pixel or two.
+const FILLS = '(function () { var b = document.getElementById("zzBox"); var c = b ? b.querySelector("[id$=\\"center\\"]") : null; if (!c) return null; var seen = function (e) { return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden"; };' +
+  ' var t = Array.prototype.slice.call(c.querySelectorAll(".tab-content")).filter(seen)[0]; if (!t) return null;' +
+  ' var box = Array.prototype.slice.call(t.children).filter(seen)[0]; if (!box) return null; var q = box.getBoundingClientRect();' +
+  ' var cm = Array.prototype.slice.call(box.querySelectorAll(".CodeMirror")).filter(seen)[0]; var h = Array.prototype.slice.call(box.querySelectorAll("h1")).filter(seen)[0]; var what = cm || (h ? h.parentElement : null); if (!what) return null; var w = what.getBoundingClientRect();' +
+  ' return { pane: Math.round(q.height), below: Math.round(q.bottom - w.bottom), right: Math.round(q.right - w.right) }; }())';
+const fills = async function () { const f = await c.evaluate(FILLS); return !!f && f.pane > 50 && Math.abs(f.below) <= 2 && Math.abs(f.right) <= 2; };
+test.run('the three buttons that open the script, test and document tabs each carry their tab\'s icon: ✏️ Script, 🔴 Test, 📖 Document', 0.2, async function () {
+  if (!face()) return false;
+  if (!(await T('selectTab(' + JSON.stringify(PANEL) + ')'))) return false;
+  await waitFor('shown() && shown().first === ' + JSON.stringify(PANEL), 5000);
+  const have = await Promise.all(['✏️', '🔴', '📖'].map(function (w, i) { return c.evaluate(PANEL_BUTTON(w)).then(function (b) { return Array.isArray(b) ? b.length : 0; }); }));
+  const named = await c.evaluate('(function () { var c = document.getElementById("zzBox"); var t = c ? Array.prototype.slice.call(c.querySelectorAll(".tab-content")).filter(function (e) { return e.getClientRects().length > 0; })[0] : null; return t ? Array.prototype.slice.call(t.querySelectorAll("button")).filter(function (b) { return b.getClientRects().length > 0; }).map(function (b) { return String(b.textContent || "").replace(/\\s+/g, ""); }) : []; }())');
+  return (have.every(function (n) { return n >= 1; }) && Array.isArray(named) && ['✏️Script', '🔴Test', '📖Document'].every(function (w) { return named.indexOf(w) !== -1; })) || false;
+}, test.limit.quick);
+test.run('the Test tab fills its pane: what it shows reaches the pane\'s bottom and right edge', 0.2, async function () {
+  if (!face()) return false;
+  if (!(await T('selectTab(' + JSON.stringify(PANEL_TEST) + ')'))) return false;
+  await waitFor('shown() && shown().first !== undefined', 3000);
+  await until(function () { return c.evaluate(PANEL_CM).then(function (r) { return !!r; }); }, 10000);
+  return await fills();
+}, test.limit.slow, { why: 'it selects the tab and measures it' });
+test.run('the Document tab fills its pane: what it shows reaches the pane\'s bottom and right edge', 0.2, async function () {
+  if (!face()) return false;
+  if (!(await T('selectTab(' + JSON.stringify(PANEL_MD) + ')'))) return false;
+  await until(function () { return c.evaluate(PANEL_H1).then(function (r) { return !!r; }); }, 10000);
+  return await fills();
+}, test.limit.slow, { why: 'it selects the tab and measures it' });
+test.run('the Source tab fills its pane: what it shows reaches the pane\'s bottom and right edge', 0.2, async function () {
+  if (!face()) return false;
+  const tabs = (await T('tabs()')) || [];
+  const src = tabs.filter(function (x) { return /^✏️\s*panel$/.test(x.label); })[0];
+  if (!src || !(await T('selectTab(' + JSON.stringify(src.name) + ')'))) return false;
+  await until(function () { return c.evaluate(PANEL_CM).then(function (r) { return !!r; }); }, 10000);
+  return await fills();
+}, test.limit.slow, { why: 'it selects the tab and measures it' });
+
 // destroy
 test.run('destroy leaves its container empty', 0.2, async function () {
   if (!face()) return false;

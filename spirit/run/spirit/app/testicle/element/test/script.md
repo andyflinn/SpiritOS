@@ -157,3 +157,12 @@ shows a prettily decorated test/script.md in spirit.element.mdViewer"*; the docu
   a second press opening a second tab; CodeMirror editable; the md shown as raw text.
 - Tab labels (Andy, 11:57): the original script tab as is; the test script tab 🔴 and the containing folder's name; the document tab 📖 and it; the
   script source tab ✏️ and it. Judged on a script.js, whose containing folder is panel.
+
+## The tab buttons and the new tabs' room (Andy, 2026-12-09 13:17)
+
+- The three buttons of the script panel that open the script, test and document tabs carry the icon of their tab: ✏️ Script, 🔴 Test, 📖 Document.
+- The Test, Document and Source tabs fill their pane: the CodeMirror, or the markdown view, reaches the bottom and right edge of the tab's box, to two pixels.
+
+## What its test must try to break
+
+A button with no icon; a view that stops short of its box, a gap left under it.
