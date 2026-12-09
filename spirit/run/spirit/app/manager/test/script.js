@@ -135,10 +135,12 @@ test.run('searching its label finds it', 0.2, async function () {
   const found = await ask(W.node.base, 'spirit.app.search', { q: label });
   return (!!label && holds(rows(found), label)) || false;
 }, test.limit.quick);
-test.run('words that fit nothing do not find it', 0.2, async function () {
+test.run('words sharing no letter with it still list it: the words only rank, nothing is cut', 0.2, async function () {
   if (noNode()) return false;
-  const none = await ask(W.node.base, 'spirit.app.search', { q: 'zzqqxxvvkk' });
-  return (!!rows(none) && !!label && !holds(rows(none), label)) || false;
+  // goal/G49.61 (Andy, 2026-12-09: "everything is a match, even 0.0 is a match, just the lousiest one"): words made of letters its label does not hold.
+  const words = label ? 'qzxjkvwyp'.split('').filter(function (c) { return String(label).toLowerCase().indexOf(c) === -1; }).join('') : '';
+  const none = await ask(W.node.base, 'spirit.app.search', { q: words });
+  return (!!words && !!rows(none) && holds(rows(none), label)) || false;
 }, test.limit.quick);
 test.run('a filter is refused at the door: there are none', 0.2, async function () {
   if (noNode()) return false;
