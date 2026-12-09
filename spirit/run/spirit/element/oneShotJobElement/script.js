@@ -55,9 +55,10 @@
         return element(facePath).then(function (face) {
           var holder = document.createElement('span');
           cell.appendChild(holder);
-          var made = face && typeof face.create === 'function' ? face.create(holder, { name: f.key, face: 'dropdown' }) : null;
+          var chosen = '';
+          var made = face && typeof face.create === 'function' ? face.create(holder, { name: f.key, face: 'dropdown', pick: function (row, key) { chosen = row && key ? String(key) : ''; } }) : null;
           if (made) drawn.push(made);
-          readers[f.key] = function () { return made && made.value !== undefined ? made.value : ''; };
+          readers[f.key] = function () { return made && made.value !== undefined ? made.value : chosen; };
           return cell;
         });
       });
