@@ -7,7 +7,7 @@
     "chat": [
       {
         "by": "spirit/type/string/label/script.js",
-        "at": "spirit/type/string/label/script.js",
+        "created": "spirit/type/number/UTC/script.js",
         "text": "spirit/type/string/fileContent/script.js",
         "key": "spirit/type/string/IDNewSelect/script.js",
         "to": "spirit/type/string/labelSelect/script.js?",

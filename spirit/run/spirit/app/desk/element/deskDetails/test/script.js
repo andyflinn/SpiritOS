@@ -232,6 +232,8 @@ function ddWorld(facts, checks, o) {
     // The label rule the rename field is held to, the real one (goal/G49.23: an empty stand-in has no isValid, so every
     // title was refused as "not a label" and no rename was sent).
     'spirit/type/string/label/script.js': SPIRIT.requireScript('spirit/type/string/label/script.js'),
+    // The one painter of a time, the real one (goal/G49.59).
+    'spirit/time/script.js': SPIRIT.requireScript('spirit/time/script.js'),
   };
   win.spirit = { escapeHtml: api.escapeHtml,
     stands: STANDS,
@@ -575,9 +577,9 @@ test.run('the chat input can be resized up and down only', 0.2, function () {
 // lines above." And G41.11, kept: "in ALL the chats, new lines are no added, THE WHOLE FUCKING THING IS REDRAWN, killing
 // my attempted copies": a line already shown is the same element after a new line comes and after any other repaint.
 const CHATTY = Object.assign({}, ITEM, { id: 'goal/G9.6' });
-const L1 = { by: 'andy', at: '2026-10-27T10:00:00.000Z', text: 'the first line' };
-const L2 = { by: 'claude-windows', at: '2026-10-27T10:01:00.000Z', text: 'the second line' };
-const L3 = { by: 'wsl-claude', at: '2026-10-27T10:02:00.000Z', text: 'the third line' };
+const L1 = { by: 'andy', created: Date.UTC(2026, 9, 27, 10, 0, 0), text: 'the first line' };
+const L2 = { by: 'claude-windows', created: Date.UTC(2026, 9, 27, 10, 1, 0), text: 'the second line' };
+const L3 = { by: 'wsl-claude', created: Date.UTC(2026, 9, 27, 10, 2, 0), text: 'the third line' };
 const log = function () { return S.cw.document.getElementById('dd-chat'); };
 // What he sees, top to bottom: the lines in their order, turned round where a box shows them reversed (column-reverse).
 const reversed = function () { for (let p = log(); p; p = p.parentNode) { if (/flex-direction\s*:\s*column-reverse/.test(String((p.attrs && p.attrs.style) || '') + ' ' + String((p.style && p.style.flexDirection) || ''))) return true; } return false; };

@@ -26,7 +26,7 @@
 
 // The spirit object first, as the global spirit (goal/G40.1).
 require('../../../script.js');
-const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one painter and parser of a time (goal/G49.59, dates everywhere)
 const fs = require('fs');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
@@ -45,7 +45,8 @@ if (!STATE) {
 }
 fs.mkdirSync(STATE, { recursive: true });
 
-const db = new DatabaseSync(path.join(STATE, 'desk.db'));
+const DB_FILE = path.join(STATE, 'desk.db');
+const db = new DatabaseSync(DB_FILE);
 // WRITING WHILE THE BACKUP READS. Andy, 2026-09-29: "Desk could not keep its
 // log: the handler failed": in the default journal a reader copying the file
 // holds it against this writer. In WAL a reader never blocks the writer; the
@@ -262,7 +263,7 @@ function itemFor(st, a) {
 // pushed (goal/G33.4: "the desk pushes each changed sub-element of a goal or item ... separately"). Nothing is replayed.
 //   items    (goal, item)                  the item's own fields as JSON; a goal's row (item 0) also its goal's (design,
 //                                          members, special); special marks a standing goal kept in the data
-//   chat     (goal, item, seq)             one line, with at and creator (goal/G33.4: "keyed by goal, item, timestamp and
+//   chat     (goal, item, seq)             one line, with created and creator (goal/G33.4: "keyed by goal, item, timestamp and
 //                                          the writer's id"; seq keeps two lines of one millisecond apart)
 //   box      (goal, item, version)         one row per version
 //   checks   (goal, item, number)          one Q, G, C or T check
@@ -274,19 +275,77 @@ const GOAL_RE = /^goal\/G(\d+)(?:\.(\d+))?$/;
 function numbersOf(id) { const m = GOAL_RE.exec(String(id || '')); return m ? [Number(m[1]), Number(m[2] || 0)] : null; }
 function idOf(goal, item) { return 'goal/G' + goal + (item ? '.' + item : ''); }
 
+// THE OLD TEXT TIMES, MIGRATED ONCE (goal/G49.59, box v22; Andy, 2026-12-09 12:18: "can the old strings be transferred once to the new integers so that no code ever references the strings
+// anymore"). A desk.db made before has the time of an item, a chat line and a box version as text in the column at, and in the JSON of the item, the line and the check as the field at: a copy
+// of the file is made beside it first (desk.db.before-dates, kept once), each text is read as milliseconds into the column created and the field created of the same row, and the old column and
+// field are gone. A ROW WHOSE TEXT DOES NOT PARSE TAKES ITS NEIGHBOUR'S TIME (Andy, 12:19: "a row whose text does not parse, set it to its neighbour"): the nearest row before it that parsed,
+// else after it, else 0 (spirit/time/script.js fromTexts). A db with no old column, a new one among them, is left as it is.
+function migrateTimes() {
+  const names = function (t) { return db.prepare('PRAGMA table_info(' + t + ')').all().map(function (c) { return c.name; }); };
+  const old = ['items', 'chat', 'box'].filter(function (t) { return names(t).indexOf('at') !== -1; });
+  const oldChecks = names('checks').length > 0;
+  if (!old.length && !oldChecks) return;
+  db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+  if (old.length && !fs.existsSync(DB_FILE + '.before-dates')) fs.copyFileSync(DB_FILE, DB_FILE + '.before-dates');
+  // The JSON of a row, its time field turned: at gone, created the number given.
+  const turned = function (json, created) {
+    let d = null;
+    try { d = JSON.parse(json); } catch (e) { return json; }
+    if (!d || typeof d !== 'object' || !('at' in d)) return json;
+    delete d.at;
+    d.created = created;
+    return JSON.stringify(d);
+  };
+  db.exec('BEGIN');
+  try {
+    if (old.indexOf('items') !== -1) {
+      const rows = db.prepare('SELECT goal, item, at, data FROM items ORDER BY goal, item').all();
+      const created = spiritTime.fromTexts(rows.map(function (r) { return r.at; }));
+      db.exec('ALTER TABLE items ADD COLUMN created INTEGER NOT NULL DEFAULT 0');
+      const put = db.prepare('UPDATE items SET created = ?, data = ? WHERE goal = ? AND item = ?');
+      rows.forEach(function (r, i) { put.run(created[i], turned(r.data, created[i]), r.goal, r.item); });
+      db.exec('ALTER TABLE items DROP COLUMN at');
+    }
+    if (old.indexOf('chat') !== -1) {
+      const rows = db.prepare('SELECT goal, item, seq, at, data FROM chat ORDER BY goal, item, seq').all();
+      const created = spiritTime.fromTexts(rows.map(function (r) { return r.at; }));
+      db.exec('DROP INDEX IF EXISTS chat_at');
+      db.exec('ALTER TABLE chat ADD COLUMN created INTEGER NOT NULL DEFAULT 0');
+      const put = db.prepare('UPDATE chat SET created = ?, data = ? WHERE goal = ? AND item = ? AND seq = ?');
+      rows.forEach(function (r, i) { put.run(created[i], turned(r.data, created[i]), r.goal, r.item, r.seq); });
+      db.exec('ALTER TABLE chat DROP COLUMN at');
+    }
+    if (old.indexOf('box') !== -1) {
+      const rows = db.prepare('SELECT goal, item, version, at FROM box ORDER BY goal, item, version').all();
+      const created = spiritTime.fromTexts(rows.map(function (r) { return r.at; }));
+      db.exec('ALTER TABLE box ADD COLUMN created INTEGER NOT NULL DEFAULT 0');
+      const put = db.prepare('UPDATE box SET created = ? WHERE goal = ? AND item = ? AND version = ?');
+      rows.forEach(function (r, i) { put.run(created[i], r.goal, r.item, r.version); });
+      db.exec('ALTER TABLE box DROP COLUMN at');
+    }
+    // A check keeps its time in its JSON alone (a text, '' for one nobody asked), turned the same way.
+    const checks = db.prepare('SELECT goal, item, number, data FROM checks ORDER BY goal, item, pos').all();
+    const parsed = checks.map(function (r) { try { return JSON.parse(r.data); } catch (e) { return null; } });
+    const created = spiritTime.fromTexts(parsed.map(function (d) { return d && typeof d.at === 'string' ? d.at : ''; }));
+    const putCheck = db.prepare('UPDATE checks SET data = ? WHERE goal = ? AND item = ? AND number = ?');
+    checks.forEach(function (r, i) { if (parsed[i] && 'at' in parsed[i]) putCheck.run(turned(r.data, created[i]), r.goal, r.item, r.number); });
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
+migrateTimes();
 db.exec(
   // THE RULES ARE GONE FROM THE DESK (goal/G47.4, box v36; Andy: "Next we kill rules from desk. nobody observes them",
   // "box the rule tables auto-kill"): their three tables are not made, and an old desk.db's are dropped here at start.
   'DROP TABLE IF EXISTS rules; DROP TABLE IF EXISTS rule_drafts; DROP TABLE IF EXISTS rule_chat;' +
   // THE KEYED TABLES (goal/G33.4).
-  "CREATE TABLE IF NOT EXISTS items (goal INTEGER NOT NULL, item INTEGER NOT NULL, creator TEXT NOT NULL, special INTEGER NOT NULL DEFAULT 0, at TEXT NOT NULL DEFAULT '', data TEXT NOT NULL," +
+  'CREATE TABLE IF NOT EXISTS items (goal INTEGER NOT NULL, item INTEGER NOT NULL, creator TEXT NOT NULL, special INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL DEFAULT 0, data TEXT NOT NULL,' +
   " change INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (goal, item));" +
   'CREATE INDEX IF NOT EXISTS items_change ON items (change);' +
-  'CREATE TABLE IF NOT EXISTS chat (goal INTEGER NOT NULL, item INTEGER NOT NULL, seq INTEGER NOT NULL, at TEXT NOT NULL, creator TEXT NOT NULL, data TEXT NOT NULL,' +
+  'CREATE TABLE IF NOT EXISTS chat (goal INTEGER NOT NULL, item INTEGER NOT NULL, seq INTEGER NOT NULL, created INTEGER NOT NULL, creator TEXT NOT NULL, data TEXT NOT NULL,' +
   ' change INTEGER NOT NULL DEFAULT 0, born INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (goal, item, seq));' +
   'CREATE INDEX IF NOT EXISTS chat_born ON chat (born);' +
-  'CREATE INDEX IF NOT EXISTS chat_at ON chat (goal, item, at, creator);' +
-  'CREATE TABLE IF NOT EXISTS box (goal INTEGER NOT NULL, item INTEGER NOT NULL, version INTEGER NOT NULL, creator TEXT NOT NULL, at TEXT NOT NULL, text TEXT NOT NULL, PRIMARY KEY (goal, item, version));' +
+  'CREATE INDEX IF NOT EXISTS chat_created ON chat (goal, item, created, creator);' +
+  'CREATE TABLE IF NOT EXISTS box (goal INTEGER NOT NULL, item INTEGER NOT NULL, version INTEGER NOT NULL, creator TEXT NOT NULL, created INTEGER NOT NULL, text TEXT NOT NULL, PRIMARY KEY (goal, item, version));' +
   'CREATE TABLE IF NOT EXISTS checks (goal INTEGER NOT NULL, item INTEGER NOT NULL, number TEXT NOT NULL, pos INTEGER NOT NULL, creator TEXT NOT NULL, data TEXT NOT NULL, change INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (goal, item, number));' +
   'CREATE TABLE IF NOT EXISTS desk_state (k TEXT PRIMARY KEY, v TEXT NOT NULL);'
 );
@@ -302,7 +361,7 @@ let S = null;
 function walkState() { return S; }
 
 // THE FIELDS OF AN ITEM THAT ARE ROWS OF THEIR OWN, never in its items row.
-const SIDE_FIELDS = ['chat', 'checks', 'box', 'boxBy', 'boxKey', 'boxAt', 'boxHistory'];
+const SIDE_FIELDS = ['chat', 'checks', 'box', 'boxBy', 'boxKey', 'boxCreated', 'boxHistory'];
 const NULL_PROTO = ['checkHigh'];
 function goalData(g) { const o = Object.assign({}, g); delete o.id; return o; }
 // Who made it: the key it was written with, else the label (the desk's own rows: desk).
@@ -328,23 +387,23 @@ function rowsOf(s, it) {
   Object.keys(it).forEach(function (f) { if (SIDE_FIELDS.indexOf(f) === -1) data[f] = it[f]; });
   const gs = it.goal ? s.goals[it.id] : null;
   if (gs) data.goalState = goalData(gs);
-  out.push({ key: 'items', table: 'items', cols: [String(it.made || it.creatorKey || it.creator || 'desk'), gs && gs.special ? 1 : 0, String(it.at || ''), JSON.stringify(data)] });
+  out.push({ key: 'items', table: 'items', cols: [String(it.made || it.creatorKey || it.creator || 'desk'), gs && gs.special ? 1 : 0, Number(it.created || 0), JSON.stringify(data)] });
   it.chat.forEach(function (l, i) {
-    out.push({ key: 'chat|' + i, table: 'chat', id: i, cols: [i, String(l.at || ''), String(l.key || l.by || 'desk'), lineJson(l)], out: function () { return shownLine(l); } });
+    out.push({ key: 'chat|' + i, table: 'chat', id: i, cols: [i, Number(l.created || 0), String(l.key || l.by || 'desk'), lineJson(l)], out: function () { return shownLine(l); } });
   });
-  if (it.version > 0) out.push({ key: 'box', table: 'box', cols: [it.version, String(it.boxKey || it.boxBy || 'desk'), String(it.boxAt || ''), String(it.box)],
-    out: function () { return { version: it.version, text: String(it.box), by: String(it.boxBy || ''), at: String(it.boxAt || '') }; } });
+  if (it.version > 0) out.push({ key: 'box', table: 'box', cols: [it.version, String(it.boxKey || it.boxBy || 'desk'), Number(it.boxCreated || 0), String(it.box)],
+    out: function () { return { version: it.version, text: String(it.box), by: String(it.boxBy || ''), created: Number(it.boxCreated || 0) }; } });
   it.checks.forEach(function (c, i) {
     out.push({ key: 'checks|' + c.number, table: 'checks', id: c.number, cols: [c.number, i, String(c.made || c.placedKey || c.placedBy || c.by || 'desk'), JSON.stringify(c)], out: function () { return c; } });
   });
   return out;
 }
 const UPSERT = {
-  items: db.prepare('INSERT INTO items (goal, item, creator, special, at, data, change) VALUES (?, ?, ?, ?, ?, ?, ?)' +
-    ' ON CONFLICT(goal, item) DO UPDATE SET creator = excluded.creator, special = excluded.special, at = excluded.at, data = excluded.data, change = excluded.change'),
-  chat: db.prepare('INSERT INTO chat (goal, item, seq, at, creator, data, change, born) VALUES (?, ?, ?, ?, ?, ?, ?, ?)' +
-    ' ON CONFLICT(goal, item, seq) DO UPDATE SET at = excluded.at, creator = excluded.creator, data = excluded.data, change = excluded.change'),
-  box: db.prepare('INSERT OR REPLACE INTO box (goal, item, version, creator, at, text) VALUES (?, ?, ?, ?, ?, ?)'),
+  items: db.prepare('INSERT INTO items (goal, item, creator, special, created, data, change) VALUES (?, ?, ?, ?, ?, ?, ?)' +
+    ' ON CONFLICT(goal, item) DO UPDATE SET creator = excluded.creator, special = excluded.special, created = excluded.created, data = excluded.data, change = excluded.change'),
+  chat: db.prepare('INSERT INTO chat (goal, item, seq, created, creator, data, change, born) VALUES (?, ?, ?, ?, ?, ?, ?, ?)' +
+    ' ON CONFLICT(goal, item, seq) DO UPDATE SET created = excluded.created, creator = excluded.creator, data = excluded.data, change = excluded.change'),
+  box: db.prepare('INSERT OR REPLACE INTO box (goal, item, version, creator, created, text) VALUES (?, ?, ?, ?, ?, ?)'),
   // ONLY THE NEWEST BOX IS KEPT (goal/G47.1, Q16; Andy, of the old box versions among the unread logs: "ALL OF THEM.
   // KILL THEM. NOBODY READ THAT SHIT, THEY SHOULD NOT EXIST."): a box written deletes its item's older versions in the
   // same write. The version number keeps counting: the kept row carries it, and loadState reads it back.
@@ -440,9 +499,9 @@ function loadState() {
     const it = at(row.goal, row.item);
     if (it) { try { it.checks.push(JSON.parse(row.data)); } catch (e) { /* a broken check is left out */ } }
   }
-  for (const row of db.prepare('SELECT b.goal, b.item, b.version, b.creator, b.at, b.text FROM box b WHERE b.version = (SELECT MAX(version) FROM box WHERE goal = b.goal AND item = b.item)').iterate()) {
+  for (const row of db.prepare('SELECT b.goal, b.item, b.version, b.creator, b.created, b.text FROM box b WHERE b.version = (SELECT MAX(version) FROM box WHERE goal = b.goal AND item = b.item)').iterate()) {
     const it = at(row.goal, row.item);
-    if (it) { it.box = row.text; it.version = row.version; it.boxKey = row.creator; it.boxAt = row.at; it.boxBy = String(it.boxBy || ''); }
+    if (it) { it.box = row.text; it.version = row.version; it.boxKey = row.creator; it.boxCreated = Number(row.created); it.boxBy = String(it.boxBy || ''); }
   }
   ROWS.clear();
   Object.keys(s.items).forEach(function (id) {
@@ -476,7 +535,7 @@ function usedBytes() {
 // When a goal was last touched: the newest write to it or any item of it.
 function touchedAt(s, gid) {
   const g = s.goals[gid];
-  return [gid].concat(g ? g.members : []).reduce(function (t, id) { const x = s.items[id]; return x && String(x.at || '') > t ? String(x.at || '') : t; }, '');
+  return [gid].concat(g ? g.members : []).reduce(function (t, id) { const x = s.items[id]; return x && Number(x.created || 0) > t ? Number(x.created || 0) : t; }, 0);
 }
 function shed() {
   const s = S;
@@ -538,14 +597,14 @@ function shownLine(l) {
 }
 function blank(id, title, goalId) {
   return { id: id, title: title, goal: !goalId, goalId: goalId || '', status: '', went: false, go: false, done: false,
-    closed: false, designComplete: false, alert: false, checkHigh: Object.create(null), box: '', version: 0, checks: [], chat: [], at: '' };
+    closed: false, designComplete: false, alert: false, checkHigh: Object.create(null), box: '', version: 0, checks: [], chat: [], created: 0 };
 }
 
 // One record applied to the state. A record that no longer fits (an item gone
 // from its session) changes nothing; the refusals happen before it is written.
 function apply(s, r, b, item, goalOf) {
   const it = b.id ? item(String(b.id)) : null;
-  if (it) it.at = r.at;
+  if (it) it.created = r.created;
   switch (r.verb) {
     case 'session.set': {
       const sess = b.session;
@@ -557,7 +616,7 @@ function apply(s, r, b, item, goalOf) {
       const goalItem = s.items[gid] || (s.items[gid] = blank(gid, '', ''));
       if (!goalItem.made) goalItem.made = madeBy(r);
       goalItem.title = String(sess.goal.title || goalItem.title);
-      goalItem.at = r.at;
+      goalItem.created = r.created;
       const ids = [];
       (sess.items || []).forEach(function (x) {
         const id = String(x.id || '');
@@ -567,7 +626,7 @@ function apply(s, r, b, item, goalOf) {
         const one = s.items[id];
         one.title = String(x.title || one.title);
         one.goalId = gid;
-        one.at = r.at;
+        one.created = r.created;
         one.leftOut = false;
         ids.push(id);
       });
@@ -592,12 +651,12 @@ function apply(s, r, b, item, goalOf) {
       // EACH VERSION A ROW (goal/G33.4): the item holds its newest, and who wrote it; persistItem adds the row.
       it.box = String(b.text);
       it.version += 1;
-      it.boxBy = String(r.by || ''); it.boxKey = madeBy(r); it.boxAt = String(r.at || '');
+      it.boxBy = String(r.by || ''); it.boxKey = madeBy(r); it.boxCreated = Number(r.created || 0);
       return;
     case 'check.add': {
       const kind = String(b.kind);
       const number = nextCheckNumber(it, kind);
-      const c = { number: number, kind: kind, words: String(b.words), test: String(b.test || ''), state: 'open', by: String(b.asked || ''), at: String(b.asked ? r.at : ''), made: madeBy(r) };
+      const c = { number: number, kind: kind, words: String(b.words), test: String(b.test || ''), state: 'open', by: String(b.asked || ''), created: b.asked ? Number(r.created) : 0, made: madeBy(r) };
       // WHO PLACED A RED Q (goal/G21.2), from the record, so a replay of records written before it knows too: "one
       // open red Q per agent per item", and his clear notifies "the agent that placed it".
       if (kind === 'Q') { c.placedBy = String(r.by); c.placedKey = String(r.key || ''); }
@@ -613,12 +672,12 @@ function apply(s, r, b, item, goalOf) {
       const set = String(b.check) === 'all' && String(b.state) === 'granted'
         ? it.checks.filter(function (x) { return x.kind === 'G' && x.state === 'open'; })
         : it.checks.filter(function (x) { return x.number === String(b.check); }).slice(0, 1);
-      set.forEach(function (c) { c.state = String(b.state); c.by = r.by; c.at = r.at; });
+      set.forEach(function (c) { c.state = String(b.state); c.by = r.by; c.created = r.created; });
       return;
     }
     case 'chat.add': {
       // EVERY LINE CARRIES ITS WRITER'S KEY (goal/G21.1); the label stays for showing where no name is set.
-      const line = { by: r.by, at: r.at, text: String(b.text), key: String(r.key || '') };
+      const line = { by: r.by, created: r.created, text: String(b.text), key: String(r.key || '') };
       const to = toOf(b.text);
       if (to) line.to = to;
       it.chat.push(line);
@@ -654,7 +713,7 @@ function apply(s, r, b, item, goalOf) {
       const gi = s.items[gid] || (s.items[gid] = blank(gid, '', ''));
       if (!gi.made) gi.made = madeBy(r);
       gi.title = String(b.title || gi.title);
-      gi.at = r.at;
+      gi.created = r.created;
       // goal/G29.21: an agent's goal spends his "add goal".
       if (r.by !== 'andy' && r.by !== 'desk' && s.goalGrant > 0) s.goalGrant -= 1;
       return;
@@ -671,7 +730,7 @@ function apply(s, r, b, item, goalOf) {
       one.goalId = gid;
       // goal/G49: the item it blocks, its goal when none was named.
       one.blocks = [String(b.blocks || gid)];
-      one.at = r.at;
+      one.created = r.created;
       // WHO CREATED IT (goal/G27.10, R2): its creator posts under it at any time; the first add names it.
       if (!one.creator) { one.creator = r.by; one.creatorKey = String(r.key || ''); }
       if (g.members.indexOf(id) === -1) g.members.push(id);
@@ -1080,7 +1139,7 @@ function write(verb, a, check) {
   shownGoals.forEach(function (g) { goalIds(s, g).forEach(function (id) { before[id] = seen(id); }); });
   const currentBefore = s.current;
   s.change += 1;
-  const r = { n: s.change, at: spiritTime.iso(Date.now()), verb: verb, by: by, key: key };
+  const r = { n: s.change, created: Date.now(), verb: verb, by: by, key: key };
   const item = function (id) { return s.items[id] || null; };
   const goalOf = function (id) { const x = item(id); return x ? (x.goal ? s.goals[x.id] : s.goals[x.goalId]) : null; };
   apply(s, r, body, item, goalOf);
@@ -1207,7 +1266,7 @@ function chatAdd(a, caller) {
   const it0 = st0.items[String(a.id)];
   // Measured as it is stored and answered, with the key it is answered with (goal/G21.1), else the largest line
   // that passes here would not come back whole (oversize.js caught the ten bytes).
-  const bytes = chatLineBytes(it0 ? it0.chat.length : 0, { by: w.by, at: spiritTime.iso(Date.now()), text: String(a.text), key: w.key, to: toOf(a.text) });
+  const bytes = chatLineBytes(it0 ? it0.chat.length : 0, { by: w.by, created: Date.now(), text: String(a.text), key: w.key, to: toOf(a.text) });
   if (bytes > CHAT_ROOM) throw tooLarge(bytes, CHAT_ROOM);
   // HIS CLEAR OF RED QS (goal/G21.2, clearOf): which open Qs it names, refused with a why when it names none.
   const clear = caller.owner === true && it0 ? clearOf(a.text) : null;
@@ -1340,16 +1399,16 @@ appServer.serve({
         for (let i = chat.length - 1; i >= 0; i--) {
           const l = chat[i];
           if (a.by && l.by !== a.by) continue;
-          if (a.since && !(Date.parse(l.at) >= a.since)) continue;
-          if (a.before && !(Date.parse(l.at) < a.before)) continue;
+          if (a.since && !(Number(l.created) >= a.since)) continue;
+          if (a.before && !(Number(l.created) < a.before)) continue;
           lines.push({ item: c, i: i, l: l });
         }
       });
-      if (across) lines.sort(function (x, y) { return x.l.at < y.l.at ? 1 : x.l.at > y.l.at ? -1 : 0; });
+      if (across) lines.sort(function (x, y) { return Number(y.l.created) - Number(x.l.created); });
       // goal/G21.1: the writer's key rides with its label; with a scope, the item it was said in too.
       return lines.map(function (x) {
         const l = x.l;
-        const label = { by: l.by, key: String(l.key || ''), at: l.at, text: l.text };
+        const label = { by: l.by, key: String(l.key || ''), created: Number(l.created), text: l.text };
         if (scope) label.item = x.item;
         return { key: across ? x.item + '#' + x.i : String(x.i), label: label, probability: lineProbability(text, l) };
       });

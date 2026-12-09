@@ -9,7 +9,7 @@
   "reply": {
     "publicLabel": "spirit/type/string/label/script.js",
     "publicKey": "spirit/type/string/IDNew/script.js",
-    "claimedAt": "spirit/type/string/description/script.js",
+    "claimed": "spirit/type/number/UTC/script.js",
     "card": "spirit/type/string/fileContent/script.js",
     "mine": "spirit/type/boolean/script.js"
   }

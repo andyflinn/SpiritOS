@@ -311,7 +311,7 @@ var deskRowChange = {};
 function deskRowKeyOf(obj) {
   if (!obj.table) { var it = obj.item; if (typeof it === 'string') { try { it = JSON.parse(it); } catch (e) { it = null; } } return 'item|' + String((it && it.id) || ''); }
   var r = obj.row || {};
-  var own = obj.removed ? String(obj.at || '') : obj.table === 'checks' ? String(r.number || '') : obj.table === 'chat' ? String(r.at || '') + '|' + String(r.by || '') : '';
+  var own = obj.removed ? String(obj.at || '') : obj.table === 'checks' ? String(r.number || '') : obj.table === 'chat' ? String(r.created || 0) + '|' + String(r.by || '') : '';
   return obj.table + '|' + String(obj.id || '') + '|' + own;
 }
 function deskOnPublished(obj) {

@@ -12,7 +12,7 @@
         "test": "spirit/type/string/fileSelect/script.js",
         "state": "spirit/app/desk/type/string/checkState/script.js",
         "by": "spirit/type/string/labelSelect/script.js",
-        "at": "spirit/type/string/labelSelect/script.js",
+        "created": "spirit/type/number/UTC/script.js",
         "made": "spirit/type/string/label/script.js",
         "placedBy": "spirit/type/string/label/script.js?",
         "placedKey": "spirit/type/string/IDNewSelect/script.js?"

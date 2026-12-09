@@ -32,7 +32,7 @@ function rules(N) {
     if (row.removed) return String(row.at || '');
     var r = row.row || {};
     if (row.table === 'box') return '';
-    if (row.table === 'chat') return String(r.at || '') + '|' + String(r.by || '');
+    if (row.table === 'chat') return String(r.created || 0) + '|' + String(r.by || '');
     if (row.table === 'checks') return String(r.number || '');
     return null;
   }

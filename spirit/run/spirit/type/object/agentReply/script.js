@@ -8,8 +8,8 @@
 // The same file on the node and on a page.
 (function (root) {
   var T = {
-    members: { "head": { "job": "spirit/type/string/fileContent/script.js", "model": "spirit/type/string/fileContent/script.js", "provider": "spirit/type/string/fileContent/script.js", "mode": "spirit/type/string/fileContent/script.js", "why": "spirit/type/string/fileContent/script.js?", "startTime": "spirit/type/string/fileContent/script.js", "executionTime": "spirit/type/number/count/script.js", "tokensIn": "spirit/type/number/count/script.js?", "tokensOut": "spirit/type/number/count/script.js?" }, "reply": "spirit/type/string/fileContent/script.js" },
-    defaultValue: function () { return { "head": { "job": "", "model": "", "provider": "", "mode": "not answered", "startTime": "", "executionTime": 0 }, "reply": "" }; },
+    members: { "head": { "job": "spirit/type/string/fileContent/script.js", "model": "spirit/type/string/fileContent/script.js", "provider": "spirit/type/string/fileContent/script.js", "mode": "spirit/type/string/fileContent/script.js", "why": "spirit/type/string/fileContent/script.js?", "startTime": "spirit/type/number/UTC/script.js", "executionTime": "spirit/type/number/count/script.js", "tokensIn": "spirit/type/number/count/script.js?", "tokensOut": "spirit/type/number/count/script.js?" }, "reply": "spirit/type/string/fileContent/script.js" },
+    defaultValue: function () { return { "head": { "job": "", "model": "", "provider": "", "mode": "not answered", "startTime": 0, "executionTime": 0 }, "reply": "" }; },
     ruleDescription: function () { return 'an agentReply: a head saying the run and a reply, the answer text'; },
     // WHAT IT HOLDS IS JUDGED BY THE ONE ARGUMENT CHECK, spirit.checkArgs, member by member; this says an object of its members' names, nothing more.
     isValid: function (v) {

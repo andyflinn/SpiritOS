@@ -278,11 +278,10 @@ test.run('a job with maxTokens 5, run on a model that answers at length: the hea
   return (!!k && !!k.head && k.head.mode === 'cut short' && k.reply === 'chopped wor') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 // Test 7a, and point 10: "Every reply of a job is wrapped: {head, reply}. ... The callback's into argument takes this object, not a text."
-const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$/;
-test.run('the reply the callback is handed is {head, reply}: the head names job, model and provider, mode "answered", an ISO 8601 startTime and an integer executionTime of at least 0, and no why; reply is the answer', 0.2, async function () {
+test.run('the reply the callback is handed is {head, reply}: the head names job, model and provider, mode "answered", a UTC startTime and an integer executionTime of at least 0, and no why; reply is the answer', 0.2, async function () {
   const k = await keptRun('Sink job', 'sinkjob');
   const h = k && k.head;
-  return (!!h && h.job === 'Sink job' && h.model === 'm-run' && h.provider === 'local-run' && h.mode === 'answered' && ISO.test(String(h.startTime)) && !isNaN(Date.parse(h.startTime))
+  return (!!h && h.job === 'Sink job' && h.model === 'm-run' && h.provider === 'local-run' && h.mode === 'answered' && Number.isInteger(h.startTime) && h.startTime > 0
     && Number.isInteger(h.executionTime) && h.executionTime >= 0 && !('why' in h) && k.reply === 'answerword') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 test.run('tokensIn and tokensOut are non-negative integers the provider reported, or both left out', 0.2, async function () {

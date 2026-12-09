@@ -673,6 +673,14 @@ function createHub(rootDir) {
   // only if it has none and openTo returns early for a url it already
   // holds. So this is "make sure", not "restart". The streams are the
   // router's since goal/G19.14; this file never holds them.
+  function claimedNumber(peer) {
+    if (!peer || typeof peer !== 'object' || !('claimedAt' in peer)) return peer;
+    var out = Object.assign({}, peer);
+    var t = Date.parse(String(out.claimedAt));
+    out.claimed = isFinite(t) ? t : 0;
+    delete out.claimedAt;
+    return out;
+  }
   function handleClaim(req, res, readJsonBody, deps) {
     var router = deps && deps.router;
     var probe = deps && deps.probe;
@@ -696,8 +704,9 @@ function createHub(rootDir) {
             // The relay's answer, in the shape the closed route gave the
             // browser: the peer on success, { error, peer? } otherwise,
             // under the claim's own status.
-            var payload = said.ok ? (said.peer || {})
-              : (said.peer ? { error: said.error, peer: said.peer } : { error: said.error });
+            // The relay's member row says claimedAt as an ISO text on its wire; the node answers it as claimed, a UTC number (goal/G49.59, box v22: "claimedAt becomes claimed").
+            var payload = said.ok ? claimedNumber(said.peer || {})
+              : (said.peer ? { error: said.error, peer: claimedNumber(said.peer) } : { error: said.error });
             return { status: said.status, text: JSON.stringify(payload) };
           })
           .then(function (r) {

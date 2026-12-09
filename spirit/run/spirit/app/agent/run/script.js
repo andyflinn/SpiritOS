@@ -253,7 +253,7 @@ function runs(ctx) {
 
   async function askedOnce(job, prompt) {
     const start = Date.now();
-    const head = { job: job.label, model: '', provider: '', mode: 'not answered', startTime: spiritTime.iso(start), executionTime: 0 };
+    const head = { job: job.label, model: '', provider: '', mode: 'not answered', startTime: start, executionTime: 0 };
     let rated = [];
     try { rated = ctx.db.prepare('SELECT id, label, offer FROM "model" WHERE useProbability > 0 ORDER BY useProbability DESC, label ASC, id ASC').all(); } catch (e) { head.why = 'the models could not be read: ' + String((e && e.message) || e); }
     const tried = [];
@@ -298,7 +298,7 @@ function runs(ctx) {
     const budget = (a.timeBudget > 0 ? a.timeBudget : BUDGET_SECONDS) * 1000;
     const timer = setTimeout(function () {
       over = true;
-      const head = { job: job.label, model: '', provider: '', mode: 'not answered', why: 'too slow', startTime: spiritTime.iso(start), executionTime: Date.now() - start };
+      const head = { job: job.label, model: '', provider: '', mode: 'not answered', why: 'too slow', startTime: start, executionTime: Date.now() - start };
       callBack(a.callback, head, '').then(free, free);
     }, budget);
     let pending = null;

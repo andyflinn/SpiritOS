@@ -57,7 +57,7 @@
       return x && typeof x === 'object' && x.id ? x : null;
     }
     function keep(id, fields) { if (id) V.merge(PARTS + '/' + id, fields); }
-    function sameLine(a, b) { return a && b && a.at === b.at && a.by === b.by && a.text === b.text; }
+    function sameLine(a, b) { return a && b && a.created === b.created && a.by === b.by && a.text === b.text; }
     function goalOf(f) { return f.goal === '' ? f.id : f.goal; }
 
     // A GOAL PUSHED (goal/G33.4, the box: "when a goal becomes current, the desk pushes it whole onto every desk client";

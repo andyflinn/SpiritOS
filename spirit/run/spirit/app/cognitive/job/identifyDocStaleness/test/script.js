@@ -175,7 +175,7 @@ test.run('a script whose test/script.json cannot be written does not stop the ap
   return !!(await filed('stale', 'complaintword: the doc says it adds, the code subtracts')) || false;
 }, test.limit.slow, { why: 'two agent runs are waited for' });
 
-const REPLY = function (mode, text) { return { head: { job: JOBFILE, model: 'm-doc', provider: 'p', mode: mode, why: mode === 'answered' ? '' : 'busy', startTime: '2026-12-08T10:00:00.000Z', executionTime: 5, tokensIn: 1, tokensOut: 1 }, reply: text }; };
+const REPLY = function (mode, text) { return { head: { job: JOBFILE, model: 'm-doc', provider: 'p', mode: mode, why: mode === 'answered' ? '' : 'busy', startTime: Date.UTC(2026, 11, 8, 10, 0, 0), executionTime: 5, tokensIn: 1, tokensOut: 1 }, reply: text }; };
 test.run('complain with an answered reply replaces the complaint, with the text of the answer', 0.4, async function () {
   const r = await door(APP + '.complain', { script: Z + 'direct/script.js', answer: REPLY('answered', 'directword') });
   return (r.ok && fieldOf('direct') === 'directword') || false;

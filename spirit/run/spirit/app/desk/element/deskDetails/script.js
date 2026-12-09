@@ -39,6 +39,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
   }
   // What it reads, it asks for itself, as it runs (goal/G49.9; rule/26).
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/type/string/label/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/time/script.js');
   // What it reads, it asks for itself, as it runs (goal/G49.9; rule/26).
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/codeMirror.js');
 if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/desk/script.js')).catch(function () {});
@@ -445,7 +446,7 @@ function ddGrantsHtml(open) {
     ' style="background:#c00;color:#fff">Grant all ' + openCount + '</button></div>' : '';
   return all + ddChecks.map(function (c) {
     if (!open && c.kind === 'G' && c.state === 'granted') {
-      return '<div data-granted="' + ddEsc(c.number) + '" style="color:#1a7f37" title="granted ' + ddEsc(c.at) + '">✓ ' + ddEsc(c.number) + ' ' + ddEsc(c.words) + '</div>';
+      return '<div data-granted="' + ddEsc(c.number) + '" style="color:#1a7f37" title="granted ' + ddEsc(ddStamp(c.created, 'local')) + '">✓ ' + ddEsc(c.number) + ' ' + ddEsc(c.words) + '</div>';
     }
     if (open && c.kind === 'G' && c.state === 'open' && ddPending[c.number]) {
       return '<div data-pending="' + ddEsc(c.number) + '"><button type="button" disabled style="background:#888;color:#fff">granting…</button> ' + ddEsc(c.words) + '</div>';
@@ -558,12 +559,9 @@ function ddQuote(number) {
 
 // CHAT LINES DRAWN READABLY (desk/G1.10): line breaks kept, short times
 // (05:49), '- ' lines as a list, backquoted text as code. Still escaped.
-function ddTime(at) {
-  var d = new Date(at);
-  if (isNaN(d.getTime())) return ddEsc(at);
-  var two = function (n) { return (n < 10 ? '0' : '') + n; };
-  return two(d.getHours()) + ':' + two(d.getMinutes());
-}
+// A TIME IS PAINTED BY THE ONE SHARED PAINTER, spirit/time/script.js (goal/G49.59): clock(ms) for a line's mark, local(ms) for a title; '' until it has loaded.
+function ddStamp(ms, how) { var T = ANSWER['spirit/time/script.js']; return T && Number(ms) ? T[how](Number(ms)) : ''; }
+function ddTime(ms) { return ddEsc(ddStamp(ms, 'clock')); }
 function ddLineHtml(text) {
   var out = [];
   var list = [];
@@ -585,7 +583,7 @@ function ddBubble(l) {
   var look = his
     ? ' style="margin:1em 0;padding:6px 10px;background:#000;color:#fff;border-radius:var(--spirit-radius,8px)"'
     : ' style="margin:1em 0;padding:6px 10px;background:rgba(255,255,255,0.08);border-radius:var(--spirit-radius,8px)"';
-  return '<div' + look + '><b>' + ddEsc(his ? 'you' : l.by) + '</b> <span class="job-manifest-note">' + ddTime(l.at) + '</span> ' +
+  return '<div' + look + '><b>' + ddEsc(his ? 'you' : l.by) + '</b> <span class="job-manifest-note">' + ddTime(l.created) + '</span> ' +
     ddLineHtml(l.text) + '</div>';
 }
 function ddChatHtml() {
@@ -599,7 +597,7 @@ function ddChatHtml() {
 // NEWEST AT THE BOTTOM, PINNED THERE (goal/G41.22; Andy: "newest lines at the bottom, pinned to the bottom, and older
 // lines above"): the lines read oldest to newest, a new line goes in at the bottom, and the chat is scrolled to its end.
 var ddChatShown = { host: null, items: [], more: false };
-function ddChatKey(l) { return String(l.at) + '|' + String(l.key || l.by); }
+function ddChatKey(l) { return String(l.created) + '|' + String(l.key || l.by); }
 // It stays pinned while the box changes size under it (the parts above it drawn late made it 44 pixels shorter after the
 // pin, found in the browser by wsl): pinned is whether he is at the end, and a change of size keeps him there.
 var ddChatPinned = true;
@@ -688,7 +686,7 @@ var ddLastChange = 0;
 function ddRowKeyOf(obj) {
   if (!obj.table) return 'item|' + String((obj.item && obj.item.id) || '');
   var r = obj.row || {};
-  var own = obj.removed ? String(obj.at || '') : obj.table === 'checks' ? String(r.number || '') : obj.table === 'chat' ? String(r.at || '') + '|' + String(r.by || '') : '';
+  var own = obj.removed ? String(obj.at || '') : obj.table === 'checks' ? String(r.number || '') : obj.table === 'chat' ? String(r.created || 0) + '|' + String(r.by || '') : '';
   return obj.table + '|' + String(obj.id || '') + '|' + own;
 }
 function ddTake(obj) {
@@ -723,7 +721,7 @@ function ddTakeRow(obj) {
   }
   if (obj.table === 'chat' && obj.row && !obj.removed) {
     var at = -1;
-    ddChat.forEach(function (l, i) { if (l.at === obj.row.at && l.by === obj.row.by && l.text === obj.row.text) at = i; });
+    ddChat.forEach(function (l, i) { if (l.created === obj.row.created && l.by === obj.row.by && l.text === obj.row.text) at = i; });
     if (at === -1) ddChat.push(obj.row); else ddChat[at] = obj.row;
     return true;
   }

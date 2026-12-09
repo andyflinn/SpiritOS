@@ -53,15 +53,11 @@ const db = new DatabaseSync(DB_FILE);
 db.exec('PRAGMA busy_timeout=5000');
 db.exec('PRAGMA journal_mode=WAL');
 // THE TWO TABLES, as one place says them (goal/G49.59): a time is a UTC number, milliseconds since 1970, each named without At (created, received, born) and the time of a refusal refusedMs, since refused is the refusal's CODE.
-function linesTable(name) {
-  return 'CREATE TABLE IF NOT EXISTS ' + name + ' (peer TEXT NOT NULL, sent INTEGER NOT NULL, seq INTEGER NOT NULL, created INTEGER NOT NULL,' +
-    ' text TEXT NOT NULL, received INTEGER NOT NULL DEFAULT 0, reWriter TEXT NOT NULL DEFAULT \'\', reSeq INTEGER NOT NULL DEFAULT 0,' +
-    ' refused TEXT NOT NULL DEFAULT \'\', refusedMs INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (peer, sent, seq));';
-}
-function peersTable(name) {
-  return 'CREATE TABLE IF NOT EXISTS ' + name + ' (peer TEXT PRIMARY KEY, highestSent INTEGER NOT NULL DEFAULT 0,' +
-    ' highestReceived INTEGER NOT NULL DEFAULT 0, born INTEGER NOT NULL);';
-}
+const LINES_TABLE = 'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NULL, sent INTEGER NOT NULL, seq INTEGER NOT NULL, created INTEGER NOT NULL,' +
+  " text TEXT NOT NULL, received INTEGER NOT NULL DEFAULT 0, reWriter TEXT NOT NULL DEFAULT '', reSeq INTEGER NOT NULL DEFAULT 0," +
+  " refused TEXT NOT NULL DEFAULT '', refusedMs INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (peer, sent, seq));";
+const PEERS_TABLE = 'CREATE TABLE IF NOT EXISTS peers (peer TEXT PRIMARY KEY, highestSent INTEGER NOT NULL DEFAULT 0,' +
+  ' highestReceived INTEGER NOT NULL DEFAULT 0, born INTEGER NOT NULL);';
 // THE OLD TEXT TIMES, MIGRATED ONCE (goal/G49.59, box v22; Andy, 2026-12-09 12:18: "can the old strings be transferred once to the new integers so that no code ever references the
 // strings anymore"). A db made before has at, receivedAt and refusedAt of text in lines and bornAt in peers: a copy of the file is made beside it first (chat.db.before-dates, kept once), each row's
 // texts are read as milliseconds into the new table, and the old one is dropped. A ROW WHOSE TEXT DOES NOT PARSE TAKES ITS NEIGHBOUR'S TIME (Andy, 12:19: "a row whose text does not parse, set it
@@ -79,7 +75,7 @@ function migrateTimes() {
       const created = spiritTime.fromTexts(rows.map(function (r) { return r.at; }));
       const received = spiritTime.fromTexts(rows.map(function (r) { return r.receivedAt; }));
       const refusedMs = spiritTime.fromTexts(rows.map(function (r) { return r.refusedAt; }));
-      db.exec(linesTable('lines_new'));
+      db.exec(LINES_TABLE.replace('IF NOT EXISTS lines', 'lines_new'));
       const put = db.prepare('INSERT INTO lines_new (peer, sent, seq, created, text, received, reWriter, reSeq, refused, refusedMs) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
       rows.forEach(function (r, i) { put.run(r.peer, r.sent, r.seq, created[i], r.text, received[i], r.reWriter, r.reSeq, r.refused, refusedMs[i]); });
       db.exec('DROP TABLE lines; ALTER TABLE lines_new RENAME TO lines;');
@@ -87,7 +83,7 @@ function migrateTimes() {
     if (oldPeers) {
       const rows = db.prepare('SELECT * FROM peers ORDER BY rowid').all();
       const born = spiritTime.fromTexts(rows.map(function (r) { return r.bornAt; }));
-      db.exec(peersTable('peers_new'));
+      db.exec(PEERS_TABLE.replace('IF NOT EXISTS peers', 'peers_new'));
       const put = db.prepare('INSERT INTO peers_new (peer, highestSent, highestReceived, born) VALUES (?, ?, ?, ?)');
       rows.forEach(function (r, i) { put.run(r.peer, r.highestSent, r.highestReceived, born[i]); });
       db.exec('DROP TABLE peers; ALTER TABLE peers_new RENAME TO peers;');
@@ -101,14 +97,14 @@ db.exec(
   // created: the writer's UTC time; received: this node's, for a received line. reWriter and reSeq: the line answered
   // (G4.5), empty for none. refused and refusedMs: a sent line the peer's door refused, "proof that contact was
   // attempted" (G4.6), empty once taken.
-  linesTable('lines') +
+  LINES_TABLE +
   // A LINE WRITTEN IS A LINE KEPT.
   "CREATE TRIGGER IF NOT EXISTS lines_kept BEFORE DELETE ON lines BEGIN SELECT RAISE(ABORT, 'a line written is a line kept'); END;" +
   'CREATE TRIGGER IF NOT EXISTS lines_unchanged BEFORE UPDATE OF peer, sent, seq, created, text, received, reWriter, reSeq ON lines' +
   " BEGIN SELECT RAISE(ABORT, 'a line written is a line kept'); END;" +
   // THE TABLE OF PEERS (goal/G4.8, G4.5): one row per peer this node has a chat with, born by the first line that
   // crossed; the highest seq sent and received, so a gap and a resend are one comparison each.
-  peersTable('peers')
+  PEERS_TABLE
 );
 
 // This node's own key, as the node handed it over (--node): a re naming it names a line written here.

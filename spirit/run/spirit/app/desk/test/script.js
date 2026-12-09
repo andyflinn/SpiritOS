@@ -203,7 +203,7 @@ test.run('chat.add takes a pasted block: two lines, a runner emoji with its join
 // chat.reply {id, answer: {head, reply}} -> {change}, its fields declared in its verb file"; "chat.add itself is unchanged").
 const DESK_OF_FILE = path.dirname(FILE);
 const jsonOf = function (name) { try { return JSON.parse(fs.readFileSync(path.join(DESK_OF_FILE, name), 'utf8')); } catch (e) { return null; } };
-const HEAD = { job: 'Box review', model: 'm-rev', provider: 'local-rev', mode: 'answered', startTime: '2026-12-06T04:00:00.000Z', executionTime: 1200, tokensIn: 40, tokensOut: 7 };
+const HEAD = { job: 'Box review', model: 'm-rev', provider: 'local-rev', mode: 'answered', startTime: Date.UTC(2026, 11, 6, 4, 0, 0), executionTime: 1200, tokensIn: 40, tokensOut: 7 };
 const replyWith = function (over, drop) {
   const head = Object.assign({}, HEAD, over || {});
   (drop || []).forEach(function (k) { delete head[k]; });
@@ -241,7 +241,7 @@ test.run('chat.reply refuses a mode that is none of answered, cut short and not 
   if (!W.api || !('chat.reply' in W.verbs)) return false;
   return (!passes('chat.reply', replyWith({ mode: 'finished' })) && !passes('chat.reply', replyWith({ mode: '' }))) || false;
 }, test.limit.quick);
-test.run('chat.reply refuses a startTime that is no ISO 8601 time, and an executionTime that is no whole number of at least 0', 0.4, function () {
+test.run('chat.reply refuses a startTime that is no UTC time, and an executionTime that is no whole number of at least 0', 0.4, function () {
   if (!W.api || !('chat.reply' in W.verbs)) return false;
   return (!passes('chat.reply', replyWith({ startTime: 'yesterday' })) && !passes('chat.reply', replyWith({ executionTime: 1.5 })) &&
     !passes('chat.reply', replyWith({ executionTime: -1 })) && !passes('chat.reply', replyWith({ executionTime: '1200' }))) || false;

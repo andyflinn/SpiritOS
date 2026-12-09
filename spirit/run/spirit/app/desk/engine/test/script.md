@@ -42,3 +42,4 @@ for a "from:" line today."* On the scratch desk, `chat.reply` of the owner write
 the answer, as Andy; a not answered head writes `Not answered: <why>` and no answer text; a cut short head writes the answer
 that came; a reply saying `add item` lets no agent add and a reply after his own `add item` ends no grant; `chat.add` is
 unchanged.
+- The old text times (goal/G49.59): a desk.db made before is migrated once at the engine's start: created is a number in items, chat and box, and in the JSON of each item, line and check; an unparsed text takes its neighbour's (Andy 12:19); a copy is kept beside it (desk.db.before-dates).
